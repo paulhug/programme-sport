@@ -76,7 +76,9 @@ private fun PlanCardView(card: PlanCard, open: (String, String?) -> Unit) {
             card.gauge?.let { g -> GaugeView(g) }
             card.nextMilestoneFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) }
             card.appreciationFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            card.missingFr.forEach { Text("À préciser : $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary) }
+            // Bêta 0.46 : trois lignes orange « À préciser » par objectif, répétées sur chaque carte. Une ligne discrète,
+            // dépliable sur place ; la couleur d'alerte reste aux vrais problèmes.
+            if (card.missingFr.isNotEmpty()) MissingDetails(card.id, card.missingFr)
         }
     }
 }
@@ -117,5 +119,20 @@ private fun CatalogRow(item: CatalogItem, aim: (String) -> Unit, test: (String) 
             if (!item.followed) TextButton({ aim(item.protocolId) }, Modifier.testTag("program-aim-${item.protocolId}")) { Text("Viser un objectif") }
             TextButton({ test(item.protocolId) }, Modifier.testTag("program-test-${item.protocolId}")) { Text("Passer le test") }
         }
+    }
+}
+
+/** Ce qui manque pour une prévision : une ligne, le détail sur demande (TalkBack : état déplié / replié). */
+@Composable
+private fun MissingDetails(id: String, missing: List<String>) {
+    var open by androidx.compose.runtime.saveable.rememberSaveable(id) { androidx.compose.runtime.mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().testTag("program-missing-$id")) {
+        TextButton({ open = !open }, Modifier.heightIn(min = 48.dp).semantics { stateDescription = if (open) "déplié" else "replié" }
+            .testTag("program-missing-toggle-$id"), contentPadding = PaddingValues(horizontal = 0.dp)) {
+            Text(if (missing.size > 1) "${missing.size} informations à compléter" else "1 information à compléter",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(if (open) SportIcons.ChevronDown else SportIcons.ChevronForward, null, Modifier.size(16.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (open) missing.forEach { Text("· $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }

@@ -1,0 +1,39 @@
+{
+ "exercises": [
+  {
+   "id": "bulgarian_split",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Aucune réfutation. Étape 0 : le dessus du pied arrière repose bien à plat sur le plateau (contact d'environ 47 px, du bout des orteils à x≈180 jusqu'à la cheville au bord du banc, x≈235), talon et mollet vers le haut. La flexion plantaire est forte (pied presque dans l'axe du tibia horizontal) mais possible, comme en position à genoux assise sur les talons. Le banc mesure environ 39 cm et le pied avant est à environ 73 cm du bord du banc. Étape 1 : le pied arrière est identique et la cheville ne bouge pas. Seul le tibia pivote (environ 52° sous l'horizontale) : c'est cohérent. Le genou avant est fléchi dans le bon sens, environ 30 px devant la cheville, talon au sol. Le genou arrière est sous ou derrière la hanche, à environ 14 cm du sol. Pas de collision entre l'haltère et la cuisse avant (superposition latérale). Réserves sans effet bloquant. Le centre de masse donné par le rapport (145 u du pied avant contre 251 u de la cheville arrière) laisse environ 37 % de la charge sur le pied arrière, un peu plus que l'idéal, mais l'image ne se lit pas comme un appui écrasant. La cuisse lointaine n'est pas plus sombre que la proche. Zooms : bs_back_0/1.png, bs_front_0/1.png."
+  },
+  {
+   "id": "db_step_up",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Aucune réfutation. La box mesure environ 55 px (environ 26 cm). Étape 0 : le pied porteur est entier sur le plateau, mais le talon n'est qu'à environ 4 px (environ 2 cm) du bord proche (bord x≈314, talon x≈318). Il reste environ 60 px de plateau devant les orteils : le pied est en bout de marche, sans débord. Tibia porteur presque vertical, genou au-dessus de l'avant-pied. La jambe au sol est tendue, pied sous la hanche, environ 15 cm derrière la box. Étape 1 : la figure est debout sur la box, genoux tendus, pied posé (pas de flottement), au même endroit qu'au fantôme. La jambe lointaine est entièrement cachée, donc rien ne montre que le second pied est monté. C'est un défaut de lisibilité, pas une erreur. Étape 2 : identique au départ, même pied sur la marche, ce qui est juste. L'haltère proche chevauche la cuisse levée à l'étape 0 : c'est une superposition latérale normale. Je passe le verdict de CORRECT à MINOR (talon au ras du bord, jambe lointaine illisible), sans rien de faux. Zooms : su_0.png, su_1.png."
+  },
+  {
+   "id": "ez_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Aucune réfutation. Constat qui renforce la réserve de R2 : l'image 0 a exactement la même géométrie que le départ de reverse_curl. Seules les couleurs des muscles du bras diffèrent (image de différence ez_vs_rc_diff0.png), la main en boule est identique (ez0_hand4x.png, rc0_hand4x.png), et les specs ne diffèrent que par le drapeau supinated et le coude du geste. La légende « Prise sur les angles de la barre EZ » n'est donc pas illustrée du tout. Mais une image sans prise visible se lit par défaut comme un curl en supination, ce qui est juste ici : rien de faux n'est enseigné, contrairement au curl inversé. Le reste est juste : barre au contact de l'avant des cuisses (main x≈319, bord des cuisses x≈316-320), bras quasi vertical (8°), coude fixe entre les poses, barre en haut à environ 15 px devant le thorax, disque latéral sans contact avec la tête."
+  },
+  {
+   "id": "incline_db_bench",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Aucune réfutation bloquante, mais les écarts sont plus grands que ne le dit R2. Mesures en colonnes de fond pur entre le corps et le dessus du dossier, en vertical, valables aux étapes 0 et 1 : environ 4-5 px au niveau des omoplates (x=198-222), environ 16 px en lombaire (x≈264, environ 12 px perpendiculaires, soit environ 5 cm), environ 13-15 px sous l'occiput (x=144-156, tête soulevée d'environ 4 cm, cou fléchi). Seul le bassin touche franchement (x≈294). Un liseré clair continu longe donc le haut du dos, sur l'image légendée « sans décoller le dos du dossier ». Je ne bloque pas pour trois raisons : le dos est identique au fantôme (aucun décollement pendant la descente), le creux lombaire reste une lordose naturelle et non une cambrure de compensation, et à taille téléphone (360 px) le dos se lit en appui. Matériel et geste justes : haltère en pronation vu en bout, à l'aplomb de l'épaule au départ. En bas, avant-bras vertical, coude environ 29 px au-dessus du dossier, sans traverser le banc. L'angle intérieur du coude d'environ 40° est cohérent avec un banc à 40° et un haltère au haut de poitrine. Zooms : inc_contact.png, inc1_lumbar4x.png, inc_thumb_3x.png, inc1_phone360.png."
+  },
+  {
+   "id": "pullover",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Aucune réfutation. J'ai vérifié la constance des longueurs : avec l'épaule fixe en (233,280), la distance de l'épaule à l'haltère vaut environ 181 px aux deux poses. Bras d'environ 91 px, coude retrouvé à environ (143,264), main à environ (60,282), ce qui correspond à l'image. À l'étape 0, le coude est fléchi vers la tête (côté biceps) ; à l'étape 1, il pointe vers le plafond et l'avant-bras descend vers le sol : les deux sens sont justes. L'haltère est au-delà de la tête et de l'extrémité du banc, environ 40 px au-dessus du plateau, sans collision. La tête repose sur le bout du banc (débord d'environ 6 px) et le thorax est inchangé. Réserves. « À deux mains » n'est pas lisible : un seul bras est visible, et la spec tient même l'haltère en near_hand. De profil, deux mains côte à côte sur la poignée seraient toutefois superposées, donc l'image ne contredit pas la légende. La prise sur la poignée, haltère horizontal vu en bout, est moins classique et moins sûre que la prise en coupe sous le disque, haltère vertical. C'est une variante, pas une erreur. Zooms : po_0.png, po_1.png."
+  }
+ ]
+}

@@ -41,10 +41,10 @@ class RepTimeline private constructor(val segments: List<Segment>) {
 
     /**
      * Instant où montrer ce qui arrive à ces étapes (une erreur, par exemple) : aux 6/10 d'une étape en
-     * mouvement, au milieu d'une tenue ; null si aucune étape de la boucle ne correspond.
+     * mouvement (ou à [fraction]), au milieu d'une tenue ; null si aucune étape de la boucle ne correspond.
      */
-    fun momentOf(stages: Collection<Stage>): Float? = segments.firstOrNull { it.phase.stage in stages || Stage.ALL in stages }
-        ?.let { if (it.moving) it.startS + it.seconds * 0.6f else it.startS + it.seconds / 2 }
+    fun momentOf(stages: Collection<Stage>, fraction: Float? = null): Float? = segments.firstOrNull { it.phase.stage in stages || Stage.ALL in stages }
+        ?.let { if (it.moving) it.startS + it.seconds * (fraction ?: 0.6f).coerceIn(0f, 1f) else it.startS + it.seconds / 2 }
 
     /** Fraction 0–1 de la boucle (curseur) → secondes. */
     fun seconds(fraction: Float) = (fraction.coerceIn(0f, 1f) * durationS).coerceAtMost(durationS - 1e-3f)

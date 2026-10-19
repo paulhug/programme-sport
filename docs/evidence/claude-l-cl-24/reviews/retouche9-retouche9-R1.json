@@ -1,0 +1,147 @@
+{
+ "family": "retouche9",
+ "exercises": [
+  {
+   "id": "db_bench",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Contact vérifié au pixel sur le dessus du plateau (y=301) : la tête touche (x 90-115), les omoplates touchent (x 185-225), les fesses touchent (x 340-360). Les deux jours restants sont des courbures normales : nuque, 14 px max, et lordose lombaire, 13 px max (environ 4 cm). Il n'y a pas de pont.",
+      "Bras tendus, haltère à l'aplomb de l'épaule, vu en bout : la prise pronation est cohérente. Le poing est fermé sur le manche. Les pieds sont à plat au sol, au-delà du bout du banc.",
+      "Le bras lointain, le second haltère et la jambe lointaine sont entièrement cachés, sans le décalage de profondeur prévu : on ne voit qu'un haltère."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "L'avant-bras est vertical sous l'haltère, qui descend au-dessus du bas de la poitrine. Le bras part de l'épaule vers les hanches : trajectoire en J correcte. Le fantôme du départ est lisible.",
+      "La pointe du coude arrive au bord du plateau et passe devant le banc : c'est cohérent avec un coude écarté, et il ne descend pas sous le plateau. Le contact dos, tête et fesses est inchangé."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Cette image est identique, au pixel près, à l'étape 0 (même fichier de 62 745 octets). Il n'y a aucun fantôme de la position basse : le retour « par le chemin inverse » n'est pas montré."
+     ]
+    }
+   ],
+   "checks": "Globalement fidèles. Les contrôles « Avant-bras verticaux », « coudes vers les hanches », « poignets dans l'axe » et « coude pas sous le plateau » disent bien leur consigne. Les deux contrôles qui citent « Les fesses restent sur le banc » mesurent l'angle du buste et la hauteur de la hanche (fourchette large, 30-95). Ils ne prouvent pas le contact à eux seuls, mais je l'ai vérifié sur l'image.",
+   "summary": "La correction du contact est réussie : la tête, les omoplates et les fesses reposent sur le banc aux deux positions, avec seulement les courbures naturelles de la nuque et des lombaires. La trajectoire et l'avant-bras sous la charge sont justes. Défauts sans fausse leçon : l'étape 2 est une copie de l'étape 0, sans fantôme du retour ; les membres lointains et le second haltère sont invisibles. Vignette correcte, mais tassée dans le bas du cadre."
+  },
+  {
+   "id": "db_thruster",
+   "verdict": "MISLEADING",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Rack avant correct. La tête arrière de l'haltère repose sur l'avant de l'épaule. Le poing est fermé au milieu du manche, en prise neutre. Coude devant et bas, pieds à plat. Le centre de l'haltère est environ 20 px devant le milieu du pied."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Front squat plausible : talons au sol, cuisses proches de l'horizontale, buste à environ 35°, haltères restés sur les épaules, coudes devant. Le fantôme debout est lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": false,
+     "issues": [
+      "La correction demandée est faite : l'avant-bras est vertical sous l'haltère.",
+      "En revanche, le coude reste devant le visage. Il se trouve à hauteur du nez et de la bouche (≈ x 377, y 122), à environ 37 px devant le nez. Le bras n'est qu'à environ 29° au-dessus de l'horizontale.",
+      "L'haltère est donc poussé vers l'avant. Son centre (x≈375) est à environ 16 cm devant le nez et à environ 21 cm (46 px) devant le milieu du pied ; au rack, il n'était qu'à 20 px. La charge avance d'environ 12 cm en montant, ce qui contredit « La charge reste proche ».",
+      "L'haltère fantôme du squat, gris assez opaque, est collé contre la hanche de la figure : on peut le lire comme un haltère tenu à la hanche."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Verrouillage correct : bras tendus près de l'oreille, haltère au-dessus de la tête et à l'aplomb du milieu du pied, genoux tendus.",
+      "Le fantôme de la poussée montre l'haltère qui recule d'environ 51 px pendant qu'il monte de 32 px. Le chemin rack (349) → poussée (375) → haut (324) est une boucle vers l'avant puis vers l'arrière."
+     ]
+    },
+    {
+     "step": 4,
+     "ok": true,
+     "issues": [
+      "Retour au rack identique à l'étape 0, avec le fantôme du verrouillage : c'est cohérent."
+     ]
+    }
+   ],
+   "checks": "Partiellement. « Avant-bras sous la charge » (0° et 1°), les contrôles du verrouillage et ceux du squat disent bien leur consigne. En revanche, « La charge reste proche » n'est contrôlée qu'au rack et en bas du squat, via le centre de masse. La frame de poussée, où l'haltère est le plus loin (≈46 px devant le milieu du pied), échappe donc au contrôle qui cite précisément cette consigne.",
+   "summary": "Le défaut signalé (avant-bras penché) est corrigé : l'avant-bras est vertical. Mais la poussée (étape 2), qui est aussi la vignette, montre encore le coude devant le visage, bras à environ 29° au-dessus de l'horizontale. L'haltère se trouve environ 16 cm devant le nez et 21 cm devant le milieu du pied, puis revient de 24 cm en arrière au verrouillage. Cette trajectoire en boucle, fausse, contredit « La charge reste proche ». Correction suggérée : épaule à environ 150-160° de flexion et coude à environ 30-40° dans la frame de poussée, pour que l'haltère reste entre x 324 et 349, au ras du visage."
+  },
+  {
+   "id": "incline_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Contact vérifié. L'occiput repose sur l'angle haut du dossier, les omoplates touchent le dossier (y≈170-215), le bassin touche le bas du dossier et les fesses reposent sur l'assise. Il reste un jour lombaire en arc d'environ 12 px perpendiculairement au dossier (≈3 cm) : c'est une lordose naturelle.",
+      "Dossier à environ 51°. Le bras pend à la verticale derrière la ligne du tronc, la supination est cohérente, le poing est fermé, les pieds sont à plat.",
+      "Le bras lointain et le second haltère sont cachés."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le bras reste vertical et immobile, l'épaule n'avance pas. Le coude est fléchi à environ 52° intérieur, le poing fermé sur le manche, le poignet dans l'axe. Le contact du dos est inchangé et le fantôme est lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le fantôme déclaré (frame 1) est masqué derrière la figure : l'image est visuellement identique à l'étape 0, et le retour n'est pas montré."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel : bras verticaux, poignets dans l'axe et départ bras allongés disent leur consigne. Le contrôle « Dos contre le banc… au contact » ne mesure que l'angle du buste : il prouve l'absence d'élan, pas le contact. Le contact est vrai sur l'image.",
+   "summary": "La correction du contact est réussie : tête, omoplates, bassin et fesses touchent le dossier et l'assise, avec seulement une lordose lombaire naturelle. Le geste est juste : bras verticaux qui restent fixes, coude qui seul se plie. Défauts sans fausse leçon : l'étape 2 est indiscernable de l'étape 0 ; le bras lointain est invisible. La vignette est correcte."
+  },
+  {
+   "id": "triceps_kickback",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "La main chargée est maintenant un poing fermé, centré sur le manche : la correction est réussie. Prise neutre, haltère horizontal sous le coude, avant-bras vertical, coude à environ 98°, bras le long du tronc proche de l'horizontale.",
+      "Appuis réels : genou et tibia lointains sur le banc, main lointaine sous l'épaule au contact du plateau, pied proche à plat au sol. Buste à environ 23° au-dessus de l'horizontale.",
+      "La main d'appui est un poing posé, et non une main à plat (flatHands: false). Ce n'est pas dangereux, mais c'est inhabituel."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "L'avant-bras est allongé derrière, dans le prolongement du bras, et le coude reste à sa place : le bras est immobile. Le poing est fermé sur le manche, qui devient vertical, perpendiculaire à l'avant-bras : c'est physiquement juste. Le fantôme du départ est visible.",
+      "Même remarque sur la main d'appui en poing."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Retour au départ, avec le fantôme de l'extension : le chemin inverse est lisible."
+     ]
+    }
+   ],
+   "checks": "Oui. Bras proche de l'horizontale, avant-bras pendant, coude tendu, buste immobile, bras collé et poignets dans l'axe disent tous leur consigne. Aucun contrôle ne porte sur la prise fermée ni sur la main d'appui : je les ai vérifiées à l'œil.",
+   "summary": "Le défaut qui avait valu deux INCORRECT est corrigé : la main chargée est fermée sur le manche aux deux positions, et l'orientation de l'haltère suit l'avant-bras. Le geste, les trois appuis et l'immobilité du bras sont justes. Reste un défaut mineur : la main d'appui est un poing et non une main à plat. La vignette est correcte."
+  }
+ ]
+}

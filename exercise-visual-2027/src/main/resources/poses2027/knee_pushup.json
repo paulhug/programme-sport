@@ -1,0 +1,50 @@
+{
+ "id": "knee_pushup",
+ "setting": "mat",
+ "frames": [
+  {
+   "trunk": 55.5,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 90,
+    "ankle": -40,
+    "shoulder": 62,
+    "elbow": 0
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "near_knee",
+    "far_knee"
+   ],
+   "flatHands": true,
+   "solveTrunk": true
+  },
+  {
+   "trunk": 71.5,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 90,
+    "ankle": -40,
+    "shoulder": 20,
+    "elbow": 112
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "near_knee",
+    "far_knee"
+   ],
+   "flatHands": true,
+   "solveTrunk": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "noteFr": "Départ : genoux posés sur le tapis, mains au sol juste devant les épaules, bras tendus, genoux, hanches et tête alignés ; Geste : coudes pliés vers l'arrière, le buste descend d'un bloc entre les mains, genoux et mains fixes ; Retour : bras tendus."
+}

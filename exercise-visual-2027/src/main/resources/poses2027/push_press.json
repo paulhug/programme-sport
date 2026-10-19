@@ -1,0 +1,149 @@
+{
+ "id": "push_press",
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "barbell",
+   "at": "hands"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -2,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 36,
+    "elbow": 155,
+    "wrist": -18
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 22,
+    "knee": 46,
+    "ankle": 0,
+    "shoulder": 36,
+    "elbow": 155,
+    "wrist": -18
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 2,
+   "neck": 10,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 180,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Front rack stable : barre sur les épaules",
+   "kind": "gap",
+   "subject": "barbell",
+   "reference": "shoulder",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 90
+  },
+  {
+   "cueFr": "Barre sur les épaules, avant-bras sous la barre",
+   "kind": "vertical",
+   "subject": "near_forearm",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 16
+  },
+  {
+   "cueFr": "Courte flexion verticale des genoux",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    1
+   ],
+   "min": 30,
+   "max": 55
+  },
+  {
+   "cueFr": "Flexion verticale : buste droit",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    0,
+    1
+   ],
+   "min": -3,
+   "max": 3
+  },
+  {
+   "cueFr": "Recevez la barre bras allongés",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    2
+   ],
+   "max": 3
+  },
+  {
+   "cueFr": "Recevez la barre bras allongés au-dessus de la tête",
+   "kind": "above",
+   "subject": "barbell",
+   "reference": "head_top",
+   "frames": [
+    2
+   ],
+   "min": 100
+  },
+  {
+   "cueFr": "Sans seconde flexion : jambes tendues",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    2
+   ],
+   "max": 4
+  },
+  {
+   "cueFr": "La charge reste proche et la réception est stable (barre au-dessus du milieu du pied)",
+   "kind": "over",
+   "subject": "barbell",
+   "reference": "midfoot",
+   "frames": [
+    2
+   ],
+   "max": 12
+  }
+ ],
+ "noteFr": "Départ debout, barre posée devant les épaules dans les mains, avant-bras sous la barre ; Appel : courte flexion des genoux, buste vertical, talons au sol, barre toujours sur les épaules ; Geste : jambes tendues et bras allongés, barre au-dessus de la tête à l'aplomb du milieu du pied ; Retour : barre redescendue sur les épaules."
+}

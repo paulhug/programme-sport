@@ -1,11 +1,19 @@
 package com.programmesport.experience.training
 
 import com.programmesport.ActionKind
+import com.programmesport.BenchmarkMode
+import com.programmesport.BenchmarkPlanning
 import com.programmesport.Block
 import com.programmesport.Exercise
+import com.programmesport.ExerciseLoad
+import com.programmesport.ExerciseProgress
 import com.programmesport.HumanDuration
+import com.programmesport.Input
+import com.programmesport.Load
 import com.programmesport.LoadKind
+import com.programmesport.Pack
 import com.programmesport.Session
+import com.programmesport.WorkReference
 import com.programmesport.SessionInterruptionKind
 import com.programmesport.SetResult
 import com.programmesport.Stage
@@ -75,18 +83,151 @@ data class SessionReport(
     val correctionsFr: List<String>,
     val interruptionsFr: List<String>,
     val timeline: List<TimelineEvent>,
+    /** Prise de repères seulement (CV-TESTS-3) : ce qu'elle ouvre pour le test, ou pourquoi elle ne l'ouvre pas. */
+    val marker: MarkerLine? = null,
+    /** « Prévu : ≈ 48 min » : la durée de l'aperçu (`PlanDurations`) pour la séance commencée, à côté du temps réel. */
+    val plannedFr: String = "",
 )
 
 data class TimelineEvent(val at: Instant, val timeFr: String, val textFr: String)
+
+/**
+ * Ce que le moteur dit du repère construit par une prise de repères (décision CV-TESTS-3, convergence du 18 octobre
+ * 2026). Le verrou réel du test est `BenchmarkPlanning.reference` (engine-core `BenchmarkEngine.kt:7-19`) : exposition au
+ * poids du corps de moins de 7 jours, contexte normal ou d'étalonnage, `WorkReference.issues` vide, répétitions notées.
+ * La promesse fondée sur `FirstAssessment.StrictTestGate` (aucun écran ne l'appelle) n'est plus faite.
+ *
+ * Adaptateur : [MarkerVerdicts.of] appelle le moteur et remplit ces champs ; Work le branche au bilan
+ * (`TrainingRecapHost` : `MarkerVerdicts.of(vm.pack, state.input(vm.pack), s)`), sans calcul de plus.
+ */
+data class MarkerVerdict2027(
+    /** Le test que le repère prépare (`TestProtocol.id`), jamais affiché. */
+    val protocolId: String,
+    /** Instant du repère retenu (`ExerciseExposure.at`) ; `null` = non retenu. */
+    val retainedAt: Long?,
+    /** Raisons du moteur, telles quelles (`WorkReference.issues(e, effortReference = 6.0)`), quand il n'est pas retenu. */
+    val engineIssues: List<String> = emptyList(),
+    /** Conditions de `BenchmarkPlanning.reference` que `WorkReference` ne dit pas. */
+    val causes: Set<MarkerCause> = emptySet(),
+)
+
+/** Ce qui écarte un repère hors de `WorkReference.issues` (même lecture que `BenchmarkPlanning.reference`). */
+enum class MarkerCause { NO_BODYWEIGHT_SETS, LIGHT_CONTEXT, REPS_MISSING }
+
+/** La ligne du bilan : [retained] faux = à refaire ; [protocolId] sert au bouton « Préparer le test » de l'hôte. */
+data class MarkerLine(val protocolId: String, val retained: Boolean, val textFr: String, val actionFr: String)
+
+object MarkerVerdicts {
+    private const val DAY = 86_400_000L
+    /** Durée de validité d'un repère pour le test (`BenchmarkPlanning.reference` : `7L * 86400000`). */
+    const val VALID_DAYS = 7
+    private val DAY_MONTH = DateTimeFormatter.ofPattern("MMMM", Locale.FRANCE)
+
+    /**
+     * Le verdict d'une prise de repères (`Plan.id` « first-markers-… », `FirstAssessment.build`) terminée, lu à sa fin
+     * dans le journal [input] (activités comprises) : `null` pour toute autre séance ou une séance encore ouverte.
+     */
+    fun of(pack: Pack, input: Input, s: Session): MarkerVerdict2027? {
+        if (!s.plan.id.startsWith("first-markers-")) return null
+        val at = s.finished ?: return null
+        val main = s.plan.steps.firstOrNull { it.block == Block.MAIN } ?: return null
+        val protocol = pack.tests.firstOrNull { it.guided?.exercise == main.exercise && it.guided?.mode == BenchmarkMode.MAX_REPS }
+            ?: return null
+        // L'activité d'une séance guidée porte l'identifiant de la séance (`SessionReducer.activity`).
+        val reference = BenchmarkPlanning(pack, at).reference(protocol, input)
+        if (reference != null && reference.activity == s.id) return MarkerVerdict2027(protocol.id, reference.at)
+        val own = ExerciseProgress.exposures(input.activities, main.exercise, at)
+            .filter { it.key == ExerciseLoad(Load(LoadKind.BODYWEIGHT), false) && it.activity == s.id }.lastOrNull()
+            ?: return MarkerVerdict2027(protocol.id, null, causes = setOf(MarkerCause.NO_BODYWEIGHT_SETS))
+        val contexts = setOf("normal", "calibration")
+        val causes = buildSet {
+            if (own.activityContext !in contexts || own.sets.any { it.context !in contexts }) add(MarkerCause.LIGHT_CONTEXT)
+            if (own.sets.any { it.reps == null }) add(MarkerCause.REPS_MISSING)
+        }
+        return MarkerVerdict2027(protocol.id, null, WorkReference.issues(own, effortReference = 6.0), causes)
+    }
+
+    /**
+     * « Repère retenu : vous pouvez préparer le test de tractions jusqu'au 25 octobre. » ; passé ce jour : « Repère
+     * retenu le 18 octobre, valable 7 jours : refaites une prise de repères pour préparer le test. » ; sinon « Repère non
+     * retenu : repos plus long que prévu. Refaites la prise de repères pour préparer le test. » (deux raisons au plus).
+     */
+    fun line(v: MarkerVerdict2027, now: Long, zone: ZoneId): MarkerLine {
+        val again = "Refaites la prise de repères pour préparer le test."
+        val retainedAt = v.retainedAt
+        if (retainedAt != null) {
+            val until = Instant.ofEpochMilli(retainedAt + VALID_DAYS * DAY - 1).atZone(zone).toLocalDate()
+            return if (now < retainedAt + VALID_DAYS * DAY)
+                MarkerLine(v.protocolId, true, "Repère retenu : vous pouvez préparer ${testFr(v.protocolId)} jusqu'au ${dayFr(until)}.",
+                    "Préparer ${testFr(v.protocolId)}")
+            else MarkerLine(v.protocolId, false, "Repère retenu le ${dayFr(Instant.ofEpochMilli(retainedAt).atZone(zone).toLocalDate())}, " +
+                "valable $VALID_DAYS jours : refaites une prise de repères pour préparer le test.", "Refaire la prise de repères")
+        }
+        val reasons = (v.causes.sortedBy { it.ordinal }.map(::causeFr) + v.engineIssues.map(::issueFr)).distinct()
+        val known = reasons.filterNotNull()
+        val unknown = v.engineIssues.filter { issueFr(it) == null }
+        val text = when {
+            known.isNotEmpty() -> "Repère non retenu : ${known.take(2).joinToString(" et ")}. $again"
+            unknown.isNotEmpty() -> "Repère non retenu. Le moteur indique : « ${unknown.first().trim().trimEnd('.')} ». $again"
+            else -> "Repère non retenu. $again"
+        }
+        return MarkerLine(v.protocolId, false, text, "Refaire la prise de repères")
+    }
+
+    /** Le test nommé dans une phrase ; un test inconnu de cette table garde une forme neutre. */
+    fun testFr(protocolId: String): String = when (protocolId) {
+        "pullup_max" -> "le test de tractions"
+        "pushup_max" -> "le test de pompes"
+        "pushup_120" -> "le test de pompes en 2 minutes"
+        "dips_max" -> "le test de dips"
+        "hang_max" -> "le test de suspension"
+        "plank_120" -> "le test de gainage"
+        else -> "le test"
+    }
+
+    private fun causeFr(c: MarkerCause): String = when (c) {
+        MarkerCause.NO_BODYWEIGHT_SETS -> "aucune série au poids du corps notée"
+        MarkerCause.LIGHT_CONTEXT -> "séance notée allégée, avec douleur ou maladie"
+        MarkerCause.REPS_MISSING -> "répétitions non notées"
+    }
+
+    /** Les raisons connues de `WorkReference.issues` (engine-core `WorkReference.kt`), en mots courts ; `null` sinon. */
+    fun issueFr(engine: String): String? {
+        val t = engine.trim()
+        return when {
+            t.startsWith("Contexte allégé, douleur ou maladie") -> "séance notée allégée, avec douleur ou maladie"
+            t.startsWith("Matériel, charge ou prescription différents") -> "séance différente de celle prévue"
+            t.startsWith("Toutes les séries de travail prévues ne sont pas renseignées") -> "une série prévue n'a pas été faite"
+            t.startsWith("Technique maîtrisée à confirmer") -> "technique non confirmée sur chaque série"
+            t.startsWith("Repos réel supérieur au repos prescrit") -> "repos plus long que prévu"
+            t.startsWith("Dose de travail incomplète") -> "moins de répétitions que prévu"
+            t.startsWith("RIR réel manquant") -> "répétitions en réserve non notées"
+            t.startsWith("Marge insuffisante") -> Regex("au moins (\\d+) répétitions").find(t)?.groupValues?.get(1)
+                ?.let { "moins de $it répétitions gardées en réserve" } ?: "pas assez de répétitions gardées en réserve"
+            t.startsWith("Effort réel inconnu ou supérieur") -> "effort non noté ou plus dur que prévu"
+            t.startsWith("Prescription de référence absente") -> "séance sans prescription comparable"
+            else -> null
+        }
+    }
+
+    /** « 25 octobre », « 1er novembre ». */
+    fun dayFr(d: java.time.LocalDate): String = (if (d.dayOfMonth == 1) "1er" else "${d.dayOfMonth}") + " " + DAY_MONTH.format(d)
+}
 
 object TrainingReports {
     private val DATE = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
     private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE)
 
-    fun of(s: Session, exercises: Map<String, Exercise>, duration: DurationView, zone: ZoneId): SessionReport {
+    /**
+     * [marker] : verdict d'une prise de repères ([MarkerVerdicts.of]) ; sa ligne se lit à [now] (un repère retenu
+     * expire après [MarkerVerdicts.VALID_DAYS] jours : relu depuis l'historique, le bilan le dit).
+     */
+    fun of(s: Session, exercises: Map<String, Exercise>, duration: DurationView, zone: ZoneId,
+        marker: MarkerVerdict2027? = null, now: Long = s.finished ?: s.started, words: SessionWords = SessionWords()): SessionReport {
         val initial = (s.initialPlan ?: s.plan).steps.map { it.id }.toSet()
         val corrected = s.corrections.mapNotNull { c -> c.target.takeIf { c.kind == ActionKind.EDIT_RESULT.name } }.toSet()
-        fun name(step: Step) = exercises[step.exercise]?.fr ?: step.exercise
+        // Les mêmes noms que l'aperçu et la séance vivante (CV-SEANCE-8).
+        fun name(step: Step) = words.stepFr(step, s.plan.steps, exercises[step.exercise])
         val closed = s.finished != null
         val lines = s.plan.steps.map { step ->
             val results = s.actual.filter { it.step == step.id }.sortedBy { it.ordinal }
@@ -108,10 +249,11 @@ object TrainingReports {
                 LineStatus.LIVE -> "En cours · ${results.size} sur ${step.sets}"
                 LineStatus.UPCOMING -> "À venir"
             }
-            val p = Prescriptions.of(step, exercises[step.exercise])
+            // « Prévu » : la ligne entière de l'aperçu (`Prescription.lineFr`), mot pour mot.
+            val p = words.prescription(step, exercises[step.exercise])
             ReportLine(step.id, step.exercise, name(step), step.block, LiveSessions.blockFr(step.block),
-                listOfNotNull(p.doseFr, p.loadFr, p.paceFr, p.tempo?.shortFr, p.rirFr).joinToString(" · "),
-                status, statusFr, results.map { SetCompare(it.id, it.ordinal, LiveSessions.setText(it), delta(step, it), it.id in corrected) },
+                p.lineFr,
+                status, statusFr, results.map { SetCompare(it.id, it.ordinal, LiveSessions.setText(it, exercises[step.exercise]?.type), delta(step, it), it.id in corrected) },
                 step.id !in initial,
                 step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let(::name) })
         }
@@ -146,15 +288,18 @@ object TrainingReports {
         }
         val interruptions = s.interruptions.map { "${TIME.format(Instant.ofEpochMilli(it.at).atZone(zone))} · ${interruptionFr(it.kind)}" }
         val complete = s.stage == Stage.COMPLETE
-        val outcome = when {
-            !closed -> "En cours"
-            complete -> "Séance terminée"
-            else -> "Séance arrêtée : seul le réalisé est compté"
+        // Vocabulaire du journal (ActivityOutcome) : la séance arrêtée dit si ses séries comptent, et qu'elle-même ne compte pas.
+        val outcome = if (!closed) "En cours" else when (TrainingHome.outcome(s)) {
+            com.programmesport.experience.journal.ActivityOutcome.COMPLETED -> "Séance réalisée"
+            com.programmesport.experience.journal.ActivityOutcome.PARTIAL -> s.actual.size.let { n ->
+                "Séance partiellement réalisée : ${if (n > 1) "vos $n séries faites comptent" else "votre série faite compte"}, la séance ne compte pas comme réalisée" }
+            else -> "Séance abandonnée : aucune série faite, rien n'est compté ni à rattraper"
         }
-        return SessionReport(s.id, s.plan.name,
+        return SessionReport(s.id, words.titleFr(s.plan),
             DATE.format(Instant.ofEpochMilli(s.started).atZone(zone)).replaceFirstChar { it.uppercase() },
             outcome, closed, complete, duration.textFr(), lines, totals, changes, corrections, interruptions,
-            timeline(s, exercises, zone))
+            timeline(s, exercises, zone, words), marker?.takeIf { closed }?.let { MarkerVerdicts.line(it, now, zone) },
+            "Prévu : ${PlanDurations.approxFr(s.initialPlan ?: s.plan)}")
     }
 
     /** Écart à la cible, seulement quand il existe et se dit en une unité claire. */
@@ -191,12 +336,12 @@ object TrainingReports {
         SessionInterruptionKind.TRAVEL -> "déplacement"; SessionInterruptionKind.OTHER -> "autre interruption"
     }
 
-    fun timeline(s: Session, exercises: Map<String, Exercise>, zone: ZoneId): List<TimelineEvent> {
-        fun stepName(id: String?) = id?.let { sid -> s.plan.steps.find { it.id == sid }?.let { exercises[it.exercise]?.fr ?: it.exercise } }
+    fun timeline(s: Session, exercises: Map<String, Exercise>, zone: ZoneId, words: SessionWords = SessionWords()): List<TimelineEvent> {
+        fun stepName(id: String?) = id?.let { sid -> s.plan.steps.find { it.id == sid }?.let { words.stepFr(it, s.plan.steps, exercises[it.exercise]) } }
         val events = s.timelineActions.mapNotNull { a ->
             val name = stepName(a.step)
             val text = when (a.kind) {
-                ActionKind.VALIDATE -> a.result?.let { "Série ${it.ordinal}${name?.let { n -> " de $n" } ?: ""} : ${LiveSessions.setText(it)}" }
+                ActionKind.VALIDATE -> a.result?.let { "Série ${it.ordinal}${name?.let { n -> " de $n" } ?: ""} : ${LiveSessions.setText(it, exercises[it.exercise]?.type)}" }
                 ActionKind.READY -> null
                 ActionKind.EXTEND -> "Repos prolongé de 30 s"
                 ActionKind.PAUSE -> "Pause"

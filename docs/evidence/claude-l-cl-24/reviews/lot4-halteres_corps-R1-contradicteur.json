@@ -1,0 +1,64 @@
+{
+ "exercises": [
+  {
+   "id": "db_row",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter. Étape 0 : les deux pieds sont à plat (vérifié en zoom), le bras chargé pend à la verticale, l'haltère est en prise neutre et vu sur sa longueur. Il est à environ 40 px du bord du banc, sans collision, et à environ 100 px au-dessus du sol. Étape 1 : le coude remonte au niveau du dos. L'avant-bras est vertical. L'haltère finit sous la taille, environ 25 px sous la ligne du ventre et à côté du haut de la cuisse. Cela correspond à un tirage vers la hanche avec un buste presque horizontal (avant-bras d'environ 35 cm contre un tronc d'environ 25 cm d'épaisseur) : ce n'est pas un tirage écourté. Défauts mineurs confirmés : l'étape 2 est identique pixel pour pixel à l'étape 0, sans fantôme ; la main d'appui est un poing posé sur le coin gauche du plateau ; le contrôle « contact du flanc » (±15) est indulgent ; la consigne « l'épaule ne remonte pas » n'a pas de contrôle, mais l'image ne la contredit pas."
+  },
+  {
+   "id": "db_bench",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter. Étape 0 : la tête, le dos et le bassin sont posés sur le plateau. La hanche est sur le banc et les cuisses dépassent au bout. Les tibias sont verticaux et les pieds à plat au sol. Bras verticaux au-dessus de l'épaule, haltère vu en bout (hexagone), ce qui est juste en pronation. Étape 1 : l'avant-bras est vertical sous l'haltère. L'hexagone touche le dessus de la poitrine, environ 65 px du côté des hanches par rapport à l'épaule (bas de la poitrine). Le coude finit juste au-dessus du plateau, environ 8 px en image, sans passer dessous. Le bras est surtout caché par le tronc, mais le coude se lit. Défaut mineur : l'étape 2 est une copie pixel pour pixel de l'étape 0, sans fantôme."
+  },
+  {
+   "id": "floor_press",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter. Étape 0 : allongé au sol, genoux fléchis à environ 110°, pied à plat (vérifié en zoom), bras verticaux, haltère vu en bout. Étape 1 : la pointe du coude arrive au niveau du sol sans s'y enfoncer (zoom). L'avant-bras est vertical et l'haltère reste au-dessus de la poitrine, sans pont. La vignette en position basse distingue l'exercice du développé couché. Défaut mineur : l'étape 2 est une copie pixel pour pixel de l'étape 0."
+  },
+  {
+   "id": "db_rdl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter. Étape 1 : vraie charnière, hanches environ 59 px derrière les talons, buste à 64°, dos plat en zoom, tibias presque verticaux. L'haltère hexagonal est devant le genou, à environ 5 px de la jambe, loin du sol. Le bras est incliné d'environ 16° vers les jambes, ce qui est cohérent avec « haltères près des jambes ». Le petit rectangle gris derrière l'avant-bras est l'hexagone fantôme du départ, en partie caché par le bras : il est ambigu mais pâle. Défauts mineurs : genoux souples (12°) à peine visibles à l'étape 0 ; l'étape 2 est une copie pixel pour pixel de l'étape 0."
+  },
+  {
+   "id": "db_front_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter l'image. Étape 0 (zoom) : l'haltère est en prise neutre, vu sur sa longueur. Sa tête arrière est dessinée par-dessus l'avant du deltoïde : la charge repose donc sur l'épaule et ne flotte pas. Le bras est avancé d'environ 43° : c'est un rack, pas le haut d'un curl marteau, même si ce rack est un peu bas. Étape 1 : cuisses proches de l'horizontale, talons au sol, genou à peine devant les orteils, buste à 35° sans arrondi. Le coude reste au-dessus du genou sans le traverser. À corriger côté texte avant livraison : l'étape 0 dit « Barre soutenue par les épaules » alors que l'image et la fiche portent des haltères ; l'image a raison. L'étape 2 est une copie pixel pour pixel de l'étape 0."
+  },
+  {
+   "id": "goblet_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter. Étape 0 (zoom) : la kettlebell est dans l'axe du corps, derrière le bras proche (bonne profondeur). La boule est à environ 10 px, soit 2 à 3 cm, du sternum. Les mains tiennent le haut de l'anse sous le menton et les coudes sont sous les mains. Prise par l'anse plutôt que par les côtés, mais de profil c'est indiscernable. Étape 1 : charge restée contre la poitrine, coude juste au-dessus de la cuisse, talons au sol, buste à 35°. « Genoux dans l'axe des pieds » ne se juge pas de profil. Défaut mineur : l'étape 2 est une copie pixel pour pixel de l'étape 0."
+  },
+  {
+   "id": "db_push_press",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter l'image principale. Étape 0 : rack juste, tête arrière de l'haltère sur l'avant de l'épaule, avant-bras vertical. Étape 1 : courte flexion à environ 42°, buste vertical, talons au sol. Étape 2 : verrouillage, bras vertical, haltère à environ 12 px de l'aplomb de l'épaule, jambes tendues. Réserves mineures : à l'étape 2, le bras proche passe devant la moitié avant de la tête, environ 18 px soit 8 cm devant l'oreille. Surtout, le fantôme de la phase intermédiaire (image 3, montré seulement à l'étape 2) a le bras à l'horizontale et l'avant-bras penché d'environ 40 à 45° vers l'arrière. Le coude y est environ 37 px, soit 17 cm, devant l'haltère : c'est le même défaut que la transition du thruster, mais ici seulement en fantôme pâle. À corriger avec le thruster, même famille rack_halteres. La vignette, sur la courte flexion, est peu distinctive sans être fausse."
+  },
+  {
+   "id": "db_thruster",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étape 2 (image 3, « Pousser dans les pieds et prolonger l'extension vers le haut »), figure principale opaque : l'avant-bras proche n'est pas sous la charge. Il penche d'environ 34° vers l'arrière mesuré sur l'image (39° selon la spec : épaule 140, coude 75). Le coude est vers (377, 110), devant le visage et à hauteur du front ; l'haltère est vers (343, 60), au-dessus du front. Le coude est donc environ 35 px, soit 16 cm à l'échelle du corps, devant l'haltère. Le geste se lit comme une extension des triceps au-dessus de la tête, coude pointé en avant, et non comme une poussée avant-bras verticaux. Il contredit le principe « avant-bras sous les charges » que la même famille rack_halteres affiche pour le push press, et la consigne « la charge reste proche ».",
+    "Vignette (thumb = image 3) : c'est exactement cette pose. L'image la plus vue de l'exercice montre le coude en avant à hauteur du visage et l'haltère basculé derrière lui, avec le haut du bras en rouge. Elle enseigne ce placement faux du bras de poussée.",
+    "Étape 3 : le fantôme de la transition reproduit la même géométrie d'avant-bras à côté du verrouillage. Le chemin montré passe donc par cette position."
+   ],
+   "notes": "Les autres images tiennent : étapes 0, 1 et 4 (rack, squat avant avec cuisses proches de l'horizontale et talons au sol), étape 3 (bras tendus, haltère à environ 11 px de l'aplomb du milieu du pied, jambes tendues). Réserve secondaire sur l'étape 2 : l'haltère est déjà au-dessus de la tête alors que les genoux sont encore fléchis à 22°, ce qui donne une poussée des bras un peu en avance. Correction suggérée pour l'image 3 : avant-bras vertical sous l'haltère, par exemple épaule à environ 110-120° avec un coude fléchi d'autant, haltère devant le front, ou choisir une autre vignette."
+  }
+ ]
+}

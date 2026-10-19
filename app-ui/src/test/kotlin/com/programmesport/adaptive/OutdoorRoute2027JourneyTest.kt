@@ -7,9 +7,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
@@ -131,6 +133,76 @@ class OutdoorRoute2027JourneyTest {
         compose.onAllNodesWithTag("outing-ahead").assertCountEquals(0)
     }
 
+    private val reliable = OutdoorInputs(route, legs, tracking = true, location = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, OutdoorLocationPermission.PRECISE),
+        progress = OutdoorRouteProgress(progressM = 400.0, remainingM = 2900.0, progressFraction = 400 / 3300.0, reason = OutdoorProgressReason.RELIABLE))
+    private val offInputs = OutdoorInputs(route, tracking = true, location = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, OutdoorLocationPermission.PRECISE),
+        progress = OutdoorRouteProgress(distanceToTraceM = 340.0, reason = OutdoorProgressReason.OFF_ROUTE))
+    private val onRoute = GuidanceLine("À gauche", "120 m", "2,9 km", "≈ 38 min d'après votre allure mesurée", null, null)
+    private val offRoute = GuidanceLine(null, null, null, null, "Arrivée non estimée hors du tracé.",
+        OffRouteLine("à 340 m du tracé", "au nord-est", "Revenir au départ : 0,4 km par le tracé, recommandé."))
+    private var returns = 0
+    private fun guided(inputs: () -> OutdoorInputs, guidance: () -> GuidanceLine?) = compose.setContent {
+        MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+            OutdoorOuting2027(OutdoorOuting.scene(inputs()), onStop = {}, onShowRoute = {}, guidance = guidance(), returnToStart = { returns++ }) { m ->
+                androidx.compose.foundation.layout.Box(m.testTag("demo-map"))
+            }
+        }
+    }
+
+    /** D3 : la manœuvre du moteur (géométrie et distance) en tête du panneau, l'arrivée avec sa source ; le restant n'est pas répété. */
+    @Test fun theGuidanceLineSaysTheNextManeuverAndTheEtaWithItsSource() {
+        guided({ reliable }) { onRoute }
+        compose.onNodeWithTag("outing-next").assertTextContains("À gauche", substring = true).assertTextContains("dans 120 m", substring = true)
+        compose.onNodeWithTag("outing-eta").assertTextEquals("≈ 38 min d'après votre allure mesurée")
+        compose.onNodeWithTag("outing-headline").assertTextEquals("Reste 2,9 km")
+        compose.onAllNodesWithText("2,9 km", substring = true).assertCountEquals(1)
+        compose.onAllNodesWithTag("outing-off-route").assertCountEquals(0)
+        val next = compose.onNodeWithTag("outing-next").fetchSemanticsNode().boundsInRoot
+        assertTrue("la manœuvre précède le restant", next.bottom <= compose.onNodeWithTag("outing-headline").fetchSemanticsNode().boundsInRoot.top + 0.5f)
+        val polite = compose.onNode(hasText("À gauche") and SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, androidx.compose.ui.semantics.LiveRegionMode.Polite), useUnmergedTree = true)
+        polite.assertExists()
+        compose.onNode(hasText("dans 120 m") and SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion), useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    /**
+     * D3 : hors du tracé, un bandeau de prudence (`tertiaryContainer`, jamais le rouge d'erreur), annoncé une fois ; la
+     * direction est à vol d'oiseau et aucun chemin n'est proposé ; « Revenir au départ » reprend la recommandation du
+     * moteur. Revenu sur le tracé, une phrase brève le dit puis s'efface.
+     */
+    @Test fun offRouteIsACautionThatSaysNoPathAndTheReturnIsSaid() {
+        var line by mutableStateOf<GuidanceLine?>(offRoute)
+        var inputs by mutableStateOf(offInputs)
+        guided({ inputs }) { line }
+        compose.onNodeWithTag("outing-off-route-title").assertTextEquals("Hors tracé")
+        assertEquals(androidx.compose.ui.semantics.LiveRegionMode.Assertive,
+            compose.onNodeWithTag("outing-off-route-title").fetchSemanticsNode().config[SemanticsProperties.LiveRegion])
+        compose.onNodeWithTag("outing-off-route-offset").assertTextEquals("à 340 m du tracé")
+        compose.onNodeWithTag("outing-off-route-direction").assertTextEquals("Le tracé est au nord-est.")
+        compose.onNodeWithText(OutdoorGuidance.NO_PATH_FR).assertExists()
+        compose.onAllNodesWithTag("outing-headline").assertCountEquals(0)
+        compose.onNodeWithTag("outing-eta").assertTextEquals("Arrivée non estimée hors du tracé.")
+        val tone = sportColors(false).tertiaryContainer
+        val px = compose.onNodeWithTag("outing-off-route").captureToImage().toPixelMap().let { it[6, it.height / 2] }
+        assertTrue("fond de prudence, pas d'erreur : $px", kotlin.math.abs(px.red - tone.red) < .03f && kotlin.math.abs(px.green - tone.green) < .03f && kotlin.math.abs(px.blue - tone.blue) < .03f)
+        compose.onNodeWithTag("outing-return").performScrollTo().performClick()
+        assertEquals(1, returns)
+        compose.mainClock.autoAdvance = false
+        line = onRoute; inputs = reliable
+        compose.waitForIdle() // Robolectric : l'écriture d'état n'est appliquée qu'à l'inactivité de la boucle principale
+        compose.mainClock.advanceTimeByFrame(); compose.mainClock.advanceTimeByFrame()
+        compose.onAllNodesWithTag("outing-off-route").assertCountEquals(0)
+        compose.onNodeWithTag("outing-back-on-route").assertTextEquals("De retour sur le tracé.")
+        compose.mainClock.advanceTimeBy(5_200)
+        compose.onAllNodesWithTag("outing-back-on-route").assertCountEquals(0)
+    }
+
+    /** Sans guidage branché, le panneau est celui d'avant : aucune ligne, aucun bandeau, aucune annonce de retour. */
+    @Test fun withoutGuidanceTheOutingIsUnchanged() {
+        guided({ reliable }) { null }
+        listOf("outing-next", "outing-eta", "outing-off-route", "outing-back-on-route").forEach { compose.onAllNodesWithTag(it).assertCountEquals(0) }
+        compose.onNodeWithTag("outing-headline").assertTextEquals("Reste 2,9 km")
+    }
+
     /**
      * Recette 0.46 (Outdoor) : la praticabilité se lit et se touche. Un passage, une montée, une ligne
      * « Avant de partir » mènent au même point du profil (donc de la carte) ; ce que l'application ne
@@ -177,5 +249,47 @@ class OutdoorRoute2027JourneyTest {
             progress = OutdoorRouteProgress(distanceToTraceM = 120.0, reason = OutdoorProgressReason.APPROXIMATE)))
         assertUnder("outdoor-live", "Position approximative")
         compose.onAllNodesWithText("Fait ", substring = true).assertCountEquals(0)
+    }
+
+    @Test fun aRecordedOutingSaysSoKeepsItsCommandsFixedAndAsksBeforeFinishing() {
+        val zone = java.time.ZoneId.of("Europe/Paris"); val now = java.time.Instant.parse("2026-10-19T08:00:00Z").toEpochMilli()
+        var phase by androidx.compose.runtime.mutableStateOf(OutdoorRecordingPhase2027.RECORDING)
+        val commands = mutableListOf<OutingCommand2027>()
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                val line = OutingRecording.line(OutingRecordingInput2027(phase, measuredM = 2400.0, elapsedMs = 18 * 60_000L, lastMeasureUtcMillis = now), now, zone)
+                OutdoorOuting2027(OutdoorOuting.scene(reliable), onStop = { stops++ }, onShowRoute = {}, recording = line,
+                    onCommand = { commands += it; if (it == OutingCommand2027.PAUSE) phase = OutdoorRecordingPhase2027.PAUSED }) { m ->
+                    androidx.compose.foundation.layout.Box(m.testTag("demo-map"))
+                }
+            }
+        }
+        compose.onNodeWithTag("outing-commands").assertIsDisplayed()
+        compose.onNodeWithTag("outing-command-PAUSE").assertHeightIsAtLeast(56.dp).performClick()
+        assertEquals(listOf(OutingCommand2027.PAUSE), commands)
+        compose.onNodeWithTag("outing-command-RESUME").assertExists()
+        compose.onNodeWithTag("outing-command-FINISH").performClick()
+        compose.onNodeWithText("Terminer la sortie ?").assertExists()
+        assertEquals("rien n'est terminé avant la confirmation", 1, commands.size)
+        compose.onNodeWithTag("outing-command-cancel").performClick()
+        compose.onNodeWithTag("outing-stop").performScrollTo().assertTextEquals("Ne plus suivre le tracé")
+        compose.onNodeWithTag("outing-stop-note").assertTextEquals("L'enregistrement continue.")
+        compose.onNodeWithTag("outing-not-recorded").assertDoesNotExist()
+    }
+
+    @Test fun anUnrecordedOutingSaysItAndOffersToRecord() {
+        var records = 0
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                OutdoorOuting2027(OutdoorOuting.scene(reliable), onStop = { stops++ }, onShowRoute = {}, onRecord = { records++ }) { m ->
+                    androidx.compose.foundation.layout.Box(m.testTag("demo-map"))
+                }
+            }
+        }
+        compose.onNodeWithTag("outing-not-recorded").performScrollTo().assertTextEquals(OUTING_NOT_RECORDED_FR)
+        compose.onNodeWithTag("outing-record").performScrollTo().performClick()
+        assertEquals(1, records)
+        compose.onNodeWithTag("outing-commands").assertDoesNotExist()
+        compose.onNodeWithTag("outing-stop").performScrollTo().assertTextEquals("Arrêter le suivi")
     }
 }

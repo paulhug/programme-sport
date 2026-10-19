@@ -31,6 +31,8 @@ data class LiveInputs(
     val probe: ProbeClock,
     /** Étape → raison pour laquelle une restriction active empêche de la valider. */
     val restrictions: Map<String, String> = emptyMap(),
+    /** Titre, noms d'étape et matériel : les mêmes que l'aperçu et le bilan (CV-SEANCE-8). */
+    val words: SessionWords = SessionWords(),
 )
 
 data class ProbeClock(val wall: Long, val mono: Long, val boot: String)
@@ -98,8 +100,8 @@ sealed interface Focus {
 
 /** Ce qui suit : même étape (série suivante) ou nouvelle étape, avec sa prescription complète. */
 data class NextUp(val step: RailStep, val ordinal: Int, val sameStep: Boolean) {
-    val textFr: String get() = if (sameStep) "Ensuite : série $ordinal sur ${step.sets} · ${step.prescription.perSetFr} · ${step.prescription.loadFr}"
-        else "Ensuite : ${step.nameFr} · ${step.prescription.doseFr} · ${step.prescription.loadFr}"
+    val textFr: String get() = if (sameStep) listOfNotNull("Ensuite : série $ordinal sur ${step.sets}", step.prescription.perSetFr, step.prescription.loadLineFr).joinToString(" · ")
+        else listOfNotNull("Ensuite : ${step.nameFr}", step.prescription.doseFr, step.prescription.loadLineFr).joinToString(" · ")
 }
 
 data class LiveActions(
@@ -122,8 +124,14 @@ data class LiveActions(
     val canReorder: Boolean = false,
 )
 
-/** Terminer dit exactement ce qui sera compté. */
-data class FinishChoice(val kind: ActionKind, val titleFr: String, val bodyFr: String, val actionFr: String)
+/** Terminer dit exactement ce qui sera compté (TRAINING-2027 §2.6, décision CV-SEANCE-6). */
+data class FinishChoice(val kind: ActionKind, val titleFr: String, val bodyFr: String, val actionFr: String) {
+    /**
+     * Le bouton qui ouvre la confirmation (repris de Work, `8225d4e9`). Un arrêt se dit toujours « Arrêter la séance »,
+     * même sans série : la séance reste dans l'historique comme « abandonnée », « Annuler » promettrait le contraire.
+     */
+    fun entryFr(): String = if (kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter la séance"
+}
 
 data class LastSet(val result: SetResult, val stepNameFr: String, val textFr: String)
 
@@ -138,6 +146,8 @@ data class LiveScene(
     val lastSet: LastSet?,
     val corrections: Int,
     val interruptions: Int,
+    /** « ≈ 48 min prévues » : la durée de l'aperçu (`PlanDurations`), recalculée seulement si la séance est adaptée. */
+    val plannedFr: String = "",
 )
 
 object LiveSessions {
@@ -155,7 +165,7 @@ object LiveSessions {
     fun scene(input: LiveInputs): LiveScene {
         val s = input.session
         val initialIds = (s.initialPlan ?: s.plan).steps.map { it.id }.toSet()
-        val rail = s.plan.steps.map { rail(it, s, input.exercises, initialIds) }
+        val rail = s.plan.steps.map { rail(it, s, input.exercises, initialIds, input.words) }
         val byId = rail.associateBy { it.id }
         val current = s.plan.steps.find { it.id == s.current }
         val closed = s.finished != null || s.stage == Stage.COMPLETE || s.stage == Stage.ABORTED
@@ -192,13 +202,18 @@ object LiveSessions {
         }
 
         val remaining = s.plan.steps.filter { it.id !in s.done + s.skipped }
-        val finish = if (remaining.isEmpty())
-            FinishChoice(ActionKind.FINISH, "Terminer la séance ?",
+        val finish = when {
+            remaining.isEmpty() -> FinishChoice(ActionKind.FINISH, "Terminer la séance ?",
                 "Toutes les étapes sont faites ou volontairement passées. ${s.actual.size} série${if (s.actual.size > 1) "s" else ""} enregistrée${if (s.actual.size > 1) "s" else ""}.",
                 "Terminer")
-        else FinishChoice(ActionKind.ABORT, "Arrêter la séance ici ?",
-            "${when (s.actual.size) { 0 -> "Aucune série validée : rien ne sera compté comme réalisé."; 1 -> "Seule la série validée sera comptée."; else -> "Seules les ${s.actual.size} séries validées seront comptées." }} ${remaining.size} étape${if (remaining.size > 1) "s" else ""} non faite${if (remaining.size > 1) "s" else ""} ne ${if (remaining.size > 1) "seront" else "sera"} pas déclarée${if (remaining.size > 1) "s" else ""} réalisée${if (remaining.size > 1) "s" else ""}.",
-            "Arrêter et enregistrer")
+            // Sans série, l'abandon reste une ligne de l'historique (ActivityOutcome) : on le dit, sans rien compter.
+            s.actual.isEmpty() -> FinishChoice(ActionKind.ABORT, "Arrêter sans aucune série ?",
+                "Rien ne sera compté comme réalisé : ni performance, ni fatigue. La séance restera dans l'historique comme « abandonnée » ; vous pourrez l'y supprimer.",
+                "Arrêter sans rien compter")
+            else -> FinishChoice(ActionKind.ABORT, "Arrêter la séance ici ?",
+                "${if (s.actual.size == 1) "Seule la série validée sera comptée." else "Seules les ${s.actual.size} séries validées seront comptées."} ${remaining.size} étape${if (remaining.size > 1) "s" else ""} non faite${if (remaining.size > 1) "s" else ""} ne ${if (remaining.size > 1) "seront" else "sera"} pas déclarée${if (remaining.size > 1) "s" else ""} réalisée${if (remaining.size > 1) "s" else ""}.",
+                if (s.actual.size == 1) "Arrêter et garder la série" else "Arrêter et garder les ${s.actual.size} séries")
+        }
 
         val actions = LiveActions(
             ready = can(ActionKind.READY), extend = can(ActionKind.EXTEND),
@@ -226,17 +241,18 @@ object LiveSessions {
             },
         )
         val last = s.actual.lastOrNull()?.takeIf { actions.undoLast }?.let { r ->
-            val name = byId[r.step]?.nameFr ?: r.exercise
-            LastSet(r, name, "Série ${r.ordinal} de $name : ${setText(r)}")
+            val name = byId[r.step]?.nameFr ?: input.exercises[r.exercise]?.fr ?: OnDemandWords.UNNAMED_STEP_FR
+            LastSet(r, name, "Série ${r.ordinal} de $name : ${setText(r, input.exercises[r.exercise]?.type)}")
         }
         val setsPlanned = s.plan.steps.filter { it.id !in s.retired }.sumOf { it.sets } +
             s.actual.count { it.step in s.retired }
         return LiveScene(
-            s.id, s.plan.name, rail, rail.indexOfFirst { it.status == StepStatus.CURRENT },
+            s.id, input.words.titleFr(s.plan), rail, rail.indexOfFirst { it.status == StepStatus.CURRENT },
             Progress(s.actual.size, setsPlanned, s.done.size, s.plan.steps.count { it.id !in s.retired }),
             focus, actions, last,
             s.corrections.count { !it.kind.startsWith("EDIT_PLAN") && it.kind != "UNDO_PLAN_EDIT" },
             s.interruptions.size,
+            "${PlanDurations.approxFr(s.plan)} prévues",
         )
     }
 
@@ -265,7 +281,7 @@ object LiveSessions {
         return NextUp(step, ordinal, sameStep = last?.step == id)
     }
 
-    private fun rail(step: Step, s: Session, exercises: Map<String, Exercise>, initial: Set<String>): RailStep {
+    private fun rail(step: Step, s: Session, exercises: Map<String, Exercise>, initial: Set<String>, words: SessionWords): RailStep {
         val e = exercises[step.exercise]
         val results = s.actual.filter { it.step == step.id }
         val corrected = s.corrections.mapNotNull { c -> c.target.takeIf { c.kind == ActionKind.EDIT_RESULT.name } }.toSet()
@@ -278,7 +294,7 @@ object LiveSessions {
             !s.done.containsAll(step.dependsOn) -> StepStatus.WAITING
             else -> StepStatus.UPCOMING
         }
-        val prepares = step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let { exercises[it.exercise]?.fr } }
+        val prepares = step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let { words.stepFr(it, s.plan.steps, exercises[it.exercise]) } }
         val statusFr = when (status) {
             StepStatus.DONE -> "Terminée"
             StepStatus.CURRENT -> if (results.isEmpty()) "En cours" else "En cours · ${results.size} sur ${step.sets}"
@@ -289,15 +305,16 @@ object LiveSessions {
             StepStatus.RETIRED -> if (results.isEmpty()) "Retirée pendant la séance" else "Remplacée · ${results.size} série${if (results.size > 1) "s" else ""} conservée${if (results.size > 1) "s" else ""}"
         }
         return RailStep(
-            step.id, step.exercise, e?.fr ?: step.exercise, step.block, blockFr(step.block), status,
-            results.size, step.sets, Prescriptions.of(step, e), step.instruction, step.purpose, prepares,
+            step.id, step.exercise, words.stepFr(step, s.plan.steps, e), step.block, blockFr(step.block), status,
+            results.size, step.sets, words.prescription(step, e), step.instruction, step.purpose, prepares,
             step.id !in initial, step.perSide, step.seconds != null, e?.type == "run",
-            results.map { SetLine(it.id, it.ordinal, setText(it), it.id in corrected) }, statusFr,
+            results.map { SetLine(it.id, it.ordinal, setText(it, e?.type), it.id in corrected) }, statusFr,
         )
     }
 
     /** « 8 × 60 kg au total, barre comprise · RIR 2 » : exactement ce qui a été déclaré. */
-    fun setText(r: SetResult): String {
+    /** Une série enregistrée, dite en entier ; [exerciseType] retire « poids du corps » là où il n'apprend rien (CL-11). */
+    fun setText(r: SetResult, exerciseType: String? = null): String {
         val side = if (r.perSide) " par côté" else ""
         val dose = listOfNotNull(
             r.reps?.let { "$it rép." },
@@ -309,6 +326,7 @@ object LiveSessions {
             r.rpe != null -> " · RPE ${number(r.rpe!!)}"
             else -> ""
         }
-        return "$dose · ${Prescriptions.loadFr(r.load).replaceFirstChar { it.lowercase() }}$effort"
+        val load = Prescriptions.loadLineFr(r.load, exerciseType)?.let { " · " + it.replaceFirstChar { c -> c.lowercase() } } ?: ""
+        return "$dose$load$effort"
     }
 }

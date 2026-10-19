@@ -1,0 +1,35 @@
+{
+  "id": "broad_jump",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 48,
+      "neck": -15,
+      "near": {"hip": 100, "knee": 80, "ankle": 28, "shoulder": -55, "elbow": 10},
+      "contacts": ["near_foot", "far_foot"]
+    },
+    {
+      "dynamic": true,
+      "trunk": 38,
+      "neck": -10,
+      "near": {"hip": 2, "knee": 4, "ankle": -40, "shoulder": 160, "elbow": 8},
+      "contacts": ["near_toes", "far_toes"],
+      "dx": 480
+    },
+    {
+      "trunk": 40,
+      "neck": -12,
+      "near": {"hip": 105, "knee": 90, "ankle": 25, "shoulder": 75, "elbow": 10},
+      "contacts": ["near_foot", "far_foot"],
+      "dx": 284
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {"hip": 3, "knee": 5, "ankle": 0, "shoulder": 0, "elbow": 10},
+      "contacts": ["near_foot", "far_foot"]
+    }
+  ],
+  "sequence": [0, 1, 2, 3],
+  "noteFr": "Départ : jambes et hanches fléchies, bras lancés en arrière ; Geste : poussée sur les avant-pieds, corps tendu vers l'avant, bras projetés devant et en haut ; réception plus loin sur les deux pieds, hanches et genoux fléchis ; puis stabilisation debout."
+}

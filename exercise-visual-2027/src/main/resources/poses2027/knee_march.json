@@ -1,0 +1,22 @@
+{
+  "id": "knee_march",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {"hip": 2, "knee": 3, "ankle": 0, "shoulder": 2, "elbow": 12},
+      "far": {"hip": 2, "knee": 3, "ankle": 0, "shoulder": 2, "elbow": 12},
+      "contacts": ["near_foot", "far_foot"]
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {"hip": 70, "knee": 80, "ankle": -5, "shoulder": -22, "elbow": 70},
+      "far": {"hip": 1, "knee": 3, "ankle": 0, "shoulder": 35, "elbow": 75},
+      "contacts": ["far_foot"]
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "noteFr": "Départ : debout, pieds sous le bassin, regard devant ; Geste : un genou monte à hauteur de hanche environ, dos droit, pied porteur à plat et bras opposés ; Retour : le pied se repose sous le bassin."
+}

@@ -1,0 +1,99 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "step-0 — Départ / Verrouillage (rig 0.0) : « Barre décrochée au-dessus des épaules, bras tendus »",
+   "ok": true,
+   "issues": [
+    "La correction fonctionne. AVANT, le bras proche gardait un pli visible au coude (dessin 7,6°). APRÈS, il est droit (2,4°), de la main à l'épaule. La barre reste à l'aplomb des épaules et au-dessus des crochets, ce qui illustre bien « bras presque tendus ».",
+    "Le bras lointain, avant masqué, apparaît maintenant comme une bande plus sombre d'environ 10 px à droite du bras proche, parallèle et de même longueur, avec son triceps rouge plus sombre. Il se lit comme un second bras derrière le premier, sans dédoublement confus. La main lointaine dépasse à peine en haut à droite du manchon, cohérente avec le disque lointain fantôme décalé dans le même sens.",
+    "Jambes : le genou lointain dépasse maintenant de quelques px en haut à droite du genou proche (lecture de profondeur correcte). Les deux pieds restent à plat au sol. Les orteils lointains sont environ 7 px plus haut, comme avant : c'est la convention de décalage, pas un pied qui flotte.",
+    "Micro-défaut nouveau, cosmétique : la racine de la cuisse lointaine dépasse du contour de la hanche proche en une petite lèvre à bord net (≈ 4–5 px de haut à 1280 px, vers x≈705, y≈485). Invisible à taille téléphone, n'enseigne rien."
+   ]
+  },
+  {
+   "phase": "step-1 — Descente / Poussée (rig 0.5) : « Vers le bas des pectoraux, coudes à 45–70° du buste »",
+   "ok": true,
+   "issues": [
+    "Bras proche inchangé (coude dessiné 71,2°). L'avant-bras lointain est maintenant visible comme une bande sombre derrière l'avant-bras proche. Il disparaît derrière le thorax à hauteur du coude, ce qui est juste, puisque le coude lointain est de l'autre côté du buste. Rien ne flotte, rien ne traverse le banc.",
+    "La trajectoire en diagonale (barre plus vers les pieds qu'au départ) reste lisible et n'a pas changé. Seul le bord de la jambe lointaine a bougé (décalage en bloc), sans effet sur la lecture."
+   ]
+  },
+  {
+   "phase": "step-2 — Contact (rig 1.0) : « Contact léger, avant-bras verticaux, pas de rebond »",
+   "ok": true,
+   "issues": [
+    "Visuellement identique à AVANT pour les bras : l'avant-bras proche est vertical sous la barre, le bras lointain est masqué derrière le bras proche et le buste. La barre touche la poitrine au bord bas des pectoraux, au-dessus des sécurités.",
+    "Le coude proche descend d'environ 27 px sous le dessus du banc, devant le coussin. C'est cohérent : coude écarté sur le côté du banc, environ 4 cm sous le plan du banc à cette échelle. Ce n'est pas une traversée du matériel.",
+    "Seul le bord de la jambe lointaine a changé ; les appuis au sol sont intacts."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "hips_off_bench (montré à 0.16, poussée tardive)",
+   "ok": true,
+   "issues": [
+    "La faute se lit bien : bassin rouge décollé d'environ 45 px du banc, haut du dos et tête restés au contact, pieds au sol, genou plus ouvert (73,5°).",
+    "Les bras tendus sont maintenant droits (2,3° au lieu de 7,2°) et le bras lointain apparaît en bande sombre derrière le bras proche : amélioration.",
+    "La cuisse rouge lointaine se sépare maintenant de la proche : deux lignes rouges parallèles sur le dessus des cuisses, décalées d'environ 10 px. C'est un peu plus chargé, mais lisible comme deux cuisses.",
+    "Défauts antérieurs, inchangés par L-CL-24 : le contour rouge du buste relevé passe sur le haut du bras proche. Le cercle rouge en pointillé du disque (barre non déplacée) coupe l'avant-bras. Le contour du bas de la cuisse proche traverse le tibia au genou. Rien de tout cela n'enseigne quoi que ce soit de faux."
+   ]
+  },
+  {
+   "fault": "bar_too_high (montré à 0.60)",
+   "ok": true,
+   "issues": [
+    "La barre rouge est décalée d'environ 32 px vers la tête à la même hauteur : « se dirige vers le cou » se lit bien.",
+    "L'avant-bras rouge lointain se détache maintenant du proche : son coude dépasse d'environ 5 px à droite et 10 px plus haut. On a trois contours de main superposés au manchon (deux mains rouges et la main juste). C'est chargé à 1280 px, mais une fois réduit cela se lit comme un bras rouge parti vers la tête. Pas de régression de sens."
+   ]
+  },
+  {
+   "fault": "bar_too_low (montré à 0.60)",
+   "ok": true,
+   "issues": [
+    "La barre rouge est décalée d'environ 38 px vers les pieds : la dérive vers le ventre se lit. Le bras rouge lointain (deuxième boîte « bras », décalée en haut à droite) est un peu plus chargé qu'avant, sans confusion.",
+    "Défaut antérieur, inchangé par L-CL-24, MINOR : à 0.60 l'avant-bras rouge est quasi vertical (≈ 1°), alors que l'avant-bras juste est incliné d'environ 18° (main vers la tête). La consigne « les avant-bras ne sont plus verticaux ; les poignets partent en arrière » n'est donc pas illustrée ; l'image en suggère presque l'inverse à cet instant. La barre n'est pas encore sur le ventre non plus. Ce n'est pas faux pour la technique juste, puisque la consigne « avant-bras verticaux » vaut en bas, mais l'image ne montre que la moitié de ce que dit le texte de l'erreur."
+   ]
+  },
+  {
+   "fault": "feet_unstable (montré à 0.60)",
+   "ok": true,
+   "issues": [
+    "La faute se lit : talons rouges levés, pieds sur la pointe, orteils rouges au sol (y≈887, sol ≈885), genoux remontés, hanches sur le banc.",
+    "Le tibia rouge lointain est maintenant un peu plus séparé du proche au genou, en cohérence avec le décalage en bloc. Rien d'autre n'a changé.",
+    "Défaut antérieur : le contour rouge de la cuisse proche traverse le tibia au genou, ce qui charge le dessin sans le rendre illisible."
+   ]
+  },
+  {
+   "fault": "head_lifted (montré à 0.60)",
+   "ok": true,
+   "issues": [
+    "Tête rouge relevée d'environ 70 px, menton vers la poitrine : « Tête qui se relève » se lit bien, même en petit.",
+    "Défaut antérieur, inchangé par L-CL-24, MINOR : le cou rouge est dessiné comme un entonnoir pincé (évasé vers les épaules, encoche côté menton, pointe en bas) au lieu d'un cou anatomique. Ça se lit, mais c'est laid et non anatomique.",
+    "Seuls changements par rapport à AVANT : avant-bras lointain visible et bord de jambe lointaine. Aucun effet sur la lecture de la faute."
+   ]
+  }
+ ],
+ "farLimbs": {
+  "ok": true,
+  "issues": [
+   "Le pli artificiel est supprimé. Les flexions dessinées sont désormais identiques entre membres proche et lointain dans toutes les vues (genou 88,4/88,4, coude 2,4/2,4 → 71,2/71,2 → 141,2/141,2), alors qu'AVANT on avait un écart de 7 à 10° au coude, par exemple 71,2/62,4 et 141,2/134,5.",
+   "Pour ce guide, le défaut visible AVANT était surtout le coude proche plié bras « tendus » (7,6°) ; il est corrigé. Bras et jambe lointains ont la même longueur et sont décalés en bloc en haut à droite, dans le même sens que le disque lointain fantôme : la convention est cohérente.",
+   "Le bras lointain disparaît derrière le thorax là où son coude passe de l'autre côté du buste. Rien ne flotte, rien ne traverse banc, barre ou disque au-delà de la convention déjà admise pour le bras proche (bras dessinés par-dessus le disque translucide).",
+   "Seul défaut nouveau : la petite lèvre de la racine de la cuisse lointaine au-dessus de la hanche proche (≈ 4–5 px à 1280). Elle est cosmétique et invisible en petit."
+  ]
+ },
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "3D quasi identique à AVANT ; seuls les bras tendus sont légèrement plus droits (coude 3D 6,7° → 2,1°). En vue de face : V des bras en haut, avant-bras verticaux de face en bas, pieds sous les genoux.",
+   "Vue trois-quarts : barre au contact en bas, avant-bras verticaux, pieds à plat au sol. Rien de nouveau à signaler. La tête est en partie cachée par le disque proche translucide, comme avant."
+  ]
+ },
+ "regressions": [
+  "Micro-lèvre de la racine de la cuisse lointaine au-dessus du contour de la hanche proche (≈ 4–5 px à 1280 px, bord net vers x≈705, y≈485), sur toutes les images de profil. Cosmétique, invisible à taille téléphone, n'enseigne rien.",
+  "Dans les fautes, les contours rouges du membre lointain se séparent maintenant de ceux du proche : doubles lignes sur les cuisses (hips_off_bench), deux boîtes « bras » rouges (bar_too_low), trois contours de main au manchon (bar_too_high). C'est un peu plus chargé, mais chaque faute reste lisible, y compris réduite."
+ ],
+ "summary": "Verdict : MINOR. La correction L-CL-24 a l'effet voulu sur le développé couché. Les bras « tendus » sont maintenant vraiment droits (coude dessiné 2,4°, au lieu de 7,6° côté proche AVANT). Les flexions proche et lointain sont identiques à chaque étape. Le bras lointain apparaît en bande plus sombre, parallèle et de même longueur derrière le bras proche, ce qui donne une vraie profondeur sans dédoublement confus. Le genou et la cuisse lointains sont décalés en bloc dans le même sens que le disque fantôme. Les mains restent sur la barre, les pieds à plat au sol, et aucun membre lointain ne traverse le matériel.\n\nPostures, trajectoire (barre en diagonale des épaules vers le bas des pectoraux), position de la barre par rapport aux sécurités et aux crochets, et 3D sont inchangées et restent justes. Les cinq fautes se lisent toujours, y compris à petite taille.\n\nRégressions vues : une micro-lèvre à la racine de la cuisse lointaine (≈ 4–5 px à 1280 px), et des contours rouges du membre lointain plus séparés, donc un peu plus chargés, dans les fautes. Aucune n'enseigne rien de faux.\n\nDéfauts antérieurs encore présents, non dus au lot :\n- head_lifted : cou rouge en entonnoir, non anatomique.\n- bar_too_low (montré à 0.60) : l'avant-bras fautif est quasi vertical alors que le juste est incliné d'environ 18°. La mention du texte « avant-bras plus verticaux / poignets en arrière » n'est pas illustrée.\n- Contours rouges qui se croisent au genou.\n\nRien ne justifie MISLEADING.\n\nRecadrages : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/zoom-r2-bench/ (en particulier hiproot-ba.png, shroot-ba.png, knee-ba.png, fault-bar_too_low-arms-after.png, head-after.png, small.png)."
+}

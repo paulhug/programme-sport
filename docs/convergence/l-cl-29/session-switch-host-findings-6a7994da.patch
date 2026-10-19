@@ -1,0 +1,223 @@
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt
+index df563b0a..39b7998b 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt
+@@ -196,6 +196,8 @@ private fun ProposalPane(p: SwitchProposal?, onStart: () -> Unit, onDetail: () -
+                 p.know?.takeIf { it.linesFr.isNotEmpty() || it.engineFr.isNotEmpty() }?.let { KnowBlock(it) }
+                 p.whyFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                 OutlinedButton(onDetail, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("switch-detail")) { Text(SessionSwitch.SEE_FULL_FR) }
++                p.startRefusedFr?.let { Text(it, Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("switch-start-error"),
++                    style = MaterialTheme.typography.bodyMedium) }
+                 Button(onStart, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("switch-start"), enabled = canStart) { Text(SessionSwitch.START_FR) }
+             }
+         }
+diff --git a/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt b/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt
+index 7561e2fe..0e2bf075 100644
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt
+@@ -40,6 +40,8 @@ internal fun SessionSwitchSheetContent(
+     var detail by remember { mutableStateOf(false) }
+     var starting by remember { mutableStateOf(false) }
+     var startedId by remember { mutableStateOf<String?>(null) }
++    // Un départ refusé ne remplace pas la proposition : elle reste lisible, non lançable, avec le refus dessous.
++    var startError by remember { mutableStateOf<String?>(null) }
+     val controller = remember { SessionChangeController() }
+     var capturedFacts by remember { mutableStateOf<OnDemandLocalFacts?>(null) }
+     var typed by remember { mutableStateOf<OnDemandTypedAdapter.OnDemandBridge?>(null) }
+@@ -54,12 +56,23 @@ internal fun SessionSwitchSheetContent(
+         val initial = initialState ?: return@LaunchedEffect
+         val kind = initial.kind ?: return@LaunchedEffect
+         val type = SessionSwitchBinding.flavors.firstOrNull { it.kind == kind && (initial.runKind == null || it.run == initial.runKind) && (initial.multisportKind == null || it.multi == initial.multisportKind) && (initial.focus == null || it.focus == initial.focus) }
+-        // Une demande de l'Assistant ne fournit jamais une confirmation piscine/vélo.
++        // Une demande de l'Assistant ne fournit jamais une confirmation piscine/vélo. Le matériel déjà dit est repris
++        // (sans matériel, matériel de la séance, « j'ai tout ») ; la salle équipée seule ne dit pas lequel : question posée.
++        val gear = kind in setOf(SessionKind.STRENGTH, SessionKind.CALISTHENICS, SessionKind.HYROX)
++        val equipment = when {
++            !gear -> null
++            initial.fullEquipment == false -> SwitchEquipmentChoice.NONE
++            initial.sessionEquipment.isNotEmpty() -> SwitchEquipmentChoice.ON_SITE
++            initial.fullEquipment == true -> SwitchEquipmentChoice.SAVED
++            else -> null
++        }
+         choice = SwitchChoice(sport = if (kind == SessionKind.CALISTHENICS) "strength" else kind.sport,
+-            practice = kind.name.takeIf { kind in setOf(SessionKind.STRENGTH, SessionKind.CALISTHENICS) }, type = type?.id, minutes = initial.minutes)
++            practice = kind.name.takeIf { kind in setOf(SessionKind.STRENGTH, SessionKind.CALISTHENICS) }, type = type?.id, minutes = initial.minutes,
++            equipment = equipment, onSite = if (equipment == SwitchEquipmentChoice.ON_SITE) initial.sessionEquipment else emptySet(),
++            onSiteDone = equipment == SwitchEquipmentChoice.ON_SITE)
+     }
+     LaunchedEffect(choice, context, facts, sports) {
+-        controller.invalidate(); typed = null; capturedFacts = null; detail = false
++        controller.invalidate(); typed = null; capturedFacts = null; detail = false; startError = null
+         val d = demand ?: return@LaunchedEffect
+         val available = sports ?: return@LaunchedEffect
+         if (SessionSwitch.step(available, choice) != SwitchStep.PROPOSAL) return@LaunchedEffect
+@@ -80,7 +93,7 @@ internal fun SessionSwitchSheetContent(
+     val view = controller.displayed?.takeIf { demand != null && it.matchesDemand(demand) && it.confirmationProof == proof && capturedFacts == facts }
+     val bridge = typed.takeIf { view != null }
+     val preview = if (view != null && bridge != null) SessionSwitchBinding.preview(pack, view, bridge, zone, now()) else null
+-    val canStart = !starting && startedId == null && demand != null && controller.canStart(demand) && view?.confirmationAllowed() == true && bridge?.confirmation?.missingBeforeStart?.isEmpty() == true
++    val canStart = !starting && startedId == null && startError == null && demand != null && controller.canStart(demand) && view?.confirmationAllowed() == true && bridge?.confirmation?.missingBeforeStart?.isEmpty() == true
+     fun start() {
+         val d = demand ?: return
+         val shown = view ?: return
+@@ -88,7 +101,7 @@ internal fun SessionSwitchSheetContent(
+         val accepted = SessionChange.accept(shown, now())
+         val session = SessionChange.sessionToStart(accepted) ?: return
+         starting = true; startedId = session.id
+-        onStart(session, accepted) { ok, message -> starting = false; if (ok) onClose() else { startedId = null; controller.reportStartRefusal(message ?: "Départ refusé. Rien n'est écrit.") } }
++        onStart(session, accepted) { ok, message -> starting = false; if (ok) onClose() else { startedId = null; startError = message?.take(220)?.ifBlank { null } ?: "Le départ est refusé. Rien n'est écrit." } }
+     }
+     fun action(a: RefusalAction2027) {
+         when (a.action) {
+@@ -102,8 +115,8 @@ internal fun SessionSwitchSheetContent(
+         else {
+             val proposal = when {
+                 controller.error != null -> SwitchProposal.None(controller.error!!)
+-                bridge != null && bridge.plan == null -> SwitchProposal.Refused(OnDemandTypedAdapter.sessionSwitchScene(bridge))
+-                preview != null -> SessionSwitch.ready(preview, choice.minutes)
++                bridge != null && bridge.plan == null -> SwitchProposal.Refused(SessionSwitch.withoutRepeatedDuration(OnDemandTypedAdapter.sessionSwitchScene(bridge), choice.minutes))
++                preview != null -> SessionSwitch.ready(preview, choice.minutes).copy(startRefusedFr = startError)
+                 else -> SwitchProposal.Preparing
+             }
+             val scene = SessionSwitch.scene(sports, choice, proposal, plannedFr, checked).copy(canStart = canStart)
+@@ -118,6 +131,6 @@ internal fun SessionSwitchSheetContent(
+         onRestToday?.let { change -> TextButton({ change(!resting); onClose() }) { Text(if (resting) "Revoir les propositions" else "Me reposer aujourd'hui") } }
+     }
+     if (detail && preview != null) Dialog({ detail = false }, DialogProperties(usePlatformDefaultWidth = false)) {
+-        Surface(Modifier.fillMaxSize()) { TrainingPreview2027(preview, !canStart, controller.error, ::start, { detail = false }, openExercise) }
++        Surface(Modifier.fillMaxSize()) { TrainingPreview2027(preview, !canStart, startError ?: controller.error, ::start, { detail = false }, openExercise) }
+     }
+ }
+diff --git a/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt b/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt
+new file mode 100644
+index 00000000..c386019a
+--- /dev/null
++++ b/app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt
+@@ -0,0 +1,68 @@
++package com.programmesport.adaptive
++
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import com.programmesport.*
++import com.programmesport.experience.training.OnDemandAction2027
++import org.junit.Assert.*
++import org.junit.Rule
++import org.junit.Test
++import org.junit.runner.RunWith
++import org.robolectric.RobolectricTestRunner
++import org.robolectric.annotation.Config
++
++/** L-CL-29 — trois constats sur l'hôte réel, vrai `ContentPack` et vrais moteurs. */
++@RunWith(RobolectricTestRunner::class)
++@Config(sdk = [34], application = TestSportApplication::class, qualifiers = "w360dp-h740dp")
++class SessionSwitchHostFindingsTest {
++    @get:Rule val compose = createComposeRule()
++    private val pack = ContentPack.load()
++    private val facts = OnDemandLocalFacts(storedEquipment = pack.equipment.map { it.copy(confirmed = true) })
++    private fun awaitTag(tag: String) = compose.awaitOrDump(tag, 45_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
++
++    @Test fun aRefusedStartKeepsTheProposalReadableAndNotStartable() {
++        var calls = 0
++        compose.setContent { MaterialTheme { SessionSwitchSheetContent(pack, facts, false, {}, { _, _, done -> calls++; done(false, "Une séance est déjà en cours. Rien n'est écrit.") }) } }
++        awaitTag("switch-tile-walk")
++        compose.onNodeWithTag("switch-tile-walk").performScrollTo().performClick()
++        compose.onNodeWithTag("switch-tile-WALK:ENDURANCE").performScrollTo().performClick()
++        compose.onNodeWithTag("switch-tile-45").performScrollTo().performClick()
++        awaitTag("switch-start")
++        compose.onNodeWithTag("switch-start").performScrollTo().performClick()
++        awaitTag("switch-start-error")
++        assertEquals(1, calls)
++        compose.onNodeWithTag("switch-proposal").assertExists()
++        compose.onNodeWithTag("switch-proposal-title").assertExists()
++        compose.onNodeWithTag("switch-start-error").assertTextEquals("Une séance est déjà en cours. Rien n'est écrit.")
++        compose.onNodeWithTag("switch-start").assertIsNotEnabled()
++        assertTrue(compose.onAllNodesWithTag("switch-none").fetchSemanticsNodes().isEmpty())
++    }
++
++    @Test fun theAssistantsWithoutEquipmentAnswerIsNotAskedAgain() {
++        val initial = OnDemandConversationState(kind = SessionKind.STRENGTH, minutes = 45, fullEquipment = false, startedAt = 0)
++        compose.setContent { MaterialTheme { SessionSwitchSheetContent(pack, facts, false, {}, { _, _, _ -> }, initialState = initial) } }
++        compose.awaitOrDump("switch-proposal|switch-refusal", 45_000) {
++            compose.onAllNodesWithTag("switch-proposal").fetchSemanticsNodes().isNotEmpty() || compose.onAllNodesWithTag("switch-refusal").fetchSemanticsNodes().isNotEmpty()
++        }
++        assertTrue("la question du matériel n'est pas reposée", compose.onAllNodesWithTag("switch-tile-saved").fetchSemanticsNodes().isEmpty())
++    }
++
++    @Test fun aDurationTheEngineAlreadyRefusedIsNeverOfferedAgain() {
++        val initial = OnDemandConversationState(kind = SessionKind.MOBILITY, minutes = 15, startedAt = 0)
++        compose.setContent { MaterialTheme { SessionSwitchSheetContent(pack, facts, false, {}, { _, _, _ -> }, initialState = initial) } }
++        val tag = "switch-refusal-action-${OnDemandAction2027.SEE_WITH_MINUTES.name}"
++        compose.awaitOrDump("switch-proposal|switch-refusal", 45_000) {
++            compose.onAllNodesWithTag("switch-proposal").fetchSemanticsNodes().isNotEmpty() || compose.onAllNodesWithTag("switch-refusal").fetchSemanticsNodes().isNotEmpty()
++        }
++        // Sur le moteur actuel (CW-ENGINES-003), 15 min est refusé avec « 16 min », puis 16 min aussi : un seul saut, jamais une boucle.
++        var hops = 0
++        while (compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() && hops < 5) {
++            compose.onNodeWithTag(tag).performScrollTo().performClick(); hops++
++            compose.awaitOrDump("switch-proposal|switch-refusal", 45_000) {
++                compose.onAllNodesWithTag("switch-proposal").fetchSemanticsNodes().isNotEmpty() || compose.onAllNodesWithTag("switch-refusal").fetchSemanticsNodes().isNotEmpty()
++            }
++        }
++        assertTrue("au plus un saut par minute demandée : $hops", hops <= 2)
++    }
++}
+diff --git a/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt b/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt
+index a2bec576..cdcfb10e 100644
+--- a/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt
++++ b/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt
+@@ -119,6 +119,8 @@ sealed interface SwitchProposal {
+         val gapFr: String? = null,
+         /** « À savoir » (`OnDemandWords.lines`) ; null ou vide : pas de bloc. */
+         val know: OnDemandLines2027? = null,
++        /** Le départ a été refusé (revalidation, séance déjà ouverte) : dit au-dessus de « Commencer », inactif. Rien n'est écrit. */
++        val startRefusedFr: String? = null,
+     ) : SwitchProposal
+ 
+     /** Aucune séance ne tient dans ces choix ; la raison vient du moteur (forme d'avant CV-SEANCE-3, gardée). */
+@@ -209,6 +211,15 @@ object SessionSwitch {
+             know = preview.know,
+         )
+ 
++    /**
++     * L-CL-29 : un refus ne repropose jamais la durée déjà refusée. Le moteur peut redire la même borne (« au moins
++     * 16 min » refusé à 16 min, mobilité, CW-ENGINES-003) : sans cette garde, « Voir la séance en 16 min » boucle.
++     * [askedMinutes] : la durée de la demande refusée.
++     */
++    fun withoutRepeatedDuration(r: RefusalScene2027, askedMinutes: Int?): RefusalScene2027 =
++        r.copy(actions = r.actions.filter { a -> a.action != OnDemandAction2027.SEE_WITH_MINUTES ||
++            (a.minutes != null && (askedMinutes == null || a.minutes > askedMinutes)) })
++
+     /** « 45 min », « 1 h », « 1 h 15 ». */
+     fun minutesFr(m: Int): String = when {
+         m < 60 -> "$m min"
+diff --git a/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchRepeatedDurationTest.kt b/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchRepeatedDurationTest.kt
+new file mode 100644
+index 00000000..d71c8ceb
+--- /dev/null
++++ b/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchRepeatedDurationTest.kt
+@@ -0,0 +1,24 @@
++package com.programmesport.experience.training
++
++import org.junit.Assert.assertEquals
++import org.junit.Test
++
++/** L-CL-29 — une durée déjà refusée n'est jamais reproposée (CW-ENGINES-003 : « 16 min » annoncé pour 15, refusé à 16). */
++class SessionSwitchRepeatedDurationTest {
++    private fun scene(vararg minutes: Int?) = RefusalScene2027("Pas de séance en 15 min", emptyList(),
++        minutes.map { RefusalAction2027(OnDemandAction2027.SEE_WITH_MINUTES, "Voir la séance en $it min", it) } +
++            RefusalAction2027(OnDemandAction2027.SEE_EASY_RUN, "Voir une course facile"), emptyList(), emptyList(), false)
++
++    @Test fun aLongerDurationIsOfferedOnceThenTheSameOneIsDropped() {
++        val first = SessionSwitch.withoutRepeatedDuration(scene(16), 15)
++        assertEquals(listOf(16, null), first.actions.map { it.minutes })
++        val second = SessionSwitch.withoutRepeatedDuration(scene(16), 16)
++        assertEquals(listOf(OnDemandAction2027.SEE_EASY_RUN), second.actions.map { it.action })
++    }
++
++    @Test fun aShorterOrUnknownDurationIsNeverOfferedAndOtherActionsStay() {
++        val r = SessionSwitch.withoutRepeatedDuration(scene(10, null, 30), 20)
++        assertEquals(listOf(30, null), r.actions.map { it.minutes })
++        assertEquals(listOf(16), SessionSwitch.withoutRepeatedDuration(scene(16), null).actions.mapNotNull { it.minutes })
++    }
++}

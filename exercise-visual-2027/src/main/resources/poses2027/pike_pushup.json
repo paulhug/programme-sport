@@ -1,0 +1,50 @@
+{
+ "id": "pike_pushup",
+ "setting": "floor",
+ "frames": [
+  {
+   "trunk": 138.5,
+   "neck": 0,
+   "near": {
+    "hip": 125,
+    "knee": 10,
+    "ankle": 0,
+    "shoulder": 160,
+    "elbow": 0
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "near_toes",
+    "far_toes"
+   ],
+   "flatHands": true,
+   "solveTrunk": true
+  },
+  {
+   "trunk": 142,
+   "neck": 0,
+   "near": {
+    "hip": 108,
+    "knee": 10,
+    "ankle": 20.5,
+    "shoulder": 101,
+    "elbow": 98.8
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "near_toes",
+    "far_toes"
+   ],
+   "flatHands": true,
+   "solveTrunk": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "noteFr": "Départ : hanches levées en V renversé, mains au sol, bras tendus, tête entre les bras, genoux souples ; Geste : coudes fléchis vers l'arrière, le sommet de la tête descend vers le sol devant les mains ; Retour : bras tendus."
+}

@@ -1,0 +1,48 @@
+{
+ "exercises": [
+  {
+   "id": "farmer",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Étape 0 : debout, buste vertical, bras allongés, haltère en prise neutre le long de la cuisse, pied à plat. Un seul haltère se voit, ce qui est normal de profil. Étape 1, mesurée sur le zoom farmer1_legs.png : talon avant qui se pose, pointe des orteils levée, jambe arrière lointaine plus sombre, buste droit, charge immobile. L'écart d'environ 105 px entre les talons (≈0,26 de la taille) se lit bien comme un petit pas. Deux réserves mineures, déjà relevées. (1) L'appui ne colle pas avec le fantôme. Le pied arrière touche le sol par la pointe vers x≈258, derrière le talon du fantôme (x≈283) : il paraît avoir reculé d'environ 85 px, pendant que le pied avant n'avance que d'environ 50 px. La foulée est donc centrée sous le bassin, au lieu de partir de la place du départ. Comme le fantôme est derrière, la marche se lit tout de même vers l'avant ; rien n'enseigne de marcher à reculons. (2) Le pied arrière est un bloc rigide posé sur sa pointe à environ 55°, sans flexion des orteils : c'est une stylisation, qui se lit comme un pied qui déroule. Étape 2 identique au départ : l'arrêt debout convient. Contrôles : « petits pas » est tenu tout juste (224,7 pour un maximum de 230) ; « épaules naturelles » mesure l'aplomb des haltères, pas l'élévation des épaules."
+  },
+  {
+   "id": "db_press",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Zoom press0_top.png : au départ, le bras est fléchi vers l'avant d'environ 36-38°, le coude environ 60 px sous l'épaule, l'avant-bras vertical, le poignet empilé au-dessus du coude. L'haltère est en prise neutre, à hauteur d'épaule, sa tête arrière contre l'avant du deltoïde, sous le menton. Cela reste une position de départ de développé en prise neutre. Elle ressemble un peu au haut d'un curl marteau, mais le geste et le fantôme lèvent l'ambiguïté. Zoom press1_top.png : au geste, le bras est verrouillé à la verticale, dans l'axe de l'oreille. Le bras proche est dessiné devant la tête, ce qui est la bonne profondeur, et le visage reste lisible. L'haltère est au-dessus du crâne et à l'aplomb de l'épaule, le buste est vertical et les genoux tendus. Retour identique au départ. Réserves mineures : le second haltère n'est jamais visible ; la longueur épaule-poing paraît environ 10 % plus courte au geste qu'au départ, ce qui ne se voit pas à taille d'app. Le contrôle « près de chaque épaule » ne borne pas l'écart horizontal."
+  },
+  {
+   "id": "db_lunge",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Mesures faites sur step-1.png (zoom lunge1_legs.png). Le pied avant reste exactement à la place du pied du fantôme ; le genou avant est à environ 90°, au-dessus de la cheville, et le bassin (x≈300) est au milieu des appuis (cheville avant x≈400, pointe arrière x≈184). Le bas du genou arrière est à y≈436 pour un sol à y≈452, soit environ 16 px : près du sol, sans le poser. Le buste est presque vertical et l'haltère proche pend sous l'épaule, à côté de la cuisse avant, dessiné devant elle, ce qui est plausible. Réserve mineure principale, sur le zoom lunge1_rearfoot.png : le pied arrière est un bloc rigide presque vertical, d'environ 57 px de long, posé sur sa seule pointe (x≈184, y≈452). La cheville est environ 52-57 px au-dessus du sol (≈22-24 cm à l'échelle), sans orteils fléchis : c'est un « pied de danseuse » plutôt qu'un appui sur l'avant-pied. Il se lit pourtant comme « talon levé, sur les orteils », et le mannequin n'a pas d'orteils articulés. Ce n'est pas un appui faux au point d'induire un geste dangereux ; je le garde en défaut mineur. La largeur du bassin entre les appuis et le second haltère ne se voient pas de profil. Contrôles : « genou arrière près du sol » est tenu tout juste (67,8 pour un maximum de 70) ; « sans pencher le bassin » mesure le buste, pas le bassin."
+  },
+  {
+   "id": "front_raise",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Au départ, l'haltère hexagonal est vu par le bout, ce qui correspond bien à la prise en pronation. Il mesure environ 25 px, soit ≈11 cm : petite charge plausible. Il est en haut des cuisses, environ 25-30 px devant elles, coude souple. Au geste, le bras est à l'horizontale, la main à hauteur d'épaule, le coude légèrement fléchi, le buste vertical et immobile ; la longueur du bras est constante et le fantôme du départ lisible. Réserve mineure supplémentaire, vue sur les zooms fr0_hand.png et fr1_hand.png : le poing est dessiné par-dessus la face de l'hexagone. Or le disque proche devrait masquer la main, qui tient la poignée entre les deux disques. La lecture est iconique : on comprend un haltère tenu en pronation, et aucune prise fausse n'est enseignée. Un seul bras est visible."
+  },
+  {
+   "id": "overhead_lunge",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Zoom ohl1_top.png : le bras proche est verrouillé à la verticale, dans l'axe de l'oreille, dessiné devant la tête. L'haltère, en prise neutre, est à l'aplomb de l'épaule au départ comme au geste, et le tronc est vertical (1°). Zoom ohl1_legs.png : le corps descend réellement, la tête et l'haltère d'environ 70-85 px. Le pied avant reste à la place du fantôme, le genou avant est à environ 90° au-dessus de la cheville, le genou arrière environ 16 px au-dessus du sol, le bassin entre les appuis. Réserves mineures : pied arrière en bloc rigide presque vertical posé sur sa pointe (même stylisation que pour db_lunge) ; bras libre entièrement caché. La cuisse arrière paraît un peu plus courte que la cuisse avant (environ 100 px contre 110), un effet de décalage de profondeur qu'on ne voit pas à taille d'app. Les consignes frontales (genou orienté comme le pied, largeur entre les appuis) ne peuvent pas se voir de profil."
+  },
+  {
+   "id": "single_rdl",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étape 1 (Geste) et vignette, au niveau de l'haltère : le poing du bras lointain, sans charge, tombe sur la poignée de l'haltère tenu par la main proche. Mesure à 640 px (step-1.png, zoom srdl1_arms.png, carte des pixels lignes y≈330-366) : disque arrière x≈391-404, poing proche x≈413-426, second poing x≈426-434, collé au disque avant x≈433-447. Deux avant-bras parallèles descendent sur la même poignée (x≈413-424 et 426-436 à y≈330). On lit deux mains sur un même haltère. La vignette (zoom srdl_thumb_arms.png) montre de façon encore plus nette les deux poings entre les deux disques. L'image enseigne une prise à deux mains, contraire à « haltère dans la main opposée » (étape 0 et mise en place). Le bras lointain n'est guère plus sombre que le proche, donc la profondeur ne lève pas l'ambiguïté. Ce défaut est absent du verdict de R1. Correction : écarter le bras libre (main sur la hanche, ou bras décalé nettement devant ou derrière) pour que son poing ne recouvre plus la poignée."
+   ],
+   "notes": "Les corrections de 047 tiennent. Au départ, le genou libre plie dans le bon sens et le pied libre est juste décollé derrière. Au geste, le buste est à environ 71°, la jambe libre tendue dans son prolongement, la nuque dans l'axe. Défaut secondaire, confirmé par mes propres mesures sur step-1.png. Le pied porteur s'étend de x≈360 à 420 au sol, et le tibia porteur est incliné vers l'arrière d'environ 10° (genou x≈362, y≈360 ; cheville x≈374, y≈425). Le bassin est environ 45 px derrière le talon. Une estimation segmentaire place le centre de masse vers x≈359-364, donc sur le talon et non au-dessus du milieu du pied (x≈390) : la jambe porteuse paraît « assise en arrière », en limite d'équilibre. Ce défaut est à reprendre avec la correction du bras, mais il ne suffirait pas seul à rendre l'image trompeuse. L'haltère est à l'aplomb des orteils, et le contrôle « proche de la base » passe tout juste (59,96 pour 60). Le contrôle « ne pas creuser le dos en haut » mesure la nuque et non la cambrure en fin de remontée. Aucun contrôle ne vérifie que la main libre reste à l'écart de l'haltère."
+  }
+ ]
+}

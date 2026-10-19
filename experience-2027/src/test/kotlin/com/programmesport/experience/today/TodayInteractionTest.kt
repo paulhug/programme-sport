@@ -68,6 +68,18 @@ class TodayInteractionTest {
         assertEquals(emptyList<TodayEffect>(), run(TodayEvent.SettlePage(1), TodayEvent.LongPressHero).second.drop(2)) // pas de menu sur un jour passé
     }
 
+    /**
+     * « Réglages d'aujourd'hui » s'ouvre aussi par un bouton visible, pas seulement par un appui long caché.
+     * « Changer ma séance » n'ouvre plus cette feuille : c'est la séance à la demande, ouverte par l'hôte (CV-SEANCE-10).
+     */
+    @Test
+    fun theDaySettingsOpenWithoutAGesture() {
+        val (ui, fx) = run(TodayEvent.OpenQuickActions)
+        assertTrue(ui.quickActions)
+        assertTrue(fx.isEmpty())
+        assertFalse(run(TodayEvent.SettlePage(1), TodayEvent.OpenQuickActions).first.quickActions)
+    }
+
     @Test
     fun scrubbingTicksOnlyWhenTheItemUnderTheFingerChanges() {
         val (ui, fx) = run(TodayEvent.ScrubRhythm(13), TodayEvent.ScrubRhythm(13), TodayEvent.ScrubRhythm(12), TodayEvent.ScrubRhythm(null))

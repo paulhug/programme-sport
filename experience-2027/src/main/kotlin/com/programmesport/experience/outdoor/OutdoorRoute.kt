@@ -1,7 +1,6 @@
 package com.programmesport.experience.outdoor
 
 import com.programmesport.GeoPoint
-import com.programmesport.HumanDuration
 import com.programmesport.OutdoorLocationPermission
 import com.programmesport.OutdoorLocationState
 import com.programmesport.OutdoorLocationStatus
@@ -23,11 +22,13 @@ import kotlin.math.roundToInt
 /**
  * Outdoor 2027 (contrat OUTDOOR-2027) : le parcours comme objet lisible et manipulable.
  *
- * Vérité : une distance est celle de la géométrie source ; un dénivelé n'est donné que sur le relief
- * réellement reçu, et dit sa couverture ; un tronçon non calculé reste un trou (aucun raccord
+ * Vérité : une distance est celle de la géométrie source, « ≈ » quand une portion est tracée en ligne
+ * droite ; un dénivelé n'est donné que sur le relief réellement reçu, et dit sa couverture ; une durée
+ * dit sa nature et sa cause ([RouteFigures]) ; un tronçon non calculé reste un trou (aucun raccord
  * inventé) ; un itinéraire modifié depuis son calcul est dit périmé ; un paquet hors ligne périmé ne
- * couvre plus le parcours ; la progression n'est donnée que si la position le permet, sinon la raison.
- * Aucun relief interpolé entre tronçons, aucune altitude GPS synthétisée.
+ * couvre plus le parcours ; la position sur le tracé n'est donnée que si la position le permet, sinon la
+ * raison, et elle n'est jamais une distance faite. Aucun relief interpolé entre tronçons, aucune altitude
+ * GPS synthétisée.
  */
 enum class OfflineCoverage { NONE, CURRENT, OUTDATED, DOWNLOADING, FAILED }
 
@@ -43,6 +44,8 @@ data class OutdoorInputs(
     val tracking: Boolean = false,
     val progress: OutdoorRouteProgress? = null,
     val zone: ZoneId = ZoneId.systemDefault(),
+    /** Lecture G49 du parcours affiché ([PlanReading2027], adaptateur dans sa KDoc) ; null : aucune durée n'est dite justifiée. */
+    val planReading: PlanReading2027? = null,
 )
 
 enum class StatusTone { INFO, WARNING, DONE }
@@ -80,6 +83,8 @@ data class OutdoorRouteScene(
     val live: LiveLine?,
     val sourceFr: String?,
     val cautionFr: String,
+    /** Les notes du parcours à montrer ; celles de la durée passent au diagnostic ([OutdoorScenes.notesFr]). */
+    val notesFr: List<String> = emptyList(),
 )
 
 object OutdoorScenes {
@@ -102,23 +107,33 @@ object OutdoorScenes {
         val legs = i.legs.map { leg(it) }
         if (r == null) return OutdoorRouteScene("Choisissez votre horizon.", "Une boucle près de vous, une traversée ou un trek par étapes.",
             emptyList(), statuses, legs, null, live(i), null, CAUTION)
+        val reading = i.planReading
         val facts = buildList {
-            add(RouteFact("Distance", km(r.distanceM), r.requestedDistanceM?.takeIf { abs(it - r.distanceM) > it * 0.05 }?.let { "demandée : ${km(it)}" }))
-            add(ascentFact(r, profile))
-            add(RouteFact("Durée", r.durationEstimateSeconds?.let { HumanDuration.seconds(it.toLong()) } ?: "non estimée",
-                if (r.durationEstimateSeconds != null) "estimée d’après l’allure" else "allure non renseignée"))
+            // CV-OUTDOOR-6 : chaque valeur dit sa nature ; les mots du moteur (G49) restent au diagnostic.
+            val distance = RouteFigures.planDistanceFr(r, reading)
+            val requested = r.requestedDistanceM?.takeIf { abs(it - r.distanceM) > it * 0.05 }?.let { "demandée : ${km(it)}" }
+            add(RouteFact("Distance", distance.valueFr, listOfNotNull(distance.noteFr, requested).joinToString(" · ").ifEmpty { null }))
+            add(ascentFact(r, profile, reading))
+            val d = RouteFigures.planDuration(r, reading)
+            val duration = RouteFigures.durationFr(d.kind, d.seconds, d.cause, d.basisFr)
+            add(RouteFact("Durée", duration.valueFr, duration.noteFr ?: d.engineFr?.let(RouteFigures::engineSaysFr)))
             r.trailShare?.let { add(RouteFact("Chemins", "${(it * 100).roundToInt()} %", "part connue de la source")) }
             r.repeatedDistanceM?.takeIf { it > 0 }?.let { add(RouteFact("Parcouru deux fois", km(it), "aller et retour sur le même tracé")) }
         }
         return OutdoorRouteScene(r.name, "${travelFr(r.travel)} · ${shapeFr(r.shape, r.closed)}", facts, statuses, legs, profile, live(i),
-            "${r.source}${r.sourceVersion?.let { " $it" } ?: ""} · calcul du ${DATE.format(Instant.ofEpochMilli(r.computedAt).atZone(i.zone))}", CAUTION)
+            "${r.source}${r.sourceVersion?.let { " $it" } ?: ""} · calcul du ${DATE.format(Instant.ofEpochMilli(r.computedAt).atZone(i.zone))}", CAUTION,
+            notesFr(r))
     }
+
+    /** Les notes du parcours à montrer : « Durée indicative… » et « Repère… » passent au diagnostic (CV-OUTDOOR-6). */
+    fun notesFr(r: RunningRoute): List<String> = r.notes.filterNot(RouteFigures::isDurationNote)
 
     const val CAUTION = "Vérifiez accès, traversées et conditions sur place : un tracé calculé ne garantit ni un passage libre ni un terrain praticable aujourd’hui."
 
-    private fun ascentFact(r: RunningRoute, p: RouteProfileScene?): RouteFact {
+    /** Dénivelé : avec profil, celui du relief reçu ; la valeur de G49 ne sert que sans profil (CV-OUTDOOR-6). */
+    private fun ascentFact(r: RunningRoute, p: RouteProfileScene?, reading: PlanReading2027?): RouteFact {
         if (p == null || p.runs.isEmpty())
-            return r.ascentM?.let { RouteFact("Dénivelé +", "${it.roundToInt()} m", "estimé par la source, sans profil détaillé") }
+            return (reading?.ascent?.value ?: r.ascentM)?.let { RouteFact("Dénivelé +", "${it.roundToInt()} m", "estimé par la source, sans profil détaillé") }
                 ?: RouteFact("Dénivelé +", "inconnu", "relief non reçu")
         val gain = p.runs.sumOf { run -> RouteMath.ascent(run.samples.map { it.point }) ?: 0.0 }.roundToInt()
         return if (p.coverageFraction >= 0.98) RouteFact("Dénivelé +", "$gain m", "sur le relief reçu")
@@ -150,7 +165,7 @@ object OutdoorScenes {
         }
     }
 
-    /** La ligne de suivi : une progression seulement si elle est fiable, sinon pourquoi. */
+    /** La ligne de suivi : une position sur le tracé seulement si elle est fiable, sinon pourquoi. */
     fun live(i: OutdoorInputs): LiveLine? {
         if (!i.tracking) return null
         when (i.location.status) {
@@ -161,8 +176,7 @@ object OutdoorScenes {
         }
         val p = i.progress ?: return LiveLine("En attente d’une position…", null, false)
         return when (p.reason) {
-            OutdoorProgressReason.RELIABLE -> LiveLine(
-                "Fait ${km(p.progressM ?: 0.0)} · reste ${km(p.remainingM ?: 0.0)}",
+            OutdoorProgressReason.RELIABLE -> LiveLine(positionFr(p),
                 p.nextWaypoint?.let { w -> "Prochaine étape : ${w.label}" + (p.distanceToNextWaypointM?.let { " à ${km(it)}" } ?: "") }, true)
             OutdoorProgressReason.NO_ROUTE -> LiveLine("Aucun tracé à suivre.", null, false)
             OutdoorProgressReason.NO_FIX -> LiveLine("En attente d’une position…", null, false)
@@ -175,6 +189,19 @@ object OutdoorScenes {
                 "Aucun recalcul automatique.", false)
             OutdoorProgressReason.AMBIGUOUS -> LiveLine("Plusieurs passages du tracé ici : progression suspendue jusqu’à lever le doute.", null, false)
         }
+    }
+
+    /** Le moteur ne donne pas de reste quand le tracé est interrompu plus loin (`OutdoorProgress`, rupture de géométrie). */
+    const val REMAINING_UNKNOWN_FR = "reste inconnu (tracé interrompu plus loin)"
+
+    /**
+     * Où l'on est sur le tracé (CV-OUTDOOR-4 ; correction Work WC-OUTDOOR-POSITION-001 adoptée) : « Au km 2,1 du tracé ·
+     * reste 4,3 km ». Une position projetée sur le tracé n'est pas une distance faite (« Fait » est réservé à une
+     * distance mesurée par un enregistrement) ; un reste inconnu n'est jamais zéro.
+     */
+    fun positionFr(p: OutdoorRouteProgress): String {
+        val at = p.progressM?.let { "Au ${OutdoorRelief.at(it)} du tracé" } ?: "Sur le tracé"
+        return "$at · " + (p.remainingM?.let { "reste ${km(it)}" } ?: REMAINING_UNKNOWN_FR)
     }
 
     /**

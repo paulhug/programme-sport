@@ -1,0 +1,90 @@
+{
+ "family": "barre_tirages",
+ "exercises": [
+  {
+   "id": "bar_rdl",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Les 12 contrôles correspondent bien à leurs consignes : barre au contact du devant des cuisses au départ, genoux souples (16°), buste vertical en haut, bras tendus, hanches loin derrière les talons, tibias verticaux, barre au-dessus du milieu du pied et contre les jambes en bas, buste qui reste au-dessus de l'horizontale. Une réserve : « ne pas creuser le dos » est mesuré par l'inclinaison globale du buste et non par la cambrure lombaire. Le libellé le dit clairement (« sans se pencher en arrière ») et c'est la seule mesure possible avec un tronc rigide.",
+   "summary": "Étape 0 : debout, genoux légèrement fléchis, buste vertical sans cambrure, bras tendus, la barre posée contre le haut des cuisses et à l'aplomb du milieu du pied (talon vers x≈272, pointe vers x≈332, barre vers x≈300). Étape 1 : le bassin recule nettement derrière les talons, les tibias restent verticaux, le genou est souple (environ 34°) sans tomber en squat. Le dos reste plat de la hanche aux épaules, sans arrondi thoracique, et la tête est dans l'axe. La barre longe le haut du tibia juste sous la rotule et reste au-dessus du milieu du pied. Les épaules sont un peu en avant de la barre et les bras tendus, légèrement inclinés vers les jambes : grands dorsaux engagés, sans tirage des bras. Étape 2 : le retour debout est identique au départ, avec le fantôme de la position basse et de sa barre ; il montre bien le chemin inverse. Le fantôme du départ sur l'étape 1 est un aplat pâle et lisible. Le disque proche est translucide, si bien qu'on voit le genou et le tibia à travers. La vignette montre la position basse, qui identifie aussitôt l'exercice. Je n'ai rien vu de faux ou d'ambigu."
+  },
+  {
+   "id": "power_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le fantôme du premier temps (barre aux genoux) et son disque pâle chargent le bas de l'image, qui contient deux disques et deux paires de jambes. Cela reste lisible et n'enseigne rien de faux."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Globalement oui. Réserve sur le libellé « Départ au sol, dos stable : hanches plus hautes que les genoux, épaules au-dessus ou un peu devant la barre » : ce contrôle ne mesure que la position des épaules par rapport à la barre. Les hanches sont vérifiées par le contrôle suivant, mais rien ne mesure le « dos stable ». Le contrôle « chevilles en extension (talons décollés) » ajoute un détail absent du texte (la triple extension), mais correct pour un entraîneur. La consigne « ne pas apprendre une réception nouvelle sous fatigue… » n'est pas visuelle et n'a pas de contrôle, ce qui est normal.",
+   "summary": "Étape 0 : départ au sol conforme. Les tibias touchent la barre, les genoux sont légèrement en avant de la barre, la barre est au-dessus du milieu du pied (barre x≈334, pied 300–358) et le disque repose sur le sol. Les hanches sont un peu plus hautes que les genoux, les épaules légèrement en avant de la barre, le dos plat, les bras tendus et le regard vers l'avant. Étape 1 : triple extension, avec hanches tendues, genoux presque tendus, talons décollés et appui sur l'avant des pieds au sol. Le buste est légèrement en arrière et les épaules derrière la barre, bras toujours tendus, ce qui montre bien qu'on ne tire pas avec les bras. La barre est au contact du haut des cuisses. Le fantôme de la barre aux genoux montre l'ordre : pousser le sol, puis étendre les hanches. Étape 2 : réception en flexion partielle. Les cuisses sont nettement au-dessus de l'horizontale, les talons au sol, le buste presque droit et les coudes hauts devant (bras presque horizontal). La barre est posée sur l'avant des épaules contre la base du cou, à l'aplomb du milieu du pied. Le fantôme de l'extension montre la barre qui revient vers le corps. Étape 3 : debout, jambes et buste droits, barre toujours en rack avant, avec le fantôme de la réception. La vignette montre la réception partielle : elle identifie l'épaulé en puissance et se distingue de l'épaulé en flexion. Le profil convient à ce geste dans le plan sagittal. Seuls défauts : le libellé d'un contrôle et une étape 1 un peu chargée."
+  },
+  {
+   "id": "squat_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Comme pour l'épaulé en puissance, le fantôme du premier temps et son disque chargent le bas de l'image, sans rien enseigner de faux."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "L'étape n'a aucun fantôme visible : la spec déclare ghosts[3] = 4, c'est-à-dire la pose même de la figure. L'image montre donc la fin debout sans rien indiquer de la position de squat d'où l'on se relève. Le « se redresser » du texte n'est pas tracé, alors que l'épaulé en puissance montre le fantôme de sa réception à la même étape. Ce n'est pas faux : l'image montre bien la fin de l'épaulé."
+     ]
+    }
+   ],
+   "checks": "Oui pour les deux contrôles propres à l'exercice : hanches sous les genoux (−57) et buste presque vertical (24°) à la réception. Ils traduisent bien « recevoir en squat ». Même réserve que pour l'épaulé en puissance : le contrôle « dos stable : hanches… épaules… » ne mesure que les épaules par rapport à la barre.",
+   "summary": "Les étapes 0 et 1 reprennent la même tirée que l'épaulé en puissance et sont conformes. La barre touche les tibias au-dessus du milieu du pied, le dos est plat et les épaules au-dessus ou un peu devant la barre. Vient ensuite l'extension complète, bras tendus, barre contre le haut des cuisses, avec le fantôme de la barre aux genoux. Étape 2 : réception en squat complet, hanches sous les genoux, talons au sol, buste incliné d'environ 24° et dos plat sans bascule du bassin. Les coudes sont hauts devant et la barre est posée sur l'avant des épaules, à l'aplomb du milieu du pied (barre x≈328, pied 302–360). Les genoux dépassent un peu les orteils, ce qui est normal en squat avant. Le fantôme de l'extension montre que l'on passe sous la barre, reçue plus bas que sa hauteur à l'extension, ce qui est juste pour un épaulé en flexion. Étape 3 : debout, barre en rack avant, mais sans fantôme du squat : seul défaut d'image. La vignette montre la réception en squat profond, qui identifie l'exercice et le distingue de l'épaulé en puissance. Remarque sans incidence sur le verdict : sur la vignette réduite, la pièce pâle de la hanche du mannequin peut faire penser à une main posée sur la cuisse. En zoom, c'est bien la pièce anatomique de la hanche, présente sur toutes les figures."
+  }
+ ]
+}

@@ -1,0 +1,258 @@
+{
+ "family": "haltere_balistique",
+ "exercises": [
+  {
+   "id": "db_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Départ en charnière correct : hanches un peu au-dessus des genoux, tibias inclinés avec le genou devant la cheville, bras tendus à la verticale, épaules à l'aplomb des haltères, dos plat, regard vers l'avant et le bas. Les proportions sont cohérentes avec les autres étapes : tronc d'environ 114 px contre environ 125 px debout, bras d'environ 140 px contre environ 135 px.",
+      "Le bas des haltères est à environ 27 px du sol (y 425 contre environ 452), soit une dizaine de centimètres : les charges sont tenues au-dessus du sol, pas posées. Cela reste compatible avec « près des tibias », mais « Départ au sol » est montré comme une prise en suspension basse."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "La triple extension se lit bien : hanches ouvertes, genoux tendus, talons hauts, haltères contre l'avant de la cuisse, sans haussement d'épaules ni flexion des bras.",
+      "Pied « en pointe de danseuse » : tout le pied, orteils compris, fait un bloc rigide incliné d'environ 35° et ne touche le sol que par le bout des orteils. Les orteils ne se replient pas, l'avant-pied n'est pas à plat. Dans une vraie montée sur l'avant-pied, les métatarses et les orteils restent au sol.",
+      "La « poussée du sol » qui précède l'extension n'a pas d'image propre. Ce n'est pas faux : l'image montre la fin de la phase."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "La réception en flexion partielle est juste : genoux fléchis d'environ 60°, hanches bien au-dessus des genoux, talons à plat, buste peu incliné, poids sur le milieu du pied. La tête arrière de l'haltère est posée sur l'avant de l'épaule, sous le menton.",
+      "« Coudes devant » est montré timidement : le bras fait environ 50° de flexion, le coude est bas devant les côtes et l'avant-bras vertical. L'haltère penche d'environ 30°, tête avant plus basse. C'est lisible, mais ce n'est pas l'image la plus franche de coudes passés devant."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Debout, genoux et hanches tendus, buste vertical, haltères tenus sur l'avant des épaules : conforme. Le fantôme du départ est lisible."
+     ]
+    }
+   ],
+   "checks": "Les contrôles disent leurs consignes : haltères sous les genoux et au-dessus du pied au départ, extension (hanches, genoux, chevilles) avec la charge contre la cuisse, haltères sur l'avant des épaules sous le menton, flexion partielle 40-80°, hanches au-dessus des genoux, centre de masse sur le milieu du pied, fin genoux tendus et buste droit. Manquent un contrôle du placement des coudes (« coudes devant ») et un contrôle de l'appui de l'avant-pied à l'étape 1. Le contrôle des chevilles valide la pointe de danseuse.",
+   "summary": "Le geste est juste et lisible : départ, triple extension, réception partielle, redressement. Défauts sans enseignement faux : pied en pointe de danseuse à l'étape 1, haltères à une dizaine de centimètres du sol au départ, coudes peu « devant » à la réception. La vignette (réception) est identique à celle de db_hang_clean."
+  },
+  {
+   "id": "db_hang_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "La position suspendue est juste : buste penché d'environ 34°, hanches légèrement reculées, genoux fléchis d'environ 40° (genou un peu devant la cheville), bras verticaux, épaules à l'aplomb ou juste devant les haltères. Les haltères recouvrent l'avant de la cuisse, à mi-cuisse, nettement au-dessus du genou. Les défauts de la version précédente (haltères à mi-tibia, buste presque horizontal) sont corrigés."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "Même image d'extension que db_clean : hanches ouvertes, genoux tendus, talons hauts, haltères contre la cuisse. C'est juste et lisible.",
+      "Même défaut de pied « en pointe » : pied rigide incliné d'environ 35°, appui sur le seul bout des orteils, orteils non repliés."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "La réception aux épaules en flexion partielle est juste : genoux fléchis d'environ 60°, talons à plat, haltères sur l'avant des épaules sous le menton. Les coudes sont bas devant les côtes, comme pour db_clean."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Redressement complet, haltères aux épaules : conforme."
+     ]
+    }
+   ],
+   "checks": "Les contrôles sont justes dans l'ensemble. Le contrôle « haltères aux cuisses (pas plus haut que la mi-cuisse) » n'exige qu'un écart de 60 unités (environ 24 px, une dizaine de centimètres) entre hanche et haltère : il laisserait passer une charge en haut de cuisse et ne dit donc pas « mi-cuisse ». La valeur réelle (94) correspond bien à la mi-cuisse sur l'image. Comme pour db_clean, aucun contrôle sur les coudes devant, et le contrôle des chevilles valide la pointe de danseuse.",
+   "summary": "Le départ en suspension est maintenant juste. Les étapes 1 à 3 sont partagées avec db_clean et justes, avec le même pied en pointe de danseuse à l'étape 1. La vignette est identique à celle de db_clean à quelques pixels près : elle ne distingue pas les deux exercices."
+  },
+  {
+   "id": "db_push_jerk",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Front rack correct : debout, genoux tendus, tête arrière de l'haltère sur l'avant de l'épaule, sous le menton, avant-bras quasi vertical, pieds à plat."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "Seule l'extension est montrée (sur les pointes, genoux tendus, haltères qui quittent les épaules) : la « courte flexion » d'élan qui ouvre l'étape n'apparaît dans aucune image, donc le dip du jeté n'est jamais vu.",
+      "Les haltères partent un peu vers l'avant : centre de l'haltère à environ 45 px devant l'articulation de l'épaule, contre environ 32 px au rack, au niveau de la bouche. Le bras est presque horizontal et le coude loin devant. Comme l'étape 2 replace la charge à l'aplomb de l'épaule, la trajectoire suggérée fait une petite boucle devant le visage au lieu d'une montée verticale. L'écart reste faible (environ 5 cm).",
+      "Pied en pointe de danseuse : appui sur le bout des orteils, pied rigide, orteils non repliés. Le corps avance d'environ 25 px pour se placer au-dessus de l'avant-pied, ce qui est cohérent."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Réception juste : bras tendu à la verticale, haltère au-dessus de la tête et à l'aplomb du milieu du pied, buste vertical, petite flexion des genoux (environ 36°) bien lisible, talons à plat. La longueur du bras levé est cohérente : environ 140 px, comme le bras plié du rack. Le bras proche passe devant la tête, ce qui est le bon ordre de profondeur ; le bras lointain est caché par convention de symétrie."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Redressement jambes tendues avec les haltères stabilisés au-dessus de la tête : conforme. Le fantôme du rack est visible."
+     ]
+    }
+   ],
+   "checks": "Les contrôles disent leurs consignes : rack sur l'avant des épaules et sous le menton, extension genoux et chevilles, haltères qui quittent l'épaule et montent, réception avec petite flexion de 25 à 50° (« pas un demi-squat »), bras tendus, buste vertical, charge au-dessus de la tête et à l'aplomb du milieu du pied, jambes tendues à la fin. La « courte flexion » de l'étape 1 n'a aucun contrôle, et aucun contrôle ne borne l'avancée de l'haltère devant l'épaule à l'étape 1.",
+   "summary": "Les défauts de la version précédente (demi-squat, buste penché) sont corrigés : la réception est juste et lisible. Défauts mineurs : le dip n'est jamais montré, la charge avance légèrement devant le visage à l'étape 1, pied en pointe de danseuse. La vignette (réception bras tendus, genoux fléchis) se distingue d'un développé militaire surtout par la flexion des genoux."
+  },
+  {
+   "id": "db_snatch",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": false,
+     "issues": [
+      "Le texte de l'étape (« Prise large au sol ») est du vocabulaire d'arraché à la barre. L'image montre, à juste titre, une main sur la poignée d'un seul haltère, conformément à la consigne de mise en place. Image et texte se contredisent : c'est le texte de la fiche qu'il faut corriger, l'image ne peut pas montrer une « prise large ».",
+      "Le corps est juste : charnière, hanches au-dessus des genoux, bras proche vertical avec l'haltère (vu en bout, prise en pronation) à l'aplomb du milieu du pied, dos plat, pieds à plat. Le bras proche mesure environ 142 px, comme aux autres étapes ; le défaut de tibias croisés de la version précédente n'est plus visible.",
+      "Bras libre illisible : coude fléchi à environ 124°, il disparaît derrière la cuisse proche. Seul un bout d'avant-bras pâle dépasse sous le tronc, et on ne voit pas où se pose la main libre.",
+      "L'haltère est tenu à environ 25 px au-dessus du sol : il n'est pas posé « au sol »."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "L'accélération près du corps est juste : hanches ouvertes, genoux tendus, talons hauts, haltère contre l'avant de la cuisse. Le bras libre part en arrière, plausible pour l'équilibre.",
+      "Pied en pointe de danseuse, comme dans le reste de la famille : appui sur le bout des orteils, pied rigide."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Réception juste : bras tendu à la verticale, haltère au-dessus de la tête et à l'aplomb de l'épaule et du milieu du pied, genoux fléchis d'environ 50° sans squat, buste vertical. Le défaut de buste penché de la version précédente est corrigé. Le coude du bras levé arrive à hauteur du sommet du crâne, longueur cohérente avec le bras pendant. Le bras libre pend devant la hanche."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Redressement avec l'haltère stabilisé au-dessus de la tête : conforme. Le texte dit « stabiliser la barre » alors que la charge est un haltère : c'est encore le texte de la fiche qu'il faut corriger."
+     ]
+    }
+   ],
+   "checks": "Les contrôles disent leurs consignes : haltère bas, sous les genoux, et au-dessus du milieu du pied (traduction de profil de « entre les pieds »), hanches tendues, talons décollés, charge contre la cuisse, bras tendu au-dessus de l'épaule et de la tête, genoux fléchis de 35 à 70° avec les hanches au-dessus des genoux, tronc vertical, jambes tendues à la fin. Petit écart : « Pousser le sol : genoux tendus, talons décollés » ne contrôle que la cheville, pas le genou (le genou est à 6° sur l'image). Aucun contrôle sur la lisibilité du bras libre.",
+   "summary": "Le geste est juste : départ à une main, extension près du corps, réception bras tendu sans pencher le tronc, redressement. Les textes des étapes 0 et 3 (« prise large », « la barre ») viennent de l'arraché à la barre et contredisent l'image et la consigne : la fiche est à corriger. Défauts graphiques mineurs : bras libre illisible au départ, haltère au-dessus du sol, pied en pointe de danseuse à l'étape 1."
+  },
+  {
+   "id": "suitcase",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Une seule charge dans la main proche, bras allongé, haltère le long de la cuisse sous l'épaule, prise neutre. La main libre, vide, est posée sur l'avant de la hanche, coude en arrière. Debout, buste vertical, pieds joints à plat. Les défauts de la version précédente (grand écart, prise à deux mains) sont corrigés.",
+      "« Épaules à la même hauteur » ne peut pas se voir de profil : c'est une consigne du plan frontal. L'image ne montre rien de faux, mais elle ne montre pas la consigne clé."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La marche se lit bien : petit pas, jambe proche devant en attaque du talon, jambe lointaine derrière pied à plat, buste vertical, charge stable le long du corps. La jambe arrière garde le talon au sol au moment de l'attaque, ce qui reste plausible pour une marche lente.",
+      "« Sans incliner le tronc » : l'inclinaison latérale vers la charge, cœur de l'exercice, est invisible de profil ; seule l'absence de bascule avant ou arrière se voit. « Changer de côté » n'est pas montré. La jambe lointaine est à peine plus sombre que la proche, mais le recouvrement des cuisses suffit à les lire."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Arrêt debout, buste droit, charge toujours tenue : l'image est identique pixel pour pixel à l'étape 0, ce qui convient à cette consigne."
+     ]
+    }
+   ],
+   "checks": "Les contrôles disent leurs consignes : bras chargé allongé, charge sous l'épaule, buste vertical (« de profil », formulation honnête), petit pas. La consigne principale « les épaules restent à la même hauteur » n'a aucun contrôle et ne peut pas en avoir de profil. « Respirez » n'est pas illustrable.",
+   "summary": "L'image est juste et nettement corrigée : une main, petit pas, buste droit. La limite tient à la vue : l'anti-inclinaison latérale, qui fait l'exercice, ne se voit pas de profil. Rien de faux n'est enseigné, mais l'image n'apprend pas la consigne clé ; une vue de face, ou un repère d'épaules, serait plus utile."
+  },
+  {
+   "id": "wrist_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": false,
+     "issues": [
+      "Mise en place juste : à genoux devant un banc vu en bout, bras verticaux, coudes à 90°, avant-bras posés à plat sur le coussin, poignet qui dépasse du bord d'environ 20 px. La loupe montre le côté du pouce (supination, paume vers le plafond) et la main tombe légèrement en extension. Les défauts de la version précédente (avant-bras qui pivote et décolle) sont corrigés.",
+      "Pieds en l'air : sur ce corps à genoux, le tibia proche est au sol mais le pied forme une nageoire relevée. Ses orteils sont à environ 30 px du sol (y 418 contre environ 448) et le cou-de-pied ne repose pas. Un pied à genoux repose sur le cou-de-pied ou sur les orteils repliés. Le défaut est le même aux trois étapes.",
+      "Sur la figure principale, la main n'est qu'un poing rond vu en bout, quelques pixels sous l'axe de l'avant-bras : l'extension du poignet ne se lit que dans la loupe."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "Seul le poignet bouge : la comparaison des pixels montre que l'avant-bras, le tronc et les jambes sont strictement identiques à l'étape 0. Seuls la main, l'haltère et la loupe changent. La loupe montre une flexion nette (main enroulée vers le haut), l'haltère monte d'environ 16 px et le fantôme de l'haltère reste en dessous : conforme à « mobiliser seulement le poignet ; l'avant-bras reste posé ».",
+      "Le mouvement reste discret sur la figure principale (16 px) : il est lisible grâce au fantôme et à la loupe, à peine sur la vignette.",
+      "Même défaut de pieds en l'air."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": false,
+     "issues": [
+      "Retour à la position de départ : l'image est identique à l'étape 0, ce qui convient.",
+      "Même défaut de pieds en l'air."
+     ]
+    }
+   ],
+   "checks": "Les contrôles disent leurs consignes : avant-bras horizontal posé sur le banc, coude sur le banc, poignet au-delà du bord, coude immobile à 90°, buste fixe à 56° dans les deux images (pas d'élan), poignet entre -55 et +55°, main sous l'avant-bras au départ puis au-dessus. Aucun contrôle n'impose un appui réel des pieds de ce corps à genoux.",
+   "summary": "Le geste est maintenant juste : avant-bras immobile sur le banc, seul le poignet fléchit, et la loupe lève l'ambiguïté de la supination. Défauts mineurs : pieds qui flottent derrière les genoux dans toutes les images, mouvement discret sur la figure principale. La vignette ne se distingue pas de celle de wrist_extension (pas de loupe, différence de quelques pixels sur la main)."
+  },
+  {
+   "id": "wrist_extension",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": false,
+     "issues": [
+      "Mise en place juste : à genoux, avant-bras à plat sur le banc, coude à 90°, main hors du bord. La loupe montre le dos de la main et les jointures (pronation, paume vers le sol) et le poignet légèrement fléchi.",
+      "Pieds en l'air, comme pour wrist_curl : le pied relevé ne touche pas le sol (orteils à environ 30 px), au lieu de reposer sur le cou-de-pied. Le défaut est le même aux trois étapes."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "Le dos de la main se relève dans une petite amplitude : seuls la main, l'haltère et la loupe changent, l'avant-bras ne bouge pas (vérifié aux pixels). L'haltère monte d'environ 11 px et son fantôme reste en dessous. La loupe montre la main relevée d'une trentaine de degrés. Conforme.",
+      "Mouvement très discret sur la figure principale : la lecture repose sur la loupe et le fantôme.",
+      "Même défaut de pieds en l'air."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": false,
+     "issues": [
+      "Retour à la position de départ : l'image est identique à l'étape 0, ce qui convient.",
+      "Même défaut de pieds en l'air."
+     ]
+    }
+   ],
+   "checks": "Les contrôles disent leurs consignes : avant-bras posé, coude sur le banc, poignet hors du bord, coude fixe, buste fixe, main au-dessus de l'avant-bras à l'étape 1. « Petite amplitude » est contrôlée par des bornes sur l'angle absolu (-30 à +40°), pas sur l'écart parcouru (55° ici, ce qui reste raisonnable). Aucun contrôle sur l'appui des pieds.",
+   "summary": "Le geste est juste : avant-bras immobile, seul le dos de la main se relève, et la loupe en pronation distingue l'exercice de la flexion. Défauts mineurs : pieds qui flottent derrière les genoux, mouvement très discret hors loupe. La vignette est quasi identique à celle de wrist_curl."
+  }
+ ]
+}

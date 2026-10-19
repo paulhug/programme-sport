@@ -1,0 +1,25 @@
+{
+ "exercises": [
+  {
+   "id": "leg_extension",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Je l'ai vérifié au pixel. Pivot gris centré sur le genou (418,292) à chaque image. Rouleau (≈428-449 × 366-389 px) au contact de la face avant du bas du tibia au départ, sans aucun pixel de fond entre la peau et le rouleau, puis au contact du dessus du bas du tibia jambe tendue. Bras de levier de longueur constante (≈89 px), genou 90° puis 10°, cuisse et bassin identiques d'une image à l'autre, fantômes justes, vignette distinctive. Défauts mineurs, à corriger dans les notes de R1 : (1) le dos ne touche le dossier nulle part, pas même les fesses. Jour horizontal de 7 px aux omoplates (y≈170), 17 px aux lombaires (y≈230-240), encore 2 px aux fesses (y≈300), soit ≈1 à 7 cm. À 320 px, la taille de l'app, il ne se voit presque plus et le dos se lit « au dossier ». (2) Le jour sous la cuisse distale va de 5 à 14 px (x 300→390) et ne change pas d'une image à l'autre. (3) La colonne du pivot (px 414-424, y 292-442) est cachée par le tibia au départ et par le fantôme à l'étape 1 : le pivot paraît flotter. Le tronçon visible sous la plante se lit, à petite taille, comme un repose-pied sous le pied. C'est ambigu, mais aucune consigne ne le contredit. (4) Le contrôle du tronc (−18 à −6°) ne vérifie pas le contact du dos avec le dossier."
+  },
+  {
+   "id": "leg_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Rouleau bas en contact sous le bas de la jambe au départ (t=0,85, ≈6 cm au-dessus de la cheville), puis derrière le bas du mollet genou fléchi, côté postérieur. Coussin de cuisse au contact, ≈27 px (≈11 cm) au-dessus du genou, tenu par un montant diagonal jusqu'au sol (lisible). Pivot sur le genou, mollet surligné du bon côté à l'étape 1. Talon à x≈361 : sous l'assise, ≈40 px derrière son bord avant visible (401). Fantômes justes, vignette distinctive. Mineurs et corrections : (1) même jour dos/dossier que l'extension (7 à 17 px, 2 px aux fesses). Le dos ne touche nulle part ; invisible à 320 px. (2) Jour sous la cuisse distale de 5 à 12-17 px, constant. (3) L'assise est dessinée en deux couches : couche proche finie à 362 px, couche lointaine plus sombre jusqu'à 401 px. À l'étape 1, le tibia proche recouvre les 12 px avant de la couche lointaine (x 388-400, y 327-342). Selon la convention de profondeur, c'est une occultation et non une collision : le tibia reste devant le bord de l'assise proche. Le « sans collision » de R1 n'est donc vrai que sous cette lecture. Le contact se lit comme un frôlement du bord, ce qui n'est pas trompeur. (4) Le contrôle « over ±105 » couvre exactement l'empan de l'assise lointaine : il dit bien « talon sous le siège »."
+  },
+  {
+   "id": "lying_leg_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Tête visage vers le bas : menton côté cou, sommet vers l'avant, oreille au centre. Bras proche le long du côté du support, main au coin avant, plausible. Pivot sur le genou (172,298), genou ≈11 px au-delà du bout du support (183). Rouleau au contact sur l'arrière du bas de la jambe au départ (≈13 px du centre de la cheville, aucun pixel de fond entre les deux), puis contre l'arrière de la cheville côté fessiers à 110°. Levier de longueur constante (≈94 px), pied perpendiculaire, puis plante vers le plafond, ischios et mollet du bon côté. Fantômes justes, vignette distinctive. Défaut mineur confirmé : le bassin et le bas du ventre sont au-dessus du support, avec 5 à 11 px de jour (≈2 à 4 cm) entre x 280 et 400. Le maximum est sous la hanche (x≈310). Seuls les cuisses (x≤270) et la poitrine (x≥420) touchent. Ce défaut vient de la construction : tronc à 86° et hanche à 6° placent le bassin au sommet d'un faîte. Il est identique dans les trois images, donc il ne montre pas un bassin qui monte pendant la flexion. Il est quasi invisible à 320 px. La fenêtre du contrôle de hanche (52-72) tolère ce jour statique."
+  }
+ ]
+}

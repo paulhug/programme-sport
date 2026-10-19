@@ -1,0 +1,73 @@
+{
+ "family": "poids_corps",
+ "exercises": [
+  {
+   "id": "kip_swing",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Arc lisible : mains fermées autour du rond de la barre, coudes tendus, bras dans le prolongement du tronc. Le bord avant de la poitrine (x≈335) passe devant la ligne des bras et de la barre (x≈310). Hanches ouvertes d'environ 19°, jambes tendues et serrées en arrière, pointes tendues.",
+      "Pointe des pieds à environ 21 px du sol (y≈436 contre y≈457), soit environ 11 cm : « pieds dégagés » est respecté, mais la marge est faible pour un balancement.",
+      "Tête presque entièrement cachée par les bras, visage illisible : c'est la convention du profil bras levés, sans conséquence."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Forme creuse juste : bras environ 22° devant le tronc, tête et poitrine derrière la barre, hanches fléchies d'environ 22°, genoux tendus (cuisse et jambe toutes deux à environ 28-29° de la verticale), jambes serrées devant, mains fixes.",
+      "À côté du fantôme, les pieds parcourent environ 165 px (≈ 85 cm), alors que l'angle d'épaule ne change que de 25° contre 40° à la hanche. L'œil lit d'abord le balayage des jambes, ce qui affaiblit « à partir des épaules, sans grand coup de jambes », sans rien enseigner de faux : genoux tendus, jambes groupées."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Retour à l'arc avec la forme creuse en fantôme : le chemin inverse se lit bien et les mains restent au même point.",
+      "La séquence s'arrête sur l'arc dynamique : la « suspension stable » de l'exécution n'est jamais montrée. Le texte de l'étape ne l'exige pas.",
+      "Même garde au sol d'environ 11 cm."
+     ]
+    }
+   ],
+   "checks": "Les 6 contrôles disent leur consigne : coude ≤ 5°, genou ≤ 12°, hanche de l'arc entre -25° et -10°, épaule de l'arc ≥ 175°, épaule de la forme creuse entre 140° et 168°, hanche de la forme creuse entre 15° et 30°. Réserves : « Jambes proches » se mesure seulement par l'angle du genou, et le rapprochement des jambes est invisible de profil. L'épaule de l'arc n'a pas de borne haute pour « un peu en arrière ». Rien ne borne l'amplitude globale du balancement, mais aucun contrôle ne prétend la couvrir.",
+   "summary": "Les trois images enseignent juste : arc avec poitrine devant et jambes derrière, forme creuse avec épaules refermées, tête derrière la barre et jambes serrées devant, retour par le même chemin. Mains fixes, bras et genoux tendus, profil adapté au geste. La vignette montre la forme creuse, se lit à 320 px et distingue l'exercice. Défauts mineurs : garde au sol d'environ 11 cm, balayage des jambes visuellement dominant, suspension stable finale non montrée, deux contrôles formulés plus largement que leur mesure."
+  },
+  {
+   "id": "ring_pushup",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Juste : sangle verticale sous l'ancrage, anneau vu de face (prise neutre), main passée dans l'anneau, doigts refermés sous son bord bas. Bras tendus à l'aplomb des épaules (x≈372 contre x≈370), corps aligné d'un bloc à environ 35° du sol, orteils au sol (y≈457), talon levé. Anneaux bas, à environ 32-40 cm du sol.",
+      "La sangle se superpose exactement au bras proche, de l'épaule à l'anneau : le dessin reste lisible mais chargé.",
+      "L'inclinaison de départ, environ 35°, est modérée plutôt que « forte » : acceptable."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Bas de pompe juste : poitrine à hauteur des anneaux, corps aligné (hanche et genou à 0), coudes fléchis vers l'arrière, bras en extension d'environ 20°, coude au-dessus de la ligne d'épaule. Sangle verticale, anneau devant le flanc, tête dans l'axe.",
+      "Appui qui glisse : les orteils actuels (pli x≈159, pointe x≈167) sont environ 12 px (≈ 6 cm) en arrière de ceux du fantôme (pli x≈171, pointe x≈180). La pointe du fantôme dépasse devant le pied, ce qui contredit légèrement « pieds fixes ».",
+      "Avant-bras incliné d'environ 28° : la main est environ 27 px devant le coude au lieu d'être sous lui. Cette géométrie reste possible avec un anneau fixe et des épaules qui avancent pendant la descente ; elle n'est pas fausse."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Retour bras tendus identique au départ, avec le bas de pompe en fantôme : le geste se lit bien.",
+      "Même glissement d'appui vu dans l'autre sens : le pied fantôme apparaît environ 12 px derrière le pied actuel (double contour), alors que le texte dit « en gardant les mêmes appuis ». Défaut léger, il n'enseigne pas de déplacer les pieds."
+     ]
+    }
+   ],
+   "checks": "Les 7 contrôles disent leur consigne : hanche entre -3° et 3°, genou entre 0° et 3°, coude ≤ 5° au départ, main sous l'ancrage, poitrine entre -40 et +60 du niveau de la main en bas (cohérent avec « 8 cm dessous / 11 cm dessus » si 110 = 21 cm), écart main–poitrine ≤ 110, extension d'épaule ≤ 45° en bas. Réserves : « anneaux proches » est mesuré dans le plan du profil et ne voit pas l'écartement latéral des anneaux. Aucun contrôle ne fixe les orteils entre les frames, et c'est justement le petit défaut visible.",
+   "summary": "Les images enseignent le bon geste : anneaux bas sous l'ancrage, sangles verticales, corps gainé d'un bloc sur la pointe des pieds, poitrine qui descend entre les anneaux, coudes vers l'arrière, retour bras tendus. Le profil convient. La vignette (bas de pompe) se lit et distingue l'exercice à 320 px. Défauts mineurs : les orteils reculent d'environ 6 cm entre le départ et le bas (léger double pied avec le fantôme aux étapes 2 et 3 malgré « mêmes appuis »), la sangle se superpose au bras au départ, l'avant-bras est un peu incliné en bas."
+  }
+ ]
+}

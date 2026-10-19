@@ -1,0 +1,143 @@
+{
+ "id": "strict_press",
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "barbell",
+   "at": "hands"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -2,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 36,
+    "elbow": 155,
+    "wrist": -18
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 2,
+   "neck": 10,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 180,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Barre devant les épaules",
+   "kind": "gap",
+   "subject": "barbell",
+   "reference": "shoulder",
+   "frames": [
+    0
+   ],
+   "max": 90
+  },
+  {
+   "cueFr": "Barre devant les épaules",
+   "kind": "above",
+   "subject": "barbell",
+   "reference": "shoulder",
+   "frames": [
+    0
+   ],
+   "min": -15,
+   "max": 25
+  },
+  {
+   "cueFr": "Avant-bras sous la barre",
+   "kind": "vertical",
+   "subject": "near_forearm",
+   "frames": [
+    0
+   ],
+   "max": 16
+  },
+  {
+   "cueFr": "Genoux stables : pousser sans impulsion des jambes",
+   "kind": "angle",
+   "subject": "near.knee",
+   "max": 4
+  },
+  {
+   "cueFr": "Ne pas compenser par un élan du dos",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -3,
+   "max": 3
+  },
+  {
+   "cueFr": "Pousser au-dessus de la tête",
+   "kind": "above",
+   "subject": "barbell",
+   "reference": "head_top",
+   "frames": [
+    1
+   ],
+   "min": 100
+  },
+  {
+   "cueFr": "Pousser au-dessus de la tête (bras tendus)",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    1
+   ],
+   "max": 3
+  },
+  {
+   "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule (barre empilée sur l'épaule, sans hyperflexion)",
+   "kind": "over",
+   "subject": "barbell",
+   "reference": "shoulder",
+   "frames": [
+    1
+   ],
+   "max": 20
+  },
+  {
+   "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule (barre empilée sur l'épaule, sans hyperflexion)",
+   "kind": "angle",
+   "subject": "near.shoulder",
+   "frames": [
+    1
+   ],
+   "max": 180
+  },
+  {
+   "cueFr": "Terminez dans une position stable (barre au-dessus du milieu du pied)",
+   "kind": "over",
+   "subject": "barbell",
+   "reference": "midfoot",
+   "frames": [
+    1
+   ],
+   "max": 12
+  }
+ ],
+ "noteFr": "Départ debout, barre posée devant les épaules dans les mains, avant-bras presque verticaux sous la barre, coudes un peu devant, genoux tendus ; Geste : barre poussée au-dessus de la tête bras tendus, à l'aplomb de l'épaule et du milieu du pied, tête passée sous la barre, jambes immobiles et buste droit ; Retour par le même chemin."
+}

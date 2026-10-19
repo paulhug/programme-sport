@@ -1,0 +1,98 @@
+{
+ "family": "machines_jambes",
+ "exercises": [
+  {
+   "id": "leg_extension",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Dos pas réellement en appui : jour clair de 9 à 19 px (≈3 à 6 cm) entre le dossier et le dos, des omoplates (y≈150 : 11 px ; y≈180 : 9 px) au bas du dos (y≈240 : 18-19 px) ; seuls le sacrum et les fesses touchent le dossier (y≥300). Le tronc est bien parallèle au dossier (−12°), mais « dos en appui » n'est qu'approché.",
+      "Cuisse pas posée sur toute sa longueur : coin de jour sous la cuisse, 5 px à x≈300, 7 px à x≈330, 10 px à x≈360, 13 px à x≈385 près du bord avant de l'assise (≈1 à 4 cm) ; seule la racine de la cuisse touche l'assise.",
+      "Colonne du pivot cachée derrière le tibia : seul un tronçon de ≈12 px dépasse sous la plante (x≈420, y≈428-443), le pied semble posé sur un petit poteau. La vignette montre que c'est la colonne qui monte au pivot : ambiguïté légère, rien de faux.",
+      "Mains posées sur le haut des cuisses, aucune poignée dessinée (la note parle de poignées de l'assise) : sans conséquence."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Mêmes jours qu'au départ entre dos et dossier (9-19 px) et sous la cuisse distale (jusqu'à 13 px) ; ils sont identiques d'une image à l'autre, donc l'image ne montre pas la cuisse ni le bassin qui se décollent pendant l'extension.",
+      "Le fantôme du départ recouvre la colonne du pivot ; seul le pied de colonne reste visible sous le pied fantôme (négligeable)."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique au départ (mêmes jours dos/dossier et cuisse/assise), fantôme de la jambe tendue correct."
+     ]
+    }
+   ],
+   "checks": "« Le bassin ne se décolle pas. » → hauteur de hanche au-dessus du banc (55,9 dans les deux images) : dit la consigne. « Gardez le dos et le bassin en appui. » → angle du tronc entre −18° et −6° : contrôle l'inclinaison du tronc, pas le contact du dos, et laisse passer le jour visible de 3 à 6 cm entre dos et dossier ; il ne dit que partiellement sa consigne. « Tendre les genoux… » → flexion 10° dans l'image 1 (borne 0-20°) : juste. « …sans décoller les cuisses… » → hauteur du genou au-dessus du banc constante (55,9) : dit la consigne (aucun décollement entre les images), sans voir le coin de jour statique sous la cuisse. « Éviter de lancer la charge » n'est revendiqué par aucun contrôle : correct.",
+   "summary": "Les trois images montrent le geste juste : pivot gris du levier centré sur le genou ; rouleau au contact de la face avant du bas du tibia, juste au-dessus de la cheville, au départ (vérifié), puis sur le dessus du bas du tibia jambe tendue (contact vérifié) ; genou à 90° puis tendu à 10° sans verrouillage ; creux poplité juste au-delà du bord de l'assise (bord ≈395 px, genou ≈418 px) ; cuisses, bassin et tronc immobiles d'une image à l'autre ; fantômes justes. Le défaut de l'ancienne version (rouleau derrière les mollets) est corrigé. Restent des défauts qui n'enseignent rien de faux : jour de 3 à 6 cm entre le dos et le dossier sur toute la hauteur du dos, coin de jour de 1 à 4 cm sous la cuisse distale, colonne du pivot cachée qui fait croire à un petit poteau sous le pied au départ. Vignette (jambe tendue, colonne visible jusqu'au pivot, rouleau sur le tibia) : distingue bien l'exercice."
+  },
+  {
+   "id": "leg_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Dos pas réellement en appui : jour clair de 9 à 19 px (≈3 à 6 cm) entre le dossier et le dos, des omoplates (y≈150 : 11 px ; y≈180 : 9 px) au bas du dos (y≈240 : 18-19 px) ; seuls le sacrum et les fesses touchent le dossier (y≥300). Le tronc est bien parallèle au dossier (−12°), mais « dos en appui » n'est qu'approché.",
+      "Cuisse distale au-dessus de l'assise : coin de jour de 4 px à x≈300 jusqu'à 14 px (≈4,5 cm) à x≈392-398, juste avant le bord avant de l'assise. La cuisse est tenue par le coussin du dessus (contact vérifié : coussin jusqu'à y=271, cuisse dès y=272) mais ne repose pas sur l'assise dans sa partie avant. Cela va un peu contre « la cuisse ne se soulève pas du siège », sans changer d'une image à l'autre.",
+      "Mains posées sur le haut des cuisses, aucune poignée : sans conséquence."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Mêmes jours qu'au départ (dos/dossier 9-19 px, sous la cuisse distale jusqu'à 14 px), constants entre les images."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique au départ (mêmes jours), fantôme de la jambe fléchie sous l'assise correct."
+     ]
+    }
+   ],
+   "checks": "« La cuisse ne se soulève pas du siège. » → hauteur du genou au-dessus du banc constante (55,9) : dit la consigne entre les images, sans voir le coin de jour statique de ≈4,5 cm sous la cuisse distale. « Fixez le maintien des cuisses et gardez le bassin au siège. » → hauteur de hanche constante : couvre « bassin au siège », pas le contact du coussin (il est pourtant bien dessiné au contact). « …sans impulsion du dos. » → tronc fixe à −12° dans les deux images : approximation statique acceptable. « Plier les genoux pour ramener les talons sous le siège. » → talon à +32 dans une fenêtre de ±105 autour du banc dans l'image 1 : dit la consigne (talon sous l'assise, ce que l'image confirme).",
+   "summary": "Le défaut de l'ancienne version (rouleau sur le dessus des tibias) est corrigé : le rouleau bas est au contact de l'arrière du bas de la jambe, ≈11 cm au-dessus du talon au départ (contact vérifié), puis derrière le bas du mollet jambe fléchie. Le coussin de maintien est posé sur la cuisse juste au-dessus du genou (contact vérifié). Le pivot gris est centré sur le genou, et le genou dépasse le bord de l'assise (bord ≈400 px, genou ≈425 px). Au geste, la flexion de 115° ramène le talon ≈25-35 px en arrière du bord avant, sous l'assise, sans collision du tibia ni du rouleau avec l'assise ou le pied du banc ; cuisse, bassin et tronc restent immobiles ; fantômes justes. Défauts qui n'enseignent rien de faux : jour de 3 à 6 cm entre dos et dossier, cuisse distale jusqu'à ≈4,5 cm au-dessus de l'avant de l'assise (constant). Vignette (genou fléchi, rouleau derrière le mollet, coussin sur la cuisse) : se distingue de l'extension."
+  },
+  {
+   "id": "lying_leg_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Bassin pas posé : jour de 5 à 13 px (≈2 à 4 cm) entre le dessous du corps et le support de x≈280 à x≈400 (pli de l'aine, bassin, bas du ventre), maximum sous la hanche (x≈310 : 13 px) ; seuls le bas des cuisses (x≤250) et la poitrine (x≈430) touchent. Le départ montre un bassin légèrement au-dessus du support alors que la note dit « bassin et cuisses posés »."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Même jour sous le bassin et le bas du ventre (jusqu'à 13 px), identique au départ : l'image ne montre pas le bassin qui monte pendant la flexion, mais ne le montre pas non plus vraiment posé."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique au départ (même jour sous le bassin), fantôme de la jambe fléchie correct."
+     ]
+    }
+   ],
+   "checks": "« Ramener les talons sans soulever le bassin. » → hauteur de hanche au-dessus du banc constante (61,9 dans les deux images) : dit la consigne entre les images, mais la fenêtre 52-72 tolère le jour statique de ≈4 cm sous le bassin. « Fléchissez les genoux pour rapprocher les talons… » → flexion 110° dans l'image 1 (borne 90-130°) : juste. La consigne « axe de machine et articulation alignés » n'est revendiquée par aucun contrôle ; elle est tenue par construction (pivot du rouleau sur le genou), ce que l'image confirme.",
+   "summary": "Les défauts de l'ancienne version sont corrigés : la tête est visage vers le bas, dans l'axe, légèrement fléchie ; le bras proche longe le côté du support, coude ≈25 px sous le plateau, main serrée sur le coin avant (« mains au bord avant du support »), plausible. Pivot gris sur le genou, genou ≈10 px au-delà du bord du support, rouleau au contact de l'arrière du bas de la jambe juste au-dessus du talon au départ (jour ≤2 px), puis contre l'arrière de la cheville genou fléchi à 110° ; pied pendant à peu près perpendiculaire, puis plante vers le plafond ; ischios et mollet surlignés du bon côté ; fantômes justes. Défaut qui n'enseigne rien de faux mais à reprendre : bassin et bas du ventre à 2-4 cm au-dessus du support (seuls le bas des cuisses et la poitrine touchent), constant d'une image à l'autre. Vignette (genou fléchi, rouleau à la cheville, couché ventre) : distingue bien l'exercice."
+  }
+ ]
+}

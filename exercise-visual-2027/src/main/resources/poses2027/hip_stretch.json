@@ -1,0 +1,22 @@
+{
+  "id": "hip_stretch",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {"hip": -3, "knee": 82, "ankle": -70, "shoulder": -25, "elbow": 105},
+      "far": {"hip": 86, "knee": 86, "ankle": 0, "shoulder": -25, "elbow": 105},
+      "contacts": ["near_knee", "far_foot", "near_toes"]
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {"hip": -13, "knee": 72, "ankle": -70, "shoulder": -25, "elbow": 105},
+      "far": {"hip": 86, "knee": 99, "ankle": 0, "shoulder": -25, "elbow": 105},
+      "contacts": ["near_knee", "far_foot", "near_toes"]
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "noteFr": "Départ à genou sur le tapis, genou arrière sous la hanche, tibia et dessus du pied arrière posés, pied avant à plat devant, buste droit et mains sur les hanches ; Geste : le bassin avance de quelques centimètres, buste toujours vertical, genou et pied restés en place, ce qui ouvre l'avant de la hanche arrière ; Retour au départ."
+}

@@ -1,9 +1,10 @@
 package com.programmesport.experience.progress
 
 import com.programmesport.Activity
-import com.programmesport.ActivityState
 import com.programmesport.HumanDuration
 import com.programmesport.ReviewState
+import com.programmesport.experience.journal.ActivityOutcome
+import com.programmesport.experience.journal.SportNames
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -58,10 +59,8 @@ object ProgressRhythm {
         else -> RhythmKind.OTHER
     }
 
-    private fun sportFr(a: Activity) = when (a.sport) {
-        "run" -> "Course"; "ruck" -> "Marche lestée"; "walk" -> "Marche"; "hike" -> "Randonnée"; "bike" -> "Vélo"; "swim" -> "Natation"
-        "row" -> "Rameur"; "strength" -> "Renforcement"; "mobility" -> "Mobilité"; else -> if (a.sets.isNotEmpty()) "Séance guidée" else "Activité"
-    }
+    /** Nom commun à tous les univers (`SportNames`) ; un sport inconnu avec des séries reste une « Séance guidée ». */
+    private fun sportFr(a: Activity) = if (!SportNames.isKnown(a.sport) && a.sets.isNotEmpty()) "Séance guidée" else SportNames.fr(a.sport)
 
     private fun itemFr(a: Activity): String = listOfNotNull(
         sportFr(a),
@@ -75,7 +74,8 @@ object ProgressRhythm {
         val now = input.now.toEpochMilli()
         val zone: ZoneId = input.zone
         val today = input.now.atZone(zone).toLocalDate()
-        val done = input.activities.filter { it.state == ActivityState.COMPLETED && it.at <= now }
+        // Un jour actif est un jour de séries réelles : réalisée ou partiellement réalisée (ActivityOutcome.setsAreFacts).
+        val done = input.activities.filter { ActivityOutcome.of(it.state.name)?.setsAreFacts == true && it.at <= now }
         if (done.isEmpty()) return null
         val first = done.minOf { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
         val start = input.period.days?.let { today.minusDays(it - 1) } ?: first

@@ -142,7 +142,8 @@ class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anat
             if (names.isEmpty()) null else roleOf(role) to names
         }
         val notVisible = raw.keys.filter { id -> id.value !in painter.drawn && taxonomy.parts(id).none { it.id.value in painter.drawn } }.map { label(it) }
-        val phasesFr = motion.phases.sortedBy { it.at }.joinToString(" ; ") { "${it.labelFr} : ${it.cueFr}" }
+        // Dans l'ordre du geste (le soulevé de terre part du sol), pas dans l'ordre du paramètre du gréement.
+        val phasesFr = motion.phases.joinToString(" ; ") { "${it.labelFr} : ${it.cueFr}" }
         val description = "${motion.nameFr}, vue de ${motion.viewFr.lowercase()}. " +
             legend.joinToString(" ") { (r, n) -> "${r.labelFr} : ${n.joinToString(", ")}." } +
             (if (notVisible.isNotEmpty()) " Non visibles sous cet angle : ${notVisible.joinToString(", ")}." else "") +
@@ -161,7 +162,7 @@ class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anat
 
     /** Une image par étape (départ, intermédiaire, fin), sans fantôme : la planche d'étapes. */
     fun steps(motion: ExerciseMotion, theme: AnatomyTheme): List<Pair<Phase, ExerciseScene>> =
-        motion.phases.sortedBy { if (motion.exerciseId == "deadlift") -it.at else it.at }.map { ph ->
+        motion.phases.map { ph ->
             ph to render(motion, theme, VisualOptions(focusPhase = ph.at, ghostPhases = emptyList(), trajectory = false, amplitude = ph.at == 1f, joints = false))
         }
 
@@ -310,7 +311,11 @@ class ExerciseVisual2027(private val taxonomy: AnatomyTaxonomy, private val anat
 
     private fun label(id: StructureId) = taxonomy[id].let { it.commonFr ?: it.labelFr }
 
-    private fun roleOf(r: MuscleRole) = when (r) {
+    /** Muscles principaux d'un exercice, en mots du lexique (vide sans entrée d'anatomie). */
+    fun primaryNamesFr(exerciseId: String): List<String> =
+        anatomy[exerciseId]?.muscles?.filterValues { it == MuscleRole.PRIMARY }?.keys?.map { label(it) }.orEmpty()
+
+    internal fun roleOf(r: MuscleRole) = when (r) {
         MuscleRole.PRIMARY -> HighlightRole.PRIMARY
         MuscleRole.SECONDARY -> HighlightRole.SECONDARY
         MuscleRole.STABILIZER -> HighlightRole.STABILIZER

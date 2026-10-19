@@ -1,0 +1,130 @@
+{
+ "family": "barre_fixe",
+ "exercises": [
+  {
+   "id": "chest_bar",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "La pronation, nommée en premier dans le texte, ne se lit pas : la main n'est qu'une coiffe arrondie autour de la section de barre, sans pouce ni phalanges, donc rien ne distingue pronation et supination de profil. Ce n'est pas faux, mais c'est invisible."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Les coudes ne vont « en arrière » (consigne d'exécution) que par rapport aux mains : l'humérus reste dans l'axe du tronc (épaule à 4°) et ne passe pas derrière le buste. Avec un buste incliné d'environ 21°, ce n'est pas faux.",
+      "Avec l'inclinaison du buste, le visage regarde un peu vers le haut (tête à environ 10° en arrière de la verticale). La tête reste toutefois derrière la barre, sans menton avancé : ce n'est pas une projection."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est identique au départ et seule la position finale est montrée, sans indice de descente contrôlée. Elle est juste, mais ne dit rien du « avec contrôle »."
+     ]
+    }
+   ],
+   "checks": "En partie. Le contrôle du coude (≤ 5° au départ) dit « bras allongés » mais rien de la pronation, que pourtant il cite. Les contrôles d'écart et de hauteur épaule–barre au Geste traduisent bien « tirer haut, poitrine près de la barre » : sur l'image, l'épaule est à environ 5 px au-dessus de la barre. Le contrôle du cou (-5 à 15°, valeur 12°) ne mesure « sans projeter la tête » que par un angle de flexion, pas par l'avancée du menton ; c'est un indicateur indirect mais cohérent avec l'image.",
+   "summary": "Départ : suspension réelle, bras tendus, pieds à environ 20 px du sol, mains enroulées sur la barre. Geste : corps gainé d'un bloc, incliné d'environ 21° en arrière, jambes tendues dans l'axe. Le haut de la poitrine (zone claviculaire) arrive à environ 5 px de la barre sans la traverser, le sommet du crâne passe largement au-dessus. Coude très fléchi, avant-bras presque vertical sous la main, bras le long du tronc. Le centre de masse estimé tombe presque sous la barre (x ≈ 300 contre 304) : l'équilibre est plausible. Les longueurs de segments sont stables d'une étape à l'autre, aucune barre ne traverse le corps, et les pieds avancés restent loin de la fixation murale. Défauts mineurs : pronation illisible de profil, coudes seulement le long du tronc, retour identique au départ."
+  },
+  {
+   "id": "dead_hang",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui pour ce qui se mesure. Le contrôle du coude (≤ 5° sur toutes les phases) dit « coudes tendus » ; « corps immobile » ne peut pas se vérifier sur une image fixe. Le contrôle de verticalité du bras (≤ 10°, valeur 3°) dit bien « bras allongés » sous la prise. La pose des pieds sur la marche à l'étape 2 n'a pas de contrôle chiffré, mais elle est déclarée en contact (pieds sur la boîte) et elle est vraie sur l'image.",
+   "summary": "Étapes 0 et 1 (même image, ce qui est juste pour un maintien) : vraie suspension, bras tendus et verticaux, mains enroulées autour de la barre. Genoux fléchis d'environ 80°, cuisses verticales : les deux pieds pendent derrière, environ 40 px au-dessus de la marche, et ils sont décalés l'un de l'autre, donc lisibles. Le centre de masse estimé est à moins de 10 px de la verticale de la prise : rien de perceptible. La marche est bien posée au sol, sous la barre : c'est le support de sortie. Étape 2 : jambes dépliées, pied posé à plat sur la marche (talon et orteils au contact du dessus), mains encore à la barre, conformément à « reposer les pieds avant de relâcher ». Le fantôme des jambes fléchies montre d'où viennent les pieds, et la hauteur des hanches reste identique, ce qui est cohérent. La figure debout sur la marche, bras tendus, atteint exactement la barre : proportions plausibles (bras épaule–prise ≈ 0,36 de la taille). La vue de profil convient. Rien à reprocher."
+  },
+  {
+   "id": "hanging_knee",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Le contrôle du coude (≤ 5° partout) dit « bras allongés ». Le contrôle « genou au-dessus de la hanche » (valeur ≈ 20 px) dit « monter les genoux devant », et c'est vrai sur l'image. Le contrôle d'angle du tronc (-15 à 5°, valeur -5,5°) n'est qu'un indicateur statique de « sans balancement » (absence de bascule du buste), mais il est cohérent avec la consigne.",
+   "summary": "Départ et retour : suspension bras tendus, corps vertical sous la prise, pieds en pointe à environ 25 px au-dessus de l'ombre au sol, mains enroulées sur la barre. Geste : hanches fléchies d'environ 100°, genoux montés devant et environ 25 px plus haut que la hanche, jambes pliées, pieds pendants. La jambe lointaine est plus sombre et décalée, donc lisible. Les bras restent tendus et le buste à peine incliné en arrière. Les segments gardent leur longueur (cuisse ≈ 90 px, tibia ≈ 65–70 px, comme au départ). L'équilibre est plausible : le centre de masse estimé est environ 12 px devant la prise, écart non perceptible qui ne suggère aucun élan. La vue de profil est la bonne pour ce geste. Rien à reprocher."
+  },
+  {
+   "id": "knees_elbows",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La pose est dense : bras proche, cuisse, genou et tronc se superposent dans un petit volume. Elle reste lisible à 640 px et sur la vignette (le genou se pose sur le coude) mais, en très petit, elle se lit surtout comme « groupé sous la barre ».",
+      "Le buste est basculé très loin (environ 18° sous l'horizontale) avec une épaule fermée à environ 77° : c'est l'amplitude haute d'un genoux-aux-coudes strict, à la limite d'un levier groupé. C'est plausible et équilibré (centre de masse estimé x ≈ 328 contre 336 pour la barre), mais plus extrême que ce dont le débutant a besoin."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "En partie seulement. Le contrôle « genou–coude ≤ 40 » (valeur 39) dit bien « rapprocher les genoux des coudes ». En revanche, les deux contrôles du coude sont mal attribués. « Coude ≤ 5° » au départ cite « Suspension stable sans balancement » mais ne mesure que l'extension du bras, rien de la stabilité. « Coude ≤ 10° » au Geste cite « Ne cherchez le contact que si la suspension reste maîtrisée », une consigne conditionnelle de sécurité qu'un angle ne peut pas traduire. Ces deux contrôles disent en réalité « bras quasi allongés » (strict), ce qui est juste, mais ce n'est pas la consigne qu'ils citent.",
+   "summary": "Départ et retour : suspension bras tendus, pieds hors sol, mains enroulées. Geste : bras proche et bras lointain presque tendus jusqu'à la barre, genou proche posé sur le coude (chevauchement net à l'endroit du coude). Hanches fléchies, talons ramenés près des fessiers, pieds en flexion plantaire orientés vers l'avant, comme le veut l'anatomie d'un genou fléchi à 150°. Le bassin est enroulé, la tête est dans le prolongement du buste et regarde vers le haut. Cuisse et tibia ont la même longueur qu'au départ, aucune barre ne traverse le corps et le centre de masse est sous la prise. Rien de faux n'est enseigné. Défauts mineurs : pose très compacte et bascule du buste maximale, surtout deux contrôles déclarés qui citent une consigne qu'ils ne mesurent pas."
+  },
+  {
+   "id": "toes_bar",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Le contrôle du coude (≤ 5° partout) dit « coudes allongés ». Les trois contrôles pieds–barre placent la cheville à environ 26 px sous la barre (au-dessus de 60 et en dessous de 110 unités) et à moins de 16 px en avant d'elle, avec un écart d'au moins 95 unités : c'est la pointe du pied, pas la cheville, qui touche la barre. Ils traduisent bien « monter les pieds vers la barre ». La partie « en enroulant le bassin » n'est pas mesurée, mais elle est visible sur l'image (dos arrondi).",
+   "summary": "Départ et retour : suspension bras tendus, corps vertical, pieds en pointe hors sol. Geste : jambes tendues (proche et lointaine visibles, légèrement décalées) montées à la verticale, la pointe des pieds touche la section de barre juste devant la main. Le dessus du pied regarde la barre, ce qui est cohérent avec la flexion plantaire. Les deux bras restent tendus jusqu'à la barre, le dos est arrondi (bassin enroulé), le buste incliné d'environ 35–40° et la tête en arrière du bras. Le centre de masse estimé tombe sous la barre (x ≈ 307 contre 311). La longueur des jambes est cohérente avec le départ (≈ 168 contre ≈ 157 px, dans la marge de mesure) : le défaut de doublement signalé dans l'ancienne version a disparu. Le pied passe devant le bras de fixation murale, ce qui est un simple ordre de profondeur sans ambiguïté sur le contact. Rien à reprocher."
+  }
+ ]
+}

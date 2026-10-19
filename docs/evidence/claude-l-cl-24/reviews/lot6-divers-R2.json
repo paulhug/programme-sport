@@ -1,0 +1,76 @@
+{
+ "family": "divers",
+ "exercises": [
+  {
+   "id": "back_extension",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme sur le corps : face au sol (fessiers et ischio-jambiers sur le dessus, bras croisés côté sol, visage vers le bas-avant), ligne cheville-hanche-épaule droite à environ 45°, genoux à peine fléchis (8°), nuque dans l'axe : aucune cambrure.",
+      "Coussin de hanche : rouleau rond (environ 13-14 cm de diamètre) sur un poteau. Il touche vraiment le haut de la face avant de la cuisse, juste sous le pli de la hanche, et pas le ventre (vérifié au pixel, aucun interstice côté cuisse).",
+      "Cale-pieds : semelle à plat contre le plateau, sans interstice ; plateau à peu près perpendiculaire aux jambes, donc cheville neutre. Rouleau de cheville en contact avec l'arrière du talon et le tendon d'Achille : chevilles calées.",
+      "Défaut matériel : le rouleau de cheville flotte. Aucun bras ne le relie au bâti, il reste environ 15 px (6-7 cm) entre lui et l'extrémité haute du plateau.",
+      "Le banc à 45° est dessiné en deux supports indépendants (le poteau du coussin et le petit bâti en X des pieds), sans châssis incliné qui les relie : on lit l'angle de 45° grâce au corps, pas grâce à la machine."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Flexion de hanche d'environ 85° autour du coussin. Celui-ci reste logé dans le pli tronc-cuisse : il touche la cuisse et frôle le tronc sans s'y enfoncer. Jambes et pieds immobiles.",
+      "Dos droit du sacrum à la nuque, sans arrondi ; tête dans le prolongement, regard vers le sol ; bras croisés toujours contre la poitrine ; tête nettement au-dessus du sol.",
+      "L'image ne montre que la descente. Le retour à l'alignement sans cambrer en haut n'est porté que par le fantôme du départ et par l'étape suivante : acceptable, rien de faux.",
+      "Même rouleau de cheville flottant qu'à l'étape 0."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Retour à l'alignement identique au départ, sans cambrure en haut, avec en fantôme pâle la position basse : le chemin inverse se lit bien.",
+      "Même rouleau de cheville flottant."
+     ]
+    }
+   ],
+   "checks": "Oui. Les trois contrôles déclarés citent des consignes de la mise en place et de l'exécution, et non celles du bloc checks du brief (décomposer les phases, sortie maîtrisée), qui ne se dessinent pas. Chacun dit bien ce qu'il mesure : hanche à 0° ±5 en haut (alignement sans hyperextension) ; genou entre 3 et 15° (genoux souples, 8°) ; flexion de hanche entre 70 et 100° en bas (85°). Aucun contrôle ne porte « face au sol » ni « forme du dos », mais les images les montrent.",
+   "summary": "MINOR. Le corps est juste et le geste fidèle : face au sol, coussin dans le pli des hanches au contact réel de la cuisse, semelles à plat sur un plateau perpendiculaire aux jambes, talons calés sous le rouleau, dos qui garde sa forme pendant la flexion d'environ 85°, aucune cambrure au retour. Défauts sans erreur d'enseignement : (1) le rouleau de cheville flotte, sans attache au bâti ; (2) le banc est fait de deux supports séparés, sans châssis à 45° ; (3) l'étape 1 ne montre que la descente. La vignette (position basse) reste lisible à 160 px et distingue bien l'exercice."
+  },
+  {
+   "id": "sumo_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : profil debout, jambes tendues, pied à plat. Kettlebell tenue par l'anse, cloche pendante au niveau du sternum entre les avant-bras, mains à hauteur des clavicules, coudes vers le bas : la prise gobelet est juste. Le contact cloche-poitrine est masqué par le bras proche, mais la cloche se lit collée au buste.",
+      "Loupe d'appui (vue de dessus) : deux empreintes en miroir, voûte plantaire du côté intérieur, pointes vers l'avant ouvertes d'environ 28-29° chacune, environ 72 cm entre les centres : appuis larges et pointes ouvertes, conformes. La loupe ne montre que les pieds : l'axe des genoux n'y figure pas."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Descente juste : cuisses proches de l'horizontale, tronc incliné d'environ 30°, tête dans le prolongement, talon et pied à plat au sol, genou au-dessus de la pointe et pas au-delà, centre de masse au-dessus du milieu du pied : l'équilibre est plausible. Loupe identique au départ.",
+      "La kettlebell pend toujours à la verticale, devant le bas du sternum, et les coudes descendent contre les cuisses : la charge reste proche du corps.",
+      "Mise en page : la cloche recouvre de quelques pixels l'arc supérieur gauche du cercle de la loupe.",
+      "De profil, la descente se lit comme un squat gobelet : son caractère sumo ne tient qu'à la loupe. La consigne « les genoux s'orientent comme les pieds » se joue hors du plan du profil et n'est montrée nulle part. Rien de faux n'est enseigné, mais cette consigne n'est pas illustrée."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Retour debout identique au départ, loupe inchangée : les mêmes appuis sont bien montrés.",
+      "Fantôme de la position basse : sa kettlebell grise, plus contrastée que la silhouette pâle et en partie cachée par la cuisse, peut se lire un instant comme un second objet à hauteur de cuisse. C'est la convention du fantôme, sans erreur d'enseignement."
+     ]
+    }
+   ],
+   "checks": "Oui pour les quatre contrôles déclarés : contact kettlebell-tronc aux images 0 et 1 (0,8 et 5,8, dans la tolérance), hanche à hauteur du genou en bas, centre de masse au-dessus du milieu du pied. Manque : aucun contrôle ne porte la consigne « les genoux s'orientent comme les pieds, sans écartement forcé ». La spec ouvre les cuisses à 36° pour des pointes à 30°, ce qui est cohérent, mais ce n'est ni contrôlé ni visible. L'écart et l'ouverture des pieds ne sont pas déclarés en contrôle, mais ils se voient dans la loupe.",
+   "summary": "MINOR. Corps et matériel justes : prise gobelet par l'anse, cloche contre le sternum, pieds à plat, cuisses à l'horizontale, genou au-dessus de la pointe, équilibre plausible. Loupe d'appui anatomiquement correcte et identique sur les trois images. Défauts sans erreur d'enseignement : (1) l'orientation des genoux dans l'axe des pieds n'est ni dessinée ni contrôlée ; (2) à l'étape 1, la cloche mord sur le cercle de la loupe ; (3) la kettlebell grise du fantôme de l'étape 2 se détache un peu trop. Vignette : à 160 px, les empreintes de la loupe sont minuscules et l'écart sumo y devient peu lisible."
+  }
+ ]
+}

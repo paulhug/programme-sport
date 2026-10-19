@@ -31,12 +31,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -83,13 +85,20 @@ data class TrainingTools(
     val more: (@Composable () -> Unit)? = null,
 )
 
+/**
+ * Couleur d'un bloc de séance, **la même partout** (Aujourd'hui, aperçu, partition, rail, séance) : teintes de domaine
+ * du kit (§2), distinctes de l'accent `primary` réservé à l'action principale. Remplissages, bordures et points
+ * seulement — jamais une couleur de texte. Clair : contraste ≥ 3:1 sur le fond de page ; sombre : ≥ 6:1.
+ */
 @Composable
-internal fun blockColor(block: Block): Color = when (block) {
-    Block.WARMUP -> MaterialTheme.colorScheme.tertiary
-    Block.MAIN -> MaterialTheme.colorScheme.primary
-    Block.CORE -> MaterialTheme.colorScheme.secondary
-    Block.MOBILITY -> MaterialTheme.colorScheme.secondary.copy(alpha = .6f)
-    Block.COOLDOWN -> MaterialTheme.colorScheme.onSurfaceVariant
+internal fun blockColor(block: Block): Color = blockColor(block, MaterialTheme.colorScheme.background.luminance() < .2f)
+
+internal fun blockColor(block: Block, dark: Boolean): Color = when (block) {
+    Block.WARMUP -> if (dark) Color(0xFFF2A862) else Color(0xFFC26A1A)
+    Block.MAIN -> if (dark) Color(0xFF8EA0FF) else Color(0xFF2F4FE8)
+    Block.CORE -> if (dark) Color(0xFF45C9AD) else Color(0xFF179E86)
+    Block.MOBILITY -> if (dark) Color(0xFFB996F2) else Color(0xFF9A6BE0)
+    Block.COOLDOWN -> if (dark) Color(0xFF9FB1C4) else Color(0xFF6F8399)
 }
 
 /** Horloge d'affichage : avance seulement quand l'écran est visible, sans rien écrire. */
@@ -122,6 +131,8 @@ internal fun TrainingLive2027(
     now: () -> Long = System::currentTimeMillis,
     /** Réduire la séance (WC-G46-TRAINING-01) : retour au reste de l'application, séance conservée et reprise par la barre. */
     minimize: (() -> Unit)? = null,
+    /** Séance enchaînée (D1) : phases au rail et au focus, transitions dites ; `null` = séance ordinaire, inchangée. */
+    chain: ChainedPlan? = null,
 ) {
     var selected by rememberSaveable(scene.sessionId) { mutableStateOf<String?>(null) }
     var toolsOpen by rememberSaveable(scene.sessionId) { mutableStateOf(false) }
@@ -149,7 +160,7 @@ internal fun TrainingLive2027(
     val large = largeText()
     val top: @Composable () -> Unit = {
         TrainingHeader(scene, elapsedFr?.let(SessionClockWording::humanize), busy, send, minimize) { toolsOpen = true }
-        TrainingRail(scene, selected) { id -> selected = if (selected == id) null else id }
+        TrainingRail(scene, selected, chain) { id -> selected = if (selected == id) null else id }
     }
     Column(Modifier.fillMaxSize().testTag("training-live")) {
         if (!large) top()
@@ -170,9 +181,9 @@ internal fun TrainingLive2027(
                     transitionSpec = { if (motion) fadeIn(tween(220)) togetherWith fadeOut(tween(120)) else EnterTransition.None togetherWith ExitTransition.None }) { f ->
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         when (f) {
-                            is Focus.Work -> WorkFocus(f, draft ?: f.draft, { draft = it }, scene, timers, busy, send, openExercise, inventory, now)
-                            is Focus.Rest -> RestFocus(f, scene, timers, busy, send, openExercise, now)
-                            is Focus.Transition -> TransitionFocus(f, scene, busy, send, openExercise)
+                            is Focus.Work -> WorkFocus(f, draft ?: f.draft, { draft = it }, scene, timers, busy, send, openExercise, inventory, now, chain)
+                            is Focus.Rest -> RestFocus(f, scene, timers, busy, send, openExercise, now, chain)
+                            is Focus.Transition -> TransitionFocus(f, scene, busy, send, openExercise, chain)
                             is Focus.Paused -> PausedFocus(f, elapsedFr)
                             is Focus.AllDone -> AllDoneFocus(f, scene, busy, send)
                             is Focus.Closed -> Text(if (f.complete) "Séance terminée." else "Séance arrêtée : seul le réalisé est compté.",
@@ -186,7 +197,7 @@ internal fun TrainingLive2027(
             }
             }
         }
-        BottomAction(scene, draft, confirmFinish, busy, { confirmFinish = it }, send, newId, now)
+        BottomAction(scene, draft, { draft = it }, inventory, timers, confirmFinish, busy, { confirmFinish = it }, send, newId, now)
     }
     if (toolsOpen) ModalBottomSheet(onDismissRequest = { toolsOpen = false }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp)
@@ -232,16 +243,16 @@ private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, 
         } }
         val title: @Composable () -> Unit = {
             Column {
-                Text("Séance en cours", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                // La durée de l'aperçu (PlanDurations), dite à côté : la même séance, la même estimation (CV-SEANCE-8).
+                Text(listOf("Séance en cours", scene.plannedFr).filter { it.isNotEmpty() }.joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("training-planned"))
                 Text(scene.titleFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                     maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
             }
         }
-        // La pause garde ses mots ; si elle ne laisse plus de place au titre, elle passe dessous.
-        if (scene.actions.pause) LabelAndTrailing(Modifier.weight(1f), labelShare = .35f, stackedGap = 6.dp, label = title) {
-            FilledTonalButton({ send(TrainingCommand.Act(ActionKind.PAUSE)) }, enabled = !busy,
-                contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.testTag("training-pause")) { Text("Mettre en pause") }
-        } else Box(Modifier.weight(1f)) { title() }
+        // La pause est dans la zone du pouce (D4) : l'en-tête ne sert qu'à lire.
+        Box(Modifier.weight(1f)) { title() }
         IconButton(openTools, Modifier.testTag("training-tools")) {
             Icon(SportIcons.More, "Outils de séance : adapter, signaler, terminer", Modifier.size(22.dp))
         }
@@ -277,7 +288,7 @@ private fun ProgressLine(scene: LiveScene) {
 }
 
 @Composable
-private fun TrainingRail(scene: LiveScene, selected: String?, select: (String) -> Unit) {
+private fun TrainingRail(scene: LiveScene, selected: String?, chain: ChainedPlan?, select: (String) -> Unit) {
     val scroll = rememberScrollState()
     val motion = rememberForegroundMotion()
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -311,7 +322,9 @@ private fun TrainingRail(scene: LiveScene, selected: String?, select: (String) -
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(color.copy(alpha = if (faded) .35f else 1f)))
-                    Text("${i + 1} · ${LiveSessions.blockShortFr(step.block)}", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    // Séance enchaînée : la phase remplace le bloc (« 3 · Course 2 »).
+                    Text("${i + 1} · ${chain?.phaseOf(step.id)?.titleFr ?: LiveSessions.blockShortFr(step.block)}", style = SportType.overline,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(step.nameFr, style = MaterialTheme.typography.bodySmall, fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -399,7 +412,7 @@ private fun PrescriptionLines(p: Prescription, big: Boolean = false) {
         Text(if (big) p.perSetFr.replaceFirstChar { it.uppercase() } else p.doseFr,
             style = if (big) SportType.metric.copy(fontSize = 28.sp, lineHeight = 32.sp) else MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold)
-        Text(p.loadFr, style = MaterialTheme.typography.bodyLarge)
+        p.loadLineFr?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         p.paceFr?.let { Text("Allure $it", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
         p.tempo?.let { Text(it.textFr, style = MaterialTheme.typography.bodyMedium) }
         p.rirFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
@@ -410,11 +423,19 @@ private fun PrescriptionLines(p: Prescription, big: Boolean = false) {
 
 @Composable
 private fun WorkFocus(f: Focus.Work, draft: SetDraft, change: (SetDraft) -> Unit, scene: LiveScene, timers: TimerReader, busy: Boolean,
-    send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit, inventory: List<Equipment>, now: () -> Long) {
+    send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit, inventory: List<Equipment>, now: () -> Long, chain: ChainedPlan? = null) {
     val step = f.step
     val color = blockColor(step.block)
     Column(Modifier.testTag("training-work"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Overline(listOfNotNull(f.stageFr, step.preparesFr?.let { "prépare $it" }).joinToString(" · "))
+        // Séance enchaînée (D1) : la phase et sa propre métrique, jamais une moyenne de séance.
+        chain?.phaseOf(step.id)?.let { p ->
+            Column(Modifier.semantics(mergeDescendants = true) { }.testTag("training-phase")) {
+                Text(chain.positionFr(p), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                p.metricFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) }
+                p.chainedNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        }
         Text(step.nameFr, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
             modifier = Modifier.clickable { openExercise(step.exerciseId) }.semantics { heading() }.testTag("training-exercise"))
         LabelAndTrailing(Modifier.fillMaxWidth(), labelShare = 1f, label = {
@@ -435,7 +456,7 @@ private fun WorkFocus(f: Focus.Work, draft: SetDraft, change: (SetDraft) -> Unit
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (step.timed) WorkTimer(scene, f, timers, busy, send, now)
-        SetCard(draft, change, inventory)
+        SetCard(draft, change, inventory, step.prescription.loadShown)
     }
 }
 
@@ -451,7 +472,7 @@ private fun Instruction(text: String) {
 
 /** Le réglage de la série : − / + au pouce, rien n'est écrit avant « Valider ». */
 @Composable
-private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equipment>) {
+private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equipment>, loadShown: Boolean = true) {
     Surface(shape = RoundedCornerShape(Spacing.panelCorner), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .55f),
         modifier = Modifier.fillMaxWidth().testTag("training-set-card")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -482,7 +503,9 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
                         d.load.kg != d.targetLoad.kg -> d.targetLoad.kg?.let { "cible ${Prescriptions.kg(it)}" }
                         else -> null
                     })
-            } else Text(Prescriptions.loadFr(d.load), style = MaterialTheme.typography.bodyMedium)
+                // Charge à choisir sur place (CV-SEANCE-8) : rien n'est proposé à sa place, la saisie reste exigée avant « Valider ».
+                if (d.targetLoad.kg == null) LoadEntry(d, change)
+            } else if (loadShown) Text(Prescriptions.loadFr(d.load), style = MaterialTheme.typography.bodyMedium)
             if (d.rirApplies) EffortChips("Répétitions en réserve · facultatif", listOf(0, 1, 2, 3, 4, 5), d.rir, { if (it == 5) "5+" else "$it" }, "training-rir") {
                 change(d.withRir(if (d.rir == it) null else it))
             } else if (d.effortApplies) EffortChips("Effort ressenti sur 10 · facultatif", listOf(5, 6, 7, 8, 9, 10), d.rpe?.toInt(), { "$it" }, "training-rpe") {
@@ -492,6 +515,23 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
             d.blockerFr?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
     }
+}
+
+/** La charge réellement utilisée, en kilogrammes : saisie libre, jamais préremplie ; elle n'est gardée que valide. */
+@Composable
+private fun LoadEntry(d: SetDraft, change: (SetDraft) -> Unit) {
+    var text by rememberSaveable(d.stepId, d.ordinal) { mutableStateOf("") }
+    // Une charge changée par − / + s'écrit aussi ici : le champ ne contredit jamais la valeur gardée.
+    val typed = text.replace(',', '.').toDoubleOrNull()
+    val shown = if (d.load.kg == null || typed == d.load.kg) text else com.programmesport.number(d.load.kg!!)
+    OutlinedTextField(shown, { v ->
+        text = v.filter { it.isDigit() || it == ',' || it == '.' }.take(6)
+        val kg = text.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 }
+        // Effacée ou illisible : la charge redevient à choisir, et « Valider » la redemande.
+        change(if (kg != null) d.withLoad(kg) else d.copy(load = d.load.copy(kg = null), loadFromPrevious = false))
+    }, Modifier.fillMaxWidth().testTag("training-load-entry"), singleLine = true,
+        label = { Text("Charge utilisée (kg)") },
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal))
 }
 
 @Composable
@@ -515,9 +555,9 @@ private fun Stepper(label: String, value: String, tag: String, minus: (() -> Uni
 }
 
 @Composable
-private fun RoundButton(text: String, description: String, enabled: Boolean, tag: String, onClick: () -> Unit) {
+private fun RoundButton(text: String, description: String, enabled: Boolean, tag: String, size: Dp = 52.dp, onClick: () -> Unit) {
     FilledTonalButton(onClick, enabled = enabled, shape = CircleShape, contentPadding = PaddingValues(0.dp),
-        modifier = Modifier.size(52.dp).semantics { contentDescription = description }.testTag(tag)) {
+        modifier = Modifier.size(size).semantics { contentDescription = description }.testTag(tag)) {
         Text(text, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
     }
 }
@@ -561,7 +601,7 @@ private fun MoreDetails(d: SetDraft, change: (SetDraft) -> Unit) {
 
 /** Un anneau de temps : il se vide, il ne décide rien. */
 @Composable
-private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String) {
+internal fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String) {
     val color = MaterialTheme.colorScheme.primary
     val track = MaterialTheme.colorScheme.outlineVariant
     val seconds = remainingMs?.let { ((it + 999) / 1000).toInt() }
@@ -613,13 +653,8 @@ private fun WorkTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy
     TimerEndCue(f.workTimer, if (f.workTimer == null) null else remaining, rest = false)
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         TimeRing(remaining, f.workTimer?.seconds ?: target, if (f.step.perSide) "un côté" else "durée prévue", "training-work-timer")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (scene.actions.startTimer) FilledTonalButton({ send(TrainingCommand.Act(ActionKind.START_TIMER)) }, enabled = !busy,
-                modifier = Modifier.testTag("training-timer-start")) { Text(if (f.workTimer == null) "Démarrer" else "Reprendre") }
-            if (scene.actions.pauseTimer && (remaining ?: 0) > 0) FilledTonalButton({ send(TrainingCommand.Act(ActionKind.PAUSE_TIMER)) }, enabled = !busy,
-                modifier = Modifier.testTag("training-timer-pause")) { Text("Suspendre") }
-            if (scene.actions.resetTimer) TextButton({ send(TrainingCommand.Act(ActionKind.RESET_TIMER)) }, enabled = !busy) { Text("Remettre au départ") }
-        }
+        // Démarrer et suspendre sont dans la zone du pouce (D4) ; remettre au départ, plus rare, reste ici.
+        if (scene.actions.resetTimer) TextButton({ send(TrainingCommand.Act(ActionKind.RESET_TIMER)) }, enabled = !busy) { Text("Remettre au départ") }
         Text(when {
             remaining == null -> "Temps inconnu : l'origine du minuteur a changé. Remettez-le au départ si besoin."
             remaining == 0L -> "Temps prévu écoulé. Indiquez ce que vous avez fait, puis validez."
@@ -630,7 +665,7 @@ private fun WorkTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy
 
 @Composable
 private fun RestFocus(f: Focus.Rest, scene: LiveScene, timers: TimerReader, busy: Boolean, send: (TrainingCommand) -> Unit,
-    openExercise: (String) -> Unit, now: () -> Long) {
+    openExercise: (String) -> Unit, now: () -> Long, chain: ChainedPlan? = null) {
     val tick = rememberTick(now = now)
     val remaining = f.timer?.let { t -> tick.let { timers.remainingMillis(t) } }
     TimerEndCue(f.timer, remaining, rest = true)
@@ -644,10 +679,28 @@ private fun RestFocus(f: Focus.Rest, scene: LiveScene, timers: TimerReader, busy
             remaining == 0L -> "Repos prévu terminé. Reprenez quand vous êtes prêt."
             else -> "Rien n'avance tout seul : la suite attend votre signal."
         }, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("training-rest-state"))
-        if (scene.actions.extend) OutlinedButton({ send(TrainingCommand.Act(ActionKind.EXTEND)) }, enabled = !busy,
-            modifier = Modifier.testTag("training-extend")) { Text("+30 s") }
         LastSetRow(scene, busy, send)
+        // Une phase qui finit sur un repos : la transition vers la suivante se dit déjà ici.
+        chainTransition(chain, f.next)?.let { ChainTransitionNote(chain!!, it) }
         f.next?.let { NextCard(it, openExercise) }
+    }
+}
+
+/** La transition de phase (D1) vers l'étape [next], si elle ouvre une nouvelle phase d'une séance enchaînée. */
+private fun chainTransition(chain: ChainedPlan?, next: NextUp?): ChainedTransition? {
+    val id = next?.step?.id ?: return null
+    val phase = chain?.phaseOf(id)?.takeIf { it.stepIds.first() == id && it.order > 1 } ?: return null
+    return chain.phases.firstOrNull { it.order == phase.order - 1 }?.let { chain.after(it.id) }
+}
+
+@Composable
+private fun ChainTransitionNote(chain: ChainedPlan, transition: ChainedTransition) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(ChainedPlans.transitionFr(chain, transition), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.testTag("training-chain-transition"))
+        Text(if (transition.plannedSeconds != null) "Repère, pas un compte à rebours : le chrono de séance continue."
+            else "Aucun repère de durée : prenez le temps qu'il faut, le chrono de séance continue.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -671,7 +724,7 @@ private fun NextCard(next: NextUp, openExercise: (String) -> Unit) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline(if (next.sameStep) "Ensuite · série ${next.ordinal} sur ${next.step.sets}" else "Ensuite · ${next.step.blockFr}")
             Text(next.step.nameFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(listOfNotNull(next.step.prescription.perSetFr, next.step.prescription.loadFr, next.step.prescription.paceFr?.let { "allure $it" }).joinToString(" · "),
+            Text(listOfNotNull(next.step.prescription.perSetFr, next.step.prescription.loadLineFr, next.step.prescription.paceFr?.let { "allure $it" }).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium)
             if (!next.sameStep) TextButton({ openExercise(next.step.exerciseId) }) { Text("Voir la fiche") }
         }
@@ -679,10 +732,15 @@ private fun NextCard(next: NextUp, openExercise: (String) -> Unit) {
 }
 
 @Composable
-private fun TransitionFocus(f: Focus.Transition, scene: LiveScene, busy: Boolean, send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit) {
+private fun TransitionFocus(f: Focus.Transition, scene: LiveScene, busy: Boolean, send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit,
+    chain: ChainedPlan? = null) {
+    // Changement de phase d'une séance enchaînée (D1) : la transition est dite, avec sa durée fondée comme simple repère,
+    // ou « durée inconnue » ; aucun compte à rebours ne presse, le chrono de séance continue.
+    val transition = chainTransition(chain, f.next)
     Column(Modifier.fillMaxWidth().testTag("training-transition"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Overline("Transition")
-        Text("Installez-vous. Rien n'est validé tant que vous ne le dites pas.", style = MaterialTheme.typography.bodyLarge)
+        if (chain != null && transition != null) ChainTransitionNote(chain, transition)
+        else Text("Installez-vous. Rien n'est validé tant que vous ne le dites pas.", style = MaterialTheme.typography.bodyLarge)
         LastSetRow(scene, busy, send)
         f.next?.let { next ->
             NextCard(next, openExercise)
@@ -746,7 +804,7 @@ private fun SessionToolsEntry(scene: LiveScene, busy: Boolean, openTools: () -> 
     if (scene.focus is Focus.Closed) tools()
     else ActionPair(Modifier.fillMaxWidth(), start = tools, end = {
         TextButton(finish, enabled = !busy, modifier = Modifier.testTag("training-finish")) {
-            Text(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter ici")
+            Text(scene.actions.finish.entryFr())
         }
     })
 }
@@ -789,7 +847,7 @@ private fun SessionTools(scene: LiveScene, tools: TrainingTools, busy: Boolean, 
             "Recommencer", busy, "training-restart-confirm", { confirmRestart = false }) {
             send(TrainingCommand.Act(ActionKind.RESET_SESSION)); confirmRestart = false
         }
-        if (scene.focus !is Focus.Closed) ToolRow(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter la séance ici",
+        if (scene.focus !is Focus.Closed) ToolRow(scene.actions.finish.entryFr(),
             "training-finish-tool", !busy, finish)
     }
 }
@@ -813,10 +871,13 @@ private fun ToolRow(label: String, tag: String, enabled: Boolean, onClick: () ->
     }
 }
 
-/** L'action principale du moment, toujours à la même place, sous le pouce. */
+/**
+ * L'action principale du moment, toujours à la même place, sous le pouce ; au-dessus, la rangée du pouce (D4) : ce
+ * qu'on touche pendant la boucle série / repos sans aller chercher le haut de l'écran. Aucun mode à activer.
+ */
 @Composable
-private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Boolean, busy: Boolean, setConfirm: (Boolean) -> Unit,
-    send: (TrainingCommand) -> Unit, newId: () -> String, now: () -> Long) {
+private fun BottomAction(scene: LiveScene, draft: SetDraft?, change: (SetDraft) -> Unit, inventory: List<Equipment>, timers: TimerReader,
+    confirmFinish: Boolean, busy: Boolean, setConfirm: (Boolean) -> Unit, send: (TrainingCommand) -> Unit, newId: () -> String, now: () -> Long) {
     Surface(tonalElevation = 3.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = Spacing.pageMargin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (confirmFinish) {
@@ -833,13 +894,14 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                 }
                 return@Column
             }
+            ThumbRow(scene, draft, change, inventory, timers, busy, send, now)
             when (val f = scene.focus) {
                 is Focus.Work -> {
                     val d = draft ?: f.draft
                     val blocked = f.restrictionFr != null || d.blockerFr != null
                     Button({ d.build(newId(), now())?.let { send(TrainingCommand.Validate(it)) } }, enabled = !busy && !blocked,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-validate")) {
-                        Text("Valider · ${d.summaryFr}", maxLines = if (largeText()) 4 else 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        Text("Valider · ${d.summaryFr(f.step.prescription.loadShown)}", maxLines = if (largeText()) 4 else 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
                 is Focus.Rest, is Focus.Transition -> {
@@ -857,10 +919,103 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-resume")) { Text("Reprendre") }
                 is Focus.AllDone -> Button({ setConfirm(true) }, enabled = !busy,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-all-done-finish")) {
-                    Text(if (scene.actions.finish.kind == ActionKind.FINISH) "Terminer la séance" else "Arrêter et enregistrer")
+                    Text(scene.actions.finish.entryFr())
                 }
                 is Focus.Closed -> Unit
             }
         }
+    }
+}
+
+/** Une valeur réglable au pouce : la plus probable à corriger pour cette série. */
+private class ThumbValue(val labelFr: String, val valueFr: String, val minus: (() -> Unit)?, val plus: (() -> Unit)?)
+
+/** Répétitions, sinon durée, sinon distance, sinon charge : ce qui change le plus souvent d'une série à l'autre. */
+private fun thumbValue(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equipment>): ThumbValue? {
+    d.reps?.let { r ->
+        return ThumbValue("Répétitions${if (d.perSide) " par côté" else ""}", "$r rép.", if (r > 1) ({ change(d.stepReps(-1)) }) else null, { change(d.stepReps(1)) })
+    }
+    d.seconds?.let { sec ->
+        return ThumbValue("Durée${if (d.perSide) " par côté" else ""}", com.programmesport.HumanDuration.seconds(sec.toLong(), com.programmesport.HumanDuration.Precision.SECONDS),
+            if (sec > 5) ({ change(d.stepSeconds(-5)) }) else null, { change(d.stepSeconds(5)) })
+    }
+    d.distanceM?.let { m ->
+        return ThumbValue("Distance", Prescriptions.distanceFr(m), if (m > 50) ({ change(d.withDistance(m - 50)) }) else null, { change(d.withDistance(m + 50)) })
+    }
+    if (!d.loadAdjustable) return null
+    val down = LoadSteps.next(d.load, inventory, up = false)
+    val up = LoadSteps.next(d.load, inventory, up = true)
+    return ThumbValue("Charge", Prescriptions.loadParts(d.load).first, down?.let { { change(d.withLoad(it)) } }, up?.let { { change(d.withLoad(it)) } })
+}
+
+/**
+ * La rangée du pouce (D4) : pendant la série, − / + de la valeur la plus probable (ou le minuteur d'une série minutée) ;
+ * pendant le repos, « +30 s » ; partout où elle est permise, la pause. Cibles de 56 dp ; au grand texte, la valeur
+ * seule (son nom reste dit à TalkBack) et la pause en icône, pour tenir sur une ligne.
+ */
+@Composable
+private fun ThumbRow(scene: LiveScene, draft: SetDraft?, change: (SetDraft) -> Unit, inventory: List<Equipment>, timers: TimerReader,
+    busy: Boolean, send: (TrainingCommand) -> Unit, now: () -> Long) {
+    val f = scene.focus
+    val large = largeText()
+    val lead: (@Composable RowScope.() -> Unit)? = when (f) {
+        is Focus.Work -> {
+            val d = draft ?: f.draft
+            if (f.step.timed && d.targetSeconds != null) ({ ThumbTimer(scene, f, timers, busy, send, now) })
+            else thumbValue(d, change, inventory)?.let { v -> { ThumbStepper(v, large) } }
+        }
+        is Focus.Rest -> if (scene.actions.extend) ({
+            OutlinedButton({ send(TrainingCommand.Act(ActionKind.EXTEND)) }, enabled = !busy,
+                modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("training-extend")) { Text("+30 s") }
+        }) else null
+        else -> null
+    }
+    if (lead == null && !scene.actions.pause) return
+    Row(Modifier.fillMaxWidth().testTag("training-thumb-row"), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (lead != null) lead() else Spacer(Modifier.weight(1f))
+        if (scene.actions.pause) {
+            val pause = { send(TrainingCommand.Act(ActionKind.PAUSE)) }
+            if (large) FilledTonalButton(pause, enabled = !busy, shape = CircleShape, contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.size(56.dp).semantics { contentDescription = "Mettre la séance en pause" }.testTag("training-pause")) {
+                Icon(SportIcons.Pause, null, Modifier.size(30.dp))
+            } else FilledTonalButton(pause, enabled = !busy, modifier = Modifier.heightIn(min = 56.dp)
+                .semantics { contentDescription = "Mettre la séance en pause" }.testTag("training-pause")) { Text("Pause") }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.ThumbStepper(v: ThumbValue, large: Boolean) {
+    Row(Modifier.weight(1f).semantics(mergeDescendants = true) {
+        contentDescription = "${v.labelFr} : ${v.valueFr}"
+        customActions = listOfNotNull(
+            v.minus?.let { CustomAccessibilityAction("Diminuer") { it(); true } },
+            v.plus?.let { CustomAccessibilityAction("Augmenter") { it(); true } },
+        )
+    }.testTag("training-thumb"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RoundButton("−", "Diminuer : ${v.labelFr.lowercase()}", v.minus != null, "training-thumb-minus", 56.dp) { v.minus?.invoke() }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (!large) Text(v.labelFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FitText(v.valueFr, MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("training-thumb-value"))
+        }
+        RoundButton("+", "Augmenter : ${v.labelFr.lowercase()}", v.plus != null, "training-thumb-plus", 56.dp) { v.plus?.invoke() }
+    }
+}
+
+/** Démarrer, reprendre ou suspendre le minuteur d'une série minutée, sous le pouce ; il ne remplit ni ne valide la série. */
+@Composable
+private fun RowScope.ThumbTimer(scene: LiveScene, f: Focus.Work, timers: TimerReader, busy: Boolean, send: (TrainingCommand) -> Unit, now: () -> Long) {
+    val tick = rememberTick(now = now)
+    val remaining = f.workTimer?.let { t -> tick.let { timers.remainingMillis(t) } }
+    when {
+        scene.actions.startTimer -> FilledTonalButton({ send(TrainingCommand.Act(ActionKind.START_TIMER)) }, enabled = !busy,
+            modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("training-timer-start")) {
+            Text(if (f.workTimer == null) "Démarrer le minuteur" else "Reprendre le minuteur", textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+        scene.actions.pauseTimer && (remaining ?: 0) > 0 -> FilledTonalButton({ send(TrainingCommand.Act(ActionKind.PAUSE_TIMER)) }, enabled = !busy,
+            modifier = Modifier.weight(1f).heightIn(min = 56.dp).testTag("training-timer-pause")) { Text("Suspendre le minuteur", textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+        else -> Spacer(Modifier.weight(1f))
     }
 }

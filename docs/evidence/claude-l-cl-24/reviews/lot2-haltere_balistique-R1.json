@@ -1,0 +1,249 @@
+{
+ "family": "haltere_balistique",
+ "exercises": [
+  {
+   "id": "db_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Bonne position de tirage : dos plat, hanches légèrement au-dessus des genoux, épaules devant les haltères, bras verticaux, haltères au niveau du bas des tibias et à l'aplomb du milieu du pied, pieds à plat.",
+      "Défaut mineur : les haltères ne touchent pas le sol. Ils flottent à environ 25 px, soit 10 à 12 cm, alors que la légende dit « Départ au sol ». Cela se lit comme un départ juste décollé, pas comme une erreur de placement."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Triple extension lisible : genoux et hanches tendus, talons décollés, appui sur l'avant-pied qui touche le sol, haltères contre le haut des cuisses et bras tendus. Rien de faux pour une image en mouvement."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Réception juste : coudes devant le buste, tête arrière de l'haltère posée sur l'avant de l'épaule, sous le menton, genoux en flexion partielle (environ 60°), hanches en arrière, pieds à plat, buste légèrement penché."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Debout, genoux et hanches tendus, haltères tenus aux épaules : c'est bien la fin de l'épaulé."
+     ]
+    }
+   ],
+   "checks": "Oui. Chaque contrôle mesure ce que dit sa consigne : haltères sous les genoux et près des tibias, triple extension avec talons décollés, contact cuisse puis épaule, réception sous le menton, flexion partielle, poids au-dessus du milieu du pied, redressement complet. La consigne « pas sous fatigue ni à charge maximale » ne se dessine pas, et aucun contrôle ne prétend la vérifier.",
+   "summary": "La séquence enseigne correctement le tirage depuis le sol, l'extension, la réception en flexion partielle et le redressement. Il y a deux défauts mineurs. Au départ, les haltères sont légèrement décollés du sol. La vignette (la réception) est identique à celle de db_hang_clean et ne distingue donc pas le départ au sol du départ en suspension."
+  },
+  {
+   "id": "db_hang_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Position suspendue correcte : haltères à mi-cuisse, au-dessus des genoux, buste penché d'environ 34°, hanches reculées, genoux souples, tibias presque verticaux, épaules devant les charges, dos plat. Les défauts signalés en 047 (haltères à mi-tibia, buste presque horizontal) sont corrigés."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Triple extension sur l'avant-pied, haltères contre le haut des cuisses : juste.",
+      "Défaut mineur : la tête arrière de l'haltère du fantôme apparaît seule derrière la cuisse, vers x 281-296 et y 283-309, comme une petite plaque grise sans main visible. C'est la convention du fantôme, mais l'objet a l'air de flotter."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Réception aux épaules, coudes devant, flexion partielle, pieds à plat : juste. L'haltère pâle du fantôme devant la cuisse reste lisible comme le départ."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Redressement complet, haltères aux épaules : juste."
+     ]
+    }
+   ],
+   "checks": "Oui. Les contrôles disent leur consigne : haltères au-dessus des genoux et pas plus haut que la mi-cuisse, buste modérément penché, genoux souples, charge contre la cuisse, extension, réception et redressement. « Décomposer les phases » et « ne pas accélérer sous fatigue » ne se dessinent pas, et aucun contrôle ne les revendique.",
+   "summary": "Les images sont justes et le départ en suspension est maintenant fidèle. Restent deux défauts mineurs : la vignette est identique à celle de db_clean, et une plaque du fantôme semble flotter derrière la cuisse à l'étape 1."
+  },
+  {
+   "id": "db_push_jerk",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Front rack stable : haltères posés sur l'avant des épaules, sous le menton, debout, pieds à plat. Juste."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "L'image ne montre que l'extension : talons décollés, jambes tendues, haltères qui quittent les épaules. La « courte flexion » (le dip, buste vertical et genoux en avant), nommée dans la légende et dans l'exécution, n'apparaît sur aucune image de la séquence. C'est pourtant la phase clé du jeté pour un débutant.",
+      "Défaut mineur : par rapport au fantôme, le corps avance d'environ 28 px à la tête (environ 13 cm), avec une bascule de 4° sur les orteils. Les haltères passent devant la bouche, environ 30 px devant leur position au rack. Dans une image en mouvement, cela reste plausible, mais cela suggère légèrement une poussée vers l'avant plutôt qu'à la verticale."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Réception juste : bras verrouillés, haltères au-dessus du crâne et à l'aplomb du milieu du pied, buste vertical, petite flexion des genoux (environ 36°) sans demi-squat, pieds à plat. Les défauts signalés en 047 (demi-squat, buste penché de 27°, jambes allongées) sont corrigés."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Jambes tendues, haltères stabilisés au-dessus de la tête : juste."
+     ]
+    }
+   ],
+   "checks": "Oui pour les contrôles présents : rack, extension, haltères qui quittent les épaules, petite flexion à la réception, bras allongés, buste vertical, charges au-dessus de la tête et à l'aplomb du pied. En revanche, aucun contrôle ni aucune image ne couvre la « courte flexion » de l'étape 1.",
+   "summary": "La réception et la fin sont justes, et les erreurs du 047 sont corrigées. Deux défauts restent mineurs. La phase de flexion (dip) n'est jamais montrée, alors que l'étape 1 la nomme. L'image d'impulsion avance un peu le corps et les haltères vers l'avant. Rien n'est dangereux, mais l'étape 1 gagnerait à montrer le dip ou l'extension parfaitement verticale."
+  },
+  {
+   "id": "db_snatch",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Image juste : une main en pronation sur la poignée (haltère vu en bout, hexagone), haltère bas, à l'aplomb du milieu du pied, dos plat, pieds à plat, hanches au-dessus des genoux. Les tibias croisés et le bras libre tendu signalés en 047 ont disparu.",
+      "Le texte de l'étape dit « Prise large au sol » : c'est le vocabulaire de l'arraché à la barre. L'image montre, à juste titre, une prise à une main. Il faut corriger la légende, pas l'image.",
+      "Défaut mineur : l'haltère flotte à environ 25 px (10 à 12 cm) au-dessus du sol pour un « départ au sol »."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Extension des hanches sur l'avant-pied, haltère contre le haut de la cuisse : juste.",
+      "Défaut mineur : le bras libre (lointain) part tendu vers l'arrière, la main derrière la fesse. Ce n'est pas dangereux, mais cela ressemble à un balancier inutile ; on attendrait un bras libre relâché le long du corps."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Réception juste : bras verrouillé à la verticale au-dessus de l'épaule, haltère au-dessus du crâne, buste vertical, genoux fléchis (environ 50°) avec hanches bien au-dessus des genoux, pieds à plat. Le bras court et le tronc penché du 047 sont corrigés."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Debout, haltère stabilisé au-dessus de la tête : juste. La légende dit « stabiliser la barre » au lieu de « l'haltère » : c'est une erreur de vocabulaire du texte."
+     ]
+    }
+   ],
+   "checks": "Globalement oui. Un écart mineur : la consigne « Pousser le sol : genoux tendus, talons décollés » ne mesure que la cheville (≤ -12°) et pas le genou. Le genou est à 6°, donc juste sur l'image, mais le contrôle annonce plus qu'il ne vérifie. Les autres contrôles (haltère entre les pieds, contact cuisse, bras allongé au-dessus de l'épaule, sans squat complet, sans pencher le tronc) disent leur consigne.",
+   "summary": "Les images enseignent juste et les défauts du 047 sont corrigés. Restent des défauts mineurs : deux légendes héritées de la barre (« prise large », « la barre ») à corriger, un haltère légèrement décollé au départ et un bras libre qui part en arrière à l'extension."
+  },
+  {
+   "id": "suitcase",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Debout, buste vertical, bras chargé tendu, haltère le long de la cuisse sous l'épaule. La main libre est visible et vide sur le ventre, donc on lit bien une charge dans une seule main. L'écart de pieds démesuré et la prise à deux mains du 047 sont corrigés.",
+      "La consigne principale (« épaules à la même hauteur ») se joue dans le plan frontal : de profil, elle reste invisible. L'image ne la contredit pas, mais ne peut pas l'enseigner.",
+      "Détail : le coude libre ressort derrière le dos et la main se pose devant l'abdomen. La posture est inhabituelle (on attendrait un bras relâché ou une main sur la hanche), mais elle n'est pas fausse."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Vraie marche à petit pas : attaque du talon devant, pied arrière à plat, buste vertical, bras chargé immobile. Le fantôme montre la progression.",
+      "Défaut mineur : la tête avant (pâle) de l'haltère du fantôme touche la tête arrière de l'haltère réel. On croit voir trois plaques.",
+      "Comme à l'étape 0, l'inclinaison latérale, cœur de l'exercice, ne se voit pas de profil."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "C'est la même image que l'étape 0 : arrêt debout, buste droit, charge tenue. Cela convient à cette étape. Le changement de main n'est pas montré, ce qui est acceptable puisqu'il vient « ensuite »."
+     ]
+    }
+   ],
+   "checks": "Oui, et ils sont honnêtes : bras allongé, charge sous l'épaule, buste vertical « de profil » et petit pas. Aucun contrôle ne prétend vérifier « épaules à la même hauteur » ou « respirez », qui ne se voient pas de profil.",
+   "summary": "La marche est maintenant réellement montrée, avec une charge dans une seule main. Les défauts du 047 sont corrigés. Le défaut principal est structurel et mineur : la consigne anti-inclinaison latérale (épaules au même niveau) est invisible de profil. Une vue de face serait nécessaire pour l'enseigner. S'y ajoutent une main libre posée sur le ventre et un léger chevauchement de l'haltère fantôme."
+  },
+  {
+   "id": "wrist_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "À genoux devant un banc vu en travers, avant-bras posé à plat sur le coussin, poignet au-delà du bord, haltère tenu en supination (loupe vue côté pouce), main tombant sous l'avant-bras. Conforme au texte.",
+      "Défaut mineur : le surlignage rouge des muscles est sur la face inférieure de l'avant-bras, celle posée sur le banc. Paume vers le plafond, les fléchisseurs travaillés sont sur la face supérieure. L'avant-bras libre, au repos, est lui aussi surligné."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Seul le poignet bouge : l'avant-bras, le coude et le buste sont identiques à l'étape 0, l'haltère monte d'environ 18 px et le fantôme de l'haltère reste en dessous. La loupe montre la main enroulée vers le haut. L'erreur 047 (avant-bras qui pivote et décolle) est corrigée.",
+      "Défaut mineur : sur la figure, le mouvement est très petit et seule la loupe le rend lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "C'est la même image que l'étape 0 (retour en bas), sans fantôme de la position haute : acceptable pour « revenir par le chemin inverse »."
+     ]
+    }
+   ],
+   "checks": "Oui : avant-bras horizontal, coude sur le banc, poignet au-delà du bord, coude à 90° immobile, buste immobile, amplitude de ±55° et sens du mouvement (main sous puis au-dessus de l'avant-bras). Chacun dit sa consigne.",
+   "summary": "Le geste est maintenant juste : seul le poignet travaille, l'avant-bras reste posé, la supination est lisible dans la loupe. Défauts mineurs : surlignage des muscles sur la mauvaise face de l'avant-bras ; mouvement à peine visible sans la loupe ; vignette presque identique à celle de wrist_extension, dont seule la place du trait rouge la distingue."
+  },
+  {
+   "id": "wrist_extension",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Avant-bras en appui à plat, poignet au-delà du bord, prise en pronation (loupe côté auriculaire, jointures visibles), main légèrement tombante. Conforme."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le dos de la main se relève (loupe), l'avant-bras et le coude restent immobiles, l'haltère monte d'environ 16 px au-dessus de son fantôme, et l'amplitude reste modérée. L'erreur 047 (avant-bras qui pivote) est corrigée.",
+      "Défaut mineur : sans la loupe, le mouvement se voit à peine sur la figure."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "C'est la même image que l'étape 0 (retour), acceptable."
+     ]
+    }
+   ],
+   "checks": "Oui : avant-bras posé, coude sur le banc, main hors du support, coude immobile, buste immobile, main au-dessus de l'avant-bras en fin d'extension, petite amplitude (-30° à +40°). Chacun dit sa consigne.",
+   "summary": "Le geste est juste et lisible grâce à la loupe. Défauts mineurs : mouvement presque imperceptible sur la figure seule ; vignette quasi identique à celle de wrist_curl, qui ne distingue pas extension et flexion du poignet."
+  }
+ ]
+}

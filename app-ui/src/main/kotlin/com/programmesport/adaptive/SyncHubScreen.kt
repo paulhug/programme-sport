@@ -90,31 +90,8 @@ fun SyncHubScreen(
 
     val healthRun = SyncRuns.latest(state.syncRuns, "health_connect")
     // Synchronisation lisible (WC-G46-SYNC-01) : lecture → aperçu → confirmation → journal, et trois arrêts distincts.
-    val importState by vm.health.state.collectAsState()
     val autoState by vm.healthAuto.preferences.state.collectAsState()
-    val autoAccess by vm.healthAuto.access.collectAsState()
-    val autoError by vm.healthAuto.error.collectAsState()
-    LaunchedEffect(Unit) { runGuarded(vm, "l'état des lectures automatiques") { vm.healthAuto.refresh() } }
-    val syncScene = remember(importState, autoState, autoAccess, autoError, now) {
-        val access = autoAccess ?: importState.access
-        val zone = java.time.ZoneId.systemDefault()
-        com.programmesport.experience.health.HealthSync.scene(com.programmesport.experience.health.SyncFacts(
-            availability = when (access?.availability) {
-                HealthAvailability.AVAILABLE -> com.programmesport.experience.health.SyncAvailability.AVAILABLE
-                HealthAvailability.UPDATE_REQUIRED -> com.programmesport.experience.health.SyncAvailability.UPDATE_REQUIRED
-                else -> com.programmesport.experience.health.SyncAvailability.UNAVAILABLE
-            },
-            categories = HealthCategory.entries.map { c ->
-                com.programmesport.experience.health.SyncCategory(c.title, c in autoState.config.categories, c in access?.granted.orEmpty())
-            },
-            autoEnabled = autoState.config.enabled, autoStatus = autoState.status,
-            backgroundWanted = autoState.config.background, backgroundAvailable = access?.backgroundAvailable == true,
-            backgroundGranted = access?.backgroundGranted == true,
-            lastAttempt = autoState.lastAttempt, lastSuccess = autoState.lastSuccess, pending = autoState.pendingCount,
-            manualReview = importState.review != null, readingNow = importState.busy,
-            nextWindow = autoState.config.windows.takeIf { autoState.config.enabled }?.map { nextHealthWindow(it, now, zone.id) }?.minOrNull(),
-            error = autoError, now = now, zone = zone))
-    }
+    val syncScene = rememberHealthSyncScene(vm, now)
 
     Page(
         title = "Données et sources",
@@ -384,5 +361,39 @@ private fun ConnectorLine(connector: ConnectorDescriptor, usable: Boolean) {
             color = if (usable) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/**
+ * La scène de synchronisation Santé lue dans l'état réel de l'hôte (accès, lectures automatiques, aperçu) ; la même
+ * pour le centre de synchronisation et pour l'état d'un coup d'œil de l'accueil Santé (`SyncScene.glance`).
+ * Lecture seule : rien n'est déclenché ici, hormis le rafraîchissement d'état déjà fait à l'ouverture.
+ */
+@Composable
+internal fun rememberHealthSyncScene(vm: AppModel, now: Long): com.programmesport.experience.health.SyncScene {
+    val importState by vm.health.state.collectAsState()
+    val autoState by vm.healthAuto.preferences.state.collectAsState()
+    val autoAccess by vm.healthAuto.access.collectAsState()
+    val autoError by vm.healthAuto.error.collectAsState()
+    LaunchedEffect(Unit) { runGuarded(vm, "l'état des lectures automatiques") { vm.healthAuto.refresh() } }
+    return remember(importState, autoState, autoAccess, autoError, now) {
+        val access = autoAccess ?: importState.access
+        val zone = java.time.ZoneId.systemDefault()
+        com.programmesport.experience.health.HealthSync.scene(com.programmesport.experience.health.SyncFacts(
+            availability = when (access?.availability) {
+                HealthAvailability.AVAILABLE -> com.programmesport.experience.health.SyncAvailability.AVAILABLE
+                HealthAvailability.UPDATE_REQUIRED -> com.programmesport.experience.health.SyncAvailability.UPDATE_REQUIRED
+                else -> com.programmesport.experience.health.SyncAvailability.UNAVAILABLE
+            },
+            categories = HealthCategory.entries.map { c ->
+                com.programmesport.experience.health.SyncCategory(c.title, c in autoState.config.categories, c in access?.granted.orEmpty())
+            },
+            autoEnabled = autoState.config.enabled, autoStatus = autoState.status,
+            backgroundWanted = autoState.config.background, backgroundAvailable = access?.backgroundAvailable == true,
+            backgroundGranted = access?.backgroundGranted == true,
+            lastAttempt = autoState.lastAttempt, lastSuccess = autoState.lastSuccess, pending = autoState.pendingCount,
+            manualReview = importState.review != null, readingNow = importState.busy,
+            nextWindow = autoState.config.windows.takeIf { autoState.config.enabled }?.map { nextHealthWindow(it, now, zone.id) }?.minOrNull(),
+            error = autoError, now = now, zone = zone))
     }
 }

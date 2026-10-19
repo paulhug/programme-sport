@@ -1,0 +1,44 @@
+{
+  "id": "hollow_hold",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": 45,
+        "knee": 112,
+        "shoulder": -8,
+        "elbow": 0
+      },
+      "contacts": [
+        "back",
+        "head",
+        "near_foot",
+        "far_foot"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -81,
+      "neck": 30,
+      "near": {
+        "hip": 38,
+        "knee": 0,
+        "ankle": -60,
+        "shoulder": 170,
+        "elbow": 0
+      },
+      "contacts": [
+        "back"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ allongé sur le dos, genoux repliés, pieds à plat et bras le long du corps ; Geste : forme en cuillère, bas du dos plaqué au tapis, seules les omoplates et la tête décollées menton rentré, bras tendus au-dessus de la tête et jambes allongées levées ; Retour : bras et jambes reposés, genoux repliés."
+}

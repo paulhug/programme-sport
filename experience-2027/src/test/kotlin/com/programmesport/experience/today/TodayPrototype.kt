@@ -169,6 +169,8 @@ private object Js {
             "focus" to (h.focus?.let { obj("primary" to arr(it.primaryFr.map(::str)), "secondary" to arr(it.secondaryFr.map(::str)),
                 "coverage" to "${it.coverage}", "total" to "${it.total}", "description" to str(it.descriptionFr)) } ?: "null"),
             "reasons" to arr(h.reasonsFr.map(::str)), "engine" to str(h.engineMessageFr), "withoutEquipment" to "${h.withoutEquipment}")
+        is Hero.Live -> obj("type" to str("live"), "overline" to str(h.overlineFr), "name" to str(h.nameFr), "now" to str(h.nowFr),
+            "detail" to str(h.detailFr), "resume" to str(h.resumeFr))
         is Hero.Rest -> obj("type" to str("rest"), "title" to str(h.titleFr), "body" to str(h.bodyFr), "next" to (h.next?.let(::teaser) ?: "null"))
         is Hero.Start -> obj("type" to str("start"), "title" to str(h.titleFr), "body" to str(h.bodyFr), "action" to str(h.actionFr))
         is Hero.Empty -> obj("type" to str("empty"), "message" to str(h.messageFr))

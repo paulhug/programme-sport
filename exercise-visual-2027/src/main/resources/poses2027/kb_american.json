@@ -1,0 +1,230 @@
+{
+ "id": "kb_american",
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "kettlebell",
+   "at": "hands",
+   "onFloor": [
+    3
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 52,
+   "neck": -10,
+   "near": {
+    "hip": 80,
+    "knee": 36,
+    "ankle": 8,
+    "shoulder": 14,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 78,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 178,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": 74.5,
+   "neck": -10,
+   "near": {
+    "hip": 125.5,
+    "knee": 67,
+    "ankle": 10,
+    "shoulder": 86,
+    "elbow": 0,
+    "wrist": -14
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "cueFr": "Charnière de hanche : hanches nettement plus hautes que les genoux, pas un squat",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "min": 120,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "Charnière de hanche : buste incliné depuis les hanches, dos plat",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": 45,
+   "max": 65,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "Charge entre les cuisses : passage haut, au-dessus des genoux",
+   "kind": "above",
+   "subject": "kettlebell",
+   "reference": "near_knee",
+   "min": 0,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "Charge entre les cuisses : mains contre le haut des cuisses",
+   "kind": "gap",
+   "subject": "near_hand",
+   "reference": "hip",
+   "max": 150,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "cueFr": "La position reste contrôlée : bras tendus pendant toute la séquence",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "max": 5
+  },
+  {
+   "cueFr": "L’extension des hanches accélère la charge : hanches tendues, buste droit",
+   "kind": "angle",
+   "subject": "near.hip",
+   "min": -3,
+   "max": 5,
+   "frames": [
+    1,
+    2
+   ]
+  },
+  {
+   "cueFr": "L’extension des hanches accélère la charge : la charge est lancée au-dessus des hanches",
+   "kind": "above",
+   "subject": "kettlebell",
+   "reference": "hip",
+   "min": 150,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "cueFr": "Accompagner jusqu’au-dessus de la tête",
+   "kind": "above",
+   "subject": "kettlebell",
+   "reference": "head_top",
+   "min": 60,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "Au-dessus de la tête, la charge contrôlée : kettlebell retournée à l'aplomb des mains",
+   "kind": "over",
+   "subject": "kettlebell",
+   "reference": "near_hand",
+   "max": 10,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "Au-dessus de la tête : bras dans l'alignement des oreilles",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "max": 6,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "cueFr": "Sans cambrer : buste vertical",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -3,
+   "max": 3,
+   "frames": [
+    1,
+    2
+   ]
+  },
+  {
+   "cueFr": "Revenir dans la charnière : buste incliné dos plat, hanches plus hautes que les genoux",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "min": 40,
+   "frames": [
+    3
+   ]
+  },
+  {
+   "cueFr": "Revenir dans la charnière : buste incliné dos plat",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": 45,
+   "max": 78,
+   "frames": [
+    3
+   ]
+  },
+  {
+   "cueFr": "Puis reposer devant : la kettlebell au sol devant les pieds",
+   "kind": "over",
+   "subject": "kettlebell",
+   "reference": "midfoot",
+   "min": 135,
+   "frames": [
+    3
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "noteFr": "Charnière : hanches reculées, buste incliné dos plat, genoux légèrement fléchis ; avant-bras contre le haut des cuisses, la kettlebell passe haut entre les cuisses. Extension : hanches et genoux tendus, debout droit, bras tendus : la charge est lancée vers l'avant à hauteur de poitrine. Au-dessus de la tête : bras verticaux dans l'alignement des oreilles, buste droit sans cambrer, la kettlebell retournée, fond vers le plafond, à l'aplomb des mains. Fin : retour dans la charnière, dos plat, et kettlebell reposée au sol devant les pieds, bras tendus.",
+ "family": "family/kb_swing",
+ "thumb": 2
+}

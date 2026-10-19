@@ -1,0 +1,109 @@
+{
+  "id": "shoulder_machine",
+  "setting": "floor",
+  "ghost": "flat",
+  "supports": [
+    {
+      "kind": "incline_bench",
+      "angle": 82,
+      "offset": -30
+    },
+    {
+      "kind": "rail",
+      "to": "hands",
+      "angle": 100,
+      "offset": 0
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -8,
+      "neck": 0,
+      "near": {
+        "hip": 75,
+        "knee": 83,
+        "ankle": 0,
+        "shoulder": 20,
+        "elbow": 148,
+        "wrist": 0,
+        "upperArmOut": 50
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -8,
+      "neck": 0,
+      "near": {
+        "hip": 75,
+        "knee": 83,
+        "ankle": 0,
+        "shoulder": 168,
+        "elbow": 6,
+        "wrist": 0,
+        "upperArmOut": 15
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "noteFr": "Développé épaules à la machine : assis, dos contre le dossier presque vertical, pieds à plat, poignées guidées sur une glissière presque verticale (inclinée de 10° vers l'arrière), de part et d'autre de la tête. Départ : poignées à hauteur d'épaules, un peu devant, avant-bras verticaux, coudes ouverts d'environ 50° ; Geste : poignées poussées le long de la glissière jusqu'au-dessus de la tête, coudes presque tendus (6°), dos au dossier, le départ en fantôme ; Retour : poignées revenues près des épaules, le geste en fantôme.",
+  "checks": [
+    {
+      "cueFr": "Dos au dossier (incliné de 8°).",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -11,
+      "max": -5
+    },
+    {
+      "cueFr": "Poignées près des épaules.",
+      "kind": "gap",
+      "subject": "near_hand",
+      "reference": "shoulder",
+      "frames": [
+        0
+      ],
+      "min": 30,
+      "max": 120
+    },
+    {
+      "cueFr": "Avant-bras dans la direction de poussée.",
+      "kind": "vertical",
+      "subject": "near_forearm",
+      "frames": [
+        0
+      ],
+      "max": 15
+    },
+    {
+      "cueFr": "Poussez les poignées vers le haut : en haut, mains au-dessus de la tête.",
+      "kind": "above",
+      "subject": "near_hand",
+      "reference": "head_top",
+      "frames": [
+        1
+      ],
+      "min": 60
+    }
+  ],
+  "family": "family/assis_dossier_presse"
+}

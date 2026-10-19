@@ -1,0 +1,48 @@
+{
+  "id": "reverse_crunch",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": 90,
+        "knee": 90,
+        "ankle": -15,
+        "shoulder": -10,
+        "elbow": 0
+      },
+      "contacts": [
+        "head",
+        "back",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -98,
+      "neck": 16,
+      "near": {
+        "hip": 116,
+        "knee": 90,
+        "ankle": -15,
+        "shoulder": -15,
+        "elbow": 0
+      },
+      "contacts": [
+        "head",
+        "back",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ allongé sur le dos, genoux fléchis à angle droit au-dessus des hanches, bras le long du corps et mains à plat au sol ; Geste : le bassin s'enroule vers le thorax, genoux rapprochés de la poitrine sans changer l'angle des genoux, sacrum à peine décollé, tête, épaules et mains au sol ; Retour : bassin déroulé lentement jusqu'au départ."
+}

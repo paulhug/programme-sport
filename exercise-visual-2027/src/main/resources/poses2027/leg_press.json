@@ -1,0 +1,102 @@
+{
+  "id": "leg_press",
+  "setting": "floor",
+  "ghost": "flat",
+  "supports": [
+    {
+      "kind": "incline_bench",
+      "angle": 32,
+      "offset": 70
+    },
+    {
+      "kind": "rail",
+      "to": "near_sole",
+      "angle": 45,
+      "offset": 0
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -59.5,
+      "neck": 4,
+      "near": {
+        "hip": 126.5,
+        "knee": 86,
+        "ankle": 35,
+        "shoulder": 5,
+        "elbow": 25,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench"
+      ]
+    },
+    {
+      "trunk": -59.5,
+      "neck": 4,
+      "near": {
+        "hip": 90.5,
+        "knee": 12,
+        "ankle": -3,
+        "shoulder": 5,
+        "elbow": 25,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench"
+      ],
+      "anchor": "seat@incline_bench"
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "thumb": 1,
+  "checks": [
+    {
+      "cueFr": "Bassin au dossier, sans le décoller : le buste reste incliné comme le dossier (32° au-dessus de l'horizontale).",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -62,
+      "max": -56
+    },
+    {
+      "cueFr": "Repousser le plateau sans décoller le bassin : la hanche reste à la même hauteur au-dessus de l'assise.",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "incline_bench",
+      "min": 58,
+      "max": 73
+    },
+    {
+      "cueFr": "Pliez les genoux jusqu'à la limite où le bassin reste posé contre le dossier : en bas, genoux pliés d'environ 90°.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        0
+      ],
+      "min": 75,
+      "max": 100
+    },
+    {
+      "cueFr": "Repousser sans verrouiller brutalement les genoux : en haut, genoux encore légèrement fléchis.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        1
+      ],
+      "min": 5,
+      "max": 25
+    }
+  ],
+  "noteFr": "Presse à cuisses inclinée à 45° : assise et dossier inclinés de 32° au-dessus de l'horizontale, glissière du chariot à 45°, plateau perpendiculaire à la glissière. Fessier, dos (omoplates) et arrière de la tête posés sur le dossier, nuque quasi neutre (4°) ; seule la cambrure naturelle des lombaires et le creux de la nuque restent sans appui. Départ (position basse) : pieds à plat sur le plateau, genoux pliés d'environ 86°, hanches fléchies jusqu'à la limite où le bassin reste posé, mains aux poignées de l'assise ; Geste : plateau repoussé le long de la glissière, genoux encore fléchis de 12° (pas de verrouillage), bassin, dos et tête immobiles sur le dossier, la position basse en fantôme ; Retour : position basse, le geste en fantôme."
+}

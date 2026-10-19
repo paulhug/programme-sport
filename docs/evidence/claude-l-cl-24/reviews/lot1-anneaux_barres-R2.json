@@ -1,0 +1,39 @@
+{
+ "family": "anneaux_barres",
+ "exercises": [
+  {
+   "id": "inverted_row",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : talons au sol (le talon touche la ligne du sol à y≈445 px), corps rectiligne des épaules aux talons. Ligne médiane des jambes à ≈10,5°, tronc à ≈10° : pas de bassin affaissé. Le renflement fessier sous la ligne (≈5 cm) est une forme anatomique normale. Bras tendu, tête neutre, visage vers le plafond. Les défauts 047 (tête à l'envers, genou en hyperextension, barre vue de face) sont corrigés.",
+      "Remarque, ce n'est pas un défaut : la barre est au-dessus du haut du ventre, et les bras sont inclinés d'environ 33° par rapport à la verticale, vers les pieds (épaule à 66° du tronc). La géométrie le confirme : avec des talons fixes, un pivot rigide et la poitrine contre la barre en haut, l'épaule est nécessairement à environ 64 à 67° du tronc au départ. Le centre de masse se trouve presque sous la barre, donc l'équilibre est plausible.",
+      "Mineur : le bras lointain et la jambe lointaine sont entièrement cachés derrière les membres proches, sans le décalage plus sombre prévu par la convention. On lit un seul bras et une seule jambe.",
+      "Mineur (matériel) : le montant du rack est réduit à un poteau fin d'environ 1,1 m, qui ne dépasse que d'environ 30 cm au-dessus de la barre. La barre, vue en bout, est collée au bord du montant, sans crochet ni verrou visibles : « barre verrouillée » n'est pas montré. La main enserre bien la barre, et le montant passe derrière le corps."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : la poitrine monte jusqu'à la barre. Le contour pectoral (y≈204 px) affleure le cercle de la barre (centre y≈211 px), et le visage reste loin de la barre. Le corps pivote d'un bloc : le talon reste au même point (553, 445) et le pied roule dessus. Jambes et tronc à ≈29°, sans cassure. Coude le long du flanc à hauteur de taille, avant-bras proche de la verticale (≈20°) : position de rowing plausible. Le fantôme du départ est lisible.",
+      "Mineur (lisibilité) : le bras proche se fond dans la silhouette du tronc. À 640 px, on lit surtout l'avant-bras ; dans la vignette, le coude reste juste repérable. Le bras lointain est entièrement caché."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est identique au pixel près à l'étape 0 (même md5). Elle montre bien le retour bras allongés, mais rien n'indique le chemin inverse ni le contrôle (pas de fantôme de la position haute). Ce n'est pas faux, juste peu informatif.",
+      "Les remarques mineures de l'étape 0 s'appliquent aussi : membres lointains invisibles, montant de rack schématique sans verrou visible."
+     ]
+    }
+   ],
+   "checks": "Globalement, les contrôles disent leur consigne, parfois par approximation. La hanche à 0° (±3°) traduit bien « corps dans un axe, sans casser le bassin » ; pour « élan du dos », ce n'est qu'un indice statique. Genou entre 0 et 3° : juste. Coude à 5° au plus au départ : juste. La distance prise-épaule de 25 cm au plus ne prouve pas à elle seule « contre le bas de la poitrine » : elle ne mesure ni le contact ni la hauteur sur la poitrine. Sur l'image, la barre affleure pourtant bien le bas du relief pectoral. Distance prise-menton d'au moins 29 cm : juste. Extension d'épaule de 40° au plus : indice raisonnable, satisfait de très loin (−2,6°). Distance horizontale cheville-prise constante (492 puis 497, environ 1 cm d'écart) : juste, et vérifiée sur l'image.",
+   "summary": "Les trois défauts graves de 047 sont corrigés : tête à l'envers, genou en hyperextension, barre vue de face. Le geste est juste et lisible de profil : corps gainé qui pivote autour des talons fixes, poitrine jusqu'à la barre, coude le long du flanc, tête neutre, appuis réels. L'inclinaison des bras vers les pieds au départ est imposée par la géométrie d'un pivot rigide et n'est pas une erreur. Défauts mineurs, qui n'enseignent rien de faux : membres lointains masqués, montant de rack schématique sans verrou visible, bras proche peu détaché du tronc en haut, et étape 2 identique à l'étape 0. Fichier : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review1/anneaux_barres-R2.json"
+  }
+ ]
+}

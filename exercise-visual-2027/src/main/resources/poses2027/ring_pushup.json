@@ -1,0 +1,122 @@
+{
+ "id": "ring_pushup",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "rings",
+   "height": 1150,
+   "offset": 0
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 56,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": 0,
+    "shoulder": 56,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@rings",
+    "near_toes",
+    "far_toes"
+   ]
+  },
+  {
+   "trunk": 77,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": 0,
+    "shoulder": -19.5,
+    "elbow": 127,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@rings",
+    "near_toes",
+    "far_toes"
+   ],
+   "anchor": "near_toes"
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "ghosts": [
+  null,
+  null,
+  1
+ ],
+ "checks": [
+  {
+   "cueFr": "Corps aligné : épaules, bassin et talons dans un axe (hanche ni fléchie ni cambrée)",
+   "kind": "angle",
+   "subject": "near.hip",
+   "min": -3,
+   "max": 3
+  },
+  {
+   "cueFr": "Corps aligné : genoux tendus",
+   "kind": "angle",
+   "subject": "near.knee",
+   "min": 0,
+   "max": 3
+  },
+  {
+   "cueFr": "Départ bras allongés",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 5
+  },
+  {
+   "cueFr": "Anneaux stables : la sangle reste verticale, l'anneau sous son ancrage",
+   "kind": "over",
+   "subject": "near_hand",
+   "reference": "rings",
+   "max": 10
+  },
+  {
+   "cueFr": "Descendre la poitrine entre les anneaux : en bas, la poitrine arrive à hauteur des anneaux (à moins de 8 cm dessous ou 11 cm dessus)",
+   "kind": "above",
+   "subject": "chest",
+   "reference": "near_hand",
+   "frames": [
+    1
+   ],
+   "min": -40,
+   "max": 60
+  },
+  {
+   "cueFr": "Repousser en gardant les anneaux proches : en bas, l'anneau reste à côté du bas de la poitrine (à 21 cm au plus du point de poitrine)",
+   "kind": "gap",
+   "subject": "near_hand",
+   "reference": "chest",
+   "frames": [
+    1
+   ],
+   "max": 110
+  },
+  {
+   "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule : extension d'épaule de 45° au plus en bas",
+   "kind": "angle",
+   "subject": "near.shoulder",
+   "frames": [
+    1
+   ],
+   "min": -45
+  }
+ ],
+ "noteFr": "Départ : mains dans les anneaux bas (sangles verticales), bras allongés sous les épaules, corps incliné d'un bloc sur la pointe des pieds ; Geste : coudes fléchis vers l'arrière, la poitrine descend entre les anneaux restés sous leur ancrage, corps toujours aligné, pieds fixes ; Retour : bras allongés."
+}

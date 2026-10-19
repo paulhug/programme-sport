@@ -1,0 +1,92 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "step-0 Départ (0.0) : barre décrochée au-dessus des épaules, bras tendus",
+   "ok": true,
+   "issues": [
+    "Correct. Le bras proche est maintenant franchement tendu : flexion dessinée 2,4° contre 7,6° avant, ce qui colle à « bras tendus, sans claquer les coudes ». Barre (x≈407) à l'aplomb de l'épaule, à environ 50 px au-dessus des crochets. Tête, haut du dos et fesses posés sur le banc, pieds à plat, cambrure modérée.",
+    "Bras lointain : on le voit désormais comme une bande plus sombre d'environ 4 à 12 px à droite du bras proche, parallèle à lui et sans pli. Sa racine est cachée par le tronc, ce qui respecte la profondeur. Le poing lointain dépasse de 2 à 3 px en haut à droite de l'embout de la barre : purement cosmétique, la main se lit bien autour de la barre."
+   ]
+  },
+  {
+   "phase": "step-1 Descente (0.5) : vers le bas des pectoraux, coudes à 45–70°",
+   "ok": true,
+   "issues": [
+    "La trajectoire se lit bien : la barre passe de x≈407 à x≈428, en diagonale vers le bas des pectoraux. Le coude est déjà avancé vers les pieds par rapport à l'épaule, donc on ne voit pas de « T ».",
+    "Défaut cosmétique MINOR introduit par le décalage : l'avant-bras lointain, déplacé d'environ 12 à 15 px, déborde maintenant du bord du disque. Comme il est translucide, le bord sombre du disque se voit à travers lui, en un petit bloc foncé d'environ 8×12 px (vers x≈490–500, y≈425–440). Au-delà, il disparaît derrière le thorax, ce qui est la bonne profondeur pour le coude gauche. Rien de faux n'est enseigné."
+   ]
+  },
+  {
+   "phase": "step-2 Contact (1.0) : contact léger, avant-bras verticaux",
+   "ok": true,
+   "issues": [
+    "Correct. La barre (x≈472) touche le bas des pectoraux, l'avant-bras proche est vertical et le coude est environ 70 px côté pieds par rapport à l'épaule, ce qui donne un angle de 45 à 70° et non un T. Le coude proche descend un peu sous le niveau du dessus du banc et se dessine devant le coussin : c'est réaliste, puisque le coude est sur le côté du banc. Il ne traverse pas le matériel.",
+    "Le bras lointain est presque entièrement caché, et le poing lointain dépasse à peine derrière l'embout (déjà le cas avant). Barre au-dessus des sécurités, sans contact avec elles."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "bar_too_high (Barre trop haute, vers le cou) — montrée à 0.60",
+   "ok": true,
+   "issues": [
+    "L'erreur se lit bien : barre et disque rouges décalés d'environ 25 px vers la tête, avant-bras rouge plus incliné vers le cou (≈30° contre ≈19° pour le geste juste).",
+    "Effet cosmétique MINOR de la correction : le contour rouge de l'avant-bras lointain est maintenant parallèle au proche et décalé de 14 à 17 px (avant : 4 à 7 px, convergents). Le bras du haut est lui aussi dédoublé en deux cadres décalés. Le rouge est un peu plus chargé mais reste lisible comme un seul bras fautif en profondeur."
+   ]
+  },
+  {
+   "fault": "bar_too_low (Barre trop basse, vers le ventre) — montrée à 0.60",
+   "ok": true,
+   "issues": [
+    "L'erreur principale se lit : barre et disque rouges décalés d'environ 31 px vers les pieds. Même dédoublement cosmétique du contour rouge du bras lointain que pour bar_too_high (≈10–12 px).",
+    "Défaut MINOR qui existait avant la correction (non touché par L-CL-24) : à 0.60, l'avant-bras rouge est vertical (centre à x≈473–476 de y=420 à 480), alors que l'avant-bras juste est incliné d'environ 19°. L'image ne montre donc ni « les poignets partent en arrière », ni « les avant-bras ne sont plus verticaux » (riskFr). Pris isolément, le contraste pourrait même faire croire qu'un avant-bras vertical est fautif. Montrer l'erreur au contact (1.0) rendrait la conséquence visible."
+   ]
+  },
+  {
+   "fault": "feet_unstable (Pieds qui bougent) — montrée à 0.60",
+   "ok": true,
+   "issues": [
+    "Correct. Jambes rouges talons levés (≈100 px), pieds sur la pointe, orteils rouges posés au sol, cuisses relevées : ça se lit comme « pieds qui passent sur la pointe ». Les deux contours rouges proche et lointain sont parallèles et décalés de quelques px, sans pied qui flotte. L'ampleur est exagérée mais lisible."
+   ]
+  },
+  {
+   "fault": "head_lifted (Tête qui se relève) — montrée à 0.60",
+   "ok": true,
+   "issues": [
+    "L'erreur se lit : tête rouge soulevée d'environ 45 px au-dessus du banc et avancée vers la barre.",
+    "Défaut MINOR qui existait avant (inchangé) : le contour rouge du cou se croise en nœud papillon (vers x≈285–370, y≈500–590). Ce cou déformé est un artefact graphique, mais il n'enseigne rien de faux. La correction n'a modifié que les membres de cette image."
+   ]
+  },
+  {
+   "fault": "hips_off_bench (Fesses qui décollent) — montrée à 0.16",
+   "ok": true,
+   "issues": [
+    "Correct. Bassin rouge soulevé d'environ 40–45 px, tête et haut du dos restés sur le banc, pieds rouges à plat au sol : le pont se lit clairement. Bras proche désormais tendu (2,3° contre 7,2° avant). La cuisse lointaine rouge dépasse de quelques px au-dessus de la proche, ce qui est cohérent.",
+    "Remarque MINOR (existait avant) : le moment choisi, 0.16, est presque bras tendus. Le décollement apparaît plus typiquement au départ de la poussée, près de la poitrine. Ce n'est pas faux, car la consigne dit « pendant la poussée »."
+   ]
+  }
+ ],
+ "farLimbs": {
+  "ok": true,
+  "issues": [
+   "Au développé couché, le défaut corrigé était peu visible. Avant, le coude lointain dessiné était même MOINS fléchi que le proche (0,3° contre 7,6° en haut, 62,4° contre 71,2° à mi-descente, 134,5° contre 141,2° au contact), et l'écart au genou était négligeable (88,1° contre 88,4°). Après, proche et lointain ont exactement les mêmes angles (genou 88,4/88,4, coude 2,4/2,4, 71,2/71,2, 141,2/141,2). Aucun pli artificiel ne subsiste.",
+   "Le décalage en bloc se voit : bras lointain parallèle, décalé d'environ 4 à 15 px vers la droite. La cuisse lointaine forme une bande de 3 à 5 px au-dessus de la proche sur toute sa longueur, et le genou lointain dépasse d'environ 6 px. Cela se lit comme de la profondeur, sans silhouette dédoublée ou confuse.",
+   "Aucun membre lointain ne flotte : pied lointain posé derrière le pied proche, orteils au sol ; main lointaine cachée derrière l'embout de la barre, dont elle dépasse de 2 à 3 px. Aucun ne traverse le banc ou le rack : la racine lointaine est masquée par le tronc, et le coude lointain passe derrière le thorax à mi-descente.",
+   "Petits artefacts cosmétiques introduits : le bord du disque se voit à travers l'avant-bras lointain translucide à 0.5–0.6 ; la cuisse lointaine commence en petite pointe au-dessus de la hanche (x≈705, y≈485). Rien de trompeur."
+  ]
+ },
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "La 3D a très peu changé : le coude au départ passe de 6,7° à 2,1°, et les bras sont visiblement plus droits en vue de face et de trois-quarts. Descente (85°) et contact (116°, écartement des coudes 67°, avant-bras vertical de face à 0,0°) sont inchangés et cohérents avec la consigne 45–70°.",
+   "Remarque MINOR qui existait avant, non liée à L-CL-24 : vue de face, la prise paraît très large. Les mains sont à environ ±240 unités, les épaules à environ ±90, soit environ 2,6 fois l'écart des épaules (≈89 cm à l'échelle de la barre). Les bras forment un V d'environ 29° bras tendus. C'est cohérent avec la règle principale (avant-bras verticaux en bas, coudes à 67°), mais visuellement plus large que « un peu plus large que les épaules »."
+  ]
+ },
+ "regressions": [
+  "Cosmétique, MINOR : l'avant-bras lointain décalé (≈12–15 px) déborde du bord du disque à mi-descente (step-1 et erreurs à 0.60). Le bord sombre se voit à travers lui en un petit bloc foncé. Rien n'est enseigné de faux.",
+  "Cosmétique, MINOR : dans les erreurs bar_too_high et bar_too_low, le contour rouge du bras lointain est maintenant parallèle au proche et décalé de 10 à 17 px (avant : 4 à 7 px, convergents). Avant-bras et bras rouges apparaissent en double contour, plus chargés mais lisibles.",
+  "Cosmétique, négligeable : la cuisse lointaine forme une fine bande (3–5 px) au-dessus de la proche, avec un départ en petite pointe au niveau de la hanche (x≈705, y≈485)."
+ ],
+ "summary": "Le guide « Développé couché » après L-CL-24 reste fidèle à ses consignes, et la correction n'a rien introduit de trompeur. Pour ce guide, l'ancien défaut était faible : le coude lointain était un peu moins fléchi que le proche, de 7 à 9°. Désormais proche et lointain ont exactement les mêmes angles, et les bras « tendus » sont nettement tendus (2,4° dessiné, 2,1° en 3D, contre 7,6° et 6,7° avant), ce qui améliore le départ et l'erreur hips_off_bench. Le décalage en bloc donne une profondeur propre : bras lointain parallèle décalé d'environ 4 à 15 px, cuisse lointaine en bande de 3 à 5 px. Aucun membre ne flotte, aucun appui n'est perdu (pieds au sol, mains sur la barre), aucun membre ne traverse le banc ou le rack. Les trois étapes montrent correctement le départ au-dessus des épaules, la diagonale vers le bas des pectoraux, puis le contact avec avant-bras vertical et coudes à 45–70°. Nouveaux points, tous cosmétiques : l'avant-bras lointain laisse voir le bord du disque à mi-descente, et les contours rouges des erreurs de barre sont dédoublés de 10 à 17 px. Points MINOR qui existaient avant la correction : bar_too_low montrée à 0.60 avec un avant-bras rouge vertical, alors que le juste est incliné d'environ 19°, si bien que l'image n'illustre pas « les avant-bras ne sont plus verticaux » ; contour du cou rouge en nœud papillon dans head_lifted ; hips_off_bench montrée près du verrouillage ; prise 3D visuellement très large (≈2,6 fois l'écart des épaules). Rien n'enseigne un placement, une trajectoire ou un ordre faux. Verdict : MINOR."
+}

@@ -1,0 +1,51 @@
+{
+  "id": "dead_bug",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": 90,
+        "knee": 90,
+        "ankle": 0,
+        "shoulder": 90,
+        "elbow": 0
+      },
+      "contacts": [
+        "back",
+        "head"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": 15,
+        "knee": 5,
+        "ankle": 0,
+        "shoulder": 90,
+        "elbow": 0
+      },
+      "far": {
+        "hip": 90,
+        "knee": 90,
+        "ankle": 0,
+        "shoulder": 170,
+        "elbow": 0
+      },
+      "contacts": [
+        "back",
+        "head"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ sur le dos, bras tendus vers le plafond, genoux au-dessus des hanches pliés à angle droit ; Geste : une jambe allongée près du sol et le bras opposé tendu derrière la tête, l'autre bras et l'autre jambe immobiles, dos et bassin au sol ; Retour : bras et jambe ramenés à la position de départ."
+}

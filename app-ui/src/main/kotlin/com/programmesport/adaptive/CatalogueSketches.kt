@@ -359,7 +359,10 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
             "barbell|rack",
         ),
     )
-    bind("db_front_squat", drawings.getValue("front_squat").copy(backdrop = "db"))
+    // Le texte suit le matériel (L-CL-24) : la copie du squat avant parlait d'une barre tenue aux haltères.
+    bind("db_front_squat", drawings.getValue("front_squat").copy(backdrop = "db",
+        startText = "Haltères posés sur l’avant des épaules ; coudes devant.",
+        endText = "Fléchir hanches et genoux en gardant les haltères sur les épaules."))
     bind(
         "overhead_squat",
         scene(
@@ -455,7 +458,10 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
         ),
     )
     bind("trap_deadlift", base.getValue("deadlift").copy(backdrop = "trapbar"))
-    bind("kb_deadlift", base.getValue("deadlift").copy(backdrop = "kettlebell"))
+    // Le texte suit le matériel (L-CL-24) : la copie du soulevé de terre parlait d'une barre.
+    bind("kb_deadlift", base.getValue("deadlift").copy(backdrop = "kettlebell",
+        startText = "Kettlebell au sol entre les pieds, dos stable, bras allongés.",
+        endText = "Pousser le sol puis finir debout ; la kettlebell reste près des jambes."))
     bind(
         "single_rdl",
         scene(
@@ -1480,7 +1486,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
         scene(
             seat.copy(elbow = p(54, 64), hand = p(79, 66)),
             seat.copy(elbow = p(54, 64), hand = p(78, 59)),
-            "Paume vers le plafond, avant-bras posé sur le support, main libre au bord.",
+            "Paume vers le plafond, avant-bras posé sur le support, la main dépasse du bord.",
             "Mobiliser seulement le poignet ; l’avant-bras reste posé.",
             "seat|wristbench|single_db|supination",
         ),
@@ -1716,6 +1722,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
                 backdrop = "single_db",
                 startText = "Une charge dans une main ; épaules à la même hauteur.",
                 endText = "Marcher sans incliner le tronc ; changer de côté après la dose.",
+                cue = "S’arrêter debout, buste droit, charge toujours tenue ; changer de main ensuite.",
             ),
     )
     bind(
@@ -1846,7 +1853,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
             "barbell",
             rackStand to "Barre aux épaules.",
             rack(dip) to "Impulsion verticale des jambes.",
-            splitCatch to "Recevoir en fente, bras allongés et appuis séparés en largeur.",
+            splitCatch to "Recevoir en fente avant-arrière, bras allongés, pieds à largeur de hanches.",
             overheadStand to "Rassembler les pieds par petits pas après stabilisation.",
         ),
     )
@@ -1981,7 +1988,12 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
     )
     bind("db_clean", drawings.getValue("power_clean").copy(backdrop = "db"))
     bind("db_hang_clean", drawings.getValue("hang_power_clean").copy(backdrop = "db"))
-    bind("db_snatch", drawings.getValue("power_snatch").copy(backdrop = "single_db"))
+    // Le texte suit le matériel (L-CL-24) : « stabiliser la barre » pour un haltère.
+    bind("db_snatch", drawings.getValue("power_snatch").copy(backdrop = "single_db").let { d ->
+        d.copy(frames = d.sequence.map { f -> f.copy(text = f.text
+            .replace("Prise large au sol", "Haltère au sol entre les pieds, une main")
+            .replace("stabiliser la barre", "stabiliser l’haltère au-dessus de la tête")) })
+    })
     bind("db_push_press", drawings.getValue("push_press").copy(backdrop = "db"))
     bind("db_push_jerk", drawings.getValue("push_jerk").copy(backdrop = "db"))
     bind(
@@ -2719,11 +2731,11 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
         "burpee_box",
         story(
                 "jumpbox",
-                burpeeFloor to "Effectuer le passage au sol devant la box (box hors champ).",
-                folded to "Revenir sur les pieds, mains hors de la trajectoire (box hors champ).",
+                burpeeFloor to "Effectuer le passage au sol devant la box.",
+                folded to "Revenir sur les pieds, mains hors de la trajectoire.",
                 boxLanding to "Sauter sur la box et amortir avec les deux pieds.",
                 stand to
-                    "Descendre de l’autre côté avec contrôle (position debout recentrée dans le dessin).",
+                    "Descendre de l’autre côté avec contrôle.",
             )
             .let { sequence ->
                 sequence.copy(
@@ -2781,6 +2793,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
                                     .replace("la barre", "les haltères")
                                     .replace("Barre", "Haltères")
                                     .replace("barre", "haltères")
+                                    .replace("haltères stabilisée", "haltères stabilisés")
                         )
                     }
             )

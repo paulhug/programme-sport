@@ -61,7 +61,7 @@ fun GlossaryScreen(pack: Pack, openExercise: (Exercise) -> Unit) {
                                 .contains(normalized))
                 }
                 .sortedBy { searchText(it.term) }
-        Text("${terms.size} terme(s)", style = MaterialTheme.typography.labelLarge)
+        Text(if (terms.size > 1) "${terms.size} termes" else "${terms.size} terme", style = MaterialTheme.typography.labelLarge)
         if (terms.isEmpty())
             Empty("Aucun terme trouvé. Essayez une autre orthographe ou catégorie.")
         var visibleCount by remember(query, category) { mutableIntStateOf(30) }

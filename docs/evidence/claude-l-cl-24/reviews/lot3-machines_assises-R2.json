@@ -1,0 +1,75 @@
+{
+ "family": "machines_assises",
+ "exercises": [
+  {
+   "id": "calf_seated",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Avant-pied approximatif : le bord du support (x≈330) passe sous l'arrière de la voûte ; le pied va de x≈308 à x≈380 (72 px) et 70 % repose sur le support, seul le talon dépasse (≈22 px, 30 %) ; la tête des métatarsiens est ≈27 px en deçà du bord. Le talon « dans le vide, à hauteur du support » est bien montré, mais on lit plutôt « pied posé, talon qui dépasse » que « avant-pied au bord ». Pas faux pour ce texte, qui ne demande pas de descente sous le support.",
+      "Levier du coussin : son axe (disque gris) est posé sur l'articulation de la hanche, dessiné par-dessus l'avant-bras, et aucun bâti ne le porte : il flotte en l'air. Aucune pile ni aucun disque de charge n'est dessiné, et l'assise est un simple tabouret sur pied central : la machine n'est reconnaissable que par la boule noire sur sa tige. Avec la consigne « Axe de machine et articulation correctement alignés », cet axe posé sur la hanche peut suggérer un alignement hanche-axe qui n'existe pas sur ce type de machine (l'articulation qui travaille est la cheville). C'est un défaut du matériel, pas du placement du pratiquant.",
+      "Contacts justes : le rouleau (vu en bout, Ø≈22 px) repose sur le dessus du bas de la cuisse, ≈25 px en arrière du genou ; fesses sur l'assise ; main proche tenant le bord latéral du siège ; semelle à ≈1 px du dessus du support.",
+      "Corps : cuisse ≈127 px, tibia ≈100 px (rapport 0,79), genou à 90°, tibia vertical, buste droit. Proportions et équilibre plausibles ; la jambe lointaine est cachée par la proche (geste symétrique)."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : talons levés d'≈40 px, cheville en flexion plantaire, genoux toujours à ≈90°, bassin assis, cuisse montée de 7° (hanche 92→99°) avec le rouleau toujours en contact, support fixe et pointe du pied à la même place. La longueur du tibia est conservée (≈101 px contre ≈98 px au départ) : les défauts 047 (tibia raccourci, plateau qui bascule, avant-pied qui quitte l'appui) sont corrigés.",
+      "Appui : le pied rigide pivote sur le bout des orteils. Seul l'avant des orteils touche le support (x≈364 à 379, soit ≈15 px sur les 75 px du pied) ; la tête des métatarsiens est ≈5 px au-dessus du support et la plante ≈8 à 12 px plus en arrière. On lit « sur la pointe » plutôt que « sur la plante de l'avant-pied, orteils à plat ». L'écart est faible à 640 px et invisible sur la vignette.",
+      "Même levier qui flotte, axé sur la hanche ; la charge n'apparaît toujours nulle part.",
+      "Fantôme du départ lisible derrière la jambe et le pied."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0, Départ (même PNG octet pour octet) : le Retour montre la position d'arrivée du chemin inverse, sans indication de trajet ni de contrôle (convention de la famille). Mêmes réserves qu'à l'étape 0 (bord du support sous la voûte, levier flottant)."
+     ]
+    }
+   ],
+   "checks": "En partie. Les contrôles 1 et 2 (orteil au-dessus du support entre −80 et −30 ; talon à −165 ou moins) disent bien ensemble « avant-pied sur le support, talon hors du support » pour la première moitié de la consigne citée, mais ils laissent passer 70 % du pied sur le support (rien n'impose le bord sous la tête des métatarsiens). La seconde moitié (« coussins sur les cuisses ») n'est vérifiée par aucun contrôle, seulement par la construction du rouleau. Le contrôle 3 (flexion du genou ≥ 75°) dit bien « les genoux restent fléchis ». Le contrôle 4 (talon ≥ 25 au-dessus du support au Geste) dit « lever les talons » ; « sans rebond » est hors de portée d'une image fixe. Aucun contrôle ne vérifie que l'appui du Geste reste sous l'avant-pied et non sous la pointe, ni la consigne « Axe de machine et articulation correctement alignés », que l'axe dessiné sur la hanche contredit plutôt.",
+   "summary": "Le geste du pratiquant est juste et lisible de profil, et les défauts 047 sont corrigés : support fixe, pointe du pied immobile, genoux qui montent en poussant le rouleau, tibia de longueur constante, bassin assis, genoux fléchis. Défauts qui n'enseignent pas de geste faux : bord du support sous la voûte (30 % du pied en porte-à-faux seulement), appui du Geste sur le bout des orteils (pied rigide, métatarses ≈5 px au-dessus), machine schématique (axe du levier qui flotte sur la hanche, sans bâti ni charge, assise en tabouret). C'est un MINOR faible : l'axe dessiné sur la hanche est le point le plus contestable face à la consigne d'alignement de l'axe. Vignette (Geste, sans fantôme) : à 96 px, on distingue bien un mollet assis, talon levé sur une marche. Fichier écrit : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review3/machines_assises-R2.json"
+  },
+  {
+   "id": "lat_pulldown",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : assis au bord arrière de l'assise, cuisses sous le rouleau (contact au-dessus du bas de cuisse), pieds à plat au sol, bras tendus (coude ≈2°), mains à la barre, câble vertical sous la poulie, buste incliné de −8° seulement.",
+      "Lisibilité de la tête : le bras proche passe le long de la tête et masque presque tout le visage ; seul le bout du nez dépasse (mains à x≈320, oreille à x≈313, nez à x≈336). La tête se lit comme un œuf derrière le bras. Ce n'est pas faux, le bras est latéral en profondeur, mais le visage n'est pas lisible.",
+      "Barre au-dessus de l'avant du crâne, mains ≈6 px en arrière de l'aplomb de l'épaule : départ plausible, la barre n'est pas derrière la tête.",
+      "Machine : la jambe de force du rouleau descend en diagonale de la cuisse jusqu'au coin bas de la pile. Elle passe par-dessus la colonne et à travers la pile de charges, ce qui empêcherait mécaniquement la pile de monter. La pointe du pied touche le pied de la colonne et l'assise est indépendante du bâti. Ce sont des défauts du dessin de la machine, sans effet sur le geste."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : barre au haut de la poitrine, à hauteur de la clavicule, ≈5 px devant le thorax ; avant-bras quasi verticaux, coude ≈8 px derrière l'aplomb de la barre ; coudes descendus le long du flanc ; buste à −15° ; cuisses toujours sous le rouleau. Le câble passe ≈16 à 19 px devant le nez, donc la barre est passée devant le visage. Les défauts 047 sont corrigés : coude replié à 0°, bras dans le dossier, barre au menton ou derrière la tête. Les segments sont cohérents avec le départ (bras ≈59 à 63 px, avant-bras ≈57 px), l'écart restant s'expliquant par l'écartement hors du plan.",
+      "Tête renversée d'≈19° par rapport au buste, menton levé, regard vers le plafond : un peu marqué, pas faux.",
+      "Schéma de machine : la pile reste à la même hauteur alors que la barre est descendue d'≈110 px (le câble s'allonge de 148 à 258 px). Au bas du geste, le câble penche d'≈5° vers l'arrière (poulie en arrière de la barre). La jambe de force traverse toujours la pile.",
+      "Fantôme du départ (bras levés, tête) lisible en aplat derrière la figure."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0, Départ (même PNG octet pour octet) : le Retour montre l'arrivée du chemin inverse, sans trajet dessiné (convention de la famille). Mêmes réserves qu'à l'étape 0 (visage masqué par le bras, jambe de force à travers la pile)."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. Le contrôle 1 (main devant la tête aux deux positions) dit « jamais derrière la nuque » aux extrémités, mais pas le passage devant le visage pendant le trajet ; l'image le montre néanmoins (câble devant le nez). Le contrôle 2 (buste entre −22° et −3°) dit « léger angle du buste » ; « pas de grand balancement » relève du mouvement, et l'écart de −8° à −15° le respecte. Le contrôle 3 (main de 20 à 90 devant l'épaule au Geste) dit « devant la poitrine ». Les contrôles 4 et 5 (main de 10 à 70 au-dessus de la poitrine, écart ≤ 60) disent « vers le haut de la poitrine ». « Cuisses maintenues » n'est assuré que par le contact déclaré avec le rouleau, pas par un contrôle.",
+   "summary": "Geste juste et bien montré de profil, qui est la bonne vue pour la consigne clé « devant le visage, pas derrière la nuque » : départ bras tendus sous la poulie, arrivée barre au haut de la poitrine, avant-bras verticaux, coudes au flanc, buste à −15°, cuisses tenues. Tous les défauts 047 sont corrigés. Défauts mineurs : visage masqué par le bras proche au départ, tête un peu renversée au Geste, machine schématique (jambe de force du rouleau à travers la pile et devant la colonne, pile qui ne monte pas, câble incliné d'≈5° vers l'arrière en bas, pointe du pied contre le pied de colonne). Vignette (Geste) : le tirage vertical reste reconnaissable à 96 px, barre à la poitrine sous la poulie haute."
+  }
+ ]
+}

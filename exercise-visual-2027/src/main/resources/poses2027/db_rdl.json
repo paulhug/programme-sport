@@ -1,0 +1,187 @@
+{
+ "id": "db_rdl",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "pronated"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 2,
+    "knee": 12,
+    "ankle": 0,
+    "shoulder": 13,
+    "elbow": 3,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 64,
+   "neck": -10,
+   "near": {
+    "hip": 88,
+    "knee": 26,
+    "ankle": 0,
+    "shoulder": 48,
+    "elbow": 3,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Debout, genoux souples : légèrement fléchis, pas verrouillés.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    0
+   ],
+   "min": 6,
+   "max": 20
+  },
+  {
+   "cueFr": "Debout, charges près des cuisses.",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "cuisse proche",
+   "frames": [
+    0
+   ],
+   "min": -20,
+   "max": 15
+  },
+  {
+   "cueFr": "Redressez les hanches sans vous pencher en arrière à la fin : buste droit.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    0
+   ],
+   "min": -3,
+   "max": 3
+  },
+  {
+   "cueFr": "Charnière de hanche : le buste s'incline depuis les hanches.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    1
+   ],
+   "min": 50,
+   "max": 80
+  },
+  {
+   "cueFr": "Reculez les hanches : en bas, les hanches sont en arrière des talons.",
+   "kind": "over",
+   "subject": "hip",
+   "reference": "near_heel",
+   "signed": true,
+   "frames": [
+    1
+   ],
+   "max": -20
+  },
+  {
+   "cueFr": "Charnière de hanche, genoux souples : genoux peu fléchis.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    1
+   ],
+   "min": 12,
+   "max": 40
+  },
+  {
+   "cueFr": "Charnière de hanche (pas un squat) : genoux restés au-dessus des chevilles, tibias presque verticaux.",
+   "kind": "over",
+   "subject": "near_knee",
+   "reference": "near_ankle",
+   "signed": true,
+   "frames": [
+    1
+   ],
+   "min": -10,
+   "max": 30
+  },
+  {
+   "cueFr": "Charnière de hanche (pas un squat) : hanches nettement plus hautes que les genoux.",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "frames": [
+    1
+   ],
+   "min": 150
+  },
+  {
+   "cueFr": "Les haltères restent près des jambes : au contact des jambes, sans s'en écarter.",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "corps",
+   "frames": [
+    1
+   ],
+   "min": -10,
+   "max": 20
+  },
+  {
+   "cueFr": "Les haltères restent près des jambes (au-dessus du pied, pas devant).",
+   "kind": "over",
+   "subject": "dumbbell",
+   "reference": "midfoot",
+   "frames": [
+    1
+   ],
+   "max": 45
+  },
+  {
+   "cueFr": "Le sol n'est pas une cible obligatoire : la descente s'arrête avant, haltères loin du sol.",
+   "kind": "above",
+   "subject": "dumbbell",
+   "reference": "floor",
+   "frames": [
+    1
+   ],
+   "min": 100
+  },
+  {
+   "cueFr": "Revenir en gardant les mêmes appuis : poids au-dessus du milieu du pied.",
+   "kind": "over",
+   "subject": "com",
+   "reference": "midfoot",
+   "signed": true,
+   "frames": [
+    0,
+    1
+   ],
+   "min": -25,
+   "max": 25
+  },
+  {
+   "cueFr": "Bras allongés : les bras ne tirent pas.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "max": 6
+  }
+ ]
+}

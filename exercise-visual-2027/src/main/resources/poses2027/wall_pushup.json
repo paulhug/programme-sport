@@ -1,0 +1,46 @@
+{
+ "id": "wall_pushup",
+ "setting": "wall",
+ "frames": [
+  {
+   "trunk": 15,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": 15,
+    "shoulder": 85.5,
+    "elbow": 5
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot",
+    "wall_hands"
+   ],
+   "flatHands": true
+  },
+  {
+   "trunk": 26,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": 26,
+    "shoulder": 58.3,
+    "elbow": 113.7
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot",
+    "wall_hands"
+   ],
+   "flatHands": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "noteFr": "Départ : paumes au mur à hauteur de poitrine, pieds reculés à plat, corps incliné d'un bloc, bras presque tendus ; Geste : coudes fléchis en diagonale vers l'arrière, le buste se rapproche du mur sans casser le bassin ; Retour : bras presque tendus."
+}

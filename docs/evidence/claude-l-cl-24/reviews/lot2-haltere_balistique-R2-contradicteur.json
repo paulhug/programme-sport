@@ -1,0 +1,53 @@
+{
+ "exercises": [
+  {
+   "id": "db_clean",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucune image trompeuse. Étape 0 : genou au-dessus des orteils (x≈348 contre 346), haltères à l'aplomb du milieu du pied, bras verticaux. Les haltères sont dessinés par-dessus le tibia, ce qui est cohérent avec une prise neutre de chaque côté des jambes. Leur bas est à environ 26 px du sol (y≈426 contre 452) : on lit un départ juste décollé, pas posé au sol. Étape 1 : la pointe du pied reste en place (x≈342) et le talon monte d'environ 34 px. Le pied est rigide, incliné d'environ 37°, en appui sur la seule pointe (pointe de danseuse). C'est la convention de la famille, déjà admise ailleurs, et la phase « pousser le sol » n'a pas d'image propre. Étape 2 : la tête arrière de l'haltère est sur l'avant du deltoïde, environ 15 px sous le menton. Le coude est devant le tronc (bras à environ 37° de la verticale), l'avant-bras vertical : un rack bas mais juste. Étape 3 conforme. La vignette est identique à celle de db_hang_clean."
+  },
+  {
+   "id": "db_hang_clean",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de faux. Étape 0 : haltère à mi-cuisse, centre à y≈298, environ 47 px au-dessus du genou et 43 px sous la hanche. Buste à environ 34°, épaules à l'aplomb ou devant les charges. Ce qu'on voit sur le haut de la cuisse est la rotule de hanche du gréement, pas une main. Les étapes 1 à 3 sont partagées avec db_clean : même pied en pointe de danseuse à l'étape 1. À l'étape 1, une plaque grise isolée du fantôme semble flotter derrière la cuisse. Rack bas mais lisible. La vignette est identique à celle de db_clean et ne distingue pas les deux exercices."
+  },
+  {
+   "id": "db_push_jerk",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas pu réfuter le verdict. Étape 1 : la pointe du pied reste en place (x≈317 contre 314), le talon monte d'environ 28 px et le corps avance d'environ 25 px au-dessus de l'avant-pied. Le centre de l'haltère passe d'environ x 318 au rack à 347, puis revient à 292 à la réception. Cette petite boucle vient surtout de la translation du corps sur les pointes ; par rapport à l'épaule, l'écart reste presque le même (≈48 contre ≈50 px). On ne lit donc pas une poussée vers l'avant. Le dip (« courte flexion ») n'est jamais montré, omission admise comme pour le jeté à la barre. Pied en pointe de danseuse. Étape 2 juste : genou à environ 37-39°, tibia incliné, hanche un peu reculée, buste vertical, haltère à l'aplomb du milieu du pied (≈292 contre ≈290). Étape 3 conforme."
+  },
+  {
+   "id": "db_snatch",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Aucune image fausse : le geste juste est dessiné. Les textes des étapes 0 (« prise large ») et 3 (« la barre ») sont faux et c'est la fiche qu'il faut corriger. Étape 0, nouveau constat : le bras chargé et l'hexagone de l'haltère sont dessinés par-dessus le genou et le tibia proches. Cet ordre de profondeur place plutôt l'haltère à l'extérieur de la jambe proche que « entre les pieds ». C'est trop subtil pour enseigner une erreur de profil, mais une vue de dessus ou un bras passé derrière le genou le dirait mieux. Toujours à l'étape 0 : haltère à environ 25 px du sol, main libre invisible. Étape 1 : pied en pointe de danseuse, bras libre tendu en arrière. Étape 2 : le bras libre pendant semble dessiné par-dessus le tronc (ligne de bord visible dans la silhouette), alors que le bras levé passe aussi devant le visage. Les deux bras se lisent comme proches, sans conséquence pour un arraché à un bras. Réception juste : bras vertical, haltère au-dessus du milieu du pied (≈316), genoux à 50°, buste vertical."
+  },
+  {
+   "id": "suitcase",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de faux, mais la consigne clé n'est pas enseignée. L'anti-inclinaison latérale (« épaules à la même hauteur », « sans incliner le tronc ») se joue dans le plan frontal : de profil, elle ne se voit pas et n'est pas contredite. Le buste vertical n'a donc de sens qu'en avant-arrière ; une vue de face serait nécessaire. Le poing libre ressort d'environ 12 px devant le ventre, coude derrière le dos : la pose est inhabituelle, possible, et elle rend lisible « une seule charge ». Étape 1 : la tête avant de l'haltère du fantôme touche la tête arrière de l'haltère réel, ce qui donne l'impression de trois plaques. Pas d'environ 39 cm, deux pieds à plat : plausible pour une marche lente. Le contrôle de buste dit bien qu'il mesure le profil."
+  },
+  {
+   "id": "wrist_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Le geste est juste. La comparaison des pixels hors loupe et hors main ne montre aucun changement de l'avant-bras ni du buste (quelques pixels isolés). La loupe montre bien le côté du pouce, avec la flexion à l'étape 1. Défauts mineurs. Pied flottant : avec la cheville à -70°, le tibia n'est pas à plat, la cheville est à environ 17 px du sol et le dessus du pied à environ 20-28 px, ce qui se voit même sur la vignette. Seuls les genoux sont déclarés en appui. Le surlignage rouge est sur la face inférieure de l'avant-bras proche, celle qui repose sur le banc. Paume vers le plafond, c'est la loge postérieure (extenseurs), alors que les fléchisseurs sont en haut. L'avant-bras libre, au repos, est aussi surligné. Le geste reste juste, mais le muscle indiqué est faux. Mouvement de 16 px, lisible surtout grâce à la loupe. La vignette est quasi identique à celle de wrist_extension."
+  },
+  {
+   "id": "wrist_extension",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Le geste est juste : avant-bras identique entre les deux images (vérifié aux pixels hors loupe). La loupe montre le dos de la main et les jointures, main tombante au départ puis relevée d'environ 30° à l'étape 1. Défauts mineurs : même pied flottant que wrist_curl (cheville à -70°, dessus du pied à environ 20-28 px du sol), mouvement de 11 px à peine visible hors loupe, avant-bras libre surligné. La vignette, sans loupe, ne se distingue pas de celle de wrist_curl."
+  }
+ ]
+}

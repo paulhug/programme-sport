@@ -1,0 +1,98 @@
+{
+  "id": "l_sit",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "dip_bars",
+      "height": 180
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 22,
+      "neck": -10,
+      "near": {
+        "hip": 140,
+        "knee": 125,
+        "ankle": -25,
+        "shoulder": 22,
+        "elbow": 0
+      },
+      "contacts": [
+        "hands@dip_bars"
+      ]
+    },
+    {
+      "trunk": 26,
+      "neck": -12,
+      "near": {
+        "hip": 116,
+        "knee": 0,
+        "ankle": -25,
+        "shoulder": 26,
+        "elbow": 0
+      },
+      "contacts": [
+        "hands@dip_bars"
+      ]
+    },
+    {
+      "trunk": 26.5,
+      "neck": -12,
+      "near": {
+        "hip": 87.5,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 24,
+        "elbow": 0
+      },
+      "contacts": [
+        "hands@dip_bars",
+        "near_heel",
+        "far_heel"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2
+  ],
+  "ghost": "flat",
+  "checks": [
+    {
+      "cueFr": "Appui bras allongés sur parallettes stables.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 5
+    },
+    {
+      "cueFr": "Allonger les jambes devant : genoux tendus.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        1
+      ],
+      "max": 5
+    },
+    {
+      "cueFr": "Allonger les jambes devant : jambes à l'horizontale.",
+      "kind": "vertical",
+      "subject": "near_thigh",
+      "frames": [
+        1
+      ],
+      "min": 78
+    },
+    {
+      "cueFr": "Appui bras allongés, genoux groupés devant : pieds décollés du sol.",
+      "kind": "above",
+      "subject": "near_ankle",
+      "reference": "floor",
+      "frames": [
+        0
+      ],
+      "min": 80
+    }
+  ]
+}

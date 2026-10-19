@@ -1,0 +1,39 @@
+{
+ "exercises": [
+  {
+   "id": "bar_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai rien trouvé de faux. Étape 0 : le moyeu (x≈290, y≈262) touche le bord avant de la cuisse (x≈289), la barre est donc bien devant les cuisses. Bras à 7°, coude presque tendu. Étape 1 : coude au flanc (bras à 8°), angle intérieur ~52°, buste à 0°, barre devant le haut de la poitrine. Le disque proche est latéral et n'entre ni dans la tête ni dans le menton. Loupe : vue côté pouce, avec l'ongle du pouce devant la barre en bas et en haut à gauche en haut du geste. La rotation entre les deux loupes (~130°) correspond à la flexion du coude. J'ai comparé cette loupe à celles des curls déjà admis : elle est identique à celle du curl EZ, et clairement distincte de la loupe en pronation du curl inversé. Défauts mineurs déjà relevés par R2 : l'axe poignet→barre de la loupe penche de 15 à 25° de plus que l'avant-bras ; le contrôle « barre devant les cuisses » ne mesure que l'angle du coude. J'ajoute deux remarques sans effet sur le geste : le disque de 45 cm suggère une charge lourde pour un curl ; l'avant-bras est dessiné par-dessus le disque proche, alors que ce disque est plus près du spectateur (choix de lisibilité, cohérent avec le curl EZ admis)."
+  },
+  {
+   "id": "biceps_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Étape 0 : haltère vu en bout (hexagone), donc manche transversal, ce qui correspond à la supination. Main au bord avant de la cuisse (x≈293), coude au flanc, poignet droit. Loupe côté pouce identique à celle du curl barre. Étape 1 : bras vertical, angle intérieur du coude ~52°, haltère ~35 px devant la poitrine, buste à 0°, rien qui traverse le corps. Je confirme le défaut relevé par R2 : à l'étape 1, le fantôme du départ se réduit à une lamelle gris pâle d'environ 5×15 px (x≈301-306, y≈255-272). C'est le bord droit de l'hexagone fantôme qui dépasse de la face avant de la cuisse ; le reste est caché derrière le corps. On ne le reconnaît pas comme l'haltère de départ, mais il n'enseigne aucun geste faux : l'étape 2 montre un fantôme complet et lisible. Vignette (haut du geste, hexagone) distincte du curl marteau."
+  },
+  {
+   "id": "hammer_curl",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Étape 0 : haltère vu en long dans le plan du profil, tête arrière sur la cuisse, tête avant devant, poing centré sur le manche. Cela montre la prise neutre. Étape 1 : le manche reste perpendiculaire à l'avant-bras (pouce vers le haut) et la tête haute monte vers l'avant de l'épaule. Elle mord de 3 à 4 px sur le contour de la poitrine, ce qui est normal puisque l'haltère est latéral et dessiné devant. Bras vertical (6°), coude ~52°, buste à 0°. Fantôme de départ : la tête avant et le manche restent lisibles. Muscles cohérents : brachio-radial et brachial en rouge, biceps en orange. Seule remarque : l'haltère mesure ~58 px de long, soit ≈25 cm à l'échelle de la figure, un petit haltère mais plausible. Rien de trompeur."
+  },
+  {
+   "id": "overhead_triceps",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Étape 0 : bras vertical, hexagone centré sur la main et à l'aplomb de l'épaule. Le bras couvre l'oreille, comme sur une vraie vue de profil. Triceps sur la face du bras tournée vers l'avant, ce qui est exact avec l'épaule fléchie. Étape 1 : coude au niveau du sommet du crâne (y≈88, haut de la tête y≈80). C'est anatomiquement juste : le bras mesure environ la distance épaule→vertex. Avant-bras replié à ~35° intérieur, haltère derrière la nuque. Mesure au pixel : bord de l'hexagone à x≈292, nuque à x≈296, soit 3-4 px d'écart, sans contact ; le haut de l'hexagone frôle l'occiput à 1-3 px. Défauts mineurs : (1) l'hexagone montre un haltère tenu à l'horizontale par le manche. C'est une variante réelle, moins courante que la prise en coupe sous le disque supérieur, haltère vertical ; elle n'est pas fausse. (2) « À deux mains » ne se voit pas, la seconde main étant cachée. (3) À l'étape 1 et sur la vignette, le bras levé se superpose à la tête, et le triceps rouge se lit comme une tache sur la joue. La lecture reste possible (coude en haut, haltère derrière la nuque) et rien de faux n'est montré."
+  },
+  {
+   "id": "skullcrusher",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Étape 0 : appuis réels (tête au bout du banc, dos et fessiers posés, pieds à plat). Bras verticaux, moyeu à l'aplomb de l'épaule. Triceps du côté des pieds, ce qui est exact pour une épaule fléchie à 90° en décubitus. Étape 1 : coude dirigé vers le plafond, avant-bras vers la tête (et non vers les pieds), bras à 5°. Le moyeu (x≈104, y≈201) se trouve au-dessus de la zone front/arcade : le front est à x≈90-105, le nez à x≈115. Il est à ~31 px de la surface du visage, soit ~10-12 cm. C'est un peu haut pour « près du front », mais la direction est juste et il n'y a aucun contact. Défauts mineurs confirmés : de profil, la barre EZ ne se distingue pas d'une barre droite, et aucune loupe ne montre la prise ; le bas du disque proche, translucide, recouvre le haut du visage. À 640 px le visage se voit au travers, mais sur la vignette le disque paraît posé sur la face. Comme le disque est latéral, cela n'enseigne pas un contact."
+  }
+ ]
+}

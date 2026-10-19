@@ -1,0 +1,160 @@
+{
+ "family": "halteres_banc_ez",
+ "exercises": [
+  {
+   "id": "bulgarian_split",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Pour l'essentiel, oui. « Pied avant loin du banc » mesure bien la distance horizontale entre le pied avant et le banc. Les deux contrôles « pied arrière sur un support bas, posé par le dessus du pied » vérifient seulement que la cheville est juste au-dessus du plateau et à l'aplomb du banc. Ils ne vérifient ni la hauteur « basse » du support ni l'orientation par le dessus du pied (à l'œil, les deux sont justes). « Genou arrière au-dessus du sol » et le centre de masse plus près du pied avant (pour « sans écraser le pied arrière ») sont des approximations fidèles. Les consignes du brief « genou porteur orienté comme le pied » et « largeur entre les appuis » ne sont pas contrôlées : elles se jouent dans le plan frontal, invisible de profil, et c'est au texte de les porter.",
+   "summary": "Départ : le dessus du pied arrière est posé sur un banc vu en bout, à hauteur du genou, orteils vers l'arrière. Le pied avant est à plat, à environ 180 px devant le bord du banc. Buste droit, haltères en prise neutre vus dans leur longueur : c'est juste de profil. Descente : genou avant à environ 92°, tibia avant presque vertical, talon au sol. Le genou arrière passe sous la hanche, à environ 30 px du sol. Buste penché d'environ 20°, poids sur la jambe avant, pied arrière toujours posé, fantôme du départ. Retour : identique au départ, pieds aux mêmes places. Vignette lisible. Rien de faux."
+  },
+  {
+   "id": "db_step_up",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La jambe lointaine est entièrement cachée derrière la jambe proche : un seul pied est visible sur la marche. Rien ne montre que le second pied est monté (far_foot@box n'est pas lisible).",
+      "« Redescendre doucement » n'est pas montré ici. L'image 2 le montre."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "En partie. « Tout un pied sur une marche basse » ne contrôle que la hauteur de la marche (plateau sous le genou de la jambe au sol), pas « tout un pied ». À l'œil, le pied est bien entier sur le plateau, talon à environ 5 px du bord. « Genou tendu » et « buste droit » disent leur consigne ; le buste droit n'est qu'une approximation statique de « sans bondir ». Les consignes frontales (genou orienté comme le pied, largeur des appuis) ne sont ni contrôlées ni visibles de profil.",
+   "summary": "Départ : marche basse (25 à 30 cm), tout le pied proche sur le plateau, tibia vertical. Le pied d'appui est au sol sous la hanche, buste droit, haltères le long du corps. Montée : debout sur la marche, genou tendu, buste droit, fantôme du départ. Retour : identique au départ, mêmes appuis. Un seul défaut, de lisibilité : à la montée, la jambe lointaine est invisible, donc on ne peut pas lire que les deux pieds sont sur la marche. Rien de faux."
+  },
+  {
+   "id": "ez_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "« Prise sur les angles de la barre EZ » n'est pas montré. La barre, vue en bout, est indiscernable d'une barre droite ; les angles sont invisibles de profil et la main est dessinée en boule, sans orientation. Seules la barre tenue et la posture sont montrées. L'image est géométriquement identique au Départ de reverse_curl (seules les couleurs des muscles changent)."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui pour ce qu'ils contrôlent : tronc à 0° (sans élan), bras à 6,5 puis 8° de la verticale (coudes près du buste), poignet à 0°, coude à 6° au départ (bras allongés). « Barre devant les cuisses » est cité sans être vérifié (à l'œil, c'est juste). Aucun contrôle ne porte sur la prise sur les angles, invérifiable de profil.",
+   "summary": "Départ : debout, bras allongés, barre vue en bout juste devant les cuisses. La posture est juste, mais la légende sur la prise n'est pas illustrée : c'est un détail de plan frontal, et rien de contraire n'est montré. Flexion : coudes fléchis à environ 135°, bras presque verticaux le long du buste, buste immobile, poignets dans l'axe, barre devant le haut de la poitrine, fantôme du départ. Retour : identique au départ. Le geste est bien enseigné ; seule la prise n'est pas visible."
+  },
+  {
+   "id": "incline_db_bench",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Un liseré clair continu sépare le dos du dossier : environ 5 à 7 px aux omoplates, environ 12 à 17 px au niveau lombaire. Seul le bassin touche franchement.",
+      "La tête dépasse l'extrémité haute du dossier et reste sans appui (environ 13 à 25 px), alors que la spec annonce « dos et tête contre le dossier »."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Même liseré entre le dos et le dossier sur l'image légendée « sans décoller le dos du dossier ». Le dos est identique au fantôme, donc rien n'enseigne un décollement, mais le contact n'est pas net."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "En partie. L'inclinaison du dossier (tronc à 40° sur l'horizontale, entre 30 et 45°) est juste, mais « dos en appui » et « sans décoller le dos » ne contrôlent que l'angle du tronc, pas le contact : le liseré n'est pas détecté. Les contrôles haltères au-dessus du haut de poitrine, haltères près du haut de poitrine en bas, « pas dans le corps » et avant-bras vertical disent leur consigne. « Arrêter l'amplitude avant perte de contrôle d'épaule » n'est pas contrôlé directement.",
+   "summary": "Départ : banc incliné à environ 40°, assise, genoux à 90°, pieds à plat. Bras verticaux, haltère vu en bout (pronation) à l'aplomb de l'épaule, au-dessus du haut de poitrine. Descente : avant-bras vertical, coude descendu sur le côté, haltère juste au-dessus du haut de poitrine, tronc immobile, fantôme du départ. Retour : identique au départ. Défauts mineurs : appui du dos peu net (liseré) et tête sans appui au-delà du dossier. Rien de faux."
+  },
+  {
+   "id": "pullover",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "« À deux mains » n'est pas lisible : un seul bras est visible, le bras lointain est entièrement caché, et l'image se lit comme une prise à une main. La spec tient d'ailleurs l'haltère à near_hand. Ce n'est pas faux de profil (poignée vue en bout), mais ce n'est pas montré."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "En partie. Le contrôle qui cite « à deux mains » ne mesure que la hauteur de l'haltère, et la spec contredit cette consigne (near_hand). « Sans soulever les côtes » est approché par l'angle du tronc constant à -90°, ce qui ne mesure pas l'élévation des côtes (à l'œil, le thorax ne bouge pas). Aplomb du haut de poitrine, haltère au-delà de la tête, épaule à 175° au plus et haltère au-dessus du banc disent leur consigne.",
+   "summary": "Départ : allongé sur un banc plat, tête et dos en appui, pieds au sol. Bras presque verticaux, coude légèrement fléchi vers les pieds, haltère vu en bout au-dessus du haut du thorax. Bras derrière la tête : bras dans le prolongement du tronc, coude légèrement fléchi vers le plafond, haltère au-delà de la tête et au-dessus du niveau du banc. Tronc inchangé, arc montré par le fantôme, longueur du bras constante. Retour : identique au départ. Seul défaut : la prise à deux mains n'est pas lisible."
+  },
+  {
+   "id": "reverse_curl",
+   "verdict": "MISLEADING",
+   "steps": [
+    {
+     "step": 0,
+     "ok": false,
+     "issues": [
+      "Tout le texte de l'étape (« Pronation : paumes vers le sol ») porte sur la prise, et la pronation n'est pas montrée : la main est dessinée en boule. De profil, la pronation serait pourtant dessinable (dos de la main et jointures vers l'avant). Seul « poignets confortables » est montré.",
+      "L'image a la même géométrie que le Départ du curl EZ en supination : l'écart se limite aux couleurs des muscles du bras et à l'anticrénelage. Ce défaut, déjà relevé à la relecture précédente, n'est pas corrigé."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "La pronation n'est pas visible non plus en fin de flexion (le dos de la main devrait être vers le haut). Le geste lui-même est juste : coudes à environ 125°, bras verticaux, buste immobile."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui pour ce qu'ils contrôlent : buste immobile, bras verticaux, poignets dans l'axe (« sans casser les poignets »), bras allongés au départ. « Barre devant les cuisses » est cité sans être vérifié (à l'œil, c'est juste). Aucun contrôle ne porte sur la pronation, ni dans les contrôles ni dans la spec (seule l'absence du drapeau « supinated » la distingue du curl EZ).",
+   "summary": "Les trois images sont anatomiquement justes. Mais la prise en pronation, qui définit l'exercice et constitue tout le texte de l'étape 0, n'est dessinée nulle part. La série est indiscernable de celle du curl EZ en supination : l'image 0 ne montre pas sa légende et présente le curl pronation comme un curl ordinaire. Verdict MISLEADING, à la limite d'INCORRECT au sens « illisible pour sa légende ». Pour corriger : dessiner la main en pronation."
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "family": "poulies_bancs",
+ "exercises": [
+  {
+   "id": "cable_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : de profil, tourné vers la droite, face à la poulie basse (environ 28 px au-dessus du sol, environ 100 px devant les orteils). Câble droit et tendu de la poulie jusqu'au bout de la barre ; il passe devant les cuisses sans toucher le corps.",
+      "Buste vertical, genoux à peine fléchis, pied à plat au sol (le pied lointain est caché par le proche). Bras presque tendus, avancés d'environ 16°, ce qui est cohérent avec la traction du câble.",
+      "La loupe montre le côté pouce, ongle du pouce visible à l'avant : c'est la supination.",
+      "Défaut léger : sur la figure, la main se réduit à un anneau autour de la bille du bout de barre ; le poing ne se lit que dans la loupe."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : coudes fléchis, avant-bras à environ 40° au-dessus de l'horizontale, mains au bas de la poitrine, bras quasi vertical avec le coude au flanc. Buste, tête et jambes sont identiques au pixel près à l'étape 0 : aucun élan.",
+      "Câble tendu, à l'écart des cuisses. Fantôme du bras de départ en aplat, lisible. Loupe en supination.",
+      "Défaut machine : la pile reste posée sur sa base alors que le câble sorti s'allonge d'environ 94 px (environ 40 cm). La pile devrait monter."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0 (retour au départ) : la position est juste, rien de faux."
+     ]
+    }
+   ],
+   "checks": "Oui. Le tronc entre -3° et 3° traduit « le buste ne donne pas d'élan ». Le bras proche vertical à 15° près sur l'image 1 traduit « coudes près du buste ». Le poignet entre -15° et 15° traduit, de façon stricte mais juste, « poignets dans leur amplitude confortable ».",
+   "summary": "Les défauts de l'ancienne version sont corrigés : l'athlète fait face à la poulie basse et le câble ne traverse plus le corps. Le geste est juste. Restent deux défauts mineurs : la pile ne bouge pas et la main se réduit à un anneau, ce que la loupe compense."
+  },
+  {
+   "id": "cable_kickback",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : mains sur la poignée du montant, buste incliné d'environ 35° et droit. Jambe d'appui verticale, pied à plat. Jambe libre (proche) un peu avancée, genou fléchi, sangle à la cheville, câble presque horizontal vers la poulie basse.",
+      "Les longueurs des deux jambes sont cohérentes (cuisse d'environ 115 px, jambe d'environ 88 px) et l'équilibre est plausible.",
+      "Le pied libre est levé d'environ 10 à 13 px, mais il chevauche le pied d'appui : l'écart reste discret.",
+      "Défaut léger : la sangle est figurée par un simple anneau sombre ; le manchon n'est pas dessiné."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : jambe reculée depuis la hanche, cuisse à environ 48° derrière la verticale, soit environ 13° au-delà de l'axe du buste : extension de hanche physiologique, sans cambrure. Genou presque tendu, cheville neutre, longueurs conservées.",
+      "Buste, bras, tête et machine sont identiques au pixel près à l'étape 0 : le bassin ne bouge pas.",
+      "Câble tendu vers l'avant et le bas. Il passe devant le tibia de la jambe lointaine, ce qui est juste en profondeur. Fantôme de la jambe de départ lisible.",
+      "Défaut machine : le câble s'allonge d'environ 170 px (environ 70 cm) et pourtant la pile reste posée."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0 : la jambe revient sous soi, pied libre levé. Juste."
+     ]
+    }
+   ],
+   "checks": "Oui dans l'ensemble. Le tronc entre 30° et 40° traduit « sans déplacer le bassin », avec une tolérance de 10° qui n'impose pas l'égalité, pourtant réalisée (35° et 35°). La hanche à -20° au plus traduit « amplitude physiologique, sans cambrer ». La pointe et le talon du pied libre au moins 12 au-dessus du sol sur l'image 0 traduisent « le pied ne porte pas ».",
+   "summary": "Les anciens défauts sont corrigés : jambe allongée, extension excessive et pied traîné. Le geste est juste et le câble va dans le bon sens. Restent trois défauts mineurs : la pile est immobile, la sangle se réduit à un anneau et l'écart du pied libre au sol est discret."
+  },
+  {
+   "id": "ghd_hip_extension",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : à plat ventre, chaîne postérieure surlignée sur le dessus, tête dans l'axe, corps rectiligne et légèrement montant (environ 6°) : tronc aligné avec les jambes.",
+      "Coussin sous le haut des cuisses, en contact tangent, sans pénétration ; bassin environ 30 px au-delà du bord : hanches libres. Chevilles entre deux rouleaux, pieds dans le cadre.",
+      "Bras croisés, coude vers le sol : plausible.",
+      "Défaut léger : le GHD est schématique, deux poteaux non reliés et pas de plaque de pieds."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : flexion de hanche d'environ 70° dans le bon sens. Le buste descend par-dessus le bord du coussin, poitrine vers les cuisses ; il reste à environ 26° de la verticale, dos rectiligne, tête dans l'axe.",
+      "Jambes et support immobiles. Aucune pénétration : environ 6 px entre le ventre et le coussin, environ 20 px sous le coussin pour le coude. Longueur du tronc conservée.",
+      "Bras croisés conservés, un peu raides mais lisibles. Fantôme du buste horizontal en aplat."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0 : retour à l'alignement sans le dépasser."
+     ]
+    }
+   ],
+   "checks": "Oui. La hanche entre -5° et 5° sur l'image 0 traduit « revenir à l'alignement sans aller au-delà ». La nuque entre -8° et 8° traduit « la tête dans le prolongement du tronc ».",
+   "summary": "Les anciens défauts sont corrigés : position sur le dos, hyperextension, pénétration et pieds coupés. Le geste est juste. Seul reste un matériel schématique : poteaux non reliés et pas de plaque de pieds."
+  }
+ ]
+}

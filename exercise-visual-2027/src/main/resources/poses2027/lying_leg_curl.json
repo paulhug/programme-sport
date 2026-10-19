@@ -1,0 +1,84 @@
+{
+ "id": "lying_leg_curl",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "bench",
+   "offset": -36
+  },
+  {
+   "kind": "roller",
+   "at": "near_shank",
+   "t": 0.85,
+   "side": "above",
+   "pivot": "near_knee",
+   "follow": true
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 86,
+   "neck": 5,
+   "near": {
+    "hip": 6,
+    "knee": 0,
+    "ankle": 5,
+    "shoulder": 95,
+    "elbow": 120,
+    "wrist": 0
+   },
+   "contacts": [
+    "chest@bench",
+    "seat@bench"
+   ]
+  },
+  {
+   "trunk": 86,
+   "neck": 5,
+   "near": {
+    "hip": 6,
+    "knee": 110,
+    "ankle": 5,
+    "shoulder": 95,
+    "elbow": 120,
+    "wrist": 0
+   },
+   "contacts": [
+    "chest@bench",
+    "seat@bench"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Ramener les talons sans soulever le bassin.",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "bench",
+   "min": 52,
+   "max": 72
+  },
+  {
+   "cueFr": "Fléchissez les genoux pour rapprocher les talons…",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    1
+   ],
+   "min": 90,
+   "max": 130
+  }
+ ],
+ "ghosts": [
+  null,
+  null,
+  1
+ ],
+ "noteFr": "Départ : allongé ventre sur le support (poitrine, bassin et cuisses posés), rotules juste au-delà du bord, genoux dans l'axe du levier (pivot au genou), rouleau sur l'arrière du bas des jambes au-dessus des talons, tête dans l'axe, mains au bord avant du support ; Geste : genoux fléchis à 110°, talons ramenés vers les fessiers, bassin et cuisses restent posés ; Retour : image de départ, le geste en fantôme."
+}

@@ -1,0 +1,167 @@
+{
+ "family": "arrache",
+ "exercises": [
+  {
+   "id": "hang_snatch",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : barre à mi-cuisse, nettement au-dessus du genou (moyeu ≈ (313,308), genou ≈ (317,352), soit ~45 px plus haut), buste incliné ≈ 45°, épaules ~25 px devant la barre, bras tendus, tibias presque verticaux, pieds à plat, barre au-dessus du milieu du pied. Les défauts de la version précédente (barre sous les genoux, buste horizontal, barre vue de face) sont corrigés.",
+      "Prise large lisible seulement par le raccourcissement des bras (convention de profil). Comparé au départ suspendu de l'épaulé, le buste plus incliné en est la seule trace : la largeur n'est pas montrée franchement.",
+      "Barre à 2–4 px environ du devant de la cuisse : quasi-contact, acceptable."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : hanches et genoux tendus, talons décollés (la pointe du pied touche le sol), barre au pli de hanche (moyeu ≈ (326,235), ~7 px devant la hanche, plus haut qu'à l'épaulé, ce qui est cohérent avec la prise large), bras tendus, buste ~6° en arrière, tête neutre, pieds au même endroit que le fantôme.",
+      "« Accélérer » n'est montré que par la fin d'extension, sans haussement d'épaules ni indice de trajectoire. Lisible pour une phase rapide."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme : bras verrouillés au-dessus de la tête, barre à l'aplomb du milieu du pied (moyeu x ≈ 311 pour un pied de 287 à 340), genoux fléchis, hanches ~70 px au-dessus des genoux (pas de squat complet), talons au sol, buste incliné ~12°.",
+      "Bras projetés ≈ 10° vers l'avant de l'épaule à la barre, qui est donc un peu devant l'épaule mais au-dessus du milieu du pied : rien de faux.",
+      "Le bras proche passe sur l'arrière de la tête (convention du membre proche) : lisible."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Conforme : debout, jambes tendues, bras verrouillés, barre au-dessus du milieu du pied.",
+      "Le disque proche translucide recouvre le haut de la tête (convention)."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel : hauteur de barre au-dessus du genou, coudes tendus, épaules devant la barre, centre de masse, extension hanche/genou/cheville, barre au pli de hanche, réception bras tendus à l'aplomb du milieu du pied, genoux fléchis avec hanches au-dessus des genoux, redressement. Chacun dit sa consigne et concorde avec l'image. Réserves : le premier contrôle cite « prise large à la suspension, au-dessus des genoux » mais ne vérifie que la hauteur (110, dans [50 ; 160]). « Au contact du pli de hanche » est contrôlé par un écart ≤ 78, tolérance large, mais l'image montre bien le contact. La consigne sur la fatigue n'est ni illustrable ni prétendue contrôlée.",
+   "summary": "Série juste et lisible : départ suspendu au-dessus des genoux, extension complète sur l'avant des pieds, barre au pli de hanche, réception en flexion partielle bras verrouillés, puis redressement. Défauts mineurs : la prise large n'est lisible que par la géométrie. La vignette (étape 2) reconnaît l'arraché mais a la même pose que celle de power_snatch et ne montre pas le départ suspendu."
+  },
+  {
+   "id": "power_snatch",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : disque posé au sol, barre au-dessus de l'avant-pied (moyeu x ≈ 327 pour un pied de 293 à 347), barre à ~3 px des tibias, épaules ~10 px devant la barre, bras tendus, hanches juste au-dessus des genoux, dos plat incliné (~30° au-dessus de l'horizontale), pieds à plat, tête neutre.",
+      "La prise large ne se lit que par la géométrie. Comparé côte à côte au départ de clean_jerk, la figure a les hanches et les épaules plus basses et les bras plus courts : la différence est cohérente mais discrète.",
+      "Cuisses presque horizontales : départ bas, plausible en arraché."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme, même pose qu'en hang_snatch : extension complète, talons décollés, barre au pli de hanche, bras tendus. Le fantôme montre le départ au sol, disque fantôme compris ; les pieds n'avancent pas. L'ancien défaut (barre au-dessus des genoux, comme à l'épaulé) est corrigé.",
+      "Pas de haussement d'épaules ni d'indice de trajectoire : acceptable pour une phase rapide."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme : réception en flexion partielle, hanches nettement au-dessus des genoux, bras verrouillés, barre à l'aplomb du milieu du pied, talons au sol.",
+      "Bras légèrement inclinés vers l'avant (≈ 10°) et bras proche dessiné sur l'arrière de la tête (convention) : rien de faux."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Conforme : debout, jambes tendues, barre stabilisée au-dessus du milieu du pied."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel : coudes tendus, barre sur l'avant-pied, épaules devant la barre, hanches abaissées au-dessus des genoux, épaules plus hautes que les hanches, extension complète, barre au pli de hanche, réception bras tendus barre sur le milieu du pied, réception partielle, redressement. Chacun concorde avec l'image. Réserves : « Prise large au sol, bras allongés » ne contrôle que le coude, et « Prise large au sol : hanches abaissées » ne contrôle que la hauteur de hanche (28, dans [10 ; 80]) ; la largeur n'est pas contrôlée. « Pieds à plat » n'est pas un contrôle, mais les appuis déclarés le garantissent. L'écart ≤ 78 pour « au contact » est large, mais le contact est visible.",
+   "summary": "Série juste : départ au sol barre sur l'avant-pied, contre les tibias, épaules devant, puis extension complète barre au pli de hanche, réception en flexion partielle bras verrouillés et redressement. Défauts mineurs : prise large seulement implicite. La vignette (réception partielle) reconnaît l'arraché en puissance mais a la même pose que celle de hang_snatch."
+  },
+  {
+   "id": "squat_snatch",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Même départ que power_snatch, conforme : barre au sol sur l'avant-pied, dos plat, épaules devant la barre, bras tendus, pieds à plat. Seule la coloration musculaire diffère.",
+      "Prise large lisible seulement par la géométrie (bras raccourcis, hanches basses)."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : extension des jambes et des hanches, talons décollés, barre au pli de hanche, bras tendus. Un seul appui visible et aligné avec le fantôme : l'ancien décalage avant-arrière des pieds a disparu, et la barre n'est plus au-dessus des genoux."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme : squat complet, hanches ~25 px sous les genoux, talons au sol, genoux à l'aplomb des orteils, barre à l'aplomb du milieu du pied (moyeu x ≈ 319 pour un pied de 293 à 350), bras verrouillés, buste ~20°.",
+      "Bras projetés ≈ 15° vers l'avant de l'épaule (≈ (292,280)) à la barre (≈ (319,177)) : barre un peu devant l'épaule, mais au-dessus des appuis et bras à hauteur de l'oreille. Pas faux ; des bras plus verticaux seraient plus didactiques."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Conforme : debout, jambes tendues, barre au-dessus du milieu du pied, bras verrouillés."
+     ]
+    }
+   ],
+   "checks": "Oui : les contrôles du départ et de l'extension sont les mêmes que pour power_snatch et concordent avec l'image. La réception est contrôlée par « hanches plus basses que les genoux » (−61, max −20) et « barre au-dessus des appuis » (−4,4), qui disent bien « Recevoir bras allongés en squat, barre au-dessus des appuis ». Réserves : la largeur de prise n'est pas contrôlée (seuls le coude et la hauteur de hanche le sont). Il n'y a pas de contrôle « talons au sol » en réception, mais les appuis déclarés et l'image le montrent.",
+   "summary": "Série juste et distincte de l'arraché en puissance : même départ et même extension, réception en squat complet talons au sol, barre sur le milieu du pied, puis redressement. Bonne vignette : le squat bras verrouillés est caractéristique. Mineur : prise large implicite et bras un peu inclinés vers l'avant en réception."
+  },
+  {
+   "id": "snatch_balance",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : barre en bout sur les trapèzes, derrière la nuque, au contact du haut du dos (moyeu ≈ (332,135)), coudes sous la barre, debout genoux tendus, barre au-dessus du milieu du pied. Les défauts de la version précédente (barre dessinée d'avant en arrière, mains collées aux épaules) sont corrigés.",
+      "Prise large peu lisible : le coude descend d'environ 60 px (≈ 28 cm) sous la main, avant-bras replié à la verticale. On lit plutôt une prise moyenne de squat. Avec une prise d'arraché sur le dos, les bras sont presque tendus latéralement et le coude descend moins. Rien de dangereux.",
+      "Le rack figure dans le matériel mais n'est pas dessiné. C'est acceptable : la sortie de charge précède les étapes, et aucune étape ne cite le rack."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme pour « pousser activement sous la barre » : corps descendu (genoux ~90°), bras presque tendus qui poussent, barre juste au-dessus du sommet de la tête et presque à la hauteur du départ (~8 px plus haut que le fantôme). L'image enseigne bien « passer sous la barre », pas « développer ».",
+      "La « courte impulsion » de l'étape (flexion puis extension des jambes) n'est pas montrée : seule la seconde moitié du texte est illustrée.",
+      "Disque fantôme et disque réel presque superposés : le double contour est un peu confus.",
+      "Le bras proche est dessiné sur le visage (convention du membre proche) : lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme : squat complet, hanches sous les genoux, talons au sol, bras verrouillés, barre à l'aplomb du milieu du pied. La barre finit plus bas que le disque fantôme du départ, ce qui est exact. L'ancien défaut (bras partant du sommet de la tête, mains serrées) est corrigé.",
+      "Double disque (fantôme au-dessus du disque réel) chargé mais lisible ; bras ≈ 15° vers l'avant, comme en squat_snatch."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Conforme : debout, jambes tendues, barre stabilisée au-dessus du milieu du pied. Le disque fantôme reste derrière le tronc."
+     ]
+    }
+   ],
+   "checks": "Oui : barre sur le milieu du pied au départ, genoux tendus avant l'impulsion, barre au-dessus de la tête et genoux fléchis pendant la poussée, barre restant à l'aplomb du milieu du pied, réception bras tendus hanches sous les genoux, jambes tendues au redressement. Chacun dit sa consigne et concorde avec l'image. Réserves : « prise large » et « courte impulsion » ne sont pas contrôlées, et l'impulsion n'est pas non plus dessinée. Le contrôle « barre sur les trapèzes » vérifie l'aplomb du pied, pas l'appui sur le dos, que l'attache « back » garantit.",
+   "summary": "Série juste : barre sur les trapèzes, coudes dessous, puis descente sous une barre qui monte à peine, réception en squat complet bras verrouillés et redressement. Défauts mineurs : impulsion non illustrée, prise large peu lisible au départ, disques fantôme et réel superposés aux étapes 1 et 2, rack absent. La vignette (étape 1, sans fantôme) ressemble à une réception d'arraché en puissance coudes à peine fléchis : elle ne signale pas que la barre part des trapèzes."
+  }
+ ]
+}

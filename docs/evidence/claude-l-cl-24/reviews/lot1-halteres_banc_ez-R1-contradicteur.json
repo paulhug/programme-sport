@@ -1,0 +1,39 @@
+{
+ "exercises": [
+  {
+   "id": "bulgarian_split",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Départ et retour identiques, pieds aux mêmes places sur les trois images : orteils arrière vers x≈180 px et bord du plateau en y≈352 px. Pied avant : cheville à environ 167 px du bord avant du banc (vers x≈230), à plat au sol. Dessus du pied arrière posé sur le plateau, cheville au bord du banc, environ 4 px au-dessus du plateau. Banc à hauteur du genou (environ 98 px, soit environ 42 cm). Descente : genou avant à environ 92°, genou environ 26 px devant la cheville, sans dépasser les orteils, talon au sol. Cuisse arrière presque verticale sous la hanche, genou arrière à environ 33 px du sol, buste penché d'environ 20°. Haltère vu en long (prise neutre) le long de la cuisse avant, latéral, sans traverser le corps. Le rectangle gris près du buste à l'étape 1 est l'haltère du fantôme. Seule réserve, sans portée : la jambe lointaine n'est guère plus sombre que la proche. La largeur des appuis et l'axe du genou, frontaux, restent au texte. Zooms : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review1/zoom-contra-halteres_banc_ez-R1/bs0_legs.png, bs1_legs.png, bs1_upper.png."
+  },
+  {
+   "id": "db_step_up",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de faux trouvé. Départ : talon du pied proche à environ 4 px du bord de la marche (x≈318 contre x≈314), orteils vers x≈372, pied entier sur la marche. Marche d'environ 54 px de haut (environ 26 cm), donc basse. Jambe d'appui tendue et verticale sous la hanche, sans genou inversé. Cuisse proche à environ 25° sous l'horizontale. Montée : debout, jambe tendue au-dessus du même pied, centre de masse au-dessus du milieu du pied. Fantôme du départ correct. Retour identique au départ. Je confirme le défaut mineur de R1 : à la montée, la jambe lointaine est entièrement cachée, donc on ne lit pas que le second pied est sur la marche. Ce n'est pas trompeur : debout jambes jointes est la lecture naturelle. « Redescendre doucement » n'est montré que par l'image 3. Un seul haltère visible, l'autre est caché (normal de profil)."
+  },
+  {
+   "id": "ez_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de faux trouvé. Départ : la main (axe de la barre) est en x≈320 px, à fleur de la face avant de la cuisse (x≈317). La barre touche donc les cuisses par devant sans les traverser. Flexion : barre environ 17 px devant le buste (main x≈349 contre poitrine x≈332), à hauteur du bas de la poitrine. Bras à 8° de la verticale, buste à 0°, poignets dans l'axe. Le disque, semi-transparent, chevauche la cuisse puis la poitrine en profondeur (latéral), sans erreur de placement. Je confirme le défaut mineur de R1 : la légende de l'étape 0, « Prise sur les angles de la barre EZ », n'est pas illustrée. La barre vue en bout ressemble à une barre droite, la main est une boule sans orientation, et le départ est identique à celui de reverse_curl. Rien de contraire n'est montré, mais la consigne de prise repose entièrement sur le texte (ou sur la future loupe de prise). Zooms : ez0_hand.png, ez1_hand.png dans le dossier zoom-contra."
+  },
+  {
+   "id": "incline_db_bench",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Contrôle au pixel du contact dos-dossier à l'étape 0 (identique au fantôme de l'étape 1). Écart vertical entre la silhouette et le dossier : environ 4 à 5 px aux omoplates (x 200 à 220), environ 14 à 16 px aux lombaires (x 250 à 270), 0 au sacrum et aux fesses (x≥290). Soit environ 1,3 cm et 4 cm à l'échelle de la figure. La tête est environ 12 px au-dessus du dossier, qui se prolonge pourtant sous elle (extrémité vers x≈120, arrière de la tête vers x≈133) : la tête est soulevée d'environ 3 cm, elle ne dépasse pas le dossier. L'écart est constant entre départ, descente et fantôme : rien n'enseigne un décollement pendant la descente. À l'échelle téléphone (360 px), le dos se lit comme appuyé ; le creux lombaire reste dans une lordose plausible. Défauts mineurs confirmés : liseré dos-dossier, tête non appuyée, contraire à la spec « dos et tête contre le dossier ». Le reste est juste. Banc à environ 39 à 40° (mesuré sur le dossier). Départ : haltère vu en bout (pronation) à l'aplomb de l'épaule, en haut de poitrine. Descente : avant-bras vertical, haltère environ 10 px au-dessus du haut de poitrine. Coude projeté dans la silhouette du tronc, cohérent avec une abduction de 48° hors plan : il ne traverse pas le banc. Pieds à plat, genoux à 90°. Zooms : ib0_torso.png, ib1_torso.png, ib1_back.png, ib1_phone.png."
+  },
+  {
+   "id": "pullover",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de faux trouvé. Départ : haltère vu en bout environ 25 px côté pieds de l'épaule, au-dessus du haut du thorax. Coude légèrement fléchi, pointe vers les pieds, avant-bras plus vertical que le bras : le sens est correct. Bras derrière la tête : bras environ 10° au-dessus de l'horizontale, avant-bras environ 12° en dessous. Coude au-dessus de la ligne épaule-haltère (environ 10 px), donc pointe vers le plafond comme il faut. Haltère au-delà de la tête, environ 30 à 38 px au-dessus du plateau. Le bras passe latéralement au niveau de la tête, sans collision trompeuse. Tronc identique sur les deux images. Contact mesuré : tête posée (écart 0 à 3 px), haut du dos à 2 à 4 px (environ 1 cm), creux lombaire de 9 à 12 px (environ 3 à 4 cm, lordose plausible), fesses en appui. Je confirme le défaut mineur de R1 : « à deux mains » n'est pas lisible. Un seul bras est visible et la spec tient l'haltère à near_hand. De profil, deux bras convergeant vers une poignée vue en bout se superposent exactement : l'image n'est donc pas contraire, mais elle se lit comme une prise à une main. Zooms : po0_arm.png, po1_head.png dans le dossier zoom-contra."
+  }
+ ]
+}

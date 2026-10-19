@@ -1,0 +1,79 @@
+{
+  "id": "dead_hang",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "pullbar"
+    },
+    {
+      "kind": "box",
+      "height": 60
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 1,
+      "neck": 0,
+      "near": {
+        "hip": 8,
+        "knee": 80,
+        "ankle": -25,
+        "shoulder": 178,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ],
+      "far": {
+        "hip": 4,
+        "knee": 86,
+        "ankle": -25,
+        "shoulder": 178,
+        "elbow": 0,
+        "wrist": 0
+      }
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 178,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar",
+        "near_foot@box",
+        "far_foot@box"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    0,
+    1
+  ],
+  "checks": [
+    {
+      "cueFr": "Coudes tendus, corps immobile.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 5
+    },
+    {
+      "cueFr": "Installer la prise. Bras allongés",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "frames": [
+        0
+      ],
+      "max": 10
+    }
+  ],
+  "noteFr": "Suspendu à la barre fixe murale, bras allongés, genoux fléchis pour garder les pieds au-dessus de la marche, corps immobile sous la prise ; sortie : pieds reposés à plat sur la marche, mains encore à la barre.",
+  "family": "family/suspension_barre"
+}

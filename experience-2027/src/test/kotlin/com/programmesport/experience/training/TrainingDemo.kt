@@ -62,6 +62,26 @@ object TrainingDemo {
         ))
     }
 
+    /** Séance enchaînée de démonstration (D1) : course ↔ stations, une transition fondée, deux inconnues. */
+    val hyrox: Plan by lazy {
+        Plan("demo-hyrox", "Course et stations (démonstration)", "hyrox", listOf(
+            step("hw", "run", Block.WARMUP, 1, seconds = 300, rest = 0, paceLow = 390, paceHigh = 410),
+            step("h1", "run", Block.MAIN, 1, seconds = 300, rest = 0, paceLow = 330, paceHigh = 345),
+            step("h2", "wall_ball", Block.MAIN, 2, reps = 15, rest = 60),
+            step("h3", "run", Block.MAIN, 1, seconds = 300, rest = 0, paceLow = 330, paceHigh = 345),
+            step("h4", "burpee", Block.MAIN, 2, reps = 10, rest = 60),
+            step("hc", "breathing", Block.COOLDOWN, 1, seconds = 120, rest = 0),
+        ))
+    }
+    val hyroxChain: ChainedPlan by lazy {
+        ChainedPlan(listOf(
+            ChainedPhase("p1", 1, "run", "Course 1", listOf("h1"), "5:30 à 5:45 /km"),
+            ChainedPhase("p2", 2, "hyrox", "Station · Wall ball", listOf("h2")),
+            ChainedPhase("p3", 3, "run", "Course 2", listOf("h3"), "5:30 à 5:45 /km"),
+            ChainedPhase("p4", 4, "hyrox", "Station · Burpees", listOf("h4"), chainedNoteFr = "après plus d'une heure d'effort : endurance seulement"),
+        ), listOf(ChainedTransition("p1", "p2", 30, "objectif explicite")))
+    }
+
     class Driver(plan: Plan) {
         var session: Session = SessionReducer.start("demo-session", plan, START)
         var wall = START

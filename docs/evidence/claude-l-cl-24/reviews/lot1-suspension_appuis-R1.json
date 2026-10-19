@@ -1,0 +1,98 @@
+{
+ "family": "suspension_appuis",
+ "exercises": [
+  {
+   "id": "dips",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : appui bras tendus et verticaux, poing sur la barre à hauteur de hanche, buste droit, cou dégagé (épaules non haussées), tête neutre, genoux fléchis (~110° intérieurs), pieds libres à ~30 cm du sol. Barres vues de profil, d'avant en arrière (≈1 m de haut, ≈60 cm de long, base posée au sol). La barre et les montants proches sont dessinés translucides devant le corps (au zoom, le montant arrière se voit à travers le pied) : la profondeur est cohérente, le pied est bien entre les barres.",
+      "Mineur : le bras, la main et la jambe lointains sont entièrement cachés derrière les membres proches. On ne voit pas la seconde main sur la barre lointaine. C'est normal en profil strict pour un geste symétrique et cela n'enseigne rien de faux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : les coudes fléchis (~105° intérieurs) reculent. L'avant-bras est quasi vertical au-dessus du poing, qui reste au même point de la barre. Le bras est ~20° au-dessus de l'horizontale et l'épaule nettement au-dessus du coude (~14 cm) : la flexion est franche, sans descente au maximum. Flexion de hanche et de genou inchangées, tête dans l'axe. Le profil est la bonne vue (recul des coudes et inclinaison visibles) ; les défauts de la version de face (coudes ouverts, barres en travers, jambes à travers les montants) ont disparu.",
+      "Remarque non bloquante : l'inclinaison du buste à 40° est prononcée (style « dips pectoraux »). Tout le bloc tronc-jambes bascule : les tibias deviennent presque horizontaux et les pieds passent ~50 cm derrière la station, épaules ~29 cm devant les mains. C'est juste pour un dips incliné, mais l'écart avec le fantôme droit montre une grande rotation du corps entier. Une inclinaison de 20–30° serait plus représentative d'un dips standard et ne risquerait pas d'être lue comme un balancier."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est strictement identique à l'étape 0 (même fichier, même empreinte) : elle montre la position d'arrivée, ce qui est juste. Rien n'y illustre le « chemin inverse » ni le contrôle (pas de fantôme de la position basse), ce qui reste une limite acceptable pour une image fixe."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. « Bras allongés » (coude ≤5°), « amplitude confortable » (coude 60–90°), « arrêter avant perte de contrôle d'épaule » (épaule ≥40 mm au-dessus du coude) et « même flexion de hanche » disent leur consigne. Trois approximations, sans conséquence sur l'image. (1) « Épaules contrôlées » est traduit par « bras à l'aplomb » : la verticalité du bras ne mesure pas l'abaissement ni le contrôle de l'épaule. (2) « Élan du dos : centre de masse à l'aplomb des mains » est une condition d'équilibre statique, pas une preuve d'absence d'élan. (3) « Bassin et jambes gardent leur position » est un peu fort : les jambes partent nettement vers l'arrière dans l'espace, seule la flexion de hanche est constante (la parenthèse le précise).",
+   "summary": "Dips justes et lisibles de profil : appui bras tendus, coudes qui reculent, avant-bras verticaux, amplitude modérée, épaule au-dessus du coude, jambes fixes par rapport au tronc, matériel correct et au sol. Défauts mineurs : inclinaison de 40° un peu démonstrative avec jambes très basculées, membres lointains invisibles, étape 2 identique à l'étape 0. Rien d'enseigné de faux."
+  },
+  {
+   "id": "ring_dip",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : appui bras tendus, poing serré sur l'arc inférieur de l'anneau (anneau vu de face, plan sagittal, prise neutre), anneau au contact de la hanche, sangle verticale (cohérent avec un centre de masse à l'aplomb des mains), buste droit, cou dégagé, genoux fléchis, pieds libres à ~30 cm du sol. Échelle de l'anneau plausible (≈19 cm de diamètre extérieur).",
+      "Mineur de lisibilité : la sangle proche, dessinée translucide devant le corps, coupe la tête, le cou et l'épaule en projection. C'est géométriquement exact en profil strict, mais l'œil lit d'abord une sangle qui traverse la tête.",
+      "Limite de vue, sans erreur : « anneaux près du corps » est surtout un repère latéral (anneaux qui ne s'écartent pas des flancs). Le profil ne peut pas le montrer : il montre seulement l'anneau contre la hanche."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : l'anneau reste au même point (sangle verticale et de même longueur, juste pour des anneaux suspendus). Les coudes fléchis reculent, l'avant-bras est quasi vertical, l'épaule reste au-dessus du coude et l'anneau au contact du corps. Les coudes ouverts en chandelier de la version de face ont disparu.",
+      "Remarque : avec 40° d'inclinaison, l'anneau reste au niveau de la hanche et de la taille plutôt que « près des côtes » (consigne d'exécution). C'est acceptable car le contact au corps est bien montré. On retrouve la même inclinaison prononcée et la même bascule des jambes vers l'arrière (tibias presque horizontaux) que pour dips : pas fausse, mais démonstrative."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est strictement identique à l'étape 0 : elle montre la position d'arrivée, ce qui est juste. Le « chemin inverse » et le contrôle ne sont pas illustrés (pas de fantôme de la position basse)."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel, avec les mêmes réserves que pour dips : « épaules contrôlées » est mesuré par la verticalité du bras, et l'« élan du dos » par l'équilibre statique, ce qui ne dit qu'à moitié ces consignes. Le contrôle propre « Anneaux près du corps : écart main–hanche ≤70 mm » dit la consigne de l'étape 0, mais seulement dans le plan du profil (pas l'écartement latéral). Il cite aussi la hanche alors que l'exécution parle de « près des côtes ».",
+   "summary": "Dips aux anneaux justes de profil : anneaux fixes sous des sangles verticales, au contact du corps, recul des coudes, avant-bras verticaux, amplitude modérée. Défauts mineurs : sangle translucide qui coupe la tête en projection, anneaux à la hanche plutôt qu'aux côtes en position basse, inclinaison de 40° démonstrative, repère latéral « près du corps » invisible de profil, étape 2 identique à l'étape 0. Rien d'enseigné de faux."
+  },
+  {
+   "id": "ring_row",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : talons au sol (contact vérifié au pixel sur la ligne d'ombre), pointes relevées, corps gainé et rectiligne des talons à la tête (~25° du sol), ni bassin cassé ni cambrure, genoux tendus. Les bras tendus sont dans l'axe de la sangle (écart ~5°), le poing sur l'arc inférieur de l'anneau. La sangle est inclinée vers les pieds jusqu'à l'ancrage en T (~1,95 m), ce qui est cohérent avec des talons fixes et une sangle verticale en fin de tirage. Les défauts de l'ancienne version (genou à l'envers, bassin sous la ligne) ont disparu."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme au texte : le corps a pivoté d'un bloc autour des talons, restés à la même place (~56°), hanche et genoux tendus, sans bassin cassé. La tête reste dans l'axe, menton non tendu. La sangle est verticale et de même longueur, l'anneau a suivi la main, la poitrine est amenée à l'anneau et la main est loin du visage. Le coude fléchi passe à la ligne du dos.",
+      "Mineur : l'anneau est devant l'épaule et le haut de la poitrine (centre ~9 cm sous l'articulation de l'épaule), la main à mi-poitrine. C'est juste et pas au visage, mais plus haut que « le bas de la poitrine (vers les côtes) » annoncé par le contrôle. Le coude ne dépasse la ligne du dos que de ~5 cm (extension d'épaule ~20°, coude très fléchi) : le « coude qui recule » typique d'un tirage est peu marqué, sans être faux."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est strictement identique à l'étape 0 : elle montre la position d'arrivée (bras tendus, corps gainé, talons en place), ce qui est juste. Le « chemin inverse » et le contrôle ne sont pas illustrés."
+     ]
+    }
+   ],
+   "checks": "Oui. Hanche 0±3° (corps d'un bloc, pas de bassin cassé ni d'élan), genoux tendus, bras allongés au départ, distance main–menton ≥150 mm (pas vers le visage), extension d'épaule ≤40° et talons fixes par rapport à l'ancrage disent bien leur consigne. Seul le libellé « l'anneau est contre le bas de la poitrine » surestime l'image : l'anneau est au haut ou au milieu de la poitrine. Le contrôle mesure un écart ≤60 mm à un point « poitrine », pas la hauteur sur le thorax.",
+   "summary": "Tirage aux anneaux juste et lisible de profil : planche gainée des talons à la tête, pivot autour des talons fixes, sangle cohérente (inclinée puis verticale, même longueur), poitrine aux anneaux sans élan ni bassin cassé. Les défauts de l'ancienne version (genou à l'envers, mains au visage, bassin affaissé) ont disparu. Mineur : fin de tirage un peu haute (anneau devant l'épaule), recul du coude peu marqué, étape 2 identique à l'étape 0."
+  }
+ ]
+}

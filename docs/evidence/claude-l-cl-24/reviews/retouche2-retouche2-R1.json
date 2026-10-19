@@ -1,0 +1,107 @@
+{
+ "family": "retouche2",
+ "exercises": [
+  {
+   "id": "reverse_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Loupe juste, sans contresens : main vue côté auriculaire, dos de la main plat tourné vers l'avant, jointure arrondie en bas-avant, doigts qui passent sous la barre et remontent côté cuisses, pas de pouce. La barre est côté paume, en arrière de l'axe de l'avant-bras : c'est la pronation bras pendants (paume vers les cuisses). Même orientation que la figure.",
+      "Mineur : le trait qui relie la loupe à la main est très pâle et tracé entièrement sur le disque ; à 640 px il se lit comme un rayon du disque.",
+      "Mineur : les traits de phalanges (environ 1 px, très clairs) ne se voient presque pas à 640 px. La pronation se lit par la silhouette, ce qui suffit, mais la loupe ne fait qu'environ 86 px (environ 43 px sur téléphone).",
+      "Remarque de texte : « paumes vers le sol » décrit la pronation avant-bras à l'horizontale. Bras pendants, l'image montre logiquement la paume vers les cuisses. Pas de contresens."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Loupe juste : avant-bras à environ 40° au-dessus de l'horizontale, comme dans la figure (environ 42°). Dos de la main vers le visage, doigts qui enroulent la barre par l'avant et le dessous : pronation en haut du curl.",
+      "Geste conforme : buste vertical, bras à 8° contre le buste, poignet dans l'axe, fantôme discret. La loupe ne masque rien.",
+      "Mineur : même trait de renvoi pâle, confondu avec un rayon du disque."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à celle de l'étape 0 : rien ne figure le chemin inverse ni le contrôle. Rien de faux."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. Le contrôle du buste (±3°) dit « sans faire avancer le buste », celui du bras (15° au plus par rapport à la verticale) dit « coudes près du buste » (formulation reprise du curl EZ, même sens que « coudes proches du corps »), celui du poignet (±15°) dit « amplitude confortable ». « Départ bras allongés, barre devant les cuisses » ne mesure que le coude. Aucun contrôle ne porte sur la pronation : elle repose sur la seule loupe.",
+   "summary": "La loupe règle le motif du refus : la pronation est dessinée sans contresens au départ comme en haut, se lit à 640 px et se distingue maintenant du curl EZ. Le geste reste juste. Défauts mineurs : trait de renvoi confondu avec un rayon du disque, doigts peu visibles, étape 2 identique à l'étape 0, vignette sans loupe qui se confond presque avec celle du curl EZ."
+  },
+  {
+   "id": "ez_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Loupe juste : main vue côté pouce, barre devant l'axe de l'avant-bras (paume vers l'avant), pouce qui referme la prise par-dessus les doigts sur l'avant de la barre, ongle visible (environ 5 px). C'est la supination bras pendants, nettement distincte du curl inversé.",
+      "Mineur : « Prise sur les angles de la barre EZ » n'est pas visible. Barre vue en bout identique à une barre droite, supination franche plutôt que la demi-supination des angles. Limite de la vue, pas d'erreur enseignée.",
+      "Mineur : trait de renvoi pâle tracé sur le disque."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Loupe juste : paume vers le visage, pouce et ongle en haut à l'arrière de la barre, dos de la main vers le bas et l'avant.",
+      "Mineur : la main de la loupe est plus redressée (59° pour le dos de la main, 65 à 75° pour l'ensemble) que l'avant-bras de la figure (environ 53°). Orientation approchée, sans contresens.",
+      "Geste conforme : buste vertical, bras à 8°, flexion du coude de 135°, poignet neutre."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à celle de l'étape 0 : le retour contrôlé n'est pas figuré. Rien de faux."
+     ]
+    }
+   ],
+   "checks": "Oui : buste, bras et poignet disent leurs consignes ; le contrôle du départ ne mesure que le coude. « Prise sur les angles » n'a pas de contrôle et ne peut pas en avoir de profil.",
+   "summary": "La supination est juste au départ comme en haut, et les deux curls se distinguent enfin. Défauts mineurs : angles de la barre EZ invisibles de profil, orientation de la main en haut approchée, trait de renvoi perdu dans le disque, étape 2 identique à l'étape 0, vignette sans prise visible."
+  },
+  {
+   "id": "chinup",
+   "verdict": "MISLEADING",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Juste : suspendu (orteils environ 21 px au-dessus de l'ombre au sol), bras tendus (coude à 2°), corps sous la barre, jambes sous le corps. Barre murale vue en bout avec potence et platine.",
+      "Loupe juste : avant-bras vertical qui entre par le bas, barre côté paume (vers le corps), dos de la main vers le mur, pouce avec ongle qui remonte côté corps par-dessus les doigts : paumes vers soi.",
+      "Mineur : loupe plus petite que celle des curls (environ 65 px contre 86) ; ongle de 3 à 4 px, limite sur téléphone. Elle touche presque le crâne sans rien masquer d'utile.",
+      "La « prise confortable » (largeur des mains) ne se voit pas de profil : rien de faux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "Fantôme des jambes trop opaque : environ 60 % d'opacité (mesuré en recalant l'étape 0 sur l'étape 1), contre 25 à 30 % pour les fantômes des curls. À 640 px comme sur téléphone, la cuisse du fantôme et le tibia et le pied réels se soudent : on voit un genou fléchi, pied relevé devant, à côté d'une seconde jambe tendue qui pend plus bas. On lit une poussée de genou, l'inverse de « jambes sous le corps, sans élan ». Je l'ai lu ainsi au premier regard.",
+      "Matériel : entre l'étape 0 et l'étape 1, la barre et la platine murale descendent d'environ 18 px et se décalent de 5 px, alors que l'ombre au sol reste à y 460. Le fantôme est calé sur le sol, pas sur la barre : ses mains seraient environ 16 px au-dessus d'elle.",
+      "Geste plausible : menton à hauteur de barre, nuque neutre, coudes sous le niveau des épaules. Mais les coudes sont très en avant (bras environ 20° sous l'horizontale, coude 23 px devant la barre), le buste est à −20° (borne exacte du contrôle) et le menton est environ 16 cm derrière la barre. Au bord, sans être faux.",
+      "Loupe juste : paume vers le visage, pouce et ongle côté visage. Orientation à 10 ou 15° près de celle de la figure."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à celle de l'étape 0 : bas de suspension juste ; la descente contrôlée n'est pas figurée."
+     ]
+    }
+   ],
+   "checks": "En partie. « Menton à hauteur de barre » (mesuré 18,8, plage −12 à 20) et « sans tendre le cou » (mesuré 8°) disent leur consigne. « Coudes sous les épaules » ne mesure que la hauteur, alors que le coude est surtout devant l'épaule (58 px devant, 20 px dessous). « Sans chute » se réduit à « coude à 6° au plus en bas » : il dit bras allongés, pas « sans chute ». Les deux contrôles de l'élan du dos sont statiques, atteints exactement à leurs bornes (−20° et 8°), et ne voient pas le fantôme qui montre une jambe pliée. La consigne sur la perte de contrôle d'épaule n'a pas de contrôle, ce qui est acceptable.",
+   "summary": "La prise est enfin lisible et juste (supination sans contresens), la suspension et le haut de traction sont plausibles. Mais à la taille livrée, l'étape 1 enseigne une position de jambes fausse : le fantôme trop opaque se lit comme une jambe fléchie vers l'avant à côté d'une jambe tendue, soit l'élan que la consigne interdit. À corriger : opacité du fantôme des jambes ramenée à environ 25 ou 30 %, barre et fantôme calés sur la barre fixe aux deux étapes. Vignette propre, sans prise visible."
+  }
+ ]
+}

@@ -1,0 +1,177 @@
+{
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "barbell",
+   "at": "hands"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -2,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 35,
+    "elbow": 155,
+    "wrist": -8.5
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": -22,
+    "shoulder": 62,
+    "elbow": 150,
+    "wrist": -20
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": 2,
+   "neck": 10,
+   "near": {
+    "hip": 24,
+    "knee": 46.5,
+    "ankle": 0,
+    "shoulder": 176,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 2,
+   "neck": 10,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 180,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "id": "push_jerk",
+ "checks": [
+  {
+   "cueFr": "Front rack stable : barre sur les épaules (au contact du haut du buste)",
+   "kind": "contact",
+   "subject": "barbell",
+   "reference": "corps",
+   "frames": [
+    0
+   ],
+   "min": -6,
+   "max": 2
+  },
+  {
+   "cueFr": "Extension des jambes : genoux tendus",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    1
+   ],
+   "max": 3
+  },
+  {
+   "cueFr": "Extension des jambes jusqu'aux chevilles (talons décollés)",
+   "kind": "angle",
+   "subject": "near.ankle",
+   "frames": [
+    1
+   ],
+   "max": -15
+  },
+  {
+   "cueFr": "Extension des jambes pour lancer la barre : elle quitte les épaules (plus haut qu'au départ)",
+   "kind": "above",
+   "subject": "barbell",
+   "reference": "shoulder",
+   "frames": [
+    1
+   ],
+   "min": 38
+  },
+  {
+   "cueFr": "Réception genoux fléchis : petite flexion des genoux",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    2
+   ],
+   "min": 30,
+   "max": 55
+  },
+  {
+   "cueFr": "Réception bras allongés",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    2,
+    3
+   ],
+   "max": 3
+  },
+  {
+   "cueFr": "Réception sous la barre, buste vertical",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    2
+   ],
+   "min": -2,
+   "max": 6
+  },
+  {
+   "cueFr": "La charge reste proche et la réception est stable (barre au-dessus du milieu du pied)",
+   "kind": "over",
+   "subject": "barbell",
+   "reference": "midfoot",
+   "frames": [
+    2,
+    3
+   ],
+   "max": 12
+  },
+  {
+   "cueFr": "Se redresser : jambes tendues",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    3
+   ],
+   "max": 4
+  }
+ ],
+ "noteFr": "Départ debout, barre posée sur l'avant des épaules dans les mains ; Impulsion : jambes et chevilles tendues, talons décollés, la barre quitte les épaules ; Réception : petite flexion des genoux, buste vertical, bras tendus, barre au-dessus du milieu du pied ; Fin : jambes redressées sous la barre stabilisée.",
+ "family": "family/barre_jete",
+ "ghost": "flat"
+}

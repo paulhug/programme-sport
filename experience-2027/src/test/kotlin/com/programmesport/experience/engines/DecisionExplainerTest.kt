@@ -9,6 +9,7 @@ import com.programmesport.PrescriptionAdjustment
 import com.programmesport.Step
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,8 +57,13 @@ class DecisionExplainerTest {
         assertEquals("Remplace « développé couché ».", p.lines.first().whyFr)
         assertEquals("D'après 1 douleur déclarée.", p.lines.first().evidenceFr)
         // Le moteur n'a pas dit pourquoi pour le squat, ni sur quelles données : dit tel quel, jamais deviné.
-        assertEquals("Raison non fournie par le moteur.", p.lines[1].whyFr)
-        assertEquals(listOf("Le moteur ne dit pas sur quelles données il a décidé.", "1 exercice sans raison fournie."), p.unknownFr)
+        // L'acteur est le Coach (CV-COMMUN-3) ; le moteur et sa version vont au diagnostic.
+        assertEquals("Raison non fournie par le Coach.", p.lines[1].whyFr)
+        assertEquals(listOf("Le Coach ne dit pas sur quelles données il a décidé.", "1 exercice sans raison fournie."), p.unknownFr)
+        assertTrue(p.headlineFr, p.headlineFr.startsWith("Séance décidée par le Coach le "))
+        val all = listOf(p.headlineFr, p.confidenceFr) + p.lines.flatMap { listOf(it.whyFr, it.changeFr) } + p.unknownFr + p.progressionFr + p.wouldChangeFr
+        assertTrue(all.toString(), all.none { "moteur" in it.lowercase() })
+        assertNotNull(p.diagnosticFr)
         assertTrue(p.confidenceFr.startsWith("Confiance faible : limitée par une douleur déclarée"))
     }
 
@@ -77,7 +83,7 @@ class DecisionExplainerTest {
         val s = DecisionExplainer.of(d, ::name, zone)
         assertEquals("Reprise après 18 jours sans cet exercice : étape 2 sur 3, 80 % de la dose d'avant.", s.lines[0].whyFr)
         assertEquals("D'après 1 fait du journal.", s.lines[0].evidenceFr)
-        assertEquals("Confiance non fournie par le moteur.", s.confidenceFr)
+        assertEquals("Confiance non fournie par le Coach.", s.confidenceFr)
         assertTrue(s.afterSessionFr.isEmpty())
         // L'aperçu de séance dit chaque dose ajustée dans les mots de l'Experience ; sans date connue, aucune n'est inventée.
         val preview = com.programmesport.experience.training.PlanPreviews.of(plan, emptyMap(), zone)

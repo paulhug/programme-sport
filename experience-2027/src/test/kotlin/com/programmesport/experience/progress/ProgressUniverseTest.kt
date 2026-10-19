@@ -105,4 +105,13 @@ class ProgressUniverseTest {
         }
     }
 
+
+    /** Une intention (prévue) et une annulation ne comptent jamais comme activité réalisée, ni comme jour actif. */
+    @Test fun intentionsAndCancellationsAreNeverCountedAsDone() {
+        val planned = run("p1", 3, 5.0, 1500).copy(state = com.programmesport.ActivityState.PLANNED)
+        val cancelled = run("c1", 4, 5.0, 1500).copy(state = com.programmesport.ActivityState.CANCELLED)
+        val home = ProgressUniverse.home(inputs(listOf(run("r1", 2, 5.0, 1560), planned, cancelled)))
+        assertEquals("1 activité réalisée", home.facts.activitiesFr)
+        assertEquals("1 jour actif", home.facts.activeDaysFr)
+    }
 }

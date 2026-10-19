@@ -1,0 +1,92 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "front_rack"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -2,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": 0,
+        "shoulder": 83,
+        "elbow": 155,
+        "wrist": 60
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 24,
+      "neck": -20,
+      "near": {
+        "hip": 114,
+        "knee": 128,
+        "ankle": 0,
+        "shoulder": 84,
+        "elbow": 155,
+        "wrist": 63.5
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "id": "front_squat",
+  "checks": [
+    {
+      "cueFr": "La barre repose sur les épaules, pas seulement sur les poignets",
+      "kind": "gap",
+      "subject": "barbell",
+      "reference": "shoulder",
+      "max": 75
+    },
+    {
+      "cueFr": "Coudes devant",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "min": 55
+    },
+    {
+      "cueFr": "Fléchir hanches et genoux : cuisses à l'horizontale",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "max": 10
+    },
+    {
+      "cueFr": "Fléchir hanches et genoux en conservant le front rack : buste redressé",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "max": 28
+    },
+    {
+      "cueFr": "Ne pas accélérer au prix d'un déséquilibre (barre au-dessus du milieu du pied)",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "max": 20
+    }
+  ],
+  "noteFr": "Départ debout, barre posée sur l'avant des épaules, coudes hauts devant, mains à la barre ; Geste : hanches et genoux fléchis jusqu'aux cuisses horizontales, talons au sol, buste redressé, coudes devant, barre au-dessus du milieu du pied ; Retour debout par le même chemin.",
+  "family": "family/barre_front_rack"
+}

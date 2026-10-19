@@ -1,0 +1,163 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "hands"
+    }
+  ],
+  "frames": [
+    {
+      "neck": 0,
+      "near": {
+        "elbow": 0,
+        "wrist": 0,
+        "hip": -12,
+        "knee": 78,
+        "shoulder": 90,
+        "upperArmOut": 7,
+        "forearmOut": 7
+      },
+      "trunk": -90,
+      "contacts": [
+        "back@bench",
+        "head@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "neck": 0,
+      "near": {
+        "wrist": 0,
+        "hip": -12,
+        "knee": 78,
+        "shoulder": -18,
+        "elbow": 118.5,
+        "upperArmOut": 40,
+        "forearmOut": 37
+      },
+      "trunk": -90,
+      "contacts": [
+        "back@bench",
+        "head@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : allongé sur le banc, tête, haut du dos et fessiers posés, pieds à plat sous les genoux, bras tendus, barre au-dessus des épaules, poignets dans l'axe (prise proche de la largeur d'épaules : bras à peine écartés, 7°) ; Geste : barre descendue au contact du bas de la poitrine, coudes rentrés vers les hanches (bras écarté d'environ 40° du plan du profil, avant-bras de 37° vers l'intérieur : mains plus serrées que les coudes), avant-bras à environ 10° de la verticale, coude au-dessus du plateau ; Retour : poussée jusqu'aux bras tendus.",
+  "id": "close_bench",
+  "supports": [
+    {
+      "kind": "bench",
+      "anchor": "center"
+    }
+  ],
+  "checks": [
+    {
+      "cueFr": "Poignets stables, empilés sur les avant-bras : le poignet reste dans l'axe de l'avant-bras.",
+      "kind": "angle",
+      "subject": "near.wrist",
+      "frames": [
+        0,
+        1
+      ],
+      "min": -5,
+      "max": 5
+    },
+    {
+      "cueFr": "Départ et fin de la poussée : bras tendus.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 5
+    },
+    {
+      "cueFr": "Départ et fin de la poussée : barre au-dessus des épaules.",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "shoulder",
+      "frames": [
+        0
+      ],
+      "max": 15
+    },
+    {
+      "cueFr": "Prise serrée : en bas, la barre touche le bas de la poitrine (bas du sternum), plus bas qu'au développé couché classique, à 18-22 cm de l'épaule vers les hanches.",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "shoulder",
+      "frames": [
+        1
+      ],
+      "min": 95,
+      "max": 115
+    },
+    {
+      "cueFr": "En bas, la barre est au contact de la poitrine, sans rebond : sa hauteur au-dessus de l'axe du buste égale l'épaisseur de la poitrine à cet endroit (± 1 cm).",
+      "kind": "above",
+      "subject": "barbell",
+      "reference": "hip",
+      "frames": [
+        1
+      ],
+      "min": 70,
+      "max": 76
+    },
+    {
+      "cueFr": "En bas, avant-bras proches de la verticale sous la barre (poignets au-dessus des coudes).",
+      "kind": "vertical",
+      "subject": "near_forearm",
+      "frames": [
+        1
+      ],
+      "max": 12
+    },
+    {
+      "cueFr": "Coudes orientés vers les hanches : de profil, le bras part de l'épaule vers les hanches, juste sous la ligne du buste.",
+      "kind": "angle",
+      "subject": "near.shoulder",
+      "frames": [
+        1
+      ],
+      "min": -30,
+      "max": -5
+    },
+    {
+      "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule : en bas, le coude ne descend pas sous le plateau du banc.",
+      "kind": "above",
+      "subject": "near_elbow",
+      "reference": "bench",
+      "frames": [
+        1
+      ],
+      "min": 0
+    },
+    {
+      "cueFr": "Ne pas compenser par un élan du dos : le dos reste posé à plat sur le banc, même position du buste au départ et en bas.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        0,
+        1
+      ],
+      "min": -91,
+      "max": -89
+    },
+    {
+      "cueFr": "Pieds à plat au sol, sous les genoux (repère du développé couché).",
+      "kind": "vertical",
+      "subject": "near_shank",
+      "max": 8
+    }
+  ],
+  "family": "family/developpe_barre"
+}

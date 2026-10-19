@@ -1,0 +1,25 @@
+{
+ "exercises": [
+  {
+   "id": "cable_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucun défaut bloquant. Contrôles faits : la différence de pixels entre les étapes 0 et 1 ne touche que le bras proche, le câble et la loupe ; buste, jambes, pieds et machine sont fixes ; l'étape 2 est identique à l'étape 0. L'athlète fait face à la poulie basse (environ 28 px au-dessus du sol, environ 100 px devant les orteils). Sur l'étape 0, le câble passe environ 50 px devant la cuisse ; sur l'étape 1, il descend de la main vers la poulie sans croiser le corps. Étape 1 : bras vertical, coude au flanc vers (238, 200), dans la silhouette du tronc. Le bras recule même de 16° à 8° : les coudes ne partent pas en avant, aucun élan. Loupe : en supination aux deux étapes, et cohérente de l'une à l'autre. À l'étape 0, la masse de la main est derrière la barre et l'ongle du pouce devant elle (à droite). À l'étape 1, après une rotation d'environ 135°, l'ongle passe en haut à gauche, côté paume. Une prise en pronation montrerait le dos de la main devant la barre, sans pouce visible. Défauts mineurs confirmés : (1) la pile reste posée alors que le câble s'allonge d'environ 94 px (environ 40 cm), de 190 à 284 px : c'est un schéma de machine, le geste reste juste ; (2) sur la figure et sur la vignette, la main se réduit à un anneau autour de la bille du bout de barre, et seule la loupe montre la prise ; (3) le geste s'arrête avant le haut du mouvement (avant-bras à environ 45° au-dessus de l'horizontale, mains au bas de la poitrine), ce qui reste conforme à « fléchir les coudes »."
+  },
+  {
+   "id": "cable_kickback",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucun défaut bloquant. La différence de pixels entre les étapes 0 et 1 ne touche que la jambe proche, le câble et l'ombre : buste, bras, tête, jambe d'appui et machine sont fixes, donc le bassin ne bouge pas. L'étape 2 est identique à l'étape 0. Étape 1 : la jambe recule depuis la hanche. Cuisse à environ 47° derrière la verticale contre 35° pour l'axe du buste, soit environ 12° d'extension ; genou presque tendu. Le pied fait environ 11° de flexion plantaire par rapport au neutre : c'est négligeable. Longueur du pied cohérente avec celle du pied d'appui (64 px contre 68 px). Le câble va de la cheville vers l'avant et le bas jusqu'à la poulie, dans le bon sens. Il passe devant le tibia de la jambe d'appui (lointaine), ce qui est juste en profondeur. Étape 0 : le câble passe environ 15 px au-dessus du dos du pied libre, sans le croiser. Les mains tiennent la poignée du montant, à hauteur de hanche. Défauts mineurs confirmés : (1) la pile reste posée alors que le câble s'allonge d'environ 170 px (de 137 à 307 px, environ 70 cm) ; (2) la sangle est figurée par un simple anneau sombre ; (3) sur l'étape 0, le pied libre n'est qu'à 11 à 14 px du sol et chevauche le pied d'appui, si bien qu'à 640 px il paraît presque posé : rien de faux pour autant, un pied effleurant le sol au départ reste plausible ; (4) sur l'étape 1, la jambe d'appui lointaine est à peine plus sombre que la jambe proche ; on la distingue grâce au recouvrement."
+  },
+  {
+   "id": "ghd_hip_extension",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai trouvé aucun défaut bloquant. La différence de pixels entre les étapes 0 et 1 ne touche que le tronc, les bras et la tête : jambes, rouleaux et coussin sont fixes. L'étape 2 est identique à l'étape 0. Étape 0 : sur le ventre. Le rouleau haut est sur l'arrière de la jambe au-dessus de la cheville, le rouleau bas sous l'avant de la cheville : le verrouillage se lit. Le pied dépasse, orteils vers le sol (sole à gauche, dos du pied vers la tête), comme il se doit sur le ventre. Le coussin (centre x = 262, bord droit vers 292) est sous le haut des cuisses, et le pli fessier commence vers 287 à 300 : hanches libres. Contact tangent, sans pénétration. Bras croisés, coude vers le sol. Étape 1 : flexion de hanche dans le bon sens. Le surlignage des érecteurs passe du dessus au côté droit, donc côté dos. Le visage, menton à gauche, regarde vers les jambes et le bas : tête dans l'axe. Les fessiers deviennent le point haut, ce qui est plausible. Coude environ 18 px sous le bas du coussin et environ 30 px à droite du poteau ; ventre à quelques pixels du bord du coussin : aucune pénétration. Défauts mineurs confirmés : (1) GHD schématique : deux poteaux non reliés, pas de plaque de pieds ; le verrouillage par rouleaux reste lisible ; (2) bras croisés un peu raides sur l'étape 1 ; (3) flexion d'environ 70°, un peu moins profonde que la position basse habituelle, sans rien enseigner de faux."
+  }
+ ]
+}

@@ -1,0 +1,1617 @@
+{
+ "back_extension": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot6",
+  "family": null
+ },
+ "bar_curl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_bras"
+ },
+ "bar_muscleup": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "barre_dynamique"
+ },
+ "bar_rdl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "CORRECT",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "barre_tirages"
+ },
+ "bar_row": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche4",
+  "family": null
+ },
+ "biceps_curl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_bras"
+ },
+ "box_jump": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "caisse_banc_corps"
+ },
+ "box_squat": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_dos_banc"
+ },
+ "bulgarian_split": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "halteres_banc_ez"
+ },
+ "burpee_box": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "mur_inversion"
+ },
+ "cable_curl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot3",
+  "family": "poulies_bancs"
+ },
+ "cable_kickback": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot3",
+  "family": "poulies_bancs"
+ },
+ "calf": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "caisse_banc_corps"
+ },
+ "calf_seated": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR"
+  ],
+  "skeptics": [
+   true
+  ],
+  "source": "lot3",
+  "family": "machines_assises"
+ },
+ "chest_bar": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_fixe"
+ },
+ "chest_press": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "CORRECT"
+  ],
+  "skeptics": [
+   true
+  ],
+  "source": "lot5",
+  "family": "machines_simples"
+ },
+ "chinup": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche3",
+  "family": null
+ },
+ "clean_jerk": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "epaule_jete"
+ },
+ "close_bench": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_dos_banc"
+ },
+ "db_bench": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche9",
+  "family": null
+ },
+ "db_clean": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "haltere_balistique"
+ },
+ "db_front_squat": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_corps"
+ },
+ "db_hang_clean": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "haltere_balistique"
+ },
+ "db_lunge": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "halteres_debout"
+ },
+ "db_press": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "halteres_debout"
+ },
+ "db_push_jerk": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "haltere_balistique"
+ },
+ "db_push_press": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_corps"
+ },
+ "db_rdl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_corps"
+ },
+ "db_row": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_corps"
+ },
+ "db_snatch": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "haltere_balistique"
+ },
+ "db_step_up": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "halteres_banc_ez"
+ },
+ "db_thruster": {
+  "status": "REJECTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MISLEADING",
+   "MINOR"
+  ],
+  "skeptics": [
+   null,
+   false
+  ],
+  "source": "retouche9",
+  "family": null
+ },
+ "dead_hang": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_fixe"
+ },
+ "dips": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "CORRECT",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche4",
+  "family": null
+ },
+ "double_calf": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "caisse_banc_corps"
+ },
+ "ez_curl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 3,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche3",
+  "family": null
+ },
+ "farmer": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "halteres_debout"
+ },
+ "floor_press": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_corps"
+ },
+ "front_rack_lunge": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_dessus"
+ },
+ "front_raise": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "halteres_debout"
+ },
+ "front_squat": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_dessus"
+ },
+ "ghd_hip_extension": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot3",
+  "family": "poulies_bancs"
+ },
+ "goblet_squat": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_corps"
+ },
+ "good_morning": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_dos_banc"
+ },
+ "hack_squat": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR"
+  ],
+  "skeptics": [
+   true
+  ],
+  "source": "lot5",
+  "family": "machines_simples"
+ },
+ "hammer_curl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_bras"
+ },
+ "handstand_walk": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "mur_inversion"
+ },
+ "hang_power_clean": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "epaule_jete"
+ },
+ "hang_snatch": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "arrache"
+ },
+ "hanging_knee": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_fixe"
+ },
+ "hip_thrust": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche1",
+  "family": null
+ },
+ "incline_bar_bench": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_dos_banc"
+ },
+ "incline_curl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche9",
+  "family": null
+ },
+ "incline_db_bench": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "halteres_banc_ez"
+ },
+ "incline_pushup": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "caisse_banc_corps"
+ },
+ "inverted_row": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "anneaux_barres"
+ },
+ "kb_american": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche5",
+  "family": null
+ },
+ "kb_clean": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "kb_balle"
+ },
+ "kb_deadlift": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "kettlebell"
+ },
+ "kb_snatch": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "kb_balle"
+ },
+ "kb_swing": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "kettlebell"
+ },
+ "kip_swing": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "poids_corps"
+ },
+ "kipping_pullup": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "barre_dynamique"
+ },
+ "kipping_toes_bar": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "barre_dynamique"
+ },
+ "knees_elbows": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_fixe"
+ },
+ "l_sit": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "mur_inversion"
+ },
+ "lat_pulldown": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR"
+  ],
+  "skeptics": [
+   true
+  ],
+  "source": "lot3",
+  "family": "machines_assises"
+ },
+ "leg_curl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR"
+  ],
+  "skeptics": [
+   true
+  ],
+  "source": "lot4",
+  "family": "machines_jambes"
+ },
+ "leg_extension": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR"
+  ],
+  "skeptics": [
+   true
+  ],
+  "source": "lot4",
+  "family": "machines_jambes"
+ },
+ "leg_press": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR"
+  ],
+  "skeptics": [
+   true
+  ],
+  "source": "retouche10",
+  "family": null
+ },
+ "leg_swing": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "mur_inversion"
+ },
+ "low_row": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "poulies_debout"
+ },
+ "lying_leg_curl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR"
+  ],
+  "skeptics": [
+   true
+  ],
+  "source": "lot4",
+  "family": "machines_jambes"
+ },
+ "overhead_lunge": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "halteres_debout"
+ },
+ "overhead_squat": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "CORRECT",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_dessus"
+ },
+ "overhead_triceps": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_bras"
+ },
+ "power_clean": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "barre_tirages"
+ },
+ "power_snatch": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "arrache"
+ },
+ "pullover": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "halteres_banc_ez"
+ },
+ "push_jerk": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 3,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche6",
+  "family": null
+ },
+ "push_press": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_dessus"
+ },
+ "reverse_curl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 3,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche3",
+  "family": null
+ },
+ "ring_dip": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche4",
+  "family": null
+ },
+ "ring_muscleup": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "barre_dynamique"
+ },
+ "ring_pushup": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "poids_corps"
+ },
+ "ring_row": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "suspension_appuis"
+ },
+ "shoulder_machine": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "CORRECT"
+  ],
+  "skeptics": [
+   true
+  ],
+  "source": "lot5",
+  "family": "machines_simples"
+ },
+ "single_rdl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche1",
+  "family": null
+ },
+ "sit_stand": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 3,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche7",
+  "family": null
+ },
+ "skullcrusher": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "halteres_bras"
+ },
+ "smith_squat": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR"
+  ],
+  "skeptics": [
+   true
+  ],
+  "source": "lot5",
+  "family": "machines_simples"
+ },
+ "snatch_balance": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "arrache"
+ },
+ "split_jerk": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "epaule_jete"
+ },
+ "squat_clean": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "barre_tirages"
+ },
+ "squat_snatch": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "arrache"
+ },
+ "step_up": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "caisse_banc_corps"
+ },
+ "straight_pulldown": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "poulies_debout"
+ },
+ "strict_press": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_dessus"
+ },
+ "suitcase": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "haltere_balistique"
+ },
+ "sumo_deadlift": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche8",
+  "family": null
+ },
+ "sumo_high_pull": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche8",
+  "family": null
+ },
+ "sumo_squat": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot6",
+  "family": null
+ },
+ "thruster": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche4",
+  "family": null
+ },
+ "toes_bar": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "CORRECT"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot1",
+  "family": "barre_fixe"
+ },
+ "triceps_kickback": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 2,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "retouche9",
+  "family": null
+ },
+ "triceps_pushdown": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot4",
+  "family": "poulies_debout"
+ },
+ "wrist_curl": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "haltere_balistique"
+ },
+ "wrist_extension": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "haltere_balistique"
+ },
+ "zercher_squat": {
+  "status": "ACCEPTED",
+  "lot": "L-CL-24",
+  "round": 1,
+  "verdicts": [
+   "MINOR",
+   "MINOR"
+  ],
+  "skeptics": [
+   true,
+   true
+  ],
+  "source": "lot2",
+  "family": "epaule_jete"
+ }
+}

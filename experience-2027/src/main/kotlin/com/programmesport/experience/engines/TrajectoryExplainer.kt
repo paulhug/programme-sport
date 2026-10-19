@@ -35,15 +35,22 @@ data class TrajectoryScene(
     val sessions: List<SessionCard>,
     val pending: List<PendingGoal>,
     val recoveryFr: List<String>,
-    /** Les signalements encore en texte, attribués au moteur. */
+    /** Les signalements encore en texte : « Le moteur indique : « … » », la seule citation du moteur (ENGINES §2.5). */
     val engineNotesFr: List<String>,
     val staleFr: String?,
     /** Rien de proposable et rien en attente : dit sans dramatiser. */
     val emptyFr: String?,
 )
 
-/** Écrit une [TrajectoryDecision] en français ; mêmes règles que [DecisionExplainer]. */
+/**
+ * Écrit une [TrajectoryDecision] en français ; mêmes règles que [DecisionExplainer]. L'acteur des phrases est « le Coach »
+ * (CV-COMMUN-3) ; le moteur n'apparaît que dans la citation [engineSaysFr] d'une phrase qu'il dit et que l'Experience ne
+ * reconnaît pas, et au diagnostic.
+ */
 object TrajectoryExplainer {
+    /** « Le moteur indique : « … » » (ENGINES §2.5, décidé) : la seule phrase d'écran qui nomme le moteur. */
+    fun engineSaysFr(text: String): String = "Le moteur indique : « ${text.trim()} »"
+
     private fun priorityFr(p: SessionPriority) = when (p) {
         SessionPriority.HIGH -> "Priorité haute"; SessionPriority.MEDIUM -> "Priorité moyenne"; SessionPriority.LOW -> "Priorité faible"
     }
@@ -95,7 +102,7 @@ object TrajectoryExplainer {
                 (if (r.confirmedExposures != null && r.exposuresNeeded != null) ", ${r.confirmedExposures} séance${if (r.confirmedExposures > 1) "s" else ""} confirmée${if (r.confirmedExposures > 1) "s" else ""} sur ${r.exposuresNeeded}" else "") + "$cap."
             RecoveryStage.RENEW_REFERENCES -> "$g : ${r.gapDays?.let { "$it jours sans activité liée" } ?: "longue interruption"} — un nouveau repère d'abord."
             RecoveryStage.BUILD_REFERENCE -> "$g : pas encore de repère — on commence prudemment."
-            RecoveryStage.UNKNOWN -> r.engineText?.let { "$g : le moteur indique « $it »" } ?: "$g : étape de reprise non fournie par le moteur."
+            RecoveryStage.UNKNOWN -> r.engineText?.let { "$g — ${engineSaysFr(it)}" } ?: "$g : étape de reprise non fournie par le Coach."
         }
         return head + if (r.blocksHardWork && r.stage != RecoveryStage.UNKNOWN) " Pas d'effort difficile ou spécifique d'ici là. Rien à rattraper." else ""
     }
@@ -110,7 +117,7 @@ object TrajectoryExplainer {
         BlockerKind.RED_FLAG -> "Un signal d'alerte est actif : aucune proposition d'effort." to null
         BlockerKind.RESTRICTION -> "Une restriction active concerne ce sport." to null
         BlockerKind.TEST_TOO_OLD -> "Le dernier test a 28 jours ou plus : le refaire donnera un repère à jour." to PendingAction.PLAN_TEST
-        BlockerKind.UNKNOWN -> (b.engineText?.let { "Le moteur indique : « $it »" } ?: "Raison non fournie par le moteur.") to null
+        BlockerKind.UNKNOWN -> (b.engineText?.let(::engineSaysFr) ?: "Raison non fournie par le Coach.") to null
     }
 
     private fun actionFr(a: PendingAction) = when (a) {
@@ -136,7 +143,8 @@ object TrajectoryExplainer {
             "Proposées avant vos dernières données : elles seront recalculées." else null
         val cards = t.sessions.map { s -> SessionCard(s.planId, header(s, goalName), DecisionExplainer.of(s, exerciseName, zone, currentDigest)) }
         val pending = t.pending.map { pending(it, goalName) }
-        return TrajectoryScene(cards, pending, t.recovery.mapNotNull { recoveryFr(it, goalName) }, t.engineNotes, stale,
+        return TrajectoryScene(cards, pending, t.recovery.mapNotNull { recoveryFr(it, goalName) },
+            t.engineNotes.map { it.trim() }.filter { it.isNotEmpty() }.distinct().map(::engineSaysFr), stale,
             "Aucune séance compatible pour l'instant : rien n'est inventé, rien n'est à rattraper.".takeIf { cards.isEmpty() && pending.isEmpty() })
     }
 }

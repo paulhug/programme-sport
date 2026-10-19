@@ -1,0 +1,156 @@
+{
+  "id": "bar_muscleup",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "pullbar"
+    }
+  ],
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 6,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": 176,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ]
+    },
+    {
+      "trunk": -34,
+      "neck": 10,
+      "near": {
+        "hip": 10,
+        "knee": 70,
+        "ankle": -30,
+        "shoulder": -15,
+        "elbow": 135,
+        "wrist": 0,
+        "upperArmOut": 15
+      },
+      "contacts": [
+        "hands@pullbar"
+      ]
+    },
+    {
+      "trunk": 58,
+      "neck": 5,
+      "near": {
+        "hip": 110,
+        "knee": 30,
+        "ankle": -30,
+        "shoulder": -20,
+        "elbow": 122,
+        "wrist": 0,
+        "upperArmOut": 15
+      },
+      "contacts": [
+        "hands@pullbar"
+      ]
+    },
+    {
+      "trunk": 15,
+      "neck": 0,
+      "near": {
+        "hip": 20,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": 8,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "noteFr": "Barre fixe murale (face au mur), muscle-up strict sans élan : Suspension bras allongés, corps immobile sous la prise ; Tirage haut : barre au bas de la poitrine, buste incliné en arrière, coudes tirés le long du corps, genoux un peu fléchis devant ; Transition : épaules passées au-dessus et en avant des mains, poignets au-dessus de la barre, coudes fléchis en arrière, buste penché sur la barre, hanches fléchies et jambes ramenées devant en contrepoids ; Appui : bras allongés, épaules au-dessus des mains, barre au haut des cuisses, buste légèrement penché, jambes tendues. Centre de masse à l'aplomb de la prise à chaque image.",
+  "checks": [
+    {
+      "cueFr": "Tirage haut vers le bas de la poitrine.",
+      "kind": "above",
+      "subject": "chest",
+      "reference": "pullbar",
+      "frames": [
+        1
+      ],
+      "min": 10,
+      "max": 60
+    },
+    {
+      "cueFr": "Tirage haut vers le bas de la poitrine.",
+      "kind": "gap",
+      "subject": "chest",
+      "reference": "pullbar",
+      "frames": [
+        1
+      ],
+      "min": 15,
+      "max": 70
+    },
+    {
+      "cueFr": "Passer les épaules au-dessus des mains.",
+      "kind": "above",
+      "subject": "shoulder",
+      "reference": "pullbar",
+      "frames": [
+        2
+      ],
+      "min": 30
+    },
+    {
+      "cueFr": "Passer les épaules au-dessus des mains.",
+      "kind": "over",
+      "subject": "shoulder",
+      "reference": "pullbar",
+      "signed": true,
+      "frames": [
+        2
+      ],
+      "min": 0,
+      "max": 130
+    },
+    {
+      "cueFr": "Repousser jusqu’à l’appui",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        3
+      ],
+      "max": 5
+    },
+    {
+      "cueFr": "Repousser jusqu’à l’appui",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "pullbar",
+      "frames": [
+        3
+      ],
+      "min": 5,
+      "max": 75
+    },
+    {
+      "cueFr": "La position reste contrôlée pendant toute la séquence. Arrêter avant de compenser avec un élan involontaire.",
+      "kind": "over",
+      "subject": "com",
+      "reference": "pullbar",
+      "max": 25
+    }
+  ],
+  "thumb": 2,
+  "family": "family/muscleup_strict"
+}

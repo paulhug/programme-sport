@@ -1,0 +1,74 @@
+{
+ "family": "barre_hanche_banc",
+ "exercises": [
+  {
+   "id": "bar_row",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "L'image est conforme. Charnière de hanche, buste à environ 78°, dos plat, nuque dans l'axe. Bras verticaux sous les épaules, barre vue en bout à l'aplomb de l'épaule, pied à plat. Les défauts de la version précédente sont corrigés.",
+      "Les tibias penchent vers l'arrière d'environ 13 à 15°. Le genou (x≈265) est à l'aplomb du talon (x≈272) et en arrière de la cheville (x≈292). Les jambes paraissent presque tendues et le poids sur les talons, alors que le repère usuel est un tibia proche de la verticale. Ce n'est pas dangereux.",
+      "La barre est au-dessus de l'avant du pied (x≈338, pied de 272 à 362), à environ 70 % de sa longueur depuis le talon, soit environ 20 px (6 cm) devant le milieu. Le contrôle « milieu du pied » passe de justesse : 29,8 pour un maximum de 30.",
+      "Le disque proche est translucide devant le tibia, ce qui est juste de profil. Il ne touche pas le sol."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "L'image est conforme. Le fantôme se superpose exactement au tronc, aux jambes et à la tête, donc le buste ne bouge pas. Le coude monte environ 30 px au-dessus de la ligne du dos. La barre touche le dessous du tronc à peu près à mi-distance entre la hanche et l'épaule (bas des côtes). Le bras (≈120 px) et l'avant-bras (≈97 px) gardent la même longueur qu'au départ, et la barre ne traverse plus la hanche.",
+      "L'avant-bras penche d'environ 17° : la main est en avant du coude, vers la tête, au lieu d'être à la verticale sous le coude. On lit toujours que « le coude tire », mais ce n'est pas la position idéale.",
+      "Le moyeu chevauche de quelques pixels le contour du ventre : le contact se lit franchement, sans traversée gênante."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est identique au pixel près à l'étape 0 et la position finale est juste. Le retour n'est pas dessiné (pas de fantôme de la position haute) : c'est la convention.",
+      "Les réserves de l'étape 0 s'appliquent aussi : tibias penchés vers l'arrière, barre au-dessus de l'avant du pied."
+     ]
+    }
+   ],
+   "checks": "Pour l'essentiel, oui. Le buste entre 74 et 82° (78° et 78°) traduit bien « sans redresser ni élan ». Le genou entre 10 et 35° traduit « genoux souples ». Barre sous l'épaule et hanches au-dessus des genoux sont justes. « Épaule ≥ -40° » est une traduction raisonnable du contrôle d'épaule. Réserves : le contact entre la barre et le tronc n'est contrôlé qu'indirectement, par la hauteur et la distance à la hanche. Le « milieu du pied » passe à la limite (29,8 pour 30) alors que la barre est sur l'avant du pied. La tolérance de 19° pour l'avant-bras est large (17,5° mesurés). Aucun contrôle ne porte sur l'inclinaison du tibia.",
+   "summary": "MINOR. Le geste enseigné est juste : buste fixe confirmé par le fantôme, tirage vers le bas des côtes, coude haut, barre au contact du tronc, segments de longueur constante. Trois défauts mineurs : tibias penchés vers l'arrière (genou à l'aplomb du talon), barre au-dessus de l'avant du pied, avant-bras à environ 17° de la verticale en fin de tirage."
+  },
+  {
+   "id": "hip_thrust",
+   "verdict": "MISLEADING",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "L'image est juste dans l'ensemble. Banc vu en travers, haut du dos sur le bord du plateau (contact vérifié au pixel vers x≈176-188, y≈298), bassin bas, pieds à plat, mains sur la barre. La barre est vue en bout, dans le pli de la hanche. Le défaut de la version précédente (barre dans la longueur du corps) est corrigé.",
+      "« Barre protégée » : aucun manchon ni coussin n'est visible autour de la barre, la protection annoncée par le texte n'est pas montrée. C'est un oubli, pas une erreur enseignée.",
+      "La nuque est fléchie d'environ 15°, menton rentré : c'est acceptable."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": false,
+     "issues": [
+      "Le pied glisse. Par rapport au fantôme, le talon passe de x≈457 à x≈473 et la pointe de x≈544 à x≈560 : le pied avance d'environ 16 px (5 cm, un cinquième de sa longueur), alors que l'appui du dos sur le banc ne bouge pas. Le double talon se voit à 640 px. L'image contredit la consigne « Banc immobile et pieds stables ».",
+      "Le reste est juste. Épaules, hanches et genoux sont presque alignés, la hanche est à 1,5° sans cambrure visible, le tibia est vertical (3,5°) et le genou à environ 90°. Le haut du dos repose sur le bord du plateau, la tête est libre et le menton légèrement rentré. La barre est au pli de la hanche et les mains la tiennent.",
+      "Le fantôme du départ encombre le dessous du tronc, mais l'image reste lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image est identique au pixel près à l'étape 0 et la position finale est juste. La protection de la barre n'est toujours pas dessinée.",
+      "Mis bout à bout avec l'étape 1, le pied revient de 16 px : il fait un aller-retour sur la répétition."
+     ]
+    }
+   ],
+   "checks": "En partie. Les quatre contrôles déclarés disent leur consigne : hanche à 1,5°, hanche à 14,4 au-dessus du genou (tolérance ±15), tibia à 3,5°, nuque à 15° puis 20°. En revanche, la consigne citée « Banc immobile et pieds stables » n'a aucun contrôle, alors que l'image l'enfreint (pied déplacé d'environ 16 px). Le contrôle de hanche mesure l'hyperextension de hanche et non la cambrure lombaire, ce que son libellé dit honnêtement. La tolérance de -5 à 30° est large pour « nuque dans l'axe ».",
+   "summary": "MISLEADING. Le corps, le banc et la barre sont justes : barre vue en bout au pli des hanches, haut du dos au bord du banc, alignement sans cambrure, tibias verticaux en haut. Mais sur l'image du geste, les pieds ont avancé d'environ 16 px (5 cm) par rapport au fantôme, ce qui montre des appuis qui glissent et contredit « pieds stables ». Il suffit d'ancrer les pieds au même endroit sur les trois images. Défaut mineur en plus : la protection de la barre n'est pas dessinée."
+  }
+ ]
+}

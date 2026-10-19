@@ -1,0 +1,42 @@
+{
+ "exercises": [
+  {
+   "id": "leg_press",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étapes 0, 1 et 2, et vignette (étape 1) : le buste et la tête sont décollés du dossier ; seul le bas du fessier touche, à la jonction dossier-assise. Écart vertical mesuré à 640 px entre le bord haut du dossier et le contour du dos : 7 à 10 px sous le haut du dos (x=210-250), 14 à 17 px sous le bas du dos et le sacrum (x=260-290, juste à côté du point de contact), 15 à 27 px sous la nuque et la tête (x=150-200). Perpendiculairement au dossier, cela fait environ 6 à 14 px pour le tronc (2 à 4 cm) et 14 à 23 px pour la tête (5 à 7 cm). Les mesures sont identiques aux étapes 0 et 1, le tronc ne bouge pas.",
+    "Ce défaut se voit à la taille réelle : une bande de fond beige court tout le long, de la tête au fessier, et elle reste visible sur la vignette en 320 px. Le dossier se prolonge sous la tête, et la tête relevée avec la nuque fléchie fait lire un buste soulevé qui regarde ses genoux, pas un corps couché. C'est exactement le cas « dos décollé du dossier » que la règle du niveau 1 classe MISLEADING. L'image contredit aussi « Bassin au dossier » (étape 0) et « le bassin reste posé contre le dossier » (execution) : même le sacrum est à 3 à 4 cm du dossier."
+   ],
+   "notes": "Réfutation fondée sur un seul point, que R1 a lui-même mesuré (« seul le fessier touche », « à corriger en priorité ») mais jugé non bloquant. Or la règle du niveau 1 nomme ce défaut comme trompeur. Le reste est juste et confirmé. Pieds plaqués sur le plateau au zoom 4x. Plateau perpendiculaire à la glissière : son centre passe d'environ (430,118) à (472,78), soit une direction de 43° pour une glissière à environ 45-48°. Genoux à 94° en bas et 168° en haut, sans verrouillage ; hanche immobile au-dessus de l'assise. Le contrôle C1 ne mesure que l'angle du tronc (-58°) : il ne vérifie pas le contact « back@incline_bench » déclaré, qui n'est pas réalisé au rendu. Pour comparaison, chest_press et shoulder_machine présentent un écart thoracique du même ordre (4 à 8 px). Mais ces corps sont presque verticaux, leur dossier s'arrête à l'occiput, et ils se lisent appuyés. Ici, sur un plan incliné où le corps devrait reposer par gravité, avec la tête soulevée au-dessus du dossier, l'image se lit flottante. Correction attendue : poser le tronc, la nuque et la tête sur le dossier, par un écart quasi nul au haut du dos et à la tête, sans toucher au geste. Fichiers : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/lp0_back.png, /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/cmp_lp_cp_2x.png, et le script de mesure /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/gap.py."
+  },
+  {
+   "id": "hack_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Au zoom 4x, le dos est en contact avec le coussin du chariot, du coussin d'épaule jusqu'au sacrum, aux étapes 0 et 1. Le haut des fessiers touche l'extrémité basse du coussin. La descente suit la glissière : le coussin d'épaule passe d'environ (172,115) à (215,188), soit une direction d'environ 59° pour un rail à environ 55-56°. Le bassin descend le long du rail sans reculer comme dans un squat libre. Cuisses horizontales, pieds à plat, genoux à l'aplomb des orteils. Posture possible : au départ, cheville en flexion plantaire d'environ 30°, pieds loin devant, corps soutenu par le chariot. Réserves non bloquantes. (1) Au zoom 8x, le coussin d'épaule est une boule plaquée contre l'arrière de la base de la nuque, sur le haut des trapèzes, plutôt que sur le dessus des épaules : c'est un coussin de nuque simplifié, mais il touche le haut du dos et ne montre pas les épaules hors des coussins. (2) Le haut du poteau est caché derrière le coussin, à côté du fessier. Le chariot dépasse la fin visible du rail ; à la taille réelle, cela se lit comme le support de la machine. (3) Machine sans plateau ni sécurités ; poings sans poignée. Simplifié mais reconnaissable au niveau 1. Fichiers : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/hs0_knob8x.png, /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/hs1_post.png."
+  },
+  {
+   "id": "smith_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Au zoom 8x, le moyeu de la barre, vue en bout, touche le haut des trapèzes à la base de la nuque aux deux étapes ; le poing tient la barre. Trajectoire guidée : le moyeu passe d'environ x=312,5 en haut à environ x=306 en bas, pour un montant à x=313. Cet écart de 6 à 7 px (environ 2 cm) reste dans le halo du moyeu et ne se lit pas comme une barre qui quitte le guide. Au départ, la barre est à l'aplomb du talon. En bas : cuisses horizontales, buste à 33°, pieds à plat. Le disque fantôme de l'étape 1 est nettement plus pâle (bord RVB 220 contre 187) et ne se lit pas comme une seconde barre. Réserves non bloquantes : les butées sont nommées à l'étape 0 mais absentes ; la borne basse du contrôle de centre de masse (C3, -90) est lâche. Fichiers : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/ss1_hub8x.png, /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/ss1_bar.png."
+  },
+  {
+   "id": "chest_press",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. J'ai mesuré l'écart horizontal entre le dos et le dossier aux étapes 0 et 1 : 5 à 8 px au haut du dos (y=150-200, environ 1,5 à 2,4 cm), 10 à 15 px aux lombaires (y=220-270, cohérent avec une lordose contre un dossier plat), contact au fessier (y=290-310). Le corps est presque vertical et le dossier s'arrête à l'occiput : à la taille réelle comme au zoom 2x, l'image se lit « dos appuyé ». Pas de décollement trompeur. La poignée reste à la même hauteur (y≈186) du départ, juste devant la poitrine, à l'extension, le long de la glissière horizontale : trajectoire guidée juste. Bras presque tendu, épaules ni projetées ni haussées. Fichiers : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/cp0_back.png, /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/hgap.py."
+  },
+  {
+   "id": "shoulder_machine",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. La poignée passe d'environ (324,193), devant le menton et un peu au-dessus de l'épaule, à environ (299,73), au-dessus de la tête. À y=73, l'axe de la glissière passe à x≈303 : la poignée reste sur le rail à 4 px près, en le chevauchant, et monte légèrement vers l'arrière comme le guide (environ 10°). Le bras vertical se superpose à la tête : c'est la convention de profil, le bras étant latéral. La glissière qui passe à environ 9 px devant le nez est un guide latéral. Le dos ne se creuse pas : les écarts dos-dossier sont identiques aux deux étapes, 4 à 6 px au haut du dos et 8 à 12 px aux lombaires, avec contact au fessier, ce qui se lit « dos au dossier ». Fichiers : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/sm0_rail.png, /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/review5/zoom-contra-machines_simples-R1/sm1_rail.png."
+  }
+ ]
+}

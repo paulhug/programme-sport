@@ -1,0 +1,63 @@
+{
+  "id": "single_bridge",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": -6,
+      "near": {
+        "hip": 45,
+        "knee": 120,
+        "shoulder": -10,
+        "elbow": 0
+      },
+      "far": {
+        "hip": 90,
+        "knee": 90,
+        "ankle": -15,
+        "shoulder": -10,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_foot",
+        "back",
+        "head",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -110,
+      "neck": 30,
+      "near": {
+        "hip": 2,
+        "knee": 105,
+        "shoulder": -28,
+        "elbow": 0
+      },
+      "far": {
+        "hip": 70,
+        "knee": 90,
+        "ankle": -15,
+        "shoulder": -28,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_foot",
+        "back",
+        "head",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ sur le dos, pied du côté travaillé à plat près des fesses, l'autre hanche fléchie genou plié au-dessus du bassin, bras au sol ; Geste : poussée dans le pied au sol, bassin monté jusqu'à aligner épaules, hanche et genou porteurs, l'autre jambe restant repliée en l'air ; Retour : bassin redescendu doucement au sol."
+}

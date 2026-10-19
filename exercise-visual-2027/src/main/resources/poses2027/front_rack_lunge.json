@@ -1,0 +1,101 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "front_rack"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -2,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": 0,
+        "shoulder": 83,
+        "elbow": 155,
+        "wrist": 60
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 6,
+      "neck": -4,
+      "near": {
+        "hip": 85,
+        "knee": 92,
+        "ankle": 0,
+        "shoulder": 83,
+        "elbow": 155,
+        "wrist": 60
+      },
+      "contacts": [
+        "near_foot",
+        "far_toes"
+      ],
+      "far": {
+        "hip": -16,
+        "knee": 85,
+        "ankle": 36,
+        "shoulder": 83,
+        "elbow": 155,
+        "wrist": 60
+      }
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "id": "front_rack_lunge",
+  "checks": [
+    {
+      "cueFr": "Barre posée sur les épaules",
+      "kind": "gap",
+      "subject": "barbell",
+      "reference": "shoulder",
+      "max": 75
+    },
+    {
+      "cueFr": "Coudes devant",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "min": 55
+    },
+    {
+      "cueFr": "Descendre entre les appuis : bassin descendu",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "max": 60
+    },
+    {
+      "cueFr": "Descendre entre les appuis : buste droit",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -3,
+      "max": 10
+    },
+    {
+      "cueFr": "Poussez dans le pied porteur (genou avant au-dessus du pied avant)",
+      "kind": "over",
+      "subject": "near_knee",
+      "reference": "midfoot",
+      "frames": [
+        1
+      ],
+      "max": 45
+    }
+  ],
+  "noteFr": "Départ debout, pieds à largeur de bassin, barre posée sur l'avant des épaules, coudes devant ; Geste : un pied reculé sur l'avant-pied, les deux genoux fléchis, bassin descendu entre les appuis, buste droit, genou arrière au-dessus du sol ; Retour debout par la poussée du pied avant.",
+  "family": "family/barre_front_rack"
+}

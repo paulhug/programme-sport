@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "exerciseId": "swim_freestyle",
+ "purposeFr": "Nager en continu en crawl pour entretenir l’endurance, avec un corps allongé et une respiration régulière.",
+ "setup": [
+  "Nagez dans une piscine surveillée, dans un couloir libre, en tenant compte des autres nageurs.",
+  "Partez du bord, allongé sur le ventre, visage dans l’eau, bras allongés devant vous."
+ ],
+ "execution": [
+  "Restez allongé à la surface, regard vers le fond, hanches proches de la surface.",
+  "Alternez les bras : la main entre dans l’eau devant l’épaule, s’allonge, puis pousse l’eau vers l’arrière jusqu’à la cuisse.",
+  "Sortez le bras coude en premier et ramenez-le vers l’avant au-dessus de l’eau, relâché.",
+  "Battez des jambes depuis la hanche, jambes presque tendues, chevilles souples.",
+  "Laissez le corps tourner un peu d’un côté à l’autre à chaque mouvement de bras."
+ ],
+ "breathingFr": "Soufflez dans l’eau par le nez et la bouche ; pour inspirer, tournez la tête sur le côté avec la rotation du corps, une oreille dans l’eau, puis replacez le visage vers le fond.",
+ "keyPoints": [
+  "Le regard reste vers le fond entre deux respirations.",
+  "Les jambes restent près de la surface, dans le prolongement du corps.",
+  "La main entre dans l’eau dans l’axe de l’épaule, sans croiser devant la tête."
+ ],
+ "errors": [
+  {
+   "errorFr": "Lever la tête vers l’avant pour respirer ou pour regarder.",
+   "fixFr": "Tournez la tête sur le côté pour inspirer ; le reste du temps, regardez le fond."
+  },
+  {
+   "errorFr": "Laisser les jambes couler.",
+   "fixFr": "Regardez le fond, poitrine légèrement appuyée dans l’eau, et gardez un battement de jambes continu."
+  },
+  {
+   "errorFr": "Plier fortement les genoux pour battre des jambes.",
+   "fixFr": "Battez depuis la hanche, jambes presque tendues, pieds allongés et souples."
+  }
+ ],
+ "feelFr": "Un effort des épaules, du dos et des jambes ; le souffle s’accélère sans devenir haletant.",
+ "stopFr": "Arrêtez-vous au bord en cas de douleur à l’épaule, de vertige, de crampe ou de gêne pour respirer ; prévenez le surveillant si vous ne vous sentez pas bien.",
+ "easierFr": "Nagez avec une planche tenue bras allongés pour travailler les jambes et la respiration, ou avec un pull-buoy entre les cuisses pour vous concentrer sur les bras ; faites des pauses au bord.",
+ "harderFr": "Allongez peu à peu les passages sans pause en gardant le même geste, ou respirez alternativement à droite et à gauche.",
+ "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel."
+}

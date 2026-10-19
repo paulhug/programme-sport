@@ -1,0 +1,31 @@
+{
+ "exercises": [
+  {
+   "id": "dips",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étape 1 (step-1.png), jambes : les jambes fantômes du départ sont presque aussi opaques que les jambes actuelles. Mesures sur fond (244,241,237) : cuisse fantôme en (365,265) = (208,198,188), cuisse actuelle en (320,265) = (208,196,186), donc la même couleur. Tibia fantôme en (335,330) = (200,188,177), tibia actuel en (240,305) = (187,174,164). L'opacité apparente du fantôme est d'environ 0,8 sur cuisse, tibia et pied, contre 0,34 sur la tête et 0,5 sur le buste. Le fantôme n'est donc transparent que dans sa moitié haute.",
+    "Étape 1 : les deux paires de jambes partent du même bassin (hanche fantôme ≈ (340,215), hanche actuelle ≈ (335,228)). À 640 px, et plus encore à la largeur d'un téléphone (vue réduite à 320 px dans zoom-contra-suspension_appuis-R2/step1_320_all.png), on lit une seule personne aux jambes en ciseaux. Une jambe pend, genou en avant (≈ (375,305)), pied contre le montant arrière (≈ (290,370)). L'autre est lancée en arrière, tibia horizontal, pied vers (180,315). Cette jambe dissociée n'existe pas : les deux jambes basculent ensemble. Elle suggère un coup de jambe en arrière pendant la flexion, contraire à « Ne pas compenser par un élan »."
+   ],
+   "notes": "Hors fantôme, le geste est juste. La main reste au même point de la barre (≈ (349,236)). L'avant-bras est à environ 12° de la verticale. Le bras descend d'environ 17 à 20° de l'épaule (≈ (417,150)) au coude (≈ (336,175)), le coude recule et l'épaule reste au-dessus du coude. Le buste est incliné à 40°, la tête dans l'axe, sans haussement d'épaules ; c'est une inclinaison démonstrative mais juste. Profondeur : le montant de la barre proche transparaît faiblement à travers le pied (étapes 0 et 2) et à travers le genou (étape 1), donc « recouvre entièrement » est exagéré ; ce défaut de lisibilité reste mineur. Les étapes 0 et 2 sont des fichiers identiques. Les contrôles disent leur consigne, avec deux approximations : « épaules contrôlées » n'est mesuré que par la verticalité du bras, et « élan » seulement par un équilibre statique. Correction suggérée : rendre le fantôme avec une opacité de groupe unique pour que les membres superposés ne s'additionnent pas."
+  },
+  {
+   "id": "ring_dip",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étape 1 (step-1.png), jambes : même défaut qu'en dips. Les jambes fantômes sont presque aussi opaques que les jambes actuelles : cuisse fantôme en (365,265) = (208,198,188) contre cuisse actuelle en (320,265) = (208,196,186) ; tibia fantôme (200,188,177) contre tibia actuel (187,174,164). L'opacité apparente est d'environ 0,83 pour la cuisse, 0,78 pour le tibia et 0,68 pour le pied, contre 0,34 pour la tête fantôme et environ 0,6 pour le buste fantôme.",
+    "Étape 1 : les deux paires de jambes partent du même bassin, à côté de l'anneau. Elles se lisent comme une jambe pendante genou en avant et une jambe lancée en arrière, tibia horizontal, pied vers (180,315) : des jambes en ciseaux. Aux anneaux, ce coup de jambe apparent suggère en plus un balancement des anneaux. Cela contredit l'appui stable et « Ne pas compenser par un élan ». Vue réduite à 320 px : zoom-contra-suspension_appuis-R2/step1_320_all.png."
+   ],
+   "notes": "Hors fantôme, le geste est juste. L'anneau est fixe à environ (350,215), la sangle verticale et de même longueur. La main tient l'arc inférieur, l'avant-bras passe à travers l'anneau en projection, ce qui est plausible. Le coude recule, l'épaule reste au-dessus du coude, l'anneau reste contre la hanche et la taille. La sangle proche, opaque, traverse la tête aux étapes 0 et 2 : c'est exact de profil, mais elle se lit comme une tige à travers le visage (mineur). L'anneau est au niveau de la hanche plutôt que « près des côtes », et l'écartement latéral ne se voit pas de profil (mineur). Les étapes 0 et 2 sont identiques. Le contrôle « écart main–hanche ≤ 70 » ne mesure que le plan du profil, et il cite le bassin et la taille alors que l'exécution dit « côtes »."
+  },
+  {
+   "id": "ring_row",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur trouvé. Étape 0 : corps rectiligne des talons à la tête à environ 24°, talon au sol (≈ (432,457)). Le bras est à 13° de la verticale et la sangle à 20° : alignement à environ 7° près, la main tient l'arc inférieur de l'anneau. Étape 1 : la distance de l'ancrage à l'anneau est de 216 px au départ et 217 px à l'arrivée, la sangle est verticale et les talons sont fixes. Le corps pivote d'un bloc jusqu'à environ 56°, hanche et genou tendus. Le centre de l'anneau est à ≈ (338,252), devant le haut de la poitrine et l'épaule. Son bord haut (y ≈ 235) est à hauteur du menton (≈ (299,236)) mais environ 37 px en avant de lui : ce n'est pas un tirage au visage. La main est à mi-poitrine (≈ (336,268)), cohérente avec le texte de l'étape « Tirer la poitrine vers les mains », un peu haute pour « vers les côtes ». Le coude (≈ (318,316)) est sur la ligne du dos : coude fermé à 34° et extension d'épaule de 21°. C'est la conséquence géométrique d'une main proche de l'épaule ; le recul du coude est peu marqué, sans être faux. Le fantôme a lui aussi des jambes denses (opacité apparente ≈ 0,84) et un bras dense (≈ 0,69) qui pointe vers un anneau absent. Mais sa hanche est loin de la hanche actuelle : il se lit comme une silhouette de départ distincte, sans jambes en ciseaux. Les étapes 0 et 2 sont identiques. Le libellé de contrôle « bas de la poitrine (vers les côtes) » promet plus bas que l'image : c'est un défaut de libellé, l'image n'est pas fausse."
+  }
+ ]
+}

@@ -249,13 +249,60 @@ class TodayComposerTest {
         assertNull(TodayComposer(null, GestureSource { null }).compose(input()).gesture)
     }
 
+    /** CV-GUIDES-8 : guide, puis démonstration rédigée, puis ancienne planche, puis le reste ; sans dessin, pas de cadre. */
+    @Test
+    fun theGestureOfTheDayPrefersWhatTheSheetCanShow() {
+        fun facts(bench: GestureFigure, pullup: GestureFigure) = mapOf(
+            "bench" to GestureFacts(listOf("Omoplates serrées", "Pieds ancrés"), emptyList(), "Fiche essentielle", bench),
+            "pullup" to GestureFacts(listOf("Épaules basses"), emptyList(), "Fiche essentielle", pullup),
+        )
+        fun pick(f: Map<String, GestureFacts>, days: Long) = TodayComposer(null, GestureSource { f[it] }).compose(input().copy(now = now.plusDays(days))).gesture!!
+        val week = 0L..6L
+        // Un seul exercice illustré : il est le geste de chaque jour, et la carte montre son dessin.
+        listOf(GestureFigure.GUIDE, GestureFigure.AUTHORED, GestureFigure.LEGACY).forEach { shown ->
+            week.map { pick(facts(GestureFigure.NONE, shown), it) }.forEach { g ->
+                assertEquals(shown.name, "pullup", g.exerciseId); assertTrue(g.illustrated)
+            }
+        }
+        // Guide avant démonstration rédigée, démonstration rédigée avant ancienne planche.
+        week.forEach { assertEquals("bench", pick(facts(GestureFigure.GUIDE, GestureFigure.AUTHORED), it).exerciseId) }
+        week.forEach { assertEquals("pullup", pick(facts(GestureFigure.LEGACY, GestureFigure.AUTHORED), it).exerciseId) }
+        // Même rang : la rotation du jour reste.
+        assertEquals(2, week.map { pick(facts(GestureFigure.AUTHORED, GestureFigure.AUTHORED), it).exerciseId }.toSet().size)
+        // Aucun exercice illustré : un geste quand même, sans cadre de croquis.
+        week.map { pick(facts(GestureFigure.NONE, GestureFigure.NONE), it) }.forEach { assertFalse(it.illustrated) }
+    }
+
     @Test
     fun anOpenSessionIsResumedByTheHeroNotStartedAgain() {
-        val live = LiveNote("Haut du corps", "Développé couché · série 2 sur 4")
-        val scene = composer.compose(input().copy(live = live))
-        val hero = (scene.pages[scene.todayPage] as DayPage.Today).hero as Hero.Session
-        assertEquals(live, hero.live)
-        assertEquals(listOf(TodayEffect.ResumeLive), TodayReducer.reduce(scene, TodayUi.initial(scene), TodayEvent.TapHero).second)
+        val live = LiveNote("Haut du corps", "Développé couché · série 2 sur 4", "3 séries sur 14", 3f / 14, "commencée à 18:42")
+        // Pendant une séance ouverte, le moteur ne propose rien (« La séance en cours est conservée. ») : sans historique,
+        // l'ancien héros disait alors « Votre historique est vide » et proposait un test guidé (CV-SEANCE-9).
+        val heldByEngine = Trajectory.Ready(emptyList(), "La séance en cours est conservée.")
+        listOf(input(), input(trajectory = heldByEngine), input(declined = true), input(trajectory = Trajectory.Computing)).forEach { base ->
+            val scene = composer.compose(base.copy(live = live))
+            val hero = (scene.pages[scene.todayPage] as DayPage.Today).hero as Hero.Live
+            assertEquals(Hero.Live("Séance en cours", "Haut du corps", "Développé couché · série 2 sur 4", "3 séries sur 14 · commencée à 18:42", 3f / 14), hero)
+            assertEquals("Reprendre la séance", hero.resumeFr)
+            assertTrue(scene.contentDescriptionFr.contains("Séance en cours : Haut du corps, Développé couché · série 2 sur 4."))
+            assertEquals(listOf(TodayEffect.ResumeLive), TodayReducer.reduce(scene, TodayUi.initial(scene), TodayEvent.TapHero).second)
+            assertNull("aucune autre séance proposée", scene.gesture)
+        }
         assertEquals(listOf(TodayEffect.OpenPlan("p-upper")), TodayReducer.reduce(composer.compose(input()), TodayUi.initial(composer.compose(input())), TodayEvent.TapHero).second)
+        // Restée ouverte : on le dit, sans inventer de durée.
+        val old = (composer.compose(input().copy(live = LiveNote("Jambes", "En pause", leftOpen = true))).let { it.pages[it.todayPage] } as DayPage.Today).hero as Hero.Live
+        assertEquals("Séance restée ouverte", old.overlineFr)
+        assertNull(old.detailFr)
+        assertNull(old.progress)
+    }
+
+    /** Fidélité du journal : une séance partiellement réalisée et une correction se disent sur la ligne du jour. */
+    @Test
+    fun aPartialSessionAndACorrectionAreSaidOnTodaysLine() {
+        val partial = DayActivity("a1", today, "Musculation", 1500, sportKey = "strength",
+            outcome = com.programmesport.experience.journal.ActivityOutcome.PARTIAL, corrected = true)
+        val done = DayActivity("a2", today, "Course", 1800, sportKey = "run")
+        val page = composer.compose(input(partial, done)).pages.filterIsInstance<DayPage.Today>().single()
+        assertEquals(listOf("partiellement réalisée · 25 min · corrigée", "30 min"), page.doneToday.map { it.detailFr })
     }
 }

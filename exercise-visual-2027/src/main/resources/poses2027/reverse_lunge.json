@@ -1,0 +1,21 @@
+{
+  "id": "reverse_lunge",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {"hip": 0, "knee": 3, "ankle": 0, "shoulder": -25, "elbow": 105},
+      "contacts": ["near_foot", "far_foot"]
+    },
+    {
+      "trunk": 6,
+      "neck": -4,
+      "near": {"hip": 85, "knee": 92, "ankle": 0, "shoulder": -25, "elbow": 105},
+      "far": {"hip": -16, "knee": 85, "ankle": 36, "shoulder": -25, "elbow": 105},
+      "contacts": ["near_foot", "far_toes"]
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "noteFr": "Départ debout, pieds à largeur de bassin, mains sur les hanches ; Geste : un pied reculé sur l'avant-pied, les deux genoux fléchis, le bassin descendu à la verticale, genou arrière au-dessus du sol ; Retour debout par la poussée du pied avant resté en place."
+}

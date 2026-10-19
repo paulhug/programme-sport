@@ -1,0 +1,158 @@
+{
+  "id": "bar_row",
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "hands"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 62,
+      "neck": -14,
+      "near": {
+        "hip": 102,
+        "knee": 44.5,
+        "shoulder": 55,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 62,
+      "neck": -14,
+      "near": {
+        "hip": 102,
+        "knee": 44.5,
+        "shoulder": -26,
+        "elbow": 113,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Buste incliné et stable : même inclinaison au départ et en tirant, sans redresser le buste ni donner d'élan du dos.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        0,
+        1
+      ],
+      "min": 58,
+      "max": 68
+    },
+    {
+      "cueFr": "Charnière de hanche, genoux souples.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        0,
+        1
+      ],
+      "min": 20,
+      "max": 55
+    },
+    {
+      "cueFr": "Charnière de hanche : hanches plus hautes que les genoux.",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        0,
+        1
+      ],
+      "min": 60
+    },
+    {
+      "cueFr": "Barre sous les épaules (bras presque verticaux, épaules juste en avant de la barre).",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "shoulder",
+      "frames": [
+        0
+      ],
+      "max": 50
+    },
+    {
+      "cueFr": "Barre au-dessus du milieu du pied au départ : la charge pend sur la base d'appui, dos stable.",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "frames": [
+        0
+      ],
+      "max": 22
+    },
+    {
+      "cueFr": "Équilibre sur les pieds : le centre de masse (charge comprise) reste au-dessus du pied, en avant du talon (pas assis sur les talons).",
+      "kind": "over",
+      "subject": "com",
+      "reference": "near_heel",
+      "signed": true,
+      "frames": [
+        0,
+        1
+      ],
+      "min": 8
+    },
+    {
+      "cueFr": "Genoux souples, tibias proches de la verticale : le genou au-dessus ou un peu devant la cheville, pas derrière.",
+      "kind": "over",
+      "subject": "near_knee",
+      "reference": "near_ankle",
+      "signed": true,
+      "frames": [
+        0,
+        1
+      ],
+      "min": 0,
+      "max": 40
+    },
+    {
+      "cueFr": "Tirer vers le bas des côtes : la barre vient au contact du tronc.",
+      "kind": "contact",
+      "subject": "barbell",
+      "reference": "tronc",
+      "frames": [
+        1
+      ],
+      "min": -6,
+      "max": 3
+    },
+    {
+      "cueFr": "Tirer vers le bas des côtes : point de contact sous la cage thoracique, au-dessus du bassin (distance barre-hanche).",
+      "kind": "gap",
+      "subject": "barbell",
+      "reference": "hip",
+      "frames": [
+        1
+      ],
+      "min": 100,
+      "max": 150
+    },
+    {
+      "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule : bras au plus à 50° en arrière du tronc.",
+      "kind": "angle",
+      "subject": "near.shoulder",
+      "frames": [
+        1
+      ],
+      "min": -50
+    }
+  ],
+  "noteFr": "Départ : charnière de hanche, buste incliné d'environ 60°, genoux souples, tibias presque verticaux, barre sous les épaules au-dessus du pied ; Geste : coudes tirés vers l'arrière, barre au contact du bas des côtes, buste et jambes immobiles ; Retour bras allongés."
+}

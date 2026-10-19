@@ -1,0 +1,177 @@
+{
+ "family": "retouche9",
+ "exercises": [
+  {
+   "id": "db_bench",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Contact au banc vérifié colonne par colonne (arête du plateau y 301) : tête x 90–118, omoplates/haut du dos x 182–222 et fesses x 338–358 à 0 px ; jour de 14 px sous la nuque et de 12–13 px sous les lombaires = courbures naturelles, le dos n'est pas décollé.",
+      "Bras tendu vertical, poignet dans l'axe, haltère vu en bout à l'aplomb de l'épaule ; poing rond fermé devant la tête hexagonale : se lit comme une main fermée sur le manche.",
+      "Bras et haltère lointains exactement superposés au bras proche : « un haltère par main » n'est pas visible (convention du profil, rien de faux).",
+      "Pied à plat au sol au-delà du bout du banc, tibia vertical, genou ≈100° : appui réel et plausible."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Avant-bras vertical sous l'haltère ; la pointe du coude effleure le plateau sans passer dessous ; haltère au bord de la poitrine, sans la pénétrer.",
+      "Bras en abduction hors du plan : raccourci (≈74 px contre ≈100 px) et lisible surtout par les bandes musculaires ; lisibilité moyenne mais juste (coude orienté vers les hanches). Fantôme bras tendu lisible.",
+      "Contacts tête/omoplates/fesses identiques à l'étape 0."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique pixel pour pixel à l'étape 0, sans fantôme de la position basse : le « chemin inverse » et la remontée contrôlée ne sont pas montrés (défaut de présentation, rien de faux)."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Vignette (thumb.png) : position basse sans fantôme, dos et tête posés, avant-bras sous l'haltère ; reconnaissable."
+     ]
+    }
+   ],
+   "checks": "Globalement fidèles. Le contrôle « angle du tronc » est libellé « omoplates, fesses et tête au contact » mais ne mesure qu'un angle ; la fourchette « hanche 30–95 au-dessus du banc » est large et ne détecterait pas un léger pont. Le contact a été vérifié à l'œil et au pixel : il est bon. Avant-bras verticaux, coudes vers les hanches et coude pas sous le plateau disent bien leurs consignes.",
+   "summary": "Correction réussie : tête, omoplates et fesses touchent le plateau, avec seulement les courbures naturelles de la nuque et des lombaires. Le geste est juste (avant-bras verticaux, descente au bord de la poitrine, pieds au sol). Défauts mineurs : l'étape 2 reprend l'étape 0 sans fantôme, le second bras n'est pas visible, et le bras en abduction se lit peu en raccourci."
+  },
+  {
+   "id": "db_thruster",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Front rack lisible : tête arrière de l'haltère posée à l'avant de l'épaule sous le menton, poing fermé sur le manche (prise neutre, haltère vu en long, cohérent), coudes devant (bras ≈43°), pieds à plat.",
+      "Bras et haltère lointains entièrement masqués : les deux haltères ne se lisent pas (convention du profil)."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Squat avant cohérent : hanche ≈10 px au-dessus du genou (cuisses proches de l'horizontale), talon au sol, genou à peine devant les orteils, buste ≈35°, haltères restés sur les épaules ; fantôme debout lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Correction réussie : l'avant-bras est vertical sous l'haltère (écart à l'œil ≈0–3°), poing fermé sur le manche, genoux presque tendus, pieds à plat ; fantôme du bas du squat lisible.",
+      "Le coude reste devant le visage (≈38 px devant la face) et l'haltère est ≈47 px (≈20 cm) devant le milieu du pied : ≈25 px plus en avant qu'au rack (x 350 → 375), puis ≈52 px de recul au verrouillage (x 323). La trajectoire fait un arc vers l'avant autour du visage au lieu de monter à l'aplomb. C'est plausible en prise neutre coudes devant, mais l'image illustre mal « la charge reste proche » ; rien de dangereux."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Bras tendus verticaux, haltère au-dessus de la tête et à l'aplomb du milieu du pied (≈5 px), jambes tendues ; le bras proche passe devant l'oreille, ce qui est normal de profil ; fantôme de la poussée lisible."
+     ]
+    },
+    {
+     "step": 4,
+     "ok": true,
+     "issues": [
+      "Retour au front rack identique à l'étape 0, avec le fantôme de la position haute : le chemin de descente est montré."
+     ]
+    },
+    {
+     "step": 5,
+     "ok": true,
+     "issues": [
+      "Vignette (thumb.png) : position de poussée, avant-bras vertical ; même arc vers l'avant qu'à l'étape 2 ; reconnaissable."
+     ]
+    }
+   ],
+   "checks": "Ils disent leurs consignes : avant-bras vertical à la poussée et en haut (≤12°), bras tendus, jambes tendues, haltères à l'aplomb du milieu du pied en haut, épaules chargées au rack. Limite : « La charge reste proche » n'est contrôlé (par le centre de masse) qu'aux images 0 et 1, pas à la poussée, où l'haltère est ≈47 px devant le milieu du pied. La consigne « réception nouvelle sous fatigue » n'est pas visuelle et n'a pas de contrôle (normal).",
+   "summary": "Correction réussie : l'avant-bras est sous la charge à la poussée comme en haut. Rack, squat avant, verrouillage et retour sont justes, et les appuis sont réels. Remarque mineure : à mi-poussée, l'haltère part en arc devant le visage (coude devant la face, ≈20 cm devant le milieu du pied) au lieu de monter à l'aplomb. Bras lointain masqué."
+  },
+  {
+   "id": "incline_curl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Contact au dossier mesuré perpendiculairement au dossier : l'occiput repose sur le haut du dossier, les omoplates touchent juste au-dessus du bras, les fesses touchent le bas du dossier et l'assise. Il reste un jour de 8 px sous la nuque et de 10 à 12 px (≈3 cm) sous les lombaires, juste sous le coude : c'est la courbure lombaire naturelle, qui se voit comme un mince coin clair, pas un dos décollé.",
+      "Bras pendu vertical derrière la ligne du tronc (épaule en extension ≈42°), ce qui est le principe du curl incliné ; poing fermé au centre de l'haltère vu en bout (supination cohérente).",
+      "Pieds à plat, cuisses horizontales, genoux ≈90°, tête dans l'axe du tronc renversée sur le dossier."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Bras toujours vertical, coude immobile, avant-bras ≈40° au-dessus de l'horizontale, poing fermé sur le manche ; l'haltère se dessine devant le tronc, superposition normale pour une main latérale ; fantôme bras tendu lisible.",
+      "Même jour lombaire de 10 à 12 px."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le fantôme de la position fléchie est presque invisible : masqué par le tronc, il n'en reste qu'une bande pâle d'environ 25 px en travers du dossier sous le coude, avec un petit éclat sombre contre le bras. L'image se lit comme l'étape 0, et le « chemin inverse » se voit peu."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Vignette (thumb.png) : position fléchie ; dos, tête et fesses posés, bras vertical ; reconnaissable."
+     ]
+    }
+   ],
+   "checks": "Les contrôles bras vertical (≤8°), poignet dans l'axe et départ bras tendus disent bien leurs consignes. Le contrôle d'angle du tronc est libellé « fesses, omoplates et tête au contact » mais ne mesure qu'un angle ; le contact a été vérifié à l'œil et il est bon, hors jour lombaire naturel.",
+   "summary": "Correction réussie : tête, omoplates et fesses touchent le dossier ; seul le creux lombaire naturel (≈10 à 12 px) reste visible. Le geste est juste : le bras reste vertical derrière le tronc, les coudes plient sans avancer, la main est fermée. Défauts mineurs : le fantôme de l'étape 2 est quasi invisible, et le coin clair lombaire peut attirer l'œil."
+  },
+  {
+   "id": "triceps_kickback",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Correction réussie : la main chargée est un poing fermé sur le manche, qui dépasse des deux côtés (prise neutre, haltère vu en long, cohérent avec l'avant-bras vertical).",
+      "Appuis justes : poing libre posé sur le plateau à l'aplomb de l'épaule, genou et tibia lointains sur le banc (côté opposé au bras chargé), pied proche à plat au sol. Bras le long du tronc, légèrement au-dessus de la ligne du dos ; avant-bras vertical.",
+      "Le tibia et le genou lointains descendent de 8 à 12 px sous l'arête supérieure du plateau (bord bas à y 325–329 contre arête à y 317, coussin de ≈20 px) : ils paraissent enfoncés dans la mousse au lieu de reposer dessus. L'appui reste lisible.",
+      "La main libre est dessinée en poing et non paume à plat : appui plausible, pas faux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Coude tendu dans le prolongement du bras. Le bras ne bouge pas : la bande du triceps occupe la même place à 1 px près. L'haltère passe à la verticale (la prise neutre suit l'avant-bras, c'est juste) et le poing reste fermé ; le fantôme du départ est lisible.",
+      "Même enfoncement du tibia lointain dans le plateau."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Retour avec le fantôme de l'extension, lisible ; même enfoncement du tibia lointain."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Vignette (thumb.png) : extension, poing fermé, appuis lisibles."
+     ]
+    }
+   ],
+   "checks": "Fidèles : bras proche de l'horizontale et immobile, coude près du tronc (épaule −22 à −6°), avant-bras vertical au départ, coude tendu en extension, buste immobile, poignet dans l'axe. Aucun contrôle ne vérifie le contact du genou et du tibia avec le plateau ; c'est là que l'image a un léger défaut (enfoncement de 8 à 12 px).",
+   "summary": "Correction réussie : la main qui porte l'haltère est fermée sur le manche aux trois étapes et sur la vignette. Le geste est juste (bras immobile, extension dans le prolongement, haltère qui pivote avec l'avant-bras), avec un trépied d'appuis réel. Défauts mineurs : tibia et genou lointains enfoncés de 8 à 12 px dans le coussin, main d'appui en poing."
+  }
+ ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": "hanging_knee",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "pullbar"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 6,
+        "knee": 3,
+        "ankle": -30,
+        "shoulder": 176,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ]
+    },
+    {
+      "trunk": -5.5,
+      "neck": 0,
+      "near": {
+        "hip": 100,
+        "knee": 95,
+        "ankle": -20,
+        "shoulder": 168,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "hands@pullbar"
+      ],
+      "far": {
+        "hip": 94,
+        "knee": 100,
+        "ankle": -20,
+        "shoulder": 168,
+        "elbow": 0,
+        "wrist": 0
+      }
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Suspension stable ; mains fixes et bras allongés.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 5
+    },
+    {
+      "cueFr": "Fléchissez les hanches pour monter les genoux devant vous.",
+      "kind": "above",
+      "subject": "near_knee",
+      "reference": "hip",
+      "frames": [
+        1
+      ],
+      "min": 0
+    },
+    {
+      "cueFr": "Gardez le bassin contrôlé sans balancement des jambes.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "min": -15,
+      "max": 5
+    }
+  ],
+  "noteFr": "Départ : suspendu à la barre fixe murale, bras allongés, corps immobile sous la prise, pieds hors du sol ; Geste : hanches fléchies, genoux montés devant un peu au-dessus de la hanche, jambes pliées, bras toujours allongés, buste à peine incliné en arrière, centre de masse sous la prise (pas d'élan) ; Retour : même suspension qu'au départ.",
+  "family": "family/suspension_barre"
+}

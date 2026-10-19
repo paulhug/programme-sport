@@ -1,0 +1,144 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "back"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 8,
+      "neck": 0,
+      "near": {
+        "hip": 5,
+        "knee": 10,
+        "shoulder": -26,
+        "elbow": 204.5,
+        "wrist": 0,
+        "upperArmOut": 33,
+        "forearmOut": -6
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 55,
+      "neck": -8,
+      "near": {
+        "hip": 80,
+        "knee": 18.5,
+        "shoulder": -26,
+        "elbow": 204.5,
+        "wrist": 0,
+        "upperArmOut": 33,
+        "forearmOut": -6
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : debout, barre sur le haut des trapèzes tenue à deux mains, coudes vers le sol, genoux souples, barre au-dessus du milieu du pied ; Geste : hanches reculées, buste incliné d'environ 55° sans changer la forme du dos, genoux toujours souples, tibias presque verticaux, barre au-dessus de l'avant du pied, nuque dans l'axe ; Retour : redressement des hanches par le même chemin.",
+  "id": "good_morning",
+  "checks": [
+    {
+      "cueFr": "Genoux souples : légèrement fléchis, ni verrouillés ni pliés comme un squat.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        0,
+        1
+      ],
+      "min": 8,
+      "max": 25
+    },
+    {
+      "cueFr": "Charge proche de la base d'appui : debout, la barre est au-dessus du milieu du pied.",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "frames": [
+        0
+      ],
+      "max": 12
+    },
+    {
+      "cueFr": "Charge proche de la base d'appui en bas : la barre reste au-dessus du pied (au plus 6 cm devant le milieu du pied).",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "signed": true,
+      "frames": [
+        1
+      ],
+      "min": -15,
+      "max": 30
+    },
+    {
+      "cueFr": "Équilibre sur la base d'appui : le centre de masse, charge comprise, reste au-dessus du milieu du pied (± 5 cm).",
+      "kind": "over",
+      "subject": "com",
+      "reference": "midfoot",
+      "signed": true,
+      "min": -26,
+      "max": 26
+    },
+    {
+      "cueFr": "Reculer les hanches : en bas, les hanches sont nettement en arrière des talons.",
+      "kind": "over",
+      "subject": "hip",
+      "reference": "near_heel",
+      "signed": true,
+      "frames": [
+        1
+      ],
+      "max": -40
+    },
+    {
+      "cueFr": "Reculer les hanches (et non plier les genoux) : tibias presque verticaux.",
+      "kind": "vertical",
+      "subject": "near_shank",
+      "frames": [
+        1
+      ],
+      "max": 12
+    },
+    {
+      "cueFr": "Inclinaison du buste : en bas, le buste penche de 45 à 65° ; l'amplitude dépend de la stabilité du bassin et du dos.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "min": 45,
+      "max": 65
+    },
+    {
+      "cueFr": "Charnière de hanche : les hanches restent bien plus hautes que les genoux.",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "min": 150
+    },
+    {
+      "cueFr": "Garder la forme du dos sans creuser en haut : la nuque reste dans le prolongement du buste, regard un peu devant.",
+      "kind": "angle",
+      "subject": "neck",
+      "min": -12,
+      "max": 5
+    }
+  ],
+  "family": "family/barre_sur_le_dos"
+}

@@ -187,7 +187,7 @@ class ExerciseExplorer(
                 e?.let { fx += ExplorerEffect.Announce("Erreur : ${it.titleFr}. ${it.fixFr}") }
                 // Une erreur visible de profil se montre à l'étape où elle survient.
                 state.copy(selection = e?.let { Selection.Error(it.id) }, playing = false, setup = false,
-                    t = e?.let { timeline.momentOf(it.stages) } ?: state.t)
+                    t = e?.let { timeline.momentOf(it.stages, it.moment) } ?: state.t)
             }
             ExplorerEvent.ClearSelection -> state.copy(selection = null)
             is ExplorerEvent.ReducedMotion -> state.copy(reducedMotion = event.on, playing = state.playing && !event.on)

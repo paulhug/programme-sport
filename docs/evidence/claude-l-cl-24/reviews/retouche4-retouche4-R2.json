@@ -1,0 +1,162 @@
+{
+ "family": "retouche4",
+ "exercises": [
+  {
+   "id": "dips",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Coude ≤ 5° et bras vertical au départ, centre de masse au-dessus des mains aux deux images (0,4 et 1,6), flexion de hanche identique (12°) pour « pas d'élan du dos », coude à 72° (amplitude nette sans maximum), épaule au-dessus du coude : chaque contrôle mesure bien la consigne qu'il cite. « Corps immobile » est un peu fort puisque tout le corps pivote de 40° autour des mains, mais c'est l'angle de hanche qui est contrôlé, et c'est lui qui compte pour l'élan.",
+   "summary": "Départ (et Retour, image identique) : appui bras tendus et verticaux, mains sur les barres à hauteur des hanches, buste droit, épaules basses, genoux fléchis, pieds derrière, à environ 35 cm du sol. Les deux barres sont vues d'avant en arrière ; la barre proche et le montant proche sont translucides devant le corps. Geste : coudes reculés, bras à environ 17° sous l'horizontale, avant-bras presque verticaux, épaule au-dessus du coude, buste incliné de 40°. Le corps pivote en bloc (hanche et genou inchangés), donc les tibias passent presque à l'horizontale derrière la station : c'est le contrepoids attendu, sans fouetté de hanche. Le fantôme en aplat se lit maintenant comme une seule silhouette pâle : plus de jambes en ciseaux. Remarque de style seulement : bras et jambe lointains sont entièrement masqués par les proches (profil strict) ; cela n'enseigne rien de faux."
+  },
+  {
+   "id": "ring_dip",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Remarque sans gravité : la sangle proche, translucide, coupe la tête au niveau de l'oreille et le buste (x ≈ 350 px). La projection est juste de profil, mais la tête est un peu chargée."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le fantôme est en aplat opaque et masque la sangle lointaine (foncée) derrière sa tête et son buste. Elle réapparaît en un court tiret sombre dans l'espace du cou du fantôme (x ≈ 352, y ≈ 78-88 px) : on croit voir une sangle interrompue. L'ordre de profondeur est cohérent, mais l'effet ressemble à un défaut de dessin. Rien de faux sur le geste."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Ce sont les mêmes contrôles que pour les dips, et ils disent leur consigne. S'y ajoute un contrôle de proximité de l'anneau (écart 56 puis 34, maximum 70) libellé « contre le bassin et la taille ». L'exécution dit « près des côtes » : sur l'image, l'anneau est à la taille, juste sous la cage thoracique, ce qui reste cohérent avec « anneaux près du corps ».",
+   "summary": "Le corps est le même que pour les dips, et il est juste. L'anneau, vu de face dans le plan du profil, correspond à une prise neutre, ce qui est correct. La main tient l'arc inférieur de l'anneau, avant-bras vertical à travers l'anneau (appui réel). L'anneau est contre la hanche au départ et contre la taille en bas. La sangle reste verticale et l'anneau garde la même hauteur : c'est le corps qui descend. Coudes reculés, épaule au-dessus du coude, buste à 40°. Le fantôme en aplat ne crée plus de jambe lancée. Le seul défaut visible est graphique : la sangle lointaine coupée en tirets par le fantôme opaque, à l'étape 2 (Geste)."
+  },
+  {
+   "id": "push_jerk",
+   "verdict": "MISLEADING",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Contact corrigé et vérifié au zoom ×8 : le manchon touche l'avant du haut du buste et de l'épaule, à travers le disque translucide (écart ≈ 0-1 px). Coudes bas devant la barre, main sur la barre.",
+      "Remarque de profondeur sans conséquence : le bras proche est dessiné par-dessus le disque proche, qui est pourtant à l'extérieur des mains. C'est un choix de lisibilité."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le texte dit « courte flexion puis extension des jambes » ; l'image ne montre que la fin de l'extension (genoux tendus, talons décollés, barre sortie des épaules). La flexion d'appel n'est montrée nulle part, et le fantôme est le rack debout, pas la flexion.",
+      "Le pied du fantôme, à plat, reste presque opaque (≈ 0,7) juste sous le talon décollé. On peut le lire comme le pied lointain resté à plat."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": false,
+     "issues": [
+      "Le fantôme du départ est fait de calques additionnés : sa jambe est rendue à une opacité de ≈ 0,9-1,0 (mesurée pixel à pixel contre la jambe pleine du départ, aux points (290,330), (294,340), (298,400)), contre ≈ 0,33 pour la tête du fantôme. Il dessine donc, juste derrière la jambe proche fléchie, une jambe droite couleur chair qui part de la même hanche et finit au même pied. La vraie jambe lointaine, fléchie de la même façon, est entièrement cachée. À 640 px comme à demi-taille, l'image se lit « un genou fléchi, l'autre jambe tendue », ce qui contredit « réception genoux fléchis » et une réception stable et symétrique. C'est le même artefact que celui corrigé sur les dips ; la correction est la même : fantôme en aplat.",
+      "Secondaire : l'avant-bras du fantôme (rack) reste presque opaque et pend devant la poitrine ; il est lisible comme fantôme grâce au disque pâle qui l'entoure."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Bras verrouillés, barre au-dessus du milieu du pied, jambes tendues : juste. L'avant-bras du fantôme, presque opaque, dépasse devant la poitrine dans le disque pâle ; il reste lisible comme fantôme."
+     ]
+    }
+   ],
+   "checks": "Oui pour les contrôles présents. Le nouveau contrôle de contact barre-contour du buste (1,99, tolérance -6 à 2) dit bien « barre au contact du haut du buste », et le zoom le confirme. Genou ≤ 3° et cheville ≤ -15° pour l'extension, barre plus haute que l'épaule, genou entre 30° et 55° pour la « petite flexion », coude ≤ 3°, buste entre -2° et 6°, barre au-dessus du milieu du pied (11,2 sur 12, en limite), genou tendu à la fin : chacun mesure sa consigne. Il n'y a ni contrôle ni image pour la « courte flexion ». Aucun contrôle ne porte sur la lisibilité du fantôme, ce qui laisse passer le défaut de l'étape 3 (Réception).",
+   "summary": "Les angles et le matériel sont justes, et la correction du rack tient : la barre est maintenant posée au contact du haut du buste, coudes bas. Impulsion sur la pointe des pieds, puis réception en quart de squat (genou ≈ 46°), buste vertical, tête passée sous les bras, barre au-dessus du milieu du pied, redressement final juste. Mais à l'étape 3 (Réception), le fantôme en calques additionnés dessine une jambe droite presque opaque derrière la jambe fléchie, alors que la jambe lointaine réelle est invisible. L'image enseigne donc une réception sur un seul genou fléchi. C'est le défaut même qui a fait réfuter les dips ; il disparaît avec le fantôme en aplat. Défauts mineurs à côté : la flexion d'appel n'est pas montrée à l'étape 2 (Impulsion), et le pied du fantôme reste à plat sous le talon décollé."
+  },
+  {
+   "id": "thruster",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Coudes plus bas qu'à l'étape debout : bras à ≈ 35° sous l'horizontale au lieu de ≈ 13°, parce que le buste penche de 20° avec un rack inchangé. Les coudes restent devant et la barre reste au contact des épaules (zoom ×4), mais l'image ne montre pas vraiment des « coudes hauts » au fond du squat.",
+      "Le fantôme est en calques additionnés : ses jambes sont à ≈ 0,75 d'opacité contre ≈ 0,35 pour sa tête. Une colonne pâle verticale passe derrière le tibia jusqu'au talon. Elle se lit comme le fantôme debout, puisqu'elle continue vers son buste et son disque visibles au-dessus, mais le fantôme en aplat la rendrait sans ambiguïté."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Avant-bras incliné vers l'arrière, coude ≈ 25 px devant la barre : c'est une transition plausible en sortant d'un rack coudes hauts.",
+      "L'avant-bras du rack du fantôme, rendu presque opaque, dépasse à l'horizontale devant la poitrine. Il est lisible comme fantôme parce qu'il est enfermé dans le disque pâle, mais on pourrait le prendre pour le bras lointain resté en rack."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Même avant-bras du fantôme devant la poitrine qu'à l'étape 3 (Poussée) ; c'est sans gravité."
+     ]
+    },
+    {
+     "step": 4,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Le contact barre-buste (-1,1) et la main à moins de 4 cm de la barre (19,9 sur 20, en limite mais visuellement au contact) disent bien « barre sur les épaules, pas tenue dans les mains ». « Coudes devant » : 77° puis 56°, minimum 45°. Hanche au niveau du genou, buste ≤ 28°, barre au-dessus du milieu du pied, jambes tendues, barre au-dessus de la tête, bras tendus, aucune nouvelle flexion : chacun mesure sa consigne. Aucun contrôle ne mesure les « coudes hauts » au fond du squat, mais la fiche ne dit que « coudes devant ».",
+   "summary": "La correction du rack est réussie : au départ comme au fond du squat, la barre repose sur l'avant des deltoïdes, au contact du corps, coudes devant, main à l'avant de la barre. Front squat juste : cuisses horizontales, talons au sol, buste incliné de 20°, tête droite, barre au-dessus du milieu du pied. Puis poussée continue, verrouillage au-dessus du milieu du pied et retour au rack. Défauts mineurs : coudes plus bas au fond du squat ; fantôme en calques, avec des jambes et un avant-bras presque opaques, qui reste lisible ici grâce au contexte (buste et disque pâles du fantôme visibles)."
+  },
+  {
+   "id": "bar_row",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Contact barre-tronc visible au zoom ×7 : le manchon touche le dessous du tronc, sans traverser la cuisse. Le point de contact est à environ 1/3 de la distance hanche-épaule, juste sous la cage thoracique (haut de l'abdomen). C'est cohérent avec le libellé du contrôle, mais un peu bas par rapport à « bas des côtes ».",
+      "Le bras du fantôme reste presque opaque (≈ 0,85-1,0) et pend depuis la même épaule jusqu'à la barre du fantôme. Il reste lisible comme départ parce qu'il tient un disque nettement pâle, mais c'est le même artefact de calques additionnés ; le fantôme en aplat l'éviterait.",
+      "Avant-bras incliné d'environ 24° (main en avant du coude) en fin de tirage, coude au-dessus de la ligne du dos : c'est géométriquement imposé par une barre au contact du tronc à cette inclinaison, donc plausible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    }
+   ],
+   "checks": "Oui. Buste entre 58° et 68° aux deux images (62°/62°), pour « sans redresser le buste ni donner d'élan », genou entre 20° et 55°, hanches au-dessus des genoux, barre sous les épaules et au-dessus du milieu du pied, centre de masse en avant du talon aux deux images (45,7 puis 17,9), genou un peu devant la cheville (14,4), contact barre-tronc (2,1), distance barre-hanche (116), bras au plus 26° en arrière du tronc : chacun dit sa consigne. Une seule nuance : le contrôle dit « sous la cage thoracique », l'étape dit « bas des côtes ».",
+   "summary": "La posture corrigée est juste. Charnière de hanche, buste incliné d'environ 62° (≈ 28° au-dessus de l'horizontale), dos plat, tête dans l'axe, genoux souples (≈ 45°), tibia presque vertical, genou un peu devant la cheville, pieds à plat. La barre pend à bras verticaux, sous les épaules et au-dessus du milieu du pied ; prise réelle, équilibre plausible, on n'est plus assis sur les talons. En fin de tirage, le buste et les jambes sont strictement superposés au fantôme ; la barre vient au contact du dessous du tronc, juste sous les côtes, en reculant légèrement : bonne trajectoire. Défauts mineurs : point de contact un peu bas, bras du fantôme presque opaque (lisible grâce au disque pâle)."
+  }
+ ]
+}

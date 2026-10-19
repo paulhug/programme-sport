@@ -1,0 +1,66 @@
+{
+ "exercises": [
+  {
+   "id": "db_row",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien trouvé de trompeur. Charnière plate (buste à environ 12° au-dessus de l'horizontale), inclinaison identique entre les frames 0 et 1. Bras chargé vertical en bas, bras d'appui tendu devant les épaules. Zoom row0_hand : poing posé sur l'arête gauche du coussin, et non paume à plat, mais le contact est réel. Zoom row1_db : en haut du tirage, l'haltère arrive au pli de la hanche, son disque intérieur recouvre le haut de la cuisse côté proche, environ 35 px sous la ligne du ventre. C'est cohérent avec « coude vers la hanche » mais un peu bas par rapport à « près des côtes ». Coude au niveau du dos, avant-bras vertical, aucune élévation de l'épaule. Pieds superposés de profil, ce qui est admissible. La vignette (tirage) est distinctive."
+  },
+  {
+   "id": "db_bench",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étapes 0, 1, 2 et vignette : le dos ne repose pas sur le banc. Mesure colonne par colonne sur step-0.png, coussin à y=301 : bas du tronc à y=292-296 sous les omoplates (x=180-240, vide de 5 à 9 px), à y=285-290 au milieu du dos (x=250-320, vide de 8 à 16 px). Seuls le crâne (x=100-110, 2-3 px) et les fesses (x=340-360, 1 px) touchent. Un filet clair continu d'environ 150 px de long sépare le dos du coussin sombre. Il se voit à 640 px et encore à 320 px. step-1 est identique (même vide).",
+    "Le texte de l'étape 0 dit « Dos et bassin au banc » et la spec déclare le contact back@bench. Or l'appui principal du développé couché, le haut du dos sous les omoplates, n'est pas montré : la figure flotte en pont entre la tête et les fesses. C'est un appui faux, montré comme juste. Aucun contrôle ne porte sur ce contact, seul le bassin est vérifié. Pour comparer, floor_press, de la même famille, a bien les omoplates au contact (x=200, corps jusqu'à y=437 sur le sol) avec seulement 6-7 px sous les lombaires."
+   ],
+   "notes": "Le reste est juste : trajectoire en J de l'aplomb de l'épaule au bas des pectoraux, avant-bras vertical, coude à hauteur du plateau sans passer dessous, haltères vus de bout en pronation, bassin posé, tibias verticaux, pieds à plat. Correction suggérée : abaisser le tronc de 6 à 9 px pour poser les omoplates, et ajouter un contrôle de contact du haut du dos."
+  },
+  {
+   "id": "floor_press",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Appuis vérifiés au pixel. Omoplates au contact du sol (x=200, y=437). Seulement 6-7 px sous la zone lombaire (x=250-300), ce qui est la courbure naturelle. Les fesses entrent d'environ 5 px dans la bande du sol, ce qui relève de la convention d'épaisseur. Étape 1 : coude au sol (y≈438), avant-bras vertical, haltère juste au-dessus du bas de la poitrine. Genoux fléchis, pieds à plat. La vignette se distingue du développé sur banc."
+  },
+  {
+   "id": "db_rdl",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Zoom rdl1 : dos plat avec légère lordose lombaire, tête dans l'axe, hanches nettement en arrière des talons, tibias presque verticaux. Haltère juste au-dessus du genou, à 5-10 px devant la cuisse, au-dessus du pied, loin du sol. Bras ramenés vers les jambes. L'haltère pâle visible derrière l'avant-bras est celui du fantôme (convention). Étape 0 : debout, genoux souples, haltères au contact des cuisses."
+  },
+  {
+   "id": "db_front_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Les images sont justes. Zoom fsq0 : en prise neutre, la tête arrière de l'haltère est posée à l'avant de l'épaule sous le menton, coudes devant. Zoom fsq1 : cuisses horizontales, talons au sol, buste à 35°, haltères restés aux épaules, coude au-dessus du genou sans le toucher. Seul défaut : le texte de l'étape 0 dit « Barre soutenue par les épaules ». C'est la fiche qui est fausse, pas l'image ; il faut la corriger en « Haltères »."
+  },
+  {
+   "id": "goblet_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Zooms gob0 et gob1 : cloche au contact de la poitrine et du bras proche, mains sous le menton, coudes sous les mains. Squat profond, pieds à plat, buste à 35°. Réserve de convention : l'anse est vue de face (plan sagittal) et les mains tiennent le haut de l'anse plutôt que les cornes. Cela n'enseigne pas de geste faux. La consigne « genoux dans l'axe des pieds » est frontale, donc invisible de profil, et rien ne la contredit."
+  },
+  {
+   "id": "db_push_press",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Les figures principales sont justes : rack neutre avec avant-bras vertical, flexion courte (genou à 42°) buste droit et talons au sol, verrouillage à l'aplomb, retour au rack. Défaut à corriger, sans être bloquant : le fantôme de l'étape 2 (frame 3) a l'avant-bras penché d'environ 48° en arrière (coude ≈(365,140), main ≈(320,100)), le bras à l'horizontale et l'haltère à 5-10 px devant le visage. C'est un schéma d'élévation frontale, pas une poussée. Je ne le retiens pas parce que le bras du fantôme est presque invisible (contraste (233,228,222) sur un fond (244,241,237)). Seul l'haltère fantôme est saillant, et il se trouve sur une trajectoire presque verticale. L'ordre (jambes tendues avant les bras) se lit. La vignette, prise sur la flexion, est peu distinctive. La frame 3 est à corriger en même temps que celle du thruster."
+  },
+  {
+   "id": "db_thruster",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étape 2 (figure principale) et vignette (thumb = frame 3) : en pleine poussée, l'avant-bras est penché d'environ 31° en arrière de la verticale (step-2.png : coude ≈(375,112), main ≈(342,57)). Le coude est 33 px devant l'haltère et le bras passe devant le menton : la charge n'est plus au-dessus de l'avant-bras. La famille elle-même fixe la tolérance d'« avant-bras sous la charge » à 8° (rack) et 10° (développé) ; ici l'écart est 3 à 4 fois plus grand. Il tombe sur l'image même qui sert de vignette à l'exercice, et en dessin plein, pas en fantôme. L'image enseigne une poussée coude en avant, avec l'haltère qui passe derrière le coude au lieu d'être poussé à la verticale de l'avant-bras.",
+    "La même frame sert de fantôme à l'étape 3, donc le défaut se répète. Aucun contrôle ne porte sur l'orientation de l'avant-bras pendant la poussée."
+   ],
+   "notes": "Le reste est juste : rack neutre (étape 0), squat avant profond pieds à plat (étape 1), verrouillage à l'aplomb du milieu du pied sans nouvelle flexion (étape 3), retour au rack (étape 4). Trajet de l'haltère presque vertical. Correction suggérée : redresser l'avant-bras à 10° de la verticale ou moins, par exemple en raccourcissant le bras en projection (upperArmOut) ou en réduisant la flexion du coude."
+  }
+ ]
+}

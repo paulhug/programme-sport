@@ -52,13 +52,24 @@ internal fun dawn(): Dawn {
     else Dawn(listOf(Color(0xFFFFD8C4), Color(0xFFE6D9FF), Color(0xFFD2EEEE)), Color(0xFF1B1622), Color(0xFF5C4F62))
 }
 
-/** Repères pour le geste du jour : guide complet (consignes détaillées, erreurs et corrections), sinon fiche essentielle. */
-internal fun todayGestureFacts(exerciseId: String): GestureFacts? =
-    runCatching { Guides.of(exerciseId) }.getOrNull()?.let { g ->
-        GestureFacts(g.cues.map { it.detailFr }, g.errors.map { it.titleFr to it.fixFr }, "Guide complet")
-    } ?: runCatching { EssentialGuides.of(exerciseId) }.getOrNull()?.let { e ->
-        GestureFacts(e.keyPoints, e.errors.map { it.errorFr to it.fixFr }, "Fiche essentielle")
+/**
+ * Repères pour le geste du jour : guide complet (consignes détaillées, erreurs et corrections), sinon fiche essentielle.
+ * Avec ce que montre la fiche, d'après le registre de revue lu tel quel ([ExerciseIllustration2027.kind]) : le geste
+ * du jour préfère un exercice illustré (CV-GUIDES-8). Appelé hors du fil principal.
+ */
+internal fun todayGestureFacts(exerciseId: String): GestureFacts? {
+    val figure = when (runCatching { ExerciseIllustration2027.kind(exerciseId) }.getOrDefault(IllustrationKind.NONE)) {
+        IllustrationKind.GUIDE -> GestureFigure.GUIDE
+        IllustrationKind.AUTHORED -> GestureFigure.AUTHORED
+        IllustrationKind.LEGACY -> GestureFigure.LEGACY
+        IllustrationKind.NONE -> GestureFigure.NONE
     }
+    return runCatching { Guides.of(exerciseId) }.getOrNull()?.let { g ->
+        GestureFacts(g.cues.map { it.detailFr }, g.errors.map { it.titleFr to it.fixFr }, "Guide complet", figure)
+    } ?: runCatching { EssentialGuides.of(exerciseId) }.getOrNull()?.let { e ->
+        GestureFacts(e.keyPoints, e.errors.map { it.errorFr to it.fixFr }, "Fiche essentielle", figure)
+    }
+}
 
 /** Une couleur par famille de sport, lisible en clair et en sombre ; toujours doublée d'une légende écrite. */
 internal fun familyColor(f: SportFamily, dark: Boolean): Color = when (f) {
@@ -175,7 +186,8 @@ internal fun GestureCard(g: GestureFocus, sketch: @Composable (String) -> Unit, 
             // Texte agrandi : le croquis passe au-dessus, le texte garde toute la largeur (plus de nom coupé en syllabes).
             val stacked = largeText()
             val sketchBox: @Composable () -> Unit = {
-                Box(Modifier.size(if (stacked) 120.dp else 96.dp).background(d.ink.copy(alpha = .06f), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(if (stacked) 120.dp else 96.dp).background(d.ink.copy(alpha = .06f), RoundedCornerShape(20.dp)).testTag("today-gesture-sketch"),
+                    contentAlignment = Alignment.Center) {
                     sketch(g.exerciseId)
                 }
             }
@@ -189,7 +201,9 @@ internal fun GestureCard(g: GestureFocus, sketch: @Composable (String) -> Unit, 
                     }
                     Text(g.whyFr, style = MaterialTheme.typography.labelSmall, color = d.muted)
                 } }
-            if (stacked) Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { sketchBox(); content(Modifier.fillMaxWidth()) }
+            // Sans dessin admis pour cet exercice, pas de cadre de croquis : le texte prend toute la carte (CV-GUIDES-8).
+            if (!g.illustrated) content(Modifier.fillMaxWidth().padding(18.dp))
+            else if (stacked) Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { sketchBox(); content(Modifier.fillMaxWidth()) }
             else Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) { sketchBox(); content(Modifier.weight(1f)) }
         }
     }

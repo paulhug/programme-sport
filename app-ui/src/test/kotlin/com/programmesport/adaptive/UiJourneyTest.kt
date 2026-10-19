@@ -385,7 +385,8 @@ class UiJourneyTest {
             .onNodeWithText("Voir le geste : Tractions supination")
             .performScrollTo()
             .performClick()
-        compose.onNodeWithTag("exercise-sketch").assertExists()
+        // La fiche de l'exercice est ouverte : son illustration, ou ses étapes écrites si la revue l'a retirée (L-CL-22).
+        compose.onAllNodes(hasTestTag("exercise-sketch") or hasTestTag("exercise-sketch-withdrawn")).onFirst().assertExists()
         compose.onNodeWithTag("return-from-exercise").performClick()
         compose.onNodeWithText("Lexique des sports").assertExists()
         compose

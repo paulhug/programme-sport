@@ -1,0 +1,137 @@
+{
+  "id": "single_rdl",
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "near_hand",
+      "grip": "neutral"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 2,
+      "neck": 0,
+      "near": {
+        "hip": 0.5,
+        "knee": 62,
+        "ankle": -18,
+        "shoulder": 0,
+        "elbow": 4
+      },
+      "far": {
+        "hip": 2,
+        "knee": 11,
+        "ankle": 0,
+        "shoulder": 0,
+        "elbow": 6
+      },
+      "contacts": [
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 77,
+      "neck": -2,
+      "near": {
+        "hip": 2,
+        "knee": 4,
+        "ankle": 0,
+        "shoulder": 56,
+        "elbow": 4
+      },
+      "far": {
+        "hip": 93,
+        "knee": 14,
+        "ankle": 0,
+        "shoulder": 100,
+        "elbow": 10
+      },
+      "contacts": [
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Genou porteur souple.",
+      "kind": "angle",
+      "subject": "far.knee",
+      "min": 8,
+      "max": 28
+    },
+    {
+      "cueFr": "Basculer depuis la hanche.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "min": 60
+    },
+    {
+      "cueFr": "Allonger la jambe libre derrière, dans le prolongement du buste.",
+      "kind": "angle",
+      "subject": "near.hip",
+      "frames": [
+        1
+      ],
+      "min": -10,
+      "max": 10
+    },
+    {
+      "cueFr": "Allonger la jambe libre derrière (genou libre presque tendu).",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        1
+      ],
+      "max": 12
+    },
+    {
+      "cueFr": "Ne pas tirer avec les bras.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 8
+    },
+    {
+      "cueFr": "Garder la charge proche de votre base d'appui.",
+      "kind": "over",
+      "subject": "dumbbell",
+      "reference": "far_midfoot",
+      "frames": [
+        1
+      ],
+      "max": 40
+    },
+    {
+      "cueFr": "Garder la charge proche de votre base d’appui (poids du corps au-dessus du pied porteur).",
+      "kind": "over",
+      "subject": "com",
+      "reference": "far_midfoot",
+      "signed": true,
+      "frames": [
+        0,
+        1
+      ],
+      "min": -8,
+      "max": 8
+    },
+    {
+      "cueFr": "Ne pas creuser le dos en haut (buste droit en haut, pas penché en arrière).",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        0
+      ],
+      "min": -2,
+      "max": 6
+    }
+  ],
+  "noteFr": "Départ debout sur le pied porteur, genou souple, l'autre pied juste décollé derrière, haltère tenu en prise neutre dans la main du côté de la jambe libre ; Geste : bascule depuis la hanche, buste proche de l'horizontale dos droit, jambe libre allongée derrière dans le prolongement du buste, haltère qui pend sous l'épaule près de la jambe porteuse ; Retour par le même chemin."
+}

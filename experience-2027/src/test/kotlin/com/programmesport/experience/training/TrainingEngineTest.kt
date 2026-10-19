@@ -39,7 +39,7 @@ class TrainingEngineTest {
         assertEquals("Poids du corps + 10 kg", Prescriptions.loadFr(Load(LoadKind.BODYWEIGHT_PLUS, 10.0)))
         // Une charge manquante est dite, jamais remplacée.
         val unknown = Prescriptions.of(upper.steps[2].copy(load = Load(LoadKind.BAR_TOTAL, null, "bar20", 20.0)), exercises["bench"])
-        assertEquals("Charge totale à choisir, barre comprise", unknown.loadFr)
+        assertEquals("Charge à choisir sur place", unknown.loadFr)
         assertTrue(PrescriptionIssue.LOAD_MISSING in unknown.issues)
         // Course : allure chiffrée, ou le manque est signalé.
         val easy = Prescriptions.of(run.steps[1], exercises["run"])
@@ -53,6 +53,23 @@ class TrainingEngineTest {
         assertTrue(preview.run)
         // La ligne complète ne perd aucune information.
         assertEquals("3 séries × 8 répétitions · 60 kg au total, barre comprise · tempo 3-1-1 · Garder 2 répétitions en réserve (RIR 2) · repos 2 min entre les séries", bench.lineFr)
+    }
+
+    /** CL-11 : « Poids du corps » ne s'écrit pas là où il n'apprend rien ; un lest se dit toujours ; la valeur exacte reste. */
+    @Test fun aBodyweightRunOrBreathSaysNoUselessLoadButAVestIsAlwaysSaid() {
+        val easy = Prescriptions.of(run.steps[1], exercises["run"])
+        assertEquals("la valeur exacte reste disponible", "Poids du corps", easy.loadFr)
+        assertNull(easy.loadLineFr)
+        assertEquals("20 min · 5:45 à 6:05 /km", easy.lineFr)
+        val vest = Prescriptions.of(run.steps[1].copy(load = Load(LoadKind.BODYWEIGHT_PLUS, 5.0)), exercises["run"])
+        assertEquals("Poids du corps + 5 kg", vest.loadLineFr)
+        assertEquals("traction : le poids du corps est la charge", "Poids du corps", Prescriptions.of(upper.steps[4], exercises["pullup"]).loadLineFr)
+        assertEquals("exercice inconnu : la charge reste dite", "Poids du corps", Prescriptions.of(run.steps[1], null).loadLineFr)
+        listOf("run", "walk", "cardio", "mobility", "recovery").forEach { assertNull(it, Prescriptions.loadLineFr(Load(LoadKind.BODYWEIGHT), it)) }
+        listOf("strength", "core", "carry", "hold", null).forEach { assertEquals("$it", "Poids du corps", Prescriptions.loadLineFr(Load(LoadKind.BODYWEIGHT), it)) }
+        val score = SessionScores.of(PlanPreviews.of(run, exercises).blocks)!!
+        assertTrue(score.steps.all { it.loadFr == null })
+        assertFalse(score.beats.map(score::moment).any { "poids du corps" in it.textFr.lowercase() })
     }
 
     @Test fun thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate() {
@@ -175,7 +192,7 @@ class TrainingEngineTest {
         d.act(stop.kind)
         assertEquals(Focus.Closed(complete = false), d.scene().focus)
         val report = TrainingReports.of(d.session, exercises, DurationView.Elapsed(26 * 60_000L), zone)
-        assertEquals("Séance arrêtée : seul le réalisé est compté", report.outcomeFr)
+        assertEquals("Séance partiellement réalisée : vos 4 séries faites comptent, la séance ne compte pas comme réalisée", report.outcomeFr)
         assertEquals("26 min du début à la fin, pauses comprises", report.durationFr)
         val bench = report.lines.first { it.stepId == "m1" }
         assertEquals(LineStatus.PARTIAL, bench.status)
@@ -267,20 +284,36 @@ class TrainingEngineTest {
             live.session, listOf(yesterday.session, today.session, live.session), exercises, now, zone))
         assertEquals("Séries 2/14", scene.live?.progressFr)
         assertEquals("en repos", scene.live?.momentFr)
-        val next = scene.hero as TrainingHero.Next
+        // Pendant la séance ouverte, rien d'autre à commencer : ni proposition, ni « Ensuite » (CV-SEANCE-9).
+        assertTrue(scene.hero is TrainingHero.Held)
+        assertTrue(scene.trajectory.isEmpty())
+        val idle = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(listOf(planned(upper, 45), planned(run, 32))),
+            null, listOf(yesterday.session, today.session), exercises, now, zone))
+        val next = idle.hero as TrainingHero.Next
         // La durée est celle de l'aperçu et de la partition (PlanDurations), pas la valeur transmise par la trajectoire.
         assertEquals("≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(upper).toLong())} · modérée · 7 étapes · 14 séries", next.metaFr)
         assertTrue(PlanPreviews.of(upper, exercises).estimatedFr.startsWith(next.metaFr.substringBefore(" ·")))
         assertEquals("Sert : Force", next.goalsFr)
-        assertEquals(listOf(TrajectoryItem(2, "demo-run", "Course facile (démonstration)", "≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(run).toLong())} · modérée")), scene.trajectory)
+        assertEquals(listOf(TrajectoryItem(2, "demo-run", "Course facile (démonstration)", "≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(run).toLong())} · modérée")), idle.trajectory)
         // Ce que le moteur dit du créneau (« Prévisionnelle ») : une piste, jamais un rendez-vous.
         val forecast = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(listOf(planned(upper, 45),
             planned(run, 32).copy(stability = com.programmesport.experience.engines.SlotStability.FORECAST))), null, emptyList(), exercises, now, zone))
         assertEquals("≈ ${com.programmesport.HumanDuration.minutes(PlanDurations.minutes(run).toLong())} · modérée · piste, pas un rendez-vous", forecast.trajectory.single().metaFr)
         assertEquals(listOf("Aujourd'hui", "Hier"), scene.recent.map { it.dayFr })
-        assertEquals(listOf("Arrêtée", "Terminée"), scene.recent.map { it.outcomeFr })
-        assertEquals("3 séries sur 3", scene.recent[1].setsFr)
-        assertEquals("2 séances guidées cette semaine", scene.weekFr)
+        // Fidélité du journal : arrêtée après une série = partiellement réalisée (ses séries dites), jamais comptée réalisée.
+        assertEquals(listOf("Partiellement réalisée", "Réalisée"), scene.recent.map { it.outcomeFr })
+        assertEquals("1 série faite sur 14", scene.recent[0].setsFr)
+        assertEquals("3 séries faites sur 3", scene.recent[1].setsFr)
+        assertEquals(listOf(false, true), scene.recent.map { it.complete })
+        assertEquals("1 séance guidée réalisée cette semaine · 1 partielle", scene.weekFr)
+        // Arrêtée sans série : abandonnée, visible dans les dernières séances, jamais comptée.
+        val gaveUp = Driver(upper).also { d -> d.session = d.session.copy(id = "g") }
+        gaveUp.act(ActionKind.ABORT)
+        val abandoned = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(emptyList()), null,
+            listOf(gaveUp.session), exercises, now, zone))
+        assertEquals("Abandonnée", abandoned.recent.single().outcomeFr)
+        assertEquals("aucune série faite sur 14", abandoned.recent.single().setsFr)
+        assertEquals("Aucune séance guidée réalisée cette semaine", abandoned.weekFr)
         // Sans séance proposable : on dit quoi faire, jamais une séance « en retard ».
         val empty = TrainingHome.scene(TrainingHomeInputs(com.programmesport.experience.today.Trajectory.Ready(emptyList()), null, emptyList(), exercises, now, zone))
         assertEquals("Choisir mes objectifs", (empty.hero as TrainingHero.Empty).actionFr)

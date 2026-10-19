@@ -1,0 +1,32 @@
+{
+ "exercises": [
+  {
+   "id": "kipping_pullup",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Étape 1 (arc) : corps concave côté dos, poitrine devant la barre, pieds au-dessus de l'ombre (environ 22 px). Juste. Étape 2 (creux) : la silhouette dessine une parenthèse concave côté ventre, mains en haut à droite, épaules environ 22 px derrière la barre, pieds devant. C'est bien un creux, même modeste, et le fantôme de l'arc le fait ressortir. Étape 3 au zoom ×10 : bas du menton à y≈65 contre y≈70 pour le haut de la barre, soit environ 5 px de marge. La barre est à environ 5 px devant le cou et la main ne touche pas le menton (4 px). Le coude est bas, avant-bras vertical. Rien ne traverse. Défauts mineurs : (a) étape 4, le coude est environ 18 px devant la barre côté mur (x≈310 contre 292) et le bras proche passe juste sous le menton. Le coude pointe plus vers l'avant que sur le côté, ce qui surprend pour une prise en pronation, mais n'enseigne pas de faute. Sans fantôme de la position haute, l'image pourrait se lire comme une montée ; c'est un doute de l'illustrateur lui-même, et l'ordre de la séquence le lève. (b) Au creux, les pieds passent à environ 28 px (environ 15 cm) du plan de la platine murale, sans contact ; un balancement sur barre murale reste serré. (c) La vignette (l'arc) montre le balancement plutôt que la traction. Elle reste défendable : elle distingue ces tractions des tractions strictes. Les contrôles disent bien leur consigne."
+  },
+  {
+   "id": "kipping_toes_bar",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Étape 3 au zoom ×8 : la pointe du pied proche touche le dessus de la barre (y≈18-24), juste à droite de la main. Jambes tendues et serrées, coudes tendus, tête dans l'axe du tronc, bas du dos arrondi : la position au contact est juste et lisible. Étape 2 : bras nettement inclinés (épaules environ 40 px derrière la barre), hanches fléchies, pieds à environ 29 px du plan du mur, sans contact. Défauts mineurs confirmés : (a) l'étape 4 est identique à l'étape 1, sans fantôme visible. Elle montre l'arc d'arrivée, pas la descente des jambes. C'est une redite, pas une faute. (b) Les deux contrôles de l'étape 1 citent « Passer par une petite forme en arc. », une phrase des tractions kipping : erreur de citation, pas d'image fausse. (c) Le pied est dessiné par-dessus la potence, une petite incohérence de profondeur. (d) Le bassin monte à peine : hanches à y≈235 contre y≈240 dans l'arc. « Monter le bassin » se voit peu, sans contre-sens. La vignette distingue l'exercice."
+  },
+  {
+   "id": "bar_muscleup",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Étape 2 au zoom ×10 : le bord gauche de la barre (x≈313) touche le bord avant du pectoral, au bas de la poitrine, sans traverser. Coudes en arrière. Étape 3 au zoom ×10, profils de pixels en colonne : la barre est sous le ventre avec environ 2 px de jeu. Le pli de hanche est environ 17 px derrière la barre et la cuisse environ 20 px dessous (x=317 : corps jusqu'à y≈162, cuisse dès y≈177). La barre est donc bien sous le haut du ventre, pas coincée dans le pli de l'aine. D'après le modèle, la prise se trouve à environ 46 % de la hauteur du tronc. Épaules au-dessus et devant les mains ; la tête passe à environ 20 px (environ 15 cm) du plan du mur, sans contact. Défaut mineur confirmé et mesuré à l'étape 4 : le cercle de la barre (centre x=316, rayon environ 4 px) est entièrement dans la silhouette hanche-cuisse, dont le bord avant est à x≈322-323 entre y=152 et 160. La barre s'enfonce d'environ 7 px (environ 5 cm), et la potence part du bord de la cuisse. Le placement enseigné reste juste : barre contre le haut des cuisses, bras tendus. L'enfoncement se remarque à peine à 640 px et ne se voit plus sur mobile, donc il n'est pas bloquant. Genoux fléchis d'environ 70° à l'étape 2, au lieu de « un peu », sans contre-sens. Les contrôles disent leur consigne."
+  },
+  {
+   "id": "ring_muscleup",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. L'anneau est dessiné à l'échelle (rayon environ 13 px, soit environ 20 cm de diamètre). Il est vu en cercle, ce qui est cohérent avec une prise neutre ou fausse dans le plan sagittal. Étape 2 au zoom ×10 : la main forme une petite boule sur l'arc intérieur bas de l'anneau, au bas des pectoraux (modèle : environ 65 % de la hauteur du tronc). Le cercle couvre le haut de la poitrine parce que l'anneau monte d'environ 20 cm au-dessus de la main : la géométrie est juste. Étape 3 : main en bas à gauche de l'anneau, contre les côtes, buste basculé d'environ 45°, épaules au-dessus et devant les anneaux, centre de masse à l'aplomb. Étape 4 : bras tendus, anneau contre la hanche. Le trait de l'avant-bras s'arrête environ 2 px au-dessus de l'arc intérieur bas, et la main se confond avec la cuisse. La sangle proche, translucide, passe sur la tête ; cette projection est correcte car l'épaule est à l'aplomb des anneaux. Défauts de lisibilité mineurs uniquement : main petite aux étapes 2 à 4, sangle sur la tête à l'étape 4. Les contrôles ne mesurent pas « anneaux près des côtes », mais l'image le montre. La vignette (transition) distingue l'exercice."
+  }
+ ]
+}

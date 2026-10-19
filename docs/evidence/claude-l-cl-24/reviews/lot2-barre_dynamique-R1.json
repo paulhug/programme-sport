@@ -1,0 +1,149 @@
+{
+ "family": "barre_dynamique",
+ "exercises": [
+  {
+   "id": "kipping_pullup",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Arc juste : bras allongés, poitrine et hanches devant la barre côté mur, hanches en extension, jambes serrées derrière, genoux à peine fléchis. Pieds au-dessus de l'ombre : vraie suspension. La tête passe entre les bras. Une seule main est visible (convention du geste symétrique)."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Creux lisible : épaules derrière la barre, bras tendus inclinés vers la barre, hanches fléchies d'environ 20°, jambes devant, tête rentrée entre les bras. Le fantôme de l'arc montre le passage. Le creux est modeste (tronc presque vertical) mais pas faux. Les pieds restent à environ 28 px de la platine murale, sans contact."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Menton juste au-dessus de la barre (environ 12 px), tête droite sans menton projeté, barre devant la gorge sans traverser la tête (zoom ×4). Avant-bras vertical, coude bas devant la poitrine (coudes écartés vus de profil). Proportions des jambes cohérentes avec les autres étapes. Les défauts 0.47 (barre dans la tête, bras en triangle derrière le dos, tibias allongés) sont corrigés."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Bras qui se rallongent (coude environ 125°), corps repoussé derrière la barre en léger creux : la phase est lisible. Le coude apparaît un peu devant la barre côté mur ; c'est plausible avec des coudes écartés, mais ça surprend légèrement."
+     ]
+    }
+   ],
+   "checks": "Oui. Arc : épaule devant la barre et hanche -35 à -10. Creux : épaule derrière la barre et hanche 10 à 40. Menton au-dessus de la barre (0 à 40) pour « menton au niveau de la barre ». Chaque contrôle mesure bien la consigne qu'il cite.",
+   "summary": "Séquence arc → creux → menton au-dessus de la barre → repousser fidèle et sûre ; les défauts de 0.47 sont corrigés. Seul défaut : la vignette (l'arc) montre un balancement, pas une traction. C'est la même pose que l'étape 1 des pieds à la barre, et elle ne distingue pas la traction. Rien de faux n'est enseigné."
+  },
+  {
+   "id": "kipping_toes_bar",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Arc juste : bras allongés, poitrine devant la barre, hanches en extension, jambes derrière, pieds décollés du sol. Les tibias tassés et les pieds au sol de 0.47 ont disparu."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Creux : épaules nettement derrière la barre, bras tendus inclinés (angle d'épaule plus fermé que l'arc), hanches fléchies d'environ 30°, jambes devant, tête entre les bras. La poussée de la barre vers le bas n'est lisible qu'à l'inclinaison des bras."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Coudes tendus, bassin enroulé (bas du dos en U), jambes tendues et serrées, la pointe des pieds touche la barre près de la main (zoom ×6), tête dans l'axe. Proportions cohérentes avec les autres étapes : l'allongement des jambes de 0.47 a disparu. Détail de profondeur : le pied cache le bras de la potence sur environ 20 px."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Image pixel-identique à l'étape 1 (écart maximal de 6/255). L'arc est juste, mais la redescente des jambes ne se voit pas : pas de fantôme de la position haute, et le fantôme du départ se confond avec la figure. L'image redit l'étape 1."
+     ]
+    }
+   ],
+   "checks": "Partiellement. Les deux contrôles de l'étape 1 citent « Passer par une petite forme en arc. », une phrase des tractions kipping absente de cette fiche (l'étape dit « Petit balancement contrôlé depuis l'arc. »). La mesure correspond à l'arc, mais la citation est fausse. Les autres contrôles disent bien leur consigne : creux et épaules derrière la barre ; coudes tendus et nuque -5 à 20 pour « sans plier les coudes ni projeter la tête » ; cheville proche de la barre et sous elle pour « amener les pieds vers la barre ».",
+   "summary": "Cycle juste : coudes tendus, tête neutre, bassin enroulé lisible ; les défauts de 0.47 sont corrigés. Trois défauts mineurs : l'étape 4 copie l'étape 1 et ne montre pas la descente des jambes ; deux contrôles citent une consigne d'un autre exercice ; le pied cache la potence à l'étape 3. La vignette (pieds à la barre) distingue l'exercice."
+  },
+  {
+   "id": "bar_muscleup",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Suspension bras allongés, corps droit et immobile, tête entre les bras, pieds décollés : vraie suspension. Les bras démesurés et les jambes en grenouille au sol de 0.47 ont disparu."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Barre au contact du bas de la poitrine, devant le corps, sans le traverser (zoom ×4 et pixels). Buste incliné en arrière, coudes tirés derrière le long du corps. Genoux fléchis devant en contrepoids, plus fléchis (environ 70°) que le « un peu » de la note, sans contre-sens."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Épaules au-dessus et en avant des mains, buste penché sur la barre, barre au contact du dessous du ventre et du bas de la poitrine sans traversée. Coudes fléchis en arrière (bas de dip), hanches derrière la barre, jambes devant sous la barre en contrepoids. Le poignet est au-dessus mais en arrière de la barre (avant-bras incliné d'environ 45°), ce qui reste plausible en cours de bascule."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Appui juste : bras allongés, épaules au-dessus des mains, buste légèrement penché, jambes tendues. Défaut matériel : le cercle de la barre (x = 316) est environ 6 px à l'intérieur de la silhouette de la cuisse, dont le bord avant est à x ≈ 322-323 (zoom ×8). La tige semble sortir de la cuisse : la barre s'enfonce d'environ un diamètre dans le haut des cuisses au lieu de s'y appuyer. On lit quand même « barre au haut des cuisses »."
+     ]
+    }
+   ],
+   "checks": "Oui. Poitrine au-dessus de la barre et proche pour « bas de la poitrine ». Épaules au-dessus (au moins 30) et devant (0 à 130) pour « épaules au-dessus des mains ». Coude tendu et hanche au-dessus de la barre pour « repousser jusqu'à l'appui ». Centre de masse à moins de 25 de la prise à chaque image pour « élan involontaire ». Citations fidèles.",
+   "summary": "Le profil remplace utilement la vue de face de 0.47. Ordre, appui et trajectoire sont justes, centre de masse sous la prise, et les défauts de 0.47 sont corrigés. Un défaut mineur : à l'étape 4, la barre s'enfonce de quelques pixels dans le haut des cuisses. La vignette (transition) distingue l'exercice."
+  },
+  {
+   "id": "ring_muscleup",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Suspension aux anneaux bras allongés, main au bas de l'anneau, sangle verticale, pieds décollés. Les défauts de 0.47 ont disparu : tronc écrasé, tibias sous le sol, position assise. La fausse prise n'est pas lisible à cette échelle, c'est acceptable."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Anneau contre le côté de la poitrine, main au bas de l'anneau vers le bas de la poitrine, coude tiré derrière le long du corps, buste incliné en arrière. Le cercle de l'anneau couvre surtout le haut de la poitrine : on pense d'abord à « haut de poitrine », mais la main est bien au bas des pectoraux."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Transition juste : buste basculé en avant d'environ 45° au-dessus des anneaux, anneau contre les côtes, coude rejeté en arrière à hauteur d'épaule (bas de dip), épaules au-dessus et en avant de la main, jambes légèrement devant. La main dans l'anneau est peu lisible."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Appui juste : bras allongés, anneaux contre les hanches, buste presque droit. La sangle proche, translucide, traverse la tête, le cou et le tronc. La projection est correcte mais on croit d'abord à une sangle à travers la tête. La main n'est pas nettement fermée sur le bas de l'anneau : l'avant-bras s'arrête environ 5 px au-dessus de l'arc inférieur."
+     ]
+    }
+   ],
+   "checks": "Oui. Poitrine au-dessus des anneaux, à moins de 70, pour « bas de la poitrine ». Épaules au-dessus (au moins 30) et devant (0 à 130) pour « épaules au-dessus des mains » ; ce contrôle ne mesure pas « anneaux près des côtes », mais l'image le montre. Coude tendu et hanche au-dessus des anneaux pour l'appui. Centre de masse sous les anneaux pour « élan involontaire ».",
+   "summary": "Séquence stricte juste et sûre, centre de masse à l'aplomb des anneaux ; les défauts de 0.47 sont corrigés. Défauts mineurs de lisibilité : la sangle translucide traverse la tête à l'étape 4, la main est peu marquée dans l'anneau aux étapes 3 et 4, et l'anneau couvre le haut de la poitrine à l'étape 2. La vignette (transition) distingue l'exercice."
+  }
+ ]
+}

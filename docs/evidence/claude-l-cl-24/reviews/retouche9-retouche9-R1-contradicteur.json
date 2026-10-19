@@ -1,0 +1,25 @@
+{
+ "exercises": [
+  {
+   "id": "db_bench",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'arrive pas à réfuter le verdict. Mesures faites colonne par colonne sous l'arête du plateau (y=301), identiques aux étapes 0 et 1. La tête touche (x 90 à 115, 0 px), les omoplates aussi (x 185 à 220, 0 px), et les fesses (x 340 à 360, 0 px). Les deux jours restants sont des courbures normales : 14 px sous la nuque (x 135-150) et 13 px au plus sous les lombaires (x 285), en arc régulier. Aucun pixel du corps ne passe dans le plateau, sauf la pointe du coude à l'étape 1 : environ 4 px, ce qui est cohérent avec un coude écarté qui passe devant le banc. À l'étape 1, l'avant-bras est vertical, du coude (y≈303) à la main (y≈205), et l'haltère est 5 px au-dessus de la poitrine. La main est environ 67 px (≈22 cm) vers les hanches depuis l'épaule : c'est le bas de la poitrine, une trajectoire en J plausible. Le coude au ras du dos est même nécessaire pour qu'un avant-bras vertical amène l'haltère à la poitrine. Les poings sont fermés, centrés sur l'haltère vu en bout. Les pieds sont à plat sur la ligne du sol, à la même hauteur partout. Défauts confirmés, qui n'enseignent rien de faux. L'étape 2 est identique à l'étape 0 (fichier identique, aucun fantôme de la position basse). L'haltère et le bras lointains ne se voient pas, donc « un haltère par main » n'apparaît pas. Le poing est dessiné devant la tête extérieure de l'haltère, une convention de lisibilité. Fichiers : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/retouche9/zoom-contra-R1/bench_s0_back.png, bench_s1_back.png, bench_s1_arm.png, bench_s0_leg.png."
+  },
+  {
+   "id": "incline_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'arrive pas à réfuter le verdict. J'ai mesuré l'écart perpendiculairement à l'arête du dossier, incliné à 50,1°, avec le script /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/retouche9/zoom-contra-R1/gap_incl.py. Résultats, identiques aux trois étapes. Tête : contact à y 100-112, 0 px ; l'occiput repose sur l'angle haut arrondi du dossier. Nuque : jour de 15,5 px au plus. Omoplates : contact à y 172-188, 0 px. Lombaires : jour de 9 à 12,8 px au plus (y 224-268, environ 17 cm le long du dossier), en coin régulier : c'est une lordose, pas un dos décollé. Fesses et bassin : contact à y 284-300. Le dossier est d'épaisseur constante (31 à 33 px) partout où il est visible : le tronc ne le traverse pas. Le bras proche passe devant le dossier, ce qui est juste pour un bras qui pend à côté du banc. Entre les étapes 0 et 1, seuls 17 px changent hors de la zone du bras : épaule et buste immobiles. Le bras est vertical aux deux étapes, l'avant-bras environ 37° au-dessus de l'horizontale, le coude environ 52°, et l'haltère reste vu en bout, ce qui va avec la supination. L'haltère de l'étape 1 est un peu translucide sur le buste (gris 112-133, contre 86-99 sur le fond à l'étape 0) : c'est un effet de rendu, il reste lisible. L'étape 2 se lit comme l'étape 0, car le fantôme est masqué : c'est un défaut sans fausse leçon. Fichiers : incl_s0_gapoverlay.png, incl_s0_back.png, incl_s1_arm.png, incl_s0_head.png dans zoom-contra-R1/."
+  },
+  {
+   "id": "triceps_kickback",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'arrive pas à réfuter le verdict. La main chargée est un poing fermé, centré sur le manche (poing à x≈311, centre du manche à x 312), et le manche dépasse des deux côtés aux étapes 0 et 1 comme sur la vignette. À l'étape 1, le manche est perpendiculaire à l'avant-bras, qui descend d'environ 17° : la plaque basse est décalée vers l'arrière, ce qui est cohérent. Le bras ne bouge pas : 0 pixel change sur le bras entre les étapes 0 et 1. Il est en extension d'environ 14° par rapport à la ligne du tronc, le coude au niveau du dos : position classique. Le poing d'appui touche le plateau (y 312, arête 312-313), à l'aplomb de l'épaule, et le pied proche est à plat au sol. Point qu'R1 n'a pas relevé : le genou et le tibia lointains descendent de 6 à 15 px sous l'arête du plateau (au genou, bas à y 327-328 contre 312,5 ; coussin de 24 px). Ils sont dessinés devant la face du coussin et paraissent enfoncés. Mais ce défaut existait déjà avant la retouche (14 à 18 px dans out/), l'appui reste lisible et le placement est juste, donc il ne bloque pas. Ce que la correction aurait pu casser : le buste passe de 12° à 23° au-dessus de l'horizontale, et les fourchettes de contrôle ont été élargies (bras de 72 à 96, buste de 58 à 74). Le buste reste nettement incliné, le bras reste le long du tronc et l'appui sous l'épaule reste vertical : rien de faux. La main d'appui en poing plutôt qu'à plat est un défaut mineur. Fichiers : tk_s0_hand.png, tk_s1_handext.png, tk_s0_knee.png, tk_s0_support.png, tk_s0_foot.png, tk_thumb_hand.png dans zoom-contra-R1/."
+  }
+ ]
+}

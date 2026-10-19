@@ -1,0 +1,32 @@
+{
+ "exercises": [
+  {
+   "id": "box_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Étape 1 : j'ai mesuré au pixel le contact avec le banc (plateau à y≈352). L'arrière des cuisses touche le tiers avant du plateau (x≈256-268, écart de 0 px) ; les fessiers restent de 1 à 5 px au-dessus (≤ 2 cm). Cela se lit comme un toucher doux, ce qui est conforme. La barre est sur les trapèzes dans les deux poses : l'anneau du moyeu touche la base du cou (centre ≈ (331,114) debout et (332,232) en bas, contour du dos à ≈ 342-347). Elle n'est donc pas lue devant la gorge. La barre est à l'aplomb du milieu du pied (talon 300, orteils 360). Les genoux sont au-dessus des orteils et les pieds à plat. Les bras restent fixes par rapport au buste : coude replié à ≈ 36° en 3D, plausible. La jambe verticale visible derrière le tibia proche est celle du fantôme du départ, cohérente avec la tête et le buste fantômes. Mineurs confirmés : main peinte par-dessus le disque proche, jambe lointaine confondue avec la proche, retour identique au départ, rack et sécurités absents."
+  },
+  {
+   "id": "close_bench",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur trouvé. J'ai mesuré le jour entre le corps et le plateau (y=311), identique aux étapes 0 et 1 : tête 2 px ; haut du dos 5-6 px (≈ 1,6 cm, x≈194-234) ; creux lombaire 12-16 px (≈ 4-5 cm, x≈258-306) ; fessiers au contact. Le jour est donc un peu plus étendu que ce que R2 décrit : tout le buste flotte d'environ 1,5 cm entre tête et fessiers. Comme il est fixe d'une étape à l'autre, l'image ne montre pas de décollement ni d'élan du dos : mineur. En bas, la barre a avancé de 63 px (≈ 20 cm) vers les hanches et touche le contour du bas du sternum. L'avant-bras est à ≈ 9° de la verticale, coude un peu vers les pieds. Le coude est à ≈ 9 px (3 cm) au-dessus du plateau, à côté du buste. Le disque ne touche pas le visage. Le profil transmet bien les « coudes vers les hanches » : le bras projeté part vers le bassin, ce qu'une prise écartée ne donnerait pas. Mineur structurel : la largeur de prise de l'étape 0 est invisible de profil. Elle n'est pas contredite, et la loupe de prise du projet couvre ce cas. Le contrôle intitulé « Prise serrée » mesure le point de contact, pas la largeur. Main peinte devant le disque, bras et jambe lointains cachés."
+  },
+  {
+   "id": "good_morning",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Dans les deux poses, l'anneau du moyeu touche la tache jaune du trapèze à la base du cou (centre ≈ (308,115) debout, (325,156) en bas) : la barre est bien sur le haut du dos. En bas, le bras est presque horizontal vers l'arrière, ce qui correspond exactement au bras debout pivoté avec le buste : aucun tirage des bras. Le tibia penche de ≈ 6,5° vers l'arrière (genou un peu derrière la cheville, flexion de 18°) : c'est plausible en charnière, pas un genou bloqué en hyperextension. Bassin nettement derrière les talons, centre de masse au-dessus du pied. Le disque de 45 cm ne contredit pas la « barre légère » : les disques légers en caoutchouc ont aussi 45 cm de diamètre. Mineurs : le contrôle de nuque est rattaché à « ne pas creuser le dos en haut », qui désigne la cambrure en fin de redressement (défaut du contrôle, pas de l'image). Rack absent, main peinte devant le disque, jambe lointaine invisible, retour identique au départ."
+  },
+  {
+   "id": "incline_bar_bench",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur trouvé. J'ai mesuré l'écart perpendiculairement au dossier (surface de (143,199) à (301,331), 40°), identique aux étapes 0 et 1 : tête 0 ; nuque 3-5,7 cm (normal) ; haut du dos 3-5 px (≈ 1-2 cm) ; zone lombaire 8-14 px (≈ 3-5,3 cm) ; bassin ≈ 1 cm. À 640 px et à 2x, on lit un dos posé avec une courbure lombaire, pas un dos décollé. Comme l'écart ne change pas entre départ et bas, l'image n'enseigne pas de décollement pendant la descente. Le bassin est au fond de l'assise et les pieds à plat sous les genoux (tibia vertical). La barre est au-dessus du haut de la poitrine au départ, puis descend presque verticalement (≈ 15 px vers les pieds) jusqu'au contact du haut du pectoral. L'avant-bras est vertical. Le coude est à ≈ 7-8 cm au-dessus du plan du dossier, juste au-dessus du contour du dos : il ne passe pas derrière. Le coude très fermé (≈ 40° en 3D) est cohérent : avec une main à ≈ 20-23 cm de l'épaule, la loi des cosinus donne 39-45°. Le disque effleure le menton sans couvrir le visage. Mineurs : rack et sécurités absents, main peinte devant le disque, contrôle de contact toléré de 2 à 6 cm. Le contrôle « coude ne passe pas derrière le dos » mesure l'angle bras/buste, pas la position du coude par rapport au dossier."
+  }
+ ]
+}

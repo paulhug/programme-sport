@@ -1,0 +1,122 @@
+{
+  "id": "sit_stand",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "bench",
+      "across": true,
+      "anchor": "center",
+      "offset": -50
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 8,
+      "neck": 0,
+      "near": {
+        "hip": 91,
+        "knee": 96,
+        "ankle": 0,
+        "shoulder": 85,
+        "elbow": 10
+      },
+      "contacts": [
+        "seat@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 4,
+      "neck": 0,
+      "near": {
+        "hip": 3,
+        "knee": 4,
+        "ankle": 0,
+        "shoulder": 70,
+        "elbow": 10
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 54,
+      "neck": -12,
+      "near": {
+        "hip": 116.5,
+        "knee": 85,
+        "ankle": 0,
+        "shoulder": 121.5,
+        "elbow": 10
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2
+  ],
+  "checks": [
+    {
+      "cueFr": "Pieds à plat sous ou légèrement derrière les genoux.",
+      "kind": "vertical",
+      "subject": "near_shank",
+      "frames": [
+        0
+      ],
+      "max": 15
+    },
+    {
+      "cueFr": "Redressez-vous sans prendre d'élan ni tendre violemment les genoux : debout, genoux presque tendus.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        1
+      ],
+      "max": 12
+    },
+    {
+      "cueFr": "Redressez-vous : buste droit en haut.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "min": -2,
+      "max": 10
+    },
+    {
+      "cueFr": "Reculez les hanches pour vous rasseoir doucement : buste penché depuis les hanches.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        2
+      ],
+      "min": 30
+    },
+    {
+      "cueFr": "Les deux pieds restent chargés.",
+      "kind": "over",
+      "subject": "com",
+      "reference": "near_midfoot",
+      "frames": [
+        1,
+        2
+      ],
+      "max": 45
+    }
+  ],
+  "noteFr": "Départ assis au bord du banc vu en travers, pieds à plat sous les genoux ; Geste : debout, redressé, pieds aux mêmes places, avec en fantôme le premier temps (buste incliné depuis les hanches, assise juste quittée) ; Retour par le chemin inverse : hanches qui reculent, buste penché depuis les hanches, juste au-dessus de l'assise, fantôme debout d'où l'on revient.",
+  "ghosts": [
+    null,
+    2,
+    1
+  ],
+  "ghost": "flat"
+}

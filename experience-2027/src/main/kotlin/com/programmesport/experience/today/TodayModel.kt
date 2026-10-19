@@ -4,6 +4,7 @@ import com.programmesport.Block
 import com.programmesport.Plan
 import com.programmesport.anatomy.Highlight
 import com.programmesport.editorial.EditorialEntry
+import com.programmesport.experience.journal.ActivityOutcome
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -40,6 +41,10 @@ data class DayActivity(
     val needsReview: Boolean = false,
     /** Clé de sport du journal (`run`, `strength`…) : famille et couleur dans la semaine. */
     val sportKey: String = "",
+    /** État au sens du journal : réalisée, ou partiellement réalisée (ses séries sont des faits) ; jamais une intention. */
+    val outcome: ActivityOutcome = ActivityOutcome.COMPLETED,
+    /** Corrigée après enregistrement : dit, sans changer l'état. */
+    val corrected: Boolean = false,
 )
 
 /** Familles de sport de la semaine : une couleur chacune, jamais un score. */
@@ -60,11 +65,44 @@ enum class SportFamily(val labelFr: String) {
 /** Objectif actif, tel que le journal le connaît (la progression chiffrée reste dans Progrès). */
 data class TodayGoal(val id: String, val nameFr: String, val deadline: LocalDate? = null)
 
-/** Séance ouverte en ce moment (barre de reprise) : le héros la reprend au lieu d'en proposer une autre. */
-data class LiveNote(val nameFr: String, val nowFr: String)
+/**
+ * Séance ouverte en ce moment : le héros la dit et la reprend, et rien d'autre ne propose d'en commencer une
+ * (CV-SEANCE-9). Les mots sont ceux de la barre de reprise ([of]) : un même moment se dit d'une seule façon.
+ */
+data class LiveNote(
+    val nameFr: String,
+    /** « Développé couché · série 2 sur 4 », « Repos après Tirage haltère », « En pause ». */
+    val nowFr: String,
+    /** « 2 séries sur 14 » : le seul avancement que la séance prouve. */
+    val progressFr: String? = null,
+    /** 0–1, séries enregistrées / prévues. */
+    val progress: Float? = null,
+    /** « commencée à 18:42 », « commencée hier à 18:42 » : l'heure civile du départ, jamais une durée. */
+    val startedFr: String? = null,
+    /** Restée ouverte (autre jour, ou plusieurs heures sans geste). */
+    val leftOpen: Boolean = false,
+) {
+    companion object {
+        /**
+         * Depuis la barre de reprise (`LivePresence.badge`) : `titleFr` → [nameFr], `nowFr` → [nowFr],
+         * `progressFr` → [progressFr], `progress` → [progress], `startedFr` → [startedFr],
+         * `idle == LEFT_OPEN` → [leftOpen].
+         */
+        fun of(badge: com.programmesport.experience.training.LiveBadge) = LiveNote(badge.titleFr, badge.nowFr, badge.progressFr,
+            badge.progress, badge.startedFr, badge.idle == com.programmesport.experience.training.LiveIdle.LEFT_OPEN)
+    }
+}
 
 /** Repères pédagogiques d'un exercice (guide complet ou fiche essentielle), pour le geste du jour. */
-data class GestureFacts(val keyPointsFr: List<String>, val errors: List<Pair<String, String?>>, val tierFr: String)
+/**
+ * Ce que la fiche d'un exercice montre, d'après le registre de revue lu tel quel par l'hôte, dans l'ordre de préférence
+ * du geste du jour (CV-GUIDES-8) : guide, démonstration rédigée, ancienne planche, puis rien.
+ */
+enum class GestureFigure { GUIDE, AUTHORED, LEGACY, NONE }
+
+/** [figure] : ce que montre la fiche ; NONE par défaut (rien d'illustré n'est supposé). */
+data class GestureFacts(val keyPointsFr: List<String>, val errors: List<Pair<String, String?>>, val tierFr: String,
+                        val figure: GestureFigure = GestureFigure.NONE)
 
 fun interface GestureSource { fun facts(exerciseId: String): GestureFacts? }
 
@@ -102,6 +140,7 @@ data class TodayInputs(
     val pastDays: Int = 2,
     /** Objectifs actifs (le cap) ; [activeGoalsFr] reste lu quand cette liste est vide. */
     val goals: List<TodayGoal> = emptyList(),
+    /** Séance ouverte : elle devient l'objet principal, et les réglages du jour s'effacent jusqu'à sa fin. */
     val live: LiveNote? = null,
 )
 
@@ -121,10 +160,16 @@ data class TodayScene(
     val gesture: GestureFocus?,
     /** Le cap : objectifs suivis et leur échéance ; null si la section est masquée. */
     val cap: Cap?,
-    /** Actions rapides du jour (sous l'objet principal et au toucher long). */
+    /** Réglages d'aujourd'hui (bouton visible sous l'objet principal, et toucher long) ; vides pendant une séance ouverte. */
     val actions: List<QuickAction>,
     val contentDescriptionFr: String,
-)
+) {
+    /** Le bouton « Changer ma séance » / « Choisir une séance » ; null pendant une séance ouverte ou un calcul. */
+    val change: SessionEntry? get() = (pages.getOrNull(todayPage) as? DayPage.Today)?.hero?.let(DayActions::entryFor)
+
+    /** Le contenu de la feuille « Réglages d'aujourd'hui » ; vide pendant une séance ouverte (pas de bouton, pas d'appui long). */
+    val settings: List<QuickAction> get() = actions.filter { it.id != QuickAction.Id.PERSONALIZE }
+}
 
 data class Header(val dateFr: String, val weekFr: String, val weekTitle: Line?)
 
@@ -190,8 +235,21 @@ sealed interface Hero {
         val reasonsFr: List<String>,
         val engineMessageFr: String?,
         val withoutEquipment: Boolean,
-        /** Une séance est ouverte : l'action principale la reprend. */
-        val live: LiveNote? = null,
+    ) : Hero
+
+    /**
+     * Une séance est ouverte : le héros la dit (« Séance en cours · Haut du corps · Développé couché · série 2 sur 4 »)
+     * et sa seule action la reprend. Il ne propose ni une autre séance, ni un test, ni de changer de séance (CV-SEANCE-9).
+     */
+    data class Live(
+        /** « Séance en cours », ou « Séance restée ouverte ». */
+        val overlineFr: String,
+        val nameFr: String,
+        val nowFr: String,
+        /** « 2 séries sur 14 · commencée à 18:42 » ; null si rien n'est connu. */
+        val detailFr: String?,
+        val progress: Float?,
+        val resumeFr: String = DayActions.RESUME_FR,
     ) : Hero
 
     /** Repos choisi : la proposition reste à portée, rien n'est perdu. */
@@ -307,6 +365,8 @@ data class GestureFocus(
     val tierFr: String,
     /** « Au programme de votre prochaine séance : 3 séries × 8 répétitions » */
     val whyFr: String,
+    /** La fiche a un dessin admis : la carte le montre ; sinon, la carte n'a pas de cadre de croquis (CV-GUIDES-8). */
+    val illustrated: Boolean = false,
 )
 
 data class Cap(val goals: List<GoalLine>, val inviteFr: String?, val moreFr: String?)

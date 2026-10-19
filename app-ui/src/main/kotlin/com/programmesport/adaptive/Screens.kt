@@ -168,7 +168,7 @@ fun HistoryScreen(
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(SportIcons.Today, null, tint = MaterialTheme.colorScheme.primary)
                         Text(sports[a.sport] ?: a.sport, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                        Text(when (a.state) { ActivityState.COMPLETED -> "Réalisée"; ActivityState.PLANNED -> "Prévue"; else -> "Annulée" }, style = MaterialTheme.typography.labelMedium)
+                        Text(com.programmesport.experience.journal.ActivityOutcome.of(a.state.name)?.titleFr ?: a.state.name, style = MaterialTheme.typography.labelMedium)
                     }
                     Text(activityDateLabel(a), Modifier.testTag("activity-history-time-${a.id}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()) Text(

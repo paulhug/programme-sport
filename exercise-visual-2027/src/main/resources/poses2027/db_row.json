@@ -1,0 +1,183 @@
+{
+ "id": "db_row",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "near_hand",
+   "grip": "neutral"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "bench",
+   "across": true,
+   "anchor": "beyond"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 78,
+   "neck": -14,
+   "near": {
+    "hip": 102,
+    "knee": 28,
+    "ankle": 0,
+    "shoulder": 78,
+    "elbow": 3,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 102,
+    "knee": 28,
+    "ankle": 0,
+    "shoulder": 106,
+    "elbow": 4,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot",
+    "far_hand@bench"
+   ]
+  },
+  {
+   "trunk": 78,
+   "neck": -14,
+   "near": {
+    "hip": 102,
+    "knee": 28,
+    "ankle": 0,
+    "shoulder": -13,
+    "elbow": 88,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 102,
+    "knee": 28,
+    "ankle": 0,
+    "shoulder": 106,
+    "elbow": 4,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot",
+    "far_hand@bench"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Buste incliné depuis les hanches, dos et bassin stables : même inclinaison en bas et en tirant.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 65,
+   "max": 88
+  },
+  {
+   "cueFr": "Laissez le bras chargé s'allonger vers le sol : bras allongé.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 6
+  },
+  {
+   "cueFr": "Laissez le bras chargé s'allonger vers le sol : il pend à la verticale sous l'épaule.",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "frames": [
+    0
+   ],
+   "max": 6
+  },
+  {
+   "cueFr": "Coude vers la hanche : le coude recule loin derrière l'épaule, vers la hanche.",
+   "kind": "over",
+   "subject": "near_elbow",
+   "reference": "shoulder",
+   "signed": true,
+   "frames": [
+    1
+   ],
+   "max": -120
+  },
+  {
+   "cueFr": "Coude vers la hanche, sans le dépasser : le coude reste devant la hanche.",
+   "kind": "over",
+   "subject": "near_elbow",
+   "reference": "hip",
+   "signed": true,
+   "frames": [
+    1
+   ],
+   "min": 30
+  },
+  {
+   "cueFr": "Amener l'haltère près des côtes : il arrive au contact du flanc.",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "tronc",
+   "frames": [
+    1
+   ],
+   "min": -15,
+   "max": 15
+  },
+  {
+   "cueFr": "Amener l'haltère près des côtes : avant-bras vertical sous le coude.",
+   "kind": "vertical",
+   "subject": "near_forearm",
+   "frames": [
+    1
+   ],
+   "max": 10
+  },
+  {
+   "cueFr": "La main libre stabilise sans lancer le tronc : bras d'appui tendu, posé sur le banc devant les épaules.",
+   "kind": "angle",
+   "subject": "far.elbow",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 8
+  },
+  {
+   "cueFr": "Une main en appui au banc : le poids se répartit entre les pieds et la main (centre de masse entre le milieu du pied et la main).",
+   "kind": "over",
+   "subject": "com",
+   "reference": "midfoot",
+   "signed": true,
+   "frames": [
+    0,
+    1
+   ],
+   "min": -15
+  },
+  {
+   "cueFr": "Une main en appui au banc : le poids se répartit entre les pieds et la main (centre de masse en arrière de l'appui de la main).",
+   "kind": "over",
+   "subject": "com",
+   "reference": "far_hand",
+   "signed": true,
+   "frames": [
+    0,
+    1
+   ],
+   "max": -60
+  }
+ ]
+}

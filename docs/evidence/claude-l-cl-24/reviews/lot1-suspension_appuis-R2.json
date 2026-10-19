@@ -1,0 +1,103 @@
+{
+ "family": "suspension_appuis",
+ "exercises": [
+  {
+   "id": "dips",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le texte est bien montré : appui sur les barres vues de côté (barre lointaine plus claire et décalée), bras tendus à la verticale sous l'épaule, main fermée sur le dessus de la barre, épaules non haussées, genoux fléchis, pieds en l'air à environ 30 cm du sol. Proportions et articulations justes.",
+      "Profondeur incohérente : le pied (x≈284-296, y≈336-384) recouvre entièrement le montant arrière de la barre PROCHE, alors que cette barre passe devant la cuisse en semi-transparence. À 640 px, le pied semble posé contre ce montant.",
+      "Les membres lointains sont entièrement masqués par les membres proches. C'est acceptable pour un geste symétrique."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le geste est juste et lisible de profil. Les mains restent au même point de la barre. L'avant-bras est presque vertical. Le bras est environ 27° sous l'horizontale, avec le coude derrière le dos. L'angle intérieur du coude est d'environ 108°, l'épaule reste au-dessus du coude. Le buste est incliné d'environ 40°, la tête dans l'axe. Les jambes font contrepoids et l'équilibre au-dessus des mains est plausible.",
+      "Fantôme des jambes trop dense : la cuisse fantôme vaut ≈ (217,208,200) contre ≈ (209,197,188) pour la cuisse actuelle, sur un fond à 244. Le haut du fantôme est, lui, très pâle. On lit presque deux paires de jambes, une impression de jambes en ciseaux.",
+      "Le genou et le tibia proches (x≈288-296, y≈295-320) passent devant le montant de la barre proche."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0 (retour), avec le même défaut : le pied masque le montant de la barre proche."
+     ]
+    }
+   ],
+   "checks": "Les contrôles disent globalement leur consigne, par approximation. Coude ≤ 5° et coude entre 60 et 90° sont justes. « Épaule au-dessus du coude » traduit bien l'arrêt avant la perte de contrôle. Le centre de masse à l'aplomb des mains et la hanche figée à 12° sont des approximations statiques raisonnables de « pas d'élan du dos ». « Épaules contrôlées » n'est vérifié que par la verticalité du bras : rien ne mesure l'abaissement des épaules.",
+   "summary": "Le profil corrige les défauts de la vue de face : barres d'avant en arrière, coudes qui reculent, buste incliné, jambes hors des montants. Le corps est juste, les appuis réels. Deux défauts mineurs : à l'étape 1, le fantôme des jambes trop dense donne une impression de ciseaux ; aux étapes 0 à 2, le pied puis le genou passent devant le montant de la barre proche."
+  },
+  {
+   "id": "ring_dip",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le texte est bien montré : appui bras tendus à la verticale, anneau contre la hanche, main fermée sur l'arc inférieur, sangle verticale fixée en haut de l'anneau, anneau dans le plan sagittal et à l'échelle (≈ 17 cm). Jambes fléchies, pieds au-dessus du sol.",
+      "Lisibilité : la sangle proche, sombre, passe devant la tête (oreille et face), le bras et le tronc. La projection est exacte de profil, mais à 640 px comme sur la vignette, on lit une tige qui traverse la tête."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le geste est juste. L'anneau ne bouge pas et la sangle reste verticale, donc rien ne se balance. L'avant-bras descend presque à la verticale jusqu'à l'anneau, le coude recule derrière le dos, l'épaule reste au-dessus du coude, le buste est incliné d'environ 40° et l'équilibre au-dessus des anneaux est plausible.",
+      "L'anneau finit contre le bassin et la taille plutôt que « près des côtes ». C'est géométriquement cohérent avec un avant-bras vertical, un buste incliné à 40° et une flexion partielle.",
+      "Vue : l'écartement latéral des anneaux, vrai sens de « près du corps », ne peut pas se voir de profil.",
+      "Même fantôme des jambes trop dense qu'en dips : impression de jambes en ciseaux."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0, avec la même sangle qui passe devant la tête."
+     ]
+    }
+   ],
+   "checks": "Ce sont les mêmes contrôles qu'en dips, avec les mêmes approximations. Le contrôle « anneau contre le bassin et la taille » mesure l'écart dans le plan du profil : il ne vérifie pas l'écartement latéral des anneaux, qui est le sens réel de la consigne. Il cite aussi « bassin et taille » alors que l'exécution dit « côtes ».",
+   "summary": "Les coudes en chandelier de la vue de face sont corrigés : les coudes reculent, l'anneau reste contre le corps, la sangle est verticale et immobile. Les défauts sont mineurs : la sangle traverse visuellement la tête aux étapes 0 et 2, et le fantôme des jambes est trop dense à l'étape 1. Rien de faux n'est enseigné."
+  },
+  {
+   "id": "ring_row",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le texte est bien montré : corps d'un bloc des talons à la tête (≈ 24°), hanche et genou tendus, talons au contact du sol. Les bras sont tendus, alignés à ≈ 5° près sur la sangle inclinée vers l'ancrage en T. La main tient l'arc inférieur de l'anneau, la tête est dans l'axe. Rien à redire."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le geste est juste dans l'ensemble. Le corps pivote d'un bloc autour des talons restés en place (≈ 56°). La sangle est verticale et de même longueur qu'au départ (≈ 218 contre 220 px). Plus de genou en hyperextension, plus d'anneau sur la tête.",
+      "Point d'arrivée un peu haut : l'anneau se superpose au devant de l'épaule et au haut de la poitrine (son bord haut est à hauteur du menton). La main est à mi-poitrine, alors que la consigne dit « vers les côtes » et le contrôle « bas de la poitrine ».",
+      "Le coude recule à peine : extension d'épaule de 21° et coude très fermé (≈ 34° intérieur), le coude n'est qu'≈ 10 px derrière le dos, à hauteur de la taille. Le bras est dessiné presque entièrement sur le tronc. Le « coudes en arrière » se lit mal, le bras ressemble un peu à une flexion de biceps.",
+      "Le bras fantôme du départ pointe dans le vide, sans anneau. C'est acceptable."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique à l'étape 0, ce qui est correct pour le retour."
+     ]
+    }
+   ],
+   "checks": "La plupart des contrôles disent leur consigne : hanche entre -3° et 3°, genou entre 0 et 3°, coude ≤ 5° au départ, main à ≥ 150 du menton, talon fixe pour le pivot, extension d'épaule ≤ 40°. Seul « l'anneau contre le bas de la poitrine (vers les côtes) » passe (écart 42 ≤ 60) alors que l'image montre l'anneau en haut de poitrine et la main à mi-poitrine : le libellé promet plus que l'image.",
+   "summary": "Les erreurs graves de la version précédente sont corrigées : plus de genou à l'envers, pivot d'un bloc autour des talons, anneau loin du visage, sangles cohérentes. Défauts mineurs à l'étape 1 : l'anneau arrive en haut ou à mi-poitrine plutôt que vers les côtes, le coude recule à peine, le bras se perd sur le tronc, et le libellé « bas de la poitrine » est trop affirmatif."
+  }
+ ]
+}

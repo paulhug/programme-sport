@@ -1,0 +1,44 @@
+{
+  "id": "hollow_rock",
+  "setting": "mat",
+  "frames": [
+    {
+      "dynamic": true,
+      "trunk": -84,
+      "neck": 34,
+      "near": {
+        "hip": 30,
+        "knee": 0,
+        "ankle": -60,
+        "shoulder": 170,
+        "elbow": 0
+      },
+      "contacts": [
+        "back"
+      ],
+      "flatHands": true
+    },
+    {
+      "dynamic": true,
+      "trunk": -99,
+      "neck": 34,
+      "near": {
+        "hip": 30,
+        "knee": 0,
+        "ankle": -60,
+        "shoulder": 170,
+        "elbow": 0
+      },
+      "contacts": [
+        "back"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : forme en cuillère tenue, appui au tapis sous le bassin (sacrum), omoplates et tête décollées menton rentré, bras tendus au-dessus de la tête près des oreilles, jambes tendues levées pointes tendues ; Geste : tout le corps bascule d'un bloc vers l'arrière, l'appui roule le long du dos jusqu'au haut du dos, bassin décollé et pieds plus hauts, tête et bras toujours décollés, angles inchangés sans coup de jambes ; Retour : roulé inverse jusqu'à la cuillère de départ."
+}

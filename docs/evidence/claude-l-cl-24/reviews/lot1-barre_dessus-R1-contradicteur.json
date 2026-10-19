@@ -1,0 +1,59 @@
+{
+ "exercises": [
+  {
+   "id": "strict_press",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Verdict confirmé. Étape 0 : j'ai rendu l'image sans disques ni fantôme. Le poing et le moyeu touchent le haut de la poitrine et les deltoïdes antérieurs entre 165° et 240° autour de l'axe de la barre (contact continu). La barre est donc bien « devant les épaules ». Le « sans contact net » de R1 est trop sévère. Étape 1 : bras vertical, tête passée sous la barre, genoux à 2°, buste à 2° : juste. Défauts mineurs confirmés : l'étape 2 est identique à l'étape 0 (descente non figurée), et le cadrage de l'étape 1 est plus large (viewBox 1683 contre 1591), ce qui rend le personnage environ 5 % plus petit. Rien de trompeur."
+  },
+  {
+   "id": "push_press",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Verdict confirmé. Le rack des étapes 0, 1 et 3 est le même que celui du développé strict. Rendu sans disques, le poing et le moyeu sont au contact du haut de la poitrine et des deltoïdes : la barre est bien aux épaules, ce qui corrige la réserve de R1. Étape 1 (rendue sans fantôme) : flexion verticale vraie, genoux à 46°, buste à 0°, talons au sol, barre toujours en contact. Étape 2 : verrouillage juste, avec la barre au-dessus du milieu du pied (0,2). Réserves mineures maintenues : l'étape 2 ne montre que la fin du geste, pas l'ordre jambes puis bras ; le cadrage de l'étape 2 est réduit d'environ 5 % ; le seuil « barre sur les épaules » (90 au plus) est lâche, mais ici la valeur de 81 correspond à un contact réel."
+  },
+  {
+   "id": "push_jerk",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étape 0 (« Front rack stable » ; mise en place « Barre sur les épaules ») : la barre ne repose pas sur les épaules, elle est tenue dans les poings devant la gorge. J'ai rendu le SVG sans disques ni fantôme (axe de la barre en 65,1 ; 156,2, manchon de rayon 13 unités, 5,24 unités par cm). L'axe est à environ 5,6 cm du cou à l'horizontale, à 3,8 à 4,6 cm du deltoïde et du bras en dessous, et à 7 cm à la verticale. Le tube (rayon 1,4 cm) est donc à environ 4 à 5,5 cm du corps, sans contact nulle part. Un vide de 1 à 4 px sépare le poing du corps sur l'image de 640 px, en partie masqué par le disque translucide. Le développé poussé de la même famille montre un contact continu, et le front squat aussi (écart de 66,5). Ici, l'écart de 81,8 ne passe que grâce au seuil relâché à 90. Pour un jeté, c'est le placement qui transmet l'impulsion des jambes : l'image enseigne une barre portée par les mains.",
+    "Conséquence à l'étape 1 (« Courte flexion puis extension des jambes ») : comme la barre ne reposait déjà pas sur les épaules, le contrôle « elle quitte les épaules » ne mesure qu'environ 2,3 cm de montée par rapport à l'articulation. Entre les étapes 0 et 1, la différence visible se réduit à des talons levés. Le lancer de la barre par les jambes depuis les épaules n'est pas montré."
+   ],
+   "notes": "Le reste est juste. Étape 1 : extension sur l'avant-pied (cheville à -22°, pointe au sol vérifiée). Étape 2 (rendue sans fantôme) : jambe lointaine cachée derrière la jambe proche, genoux à 46,5°, buste à 2°, bras verrouillés, barre à environ 2 cm derrière le milieu du pied : réception juste. La jambe tendue visible derrière la jambe pliée est celle du fantôme. Étape 3 : juste. Défauts mineurs : la flexion d'appel n'est dessinée nulle part ; le cadrage passe de 1591 à 1637 puis 1683 ; la vignette montre la pose sur les orteils, peu distinctive. Correction simple : reprendre le rack du développé poussé (épaule à 36°, contact) ou une tenue front rack."
+  },
+  {
+   "id": "thruster",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Étape 1 (« Descendre en front squat ») : en bas du squat, la barre est tenue dans les poings devant la gorge, loin des épaules. Rendu sans disques ni fantôme (axe en 55,2 ; 448,4), l'axe est à environ 5,7 cm du cou et du haut du buste à l'horizontale, et à 5,9 à 6,8 cm du deltoïde et du bras en dessous (entre 225° et 255°). Le tube est donc à environ 4,5 à 5,5 cm du corps, sans aucun contact, avec un vide de 4 à 6 px visible sur l'image de 640 px. Les coudes sont en plus bas, à 34° sous l'horizontale. L'image montre un front squat barre portée par les mains et les poignets : c'est exactement l'erreur que la fiche front squat de l'application nomme (« La barre repose sur les épaules, pas seulement sur les poignets »). Le front squat de la même famille, lui, montre la barre posée (écart de 66,5 pour un maximum de 75). Ici, l'écart de 86,4 ne passe que grâce au seuil relâché à 95.",
+    "Étapes 0 et 4 (« Barre sur les épaules. » ; « Revenir au front rack ») : le rack est le même que celui du jeté (axe en 65,1 ; 156,2). La barre est à environ 5,6 cm du cou et à 3,8 à 4,6 cm du deltoïde, sans contact. L'étape 0 ne montre donc pas son propre texte."
+   ],
+   "notes": "Les étapes 2 et 3 sont justes. Étape 2 : jambes presque tendues (8°) et bras en cours de poussée, ce qui montre bien un enchaînement continu. De profil, l'avant-bras penche d'environ 26° vers l'arrière, avec le coude devant la barre : c'est une projection, pas un défaut bloquant. Étape 3 : verrouillage, jambes tendues, barre au-dessus du milieu du pied. Cuisses horizontales, talons au sol et buste à 20° sont corrects. Correction simple : utiliser la tenue front rack du front squat (contact) pour les étapes 0, 1 et 4."
+  },
+  {
+   "id": "overhead_squat",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Verdict confirmé. Étape 1 rendue sans fantôme : bras tendus, inclinés d'environ 14° vers l'avant ; barre au-dessus du milieu du pied, légèrement en arrière (9,4 pour un maximum de 12) ; hanches sous les genoux ; talons au sol ; buste à 19°. Le bras proche passe devant la joue avec la tête avancée entre les bras, ce qui est normal de profil. La barre descend verticalement d'après le fantôme. La prise large n'est pas lisible de profil, mais rien ne la contredit. Je n'ai rien trouvé de trompeur."
+  },
+  {
+   "id": "front_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Verdict confirmé. Rendu sans disques : à l'étape 1, la barre est logée entre le deltoïde et l'avant-bras, en contact (aucun vide autour de l'axe). Le rack est donc vraiment conservé au point bas. Les coudes descendent à environ 30° sous l'horizontale au point bas, mais l'angle bras-buste reste à 84° et la barre reste sur les épaules : c'est mineur. Le rack et ses sécurités ne sont pas dessinés. Cuisses horizontales, talons au sol, buste à 24° : justes."
+  },
+  {
+   "id": "front_rack_lunge",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Verdict confirmé. Étape 1 rendue sans fantôme : la jambe proche est devant, le tibia avant est presque vertical (13°), le genou avant est au-dessus du milieu du pied, le genou arrière est à environ 7 cm du sol, le buste est à 6° et le rack est en contact (barre logée sur le deltoïde). Le pied arrière est un bloc rigide presque vertical (environ 83° par rapport au sol), posé sur la pointe des orteils sans flexion des orteils : c'est disgracieux mais réellement en appui, et cela n'enseigne pas de faux placement de la jambe. La largeur des appuis et l'orientation du genou relèvent du plan frontal et ne sont pas visibles de profil."
+  }
+ ]
+}

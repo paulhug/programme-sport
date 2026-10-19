@@ -1,0 +1,39 @@
+{
+ "exercises": [
+  {
+   "id": "dips",
+   "upheld": true,
+   "verdict": "CORRECT",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Fantôme de l'étape 1 : un seul aplat, luminance 229 uniforme sur la tête, le buste, la cuisse et le tibia (fond 241, corps actif 192-204). La jambe pâle appartient visiblement à la silhouette pâle complète, tête comprise, et il n'y a plus d'effet de ciseaux ni d'élan. Seule exception, le pied fantôme descend à 211, là où il croise le montant gauche : c'est un effet du recouvrement. Étape 1 : le haut du bras est ≈ 18-26° sous l'horizontale, l'épaule (≈ 415,150) reste au-dessus du coude (≈ 340,175), l'avant-bras est presque vertical et le poing est sur la barre (y ≈ 235). Le centre de masse reste au-dessus des mains. Les jambes sont rejetées en arrière, pieds à hauteur des genoux : c'est la conséquence logique d'un buste à 40° avec la hanche à 12°, pas un élan. Profondeur : le montant proche, translucide, passe bien devant la cuisse et le genou, le montant lointain derrière. Étape 0 : poing sur la barre, pieds ≈ 70 px au-dessus du sol. Réserve maintenue : « épaules contrôlées » n'est mesuré que par la verticalité du bras."
+  },
+  {
+   "id": "ring_dip",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Fantôme en aplat (229 uniforme), aucun effet de ciseaux. L'anneau est vu de face, comme un cercle, ce qui est juste de profil puisqu'il est dans le plan avant-arrière avec une prise neutre. L'avant-bras passe à l'intérieur de l'anneau, et la sangle proche s'arrête au sommet de l'anneau (y ≈ 194) sans le traverser (zoom ×10). La sangle proche, translucide, est dessinée devant la tête et le bras proche : c'est la bonne projection. L'anneau garde la même position aux deux étapes, contre la taille, avant-bras vertical. Défaut cosmétique confirmé à l'étape 1 : la sangle lointaine est masquée par le fantôme opaque, avec un petit tiret sombre isolé à x ≈ 352, y ≈ 76-86, entre la tête et les épaules du fantôme. Le libellé « bassin et taille » reste un peu décalé de « près des côtes »."
+  },
+  {
+   "id": "push_jerk",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "J'ai mesuré l'étape 0 dans le SVG, rendu sans disques. Le centre de la barre est en (67,1 ; 185,4) et le contour du tronc à 9,9 unités : la surface de la tige (≈ 8 unités) est à ≈ 2 unités, donc il y a bien contact, et le moyeu touche visuellement le contour de la poitrine sur le PNG. Le point de contact (59 ; 191) est assez bas : ≈ 44 unités (≈ 8 cm) sous la base du cou, ≈ 83 unités (≈ 15 cm) sous le menton, et ≈ 13 unités (≈ 2,4 cm) plus bas que le contact du thruster. C'est un rack de développé, bas mais sur le corps ; pas un enseignement faux. Étape 1 : la courte flexion n'est pas montrée, seule l'extension l'est (omission). Pointes de pied au sol (zoom ×5) ; barre devant le menton, proche, sans traverser le visage. Étape 2 : la jambe fantôme tendue est presque aussi sombre que la jambe active (luminance 200-218 contre 175-205 pour le tibia actif, fond 241), donc plus visible qu'un aplat. Elle se rattache pourtant à la silhouette pâle visible (tête, contour du dos, disque du rack) et repose sur le même pied : je la lis comme le départ, pas comme une jambe lointaine tendue ni comme une fente. Réception : genou à 46,5°, buste vertical, barre au-dessus du milieu du pied. Convention commune à toutes les barres : bras proche dessiné par-dessus le disque translucide."
+  },
+  {
+   "id": "thruster",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Étape 0, mesurée dans le SVG rendu sans disques : la barre (54,2 ; 173,6) est à 6,3 unités du tronc, donc au contact (légèrement enfoncée, -1,13), sur le haut du bras et du deltoïde près de l'épaule, coudes devant. La réserve sur la main est confirmée : le centre du poing est ≈ (43 ; 155), soit ≈ 2 cm derrière et ≈ 3,5 cm au-dessus du centre de la barre, pas « sous » la barre. Sur le PNG, le poing couvre le haut du manchon et se lit comme une main à la barre ; ce n'est pas trompeur. Étape 1 : les coudes descendent à ≈ 34° sous l'horizontale ; ils restent devant et la barre reste au contact (mineur). Le fantôme debout est complet et lisible (tête, bras en rack, disque), et ses jambes pâles se rattachent à lui, pas au squatteur. Étape 2 : avant-bras incliné vers l'arrière, barre au-dessus de la tête sans la traverser, barre au ras du seuil du milieu du pied (≈ 7 px derrière). Étapes 3 et 4 conformes. Aucun disque ne touche le sol."
+  },
+  {
+   "id": "bar_row",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Je n'ai pas réussi à réfuter le verdict. Étape 0, rendue sans disques : vraie charnière de hanche, tibias verticaux, bras verticaux, barre au genou, juste devant la rotule, et légèrement devant le milieu du pied (191,6 contre ≈ 176 unités) ; le disque ne touche pas le sol (≈ 20 cm). Étape 1 : la barre (115,9 ; 514,2) est à 10,2 unités du dessous du tronc, donc au contact sans le traverser, à peu près à mi-longueur du tronc entre hanche et épaule (haut de l'abdomen / bas des côtes). Le coude reste au niveau du dos, l'avant-bras est incliné d'≈ 24° vers l'avant, et le buste et les jambes sont superposés au fantôme. La barre finit au-dessus du talon (115,9 contre bord du talon ≈ 107) ; ce recul vient de la géométrie d'un buste à 62°, et le centre de masse reste devant le talon. Le bras fantôme pâle qui pend vers le disque pâle au genou se lit comme le départ, pas comme un bras lointain. Genoux à 44,5° : un peu plus que « souples »."
+  }
+ ]
+}

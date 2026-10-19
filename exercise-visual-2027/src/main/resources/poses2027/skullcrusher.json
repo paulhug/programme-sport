@@ -1,0 +1,128 @@
+{
+ "id": "skullcrusher",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "ez_bar",
+   "at": "hands"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "bench",
+   "anchor": "center"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -90,
+   "neck": 0,
+   "near": {
+    "hip": -12,
+    "knee": 78,
+    "ankle": 0,
+    "shoulder": 90,
+    "elbow": 2,
+    "wrist": 0
+   },
+   "contacts": [
+    "back@bench",
+    "head@bench",
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": -90,
+   "neck": 0,
+   "near": {
+    "hip": -12,
+    "knee": 78,
+    "ankle": 0,
+    "shoulder": 95,
+    "elbow": 118,
+    "wrist": 0
+   },
+   "contacts": [
+    "back@bench",
+    "head@bench",
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Barre EZ au-dessus des épaules (bras tendus vers le plafond)",
+   "kind": "over",
+   "subject": "ez_bar",
+   "reference": "shoulder",
+   "frames": [
+    0
+   ],
+   "max": 25
+  },
+  {
+   "cueFr": "Barre EZ au-dessus des épaules (bras tendus vers le plafond)",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 5
+  },
+  {
+   "cueFr": "Stabiliser le segment au-dessus du coude : le bras reste presque vertical pendant la flexion",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "max": 12
+  },
+  {
+   "cueFr": "Plier les coudes pour descendre la barre près du front",
+   "kind": "over",
+   "subject": "ez_bar",
+   "reference": "head",
+   "frames": [
+    1
+   ],
+   "max": 40
+  },
+  {
+   "cueFr": "Barre près du front, contrôlée : elle ne touche pas la tête",
+   "kind": "contact",
+   "subject": "ez_bar",
+   "reference": "tête",
+   "frames": [
+    1
+   ],
+   "min": 8,
+   "max": 50
+  },
+  {
+   "cueFr": "Le buste ne donne pas d'élan : le dos reste posé à plat sur le banc",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -91,
+   "max": -89
+  },
+  {
+   "cueFr": "Les poignets restent dans leur amplitude confortable (dans l'axe de l'avant-bras)",
+   "kind": "angle",
+   "subject": "near.wrist",
+   "min": -8,
+   "max": 8
+  }
+ ],
+ "noteFr": "Allongé sur le banc, tête, dos et fessiers posés, pieds à plat au sol ; Départ : barre EZ tenue bras tendus au-dessus des épaules ; Geste : coudes pliés, bras presque verticaux et immobiles, barre descendue près du front sans la toucher ; Retour bras tendus.",
+ "ghosts": [
+  null,
+  null,
+  1
+ ]
+}

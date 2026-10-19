@@ -58,7 +58,8 @@ fun CalibrationForm(
             selected = it
             error = null
         }
-        ExerciseSketchPreview(e.id, Modifier.fillMaxWidth().height(180.dp))
+        // CV-GUIDES-8 : un exercice sans démonstration n'a pas de grand cadre vide ; « Voir l'exercice en détail » reste.
+        ExerciseSketchLarge(e.id, Modifier.fillMaxWidth().height(180.dp))
         ExerciseDetailsTag { exercise(e) }
         Text("02 · Régler la dose", style = MaterialTheme.typography.titleMedium)
         missing.forEach { item ->

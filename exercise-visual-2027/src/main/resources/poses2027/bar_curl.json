@@ -1,0 +1,89 @@
+{
+  "setting": "floor",
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 7,
+        "elbow": 6,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 3,
+        "ankle": 0,
+        "shoulder": 8,
+        "elbow": 128,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "id": "bar_curl",
+  "grip": "supinated",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "hands"
+    }
+  ],
+  "checks": [
+    {
+      "cueFr": "Le buste ne donne pas d'élan : fléchir les coudes sans faire avancer le buste",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -2,
+      "max": 2
+    },
+    {
+      "cueFr": "Stabiliser le segment au-dessus du coude : le bras reste vertical le long du corps",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "max": 12
+    },
+    {
+      "cueFr": "Les poignets restent dans leur amplitude confortable (dans l'axe de l'avant-bras)",
+      "kind": "angle",
+      "subject": "near.wrist",
+      "min": -8,
+      "max": 8
+    },
+    {
+      "cueFr": "Départ : barre devant les cuisses, bras allongés",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 10
+    }
+  ],
+  "noteFr": "Debout, barre droite tenue paumes vers l'avant (supination), bras allongés, barre devant les cuisses ; Geste : coudes fléchis, bras verticaux près du buste, buste immobile, poignets dans l'axe ; Retour bras allongés.",
+  "family": "family/curl_debout"
+}

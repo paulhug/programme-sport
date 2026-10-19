@@ -1,0 +1,237 @@
+{
+ "setting": "floor",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "neutral"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 42,
+    "elbow": 152,
+    "wrist": -20
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 1,
+   "neck": 0,
+   "near": {
+    "hip": -3,
+    "knee": 4,
+    "ankle": -20,
+    "shoulder": 66,
+    "elbow": 142,
+    "wrist": -38
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes"
+   ],
+   "dynamic": true,
+   "anchor": "none",
+   "dx": 64
+  },
+  {
+   "trunk": 1,
+   "neck": 2,
+   "near": {
+    "hip": 12,
+    "knee": 36,
+    "ankle": 0,
+    "shoulder": 178,
+    "elbow": 2,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "anchor": "none",
+   "dx": -41
+  },
+  {
+   "trunk": 1,
+   "neck": 2,
+   "near": {
+    "hip": -2,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 178,
+    "elbow": 2,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "thumb": 2,
+ "checks": [
+  {
+   "cueFr": "Front rack stable : haltères posés sur l'avant des épaules (de profil, la tête arrière de l'haltère recouvre l'épaule).",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "tronc",
+   "frames": [
+    0
+   ],
+   "min": -45,
+   "max": 0
+  },
+  {
+   "cueFr": "Front rack stable : haltères à hauteur des épaules, sous le menton.",
+   "kind": "above",
+   "subject": "chin",
+   "reference": "dumbbell",
+   "frames": [
+    0
+   ],
+   "min": 25
+  },
+  {
+   "cueFr": "Front rack stable : debout, genoux tendus.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    0
+   ],
+   "max": 5
+  },
+  {
+   "cueFr": "Extension des jambes : genoux tendus.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    1
+   ],
+   "max": 10
+  },
+  {
+   "cueFr": "Extension des jambes jusqu'aux chevilles (talons décollés).",
+   "kind": "angle",
+   "subject": "near.ankle",
+   "frames": [
+    1
+   ],
+   "max": -12
+  },
+  {
+   "cueFr": "L'extension des jambes lance les charges : les haltères quittent les épaules.",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "tronc",
+   "frames": [
+    1
+   ],
+   "min": 10
+  },
+  {
+   "cueFr": "L'extension des jambes lance les charges : haltères plus haut qu'au rack.",
+   "kind": "above",
+   "subject": "dumbbell",
+   "reference": "shoulder",
+   "frames": [
+    1
+   ],
+   "min": 40
+  },
+  {
+   "cueFr": "Réception genoux fléchis : petite flexion des genoux, pas un demi-squat.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    2
+   ],
+   "min": 25,
+   "max": 50
+  },
+  {
+   "cueFr": "Réception bras allongés.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    2,
+    3
+   ],
+   "max": 5
+  },
+  {
+   "cueFr": "Réception sous les haltères, buste vertical.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    2,
+    3
+   ],
+   "min": -3,
+   "max": 5
+  },
+  {
+   "cueFr": "Réception sous les haltères : charges au-dessus de la tête.",
+   "kind": "above",
+   "subject": "dumbbell",
+   "reference": "head_top",
+   "frames": [
+    2,
+    3
+   ],
+   "min": 40
+  },
+  {
+   "cueFr": "Réception stable : haltères à l'aplomb du milieu du pied.",
+   "kind": "over",
+   "subject": "dumbbell",
+   "reference": "near_midfoot",
+   "frames": [
+    2,
+    3
+   ],
+   "max": 25
+  },
+  {
+   "cueFr": "Réception stable : poids au-dessus du milieu du pied.",
+   "kind": "over",
+   "subject": "com",
+   "reference": "near_midfoot",
+   "frames": [
+    0,
+    2,
+    3
+   ],
+   "signed": true,
+   "min": -30,
+   "max": 30
+  },
+  {
+   "cueFr": "Se redresser : jambes tendues.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    3
+   ],
+   "max": 5
+  }
+ ],
+ "id": "db_push_jerk",
+ "family": "family/triple_extension_halteres",
+ "ghost": "flat"
+}

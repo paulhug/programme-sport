@@ -1,0 +1,80 @@
+{
+  "setting": "wall",
+  "frames": [
+    {
+      "trunk": 3,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 6,
+        "ankle": 0,
+        "shoulder": 65,
+        "elbow": 45
+      },
+      "contacts": [
+        "near_foot",
+        "wall_hands"
+      ],
+      "flatHands": true,
+      "far": {
+        "hip": 5,
+        "knee": 75,
+        "ankle": -20,
+        "shoulder": 65,
+        "elbow": 45
+      }
+    },
+    {
+      "trunk": 3,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 6,
+        "ankle": -9,
+        "shoulder": 51,
+        "elbow": 62
+      },
+      "contacts": [
+        "near_toes",
+        "wall_hands"
+      ],
+      "flatHands": true,
+      "anchor": "none",
+      "dx": 26.5,
+      "far": {
+        "hip": 5,
+        "knee": 75,
+        "ankle": -20,
+        "shoulder": 51,
+        "elbow": 62
+      }
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "id": "calf",
+  "checks": [
+    {
+      "cueFr": "Debout près d’un appui stable, un pied au sol, genou souple.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "min": 3,
+      "max": 20
+    },
+    {
+      "cueFr": "Monter sur l’avant-pied puis redescendre lentement.",
+      "kind": "above",
+      "subject": "near_ankle",
+      "reference": "near_midfoot",
+      "frames": [
+        1
+      ],
+      "min": 85
+    }
+  ],
+  "noteFr": "Départ : debout face au mur sur un pied à plat, genou souple, l'autre pied levé derrière, mains posées au mur pour l'équilibre ; Geste : talon levé, appui sur l'avant-pied ; Retour : talon reposé lentement.",
+  "family": "family/mollets_mur"
+}

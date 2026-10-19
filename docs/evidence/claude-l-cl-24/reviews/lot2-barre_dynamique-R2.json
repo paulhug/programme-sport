@@ -1,0 +1,159 @@
+{
+ "family": "barre_dynamique",
+ "exercises": [
+  {
+   "id": "kipping_pullup",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Arc juste : poitrine et épaules passées devant la barre (environ 25 px), tête entre les bras, hanches en extension, genoux à peine fléchis dans le bon sens (jambe vers l'arrière), pointes tendues ; mains enroulées sur la barre vue en coupe au bout de la potence.",
+      "Pointes de pieds à environ 20 px de l'ombre au sol : la barre paraît tout juste assez haute pour le balancement (rien de faux, aucun appui au sol)."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Creux lisible : épaules environ 25 px derrière la barre, bras tendus inclinés vers la barre, hanches fléchies d'environ 20°, jambes serrées tendues devant, pieds pointés ; fantôme de l'arc en aplat bien lisible.",
+      "Le bras proche passe devant le visage : seule l'oreille est visible, le « menton rentré » ne se lit pas (convention de profil, mineur)."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Menton juste au-dessus de la barre (environ 10 px), barre devant la gorge sans traverser la tête ; main enroulée sur la barre, avant-bras presque vertical, coude sous la main, devant la poitrine (bras écarté donc raccourci) : la traction se lit correctement, corps gainé légèrement creux.",
+      "La barre touche presque le cou (1 à 2 px entre la main et la gorge) : à peine « sans contact », lisible quand même."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Coudes à environ 125° qui se rallongent, épaules sous la barre et derrière elle, léger creux, jambes tendues, fantôme de l'arc : la phase « repousser » se lit.",
+      "Le deltoïde et le bras proche recouvrent la mâchoire ; lisibilité correcte malgré tout."
+     ]
+    }
+   ],
+   "checks": "Oui pour les cinq : arc (épaules devant la barre et extension de hanche), creux (épaules derrière et flexion de hanche), menton au-dessus de la barre entre 0 et 40 sans excès. Rien ne contrôle l'étape 4 ni les coudes « tirés vers le bas », ni l'écart barre-gorge. Les consignes générales (contrôle, élan involontaire) ne sont pas dessinables et aucun contrôle ne prétend les couvrir.",
+   "summary": "Séquence juste et lisible de profil : arc, creux, menton au niveau de la barre, repousser. Les proportions sont stables d'une image à l'autre (environ 330 px de la tête aux pieds) et les défauts de 047 sont corrigés (bras plus derrière le dos, barre qui ne traverse plus la tête). Défauts mineurs : visage masqué par le bras au creux, barre presque au contact du cou, pieds près du sol. La vignette (arc, étape 1) a exactement la même pose que le départ de kipping_toes_bar et ne montre pas la traction : identifiable comme un kipping, mais pas comme cette traction."
+  },
+  {
+   "id": "kipping_toes_bar",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Arc juste (même pose que kipping_pullup) : poitrine devant la barre, hanches en extension, genoux à peine fléchis dans le bon sens ; pieds à environ 23 px du sol, non posés."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Creux et poussée de barre lisibles : épaules nettement derrière la barre (environ 40 px), bras tendus inclinés d'environ 30° qui « repoussent » la barre, hanches fléchies d'environ 30°, jambes tendues serrées devant ; fantôme de l'arc.",
+      "Le visage est caché derrière le bras proche (oreille seule visible) : mineur."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Juste : hanches fléchies au maximum, jambes tendues, pointes des pieds au contact de la barre juste à côté de la main, coudes allongés, tête dans l'axe du tronc, bas du dos arrondi (bassin enroulé). Le tronc est lisible entre bras et cuisses. Longueurs stables : hanche-cheville environ 170 px contre 166 à l'étape 1, épaule-hanche environ 105 contre 100.",
+      "Les pieds recouvrent le départ de la potence et le pied lointain dépasse un peu au-dessus de la barre : ordre de profondeur légèrement ambigu, sans enseigner un appui faux."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "L'image est identique à l'étape 1 (écart maximal de 6/255) : le fantôme se confond avec la figure. Elle montre bien l'arc d'arrivée, mais rien n'indique la redescente des jambes depuis les pieds à la barre. Pas faux, peu informatif."
+     ]
+    }
+   ],
+   "checks": "Sur le fond, oui : l'arc se mesure par les épaules devant et l'extension de hanche, le creux par les épaules bien derrière et la flexion, et les coudes restent tendus avec la tête dans l'axe. Mais les deux contrôles de l'arc citent « Passer par une petite forme en arc. », une consigne de kipping_pullup absente de cette fiche (ici : « Petit balancement contrôlé depuis l'arc. »). « Enrouler le bassin et amener les pieds vers la barre » ne contrôle que la position des chevilles par rapport à la barre, pas le bassin. L'étape 4 n'a aucun contrôle.",
+   "summary": "Bonne séquence de profil : arc, creux qui repousse la barre, pieds à la barre bras tendus, retour en arc. Les défauts de 047 sont corrigés : jambes de longueur stable, tronc lisible, pieds loin du sol, poussée visible. Défauts mineurs : l'étape 4 copie l'étape 1 sans montrer la descente, le visage est masqué au creux, deux contrôles citent la consigne d'un autre exercice. La vignette (pieds à la barre) distingue bien l'exercice."
+  },
+  {
+   "id": "bar_muscleup",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Suspension bras tendus, corps aligné sous la prise, pieds décollés d'environ 15 px ; proportions cohérentes avec les autres étapes."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Barre au bas de la poitrine, tangente au contour, main enroulée devant ; buste incliné d'environ 34° en arrière, coude bas le long du tronc, avant-bras qui remonte vers la barre ; fantôme de la suspension.",
+      "Genoux fléchis d'environ 70°, jambes repliées sous le corps : plus que « un peu fléchis », mais sans élan montré."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Transition lisible : épaules environ 23 px devant et 35 px au-dessus de la barre, tête au-delà, bras horizontal et coude fléchi en arrière, barre au bas du ventre, hanches fléchies et jambes ramenées devant sous la barre en contrepoids, centre de masse sur la prise. La tête reste à environ 20 px de la platine murale, sans contact.",
+      "Les avant-bras sont encore à environ 45° : les poignets ne sont pas encore au-dessus de la barre. C'est une phase intermédiaire, acceptable."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Appui bras tendus, épaules légèrement devant les mains, buste un peu penché, jambes tendues ; le fantôme bas rend la montée lisible.",
+      "La barre est incrustée dans la cuisse : le contour avant de la cuisse passe à x≈322 au-dessus et au-dessous de la barre, alors que le centre de la barre est à x≈316. Elle chevauche le haut de la cuisse d'environ un diamètre au lieu d'être tangente (léger, à la surface)."
+     ]
+    }
+   ],
+   "checks": "Oui : barre au bas de la poitrine (hauteur et écart), épaules au-dessus et devant la barre, coude tendu et hanches au-dessus de la barre en appui, centre de masse à l'aplomb de la prise à chaque image, raisonnable pour « sans élan ». Rien sur la redescente « inverser avec contrôle ».",
+   "summary": "Le muscle-up est maintenant dessiné de profil et se lit étape par étape : suspension, tirage haut, bascule épaules au-dessus de la barre, appui. Les proportions sont stables et les défauts de 047 corrigés (bras, jambes, accroupi au sol). Défauts mineurs : barre légèrement incrustée dans le haut de la cuisse en appui, genoux assez repliés au tirage. La vignette (transition) distingue bien l'exercice."
+  },
+  {
+   "id": "ring_muscleup",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Suspension bras tendus, mains tenant le bas des anneaux, sangle verticale, pieds décollés d'environ 16 px ; corps aligné sous les anneaux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Anneau ramené à la poitrine, main au bas de l'anneau au niveau du bas des pectoraux, coude bas le long du tronc, buste incliné en arrière, corps droit, jambes tendues un peu devant ; sangle verticale qui ne touche pas la tête ; fantôme."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Transition juste : buste basculé d'environ 45° en avant au-dessus des anneaux, anneau contre le flanc au niveau des côtes, coude fléchi en arrière, épaules devant et au-dessus des mains, jambes presque tendues devant en contrepoids. La sangle passe en transparence devant le dos (projection d'une sangle latérale)."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Appui bras tendus, anneaux contre les hanches, buste presque droit, jambes tendues, fantôme bas.",
+      "La sangle verticale se projette au milieu de la tête et du cou, dessinée en transparence. Projection exacte d'une sangle latérale, mais à petite taille elle se lit comme une sangle qui traverse la tête."
+     ]
+    }
+   ],
+   "checks": "En grande partie : anneaux au bas de la poitrine (hauteur et écart), épaules au-dessus et devant les mains, coude tendu et hanches au-dessus des anneaux en appui, centre de masse à l'aplomb. Le contrôle « en conservant les anneaux près des côtes » ne mesure que les épaules, jamais la distance anneau-buste (l'image la montre pourtant). « Finissez en dip contrôlé » ne contrôle que la position finale.",
+   "summary": "Muscle-up aux anneaux juste et lisible de profil : les anneaux restent à hauteur fixe sous des sangles verticales pendant que le corps monte, ils restent près des côtes pendant la transition, et l'appui est bras tendus. Les défauts de 047 sont corrigés (vue de face, tronc écrasé, accroupi au sol, coudes à l'horizontale). Défauts mineurs : la sangle se projette sur la tête en appui, la fausse prise n'est pas visible (consigne de mise en place seulement), un contrôle ne vérifie qu'une moitié de sa consigne. La vignette (transition) distingue bien l'exercice."
+  }
+ ]
+}

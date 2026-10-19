@@ -1,0 +1,57 @@
+{
+ "family": "retouche6",
+ "exercises": [
+  {
+   "id": "push_jerk",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Front rack conforme au texte et au setup : la barre est posée sur l'avant des épaules. Au pixel, l'anneau du manchon (centre ≈ 322,155 px) touche le contour du deltoïde et du haut du buste vers x ≈ 311-312, y ≈ 150-160 : il n'y a ni vide devant la gorge ni barre qui s'enfonce. Les mains tiennent la barre, les pieds sont à plat et les jambes tendues. Le défaut du tour 1 est corrigé.",
+      "Rack à coudes bas : le bras fait environ 35° avec la verticale et le coude est un peu devant et sous la barre. C'est un rack de développé ou de jeté plutôt qu'un rack de squat avant. C'est admissible pour un jeté et n'enseigne rien de faux.",
+      "Remarque de profondeur : le bras proche est dessiné par-dessus le disque proche, alors que le torse et la tête sont assombris derrière lui. Cette convention garde la prise lisible et n'enseigne rien."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le texte n'est montré qu'à moitié. L'image donne seulement la fin de l'extension : sur les pointes, genoux tendus, barre décollée des épaules (environ 10-12 px devant le cou, à hauteur du menton). Le fantôme montre la position debout de départ. La « courte flexion » n'est portée que par le texte. C'est une omission, pas une erreur.",
+      "Pied rigide qui pivote autour de la cheville et non de l'avant-pied. Le bout des orteils recule d'environ 15 px (≈ 7 cm) par rapport au pied du fantôme, dont la pointe pâle dépasse devant, et le talon recule d'environ 9 px. On lit un pied qui glisse ou qui raccourcit, alors que l'avant-pied devrait rester planté.",
+      "Corps strictement vertical au-dessus de la cheville, avec l'appui environ 30 px plus en avant : le centre de masse est à environ 9-10 cm derrière l'appui. Ce n'est plausible que comme instant dynamique (frame dynamic). Au premier regard, la figure ne paraît pas tomber.",
+      "Bras corrects : les coudes montent vers l'avant (≈ 62°) mais restent fléchis (≈ 150°), sans poussée prématurée. La barre avance d'environ 3 cm et reste proche."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Conforme : genoux fléchis d'environ 47° (petite flexion), pieds à plat, buste vertical, bras verrouillés, barre au-dessus du milieu du pied (≈ 2 cm), tête passée dans la fenêtre, visage visible devant le bras. L'équilibre est plausible.",
+      "Fantôme corrigé : aplat #E9E4DE sur fond #F4F1ED, contre un corps en #D8CFC7-#E2D9D0 avec muscles colorés. Ses jambes tendues se lisent nettement comme le fantôme, et non plus comme une jambe tendue. La jambe lointaine est masquée, ce qui est normal pour un appui bilatéral.",
+      "Cadrage élargi d'environ 3 % par rapport aux étapes 0-1 : la figure est un peu plus petite."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Conforme : debout, jambes tendues, bras verrouillés, barre au-dessus du milieu du pied, fantôme du départ derrière à la même hauteur de tête. L'ordre « se redresser seulement une fois la barre stabilisée » est porté par la séquence 2 → 3.",
+      "Cadrage élargi d'environ 5,5 % par rapport à l'étape 0. De l'étape 2 à l'étape 3, la tête et la barre ne montent presque pas à l'écran (tête 105 → 104 px, haut du disque à 7 px dans les deux), alors que l'athlète se redresse d'environ 6 cm. Le fantôme sert de référence dans chaque image.",
+      "Légère inclinaison vers l'avant par rapport au fantôme (hanches environ 11 px devant) : négligeable, l'équilibre est juste."
+     ]
+    },
+    {
+     "step": 4,
+     "ok": true,
+     "issues": [
+      "Vignette (thumb.png) : elle reprend la pose d'impulsion sans fantôme. Les orteils touchent bien l'ombre au sol (vérifié au pixel) et l'image reste lisible à 320 px. On y retrouve le même pied rigide qu'à l'étape 1. Elle caractérise moins le jeté que la réception bras tendus, mais n'a rien de faux."
+     ]
+    }
+   ],
+   "checks": "Pour l'essentiel, oui : les 9 contrôles disent leur consigne. Le rack au contact vaut 1,99 pour un maximum de 2 : c'est à la limite, mais le contact est réel à l'œil. « Talons décollés » et « buste vertical » sont des ajouts cohérents. Le contrôle « plus haut qu'au départ » mesure la barre par rapport à l'épaule et non par rapport au départ (41,5 pour un minimum de 38). La petite flexion vaut 46,5 dans la plage 30-55, les bras tendus 0 et les jambes tendues 2. La barre au-dessus du milieu du pied vaut 11,2 pour un maximum de 12 à la réception, juste sous la limite. Lacunes : rien ne porte la « courte flexion », qui n'est pas dessinée, ni la proximité de la barre pendant l'impulsion. La consigne sur la fatigue et la charge maximale n'est pas dessinable et n'est pas revendiquée, ce qui est normal.",
+   "summary": "MINOR. Le rack est juste (barre au contact de l'avant des épaules) et la réception aussi (quart de squat, buste vertical, bras verrouillés, barre au-dessus du milieu du pied). Le fantôme en aplat ne se confond plus avec une jambe tendue. Il reste des défauts qui n'enseignent rien de faux. À l'étape 1, la courte flexion n'est pas montrée. Le pied rigide pivote autour de la cheville : la pointe recule d'environ 7 cm par rapport au fantôme et le centre de masse est derrière l'appui, ce qui n'est admissible que comme instant dynamique. Le disque proche passe derrière le bras proche. Le cadrage est élargi de 3 puis 5,5 %. La vignette garde les mêmes réserves sur le pied. Fichier : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/retouche6/review-R2.json"
+  }
+ ]
+}

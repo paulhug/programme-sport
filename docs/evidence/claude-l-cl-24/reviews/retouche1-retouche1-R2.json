@@ -1,0 +1,82 @@
+{
+ "family": "retouche1",
+ "exercises": [
+  {
+   "id": "hip_thrust",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte. Le haut du dos s'appuie sur l'arête du banc vu en bout (x≈204, y≈299), environ 11 cm sous l'épaule. Bassin bas, à environ 5 px du sol ; hanche à environ 90°, genou à environ 80° intérieur, pieds à plat. Barre vue en bout, manchon au pli de la hanche, posé sur le haut de la cuisse sans s'enfoncer. Mains sur la barre.",
+      "Profondeur inversée : l'avant-bras et le poing proches sont dessinés DEVANT le disque proche, alors que la main tient la barre entre les disques. Choix de lisibilité, rien de faux enseigné.",
+      "Le poing est décalé d'environ 20 px (6-7 cm) vers les genoux par rapport à l'axe de la barre : il touche le bord du manchon au lieu d'entourer la barre.",
+      "La jambe et le bras lointains sont entièrement masqués par les membres proches, sans décalage ni teinte plus sombre.",
+      "Le manchon se lit comme un disque sombre (bout de barre) plutôt que comme une mousse ; il est présent et bien placé.",
+      "Le genou proche finit en angle vif et carré à l'avant : petit défaut de rendu."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme au texte, et la correction tient : le contour du pied est identique au pixel près au départ (talon x=473, pointe x=557 à y=430) et le banc n'a pas bougé. Tibia vertical, genou à environ 90°. Épaules, hanches et genoux presque alignés (pente d'environ 5°). Tronc rectiligne, sans cambrure. Le haut du dos repose sur le banc, au même point de pivot qu'au départ. Le manchon touche le bassin.",
+      "Même inversion de profondeur : l'avant-bras proche passe sur le disque proche, et le poing est à environ 20 px de l'axe de la barre.",
+      "Les membres lointains restent invisibles.",
+      "Le fantôme du départ (disque, bras, tête) charge l'espace sous le corps, mais se lit encore comme un fantôme."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à l'étape 0. La position d'arrivée est juste, mais rien n'indique la descente contrôlée ni le chemin inverse.",
+      "Mêmes réserves mineures qu'à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Pour l'essentiel, oui. (1) L'angle de hanche entre −5 et 5° en haut dit bien « aligner cuisses et tronc » et l'absence d'hyperextension de hanche. « Ne pas cambrer » (extension lombaire) ne se mesure qu'indirectement, le tronc étant rigide ; l'image ne montre aucune cambrure. (2) Le libellé annonce « épaules, hanches, genoux sur une ligne », mais le contrôle ne mesure que la hauteur hanche/genou : 14,4 pour 15, en limite ; l'épaule n'est pas contrôlée. (3) Le tibia vertical en haut est un repère juste. (4) La tolérance de nuque (−5 à 30°) est large pour « dans l'axe » ; le dessin à 15° puis 20° reste acceptable. « Banc immobile et pieds stables » n'est pas un contrôle déclaré, mais je l'ai vérifié sur l'image : pied et banc sont identiques au pixel près.",
+   "summary": "MINOR. La retouche corrige le défaut : les pieds et le banc ne bougent plus, et le dos pivote sur l'arête du banc au même point. Les corps sont justes, les appuis réels, l'alignement en haut sans cambrure ; la barre est protégée au pli des hanches et ne traverse pas le corps. La vignette reste lisible à 96 px. Défauts mineurs, sans rien d'enseigné de faux : main proche dessinée devant le disque proche et poing décalé d'environ 20 px de l'axe de la barre ; membres lointains masqués ; retour identique au départ ; genou rendu carré."
+  },
+  {
+   "id": "single_rdl",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme au texte. Le pied porteur (lointain) est à plat, genou souple. La jambe libre proche a la cuisse verticale, le genou plié dans le bon sens et le pied décollé derrière (pointe à environ 7 cm du sol). L'haltère est en prise neutre, vu de côté, dans la main proche : main opposée au pied porteur. Bras tendu, haltère contre la cuisse sans la traverser. Buste droit, nuque neutre.",
+      "Centre de masse à la limite arrière de la tolérance (−7,8 pour −8) : la verticale passe au-dessus de l'arrière du pied, pas du milieu. L'équilibre reste plausible.",
+      "La jambe porteuse (lointaine) n'est pas nettement plus sombre ; la profondeur ne se lit que par le recouvrement au genou.",
+      "Le bras libre est masqué par le tronc, ce qui est vrai de profil.",
+      "Le genou libre finit en angle carré à l'avant : petit défaut de rendu."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme au texte. La bascule part de la hanche, dos rectiligne, nuque dans l'axe. La jambe libre est tendue dans le prolongement du buste, pointe du pied vers le sol. Genou porteur souple (environ 14°), hanches en arrière de la cheville ; le pied porteur est identique au pixel près au départ. L'haltère est en main proche, bras tendu, juste devant le genou et le tibia porteurs. La main libre, portée vers l'avant, est à environ 110 px de l'haltère : plus de lecture à deux mains. Équilibre plausible.",
+      "Le bras chargé est incliné d'environ 20° en arrière de la verticale (dorsaux actifs) : position plausible, coude tendu, ce n'est pas un tirage.",
+      "Sur l'image, la tête arrière de l'haltère recouvre l'avant du genou porteur. En profondeur l'haltère est du côté proche, donc sans collision ; on lit un haltère collé à la jambe.",
+      "Le fantôme de l'haltère du départ forme des rectangles gris pâles sous le bassin (x≈340-390, y≈255-280) : léger encombrement.",
+      "« Bassin face au sol » se joue hors du plan du profil : seule la pointe du pied libre tournée vers le sol le suggère. Rien ne le contredit.",
+      "Les membres lointains sont à peine plus sombres ; ils restent lisibles par recouvrement."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au pixel près à l'étape 0. La position d'arrivée est juste, mais rien n'indique le chemin inverse ni le contrôle.",
+      "Mêmes réserves mineures qu'à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Pour l'essentiel, oui. Ces contrôles disent bien leur consigne : genou porteur souple (8-28°), bascule (buste ≥ 60°), jambe libre dans le prolongement (±10°) et presque tendue (≤ 12°), coude ≤ 8°, charge proche (39,3 pour 40, en limite), centre de masse au-dessus du pied porteur (−7,8 et −6,9 pour ±8, en limite arrière). « Ne pas creuser le dos en haut » est mesuré par l'inclinaison du buste (−2 à 6°) : substitut honnête, mais ce n'est pas une mesure de la cambrure lombaire (tronc rigide). « Basculer depuis la hanche » est mesuré par l'inclinaison du buste, qui ne distingue pas la hanche du dos. « Bassin face au sol » et « l'amplitude dépend de la stabilité » ne sont pas contrôlés.",
+   "summary": "MINOR. Corrections vérifiées : la main libre est loin de l'haltère (environ 110 px), portée vers l'avant ; l'haltère reste près du genou et du tibia porteurs ; le pied porteur est immobile ; le buste est droit en haut. Main opposée au pied porteur, genoux pliés dans le bon sens, appuis réels, équilibre plausible ; la vignette reste lisible à 96 px. Défauts mineurs, sans rien d'enseigné de faux : retour identique au départ, membres lointains peu assombris, bras chargé tenu environ 20° en arrière de la verticale, fantôme de l'haltère un peu encombrant, centre de masse en limite arrière au départ."
+  }
+ ]
+}

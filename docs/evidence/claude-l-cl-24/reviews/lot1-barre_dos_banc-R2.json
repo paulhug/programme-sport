@@ -1,0 +1,138 @@
+{
+ "family": "barre_dos_banc",
+ "exercises": [
+  {
+   "id": "box_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : la barre est vue en bout, sur le haut des trapèzes, juste derrière la base du cou. Les mains tiennent la barre, coudes vers le bas et un peu en arrière, pieds à plat, barre à l'aplomb du milieu du pied (barre à x≈331 px, pied de 300 à 360 px). Le banc de ≈ 42 cm, vu en travers, est à ≈ 13 cm derrière les talons. Disque de 45 cm à l'échelle.",
+      "Mineur (profondeur) : la main et l'avant-bras proches sont peints opaques par-dessus le disque proche, alors que la tête, derrière ce disque, est vue en transparence. C'est une inversion de profondeur de convention, sans effet sur le geste.",
+      "Mineur : la jambe lointaine est entièrement cachée derrière la proche, sans décalage ni teinte plus sombre."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : hanches reculées au-dessus du banc. L'arrière des cuisses effleure le bord avant du plateau (contact au pixel près), les fessiers restent ≈ 2 cm au-dessus du coussin : on lit un toucher doux, pas une assise.",
+      "Cuisses un peu au-dessus de l'horizontale, pieds à plat, genou à l'aplomb des orteils, buste à ≈ 52° dos plat, nuque dans l'axe. La barre reste au-dessus du milieu du pied (trajectoire verticale entre le fantôme et la pose). Proportions cohérentes avec le départ (cuisse ≈ 100-115 px, tibia ≈ 90-95 px) : le défaut de cuisse raccourcie de la version précédente est corrigé.",
+      "Mineur : jambe lointaine toujours confondue avec la proche. Le coude part en arrière presque à l'horizontale, ce qui reste cohérent avec un bras fixe par rapport au buste incliné."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ : debout, genoux tendus, barre au-dessus du milieu du pied, ce qui montre bien la fin du retour. Il n'y a pas de fantôme de la position basse, donc le « chemin inverse » n'est pas illustré, sans rien enseigner de faux."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel : barre au-dessus du milieu du pied (2,4 et 6,5 u ≤ 20), contact hanche/plateau dans 48-54 u (≈ 10 cm, cohérent avec l'effleurement visible), genoux debout ≤ 8°, buste 45-60°, cuisses à l'horizontale ou un peu au-dessus, nuque -12/+5. Réserves : « repartir sans se balancer » est approché par un angle de buste figé à 52°, ce qu'une pose fixe ne peut pas prouver. Le centre de masse à -26 u (≈ 5 cm derrière le milieu du pied) est près de la borne -30 u ; la fourchette déclarée va de -5,7 à +5 cm, alors que la consigne annonce « 6 cm au plus », mais le centre reste au-dessus du pied comme le dit la consigne. Le rack (équipement) et les sécurités (setup) ne sont pas dessinés.",
+   "summary": "Squat vers banc juste, vu de profil : barre haute sur les trapèzes à l'aplomb du milieu du pied, toucher doux de l'arrière des cuisses au bord du banc, pieds à plat, dos plat, proportions corrigées. Les seuls défauts n'enseignent rien de faux : main peinte devant le disque, jambe lointaine invisible, étape de retour identique au départ."
+  },
+  {
+   "id": "close_bench",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : allongé sur le banc, tête posée (≈ 0,6 cm), fessiers au contact, pieds à plat sous les genoux (tibia vertical), bras verticaux verrouillés, poignets dans l'axe, barre à l'aplomb des épaules. Banc ≈ 118 cm × 42 cm et disque de 45 cm à l'échelle. La barre est vue en bout (les disques ne sont plus dans l'axe du corps).",
+      "Limite de la vue : la « prise proche de la largeur d'épaules », objet principal du texte, ne se lit pas de profil, car la largeur est hors plan. L'image ne la contredit pas, mais elle ne la montre pas non plus.",
+      "Mineur : un jour de 4-5 px (≈ 1,5 cm) apparaît sous le haut du dos (x≈200-225), en plus d'un creux lombaire de ≈ 5 cm. Le dos se lit quand même posé.",
+      "Mineur : la main proche est peinte par-dessus le disque proche (convention de profondeur)."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : la barre descend sur le bas du sternum, juste sous la tache du pectoral, à ≈ 20 cm de l'épaule vers les hanches. Le moyeu affleure le contour de la poitrine : le contact est lisible et rien ne suggère un rebond. La trajectoire en J depuis l'aplomb des épaules est juste.",
+      "Coudes vers les hanches : le bras part de l'épaule vers le bassin, juste sous la ligne du buste. L'avant-bras est à ≈ 8-10° de la verticale, poignet empilé. Le coude reste ≈ 5 px au-dessus du plateau : le défaut précédent (bras en V traversant le banc) est corrigé, et les disques sont désormais loin du visage.",
+      "Mineur : la pointe du coude dépasse sous le contour du dos, dans le creux lombaire, juste au-dessus du coussin. Elle se lit comme un coude au niveau du banc, à côté du buste, et non comme un bras qui traverse le banc."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ : bras tendus, barre au-dessus des épaules, la fin de poussée est juste. Les sécurités et le pareur cités par le texte ne sont pas dessinés (aucun rack dans l'équipement) : c'est impossible à montrer, mais pas faux."
+     ]
+    }
+   ],
+   "checks": "Oui : poignets à 0°, bras tendus, barre au-dessus de l'épaule au départ, point de contact à 18-22 cm (106 u), contact à ±1 cm (72 u), avant-bras à 10,5° (≤ 12), bras à -18° vers les hanches, coude au-dessus du plateau (27 u), buste fixe à -90°, tibia vertical. Réserves : « coudes orientés vers les hanches » n'est vérifié que par l'angle projeté de profil, pas par l'écartement réel du bras (40° hors plan, non contrôlé). Le contrôle intitulé « Prise serrée » vérifie le point de contact, pas la largeur de prise, et aucun contrôle ne couvre cette largeur.",
+   "summary": "Développé couché serré juste dans tout ce que le profil peut montrer : bras verticaux au-dessus des épaules, descente en J vers le bas du sternum, coudes vers les hanches au niveau du banc, avant-bras verticaux, pieds à plat. Les défauts de la version précédente (barre dans l'axe du corps, bras sous le banc, disques sur le visage) sont corrigés. Reste un mineur structurel : la largeur de prise, cœur de l'étape 0, est invisible de profil. S'y ajoutent un léger jour sous le haut du dos et la main peinte devant le disque."
+  },
+  {
+   "id": "good_morning",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : la barre est posée sur le haut des trapèzes, derrière la base du cou, au-dessus de la tache jaune du trapèze, et n'est plus lue devant la gorge. Mains sur la barre, coudes vers le bas, barre à l'aplomb du milieu du pied. Les genoux sont visiblement souples (tibia ≈ 12° vers l'avant, cuisse verticale) sans être pliés comme pour un squat. Tronc et épaules sont de profil.",
+      "Mineur : « barre légère » ne se lit pas, car le disque dessiné fait ≈ 45 cm, la taille d'un disque standard. Le rack du setup n'est pas représenté.",
+      "Mineur : la main proche est peinte par-dessus le disque proche (convention de profondeur)."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : charnière de hanche nette, bassin ≈ 17 cm derrière les talons, buste à ≈ 55° dos rectiligne, nuque dans l'axe, genoux toujours souples (≈ 18°), tibias presque verticaux, pieds à plat. La barre reste sur les trapèzes et passe au-dessus de l'avant du pied (≈ 5 cm devant le milieu), donc la charge reste proche de la base d'appui. Équilibre plausible.",
+      "Le fantôme du départ est lisible et les bras ne bougent pas par rapport au buste (aucun tirage des bras). Aucun artefact de maillot.",
+      "Mineur : la jambe lointaine est confondue avec la proche, sans décalage."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ : retour debout juste, sans hyperextension visible en haut. Il n'y a pas de fantôme de la position basse."
+     ]
+    }
+   ],
+   "checks": "En majorité oui : genoux à 10° et 18,5° (dans 8-25), barre au-dessus du milieu du pied debout et de l'avant du pied en bas, centre de masse à ±5 cm, hanches derrière les talons (-90 u), tibias à 6,5°, buste dans 45-65°, hanches au-dessus des genoux. Réserve principale : le contrôle qui cite « ne pas creuser le dos en haut » ne vérifie que l'angle de la nuque. Or « creuser le dos en haut » désigne la cambrure lombaire en fin de redressement, que le buste rigide ne peut ni montrer ni contrôler : ce contrôle ne dit pas sa consigne. « Ne pas tirer avec les bras » n'a pas de contrôle, mais il est respecté de fait (bras identiques sur les deux poses). La fourchette de 45-65° impose une amplitude là où la consigne citée dit qu'elle dépend de chacun : acceptable comme repère.",
+   "summary": "Good morning juste : la barre est enfin lue sur les trapèzes, la charnière est nette (hanches reculées, dos rectiligne à ≈ 55°, genoux souples, tibias verticaux, barre au-dessus du pied). Les défauts n'enseignent rien de faux : charge visuellement standard pour une « barre légère », main peinte devant le disque, jambe lointaine invisible. Un contrôle (nuque) est mal rattaché à la consigne « ne pas creuser le dos en haut »."
+  },
+  {
+   "id": "incline_bar_bench",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Conforme : banc incliné à ≈ 40° (mesuré 40,3°) avec assise. Le bassin est au fond de l'assise (contact 0-3 px), le haut du dos et l'arrière de la tête sont posés sur le dossier, les pieds à plat sous les genoux. Les bras tendus sont quasi verticaux, la barre est juste devant l'épaule, au-dessus du haut de la poitrine. Disque de 45 cm à l'échelle.",
+      "Mineur : un jour en coin apparaît entre le dossier et le milieu/bas du dos, jusqu'à ≈ 15 px perpendiculaires (≈ 5 cm), visible à 640 px. C'est une cambrure marquée, mais identique au départ et en bas : l'image ne montre pas un dos qui se décolle pendant la descente.",
+      "Le rack de l'équipement et du setup n'est pas dessiné ; la main proche est peinte par-dessus le disque proche."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Conforme : la barre descend presque verticalement jusqu'au contact du haut de la poitrine (le moyeu affleure le contour du pectoral supérieur, sous la clavicule). Les avant-bras sont verticaux sous la barre, le coude est sous la barre, projeté sur le flanc et au-dessus du plan du dossier. Les défauts précédents (coude derrière le dossier, avant-bras replié à plat, mains dans le cou) sont corrigés. Buste et appuis inchangés : le dos ne se décolle pas.",
+      "Mineur : le coude est très fermé de profil (≈ 28° projeté, 39,5° en 3D, près de la flexion maximale). C'est plausible pour un développé incliné avec avant-bras verticaux et coude écarté de 47,5°, mais à la limite.",
+      "Le disque proche frôle le menton sans couvrir le visage."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Image identique au départ : bras tendus, barre au-dessus du haut de la poitrine. Il n'y a pas de fantôme de la position basse."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel : bassin sur l'assise (70,6 u), tibia vertical, poignets dans l'axe, bras tendus, barre devant l'épaule dans 2-11 cm (40,6 u ≈ 7,7 cm), avant-bras à 0°, buste fixe à -52°. Réserves : le contrôle « au contact » de la poitrine accepte 10-30 u (≈ 2-6 cm) par rapport à un « repère de poitrine » non défini. Cette tolérance est trop large pour dire « contact » (close_bench tient ±1 cm), même si l'image montre bien un contact. Le contrôle d'épaule annonce « le coude ne passe pas derrière le dos » mais mesure un angle bras/ligne du buste toléré jusqu'à 20° en arrière : ce n'est pas la même grandeur (ici respectée, le coude reste devant le dos).",
+   "summary": "Développé incliné désormais juste : banc à 40°, assis au fond, barre au-dessus du haut de la poitrine puis descendue au contact sous la clavicule, avant-bras verticaux, coude au-dessus du dossier. Les erreurs graves de la version précédente sont corrigées. Restent des mineurs : cambrure visible sous le dos, coude très fermé, rack absent, main peinte devant le disque, contrôle de contact trop tolérant."
+  }
+ ]
+}

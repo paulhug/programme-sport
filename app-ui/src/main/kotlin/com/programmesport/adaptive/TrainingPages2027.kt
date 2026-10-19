@@ -40,8 +40,13 @@ internal fun TrainingPreview2027(
     onDismiss: () -> Unit,
     openExercise: (String) -> Unit,
     route: (() -> Unit)? = null,
+    /** Comprendre la séance (famille 12) : fermé par défaut, ouvert sur place. */
+    guide: com.programmesport.experience.pedagogy.SessionGuideScene? = null,
+    /** Séance enchaînée (D1, HYROX / multisport) : phases et transitions ; `null` = séance ordinaire, inchangée. */
+    chain: com.programmesport.experience.training.ChainedPlan? = null,
 ) {
     var why by rememberSaveable(scene.planId) { mutableStateOf(false) }
+    var understand by rememberSaveable(scene.planId) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("training-preview")) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = Spacing.pageMargin, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onDismiss, Modifier.testTag("training-preview-close")) { Text("Fermer") }
@@ -54,7 +59,9 @@ internal fun TrainingPreview2027(
                 Text("${scene.estimatedFr} · ${scene.stepsFr}", style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-preview-summary"))
             }
-            val score = remember(scene.planId, scene.blocks) { com.programmesport.experience.training.SessionScores.of(scene.blocks) }
+            // « À savoir » d'une séance de « Changer ma séance » : le même bloc que la carte de proposition (CV-SEANCE-8).
+            scene.know?.let { KnowBlock(it, tag = "training-preview-know") }
+            val score = remember(scene.planId, scene.blocks, chain) { com.programmesport.experience.training.SessionScores.of(scene.blocks, chain) }
             if (score != null) {
                 SessionScore2027(score, tag = "training-preview-score")
                 BlockLegend(scene.blocks)
@@ -70,6 +77,12 @@ internal fun TrainingPreview2027(
                 TextButton({ why = !why }, Modifier.testTag("training-preview-why")) { Text(if (why) "Masquer les raisons" else "Pourquoi cette séance ?") }
                 if (why) scene.reasonsFr.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
             }
+            guide?.let { g ->
+                TextButton({ understand = !understand }, Modifier.testTag("training-preview-understand")) {
+                    Text(if (understand) "Refermer l'explication" else "Comprendre cette séance")
+                }
+                if (understand) SessionGuide2027(g)
+            }
             scene.blocks.forEach { block ->
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -78,7 +91,10 @@ internal fun TrainingPreview2027(
                             modifier = Modifier.semantics { heading() })
                         Text(block.minutesFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    block.steps.forEach { PreviewStepCard(it, openExercise) }
+                    block.steps.forEach { step ->
+                        chain?.let { c -> c.phaseOf(step.id)?.takeIf { it.stepIds.first() == step.id }?.let { PhaseHeader(c, it) } }
+                        PreviewStepCard(step, openExercise)
+                    }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -110,7 +126,7 @@ private fun PreviewStepCard(step: PreviewStep, openExercise: (String) -> Unit) {
             val p = step.prescription
             Column(Modifier.semantics(mergeDescendants = true) { contentDescription = p.lineFr }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(p.doseFr, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                Text(p.loadFr, style = MaterialTheme.typography.bodyMedium)
+                p.loadLineFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 p.paceFr?.let { Text("Allure $it", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) }
                 p.tempo?.let { Text(it.textFr, style = MaterialTheme.typography.bodySmall) }
                 p.rirFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -177,6 +193,8 @@ internal fun TrainingRecap2027(
     inventory: List<Equipment> = emptyList(),
     /** Fiche de l'activité enregistrée (ressenti, notes, sources), quand elle existe. */
     editActivity: (() -> Unit)? = null,
+    /** Prise de repères (CV-TESTS-3) : « Préparer le test de tractions » ou « Refaire la prise de repères » ; `null` = la ligne seule. */
+    openMarker: ((com.programmesport.experience.training.MarkerLine) -> Unit)? = null,
 ) {
     var timeline by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
@@ -186,6 +204,21 @@ internal fun TrainingRecap2027(
             FitText(report.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
             Text(report.outcomeFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("training-recap-outcome"))
             Text(report.durationFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // La durée de l'aperçu, à côté du temps réel : une seule estimation, de l'aperçu au bilan.
+            if (report.plannedFr.isNotEmpty()) Text(report.plannedFr, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-recap-planned"))
+        }
+        // Ce que la prise de repères ouvre pour le test, ou pourquoi elle ne l'ouvre pas : juste sous l'issue de la séance.
+        report.marker?.let { m ->
+            Column(Modifier.fillMaxWidth().testTag("training-recap-marker"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(m.textFr, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
+                    color = if (m.retained) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("training-recap-marker-text"))
+                openMarker?.let { open ->
+                    TextButton({ open(m) }, Modifier.heightIn(min = 48.dp).testTag("training-recap-marker-action"),
+                        contentPadding = PaddingValues(horizontal = 0.dp), shape = RoundedCornerShape(8.dp)) { Text(m.actionFr) }
+                }
+            }
         }
         // Texte agrandi : les deux chiffres passent l'un sous l'autre au lieu de s'écraser en colonne.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -281,5 +314,27 @@ private fun CorrectionRow(label: String, value: String, minus: (() -> Unit)?, pl
         OutlinedButton({ minus?.invoke() }, enabled = minus != null, modifier = Modifier.testTag("$tag-minus")) { Text("−") }
         Spacer(Modifier.width(8.dp))
         OutlinedButton({ plus?.invoke() }, enabled = plus != null, modifier = Modifier.testTag("$tag-plus")) { Text("+") }
+    }
+}
+
+/**
+ * En tête d'une phase de séance enchaînée (D1) : la transition qui y mène (durée fondée avec sa base, ou dite inconnue),
+ * puis la phase, sa position et **sa** métrique. Aucune durée inventée, aucune conversion entre disciplines.
+ */
+@Composable
+private fun PhaseHeader(chain: com.programmesport.experience.training.ChainedPlan, phase: com.programmesport.experience.training.ChainedPhase) {
+    val previous = chain.phases.firstOrNull { it.order == phase.order - 1 }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
+        previous?.let { chain.after(it.id) }?.let { t ->
+            Text(com.programmesport.experience.training.ChainedPlans.transitionFr(chain, t), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-preview-transition-${phase.id}"))
+        }
+        Column(Modifier.semantics(mergeDescendants = true) { heading() }.testTag("training-preview-phase-${phase.id}"),
+            verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Overline("Phase ${phase.order} sur ${chain.phases.size}")
+            Text(phase.titleFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            phase.metricFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) }
+            phase.chainedNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
     }
 }

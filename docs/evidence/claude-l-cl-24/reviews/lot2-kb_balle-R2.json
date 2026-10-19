@@ -1,0 +1,93 @@
+{
+ "family": "kb_balle",
+ "exercises": [
+  {
+   "id": "kb_clean",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Mesures sur l'image : le bras de travail fait environ 152 px de l'épaule au poing. Le bras libre de la même image en fait environ 147 et le même bras tendu à step-3 environ 153 : la disproportion relevée en 047 est corrigée. Tronc épaule-hanche ≈ 123 px contre ≈ 133 debout : il n'est plus étiré.",
+      "La cloche est sous les fesses, environ 68 px derrière le genou et au-dessus de lui, dans le prolongement du bras. Charnière, dos plat, tibia quasi vertical, pied à plat : de profil, c'est bien « la charge entre les jambes ».",
+      "Profondeur, visible seulement au zoom : le poing proche est dessiné par-dessus l'arrière de la cuisse proche, mais les deux brins de l'anse qu'il tient disparaissent derrière cette cuisse. L'anse semble donc traverser la cuisse. Cela touche 2 à 3 px à 640 px : invisible à taille normale, où l'on lit la main à l'arrière des cuisses."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Genoux à environ 3° de flexion, sans aucune hyperextension : le recurvatum relevé en 047 est corrigé. Hanches et buste tendus.",
+      "Coude plié à 90°, gardé au flanc. Il dépasse d'environ 10 px derrière la ligne du dos (bras à environ 25° en arrière), ce qui reste lisible comme « coude proche ».",
+      "La cloche est devant le pubis, anse presque horizontale, à environ 28 px (≈ 12 cm) du corps : phase dynamique acceptable, la charge reste près du corps."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le rack est corrigé : coude bas (bras à environ 30° de la verticale), avant-bras vertical, poignet droit, main à hauteur de clavicule. La cloche, translucide, repose sur l'extérieur de l'avant-bras et déborde sur la poitrine.",
+      "Le coude reste environ 12 px devant le ventre au lieu d'être collé aux côtes : défaut acceptable.",
+      "Cloche dessinée droite, anse verticale au-dessus du poing, alors qu'en rack réel elle est inclinée, la base vers l'avant et l'extérieur : stylisation sans contre-sens.",
+      "On voit la réception, pas le geste « passer la main autour de la poignée » : admissible pour une image d'arrivée."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "La cloche « reposée au sol » flotte : sa base est à y≈445, le haut de la bande de sol à 449 et la semelle à 452. Il reste 4 à 7 px de vide visible sous la cloche (≈ 2 à 3 cm), alors que la spec déclare onFloor.",
+      "Le centre de la cloche n'est qu'à environ 10 px devant l'orteil, pour un rayon d'environ 24 px. Son bord gauche chevauche donc le bout du pied proche : de profil, elle paraît posée sur les orteils plutôt que juste devant.",
+      "Bras libre : épaule à 25° sur un tronc à 72°, soit un bras tenu environ 47° en arrière de la verticale au lieu de pendre. La main reste suspendue sous la cuisse, derrière le genou : posture active peu naturelle et main parasite, sans contre-sens sur le geste.",
+      "Le reste est juste : dos plat, tête neutre, talons au sol, genou derrière l'orteil, bras de travail vertical qui tient l'anse."
+     ]
+    }
+   ],
+   "checks": "Dans l'ensemble, oui. Le contrôle « reposer : au sol juste devant les pieds » ne mesure que l'écart horizontal à l'orteil (+9,9 px, minimum 0). Il ne vérifie pas le contact avec le sol, qui manque ici de 4 à 7 px, et accepte une cloche qui chevauche les orteils. Les tolérances « la cloche monte près du corps » (jusqu'à 60 px, ≈ 26 cm) et « coude bas » (jusqu'à 40°) sont larges, mais les valeurs réelles (28 px et 30°) sont justes. « Ne pas perdre un appui » n'est couvert que par les contacts déclarés ; les pieds sont toutefois immobiles d'une étape à l'autre (talon x=273, orteil x=335 aux 4 étapes). Le centre de masse au-dessus du milieu du pied n'est contrôlé qu'aux étapes 3 et 4.",
+   "summary": "Les défauts relevés en 047 sont corrigés : bras de longueur constante, cloche sous les fesses, genou sans recurvatum, rack coude bas et avant-bras vertical. Restent des défauts qui n'enseignent rien de faux. Étape 4 (step-3) : la cloche flotte de 4 à 7 px au-dessus du sol, chevauche le bout du pied, et le bras libre est tenu en arrière avec la main derrière le genou. Étape 1 (step-0) : la profondeur poing, anse et cuisse se contredit, mais seulement au zoom. Étape 3 (step-2) : le coude reste un peu devant le ventre et la cloche est dessinée droite. La vignette (rack) distingue bien l'exercice."
+  },
+  {
+   "id": "kb_snatch",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Même pose que l'épaulé, à l'échelle 0,94. Le bras de travail mesure environ 133 px, comme aux étapes 3 et 4 (≈ 130 à 131) : la disproportion de 047 est corrigée. La cloche est sous les fesses, derrière les genoux et au-dessus d'eux.",
+      "Même contradiction de profondeur, visible au zoom seulement : le poing est dessiné devant la cuisse proche alors que les brins de l'anse passent derrière elle."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Correspond à la légende : hanches et buste tendus, coude souple plié à environ 105°, bras à environ 30° de la verticale. La main est devant la hanche, la cloche à environ 20 px du corps. Le bras tendu à l'horizontale relevé en 047 a disparu.",
+      "Le coude dépasse d'environ 15 à 20 px derrière la ligne du dos : il est tiré en arrière plutôt que simplement « près du corps ». Cela reste lisible."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Le verrouillage est juste : bras tendu presque vertical (environ 130 px, de longueur cohérente), poignet droit, main dans l'anse, cloche sur l'extérieur de l'avant-bras, hanches et genoux tendus, buste droit.",
+      "Tangence : le fond de la cloche (y≈81) touche exactement le sommet du crâne (y≈80 à 82, vers x=295 à 305). À 640 px comme sur la vignette, la cloche semble posée sur la tête, alors qu'elle est en réalité à côté de la tête. Un léger chevauchement ou un écart lèverait l'ambiguïté.",
+      "Le bras couvre l'oreille et la joue, main environ 16 px devant l'aplomb de l'épaule : verrouillage un peu en avant, acceptable."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Le rack fautif de 047 a disparu. Bras allongé à environ 125°, cloche au bout du bras, éloignée de l'avant-bras (pas de choc), buste droit, appuis à plat, fantôme du départ : la descente devant est lisible.",
+      "Appuis d'une étape à l'autre : toute la figure, pieds compris, est décalée de 10 px vers l'arrière par rapport aux trois premières étapes. Le talon passe de x=275 à 265 et l'orteil de 331 à 320. Le fantôme suit le décalage, si bien que l'image seule reste cohérente ; mais en feuilletant les étapes, les pieds glissent d'environ 4 à 5 cm.",
+      "Aucune trajectoire n'est tracée, on voit une seule position de la descente. Sans la légende, l'image pourrait se lire comme le haut d'un swing. Admissible."
+     ]
+    }
+   ],
+   "checks": "Oui pour la plupart : charnière, cloche entre les jambes, hanches tendues, coude souple (105°), bras près du buste, cloche près du corps, verrouillage (bras vertical, coude tendu, main à l'aplomb de l'épaule) et buste droit disent bien leur consigne. Le contrôle « redescendre : la cloche redescend devant, au bout du bras allongé » ne mesure que le coude tendu, ni le « devant » ni l'absence de choc, qui restent pourtant visibles. Aucun contrôle ne vérifie que les pieds restent en place, ce qui laisse passer le glissement de 10 px entre les étapes 3 et 4 malgré la consigne « ne pas perdre un appui ».",
+   "summary": "Les défauts de 047 sont corrigés : proportions du bras, cloche sous les fesses, coude plié à l'accélération, descente bras allongé au lieu du rack. Restent des défauts mineurs. Étape 3 (step-2, reprise en vignette) : le fond de la cloche est tangent au sommet du crâne et semble posé sur la tête. Étape 4 (step-3) : la figure est translatée de 10 px vers l'arrière, pieds compris, par rapport aux autres étapes. Étape 1 (step-0) : même contradiction de profondeur poing, anse et cuisse que l'épaulé, au zoom seulement. Aucun de ces défauts n'enseigne un placement, une trajectoire ou un appui faux."
+  }
+ ]
+}

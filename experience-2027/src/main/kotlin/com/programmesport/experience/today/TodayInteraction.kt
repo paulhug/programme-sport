@@ -9,7 +9,7 @@ package com.programmesport.experience.today
  * | Élément | Toucher | Toucher long | Balayage | Glisser |
  * | --- | --- | --- | --- | --- |
  * | Phrase du jour | fiche (original, source, favori, partage) | favori | traverse les jours avec la page | — |
- * | Objet principal | ouvre la séance | actions rapides | jour précédent / « Ensuite » | — |
+ * | Objet principal | ouvre la séance (la reprend si elle est ouverte) | réglages d'aujourd'hui | jour précédent / « Ensuite » | — |
  * | Structure de séance | segment → exercice et prescription exacte | — | — | parcourt les segments |
  * | Rythme | jour → détail | — | — | parcourt les jours (vibration à chaque jour, pas à chaque pixel) |
  * | Signal | ouvre la mesure dans Santé | — | — | — |
@@ -38,6 +38,11 @@ sealed interface TodayEvent {
     data object TapHero : TodayEvent
     data object LongPressHero : TodayEvent
     data object DismissQuickActions : TodayEvent
+    /**
+     * « Réglages d'aujourd'hui » : la feuille de l'appui long sur la séance, ouverte aussi par un bouton visible.
+     * « Changer ma séance » n'ouvre pas cette feuille : c'est l'hôte qui ouvre la séance à la demande (CV-SEANCE-10).
+     */
+    data object OpenQuickActions : TodayEvent
     data class Quick(val id: QuickAction.Id) : TodayEvent
     data object ToggleWhy : TodayEvent
     /** Index de segment sous le doigt ; null = doigt levé. */
@@ -109,7 +114,8 @@ object TodayReducer {
             TodayEvent.DismissSheet -> ui.copy(sheet = null) to emptyList()
             TodayEvent.TapHero -> when (page) {
                 is DayPage.Today -> when (val h = page.hero) {
-                    is Hero.Session -> ui to listOf(if (h.live != null) TodayEffect.ResumeLive else TodayEffect.OpenPlan(h.planId))
+                    is Hero.Session -> ui to listOf(TodayEffect.OpenPlan(h.planId))
+                    is Hero.Live -> ui to listOf(TodayEffect.ResumeLive)
                     is Hero.Rest -> h.next?.let { ui to listOf(TodayEffect.OpenPlan(it.planId)) } ?: (ui to emptyList())
                     is Hero.Start -> ui to listOf(TodayEffect.Modal("tests"))
                     is Hero.Failure -> ui to listOf(TodayEffect.RetryCalculation)
@@ -118,9 +124,11 @@ object TodayReducer {
                 is DayPage.Next -> page.sessions.firstOrNull()?.let { ui to listOf(TodayEffect.OpenPlan(it.planId)) } ?: (ui to emptyList())
                 is DayPage.Past, null -> ui to emptyList()
             }
-            TodayEvent.LongPressHero -> if (page is DayPage.Today) ui.copy(quickActions = true) to listOf(
-                TodayEffect.Haptic(HapticKind.LONG_PRESS), TodayEffect.Announce("Actions rapides")) else ui to emptyList()
+            // Pendant une séance ouverte, il n'y a pas de réglages : l'appui long ne fait rien (aucune action morte).
+            TodayEvent.LongPressHero -> if (page is DayPage.Today && scene.settings.isNotEmpty()) ui.copy(quickActions = true) to listOf(
+                TodayEffect.Haptic(HapticKind.LONG_PRESS), TodayEffect.Announce(DayActions.SETTINGS_FR)) else ui to emptyList()
             TodayEvent.DismissQuickActions -> ui.copy(quickActions = false) to emptyList()
+            TodayEvent.OpenQuickActions -> if (page is DayPage.Today && scene.settings.isNotEmpty()) ui.copy(quickActions = true) to emptyList() else ui to emptyList()
             is TodayEvent.Quick -> {
                 val closed = ui.copy(quickActions = false)
                 closed to when (event.id) {

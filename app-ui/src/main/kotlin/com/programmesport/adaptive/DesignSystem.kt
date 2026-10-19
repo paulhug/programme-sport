@@ -1,10 +1,12 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -18,12 +20,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -245,29 +248,36 @@ fun ListRow(
         color = MaterialTheme.colorScheme.surface,
         shape = MaterialTheme.shapes.medium,
     ) {
+        // L'icône et le chevron se centrent sur la tête de la ligne (titre + première ligne du sous-titre), pas sur
+        // toute sa hauteur (CL-13) : une ligne qui grandit à 200 % (CL-12) ne les éloigne pas du titre. Sur une ligne de
+        // deux lignes, rien ne change.
+        val typography = MaterialTheme.typography
+        val head = with(LocalDensity.current) {
+            typography.bodyLarge.lineHeight.toDp() + if (subtitle != null) 3.dp + typography.bodySmall.lineHeight.toDp() else 0.dp
+        }
         Row(
             Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             // Une icône dessinée quand l'appelant en fournit une, le glyphe typographique
             // sinon : la conversion se fait écran par écran sans casser ceux qui restent
             // (SportIcons explique pourquoi les glyphes s'en vont).
-            if (icon != null) Icon(icon, null, Modifier.size(22.dp), MaterialTheme.colorScheme.primary)
-            else Text(glyph, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            Box(Modifier.heightIn(min = head).testTag("list-row-lead"), contentAlignment = Alignment.Center) {
+                if (icon != null) Icon(icon, null, Modifier.size(22.dp), MaterialTheme.colorScheme.primary)
+                else Text(glyph, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+            }
+            // Rien n'est tronqué (CL-12) : le sous-titre porte des faits (le pays qui distingue deux homonymes, ce qui
+            // reste vrai après un échec) ; une ligne grandit plutôt que de cacher un mot derrière « … ».
             Column(Modifier.weight(1f).widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.bodyLarge)
                 subtitle?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Icon(SportIcons.ChevronForward, null, Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+            Box(Modifier.heightIn(min = head).testTag("list-row-chevron"), contentAlignment = Alignment.Center) {
+                Icon(SportIcons.ChevronForward, null, Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

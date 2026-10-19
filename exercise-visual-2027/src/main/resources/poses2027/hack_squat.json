@@ -1,0 +1,81 @@
+{
+  "id": "hack_squat",
+  "setting": "floor",
+  "ghost": "flat",
+  "supports": [
+    {
+      "kind": "rail",
+      "to": "shoulder",
+      "angle": 125,
+      "offset": -58
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -35,
+      "neck": 10,
+      "near": {
+        "hip": 5,
+        "knee": 10,
+        "ankle": 0,
+        "shoulder": 30,
+        "elbow": 140,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "back@rail"
+      ]
+    },
+    {
+      "trunk": -35,
+      "neck": 10,
+      "near": {
+        "hip": 48,
+        "knee": 106.5,
+        "ankle": 0,
+        "shoulder": 30,
+        "elbow": 140,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "back@rail"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "thumb": 1,
+  "checks": [
+    {
+      "cueFr": "Dos et épaules contre les coussins du chariot : le buste reste incliné comme le chariot (55° au-dessus de l'horizontale).",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -38,
+      "max": -32
+    },
+    {
+      "cueFr": "Fléchir les jambes, bassin toujours au dossier : en bas, cuisses proches de l'horizontale (hanche à 15 cm au plus au-dessus du genou).",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "min": -10,
+      "max": 78
+    }
+  ],
+  "noteFr": "Hack squat : chariot guidé sur une glissière inclinée à 55° au-dessus de l'horizontale, dossier du chariot le long du dos et coussin sur le haut des épaules ; plateau des pieds figuré par le sol. Départ : dos et épaules contre les coussins, pieds à plat devant, genoux à peine fléchis, mains aux poignées près des épaules ; Geste : descente le long de la glissière, le buste garde l'inclinaison du chariot, cuisses proches de l'horizontale, pieds à plat, le départ en fantôme ; Retour : extension des jambes par le même chemin, la position basse en fantôme."
+}

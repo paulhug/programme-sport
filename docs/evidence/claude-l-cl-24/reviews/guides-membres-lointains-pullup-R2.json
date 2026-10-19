@@ -1,0 +1,81 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "step-0 Suspension (rigAt 0.0) : « Bras tendus, épaules engagées, corps gainé »",
+   "ok": true,
+   "issues": [
+    "Correction réussie : genou lointain dessiné 17,0° avant, 1,8° après, identique au proche. Sur l'image AVANT, la cuisse lointaine dépassait devant le genou proche (environ 10 px) et le tibia lointain repartait en arrière. APRÈS, la jambe lointaine est cachée derrière la proche : on n'en voit qu'un liseré devant la cuisse et le tibia, plus deux bouts d'orteils. Cela se lit bien comme « jambes serrées, pieds joints », légèrement devant (genou-barre x 16).",
+    "Bras tendus (coude 0,2° proche et lointain). Les deux poings entourent la barre. Le poing lointain est décalé d'environ 8 px vers la droite et 4 à 6 px vers le haut par rapport au cercle de la barre, mais il la recouvre encore : il ne flotte pas.",
+    "Cosmétique : la racine du bras lointain, décalée en bloc, apparaît comme un mince liseré orangé devant le bras proche, au niveau de la poitrine. Elle sort de façon plausible de derrière le thorax. Rien de faux."
+   ]
+  },
+  {
+   "phase": "step-1 Tirage (rigAt 0.5) : « Coudes vers les hanches, poitrine vers la barre, sans élan »",
+   "ok": true,
+   "issues": [
+    "Correction réussie : coude lointain 62,7° avant, 70,6° après, égal au proche. L'avant-bras lointain, qui convergeait vers le proche, est maintenant parallèle à lui. Le bout du coude lointain dépasse de 2 à 3 px derrière le coude proche : c'est cohérent avec la profondeur.",
+    "Jambes : genou lointain 16,1° avant, 1,8° après. Le genou lointain ne fait plus saillie. Il reste un petit cran d'environ 2 px à l'avant du genou (extrémité de la cuisse lointaine), invisible à petite taille.",
+    "Posture non modifiée (bras proche presque horizontal vers l'avant à mi-tirage). C'est réaliste pour ce moment du geste et ce n'est pas trompeur."
+   ]
+  },
+  {
+   "phase": "step-2 Menton au-dessus (rigAt 1.0) : « Menton au-dessus de la barre, cou long, épaules basses »",
+   "ok": true,
+   "issues": [
+    "Correction réussie : coude lointain 136,8° avant, 142,3° après, égal au proche. Genou lointain 15,0° avant, 1,8° après. Jambe lointaine cachée, deux pointes de pied visibles.",
+    "Le menton passe nettement au-dessus de la barre (environ 14 px, 25 unités) et les avant-bras sont verticaux, comme le dit la consigne. Aucun contact anormal entre la tête et la barre."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "KIPPING (Élan des jambes), montré à la phase 0.70",
+   "ok": true,
+   "issues": [
+    "Lisible : jambes rouges avec hanches et genoux pliés (environ 75°), genou lancé devant. Cela correspond à « les genoux et les hanches se plient puis se lancent ».",
+    "Gain de la correction : la posture juste en gris a maintenant les deux jambes tendues. Avant, le genou gris lointain fléchi d'environ 16° brouillait le contraste avec la faute rouge.",
+    "Les jambes rouges proche et lointaine sont maintenant décalées en bloc : double contour parallèle d'environ 6 px de la hanche au pied, au lieu de deux contours qui se rejoignaient à la hanche. Cela se lit comme deux jambes serrées, pas comme une silhouette dédoublée confuse.",
+    "Défaut antérieur, inchangé et MINOR : dans la posture de base à 0.70, le nez touche presque le poing (écart de 1 à 2 px, dégagement tête-barre 7,9). C'est réaliste en approche haute et n'enseigne rien de faux."
+   ]
+  },
+  {
+   "fault": "HALF_REP_PULL (Demi-répétition), montré à la phase 1.00",
+   "ok": true,
+   "issues": [
+    "Lisible : la silhouette rouge pend plus bas, mains rouges sur la barre, menton rouge environ 70 px sous la barre, alors que le menton gris est au-dessus. La consigne « le menton reste sous la barre » est fidèlement montrée.",
+    "Gain de la correction : la jambe rouge lointaine, avant pliée d'environ 16° avec un gros décalage (on pouvait la prendre pour une faute de jambes), est maintenant tendue et alignée sur la proche. L'avant-bras rouge lointain est parallèle au proche.",
+    "Défaut antérieur, inchangé : à petite taille, la tête rouge (un contour sans profil marqué) se superpose au cou et aux épaules grises, ce qui donne une zone un peu chargée. Cela reste lisible."
+   ]
+  },
+  {
+   "fault": "HEAD_FORWARD_CHIN (Menton tendu vers la barre), montré à la phase 0.64",
+   "ok": true,
+   "issues": [
+    "La correction ne touche pas cette zone : la tête et le cou sont identiques avant et après. Le corps gris en dessous a gagné des genoux et coudes lointains droits.",
+    "Défaut antérieur, MINOR : le cou rouge est dessiné comme un quadrilatère qui se croise (forme en nœud papillon), anatomiquement peu crédible en gros plan.",
+    "Défaut antérieur, MINOR : la tête rouge bascule en arrière, mais son crâne descend et recule au-delà de la tête grise. Le menton ne monte que d'environ 10 px et n'avance guère vers la barre. La faute se lit comme « tête renversée, cou en avant » plutôt que nettement « menton projeté vers la barre ». Ce n'est pas faux, juste peu appuyé."
+   ]
+  }
+ ],
+ "farLimbs": {
+  "ok": true,
+  "issues": [
+   "Pli artificiel supprimé partout : le genou lointain dessiné passe de 15–17° à 1,8°, égal au proche. Le coude lointain dessiné passe de 0,3/62,7/136,8° à 0,2/70,6/142,3°, égal au proche. C'est vérifié à l'œil sur les trois étapes et les trois fautes.",
+   "Aucun membre lointain qui flotte, qui traverse la barre ou qui se détache du tronc. Les pieds lointains restent joints aux proches (deux pointes d'orteils superposées).",
+   "Cosmétique, sans conséquence : petit cran d'environ 2 px devant le genou (fin de la cuisse lointaine) et bout du coude lointain qui dépasse de 2 à 3 px aux étapes 1 et 2. C'est cohérent avec la convention de profondeur et invisible à petite taille.",
+   "Convention antérieure : le poing lointain est décalé d'environ 8 px à droite et 4 à 6 px vers le haut par rapport au cercle de la barre, en le recouvrant toujours. Il est un peu plus haut qu'avant (environ 4 px), sans perte de contact apparent."
+  ]
+ },
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "Différences avant/après minimes : en suspension, coudes 6,7° → 2,1° et genoux 5,6° → 1,8°. La boule du genou ne fait plus saillie dans la vue de face. Aucun nouveau défaut.",
+   "Défaut antérieur, MINOR : en vue de face, les coudes sont plus écartés que les mains (avant-bras inclinés vers l'intérieur d'environ 20° à mi-tirage et 13° en haut). En haut, cela reste « à peu près vertical » comme le dit la consigne, mais l'inclinaison est visible.",
+   "Défaut antérieur, cosmétique : en vue trois-quarts, la platine murale gauche translucide se superpose à la tête (étape 0) puis à l'épaule et au dos (étapes 1 et 2).",
+   "Bonnes lectures : la barre passe devant le visage à mi-tirage, le menton est au-dessus de la barre en haut, les bras sont tendus en suspension."
+  ]
+ },
+ "regressions": [],
+ "summary": "J'ai relu le guide « Tractions pronation » après L-CL-24, image par image : les 3 étapes, les 3 fautes et les 6 vues 3D, en pleine taille et en gros plan (poings sur la barre, coudes, épaules, genoux, pieds), comparées aux images AVANT et aux planches.\n\n**Correction confirmée.** Le pli artificiel des membres lointains a disparu :\n- genou lointain : de 15–17° à 1,8°, égal au proche ;\n- coude lointain : de 62,7° à 70,6° au tirage et de 136,8° à 142,3° en haut, égal au proche.\n\n**Ce que la correction améliore :**\n- La jambe lointaine ne fait plus saillie devant le genou, et les « jambes serrées, tendues » se lisent mieux.\n- Les fautes gagnent en clarté. Dans « Élan des jambes », la posture grise juste a enfin deux jambes droites. Dans « Demi-répétition », la jambe rouge lointaine n'est plus pliée, alors qu'avant elle pouvait passer pour une faute de jambes.\n\n**Pas de régression.** Aucune silhouette dédoublée ou confuse, aucun membre qui flotte ou traverse la barre. Les mains restent sur la barre, les pieds restent joints, et chaque faute rouge se lit toujours. Les seuls détails nouveaux sont cosmétiques et invisibles à petite taille :\n- un cran d'environ 2 px au genou ;\n- le bout du coude lointain qui dépasse de 2 à 3 px ;\n- le poing lointain un peu plus haut (environ 4 px) sur la barre.\n\n**Défauts déjà présents avant, tous MINOR :**\n- « Menton tendu vers la barre » : le cou rouge est dessiné en nœud papillon (une forme qui se croise). La tête rouge bascule surtout en arrière et vers le bas : le menton ne monte que d'environ 10 px.\n- « Élan des jambes » : dans la posture de base, le nez touche presque le poing.\n- 3D : les avant-bras penchent vers l'intérieur, d'environ 20° à mi-tirage et 13° en haut. La platine murale translucide se superpose au corps en vue trois-quarts.\n\nAucune image n'enseigne un placement, une trajectoire ou un ordre faux. **Verdict global : MINOR.**"
+}

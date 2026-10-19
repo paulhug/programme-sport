@@ -378,9 +378,28 @@ internal fun OutdoorOuting2027(
     onShowRoute: () -> Unit,
     /** Ruban de praticabilité sous le profil, et le prochain passage à regarder depuis une position fiable. */
     confidence: ConfidenceScene? = null,
+    /**
+     * Ligne de guidage du moteur (D3), traduite par son adaptateur : prochaine manœuvre, arrivée estimée, hors tracé.
+     * Null : pas de guidage, panneau inchangé. Elle doit venir de la même position que [scene].
+     */
+    guidance: GuidanceLine? = null,
+    /** « Revenir au départ » hors tracé, quand le moteur le recommande et que l'hôte sait le lancer. */
+    returnToStart: (() -> Unit)? = null,
+    /**
+     * L'enregistrement de la sortie (CV-OUTDOOR-2) : sa ligne d'état sous le titre (`OutingRecording.line`) et la barre
+     * fixe de ses commandes, hors du défilement. Null : la sortie n'est pas enregistrée, la page le dit et propose
+     * [onRecord]. Signatures fusionnées : `recordingControls` de Work devient [onCommand] ; `guidance` et
+     * `returnToStart` (D3) restent.
+     */
+    recording: OutingRecordingLine? = null,
+    /** Pause, reprise, fin : l'hôte appelle le service d'enregistrement, après la question de confirmation affichée ici. */
+    onCommand: ((OutingCommand2027) -> Unit)? = null,
+    /** « Enregistrer » quand la sortie n'est pas enregistrée ; ouvre la feuille « Commencer la sortie » (CV-OUTDOOR-1). */
+    onRecord: (() -> Unit)? = null,
     map: @Composable (Modifier) -> Unit,
 ) {
     var cursor by remember(scene.profile) { mutableStateOf<ProfileSample?>(null) }
+    val off = guidance?.offRoute
     Column(Modifier.fillMaxSize().testTag("outing")) {
         Box(Modifier.weight(1f).fillMaxWidth().testTag("outing-map")) { map(Modifier.fillMaxSize()) }
         Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
@@ -388,9 +407,20 @@ internal fun OutdoorOuting2027(
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Overline(scene.titleFr)
-                    Text(scene.headlineFr, style = if (scene.reliable) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("outing-headline"))
-                    scene.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-detail")) }
+                    recording?.let { OutingRecordingLine2027(it, Modifier.padding(vertical = 4.dp)) }
+                    if (off != null) OffRouteBanner(off, returnToStart)
+                    else {
+                        guidance?.let { g -> g.nextFr?.let { NextManeuver(it, g.toNextFr) } }
+                        Text(scene.headlineFr, style = if (scene.reliable) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("outing-headline"))
+                        scene.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-detail")) }
+                    }
+                    guidance?.let { g ->
+                        g.etaFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-eta")) }
+                        g.etaWhyNotFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("outing-eta")) }
+                    }
+                    BackOnRoute(guidance?.let { it.offRoute != null })
                 }
                 scene.doneFraction?.let { f ->
                     Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
@@ -420,12 +450,107 @@ internal fun OutdoorOuting2027(
                     }
                 }
                 scene.warnings.forEach { StatusRow(it) }
+                if (recording == null) {
+                    Text(OUTING_NOT_RECORDED_FR, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-not-recorded"))
+                    onRecord?.let { Button(it, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("outing-record")) { Text("Enregistrer") } }
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text("Arrêter le suivi") }
+                    // Pendant un enregistrement, ne plus suivre le tracé ne termine pas la sortie : la barre fixe le fait.
+                    val stopFr = if (recording != null) "Ne plus suivre le tracé" else "Arrêter le suivi"
+                    if (recording != null) OutlinedButton(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(stopFr) }
+                    else Button(onStop, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-stop")) { Text(stopFr) }
                     OutlinedButton(onShowRoute, Modifier.weight(1f).heightIn(min = 48.dp).testTag("outing-route")) { Text("Voir le parcours") }
                 }
+                if (recording != null) Text("L'enregistrement continue.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("outing-stop-note"))
                 Text(scene.cautionFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        recording?.let { r -> onCommand?.let { OutingCommandBar2027(r.phase, it) } }
     }
+}
+
+const val OUTING_NOT_RECORDED_FR = "Cette sortie n'est pas enregistrée."
+
+/**
+ * La barre fixe de l'enregistrement, toujours visible sous le panneau (CV-OUTDOOR-2) : en cours, « Pause » puis
+ * « Terminer » ; en pause ou interrompue, « Reprendre » puis « Terminer ». Reprendre et terminer passent par leur
+ * question (`OutingRecording.resumeConfirm`, `finishConfirm`) ; la pause est immédiate et réversible.
+ */
+@Composable
+internal fun OutingCommandBar2027(phase: OutdoorRecordingPhase2027, onCommand: (OutingCommand2027) -> Unit) {
+    val buttons = OutingRecording.commands(phase)
+    if (buttons.isEmpty()) return
+    var asking by remember { mutableStateOf<OutingCommand2027?>(null) }
+    Surface(tonalElevation = 6.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth().testTag("outing-commands")) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            buttons.forEach { b ->
+                val act = { if (b.command == OutingCommand2027.PAUSE) onCommand(b.command) else asking = b.command }
+                val m = Modifier.weight(1f).heightIn(min = 56.dp).testTag("outing-command-${b.command.name}")
+                if (b.primary) Button(act, m) { Text(b.labelFr) } else OutlinedButton(act, m) { Text(b.labelFr) }
+            }
+        }
+    }
+    asking?.let { c ->
+        val q = if (c == OutingCommand2027.RESUME) OutingRecording.resumeConfirm() else OutingRecording.finishConfirm()
+        AlertDialog(onDismissRequest = { asking = null }, title = { Text(q.titleFr) }, text = { Text(q.bodyFr) },
+            confirmButton = { TextButton({ asking = null; onCommand(c) }, Modifier.testTag("outing-command-confirm")) { Text(q.confirmFr) } },
+            dismissButton = { TextButton({ asking = null }, Modifier.testTag("outing-command-cancel")) { Text(q.cancelFr) } })
+    }
+}
+
+/**
+ * Prochaine manœuvre franche, telle que le moteur la dit (géométrie et distance, jamais un nom de rue). Annoncée
+ * poliment quand elle change ; la distance qui décroît ne s'annonce pas à chaque pas.
+ */
+@Composable
+private fun NextManeuver(nextFr: String, toNextFr: String?) {
+    LabelAndTrailing(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.testTag("outing-next"), stackedEnd = false, label = {
+        Text(nextFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    }) {
+        toNextFr?.let { Text("dans $it", style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), modifier = Modifier.testTag("outing-next-distance")) }
+    }
+}
+
+/**
+ * Hors tracé (D3 §3) : une prudence, pas une erreur — `tertiaryContainer`, jamais le rouge. Le titre fixe « Hors tracé »
+ * s'annonce une fois à l'entrée (région assertive) ; l'écart qui change ne s'annonce pas. La direction est à vol
+ * d'oiseau : aucun chemin n'est proposé. « Revenir au départ » reprend la recommandation du moteur.
+ */
+@Composable
+private fun OffRouteBanner(off: OffRouteLine, returnToStart: (() -> Unit)?) {
+    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("outing-off-route")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(OutdoorGuidance.OFF_ROUTE_FR, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Assertive }.testTag("outing-off-route-title"))
+            Text(off.offsetFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("outing-off-route-offset"))
+            OutdoorGuidance.directionFr(off)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-off-route-direction")) }
+            Text(OutdoorGuidance.NO_PATH_FR, style = MaterialTheme.typography.bodySmall)
+            off.returnToStartFr?.let { r ->
+                Text(r, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("outing-return-text"))
+                returnToStart?.let { OutlinedButton(it, Modifier.heightIn(min = 48.dp).testTag("outing-return")) { Text("Revenir au départ") } }
+            }
+        }
+    }
+}
+
+/**
+ * Retour sur le tracé après un hors-tracé : une phrase brève, annoncée, qui s'efface d'elle-même. [offRoute] null : pas
+ * de guidage, rien à dire.
+ */
+@Composable
+private fun BackOnRoute(offRoute: Boolean?) {
+    var wasOff by remember { mutableStateOf(false) }
+    var back by remember { mutableStateOf(false) }
+    LaunchedEffect(offRoute) {
+        when (offRoute) {
+            true -> { wasOff = true; back = false }
+            false -> if (wasOff) { wasOff = false; back = true; kotlinx.coroutines.delay(5_000); back = false }
+            null -> { wasOff = false; back = false }
+        }
+    }
+    if (back) Text(OutdoorGuidance.BACK_ON_ROUTE_FR, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("outing-back-on-route"))
 }

@@ -4,6 +4,7 @@ import com.programmesport.Block
 import com.programmesport.HumanDuration
 import com.programmesport.anatomy.ExerciseAnatomyCatalog
 import com.programmesport.editorial.EditorialEntry
+import com.programmesport.experience.journal.ActivityOutcome
 import java.time.Duration
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -31,7 +32,8 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
         val todayPage = DayPage.Today("Aujourd'hui", input.daily?.let(::epigraph), hero, lines(input.activities.filter { it.date == today }))
         val past = (input.pastDays downTo 1).map { k -> pastPage(input, today.minusDays(k.toLong()), k) }
         val next = (input.trajectory as? Trajectory.Ready)?.sessions?.drop(1)?.take(4)?.mapIndexed { i, s -> teaser(s, i + 2) }
-            ?.takeIf { it.isNotEmpty() && !input.declined }
+            // Repos choisi, ou séance ouverte : aucune autre séance n'est mise en avant (CV-SEANCE-9).
+            ?.takeIf { it.isNotEmpty() && !input.declined && input.live == null }
             ?.let { DayPage.Next("Ensuite", it, "Ordre indicatif, sans date : il évolue avec ce que vous réalisez et votre récupération.") }
         val pages = past + todayPage + listOfNotNull(next)
         val rhythm = if ("week" in input.sections) rhythm(input.activities, today, "recent" in input.sections) else null
@@ -43,7 +45,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
 
     // ------------------------------------------------------------------ Objet principal
 
-    private fun hero(input: TodayInputs): Hero = when (val t = input.trajectory) {
+    private fun hero(input: TodayInputs): Hero = input.live?.let(::live) ?: when (val t = input.trajectory) {
         Trajectory.Computing -> Hero.Computing("Calcul des propositions…")
         is Trajectory.Failed -> Hero.Failure(t.messageFr, "Réessayer le calcul")
         is Trajectory.Ready -> {
@@ -51,7 +53,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
             when {
                 input.declined -> Hero.Rest(
                     "Repos choisi",
-                    "La proposition du jour reste disponible : revenez-y quand vous voulez. Une activité libre peut toujours être enregistrée.",
+                    "La proposition du jour reste disponible : revenez-y quand vous voulez. Une activité déjà faite peut toujours être notée.",
                     first?.let { teaser(it, 1) },
                 )
                 first != null -> session(first, t.engineMessageFr, input)
@@ -64,6 +66,18 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
             }
         }
     }
+
+    /**
+     * Une séance ouverte passe avant tout le reste : pendant qu'elle dure, le moteur ne propose rien (« La séance en
+     * cours est conservée. »), et le héros ne doit ni dire « Votre historique est vide », ni proposer un test (CV-SEANCE-9).
+     */
+    private fun live(note: LiveNote) = Hero.Live(
+        overlineFr = if (note.leftOpen) "Séance restée ouverte" else "Séance en cours",
+        nameFr = note.nameFr,
+        nowFr = note.nowFr,
+        detailFr = listOfNotNull(note.progressFr, note.startedFr).joinToString(" · ").ifEmpty { null },
+        progress = note.progress?.coerceIn(0f, 1f),
+    )
 
     private fun session(s: PlannedSession, engineMessage: String?, input: TodayInputs): Hero.Session {
         val p = s.plan
@@ -80,7 +94,6 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
             reasonsFr = p.reasons,
             engineMessageFr = engineMessage,
             withoutEquipment = input.withoutEquipment,
-            live = input.live,
         )
     }
 
@@ -128,11 +141,14 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
     }
 
     private fun lines(acts: List<DayActivity>) = acts.map { a ->
-        ActivityLine(a.id, a.sportFr, when {
+        // Fidélité du journal : une séance partielle le dit (ses séries comptent, elle non) ; une correction se dit.
+        val state = if (a.outcome == ActivityOutcome.COMPLETED) null else a.outcome.labelFr
+        val facts = when {
             a.needsReview -> "données à relire"
             a.seconds != null -> HumanDuration.seconds(a.seconds)
             else -> "durée non renseignée"
-        }, a.needsReview)
+        }
+        ActivityLine(a.id, a.sportFr, listOfNotNull(state, facts, ActivityOutcome.CORRECTED_FR.takeIf { a.corrected }).joinToString(" · "), a.needsReview)
     }
 
     // ------------------------------------------------------------------ Rythme
@@ -211,19 +227,23 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
     /**
      * Geste du jour : parmi les exercices principaux (puis de gainage) de la prochaine séance qui ont
      * une fiche, un par jour, et un repère de sa fiche qui change aussi d'un jour à l'autre.
+     * CV-GUIDES-8 : on choisit d'abord parmi les exercices à guide, puis à démonstration rédigée, puis à ancienne
+     * planche, puis le reste ; la rotation du jour se fait dans le premier groupe non vide.
      */
     private fun gesture(input: TodayInputs, today: LocalDate): GestureFocus? {
         val source = pedagogy ?: return null
         val plan = (input.trajectory as? Trajectory.Ready)?.sessions?.firstOrNull()?.plan ?: return null
         val steps = (plan.steps.filter { it.block == Block.MAIN } + plan.steps.filter { it.block == Block.CORE }).distinctBy { it.exercise }
-        val candidates = steps.mapNotNull { st -> source.facts(st.exercise)?.takeIf { it.keyPointsFr.isNotEmpty() }?.let { st to it } }
-        if (candidates.isEmpty()) return null
+        val all = steps.mapNotNull { st -> source.facts(st.exercise)?.takeIf { it.keyPointsFr.isNotEmpty() }?.let { st to it } }
+        if (all.isEmpty()) return null
+        val best = all.minOf { it.second.figure.ordinal }
+        val candidates = all.filter { it.second.figure.ordinal == best }
         val day = today.dayOfYear
         val (step, facts) = candidates[day % candidates.size]
         val error = facts.errors.takeIf { it.isNotEmpty() }?.let { it[(day / candidates.size) % it.size] }
         return GestureFocus(step.exercise, input.exerciseNames[step.exercise] ?: step.exercise,
             facts.keyPointsFr[(day / candidates.size) % facts.keyPointsFr.size], error?.first, error?.second, facts.tierFr,
-            "Au programme de votre prochaine séance : ${step.label()}")
+            "Au programme de votre prochaine séance : ${step.label()}", illustrated = facts.figure != GestureFigure.NONE)
     }
 
     private fun cap(input: TodayInputs, today: LocalDate): Cap? {
@@ -244,11 +264,15 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
         return Cap(lines, null, (goals.size - lines.size).takeIf { it > 0 }?.let { "et ${plural(it, "autre objectif", "autres objectifs")}" })
     }
 
-    private fun actions(input: TodayInputs) = listOf(
-        QuickAction(QuickAction.Id.OTHER_SPORT, "Autre sport aujourd'hui"),
-        QuickAction(QuickAction.Id.PAIN, "Douleur / restriction"),
-        QuickAction(QuickAction.Id.EQUIPMENT, if (input.withoutEquipment) "Rétablir mon matériel" else "Sans matériel", input.withoutEquipment),
-        QuickAction(QuickAction.Id.REST, if (input.declined) "Revoir les propositions" else "Aujourd'hui, je préfère me reposer", input.declined),
+    /**
+     * Réglages d'aujourd'hui (CV-SEANCE-10 : un nom par action). Pendant une séance ouverte, aucun : « Reprendre la
+     * séance » reste seule (CV-SEANCE-9) ; ils reviennent quand elle est terminée.
+     */
+    private fun actions(input: TodayInputs) = if (input.live != null) emptyList() else listOf(
+        QuickAction(QuickAction.Id.OTHER_SPORT, DayActions.NOTE_ACTIVITY_FR),
+        QuickAction(QuickAction.Id.PAIN, "Signaler une douleur ou une restriction"),
+        QuickAction(QuickAction.Id.EQUIPMENT, if (input.withoutEquipment) "Rétablir mon matériel" else "Sans matériel aujourd'hui", input.withoutEquipment),
+        QuickAction(QuickAction.Id.REST, if (input.declined) DayActions.REST_UNDO_FR else DayActions.REST_FR, input.declined),
         QuickAction(QuickAction.Id.ASK_WHY, "Comprendre ma prochaine séance"),
         QuickAction(QuickAction.Id.PERSONALIZE, "Personnaliser Aujourd'hui"),
     )
@@ -260,6 +284,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
         scene.header.weekTitle?.let { append(scene.header.weekFr).append(" : ").append(it.textFr).append(". ") }
         when (val h = today.hero) {
             is Hero.Session -> append("${h.overlineFr} : ${h.nameFr}, ${h.durationFr}, intensité ${h.intensityFr}. ")
+            is Hero.Live -> append("${h.overlineFr} : ${h.nameFr}, ${h.nowFr}. ")
             is Hero.Rest -> append("${h.titleFr}. ")
             is Hero.Start -> append("${h.titleFr}. ")
             is Hero.Empty -> append("${h.messageFr} ")

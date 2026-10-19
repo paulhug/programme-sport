@@ -1,0 +1,32 @@
+{
+ "exercises": [
+  {
+   "id": "box_squat",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Étape 0 : le moyeu (≈ 330,113) est posé sur le haut des trapèzes, juste derrière la base de la nuque (zoom contrasté). Le poing tient la barre. Pas de barre devant la gorge. Bras : coude sous l'épaule et en arrière, avant-bras quasi vertical ; de profil, c'est l'angle aigu attendu au squat arrière. Étape 1 : le dessous de la cuisse effleure le bord avant du plateau (≈ 1-3 px). Le fessier déborde au-dessus du plateau, à ≈ 8 px, sans s'asseoir. Talon et pied à plat. Barre au-dessus du milieu du pied (moyeu x ≈ 330, milieu du pied ≈ 331). Cuisses un peu au-dessus de l'horizontale. La jambe pâle et verticale derrière le tibia est le fantôme du départ, pas la jambe lointaine (rapport : genou lointain = genou proche, 72°). Mineurs : (1) genou ≈ 10 px devant les orteils, tibia ≈ 33° : c'est plutôt un squat vers un banc qu'un box squat « assis en arrière », ce que le texte n'exige pas ; (2) au plus bas, le coude pointe vers l'arrière, à l'horizontale (bras figé et tourné avec le buste) ; (3) centre de masse à -26 pour une borne de -30, poids sur les talons ; (4) rack et sécurités du setup absents ; (5) l'étape 2 est identique au départ au pixel près (cmp), sans indice du chemin inverse."
+  },
+  {
+   "id": "close_bench",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Étape 1 : le bas du moyeu (y ≈ 239) chevauche de ≈ 2 px le contour de la poitrine (y ≈ 237). C'est un contact sans enfoncement visible. Coude à ≈ 9 px au-dessus du plateau (y ≈ 302, plateau 311). Proportions vérifiées à l'échelle du banc (2,93 px/cm) : bras ≈ 90 px (≈ 30 cm), avant-bras ≈ 78 px (≈ 27 cm). Le coude part de l'épaule vers les hanches (≈ 78 px vers les pieds), avant-bras quasi vertical : la géométrie est plausible. Pieds au-delà du bout du banc, sous les genoux : c'est réaliste pour un banc de ≈ 125 cm. Mineurs mesurés colonne par colonne (étapes 0 et 1) : tête 2 px, haut du dos 4-6 px (≈ 1,5-2 cm) au-dessus du plateau sur x 198-234, lombaires 13-15 px, fessiers 0 px. Le contact « back@bench » déclaré n'est donc pas rendu sous les omoplates. On voit un liseré clair au zoom, mais il reste trop fin à 640 px et en vignette pour se lire comme un pont tête-fessiers. Le contrôle « dos posé à plat » ne mesure que l'angle du buste. La largeur de prise, sujet du texte de l'étape 0, est invisible de profil, mais rien n'y est faux : les marqueurs visibles de la prise serrée (contact bas sur le sternum, coudes vers les hanches) sont justes. Le bloc rouge du pectoral dépasse un peu au-dessus de la ligne du torse (rendu). L'étape 2 est identique au départ (cmp) et la consigne sécurités/pareur n'est pas illustrée (pas de rack dans le matériel)."
+  },
+  {
+   "id": "good_morning",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Étape 0 : moyeu sur le haut des trapèzes (le trapèze surligné en jaune est juste devant), derrière la nuque, poing sur la barre, coude vers le bas. Genoux souples (10°). Étape 1 : la charnière se lit nettement. Hanches ≈ 55 px derrière le talon (rapport : -90 unités, ≈ 18 cm). Cuisse inclinée genou en avant, tibia quasi vertical (6,5°), genou à 18,5° : ce n'est pas un squat. Buste ≈ 50-55° avec un contour du dos rectiligne, sans arrondi visible. Moyeu toujours posé sur les trapèzes, au-dessus de l'avant du pied (≈ 9 px devant le milieu du pied). La jambe verticale pâle est le fantôme du départ, cohérent avec le buste et le disque fantômes ; on ne la prend pas pour une jambe lointaine tendue. Mineurs : (1) au plus bas, le coude pointe à l'horizontale vers l'arrière (bras figé avec le buste) ; (2) « installation sécurisée au rack » non dessinée ; (3) disque de 45 cm pour une « barre légère » : c'est le format des disques techniques, rien de faux ; (4) l'étape 2 est identique au départ (cmp) ; (5) le contrôle « sans creuser en haut » ne mesure que la nuque, et « ne pas tirer avec les bras » n'a pas de contrôle propre."
+  },
+  {
+   "id": "incline_bar_bench",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Dossier mesuré à ≈ 39,5° (pente du bord supérieur de x 135 à 295). Écart perpendiculaire corps-dossier à l'étape 0 : occiput 0 px au coin supérieur, haut du dos 2-4 px (x 195-215), lombaires 8-13 px (cambrure plausible), sacrum/fessier 3-4 px. Bassin à ≈ 2 px de l'assise, au fond, à la jonction dossier-assise. Étape 1 : avant-bras vertical, du moyeu (≈ 256,192) au coude (≈ 256,270). Coude ≈ 38 px au-dessus du bord du dossier, mesuré à la verticale (y ≈ 308 à x = 256) : le bras ne traverse plus le banc. Moyeu au contact du haut de la poitrine, ≈ 45 px à droite de la base du cou, pas dans le cou. Pieds à plat sous les genoux. Mineurs : (1) la tête ne repose que par l'occiput sur l'extrême coin du dossier et le reste dépasse ; (2) sécurités, rack ou pareur du setup absents ; (3) l'étape 2 est identique au départ (cmp), sans indice de trajectoire ; (4) le contrôle « au contact » est un écart de 2 à 6 cm à un repère de poitrine, et « sans décoller le dos » ne vérifie que l'angle du buste."
+  }
+ ]
+}

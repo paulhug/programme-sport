@@ -1,0 +1,130 @@
+{
+ "family": "mur_inversion",
+ "exercises": [
+  {
+   "id": "burpee_box",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le texte de l'étape dit « (box hors champ) » alors que la box est dessinée à environ 10 px de la tête : le texte et l'image se contredisent. L'image est plus juste et n'enseigne rien de faux.",
+      "Rien à reprocher au geste : poitrine au sol, corps gainé, mains à plat sous le bas de la poitrine, doigts vers l'avant, coudes serrés vers l'arrière, appui sur les orteils."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Même contradiction : « (box hors champ) » alors que la box est visible.",
+      "Les pieds reviennent près des mains du fantôme, mais à environ 130 px (≈65 cm) de la face avant de la box : un peu loin, sans être faux. Les bras lancés derrière la hanche lisent bien « mains hors de la trajectoire »."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Le texte annonce une position « recentrée dans le dessin », mais la figure est debout tout à droite (x≈540–595 sur 640) : écart de mise en page.",
+      "L'image montre l'arrivée debout de l'autre côté (fantôme sur la box), pas la descente elle-même."
+     ]
+    }
+   ],
+   "checks": "Oui dans l'ensemble. Tête devant la box (seuil faible, ~7 px devant la face avant). Flexion de genou de 40 à 110° et médio-pied sur la box à la réception. Talon au-delà de la box à l'étape 3. « Mains hors de la trajectoire » est traduit par « poignet derrière la hanche » : interprétation plausible. « Deux pieds » n'est pas contrôlé à part.",
+   "summary": "Séquence juste : passage au sol devant la box, retour sur les pieds, réception amortie au centre du plateau, arrivée de l'autre côté. Aucune traversée de la box, tous les appuis touchent. Défauts : mentions de dessin restées dans le texte (« box hors champ », « recentrée ») que l'image contredit, élan un peu long, descente montée seulement par son point d'arrivée. La vignette (réception sur la box) ne montre pas le burpee."
+  },
+  {
+   "id": "handstand_walk",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Pas de défaut de geste : bras tendus, corps aligné, mains à plat, doigts côté dos (anatomiquement juste), légère inclinaison vers le sens de marche. Seul détail : la tête ressort un peu derrière la ligne des bras (nuque légèrement en extension), ce qui reste acceptable."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le bras qui avance est fléchi d'environ 40° au coude, main à ~15–20 px du sol. Le pas se lit bien, mais ce coude nettement plié s'écarte de « bras allongés » et un débutant pourrait comprendre qu'on plie le bras pour atteindre plus loin.",
+      "Le transfert de poids n'apparaît que par un décalage de ~10 px par rapport au fantôme. « Puis l'autre » n'est pas montré, limite normale d'une image unique."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "La sortie dessinée est une descente jambe par jambe côté poitrine, alors que la mise en place annonce une « sortie latérale ». Cette sortie reste valide et respecte le texte de l'étape (« technique apprise »).",
+      "Les deux mains sont revenues côte à côte sous les épaules : sans conséquence."
+     ]
+    }
+   ],
+   "checks": "Oui. Bassin au-dessus de la base, coudes tendus et centre de masse au-dessus de la paume à l'étape 0. Main avancée de ~52 px, décollée du sol, centre de masse au-dessus de la main d'appui à l'étape 1. La sortie n'a pas de contrôle déclaré.",
+   "summary": "Les défauts v047 sont corrigés : bras de longueur normale, une seule main avance, sortie montrée. Le sens du geste est cohérent : doigts côté dos, marche vers les doigts, descente côté poitrine. Deux réserves sans erreur dangereuse : coude du bras mobile assez fléchi à l'étape 1, et sortie frontale au lieu de la sortie latérale de la mise en place. La vignette (une main levée) est distinctive."
+  },
+  {
+   "id": "l_sit",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "La cheville arrive au niveau du dessus de la barre et la pointe du pied recouvre le montant avant de la parallette proche (~3–5 px). La barre translucide garde la lecture « jambes entre les barres », mais l'œil peut croire le pied posé contre le montant.",
+      "Le bas des fesses n'est qu'à ~8–10 px au-dessus de la barre. L'appui reste lisible (bras tendus, écart visible), mais la silhouette frôle « assis sur la barre »."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image montre seulement « reposer les pieds » : talons au sol, appui conservé. « Maintenir » correspond à l'étape 1. Le fantôme est le groupé de départ (convention). Pas de défaut de geste."
+     ]
+    }
+   ],
+   "checks": "Oui. Coudes tendus partout, genoux tendus et cuisses horizontales à l'étape 1, pieds décollés dans le groupé. « Épaules abaissées » n'est pas contrôlé, mais se voit sur l'image (cou dégagé).",
+   "summary": "Équerre juste : une parallette visible de profil à bonne échelle, poings sur la barre, bras verticaux, buste penché d'environ 25°, équilibre plausible, épaules basses, groupé puis jambes à l'horizontale puis talons reposés. La barre proche passe devant les jambes. Les défauts v047 sont corrigés. Restent deux frôlements de lecture à l'étape 0 (pied contre le montant, fesses à peine au-dessus de la barre)."
+  },
+  {
+   "id": "leg_swing",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "La pointe du pied libre recouvre le montant avant du support (x≈440). Le montant est dessiné translucide devant, mais l'image peut suggérer que le pied va frapper le poteau.",
+      "Le montant arrière (x≈305) disparaît derrière les deux cuisses, alors qu'ailleurs le support proche est translucide devant le corps : petite incohérence de profondeur."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "L'image reprend l'étape 0 avec en fantôme la jambe derrière : elle montre la reprise de l'oscillation, pas un retour jambe sous le corps. Rien de faux.",
+      "Même recouvrement du pied et du montant avant qu'à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Oui. Buste vertical (±3°), hanche fléchie de 40° devant (« hauteur modeste »), extension de 18° derrière (« légèrement derrière ») ; « sans cambrer » est couvert par le contrôle du buste.",
+   "summary": "Les défauts v047 sont corrigés : une main tient la barre, la jambe avance puis recule dans le bon ordre, le poteau ne traverse plus le corps. Barre à hauteur de hanche à côté du corps, tenue par la main proche. La jambe lointaine oscille dans le plan du profil, sans mouvement du bassin ni du buste. Seuls défauts : recouvrements avec les montants. Vignette distinctive."
+  }
+ ]
+}

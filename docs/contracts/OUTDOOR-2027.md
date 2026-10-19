@@ -9,17 +9,28 @@
 ## 1. Ce que voit la personne
 
 - **L'objet** : type (course, marche, vélo) et forme (boucle, par étapes, aller-retour…), nom.
-- **Faits vrais** : distance (avec l'écart à la distance demandée au-delà de 5 %) ; dénivelé positif
-  calculé **sur le relief reçu** — « au moins 210 m · relief connu sur 77 % » quand des tronçons
-  manquent, « estimé par la source » sans profil, « inconnu » sinon ; durée « estimée d'après
-  l'allure » ou « non estimée » ; part de chemins connue ; distance parcourue deux fois.
+- **Faits vrais** (CV-OUTDOOR-6 : `RouteFigures`, d'après la lecture G49 `planReading`) : distance
+  « 12,4 km », ou « ≈ 12,4 km » avec « une portion est tracée en ligne droite : la distance réelle peut
+  être plus longue », et l'écart à la distance demandée au-delà de 5 % ; dénivelé positif calculé **sur
+  le relief reçu** — « au moins 210 m · relief connu sur 77 % » quand des tronçons manquent ; la valeur
+  de la source ne sert que sans profil (« 245 m · estimé par la source, sans profil détaillé »),
+  « inconnu » sinon ; durée justifiée « ≈ 3 h 10 · marche : 4 km/h et 1 min par 10 m de montée, pauses
+  non comprises », incertaine « ≈ 1 h 05 · d'après votre allure, sans la montée », non calculable
+  « non estimée » et sa cause (§7) ; durées arrondies à 5 min, jamais en secondes ; sans lecture,
+  aucune durée n'est dite justifiée. Part de chemins connue ; distance parcourue deux fois. Ne
+  s'affichent jamais : « hystérésis », « corde », « levé », « bannit », « géométrie trop lâche ». La
+  phrase de mode sous les puces est supprimée ; les notes « Durée indicative… » et « Repère… » passent
+  au diagnostic (`OutdoorRouteScene.notesFr`).
 - **États** : calcul en cours ; itinéraire à recalculer après modification ; `n/m` tronçons
   calculés, les manquants « restent des trous, jamais des lignes droites » ; tracé importé ;
   paquet hors ligne présent, **périmé** (couvre l'ancien tracé), en cours, interrompu, absent.
-- **Suivi** : « Fait 2,1 km · reste 4,3 km · prochaine étape » **seulement** si la position est
-  fiable ; sinon la raison (position refusée, approximative, précision insuffisante avec sa valeur,
-  hors du tracé avec la distance, plusieurs passages possibles, position trop ancienne). Aucun
-  recalcul automatique.
+- **Suivi** (CV-OUTDOOR-4) : « Au km 2,1 du tracé · reste 4,3 km » et la prochaine étape **seulement**
+  si la position est fiable ; reste inconnu : « Au km 2,1 du tracé · reste inconnu (tracé interrompu
+  plus loin) », jamais zéro. Une position projetée sur le tracé n'est pas une distance faite : **« Fait »
+  est réservé à une distance mesurée par un enregistrement.** Sinon la raison (position refusée,
+  approximative, précision insuffisante avec sa valeur, hors du tracé avec la distance, plusieurs
+  passages possibles, position trop ancienne). Aucun recalcul automatique. WC-OUTDOOR-POSITION-001
+  (position ≠ distance enregistrée ; reste absent ≠ zéro) : correction Work adoptée, relais répondu.
 - **Profil-instrument** : suites de relief jamais reliées d'un tronçon à l'autre, lacune grisée et
   dite (« Relief indisponible · tronçon 2 ») ; toucher, glisser, boutons visibles « Point précédent /
   suivant » et actions TalkBack ; lecture annoncée (« 1,5 km · 1306 m · tronçon 1 »). **Le curseur
@@ -47,9 +58,14 @@ incertaine n'est pas affichée comme une progression. Le profil est calculé hor
 
 ## 4. Preuves
 
-- `OutdoorRouteTest` (5) : relief non relié et lacune, dénivelé « au moins » et couverture, inconnu
+- `OutdoorRouteTest` (8) : relief non relié et lacune, dénivelé « au moins » et couverture, inconnu
   ou estimé par la source, états périmé / partiel / hors ligne, suivi seulement fiable, curseur
-  partagé carte ↔ profil.
+  partagé carte ↔ profil ; position sur le tracé jamais « Fait », reste inconnu jamais zéro ; faits
+  selon leur nature d'après G49, sans mot de laboratoire ni seconde ; notes de durée au diagnostic.
+- `RouteFiguresTest` (5) : chaque phrase de durée du moteur reconnue et sa cause, phrase inconnue
+  citée sans cause devinée, mot de laboratoire jamais cité ; nature et cause de chaque durée (marche
+  justifiée et sa base, course et vélo sans la montée, marche incertaine) ; sans lecture, aucune durée
+  justifiée ; distance en ligne droite jamais mesurée.
 - `OutdoorRoute2027JourneyTest` (4, banc desktop) : faits et manques, tronçons « Voir » / « Revoir
   les étapes », export, profil par boutons visibles et action TalkBack, toucher et glisser sur le
   profil, suivi approximatif sans progression. Rendus relus clair/sombre.
@@ -68,15 +84,19 @@ Pendant le suivi, l'écran devient une page « sortie » : la carte de la platef
 instance native, gestes et caméra inchangés), puis un panneau (`OutdoorOuting2027`, scène
 `OutdoorOuting`) :
 
-- **Titre** : « Reste 5,1 km » si la position est fiable ; sinon la raison (hors du tracé à 340 m,
-  précision insuffisante, position refusée…) et son détail. Une progression « fiable » avec une
-  position refusée n'est jamais montrée.
-- **Avancement** (barre, `ProgressBarRangeInfo`), **Fait**, **Prochaine étape** et sa distance —
-  seulement si fiable.
+- **Titre** : « Reste 5,1 km » si la position est fiable ; reste inconnu : « Au km 2,1 du tracé · reste
+  inconnu (tracé interrompu plus loin) » ; sinon la raison (hors du tracé à 340 m, précision
+  insuffisante, position refusée…) et son détail. Une position « fiable » avec une position refusée
+  n'est jamais montrée.
+- **Position** (CV-OUTDOOR-4) : la barre (`ProgressBarRangeInfo`, TalkBack « Position dans le tracé,
+  33 % »), **Repère** « km 2,1 du tracé », **Prochaine étape** et sa distance — seulement si fiable.
+  Ni « Fait », ni « Avancement », ni « Position relative » : suivre le tracé ne mesure rien. Sans
+  enregistrement : « Votre position sur le tracé. Cette sortie n'est pas enregistrée. » ; avec
+  enregistrement, pas de phrase (CV-OUTDOOR-2).
 - **Ce qui vient** : relief du prochain kilomètre (ou « d'ici l'arrivée »), lu **sur le relief reçu** :
   « +84 m », « au moins +40 m, relief connu sur 50 % de cette partie », « relief inconnu sur cette
   partie du tracé » dans une lacune. Rien n'est comblé, rien n'est relié d'un tronçon à l'autre.
-- **Profil compact** avec un trait « vous » à la position sur l'axe (fraction de progression × longueur
+- **Profil compact** avec un trait « vous » à la position sur l'axe (position dans le tracé × longueur
   du profil) — un trait, jamais une altitude déduite du GPS ; le profil reste inspectable au toucher.
 - **Ce qui change la confiance dehors** : itinéraire modifié depuis le calcul, tronçons non calculés,
   pas de carte hors ligne (ou périmée) : « sans réseau, le fond de carte peut manquer ».
@@ -84,8 +104,9 @@ instance native, gestes et caméra inchangés), puis un panneau (`OutdoorOuting2
 
 Montage : **CW-OUTDOOR-003** (Work) — la page n'est pas raccordée par Claude, parce qu'elle déplace
 la carte native dans une autre mise en page (cycle de vie de la vue, gestes, caméra : plateforme).
-Preuves : `OutdoorOutingTest` (4), deux parcours de banc dans `OutdoorRoute2027JourneyTest`, rendus
-clair/sombre relus (`t21-outing`).
+Preuves : `OutdoorOutingTest` (6, dont le contre-exemple moteur de Work `040da2c3` — premier point au
+milieu du tracé, rupture de géométrie — avec les mots décidés), deux parcours de banc dans
+`OutdoorRoute2027JourneyTest`, rendus clair/sombre relus (`t21-outing`).
 
 ## 7. Carte au centre, relief, praticabilité, préparation (recette Galaxy 0.46, WC-G46-MAP-01)
 
@@ -143,9 +164,15 @@ inconnu > sans obstacle connu ; l'inconnu n'est jamais fondu dans le vert.
 
 **Avant de partir** (`OutdoorPreparation`) : carte sans réseau (prête / à préparer / périmée →
 « Préparer la carte » mène au panneau hors ligne), itinéraire à jour (si modifié ou interrompu),
-passages (« Voir le premier »), relief (« Voir la plus raide »), **durée et lumière** (coucher du
-soleil astronomique calculé sur le téléphone au point de départ, « partez avant 16:16 pour finir de
-jour » ; sortie de nuit dite ; sans allure, « renseignez votre allure »), **conditions du jour
+passages (« Voir le premier »), relief (« Voir la plus raide »), **durée et lumière** (CV-OUTDOOR-5 :
+coucher du soleil astronomique calculé sur le téléphone au point de départ ; la durée arrive avec sa
+nature et sa cause ; « partez avant 16:16 pour finir de jour » **seulement sur une durée justifiée** ;
+durée incertaine, attention : « Durée approximative (≈ 8 h, sans la montée) : impossible de dire à quelle
+heure vous finirez. Coucher du soleil à 18:52. », jamais « partez avant » ; non estimée, selon la
+cause : allure absente « renseignez votre allure » et « Renseigner l'allure », montée trop forte « la
+montée compte trop pour une allure de plat. » et « Estimer en marche » (l'hôte passe en Marche et
+recalcule), relief inconnu ou tracé discontinu « relief inconnu sur ce tracé. », sans action ; sortie
+de nuit dite), **conditions du jour
 toujours inconnues** (météo, neige, crue, travaux, fermetures : jamais consultées, jamais présumées
 favorables), retour (arrivée loin du départ), prévenir un proche (export GPX). Chaque état est dit par
 un signe **et** des mots (vérifié, à faire, attention, inconnu).
@@ -156,7 +183,8 @@ un signe **et** des mots (vérifié, à faire, attention, inconnu).
 **Preuves (banc, JVM de développement — pas Android, pas Galaxy)** : `OutdoorConfidenceTest` (6 :
 sentier jamais « sûr », route jamais impraticable, passages où/pourquoi/vérifier/preuve, ruban continu,
 sans donnée = inconnu, données non placées = proportions sans ruban, passage dehors), `OutdoorReliefTest`
-(3), `OutdoorPreparationTest` (3, dont coucher du soleil à ±4 min et jour polaire), route-safety
+(3), `OutdoorPreparationTest` (5, dont coucher du soleil à ±4 min et jour polaire ; jamais « partez
+avant » hors durée justifiée ou mesurée, chaque cause de durée absente et son action), route-safety
 `aSteepPitchIsLocatedNotSpreadOverTheWholeRoute` ; `OutdoorRoute2027JourneyTest` (7, banc desktop :
 passage → même point, montée → portion agrandie puis « Tout le parcours », actions « Avant de
 partir »). Rendus clair/sombre relus (`OutdoorRender`). **Non compilé ici** : `RoutePlanner.kt`

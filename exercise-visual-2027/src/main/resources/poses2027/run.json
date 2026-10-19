@@ -1,0 +1,57 @@
+{
+  "id": "run",
+  "setting": "floor",
+  "frames": [
+    {
+      "dynamic": true,
+      "trunk": 10,
+      "neck": -8,
+      "near": {
+        "hip": -22,
+        "knee": 22,
+        "ankle": -28,
+        "shoulder": 45,
+        "elbow": 92
+      },
+      "far": {
+        "hip": 55,
+        "knee": 85,
+        "ankle": 5,
+        "shoulder": -38,
+        "elbow": 85
+      },
+      "contacts": [
+        "near_toes"
+      ]
+    },
+    {
+      "dynamic": true,
+      "trunk": 10,
+      "neck": -8,
+      "near": {
+        "hip": 55,
+        "knee": 85,
+        "ankle": 5,
+        "shoulder": -38,
+        "elbow": 85
+      },
+      "far": {
+        "hip": -22,
+        "knee": 22,
+        "ankle": -28,
+        "shoulder": 45,
+        "elbow": 92
+      },
+      "contacts": [
+        "far_toes"
+      ],
+      "dx": 210
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Course facile : poussée du pied arrière, genou avant qui passe devant, bras opposés pliés ; puis l'autre côté."
+}

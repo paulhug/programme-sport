@@ -4,9 +4,10 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,9 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import com.programmesport.*
 import kotlin.math.*
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun ExerciseDetailsTag(onClick: () -> Unit) {
@@ -81,15 +85,29 @@ fun CountdownDisplay(title: String, remaining: Int, total: Int) {
 }
 
 @Composable
-fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null, onBack: () -> Unit) {
+fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null,
+                         /** Famille 12 : catalogue, étape de la séance d'où l'on vient (sa dose) et journal (étape d'apprentissage). */
+                         pack: Pack? = null, sessionStep: Step? = null, activities: List<Activity> = emptyList(), onBack: () -> Unit) {
+    // Repris de Work (SPORT49B) : la lecture sous un guide reste en place quand la figure, préparée à part, change de taille.
+    val readingScroll = rememberScrollState()
+    var viewportTop by remember { mutableStateOf(0f) }
     val uri = LocalUriHandler.current
+    val catalogue = pack ?: remember { ContentPack.load() }
+    // CV-GUIDES-2 : sans démonstration, « Lire le geste pas à pas » amène aux étapes écrites de la fiche.
+    val steps = remember { BringIntoViewRequester() }
+    val pictured = ExerciseIllustration2027.kind(e.id) != IllustrationKind.NONE
+    // CV-GUIDES-4/6 : le guide complet fait référence dès que son texte se lit (la figure peut encore attendre ou
+    // échouer : ses consignes restent). Un guide illisible n'est pas annoncé : la fiche garde alors ses étapes.
+    val guided = ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE &&
+        remember(e.id) { runCatching { com.programmesport.visual.guide.Guides.of(e.id) != null }.getOrDefault(false) }
     Column(Modifier.fillMaxSize()) {
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.onGloballyPositioned { viewportTop = it.positionInRoot().y + it.size.height }) {
             TextButton(onBack, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("return-from-exercise")) {
                 Text("← $returnLabel")
             }
         }
-        Page(e.fr, e.en) {
+        Page(e.fr, e.en, scrollState = readingScroll) { CompositionLocalProvider(LocalSheetSteps provides steps) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
                     Text(e.level, Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
@@ -98,22 +116,27 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                     Text("Un côté à la fois", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
                 }
             }
-            // Exercices guidés 2027 : explorateur interactif ; les autres gardent leur planche de poses.
-            if (ExplorerGuides.has(e.id)) ExerciseExplorer2027(e.id, tempo) { key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) } }
-            else key(e.id) { SketchCard(ExerciseSketches.getValue(e.id)) }
-            // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype.
-            if (ExplorerGuides.has(e.id)) Movement3DEntry2027(e.id, reducedMotion = !rememberSportMotion(), painter = NativeScene3DPainter)
-            ExerciseVocabulary(e)
-            // Pédagogie 2027 (PEDAGOGY-2027) : même fiche pour tout le catalogue, meilleur contenu disponible
-            // (fiche essentielle, sinon technique du catalogue), niveau et provenance dits.
-            val sheet = remember(e.id) {
-                com.programmesport.experience.pedagogy.ExerciseSheets.of(e,
-                    runCatching { com.programmesport.experience.pedagogy.EssentialGuides.of(e.id) }.getOrNull(), ExplorerGuides.has(e.id))
+            // Ce que la revue visuelle a admis (L-CL-22) : guide, figure rédigée, planche juste, ou rien (consignes seules).
+            // Guide : le texte d'abord, la figure à sa place définitive ; son échec se dit sans retirer les consignes (CV-GUIDES-4).
+            // StableGuideReading2027 reste en filet : si la hauteur change malgré tout, la lecture ne saute pas.
+            if (ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE) key(e.id) {
+                StableGuideReading2027(readingScroll, viewportTop) {
+                    ExerciseExplorer2027(e.id, tempo) { SketchCard(ExerciseSketches.getValue(e.id), e.id, e.fr, guideFallback = true) }
+                }
             }
-            ExerciseSheet2027(sheet)
+            // Repris de Work : un exercice du pack peut n'avoir aucune planche (le crawl) ; il dit alors la même phrase.
+            else key(e.id) { ExerciseSketches[e.id]?.let { SketchCard(it, e.id, e.fr) } ?: AbsentDemonstration2027() }
+            // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype ; seulement si la revue
+            // a admis le guide (L-CL-23).
+            if (ExerciseIllustration2027.shows3D(e.id)) Movement3DEntry2027(e.id, reducedMotion = !rememberSportMotion(), painter = NativeScene3DPainter)
+            // Pédagogie 2027 (PEDAGOGY-2027 §8 à §10) : dose de la séance, ce que l'exercice demande (et sa carte des
+            // muscles, R22), étape d'apprentissage, même fiche pour tout le catalogue et mots du lexique ouverts sur place.
+            // « Guide complet » seulement si le guide est montré : un guide retiré par la revue ne s'annonce pas.
+            ExercisePedagogy2027(e, catalogue, guided, sessionStep, activities, anatomy = rememberExerciseAnatomyFigure(e.id))
             if (e.technique.sources.isNotEmpty())
                 Panel("Références du geste") {
-                    Text("Les illustrations et consignes de cette fiche restent disponibles hors ligne.", style = MaterialTheme.typography.bodyMedium)
+                    Text(if (pictured) "Les illustrations et consignes de cette fiche restent disponibles hors ligne."
+                        else "Les consignes de cette fiche restent disponibles hors ligne.", style = MaterialTheme.typography.bodyMedium)
                     e.technique.sources.forEach { source ->
                         OutlinedButton({ uri.openUri(source.url) }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Text("${source.title} ↗")
@@ -122,8 +145,28 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                     Text("Pages de référence externes, en anglais. Leur ouverture utilise le navigateur ; aucun extrait vidéo n’est intégré.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-            Text("Fiche ${e.version} · illustrations originales Programme Sport. Adaptez l’amplitude à votre contrôle et à votre confort.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Fiche ${e.version} · ${if (pictured) "illustrations originales" else "consignes"} Programme Sport. Adaptez l’amplitude à votre contrôle et à votre confort.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("exercise-footer"))
+        } }
+    }
+}
+
+/**
+ * CV-GUIDES-2 : un exercice sans démonstration (NONE) n'a ni lecteur, ni puces, ni légende, ni barre, ni titre : un bloc
+ * compact, la phrase unique [ExerciseIllustration2027.ABSENT_FR], puis le renvoi aux étapes écrites. Le bouton n'apparaît
+ * que là où ces étapes existent (la fiche fournit [LocalSheetSteps]). Ni image, ni animation, ni ancienne planche (L-CL-22).
+ */
+@Composable
+internal fun AbsentDemonstration2027() {
+    val steps = LocalSheetSteps.current
+    val scope = rememberCoroutineScope()
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth().testTag("exercise-absent")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(ExerciseIllustration2027.ABSENT_FR, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("exercise-sketch-withdrawn"))
+            Text(ExerciseIllustration2027.ABSENT_NEXT_FR, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (steps != null) OutlinedButton({ scope.launch { steps.bringIntoView() } }, Modifier.heightIn(min = 48.dp).testTag("exercise-read-steps")) {
+                Text(ExerciseIllustration2027.READ_STEPS_FR)
+            }
         }
     }
 }
@@ -446,8 +489,17 @@ private val BaseSketches: Map<String, ExerciseSketch> =
 val ExerciseSketches: Map<String, ExerciseSketch> =
     completeSketches(BaseSketches + additionalSketches(BaseSketches))
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SketchCard(sketch: ExerciseSketch) {
+fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: String? = null, guideFallback: Boolean = false) {
+    // Ce que la revue visuelle admet (L-CL-22) : la figure rédigée en angles articulaires, l'ancienne planche si elle est
+    // juste, ou rien. La conversion automatique des planches (L-CL-17) n'est plus montrée. Sans identifiant (anciens
+    // appels), la planche n'est plus montrée non plus : rien de non relu.
+    val kind = exerciseId?.let { ExerciseIllustration2027.kind(it) }?.takeUnless { guideFallback && it == IllustrationKind.GUIDE } ?: IllustrationKind.NONE
+    val figure2027 = kind == IllustrationKind.AUTHORED
+    val pictured = kind == IllustrationKind.AUTHORED || kind == IllustrationKind.LEGACY
+    // Rien à montrer : le bloc compact (CV-GUIDES-2), sans lecteur vide.
+    if (!pictured) { AbsentDemonstration2027(); return }
     var phase by rememberSaveable { mutableIntStateOf(0) }
     var playing by remember { mutableStateOf(false) }
     var enlarged by remember { mutableStateOf(false) }
@@ -464,8 +516,14 @@ fun SketchCard(sketch: ExerciseSketch) {
     }
     val text = sketch.sequence[phase].text
     @Composable
+    fun drawing(p: Int, modifier: Modifier) {
+        if (figure2027) AuthoredFigure2027(exerciseId!!, nameFr ?: exerciseId, p, thumbnail = false, modifier = modifier)
+        else SketchDrawing(sketch, p, modifier)
+    }
+    @Composable
     fun controls() {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // Les étapes passent à la ligne plutôt que de sortir de l'écran (retour 0.47 : « 3 · Retour » caché à 200 %).
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             sketch.sequence.indices.forEach { i ->
                 val label = if (sketch.sequence.size == 3) listOf("1 · Départ", "2 · Geste", "3 · Retour")[i] else "${i+1} · Étape"
                 FilterChip(phase == i, { feedback(); phase = i; playing = false }, label = { Text(label, fontSize = 12.sp) },
@@ -474,27 +532,38 @@ fun SketchCard(sketch: ExerciseSketch) {
         }
         Text("${phase+1}/${sketch.sequence.size} · $text", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("sketch-caption"))
         LinearProgressIndicator(progress = { (phase + 1f) / sketch.sequence.size }, modifier = Modifier.fillMaxWidth())
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalButton({ feedback(); playing = !playing }, enabled = motion, modifier = Modifier.weight(1f)) {
-                Text(if (playing) "Arrêter l’animation" else "Animer les positions")
+        // Deux boutons côte à côte tant que chaque mot y tient ; sinon l'un sous l'autre, jamais un mot coupé.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val animate = if (playing) "Arrêter l’animation" else "Animer les positions"
+            val enlarge = "Agrandir le croquis"
+            val each = (constraints.maxWidth - with(LocalDensity.current) { (8.dp + 48.dp).roundToPx() }) / 2
+            val side = listOf("Arrêter l’animation", "Animer les positions", enlarge).all { wordsFit(it, MaterialTheme.typography.labelLarge, each) }
+            @Composable fun buttons(weighted: Modifier) {
+                FilledTonalButton({ feedback(); playing = !playing }, enabled = motion, modifier = weighted.testTag("sketch-animate")) { Text(animate) }
+                OutlinedButton({ feedback(); playing = false; enlarged = true }, weighted.testTag("sketch-enlarge")) { Text(enlarge) }
             }
-            OutlinedButton({ feedback(); playing = false; enlarged = true }, Modifier.weight(1f)) { Text("Agrandir le croquis") }
+            if (side) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons(Modifier.weight(1f)) }
+            else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { buttons(Modifier.fillMaxWidth()) }
         }
         if (!motion) Text("Animations réduites : choisissez chaque position à votre rythme.", style = MaterialTheme.typography.bodySmall)
     }
     SignatureSurface(SignatureTone.CALM) {
         Text("L’atelier du mouvement", style = MaterialTheme.typography.titleLarge)
-        Text(sketch.view, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // La figure rédigée est toujours de profil : la vue annoncée est la sienne, pas celle de l'ancienne planche.
+        Text(if (figure2027) "Vue de profil" else sketch.view, style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Crossfade(phase, animationSpec = if (motion) tween(220) else snap(), label = "illustrated-phase") { visiblePhase ->
-            SketchDrawing(sketch, visiblePhase, Modifier.fillMaxWidth().height(300.dp).testTag("exercise-sketch"))
+            drawing(visiblePhase, Modifier.fillMaxWidth().height(300.dp).testTag("exercise-sketch"))
         }
         controls()
         if (sketch.backdrop == "scap") {
             Text("① Coudes allongés pendant tout le mouvement.\n② Épaules éloignées des oreilles : petite montée du corps.\n③ Bassin stable, sans élan des jambes.")
             Text("La barre et les mains restent fixes. L’écart oreilles–épaules augmente. Ne cherchez pas à monter le menton au-dessus de la barre.",
                 style = MaterialTheme.typography.bodySmall)
-        } else Text("Athlète violet · côté opposé plus clair · cuivre : direction ou repère à surveiller.", style = MaterialTheme.typography.labelSmall)
-        Text("Positions clés illustrées. Le passage d’une image à l’autre aide à lire les étapes ; il ne prescrit ni cadence ni amplitude.",
+        } else if (figure2027) Text("Position de départ en transparence · muscles en couleur : principal, secondaire, stabilisateur.",
+            style = MaterialTheme.typography.labelSmall)
+        else Text("Athlète violet · côté opposé plus clair · cuivre : direction ou repère à surveiller.", style = MaterialTheme.typography.labelSmall)
+        Text("Positions clés illustrées, relues visuellement (pas par un professionnel). Le passage d’une image à l’autre aide à lire les étapes ; il ne prescrit ni cadence ni amplitude.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (enlarged)
@@ -502,7 +571,7 @@ fun SketchCard(sketch: ExerciseSketch) {
             Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Mouvement en grand", style = MaterialTheme.typography.titleLarge)
-                    SketchDrawing(sketch, phase, Modifier.fillMaxWidth().height(380.dp))
+                    drawing(phase, Modifier.fillMaxWidth().height(380.dp))
                     controls()
                     TextButton({ enlarged = false; playing = false }) { Text("Revenir à la fiche") }
                 }
@@ -511,26 +580,46 @@ fun SketchCard(sketch: ExerciseSketch) {
 }
 
 /**
- * La vignette d'un exercice est le dessin de SA fiche (WC-G46-PED-01) : figure 2027 à la phase retenue
- * pour un exercice guidé, sinon la posture de départ de sa planche de poses — jamais une pose de substitution.
+ * La vignette d'un exercice est le dessin de SA fiche (WC-G46-PED-01), selon le même registre de revue (L-CL-22) :
+ * guide, figure rédigée (image du geste), planche admise (départ) — sinon une vignette neutre, jamais une pose fausse.
+ * TalkBack (CV-GUIDES-3) : une seule forme, « <nom>, <étape montrée> » ([ExerciseIllustration2027.thumbnailFr]).
  */
 @Composable
 internal fun ExerciseSketchPreview(exerciseId: String, modifier: Modifier = Modifier) {
     val sketch = ExerciseSketches[exerciseId]
-    if (ExplorerGuides.has(exerciseId)) GuideThumbnail2027(exerciseId, modifier) {
-        if (sketch != null) SketchDrawing(sketch, 0, modifier)
+    val kind = ExerciseIllustration2027.kind(exerciseId)
+    val said = ExerciseIllustration2027.thumbnailFr(ExerciseNamesFr.of(exerciseId), kind)
+    when (kind) {
+        IllustrationKind.GUIDE -> GuideThumbnail2027(exerciseId, modifier) { NeutralExerciseThumb(modifier) }
+        IllustrationKind.AUTHORED -> AuthoredFigure2027(exerciseId, ExerciseNamesFr.of(exerciseId), 1.coerceAtMost((sketch?.sequence?.size ?: 2) - 1),
+            thumbnail = true, modifier = modifier, descriptionFr = said)
+        IllustrationKind.LEGACY -> SketchDrawing(sketch!!, 0, modifier, descriptionFr = said)
+        IllustrationKind.NONE -> NeutralExerciseThumb(modifier)
     }
-    else if (sketch != null) SketchDrawing(sketch, 0, modifier)
-    else Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Box(contentAlignment = Alignment.Center) {
-            Text("Geste", style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.semantics { contentDescription = "Illustration indisponible pour cet exercice" })
+}
+
+/**
+ * Variante « grande » de la vignette (CV-GUIDES-8), pour un cadre pleine largeur : le dessin de la fiche quand le
+ * registre en admet un, sinon rien — pas de grand cadre gris vide. La phrase et le lien vers la fiche restent à l'hôte.
+ */
+@Composable
+internal fun ExerciseSketchLarge(exerciseId: String, modifier: Modifier = Modifier) {
+    if (ExerciseIllustration2027.kind(exerciseId) == IllustrationKind.NONE) return
+    ExerciseSketchPreview(exerciseId, modifier.testTag("exercise-sketch-large"))
+}
+
+/** Vignette sans figure : une teinte et le pictogramme du corps, décorative (CV-GUIDES-3) : TalkBack lit le nom à côté. */
+@Composable
+private fun NeutralExerciseThumb(modifier: Modifier) {
+    Surface(modifier, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Box(Modifier.testTag("exercise-thumb-neutral"), contentAlignment = Alignment.Center) {
+            Icon(SportIcons.Body, null, Modifier.size(28.dp), MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .6f))
         }
     }
 }
 
 @Composable
-private fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier) {
+internal fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier, descriptionFr: String? = null) {
     val body = sketch.sequence[phase].pose
     val apparatus = (sketch.sequence[phase].apparatus ?: sketch.backdrop).split('|').toSet()
     val dark = MaterialTheme.colorScheme.surface.luminance() < .2f
@@ -538,7 +627,7 @@ private fun SketchDrawing(sketch: ExerciseSketch, phase: Int, modifier: Modifier
     val accent = if (dark) Color(0xFFF3BD99) else Color(0xFFA2633F)
     val support = if (dark) Color(0xFFACBABA) else Color(0xFF72817E)
     val label = sketch.sequence[phase].text
-    Canvas(modifier.semantics { contentDescription = "Croquis ${sketch.view} : $label" }) {
+    Canvas(modifier.semantics { contentDescription = descriptionFr ?: "Croquis ${sketch.view} : $label" }) {
         drawRoundRect(Brush.linearGradient(if (dark) listOf(Color(0xFF292C38), Color(0xFF283D3E))
             else listOf(Color(0xFFF2F0FA), Color(0xFFE5F2ED))),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(24.dp.toPx()))

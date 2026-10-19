@@ -275,9 +275,17 @@ refusée au lieu d'être lue à une échelle plus large. L'historique (`experien
   pied de la colonne), jamais un zéro ; la couverture est écrite (« Mesures sur 41 mois des 60 ·
   18 420 mesures · 2 sources, montrées séparément ») ; un résumé nomme la moyenne la plus basse et
   la plus haute et la dernière mesure, sans tendance inventée.
+- **Une période pas encore relue n'est pas un vide** (CV-SANTE-5, 2026-10-18) : « Août 2026 : pas encore
+  relu depuis Samsung Health direct (rattrapage en cours) », « Avant le 18 septembre 2026 : non lisible
+  sans l'autorisation d'historique Health Connect » ; contour pointillé, sans tiret ; couverture « Mesures
+  sur 41 mois des 60 · 3 mois pas encore relus » ; « Rattraper cette période » ouvre « Sources et
+  imports » sur le bloc du canal. Les plages viennent du plan de rattrapage (`HealthSync.unreadSpans`) ;
+  Work fournit la correspondance source → canal.
 - **Lecture** : progression réelle (« 184 250 enregistrements parcourus… ») ; un refus de la
   plateforme (archive modifiée pendant la lecture, ou budget dépassé — les deux causes sont dites)
-  propose « Réessayer » et « Échelle plus large ».
+  propose « Réessayer » et « Échelle plus large ». Une panne n'est pas un changement d'archive
+  (CV-SANTE-11) : « Lecture impossible : l'archive locale n'a pas pu être lue. Rien n'a été effacé. »,
+  avec « Réessayer ».
 - **Entrées** : la page d'une mesure (« Tout l'historique, par années et mois »), et l'état « trop
   dense » d'une longue période, qui devient « Cette période se lit par mois ou par années ». Les deux
   n'apparaissent que si l'hôte fournit la synthèse (`Health2027(openHistory = …)`).
@@ -286,25 +294,47 @@ Preuves : `HealthHistoryTest` (4), `HealthHistory2027JourneyTest` (2, Compose de
 `Health2027JourneyTest` inchangés (15), captures (`HistoryRender`). Non vérifié ici : la synthèse
 réelle de Work sur l'archive privée, Robolectric, Galaxy.
 
-## 14. Synchronisation lisible (recette Galaxy 0.46, WC-G46-SYNC-01, 2026-10-11)
+## 14. Synchronisation lisible (recette Galaxy 0.46, WC-G46-SYNC-01, 2026-10-11 ; réécrit le 2026-10-18)
 
-État : **conçu et codé par Claude** ; compilation Android, Robolectric et Galaxy : Work (CW-HEALTH-009).
+État : **conçu et codé par Claude** ; réconcilié le 18 octobre 2026 avec la version Work de `HealthSync.kt`
+(`15a15423`), sans fusion ([CONVERGENCE-EXPERIENCE-20261018](CONVERGENCE-EXPERIENCE-20261018.md)
+CV-SANTE-4, 6 et 7) ; compilation Android, Robolectric et Galaxy : Work (CW-HEALTH-009, CW-HEALTH-011).
+
+**Ce qui a changé, et pourquoi.** Cette section promettait une confirmation « toujours demandée, jamais
+automatique » et écartait « la confirmation automatique après consentement ». C'est dépassé : PROJECT-LAWS
+dit que « la synchronisation automatique peut conserver le périmètre explicitement autorisé », et deux canaux
+le font déjà à l'ouverture de leur écran (Samsung Health direct, Health Connect · archive multi-sources). Le
+comportement était conforme ; seuls les mots étaient faux. Rien n'est affaibli : on dit le vrai.
 
 En tête de « Données et sources » (`SyncHubScreen`), `HealthSyncOverview2027` dit l'histoire d'une
 synchronisation Health Connect en une page, à partir des faits déjà tenus par la plateforme
 (`HealthAutoState`, `HealthAccess`, aperçu manuel) — moteur pur `HealthSync` :
 
-- **Où l'on en est**, en une phrase : « 12 éléments attendent votre confirmation », « À jour ·
-  dernière lecture complète hier à 23:04 », « Sommeil quotidien : autorisation retirée, plus lu »,
-  « Lectures automatiques en pause : rien n'est relu sans vous », « Dernière lecture interrompue ;
-  nouvel essai prévu aujourd'hui à 15:00 »…
-- **Les quatre étapes** en frise verticale — lecture, aperçu (chiffré sur le téléphone), **votre
-  confirmation (toujours demandée, jamais automatique)**, journal (révisions et corrections gardées)
-  — chacune dite « fait / à vous / en attente / bloqué » en mots et en signe.
-- **L'action utile maintenant** (vérifier l'aperçu, lire maintenant, reprendre, revoir les
+- **Où l'on en est**, en une phrase : « 12 éléments attendent votre confirmation. », « Lecture aboutie ·
+  hier à 23:04. Aucun nouvel élément n'a été confirmé dans le journal par cette lecture. », « Aucune
+  lecture réussie depuis 9 jours. », « Sommeil quotidien : autorisation retirée, plus lu. », « Lectures
+  automatiques en pause : rien n'est relu sans vous. », « Dernière lecture interrompue ; nouvel essai
+  prévu aujourd'hui à 15:00. », « Rien n'est lu depuis Health Connect : aucune donnée n'y est autorisée. »
+- **Une lecture qui n'aboutit plus se voit** (règle de L-CL-15, reportée) : lectures automatiques actives
+  et plus de 36 h sans réussite, ou des tentatives sans aucune réussite, la carte dit « Aucune lecture
+  réussie depuis 9 jours. », prend la teinte problème, se déplie et propose « Relire maintenant ». Une
+  catégorie retirée ne cache plus cette ancienneté. Des réglages tout juste enregistrés, sans tentative
+  ni réussite, ne sont pas encore un problème (« Réglages enregistrés »).
+- **Les quatre étapes** en frise verticale — lecture (« aboutie », jamais une confirmation), aperçu
+  (chiffré sur le téléphone), **votre confirmation : « demandée à chaque aperçu, sauf pour la
+  synchronisation à l'ouverture que vous avez autorisée »** (l'exception n'est dite que si une
+  synchronisation à l'ouverture est autorisée), journal (« fait » seulement pour une confirmation
+  enregistrée, `confirmedAt` ; sinon « non indiqué ») — chacune dite « fait / à vous / en attente /
+  bloqué / non indiqué » en mots et en signe.
+- **L'action utile maintenant** (vérifier l'aperçu, lire maintenant, relire, reprendre, revoir les
   autorisations), puis les faits : données autorisées, voulues mais non autorisées, arrière-plan.
-- **Ce qui ne se fait jamais** : confirmation à votre place, absence lue comme zéro ou comme
-  suppression, envoi à un serveur ; une correction source arrive comme une révision datée.
+- **Ce qui ne se fait jamais**, en tête : « Rien n'entre dans votre journal sans votre accord : un aperçu
+  à confirmer, ou la synchronisation à l'ouverture autorisée pour une sélection précise. Une lecture
+  incomplète attend toujours votre vérification. » Puis : une absence n'est ni un zéro ni une
+  suppression ; une correction source arrive comme une révision datée ; rien n'est envoyé à un serveur.
+- **Le canal est nommé** : ces faits ne portent que sur Health Connect. La carte dit « Health Connect non
+  connecté » (et non « Santé non connectée ») ; elle ne s'affiche pas sur l'accueil quand Samsung Health
+  direct a des données ou une synchronisation à l'ouverture active (`SyncGlance.onHome`).
 - **Arrêter : trois choses différentes**, un sélecteur ; chacune liste ce qui change (×) et ce qui
   reste (✓) **avant** le bouton. *Pause* : lectures automatiques arrêtées, autorisations, aperçu et
   journal gardés. *Déconnecter* : autorisations retirées, lectures désactivées, **aperçu non confirmé
@@ -312,10 +342,25 @@ synchronisation Health Connect en une page, à partir des faits déjà tenus par
   **entier** (pas seulement la santé), autorisations et source inchangées — **aucun bouton ici** :
   Réglages, avec sa confirmation protégée ; une seule copie importée se retire ligne par ligne.
 
-Aucune politique nouvelle : pas de confirmation automatique après consentement (non adoptée ;
-toute évolution relève du propriétaire et de Work), pas de rétention inventée (SEC-O2 reste au
-propriétaire). Preuves : `HealthSyncTest` (4), `HealthSync2027JourneyTest` (3, banc desktop), rendus
-clair/sombre relus.
+**La synchronisation à l'ouverture, dans ses écrans** (mots tenus par `HealthSync`, reportés par Work) :
+- case des écrans d'import : « Après cette confirmation, lire à chaque ouverture de cet écran (au plus
+  toutes les 15 min) ces familles, du 1 janvier 2024 jusqu'à aujourd'hui, et les conserver sans nouvel
+  aperçu. Une lecture incomplète attendra votre vérification. » (`openingSyncConsentFr`, date choisie) ;
+- boutons du centre, quand elle est active : « Samsung Health direct · synchronisation à l'ouverture
+  activée », « Health Connect · imports et synchronisation à l'ouverture » (`channelEntryFr`) ;
+- « Mes données » : « Vos données conservées. À l'ouverture, la synchronisation que vous avez autorisée
+  lit les derniers jours (dernière lecture : aujourd'hui à 09:12). » (`myDataFr`) ;
+- sous-texte d'un bouton de rattrapage : « Entre dans votre journal sans nouvel aperçu, comme la
+  synchronisation que vous avez autorisée. » (`CATCH_UP_NOTE_FR`).
+
+Le coup d'œil de l'accueil ne parle pas du rattrapage : les trois champs `backfill*` de `SyncFacts` sont
+retirés. Le rattrapage a son propre bloc (`HealthSync.catchUp`, CV-SANTE-7 : « Lu et conservé », « Reste
+à relire », « Non lisible », jamais « curseur » ni « tranche »).
+
+Aucune politique nouvelle : la conservation sans aperçu n'existe que pour la sélection autorisée, une
+lecture incomplète attend toujours votre vérification, pas de rétention inventée (WC-SEC-O2 reste au
+propriétaire). Preuves : `HealthSyncTest` (37, JVM), `HealthSync2027JourneyTest` et
+`HealthSyncGlance2027JourneyTest` (Robolectric). Ni Galaxy, ni recette.
 
 ## 15. Le brief (recette Galaxy 0.46, WC-G46-HEALTH-01, 2026-10-11)
 

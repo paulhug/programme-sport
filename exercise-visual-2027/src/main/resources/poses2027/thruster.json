@@ -1,0 +1,203 @@
+{
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "hands",
+      "atByFrame": {
+        "0": "front_rack",
+        "1": "front_rack"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -2,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": 0,
+        "shoulder": 75,
+        "elbow": 155,
+        "wrist": 64
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 20,
+      "neck": -20,
+      "near": {
+        "hip": 110,
+        "knee": 128,
+        "ankle": 0,
+        "shoulder": 76,
+        "elbow": 155,
+        "wrist": 67.5
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 2,
+      "neck": 4,
+      "near": {
+        "hip": 4,
+        "knee": 8,
+        "ankle": 0,
+        "shoulder": 160,
+        "elbow": 48,
+        "wrist": -12
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ],
+      "dynamic": true
+    },
+    {
+      "trunk": 2,
+      "neck": 10,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": 0,
+        "shoulder": 180,
+        "elbow": 0,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    3,
+    0
+  ],
+  "id": "thruster",
+  "checks": [
+    {
+      "cueFr": "Barre sur les épaules (au contact du haut du buste), pas tenue dans les mains",
+      "kind": "contact",
+      "subject": "barbell",
+      "reference": "corps",
+      "frames": [
+        0,
+        1
+      ],
+      "min": -6,
+      "max": 2
+    },
+    {
+      "cueFr": "Barre sur les épaules, les doigts la gardent (main sous la barre, à moins de 4 cm)",
+      "kind": "gap",
+      "subject": "near_hand",
+      "reference": "barbell",
+      "frames": [
+        0,
+        1
+      ],
+      "max": 20
+    },
+    {
+      "cueFr": "Coudes devant",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "frames": [
+        0,
+        1
+      ],
+      "min": 45
+    },
+    {
+      "cueFr": "Descendre en front squat : hanches au niveau des genoux",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "max": 10
+    },
+    {
+      "cueFr": "Front squat : buste redressé",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "max": 28
+    },
+    {
+      "cueFr": "Descendre en front squat, barre au-dessus de la base d'appui",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "frames": [
+        1
+      ],
+      "max": 15
+    },
+    {
+      "cueFr": "Prolonger l'extension des jambes par la poussée des bras : jambes tendues",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        2,
+        3
+      ],
+      "max": 10
+    },
+    {
+      "cueFr": "Prolonger l'extension vers le haut : barre au-dessus de la tête",
+      "kind": "above",
+      "subject": "barbell",
+      "reference": "head_top",
+      "frames": [
+        2
+      ],
+      "min": 60
+    },
+    {
+      "cueFr": "La charge reste proche (barre au-dessus du milieu du pied)",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "frames": [
+        2,
+        3
+      ],
+      "max": 15
+    },
+    {
+      "cueFr": "Finir avec les bras allongés",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        3
+      ],
+      "max": 3
+    },
+    {
+      "cueFr": "Sans nouvelle flexion des jambes",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        3
+      ],
+      "max": 4
+    }
+  ],
+  "noteFr": "Départ debout, barre sur l'avant des épaules dans les mains, coudes devant ; Squat : hanches au niveau des genoux, talons au sol, buste redressé, barre au-dessus du milieu du pied ; Poussée : jambes tendues, la barre continue au-dessus de la tête, bras en extension ; Fin : bras tendus, jambes tendues ; Retour : barre redescendue aux épaules.",
+  "family": "family/barre_jete"
+}

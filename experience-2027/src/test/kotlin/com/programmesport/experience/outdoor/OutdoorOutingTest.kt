@@ -1,9 +1,11 @@
 package com.programmesport.experience.outdoor
 
 import com.programmesport.GeoPoint
+import com.programmesport.OutdoorLocationFix
 import com.programmesport.OutdoorLocationPermission
 import com.programmesport.OutdoorLocationState
 import com.programmesport.OutdoorLocationStatus
+import com.programmesport.OutdoorProgress
 import com.programmesport.OutdoorProgressReason
 import com.programmesport.OutdoorRouteProgress
 import com.programmesport.RouteMath
@@ -13,6 +15,7 @@ import com.programmesport.RunMode
 import com.programmesport.RunningRoute
 import com.programmesport.TravelMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,13 +35,52 @@ class OutdoorOutingTest {
             progressFraction = 1 / 3.0, nextWaypoint = route.waypoints.first(), distanceToNextWaypointM = 0.0, reason = OutdoorProgressReason.RELIABLE)))
         assertEquals("Reste 2 km", s.headlineFr)
         assertTrue(s.reliable)
-        assertEquals(listOf("Fait", "Avancement", "Prochaine étape"), s.metrics.map { it.labelFr })
-        assertEquals("33 %", s.metrics[1].valueFr)
+        // CV-OUTDOOR-4 : un repère sur le tracé, jamais « Fait » ; la position relative est portée par la barre.
+        assertEquals(listOf("Repère", "Prochaine étape"), s.metrics.map { it.labelFr })
+        assertEquals("km 1 du tracé", s.metrics[0].valueFr)
         assertEquals(profile.totalM / 3, s.hereM!!, 0.01)
         assertEquals(1 / 3.0, s.doneFraction!!, 1e-9)
+        assertEquals("Position dans le tracé", OutdoorOuting.POSITION_BAR_FR)
+        assertEquals("Votre position sur le tracé. Cette sortie n'est pas enregistrée.", s.detailFr)
         assertEquals("la fenêtre tombe sur le tronçon sans relief : rien n'est comblé",
             "Prochain kilomètre : relief inconnu sur cette partie du tracé.", s.aheadFr)
         assertEquals("pas de carte hors ligne : dit dehors", listOf("offline"), s.warnings.map { it.key })
+    }
+
+    @Test fun withARecordingThePageAddsNoSentence() {
+        val inputs = OutdoorInputs(route, tracking = true, location = precise,
+            progress = OutdoorRouteProgress(progressM = 1000.0, remainingM = 2000.0, reason = OutdoorProgressReason.RELIABLE))
+        assertNull(OutdoorOuting.scene(inputs, recording = true).detailFr)
+        assertEquals("le titre ne change pas", "Reste 2 km", OutdoorOuting.scene(inputs, recording = true).headlineFr)
+    }
+
+    /**
+     * Contre-exemple moteur de Work (`040da2c3`, WC-OUTDOOR-POSITION-001), avec les mots décidés (CV-OUTDOOR-4) : un
+     * premier point au milieu du tracé est une position, pas un trajet ; une rupture de géométrie laisse le reste inconnu.
+     */
+    @Test fun aFirstFixInTheMiddleIsALocationAndAGeometryGapLeavesTheRemainderUnknown() {
+        val points = listOf(GeoPoint(45.0, 6.0), GeoPoint(45.01, 6.0))
+        val far = points.map { it.copy(lat = it.lat + 1.0) }
+        val fix = OutdoorLocationFix(GeoPoint(45.006, 6.0), 3.0, 1_000_000_000L)
+        listOf(false, true).forEach { gap ->
+            val segments = if (gap) listOf(points, far) else listOf(points)
+            val r = route.copy(points = segments.flatten(), segments = segments, elevationSegments = emptyList())
+            val p = OutdoorProgress.calculate(r, fix, 1_000_000_001L, OutdoorLocationPermission.PRECISE)
+            assertTrue(p.reliable)
+            val scene = OutdoorOuting.scene(OutdoorInputs(r, tracking = true, location = precise.copy(fix = fix), progress = p))
+            assertTrue(scene.metrics.none { it.labelFr in setOf("Fait", "Avancement", "Position relative", "Distance parcourue") })
+            assertEquals(OutdoorOuting.NOT_RECORDED_FR, scene.detailFr)
+            if (gap) {
+                assertNull(p.remainingM)
+                assertEquals("Au km 0,7 du tracé · reste inconnu (tracé interrompu plus loin)", scene.headlineFr)
+                assertFalse(scene.headlineFr.contains("reste 0"))
+                assertTrue("le titre dit déjà le repère", scene.metrics.none { it.labelFr == "Repère" })
+            } else {
+                assertTrue(p.remainingM!! > 0)
+                assertTrue(scene.headlineFr, scene.headlineFr.startsWith("Reste "))
+                assertEquals("km 0,7 du tracé", scene.metrics.first { it.labelFr == "Repère" }.valueFr)
+            }
+        }
     }
 
     @Test fun anUncertainPositionGivesTheReasonAndNoProgress() {

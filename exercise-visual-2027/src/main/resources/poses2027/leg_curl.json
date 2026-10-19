@@ -1,0 +1,119 @@
+{
+  "id": "leg_curl",
+  "setting": "floor",
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": -12,
+      "neck": 0,
+      "near": {
+        "hip": 78,
+        "knee": 10,
+        "ankle": 15,
+        "shoulder": 8,
+        "elbow": 20,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@bench",
+        "back@incline_bench",
+        "near_thigh@thighpad"
+      ]
+    },
+    {
+      "trunk": -12,
+      "neck": 0,
+      "near": {
+        "hip": 78,
+        "knee": 115,
+        "ankle": 15,
+        "shoulder": 8,
+        "elbow": 20,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@bench",
+        "back@incline_bench",
+        "near_thigh@thighpad"
+      ],
+      "anchor": "seat@bench"
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Départ : assis, dos au dossier incliné de 12°, cuisses horizontales sous le coussin de maintien (au-dessus des genoux), jambes tendues vers l'avant, genoux dans l'axe du levier (pivot au genou), rouleau derrière le bas des jambes juste au-dessus des talons ; Geste : genoux fléchis à 115°, talons ramenés sous l'avant de l'assise, cuisses, bassin et dos immobiles ; Retour : image de départ, le geste en fantôme.",
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "supports": [
+    {
+      "kind": "bench",
+      "fit": true,
+      "offset": 60
+    },
+    {
+      "kind": "incline_bench",
+      "angle": 78,
+      "offset": 0
+    },
+    {
+      "kind": "pad",
+      "id": "thighpad",
+      "at": "near_thigh",
+      "t": 0.8,
+      "side": "above",
+      "angle": 60
+    },
+    {
+      "kind": "roller",
+      "at": "near_shank",
+      "t": 0.85,
+      "side": "below",
+      "pivot": "near_knee",
+      "follow": true
+    }
+  ],
+  "checks": [
+    {
+      "cueFr": "La cuisse ne se soulève pas du siège.",
+      "kind": "above",
+      "subject": "near_knee",
+      "reference": "bench",
+      "min": 45,
+      "max": 66
+    },
+    {
+      "cueFr": "Fixez le maintien des cuisses et gardez le bassin au siège.",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "bench",
+      "min": 45,
+      "max": 66
+    },
+    {
+      "cueFr": "…sans impulsion du dos.",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -18,
+      "max": -6
+    },
+    {
+      "cueFr": "Plier les genoux pour ramener les talons sous le siège.",
+      "kind": "over",
+      "subject": "near_heel",
+      "reference": "bench",
+      "signed": true,
+      "frames": [
+        1
+      ],
+      "min": -105,
+      "max": 105
+    }
+  ],
+  "family": "family/assis_machine_jambes"
+}

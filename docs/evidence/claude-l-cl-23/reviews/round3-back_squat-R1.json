@@ -1,0 +1,110 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "Debout",
+   "ok": true,
+   "issues": [
+    "Juste dans l'ensemble. Barre sur le haut des trapèzes, sous la base du cou : la nuque reste dégagée et visible à travers le disque transparent. Barre au-dessus du milieu du pied, légèrement en arrière (≈2-3 cm). Les deux mains tiennent la barre au moyeu. Coudes vers le bas, un peu derrière la barre. Regard devant, nuque dans l'axe. Talons et pointes au sol.",
+    "Mineur : de profil, le tibia penche d'environ 10-15° vers l'avant alors que la cuisse est verticale. Les genoux paraissent donc à peine déverrouillés. Cela se lit comme « genoux non verrouillés brutalement », ce que la consigne admet, et non comme une flexion fautive.",
+    "Le crochet en J vide est à hauteur du haut de la poitrine, environ 5 cm sous la barre debout, et le rack est devant le pratiquant après le recul. C'est cohérent avec la consigne de décrochage. Le bras de sécurité, au niveau du bassin, traverse visuellement la silhouette ; son côté proche est transparent, c'est lisible."
+   ]
+  },
+  {
+   "phase": "Descente",
+   "ok": true,
+   "issues": [
+    "Juste. Les hanches reculent et les genoux avancent en même temps. Buste incliné d'environ 35°, dos plat. Le tibia et le buste restent à peu près parallèles. La barre reste à la verticale du milieu du pied (même x que debout). Talons au sol, tête neutre avec le regard un peu vers le bas. Les genoux dépassent légèrement les orteils, ce que la consigne admet.",
+    "La position du coude par rapport au tronc ne change pas depuis Debout : pas de coudes qui remontent en arrière."
+   ]
+  },
+  {
+   "phase": "Bas",
+   "ok": true,
+   "issues": [
+    "Juste. Le pli de hanche arrive au niveau du haut du genou : profondeur conforme à la légende. Talons au sol, poids sur tout le pied. Buste à environ 44° avec un dos plat : ni arrondi ni très cambré. Barre toujours au-dessus du milieu du pied, trajectoire verticale sur les trois étapes. Nuque dans le prolongement du dos.",
+    "La barre en position basse est environ 5 cm au-dessus des bras de sécurité : réglage conforme. Aucun contact barre/sécurité.",
+    "Remarque sans gravité : en monde, le bras paraît presque horizontal derrière l'épaule. C'est la conséquence de l'inclinaison du buste, car la position relative au tronc est constante. Ce n'est pas une erreur, mais c'est la limite de « coudes vers le sol »."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "heels_up",
+   "ok": true,
+   "issues": [
+    "Montrée à l'étape Bas, ce qui correspond à « en bas ou au départ de la remontée ». Le talon rouge quitte nettement le sol, appui sur l'avant du pied. Les genoux avancent et la barre rouge passe au-dessus de l'avant-pied : le report de poids est visible.",
+    "Le buste garde le même angle que la posture juste. Le reste de la posture ne change que par l'élévation qu'entraîne le talon levé. L'image montre l'erreur nommée et sa conséquence directe, rien d'autre. Le talon est un peu exagéré, ce qui sert la lisibilité."
+   ]
+  },
+  {
+   "fault": "torso_collapse",
+   "ok": true,
+   "issues": [
+    "Montrée à l'étape Bas, au départ de la remontée. Les hanches rouges remontent d'environ 13 cm pendant que la barre ne monte presque pas. La poitrine plonge, le buste passe d'environ 44° à près de 60°, et la barre (point rouge, disque en pointillés) passe nettement devant le milieu du pied. C'est exactement la description.",
+    "Pieds, talons et genoux restent identiques à la posture juste : pas d'erreur parasite. La tête suit le tronc sans cassure de nuque. La barre rouge reste au-dessus des sécurités.",
+    "Mineur : le haut du dos rouge s'arrondit légèrement. C'est cohérent avec un buste qui plonge, cela ne constitue pas une seconde erreur."
+   ]
+  }
+ ],
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "Cohérente avec le profil sur les points qui comptent. De face, la barre est derrière la nuque et passe au-dessus des épaules. Barre centrée, mains à égale distance, juste à l'extérieur des épaules, avant-bras presque verticaux et coudes sous les mains : la prise n'est plus large. Pieds à largeur d'épaules, pointes légèrement ouvertes, genoux au-dessus des pieds. La ligne pointillée de trajectoire de la barre est verticale. Talons au sol à toutes les étapes.",
+   "Trois quarts : hanches en arrière, genoux vers l'avant dans l'axe des pieds, buste incliné comme de profil, profondeur au parallèle. La barre reste derrière la tête et sur le haut du dos, le coude derrière et sous la main.",
+   "Mineur, non corrigé : toujours aucun rack ni sécurité en 3D. Le dossier l'assume ; la vue principale porte la consigne de sécurité.",
+   "Mineur, rendu : de face, les disques sont noirs et opaques à l'étape 1 puis gris translucides aux étapes 2-3. En trois quarts, le disque proche est gris et le disque lointain noir. On peut croire à des disques différents ; cela n'enseigne rien de faux.",
+   "Mineur : de face en position basse, le menton se projette exactement sur la ligne de la barre. Les coudes et la profondeur d'occlusion lèvent l'ambiguïté (barre derrière la nuque), mais un débutant pourrait y lire une barre au niveau du cou."
+  ]
+ },
+ "consistency": {
+  "name": "Cohérent : « Squat arrière à la barre ». Barre haute sur les trapèzes, rack avec crochets et sécurités, barre olympique et disques aux dimensions plausibles (≈45 cm, barre ≈2,2 m).",
+  "instructions": "Cohérentes avec les consignes : crochets au haut de la poitrine, sécurités quelques cm sous le bas, barre sur les trapèzes et jamais sur la nuque, mains égales, coudes bas, regard devant et un peu vers le bas, barre au-dessus du milieu du pied, hanches et genoux ensemble, profondeur au niveau du genou, talons au sol, dos plat. Non visibles à cette échelle, sans contradiction : pouces autour, poignets droits, omoplates serrées, respiration. Les 4 étapes écrites correspondent aux 3 images (la 4e, la remontée, est portée par « Bas… puis remontée »).",
+  "view": "Profil, figure tournée vers la droite (visage et orteils à droite), comme annoncé. Le rack est devant le pratiquant, côté proche rendu transparent.",
+  "muscles": "Conformes. Rouge : quadriceps (face avant de la cuisse) et grand fessier. Orange : ischio-jambiers (arrière de la cuisse) et érecteurs (bas du dos) ; adducteurs peu distincts de profil, ce qui est normal. Jaune : grand droit et transverse sur l'abdomen, soléaire sur le bas du mollet, trapèze supérieur sous la barre. Couleurs stables d'une étape à l'autre.",
+  "captions": "Debout, Descente et Bas correspondent chacune à leur image et à leur légende. Les erreurs sont placées à l'étape Bas, conforme à leur description. Sur la planche, les erreurs gardent leurs identifiants internes (heels_up, torso_collapse) : c'est la planche de contrôle, pas l'app."
+ },
+ "prior": [
+  {
+   "defect": "Barre sur la nuque (0.47)",
+   "fixed": true,
+   "note": "La barre repose sous la base du cou, sur le haut des trapèzes (trapèze jaune visible sous le moyeu) ; la nuque est dégagée aux trois étapes."
+  },
+  {
+   "defect": "Disque masquant tête et cou (0.47)",
+   "fixed": true,
+   "note": "Le disque est transparent : il chevauche l'arrière du crâne debout, mais tête, cou et main restent lisibles à travers."
+  },
+  {
+   "defect": "Rack et sécurités absents (0.47, tour 1)",
+   "fixed": true,
+   "note": "Montant devant le pratiquant, crochet en J vide environ 5 cm sous la barre debout (haut de la poitrine), bras de sécurité environ 5 cm sous la barre en position basse."
+  },
+  {
+   "defect": "Genoux pliés debout (tour 1)",
+   "fixed": true,
+   "note": "Les jambes sont quasi tendues : il reste un léger déverrouillage (tibia penché d'environ 10-15° de profil), acceptable au regard de « sans verrouiller brutalement »."
+  },
+  {
+   "defect": "Main à côté de la barre (tour 1)",
+   "fixed": true,
+   "note": "Les deux mains enveloppent la barre au moyeu de profil ; en 3D, les mains sont sur la barre à égale distance du centre."
+  },
+  {
+   "defect": "Talons levés sans report vers l'avant-pied (tour 1)",
+   "fixed": true,
+   "note": "Talon décollé, genoux en avant, barre rouge au-dessus de l'avant-pied : le report de poids se voit."
+  },
+  {
+   "defect": "« Buste qui plonge » sans remontée des hanches, barre à travers les sécurités (tour 2)",
+   "fixed": true,
+   "note": "Les hanches remontent d'environ 13 cm, la poitrine plonge et la barre passe devant le milieu du pied tout en restant au-dessus des sécurités."
+  },
+  {
+   "defect": "Prise large en 3D, rack absent en 3D (tours 1 et 2)",
+   "fixed": false,
+   "note": "La prise est corrigée : avant-bras presque verticaux, mains juste à l'extérieur des épaules. Le rack reste absent de la 3D (choix déclaré « pas de rack dans la 3D ») : c'est mineur, la consigne de sécurité est portée par le profil."
+  }
+ ],
+ "summary": "Relecture du point de vue d'un entraîneur : l'illustration du squat arrière à la barre enseigne un geste juste. Barre haute sur les trapèzes (jamais sur la nuque), au-dessus du milieu du pied, avec une trajectoire verticale sur les trois étapes. Hanches et genoux plient ensemble, dos plat, buste incliné à environ 44° en bas, tibia à peu près parallèle au buste. La profondeur va jusqu'au pli de hanche au niveau du genou, talons au sol, nuque neutre et regard un peu vers le bas. Le rack est bien réglé : crochets au haut de la poitrine, sécurités environ 5 cm sous la barre basse. Les deux erreurs montrent chacune ce qu'elles nomment, à l'étape Bas. « Talons qui décollent » montre le talon levé et le report sur l'avant-pied. « Buste qui plonge » montre les hanches qui montent avant les épaules et la barre devant le milieu du pied, sans toucher les sécurités. La 3D concorde : prise juste à l'extérieur des épaules, coudes bas, genoux dans l'axe des pieds. Il reste des défauts mineurs qui n'enseignent rien de faux. La 3D n'a toujours pas de rack (choix déclaré). Les disques changent de rendu (noirs puis gris) d'une étape et d'un disque à l'autre. De face en bas, le menton se projette sur la ligne de la barre. Debout, les genoux sont très légèrement déverrouillés. Les huit défauts relevés aux tours précédents sont corrigés, sauf l'absence de rack en 3D. Images agrandies pour la relecture : /tmp/claude-0/-home-user/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/bsq_rev_coach/. Dans /tmp/claude-0/-home-user/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/zoom/, ma première découpe a écrasé 5 fichiers du même nom : s0_top.png, s1_top.png, s2_top.png, s0_feet.png et s2_feet.png. Leur contenu d'origine est perdu."
+}

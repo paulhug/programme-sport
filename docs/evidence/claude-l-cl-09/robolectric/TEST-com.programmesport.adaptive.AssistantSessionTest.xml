@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantSessionTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-12T16:42:26.895Z" hostname="vm" time="0.879">
+  <properties/>
+  <testcase name="the model claiming a write creates nothing and its sentence is not shown" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.126"/>
+  <testcase name="conversation retrieval remains isolated beyond the latest global turns" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.149"/>
+  <testcase name="alors refers to the goal named in the previous turn" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.23"/>
+  <testcase name="without a model the engine answers, and says why in the diagnostics" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.059"/>
+  <testcase name="a timeout falls back on the engine sentence without losing the turn" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.078"/>
+  <testcase name="a long thread keeps counting every turn, so the model conversation is reused past twelve" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.115"/>
+  <testcase name="the engine computes, the model explains, and the reply is streamed then stored" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.055"/>
+  <testcase name="confirmation is atomic, keeps the answer, and cannot replay the same turn" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.061"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

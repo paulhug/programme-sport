@@ -1,0 +1,117 @@
+{
+  "id": "pullover",
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "near_hand",
+      "grip": "pronated"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "bench",
+      "offset": 0
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": -11,
+        "knee": 80,
+        "ankle": 0,
+        "shoulder": 76,
+        "elbow": 15
+      },
+      "contacts": [
+        "back@bench",
+        "head@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": -11,
+        "knee": 80,
+        "ankle": 0,
+        "shoulder": 170,
+        "elbow": 22
+      },
+      "contacts": [
+        "back@bench",
+        "head@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Haltère tenu à deux mains au-dessus du thorax, bras allongés vers le plafond",
+      "kind": "above",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "min": 250,
+      "frames": [
+        0
+      ]
+    },
+    {
+      "cueFr": "Haltère tenu à deux mains au-dessus du thorax (à l'aplomb du haut de la poitrine)",
+      "kind": "over",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "max": 60,
+      "frames": [
+        0
+      ]
+    },
+    {
+      "cueFr": "Amener les bras derrière la tête sans soulever les côtes ni élan du dos : le dos reste à plat sur le banc",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -91,
+      "max": -89
+    },
+    {
+      "cueFr": "Amener les bras derrière la tête : l'haltère passe au-delà de la tête",
+      "kind": "over",
+      "subject": "dumbbell",
+      "reference": "head",
+      "min": 120,
+      "frames": [
+        1
+      ]
+    },
+    {
+      "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule : bras au plus dans le prolongement du tronc",
+      "kind": "angle",
+      "subject": "near.shoulder",
+      "max": 175,
+      "frames": [
+        1
+      ]
+    },
+    {
+      "cueFr": "Arrêter l'amplitude avant toute perte de contrôle d'épaule : l'haltère reste au-dessus du niveau du banc",
+      "kind": "above",
+      "subject": "dumbbell",
+      "reference": "bench",
+      "min": 30,
+      "frames": [
+        1
+      ]
+    }
+  ],
+  "noteFr": "Allongé entièrement sur le banc, tête et dos en appui, pieds au sol ; haltère tenu à deux mains au-dessus du thorax, coudes légèrement fléchis ; Geste : les bras passent derrière la tête jusqu'au prolongement du tronc, coudes vers le plafond, dos à plat ; Retour au-dessus du thorax."
+}

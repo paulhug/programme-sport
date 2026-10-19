@@ -1,0 +1,132 @@
+{
+  "id": "straight_pulldown",
+  "setting": "floor",
+  "ghost": "flat",
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "supports": [
+    {
+      "kind": "pulley",
+      "to": "hands",
+      "height": 1100,
+      "offset": 100,
+      "angle": 70
+    }
+  ],
+  "held": [
+    {
+      "kind": "cable_bar",
+      "at": "hands"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 25,
+      "neck": -8,
+      "near": {
+        "hip": 35,
+        "knee": 20,
+        "ankle": 10,
+        "shoulder": 150,
+        "elbow": 12,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 25,
+      "neck": -8,
+      "near": {
+        "hip": 35,
+        "knee": 20,
+        "ankle": 10,
+        "shoulder": 22,
+        "elbow": 12,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Debout face à la poulie haute, légère charnière de hanche (buste à 25°), genoux souples, bras presque tendus vers la poulie ; Geste : bras ramenés par les épaules jusqu'à la barre devant les cuisses, coudes au même léger pli, buste et jambes immobiles ; Retour : image de départ, le geste en fantôme.",
+  "thumb": 0,
+  "checks": [
+    {
+      "cueFr": "Bras presque allongés : les coudes gardent le même léger pli, le geste vient des épaules",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "min": 5,
+      "max": 25
+    },
+    {
+      "cueFr": "Garder le tronc stable, sans cambrer : même légère inclinaison du buste aux deux images",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": 18,
+      "max": 32
+    },
+    {
+      "cueFr": "Genoux souples",
+      "kind": "angle",
+      "subject": "near.knee",
+      "min": 10,
+      "max": 30
+    },
+    {
+      "cueFr": "Bras allongés vers la poulie haute au départ : mains au-dessus des épaules",
+      "kind": "above",
+      "subject": "near_hand",
+      "reference": "shoulder",
+      "frames": [
+        0
+      ],
+      "min": 80
+    },
+    {
+      "cueFr": "Amener les mains vers les cuisses : la barre arrive à hauteur des cuisses",
+      "kind": "above",
+      "subject": "near_hand",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "min": 80,
+      "max": 240
+    },
+    {
+      "cueFr": "Amener les mains vers les cuisses : la barre arrive devant les cuisses, pas derrière les hanches",
+      "kind": "over",
+      "subject": "near_hand",
+      "reference": "hip",
+      "signed": true,
+      "frames": [
+        1
+      ],
+      "min": 60,
+      "max": 180
+    },
+    {
+      "cueFr": "Équilibre sur les pieds, genoux souples : le centre de masse reste au-dessus du milieu du pied",
+      "kind": "over",
+      "subject": "com",
+      "reference": "near_midfoot",
+      "signed": true,
+      "min": -35,
+      "max": 45
+    }
+  ],
+  "family": "family/debout_poulie_haute"
+}

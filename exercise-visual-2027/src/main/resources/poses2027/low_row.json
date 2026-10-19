@@ -1,0 +1,123 @@
+{
+ "id": "low_row",
+ "setting": "floor",
+ "ghost": "flat",
+ "ghosts": [
+  null,
+  null,
+  1
+ ],
+ "supports": [
+  {
+   "kind": "bench",
+   "anchor": "center",
+   "fit": true
+  },
+  {
+   "kind": "pulley",
+   "to": "hands",
+   "height": 395,
+   "offset": 200,
+   "angle": 60
+  }
+ ],
+ "held": [
+  {
+   "kind": "cable_bar",
+   "at": "hands"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 90,
+    "knee": 90,
+    "ankle": 0,
+    "shoulder": 70,
+    "elbow": 4,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@bench",
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 90,
+    "knee": 90,
+    "ankle": 0,
+    "shoulder": -25,
+    "elbow": 135,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@bench",
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Le buste ne se balance pas : buste droit, même inclinaison aux deux images",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -5,
+   "max": 5
+  },
+  {
+   "cueFr": "Bras allongés vers la poulie au départ",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 15
+  },
+  {
+   "cueFr": "Coudes en arrière : le bras passe derrière le buste, sans excès d'amplitude",
+   "kind": "angle",
+   "subject": "near.shoulder",
+   "frames": [
+    1
+   ],
+   "min": -55,
+   "max": -15
+  },
+  {
+   "cueFr": "Tirer la poignée vers le bas des côtes : mains à hauteur du bas de la cage thoracique, au-dessus du bassin",
+   "kind": "above",
+   "subject": "near_hand",
+   "reference": "hip",
+   "frames": [
+    1
+   ],
+   "min": 125,
+   "max": 175
+  },
+  {
+   "cueFr": "Tirer la poignée jusqu'au buste : la barre arrive contre le ventre, pas loin devant",
+   "kind": "over",
+   "subject": "near_hand",
+   "reference": "hip",
+   "signed": true,
+   "frames": [
+    1
+   ],
+   "min": 35,
+   "max": 90
+  }
+ ],
+ "noteFr": "Assis sur l'assise de la machine face à la colonne, pieds à plat au sol, genoux à 90°, buste droit, bras allongés vers la poulie réglée à hauteur du bas des côtes ; Geste : barre tirée au contact du bas des côtes, coudes en arrière le long du buste, buste et appuis immobiles ; Retour : image de départ, le geste en fantôme."
+}

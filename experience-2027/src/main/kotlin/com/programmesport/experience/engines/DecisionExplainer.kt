@@ -36,13 +36,16 @@ data class DecisionScene(
     val afterSessionFr: List<String>,
     /** La décision précède les dernières données : à recalculer. */
     val staleFr: String?,
-    /** Ce que le moteur n'a pas dit, dit tel quel. */
+    /** Ce que le Coach n'a pas dit, dit tel quel. */
     val unknownFr: List<String>,
+    /** Le moteur et sa version (`engine`, `engineVersion`) : diagnostic seulement, jamais à l'écran. */
+    val diagnosticFr: String? = null,
 )
 
 /**
  * Écrit en français une [SessionDecision] (contrat candidat) : l'Experience compose les phrases, le moteur
- * fournit des causes et des nombres. Rien n'est inventé : une cause absente est « non fournie », une
+ * fournit des causes et des nombres. À l'écran, l'acteur est « le Coach » (CV-COMMUN-3) ; le nom et la version du
+ * moteur vont au diagnostic. Rien n'est inventé : une cause absente est « non fournie », une
  * référence absente est une première fois, une confiance absente n'est pas « élevée ».
  */
 object DecisionExplainer {
@@ -100,7 +103,7 @@ object DecisionExplainer {
         DecisionCause.TEST_DUE -> "Un test est prévu."
         DecisionCause.CALIBRATION -> "Première exposition : dose d'étalonnage, à ajuster sur votre ressenti."
         DecisionCause.SUBSTITUTION -> "Remplace « ${d.replaces?.let(name) ?: "un exercice"} »."
-        DecisionCause.UNKNOWN -> "Raison non fournie par le moteur."
+        DecisionCause.UNKNOWN -> "Raison non fournie par le Coach."
     }
 
     private fun evidenceFr(e: List<EvidenceRef>): String? {
@@ -155,7 +158,7 @@ object DecisionExplainer {
                 .joinToString(", ") + "."
         }
         val confidence = when (d.confidence) {
-            null -> "Confiance non fournie par le moteur."
+            null -> "Confiance non fournie par le Coach."
             ConfidenceLevel.HIGH -> "Confiance élevée."
             ConfidenceLevel.MEDIUM -> "Confiance moyenne" + limited(d) + "."
             ConfidenceLevel.LOW -> "Confiance faible" + limited(d) + " : écoutez vos sensations d'abord."
@@ -183,12 +186,12 @@ object DecisionExplainer {
         val stale = if (currentDigest != null && d.inputsDigest != null && currentDigest != d.inputsDigest)
             "Décidée avant vos dernières données : elle sera recalculée." else null
         val unknown = listOfNotNull(
-            "Le moteur ne dit pas sur quelles données il a décidé.".takeIf { d.inputsDigest == null },
+            "Le Coach ne dit pas sur quelles données il a décidé.".takeIf { d.inputsDigest == null },
             lines.count { it.unknownCause }.takeIf { it > 0 }?.let { n -> "$n exercice${if (n > 1) "s" else ""} sans raison fournie." },
             "Confiance non fournie.".takeIf { d.confidence == null },
         )
-        val head = "Séance décidée le ${DAY.format(Instant.ofEpochMilli(d.decidedAt).atZone(zone))} · ${d.engine} ${d.engineVersion}"
-        return DecisionScene(head, lines, progression, confidence, would, after, stale, unknown)
+        val head = "Séance décidée par le Coach le ${DAY.format(Instant.ofEpochMilli(d.decidedAt).atZone(zone))}"
+        return DecisionScene(head, lines, progression, confidence, would, after, stale, unknown, "${d.engine} ${d.engineVersion}".trim())
     }
 
     private fun limited(d: SessionDecision) =

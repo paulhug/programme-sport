@@ -1,5 +1,7 @@
 # Visual Direction 2027 — intentions d’une interface vivante
 
+> **Kit de transmission pour les autres agents** (jetons, composants, modèles d'écrans, inventaire des 16 familles, délégation, critères) : [DESIGN-UX-HANDOFF-2027](design/DESIGN-UX-HANDOFF-2027.md).
+
 Canonique, 8 octobre 2026. Cette direction traduit les références Figma/Samsung déjà documentées en intentions produit durables. Elle accompagne [EXPERIENCE](EXPERIENCE-2027.md) et respecte [BOUNDARIES](BOUNDARIES-2027.md). Elle ne prétend pas avoir inspecté de nouvelles images : les pièces jointes indiquées sont absentes du runtime, et les binaires `design-v2` ont une corruption/troncature historique connue. **Aucun accès Figma requis, aucune nouvelle copie de média concurrent.**
 
 ## Transformer les références en intentions

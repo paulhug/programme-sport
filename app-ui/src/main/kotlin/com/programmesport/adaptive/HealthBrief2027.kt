@@ -2,12 +2,13 @@
 
 package com.programmesport.adaptive
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -24,13 +25,14 @@ import com.programmesport.experience.health.HealthBriefScene
  * mesure, au plus une ouverture facultative. Un filet à gauche, pas une carte de plus.
  */
 @Composable
-internal fun HealthBrief2027(scene: HealthBriefScene, open: (BriefOpening) -> Unit) {
+internal fun HealthBrief2027(scene: HealthBriefScene, showBoundary: Boolean = true, open: (BriefOpening) -> Unit) {
     val accent = MaterialTheme.colorScheme.secondary
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).testTag("health-brief")
-        .semantics(mergeDescendants = false) { contentDescription = "${scene.titleFr}, ${scene.datedFr}. ${scene.lines.joinToString(" ") { it.textFr }}" },
-        horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Box(Modifier.width(3.dp).fillMaxHeight().background(accent.copy(alpha = .7f), RoundedCornerShape(2.dp)))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Le filet est dessiné, pas mesuré : à 200 %, la hauteur intrinsèque (FlowRow) coupait la dernière ligne (« sans autre… »).
+    val rule = accent.copy(alpha = .7f)
+    Box(Modifier.fillMaxWidth().testTag("health-brief")
+        .semantics(mergeDescendants = false) { contentDescription = "${scene.titleFr}, ${scene.datedFr}. ${scene.lines.joinToString(" ") { it.textFr }}" }
+        .drawBehind { drawRoundRect(rule, size = Size(3.dp.toPx(), size.height), cornerRadius = CornerRadius(2.dp.toPx())) }) {
+        Column(Modifier.fillMaxWidth().padding(start = 17.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Texte agrandi : la date passe sous le titre au lieu de se réduire à une colonne de syllabes.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(scene.titleFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic),
@@ -49,7 +51,8 @@ internal fun HealthBrief2027(scene: HealthBriefScene, open: (BriefOpening) -> Un
             }
             Text(scene.basisFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("health-brief-basis"))
-            Text(scene.boundaryFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // L'hôte qui dit déjà la limite (accueil Santé, en bas de page) ne la fait pas répéter ici.
+            if (showBoundary) Text(scene.boundaryFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

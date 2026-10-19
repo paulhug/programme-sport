@@ -1,0 +1,27 @@
+{
+ "exercises": [
+  {
+   "id": "kb_deadlift",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. J'ai revu chaque image au zoom ×3 à ×5 et mesuré les pixels. Step-0 : la cloche est au sol derrière le pied proche, c'est-à-dire entre les pieds. Ses pixels sombres vont de x 304 à 351 et s'arrêtent à y 441, cachés par le pied, sur un sol qui commence vers y 447–449. Le poing tient le haut de l'anse (y ≈ 394 pour une anse vers 386–388). Le dos est plat, les hanches sont au-dessus des genoux, les épaules légèrement en avant de la poignée, les tibias presque verticaux, les bras tendus. Step-1 : debout, genou à 178°, buste et hanche à 0°, sans cambrure. La cloche est partiellement masquée par la cuisse proche, donc entre les jambes et collée à elles. Son centre est environ 8 px en avant de la main (environ 3 cm), ce qui est mineur. Step-2 est identique octet pour octet à step-0 (mêmes appuis) et la vignette debout est juste. Les défauts confirmés n'enseignent rien de faux. Le bras lointain est invisible : la prise à deux mains de la mise en place ne se lit pas, mais rien ne la contredit. À step-0, l'avant-bras proche est dessiné par-dessus le bord avant du tibia et du genou proches alors que la cloche passe derrière eux : l'ordre de profondeur est incohérent sur 2 à 3 px, invisible à taille réelle. Le contrôle « près des jambes » est lâche (110 unités). La lenteur du retour ne peut pas se dessiner."
+  },
+  {
+   "id": "kb_swing",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée sans succès. Step-0 (zoom ×5) : charnière dos plat, buste à 52°, genou à 143°, tibias presque verticaux. La cloche passe derrière les cuisses : pixels sombres de x 195 à 247, son bord droit touche l'arrière de la cuisse proche, son bas est vers y 344, à peu près à hauteur du genou, et son centre est au-dessus du genou. Les poings sont au tiers haut de la cuisse. Le passage n'est ni bas ni loin du corps. Défaut confirmé : le poing et l'avant-bras proches sont dessinés par-dessus la cuisse proche, alors que les deux brins de l'anse disparaissent derrière cette même cuisse. La profondeur est incohérente. À taille réelle, l'image se lit pourtant « avant-bras contre la cuisse, charge entre et derrière les jambes », ce qui est conforme et pas assez trompeur pour bloquer. Step-1 : planche verticale (buste et hanche à 0°), bras tendus environ 12° sous l'horizontale, cloche dans le prolongement des bras à hauteur de poitrine et sous les épaules, poing sur l'anse côté corps. Le fantôme de la charnière est présent. Cadrage : le talon est à x 246 à step-1 contre 261 à step-0 et step-2, soit un décalage de 15 px entre les images. Dans chaque image, le fantôme reste calé sur les appuis : ce n'est pas un pas. Step-2 est identique à step-0, ce qui est acceptable pour un retour. Le bras lointain est invisible. La vignette (position haute) est juste."
+  },
+  {
+   "id": "kb_american",
+   "upheld": false,
+   "verdict": "MISLEADING",
+   "blocking": [
+    "Vignette (thumb.png) : elle montre la position de step-1 (shoulder 78°, cloche à hauteur de poitrine, bras environ 12° sous l'horizontale) et non la position au-dessus de la tête (step-2) qui définit l'exercice. Comparée côte à côte à thumb.png de kb_swing, la pose est la même : seule l'échelle change (viewBox de 1194 contre 1084). Cette vignette représente donc la fin du balancement à hauteur de poitrine, une variante que kb_swing définit justement par « ne monte pas au-dessus de la tête ». Sous le titre « Balancement de kettlebell au-dessus de la tête », elle laisse croire que la charge s'arrête à hauteur de poitrine. Elle ne distingue pas l'exercice et se trompe sur son amplitude finale. Correction : vignette tirée de la frame 2 (au-dessus de la tête)."
+   ],
+   "notes": "Les images d'étapes, elles, tiennent. Step-0 : même charnière que kb_swing, avec le même défaut de profondeur (poing proche par-dessus la cuisse, brins de l'anse derrière), sans conséquence. Step-1 : extension complète, buste vertical, cloche lancée à hauteur de poitrine dans le prolongement des bras. Le talon est à x 260 contre 274 à step-0 et step-3, soit un décalage de cadrage de 14 px. Step-2 (zoom ×4) : kettlebell bien retournée, fond plat vers le haut, anse en dessous tenue par la main, à l'aplomb des mains. Bras verticaux un peu en avant du centre de la tête (à hauteur du visage plutôt que de l'oreille), buste vertical sans cambrure, jambes tendues. Cette image est cadrée plus large (viewBox de 1712 contre 1592), donc la silhouette est environ 7 % plus petite. Step-3 : charnière dos plat (buste à 74,5°), bras tendu, cloche environ 27 px devant les orteils. Son fond est à y 448, posé sur le liseré clair supérieur de la bande de sol (y 449–451), alors que les semelles descendent vers y 455–456. L'écart d'environ 7 px se voit au zoom, et l'image se lit « posée » à taille réelle : défaut mineur. Le bras lointain est invisible partout. Le contrôle « au sol devant les pieds » est à la limite (135,15 pour un minimum de 135) et ne vérifie pas le contact."
+  }
+ ]
+}

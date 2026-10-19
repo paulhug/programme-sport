@@ -1,0 +1,271 @@
+{
+ "family": "halteres_corps",
+ "exercises": [
+  {
+   "id": "db_row",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Charnière plate : buste à environ 12° au-dessus de l'horizontale, genoux souples, tibias presque verticaux. Bras chargé vertical, prise neutre correcte, bras d'appui tendu de même longueur.",
+      "La main d'appui est un poing posé sur l'arête du coussin (à 15-20 px du bord), pas une paume à plat. Le contact est réel, mesuré.",
+      "Jambes superposées : l'écart des pieds ne se voit pas de profil, ce qui n'est pas faux. Pied à plat au sol."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Coude tiré le long du flanc, avant-bras vertical, bassin et buste inchangés par rapport au fantôme.",
+      "L'haltère arrive à la taille et au pli de la hanche (environ 35 px sous la ligne du ventre, le disque avant recouvre le haut de la cuisse) plutôt qu'aux côtes. C'est cohérent avec « coude vers la hanche »."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique à l'étape 0 (convention du retour)."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. Le bras d'appui n'est contrôlé que par son extension, et aucun contrôle ne porte sur « l'épaule ne remonte pas vers l'oreille », que l'image respecte pourtant.",
+   "summary": "Tirage juste et lisible, appui main-banc réel. Défauts mineurs : poing posé sur l'arête du coussin, haltère qui finit à la taille plutôt qu'aux côtes. La vignette est distinctive."
+  },
+  {
+   "id": "db_bench",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le haut du dos ne repose pas sur le banc. Coussin à y=301, bas du corps à y≈293-296 sous les omoplates (x=190-235), soit 5-8 px de vide, et à y≈285-290 au milieu du dos (x=250-310), soit 11-16 px. Seuls les fesses (x≈340-355) et le crâne touchent. Un filet clair se voit à 640 px, alors que le texte dit « Dos et bassin au banc ».",
+      "La main est dessinée par-dessus le disque proche en pronation : convention tolérable.",
+      "Bassin posé, tibias verticaux, pieds à plat au sol : appuis justes."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Avant-bras vertical, trajectoire en J de l'aplomb de l'épaule au bas de la poitrine, haltère au bord du thorax, coude au-dessus du plateau.",
+      "Le bras est raccourci : l'avant-bras semble entrer dans le buste, c'est faible en vignette.",
+      "Même vide sous le haut du dos."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique à l'étape 0, avec le même vide."
+     ]
+    }
+   ],
+   "checks": "Oui, ils correspondent à leurs consignes. Mais aucun contrôle ne porte sur l'appui du haut du dos : le contact back@bench déclaré n'est pas tenu, et seul le bassin est vérifié.",
+   "summary": "Geste juste (J, avant-bras sous les charges, amplitude raisonnable). Le haut du dos flotte de 5-16 px au-dessus du coussin : défaut d'appui mineur mais à corriger, en abaissant le buste de 6-8 px."
+  },
+  {
+   "id": "floor_press",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Omoplates, bassin et tête au sol, courbure lombaire naturelle. Genoux fléchis, pieds à plat. Bras verticaux, haltère vu de bout à l'aplomb de l'épaule."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Le coude touche le sol (y≈438 pour un sol à 435), l'avant-bras est vertical et l'haltère reste juste au-dessus de la poitrine."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Oui. « Pieds à plat » n'est contrôlé que par l'angle du genou, mais l'image les montre bien à plat.",
+   "summary": "Juste et lisible : appuis réels, contact doux du coude au sol, avant-bras sous la charge. La vignette se distingue du développé sur banc."
+  },
+  {
+   "id": "db_rdl",
+   "verdict": "CORRECT",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Debout, buste droit, genoux souples, haltères en pronation au contact des cuisses."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Dos plat, tête dans l'axe, hanches en arrière des talons, tibias presque verticaux, hanches bien au-dessus des genoux.",
+      "Haltères à hauteur du genou, à environ 5 px de la jambe, au-dessus du pied et loin du sol. Bras ramenés vers les jambes."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique à l'étape 0, sans bascule en arrière."
+     ]
+    }
+   ],
+   "checks": "Oui, tous disent leur consigne.",
+   "summary": "Charnière juste et lisible, haltères près des jambes, arrêt avant le sol. La vignette est distinctive."
+  },
+  {
+   "id": "db_front_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Le texte de l'étape dit « Barre soutenue par les épaules » alors que l'image et l'exercice sont avec des haltères. L'image est juste, c'est le texte de la fiche qu'il faut corriger.",
+      "Tête arrière de l'haltère sur l'avant de l'épaule, sous le menton, coudes devant, jambes tendues."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Cuisses proches de l'horizontale, talons au sol, genou à l'aplomb des orteils, buste à 35°, haltères restés aux épaules, coudes devant sans toucher la cuisse."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Oui. Ils reformulent à juste titre « Haltères » là où le texte dit « Barre ».",
+   "summary": "Les images sont justes. Le seul défaut est textuel : l'étape 0 parle d'une « barre »."
+  },
+  {
+   "id": "goblet_squat",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Cloche contre le sternum, mains sous le menton, coudes sous les mains, avant-bras proche devant la cloche.",
+      "L'anse est vue de face (plan sagittal), mains en haut de l'anse. Une prise à deux mains par les cornes montrerait l'anse par la tranche de profil. Convention d'icône, sans effet sur le geste."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Squat profond, pieds à plat, buste à 35°, charge collée à la poitrine, coudes bas.",
+      "« Genoux dans l'axe des pieds » est une consigne frontale invisible de profil, et aucun contrôle ne la revendique."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Identique à l'étape 0."
+     ]
+    }
+   ],
+   "checks": "Oui. La consigne frontale n'est pas contrôlée, à juste titre de profil.",
+   "summary": "Gobelet juste. Seule réserve : l'orientation de l'anse, une convention d'icône."
+  },
+  {
+   "id": "db_push_press",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Rack neutre sur l'avant des épaules, avant-bras verticaux, debout."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Flexion courte (genou à environ 42°), buste vertical, talons au sol, haltères immobiles."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Verrouillage juste : haltère à l'aplomb de l'épaule et du milieu du pied, jambes tendues.",
+      "Le fantôme de transition montre les jambes avant les bras. Mais le coude y est loin devant à hauteur d'épaule, l'avant-bras penché d'environ 45° en arrière, l'haltère devant le visage : l'avant-bras n'est plus sous la charge. C'est mineur parce que c'est un fantôme en phase rapide."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Retour au rack avec le fantôme du verrouillage."
+     ]
+    }
+   ],
+   "checks": "Oui. « Talons au sol » ne repose que sur les contacts déclarés, et l'image les respecte.",
+   "summary": "Séquence juste. Défauts mineurs : coude devant la charge dans le fantôme de transition, et vignette de la flexion peu distinctive, proche d'un départ de squat avant."
+  },
+  {
+   "id": "db_thruster",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Rack neutre, coudes devant, debout."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "Squat avant profond, pieds à plat, haltères aux épaules."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Jambes presque tendues (genou à environ 22°), haltères au-dessus du front, fantôme du bas du squat : l'enchaînement se lit.",
+      "Avant-bras penché d'environ 35° en arrière, coude loin devant l'haltère, bras qui croise la mâchoire : l'avant-bras n'est pas sous la charge. Trajet de l'haltère presque vertical."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Bras tendus, haltère à l'aplomb du milieu du pied, jambes tendues."
+     ]
+    },
+    {
+     "step": 4,
+     "ok": true,
+     "issues": [
+      "Retour au rack avec le fantôme du verrouillage."
+     ]
+    }
+   ],
+   "checks": "Oui. Aucun contrôle ne porte sur l'orientation de l'avant-bras dans la transition.",
+   "summary": "Séquence complète et juste. Défaut mineur : coude devant la charge dans la transition (étape 2 et vignette), et la vignette peut se lire comme un push press."
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "triceps_pushdown",
+  "setting": "floor",
+  "ghost": "flat",
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "supports": [
+    {
+      "kind": "pulley",
+      "to": "hands",
+      "height": 1050,
+      "offset": 130,
+      "angle": 70
+    }
+  ],
+  "held": [
+    {
+      "kind": "cable_bar",
+      "at": "hands"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 12,
+      "neck": 0,
+      "near": {
+        "hip": 12,
+        "knee": 8,
+        "ankle": 8,
+        "shoulder": 15,
+        "elbow": 100,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 12,
+      "neck": 0,
+      "near": {
+        "hip": 12,
+        "knee": 8,
+        "ankle": 8,
+        "shoulder": 15,
+        "elbow": 5,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "Debout face à la poulie haute, buste à peine incliné (12°), genoux souples, coudes au buste (bras verticaux), avant-bras fléchis (100°), barre de poulie tenue devant le bas de la poitrine ; Geste : coudes tendus, barre poussée devant les cuisses, bras et buste immobiles ; Retour : image de départ, le geste en fantôme.",
+  "checks": [
+    {
+      "cueFr": "Coudes près du buste : le bras reste vertical le long du corps aux deux images",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "max": 12
+    },
+    {
+      "cueFr": "Le mouvement est centré sur les coudes : l'épaule ne bouge pas, même angle du bras aux deux images",
+      "kind": "angle",
+      "subject": "near.shoulder",
+      "min": 10,
+      "max": 20
+    },
+    {
+      "cueFr": "Ne pas peser du buste sur la poignée : buste à peine incliné, même inclinaison aux deux images",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": 6,
+      "max": 18
+    },
+    {
+      "cueFr": "Coudes au buste, avant-bras fléchis au départ",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "min": 85,
+      "max": 115
+    },
+    {
+      "cueFr": "Tendre les coudes pour descendre la poignée vers les cuisses",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        1
+      ],
+      "max": 12
+    },
+    {
+      "cueFr": "Poignets stables, dans l'axe de l'avant-bras",
+      "kind": "angle",
+      "subject": "near.wrist",
+      "min": -10,
+      "max": 10
+    },
+    {
+      "cueFr": "Tendre les coudes pour pousser la poignée vers les cuisses : la barre arrive devant le haut des cuisses",
+      "kind": "above",
+      "subject": "near_hand",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "min": 100,
+      "max": 250
+    },
+    {
+      "cueFr": "Tendre les coudes pour pousser la poignée vers les cuisses : la barre arrive devant le haut des cuisses",
+      "kind": "over",
+      "subject": "near_hand",
+      "reference": "hip",
+      "signed": true,
+      "frames": [
+        1
+      ],
+      "min": 40,
+      "max": 130
+    }
+  ],
+  "family": "family/debout_poulie_haute"
+}

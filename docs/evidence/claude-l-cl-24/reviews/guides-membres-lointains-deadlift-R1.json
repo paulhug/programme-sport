@@ -1,0 +1,74 @@
+{
+ "verdict": "MINOR",
+ "phases": [
+  {
+   "phase": "step-0 — Installation / Départ au sol (rigAt 1.0)",
+   "ok": true,
+   "issues": [
+    "Correction réussie. AVANT, le bras lointain partait de la même épaule mais finissait ailleurs : son coude plié (≈26°) dépassait derrière le bras proche, entre les cuisses et le tronc (forme claire arrondie). APRÈS, le bras lointain est caché derrière le bras proche. On n'en voit qu'une mince tranche parallèle, côté avant, de l'épaule à la main, vue à travers le disque. Le coude reste tendu (≈1,7°).",
+    "La cuisse lointaine se lit comme une bande rouge plus sombre au-dessus de la cuisse proche, sans cassure à la hanche ni au genou. Les deux pieds sont au sol (orteils lointains légèrement décalés) et le disque touche le sol.",
+    "Consigne respectée : hanches ≈81 u au-dessus des genoux et sous les épaules, épaules un peu devant la barre, bras quasi verticaux, dos plat, nuque dans l'axe, barre au-dessus du milieu du pied, et le manchon recouvre l'avant du tibia (contact).",
+    "Point mineur, déjà présent AVANT : l'avant-bras et la main proches sont dessinés par-dessus le disque proche, alors que les tibias passent dessous. C'est une convention de lisibilité, fausse en profondeur mais sans rien enseigner de faux."
+   ]
+  },
+  {
+   "phase": "step-1 — Montée / Retour au sol, passage des genoux (rigAt 0.5)",
+   "ok": true,
+   "issues": [
+    "Correction réussie. AVANT, l'avant-bras lointain se voyait à gauche du bras proche, coudé vers l'arrière (≈26°) : il suggérait un bras qui plie et qui tire, à l'opposé de « les bras ne tirent jamais ». APRÈS, il est parallèle et caché derrière le bras proche. Les deux coudes sont tendus (≈1,9°).",
+    "Barre au niveau des genoux, au contact du genou et du haut du tibia. Tibias verticaux (1,4°), pieds à plat, aucune jambe lointaine qui flotte ou traverse le disque. La même image sert à la descente (« barre contre les cuisses, genoux pliés une fois la barre passée ») : elle reste juste."
+   ]
+  },
+  {
+   "phase": "step-2 — Verrouillage (rigAt 0.0)",
+   "ok": true,
+   "issues": [
+    "Correction réussie. AVANT, la jambe lointaine dépassait devant la jambe proche avec un genou plié (≈21°) : on lisait une jambe pas verrouillée en haut. APRÈS, elle est cachée derrière la jambe proche, droite (≈1,8°), avec seulement un liseré parallèle au tibia. L'avant-bras lointain, qui dépassait plié derrière le bras proche, est lui aussi aligné.",
+    "Debout, hanches et genoux tendus, épaules au-dessus des hanches, barre au contact du tiers haut de la cuisse (centre du manchon ≈ bord avant de la cuisse). Les bras sont un peu inclinés vers l'avant (coude ≈31 u devant l'épaule, contre 26 AVANT), ce qui reste plausible avec la barre posée contre des cuisses épaisses. Aucun défaut nouveau."
+   ]
+  }
+ ],
+ "faults": [
+  {
+   "fault": "fault-hips_shoot_up (Hanches qui montent seules, phase 0.72)",
+   "ok": true,
+   "issues": [
+    "Se lit toujours : en rouge, les hanches sont plus hautes et plus en arrière, les jambes plus tendues, le buste couché et la tête plus basse, tandis que la barre ne bouge presque pas (déplacée de 11 u, légèrement plus basse). Pieds rouges posés sur les pieds justes.",
+    "Amélioration : AVANT, les deux contours rouges des jambes divergeaient depuis la hanche (genoux proche/lointain à 20 et 28°). APRÈS, ils sont parallèles et de même flexion (≈19 à 41° selon la phase), et les deux bras rouges sont parallèles et tendus.",
+    "Mineur, déjà présent AVANT : dans le disque, autour du genou rouge, convergent environ six traits rouges (deux cuisses, deux tibias, cercle pointillé). Le genou fautif y est difficile à situer, mais l'erreur se lit sur le bassin et le buste."
+   ]
+  },
+  {
+   "fault": "fault-bar_away_from_legs (Barre qui s'éloigne des jambes, phase 0.49)",
+   "ok": true,
+   "issues": [
+    "Amélioration : AVANT, les deux bras rouges partaient de la même épaule avec des angles différents (bras lointain plié, ≈22°), d'où un contour en V. APRÈS, ce sont deux bras rouges parallèles, tendus, légèrement décalés. Les mains rouges sont à la barre rouge, ≈60 u devant les genoux, avec le cercle pointillé du disque. La faute (barre partie devant les genoux, bras qui se balancent vers l'avant) se lit nettement et ne suggère plus de bras qui tirent."
+   ]
+  },
+  {
+   "fault": "fault-lockout_hyperextension (Se pencher en arrière en haut, phase 0.0)",
+   "ok": true,
+   "issues": [
+    "Amélioration nette : AVANT, la jambe rouge lointaine, pliée à ≈23°, formait un V avec la jambe proche, comme si la faute incluait un genou fléchi. APRÈS, les deux jambes rouges sont parallèles et tendues (≈1,8°), le bassin poussé vers l'avant et le buste et la tête renversés derrière les hanches, exactement comme le décrit l'erreur.",
+    "Barre rouge (déplacée de 55 u) toujours au contact du devant de la cuisse rouge, pieds rouges doublés mais au sol. Rien de nouveau ne gêne la lecture."
+   ]
+  }
+ ],
+ "farLimbs": {
+  "ok": true,
+  "issues": [
+   "Sur les 6 images 2D, le pli artificiel des membres lointains a disparu. Les flexions dessinées proche/lointain sont désormais identiques (genou 1,8/1,8, coude 1,7 à 2,1 aux étapes tendues, contre 5,6/21 et 5,5–6,6/22–26 AVANT), et l'œil le confirme : plus de coude lointain qui dépasse en arrière (étapes 0 et 1), plus de genou lointain plié au verrouillage (étape 2 et faute de verrouillage).",
+   "Le décalage en bloc est faible (quelques px) et constant de l'épaule ou de la hanche jusqu'à la main ou au pied. Il ne fait apparaître ni marche à l'épaule ou à la hanche, ni silhouette dédoublée, ni membre qui flotte. Les mains lointaines restent à la barre, les pieds lointains au sol, et l'avant-bras lointain passe derrière le disque (il est grisé par la transparence du disque), sans le traverser.",
+   "Limite de lecture, sans gravité : de profil, la jambe et le bras lointains sont presque entièrement cachés. La profondeur ne se lit plus guère que par la bande sombre de la cuisse lointaine et un liseré sur l'avant-bras et le tibia, ce qui est juste pour un soulevé de terre vu de côté."
+  ]
+ },
+ "view3d": {
+  "ok": true,
+  "issues": [
+   "Changement subtil seulement : coudes 6,7° → 2,1°, genou verrouillé 5,6° → 1,8°. Vues de face et de trois quarts cohérentes avec le 2D : prise juste à l'extérieur des jambes, pieds largeur de hanches, barre devant les tibias (étape 0), au niveau des genoux (étape 1), en haut des cuisses (étape 2). Bras droits, jambes tendues en haut. Disques et pieds sur la même ligne de sol (front-0), et aucune barre ne traverse un tibia.",
+   "Le fantôme debout en filigrane (vues 0 et 1) est inchangé et ne gêne pas."
+  ]
+ },
+ "regressions": [],
+ "summary": "Le lot L-CL-24 corrige bien le guide « Soulevé de terre ». Sur toutes les images APRÈS, le pli artificiel des membres lointains a disparu. Au départ et au passage des genoux, le bras lointain ne dépasse plus coudé derrière le bras proche : AVANT, il suggérait des bras qui plient et qui tirent, à l'opposé de la consigne « les bras ne tirent jamais ». Au verrouillage, la jambe lointaine n'apparaît plus pliée devant la jambe proche. Dans les fautes « barre qui s'éloigne » et « se pencher en arrière », les contours rouges en V (membre lointain divergent) sont devenus deux membres parallèles et tendus, ce qui rend chaque faute plus juste et plus nette. Les flexions dessinées proche/lointain sont identiques et collent à la 3D (≈1,8° au genou, ≈2° au coude sur les membres tendus). Je n'ai vu aucun défaut nouveau : pas de silhouette dédoublée, de membre qui flotte, de main ou de pied décollé de son appui, ni de membre lointain qui traverse le disque. Postures, contacts barre-tibia, barre-genou et barre-cuisse, et position de la barre au-dessus du milieu du pied sont inchangés et conformes aux consignes. Deux défauts mineurs subsistent, tous deux déjà présents AVANT et sans rien enseigner de faux : (1) la main et l'avant-bras proches sont dessinés par-dessus le disque proche alors que les tibias passent dessous, une convention de lisibilité ; (2) dans la faute « hanches qui montent seules », six traits rouges environ convergent dans le disque autour du genou fautif, qui y est peu lisible. Verdict APRÈS correction : MINOR, très proche de CORRECT, et meilleur que la version admise. Recadrages de travail : /tmp/claude-0/-home-user-programme-sport/fb2d86a7-fc43-5168-b276-9c6baf53da7a/scratchpad/l24/zoom-r1-deadlift/"
+}

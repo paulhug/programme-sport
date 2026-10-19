@@ -1,0 +1,25 @@
+{
+ "exercises": [
+  {
+   "id": "low_row",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Aucune image n'enseigne de faute. Ce que j'ai vérifié en zoom :\n- Étape 0 : la fesse repose sur l'assise ; le talon et l'avant-pied touchent le sol. La poignée est tenue (poing fermé autour de la barre vue en bout). Le câble est presque horizontal (environ 4° vers le bas) jusqu'à une poulie montée sur une potence côté utilisateur. La pile est posée sur la platine, derrière la colonne.\n- Étape 1 : la poignée arrive contre le ventre (la boule chevauche le contour du tronc d'environ 7 px, ce qui se lit comme un contact et non comme une traversée), à environ 47 % de la hauteur épaule-hanche. Le coude recule d'environ 20 px derrière la ligne du dos. Buste à 0° aux deux images, épaules non haussées.\nDéfauts mineurs, que je confirme :\n- Étape 0 : le bras descend d'environ 20° alors que le câble est presque horizontal, soit un coude d'environ 15° à la main.\n- Étape 1 : l'avant-bras monte d'environ 20° au-dessus de l'horizontale, alors que le câble reste horizontal.\n- Étape 2 : le fantôme est presque entièrement masqué. Seuls environ 1 200 px diffèrent de l'étape 0, une tache pâle derrière le dos (zone 121-219 × 193-336). L'image reste juste puisqu'elle montre l'arrivée au départ.\n- La configuration diffère du « low row » classique (poulie basse et cale-pieds) : banc libre, poulie à mi-hauteur sur un montant court, pieds à plat. C'est une variante plausible, et l'équilibre tient : un calcul grossier du basculement et du glissement reste plausible pour une charge modérée.\n- Contrôles : « même inclinaison » est codé par une plage de -5 à 5° sur chaque image. Aucun contrôle ne porte sur « épaules loin des oreilles », mais l'image respecte la consigne."
+  },
+  {
+   "id": "straight_pulldown",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès.\n- Étape 0 : le bras levé passe devant le menton. Avec le buste penché de 25° et une flexion d'épaule d'environ 150°, c'est cohérent de profil, et le bras ne sort pas du visage. Les mains sont environ 205 unités au-dessus des épaules. Le câble monte à environ 61° jusqu'à la poulie haute, sans toucher la tête. L'écart d'environ 20° entre le bras et le câble est normal : c'est lui qui donne le bras de levier à l'épaule.\n- Étape 1 : bras quasi verticaux, coudes au même pli (12°), buste et jambes identiques. Le câble passe environ 25-30 px devant la poitrine et environ 55 px devant le visage. Fantôme lisible.\n- Équilibre : centre de masse 20 unités devant le milieu du pied au départ, avec un câble qui tire vers l'avant et le haut. Calcul grossier autour des orteils : environ 0,2 fois le poids du corps au départ, soit environ 15 kg pour 75 kg. C'est juste mais plausible pour ce geste léger ; je ne le retiens pas comme bloquant.\n- Mineurs : la barre s'arrête environ 20-25 px (environ 10 cm) devant les cuisses, ce qui reste compatible avec « vers les cuisses ». Les contrôles « même pli » et « même inclinaison » sont codés en plages par image ; les valeurs livrées sont identiques.\n- La vignette (étape 0 déclarée) distingue l'exercice dans la famille."
+  },
+  {
+   "id": "triceps_pushdown",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès.\n- Étape 0 : le bras est vertical (3°) et le coude posé sur le flanc, au milieu de l'épaisseur du tronc, ce qui correspond à « coudes au buste ». L'avant-bras est à peu près horizontal (coude à 100°) et le poignet dans l'axe. La poignée est tenue un peu sous le bas de la poitrine. Le câble monte à environ 74° jusqu'à la poulie haute, devant le visage (environ 60 px d'écart).\n- Étape 1 : seul l'avant-bras pivote. Le bras, le buste (12°), les jambes et la hauteur d'épaule ne bougent pas. La poignée arrive environ 17 px devant le haut des cuisses. Le câble passe environ 24 px devant la poitrine. Le fantôme de l'avant-bras fléchi est lisible.\n- Étape 2 : le fantôme de l'avant-bras tendu est visible sous le coude.\n- Mineurs :\n  - Le sujet se tient un peu en retrait : à l'étape 1, le câble fait environ 21° avec la verticale. C'est une variante plausible.\n  - La vignette (étape 1, 320 px) ne montre plus le fantôme de l'avant-bras fléchi : on ne voit que le bras tendu le long du corps, poignée devant la cuisse. Cette fin de geste est juste mais moins caractéristique ; la vignette ne se confond pas avec celle du tirage bras tendus, qui montre le départ bras levés.\n  - « Sans écarter les coudes » se joue hors du plan, mais le geste principal est bien dans le plan du profil.\n  - Les contrôles « même angle » et « même inclinaison » sont codés en plages ; les valeurs livrées sont identiques."
+  }
+ ]
+}

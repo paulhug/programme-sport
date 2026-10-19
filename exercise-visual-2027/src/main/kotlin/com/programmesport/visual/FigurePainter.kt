@@ -29,7 +29,8 @@ data class FigureStyle(
 /**
  * Dessine le personnage de profil en opérations neutres (mêmes types que l'atlas 2027, donc même
  * rendu Compose/SVG). Ordre de profondeur : bras lointain, jambe lointaine, tronc, cou, tête, jambe
- * proche, bras proche ; les membres lointains sont assombris (lumière et profondeur).
+ * proche, bras proche (bras proche puis jambe proche, mains entre les genoux) ; les membres lointains sont assombris
+ * (lumière et profondeur).
  */
 class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: AnatomyPalette2027) {
 
@@ -58,7 +59,10 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
         return out
     }
 
-    /** `beforeNearArm` : appelé juste avant le bras proche (disque de barre proche, par exemple). */
+    /**
+     * `beforeNearArm` : appelé juste avant le bras proche (disque de barre proche, par exemple) ; mains entre les genoux
+     * ([Pose.armsInside]), après la jambe proche.
+     */
     fun paint(pose: Pose, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, ops: MutableList<DrawOp>,
               parts: Set<BodyPart> = BodyPart.entries.toSet(), beforeNearArm: () -> Unit = {}) {
         val f = pose.facing
@@ -69,7 +73,7 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
 
         fun leg(s: Near) {
             val far = s == Near.FAR
-            segment(SegmentFrame(pose.hip, pose.thigh.getValue(s), pose.thighLength(s), ProfileBody.THIGH, f), ProfileBody.THIGH_BANDS, emphasis, style, far, ops, open = -0.08f..1.1f)
+            segment(SegmentFrame(pose.hipOf(s), pose.thigh.getValue(s), pose.thighLength(s), ProfileBody.THIGH, f), ProfileBody.THIGH_BANDS, emphasis, style, far, ops, open = -0.08f..1.1f)
             // Pied sous la jambe (même raison), puis la malléole externe par-dessus.
             foot(pose, s, style, far, ops)
             val shank = SegmentFrame(pose.knee(s), pose.shank.getValue(s), pose.shankLength(s), ProfileBody.SHANK, f)
@@ -84,6 +88,13 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
             segment(SegmentFrame(pose.neckBase, pose.neck, Bones.NECK, ProfileBody.NECK, -f), ProfileBody.NECK_BANDS, emphasis, style, false, ops)
             head(pose, style, ops)
         }
+        if (pose.armsInside) {
+            // Mains entre les genoux : le bras proche passe derrière la jambe proche ; le matériel proche (disque) reste devant.
+            if (BodyPart.NEAR_ARM in parts) arm(Near.NEAR)
+            if (BodyPart.NEAR_LEG in parts) leg(Near.NEAR)
+            beforeNearArm()
+            return
+        }
         if (BodyPart.NEAR_LEG in parts) leg(Near.NEAR)
         beforeNearArm()
         if (BodyPart.NEAR_ARM in parts) arm(Near.NEAR)
@@ -92,7 +103,7 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
     private fun arm(pose: Pose, s: Near, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, ops: MutableList<DrawOp>) {
         val far = s == Near.FAR
         val f = pose.facing
-        segment(SegmentFrame(pose.shoulder, pose.upperArm.getValue(s), pose.upperArmLength(s), ProfileBody.UPPER_ARM, f), ProfileBody.UPPER_ARM_BANDS, emphasis, style, far, ops)
+        segment(SegmentFrame(pose.shoulderOf(s), pose.upperArm.getValue(s), pose.upperArmLength(s), ProfileBody.UPPER_ARM, f), ProfileBody.UPPER_ARM_BANDS, emphasis, style, far, ops)
         // Main sous l'avant-bras : le bout arrondi du radius couvre sa base (pas de « manchette »).
         hand(pose, s, style, far, ops)
         segment(SegmentFrame(pose.elbow(s), pose.forearm.getValue(s), pose.forearmLength(s), ProfileBody.FOREARM, f), ProfileBody.FOREARM_BANDS, emphasis, style, far, ops, open = 0.02f..1.02f)
@@ -202,7 +213,8 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
 
     private fun hand(pose: Pose, s: Near, style: FigureStyle, far: Boolean, ops: MutableList<DrawOp>) {
         val axis = Vec.dir(pose.hand.getValue(s))
-        val down = axis.rot(deg(90f) * pose.facing)
+        // Supination : le poing est retourné autour de son axe (pouce et jointures de l'autre côté de la barre).
+        val down = axis.rot(deg(90f) * pose.facing * (if (pose.supinated && pose.grip == Pose.Grip.FIST) -1 else 1))
         val (shape, details) = if (pose.grip == Pose.Grip.FIST) ProfileBody.FIST to ProfileBody.FIST_DETAILS else ProfileBody.FLAT to ProfileBody.FLAT_DETAILS
         val at = pose.wrist(s)
         skin(Smooth.closed(ProfileBody.map(shape, at, axis, down)), far, style, ops, details.map { ProfileBody.map(it, at, axis, down) })

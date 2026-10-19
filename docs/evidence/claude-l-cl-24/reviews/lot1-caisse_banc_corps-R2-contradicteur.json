@@ -1,0 +1,46 @@
+{
+ "exercises": [
+  {
+   "id": "step_up",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Étape 0 : marche d'environ 45 px de haut, soit environ 21 cm, vraiment basse. Pied proche entièrement posé : talon environ 3 px en deçà du bord avant (322 contre 319), pointe à 378 sur un plateau de 319 à 440. Jambe d'appui verticale, pied à plat, centre de gravité au-dessus du pied au sol. Étape 1 : debout sur la marche, genoux tendus sans hyperextension, pied proche resté à la même place. Le pied lointain est entièrement caché derrière le pied proche : on ne voit pas « amener l'autre pied », on le déduit (aucun pied ne reste au sol). Étape 2 : identique au départ, conforme à « mêmes appuis ». Vignette lisible (debout sur la marche). Contrôles : « bassin horizontal et genou dans l'axe » se juge dans le plan frontal, il n'est ni visible ni contrôlé de profil. Le contrôle qui cite « sans bondir » vérifie seulement la position du pied lointain."
+  },
+  {
+   "id": "box_jump",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Étape 0 : pointes à environ 55 px (environ 25 cm) de la box, qui mesure environ 45 cm. Contre-flexion lisible, bras en arrière, genoux sans collision avec la box. Étape 1, zoomée : le genou plie dans le bon sens (tibia incliné d'environ 12° de plus que la cuisse, vers l'arrière), pas d'hyperextension. La forme près de la hanche est l'articulation du mannequin, pas un bras resté le long du corps : le bras lointain est caché derrière le bras levé. Le pied est un bloc rigide à environ 56° du sol, posé sur la seule pointe, talon environ 45 px (environ 20 cm) au-dessus du sol, orteils non pliés. C'est stylisé, mais plausible au dernier instant de l'impulsion. Étape 2 : pieds à plat au milieu du plateau (talon à 360, pointe à 417, plateau de 325 à 450), genou à 90°, un peu profond pour « genoux souples ». Étape 3 : talon sur la box environ 3,6 px au-delà du bord avant (321,7 contre 325,3), soit environ 1,5 cm. « Se redresser » n'est pas montré. Hors contexte, la pose ressemble à une montée sur marche : sans flèche, seul le texte dit « descendre ». La descente en arrière, un pied après l'autre, reste un choix admissible."
+  },
+  {
+   "id": "incline_pushup",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Rien de trompeur trouvé ; CORRECT me paraît un peu généreux. Étape 0 : mains à plat sur le plateau, poignet (x≈390) sous l'épaule (x≈395), corps droit, orteils pliés au sol (zoom). Étape 1 : poignet à environ 83 px derrière l'épaule et 74 px sous elle. Projetées sur l'axe du tronc, les mains tombent à environ 59 % de la distance épaule–hanche, donc sous le bas des côtes plutôt que sous le bas de la poitrine. C'est la suite logique du pivot sur les orteils avec des bras verticaux au départ ; c'est plausible, pas faux. Poitrine à environ 35 px (environ 12 à 15 cm) au-dessus du plateau, conforme à « approcher ». Coude derrière et au-dessus de la ligne du dos, ce qui est cohérent avec l'extension d'épaule en bas de pompe. Mains et pointes de pieds identiques au fantôme ; distance orteils–épaule conservée (439 px contre 431). Défauts mineurs : banc vu en travers avec un seul montant, qui ressemble à un tabouret ; blocage « contre un support » non dessiné ; largeur des mains invisible de profil."
+  },
+  {
+   "id": "sit_stand",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "C'est le cas limite ; je le confirme, mais avec réserve. Aucune image ne montre la station debout. La vignette montre une demi-flexion au-dessus du banc : fesses environ 47 px (environ 20 cm) au-dessus de l'assise, genoux à environ 95°. La séquence se lit donc assis → décollage → assis. Je ne la juge pas trompeuse. L'image 1 montre fidèlement ce que l'étape met en avant (buste incliné d'environ 42° depuis les hanches, dos plat, pieds restés en place, poussée), et « se relever » comme « redressez-vous » sont écrits en toutes lettres. Une seule image par étape impose un choix, et l'ancienne version avait été refusée parce qu'elle montrait le debout sans l'inclinaison. Étape 0, zoomée : fesses au contact du plateau (y=322), cuisse sur le bord avant, tibia incliné d'environ 13°, chevilles légèrement derrière les genoux, conforme. Étape 1 : centre de gravité au-dessus du tiers arrière du pied (43,4 pour un maximum de 45, sur un pied d'environ 140 u). C'est dans la base d'appui, mais à la limite. Aucune intersection avec le banc. Banc en coupe qui ressemble à un tabouret. Si une retouche est possible, montrer l'arrivée debout améliorerait nettement la lecture de l'amplitude."
+  },
+  {
+   "id": "calf",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. J'ai vérifié que le corps ne bascule pas vers le mur : la tête et la cheville se déplacent du même vecteur entre les étapes 0 et 1 (environ +11 px vers l'avant, −12 px vers le haut). Le corps monte d'un bloc en pivotant sur la pointe, sans se pencher sur les mains, ce qui va dans le sens de « la main sert à l'équilibre, pas à se hisser ». Mains fixes au mur. Talon levé d'environ 19 px (environ 8 cm), pied incliné d'environ 19°, pointe fixe. Le pied est un bloc rigide qui touche le sol par la seule pointe : la tête des métatarsiens reste environ 2 cm au-dessus du sol, on lit « pointe » plutôt qu'« avant-pied ». La jambe libre est fléchie derrière, sa cuisse cachée derrière la cuisse d'appui et son genou derrière le mollet proche, ce qui est lisible. « Cheville dans l'axe » est invisible de profil. Deux mains au mur pour « main sur un support », acceptable."
+  },
+  {
+   "id": "double_calf",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Même mécanique que calf : corps translaté d'un bloc, pointes fixes, mains fixes, talons levés d'environ 8 cm. Au zoom de l'étape 0, une seule jambe est visible : la jambe lointaine est exactement superposée, sans décalage de profondeur. « Deux pieds » se déduit (aucune jambe levée), mais ne se voit pas. Pied rigide sur la pointe, orteils non pliés. « Sans rouler sur le bord des pieds » et la répartition de la pression se jugent de face, invisibles de profil. Rien de faux enseigné ; vignette lisible."
+  }
+ ]
+}

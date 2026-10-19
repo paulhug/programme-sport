@@ -1,0 +1,39 @@
+{
+ "exercises": [
+  {
+   "id": "bar_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. (1) Loupe : la supination est cohérente d'une étape à l'autre. À l'étape 0, l'ongle du pouce est à l'avant, un peu bas. À l'étape 1, il est en haut à l'arrière : la loupe tourne d'environ 125-130° pour une rotation de l'avant-bras d'environ 123°. L'écart entre l'axe poignet→barre de la loupe et l'avant-bras de la figure (environ +20° en bas, -27° en haut) vient de la barre logée dans la paume, décalée côté paume : c'est anatomiquement juste. (2) Étape 0 : la barre est bien devant les cuisses, au contact. Le moyeu est à x≈290,6, le bord avant de la cuisse à x≈287, et la barre a un rayon d'environ 3-4 px. (3) Étape 1 : coude à environ (276,200) sous l'épaule (≈269,106), avant-bras à environ 45° au-dessus de l'horizontale, barre au bas de la poitrine, environ 25 px devant le sternum. Rien de faux. (4) Étape 2 : la différence entre les étapes 0 et 2 montre que le fantôme du haut se réduit au disque et au moyeu, sans aucun avant-bras fantôme détectable. Le disque semble flotter devant la poitrine. Lisibilité seulement : la trajectoire reste lisible. (5) Le disque proche est dessiné sous l'avant-bras, alors qu'il est latéral à la main : convention de lisibilité. (6) Le contrôle « barre devant les cuisses » ne mesure que l'angle du coude."
+  },
+  {
+   "id": "biceps_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Les haltères sont vus en bout, ce qui correspond bien à un manche transversal et à des paumes vers l'avant. La tête hexagonale mesure environ 22 px, soit environ 9 cm : échelle plausible. La loupe est la même que pour bar_curl et reste cohérente entre bas et haut (pouce visible, rotation ≈ rotation de l'avant-bras). À l'étape 1, le coude (≈290,200) reste dans la silhouette du tronc (abdomen à x≈300), sous l'épaule. Le buste ne bouge pas. Défaut confirmé à l'étape 1 : le fantôme du départ se réduit à une languette d'environ 6 × 17 px (≈301-307, 255-272) à l'avant de la cuisse. Elle n'apparaît gris-bleu qu'après renforcement du contraste et n'a ni main ni avant-bras. Elle est trop pâle pour passer pour l'haltère lointain resté en bas, ce qui ferait croire à un curl alterné, car les membres lointains sont dessinés plus sombres. C'est un artefact de lisibilité, pas un enseignement faux."
+  },
+  {
+   "id": "hammer_curl",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Étape 0 : la main (≈311,264) est au milieu du manche, entre les têtes (≈291,267) et (≈333,260). L'haltère s'incline d'environ 9-10°, comme l'avant-bras (environ 9°), et reste donc perpendiculaire à lui. La prise neutre se lit bien de profil (manche vu sur sa longueur, et non en bout comme pour biceps_curl). Étape 1 : haltère à environ 87° de l'avant-bras, prise neutre conservée. La tête haute de l'haltère empiète de 5 à 8 px sur la silhouette de la poitrine (x≈324-333, y≈136-152). C'est une projection plausible (haltère dans le plan du bras, à l'extérieur du pectoral), pas une collision enseignée. Fantôme partiel à l'étape 1 : une tête grise et un bout de manche à l'avant de la cuisse (≈325-340, 245-275), plus clairs que les haltères réels, qui sont bleu nuit. On ne peut donc pas y voir un haltère lointain resté en bas. L'étape 2, où le fantôme a son avant-bras, installe ce code. Défaut de lisibilité mineur."
+  },
+  {
+   "id": "overhead_triceps",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Le triceps est surligné sur la face du bras levé tournée vers l'avant : c'est juste, car la face postérieure du bras est orientée vers l'avant après une flexion d'épaule de 178°. À l'étape 0, le bras est à l'aplomb du milieu de la tête (au niveau de l'oreille), ce qui est plausible. À l'étape 1, le coude est vers le plafond, au sommet du crâne (≈314,87), et l'avant-bras d'environ 56 px descend derrière la tête. L'hexagone (x 269-292, y 120-144) est tangent au bas de l'arrière du crâne par son bord haut-droit (≈ x 282-287, y 120-124). Plus bas, 2 à 3 px seulement le séparent de la nuque. Visuellement, cela donne un haltère très près de la nuque. Le contrôle déclaré dit 11 unités, mais à 640 px l'écart vaut 0 à 2 px. Ce n'est pas un contact franc enseigné, mais c'est à la limite. Défauts non bloquants confirmés : la tenue à deux mains n'est pas visible (un seul bras), et l'haltère vu en bout implique un manche transversal tenu comme une petite barre. C'est une variante peu courante mais faisable, ni fausse ni dangereuse. La spec tient l'haltère par near_hand, et aucun contrôle ne mesure les deux mains."
+  },
+  {
+   "id": "skullcrusher",
+   "upheld": true,
+   "verdict": "MINOR",
+   "blocking": [],
+   "notes": "Réfutation tentée, sans succès. Le triceps est surligné du côté des pieds sur le bras vertical : c'est juste, car la face postérieure du bras est tournée vers les pieds en décubitus, bras à 90°. L'avant-bras se replie vers la tête. À l'étape 1, le moyeu (≈102,200) est au-dessus du front, à gauche du relief du nez (x≈116), donc au-dessus du front et non du visage. L'écart avec la surface du front (y≈232) est d'environ 28-32 px, soit environ 10 cm : « près du front » au sens large, sans contact. Le bras est quasi vertical (≈5°) et le coude vers le plafond. La tête est posée en bout de banc (elle dépasse d'environ 8 px), le dos et les fessiers sont sur le banc, les pieds à plat au sol (y≈440). La hauteur du banc est plausible. Défauts de lisibilité confirmés : le disque fait environ 95 px de diamètre, soit une plaque de 30-35 cm, et son bord bas recouvre le haut de la tête sur environ 16 px (y≈232-248). Sur la vignette, il paraît posé sur la tête. C'est une projection normale, puisque les disques sont très à l'extérieur de la tête, et le moyeu reste nettement détaché. Le disque est dessiné sous les avant-bras, ce qui contredit l'ordre de profondeur. La barre EZ ne se distingue pas d'une barre droite de profil. Le contrôle de contact a une tolérance large (43 pour un plafond à 50)."
+  }
+ ]
+}

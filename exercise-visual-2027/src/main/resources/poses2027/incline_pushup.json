@@ -1,0 +1,87 @@
+{
+  "id": "incline_pushup",
+  "setting": "floor",
+  "supports": [
+    {
+      "kind": "bench",
+      "across": true,
+      "anchor": "beyond"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 51,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 50,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_hand@bench",
+        "far_hand@bench",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    },
+    {
+      "trunk": 66.5,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": -14.5,
+        "elbow": 105
+      },
+      "contacts": [
+        "near_hand@bench",
+        "far_hand@bench",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true,
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "La poitrine et le bassin avancent ensemble.",
+      "kind": "angle",
+      "subject": "near.hip",
+      "min": -5,
+      "max": 5
+    },
+    {
+      "cueFr": "Approcher la poitrine du bord puis repousser avec les mêmes appuis.",
+      "kind": "above",
+      "subject": "shoulder",
+      "reference": "bench",
+      "frames": [
+        1
+      ],
+      "max": 180,
+      "min": 110
+    },
+    {
+      "cueFr": "Approcher la poitrine du bord puis repousser avec les mêmes appuis.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        1
+      ],
+      "min": 85,
+      "max": 110
+    }
+  ],
+  "noteFr": "Départ : mains à plat sur le bord d'un banc stable vu en travers, bras tendus sous les épaules, corps aligné de la tête aux talons sur la pointe des pieds ; Geste : coudes fléchis vers l'arrière, la poitrine approche du bord du banc, corps toujours aligné, mains et pieds fixes ; Retour : bras tendus."
+}

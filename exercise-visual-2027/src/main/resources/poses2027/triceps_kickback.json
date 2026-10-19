@@ -1,0 +1,131 @@
+{
+ "id": "triceps_kickback",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "near_hand",
+   "grip": "neutral"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "bench",
+   "offset": 60
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 67,
+   "neck": -10,
+   "near": {
+    "hip": 51,
+    "knee": 10,
+    "ankle": 10,
+    "shoulder": -14,
+    "elbow": 81,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 79,
+    "knee": 100,
+    "ankle": -60,
+    "shoulder": 67,
+    "elbow": 3,
+    "wrist": 0
+   },
+   "contacts": [
+    "far_knee@bench",
+    "far_hand@bench",
+    "near_foot"
+   ],
+   "flatHands": false
+  },
+  {
+   "trunk": 67,
+   "neck": -10,
+   "near": {
+    "hip": 51,
+    "knee": 10,
+    "ankle": 10,
+    "shoulder": -14,
+    "elbow": 3,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 79,
+    "knee": 100,
+    "ankle": -60,
+    "shoulder": 67,
+    "elbow": 3,
+    "wrist": 0
+   },
+   "contacts": [
+    "far_knee@bench",
+    "far_hand@bench",
+    "near_foot"
+   ],
+   "flatHands": false
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Le bras reste immobile, le long du tronc : bras proche de l'horizontale, coude près du tronc",
+   "kind": "vertical",
+   "subject": "near_upper_arm",
+   "min": 72,
+   "max": 96
+  },
+  {
+   "cueFr": "Départ : coude fléchi, avant-bras pendant sous le coude",
+   "kind": "vertical",
+   "subject": "near_forearm",
+   "frames": [
+    0
+   ],
+   "max": 12
+  },
+  {
+   "cueFr": "Allonger l'avant-bras derrière : coude tendu",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    1
+   ],
+   "max": 8
+  },
+  {
+   "cueFr": "Le buste ne donne pas d'élan (buste incliné, immobile)",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": 58,
+   "max": 74
+  },
+  {
+   "cueFr": "Coude près du tronc : le bras reste collé le long du tronc pendant l'extension",
+   "kind": "angle",
+   "subject": "near.shoulder",
+   "min": -22,
+   "max": -6
+  },
+  {
+   "cueFr": "Les poignets restent dans leur amplitude confortable (dans l'axe de l'avant-bras)",
+   "kind": "angle",
+   "subject": "near.wrist",
+   "min": -8,
+   "max": 8
+  }
+ ],
+ "noteFr": "Genou et main libres en appui sur le banc (tibia posé à plat sur le banc), l'autre pied au sol, buste incliné presque à l'horizontale, nuque dans le prolongement du dos ; Départ : bras chargé le long du tronc, coude fléchi, avant-bras vertical, haltère en prise neutre ; Geste : avant-bras allongé derrière dans le prolongement du bras, bras immobile ; Retour par le chemin inverse.",
+ "ghosts": [
+  null,
+  null,
+  1
+ ]
+}

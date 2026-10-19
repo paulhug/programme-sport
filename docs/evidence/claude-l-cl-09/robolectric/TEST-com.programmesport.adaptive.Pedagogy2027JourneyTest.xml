@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Pedagogy2027JourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-12T16:53:58.629Z" hostname="vm" time="2.115">
+  <properties/>
+  <testcase name="anotherStageCanBeReadAndTheJournalStageStaysSaid" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.478"/>
+  <testcase name="atTwiceTheTextSizeOnANarrowScreenEverythingStaysReachable" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.366"/>
+  <testcase name="theMuscleMapSitsAboveTheWrittenNamesAndSaysItsColours" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.25"/>
+  <testcase name="aMissingLoadIsSaidNeverInvented" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.283"/>
+  <testcase name="aBodyweightExerciseOpenedOutsideASessionHasNoDose" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.131"/>
+  <testcase name="aLoadedExerciseOpenedFromASessionSaysItsPrescribedLoadAndItsMuscles" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.138"/>
+  <testcase name="aGlossaryWordOpensInPlaceAndCloses" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.175"/>
+  <testcase name="aSessionExplainsItselfWithoutLeavingThePreview" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.276"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

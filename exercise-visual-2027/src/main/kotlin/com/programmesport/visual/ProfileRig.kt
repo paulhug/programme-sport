@@ -34,6 +34,12 @@ object Bones {
     val SHOULDER = Point(-2f, 262f)
     /** Base du cou (C7) dans le repère du tronc. */
     val NECK_BASE = Point(-14f, 304f)
+    /**
+     * Jeu d'un membre « tendu » sous l'allonge complète des deux os (L-CL-24). 0,5 unité laissait ≈ 5,6° de flexion au
+     * genou et ≈ 6,7° au coude, vus par la revue (genoux souples debout, bras « cassés ») ; 0,05 unité (≈ 0,1 mm) laisse
+     * ≈ 1,8° et ≈ 2,1° : tendu à l'œil, sans verrou forcé ni singularité de la cinématique inverse.
+     */
+    const val STRAIGHT_SLACK = 0.05f
 }
 
 data class Vec(val x: Float, val y: Float) {
@@ -85,6 +91,17 @@ data class Pose(
     val forearmScale: Map<Near, Float> = ONE,
     val thighScale: Map<Near, Float> = ONE,
     val shankScale: Map<Near, Float> = ONE,
+    /**
+     * Décalage de dessin du côté lointain (profondeur lisible, L-CL-24) : la cuisse et le bras lointains partent de la
+     * hanche et de l'épaule décalées d'autant que leurs extrémités. Décaler la seule extrémité raccourcissait la corde du
+     * membre et pliait le genou et le coude lointains de 15 à 27° sur un membre tendu (revue : « genoux souples »,
+     * « bras cassés »).
+     */
+    val farShift: Vec = Vec(0f, 0f),
+    /** Prise en supination : le poing fermé sur la barre est dessiné retourné (pouce et jointures de l'autre côté). */
+    val supinated: Boolean = false,
+    /** Mains entre les genoux (soulevé sumo) : la jambe proche, à l'extérieur de la main, passe devant le bras proche. */
+    val armsInside: Boolean = false,
 ) {
     init {
         listOf(upperArmScale, forearmScale, thighScale, shankScale).forEach { m ->
@@ -105,9 +122,12 @@ data class Pose(
     fun shankLength(s: Near) = Bones.SHANK * shankScale.getValue(s)
     fun upperArmLength(s: Near) = Bones.UPPER_ARM * upperArmScale.getValue(s)
     fun forearmLength(s: Near) = Bones.FOREARM * forearmScale.getValue(s)
-    fun knee(s: Near) = hip + Vec.dir(thigh.getValue(s)) * thighLength(s)
+    /** Racine de la jambe et du bras de ce côté (le lointain est décalé de [farShift]). */
+    fun hipOf(s: Near) = if (s == Near.FAR) hip + farShift else hip
+    fun shoulderOf(s: Near) = if (s == Near.FAR) shoulder + farShift else shoulder
+    fun knee(s: Near) = hipOf(s) + Vec.dir(thigh.getValue(s)) * thighLength(s)
     fun ankle(s: Near) = knee(s) + Vec.dir(shank.getValue(s)) * shankLength(s)
-    fun elbow(s: Near) = shoulder + Vec.dir(upperArm.getValue(s)) * upperArmLength(s)
+    fun elbow(s: Near) = shoulderOf(s) + Vec.dir(upperArm.getValue(s)) * upperArmLength(s)
     fun wrist(s: Near) = elbow(s) + Vec.dir(forearm.getValue(s)) * forearmLength(s)
 
     /** Angle intérieur d'une articulation (180° = tendue), pour l'amplitude affichée. */
@@ -134,7 +154,8 @@ data class Pose(
         fun ls(a: Map<Near, Float>, b: Map<Near, Float>) = Near.entries.associateWith { a.getValue(it) + (b.getValue(it) - a.getValue(it)) * t }
         return Pose(hip + (o.hip - hip) * t, la(trunk, o.trunk), la(neck, o.neck), la(head, o.head), lm(thigh, o.thigh), lm(shank, o.shank),
             lm(foot, o.foot), lm(upperArm, o.upperArm), lm(forearm, o.forearm), lm(hand, o.hand), facing, if (t < 0.5f) grip else o.grip, tucked,
-            ls(upperArmScale, o.upperArmScale), ls(forearmScale, o.forearmScale), ls(thighScale, o.thighScale), ls(shankScale, o.shankScale))
+            ls(upperArmScale, o.upperArmScale), ls(forearmScale, o.forearmScale), ls(thighScale, o.thighScale), ls(shankScale, o.shankScale),
+            farShift + (o.farShift - farShift) * t, if (t < 0.5f) supinated else o.supinated, if (t < 0.5f) armsInside else o.armsInside)
     }
 
     companion object {

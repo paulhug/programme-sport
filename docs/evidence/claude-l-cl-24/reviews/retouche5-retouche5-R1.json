@@ -1,0 +1,69 @@
+{
+ "family": "retouche5",
+ "exercises": [
+  {
+   "id": "kb_american",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Rendu, mineur : l'avant-bras et la main proches sont dessinés par-dessus la cuisse proche. Dans un swing à deux mains, les poignets passent entre les cuisses, donc la cuisse proche devrait masquer le poignet. L'anse qui passe derrière la cuisse et la cloche derrière les jambes rétablissent la lecture « charge entre les cuisses ». Cela n'enseigne rien de faux."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": []
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Cadrage, mineur : la scène est environ 5 à 7 % plus petite qu'aux autres étapes, pour loger la cloche au-dessus de la tête. Mesures : pied 55 px contre 57 à l'étape 2 ; du sommet du crâne au trapèze, 57 px contre 62 ; taille totale environ 345 px contre 371. Le personnage rétrécit légèrement d'une étape à l'autre.",
+      "Mineur : les bras sont verticaux mais passent juste devant l'oreille. Le bras couvre le visage et seul le nez dépasse, d'environ 5 px. C'est dans la tolérance de « bras dans l'alignement des oreilles » et cela n'enseigne pas de bras en avant."
+     ]
+    },
+    {
+     "step": 3,
+     "ok": true,
+     "issues": [
+      "Mineur : la base plate de la cloche repose sur le bord haut de la bande de sol (y≈449), et les semelles sur son bord bas (y≈455). À 640 px, elle se lit comme posée au sol : pas de flottement visible."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. Chaque contrôle mesure un indicateur pertinent de la consigne qu'il cite. Charnière : hanches 208 au-dessus des genoux et buste à 52°. Charge au-dessus des genoux et mains près des hanches à l'étape 1. Bras tendus sur toute la séquence. Extension : hanches à 0° et charge au-dessus des hanches à l'étape 2. Au-dessus de la tête : la charge dépasse le crâne de 210 et se trouve à l'aplomb de la main à 2,9 près, donc retournée. Bras vertical à 2°, buste vertical. Retour en charnière et charge devant le médio-pied. Limites : « sans cambrer » et « dos plat » passent par l'angle d'un buste rigide, qui ne mesure ni l'extension lombaire ni l'ouverture des côtes ; visuellement, aucune cambrure ni côtes ouvertes à l'étape 3. « Bras dans l'alignement des oreilles » ne mesure que la verticalité du bras, pas sa position par rapport à l'oreille ; visuellement, c'est acceptable. « Reposer devant » passe juste au seuil (135,15 pour un minimum de 135). Les consignes « élan involontaire » et « perdre un appui » ne sont pas mesurables sur une image fixe ; seuls les contacts des deux pieds sont imposés, et les deux pieds restent bien à plat sur les quatre images.",
+   "summary": "Les quatre étapes enseignent juste. Étape 1 : charnière nette (buste 52°, genoux souples à 143°, tibias quasi verticaux, dos plat, bras tendus), poignets en haut ou au milieu des cuisses, cloche derrière les jambes au-dessus des genoux. Étape 2 : hanches et genoux verrouillés, buste vertical, cloche projetée à hauteur de poitrine, fantôme de la charnière en point de départ. Étape 3 : finale au-dessus de la tête, bras verrouillés, cloche retournée fond vers le plafond, empilée à l'aplomb des chevilles, sans cambrure. Étape 4 : retour en charnière plus profonde (buste 74°, genoux 113°, hanches toujours bien au-dessus des genoux, pas un squat), dos plat, cloche reposée devant les orteils, bras vertical, talons au sol. Le fantôme de la charnière initiale donne l'ordre correct : on ramène la cloche entre les cuisses, puis on la pose devant. Vignette : elle reprend désormais l'étape 3 (finale au-dessus de la tête, cloche retournée, buste vertical) et distingue enfin le swing américain du swing russe. Le visage est caché par les bras, mais la silhouette et le pied tourné vers la droite restent lisibles. Défauts relevés, tous cosmétiques : main dessinée devant la cuisse à l'étape 1, échelle réduite d'environ 6 % à l'étape 3, bras juste devant l'oreille, cloche au bord haut de la bande de sol. S'y ajoute la convention habituelle de l'anse dessinée de face (fenêtre visible) alors qu'elle serait vue par la tranche en profil. Rien de faux n'est enseigné : MINOR."
+  },
+  {
+   "id": "sit_stand",
+   "verdict": "MINOR",
+   "steps": [
+    {
+     "step": 0,
+     "ok": true,
+     "issues": [
+      "Mineur : le banc, vu en travers, n'a qu'environ 70 px de profondeur (environ 33 cm) ; les fesses couvrent presque toute l'assise (x 178 à 235 sur 166 à 235). « Au bord » se lit surtout parce que les cuisses dépassent librement de l'arête avant, ce qui suffit. Par ailleurs, l'étape est conforme : appui fessier réel sur le coussin, sans pénétration, buste droit à 8°, pieds à plat, chevilles environ 25 px derrière les genoux (« sous ou légèrement derrière »). Les bras tendus devant ne sont pas demandés par le texte, mais ne le contredisent pas."
+     ]
+    },
+    {
+     "step": 1,
+     "ok": true,
+     "issues": [
+      "L'image ne montre que l'aboutissement de l'étape, « pour se relever » : personnage debout et redressé (genoux à 176°, buste à 4°), pieds aux mêmes places que le fantôme assis, bassin sorti de l'emprise du banc, à environ 35 px devant l'assise, sans recouvrement. La première partie du texte, « incliner le buste depuis les hanches », n'est pas visible sur cette image : fantôme assis buste droit et personnage debout buste droit. Cette inclinaison n'apparaît qu'à l'étape 3, présentée comme le chemin inverse, ce qui la rattache aussi à la montée. C'est une omission compensée par la séquence, pas un enseignement faux."
+     ]
+    },
+    {
+     "step": 2,
+     "ok": true,
+     "issues": [
+      "Mineur : la note de la spec dit « juste au-dessus de l'assise », mais le bas des fessiers est à environ 40 px au-dessus du coussin (environ 18 à 20 cm). On voit la descente aux deux tiers, pas l'approche finale. Le texte de l'étape reste fidèlement illustré : hanches qui reculent au-dessus de l'avant de l'assise, buste penché à 42° depuis les hanches, dos plat, regard vers l'avant et le bas, genoux à l'aplomb des orteils, talons au sol. Le centre de masse est près du talon (43 pour une limite de 45), mais l'équilibre reste plausible grâce au buste et aux bras portés devant."
+     ]
+    }
+   ],
+   "checks": "Oui pour l'essentiel. « Pieds à plat sous ou légèrement derrière les genoux » : le contrôle mesure un tibia vertical à 15° près (13°), mais pas le sens. Des pieds devant les genoux de 13° passeraient aussi ; l'image les montre bien derrière. « Sans tendre violemment les genoux » se traduit par « genoux presque tendus » (4°), seule partie montrable sur une image fixe ; l'élan n'est pas mesurable. « Buste droit en haut » : 4°, juste. « Reculez les hanches […] : buste penché » ne mesure que l'inclinaison du buste (42,5° pour un minimum de 30°), pas le recul des hanches ; ce recul est cependant visible. « Les deux pieds restent chargés » : centre de masse au-dessus du médio-pied aux étapes 2 et 3, indicateur valable ; l'étape 3 est près de la limite. « Le banc ne glisse pas » n'a pas de contrôle déclaré, mais le banc est identique au pixel sur les trois images (assise x 166 à 235, y 359 à 371). Aucun contrôle ne porte sur l'inclinaison du buste pendant la montée.",
+   "summary": "La retouche corrige la réfutation. L'amplitude complète est maintenant montrée : assis au bord, puis debout redressé, pieds immobiles et personnage hors de l'emprise du banc, puis descente hanches en arrière et buste penché. L'image 2 n'enseigne plus une demi-levée. Les appuis sont réels partout (fessiers sur l'assise à l'étape 1, deux pieds à plat aux trois étapes), le banc ne bouge pas, et le membre lointain est lisible et décalé. Vignette : la station debout de l'étape 2, avec le banc derrière, qui sert de contexte ; elle est cohérente avec l'étape et lisible à 320 px, même si elle montre moins le passage assis-debout qu'une posture debout près d'un banc. Réserve principale, mineure : l'image 2 ne montre pas l'inclinaison du buste qui ouvre son texte ; seule l'image 3, présentée comme le chemin inverse, la montre. Autre réserve : l'image 3 est plus haute au-dessus de l'assise que ne l'annonce la note. Rien de faux n'est enseigné : MINOR."
+  }
+ ]
+}
