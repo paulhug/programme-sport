@@ -139,6 +139,8 @@ object Prescriptions {
         LoadKind.MACHINE -> load.kg?.let { "${kg(it)} affichés sur la machine" } ?: TO_CHOOSE_FR
         LoadKind.ADDED_UNKNOWN_TARE -> load.kg?.let { "${kg(it)} ajoutés (tare inconnue)" } ?: TO_CHOOSE_FR
         LoadKind.BODYWEIGHT_PLUS -> load.kg?.let { "Poids du corps + ${kg(it)}" } ?: TO_CHOOSE_FR
+        // `LoadKind.EQUIPMENT_UNKNOWN` (moteur de la convergence #112) : charge à choisir sur le matériel nommé, jamais un kilo.
+        else -> TO_CHOOSE_FR
     }
 
     /** « Charge à choisir sur place » : jamais « inconnue », jamais un kilo inventé ; la saisie reste exigée avant validation. */
@@ -176,6 +178,8 @@ object Prescriptions {
             LoadKind.MACHINE -> kg(kgValue) to "affichés sur la machine"
             LoadKind.ADDED_UNKNOWN_TARE -> kg(kgValue) to "ajoutés, tare inconnue"
             LoadKind.BODYWEIGHT_PLUS -> "+ ${kg(kgValue)}" to "en plus du poids du corps"
+            // `EQUIPMENT_UNKNOWN` n'a jamais de kilo (invariant de `Load`) : par prudence, « À choisir ».
+            else -> TO_CHOOSE_BIG_FR to TO_CHOOSE_NOTE_FR
         }
     }
 

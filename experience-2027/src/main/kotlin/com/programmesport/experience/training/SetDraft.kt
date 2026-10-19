@@ -131,6 +131,8 @@ object LoadSteps {
         LoadKind.PAIR, LoadKind.OBJECT -> 1.0
         LoadKind.BODYWEIGHT_PLUS, LoadKind.ADDED_UNKNOWN_TARE -> 1.25
         LoadKind.BODYWEIGHT, LoadKind.BAND -> 0.0
+        // `EQUIPMENT_UNKNOWN` (#112) : matériel sans convention de pas connue, le pas usuel d'un objet.
+        else -> 1.0
     }
 
     fun next(load: Load, inventory: List<Equipment>, up: Boolean): Double? {

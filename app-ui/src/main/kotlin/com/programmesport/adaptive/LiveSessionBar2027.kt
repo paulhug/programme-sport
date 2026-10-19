@@ -109,7 +109,8 @@ internal fun LiveSessionBar(badge: LiveBadge, restRemainingSeconds: () -> Long?,
 internal fun LiveOutingBar(badge: OutingBadge2027, open: () -> Unit, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val live = badge.phase == OutdoorRecordingPhase2027.RECORDING
-    val interrupted = badge.phase == OutdoorRecordingPhase2027.INTERRUPTED
+    // Interrompue, ou en cours avec une trace trouée (signal, précision : #126) : le ton « à reprendre ou à vérifier ».
+    val interrupted = badge.phase == OutdoorRecordingPhase2027.INTERRUPTED || badge.attention
     val container = when { interrupted -> colors.tertiaryContainer; live -> colors.primaryContainer; else -> colors.secondaryContainer }
     val ink = when { interrupted -> colors.onTertiaryContainer; live -> colors.onPrimaryContainer; else -> colors.onSecondaryContainer }
     val accent = when { interrupted -> colors.tertiary; live -> colors.primary; else -> colors.secondary }

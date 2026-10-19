@@ -108,6 +108,12 @@ data class OnDemandReport2027(
     /** `notices`, puis `plan.adjustments` : les mots du moteur. */
     val notices: List<String> = emptyList(),
     val blockers: List<String> = emptyList(),
+    /**
+     * L-CL-29 : la nature de chaque avis, alignée sur [notices] (`SessionOnDemand.ExplainedProposal.notices`, code
+     * `SportReasons` → [OnDemandNotice2027]) ; les avis au-delà (ajustements non encore typés) gardent la reconnaissance
+     * provisoire de [OnDemandPhrases]. Null : aucune cause typée fournie.
+     */
+    val noticeKinds: List<OnDemandNotice2027>? = null,
 )
 
 /** Le bloc « À savoir » : trois lignes au plus, puis, en petit, les phrases non reconnues. */
@@ -440,10 +446,13 @@ object OnDemandWords {
         val kept = candidates.sortedBy { it.priority }.take(MAX_LINES).sortedBy { it.order }
         // Une phrase rendue par une ligne (même effacée par la limite) ou un détail de calcul ne se répète pas.
         val said = candidates.flatMap { it.kinds }.toSet() + OnDemandNotice2027.CALCULATION
-        val notices = report.notices.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        // Cause typée d'abord (L-CL-29) ; la phrase n'est reconnue que pour un avis sans code.
+        val kinds = report.notices.mapIndexed { i, t -> t.trim() to (report.noticeKinds?.getOrNull(i) ?: OnDemandPhrases.notice(t)) }
+            .filter { it.first.isNotEmpty() }.distinctBy { it.first }
+        val notices = kinds.map { it.first }
         return OnDemandLines2027(
             KNOW_TITLE_FR, kept.map { it.text },
-            notices.filter { OnDemandPhrases.notice(it) !in said }.map(::engineSaysFr),
+            kinds.filter { it.second !in said }.map { engineSaysFr(it.first) },
             if (diagnostics) notices else emptyList(),
         )
     }

@@ -72,6 +72,26 @@ object Planning2027Demo {
     )
     val strength = "proposal-${day(10, 26)}-${17 * 60}"
 
+    /*
+     * L-CL-29 — plusieurs objectifs avec les faits typés de #127 (DÉMONSTRATION) : le footing cherché pour le 10 km sert
+     * aussi les tractions ; les tractions n'ont pas de séance (le mercredi est déjà pris, une par jour) ; l'endurance
+     * générale n'a aucune discipline à la demande ; le mardi a été écarté pour le 10 km (20 min déclarées).
+     */
+    val multiGoals = withGoals.copy(
+        proposals = listOf(input.proposals.single().let {
+            it.copy(placedForGoalId = "demo-10k", proposal = it.proposal.copy(goalsServed = listOf("demo-10k", "demo-pull")))
+        }),
+        refusals = listOf(
+            PlanningRefusal2027("demo-pull", PlanningRefusal2027.Code.NO_USABLE_SLOT, true,
+                PlanningRefusal2027.Facts(holdingDays = listOf(LocalDate.of(2026, 10, 21)), holdingGoalIds = listOf("demo-10k"))),
+            PlanningRefusal2027("demo-endurance", PlanningRefusal2027.Code.NO_COMPATIBLE_DISCIPLINE, true),
+            PlanningRefusal2027("demo-10k", PlanningRefusal2027.Code.DECLARED_BUDGET_INSUFFICIENT, false,
+                PlanningRefusal2027.Facts(slotDay = LocalDate.of(2026, 10, 20), declaredBudgetMinutes = 20, composedMinutes = 45)),
+        ),
+        discarded = listOf("Objectif Tractions : 10 répétitions : aucun créneau libre restant — une seule séance complémentaire par jour.",
+            "Objectif Endurance générale : aucune discipline de séance à la demande ne le sert directement — aucune proposition inventée."),
+    )
+
     /** Identifiants neufs du prototype (« demo-1 », « demo-2 »…), un compteur par hôte. */
     /*
      * L-CL-27 — temps disponible de DÉMONSTRATION : rien de renseigné au départ ; une variante avec le mercredi à 45 min,

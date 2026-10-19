@@ -103,9 +103,8 @@ data class SessionProposal2027(
 
 /**
  * Miroir de `SportPlanner.ProposedSession` : [reason] est affichée telle quelle (dates rendues en mots locaux).
- * [placedForGoalId] (§A.7) : l'objectif pour lequel le planificateur a cherché ce créneau. **Pas encore exposé** par
- * `SportPlanner` (il n'est que dans la phrase [reason], qui ne se lit pas) : nul jusqu'au relais CW-PLANNING-002, puis
- * `it.goalId`.
+ * [placedForGoalId] (§A.7) : l'objectif pour lequel le planificateur a cherché ce créneau, `s.placedForGoalId` (PR #127),
+ * distinct de `goalsServed` ; jamais lu dans [reason].
  */
 data class ProposedSession2027(
     val slot: FreeSlot2027,
@@ -175,11 +174,12 @@ data class DoneActivity2027(
  *     occurrences = plan.occurrences.map(::toExperience),        // movedTo compris
  *     proposals = plan.proposals.map { ProposedSession2027(FreeSlot2027(it.slot.dayAt, it.slot.startMinute,
  *         it.slot.minutes, it.slot.startAt), SessionProposal2027(…, goalsServed = it.proposal.plan!!.goalsServed.map { g -> g.id }),
- *         it.reason) },                                         // placedForGoalId : relais CW-PLANNING-002
- *     goals = Coach.focusedGoals(input).map { PlanningGoal2027(it.id, it.name, it.programId) },
+ *         it.reason, placedForGoalId = it.placedForGoalId) },
+ *     goals = plan.examinedGoalIds.map { id -> input.goals.first { it.id == id }.let { PlanningGoal2027(it.id, it.name, it.programId) } },
  *     programs = snapshot.programs.filter { p -> goals.any { it.programId == p.id } }.map(::toExperience),
  *     goalSelection = if (input.settings.coachGoalIds == null) ALL_ACTIVE else CHOSEN,
  *     discarded = plan.discarded,
+ *     refusals = plan.refusals.map(::toExperience),                // PlanningRefusals : champ à champ
  *     activities = journal.activities(depuis = hier 00:00, jusqu'à = fin de l'horizon).map(::toExperience),
  *     nowAt = nowAt,
  *     zoneId = settings.timeZoneId ?: ZoneId.systemDefault().id,
@@ -209,4 +209,9 @@ data class PlanningInput2027(
     val weeklyBudget: WeeklyBudget2027? = null,
     /** `Plan.contradictions` (PR #116) : dates portant des changements contradictoires, dites et non placées. */
     val contradictions: List<ContradictoryOccurrence2027> = emptyList(),
+    /**
+     * `Plan.refusals` (PR #127, [PlanningRefusals]) : pourquoi un objectif n'a pas de séance, ou pas ce jour-là. Vide :
+     * non transmis, l'agenda garde [discarded] seul (rien n'est déduit des phrases).
+     */
+    val refusals: List<PlanningRefusal2027> = emptyList(),
 )

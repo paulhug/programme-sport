@@ -172,6 +172,13 @@ object OutdoorStart {
     fun consent(): OutingConfirm2027 = OutingConfirm2027(CONSENT_TITLE_FR, CONSENT_FR, RECORD_FR, CANCEL_FR)
 }
 
+/**
+ * Miroir de `OutingNotification.Kind` (PR #126, CV-OUTDOOR-9) : la carte que `OutdoorRecordingRuntime.notice` publie pour la
+ * notification ET pour la barre. Une seule source d'état pour la notification, la barre, la carte et la page : ce que l'une
+ * dit, les autres le disent avec les mêmes mots.
+ */
+enum class OutingNoticeKind2027 { RECORDING, PAUSED, SIGNAL_LOST, LOW_ACCURACY, PERMISSION_REVOKED, SERVICE_INTERRUPTED }
+
 /** Ce que la ligne d'état, la barre de reprise et l'avis reçoivent de l'hôte (adaptateur en tête de fichier). */
 data class OutingRecordingInput2027(
     val phase: OutdoorRecordingPhase2027,
@@ -185,6 +192,11 @@ data class OutingRecordingInput2027(
     val location: OutdoorLocationStatus = OutdoorLocationStatus.ACTIVE,
     /** Secondes depuis la dernière position reçue ; null : aucune reçue encore. */
     val silenceS: Long? = null,
+    /**
+     * L-CL-29 : `OutdoorRecordingRuntime.notice.value?.kind` (`OutingNotification.Kind.name` → [OutingNoticeKind2027]) ; null
+     * tant que l'hôte ne la transmet pas (les règles de [silenceS] et [location] s'appliquent alors, avec le même seuil).
+     */
+    val notice: OutingNoticeKind2027? = null,
 )
 
 /** Le ton de la ligne : en cours, en pause, à reprendre ou à vérifier, terminée. Jamais le rouge d'une erreur. */
@@ -219,6 +231,8 @@ data class OutingBadge2027(
     val noticeFr: String,
     val openFr: String,
     val accessibilityFr: String,
+    /** L-CL-29 : la trace a un trou (signal perdu, précision insuffisante) : la barre prend le ton « à vérifier » de la page. */
+    val attention: Boolean = false,
 )
 
 /** L'avis non permanent après un arrêt non propre de l'enregistrement. */
@@ -234,10 +248,20 @@ object OutingRecording {
     const val NO_MEASURE_FR = "aucune mesure gardée"
     const val FINISHED_FR = "Sortie terminée"
     const val SEARCHING_FR = "Recherche du signal GPS…"
-    const val SIGNAL_LOST_DETAIL_FR = "Rien n'est mesuré tant qu'il ne revient pas."
+    const val SIGNAL_LOST_DETAIL_FR = "La trace aura un trou : rien n'est mesuré tant qu'il ne revient pas."
+    /** Mêmes mots que la notification (`OutingNotification.TEXT_ACCURACY`). */
+    const val LOW_ACCURACY_FR = "Précision insuffisante : ces positions ne sont pas ajoutées à la trace."
+    const val PERMISSION_INTERRUPTED_FR = "Autorisation de localisation retirée"
+    const val PERMISSION_DETAIL_FR = "Le suivi s'est arrêté. Ce qui a été mesuré est gardé ; réautorisez la localisation, puis reprenez ou terminez."
+    const val BAR_LOST_FR = "signal GPS perdu"
+    const val BAR_ACCURACY_FR = "précision GPS insuffisante"
+    const val BAR_PERMISSION_FR = "autorisation retirée"
     const val LOCATION_OFF_FR = "Localisation désactivée sur le téléphone : réactivez-la pour continuer."
     const val LOCATION_SETTINGS_FR = "Réglages de localisation"
-    /** Au-delà, le signal est perdu (PLANNING-GUIDANCE §B.2, D3 §4). */
+    /**
+     * Au-delà, le signal est perdu (PLANNING-GUIDANCE §B.2, D3 §4). Strictement au-delà, comme le guidage
+     * (`silenceMs > 60 000`) et la notification (`OutingNotification.LOST_AFTER_MS`) : 60 s pile ne suffisent pas.
+     */
     const val LOST_AFTER_S = 60L
 
     const val PAUSE_FR = "Pause"
@@ -266,12 +290,16 @@ object OutingRecording {
                 listOfNotNull(RECORDING_FR, i.measuredM?.let(::measuredFr) ?: NOT_MEASURED_YET_FR, i.elapsedMs?.let(::elapsedFr)).joinToString(" · "),
                 signal?.detailFr, if (signal?.attention == true) RecordingTone2027.ATTENTION else RecordingTone2027.LIVE)
             OutdoorRecordingPhase2027.PAUSED -> Triple(PAUSED_FR, PAUSED_DETAIL_FR, RecordingTone2027.PAUSED)
-            OutdoorRecordingPhase2027.INTERRUPTED -> Triple("$INTERRUPTED_FR · ${lastMeasureFr(i.lastMeasureUtcMillis, nowUtcMillis, zone)}",
+            OutdoorRecordingPhase2027.INTERRUPTED -> if (i.notice == OutingNoticeKind2027.PERMISSION_REVOKED)
+                Triple("$INTERRUPTED_FR · $PERMISSION_INTERRUPTED_FR · ${lastMeasureFr(i.lastMeasureUtcMillis, nowUtcMillis, zone)}",
+                    PERMISSION_DETAIL_FR, RecordingTone2027.ATTENTION)
+            else Triple("$INTERRUPTED_FR · ${lastMeasureFr(i.lastMeasureUtcMillis, nowUtcMillis, zone)}",
                 INTERRUPTED_DETAIL_FR, RecordingTone2027.ATTENTION)
             OutdoorRecordingPhase2027.FINISHED -> Triple(listOfNotNull(FINISHED_FR, i.measuredM?.let(::measuredFr)).joinToString(" · "),
                 null, RecordingTone2027.DONE)
         }
-        return OutingRecordingLine(i.phase, text, signal?.lineFr, detail, signal?.actionFr, tone,
+        val action = signal?.actionFr ?: LOCATION_SETTINGS_FR.takeIf { i.phase == OutdoorRecordingPhase2027.INTERRUPTED && i.notice == OutingNoticeKind2027.PERMISSION_REVOKED }
+        return OutingRecordingLine(i.phase, text, signal?.lineFr, detail, action, tone,
             listOfNotNull(text, signal?.lineFr, detail).joinToString(" ") { sentence(it) })
     }
 
@@ -282,7 +310,10 @@ object OutingRecording {
         val silence = i.silenceS?.coerceAtLeast(0)
         return when {
             i.location == OutdoorLocationStatus.DISABLED -> Signal(LOCATION_OFF_FR, actionFr = LOCATION_SETTINGS_FR)
-            silence != null && silence >= LOST_AFTER_S -> Signal(OutdoorGuidanceSession.signalLostFr(silence), SIGNAL_LOST_DETAIL_FR)
+            // La carte de la notification d'abord : elle et la barre disent la même chose (PR #126).
+            i.notice == OutingNoticeKind2027.SIGNAL_LOST || (i.notice == null && silence != null && silence > LOST_AFTER_S) ->
+                Signal(silence?.let(OutdoorGuidanceSession::signalLostFr) ?: OutdoorGuidanceSession.SIGNAL_LOST_FR, SIGNAL_LOST_DETAIL_FR)
+            i.notice == OutingNoticeKind2027.LOW_ACCURACY -> Signal(LOW_ACCURACY_FR)
             i.location == OutdoorLocationStatus.STALE -> Signal(OutdoorGuidanceSession.SIGNAL_LOST_FR, SIGNAL_LOST_DETAIL_FR)
             silence == null && (i.location == OutdoorLocationStatus.INACTIVE || i.location == OutdoorLocationStatus.WAITING) ->
                 Signal(SEARCHING_FR, attention = false)
@@ -311,15 +342,26 @@ object OutingRecording {
     /** La barre de reprise et l'avis de la carte ; null : aucune sortie à reprendre (rien, ou terminée). */
     fun badge(i: OutingRecordingInput2027, nowUtcMillis: Long, zone: ZoneId): OutingBadge2027? {
         val distance = i.measuredM?.let(OutdoorScenes::km)
+        var attention = false
         val (line, notice) = when (i.phase) {
-            OutdoorRecordingPhase2027.RECORDING -> listOfNotNull(BAR_RECORDING_FR, distance, i.elapsedMs?.let(::minutesFr)).joinToString(" · ") to
-                listOfNotNull(BAR_RECORDING_FR, distance).joinToString(" · ")
+            OutdoorRecordingPhase2027.RECORDING -> {
+                // Le signal manquant passe avant la durée : la barre ne dit jamais « en cours » seule quand la trace a un trou.
+                val gap = when {
+                    i.notice == OutingNoticeKind2027.SIGNAL_LOST || (i.notice == null && (i.silenceS ?: 0) > LOST_AFTER_S) -> BAR_LOST_FR
+                    i.notice == OutingNoticeKind2027.LOW_ACCURACY -> BAR_ACCURACY_FR
+                    else -> null
+                }
+                attention = gap != null
+                listOfNotNull(BAR_RECORDING_FR, distance, gap ?: i.elapsedMs?.let(::minutesFr)).joinToString(" · ") to
+                    listOfNotNull(BAR_RECORDING_FR, distance, gap).joinToString(" · ")
+            }
             OutdoorRecordingPhase2027.PAUSED -> "$BAR_PAUSED_FR · $BAR_PAUSED_HINT_FR" to BAR_PAUSED_FR
-            OutdoorRecordingPhase2027.INTERRUPTED ->
-                "$BAR_INTERRUPTED_FR · ${lastMeasureFr(i.lastMeasureUtcMillis, nowUtcMillis, zone)} · $BAR_INTERRUPTED_HINT_FR" to BAR_INTERRUPTED_FR
+            OutdoorRecordingPhase2027.INTERRUPTED -> listOfNotNull(BAR_INTERRUPTED_FR,
+                BAR_PERMISSION_FR.takeIf { i.notice == OutingNoticeKind2027.PERMISSION_REVOKED },
+                lastMeasureFr(i.lastMeasureUtcMillis, nowUtcMillis, zone), BAR_INTERRUPTED_HINT_FR).joinToString(" · ") to BAR_INTERRUPTED_FR
             OutdoorRecordingPhase2027.EMPTY, OutdoorRecordingPhase2027.FINISHED -> return null
         }
-        return OutingBadge2027(i.phase, line, notice, OPEN_FR, "${sentence(line)} $OPEN_SPOKEN_FR")
+        return OutingBadge2027(i.phase, line, notice, OPEN_FR, "${sentence(line)} $OPEN_SPOKEN_FR", attention)
     }
 
     /** Après un arrêt par le système : « Enregistrement arrêté par le téléphone », puis la dernière mesure. */

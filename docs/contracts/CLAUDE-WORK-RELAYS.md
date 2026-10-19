@@ -452,6 +452,24 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
   temps de lecture par échelle, pincer/double toucher, TalkBack.
 - **Ne pas figer** : seuils d'échelle (62 jours, 36 mois, 120 colonnes), textes.
 
+### CW-TRAINING-008, CW-PLANNING-003, CW-OUTDOOR-010, CW-PROGRAMS-003, CW-ENGINES-003 — L-CL-29 (2026-10-19)
+
+Destinataire : Codex (#112, HEAD vérifié `3ce4791d`). Contrat : [L-CL-29-RECEPTION](L-CL-29-RECEPTION.md). Demandes de
+capacité ou de réception, aucune décision Experience déléguée :
+- **CW-TRAINING-008** : appliquer `docs/convergence/l-cl-29/session-switch-reception-3ce4791d.patch`, pour
+  `SessionSwitchHost2027` aux trois entrées et la réception training/today fusionnée. Ensuite, raccorder `onAction`
+  (escalade, objectif HYROX, allure, Luc Léger, préférences, séance ouverte) et `onOpenOutdoor`.
+- **CW-PLANNING-003** : `refusals`, `placedForGoalId` et l'ordre `examinedGoalIds` de #127 vers `PlanningInput2027`,
+  champ à champ.
+- **CW-OUTDOOR-010** : recevoir `OutdoorRecording.kt` (L-CL-26) et passer `notice` depuis `OutdoorRecordingRuntime.notice`
+  (#126).
+- **CW-PROGRAMS-003** : recevoir les composants batteries Experience dans `AssessmentBatteryScreen` (écarts du contrat,
+  §4).
+- **CW-ENGINES-003** (moteur, non Experience) : `BUDGET_TOO_SHORT` en mobilité annonce une durée qui reste refusée
+  (`firstFeasibleBudget` ≠ contrôle).
+
+Statut : **ouvert**.
+
 ### CW-PROGRAMS-001 — Programmes 2027
 
 - **Besoin** : compiler `Programs2027.kt`, `Programs2027Host.kt` et le point d'entrée de `SportApp` ;

@@ -98,7 +98,7 @@ class OutdoorRecordingTest {
         val lost = OutingRecording.line(rec(OutdoorRecordingPhase2027.RECORDING, silenceS = 75), now, zone)!!
         assertEquals("Enregistrement · 2,4 km mesurés · 18 min écoulées", lost.textFr)
         assertEquals("Signal GPS perdu · dernière position il y a 1 min", lost.signalFr)
-        assertEquals("Rien n'est mesuré tant qu'il ne revient pas.", lost.detailFr)
+        assertEquals("La trace aura un trou : rien n'est mesuré tant qu'il ne revient pas.", lost.detailFr)
         assertEquals(RecordingTone2027.ATTENTION, lost.tone)
         assertEquals("Signal GPS perdu · dernière position il y a 3 min",
             OutingRecording.line(rec(OutdoorRecordingPhase2027.RECORDING, silenceS = 200), now, zone)!!.signalFr)

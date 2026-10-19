@@ -93,7 +93,14 @@ data class PlanningDay(
 }
 
 /** La ligne repliée des écarts : « 1 séance non placée · Pourquoi ? », qui déplie chaque raison. */
-data class UnplacedLine(val countFr: String, val whyFr: String, val reasonsFr: List<String>)
+data class UnplacedLine(
+    val countFr: String,
+    val whyFr: String,
+    val reasonsFr: List<String>,
+    /** Avec les refus typés (PR #127) : les phrases du Coach, telles quelles, sous « Détail » ; vide sinon. */
+    val detailFr: List<String> = emptyList(),
+    val detailTitleFr: String = PlanningRefusals.DETAIL_FR,
+)
 
 /** Un cours suspendu n'a plus d'occurrence : il reste visible ici, avec « Reprendre ». */
 data class SuspendedLine(val engagementId: String, val titleFr: String, val detailFr: String, val actionFr: String = "Reprendre")
@@ -269,7 +276,7 @@ object PlanningAgenda {
             addFr = ADD,
             days = if (nothing) emptyList() else days,
             // La raison d'une contradiction est déjà dite sur sa ligne : elle ne compte pas une seconde fois.
-            unplaced = unplaced(input.discarded - input.contradictions.map { it.reason }.toSet()),
+            unplaced = unplaced(input.discarded - input.contradictions.map { it.reason }.toSet(), input),
             suspended = suspended,
             emptyFr = if (nothing) WELCOME else null,
             goals = PlanningGoals.band(input),
@@ -353,7 +360,17 @@ object PlanningAgenda {
         CourseAction.MOVE_DAY, CourseAction.EDIT -> null
     }
 
-    internal fun unplaced(discarded: List<String>): UnplacedLine? {
+    internal fun unplaced(discarded: List<String>, input: PlanningInput2027? = null): UnplacedLine? {
+        // Refus typés (L-CL-29) : les mots viennent des codes et des faits ; les phrases restent le détail.
+        input?.let(PlanningRefusals::unplacedFr)?.takeIf { it.isNotEmpty() }?.let { typed ->
+            val without = PlanningRefusals.explain(input).count { it.whyNoneFr != null }
+            val count = when {
+                without == 1 -> "1 objectif sans séance"
+                without > 1 -> "$without objectifs sans séance"
+                else -> if (typed.size == 1) "1 jour écarté" else "${typed.size} remarques du Coach"
+            }
+            return UnplacedLine(count, "Pourquoi ?", typed.map(PlanningWords::humanizeDates), discarded.map(PlanningWords::humanizeDates))
+        }
         if (discarded.isEmpty()) return null
         val count = if (discarded.size == 1) "1 séance non placée" else "${discarded.size} séances non placées"
         return UnplacedLine(count, "Pourquoi ?", discarded.map(PlanningWords::humanizeDates))

@@ -176,7 +176,7 @@ class OutdoorStart2027JourneyTest {
         fun under(tag: String, inner: String) = compose.onNode(hasTestTag(inner) and hasAnyAncestor(hasTestTag(tag)), useUnmergedTree = true)
         under("live", "outing-recording-text").assertTextEquals("Enregistrement · 2,4 km mesurés · 18 min écoulées")
         under("live", "outing-recording-signal").assertTextEquals("Signal GPS perdu · dernière position il y a 1 min")
-        under("live", "outing-recording-detail").assertTextEquals("Rien n'est mesuré tant qu'il ne revient pas.")
+        under("live", "outing-recording-detail").assertTextEquals("La trace aura un trou : rien n'est mesuré tant qu'il ne revient pas.")
         compose.onNode(hasContentDescription(live.accessibilityFr)).assertExists()
         under("cut", "outing-recording-text").assertTextEquals("Enregistrement interrompu · dernière mesure à 10:42")
         under("cut", "outing-recording-detail").assertTextEquals(

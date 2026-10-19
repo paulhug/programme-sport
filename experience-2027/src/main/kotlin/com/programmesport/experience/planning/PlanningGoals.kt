@@ -44,6 +44,10 @@ data class GoalSheet(
     val programFr: String?,
     val proposals: List<GoalSession>,
     val noneFr: String?,
+    /** Pourquoi aucune séance (refus typé, PR #127) ; null : il en a une, ou aucune cause n'est établie. */
+    val whyFr: String? = null,
+    /** Les jours écartés en chemin (« Le mar. 27 oct., vos 20 min déclarées ne suffisaient pas… »). */
+    val skippedFr: List<String> = emptyList(),
     /** « Voir les séances non placées », quand il y en a et que l'objectif n'a pas de séance utile (ou qu'on l'ignore). */
     val seeUnplacedFr: String?,
     val openGoalFr: String,
@@ -125,6 +129,7 @@ object PlanningGoals {
                 .map { GoalSession(d.titleFr, it) }
         }
         val none = known && proposals.isEmpty()
+        val why = PlanningRefusals.explain(input).firstOrNull { it.goalId == goalId }
         return GoalSheet(
             goalId = goalId,
             overlineFr = OVERLINE,
@@ -132,6 +137,9 @@ object PlanningGoals {
             programFr = goal.programId?.let { id -> input.programs.firstOrNull { it.id == id } }?.let(::programFr),
             proposals = proposals,
             noneFr = if (none) noneFr(input.horizonDays) else null,
+            // Même quand la séance d'un autre objectif lui sert : pourquoi aucune séance n'a été cherchée pour lui.
+            whyFr = why?.whyNoneFr,
+            skippedFr = why?.skippedFr.orEmpty(),
             seeUnplacedFr = if ((none || !known) && scene.unplaced != null) SEE_UNPLACED else null,
             openGoalFr = OPEN_GOAL,
             chooseFr = CHOOSE,
@@ -141,6 +149,18 @@ object PlanningGoals {
 
     private fun line(g: PlanningGoal2027, input: PlanningInput2027): GoalLine {
         if (!countsKnown(input)) return GoalLine(g.id, g.nameFr, null, null)
+        // Le moteur dit pour quel objectif il a cherché chaque séance (PR #127) : « pour lui » d'abord, puis « utile aussi ».
+        if (input.proposals.any { it.placedForGoalId != null } || input.refusals.isNotEmpty()) {
+            val e = PlanningRefusals.explain(input).first { it.goalId == g.id }
+            fun s(n: Int) = if (n > 1) "$n séances" else "$n séance"
+            fun also(n: Int) = "${s(n)} d'un autre objectif lui ${if (n > 1) "servent" else "sert"} aussi"
+            val detail = when {
+                e.placedFor > 0 -> s(e.placedFor) + " pour cet objectif" + if (e.alsoServedBy > 0) " · ${also(e.alsoServedBy)}" else ""
+                e.alsoServedBy > 0 -> "Pas de séance pour cet objectif · ${also(e.alsoServedBy)}"
+                else -> e.whyNoneFr ?: noneFr(input.horizonDays)
+            }
+            return GoalLine(g.id, g.nameFr, detail, e.placedFor + e.alsoServedBy)
+        }
         val n = input.proposals.count { p -> p.placedForGoalId == g.id || g.id in p.proposal.goalsServed.orEmpty() }
         val detail = when (n) {
             0 -> noneFr(input.horizonDays)

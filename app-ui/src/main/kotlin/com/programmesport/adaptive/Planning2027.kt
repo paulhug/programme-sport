@@ -248,6 +248,15 @@ private fun UnplacedLine2027(u: UnplacedLine, open: Boolean, modifier: Modifier 
         if (open) u.reasonsFr.forEachIndexed { i, r ->
             Text(r, Modifier.padding(horizontal = 16.dp).testTag("planning-unplaced-reason-$i"), style = MaterialTheme.typography.bodyMedium)
         }
+        // Les phrases du Coach, telles quelles, sous les causes typées (PR #127) : un détail, jamais la cause.
+        if (open && u.detailFr.isNotEmpty()) {
+            Text(u.detailTitleFr, Modifier.padding(horizontal = 16.dp).padding(top = 4.dp), style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            u.detailFr.forEachIndexed { i, r ->
+                Text(r, Modifier.padding(horizontal = 16.dp).testTag("planning-unplaced-detail-$i"), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
 
@@ -321,6 +330,10 @@ internal fun GoalSheet2027(
             }
         }
         sheet.noneFr?.let { Text(it, Modifier.testTag("planning-goal-sheet-none"), style = MaterialTheme.typography.bodyMedium) }
+        sheet.whyFr?.let { Text(it, Modifier.testTag("planning-goal-sheet-why"), style = MaterialTheme.typography.bodyMedium) }
+        sheet.skippedFr.forEachIndexed { i, t ->
+            Text(t, Modifier.testTag("planning-goal-sheet-skipped-$i"), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        }
         sheet.seeUnplacedFr?.let {
             OutlinedButton(onSeeUnplaced, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-unplaced")) { Text(it) }
         }
