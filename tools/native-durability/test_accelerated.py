@@ -15,6 +15,23 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_beta_uses_the_existing_library_harness_and_all_required_integrity_classes(self):
+        row = module.suite_plan("beta")[0]
+        self.assertEqual("beta-library", row[0])
+        args = row[1]
+        self.assertEqual("tools/native-durability/run.py", args[1])
+        self.assertIn("--force-stop", args)
+        classes = args[args.index("--classes") + 1].split(",")
+        self.assertEqual({"com.programmesport." + name for name in (
+            "NativeDatabaseDurabilityTest", "NativeJournalRecoveryTest", "NativeHealthDurabilityTest",
+            "NativeMigrationDurabilityTest", "NativeProcessDeathTest", "NativeSportJournalTest")}, set(classes))
+        self.assertEqual(len(classes), len(set(classes)))
+        self.assertEqual(900, row[2])
+
+    def test_beta_preserves_the_full_platform_suite_and_its_fine_point_receipt(self):
+        self.assertEqual(module.suite_plan("full")[1:], module.suite_plan("beta")[1:])
+        self.assertTrue(module.suite_plan("beta")[1][3])
+
     def test_data_partition_is_explicit_and_preserves_unrelated_sdk_properties(self):
         with tempfile.TemporaryDirectory() as directory:
             avd=Path(directory)/"avd/fixture.avd";avd.mkdir(parents=True)

@@ -42,6 +42,14 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "beta":
+        # Même banc de production : étendre la sélection, pas remplacer ses preuves.
+        # Le budget comprend PBKDF2 sans en changer la dose ni les algorithmes.
+        library = tuple("com.programmesport." + name for name in (
+            "NativeDatabaseDurabilityTest", "NativeJournalRecoveryTest", "NativeHealthDurabilityTest",
+            "NativeMigrationDurabilityTest", "NativeProcessDeathTest", "NativeSportJournalTest"))
+        return [("beta-library", [sys.executable, "tools/native-durability/run.py", "--classes", ",".join(library),
+                 "--force-stop"], 900, False)] + suite_plan("full")[1:]
     if campaign in {"pending-K", "pending-Q"}:
         pending = PENDING_K if campaign == "pending-K" else tuple(row for row in PENDING_K if row[0] in {"raster", "map-lifecycle"})
         return [(name, [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
@@ -201,7 +209,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta"), default="full")
     args = parser.parse_args()
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
