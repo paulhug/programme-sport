@@ -40,6 +40,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var journalReview by remember {mutableStateOf<OutdoorJournalReview?>(null)}
     var journalBusy by remember {mutableStateOf(false)}
     val view by runtime.state.collectAsStateWithLifecycle()
+    val recordingFacts = recordingInput(runtime)
+    val recordingLine = com.programmesport.experience.outdoor.OutingRecording.line(recordingFacts,
+        System.currentTimeMillis(), java.time.ZoneId.systemDefault())
     val history by runtime.history.collectAsStateWithLifecycle()
     val association=remember(repository,view.metadata?.id) {view.metadata?.id?.let {repository.outdoorAssociation(it).map { receipt->receipt to true }}
         ?: kotlinx.coroutines.flow.flowOf(null to true)}
@@ -177,6 +180,8 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 }
                 Button({dialog="start"},enabled=!pending,modifier=Modifier.testTag("recording-start")) {Text("Enregistrer cette sortie")}
             }
+            recordingLine?.let { line -> OutingRecordingLine2027(line, Modifier.testTag("recording-experience"),
+                onAction = { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }) }
             if(view.metadata!=null) {
                 Text(view.metadata!!.title)
                 Text(when(view.phase) {OutdoorRecordingPhase.RECORDING->"Enregistrement en cours";OutdoorRecordingPhase.PAUSED->"En pause — aucun mètre ajouté";OutdoorRecordingPhase.INTERRUPTED->"Sortie interrompue — reprise volontaire nécessaire";OutdoorRecordingPhase.FINISHED->"Activité terminée";else->"Aucun enregistrement"},Modifier.testTag("recording-phase"))

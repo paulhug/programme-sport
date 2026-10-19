@@ -59,6 +59,9 @@ data class ProposedRow(
     override val natureFr: String = PlanningAgenda.PROPOSED,
     val budgetFr: String? = null,
     val goalFr: String? = null,
+    val goalIds: List<String>? = null,
+    val placedForGoalId: String? = null,
+    val servesFr: String? = null,
 ) : PlanningRow {
     val whyFr: String get() = PlanningAgenda.WHY
 }
@@ -85,7 +88,14 @@ data class PlanningDay(
 }
 
 /** La ligne repliée des écarts : « 1 séance non placée · Pourquoi ? », qui déplie chaque raison. */
-data class UnplacedLine(val countFr: String, val whyFr: String, val reasonsFr: List<String>)
+data class UnplacedLine(
+    val countFr: String,
+    val whyFr: String,
+    val reasonsFr: List<String>,
+    /** Avec les refus typés (PR #127) : les phrases du Coach, telles quelles, sous « Détail » ; vide sinon. */
+    val detailFr: List<String> = emptyList(),
+    val detailTitleFr: String = PlanningRefusals.DETAIL_FR,
+)
 
 /** Un cours suspendu n'a plus d'occurrence : il reste visible ici, avec « Reprendre ». */
 data class SuspendedLine(val engagementId: String, val titleFr: String, val detailFr: String, val actionFr: String = "Reprendre")
@@ -207,6 +217,7 @@ object PlanningAgenda {
                 startable = date == today,
                 planId = p.proposal.planId,
                 budgetFr = WeeklyBudgets.fitsFr(p.declaredDayBudgetMinutes, start, zone),
+                goalIds = p.proposal.goalsServed, placedForGoalId = p.placedForGoalId, servesFr = PlanningGoals.servesFr(p, input),
                 goalFr = p.placedForGoalId?.let { input.goalNames[it] }?.let { "Pour : $it" },
             )
         }
@@ -250,7 +261,7 @@ object PlanningAgenda {
             subtitleFr = "Vos cours et les séances du Coach, sur ${input.horizonDays} jours",
             addFr = ADD,
             days = if (nothing) emptyList() else days,
-            unplaced = unplaced(input.discarded - input.contradictions.filter { c -> c.originStartAt?.let { PlanningWords.localDate(it, zone) in horizon } == true }.map { it.reason }.toSet()),
+            unplaced = unplaced(input.discarded - input.contradictions.filter { c -> c.originStartAt?.let { PlanningWords.localDate(it, zone) in horizon } == true }.map { it.reason }.toSet(), input),
             suspended = suspended,
             emptyFr = if (nothing) WELCOME else null,
         )
@@ -331,7 +342,17 @@ object PlanningAgenda {
         CourseAction.MOVE_DAY, CourseAction.EDIT -> null
     }
 
-    internal fun unplaced(discarded: List<String>): UnplacedLine? {
+    internal fun unplaced(discarded: List<String>, input: PlanningInput2027? = null): UnplacedLine? {
+        // Refus typés (L-CL-29) : les mots viennent des codes et des faits ; les phrases restent le détail.
+        input?.let(PlanningRefusals::unplacedFr)?.takeIf { it.isNotEmpty() }?.let { typed ->
+            val without = PlanningRefusals.explain(input).count { it.whyNoneFr != null }
+            val count = when {
+                without == 1 -> "1 objectif sans séance"
+                without > 1 -> "$without objectifs sans séance"
+                else -> if (typed.size == 1) "1 jour écarté" else "${typed.size} remarques du Coach"
+            }
+            return UnplacedLine(count, "Pourquoi ?", typed.map(PlanningWords::humanizeDates), discarded.map(PlanningWords::humanizeDates))
+        }
         if (discarded.isEmpty()) return null
         val count = if (discarded.size == 1) "1 séance non placée" else "${discarded.size} séances non placées"
         return UnplacedLine(count, "Pourquoi ?", discarded.map(PlanningWords::humanizeDates))

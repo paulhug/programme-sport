@@ -1,3 +1,9 @@
+# Réception L-CL-29 et compléments — qualification du nouveau SHA requise
+
+Base fbb09642, ancien code vert cabae5bb non transféré. Trois corrections SessionSwitch, mobilité CW-ENGINES-003, planning multi-objectifs/refus typés, états Outdoor depuis la notification, reprise/date/Today batteries, rattrapage Santé L-CL-28 raccordés sélectivement. Preuve `docs/evidence/codex/beta-convergence-20261019/33-RACCORDS-LCL29.md`, inventaire/provenance et 72 CV actualisés. CI élargie à toute app-ui et compilation instrumentée publique, sans APK ; corriger les rouges sur le SHA exact avant verdict. Source Claude dabe4ec6, pas de prototype/import de branche. Anciennes dates non attestées et faits Santé absents restent inconnus. Samsung officiel/instrumentation physique et Galaxy ouverts ; GPS/tuiles non déclarés résolus. Aucun APK utilisateur/signature/fusion.
+
+---
+
 # Jalon fonctionnel compilé et reçu — 2 145/2 145
 
 Code testé **cabae5bb0069af4a3ddb1d4f477b86ad530c1a1f**, run **39285873445** : compilation Gradle stricte 6 min 58, 162 ciblés verts puis régressions transversales vertes ; XML finaux **2 145 cas distincts, zéro échec/ignoré**, dont 17 nouveaux cas batteries. Reçu durable : `docs/evidence/codex/beta-convergence-20261019/32-QUALIFICATION-cabae5bb.md` et JSON 32 détaillé. Publication finale documentaire seulement, aucun nouveau résultat Gradle attribué à son SHA. Batteries Programmes/préparation/journal/Progrès réellement raccordées ; ni ensemble des 72 CV ni Galaxy déclarés complets. Ligne Today/date de reprise batteries, GPS/tuiles physiques, SDK Samsung/instrumentation et gate complet app-ui restent ouverts. Claude vérifié à dabe4ec6 : prochaine réception sélective L-CL-29 (trois constats SessionSwitch, planning typé, sortie/notification) puis correction moteur CW-ENGINES-003, sans recopier le parcours déjà présent. Aucun APK utilisateur/signature/fusion.

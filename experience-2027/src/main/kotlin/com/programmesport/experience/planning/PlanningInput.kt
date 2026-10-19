@@ -92,12 +92,40 @@ data class SessionProposal2027(
     val disciplineFr: String,
     val sport: String,
     val planId: String? = null,
+    val goalsServed: List<String>? = null,
 )
 
 /** Miroir de `SportPlanner.ProposedSession` : [reason] est affichée telle quelle (dates rendues en mots locaux). */
 data class ProposedSession2027(val slot: FreeSlot2027, val proposal: SessionProposal2027, val reason: String,
     val declaredDayBudgetMinutes: Int? = null,
     val placedForGoalId: String? = null)
+
+data class PlanningGoal2027(
+    val id: String,
+    /** Le nom donné par la personne (« 10 km en 50 min »), tel quel. */
+    val nameFr: String,
+    val programId: String? = null,
+)
+
+/**
+ * Miroir de `GoalProgram` (§A.7), pour les programmes qu'un objectif de [PlanningInput2027.goals] désigne. Adaptateur :
+ * `PlanningProgram2027(p.id, p.title, Status.valueOf(p.status.name), p.goalOrder)`.
+ */
+data class PlanningProgram2027(
+    val id: String,
+    val titleFr: String,
+    val status: Status = Status.ACTIVE,
+    /** Ordre des objectifs choisi dans le programme (`goalOrder`), repris pour les ranger. */
+    val goalOrder: List<String> = emptyList(),
+) {
+    enum class Status { ACTIVE, PAUSED, COMPLETE, ARCHIVED }
+}
+
+/**
+ * Quels objectifs le Coach suit (§A.7), copie de `Settings.coachGoalIds` : `null` → [ALL_ACTIVE] (tous les objectifs
+ * actifs), un ensemble → [CHOSEN].
+ */
+enum class GoalSelection2027 { ALL_ACTIVE, CHOSEN }
 
 /**
  * Une activité réalisée du journal (`Activity`, état COMPLETED) : la seule chose qui rend un cours « Fait ».
@@ -150,4 +178,8 @@ data class PlanningInput2027(
     val contradictions: List<ContradictoryOccurrence2027> = emptyList(),
     val examinedGoalIds: List<String> = emptyList(),
     val goalNames: Map<String, String> = emptyMap(),
+    val goals: List<PlanningGoal2027>? = null,
+    val programs: List<PlanningProgram2027> = emptyList(),
+    val goalSelection: GoalSelection2027? = null,
+    val refusals: List<PlanningRefusal2027> = emptyList(),
 )

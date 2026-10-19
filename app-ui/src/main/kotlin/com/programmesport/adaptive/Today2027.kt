@@ -126,6 +126,13 @@ internal fun Today2027(
     resumeLive: () -> Unit = {},
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
 ) {
+    val batterySnapshot by vm.sportState.collectAsState()
+    val batteryLine = computed(batterySnapshot?.revision, System.currentTimeMillis() / 60_000) {
+        val current = batterySnapshot
+        com.programmesport.experience.programs.Batteries.todayLineFr(current?.batteries.orEmpty().mapNotNull { b ->
+            current?.let { com.programmesport.experience.programs.BatteryJournalBinding.read(vm.pack, it, b.id, System.currentTimeMillis()) }
+        })
+    }.value
     val context = LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -304,9 +311,12 @@ internal fun Today2027(
             DayTabs(scene.pages, pagerState.currentPage, selectPage)
             HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
                 when (val page = scene.pages[index]) {
-                    is DayPage.Today -> TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch) {
+                    is DayPage.Today -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                        batteryLine?.let { Text(it, Modifier.testTag("today-battery-line"), style = MaterialTheme.typography.bodyMedium) }
+                        TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch) {
                         demandGear = withoutEquipment
                         sessionChangeOpen = true
+                        }
                     }
                     is DayPage.Past -> PastPageContent(page, favorites, ::dispatch)
                     is DayPage.Next -> NextPageContent(page, ::dispatch)

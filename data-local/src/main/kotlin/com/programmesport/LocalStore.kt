@@ -199,6 +199,7 @@ interface EventDao {
     )
     suspend fun head(key: String): EventRow?
 
+    @Query("SELECT * FROM journal WHERE kind='assessment_battery' ORDER BY recorded,id") suspend fun batteryHistory(): List<EventRow>
     @Query("SELECT * FROM journal ORDER BY recorded,id") suspend fun all(): List<EventRow>
 
     @Query("SELECT * FROM journal WHERE kind='activity' AND deleted=0 ORDER BY recorded,id")
@@ -736,7 +737,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
 
     /** Instantané cohérent du journal, sans dépendance à AppModel ni à une interface. */
     suspend fun sportSnapshot(pack: Pack): SportJournalSnapshot = mutex.withLock {
-        db.withTransaction { SportJournalSnapshot.fromCurrent(pack, dao.currentIncludingDeleted().map { it.entry() }) }
+        db.withTransaction { SportJournalSnapshot.fromCurrent(pack, dao.currentIncludingDeleted().map { it.entry() }, dao.batteryHistory().map { it.entry() }) }
     }
 
     private suspend fun appendSport(kind: String, entity: String, payload: String, at: Long): Entry {
@@ -885,7 +886,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     ?.let { dao.head("test:${it.testId}")?.deleted == false } == true }) { "Les épreuves manquantes restent manquantes." }
             }
             val next = old.copy(status = status)
-            appendSport("assessment_battery", id, Codec.json.encodeToString(next), old.createdAt)
+            if (old.status == AssessmentBattery.Status.PARTIAL && status == AssessmentBattery.Status.IN_PROGRESS)
+                append("assessment_battery", id, Codec.json.encodeToString(next), old.createdAt, sourceId = "battery-resume:$id")
+            else appendSport("assessment_battery", id, Codec.json.encodeToString(next), old.createdAt)
             next
         }
     }

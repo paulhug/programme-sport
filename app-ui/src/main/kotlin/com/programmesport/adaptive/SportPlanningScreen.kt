@@ -27,6 +27,8 @@ import java.util.UUID
 /** Hôte persistant des composants Claude : les reçus suivent la transaction, jamais une copie optimiste. */
 @Composable
 internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan) -> Unit, nowMillis: () -> Long = System::currentTimeMillis,
+    openGoal: (String) -> Unit = {},
+    chooseGoals: () -> Unit = {},
     commitBudget: suspend (DomainWeeklyBudgets.State, Map<Int, Int>?) -> DomainWeeklyBudgets.Write = { expected, minutes -> vm.repo.replaceWeeklyBudgets(expected, minutes) },
 ) {
     val snapshot by vm.sportState.collectAsState()
@@ -37,6 +39,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     // journal ; `computed` repart alors de zéro et l'écran repasse un instant par « Calcul du planning… ». Des remember
     // placés après ce retour sortaient de la composition : le reçu et « Annuler la modification » étaient perdus.
     // Leurs valeurs initiales sont constantes et ne dépendent ni de l'instantané ni du calcul : les déplacer est sûr.
+    var goalKey by rememberSaveable { mutableStateOf<String?>(null) }
     var rowKey by remember { mutableStateOf<String?>(null) }
     var form by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Engagement2027?>(null) }
@@ -147,6 +150,15 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             }
         }
         temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("planning-time-error")) }
+        PlanningGoals.band(input)?.let { GoalsBand2027(it, { goal -> goalKey = goal.goalId }, chooseGoals) }
+        goalKey?.let { id -> PlanningGoals.sheet(id, scene, input)?.let { sheet ->
+            ModalBottomSheet(onDismissRequest = { goalKey = null }) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+                    GoalSheet2027(sheet, { row -> goalKey = null; rowKey = row.key }, { goalKey = null },
+                        { goalKey = null; openGoal(id) }, { goalKey = null; chooseGoals() })
+                }
+            }
+        } }
         Planning2027(scene,
             onAdd = { editing = null; draft = EngagementDraft(); attempted = false; form = true },
             onRow = { rowKey = it.key },

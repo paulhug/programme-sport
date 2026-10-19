@@ -450,7 +450,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Retour première évaluation conservé. Batteries Claude raccordées au vrai journal avec contexte, préparation, résultat transactionnel et retour ; preuve 29, qualification du nouveau SHA en attente.",
+      "blocage_ou_prochaine_action": "Batteries existantes conservées ; ligne Today, date de reprise manuelle vérifiable dans les révisions et réouverture contextuelle raccordées. Anciennes dates non établies restent inconnues ; nouveaux tests à qualifier.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
@@ -461,7 +461,9 @@
         "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryForm.kt",
         "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryInput.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/Battery2027.kt",
-        "data-local/src/main/kotlin/com/programmesport/LocalStore.kt"
+        "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+        "engine-core/src/main/kotlin/com/programmesport/SportJournalSnapshot.kt"
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
@@ -555,13 +557,18 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Barre globale de reprise Outdoor à recevoir/raccorder et coût batterie à mesurer.",
+      "blocage_ou_prochaine_action": "Barre globale Claude et état de page raccordés à la notification du runtime unique ; mêmes causes typées et ouverture volontaire sans nouveau GPS. Compilation/tests et batterie physique à qualifier.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionBar2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRecording.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingBindingTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutingNoticeCoherenceTest.kt"
       ]
     },
     {
@@ -1325,13 +1332,17 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Registre v2 reçu ; composant HealthCatchUp2027 et scène réconciliée non livrés (§5).",
+      "blocage_ou_prochaine_action": "Composant L-CL-28 reçu sélectivement ; scènes de rattrapage reliées aux lecteurs/consentements actuels des deux canaux, périodes v2 disjointes préservées. Compilation Samsung officielle et qualification hôte à recevoir.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthCatchUp2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+        "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthCatchUp2027JourneyTest.kt"
       ]
     },
     {
@@ -1746,7 +1757,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des sept jours L-CL-27 et persistance #120 raccordées au vrai Planning ; remplacement atomique, relecture et annulation CAS à qualifier par Oki, preuve 17. GeoFidelity reçu et préparation réelle raccordée ; qualification du nouvel arbre requise. #127 attribution/ordre/refus typés reçus sans réimport #120 ; #122 corrige seulement les unités de libellé et le pont de confirmations, politique Léger/Cooper préservée.",
+      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des sept jours L-CL-27 et persistance #120 raccordées au vrai Planning ; remplacement atomique, relecture et annulation CAS à qualifier par Oki, preuve 17. GeoFidelity reçu et préparation réelle raccordée ; qualification du nouvel arbre requise. #127 attribution/ordre/refus typés reçus sans réimport #120 ; #122 corrige seulement les unités de libellé et le pont de confirmations, politique Léger/Cooper préservée. L-CL-29 : bande des objectifs, refus typés/jours écartés et corrections SessionSwitch reçus ; mobilité CW-ENGINES-003 corrigée sans réduire sa dose catalogue, contre-épreuve à exécuter.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt",
@@ -1762,7 +1773,9 @@
         "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudget2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistence.kt",
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningRefusals.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningGoals.kt"
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt",
@@ -1779,21 +1792,11 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt",
         "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt",
-        "engine-core/src/test/kotlin/com/programmesport/RunTrainingZonesLabelTest.kt"
+        "engine-core/src/test/kotlin/com/programmesport/RunTrainingZonesLabelTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/MobilityAdmissibleBudgetTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningRefusalsTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt"
       ]
     }
-  ],
-  "qualification_connue": {
-    "sha_code": "cabae5bb0069af4a3ddb1d4f477b86ad530c1a1f",
-    "run": 39285873445,
-    "compilation": "Gradle stricte app et tous tests hôtes réussie",
-    "xml_finaux": {
-      "tests": 2145,
-      "echecs": 0,
-      "ignores": 0
-    },
-    "preuve": "docs/evidence/codex/beta-convergence-20261019/32-QUALIFICATION-cabae5bb.md",
-    "portee": "Ciblés puis régressions transversales, pas gate app-ui complet ; aucun verdict global de couverture des 72 CV ni Galaxy",
-    "head_suivant": "Reçu documentaire uniquement ; pas une nouvelle exécution Gradle"
-  }
+  ]
 }

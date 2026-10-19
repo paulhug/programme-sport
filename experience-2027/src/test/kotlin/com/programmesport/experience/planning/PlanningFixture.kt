@@ -10,6 +10,13 @@ import java.time.ZoneId
  * mercredi à 17:00 avec sa raison, une course faite hier, un objectif non servi.
  */
 object PlanningFixture {
+    private fun fixtureSlot(dayAt: Long, minute: Int, minutes: Int): FreeSlot2027 {
+        val zone = java.time.ZoneId.of("Europe/Paris")
+        val date = java.time.Instant.ofEpochMilli(dayAt).atZone(zone).toLocalDate()
+        val at = date.atTime(minute / 60, minute % 60).atZone(zone).toInstant().toEpochMilli()
+        return FreeSlot2027(dayAt, minute, minutes, at)
+    }
+
     const val ZONE = "Europe/Paris"
     val zone: ZoneId = ZoneId.of(ZONE)
     val today: LocalDate = LocalDate.of(2026, 10, 20)
@@ -28,10 +35,10 @@ object PlanningFixture {
         startMinute = 10 * 60, minutes = 60, zoneId = ZONE)
 
     fun occ(e: Engagement2027, d: LocalDate, cancelled: Boolean = false, movedTo: Long? = null) = Occurrence2027(
-        e.id, e.label, e.sport, d.atTime(e.startMinute / 60, e.startMinute % 60).atZone(zone).toInstant().toEpochMilli(), e.minutes, cancelled,
+        e.id, e.label, e.sport, day(d) + e.startMinute * 60_000L, e.minutes, cancelled,
         movedTo?.let { Occurrence2027(e.id, e.label, e.sport, it, e.minutes) })
 
-    val run = ProposedSession2027(FreeSlot2027(day(date(10, 21)), 17 * 60, 30, at("2026-10-21T17:00")),
+    val run = ProposedSession2027(fixtureSlot(day(date(10, 21)), 17 * 60, 30),
         SessionProposal2027("Footing facile", 45, "Course", "run", "plan-footing"),
         "Séance complémentaire pour l'objectif 10 km en 50 min, placée le 2026-10-21 à 17:00 : créneau libre en dehors de vos engagements.")
 
@@ -53,4 +60,27 @@ object PlanningFixture {
         horizonDays = 14,
     )
 
+    /*
+     * §A.7 — les objectifs que `Coach.focusedGoals` rendrait : deux dans le programme « Prépa printemps » (ordre choisi :
+     * 10 km puis tractions), un hors programme que le moteur n'a pas pu servir (UNSERVED). Une seconde séance proposée
+     * lundi 26 sert les tractions.
+     */
+    val program = PlanningProgram2027("p-printemps", "Prépa printemps", goalOrder = listOf("g-10k", "g-pull"))
+    val goals = listOf(
+        PlanningGoal2027("g-endurance", "Endurance générale"),
+        PlanningGoal2027("g-pull", "Tractions : 10 répétitions", "p-printemps"),
+        PlanningGoal2027("g-10k", "10 km en 50 min", "p-printemps"),
+    )
+    val strength = ProposedSession2027(fixtureSlot(day(date(10, 26)), 17 * 60, 60),
+        SessionProposal2027("Force haut du corps", 45, "Musculation", "strength", "plan-force", goalsServed = listOf("g-pull")),
+        "Séance complémentaire pour l'objectif Tractions : 10 répétitions, placée le 2026-10-26 à 17:00 : créneau libre en dehors de vos engagements.")
+    val withGoals = input.copy(
+        proposals = listOf(run.copy(proposal = run.proposal.copy(goalsServed = listOf("g-10k"))), strength),
+        goals = goals,
+        programs = listOf(program),
+        goalSelection = GoalSelection2027.ALL_ACTIVE,
+    )
+
+    private var n = 0
+    val ids: () -> String = { "id-${++n}" }
 }

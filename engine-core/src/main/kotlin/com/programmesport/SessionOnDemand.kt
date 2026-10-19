@@ -518,9 +518,12 @@ object SessionOnDemand {
         }
 
         if (Coach.estimateMinutes(composed) > budget) {
-            val feasible = firstFeasibleBudget(pack, recoveryFiltered)
-            blockers.add(reason(Code.BUDGET_TOO_SHORT, "Budget de $budget minutes insuffisant : la séance complète la plus réduite possible (échauffement, travail, retour au calme) demande $feasible minutes dans ce contexte. Une séance tronquée ne serait pas honnête ; demandez au moins $feasible minutes ou une autre discipline.",
-                Facts(sport = request.kind.sport, budgetMinutes = budget, requiredMinutes = feasible), Alternative(Action.REQUEST_AT_LEAST_MINUTES, minutes = feasible)))
+            val feasible = if (request.kind == SessionKind.MOBILITY) Coach.estimateMinutes(composed).takeIf { it in MIN_MINUTES..MAX_MINUTES }
+                else firstFeasibleBudget(pack, recoveryFiltered)
+            val durationMessage = if (feasible == null) "Budget de $budget minutes insuffisant : aucune durée admissible n'est déterminable dans la plage de $MIN_MINUTES à $MAX_MINUTES minutes. Choisissez une autre discipline."
+                else "Budget de $budget minutes insuffisant : la séance complète la plus réduite possible (échauffement, travail, retour au calme) demande $feasible minutes dans ce contexte. Une séance tronquée ne serait pas honnête ; demandez au moins $feasible minutes ou une autre discipline."
+            blockers.add(reason(Code.BUDGET_TOO_SHORT, durationMessage,
+                Facts(sport = request.kind.sport, budgetMinutes = budget, requiredMinutes = feasible), feasible?.let { Alternative(Action.REQUEST_AT_LEAST_MINUTES, minutes = it) }))
             return refused(blockers.distinct(), notices.reasons.toList())
         }
 
@@ -1312,14 +1315,11 @@ object SessionOnDemand {
         )
 
     /** Premier budget réellement faisable : le minimum annoncé au refus doit réussir. */
-    private fun firstFeasibleBudget(pack: Pack, skeleton: Plan): Int {
-        val base = minimalMinutes(pack, skeleton)
-        var budget = base
-        repeat(20) {
+    private fun firstFeasibleBudget(pack: Pack, skeleton: Plan): Int? {
+        for (budget in minimalMinutes(pack, skeleton).coerceAtLeast(MIN_MINUTES)..MAX_MINUTES) {
             if (Coach.estimateMinutes(reduceToFit(skeleton, budget)) <= budget) return budget
-            budget++
         }
-        return budget
+        return null
     }
 
     // — charges —

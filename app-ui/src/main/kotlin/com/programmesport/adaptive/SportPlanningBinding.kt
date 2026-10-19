@@ -62,7 +62,7 @@ internal object SportPlanningBinding {
                 val proposal = requireNotNull(p.proposal.plan)
                 ProposedSession2027(FreeSlot2027(p.slot.dayAt, p.slot.startMinute, p.slot.minutes, p.slot.startAt),
                     SessionProposal2027(proposal.plan.name, proposal.estimatedMinutes, p.proposal.request.kind.label,
-                        p.proposal.request.kind.sport, proposal.plan.id), p.reason, declaredDayBudgetMinutes = p.declaredDayBudgetMinutes, placedForGoalId = p.placedForGoalId)
+                        p.proposal.request.kind.sport, proposal.plan.id, goalsServed = proposal.goalsServed.map { it.id }), p.reason, declaredDayBudgetMinutes = p.declaredDayBudgetMinutes, placedForGoalId = p.placedForGoalId)
             }, planning.discarded,
             snapshot.input.activities.filter { ActivityFacts.isCompleted(it) }.map {
                 DoneActivity2027(it.id, it.sport, sports[it.sport] ?: it.sport,
@@ -70,6 +70,12 @@ internal object SportPlanningBinding {
             }, now, zoneId, planning.horizonDays,
             weeklyBudget = WeeklyBudget2027(input.settings.weeklyMinutes.orEmpty()),
             examinedGoalIds = planning.examinedGoalIds, goalNames = input.goals.associate { it.id to it.name },
+            goals = planning.examinedGoalIds.mapNotNull { id -> input.goals.firstOrNull { it.id == id }?.let { PlanningGoal2027(it.id, it.name, it.programId) } },
+            programs = snapshot.entries.filter { it.kind == "goal_program" && !it.deleted }.map { Codec.json.decodeFromString<GoalProgram>(it.payload) }
+                .map { PlanningProgram2027(it.id, it.title, PlanningProgram2027.Status.valueOf(it.status.name), it.goalOrder) },
+            goalSelection = if (input.settings.coachGoalIds == null) GoalSelection2027.ALL_ACTIVE else GoalSelection2027.CHOSEN,
+            refusals = planning.refusals.map { r -> PlanningRefusal2027(r.goalId, PlanningRefusal2027.Code.valueOf(r.code.name), r.terminal,
+                PlanningRefusal2027.Facts(slotDay = r.facts.slotDay, slotMinutes = r.facts.slotMinutes, minimumMinutes = r.facts.minimumMinutes, observedGapMinutes = r.facts.observedGapMinutes, pastSlotStarts = r.facts.pastSlotStarts, occupiedSlotStarts = r.facts.occupiedSlotStarts, freeSlots = r.facts.freeSlots, holdingDays = r.facts.holdingDays, holdingGoalIds = r.facts.holdingGoalIds, declaredBudgetMinutes = r.facts.declaredBudgetMinutes, sessionOnDemandBlockers = r.facts.sessionOnDemandBlockers, composedMinutes = r.facts.composedMinutes, laterCandidatesNotExamined = r.facts.laterCandidatesNotExamined, daysWithoutUsableWindow = r.facts.daysWithoutUsableWindow, engagementLabels = r.facts.engagementLabels, localDate = r.facts.localDate, skippedCivilHours = r.facts.skippedCivilHours, provenSubject = r.facts.provenSubject?.let { PlanningRefusal2027.Subject.valueOf(it.name) })) },
             contradictions = planning.contradictions.map { c ->
                 ContradictoryOccurrence2027(c.engagementId, c.label, c.zoneId, c.localDate, c.localStartMinute, c.minutes,
                     c.candidates.map { candidate -> ContradictoryOccurrence2027.Candidate(

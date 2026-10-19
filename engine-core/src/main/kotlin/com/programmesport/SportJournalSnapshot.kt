@@ -4,7 +4,7 @@ package com.programmesport
 class SportJournalSnapshot private constructor(val entries: List<Entry>, val input: Input,
     val tests: List<TestResult>, val engagements: List<SportEngagement>, val batteries: List<AssessmentBattery>,
     val links: List<BatteryResultLink>, val missingResultLinks: List<BatteryResultLink>,
-    val benchmarks: List<BenchmarkRun>) {
+    val benchmarks: List<BenchmarkRun>, val batteryResumedAt: Map<String, Long>) {
     val revision: List<String> = entries.map { it.id }.sorted()
 
     fun resultsFor(batteryId: String): List<BatteryResult> {
@@ -23,7 +23,7 @@ class SportJournalSnapshot private constructor(val entries: List<Entry>, val inp
 
     companion object {
         /** Les têtes ne portent pas leurs anciennes révisions ; la validation de l'historique appartient au dépôt. */
-        fun fromCurrent(pack: Pack, heads: List<Entry>): SportJournalSnapshot {
+        fun fromCurrent(pack: Pack, heads: List<Entry>, batteryHistory: List<Entry> = emptyList()): SportJournalSnapshot {
             require(heads.map { it.kind to it.entity }.distinct().size == heads.size)
             require(Journal.validate(heads.map { it.copy(supersedes = null) }).isEmpty())
             require(SportJournalValidation.referenceIssues(heads).isEmpty())
@@ -49,11 +49,21 @@ class SportJournalSnapshot private constructor(val entries: List<Entry>, val inp
                     links.none { link -> link.batteryId == battery.id && link.itemId == item.id && tests.any { it.id == link.testId } }
                 }) battery.copy(status = AssessmentBattery.Status.PARTIAL) else battery
             }
+            val history = batteryHistory.associateBy { it.id }
             return SportJournalSnapshot(heads.toList(), input, tests,
                 values("sport_engagement") { Codec.json.decodeFromString<SportEngagement>(it) },
                 batteries, links,
                 links.filter { link -> tests.none { it.id == link.testId } },
-                benchmarks)
+                benchmarks, batteries.mapNotNull { b ->
+                    var entry = heads.singleOrNull { it.kind == "assessment_battery" && it.entity == b.id }
+                    val seen = mutableSetOf<String>()
+                    var resumed: Long? = null
+                    while (entry != null && seen.add(entry.id)) {
+                        if (!entry.deleted && entry.source == "manual" && entry.sourceId == "battery-resume:${b.id}") { resumed = entry.recorded; break }
+                        entry = entry.supersedes?.let(history::get)
+                    }
+                    resumed?.let { b.id to it }
+                }.toMap())
         }
     }
 }

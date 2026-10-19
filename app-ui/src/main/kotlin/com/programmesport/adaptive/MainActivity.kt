@@ -332,6 +332,10 @@ fun SportApp(
     var originTab by rememberSaveable { mutableIntStateOf(0) }
     var routeOpen by rememberSaveable { mutableStateOf(false) }
     var routeOutingVisible by remember { mutableStateOf(false) }
+    val outingRuntime = (androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording
+    val outingFacts = recordingInput(outingRuntime)
+    val outingBadge = com.programmesport.experience.outdoor.OutingRecording.badge(outingFacts, System.currentTimeMillis(), ZoneId.systemDefault())
+
     var routePlanJson by rememberSaveable { mutableStateOf<String?>(null) }
     var routeOriginTab by rememberSaveable { mutableIntStateOf(0) }
     var routeOpenSavedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -685,6 +689,11 @@ fun SportApp(
                     resumeLive()
                 })
             }
+            outingBadge?.let { badge -> LiveOutingBar(badge, open = {
+                openedOutingId = outingRuntime.state.value.metadata?.id
+                if (!routeOpen) routeOriginTab = tab
+                routeOpen = true; tab = 3; modal = null; detailId = null
+            }) }
             val primary = when {
                 liveVisible -> 5
                 assistantOpen -> 7

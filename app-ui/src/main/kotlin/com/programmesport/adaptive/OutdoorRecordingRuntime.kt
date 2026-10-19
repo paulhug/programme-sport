@@ -24,6 +24,7 @@ data class OutdoorRecordedView(
     val rejected: Int = 0,
     val incomplete: Boolean = false,
     val message: String? = null,
+    val lastMeasureAt: Long? = null,
 )
 
 /** Application-owned runtime; the foreground service owns acquisition, the UI only issues explicit actions. */
@@ -239,6 +240,6 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
             }
         }
         val traceIncomplete=incomplete || good==0 || missingTail || saved.samples.any {it.use==SampleUse.GAP}
-        return OutdoorRecordedView(metadata,phase,report,good,saved.samples.size-good,traceIncomplete)
+        return OutdoorRecordedView(metadata,phase,report,good,saved.samples.size-good,traceIncomplete, lastMeasureAt = saved.samples.lastOrNull { it.use in setOf(SampleUse.ACCEPTED, SampleUse.STILL) }?.timeMs)
     }
 }

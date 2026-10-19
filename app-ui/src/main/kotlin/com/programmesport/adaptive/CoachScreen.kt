@@ -24,15 +24,16 @@ val priorityChoices = linkedMapOf("1.5" to "HAUTE", "1.0" to "MOYENNE", "0.5" to
 fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan) -> Unit,
                 activity: () -> Unit, pain: () -> Unit, equipment: () -> Unit, calibration: () -> Unit,
                 initialRoadmapId: String? = null) {
+    var activeGoalRoadmapId by rememberSaveable { mutableStateOf(initialRoadmapId) }
+    var section by rememberSaveable { mutableStateOf("trajectory") }
     var planningOpen by rememberSaveable { mutableStateOf(false) }
     if (planningOpen) {
         BackHandler { planningOpen = false }
-        SportPlanningScreen(vm, { planningOpen = false }, preview)
+        SportPlanningScreen(vm, { planningOpen = false }, preview, openGoal = { activeGoalRoadmapId = it; planningOpen = false }, chooseGoals = { section = "goals"; planningOpen = false })
         return
     }
     var revealDetails by rememberSaveable { mutableStateOf(false) }
     val detailed = state.settings.interfaceLevel != "simple" || revealDetails
-    var section by rememberSaveable { mutableStateOf("trajectory") }
     var withoutEquipment by rememberSaveable { mutableStateOf(false) }
     var creating by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
@@ -48,7 +49,6 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
     var selectedAnalysis by rememberSaveable { mutableStateOf<String?>(null) }
     var managing by rememberSaveable { mutableStateOf<String?>(null) }
     var runGoals by rememberSaveable { mutableStateOf(false) }
-    var activeGoalRoadmapId by rememberSaveable { mutableStateOf(initialRoadmapId) }
     LaunchedEffect(initialRoadmapId) {
         if (initialRoadmapId != null) activeGoalRoadmapId = initialRoadmapId
     }

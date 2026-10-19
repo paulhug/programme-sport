@@ -111,4 +111,45 @@ class BatteryRealHostJourneyTest {
         compose.onNodeWithTag("battery-review-value-one", useUnmergedTree = true).performScrollTo().assertTextEquals("5 répétitions")
         assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
     }
+    @Test fun currentBatteryAppearsOnceTodayAndAnInterruptionRemovesTheLine() {
+        val vm = model()
+        val now = System.currentTimeMillis()
+        compose.repositoryFixture {
+            vm.repo.saveAssessmentBattery(vm.pack, AssessmentBattery("today-b", "SYNTHETIC aujourd'hui", listOf(
+                BatteryItem("one", "pullup_max", 1), BatteryItem("two", "plank_120", 2)), createdAt = now))
+            vm.repo.recordBatteryResult(vm.pack, "today-b", "one", TestResult("today-score", "pullup_max", 5.0, now, true, true))
+        }
+        compose.onNodeWithTag("nav-today").performClick()
+        await("today-battery-line")
+        assertEquals(1, compose.onAllNodesWithTag("today-battery-line").fetchSemanticsNodes().size)
+        compose.onNodeWithTag("today-battery-line").performScrollTo().assertTextContains("Batterie en cours : épreuve 2 sur 2", substring = true)
+        compose.repositoryFixture { vm.repo.setAssessmentBatteryStatus("today-b", AssessmentBattery.Status.PARTIAL) }
+        compose.awaitOrDump("ligne retirée après interruption") { compose.onAllNodesWithTag("today-battery-line").fetchSemanticsNodes().isEmpty() }
+        assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
+    }
+    @Test fun realBatteryContextAndHistoricalResumeSurviveActivityRecreation() {
+        val vm = model()
+        val now = System.currentTimeMillis()
+        compose.repositoryFixture {
+            vm.repo.saveAssessmentBattery(vm.pack, AssessmentBattery("resume-b", "SYNTHETIC reprise", listOf(
+                BatteryItem("one", "pullup_max", 1), BatteryItem("two", "plank_120", 2)), createdAt = now))
+            vm.repo.recordBatteryResult(vm.pack, "resume-b", "one", TestResult("resume-score", "pullup_max", 5.0, now, true, true))
+            vm.repo.setAssessmentBatteryStatus("resume-b", AssessmentBattery.Status.PARTIAL)
+            vm.repo.setAssessmentBatteryStatus("resume-b", AssessmentBattery.Status.IN_PROGRESS)
+        }
+        val before = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }
+        val resumed = requireNotNull(before.batteryResumedAt["resume-b"])
+        compose.openProductDestination("programs"); await("battery-card-resume-b")
+        compose.onNodeWithTag("battery-card-resume-b").performScrollTo().performClick(); await("battery-notice")
+        compose.activityRule.scenario.recreate()
+        await("battery-title")
+        compose.onNodeWithTag("battery-title", useUnmergedTree = true).assertTextEquals("SYNTHETIC reprise")
+        compose.onNodeWithTag("battery-notice", useUnmergedTree = true).assertTextContains("Reprise le", substring = true)
+        val current = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val after = compose.repositoryFixture { current.repo.sportSnapshot(current.pack) }
+        assertEquals(resumed, after.batteryResumedAt["resume-b"])
+        assertEquals(before.tests, after.tests); assertEquals(before.links, after.links)
+        assertTrue(after.input.activities.isEmpty())
+    }
+
 }

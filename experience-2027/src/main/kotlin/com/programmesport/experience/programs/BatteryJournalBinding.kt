@@ -19,7 +19,7 @@ object BatteryJournalBinding {
     private fun target(t: BatteryTarget) = BatteryTarget2027(t.protocolId, t.value, t.lowerIsBetter)
     private fun target(t: BatteryTarget2027) = BatteryTarget(t.protocolId, t.value, t.lowerIsBetter)
 
-    fun read(pack: Pack, snapshot: SportJournalSnapshot, id: String, now: Long, resumedAt: Long? = null): BatteryInput2027? {
+    fun read(pack: Pack, snapshot: SportJournalSnapshot, id: String, now: Long, resumedAt: Long? = snapshot.batteryResumedAt[id]): BatteryInput2027? {
         val zone = runCatching { ZoneId.of(snapshot.input.settings.timeZoneId ?: ZoneId.systemDefault().id) }.getOrDefault(ZoneId.systemDefault())
         val report = AssessmentBatteryEngine.explain(pack, snapshot, id, now, zone.id) ?: return null
         val results = snapshot.resultsFor(id).associateBy { it.itemId }

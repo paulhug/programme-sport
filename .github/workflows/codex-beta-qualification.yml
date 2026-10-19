@@ -15,7 +15,7 @@ concurrency:
 jobs:
   qualification:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -50,23 +50,38 @@ jobs:
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
       - name: Compiler l’assemblage et tous les tests hôtes
+        id: compile
         timeout-minutes: 21
         run: |
           set -euo pipefail
           python3 tools/beta-convergence/compile-qualification.py 2>&1 | tee build/reports/codex-beta/compilation.log
+      - name: Prouver le défaut mobilité sur le moteur historique
+        run: python3 tools/beta-convergence/verify-mobility-regression.py
       - name: Réception ciblée des moteurs et de l’Experience
         run: |
           set -euo pipefail
-          ./gradlew :engine-core:test --tests com.programmesport.CoachPlannerCoherenceTest --tests com.programmesport.SportConsolidationTest --tests com.programmesport.SportPlannerGoalAttributionTest --tests com.programmesport.AssessmentBatteryTypedCausesTest --tests com.programmesport.AssessmentBatteryTest --tests com.programmesport.MountainRouteLimitTest --tests com.programmesport.RouteVariantSearchTest --tests com.programmesport.OutingNotificationTest --tests com.programmesport.RecordedTraceExportTest --tests com.programmesport.RunTrainingZonesLabelTest :connectors:testDebugUnitTest --tests com.programmesport.RouteVariantTransportTest :experience-2027:test --tests com.programmesport.experience.training.OnDemandTypedAdapterTest --tests com.programmesport.experience.training.SessionSwitchJourneyTest --tests com.programmesport.experience.programs.BatteryJournalBindingTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/moteurs.log
+          ./gradlew :engine-core:test --tests com.programmesport.CoachPlannerCoherenceTest --tests com.programmesport.SportConsolidationTest --tests com.programmesport.SportPlannerGoalAttributionTest --tests com.programmesport.AssessmentBatteryTypedCausesTest --tests com.programmesport.AssessmentBatteryTest --tests com.programmesport.MountainRouteLimitTest --tests com.programmesport.RouteVariantSearchTest --tests com.programmesport.OutingNotificationTest --tests com.programmesport.RecordedTraceExportTest --tests com.programmesport.RunTrainingZonesLabelTest --tests com.programmesport.MobilityAdmissibleBudgetTest :connectors:testDebugUnitTest --tests com.programmesport.RouteVariantTransportTest :experience-2027:test --tests com.programmesport.experience.training.OnDemandTypedAdapterTest --tests com.programmesport.experience.training.SessionSwitchJourneyTest --tests com.programmesport.experience.programs.BatteryJournalBindingTest --tests com.programmesport.experience.planning.PlanningRefusalsTest --tests com.programmesport.experience.outdoor.OutingNoticeCoherenceTest --tests com.programmesport.experience.training.SessionSwitchRepeatedDurationTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/moteurs.log
       - name: Parcours Android réels sous Robolectric
         if: ${{ !cancelled() && success() }}
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.SessionSwitchTypedHostTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.SessionChangeGuardTest --tests com.programmesport.adaptive.OnDemandJournalStartTest --tests com.programmesport.adaptive.PlanningUndoReceiptJourneyTest --tests com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest --tests com.programmesport.adaptive.OutdoorNotificationServiceTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.LongGpxSafJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthPortableRecoveryTest --tests com.programmesport.adaptive.BatteryCanonicalJourneyTest --tests com.programmesport.adaptive.BatteryRealHostJourneyTest --tests com.programmesport.adaptive.SportConvergenceJourneyTest --tests com.programmesport.adaptive.FirstPullupProgramJourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
+          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.SessionSwitchTypedHostTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.SessionChangeGuardTest --tests com.programmesport.adaptive.OnDemandJournalStartTest --tests com.programmesport.adaptive.PlanningUndoReceiptJourneyTest --tests com.programmesport.adaptive.PlanningCivilCorrectionJourneyTest --tests com.programmesport.adaptive.OutdoorNotificationServiceTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.LongGpxSafJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthPortableRecoveryTest --tests com.programmesport.adaptive.BatteryCanonicalJourneyTest --tests com.programmesport.adaptive.BatteryRealHostJourneyTest --tests com.programmesport.adaptive.SportConvergenceJourneyTest --tests com.programmesport.adaptive.FirstPullupProgramJourneyTest --tests com.programmesport.adaptive.SessionSwitchHostFindingsTest --tests com.programmesport.adaptive.PlanningGoalsTyped2027JourneyTest --tests com.programmesport.adaptive.HealthCatchUp2027JourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
       - name: Régressions transversales après les parcours ciblés
         run: |
           set -euo pipefail
           ./gradlew :domain-model:test :content:test :engine-core:test :experience-2027:test :data-local:testDebugUnitTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/regressions.log
+      - name: Suite app-ui complète sur le même SHA
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        timeout-minutes: 40
+        run: |
+          set -euo pipefail
+          ./gradlew :app-ui:testDebugUnitTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/app-ui-complet.log
+      - name: Compiler les sources instrumentées publiques sans APK
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          ./gradlew :app-ui:compileDebugAndroidTestKotlin :data-local:compileDebugAndroidTestKotlin --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/instrumentation-compilation.log
       - name: Rendre les résultats visibles sans artefact privé
         if: always()
         run: |
@@ -94,6 +109,7 @@ jobs:
           path: |
             build/reports/codex-beta/*.txt
             build/reports/codex-beta/*.log
+            build/reports/codex-beta/*.xml
             app-ui/build/test-results/**/TEST-*.xml
             data-local/build/test-results/**/TEST-*.xml
             connectors/build/test-results/**/TEST-*.xml

@@ -188,7 +188,7 @@ internal fun PlanningRow2027(
         if (!compact && row is PlannedRow) row.detailFr?.let {
             Text(it, Modifier.testTag("planning-detail-${row.key}"), style = MaterialTheme.typography.bodySmall)
         }
-        if (!compact && row is ProposedRow) row.goalFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        if (!compact && row is ProposedRow) (row.servesFr ?: row.goalFr)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (!compact && row is ProposedRow) row.budgetFr?.let {
             Text(it, Modifier.testTag("planning-budget-${row.key}"), style = MaterialTheme.typography.bodySmall)
         }
@@ -228,6 +228,98 @@ private fun UnplacedLine2027(u: UnplacedLine, open: Boolean, toggle: () -> Unit)
         if (open) u.reasonsFr.forEachIndexed { i, r ->
             Text(r, Modifier.padding(horizontal = 16.dp).testTag("planning-unplaced-reason-$i"), style = MaterialTheme.typography.bodyMedium)
         }
+        // Les phrases du Coach, telles quelles, sous les causes typées (PR #127) : un détail, jamais la cause.
+        if (open && u.detailFr.isNotEmpty()) {
+            Text(u.detailTitleFr, Modifier.padding(horizontal = 16.dp).padding(top = 4.dp), style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            u.detailFr.forEachIndexed { i, r ->
+                Text(r, Modifier.padding(horizontal = 16.dp).testTag("planning-unplaced-detail-$i"), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+/**
+ * « Pour vos objectifs » (§A.7) : les objectifs que le Coach sert, groupés par programme dans l'ordre du programme, et
+ * pour chacun ce que l'agenda en fait (« 1 séance proposée utile », « Aucune séance proposée utile sur 14 jours »).
+ * Une ligne touchée ouvre la feuille de l'objectif ; « Choisir les objectifs du Coach » mène au choix existant.
+ */
+@Composable
+internal fun GoalsBand2027(band: GoalsBand, onGoal: (GoalLine) -> Unit, onChoose: () -> Unit, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth().testTag("planning-goals"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(band.titleFr, Modifier.fillMaxWidth().semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            band.subtitleFr?.let { Text(it, Modifier.testTag("planning-goals-subtitle"), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
+        }
+        band.emptyFr?.let { Text(it, Modifier.testTag("planning-goals-empty"), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
+        band.groups.forEachIndexed { i, g ->
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                g.titleFr?.let { Text(it, Modifier.testTag("planning-goals-group-$i"), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant) }
+                g.goals.forEach { line ->
+                    Surface(onClick = { onGoal(line) }, shape = RoundedCornerShape(14.dp), color = c.surfaceVariant.copy(alpha = .45f),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-${line.goalId}")) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(line.titleFr, style = MaterialTheme.typography.titleSmall)
+                                line.detailFr?.let {
+                                    Text(it, Modifier.testTag("planning-goal-detail-${line.goalId}"), style = MaterialTheme.typography.bodySmall,
+                                        color = if (line.served == 0) c.onSurfaceVariant else c.primary)
+                                }
+                            }
+                            Icon(SportIcons.ChevronForward, null, Modifier.size(18.dp), c.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+        TextButton(onChoose, Modifier.heightIn(min = 48.dp).testTag("planning-goals-choose"), contentPadding = PaddingValues(horizontal = 0.dp)) {
+            Text(band.chooseFr, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+/**
+ * La feuille d'un objectif (§A.7) : son programme, ses séances proposées utiles (touchées : leur feuille), ou la phrase
+ * qui dit qu'il n'en a pas et le chemin vers les raisons du moteur ; « Voir l'objectif », « Choisir les objectifs du
+ * Coach ». Aucune priorité n'est dite : le planificateur n'en applique pas.
+ */
+@Composable
+internal fun GoalSheet2027(
+    sheet: GoalSheet,
+    onProposal: (ProposedRow) -> Unit,
+    onSeeUnplaced: () -> Unit,
+    onOpenGoal: () -> Unit,
+    onChoose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = MaterialTheme.colorScheme
+    Column(modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).testTag("planning-goal-sheet"),
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Overline(sheet.overlineFr)
+            FitText(sheet.titleFr, MaterialTheme.typography.headlineSmall, Modifier.semantics { heading() }, fontWeight = FontWeight.SemiBold)
+            sheet.programFr?.let { Text(it, Modifier.testTag("planning-goal-sheet-program"), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant) }
+        }
+        sheet.proposals.forEachIndexed { i, s ->
+            Column(Modifier.testTag("planning-goal-session-$i"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(s.dayFr, style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
+                PlanningRow2027(s.row, onClick = { onProposal(s.row) }, compact = true)
+            }
+        }
+        sheet.noneFr?.let { Text(it, Modifier.testTag("planning-goal-sheet-none"), style = MaterialTheme.typography.bodyMedium) }
+        sheet.whyFr?.let { Text(it, Modifier.testTag("planning-goal-sheet-why"), style = MaterialTheme.typography.bodyMedium) }
+        sheet.skippedFr.forEachIndexed { i, t ->
+            Text(t, Modifier.testTag("planning-goal-sheet-skipped-$i"), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        }
+        sheet.seeUnplacedFr?.let {
+            OutlinedButton(onSeeUnplaced, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-unplaced")) { Text(it) }
+        }
+        OutlinedButton(onOpenGoal, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-open")) { Text(sheet.openGoalFr) }
+        TextButton(onChoose, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-goal-sheet-choose")) { Text(sheet.chooseFr) }
+        Text(sheet.noteFr, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
     }
 }
 

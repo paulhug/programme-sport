@@ -76,6 +76,8 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
     var pendingIssue by remember { mutableStateOf<String?>(null) }
     var autoEnabled by remember { mutableStateOf(false) }
     var autoAnchor by remember { mutableStateOf<String?>(null) }
+    var catchUpHistoryPermission by remember { mutableStateOf<com.programmesport.experience.health.HistoryPermission2027?>(null) }
+    var catchUpPlan by remember { mutableStateOf<com.programmesport.experience.health.BackfillPlan?>(null) }
     var backfillPhrase by remember { mutableStateOf<String?>(null) }
     var backfillFailures by remember { mutableStateOf<List<com.programmesport.experience.health.BackfillFailure>>(emptyList()) }
     var backfillFrom by remember { mutableStateOf<String?>(null) }
@@ -130,12 +132,15 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             return null
         }
         val (authorized, floor)=access
+        catchUpHistoryPermission = if (floor == null) null else if (client.value.features.getFeatureStatus(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY) == HealthConnectFeatures.FEATURE_STATUS_AVAILABLE)
+            com.programmesport.experience.health.HistoryPermission2027.AVAILABLE else com.programmesport.experience.health.HistoryPermission2027.UNSUPPORTED
         val slice=d.prepareBackfill(
             com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,
             LocalDate.parse(saved.from),zone,anchor,archiveLast,authorized,floor,launch,
             "${saved.zone}|${saved.types.sorted().joinToString(",")}", phase = phase,
         )
         backfillFailures=slice.plan.cursor.failures.filter { (it.attempts >= 2 || it.code == "PROVIDER_LIMIT") && it.untilExclusive <= LocalDate.now(zone).minusDays(2) }
+        catchUpPlan=slice.plan.copy(unreadableBefore = floor?.takeIf { !authorized })
         backfillPhrase=slice.plan.phraseFr
         backfillFrom=slice.from?.toString()
         return slice
@@ -288,7 +293,28 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
             onSources?.let { Secondary("Gérer les sources et imports",it) }
             onAssistant?.let { Secondary("Interroger mes données dans l’Assistant",it) }
         }
-        backfillPhrase?.let { Text(it,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-backfill-status")) }
+        if (autoEnabled && !browseOnly) catchUpPlan?.let { plan ->
+                val zone=ZoneId.of(choice().zone)
+                val scene=com.programmesport.experience.health.HealthSync.catchUp(com.programmesport.experience.health.CatchUpFacts(
+                    com.programmesport.experience.health.BackfillChannel.HEALTH_CONNECT,plan,LocalDate.now(zone),zone,
+                    failures=backfillFailures.maxOfOrNull { it.attempts } ?: 0,
+                    pendingPartial=run?.partial == true, historyPermission=catchUpHistoryPermission))
+                HealthCatchUp2027(scene, onAction={ wanted -> if (!busy && pendingState?.item == null && pendingIssue == null) action {
+                    when(wanted) {
+                        com.programmesport.experience.health.CatchUpAction.READ_ALL_REMAINING -> {
+                            val begin=plan.remainingFrom ?: return@action
+                            val end=plan.remainingUntilInclusive ?: return@action
+                            val started=importer().begin(choice().copy(from=begin.toString(),until=end.plusDays(1).toString(),automatic=false));run=started;collect(started.id)
+                        }
+                        com.programmesport.experience.health.CatchUpAction.ALLOW_HISTORY -> { permissions.launch(setOf(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)) }
+                        com.programmesport.experience.health.CatchUpAction.STOP_HERE -> { val store=requireNotNull(data);val raw=withContext(Dispatchers.IO) { store.setting("hc_auto_choice") } ?: return@action
+                        val saved=Json.decodeFromString(HealthConnectImportChoice.serializer(), raw)
+                        val edge=plan.cursor.confirmedFrom ?: return@action
+                        withContext(Dispatchers.IO) { store.setting("hc_auto_choice",saved.copy(from=edge.toString()).json().toString()) };refresh() }
+                        else -> launchAutomatic(true, historyOnly = wanted != com.programmesport.experience.health.CatchUpAction.READ_RECENT)
+                    }
+                } })
+            } else backfillPhrase?.let { Text(it,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-backfill-status")) }
         backfillFailures.lastOrNull()?.let { failed ->
             TextButton(enabled=!busy,onClick={ action {
                 val store=requireNotNull(data)

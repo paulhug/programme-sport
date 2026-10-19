@@ -40,6 +40,8 @@ internal fun SessionSwitchSheetContent(
     var detail by remember { mutableStateOf(false) }
     var starting by remember { mutableStateOf(false) }
     var startedId by remember { mutableStateOf<String?>(null) }
+    // Un départ refusé ne remplace pas la proposition : elle reste lisible, non lançable, avec le refus dessous.
+    var startError by remember { mutableStateOf<String?>(null) }
     val controller = remember { SessionChangeController() }
     var capturedFacts by remember { mutableStateOf<OnDemandLocalFacts?>(null) }
     var typed by remember { mutableStateOf<OnDemandTypedAdapter.OnDemandBridge?>(null) }
@@ -54,12 +56,23 @@ internal fun SessionSwitchSheetContent(
         val initial = initialState ?: return@LaunchedEffect
         val kind = initial.kind ?: return@LaunchedEffect
         val type = SessionSwitchBinding.flavors.firstOrNull { it.kind == kind && (initial.runKind == null || it.run == initial.runKind) && (initial.multisportKind == null || it.multi == initial.multisportKind) && (initial.focus == null || it.focus == initial.focus) }
-        // Une demande de l'Assistant ne fournit jamais une confirmation piscine/vélo.
+        // Une demande de l'Assistant ne fournit jamais une confirmation piscine/vélo. Le matériel déjà dit est repris
+        // (sans matériel, matériel de la séance, « j'ai tout ») ; la salle équipée seule ne dit pas lequel : question posée.
+        val gear = kind in setOf(SessionKind.STRENGTH, SessionKind.CALISTHENICS, SessionKind.HYROX)
+        val equipment = when {
+            !gear -> null
+            initial.fullEquipment == false -> SwitchEquipmentChoice.NONE
+            initial.sessionEquipment.isNotEmpty() -> SwitchEquipmentChoice.ON_SITE
+            initial.fullEquipment == true -> SwitchEquipmentChoice.SAVED
+            else -> null
+        }
         choice = SwitchChoice(sport = if (kind == SessionKind.CALISTHENICS) "strength" else kind.sport,
-            practice = kind.name.takeIf { kind in setOf(SessionKind.STRENGTH, SessionKind.CALISTHENICS) }, type = type?.id, minutes = initial.minutes)
+            practice = kind.name.takeIf { kind in setOf(SessionKind.STRENGTH, SessionKind.CALISTHENICS) }, type = type?.id, minutes = initial.minutes,
+            equipment = equipment, onSite = if (equipment == SwitchEquipmentChoice.ON_SITE) initial.sessionEquipment else emptySet(),
+            onSiteDone = equipment == SwitchEquipmentChoice.ON_SITE)
     }
     LaunchedEffect(choice, context, facts, sports) {
-        controller.invalidate(); typed = null; capturedFacts = null; detail = false
+        controller.invalidate(); typed = null; capturedFacts = null; detail = false; startError = null
         val d = demand ?: return@LaunchedEffect
         val available = sports ?: return@LaunchedEffect
         if (SessionSwitch.step(available, choice) != SwitchStep.PROPOSAL) return@LaunchedEffect
@@ -80,7 +93,7 @@ internal fun SessionSwitchSheetContent(
     val view = controller.displayed?.takeIf { demand != null && it.matchesDemand(demand) && it.confirmationProof == proof && capturedFacts == facts }
     val bridge = typed.takeIf { view != null }
     val preview = if (view != null && bridge != null) SessionSwitchBinding.preview(pack, view, bridge, zone, now()) else null
-    val canStart = !starting && startedId == null && demand != null && controller.canStart(demand) && view?.confirmationAllowed() == true && bridge?.confirmation?.missingBeforeStart?.isEmpty() == true
+    val canStart = !starting && startedId == null && startError == null && demand != null && controller.canStart(demand) && view?.confirmationAllowed() == true && bridge?.confirmation?.missingBeforeStart?.isEmpty() == true
     fun start() {
         val d = demand ?: return
         val shown = view ?: return
@@ -88,7 +101,7 @@ internal fun SessionSwitchSheetContent(
         val accepted = SessionChange.accept(shown, now())
         val session = SessionChange.sessionToStart(accepted) ?: return
         starting = true; startedId = session.id
-        onStart(session, accepted) { ok, message -> starting = false; if (ok) onClose() else { startedId = null; controller.reportStartRefusal(message ?: "Départ refusé. Rien n'est écrit.") } }
+        onStart(session, accepted) { ok, message -> starting = false; if (ok) onClose() else { startedId = null; startError = message?.take(220)?.ifBlank { null } ?: "Le départ est refusé. Rien n'est écrit." } }
     }
     fun action(a: RefusalAction2027) {
         when (a.action) {
@@ -102,8 +115,8 @@ internal fun SessionSwitchSheetContent(
         else {
             val proposal = when {
                 controller.error != null -> SwitchProposal.None(controller.error!!)
-                bridge != null && bridge.plan == null -> SwitchProposal.Refused(OnDemandTypedAdapter.sessionSwitchScene(bridge))
-                preview != null -> SessionSwitch.ready(preview, choice.minutes)
+                bridge != null && bridge.plan == null -> SwitchProposal.Refused(SessionSwitch.withoutRepeatedDuration(OnDemandTypedAdapter.sessionSwitchScene(bridge), choice.minutes))
+                preview != null -> SessionSwitch.ready(preview, choice.minutes).copy(startRefusedFr = startError)
                 else -> SwitchProposal.Preparing
             }
             val scene = SessionSwitch.scene(sports, choice, proposal, plannedFr, checked).copy(canStart = canStart)
@@ -118,6 +131,6 @@ internal fun SessionSwitchSheetContent(
         onRestToday?.let { change -> TextButton({ change(!resting); onClose() }) { Text(if (resting) "Revoir les propositions" else "Me reposer aujourd'hui") } }
     }
     if (detail && preview != null) Dialog({ detail = false }, DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) { TrainingPreview2027(preview, !canStart, controller.error, ::start, { detail = false }, openExercise) }
+        Surface(Modifier.fillMaxSize()) { TrainingPreview2027(preview, !canStart, startError ?: controller.error, ::start, { detail = false }, openExercise) }
     }
 }

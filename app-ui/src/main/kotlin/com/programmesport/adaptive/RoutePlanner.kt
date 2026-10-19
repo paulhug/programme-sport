@@ -68,6 +68,9 @@ internal fun RoutePlannerScreen(
     val location = rememberOutdoorLocationSession()
     val recordingRuntime=(androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording
     val recordingState by recordingRuntime.state.collectAsStateWithLifecycle()
+    val recordingExperience = recordingInput(recordingRuntime)
+    val recordingBadge = com.programmesport.experience.outdoor.OutingRecording.badge(recordingExperience, System.currentTimeMillis(), java.time.ZoneId.systemDefault())
+
     val recordingPosition by recordingRuntime.position.collectAsStateWithLifecycle()
     LaunchedEffect(openRecordingId) {
         val id = openRecordingId ?: return@LaunchedEffect
@@ -412,6 +415,7 @@ internal fun RoutePlannerScreen(
                     measuredAnchors = visibleMeasuredReading?.anchors.orEmpty(),
                     frameMeasured = consultedTraceIdLocal != null,
                     optionsExtra = {
+                        recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { showingOuting = true }) }
                         if(recordingState.phase==OutdoorRecordingPhase.RECORDING) Text("Position de l’enregistrement actif · commandes dans Enregistrement de la sortie.")
                         else OutdoorLocationControls(location.state,location.requested,
                             onActivate={privateViewport=true;liveTilesConsent=false;location.activate()},

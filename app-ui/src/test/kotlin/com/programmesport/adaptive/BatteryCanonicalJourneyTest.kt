@@ -119,6 +119,19 @@ class BatteryCanonicalJourneyTest {
         assertTrue(runCatching { repo.undoAssessmentBattery("battery", row.id, null) }.isFailure)
         assertEquals(before.entries, repo.backup().entries)
     }
+    @Test fun voluntaryResumeDateSurvivesCanonicalUpdatesAndRestoreWithoutInventingLegacyDates() = withRepo { repo ->
+        repo.saveAssessmentBattery(pack, battery())
+        assertTrue(repo.sportSnapshot(pack).batteryResumedAt.isEmpty())
+        repo.setAssessmentBatteryStatus("battery", AssessmentBattery.Status.PARTIAL)
+        repo.setAssessmentBatteryStatus("battery", AssessmentBattery.Status.IN_PROGRESS)
+        val resumed = repo.backup().entries.single { it.sourceId == "battery-resume:battery" }.recorded
+        assertEquals(resumed, repo.sportSnapshot(pack).batteryResumedAt["battery"])
+        val saved = repo.backup()
+        repo.reset(); repo.restore(Journal.inspect(Codec.json.encodeToString(saved)))
+        assertEquals(resumed, repo.sportSnapshot(pack).batteryResumedAt["battery"])
+        assertTrue(repo.sportSnapshot(pack).tests.isEmpty())
+        assertTrue(Journal.validate(repo.backup().entries).isEmpty())
+    }
     @Test fun aLegacyAttemptHasNoImplicitBatteryContext() {
         val conditions = Codec.json.decodeFromString<BenchmarkConditions>("""{"description":"SYNTHETIC","warmupDose":3}""")
         assertNull(conditions.battery)
