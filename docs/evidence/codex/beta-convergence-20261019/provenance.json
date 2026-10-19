@@ -1296,7 +1296,7 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt",
           "blob_source": "833bf851447a64b9307b4bcabbe1167a963d428e",
-          "blob_recu": "3d6f19207535dd9f0ebb0f5546c2b185dbf857dc",
+          "blob_recu": "ba561309685c375729e2e8acd7bd6d12b7e1a289",
           "adaptation": " ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42."
         },
         {
@@ -2226,7 +2226,7 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryCatchUpJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "1d93492ac4b7836e4cdb9a018e8c09963528cda7",
+          "blob_recu": "e8d1bab456a990b7120f9494c56c648617306b6e",
           "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41. ; Import explicite StateRestorationTester après erreur de compilation reproduite, preuve 43."
         },
         {
@@ -2286,13 +2286,13 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "3d6f19207535dd9f0ebb0f5546c2b185dbf857dc",
+          "blob_recu": "ba561309685c375729e2e8acd7bd6d12b7e1a289",
           "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOutingHost2027Test.kt",
           "blob_source": null,
-          "blob_recu": "258eabdffd1b02e31743160506393415c735f2b4",
+          "blob_recu": "b0b7d28f6de0a2b26045a6a57d1b317c37e2c5a7",
           "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42."
         },
         {
@@ -2538,7 +2538,7 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFreeRecordedPageJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "230eb99988536d78ed3cce11020d9f477331094d",
+          "blob_recu": "ed4d16227e4a9060cc567ba45fc3d389bc7e55e7",
           "adaptation": "Extrait Claude OutingCommandBar ou adaptation sélective des signatures Work/Claude ; raccord et contre-épreuve Codex, preuve 46."
         },
         {
@@ -2666,6 +2666,36 @@
           "blob_source": null,
           "blob_recu": "8115ade6fe5d92fc89274d1eff01641e2e4e6bf4",
           "adaptation": "Correction Codex ciblée, preuve 50 ; aucun moteur ou stockage parallèle."
+        }
+      ]
+    },
+    {
+      "lot": "51-cibles-semantique-et-commandes-fixes",
+      "sha_source": null,
+      "fichiers": [
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryCatchUpJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "e8d1bab456a990b7120f9494c56c648617306b6e",
+          "adaptation": "Sélecteur précis ou commande fixe visible ; garanties conservées, preuve 51."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFreeRecordedPageJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "ed4d16227e4a9060cc567ba45fc3d389bc7e55e7",
+          "adaptation": "Sélecteur précis ou commande fixe visible ; garanties conservées, preuve 51."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOutingHost2027Test.kt",
+          "blob_source": null,
+          "blob_recu": "b0b7d28f6de0a2b26045a6a57d1b317c37e2c5a7",
+          "adaptation": "Sélecteur précis ou commande fixe visible ; garanties conservées, preuve 51."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "ba561309685c375729e2e8acd7bd6d12b7e1a289",
+          "adaptation": "Sélecteur précis ou commande fixe visible ; garanties conservées, preuve 51."
         }
       ]
     }

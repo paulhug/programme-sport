@@ -1,3 +1,7 @@
+## Checkpoint 51 — ciblé exploité, gate complet conditionnel
+
+SHA 8330345d : compilations strictes vertes, 95 JVM verts, 131/135 app-ui ; quatre gestes/sélecteurs corrigés sans modification des textes ni garanties. Reçu `49-RESULTAT-CIBLE.json`, détail `51-STABILISATION-ET-GATE.md`. Le nouveau commit lance la qualification hôte complète après ciblés verts, et la native consolidée sur le même SHA. Aucun résultat futur présumé ; Samsung/Galaxy ouverts.
+
 ## Checkpoint 50 — consultation sans sélection et correction canonique
 
 Consultation de trace en lecture seule, session ouverte préservée ; correcteur relisant la dernière tête canonique et respectant les tombstones. Trois contre-tests Robolectric écrits, à exécuter au nouveau SHA. Preuve `docs/evidence/codex/beta-convergence-20261019/50-LECTURE-SANS-SELECTION.md`. Stabilisation et qualifications ciblées en cours, aucune nouvelle fonctionnalité indépendante.

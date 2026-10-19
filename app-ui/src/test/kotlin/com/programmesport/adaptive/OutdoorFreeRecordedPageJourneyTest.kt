@@ -36,7 +36,7 @@ class OutdoorFreeRecordedPageJourneyTest {
         val snapshot=compose.repositoryFixture {Snapshot(app.repo.current(),true)}
         compose.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{})}}
         openOutdoorPlannerForTest(compose)
-        compose.onNodeWithTag("recording-start").performScrollTo().performClick()
+        compose.onNodeWithTag("recording-start").assertIsDisplayed().performClick()
         compose.onNodeWithTag("outing-start-kind-walk").performScrollTo().performClick()
         compose.onNodeWithTag("outing-start-record").performScrollTo().performClick()
         val started=serviceIntent();assertEquals(OutdoorRecordingService.START,started.action)

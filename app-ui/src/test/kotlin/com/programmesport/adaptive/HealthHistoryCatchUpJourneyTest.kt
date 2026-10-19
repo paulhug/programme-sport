@@ -70,8 +70,8 @@ class HealthHistoryCatchUpJourneyTest {
             }
             compose.awaitOrDump("plages non relues de la vraie archive",30000) {compose.onAllNodesWithTag("health-history-unread").fetchSemanticsNodes().isNotEmpty()}
             compose.onNodeWithTag("health-history-unread").performScrollTo()
-            compose.onAllNodesWithText("pas encore relu",substring=true).onFirst()
-                .assertTextContains("Health Connect",substring=true).assertTextContains("1 août",substring=true)
+            compose.onNode(hasAnyAncestor(hasTestTag("health-history-unread")) and hasText("1 août",substring=true))
+                .assertTextContains("Health Connect",substring=true).assertTextContains("pas encore relu",substring=true)
             // Une colonne sans mesure doit être sélectionnée pour son action ; le bloc du pied garde aussi l'état.
             compose.onNodeWithTag("health-history-chart").performScrollTo().performTouchInput {click(androidx.compose.ui.geometry.Offset(width * .10f,height / 2f))}
             compose.awaitOrDump("action de rattrapage de la période") {compose.onAllNodesWithTag("health-history-catch-up").fetchSemanticsNodes().isNotEmpty()}
