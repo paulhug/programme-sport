@@ -194,10 +194,26 @@ champs, Codex passe `SessionProof` à côté de la requête. Il ne traduit pas l
    `ConfirmationReading.missingBeforeStart`, pas dans un type d'écran. `report.confirmations` ne contient
    que les cases prouvées. La présélection du vélo (`preselected`) n'est pas une confirmation.
 
+## Allures affichées
+
+`RunTrainingZones.PaceWindow.labelFr` collait « /km » après `RunningGoals.paceLabel`, qui rend déjà « m:ss/km ».
+Le libellé ne porte plus qu'une unité par borne. Les secondes/km, les km/h, les fractions de zone et la politique
+Luc Léger / Cooper ne changent pas. Exemple, palier 6 entièrement réussi (11,0 km/h) :
+
+| | Tempo |
+| --- | --- |
+| Avant | `Tempo / fond actif : 6:39/km à 7:35/km/km · 7.9 à 9.0 km/h` |
+| Après | `Tempo / fond actif : 6:39/km à 7:35/km · 7.9 à 9.0 km/h` |
+
+L'instruction de sortie longue dans `RunSessionsOnDemand` ajoute encore « /km » après `paceLabel`. Ce n'est pas
+`labelFr` ; elle n'est pas réécrite ici. La base historique `golden-android-82461af4` n'est pas modifiée :
+la comparaison retire seulement ce suffixe (correction `i-pace-window-single-unit`).
+
 ## Preuve
 
 ```text
 ./gradlew :experience-2027:test --tests com.programmesport.experience.training.OnDemandTypedAdapterTest
+./gradlew :engine-core:test --tests com.programmesport.RunTrainingZonesLabelTest --tests com.programmesport.CwEngines002GoldenTest
 ```
 
 JVM 17 (toolchain du module). Les rapports viennent des moteurs réels. Neuf tests, zéro échec :
