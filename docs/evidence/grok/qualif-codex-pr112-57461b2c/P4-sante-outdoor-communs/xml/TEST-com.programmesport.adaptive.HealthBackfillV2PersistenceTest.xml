@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:04:52.230Z" hostname="grok-bot-vm-478409253" time="4.663">
+  <properties/>
+  <testcase name="coverageDoesNotGrantConsentAndChangedSelectionIsNotReused" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="2.54"/>
+  <testcase name="v1MigratesWithoutForgettingHistoryOrClaimingTodayBeyondNine" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.032"/>
+  <testcase name="manualYearsSurviveReopenAndDoNotEnableAutomaticConsent" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.028"/>
+  <testcase name="incompleteOrUnconfirmedOrDifferentSelectionNeverConfirmsTheWholePeriod" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.036"/>
+  <testcase name="nineThenSixteenRefreshesButFourteenMinutesIsQuiet" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.034"/>
+  <testcase name="restoringSourcesDoesNotEraseTheLocalCursorOrEnableCollection" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="1.846"/>
+  <testcase name="aFullyReadButUnconfirmedPreviewDoesNotBecomeCoverage" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.024"/>
+  <testcase name="channelsAndReturningSelectionsRetainIndependentHistory" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.036"/>
+  <testcase name="aConfirmedPartialImportStillDoesNotClaimItsWholePeriod" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

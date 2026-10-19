@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CwEngines002TypedTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:03:21.486Z" hostname="grok-bot-vm-478409253" time="1.825">
+  <properties/>
+  <testcase name="every engine step carries a known role and effort" classname="com.programmesport.CwEngines002TypedTest" time="0.372"/>
+  <testcase name="refusals and notices never swap kinds" classname="com.programmesport.CwEngines002TypedTest" time="0.294"/>
+  <testcase name="explained paths render exactly the legacy output on the whole matrix" classname="com.programmesport.CwEngines002TypedTest" time="0.601"/>
+  <testcase name="one typed reason per legacy sentence, same order" classname="com.programmesport.CwEngines002TypedTest" time="0.227"/>
+  <testcase name="write code coverage report" classname="com.programmesport.CwEngines002TypedTest" time="0.331"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

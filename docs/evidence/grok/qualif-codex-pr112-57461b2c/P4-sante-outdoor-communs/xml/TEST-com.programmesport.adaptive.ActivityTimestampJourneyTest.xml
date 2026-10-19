@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActivityTimestampJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:04:36.464Z" hostname="grok-bot-vm-478409253" time="0.759">
+  <properties/>
+  <testcase name="journalShowsUnknownHourOnlyWhenDeclaredUnknownAndKeepsExactMidnight" classname="com.programmesport.adaptive.ActivityTimestampJourneyTest" time="0.229"/>
+  <testcase name="conflictedJournalActivityOpensItsReadOnlyCanonicalSourcesAndKeepsAllFacts" classname="com.programmesport.adaptive.ActivityTimestampJourneyTest" time="0.281"/>
+  <testcase name="dateOnlyContextPreservesItsSourceDayAndAnActualMidnightRemainsKnown" classname="com.programmesport.adaptive.ActivityTimestampJourneyTest" time="0.09"/>
+  <testcase name="activityDetailSeparatesUnknownActivityHourFromKnownSourceTimestamp" classname="com.programmesport.adaptive.ActivityTimestampJourneyTest" time="0.154"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

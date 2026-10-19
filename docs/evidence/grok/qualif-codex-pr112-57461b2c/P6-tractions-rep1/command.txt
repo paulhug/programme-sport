@@ -1,0 +1,1 @@
+gradle --dependency-verification=strict --no-daemon --console=plain :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.FirstPullupProgramJourneyTest

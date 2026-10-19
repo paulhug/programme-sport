@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.TrainingEngineTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:03:28.445Z" hostname="grok-bot-vm-478409253" time="0.079">
+  <properties/>
+  <testcase name="loadStepsFollowTheRealInventoryThenTheUsualGrid" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.001"/>
+  <testcase name="occupiedSkipReturnPauseAndUndoKeepTheirExactMeaning" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.018"/>
+  <testcase name="aLiveReplacementIsReportedAndItsResultsAreKept" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.017"/>
+  <testcase name="thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.0"/>
+  <testcase name="cuesNeverReplayAndRespectWhatHappened" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.002"/>
+  <testcase name="theHomeSaysWhatIsHappeningWhatComesAndWhatWasDone" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.009"/>
+  <testcase name="aSessionLivesStepByStepAndOnlyOffersWhatTheReducerAccepts" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.019"/>
+  <testcase name="everyPrescriptionSaysItsLoadItsPaceAndWhatIsMissing" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.0"/>
+  <testcase name="liveAdaptationIsOfferedOnlyWhereTheEditingEngineAcceptsIt" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.007"/>
+  <testcase name="finishingSaysWhatWillCountAndTheReportComparesPlannedAndDone" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

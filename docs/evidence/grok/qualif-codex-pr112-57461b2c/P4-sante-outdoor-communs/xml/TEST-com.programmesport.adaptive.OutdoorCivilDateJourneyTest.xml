@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorCivilDateJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:05:12.180Z" hostname="grok-bot-vm-478409253" time="0.767">
+  <properties/>
+  <testcase name="actualJournalAndActivitySheetKeepDepartureDateAfterTravel" classname="com.programmesport.adaptive.OutdoorCivilDateJourneyTest" time="0.525"/>
+  <testcase name="actualCalendarAndItsActivitySheetUseSameDepartureDay" classname="com.programmesport.adaptive.OutdoorCivilDateJourneyTest" time="0.239"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

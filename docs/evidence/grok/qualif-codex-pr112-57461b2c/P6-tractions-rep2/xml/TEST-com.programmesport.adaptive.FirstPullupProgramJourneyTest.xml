@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.FirstPullupProgramJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:07:13.005Z" hostname="grok-bot-vm-478409253" time="10.769">
+  <properties/>
+  <testcase name="naturalProgramEntryOffersAssessmentAndReturnsWithoutWritingASession" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="6.425"/>
+  <testcase name="completedAssessmentShowsActualReferenceThenReturnsToItsTestAndPrograms" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="2.744"/>
+  <testcase name="aValidateBuiltFromAnUnpublishedStateIsRefusedAndNeverValidatesTwice" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="0.734"/>
+  <testcase name="admissibleRecordedReferenceOpensTheActualPreparationForm" classname="com.programmesport.adaptive.FirstPullupProgramJourneyTest" time="0.451"/>
+  <system-out><![CDATA[GK10703 t=31641458 #1 AVANT VALIDATE ui.rev=076bfa4d85c2 ui.stage=WARMUP ui.current=first-markers-pullup-walk ui.actual=0 busy=false
+GK10703 t=31641467 #1 ENVOI VALIDATE expectedRevision=076bfa4d85c2 result=synthetic-first-markers-pullup-walk-0
+GK10703 t=31641514 #1 ONSAVED VALIDATE
+GK10703 t=31641593 #1 DECISION VALIDATE {command_applied=1, command_received=1} message=null
+GK10703 t=31641608 #1 PUBLICATION-ATTENDUE durable.rev=f29af60ab1b1 ui.rev=f29af60ab1b1
+GK10703 t=31641610 #1 PUBLIEE ui.rev=f29af60ab1b1
+GK10703 t=31641610 #2 AVANT READY ui.rev=f29af60ab1b1 ui.stage=TRANSITION ui.current=first-markers-pullup-walk ui.actual=1 busy=false
+GK10703 t=31641611 #2 ENVOI READY expectedRevision=f29af60ab1b1 result=null
+GK10703 t=31641650 #2 ONSAVED READY
+GK10703 t=31641726 #2 DECISION READY {command_applied=2, command_received=2} message=null
+GK10703 t=31641737 #2 PUBLICATION-ATTENDUE durable.rev=47046dc2649c ui.rev=47046dc2649c
+GK10703 t=31641738 #2 PUBLIEE ui.rev=47046dc2649c
+GK10703 t=31641739 #3 AVANT VALIDATE ui.rev=47046dc2649c ui.stage=WARMUP ui.current=first-markers-pullup-shoulder ui.actual=1 busy=false
+GK10703 t=31641739 #3 ENVOI VALIDATE expectedRevision=47046dc2649c result=synthetic-first-markers-pullup-shoulder-0
+GK10703 t=31641756 #3 ONSAVED VALIDATE
+GK10703 t=31641760 #3 DECISION VALIDATE {command_applied=3, command_received=3} message=null
+GK10703 t=31641771 #3 PUBLICATION-ATTENDUE durable.rev=fad23605fb16 ui.rev=47046dc2649c
+GK10703 t=31641829 #3 PUBLIEE ui.rev=fad23605fb16
+GK10703 t=31641830 #4 AVANT READY ui.rev=fad23605fb16 ui.stage=REST ui.current=first-markers-pullup-shoulder ui.actual=2 busy=false
+GK10703 t=31641830 #4 ENVOI READY expectedRevision=fad23605fb16 result=null
+GK10703 t=31641846 #4 ONSAVED READY
+GK10703 t=31641898 #4 DECISION READY {command_applied=4, command_received=4} message=null
+GK10703 t=31641908 #4 PUBLICATION-ATTENDUE durable.rev=164037e884f8 ui.rev=164037e884f8
+GK10703 t=31641909 #4 PUBLIEE ui.rev=164037e884f8
+GK10703 t=31641910 #5 AVANT VALIDATE ui.rev=164037e884f8 ui.stage=WARMUP ui.current=first-markers-pullup-scap ui.actual=2 busy=false
+GK10703 t=31641910 #5 ENVOI VALIDATE expectedRevision=164037e884f8 result=synthetic-first-markers-pullup-scap-0
+GK10703 t=31641925 #5 ONSAVED VALIDATE
+GK10703 t=31641971 #5 DECISION VALIDATE {command_applied=5, command_received=5} message=null
+GK10703 t=31641982 #5 PUBLICATION-ATTENDUE durable.rev=b0109da017bb ui.rev=b0109da017bb
+GK10703 t=31641983 #5 PUBLIEE ui.rev=b0109da017bb
+GK10703 t=31641983 #6 AVANT READY ui.rev=b0109da017bb ui.stage=REST ui.current=first-markers-pullup-scap ui.actual=3 busy=false
+GK10703 t=31641983 #6 ENVOI READY expectedRevision=b0109da017bb result=null
+GK10703 t=31642001 #6 ONSAVED READY
+GK10703 t=31642009 #6 DECISION READY {command_applied=6, command_received=6} message=null
+GK10703 t=31642023 #6 PUBLICATION-ATTENDUE durable.rev=e83b04d2c1b2 ui.rev=b0109da017bb
+GK10703 t=31642073 #6 PUBLIEE ui.rev=e83b04d2c1b2
+GK10703 t=31642074 #7 AVANT VALIDATE ui.rev=e83b04d2c1b2 ui.stage=WARMUP ui.current=first-markers-pullup-scap ui.actual=3 busy=false
+GK10703 t=31642074 #7 ENVOI VALIDATE expectedRevision=e83b04d2c1b2 result=synthetic-first-markers-pullup-scap-1
+GK10703 t=31642090 #7 ONSAVED VALIDATE
+GK10703 t=31642129 #7 DECISION VALIDATE {command_applied=7, command_received=7} message=null
+GK10703 t=31642140 #7 PUBLICATION-ATTENDUE durable.rev=c36c52759067 ui.rev=c36c52759067
+GK10703 t=31642141 #7 PUBLIEE ui.rev=c36c52759067
+GK10703 t=31642141 #8 AVANT READY ui.rev=c36c52759067 ui.stage=REST ui.current=first-markers-pullup-scap ui.actual=4 busy=false
+GK10703 t=31642142 #8 ENVOI READY expectedRevision=c36c52759067 result=null
+GK10703 t=31642158 #8 ONSAVED READY
+GK10703 t=31642161 #8 DECISION READY {command_applied=8, command_received=8} message=null
+GK10703 t=31642214 #8 PUBLICATION-ATTENDUE durable.rev=9e56642255ef ui.rev=9e56642255ef
+GK10703 t=31642242 #8 PUBLIEE ui.rev=9e56642255ef
+GK10703 t=31642243 #9 AVANT VALIDATE ui.rev=9e56642255ef ui.stage=WORK ui.current=first-markers-pullup-pullup ui.actual=4 busy=false
+GK10703 t=31642244 #9 ENVOI VALIDATE expectedRevision=9e56642255ef result=synthetic-first-markers-pullup-pullup-0
+GK10703 t=31642260 #9 ONSAVED VALIDATE
+GK10703 t=31642305 #9 DECISION VALIDATE {command_applied=9, command_received=9} message=null
+GK10703 t=31642315 #9 PUBLICATION-ATTENDUE durable.rev=951a59e75305 ui.rev=951a59e75305
+GK10703 t=31642317 #9 PUBLIEE ui.rev=951a59e75305
+GK10703 t=31642317 #10 AVANT READY ui.rev=951a59e75305 ui.stage=REST ui.current=first-markers-pullup-pullup ui.actual=5 busy=false
+GK10703 t=31642317 #10 ENVOI READY expectedRevision=951a59e75305 result=null
+GK10703 t=31642336 #10 ONSAVED READY
+GK10703 t=31642379 #10 DECISION READY {command_applied=10, command_received=10} message=null
+GK10703 t=31642390 #10 PUBLICATION-ATTENDUE durable.rev=48892a237443 ui.rev=48892a237443
+GK10703 t=31642391 #10 PUBLIEE ui.rev=48892a237443
+GK10703 t=31642391 #11 AVANT VALIDATE ui.rev=48892a237443 ui.stage=WORK ui.current=first-markers-pullup-pullup ui.actual=5 busy=false
+GK10703 t=31642392 #11 ENVOI VALIDATE expectedRevision=48892a237443 result=synthetic-first-markers-pullup-pullup-1
+GK10703 t=31642410 #11 ONSAVED VALIDATE
+GK10703 t=31642453 #11 DECISION VALIDATE {command_applied=11, command_received=11} message=null
+GK10703 t=31642463 #11 PUBLICATION-ATTENDUE durable.rev=8f89361273c6 ui.rev=8f89361273c6
+GK10703 t=31642464 #11 PUBLIEE ui.rev=8f89361273c6
+GK10703 t=31642465 #12 AVANT READY ui.rev=8f89361273c6 ui.stage=REST ui.current=first-markers-pullup-pullup ui.actual=6 busy=false
+GK10703 t=31642465 #12 ENVOI READY expectedRevision=8f89361273c6 result=null
+GK10703 t=31642472 #12 ONSAVED READY
+GK10703 t=31642541 #12 DECISION READY {command_applied=12, command_received=12} message=null
+GK10703 t=31642553 #12 PUBLICATION-ATTENDUE durable.rev=612cbc4fe09d ui.rev=612cbc4fe09d
+GK10703 t=31642554 #12 PUBLIEE ui.rev=612cbc4fe09d
+GK10703 t=31642554 #13 AVANT VALIDATE ui.rev=612cbc4fe09d ui.stage=WORK ui.current=first-markers-pullup-hang ui.actual=6 busy=false
+GK10703 t=31642555 #13 ENVOI VALIDATE expectedRevision=612cbc4fe09d result=synthetic-first-markers-pullup-hang-0
+GK10703 t=31642576 #13 ONSAVED VALIDATE
+GK10703 t=31642581 #13 DECISION VALIDATE {command_applied=13, command_received=13} message=null
+GK10703 t=31642594 #13 PUBLICATION-ATTENDUE durable.rev=81df21721f36 ui.rev=612cbc4fe09d
+GK10703 t=31642629 #13 PUBLIEE ui.rev=81df21721f36
+GK10703 t=31642629 #14 AVANT READY ui.rev=81df21721f36 ui.stage=TRANSITION ui.current=first-markers-pullup-hang ui.actual=7 busy=false
+GK10703 t=31642629 #14 ENVOI READY expectedRevision=81df21721f36 result=null
+GK10703 t=31642644 #14 ONSAVED READY
+GK10703 t=31642647 #14 DECISION READY {command_applied=14, command_received=14} message=null
+GK10703 t=31642658 #14 PUBLICATION-ATTENDUE durable.rev=e58b8861d28c ui.rev=81df21721f36
+GK10703 t=31642697 #14 PUBLIEE ui.rev=e58b8861d28c
+GK10703 t=31642698 #15 AVANT VALIDATE ui.rev=e58b8861d28c ui.stage=COOLDOWN ui.current=first-markers-pullup-breathe ui.actual=7 busy=false
+GK10703 t=31642698 #15 ENVOI VALIDATE expectedRevision=e58b8861d28c result=synthetic-first-markers-pullup-breathe-0
+GK10703 t=31642714 #15 ONSAVED VALIDATE
+GK10703 t=31642778 #15 DECISION VALIDATE {command_applied=15, command_received=15} message=null
+GK10703 t=31642792 #15 PUBLICATION-ATTENDUE durable.rev=aeb1968141c8 ui.rev=aeb1968141c8
+GK10703 t=31642793 #15 PUBLIEE ui.rev=aeb1968141c8
+GK10703 t=31642793 #16 AVANT READY ui.rev=aeb1968141c8 ui.stage=TRANSITION ui.current=first-markers-pullup-breathe ui.actual=8 busy=false
+GK10703 t=31642794 #16 ENVOI READY expectedRevision=aeb1968141c8 result=null
+GK10703 t=31642808 #16 ONSAVED READY
+GK10703 t=31642844 #16 DECISION READY {command_applied=16, command_received=16} message=null
+GK10703 t=31642855 #16 PUBLICATION-ATTENDUE durable.rev=7fe96bf52504 ui.rev=7fe96bf52504
+GK10703 t=31642856 #16 PUBLIEE ui.rev=7fe96bf52504
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

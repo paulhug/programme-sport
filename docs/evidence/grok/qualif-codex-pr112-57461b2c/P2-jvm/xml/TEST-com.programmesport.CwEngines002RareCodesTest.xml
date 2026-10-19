@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CwEngines002RareCodesTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:03:21.016Z" hostname="grok-bot-vm-478409253" time="0.468">
+  <properties/>
+  <testcase name="StationLoadProgressionIsUnreachableBecauseOnlyASingleConfirmedValueBecomesAStationLoad" classname="com.programmesport.CwEngines002RareCodesTest" time="0.007"/>
+  <testcase name="StationDoseFromReferenceAndRepsProgression" classname="com.programmesport.CwEngines002RareCodesTest" time="0.005"/>
+  <testcase name="RecoveryExplanationIsUnreachableBecauseTheReturnPercentNeverFallsBelow70" classname="com.programmesport.CwEngines002RareCodesTest" time="0.319"/>
+  <testcase name="RunKindNotPrescribableIsUnreachableBecauseARefusedRunAlwaysCarriesItsCause" classname="com.programmesport.CwEngines002RareCodesTest" time="0.1"/>
+  <testcase name="PainStepRemovedBecauseTheDirectReplacementLoadIsUnknown" classname="com.programmesport.CwEngines002RareCodesTest" time="0.004"/>
+  <testcase name="HardStepRemovedForRecovery" classname="com.programmesport.CwEngines002RareCodesTest" time="0.001"/>
+  <testcase name="BodyweightOnlyConflictFromAWeightedHistoryLoad" classname="com.programmesport.CwEngines002RareCodesTest" time="0.002"/>
+  <testcase name="RunZonesFromCooperEstimateIsUnreachableByProductPolicy" classname="com.programmesport.CwEngines002RareCodesTest" time="0.001"/>
+  <testcase name="RecoveryReducesHybridIsSaidWhenTheReducedSessionCannotBeBuilt" classname="com.programmesport.CwEngines002RareCodesTest" time="0.001"/>
+  <testcase name="SessionEquipmentNoneInCatalogAndFocusNotCovered" classname="com.programmesport.CwEngines002RareCodesTest" time="0.001"/>
+  <testcase name="StationExcludedAndNoStationCompatible" classname="com.programmesport.CwEngines002RareCodesTest" time="0.001"/>
+  <testcase name="PainSubstitutionIsUnreachableWithTheCurrentCatalogue" classname="com.programmesport.CwEngines002RareCodesTest" time="0.019"/>
+  <testcase name="PlanInvalidOnlyWithAnInvalidEasyPaceSetting" classname="com.programmesport.CwEngines002RareCodesTest" time="0.001"/>
+  <testcase name="AnatomicalLoadHighWhenAnotherDisciplineLoadedTheZonesOfTheHardSteps" classname="com.programmesport.CwEngines002RareCodesTest" time="0.004"/>
+  <testcase name="NoTemplateOnlyWithAPackMissingItsReferenceTemplate" classname="com.programmesport.CwEngines002RareCodesTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

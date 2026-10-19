@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.progress.OutdoorCivilPresentationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:03:27.981Z" hostname="grok-bot-vm-478409253" time="0.003">
+  <properties/>
+  <testcase name="historicalSourceUsesDisplayZoneWithoutChangingUtcOrClaimingDepartureContext" classname="com.programmesport.experience.progress.OutdoorCivilPresentationTest" time="0.002"/>
+  <testcase name="journalLabelAndCalendarDayKeepDepartureDateAfterTravel" classname="com.programmesport.experience.progress.OutdoorCivilPresentationTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

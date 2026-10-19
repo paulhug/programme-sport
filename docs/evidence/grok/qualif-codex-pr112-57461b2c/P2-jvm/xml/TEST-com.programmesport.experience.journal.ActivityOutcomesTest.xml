@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.journal.ActivityOutcomesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:03:27.492Z" hostname="grok-bot-vm-478409253" time="0.005">
+  <properties/>
+  <testcase name="countersNeverMergeStates" classname="com.programmesport.experience.journal.ActivityOutcomesTest" time="0.004"/>
+  <testcase name="everyCurrentStateIsPresentedAndNoUnknownNameIsGuessed" classname="com.programmesport.experience.journal.ActivityOutcomesTest" time="0.001"/>
+  <testcase name="theWordsAreTheJournalsWords" classname="com.programmesport.experience.journal.ActivityOutcomesTest" time="0.0"/>
+  <testcase name="theSemanticsAreThoseOfActivityFacts" classname="com.programmesport.experience.journal.ActivityOutcomesTest" time="0.0"/>
+  <testcase name="aGuidedSessionIsCompletedPartialOrAbandoned" classname="com.programmesport.experience.journal.ActivityOutcomesTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.health.BackfillLedgerTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:03:26.162Z" hostname="grok-bot-vm-478409253" time="0.013">
+  <properties/>
+  <testcase name="manual" classname="com.programmesport.experience.health.BackfillLedgerTest" time="0.004"/>
+  <testcase name="recent" classname="com.programmesport.experience.health.BackfillLedgerTest" time="0.001"/>
+  <testcase name="migration" classname="com.programmesport.experience.health.BackfillLedgerTest" time="0.001"/>
+  <testcase name="noFalseContinuity" classname="com.programmesport.experience.health.BackfillLedgerTest" time="0.001"/>
+  <testcase name="roundTrip" classname="com.programmesport.experience.health.BackfillLedgerTest" time="0.002"/>
+  <testcase name="hole" classname="com.programmesport.experience.health.BackfillLedgerTest" time="0.0"/>
+  <testcase name="failures" classname="com.programmesport.experience.health.BackfillLedgerTest" time="0.002"/>
+  <testcase name="permissions" classname="com.programmesport.experience.health.BackfillLedgerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.CwEngines002GoldenTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:03:20.397Z" hostname="grok-bot-vm-478409253" time="0.61">
+  <properties/>
+  <testcase name="historical outputs are unchanged on the whole scenario matrix" classname="com.programmesport.CwEngines002GoldenTest" time="0.61"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

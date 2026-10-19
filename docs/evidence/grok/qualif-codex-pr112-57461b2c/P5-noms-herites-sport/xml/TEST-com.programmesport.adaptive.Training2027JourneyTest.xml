@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Training2027JourneyTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-19T01:06:06.001Z" hostname="grok-bot-vm-478409253" time="1.757">
+  <properties/>
+  <testcase name="thePreviewShowsTheWholePrescriptionAndStartsOnlyOnTap" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.106"/>
+  <testcase name="aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.33"/>
+  <testcase name="pauseLeavesOnlyResume" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.207"/>
+  <testcase name="thePreviewSaysWhyAnAdjustedDoseChangedAndDatesItFromTheJournal" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.055"/>
+  <testcase name="busyEquipmentWaitsAndComesBackFromTheRail" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.233"/>
+  <testcase name="stoppingWithoutAnySetSaysTheSessionStaysInTheHistory" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.07"/>
+  <testcase name="stoppingEarlySaysWhatWillCountAndTheReportComparesPlannedAndDone" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.231"/>
+  <testcase name="restNeverAdvancesByItselfAndUndoRemovesTheSet" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.205"/>
+  <testcase name="minimizingWritesNothingAndSecondaryToolsAreGroupedBehindOneEntry" classname="com.programmesport.adaptive.Training2027JourneyTest" time="0.314"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
