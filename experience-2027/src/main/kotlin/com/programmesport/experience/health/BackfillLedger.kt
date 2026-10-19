@@ -138,6 +138,8 @@ object BackfillLedger {
             else -> null
         }
         return BackfillPlan(working, request, kind, all.firstOrNull()?.from, all.firstOrNull()?.untilExclusive?.minusDays(1),
-            gaps.firstOrNull()?.from, gaps.lastOrNull()?.untilExclusive?.minusDays(1), refusalFr, phrase, gaps)
+            gaps.firstOrNull()?.from, gaps.lastOrNull()?.untilExclusive?.minusDays(1), refusalFr, phrase, gaps,
+            unreadableBefore = floor?.takeIf { horizon < it },
+            otherRefusal = refusalFr != null && floor == null)
     }
 }
