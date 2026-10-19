@@ -193,6 +193,7 @@ object Journal {
                             require(settings.departure?.valid() != false)
                             require(settings.easyPace == null || settings.easyPace in PaceInput.range(TravelMode.RUN))
                             require(CoachPreferences.valid(settings))
+                            require(WeeklyBudgets.issues(settings.weeklyMinutes).isEmpty())
                         }
                         "route" -> {
                             val route = Codec.json.decodeFromString<RunningRoute>(e.payload)

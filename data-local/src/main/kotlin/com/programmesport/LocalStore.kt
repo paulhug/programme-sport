@@ -873,6 +873,37 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    private suspend fun currentSettings(): Settings =
+        dao.head("settings:preferences")?.takeUnless { it.deleted }?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
+
+    /**
+     * Budgets hebdomadaires déclarés, dans le journal `settings` / `preferences` existant.
+     * Un refus ne crée aucune révision. Engagements, exceptions et activités ne sont pas lus pour être modifiés.
+     */
+    suspend fun consultWeeklyBudgets(): WeeklyBudgets.Receipt = mutex.withLock {
+        WeeklyBudgets.consult(currentSettings())
+    }
+
+    suspend fun recordWeeklyBudget(day: Int, minutes: Int): WeeklyBudgets.Receipt =
+        writeWeeklyBudgets { WeeklyBudgets.record(it, day, minutes) }
+
+    suspend fun clearWeeklyBudgetDay(day: Int): WeeklyBudgets.Receipt =
+        writeWeeklyBudgets { WeeklyBudgets.clearDay(it, day) }
+
+    suspend fun clearWeeklyBudgets(): WeeklyBudgets.Receipt =
+        writeWeeklyBudgets { WeeklyBudgets.clearAll(it) }
+
+    private suspend fun writeWeeklyBudgets(transform: (Settings) -> WeeklyBudgets.Change): WeeklyBudgets.Receipt = mutex.withLock {
+        db.withTransaction {
+            val old = currentSettings()
+            val change = transform(old)
+            if (change.receipt.accepted && change.settings != old) {
+                append("settings", "preferences", Codec.json.encodeToString(change.settings), clock.millis())
+            }
+            change.receipt
+        }
+    }
+
     /** Fusion de préférences Outdoor dans les réglages courants, sans écraser le fuseau ni le Coach. */
     suspend fun updateGuidanceSettings(voice: Boolean? = null, vibration: Boolean? = null, turns: Boolean? = null, waypoints: Boolean? = null) = mutex.withLock {
         db.withTransaction {

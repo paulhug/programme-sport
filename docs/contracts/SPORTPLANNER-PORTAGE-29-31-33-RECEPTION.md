@@ -36,7 +36,7 @@ Aucune structure persistée ne change :
 - `DayPreference`, `declaredDayBudgetMinutes` et `Plan.contradictions` sont calculés à chaque plan ;
 - aucun champ existant ne porte des minutes par jour de semaine. `Settings.availability` = statut par **sport**, `coachMaxMinutes` = plafond global, `windows` = plage horaire.
 
-Le stockage des budgets n'est **pas** implémenté : voir `SPORTPLANNER-BUDGETS-HEBDO-CABLAGE-CODEX-CLAUDE.md`.
+Le stockage des budgets est implémenté ensuite par l'hôte `planning1/weekly-budgets-host-20261019` : voir `SPORTPLANNER-BUDGETS-HEBDO-HOTE-RECEPTION.md`. Ce port-ci ne le contient pas.
 
 ## Liaison binding (pour Codex)
 - `SportPlanningBinding.input` appelle `SportDirector.overview(...)`. Le paramètre `weeklyAvailability` est disponible mais non câblé, et le comportement est inchangé.

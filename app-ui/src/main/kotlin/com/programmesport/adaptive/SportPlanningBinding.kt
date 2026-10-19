@@ -31,10 +31,15 @@ internal object SportPlanningBinding {
         }
         return unresolved.takeIf { it.isNotEmpty() }?.joinToString("\n", postfix = "\nChoisissez une heure non ambiguë ou corrigez la date. Aucune modification enregistrée.") { it.reason }
     }
+    /** Faits déjà calculés par le moteur. Un jour non déclaré reste null : aucune disponibilité inventée. */
+    fun facts(plan: SportPlanner.Plan) = WeeklyBudgets.facts(plan)
     fun input(pack: Pack, snapshot: SportJournalSnapshot, now: Long, zoneId: String): Pair<PlanningInput2027, SportPlanner.Plan> {
         val input = snapshot.input.copy(settings = snapshot.input.settings.copy(timeZoneId = zoneId))
+        // Jour civil = fuseau transmis par l'écran, qui est Settings.timeZoneId. Jamais un jour UTC.
+        val budgets = WeeklyBudgets.availability(input.settings)
         val planning = requireNotNull(SportDirector.overview(pack, input, snapshot.tests, now,
-            engagements = snapshot.engagements, horizonDays = 14).planning ?: SportPlanner.plan(pack, input, snapshot.engagements, now, 14))
+            engagements = snapshot.engagements, horizonDays = 14, weeklyAvailability = budgets).planning
+            ?: SportPlanner.plan(pack, input, snapshot.engagements, now, 14, budgets))
         // Contrôle des invariants du portage CivilInstant ; les jours de 23 h et 25 h sont légitimes.
         planning.occurrences.forEach { occurrence ->
             val engagement = snapshot.engagements.single { it.id == occurrence.engagementId }
