@@ -11,3 +11,4 @@
 - 02:45 : correctifs de tests 6932b26a (`grok/fix-codex-pr112-64ea8d08-tests`) : 21/21. Témoins de base 91521b3c et 8eab4968 : les 3 échecs Experience y existent déjà.
 - PR draft #114 (compilation) et #115 (tests, empilée).
 - En cours : instrumenté sur grok-ps34 (TCG, -accel off).
+- 02:55 : RECU.md publié (sans l'instrumenté) ; émulateur grok-ps34 en démarrage TCG depuis 02:44, script /workspace/q112-out/run-instr.sh en attente du boot.
