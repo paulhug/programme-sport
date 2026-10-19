@@ -1,0 +1,10 @@
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/empreinte-f47796b6/xml/TEST-com.programmesport.adaptive.HealthMappingTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/empreinte-f47796b6/xml/TEST-com.programmesport.adaptive.LongGpxSafJourneyTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/empreinte-f47796b6/xml/TEST-com.programmesport.adaptive.OfflineMapJourneyTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/empreinte-f47796b6/xml/TEST-com.programmesport.adaptive.UiJourneyTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/empreinte-f47796b6/xml/TEST-com.programmesport.adaptive.WeeklyBudgetsBindingTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/empreinte-f47796b6/xml/TEST-com.programmesport.anatomy.ExerciseAnatomyTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/empreinte-f47796b6/xml/TEST-com.programmesport.experience.pedagogy.Family12Test.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/empreinte-f47796b6/xml/TEST-com.programmesport.experience.pedagogy.PedagogyTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/empreinte-f47796b6/xml/TEST-com.programmesport.place.PlaceReceptionTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/empreinte-f47796b6/xml/TEST-com.programmesport.SportPlannerGoalAttributionTest.xml

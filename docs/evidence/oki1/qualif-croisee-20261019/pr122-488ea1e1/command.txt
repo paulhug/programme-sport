@@ -1,0 +1,1 @@
+gradle --dependency-verification=strict --no-daemon --console=plain :engine-core:test --tests com.programmesport.RunTrainingZonesLabelTest --tests com.programmesport.RunSessionsOnDemandTest :experience-2027:test --tests com.programmesport.experience.training.OnDemandTypedAdapterTest

@@ -1,0 +1,1 @@
+gradle --dependency-verification=strict --no-daemon --console=plain :engine-core:test --tests com.programmesport.OutingNotificationTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.OutdoorNotificationServiceTest

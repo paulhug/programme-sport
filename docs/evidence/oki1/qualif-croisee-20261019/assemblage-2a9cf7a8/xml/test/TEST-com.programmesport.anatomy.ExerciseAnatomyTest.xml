@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.anatomy.ExerciseAnatomyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-19T14:04:10.369Z" hostname="cursor" time="0.723">
+  <properties/>
+  <testcase name="charge legacy de Work traduite en zones V2" classname="com.programmesport.anatomy.ExerciseAnatomyTest" time="0.343"/>
+  <testcase name="historique par endroit - recurrence au seuil du triage et tendance" classname="com.programmesport.anatomy.ExerciseAnatomyTest" time="0.026"/>
+  <testcase name="surbrillance d un exercice - parties de groupe, structure profonde par sa zone, priorite de la selection" classname="com.programmesport.anatomy.ExerciseAnatomyTest" time="0.029"/>
+  <testcase name="requetes exercice-structure dans les deux sens, groupes et parties compris" classname="com.programmesport.anatomy.ExerciseAnatomyTest" time="0.036"/>
+  <testcase name="chaque exercice du catalogue de Work a son anatomie, et rien d autre" classname="com.programmesport.anatomy.ExerciseAnatomyTest" time="0.012"/>
+  <testcase name="les 201 entrees anterieures a swim_freestyle restent identiques" classname="com.programmesport.anatomy.ExerciseAnatomyTest" time="0.025"/>
+  <testcase name="swim_freestyle laisse paraitre les zones legacy absentes sans corriger le catalogue" classname="com.programmesport.anatomy.ExerciseAnatomyTest" time="0.012"/>
+  <testcase name="swim_freestyle est un cardio cyclique, roles et articulations nommes une seule fois" classname="com.programmesport.anatomy.ExerciseAnatomyTest" time="0.013"/>
+  <testcase name="export SVG accessible et complet" classname="com.programmesport.anatomy.ExerciseAnatomyTest" time="0.211"/>
+  <testcase name="les ecarts avec les zones du catalogue sont ceux documentes" classname="com.programmesport.anatomy.ExerciseAnatomyTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

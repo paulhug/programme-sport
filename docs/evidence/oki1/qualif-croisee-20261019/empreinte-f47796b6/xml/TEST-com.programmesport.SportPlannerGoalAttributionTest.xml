@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SportPlannerGoalAttributionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-19T14:12:01.943Z" hostname="cursor" time="0.26">
+  <properties/>
+  <testcase name="decisionsKeepTheD22c283aTraceExceptTheObsoleteClimbTemplateSentence" classname="com.programmesport.SportPlannerGoalAttributionTest" time="0.196"/>
+  <testcase name="theSameInputsProduceTheSameAttribution" classname="com.programmesport.SportPlannerGoalAttributionTest" time="0.016"/>
+  <testcase name="correctingOrRemovingTheActivityThatCreatedAPreferenceKeepsTheGoalAndChangesOnlyTheDay" classname="com.programmesport.SportPlannerGoalAttributionTest" time="0.022"/>
+  <testcase name="attributionIsStructuredAndDoesNotReadSentences" classname="com.programmesport.SportPlannerGoalAttributionTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

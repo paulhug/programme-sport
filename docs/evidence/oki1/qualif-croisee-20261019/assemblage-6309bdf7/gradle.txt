@@ -1,0 +1,389 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:processResources NO-SOURCE
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:processResources NO-SOURCE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:processResources
+> Task :engine-core:processTestResources
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :anatomy-v2:processResources
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :editorial-2027:compileKotlin
+w: file:///tmp/ps-qual/6309/editorial-2027/src/main/kotlin/com/programmesport/editorial/citation/CitationHistory.kt:57:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources
+> Task :editorial-2027:classes
+> Task :editorial-2027:jar
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:processResources NO-SOURCE
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :experience-2027:processResources
+> Task :experience-2027:processTestResources
+> Task :exercise-media-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-media-v2:processResources
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:processResources
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:generateDebugBuildConfig
+> Task :app-ui:generateDebugResources
+> Task :app-ui:packageDebugResources
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:processDebugNavigationResources
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:processDebugNavigationResources
+> Task :app-ui:processDebugNavigationResources
+> Task :app-ui:parseDebugLocalResources
+> Task :app-ui:generateDebugRFile
+> Task :connectors:generateDebugResources
+> Task :connectors:packageDebugResources
+> Task :connectors:parseDebugLocalResources
+> Task :connectors:generateDebugRFile
+> Task :connectors:javaPreCompileDebug
+> Task :data-local:generateDebugResources
+> Task :data-local:packageDebugResources
+> Task :data-local:parseDebugLocalResources
+> Task :data-local:generateDebugRFile
+> Task :data-local:javaPreCompileDebug
+> Task :app-ui:javaPreCompileDebug
+> Task :connectors:writeDebugAarMetadata
+> Task :data-local:writeDebugAarMetadata
+> Task :app-ui:checkDebugAarMetadata
+> Task :app-ui:mapDebugSourceSetPaths
+> Task :app-ui:compileDebugNavigationResources
+> Task :app-ui:mergeDebugResources
+> Task :app-ui:createDebugCompatibleScreenManifests
+> Task :app-ui:extractDeepLinksDebug
+> Task :connectors:extractDeepLinksDebug
+> Task :connectors:processDebugManifest
+> Task :data-local:extractDeepLinksDebug
+> Task :data-local:processDebugManifest
+
+> Task :app-ui:processDebugMainManifest
+/tmp/ps-qual/6309/app-ui/src/main/AndroidManifest.xml:8:2-101 Warning:
+	uses-permission#android.permission.ACCESS_BACKGROUND_LOCATION was tagged at AndroidManifest.xml:8 to remove other declarations but no other declaration present
+
+> Task :app-ui:processDebugManifest
+> Task :app-ui:processDebugManifestForPackage
+> Task :connectors:mapDebugSourceSetPaths
+> Task :connectors:compileDebugLibraryResources
+> Task :data-local:mapDebugSourceSetPaths
+> Task :data-local:compileDebugLibraryResources
+> Task :app-ui:processDebugResources
+> Task :app-ui:preDebugUnitTestBuild UP-TO-DATE
+> Task :app-ui:javaPreCompileDebugUnitTest
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :connectors:mergeDebugAssets
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets
+> Task :app-ui:mergeDebugAssets
+> Task :app-ui:packageDebugUnitTestForUnitTest
+
+> Task :app-ui:mergeDebugUnitTestManifest
+/tmp/ps-qual/6309/app-ui/src/main/AndroidManifest.xml:8:2-101 Warning:
+	uses-permission#android.permission.ACCESS_BACKGROUND_LOCATION was tagged at AndroidManifest.xml:8 to remove other declarations but no other declaration present
+/tmp/ps-qual/6309/app-ui/src/main/AndroidManifest.xml:9:2-92 Warning:
+	uses-permission#android.permission.ACCESS_WIFI_STATE was tagged at AndroidManifest.xml:9 to remove other declarations but no other declaration present
+/tmp/ps-qual/6309/app-ui/src/main/AndroidManifest.xml:69:3-117 Warning:
+	service#androidx.health.platform.client.impl.sdkservice.HealthDataSdkService was tagged at AndroidManifest.xml:69 to remove other declarations but no other declaration present
+/tmp/ps-qual/6309/app-ui/src/main/AndroidManifest.xml:70:3-102 Warning:
+	service#androidx.work.impl.foreground.SystemForegroundService was tagged at AndroidManifest.xml:70 to remove other declarations but no other declaration present
+/tmp/ps-qual/6309/app-ui/src/main/AndroidManifest.xml:78:3-100 Warning:
+	receiver#androidx.work.impl.diagnostics.DiagnosticsReceiver was tagged at AndroidManifest.xml:78 to remove other declarations but no other declaration present
+/tmp/ps-qual/6309/app-ui/build/intermediates/tmp/manifest/test/debug/tempFile2ProcessTestManifest18441247837985433891.xml:15:5-17:31 Warning:
+	uses-permission#android.permission.ACCESS_BACKGROUND_LOCATION was tagged at tempFile2ProcessTestManifest18441247837985433891.xml:15 to remove other declarations but no other declaration present
+
+> Task :app-ui:processDebugUnitTestManifest
+> Task :app-ui:generateDebugUnitTestConfig
+
+> Task :domain-model:compileKotlin
+w: file:///tmp/ps-qual/6309/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:57:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:60:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+w: file:///tmp/ps-qual/6309/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:14 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt:71:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthDashboardValue'.
+w: file:///tmp/ps-qual/6309/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt:43:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonPrimitive'.
+
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :content:compileKotlin
+> Task :content:compileJava NO-SOURCE
+> Task :content:classes
+> Task :content:jar
+> Task :anatomy-v2:compileKotlin
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:classes
+> Task :anatomy-v2:jar
+
+> Task :map-v2:compileKotlin
+w: file:///tmp/ps-qual/6309/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:173:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+w: file:///tmp/ps-qual/6309/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:177:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar
+> Task :route-safety-v2:compileKotlin
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar
+> Task :exercise-media-v2:compileKotlin
+> Task :exercise-media-v2:compileJava NO-SOURCE
+> Task :exercise-media-v2:classes
+> Task :exercise-media-v2:jar
+
+> Task :exercise-visual-2027:compileKotlin
+w: file:///tmp/ps-qual/6309/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:545:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/ps-qual/6309/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:545:144 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/ps-qual/6309/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FigureScene2027.kt:130:71 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StanceSpec'.
+w: file:///tmp/ps-qual/6309/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/IllustrationCoverage2027.kt:27:9 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///tmp/ps-qual/6309/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:405:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/ps-qual/6309/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:411:122 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/ps-qual/6309/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:470:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:classes
+> Task :exercise-visual-2027:jar
+
+> Task :engine-core:compileKotlin
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:99:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:99:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:67 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:104 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:111:69 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:112:41 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:216:48 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:217:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:305:31 Condition is always 'true'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:307:41 Condition is always 'true'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt:252:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt:105:54 Condition is always 'true'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt:94:104 Condition is always 'true'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/RouteMath.kt:59:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:124:107 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Activity'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:372:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:716:17 Unnecessary safe call on a non-null receiver of type 'Plan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt:224:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+w: file:///tmp/ps-qual/6309/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:179:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar
+
+> Task :experience-2027:compileKotlin
+w: file:///tmp/ps-qual/6309/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:495:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:529:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:558:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:562:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt:405:98 Unnecessary safe call on a non-null receiver of type 'SwitchSport'.
+
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:classes
+> Task :experience-2027:jar
+
+> Task :engine-core:compileTestKotlin
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/AssistantIntelligenceTest.kt:189:43 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RecalibrationState'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/AssistantIntelligenceTest.kt:211:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RecalibrationState'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/CoachCycle029Test.kt:79:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Goal'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/CwEngines002ContractsTest.kt:142:125 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StepPrescriptions.Pace'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/CwEngines002ContractsTest.kt:185:86 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/CwEngines002TypedTest.kt:92:100 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StepPrescriptions.Pace'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:53:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EnduranceComparison'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:69:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:151:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:191:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:216:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:217:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:218:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:219:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:220:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:277:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/EnduranceProgressTest.kt:278:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'EndurancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:58:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:98:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:126:36 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:165:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt:210:27 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt:32:78 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt:76:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/MultisportOnDemandTest.kt:203:28 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:256:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:256:98 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/OutdoorProgressTest.kt:257:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/PainPhrasesTest.kt:35:15 Name contains character(s) that can cause problems on Windows: "
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:73:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComparableReference'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:74:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ComparableReference'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:88:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PerformancePoint'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/PerformanceReviewTest.kt:177:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HistoricalEstimate'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/PortableHealthBackupTest.kt:27:69 Expression is unused.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:71:25 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:73:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt:292:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:78:23 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:203:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionFocusTest.kt:250:23 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandBridgeTest.kt:102:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Session'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandBridgeTest.kt:103:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Session'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt:258:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:124:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:224:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:234:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:244:59 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:247:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:266:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:445:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:475:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:567:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:712:33 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt:723:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:122:38 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:178:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SessionOnDemandVolumeTest.kt:178:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportIntegrationReadinessTest.kt:69:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandProposal'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportIntegrationReadinessTest.kt:118:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportIntegrationReadinessTest.kt:145:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportLab46IntegrationTest.kt:65:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportLab46IntegrationTest.kt:72:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt:80:178 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt:80:248 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt:243:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:334:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandProposal'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:371:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionOnDemandPlan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:394:37 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+w: file:///tmp/ps-qual/6309/engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt:399:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Plan'.
+
+> Task :engine-core:compileTestJava NO-SOURCE
+> Task :engine-core:testClasses
+
+> Task :experience-2027:compileTestKotlin
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/assistant/AssistantResumeTest.kt:39:35 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/engines/TrajectoryExplainerTest.kt:49:44 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/engines/TrajectoryExplainerTest.kt:49:89 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthEngineTest.kt:95:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SeriesStats'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthEngineTest.kt:203:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Regularity'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:50:46 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:70:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:71:94 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:71:134 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:97:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:100:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Crumb'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:105:71 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Crumb'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt:105:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Crumb'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:26:100 Unnecessary safe call on a non-null receiver of type 'SeriesKey'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:27:109 Unnecessary safe call on a non-null receiver of type 'SeriesKey'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:30:76 Cast is redundant.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:35:95 Unnecessary safe call on a non-null receiver of type 'SeriesKey'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:36:89 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SeriesKey'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthUniverseTest.kt:223:42 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SeriesStats'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReliefTest.kt:39:32 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Steep'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReliefTest.kt:39:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Steep'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReliefTest.kt:63:52 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorRouteTest.kt:55:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayComposerTest.kt:70:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Epigraph'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/today/TodayPrototype.kt:36:16 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt:133:72 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SwitchOnSiteScene'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt:152:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RefusalScene2027'.
+w: file:///tmp/ps-qual/6309/experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionSwitchJourneyTest.kt:162:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RefusalScene2027'.
+
+> Task :engine-core:test
+
+SportPlannerGoalAttributionTest > decisionsMatchHeadD22c283a FAILED
+    org.junit.ComparisonFailure at SportPlannerGoalAttributionTest.kt:157
+
+SportPlannerGoalAttributionTest > attributionIsStructuredAndDoesNotReadSentences FAILED
+    java.lang.AssertionError at SportPlannerGoalAttributionTest.kt:297
+
+43 tests completed, 2 failed
+
+> Task :engine-core:test FAILED
+> Task :experience-2027:compileTestJava NO-SOURCE
+> Task :experience-2027:testClasses
+> Task :experience-2027:test
+
+> Task :connectors:compileDebugKotlin
+w: file:///tmp/ps-qual/6309/connectors/src/main/kotlin/com/programmesport/OfflineMapService.kt:78:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibCompileToJarDebug
+
+> Task :outdoor-follow:compileKotlin
+w: file:///tmp/ps-qual/6309/outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt:184:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/ps-qual/6309/outdoor-follow/src/main/kotlin/com/programmesport/outing/Roadbook.kt:267:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar
+> Task :connectors:bundleLibRuntimeToJarDebug
+> Task :connectors:processDebugJavaRes
+> Task :data-local:kspDebugKotlin
+
+> Task :data-local:compileDebugKotlin
+w: file:///tmp/ps-qual/6309/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:764:46 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///tmp/ps-qual/6309/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:1458:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/6309/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt:416:141 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonObject'.
+w: file:///tmp/ps-qual/6309/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt:186:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthImportRun'.
+
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug
+> Task :data-local:bundleLibRuntimeToJarDebug
+> Task :data-local:processDebugJavaRes
+
+> Task :app-ui:compileDebugKotlin FAILED
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:121:86 Unresolved reference 'activity'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:121:103 Unresolved reference 'modal'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:122:94 Unresolved reference 'goal'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:122:107 Unresolved reference 'modal'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:124:91 Unresolved reference 'selectFeature'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:125:89 Unresolved reference 'selectFeature'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:126:91 Unresolved reference 'resumeLive'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:126:105 Unresolved reference 'liveOpen'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:775:95 Unresolved reference 'dispatchSessionSwitch'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:950:86 Unresolved reference 'dispatchSessionSwitch'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt:998:116 Unresolved reference 'dispatchSessionSwitch'.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt:80:88 Argument type mismatch: actual type is 'Exercise?', but 'String?' was expected.
+e: file:///tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:338:32 Unresolved reference 'hero' on receiver of type 'TodayScene'.
+
+[Incubating] Problems report is available at: file:///tmp/ps-qual/6309/build/reports/problems/problems-report.html
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':engine-core:test'.
+> There were failing tests. See the report at: file:///tmp/ps-qual/6309/engine-core/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':app-ui:compileDebugKotlin' (registered by plugin 'com.android.internal.application').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
+   > Kotlin compiler: UNRESOLVED_REFERENCE
+       Kotlin compiler error
+         Unresolved reference 'activity'.
+         Location: /tmp/ps-qual/6309/app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt line 121
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+BUILD FAILED in 1m 34s
+91 actionable tasks: 91 executed

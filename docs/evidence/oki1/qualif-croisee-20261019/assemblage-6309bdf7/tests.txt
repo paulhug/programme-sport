@@ -1,0 +1,9 @@
+com.programmesport.experience.training.SessionSwitchJourneyTest tests=10 failures=0 errors=0 skipped=0 time=2026-10-19T14:23:09.702Z file=TEST-com.programmesport.experience.training.SessionSwitchJourneyTest.xml
+com.programmesport.experience.training.OnDemandTypedAdapterTest tests=9 failures=0 errors=0 skipped=0 time=2026-10-19T14:23:09.388Z file=TEST-com.programmesport.experience.training.OnDemandTypedAdapterTest.xml
+com.programmesport.SportPlannerGoalAttributionTest tests=4 failures=2 errors=0 skipped=0 time=2026-10-19T14:23:08.866Z file=TEST-com.programmesport.SportPlannerGoalAttributionTest.xml
+com.programmesport.RecordedTraceExportTest tests=5 failures=0 errors=0 skipped=0 time=2026-10-19T14:23:06.069Z file=TEST-com.programmesport.RecordedTraceExportTest.xml
+com.programmesport.RunTrainingZonesLabelTest tests=2 failures=0 errors=0 skipped=0 time=2026-10-19T14:23:08.863Z file=TEST-com.programmesport.RunTrainingZonesLabelTest.xml
+com.programmesport.CwEngines002GoldenTest tests=1 failures=0 errors=0 skipped=0 time=2026-10-19T14:23:03.908Z file=TEST-com.programmesport.CwEngines002GoldenTest.xml
+com.programmesport.OutingNotificationTest tests=7 failures=0 errors=0 skipped=0 time=2026-10-19T14:23:05.875Z file=TEST-com.programmesport.OutingNotificationTest.xml
+com.programmesport.RunSessionsOnDemandTest tests=15 failures=0 errors=0 skipped=0 time=2026-10-19T14:23:08.733Z file=TEST-com.programmesport.RunSessionsOnDemandTest.xml
+com.programmesport.MeasuredTraceTest tests=9 failures=0 errors=0 skipped=0 time=2026-10-19T14:23:05.791Z file=TEST-com.programmesport.MeasuredTraceTest.xml

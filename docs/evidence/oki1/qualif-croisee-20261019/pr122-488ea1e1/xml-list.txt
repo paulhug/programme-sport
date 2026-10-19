@@ -1,0 +1,3 @@
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/pr122-488ea1e1/xml/TEST-com.programmesport.experience.training.OnDemandTypedAdapterTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/pr122-488ea1e1/xml/TEST-com.programmesport.RunSessionsOnDemandTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/pr122-488ea1e1/xml/TEST-com.programmesport.RunTrainingZonesLabelTest.xml

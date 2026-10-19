@@ -1,0 +1,2 @@
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/pr126-64de7b18/xml/TEST-com.programmesport.adaptive.OutdoorNotificationServiceTest.xml
+/workspace/docs/evidence/oki1/qualif-croisee-20261019/pr126-64de7b18/xml/TEST-com.programmesport.OutingNotificationTest.xml

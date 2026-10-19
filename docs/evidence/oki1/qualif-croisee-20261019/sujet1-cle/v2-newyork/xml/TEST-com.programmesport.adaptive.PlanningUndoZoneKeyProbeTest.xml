@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningUndoZoneKeyProbeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-19T13:57:55.317Z" hostname="cursor" time="8.314">
+  <properties/>
+  <testcase name="aLaterZoneArgumentDoesNotRewriteTheStampedZoneOrTheCourse" classname="com.programmesport.adaptive.PlanningUndoZoneKeyProbeTest" time="5.527"/>
+  <testcase name="nullSettingsFollowTheProcessZoneAndStampIt" classname="com.programmesport.adaptive.PlanningUndoZoneKeyProbeTest" time="1.816"/>
+  <testcase name="declaredParisKeyStaysParisUnderAnyProcessZone" classname="com.programmesport.adaptive.PlanningUndoZoneKeyProbeTest" time="0.591"/>
+  <system-out><![CDATA[PROBE-STAMP process=America/New_York engagement=Europe/Paris settings=Europe/Paris minute=1140
+PROBE-NULL process=America/New_York engagement=America/New_York settings=America/New_York
+PROBE-NULL-KEY planning-row-course-5bcff67d-24a4-4546-accf-31923b0f53d4-1793768400000
+PROBE-PARIS process=America/New_York engagement=Europe/Paris settings=Europe/Paris
+PROBE-PARIS-KEY planning-row-course-fe405f2b-c008-4076-a515-cb071f970d32-1793746800000
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

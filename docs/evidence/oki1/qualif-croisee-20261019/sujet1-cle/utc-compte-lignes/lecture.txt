@@ -1,0 +1,1 @@
+Le cas s'arrête sur le nombre de lignes (2 mercredis dans l'horizon), avant la comparaison de fuseau. Le test de tampon est vert. L'observation est corrigée ensuite.
