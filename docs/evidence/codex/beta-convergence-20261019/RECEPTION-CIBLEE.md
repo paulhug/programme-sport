@@ -26,7 +26,8 @@ gradle --dependency-verification=strict --no-daemon :engine-core:test \
  --tests '*OutdoorJournalContractTest' --tests '*OutdoorRecordingJournalTest'
 gradle --dependency-verification=strict --no-daemon :experience-2027:test \
  --tests '*HealthSyncTest' --tests '*BackfillLedgerTest' \
- --tests '*OutdoorCivilPresentationTest' --tests '*SportNamesTest' --tests '*ProgressRhythmTest'
+ --tests '*OutdoorCivilPresentationTest' --tests '*SportNamesTest' --tests '*ProgressRhythmTest' \
+ --tests '*OnDemandWordsTest' --tests '*SessionStopTest'
 ```
 
 ## 3. Parcours Android et persistance ciblés
@@ -46,7 +47,8 @@ SPORT_TEST_JAVA_HOME=<jdk21> gradle --dependency-verification=strict --no-daemon
  --tests '*OutdoorTraceBackupTest' --tests '*OutdoorRestorePublicationTest' \
  --tests '*OutdoorCivilDateJourneyTest' --tests '*ActivityTimestampJourneyTest' \
  --tests '*ActivityFormIntegrityJourneyTest' --tests '*SportNamesConvergenceTest' \
- --tests '*ProgressRhythm2027JourneyTest'
+ --tests '*ProgressRhythm2027JourneyTest' --tests '*Training2027JourneyTest' \
+ --tests '*SessionChangeTest' --tests '*SessionChangeGuardTest' --tests '*OnDemandJournalStartTest'
 ```
 
 En complément des assertions nouvelles : `HealthPlatformStoreTest` (révisions/déduplication/restauration), `OutdoorJournalJourneyTest` (liaisons et suppression), `SessionChangeTest`, `SessionChangeSheetTest`, `SessionChangeCompactSheetTest`, `OnDemandJournalStartTest`, `SportLab46LoadUiTest` et `UnknownLoadIntegrationTest` pour les charges réelles, unités, conventions, échauffement/repos/retour au calme. Les classes sont dans les modules indiqués par leurs chemins du registre. Les filtres ne dispensent pas des adjacents révélés par un échec.

@@ -23,6 +23,7 @@ for line in data.read_text().splitlines():
   parcours_ecran_journal='raccord réel présent, non qualifié sur cet assemblage' if status=='raccordé-à-qualifier' else 'parcours existant partiel ; décision complète non reçue',
   compilation='non vérifiée pour le HEAD commun',tests_jvm='non exécutés via Gradle pour le HEAD commun',tests_robolectric='non exécutés pour le HEAD commun',tests_instrumentes='non exécutés pour le HEAD commun',
   pret_recette_physique=False,blocage_ou_prochaine_action=blocker,fichiers=resolve(sources),tests_de_reception=resolve(tests))
+ if short in ['SEANCE-1','SEANCE-2','SEANCE-3','SEANCE-6']:rec['composant_source_sha']='f8e3f1aa61be7fd304900bcd4772c154606a66ed'
  if short.startswith('SANTE-') and int(short.split('-')[1])<=3:rec['contre_epreuves_locales']='34 Kotlin autonomes (sante/), pas JUnit/Android'
  if short=='JOURNAL-3':rec['contre_epreuves_locales']='43 Kotlin autonomes (outdoor/), restauration complète non exécutée'
  if short=='COMMUN-4':rec['contre_epreuves_locales']='2 méthodes Claude via adaptateur autonome + 4 contrôles purs, pas JUnit/Android'
@@ -31,7 +32,7 @@ for line in data.read_text().splitlines():
 assert len(heads)==72 and len(records)==72
 assert set(heads)=={x['id'] for x in records}
 out=r/'docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.json'
-out.write_text(json.dumps(dict(source_decisions='docs/contracts/CONVERGENCE-EXPERIENCE-20261018.md',statut='checkpoint de réception, pas verdict de bêta',sha_code='74c4b8c75af20abcf0ee789b57ed03e2f4d8bb47',decisions=records),ensure_ascii=False,indent=2)+'\n')
+out.write_text(json.dumps(dict(source_decisions='docs/contracts/CONVERGENCE-EXPERIENCE-20261018.md',statut='checkpoint de réception, pas verdict de bêta',sha_code='60fba80a898b1572ebd15c2ac5a9ee3a5df297d2',decisions=records),ensure_ascii=False,indent=2)+'\n')
 lines=['# Couverture de convergence Android — 72 décisions CV','',
 'Contrat Claude figé à `06429c102fd6bdb6b5a6006a5b8e03494275b7ee`. Ce registre conserve les **72 décisions**, sans sélectionner une bêta minimale. Le [JSON détaillé](CONVERGENCE-BETA-COUVERTURE-20261019.json) porte pour chaque décision les niveaux laboratoire/moteur/parcours/compilation/JVM/Robolectric/instrumenté/physique, les fichiers et les tests. Le SHA contrôlé est celui du commit portant ce registre, publié dans la PR de convergence.','',
 '**Aucun build Gradle Android, JUnit/Robolectric ou instrumenté du HEAD commun exécuté ici. Aucune fonctionnalité déclarée prête pour recette physique.** Les succès des donneurs Oki restent associés à leurs SHA. « Raccordé à qualifier » signifie un vrai chemin de code existant, jamais une validation acquise. Pour les lignes partielles, les tests référencés sont des contre-épreuves existantes à compléter/exécuter, pas une couverture CV revendiquée. Les résultats autonomes et commandes sont dans `docs/evidence/codex/beta-convergence-20261019/`.','',

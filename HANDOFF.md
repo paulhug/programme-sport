@@ -1,6 +1,6 @@
 # Convergence bêta Codex — 19 octobre 2026
 
-Branche indépendante `codex/beta-convergence-20261019`, PR [#112](https://github.com/paulhug/programme-sport/pull/112), sans fusion. Code commun au checkpoint **74c4b8c75af20abcf0ee789b57ed03e2f4d8bb47** : #107 sur #106 + correctifs Oki #110/#111 + Santé #108 + fuseaux #109 + SportNames Claude. Le HEAD courant et le SHA exact de livraison sont indiqués dans la PR.
+Branche indépendante `codex/beta-convergence-20261019`, PR [#112](https://github.com/paulhug/programme-sport/pull/112), sans fusion. Code commun au checkpoint **60fba80a898b1572ebd15c2ac5a9ee3a5df297d2** : #107 sur #106 + correctifs Oki #110/#111 + Santé #108 + fuseaux #109 + SportNames Claude + réception des titres/arrêt de séance Claude f8e3f1aa. Le HEAD courant et le SHA exact de livraison sont indiqués dans la PR.
 
 Reprise : [checkpoint et limites](docs/evidence/codex/beta-convergence-20261019/CHECKPOINT.md), [72 décisions CV](docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.md), [file des ports](docs/contracts/CONVERGENCE-BETA-RECEPTIONS-20261019.md), [réception ciblée Oki](docs/evidence/codex/beta-convergence-20261019/RECEPTION-CIBLEE.md). Qualification Gradle Android du nouvel arbre ouverte ; essai hors ligne arrêté avant compilation par l'environnement (adresse locale indisponible). Les succès des donneurs Oki restent attachés à leurs SHA. Les bancs autonomes ne sont ni JUnit/Robolectric ni une recette Galaxy.
 

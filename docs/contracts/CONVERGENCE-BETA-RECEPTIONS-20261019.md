@@ -35,9 +35,9 @@ HEAD laboratoire revérifiés le 19/10/2026, dépôt `paulhug/programme-sport-la
 
 ## Composants Experience et contenus
 
-Source Claude vérifiée : `06429c102fd6bdb6b5a6006a5b8e03494275b7ee`. Le §5 du contrat CV déclare livrés `SportNames`, `RouteFigures`, `OutdoorStages`/`OutdoorStages2027` et des compléments de guidage. `SportNames` est reçu. Les autres se raccordent après réception des modèles Outdoor et comparaison au port de Grok ; ne pas écraser les signatures Work/Grok existantes.
+Source Claude initiale `06429c102fd6bdb6b5a6006a5b8e03494275b7ee`, puis nouvelle livraison reçue `f8e3f1aa61be7fd304900bcd4772c154606a66ed`. Le §5 du contrat CV déclare livrés `SportNames`, `RouteFigures`, `OutdoorStages`/`OutdoorStages2027` et des compléments de guidage. `SportNames` est reçu. Les autres se raccordent après réception des modèles Outdoor et comparaison au port de Grok ; ne pas écraser les signatures Work/Grok existantes.
 
-Le même §5 indique explicitement que les autres composants sont encore à livrer : `OnDemandWords`, `SessionSwitch2027` étendue, scènes Santé réconciliées et fiche du crawl, notamment. Ils restent au registre ; des versions antérieures ne sont pas présumées satisfaire les décisions CV. Les priorités P1 du registre sont conservées, pas supprimées du périmètre.
+Le §5 initial indiquait encore OnDemandWords à livrer. Ce point est maintenant actualisé : à `f8e3f1aa`, OnDemandWords, ses tests et la correction de l'arrêt sans série sont livrés, reçus au checkpoint **60fba80a898b1572ebd15c2ac5a9ee3a5df297d2**. Titres d'aperçu et nom accepté au journal sont raccordés ; blocs À savoir/actions de refus restent partiels, explicitement au registre. SessionSwitch2027 étendue, scènes Santé réconciliées et fiche du crawl restent à livrer/réconcilier. Ils restent au registre ; des versions antérieures ne sont pas présumées satisfaire les décisions CV. Les priorités P1 du registre sont conservées, pas supprimées du périmètre.
 
 Les illustrations sont gelées. Aucun fichier graphique, registre d'admission, snapshot L-CL-24/L-CL-25, image ou catalogue visuel modifié par cette convergence. Une future réception de démonstrations déjà admises exige comparaison du snapshot et de la provenance avant tout report ; aucune admission nouvelle. Le texte essentiel doit rester disponible en absence d'illustration.
 

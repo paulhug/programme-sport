@@ -1,1 +1,1 @@
-Syntaxe Kotlin : 67 fichiers, aucune erreur PSI. Ce n'est pas une compilation.
+Syntaxe Kotlin : 72 fichiers, aucune erreur PSI. Ce n'est pas une compilation.

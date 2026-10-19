@@ -1,9 +1,9 @@
-SEANCE-1|SessionChange.kt Training2027Host.kt|SessionChangeTest.kt|partiel|OnDemandWords réconcilié annoncé par Claude mais pas livré (§5) ; titres au journal à raccorder.
-SEANCE-2|SessionChangeSheet.kt SessionChange.kt|SessionChangeSheetTest.kt|partiel|OnDemandWords et causes typées canoniques en attente ; ne pas reconnaître de nouvelles phrases arbitrairement.
-SEANCE-3|SessionChangeSheet.kt SessionOnDemand.kt|SessionChangeGuardSheetTest.kt|partiel|Scène de refus avec actions attendue de Claude et port canonique Grokmistral ; garde moteur conservée.
+SEANCE-1|OnDemandWords.kt SessionChange.kt Training2027Host.kt|SessionChangeTest.kt|partiel|Titres/étapes dans le vrai aperçu et nom accepté au journal reçus à 60fba80a ; rôle pendant séance/bilan/Assistant et nom HYROX explicite restent à finir avec données typées.
+SEANCE-2|OnDemandWords.kt SessionChangeSheet.kt|SessionChangeSheetTest.kt|partiel|OnDemandWords reçu, neuf méthodes autonomes passent ; faits typés et liste À savoir unique à raccorder sans reconnaître de nouvelles phrases.
+SEANCE-3|OnDemandWords.kt SessionChangeSheet.kt SessionOnDemand.kt|SessionChangeGuardSheetTest.kt|partiel|Scène de refus pure reçue et testée en autonome ; actions/navigations et SessionSwitch restent à raccorder avec le moteur canonique Grokmistral.
 SEANCE-4|SessionChangeSheet.kt MultisportOnDemand.kt|SessionChangeGuardTest.kt|partiel|SessionSwitch et confirmations ponctuelles piscine/vélo à recevoir ; ne pas enregistrer de consentement implicite.
 SEANCE-5|TrainingPages2027.kt Training2027Host.kt|SportLab46LoadUiTest.kt|partiel|Contrôler la convention du sac/poids du corps dans tout le parcours ; port de prescriptions Claude à recevoir.
-SEANCE-6|TrainingSession.kt TrainingPages2027.kt|ActiveSessionRuntimeTest.kt|partiel|Scène Claude réconciliée et distinction abandon/annulation à recevoir ; aucune suppression de réalisé.
+SEANCE-6|TrainingSession.kt Training2027.kt|SessionStopTest.kt Training2027JourneyTest.kt|raccordé-à-qualifier|Arrêt sans série honnête et conservation des séries reçus à 60fba80a ; mêmes actions/réducteur, tests JUnit/Robolectric encore à exécuter.
 SEANCE-7|SessionChangeSheet.kt SessionChange.kt|SessionChangeCompactSheetTest.kt|partiel|SessionSwitch2027 étendue non livrée selon §5 ; contrôleur et revalidation existants à conserver.
 SEANCE-8|SessionChange.kt PlanPreview.kt|UnknownLoadIntegrationTest.kt|partiel|Aperçu unifié et charge à choisir sur place attendus ; aucune charge à inventer.
 SEANCE-9|Today2027.kt TrainingHome2027.kt|SessionChangeGuardSheetTest.kt|partiel|Entrée de reprise pendant séance ouverte à vérifier/corriger ; le refus métier reste actif.

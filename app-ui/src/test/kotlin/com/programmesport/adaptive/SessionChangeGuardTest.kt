@@ -55,7 +55,7 @@ class SessionChangeGuardTest {
         val preview = SessionChange.preview(pack, view)
         assertNotNull(view.blockers.joinToString(), preview)
         val shown = preview!!
-        assertEquals(view.consultation.proposal.plan!!.plan.name, shown.title)
+        assertEquals("Musculation · Full Body", shown.title)
         assertTrue(shown.typeFr.contains("Musculation"))
         assertTrue(shown.sections.isNotEmpty())
         val blocks = shown.sections.map { it.block }
@@ -345,6 +345,7 @@ class SessionChangeGuardTest {
             val session = SessionChange.sessionToStart(SessionChange.accept(view, now + 1))!!
             val offered = view.consultation.proposal.plan!!.plan.steps
             assertEquals(offered, session.plan.steps)
+            assertEquals(preview.title, session.plan.name)
             val shown = preview.sections.flatMap { it.steps }
             assertEquals(offered.map { it.id }, shown.map { it.id })
             offered.zip(shown).forEach { (step, row) ->
@@ -353,10 +354,12 @@ class SessionChangeGuardTest {
                 assertEquals(step.purpose.ifBlank { "Objectif non indiqué" }, row.purposeFr)
                 assertEquals(step.instruction.ifBlank { "Consigne non indiquée" }, row.instructionFr)
                 assertTrue(row.lines.any { it == "Charge : ${step.load.label()}" })
-                assertTrue(row.lines.any { it.startsWith("${step.sets} ") && it.contains("Repos").not() })
+                val continuous = com.programmesport.experience.training.OnDemandWords.continuousDoseFr(step)
+                if (continuous != null) assertTrue(row.lines.any { it == continuous })
+                else assertTrue(row.lines.any { it.startsWith("${step.sets} ") && it.contains("Repos").not() })
                 assertTrue(row.lines.any { it == "Repos : ${com.programmesport.HumanDuration.seconds(step.rest.toLong(), com.programmesport.HumanDuration.Precision.SPORT_REST)}" })
                 if (step.reps != null) assertTrue(row.lines.any { it.contains("${step.reps} répétitions") })
-                if (step.seconds != null) assertTrue(row.lines.any { it.contains(com.programmesport.HumanDuration.seconds(step.seconds!!.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)) })
+                if (step.seconds != null && continuous == null) assertTrue(row.lines.any { it.contains(com.programmesport.HumanDuration.seconds(step.seconds!!.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)) })
                 if (step.tempo != null) assertTrue(row.lines.any { it == "Tempo : ${step.tempo}" })
                 if (step.rir != null) assertTrue(row.lines.any { it == "RIR cible : ${step.rir}" })
                 if (step.paceLow != null) {
