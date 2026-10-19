@@ -358,8 +358,8 @@ internal fun RoutePlannerScreen(
     val shownTraceId = consultedTraceIdLocal ?: liveTraceId
     LaunchedEffect(shownTraceId, recordingState.samples) {
         val id = shownTraceId
-        measuredReading = if (id == null) null else withContext(Dispatchers.IO) {
-            runCatching { MeasuredTrace.read(recordingRuntime.store, id) }.getOrElse { MeasuredTrace.unreadable(id) }
+        measuredReading = if (id == null) null else withContext(Dispatchers.Default) {
+            runCatching { recordingRuntime.measuredReading(id) }.getOrElse { MeasuredTrace.unreadable(id) }
         }
     }
     val openMeasured: (String) -> Unit = { id ->

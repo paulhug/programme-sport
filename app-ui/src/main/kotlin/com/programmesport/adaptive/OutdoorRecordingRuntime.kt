@@ -144,9 +144,31 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         }
     }
     suspend fun hasTrace(id:String):Boolean = io {store.metadata(id)!=null}
-    suspend fun export(id: String): String = io {
-        check(store.loadRecording(id)?.phase==RecorderPhase.STOPPED) { "Terminez la sortie avant l’export." }
-        RecordedGpx.write(store.readJournal(id),store.readMarks(id))
+    suspend fun canExport(id: String): Boolean = io {
+        val saved = store.loadRecording(id) ?: return@io false
+        saved.phase == RecorderPhase.STOPPED && RecordedTraceExport.exportable(saved.samples, store.readMarks(id))
+    }
+    /** Nom proposé, après le même refus qu'à l'écriture. À appeler avant le sélecteur. */
+    suspend fun exportName(id: String): String = io { preparedExport(id).name }
+    suspend fun export(id: String): String = io { preparedExport(id).xml }
+    private fun preparedExport(id: String): RecordedTraceExport.File {
+        val saved = store.loadRecording(id) ?: throw RecordedTraceExport.Refused("Export refusé : trace absente. Aucun octet écrit.")
+        if (saved.phase != RecorderPhase.STOPPED) throw RecordedTraceExport.Refused(RecordedTraceExport.NOT_FINISHED)
+        val meta = requireNotNull(store.metadata(id))
+        return RecordedTraceExport.prepare(meta.id, meta.consentedAt, saved.samples, store.readMarks(id), null)
+    }
+    /**
+     * Lecture pour la carte. Pendant l'enregistrement, les échantillons déjà tenus par la session
+     * suffisent : le journal chiffré n'est pas relu à chaque point. Sinon une lecture du journal.
+     */
+    suspend fun measuredReading(id: String): MeasuredTrace.Reading {
+        val snap = io {
+            val live = session
+            if (live != null && live.id == id) live.summary().samples to marks.toList() else null
+        }
+        return if (snap != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            MeasuredTrace.fromSamples(id, snap.first, snap.second)
+        } else io { MeasuredTrace.read(store, id) }
     }
     suspend fun delete(id: String) = io {
         check(!serviceAttached || metadata?.id!=id) { "Terminez le suivi avant sa suppression." }

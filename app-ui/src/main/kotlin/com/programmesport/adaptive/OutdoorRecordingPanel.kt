@@ -20,6 +20,7 @@ import com.programmesport.*
 import com.programmesport.RunningRoute
 import com.programmesport.TravelMode
 import com.programmesport.outing.OutdoorKind
+import com.programmesport.outing.RecordedTraceExport
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.map
 
@@ -78,13 +79,30 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     }
     val protected=rememberProtectedAction {hint=it}
     var exportId by remember {mutableStateOf<String?>(null)}
+    var exportable by remember(view.metadata?.id, view.phase) {mutableStateOf<Boolean?>(null)}
+    LaunchedEffect(view.metadata?.id, view.phase, view.samples) {
+        val id = view.metadata?.id
+        exportable = if (id == null || view.phase != OutdoorRecordingPhase.FINISHED) null
+        else runCatching { runtime.canExport(id) }.getOrDefault(false)
+    }
     val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gpx+xml")) {uri ->
         val id=exportId;exportId=null
-        if(uri!=null && id!=null) protected.request("Exporter la trace GPS réellement enregistrée") {
+        if(uri==null || id==null) {hint=RecordedTraceExport.CANCELLED;return@rememberLauncherForActivityResult}
+        protected.request("Exporter la trace GPS réellement enregistrée") {
             scope.launch {
-                runCatching {val xml=runtime.export(id);withContext(Dispatchers.IO) {
-                    requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use {it.write(xml.toByteArray(Charsets.UTF_8))}
-                }}.onSuccess {hint="Trace enregistrée exportée, ruptures conservées."}.onFailure {hint="Export non effectué."}
+                val prepared=runCatching {runtime.export(id)}
+                val xml=prepared.getOrNull()
+                if(xml==null) {
+                    hint=RecordedTraceExport.REFUSED_AFTER_PICKER
+                    return@launch
+                }
+                val write=runCatching {withContext(Dispatchers.IO) {
+                    requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use {
+                        it.write(xml.toByteArray(Charsets.UTF_8))
+                        it.flush()
+                    }
+                }}
+                hint=if(write.isSuccess) RecordedTraceExport.WRITTEN else RecordedTraceExport.INTERRUPTED
             }
         }
     }
@@ -189,7 +207,22 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     }
                     TextButton({traceExpanded=!traceExpanded},Modifier.testTag("recording-trace-expand")) {Text(if(traceExpanded)"Masquer la trace GPS" else "Trace GPS")}
                     if(traceExpanded) Column {
-                        OutlinedButton({exportId=view.metadata!!.id;export.launch("programme-sport-trace-enregistree.gpx")},modifier=Modifier.testTag("recording-export")) {Text("Exporter la trace GPX")}
+                        when(exportable) {
+                            true -> OutlinedButton({
+                                val id=view.metadata!!.id
+                                scope.launch {
+                                    val name=runCatching {runtime.exportName(id)}.getOrElse { error ->
+                                        exportable=false
+                                        hint=(error as? RecordedTraceExport.Refused)?.message ?: RecordedTraceExport.NOT_A_LINE
+                                        return@launch
+                                    }
+                                    exportId=id
+                                    export.launch(name)
+                                }
+                            },modifier=Modifier.testTag("recording-export")) {Text("Exporter la trace GPX")}
+                            false -> Text(RecordedTraceExport.NOT_A_LINE,Modifier.testTag("recording-export-refused"))
+                            null -> Text("Vérification de la trace avant export…",Modifier.testTag("recording-export-check"))
+                        }
                         OutlinedButton({backupId=view.metadata!!.id;dialog="backup"},enabled=!backupBusy,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
                         TextButton({dialog="delete"},Modifier.testTag("recording-trace-delete")) {Text("Supprimer la trace GPS")}
                         Text(if(receipt!=null && !receipt.removed)"L’activité reste dans votre journal." else "Le journal sportif n’est pas modifié.",style=MaterialTheme.typography.bodySmall)
