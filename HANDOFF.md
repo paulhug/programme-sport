@@ -1,3 +1,9 @@
+# Reprise — budgets hebdomadaires raccordés, #112
+
+Nouveau checkpoint : `docs/evidence/codex/beta-convergence-20261019/17-BUDGETS-HEBDOMADAIRES.md` ; SHA exact publié dans #112. Base `086d0ff3`, pas qualifiée par transfert des résultats Oki1. Planning1 #120 et Claude L-CL-27 reçus sélectivement : vrai Planning, sept jours, confirmation de carte atomique, reçu après relecture et Undo avec contrôle de révision. Tests Room/Compose écrits mais pas exécutés ici ; banc autonome et contrôles statiques documentés. Prochaine action : qualification ciblée du SHA figé via les commandes de la preuve 17. Batteries préparées seulement (preuve 18) ; #119 attend la correction de provenance piscine/vélo. Aucun APK/fusion/signature.
+
+---
+
 # Reprise — réceptions #112, 19 octobre 2026
 
 Les nouveaux lots et SHA sont au checkpoint `docs/evidence/codex/beta-convergence-20261019/CHECKPOINT.md`, preuves 12–16. Objectifs libres #117, moteur Planning #116, GPX long Outdoor, confirmations Claude et trace mesurée #118 reçus par deltas distincts. L-CL-26 reste partiel ; budgets chez Planning1 et adaptateur typé chez Grokmistral1. Qualification indépendante requise sur le nouveau HEAD annoncé dans #112, sans attribuer les résultats Oki de 57461b2c au nouvel arbre. Aucun APK/fusion/signature. Les 72 décisions restent au registre, sans verdict physique.

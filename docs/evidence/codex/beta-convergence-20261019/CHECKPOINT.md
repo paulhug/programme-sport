@@ -1,3 +1,13 @@
+# Budgets hebdomadaires — nouveau checkpoint #112
+
+Base `086d0ff3a1b985d163b5d8933026fe02c23f0d05`, SHA exact de livraison annoncé dans la PR : commit portant ce fichier. Réception Planning1 #120 (code `f057e2888699319cdfe483b3c40cb3e28f5df7a5`, reçu `d22c283a104a4799ccd3563b0298bf189bec04c3`) et Claude L-CL-27 `4c20c4b8c707c770eb54247c8539389f7a3d067f`.
+
+Parcours réel : Planning Work → sept jours → Mardi 45 min → confirmation → carte entière atomique dans le journal Settings → relecture durable → reçu et annulation conditionnelle à la révision. Budget vers le moteur déjà reçu, aucune activité/cours inventé ou modifié. Contre-épreuves Room et Compose ajoutées, **non exécutées ici**. Banc Kotlin autonome, analyses PSI et contrôles statiques détaillés dans [la preuve 17](17-BUDGETS-HEBDOMADAIRES.md). Compilation Gradle produit, Robolectric, instrumentation et Galaxy restent à qualifier sur le nouveau SHA. Les résultats Oki1 de la base ne sont pas réattribués.
+
+Batteries Sport 54 : [préparation seulement](18-PREPARATION-BATTERIES.md). #119 non reçu avant correction de provenance. Illustrations, chiffrement et unités protégés ; aucune APK, permission, dépendance, signature ou fusion.
+
+---
+
 # Réception des livraisons — cycle suivant #112
 
 SHA exact de ce checkpoint : commit portant ce fichier, annoncé intégralement dans la PR #112. Base qualifiée indépendamment : 57461b2c2de6181fe8929615a37bb8034aafee0d ; ses résultats ne valent pas pour le nouveau HEAD.

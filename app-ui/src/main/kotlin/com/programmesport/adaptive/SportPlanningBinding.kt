@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import com.programmesport.*
+import com.programmesport.WeeklyBudgets as DomainWeeklyBudgets
 import com.programmesport.experience.planning.*
 import java.time.ZoneId
 
@@ -31,10 +32,15 @@ internal object SportPlanningBinding {
         }
         return unresolved.takeIf { it.isNotEmpty() }?.joinToString("\n", postfix = "\nChoisissez une heure non ambiguë ou corrigez la date. Aucune modification enregistrée.") { it.reason }
     }
+    /** Faits déjà calculés par le moteur. Un jour non déclaré reste null : aucune disponibilité inventée. */
+    fun facts(plan: SportPlanner.Plan) = DomainWeeklyBudgets.facts(plan)
     fun input(pack: Pack, snapshot: SportJournalSnapshot, now: Long, zoneId: String): Pair<PlanningInput2027, SportPlanner.Plan> {
         val input = snapshot.input.copy(settings = snapshot.input.settings.copy(timeZoneId = zoneId))
+        // Jour civil = fuseau transmis par l'écran, qui est Settings.timeZoneId. Jamais un jour UTC.
+        val budgets = DomainWeeklyBudgets.availability(input.settings)
         val planning = requireNotNull(SportDirector.overview(pack, input, snapshot.tests, now,
-            engagements = snapshot.engagements, horizonDays = 14).planning ?: SportPlanner.plan(pack, input, snapshot.engagements, now, 14))
+            engagements = snapshot.engagements, horizonDays = 14, weeklyAvailability = budgets).planning
+            ?: SportPlanner.plan(pack, input, snapshot.engagements, now, 14, budgets))
         // Contrôle des invariants du portage CivilInstant ; les jours de 23 h et 25 h sont légitimes.
         planning.occurrences.forEach { occurrence ->
             val engagement = snapshot.engagements.single { it.id == occurrence.engagementId }
@@ -56,11 +62,17 @@ internal object SportPlanningBinding {
                 val proposal = requireNotNull(p.proposal.plan)
                 ProposedSession2027(FreeSlot2027(p.slot.dayAt, p.slot.startMinute, p.slot.minutes, p.slot.startAt),
                     SessionProposal2027(proposal.plan.name, proposal.estimatedMinutes, p.proposal.request.kind.label,
-                        p.proposal.request.kind.sport, proposal.plan.id), p.reason)
+                        p.proposal.request.kind.sport, proposal.plan.id), p.reason, declaredDayBudgetMinutes = p.declaredDayBudgetMinutes)
             }, planning.discarded,
             snapshot.input.activities.filter { ActivityFacts.isCompleted(it) }.map {
                 DoneActivity2027(it.id, it.sport, sports[it.sport] ?: it.sport,
                     it.at, it.duration, ActiveDuration.admissibleSeconds(it))
-            }, now, zoneId, planning.horizonDays) to planning
+            }, now, zoneId, planning.horizonDays,
+            weeklyBudget = WeeklyBudget2027(input.settings.weeklyMinutes.orEmpty()),
+            contradictions = planning.contradictions.map { c ->
+                ContradictoryOccurrence2027(c.engagementId, c.label, c.zoneId, c.localDate, c.localStartMinute, c.minutes,
+                    c.candidates.map { candidate -> ContradictoryOccurrence2027.Candidate(
+                        EngagementException2027.Kind.valueOf(candidate.kind.name), candidate.targetDate, candidate.targetStartMinute) }, c.reason, originStartAt = c.originStartAt)
+            }) to planning
     }
 }

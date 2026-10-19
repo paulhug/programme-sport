@@ -10,7 +10,7 @@ import java.time.ZoneId
  */
 
 /** Un cours prévu ce jour-là : en place, annulé (barré) ou déplacé (montré au nouveau moment). */
-enum class PlannedState { ON, CANCELLED, MOVED }
+enum class PlannedState { ON, CANCELLED, MOVED, CONTRADICTORY }
 
 sealed interface PlanningRow {
     /** Clé stable de la ligne (dépliage, toucher, tests). */
@@ -37,6 +37,7 @@ data class PlannedRow(
     val recurrent: Boolean,
     /** « Heure du lieu : 17:30 » quand le lieu n'a pas le fuseau de l'appareil ; sinon rien. */
     val zoneFr: String? = null,
+    val detailFr: String? = null,
 ) : PlanningRow {
     /** « Rétablir » se montre sur la ligne même d'un cours annulé ou déplacé. */
     val restoreFr: String? get() = if (state == PlannedState.ON) null else "Rétablir"
@@ -56,6 +57,7 @@ data class ProposedRow(
     val startable: Boolean,
     val planId: String?,
     override val natureFr: String = PlanningAgenda.PROPOSED,
+    val budgetFr: String? = null,
 ) : PlanningRow {
     val whyFr: String get() = PlanningAgenda.WHY
 }
@@ -129,6 +131,7 @@ data class ProposalSheet(
     val viewFr: String,
     val startFr: String?,
     val noteFr: String,
+    val budgetFr: String? = null,
 )
 
 object PlanningAgenda {
@@ -138,6 +141,8 @@ object PlanningAgenda {
     const val ADD = "Ajouter un cours ou une activité"
     const val WELCOME = "Ajoutez vos cours réguliers : le Coach placera ses séances autour."
     const val CANCELLED = "Annulé ce jour-là"
+    const val CONTRADICTORY = "Deux changements contradictoires · aucun n'est appliqué"
+    const val CONTRADICTORY_HELP = "Rétablissez la date, puis annulez-la ou déplacez-la."
 
     /** Une activité confirme un cours si elle commence au plus une heure avant lui, et avant sa fin. */
     const val CONFIRM_BEFORE_MS = 60 * 60_000L
@@ -178,6 +183,7 @@ object PlanningAgenda {
             val nature = when (state) {
                 PlannedState.CANCELLED -> CANCELLED
                 PlannedState.MOVED -> "Déplacé · prévu " + PlanningWords.moment(originDate, PlanningWords.minuteOfDay(o.startAt, eZone), effDate)
+                PlannedState.CONTRADICTORY -> CONTRADICTORY
                 PlannedState.ON -> if (recurrent) "Prévu" else "Une fois"
             }
             // Un déplacement hors de l'horizon reste dit à son jour d'origine, jamais perdu.
@@ -199,7 +205,26 @@ object PlanningAgenda {
                 reasonFr = PlanningWords.humanizeDates(p.reason),
                 startable = date == today,
                 planId = p.proposal.planId,
+                budgetFr = WeeklyBudgets.fitsFr(p.declaredDayBudgetMinutes, start, zone),
             )
+        }
+
+        // Seulement un instant exact réellement renvoyé par le moteur ; jamais dayAt + minutes.
+        for (c in input.contradictions) {
+            val start = c.originStartAt ?: continue
+            val cZone = ZoneId.of(c.zoneId)
+            val dayKey = c.localDate.atStartOfDay(cZone).toInstant().toEpochMilli()
+            val readings = c.candidates.map { k ->
+                if (k.kind == EngagementException2027.Kind.CANCELLED || k.targetDate == null) "annulé ce jour-là"
+                else "déplacé au ${PlanningWords.shortDate(k.targetDate)}" + (k.targetStartMinute?.let { " · ${PlanningWords.hm(it)}" } ?: "")
+            }.distinct()
+            placed += PlanningWords.localDate(start, zone) to PlannedRow(
+                key = "course-${c.engagementId}-$dayKey", engagementId = c.engagementId, startAt = start,
+                timeFr = PlanningWords.range(PlanningWords.localTime(start, zone), c.minutes),
+                zoneFr = c.zoneId.takeIf { it != input.zoneId }?.let { "Heure du lieu : ${PlanningWords.hm(c.localStartMinute)}" },
+                titleFr = c.label, natureFr = CONTRADICTORY, state = PlannedState.CONTRADICTORY, occurrenceDay = dayKey,
+                recurrent = byId[c.engagementId]?.recurrence != Engagement2027.Recurrence.ONE_OFF,
+                detailFr = readings.joinToString(", ou ").replaceFirstChar { it.uppercaseChar() } + ". " + CONTRADICTORY_HELP)
         }
 
         for (a in unused) placed += PlanningWords.localDate(a.at, zone) to done(a, a.titleFr, a.engagementId, zone)
@@ -223,7 +248,7 @@ object PlanningAgenda {
             subtitleFr = "Vos cours et les séances du Coach, sur ${input.horizonDays} jours",
             addFr = ADD,
             days = if (nothing) emptyList() else days,
-            unplaced = unplaced(input.discarded),
+            unplaced = unplaced(input.discarded - input.contradictions.filter { c -> c.originStartAt?.let { PlanningWords.localDate(it, zone) in horizon } == true }.map { it.reason }.toSet()),
             suspended = suspended,
             emptyFr = if (nothing) WELCOME else null,
         )
@@ -243,7 +268,7 @@ object PlanningAgenda {
         val zone = ZoneId.of(input.zoneId)
         val today = scene(input).days.firstOrNull { it.isToday } ?: return null
         val next = today.rows.filterIsInstance<PlannedRow>()
-            .firstOrNull { it.state != PlannedState.CANCELLED && endOf(it, input) > input.nowAt } ?: return null
+            .firstOrNull { it.state !in setOf(PlannedState.CANCELLED, PlannedState.CONTRADICTORY) && endOf(it, input) > input.nowAt } ?: return null
         return "${PlanningWords.partOfDay(PlanningWords.minuteOfDay(next.startAt, zone))} : ${next.titleFr} · ${next.timeFr}"
     }
 
@@ -267,7 +292,7 @@ object PlanningAgenda {
             engagementId = row.engagementId,
             titleFr = row.titleFr,
             subtitleFr = "${PlanningWords.shortDate(date)} · ${row.timeFr}",
-            stateFr = if (row.state == PlannedState.ON) null else row.natureFr,
+            stateFr = if (row.state == PlannedState.ON) null else listOfNotNull(row.natureFr, row.detailFr).joinToString(". "),
             dayGroupFr = "Ce jour-là seulement",
             dayActions = dayActions,
             allGroupFr = if (recurrent) "Tous les cours" else "Ce cours",
@@ -287,6 +312,7 @@ object PlanningAgenda {
             viewFr = "Voir la séance",
             startFr = if (row.startable) "Commencer" else null,
             noteFr = "Le Coach la replace si vos cours changent.",
+            budgetFr = row.budgetFr,
         )
     }
 

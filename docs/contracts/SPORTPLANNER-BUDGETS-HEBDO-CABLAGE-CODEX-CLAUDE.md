@@ -1,6 +1,8 @@
 # Budgets hebdomadaires déclarés — contrat de câblage (Codex : stockage et UI ; Claude : formulation) — **P2**
 
-> **P2, non bloquant.** Le moteur est prêt (`SportDirector.overview(..., weeklyAvailability = …)`). Rien n'est câblé ici. **Aucun écran de planning supplémentaire** : la saisie s'insère dans les réglages et le planning existants.
+> **Hôte livré** sur `planning1/weekly-budgets-host-20261019` : stockage, reçus et raccord. Le présent texte reste le cadrage produit. Signatures et sémantique : [SPORTPLANNER-BUDGETS-HEBDO-HOTE-RECEPTION.md](SPORTPLANNER-BUDGETS-HEBDO-HOTE-RECEPTION.md).
+
+> **P2, non bloquant.** Le moteur est prêt (`SportDirector.overview(..., weeklyAvailability = …)`). **Aucun écran de planning supplémentaire** : la saisie s'insère dans les réglages et le planning existants.
 
 ## 1. Entrée utilisateur (facultative)
 - Pour chaque jour de semaine ISO 1..7 : soit « non renseigné » (défaut), soit un entier de minutes **de 10 à 180**. Ce sont les bornes de `SessionOnDemand` : sous 10 min, le moteur refuse.

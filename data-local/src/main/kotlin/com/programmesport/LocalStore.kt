@@ -873,6 +873,72 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    private suspend fun currentSettings(): Settings =
+        dao.head("settings:preferences")?.takeUnless { it.deleted }?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
+
+    /**
+     * Budgets hebdomadaires déclarés, dans le journal `settings` / `preferences` existant.
+     * Un refus ne crée aucune révision. Engagements, exceptions et activités ne sont pas lus pour être modifiés.
+     */
+    suspend fun consultWeeklyBudgets(): WeeklyBudgets.Receipt = mutex.withLock {
+        WeeklyBudgets.consult(currentSettings())
+    }
+
+    /** Lecture cohérente du budget et de la révision qui le porte, y compris une tombe de réglages. */
+    suspend fun weeklyBudgetState(): WeeklyBudgets.State = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            db.withTransaction {
+                val head = dao.head("settings:preferences")
+                WeeklyBudgets.State(head?.id, WeeklyBudgets.declared(currentSettings().weeklyMinutes))
+            }
+        }
+    }
+
+    /** Une seule révision pour la carte confirmée, avec contrôle de concurrence dans la même transaction. */
+    suspend fun replaceWeeklyBudgets(expected: WeeklyBudgets.State, minutes: Map<Int, Int>?): WeeklyBudgets.Write {
+        val wanted = minutes?.toMap()
+        val expectedState = expected.copy(minutes = expected.minutes?.toMap())
+        return withContext(Dispatchers.IO) {
+            mutex.withLock {
+                db.withTransaction {
+                    val head = dao.head("settings:preferences")
+                    val old = currentSettings()
+                    val before = WeeklyBudgets.State(head?.id, WeeklyBudgets.declared(old.weeklyMinutes))
+                    if (before != expectedState) return@withTransaction WeeklyBudgets.Write(before, before, false, WeeklyBudgets.STALE)
+                    val change = WeeklyBudgets.replace(old, wanted)
+                    if (!change.receipt.accepted) return@withTransaction WeeklyBudgets.Write(before, before, false, change.receipt.reason)
+                    if (change.receipt.after == before.minutes) return@withTransaction WeeklyBudgets.Write(before, before, true, null)
+                    val written = append("settings", "preferences", Codec.json.encodeToString(change.settings), clock.millis())
+                    val durable = requireNotNull(dao.head("settings:preferences"))
+                    check(durable.id == written.id) { "La révision des temps disponibles n'a pas été relue." }
+                    val after = WeeklyBudgets.State(durable.id, WeeklyBudgets.declared(currentSettings().weeklyMinutes))
+                    check(after.minutes == change.receipt.after) { "Les temps disponibles n'ont pas été relus à l'identique." }
+                    WeeklyBudgets.Write(before, after, true, null)
+                }
+            }
+        }
+    }
+
+    suspend fun recordWeeklyBudget(day: Int, minutes: Int): WeeklyBudgets.Receipt =
+        writeWeeklyBudgets { WeeklyBudgets.record(it, day, minutes) }
+
+    suspend fun clearWeeklyBudgetDay(day: Int): WeeklyBudgets.Receipt =
+        writeWeeklyBudgets { WeeklyBudgets.clearDay(it, day) }
+
+    suspend fun clearWeeklyBudgets(): WeeklyBudgets.Receipt =
+        writeWeeklyBudgets { WeeklyBudgets.clearAll(it) }
+
+    private suspend fun writeWeeklyBudgets(transform: (Settings) -> WeeklyBudgets.Change): WeeklyBudgets.Receipt = mutex.withLock {
+        db.withTransaction {
+            val old = currentSettings()
+            val change = transform(old)
+            if (change.receipt.accepted && change.receipt.before != change.receipt.after) {
+                append("settings", "preferences", Codec.json.encodeToString(change.settings), clock.millis())
+            }
+            change.receipt
+        }
+    }
+
     /** Fusion de préférences Outdoor dans les réglages courants, sans écraser le fuseau ni le Coach. */
     suspend fun updateGuidanceSettings(voice: Boolean? = null, vibration: Boolean? = null, turns: Boolean? = null, waypoints: Boolean? = null) = mutex.withLock {
         db.withTransaction {

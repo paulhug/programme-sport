@@ -8,8 +8,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt",
           "blob_source": "c40830d7ab8acdde204c9277cf2e6e3e8d5e24e6",
-          "blob_recu": "c40830d7ab8acdde204c9277cf2e6e3e8d5e24e6",
-          "adaptation": null
+          "blob_recu": "3a19f60a0eeb8c1e17de4b152ed02c4c1749d607",
+          "adaptation": " ; Complément budgets hebdomadaires #120/L-CL-27 et CAS, voir preuve 17 ; comportement antérieur conservé.",
+          "blob_avant_budgets": "c40830d7ab8acdde204c9277cf2e6e3e8d5e24e6"
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningCivilCorrectionJourneyTest.kt",
@@ -728,14 +729,16 @@
         {
           "path": "docs/contracts/SPORTPLANNER-BUDGETS-HEBDO-CABLAGE-CODEX-CLAUDE.md",
           "blob_source": "930a4880438c36edb254661f3d61a0648221e6a1",
-          "blob_recu": "930a4880438c36edb254661f3d61a0648221e6a1",
-          "adaptation": null
+          "blob_recu": "8723be287d3ca2fad2b11e4bc435f40932884229",
+          "adaptation": " ; Complément budgets hebdomadaires #120/L-CL-27 et CAS, voir preuve 17 ; comportement antérieur conservé.",
+          "blob_avant_budgets": "930a4880438c36edb254661f3d61a0648221e6a1"
         },
         {
           "path": "docs/contracts/SPORTPLANNER-PORTAGE-29-31-33-RECEPTION.md",
           "blob_source": "86023aa1d4ca34bc44273eb820572e484db200f5",
-          "blob_recu": "86023aa1d4ca34bc44273eb820572e484db200f5",
-          "adaptation": null
+          "blob_recu": "becd2ded16fbda4b52066074abd109ac97c4c3ef",
+          "adaptation": " ; Complément budgets hebdomadaires #120/L-CL-27 et CAS, voir preuve 17 ; comportement antérieur conservé.",
+          "blob_avant_budgets": "86023aa1d4ca34bc44273eb820572e484db200f5"
         },
         {
           "path": "docs/evidence/grokbot2-android-port-sportplanner-29-31-33/README.md",
@@ -746,8 +749,9 @@
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/SportDirector.kt",
           "blob_source": "540cffd6ad665ffc21f2ef25a1d3a2773f6d65b1",
-          "blob_recu": "540cffd6ad665ffc21f2ef25a1d3a2773f6d65b1",
-          "adaptation": null
+          "blob_recu": "046d7d4c49e090a20bbc8149fac744528842c4c6",
+          "adaptation": " ; Complément budgets hebdomadaires #120/L-CL-27 et CAS, voir preuve 17 ; comportement antérieur conservé.",
+          "blob_avant_budgets": "540cffd6ad665ffc21f2ef25a1d3a2773f6d65b1"
         },
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
@@ -1000,6 +1004,132 @@
           "blob_source": "ac180d5d5bcad79fb2b0d9c7542a264b4f790694",
           "blob_recu": "ac180d5d5bcad79fb2b0d9c7542a264b4f790694",
           "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "budgets-planning1",
+      "sha_source": "f057e2888699319cdfe483b3c40cb3e28f5df7a5",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt",
+          "blob_source": "15bc7bce07db768cdd62c59bcbbc735df3184074",
+          "blob_recu": "2fefb4fba1656d2abd9a59dca7fed4e32cb4a2c0",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsBindingTest.kt",
+          "blob_source": "0bd59abc3b76f145e14e561c9285fc3302e1d65f",
+          "blob_recu": "0bd59abc3b76f145e14e561c9285fc3302e1d65f",
+          "adaptation": null
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsPersistenceTest.kt",
+          "blob_source": "bed8dbae8100c8fcddbd7884a5e394c0a3786147",
+          "blob_recu": "bed8dbae8100c8fcddbd7884a5e394c0a3786147",
+          "adaptation": null
+        },
+        {
+          "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+          "blob_source": "d8803e1b028c7d7412b0ab0108cf8ed40c2d1c6d",
+          "blob_recu": "7e7162ea712a4807d50e0b9e2d6e80016a714f1b",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+        },
+        {
+          "path": "docs/contracts/SPORTPLANNER-BUDGETS-HEBDO-CABLAGE-CODEX-CLAUDE.md",
+          "blob_source": "8723be287d3ca2fad2b11e4bc435f40932884229",
+          "blob_recu": "8723be287d3ca2fad2b11e4bc435f40932884229",
+          "adaptation": null
+        },
+        {
+          "path": "docs/contracts/SPORTPLANNER-BUDGETS-HEBDO-HOTE-RECEPTION.md",
+          "blob_source": "71474f822df84ed3d4880a3f2e6f139bf59f088b",
+          "blob_recu": "8e9dc048e4e2eed04c1e2faa1d1ad12ea640185d",
+          "adaptation": "Complément réception atomique #112, preuve 17."
+        },
+        {
+          "path": "docs/contracts/SPORTPLANNER-PORTAGE-29-31-33-RECEPTION.md",
+          "blob_source": "becd2ded16fbda4b52066074abd109ac97c4c3ef",
+          "blob_recu": "becd2ded16fbda4b52066074abd109ac97c4c3ef",
+          "adaptation": null
+        },
+        {
+          "path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
+          "blob_source": "c3c0b82cdda12278ba62d8d40dc95aae8b258a98",
+          "blob_recu": "c3c0b82cdda12278ba62d8d40dc95aae8b258a98",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/Journal.kt",
+          "blob_source": "2df5917e6c2f9bd9025638dcec3dd4170fd6d508",
+          "blob_recu": "2df5917e6c2f9bd9025638dcec3dd4170fd6d508",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/SportDirector.kt",
+          "blob_source": "046d7d4c49e090a20bbc8149fac744528842c4c6",
+          "blob_recu": "046d7d4c49e090a20bbc8149fac744528842c4c6",
+          "adaptation": null
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/WeeklyBudgets.kt",
+          "blob_source": "da9a6cb67bea249a2377862929f66f162b8fbe90",
+          "blob_recu": "c690a5d001b53211690416a06b3cd648691502f7",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetsHostTest.kt",
+          "blob_source": "4d89ee5f4c1f0f51e571c563f17f9d5d6e528a7e",
+          "blob_recu": "4d89ee5f4c1f0f51e571c563f17f9d5d6e528a7e",
+          "adaptation": null
+        }
+      ]
+    },
+    {
+      "lot": "budgets-claude-lcl27",
+      "sha_source": "4c20c4b8c707c770eb54247c8539389f7a3d067f",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudget2027.kt",
+          "blob_source": "0933b73e3c5c747e263eb8162ff29f052960c9e4",
+          "blob_recu": "ba9cc0ef1c6d8724575087619e0cc065201b37f7",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/WeeklyBudgets.kt",
+          "blob_source": "b976f329f2da58d3221f147936bed506d4f13a94",
+          "blob_recu": "01c1af1bfed5582e83d05af9173b1b04f875c6e4",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningInput.kt",
+          "blob_source": "1ba7a73678a7b267aeed7143c87ebf06a2925dc1",
+          "blob_recu": "a4b12c13bdb8cdcca74f8f6fa2a35839306a0131",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningAgenda.kt",
+          "blob_source": "a07ff4f33c7cb702e211d3053769c42c2354a2d7",
+          "blob_recu": "1f9040bea8f32bc265cc71e059568f2854a202a7",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt",
+          "blob_source": "80aaa8f95ddad16825fe164ce5974406907f0905",
+          "blob_recu": "dbb1eac3d58948301b6d79abe625cc682262c92e",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt",
+          "blob_source": "d001fd3e8783e419ae8e50823609ea6a72daaadd",
+          "blob_recu": "0687c1888ea66b0ce3f56b345969b4b765585fd7",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningFixture.kt",
+          "blob_source": "d7c86ce03641c715c714667e27347d5ba1a3b034",
+          "blob_recu": "4fc12e8c2c5790548bd8cd7951f9d51ea8bbf6d8",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
         }
       ]
     }

@@ -1599,7 +1599,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Reçus planning reçus ; Receipt2027 et annulations des autres actions à converger sans effacement d'historique.",
+      "blocage_ou_prochaine_action": "Reçus planning reçus ; Receipt2027 et annulations des autres actions à converger sans effacement d'historique. Budgets : reçu après relecture et Undo conditionnel à la révision, raccordés mais non qualifiés sous Robolectric.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/States2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/EntityLifecycle.kt",
@@ -1607,7 +1607,9 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt",
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistenceContractTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt"
       ]
     },
     {
@@ -1698,7 +1700,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des budgets attendue de Planning1/Claude. GeoFidelity reçu et préparation réelle raccordée ; qualification du nouvel arbre requise.",
+      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des sept jours L-CL-27 et persistance #120 raccordées au vrai Planning ; remplacement atomique, relecture et annulation CAS à qualifier par Oki, preuve 17. GeoFidelity reçu et préparation réelle raccordée ; qualification du nouvel arbre requise.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt",
@@ -1709,7 +1711,10 @@
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalRealizedRuns.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportDirector.kt",
-        "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt"
+        "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudget2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistence.kt"
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt",
@@ -1719,7 +1724,12 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FreeRunGoalJourneyTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/SportPlannerAndroidReceptionTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/SportPlannerWeeklyBudgetsTest.kt",
-        "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt"
+        "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetsHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsBindingTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt"
       ]
     }
   ]

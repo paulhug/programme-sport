@@ -610,6 +610,13 @@ data class Settings(
     val guidanceVoice: Boolean = true,
     val guidanceTurns: Boolean = true,
     val guidanceWaypoints: Boolean = true,
+    /**
+     * Budgets hebdomadaires déclarés, facultatifs. Clé = jour ISO 1 (lundi) … 7 (dimanche),
+     * valeur = minutes de 10 à 180. null ou carte vide = aucun budget. Un jour absent est
+     * inconnu : jamais 0, jamais « indisponible ». Les sauvegardes antérieures sans ce champ
+     * se relisent avec null.
+     */
+    val weeklyMinutes: Map<Int, Int>? = null,
 )
 
 @Serializable

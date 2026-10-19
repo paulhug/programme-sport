@@ -95,7 +95,8 @@ data class SessionProposal2027(
 )
 
 /** Miroir de `SportPlanner.ProposedSession` : [reason] est affichée telle quelle (dates rendues en mots locaux). */
-data class ProposedSession2027(val slot: FreeSlot2027, val proposal: SessionProposal2027, val reason: String)
+data class ProposedSession2027(val slot: FreeSlot2027, val proposal: SessionProposal2027, val reason: String,
+    val declaredDayBudgetMinutes: Int? = null)
 
 /**
  * Une activité réalisée du journal (`Activity`, état COMPLETED) : la seule chose qui rend un cours « Fait ».
@@ -144,4 +145,6 @@ data class PlanningInput2027(
     /** Fuseau de l'utilisateur (`Settings.timeZoneId`, celui de l'appareil). */
     val zoneId: String,
     val horizonDays: Int = 14,
+    val weeklyBudget: WeeklyBudget2027? = null,
+    val contradictions: List<ContradictoryOccurrence2027> = emptyList(),
 )

@@ -83,6 +83,8 @@ internal fun Planning2027(
     onResume: (SuspendedLine) -> Unit,
     modifier: Modifier = Modifier,
     openDone: ((DoneRow) -> Unit)? = null,
+    budget: BudgetSection? = null,
+    onEditBudget: () -> Unit = {},
     prototypeFr: String? = null,
 ) {
     var open by rememberSaveable { mutableStateOf(listOf<String>()) }
@@ -117,6 +119,7 @@ internal fun Planning2027(
                 }
             }
         }
+        budget?.let { BudgetSection2027(it, onEditBudget) }
         scene.unplaced?.let { u -> UnplacedLine2027(u, unplacedOpen) { unplacedOpen = !unplacedOpen } }
         if (scene.suspended.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("Cours suspendus")
@@ -182,6 +185,12 @@ internal fun PlanningRow2027(
                 modifier = Modifier.testTag("planning-nature-${row.key}"))
         }
         if (!compact && row is PlannedRow) row.zoneFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet) }
+        if (!compact && row is PlannedRow) row.detailFr?.let {
+            Text(it, Modifier.testTag("planning-detail-${row.key}"), style = MaterialTheme.typography.bodySmall)
+        }
+        if (!compact && row is ProposedRow) row.budgetFr?.let {
+            Text(it, Modifier.testTag("planning-budget-${row.key}"), style = MaterialTheme.typography.bodySmall)
+        }
         if (!compact && row is PlannedRow) row.restoreFr?.let {
             TextButton(onRestore, Modifier.heightIn(min = 48.dp).testTag("planning-restore-${row.key}"), contentPadding = PaddingValues(horizontal = 0.dp)) {
                 Text(it, style = MaterialTheme.typography.labelLarge)
@@ -307,6 +316,7 @@ internal fun ProposalSheet2027(sheet: ProposalSheet, onView: () -> Unit, onStart
             Text(sheet.subtitleFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(sheet.detailFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        sheet.budgetFr?.let { Text(it, Modifier.testTag("planning-proposal-budget"), style = MaterialTheme.typography.bodyMedium) }
         Text(sheet.reasonFr, style = MaterialTheme.typography.bodyMedium)
         sheet.startFr?.let { Button(onStart, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("planning-proposal-start")) { Text(it) } }
         OutlinedButton(onView, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-proposal-view")) { Text(sheet.viewFr) }
