@@ -126,6 +126,8 @@ object ProgressUniverse {
         val observed = input.activities.filter { ActivityFacts.isObserved(it) && it.at <= now }
         val firstDay = observed.minOfOrNull { ActivityCivilTime.day(it, input.zone) } ?: today
         val start: LocalDate = input.period.days?.let { today.minusDays(it - 1) } ?: firstDay
+        // Borne instantanée de la période, toujours utilisée par exerciseLines (supprimée par 7a47fe1b sans adapter cet appel).
+        val from = start.atStartOfDay(input.zone).toInstant().toEpochMilli()
         val inPeriod = observed.filter { ActivityCivilTime.day(it, input.zone) >= start }
         val known = inPeriod.filterNot(::needsReview).mapNotNull { it.duration }
         val missing = inPeriod.count { !needsReview(it) && it.duration == null }
