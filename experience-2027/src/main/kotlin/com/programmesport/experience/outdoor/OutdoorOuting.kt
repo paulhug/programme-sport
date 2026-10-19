@@ -32,7 +32,7 @@ data class OutingScene(
 object OutdoorOuting {
     const val WINDOW_M = 1000.0
 
-    fun scene(i: OutdoorInputs, profile: RouteProfileScene? = i.route?.let(OutdoorScenes::profile)): OutingScene {
+    fun scene(i: OutdoorInputs, profile: RouteProfileScene? = i.route?.let(OutdoorScenes::profile), recording: Boolean = false): OutingScene {
         val r = i.route
         val live = OutdoorScenes.live(i.copy(tracking = true)) ?: LiveLine("En attente d’une position…", null, false)
         val p = i.progress?.takeIf { it.reliable && live.reliable }
@@ -53,7 +53,7 @@ object OutdoorOuting {
         }
         val detail = when {
             r == null -> "Choisissez ou importez un parcours avant de démarrer le suivi."
-            p != null -> "Position projetée sur le tracé ; distance parcourue non mesurée."
+            p != null -> if(recording) null else "Position projetée sur le tracé ; distance parcourue non mesurée."
             else -> live.detailFr
         }
         val ahead = when {

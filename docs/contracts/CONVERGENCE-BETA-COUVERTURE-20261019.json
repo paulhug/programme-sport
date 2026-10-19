@@ -520,7 +520,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Feuille Claude Commencer la sortie reliée au service unique ; type visible conservé, choix suivre/enregistrer séparés et annulation sans trace. Qualification ciblée ouverte, preuve 42 ; Galaxy et départ carte sans panneau à vérifier.",
+      "blocage_ou_prochaine_action": "Même feuille Claude reliée au service ; type déclaré exact, suivi seul distinct, annulation sans trace et passage à la page après accusé réel du runtime. Preuves 42/46 ; entrée directe carte et actions fixes en panneau réduit raccordées, qualification ouverte.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStart2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
@@ -539,20 +539,28 @@
       "fonctionnalite": "La page sortie ne dit pas qu'on enregistre et se vide à la fin",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
       "compilation": "non vérifiée pour le HEAD commun",
       "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Scène sortie complète réconciliée en attente ; préserver guidage et contrôles déjà reçus de #102.",
+      "blocage_ou_prochaine_action": "Page ouverte après état réel RECORDING y compris sans tracé ; état sous titre, commandes fixes service unique, reprise confirmée, FINISHED conserve Après la sortie. Position projetée et distance mesurée distinctes. Preuve 46, qualification ouverte ; recette petit écran/Galaxy requise.",
       "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorOuting.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutingCommandBar2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorOutingCommands.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingBinding.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
       ],
       "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordedPageBindingTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFreeRecordedPageJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOutingHost2027Test.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
       ]
     },
@@ -676,7 +684,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Lexique Claude stabilisé à reporter sans modifier le stockage ni confondre tracé/trace.",
+      "blocage_ou_prochaine_action": "Lexique suivre/enregistrer et état de page reçus (42/46), reprise/fin avec consentement explicite ; pas de parcours prévu pris pour mesure. Qualification du SHA ouvert.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt"
@@ -699,7 +707,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Messages pause/reprise/interruption à harmoniser ; aucune reprise GPS automatique.",
+      "blocage_ou_prochaine_action": "Commandes fixes Pause/Reprendre/Terminer et état typé commun à page/barre/notification ; permission de reprise revérifiée et identité retenue, aucune reprise automatique. Preuves 35/46, qualification ouverte.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt"

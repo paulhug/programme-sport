@@ -90,6 +90,7 @@ class OutdoorPanel2027(
     val actions: (@Composable () -> Unit)? = null,
     val onDismiss: (() -> Unit)? = null,
     val scrollState: androidx.compose.foundation.ScrollState? = null,
+    val actionsWhenPeek: Boolean = false,
 )
 
 /** Où chaque commande a été posée (dp), pour les tests de recouvrement et la marge de caméra de l'hôte. */
@@ -121,6 +122,8 @@ internal fun OutdoorMap2027(
     onPrimary: (() -> Unit)? = null,
     notice: (@Composable () -> Unit)? = null,
     panel: OutdoorPanel2027? = null,
+    secondaryFr: String? = null,
+    onSecondary: (() -> Unit)? = null,
     /** Pour les tests et la caméra de l'hôte : appelé à chaque mesure ; n'y écrire aucun état Compose. */
     onLayout: (OutdoorChromeLayout2027) -> Unit = {},
 ) {
@@ -191,7 +194,12 @@ internal fun OutdoorMap2027(
                 val avail = (locateRect?.left ?: freeRight) - gap - freeLeft
                 place("primary", Constraints(maxWidth = avail.coerceAtLeast(0)), { p ->
                     IntRect(IntOffset(freeLeft, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
-                    OutdoorPrimary2027(primaryFr, onPrimary) }?.let { leftBase = it.top - gap }
+                    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        OutdoorPrimary2027(primaryFr,onPrimary)
+                        if(secondaryFr!=null && onSecondary!=null) OutlinedButton(onSecondary,
+                            Modifier.heightIn(min=48.dp).testTag("outdoor-secondary")) {Text(secondaryFr)}
+                    }
+                }?.let { leftBase = it.top - gap }
             }
             // La précision du GPS au-dessus de « Ma position » ; si l'action principale y passe (texte agrandi), plus haut.
             gps.chipFr?.let { chip ->
@@ -430,7 +438,7 @@ private fun OutdoorPanelSurface2027(p: OutdoorPanel2027, docked: Boolean, fixed:
                 p.header(this)
                 if (docked || p.state != OutdoorSheet.PEEK) p.body(this)
             }
-            if ((docked || p.state != OutdoorSheet.PEEK) && p.actions != null) {
+            if ((docked || p.state != OutdoorSheet.PEEK || p.actionsWhenPeek) && p.actions != null) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
                 Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)).testTag("outdoor-actions")) { p.actions.invoke() }

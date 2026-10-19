@@ -1,3 +1,7 @@
+## Checkpoint 46 — page sortie libre et commandes fixes
+
+Départ depuis la carte et actions du panneau réduit vers la même feuille ; ouverture de page après état réel du service ; Pause/Reprendre/Terminer hors défilement ; bilan conservé à FINISHED. Six nouveaux cas écrits, ciblés à exécuter. Détail `docs/evidence/codex/beta-convergence-20261019/46-PAGE-SORTIE-ET-COMMANDES.md`. Stabiliser avant tout verdict bêta ; native b1299d et hôte e662 restent des preuves de leurs propres SHA.
+
 ## Checkpoint 45 — prescriptions et audit Assistant
 
 Conventions des charges encore à choisir conservées ; matériel inconnu toujours inconnu ; provenance absente des allures explicitée sans inventer de référence. Les raccords Assistant/SessionSwitch déjà présents sont préservés. Cinq nouveaux cas écrits, qualification ciblée à exécuter ; détail `docs/evidence/codex/beta-convergence-20261019/45-PRESCRIPTIONS-ET-AUDIT.md`. Le contrôle Python large n'est pas déclaré vert (130/132, clone partiel/signalement statique).

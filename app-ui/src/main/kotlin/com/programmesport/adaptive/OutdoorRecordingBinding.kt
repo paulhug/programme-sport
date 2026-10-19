@@ -27,3 +27,17 @@ internal fun outingRecordingInput(view: OutdoorRecordedView, notice: com.program
     }
     return outingRecordingInput(view, notice, elapsed)
 }
+
+/** La sortie libre a aussi une page ; aucune position sur un parcours différent ne devient une mesure. */
+internal fun outdoorRecordedScene(input:OutdoorInputs,profile:RouteProfileScene?,metadata:com.programmesport.outing.OutingMetadata?,
+    line:OutingRecordingLine?,measuredM:Double?):OutingScene {
+    if(line==null || metadata==null) return OutdoorOuting.scene(input,profile)
+    val matches=input.route?.id==metadata.routeId && metadata.routeId!=null
+    if(matches) return OutdoorOuting.scene(input,profile,recording=true)
+    val base=OutdoorOuting.scene(input.copy(route=null,legs=emptyList(),progress=null),null,recording=true)
+    return base.copy(titleFr=OutdoorStart.kindFr(OutdoorKind2027.valueOf(metadata.kind.name))+(if(metadata.routeId==null) " libre" else " · parcours non ouvert"),
+        headlineFr=measuredM?.let { OutdoorScenes.km(it)+" mesurés" } ?: "Distance mesurée : données insuffisantes",
+        detailFr=if(metadata.routeId==null) "Aucun itinéraire prévu : seules les mesures réellement enregistrées sont conservées."
+            else "Le parcours prévu n’est pas ouvert ici. Seules les mesures réellement enregistrées sont conservées.",
+        reliable=measuredM!=null,metrics=emptyList(),doneFraction=null,profile=null,hereM=null,aheadFr=null)
+}
