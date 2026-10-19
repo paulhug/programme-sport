@@ -266,7 +266,7 @@ fun ActivityForm(
         }
         Choose("Discipline", sport, sports) { sport = it }
         Field("Date et heure locales", at, { at = it }, "AAAA-MM-JJ HH:MM")
-        Empty("Fuseau : ${ZoneId.systemDefault().id}")
+        Empty("Saisie dans le fuseau de l’appareil · ${ActivityCivilTime.zoneWords(ZoneId.systemDefault())}")
         Field("Durée en minutes · facultatif", minutes, { minutes = it },
             keyboardType = KeyboardType.Number)
         Field("Distance en kilomètres · facultatif", km, { km = it },

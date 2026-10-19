@@ -133,7 +133,7 @@ internal fun Today2027(
     val motion = rememberForegroundMotion()
     val lifecycleState by androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle.currentStateFlow.collectAsState()
     val foreground = lifecycleState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
-    val zone = remember { ZoneId.systemDefault() }
+    val zone = ZoneId.systemDefault()
 
     var declined by rememberSaveable {
         mutableStateOf(DayChoice.declined(state.decisions, state.activities, System.currentTimeMillis()))
@@ -188,7 +188,7 @@ internal fun Today2027(
     val activities = remember(state.activities, zone) {
         state.activities.filter { ActivityFacts.isObserved(it) }.mapNotNull { a ->
             val outcome = ActivityOutcome.of(a.state.name) ?: return@mapNotNull null
-            DayActivity(a.id, Instant.ofEpochMilli(a.at).atZone(zone).toLocalDate(), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport, outcome, a.corrected)
+            DayActivity(a.id, ActivityCivilTime.day(a, zone), sports[a.sport] ?: a.sport, a.duration, activityNeedsReview(a), a.sport, outcome, a.corrected)
         }
     }
     val sessions = calculation.value?.second?.sessions.orEmpty()

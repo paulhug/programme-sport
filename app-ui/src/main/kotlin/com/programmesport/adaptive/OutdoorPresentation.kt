@@ -10,6 +10,11 @@ import java.util.Locale
 internal object OutdoorPresentation {
     fun distance(m:Double?)=m?.let {if(it>=1000) "%.1f km".format(Locale.FRANCE,it/1000) else "%.0f m".format(Locale.FRANCE,it)} ?: "distance inconnue"
     fun date(at:Long,zone:ZoneId=ZoneId.systemDefault())=DateTimeFormatter.ofPattern("EEE d MMM, HH:mm",Locale.FRANCE).format(Instant.ofEpochMilli(at).atZone(zone))
+    fun recordedDate(meta:com.programmesport.outing.OutingMetadata,display:ZoneId=ZoneId.systemDefault()):String {
+        val captured=meta.departureZone?.let(ZoneId::of)
+        val context=when {captured==null -> "heure affichée sur cet appareil · fuseau au départ inconnu";captured!=display -> ActivityCivilTime.zoneWords(captured);else -> ""}
+        return date(meta.consentedAt,captured ?: display)+context.takeIf {it.isNotEmpty()}?.let {" · $it"}.orEmpty()
+    }
     fun sport(id:String)=mapOf("run" to "Course","trail" to "Trail","walk" to "Marche","hike" to "Randonnée","bike" to "Vélo","mtb" to "VTT","ruck" to "Marche chargée","swim" to "Natation")[id] ?: "Activité sportive"
     fun source(source:Source):String=when {
         source.recordId?.startsWith("outdoor:")==true || source.name==OutdoorJournal.SOURCE -> "Trace GPS"

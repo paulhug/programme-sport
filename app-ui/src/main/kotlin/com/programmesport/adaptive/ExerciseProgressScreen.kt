@@ -75,7 +75,7 @@ private fun ProgressRhythm(state: Snapshot, period: com.programmesport.experienc
     val now = System.currentTimeMillis()
     val today = java.time.LocalDate.now(zone)
     val all = state.activities.filter { ActivityFacts.isObserved(it) && it.at <= now }
-    val first = all.minOfOrNull { java.time.Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() } ?: today
+    val first = all.minOfOrNull { com.programmesport.ActivityCivilTime.day(it, zone) } ?: today
     val start = period.days?.let { today.minusDays(it - 1) } ?: first
     val completed = all.filter { it.at >= start.atStartOfDay(zone).toInstant().toEpochMilli() }
     if (completed.isEmpty()) return
@@ -86,7 +86,7 @@ private fun ProgressRhythm(state: Snapshot, period: com.programmesport.experienc
     SectionHeader("Vos sports sur la période")
     ProductSportDistribution(completed)
     SectionHeader("Activités par semaine")
-    val byWeek = completed.groupBy { java.time.Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate().with(java.time.DayOfWeek.MONDAY) }
+    val byWeek = completed.groupBy { com.programmesport.ActivityCivilTime.day(it, zone).with(java.time.DayOfWeek.MONDAY) }
     // Une semaine sans activité enregistrée compte zéro : elle reste dans le graphe et le tableau.
     val weeks = generateSequence(byWeek.keys.min()) { it.plusWeeks(1) }.takeWhile { it <= byWeek.keys.max() }.toList()
     ProductChart(weeks.map { week -> val count = byWeek[week].orEmpty().size

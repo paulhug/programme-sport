@@ -1,0 +1,3 @@
+Dates civiles : 18 contre-épreuves réussies
+TOTAL : 43 contre-épreuves réussies ; Kotlin autonome, pas JUnit ni Android
+Restauration réellement exécutée : enveloppe EncryptedBackup de métadonnées synthétiques ; pas OutdoorTraceBackup/SQLite

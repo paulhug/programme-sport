@@ -100,6 +100,8 @@ object ActivityFusion {
             if (durations.size > 1 && durations.max() - durations.min() > maxOf(120.0, durations.min() / 5)) put("duration", (get("duration").orEmpty() + durations).distinct())
         }
         val fields = buildMap {
+            // Les champs temporels sont repris de first ; leur provenance doit suivre leurs valeurs.
+            first.fieldSources.filterKeys { it == "at" || it == "zone" }.forEach { (key, source) -> put(key, source) }
             duration.second?.let { put("duration", it) }
             active.second?.let { put("activeDuration", it) }
             source(continuity, "effortContinuity")?.let { put("effortContinuity", it) }

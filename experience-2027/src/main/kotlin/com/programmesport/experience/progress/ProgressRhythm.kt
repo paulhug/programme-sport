@@ -1,6 +1,7 @@
 package com.programmesport.experience.progress
 
 import com.programmesport.Activity
+import com.programmesport.ActivityCivilTime
 import com.programmesport.ActivityFacts
 import com.programmesport.ActivityState
 import com.programmesport.HumanDuration
@@ -81,13 +82,13 @@ object ProgressRhythm {
         val today = input.now.atZone(zone).toLocalDate()
         val done = input.activities.filter { ActivityFacts.isObserved(it) && it.at <= now }
         if (done.isEmpty()) return null
-        val first = done.minOf { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
+        val first = done.minOf { ActivityCivilTime.day(it, zone) }
         val start = input.period.days?.let { today.minusDays(it - 1) } ?: first
         val lastMonday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         val firstMonday = start.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
         val allWeeks = generateSequence(firstMonday) { it.plusWeeks(1) }.takeWhile { !it.isAfter(lastMonday) }.toList()
         val weeksShown = allWeeks.takeLast(MAX_WEEKS)
-        val byDay = done.groupBy { Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }
+        val byDay = done.groupBy { ActivityCivilTime.day(it, zone) }
         var previousMonth: Int? = null
         val weeks = weeksShown.map { monday ->
             val days = (0..6).map { d ->

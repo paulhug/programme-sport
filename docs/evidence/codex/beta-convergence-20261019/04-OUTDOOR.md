@@ -1,0 +1,11 @@
+# Réception sélective 04 — fuseaux Outdoor et empreintes
+
+Source #109 : `5924b2541b691af942d1c4eb76c04df6a5c5c48c`, delta exact depuis `82461af4a587ba1b3bebe72b944c81dd36d7b124`. Parent assemblé : `91521b3c4c44fc21a6f2a0f11f883257e84d9b0b` (tractions/planning/Santé). Les 34 fichiers du lot sont reportés par application à trois voies, sans conflit. Aucun fichier Santé ou FirstPullup n'est remplacé.
+
+Raccords réels : capture IANA lors du départ volontaire, métadonnées source optionnelles, distinction historique/UTC connu, empreinte compatible lorsque le nouveau champ est null, provenance temporelle conservée après fusion ; même règle de date civile dans les écrans de journal, fiche, calendrier, Aujourd'hui et Progrès. Les tractions et le registre Santé du socle commun restent présents. Contrat conservé : `docs/contracts/OUTDOOR-FUSEAU-CODEX-20261019.md`.
+
+Contrôles Codex : 34 blobs identiques au SHA source, analyse PSI des 26 fichiers Kotlin, diff sans erreur d'espaces ; banc Kotlin autonome `tools/outdoor-timezone/verify.py` exécuté sur l'assemblage (résultats sous `outdoor/`). Le banc vérifie 43 cas : ancien algorithme de hachage et oracle, dates/matin/voyage/DST, provenance après fusion, correction de note et chiffrement authentifié. C'est une compilation autonome avec modèles extraits ; pas un build Gradle Android, pas JUnit, pas SQLite. La restauration effectivement exécutée concerne les métadonnées synthétiques via EncryptedBackup, **pas le cycle OutdoorTraceBackup/dépôt**. Les 12 nouvelles méthodes JUnit/Robolectric restent à qualifier.
+
+Les tests chiffrés, sélections Santé, garde de commande périmée, journal canonique et sources ne sont pas assouplis. Aucun nouvel identifiant Outdoor ou statut favorable n'est créé par une réouverture. Les garanties et limites source restent documentées dans #109 ; elles ne sont pas converties en qualification du nouveau SHA.
+
+État : premier arbre fonctionnel commun reçu, qualification indépendante globale encore ouverte. Prochaine action : registre exhaustif des 72 décisions CV, commandes de réception ciblées et surveillance des ports Planning/Grokmistral/Grok, sans double développement. Aucune APK utilisateur, signature, Release ni fusion automatique.

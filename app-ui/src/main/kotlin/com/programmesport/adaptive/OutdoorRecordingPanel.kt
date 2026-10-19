@@ -199,7 +199,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             (hint ?: view.message)?.let {Text(it,Modifier.testTag("recording-message"))}
             if(!active && history.isNotEmpty()) {
                 Text("Activités enregistrées",style=MaterialTheme.typography.titleSmall)
-                history.take(historyLimit).forEach {meta->TextButton({scope.launch {runCatching {runtime.inspect(meta.id)}.onFailure {hint="Lecture impossible ; journal conservé."}}}) {Text(meta.title+" · "+OutdoorPresentation.date(meta.consentedAt))}}
+                history.take(historyLimit).forEach {meta->TextButton({scope.launch {runCatching {runtime.inspect(meta.id)}.onFailure {hint="Lecture impossible ; journal conservé."}}}) {Text(meta.title+" · "+OutdoorPresentation.recordedDate(meta))}}
                 if(history.size>historyLimit) TextButton({historyLimit+=5}) {Text("Afficher plus")}
             }
         }
@@ -251,7 +251,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 review.candidates.forEach {a ->
                     Card(Modifier.fillMaxWidth().testTag("recording-candidate-card")) {Column(Modifier.padding(8.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                     val compatible=ActivityFusion.compatible(RawActivityObservation("canonical:${a.id}",a,receivedAt=a.at),review.publication.raw)
-                    Text("${OutdoorPresentation.date(a.at)} · ${OutdoorPresentation.sport(a.sport)} · ${OutdoorPresentation.distance(a.distanceM)}",style=MaterialTheme.typography.labelSmall,modifier=Modifier.testTag("recording-candidate"))
+                    Text("${activityDateLabel(a)} · ${OutdoorPresentation.sport(a.sport)} · ${OutdoorPresentation.distance(a.distanceM)}",style=MaterialTheme.typography.labelSmall,modifier=Modifier.testTag("recording-candidate"))
                     Text(a.sources.map(OutdoorPresentation::source).distinct().joinToString(" · "),style=MaterialTheme.typography.bodySmall)
                     if(compatible) TextButton({confirm(a.id)},enabled=!journalBusy) {Text("C’est la même sortie : rapprocher")}
                     else Text("Mesures incompatibles : rapprochement possible plus tard depuis le journal")
