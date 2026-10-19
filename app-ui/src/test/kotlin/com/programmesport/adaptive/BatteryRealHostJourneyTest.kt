@@ -31,7 +31,9 @@ class BatteryRealHostJourneyTest {
         await("batteries-compose")
         compose.onNodeWithTag("batteries-compose").performScrollTo().performClick()
         compose.onNodeWithTag("battery-form-submit").performScrollTo().performClick()
-        compose.onNodeWithTag("battery-form-name-error").performScrollTo().assertIsDisplayed()
+        // Le texte d'erreur est dans supportingText du champ : Compose le fusionne
+        // dans le champ. L'arbre non fusionné le contient ; l'assertion reste la même.
+        compose.onNodeWithTag("battery-form-name-error", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         assertTrue(compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).batteries.isEmpty() })
         compose.onNodeWithTag("battery-form-name").performScrollTo().performTextInput("SYNTHETIC composée")
         compose.onNodeWithTag("battery-form-pick-pushup_120").performScrollTo().performClick()
