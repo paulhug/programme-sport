@@ -73,14 +73,33 @@ internal fun RoutePlannerScreen(
     val recordingBadge = com.programmesport.experience.outdoor.OutingRecording.badge(recordingExperience, System.currentTimeMillis(), java.time.ZoneId.systemDefault())
 
     val recordingPosition by recordingRuntime.position.collectAsStateWithLifecycle()
+    var recordingOpenError by remember(openRecordingId, openRecordingRequest) { mutableStateOf<String?>(null) }
     LaunchedEffect(openRecordingId, openRecordingRequest) {
         val id = openRecordingId ?: return@LaunchedEffect
+        recordingOpenError = null
         val held = recordingRuntime.state.value
         if (held.metadata?.id == id && held.phase != OutdoorRecordingPhase.EMPTY) return@LaunchedEffect
-        if (recordingRuntime.serviceAttached) return@LaunchedEffect
-        runCatching { recordingRuntime.refresh() }
-        if (recordingRuntime.state.value.metadata?.id != id && !recordingRuntime.serviceAttached)
-            runCatching { recordingRuntime.inspect(id) }
+        if (recordingRuntime.serviceAttached || held.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)) {
+            recordingOpenError = if (held.metadata == null) "Un enregistrement est en cours d'ouverture. Réessayez lorsque ses commandes sont disponibles ; aucune autre sortie n'a été ouverte."
+                else "Une autre sortie est ouverte. Ses commandes restent ci-dessous ; terminez-la avant d'ouvrir cette ancienne notification."
+            return@LaunchedEffect
+        }
+        try {
+            recordingRuntime.refresh()
+            val current = recordingRuntime.state.value
+            if (current.metadata?.id != id) {
+                if (recordingRuntime.serviceAttached || current.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)) {
+                    recordingOpenError = if (current.metadata == null) "Un enregistrement est en cours d'ouverture. Réessayez lorsque ses commandes sont disponibles ; aucune autre sortie n'a été ouverte."
+                else "Une autre sortie est ouverte. Ses commandes restent ci-dessous ; terminez-la avant d'ouvrir cette ancienne notification."
+                    return@LaunchedEffect
+                }
+                recordingRuntime.inspect(id)
+            }
+        } catch (c: kotlinx.coroutines.CancellationException) { throw c }
+          catch (t: Throwable) {
+              if (com.programmesport.ScreenFailures.fatal(t)) throw t
+              recordingOpenError = "Cette sortie n'a pas pu être ouverte. Aucune trace n'a été remplacée ; ouvrez l'historique pour la retrouver."
+          }
     }
     val visiblePosition=if(recordingState.phase==OutdoorRecordingPhase.RECORDING) recordingPosition else location.state
     val mapControls = remember { OutdoorMapControls() }
@@ -472,6 +491,7 @@ internal fun RoutePlannerScreen(
         }
         @Composable fun PlannerBody() {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
+                recordingOpenError?.let { Text(it, Modifier.testTag("recording-open-error"), color = MaterialTheme.colorScheme.error) }
                 OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
                     onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity=onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },

@@ -50,4 +50,42 @@ class OutdoorRecordingOpenJourneyTest {
         }
         assertTrue(compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).input.activities.isEmpty() })
     }
+    @Test fun anOldNotificationCannotReplaceAnotherOpenRecordingOrPretendItWasOpened() {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val runtime = ApplicationProvider.getApplicationContext<RecordingTestApplication>().outdoorRecording
+        val old = compose.repositoryFixture {
+            vm.repo.reset()
+            runtime.start(OutdoorKind.WALK, "SYNTHETIC ancienne sortie", null, null, true, true)
+            val id = runtime.state.value.metadata!!.id
+            runtime.finish()
+            runtime.start(OutdoorKind.WALK, "SYNTHETIC sortie ouverte", null, null, true, true)
+            id
+        }
+        val active = requireNotNull(runtime.state.value.metadata).id
+        compose.activity.setContent { MaterialTheme { RoutePlannerScreen(vm, vm.state.value, null, "Retour", {}, openRecordingId = old) } }
+        compose.awaitOrDump("ancienne notification refusée explicitement") { compose.onAllNodesWithTag("recording-open-error").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("recording-open-error").performScrollTo().assertTextContains("Une autre sortie est ouverte", substring = true)
+        assertEquals(active, runtime.state.value.metadata!!.id)
+        assertEquals(OutdoorRecordingPhase.RECORDING, runtime.state.value.phase)
+        assertEquals(setOf(old, active), runtime.store.ids().toSet())
+        assertTrue(compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).input.activities.isEmpty() })
+        compose.repositoryFixture { runtime.finish() }
+    }
+
+    @Test fun anUnavailableNotificationIdGivesARefusalWithoutReplacingTheRetainedTrace() {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val runtime = ApplicationProvider.getApplicationContext<RecordingTestApplication>().outdoorRecording
+        compose.repositoryFixture {
+            vm.repo.reset()
+            runtime.start(OutdoorKind.WALK, "SYNTHETIC sortie conservée", null, null, true, true)
+            runtime.finish()
+        }
+        val retained = runtime.state.value
+        compose.activity.setContent { MaterialTheme { RoutePlannerScreen(vm, vm.state.value, null, "Retour", {}, openRecordingId = "SYNTHETIC absent") } }
+        compose.awaitOrDump("identifiant indisponible refusé") { compose.onAllNodesWithTag("recording-open-error").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("recording-open-error").performScrollTo().assertTextContains("Cette sortie n'a pas pu être ouverte", substring = true)
+        assertEquals(retained, runtime.state.value)
+        assertEquals(listOf(retained.metadata!!.id), runtime.store.ids())
+        assertTrue(compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).input.activities.isEmpty() })
+    }
 }

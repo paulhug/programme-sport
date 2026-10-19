@@ -18,7 +18,7 @@ La contre-épreuve mobilité n'a pas exécuté son test : sa compilation exigeai
 | SportConvergenceJourneyTest, refus multi-objectifs | capture sémantique : les deux séances sont proposées ; l'écriture de budgets 0 était refusée | vraie déclaration admissible de 10 min par jour et reçu accepted exigé ; ordre/priorités/refus/journal et absence d'activité fictive toujours contrôlés |
 | OutdoorRecordingOpenJourneyTest | AndroidKeyStore absent sous Robolectric | réutilise RecordingTestApplication et son chiffrement réel à clé de fixture injectée ; ne prétend pas valider AndroidKeyStore natif |
 | Multisport49HostTest | canAccept faux sans blocker moteur, confirmation ponctuelle absente | exige le refus sans preuve, puis confirmation explicite de piscine distincte du matériel ; revalidation après retrait d'accès et absence de confirmation implicite conservées |
-| ExerciseIllustration2027JourneyTest, leg_curl | spec identique à l'admission, champ follow absent du SupportSpec courant ; MachineKit et calcul des gestes décalés de la source admise | réception des trois fichiers techniques EXACTS d'abb08de0f36db288fe294b619f183f30ed66c3e2 : AuthoredWorld2027, MachineKit2027, AuthoredPose2027. Aucun asset, verdict, admission ou verrou modifié ; tous les tests visuels/verrous sont requis |
+| ExerciseIllustration2027JourneyTest, leg_curl | spec identique à l'admission, champ follow absent du SupportSpec courant ; MachineKit et calcul des gestes décalés de la source admise | réception des quatre fichiers techniques EXACTS d'abb08de0f36db288fe294b619f183f30ed66c3e2 : AuthoredWorld2027, MachineKit2027, AuthoredPose2027 et FigureScene2027. Aucun asset, verdict, admission ou verrou modifié ; tous les tests visuels/verrous sont requis |
 
 ## Compléments fonctionnels livrés dans ce sous-lot
 
@@ -31,3 +31,9 @@ CI : compilation des sources de tests JVM des modules concernés étendue pour d
 ## Limites et reprise
 
 Requalifier le nouveau SHA avec la chaîne stricte, corriger tout rouge démontré, puis figer pour réception indépendante Oki. Préparation native/canal officiel dans `34-PREPARATION-NATIVE.md`. AAR Samsung, cible adb et chaîne de signature autorisée indisponibles ici. GPS décalé, tuiles lentes et recette physique restent ouverts. Aucun changement d'illustration, permission, dépendance, version, secret ou signature ; aucune fusion ni APK utilisateur.
+
+## Complément de fermeture après comparaison des sources
+
+Comparaison des 33 sources du module visuel avec la branche Claude épinglée : les trois corrections techniques déjà reçues et le libellé accessible de la machine guidée dans FigureScene2027 complètent la contrepartie de l'admission. Ce quatrième fichier est reçu exactement d'abb08de0. Seule différence intentionnelle restante : le registre Android conserve le snapshot L-CL-24 et applique les 54 admissions via l'overlay vérifié, au lieu de remplacer son historique. Aucune pose, revue ou empreinte modifiée.
+
+Ouverture de notification : une autre sortie déjà ouverte ne doit pas être remplacée ni être affichée comme si elle était l'identifiant demandé. Refus explicite et maintien des commandes de la sortie réelle ; identifiant introuvable également dit sans modifier la trace. Deux parcours Compose négatifs ajoutés, sans nouvelle acquisition ni écriture sportive ; les exceptions d'annulation/fatales ne sont plus absorbées par ce raccord.
