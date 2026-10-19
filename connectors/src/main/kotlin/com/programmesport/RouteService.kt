@@ -351,6 +351,9 @@ class RouteService(private val get: suspend (String) -> String) {
                             )
                 }
                 route = route.copy(name = "Boucle ${variant+1}")
+                if (RouteVariantSearch.carriageTrailRefused(request, route)) {
+                    throw IllegalArgumentException(RouteVariantSearch.CARRIAGE_TRAIL_LIMIT)
+                }
                 if (result.none { similar(it, route) }) {
                     result += route
                     currentCoroutineContext().ensureActive()
