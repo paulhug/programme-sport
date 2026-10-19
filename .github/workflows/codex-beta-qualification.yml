@@ -15,8 +15,8 @@ env:
   CODEX_BETA_GATE: targeted
 concurrency:
   group: codex-beta-qualification
-  # Terminer la preuve du SHA en cours avant la qualification du lot suivant.
-  cancel-in-progress: false
+  # Le ciblé précédent porte des assertions déjà diagnostiquées ; qualifier le correctif courant.
+  cancel-in-progress: true
 jobs:
   qualification:
     runs-on: ubuntu-24.04

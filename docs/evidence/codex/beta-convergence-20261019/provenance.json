@@ -906,8 +906,8 @@
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReceptionTest.kt",
           "blob_source": "8af1904aab7242743dc1a89445003413a1111254",
-          "blob_recu": "8af1904aab7242743dc1a89445003413a1111254",
-          "adaptation": null
+          "blob_recu": "e14390544ca6ded18d8c9423abff4073dce3c18c",
+          "adaptation": " ; Réception 47 : fixture branchée aux vraies lectures typées et cause réelle du segment long, sans retirer les gardes."
         },
         {
           "path": "outdoor-follow/src/main/kotlin/com/programmesport/place/PlaceReception.kt",
@@ -2328,8 +2328,8 @@
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorRouteTest.kt",
           "blob_source": null,
-          "blob_recu": "7d06cdd2b8d91a5a7c7207de9e1524d9e74f759b",
-          "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42."
+          "blob_recu": "b9fce2ebd2a584ac3b903cc6e89765bda4eb4d3b",
+          "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42. ; Réception 47 : fixture branchée aux vraies lectures typées et cause réelle du segment long, sans retirer les gardes."
         }
       ]
     },
@@ -2552,6 +2552,24 @@
           "blob_source": null,
           "blob_recu": "f2757986c6a749d08377e4f789b773c11369997a",
           "adaptation": "Raccord du slot de commandes Outdoor existant : entrée carte et barre en panneau réduit ; helper de test distingue Tracer et Commencer."
+        }
+      ]
+    },
+    {
+      "lot": "47-contre-epreuves-reception-geographique",
+      "sha_source": "e632a72b1158f050af960aae65047257927c29f4",
+      "fichiers": [
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorRouteTest.kt",
+          "blob_source": "7d06cdd2b8d91a5a7c7207de9e1524d9e74f759b",
+          "blob_recu": "b9fce2ebd2a584ac3b903cc6e89765bda4eb4d3b",
+          "adaptation": "Après les trois échecs démontrés au run 39333196400 ; aucune modification du moteur ni du texte de production."
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReceptionTest.kt",
+          "blob_source": "8af1904aab7242743dc1a89445003413a1111254",
+          "blob_recu": "e14390544ca6ded18d8c9423abff4073dce3c18c",
+          "adaptation": "Après les trois échecs démontrés au run 39333196400 ; aucune modification du moteur ni du texte de production."
         }
       ]
     }

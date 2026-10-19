@@ -38,7 +38,7 @@ class OutdoorRouteTest {
         val fact = OutdoorScenes.route(OutdoorInputs(current, planReading = reading))
             .facts.single { it.labelFr == "Durée" }
         assertTrue(fact.valueFr.startsWith("≈ "))
-        assertEquals("relief inconnu sur une partie du tracé",fact.noteFr)
+        assertEquals("une portion est tracée en ligne droite",fact.noteFr)
         assertTrue(note(old.copy(notes = listOf("Durée indicative : montée"))).contains("méthode non documentée"))
         assertTrue(note(old.copy(durationEstimateSeconds = null)).contains("indisponible"))
     }
