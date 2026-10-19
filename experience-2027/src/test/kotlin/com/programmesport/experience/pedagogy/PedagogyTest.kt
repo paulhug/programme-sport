@@ -105,4 +105,26 @@ class PedagogyTest {
         assertEquals(PedagogyTier.FULL, bench.tier)
         assertTrue(bench.doseNoteFr.contains("séance"))
     }
+
+    /** CV-GUIDES-6 : au niveau FULL, l'explorateur fait référence ; la fiche ne double ni les étapes ni les erreurs. */
+    @Test fun aFullGuideSheetLeavesTheGestureAndItsErrorsToTheExplorer() {
+        val note = "Synthèse de sources publiques, relue visuellement ; non relue par un professionnel."
+        full.mapNotNull { catalogue[it] }.also { assertEquals(full.size, it.size) }.forEach { e ->
+            val sheet = ExerciseSheets.of(e, EssentialGuides.of(e.id), hasFullGuide = true, guideNoteFr = note)
+            assertEquals(e.id, PedagogyTier.FULL, sheet.tier)
+            assertTrue("${e.id} : pas de « Le geste, pas à pas »", sheet.execution.isEmpty())
+            assertTrue("${e.id} : pas d'« Erreurs fréquentes »", sheet.errors.isEmpty())
+            assertTrue("${e.id} : repères et sensations restent à l'explorateur", sheet.keyPoints.isEmpty() && sheet.feelFr == null)
+            assertEquals("${e.id} : provenance = note du guide", note, sheet.provenanceFr)
+            // Ce que la fiche garde : Préparer, Respiration et rythme, Quand s'arrêter, Adapter.
+            assertTrue(e.id, sheet.setup.isNotEmpty())
+            assertTrue(e.id, sheet.breathingFr.isNotBlank() && sheet.stopFr.isNotBlank() && sheet.easierFr.isNotBlank())
+        }
+        // Sans note transmise, la provenance générique du guide complet, jamais celle du catalogue.
+        val bare = ExerciseSheets.of(catalogue.getValue("bench"), null, hasFullGuide = true)
+        assertTrue(bare.provenanceFr.startsWith("Guide complet 2027"))
+        // Hors guide complet, rien ne change : les étapes et les erreurs restent dans la fiche.
+        val essential = ExerciseSheets.of(catalogue.getValue("bench"), EssentialGuides.of("bench"), hasFullGuide = false)
+        if (EssentialGuides.of("bench") != null) assertTrue(essential.execution.isNotEmpty() && essential.errors.isNotEmpty())
+    }
 }

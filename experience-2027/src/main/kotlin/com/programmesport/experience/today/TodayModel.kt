@@ -94,7 +94,15 @@ data class LiveNote(
 }
 
 /** Repères pédagogiques d'un exercice (guide complet ou fiche essentielle), pour le geste du jour. */
-data class GestureFacts(val keyPointsFr: List<String>, val errors: List<Pair<String, String?>>, val tierFr: String)
+/**
+ * Ce que la fiche d'un exercice montre, d'après le registre de revue lu tel quel par l'hôte, dans l'ordre de préférence
+ * du geste du jour (CV-GUIDES-8) : guide, démonstration rédigée, ancienne planche, puis rien.
+ */
+enum class GestureFigure { GUIDE, AUTHORED, LEGACY, NONE }
+
+/** [figure] : ce que montre la fiche ; NONE par défaut (rien d'illustré n'est supposé). */
+data class GestureFacts(val keyPointsFr: List<String>, val errors: List<Pair<String, String?>>, val tierFr: String,
+                        val figure: GestureFigure = GestureFigure.NONE)
 
 fun interface GestureSource { fun facts(exerciseId: String): GestureFacts? }
 
@@ -357,6 +365,8 @@ data class GestureFocus(
     val tierFr: String,
     /** « Au programme de votre prochaine séance : 3 séries × 8 répétitions » */
     val whyFr: String,
+    /** La fiche a un dessin admis : la carte le montre ; sinon, la carte n'a pas de cadre de croquis (CV-GUIDES-8). */
+    val illustrated: Boolean = false,
 )
 
 data class Cap(val goals: List<GoalLine>, val inviteFr: String?, val moreFr: String?)

@@ -229,4 +229,53 @@ class ExerciseIllustration2027JourneyTest {
         compose.waitForIdle()
         compose.onAllNodes(hasContentDescription("redessinée depuis la planche", substring = true)).assertCountEquals(0)
     }
+
+    /** CV-GUIDES-8 : le geste du jour lit le registre tel quel ; sans dessin admis, la carte n'a pas de cadre de croquis. */
+    @Test fun theGestureOfTheDayKnowsWhatTheSheetShowsAndDrawsNoEmptyFrame() {
+        val pack = ContentPack.load()
+        val withFacts = pack.exercises.map { it.id }.mapNotNull { id -> todayGestureFacts(id)?.let { id to it } }
+        withFacts.forEach { (id, facts) ->
+            val expected = when (ExerciseIllustration2027.kind(id)) {
+                IllustrationKind.GUIDE -> com.programmesport.experience.today.GestureFigure.GUIDE
+                IllustrationKind.AUTHORED -> com.programmesport.experience.today.GestureFigure.AUTHORED
+                IllustrationKind.LEGACY -> com.programmesport.experience.today.GestureFigure.LEGACY
+                IllustrationKind.NONE -> com.programmesport.experience.today.GestureFigure.NONE
+            }
+            assertEquals(id, expected, facts.figure)
+        }
+        val illustratedState = androidx.compose.runtime.mutableStateOf(false)
+        val sketched = mutableListOf<String>()
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                GestureCard(com.programmesport.experience.today.GestureFocus("squat", "Squat", "Dos long", null, null, "Fiche essentielle",
+                    "Au programme de votre prochaine séance : 3 séries × 8 répétitions", illustrated = illustratedState.value),
+                    { id -> sketched += id }, {})
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("today-gesture").assertExists()
+        compose.onAllNodesWithTag("today-gesture-sketch", useUnmergedTree = true).assertCountEquals(0)
+        assertTrue("aucun croquis demandé sans dessin admis", sketched.isEmpty())
+        illustratedState.value = true
+        compose.waitForIdle()
+        compose.onAllNodesWithTag("today-gesture-sketch", useUnmergedTree = true).assertCountEquals(1)
+        assertEquals(listOf("squat"), sketched.distinct())
+    }
+
+    /** CV-GUIDES-8 : « Prendre des repères » — la grande vignette d'un exercice sans démonstration ne laisse pas de cadre vide. */
+    @Test fun theLargeThumbnailOfAnExerciseWithoutDemonstrationIsNothing() {
+        val none = ContentPack.load().exercises.first { ExerciseIllustration2027.kind(it.id) == IllustrationKind.NONE }.id
+        val shown = idOf(IllustrationKind.AUTHORED) ?: idOf(IllustrationKind.LEGACY) ?: return
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                Column {
+                    ExerciseSketchLarge(none, Modifier.size(300.dp, 180.dp))
+                    ExerciseSketchLarge(shown, Modifier.size(300.dp, 180.dp))
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onAllNodesWithTag("exercise-sketch-large").assertCountEquals(1)
+        compose.onAllNodesWithTag("exercise-thumb-neutral").assertCountEquals(0)
+    }
 }

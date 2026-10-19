@@ -249,6 +249,30 @@ class TodayComposerTest {
         assertNull(TodayComposer(null, GestureSource { null }).compose(input()).gesture)
     }
 
+    /** CV-GUIDES-8 : guide, puis démonstration rédigée, puis ancienne planche, puis le reste ; sans dessin, pas de cadre. */
+    @Test
+    fun theGestureOfTheDayPrefersWhatTheSheetCanShow() {
+        fun facts(bench: GestureFigure, pullup: GestureFigure) = mapOf(
+            "bench" to GestureFacts(listOf("Omoplates serrées", "Pieds ancrés"), emptyList(), "Fiche essentielle", bench),
+            "pullup" to GestureFacts(listOf("Épaules basses"), emptyList(), "Fiche essentielle", pullup),
+        )
+        fun pick(f: Map<String, GestureFacts>, days: Long) = TodayComposer(null, GestureSource { f[it] }).compose(input().copy(now = now.plusDays(days))).gesture!!
+        val week = 0L..6L
+        // Un seul exercice illustré : il est le geste de chaque jour, et la carte montre son dessin.
+        listOf(GestureFigure.GUIDE, GestureFigure.AUTHORED, GestureFigure.LEGACY).forEach { shown ->
+            week.map { pick(facts(GestureFigure.NONE, shown), it) }.forEach { g ->
+                assertEquals(shown.name, "pullup", g.exerciseId); assertTrue(g.illustrated)
+            }
+        }
+        // Guide avant démonstration rédigée, démonstration rédigée avant ancienne planche.
+        week.forEach { assertEquals("bench", pick(facts(GestureFigure.GUIDE, GestureFigure.AUTHORED), it).exerciseId) }
+        week.forEach { assertEquals("pullup", pick(facts(GestureFigure.LEGACY, GestureFigure.AUTHORED), it).exerciseId) }
+        // Même rang : la rotation du jour reste.
+        assertEquals(2, week.map { pick(facts(GestureFigure.AUTHORED, GestureFigure.AUTHORED), it).exerciseId }.toSet().size)
+        // Aucun exercice illustré : un geste quand même, sans cadre de croquis.
+        week.map { pick(facts(GestureFigure.NONE, GestureFigure.NONE), it) }.forEach { assertFalse(it.illustrated) }
+    }
+
     @Test
     fun anOpenSessionIsResumedByTheHeroNotStartedAgain() {
         val live = LiveNote("Haut du corps", "Développé couché · série 2 sur 4", "3 séries sur 14", 3f / 14, "commencée à 18:42")

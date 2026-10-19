@@ -86,7 +86,11 @@ internal class ExerciseAnatomyFigure(val legend: List<LegendItem>, val draw: @Co
 internal fun ExercisePedagogy2027(e: Exercise, pack: Pack, hasFullGuide: Boolean, step: Step? = null,
                                   activities: List<Activity> = emptyList(), now: Long = System.currentTimeMillis(),
                                   anatomy: ExerciseAnatomyFigure? = null) {
-    val sheet = remember(e.id, hasFullGuide) { ExerciseSheets.of(e, runCatching { EssentialGuides.of(e.id) }.getOrNull(), hasFullGuide) }
+    // CV-GUIDES-6 : avec un guide complet, la provenance de la fiche est la note du guide (l'explorateur ne la répète pas).
+    val sheet = remember(e.id, hasFullGuide) {
+        ExerciseSheets.of(e, runCatching { EssentialGuides.of(e.id) }.getOrNull(), hasFullGuide,
+            guideNoteFr = if (hasFullGuide) runCatching { com.programmesport.visual.guide.Guides.of(e.id)?.provenance?.noteFr }.getOrNull() else null)
+    }
     val facts = remember(e.id, step) { ExerciseFactsBuilder.of(e, pack, step) }
     val practice = remember(e.id, activities) { LearningPaths.practice(e.id, activities) }
     var chosen by rememberSaveable(e.id) { mutableStateOf<String?>(null) }

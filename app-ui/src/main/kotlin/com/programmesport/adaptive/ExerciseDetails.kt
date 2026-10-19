@@ -33,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import com.programmesport.*
 import kotlin.math.*
 import kotlinx.coroutines.delay
@@ -86,18 +88,26 @@ fun CountdownDisplay(title: String, remaining: Int, total: Int) {
 fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null,
                          /** Famille 12 : catalogue, étape de la séance d'où l'on vient (sa dose) et journal (étape d'apprentissage). */
                          pack: Pack? = null, sessionStep: Step? = null, activities: List<Activity> = emptyList(), onBack: () -> Unit) {
+    // Repris de Work (SPORT49B) : la lecture sous un guide reste en place quand la figure, préparée à part, change de taille.
+    val readingScroll = rememberScrollState()
+    var viewportTop by remember { mutableStateOf(0f) }
     val uri = LocalUriHandler.current
     val catalogue = pack ?: remember { ContentPack.load() }
     // CV-GUIDES-2 : sans démonstration, « Lire le geste pas à pas » amène aux étapes écrites de la fiche.
     val steps = remember { BringIntoViewRequester() }
     val pictured = ExerciseIllustration2027.kind(e.id) != IllustrationKind.NONE
+    // CV-GUIDES-4/6 : le guide complet fait référence dès que son texte se lit (la figure peut encore attendre ou
+    // échouer : ses consignes restent). Un guide illisible n'est pas annoncé : la fiche garde alors ses étapes.
+    val guided = ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE &&
+        remember(e.id) { runCatching { com.programmesport.visual.guide.Guides.of(e.id) != null }.getOrDefault(false) }
     Column(Modifier.fillMaxSize()) {
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.onGloballyPositioned { viewportTop = it.positionInRoot().y + it.size.height }) {
             TextButton(onBack, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("return-from-exercise")) {
                 Text("← $returnLabel")
             }
         }
-        Page(e.fr, e.en) { CompositionLocalProvider(LocalSheetSteps provides steps) {
+        Page(e.fr, e.en, scrollState = readingScroll) { CompositionLocalProvider(LocalSheetSteps provides steps) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
                     Text(e.level, Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
@@ -107,8 +117,13 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                 }
             }
             // Ce que la revue visuelle a admis (L-CL-22) : guide, figure rédigée, planche juste, ou rien (consignes seules).
-            if (ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE) ExerciseExplorer2027(e.id, tempo) {
-                key(e.id) { SketchCard(ExerciseSketches.getValue(e.id), e.id, e.fr, guideFallback = true) } }
+            // Guide : le texte d'abord, la figure à sa place définitive ; son échec se dit sans retirer les consignes (CV-GUIDES-4).
+            // StableGuideReading2027 reste en filet : si la hauteur change malgré tout, la lecture ne saute pas.
+            if (ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE) key(e.id) {
+                StableGuideReading2027(readingScroll, viewportTop) {
+                    ExerciseExplorer2027(e.id, tempo) { SketchCard(ExerciseSketches.getValue(e.id), e.id, e.fr, guideFallback = true) }
+                }
+            }
             // Repris de Work : un exercice du pack peut n'avoir aucune planche (le crawl) ; il dit alors la même phrase.
             else key(e.id) { ExerciseSketches[e.id]?.let { SketchCard(it, e.id, e.fr) } ?: AbsentDemonstration2027() }
             // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype ; seulement si la revue
@@ -117,7 +132,7 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
             // Pédagogie 2027 (PEDAGOGY-2027 §8 à §10) : dose de la séance, ce que l'exercice demande (et sa carte des
             // muscles, R22), étape d'apprentissage, même fiche pour tout le catalogue et mots du lexique ouverts sur place.
             // « Guide complet » seulement si le guide est montré : un guide retiré par la revue ne s'annonce pas.
-            ExercisePedagogy2027(e, catalogue, ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE, sessionStep, activities, anatomy = rememberExerciseAnatomyFigure(e.id))
+            ExercisePedagogy2027(e, catalogue, guided, sessionStep, activities, anatomy = rememberExerciseAnatomyFigure(e.id))
             if (e.technique.sources.isNotEmpty())
                 Panel("Références du geste") {
                     Text(if (pictured) "Les illustrations et consignes de cette fiche restent disponibles hors ligne."
@@ -581,6 +596,16 @@ internal fun ExerciseSketchPreview(exerciseId: String, modifier: Modifier = Modi
         IllustrationKind.LEGACY -> SketchDrawing(sketch!!, 0, modifier, descriptionFr = said)
         IllustrationKind.NONE -> NeutralExerciseThumb(modifier)
     }
+}
+
+/**
+ * Variante « grande » de la vignette (CV-GUIDES-8), pour un cadre pleine largeur : le dessin de la fiche quand le
+ * registre en admet un, sinon rien — pas de grand cadre gris vide. La phrase et le lien vers la fiche restent à l'hôte.
+ */
+@Composable
+internal fun ExerciseSketchLarge(exerciseId: String, modifier: Modifier = Modifier) {
+    if (ExerciseIllustration2027.kind(exerciseId) == IllustrationKind.NONE) return
+    ExerciseSketchPreview(exerciseId, modifier.testTag("exercise-sketch-large"))
 }
 
 /** Vignette sans figure : une teinte et le pictogramme du corps, décorative (CV-GUIDES-3) : TalkBack lit le nom à côté. */

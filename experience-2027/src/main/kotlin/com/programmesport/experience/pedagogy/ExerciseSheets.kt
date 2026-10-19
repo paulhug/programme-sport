@@ -5,7 +5,8 @@ import com.programmesport.Exercise
 /**
  * La fiche d'exercice 2027, une seule structure pour tout le catalogue : le meilleur contenu
  * disponible (fiche essentielle, sinon technique du catalogue), toujours dans le même ordre, avec
- * son niveau et sa provenance dits. Le guide complet ajoute l'explorateur illustré au-dessus.
+ * son niveau et sa provenance dits. Le guide complet place l'explorateur illustré au-dessus : il fait alors référence
+ * pour le geste et ses erreurs, que la fiche ne répète pas (CV-GUIDES-6).
  */
 data class SheetError(val errorFr: String, val fixFr: String?)
 
@@ -32,6 +33,7 @@ data class ExerciseSheetScene(
 }
 
 object ExerciseSheets {
+    /** Provenance d'un guide complet quand l'hôte ne transmet pas la note du guide (CV-GUIDES-6 : la note fait foi). */
     private const val FULL_PROVENANCE =
         "Guide complet 2027 : consignes ancrées sur une posture dessinée et contrôlée ; synthèse non relue par un professionnel."
     private const val CATALOGUE_PROVENANCE = "Fiche du catalogue : repères généraux, en attente d’une fiche essentielle."
@@ -40,8 +42,24 @@ object ExerciseSheets {
     /** Le catalogue demande un apprentissage accompagné pour ce geste. */
     fun catalogueAsksCoaching(e: Exercise) = "accompagné" in e.technique.progression || "accompagné" in e.technique.easier
 
-    fun of(e: Exercise, essential: EssentialGuide?, hasFullGuide: Boolean): ExerciseSheetScene {
+    /**
+     * [guideNoteFr] : la note de provenance du guide complet (`ExerciseGuide2027.provenance.noteFr`), lue par l'hôte.
+     *
+     * CV-GUIDES-6 : au niveau FULL, l'explorateur du guide fait référence pour le geste. La fiche ne produit alors ni
+     * « Le geste, pas à pas » ni « Erreurs fréquentes », ni ce que l'explorateur montre déjà (ses pastilles pour les
+     * repères, « Ce que vous devez sentir » pour les sensations). Elle garde « Préparer », « Respiration et rythme »,
+     * « Quand s'arrêter » et « Adapter », et sa provenance est la note du guide.
+     */
+    fun of(e: Exercise, essential: EssentialGuide?, hasFullGuide: Boolean, guideNoteFr: String? = null): ExerciseSheetScene {
         val tier = when { hasFullGuide -> PedagogyTier.FULL; essential != null -> PedagogyTier.ESSENTIAL; else -> PedagogyTier.CATALOGUE }
+        val sheet = sheet(e, essential, tier)
+        return if (tier != PedagogyTier.FULL) sheet else sheet.copy(
+            provenanceFr = guideNoteFr?.takeIf { it.isNotBlank() } ?: FULL_PROVENANCE,
+            execution = emptyList(), keyPoints = emptyList(), errors = emptyList(), feelFr = null,
+        )
+    }
+
+    private fun sheet(e: Exercise, essential: EssentialGuide?, tier: PedagogyTier): ExerciseSheetScene {
         val t = e.technique
         val provenance = when (tier) {
             PedagogyTier.FULL -> FULL_PROVENANCE

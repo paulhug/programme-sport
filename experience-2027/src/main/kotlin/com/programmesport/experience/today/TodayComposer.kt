@@ -227,19 +227,23 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
     /**
      * Geste du jour : parmi les exercices principaux (puis de gainage) de la prochaine séance qui ont
      * une fiche, un par jour, et un repère de sa fiche qui change aussi d'un jour à l'autre.
+     * CV-GUIDES-8 : on choisit d'abord parmi les exercices à guide, puis à démonstration rédigée, puis à ancienne
+     * planche, puis le reste ; la rotation du jour se fait dans le premier groupe non vide.
      */
     private fun gesture(input: TodayInputs, today: LocalDate): GestureFocus? {
         val source = pedagogy ?: return null
         val plan = (input.trajectory as? Trajectory.Ready)?.sessions?.firstOrNull()?.plan ?: return null
         val steps = (plan.steps.filter { it.block == Block.MAIN } + plan.steps.filter { it.block == Block.CORE }).distinctBy { it.exercise }
-        val candidates = steps.mapNotNull { st -> source.facts(st.exercise)?.takeIf { it.keyPointsFr.isNotEmpty() }?.let { st to it } }
-        if (candidates.isEmpty()) return null
+        val all = steps.mapNotNull { st -> source.facts(st.exercise)?.takeIf { it.keyPointsFr.isNotEmpty() }?.let { st to it } }
+        if (all.isEmpty()) return null
+        val best = all.minOf { it.second.figure.ordinal }
+        val candidates = all.filter { it.second.figure.ordinal == best }
         val day = today.dayOfYear
         val (step, facts) = candidates[day % candidates.size]
         val error = facts.errors.takeIf { it.isNotEmpty() }?.let { it[(day / candidates.size) % it.size] }
         return GestureFocus(step.exercise, input.exerciseNames[step.exercise] ?: step.exercise,
             facts.keyPointsFr[(day / candidates.size) % facts.keyPointsFr.size], error?.first, error?.second, facts.tierFr,
-            "Au programme de votre prochaine séance : ${step.label()}")
+            "Au programme de votre prochaine séance : ${step.label()}", illustrated = facts.figure != GestureFigure.NONE)
     }
 
     private fun cap(input: TodayInputs, today: LocalDate): Cap? {
