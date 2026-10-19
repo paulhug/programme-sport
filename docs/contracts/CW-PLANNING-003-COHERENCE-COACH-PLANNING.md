@@ -112,6 +112,10 @@ Tous passent par `SportDirector.overview`, horizon 14 sauf mention, fuseau Europ
 - Arrêt historique de `SportPlanner` (refus hors budget, créneau trop court) : inchangé.
 - `#112` (`3ce4791d`) publie `CoachRecovery.relevance` et `occurrences`. Cette branche ne les ajoute pas. Les deux lisent `isTrainingInput`.
 
-## 8. Compatibilité de lecture avec #112
+## 8. Tests
+
+`./gradlew :engine-core:test --dependency-verification=strict` sur ce HEAD : 168 classes, 1500 tests, 0 échec, 0 ignoré. Base annoncée de `27febf1f` : 1492 tests, 0 échec. L'écart est les 8 tests de `CoachPlannerCoherenceTest`. `SportConsolidationTest` reste à 7 tests ; l'un d'eux verrouille maintenant les 20 min au lieu des 80 min d'un footing abandonné. `decisionsMatchHeadD22c283a` est vert. `app-ui` n'a pas été exécuté : aucun fichier d'écran ni de binding n'a changé. Les échecs préexistants de `app-ui` ne sont donc ni reproduits ni attribués.
+
+## 9. Compatibilité de lecture avec #112
 
 Aucune fusion n'a été faite. `git merge-tree --write-tree 27febf1faba5454888b9d0b338831c7635e6bc4e 3ce4791d5bb8a999155673e69408ddf7717029eb` échoue déjà sur cinq fichiers : `SportPlanningBinding.kt`, `LocalStore.kt`, `SPORTPLANNER-BUDGETS-HEBDO-HOTE-RECEPTION.md`, `SportPlanner.kt`, `WeeklyBudgets.kt`. Depuis le HEAD de cette branche, les cinq restent, et `SessionOnDemand.kt` s'y ajoute : les deux branches ont inséré quelques lignes entre `val focused` et `val skeleton`. Un seul marqueur. Résolution : garder les deux. Le retour de pause (phrase existante, `runKind` null ou `EASY`) reste devant `runTemplate`. La ligne `var delegated` de `#112` reste. `RunningPrograms.kt` n'est pas touché par `#112` ; le filtre `isObserved` s'y applique sans conflit.
