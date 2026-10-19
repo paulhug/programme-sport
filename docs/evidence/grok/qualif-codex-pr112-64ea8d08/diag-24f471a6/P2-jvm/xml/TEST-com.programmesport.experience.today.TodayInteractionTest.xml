@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.today.TodayInteractionTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:33:47.205Z" hostname="grok-bot-vm-478409253" time="0.009">
+  <properties/>
+  <testcase name="signalsProgressAndGoalsNavigate" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.002"/>
+  <testcase name="changeMySessionOpensTheSameSheetWithoutAGesture" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.001"/>
+  <testcase name="heroOpensTheSessionAndLongPressOffersEveryQuickAction" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.002"/>
+  <testcase name="reducedMotionShowsTheFinalStateImmediately" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.002"/>
+  <testcase name="theEpigraphFollowsTheDayItWasShownOn" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.001"/>
+  <testcase name="scrubbingTicksOnlyWhenTheItemUnderTheFingerChanges" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.0"/>
+  <testcase name="swipingBetweenDaysSettlesWithOneHapticAndAnnouncesTheDay" classname="com.programmesport.experience.today.TodayInteractionTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

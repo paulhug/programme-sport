@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActivityFormIntegrityJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:41:52.646Z" hostname="grok-bot-vm-478409253" time="6.87">
+  <properties/>
+  <testcase name="noteOnlyEditKeepsSourcePrecisionActiveDurationContinuityAndProvenance" classname="com.programmesport.adaptive.ActivityFormIntegrityJourneyTest" time="6.154"/>
+  <testcase name="unchangedOutdoorFormDisablesSaveAndDoesNotCallTheWriter" classname="com.programmesport.adaptive.ActivityFormIntegrityJourneyTest" time="0.211"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

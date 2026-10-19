@@ -6,3 +6,8 @@
 - Conservation des preuves antérieures : `conservation/CONSERVATION.txt` (blobs #110/#111 identiques, Outdoor #102, DST #27, empreinte du pack).
 - Correctif diagnostique : `grok/fix-codex-pr112-64ea8d08-progression` @ `24f471a6` (ne qualifie pas le SHA Codex).
 - En cours : compilation exacte 64ea8d08, puis campagne ciblée sur la branche diagnostique.
+- 02:30 : compilation exacte 64ea8d08 : même échec (`codex-64ea8d08/P1-compilation`).
+- 02:33–02:44 : branche diagnostique 24f471a6 : compilation OK ; JVM 403/406 ; Robolectric planning+tractions 47/47 ; Santé/Outdoor/communs 95/98 ; hérités/noms 93/99 ; tractions 3 répétitions 12/12 ; APK de test construites.
+- 02:45 : correctifs de tests 6932b26a (`grok/fix-codex-pr112-64ea8d08-tests`) : 21/21. Témoins de base 91521b3c et 8eab4968 : les 3 échecs Experience y existent déjà.
+- PR draft #114 (compilation) et #115 (tests, empilée).
+- En cours : instrumenté sur grok-ps34 (TCG, -accel off).

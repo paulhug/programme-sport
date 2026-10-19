@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.engines.TrajectoryExplainerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:33:43.597Z" hostname="grok-bot-vm-478409253" time="0.203">
+  <properties/>
+  <testcase name="aGoalWaitingForAReferenceIsAStepToTakeNeverAnError" classname="com.programmesport.experience.engines.TrajectoryExplainerTest" time="0.05"/>
+  <testcase name="theAdapterFollowsTheEngineVocabularyAndRefusesToGuess" classname="com.programmesport.experience.engines.TrajectoryExplainerTest" time="0.036"/>
+  <testcase name="theRealTrajectoryKeepsPriorityAndEffortApartAndNoSlotIsAnAppointment" classname="com.programmesport.experience.engines.TrajectoryExplainerTest" time="0.116"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

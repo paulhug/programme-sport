@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.KnowledgePacksTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:33:38.754Z" hostname="grok-bot-vm-478409253" time="0.136">
+  <properties/>
+  <testcase name="signed update can roll back and tampering keeps the previous version" classname="com.programmesport.KnowledgePacksTest" time="0.123"/>
+  <testcase name="embedded knowledge is sourced searchable and cannot become motor rules" classname="com.programmesport.KnowledgePacksTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

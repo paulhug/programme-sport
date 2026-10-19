@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:34:31.726Z" hostname="grok-bot-vm-478409253" time="1.128">
+  <properties/>
+  <testcase name="anAbsentZoneDoesNotShowAZeroSize" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.19"/>
+  <testcase name="descendreIsNotTallerThanMonterAtLargeText" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.124"/>
+  <testcase name="aBadDistanceBlocksTheTotalAndTheEndsCannotPassEachOther" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.083"/>
+  <testcase name="anEmptyRouteDoesNotInventADistance" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.056"/>
+  <testcase name="aReadingSearchShowsTheWaitAndNoRetry" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.084"/>
+  <testcase name="aFailedSearchOffersARealRetry" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.063"/>
+  <testcase name="anUnknownDistanceIsNotReplacedAndTheFirstPartCannotMoveUp" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.076"/>
+  <testcase name="reviewFramesLight" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.193"/>
+  <testcase name="aSinglePartUsesTheSingularAndCannotMove" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.056"/>
+  <testcase name="homonymsStayUnchosenUntilThePersonTaps" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.059"/>
+  <testcase name="onePlaceIsNamedAndNotChosenForThePerson" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.052"/>
+  <testcase name="reviewFramesDark" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.084"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

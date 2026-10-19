@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.programs.ProgramsHubTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:33:46.611Z" hostname="grok-bot-vm-478409253" time="0.034">
+  <properties/>
+  <testcase name="referenceProgrammesNeverDisappearAndRealMeasuresAloneMakeAGauge" classname="com.programmesport.experience.programs.ProgramsHubTest" time="0.034"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

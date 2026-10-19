@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ActivityTimestampJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:35:12.600Z" hostname="grok-bot-vm-478409253" time="0.832">
+  <properties/>
+  <testcase name="journalShowsUnknownHourOnlyWhenDeclaredUnknownAndKeepsExactMidnight" classname="com.programmesport.adaptive.ActivityTimestampJourneyTest" time="0.26"/>
+  <testcase name="conflictedJournalActivityOpensItsReadOnlyCanonicalSourcesAndKeepsAllFacts" classname="com.programmesport.adaptive.ActivityTimestampJourneyTest" time="0.306"/>
+  <testcase name="dateOnlyContextPreservesItsSourceDayAndAnActualMidnightRemainsKnown" classname="com.programmesport.adaptive.ActivityTimestampJourneyTest" time="0.088"/>
+  <testcase name="activityDetailSeparatesUnknownActivityHourFromKnownSourceTimestamp" classname="com.programmesport.adaptive.ActivityTimestampJourneyTest" time="0.172"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

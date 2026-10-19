@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.health.HealthHistoryTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:33:44.538Z" hostname="grok-bot-vm-478409253" time="0.03">
+  <properties/>
+  <testcase name="incompletePeriodsAreSaid" classname="com.programmesport.experience.health.HealthHistoryTest" time="0.021"/>
+  <testcase name="readingRefusalAndEmptinessAreSaidPlainly" classname="com.programmesport.experience.health.HealthHistoryTest" time="0.0"/>
+  <testcase name="resolutionsAreOfferedByWhatFitsAScreenNotRefusedAsTooDense" classname="com.programmesport.experience.health.HealthHistoryTest" time="0.001"/>
+  <testcase name="intervalQuantitiesShowOnlyVerifiedDailyTotals" classname="com.programmesport.experience.health.HealthHistoryTest" time="0.004"/>
+  <testcase name="aTooDenseReadOffersWhereToReadItWhole" classname="com.programmesport.experience.health.HealthHistoryTest" time="0.0"/>
+  <testcase name="theSelectedScaleIsTheOneShownNotTheBreadcrumbs" classname="com.programmesport.experience.health.HealthHistoryTest" time="0.001"/>
+  <testcase name="intervalQuantitiesCompareOnlyVerifiedDailyTotals" classname="com.programmesport.experience.health.HealthHistoryTest" time="0.0"/>
+  <testcase name="aPeriodIsComparedWithThePreviousOneWithoutInventedPrecision" classname="com.programmesport.experience.health.HealthHistoryTest" time="0.001"/>
+  <testcase name="yearsShowEachSourceSeparatelyAndAGapIsSaidNeverZero" classname="com.programmesport.experience.health.HealthHistoryTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

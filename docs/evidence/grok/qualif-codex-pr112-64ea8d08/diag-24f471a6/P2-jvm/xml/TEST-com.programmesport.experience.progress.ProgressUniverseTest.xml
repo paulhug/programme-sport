@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.progress.ProgressUniverseTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:33:46.700Z" hostname="grok-bot-vm-478409253" time="0.035">
+  <properties/>
+  <testcase name="aGapFollowsTheSeriesCadenceNotAFixedDuration" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.014"/>
+  <testcase name="chartsLinkOnlyComparablePointsAndDrawGapsInsteadOfLines" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.006"/>
+  <testcase name="aGoalRowSelectsItsOwnSourcePointAfterNewestFirstOrdering" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.007"/>
+  <testcase name="theHomeSaysWhatWasDoneAndComparesOnlyWhatIsComparable" classname="com.programmesport.experience.progress.ProgressUniverseTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRestorePublicationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:35:53.111Z" hostname="grok-bot-vm-478409253" time="1.378">
+  <properties/>
+  <testcase name="symlinkAtTheDestinationIsNeverReplacedNorFollowed" classname="com.programmesport.adaptive.OutdoorRestorePublicationTest" time="0.705"/>
+  <testcase name="concurrentRestoresOfOneIdentityPublishExactlyOneReadableJournal" classname="com.programmesport.adaptive.OutdoorRestorePublicationTest" time="0.671"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

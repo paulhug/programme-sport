@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthPortableRoundTripTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:35:46.211Z" hostname="grok-bot-vm-478409253" time="2.51">
+  <properties/>
+  <testcase name="encryptedPortableArchiveRetainsRawSourcesAndCorrectionsWithoutDuplicateRestore" classname="com.programmesport.adaptive.HealthPortableRoundTripTest" time="2.508"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,1 @@
+gradle --dependency-verification=strict --no-daemon --console=plain --continue :experience-2027:test --tests com.programmesport.experience.outdoor.OutdoorRouteTest --tests com.programmesport.experience.pedagogy.Family12Test --tests com.programmesport.experience.pedagogy.PedagogyTest

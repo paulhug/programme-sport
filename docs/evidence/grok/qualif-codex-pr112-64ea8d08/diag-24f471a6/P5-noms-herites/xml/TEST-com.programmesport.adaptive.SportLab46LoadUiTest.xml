@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SportLab46LoadUiTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-19T00:36:44.252Z" hostname="grok-bot-vm-478409253" time="0.272">
+  <properties/>
+  <testcase name="decimalLoadMustBeEnteredBeforeValidation" classname="com.programmesport.adaptive.SportLab46LoadUiTest" time="0.268"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
