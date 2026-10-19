@@ -30,7 +30,11 @@ class OutdoorPreparationTest {
     private fun prep(now: java.time.Instant, offline: OfflineCoverage = OfflineCoverage.NONE, r: RunningRoute = route): PreparationScene {
         val profile = OutdoorScenes.profile(r)
         return OutdoorPreparation.scene(PrepInputs(OutdoorInputs(r, offline = offline, zone = paris), profile, profile?.let(OutdoorRelief::scene),
-            OutdoorConfidence.scene(r, profile?.totalM ?: r.distanceM), now))!!
+            OutdoorConfidence.scene(r, profile?.totalM ?: r.distanceM), now,
+            planReading = PlanReading2027(Figure2027(FigureKind2027.MEASURED,r.distanceM,""),
+                Figure2027(FigureKind2027.JUSTIFIED_ESTIMATE,60.0,""),
+                Figure2027(if(r.durationEstimateSeconds==null) FigureKind2027.NOT_CALCULABLE else FigureKind2027.JUSTIFIED_ESTIMATE,
+                    r.durationEstimateSeconds?.toDouble(),if(r.durationEstimateSeconds==null) "Repère d'allure" else ""))))!!
     }
 
     @Test fun sunsetIsComputedOnThePhoneWithinMinutes() {
@@ -52,7 +56,7 @@ class OutdoorPreparationTest {
         assertTrue(passages.detailFr, passages.detailFr.startsWith("1 passage · le premier km 1,1 → 2,2 : difficile ou atypique."))
         assertEquals(length * .75, passages.atM!!, 2.0)
         assertEquals(PrepState.READY, byKey.getValue("daylight").state)
-        assertTrue(byKey.getValue("daylight").detailFr, byKey.getValue("daylight").detailFr.startsWith("Durée estimée 1 h ; coucher du soleil à 21:5"))
+        assertTrue(byKey.getValue("daylight").detailFr, byKey.getValue("daylight").detailFr.startsWith("Durée estimée ≈ 1 h ; coucher du soleil à 21:5"))
         assertEquals("la météo n'est jamais présumée favorable", PrepState.UNKNOWN, byKey.getValue("conditions").state)
         assertTrue(byKey.getValue("return").detailFr.startsWith("L’arrivée est à 2,2 km du départ"))
         assertEquals(PrepAction.EXPORT_GPX, byKey.getValue("share").action)

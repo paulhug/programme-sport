@@ -65,6 +65,12 @@ internal fun RoutePlannerScreen(
     }
 
     val planReading = selectedPlanReading?.takeIf { it.first == state.selected }?.second
+    val planRequest=controller.plannedRequest()?.takeIf { state.selected?.travel==it.travel }
+    val selectedGeoReading by produceState<Pair<RunningRoute,GeoFidelity.RouteReading>?>(null,state.selected,planRequest) {
+        val selected=state.selected
+        value=selected?.let { route -> withContext(Dispatchers.Default) { route to GeoFidelity.route(route,planRequest) } }
+    }
+    val geographicReading=selectedGeoReading?.takeIf { it.first==state.selected }?.second
     val offline by offlineController.state.collectAsStateWithLifecycle()
     val location = rememberOutdoorLocationSession()
     val recordingRuntime=(androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording
@@ -497,7 +503,13 @@ internal fun RoutePlannerScreen(
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
                         onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) },
-                    onOpenMeasuredTrace=openMeasured)
+                    onOpenMeasuredTrace=openMeasured,
+                    following=trackingRoute,
+                    onReturnToOuting={showingOuting=true},
+                    onFollowOnly={
+                        trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false
+                        if(!location.requested && recordingState.phase!=OutdoorRecordingPhase.RECORDING) location.activate()
+                    })
                 visibleMeasuredReading?.takeIf { consultedTraceIdLocal != null }?.let { reading ->
                     Text(reading.noticeFr, Modifier.testTag("measured-trace-notice"))
                     if (reading.status == MeasuredTrace.Status.DRAWN && state.selected != null)
@@ -633,24 +645,13 @@ internal fun RoutePlannerScreen(
                         Text("Effacer les propositions")
                     }
                 }
-                if(state.selected!=null) {
-                    OutlinedButton(onClick={
-                        if (trackingRoute) showingOuting = true
-                        else { trackingRoute = true; showingOuting = true }
-                        if(trackingRoute && !location.requested && recordingState.phase!=OutdoorRecordingPhase.RECORDING) {privateViewport=true;liveTilesConsent=false;location.activate()}
-                    },modifier=Modifier.fillMaxWidth().testTag("outdoor-track-route")) {
-                        Text(if(trackingRoute) "Revenir à la sortie" else "Suivre ce parcours")
-                    }
-                    if(trackingRoute)Text("Progression locale sur le tracé sélectionné · profil synchronisé lorsque la position est fiable. Aucun recalcul ou enregistrement GPS automatique.",style=MaterialTheme.typography.bodySmall)
-                    if(trackingRoute && progress?.reliable!=true)Text("Profil en consultation : synchronisation de la position suspendue.",style=MaterialTheme.typography.bodySmall)
-                }
 
             // Outdoor 2027 (OUTDOOR-2027) : le parcours choisi comme objet — faits vrais, tronçons, hors ligne,
             // suivi, profil-instrument dont le curseur est partagé avec la carte (inspectedRoutePoint).
             if (state.selected != null || state.segments.isNotEmpty()) {
                 val readings = outdoorReadings
-                val outdoorScene = remember(planReading, state.selected, state.segments, state.loading, coverage, trackingRoute, progress, location.state, profileCalc.value) {
-                    com.programmesport.experience.outdoor.OutdoorScenes.route(outdoorInputs.copy(planReading = planReading), profileCalc.value)
+                val outdoorScene = remember(planReading, geographicReading, state.selected, state.segments, state.loading, coverage, trackingRoute, progress, location.state, profileCalc.value) {
+                    com.programmesport.experience.outdoor.OutdoorScenes.route(outdoorInputs.copy(planReading = planReading, geographicReading=geographicReading), profileCalc.value)
                 }
                 val cursor = remember(outdoorScene.profile, inspectedRoutePoint) {
                     outdoorScene.profile?.let { p -> inspectedRoutePoint?.let { com.programmesport.experience.outdoor.OutdoorScenes.nearest(p, it) } }
@@ -664,9 +665,9 @@ internal fun RoutePlannerScreen(
                     integrityFailure = offline.integrityFailure,
                 )
                 val planned = controller.plannedRequest()?.takeIf { state.selected?.travel == it.travel }
-                val preparation = remember(outdoorScene, relief, confidence, profileCalc.value, tilesRead, planned, state.selected) {
+                val preparation = remember(outdoorScene, planReading, geographicReading, relief, confidence, profileCalc.value, tilesRead, planned, state.selected) {
                     val scene = com.programmesport.experience.outdoor.OutdoorPreparation.scene(com.programmesport.experience.outdoor.PrepInputs(
-                        com.programmesport.experience.outdoor.OutdoorInputs(state.selected, state.segments, offline = coverage),
+                        com.programmesport.experience.outdoor.OutdoorInputs(state.selected, state.segments, offline = coverage, planReading=planReading, geographicReading=geographicReading),
                         profileCalc.value, relief, confidence, java.time.Instant.now()))
                     val route = state.selected
                     if (scene == null || route == null) scene
@@ -702,6 +703,10 @@ internal fun RoutePlannerScreen(
                             com.programmesport.experience.outdoor.PrepAction.DOWNLOAD_OFFLINE -> uiScope.launch { pageScroll.animateScrollTo(offlineY) }
                             com.programmesport.experience.outdoor.PrepAction.RECALCULATE, com.programmesport.experience.outdoor.PrepAction.SET_PACE ->
                                 uiScope.launch { pageScroll.animateScrollTo(planY) }
+                            com.programmesport.experience.outdoor.PrepAction.ESTIMATE_AS_WALK -> {
+                                travel=TravelMode.WALK.name;mode=RunMode.TRAIL.name;invalidate()
+                                uiScope.launch { pageScroll.animateScrollTo(planY) }
+                            }
                             com.programmesport.experience.outdoor.PrepAction.EXPORT_GPX -> state.selected?.let { r -> startExport(r) }
                             else -> {}
                         }

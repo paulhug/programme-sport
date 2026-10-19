@@ -1,0 +1,101 @@
+{
+  "source_sha": "b1299d308ef2b87d8fb55954085a106db09e8ef1",
+  "run_id": 39327379494,
+  "job_id": 118316597807,
+  "url": "https://github.com/paulhug/programme-sport/actions/runs/39327379494",
+  "conclusion": "success",
+  "collected_from": "Journaux terminaux du job GitHub Actions, résumés JSON des bancs canoniques",
+  "emulator": {
+    "source_sha": "b1299d308ef2b87d8fb55954085a106db09e8ef1",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": false,
+    "campaign": "beta",
+    "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+    "phase": "INSTRUMENTATION",
+    "emulatorVersion": "37.2.12",
+    "storage": {
+      "freeBeforeAvdBytes": 8087568384,
+      "requiredFreeBytes": 6442450944,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 1784045568,
+        "logicalBytes": 1847958931,
+        "files": 35
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 8087248896
+    },
+    "bootSeconds": 57.582,
+    "launchDiagnostics": {
+      "exitCode": null,
+      "signals": []
+    },
+    "suites": [
+      {
+        "suite": "beta-library",
+        "timeoutSeconds": 900,
+        "status": "VALIDÉ INSTRUMENTATION"
+      },
+      {
+        "suite": "platform",
+        "timeoutSeconds": 600,
+        "status": "VALIDÉ INSTRUMENTATION"
+      }
+    ],
+    "failures": []
+  },
+  "receipts": [
+    {
+      "suite": "beta-library",
+      "complete": true,
+      "run_count": 33,
+      "failure_count": 0,
+      "ignored_count": 0
+    },
+    {
+      "suite": "beta-library-force-stop-reader",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0
+    },
+    {
+      "suite": "platform",
+      "complete": true,
+      "run_count": 9,
+      "failure_count": 0,
+      "ignored_count": 0
+    },
+    {
+      "suite": "platform-force-stop-reader",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0
+    }
+  ],
+  "artifact": {
+    "id": 12224462251,
+    "digest": "sha256:dd62da35f210dbbb6a5513bdd25ff876ee8ed7e92583e15aacdff0bcb43d9194",
+    "expires_at": "2026-10-22T21:54:05Z"
+  },
+  "limitations": [
+    "Nouveaux ports Santé/Outdoor postérieurs non qualifiés par ce run",
+    "AAR Samsung officiel absent",
+    "Aucun Galaxy physique",
+    "GPU logiciel d’émulateur",
+    "Poids Gemma absents : pas de preuve d’inférence réelle"
+  ],
+  "user_apk": false,
+  "preview": false
+}

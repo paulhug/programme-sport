@@ -15,8 +15,8 @@ env:
   CODEX_BETA_GATE: targeted
 concurrency:
   group: codex-beta-qualification
-  # Qualification seule : aucun APK, signature, Release ou écriture du dépôt à interrompre.
-  cancel-in-progress: true
+  # Laisser le SHA précédent terminer sa preuve ciblée avant le nouveau lot.
+  cancel-in-progress: false
 jobs:
   qualification:
     runs-on: ubuntu-24.04
@@ -66,12 +66,12 @@ jobs:
       - name: Réception ciblée des moteurs et de l’Experience
         run: |
           set -euo pipefail
-          ./gradlew :domain-model:test --tests com.programmesport.healtharchive.HealthImportReadingScopeTest :experience-2027:test --tests com.programmesport.experience.health.HealthHistoryReadingScopeTest --tests com.programmesport.experience.health.HealthHistoryTest --tests com.programmesport.experience.health.BackfillLedgerTest --tests com.programmesport.experience.health.HealthSyncTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/moteurs.log
+          ./gradlew :domain-model:test --tests com.programmesport.healtharchive.HealthImportReadingScopeTest :experience-2027:test --tests com.programmesport.experience.health.HealthHistoryReadingScopeTest --tests com.programmesport.experience.health.HealthHistoryTest --tests com.programmesport.experience.health.BackfillLedgerTest --tests com.programmesport.experience.health.HealthSyncTest --tests com.programmesport.experience.outdoor.RouteFiguresTypedReceptionTest --tests com.programmesport.experience.outdoor.OutdoorPreparationTest --tests com.programmesport.experience.outdoor.OutdoorRouteTest --tests com.programmesport.experience.outdoor.OutdoorReceptionTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/moteurs.log
       - name: Parcours Android réels sous Robolectric
         if: ${{ !cancelled() && success() }}
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthHistoryReadingBindingTest --tests com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthBackfillHostTest --tests com.programmesport.adaptive.HealthPlatformStoreTest --tests com.programmesport.adaptive.HealthPlatformReadCostTest --tests com.programmesport.adaptive.HealthCatchUp2027JourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
+          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthHistoryReadingBindingTest --tests com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthBackfillHostTest --tests com.programmesport.adaptive.HealthPlatformStoreTest --tests com.programmesport.adaptive.HealthPlatformReadCostTest --tests com.programmesport.adaptive.HealthCatchUp2027JourneyTest --tests com.programmesport.adaptive.OutdoorStartHostJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.OutdoorOutingHost2027Test --tests com.programmesport.adaptive.OutdoorUse49JourneyTest --tests com.programmesport.adaptive.OutdoorRoute2027JourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
       - name: Régressions transversales après les parcours ciblés
         if: env.CODEX_BETA_GATE == 'complete'
         run: |

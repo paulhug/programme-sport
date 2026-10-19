@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.*
+import com.programmesport.experience.outdoor.*
 import com.programmesport.experience.journal.TraceDeletion
 import com.programmesport.experience.journal.TraceDeletion2027
 import com.programmesport.experience.journal.JournalLink2027
@@ -33,6 +34,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     guidanceVibration:Boolean=true,onGuidanceVibration:((Boolean)->Unit)?=null,
     guidanceHost: (@Composable (OutdoorGuidanceRuntime, RunningRoute, OutdoorKind, OutdoorLocationFix?) -> Unit)? = null,
     onOpenMeasuredTrace: ((String) -> Unit)? = null,
+    onFollowOnly: (() -> Unit)? = null,
+    onReturnToOuting: (() -> Unit)? = null,
+    following: Boolean = false,
 ) {
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
@@ -62,8 +66,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         do {value=runtime.elapsedNow();if(view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED)) break;delay(1000)} while(isActive)
     }
     var dialog by rememberSaveable {mutableStateOf<String?>(null)}
-    var prepared by rememberSaveable {mutableStateOf(true)}
-    var kind by rememberSaveable {mutableStateOf(OutdoorKind.WALK.name)}
+    var kind by rememberSaveable(route?.id) {mutableStateOf<String?>(null)}
+    // La commande autorisée retient exactement le type et le parcours confirmés.
+    var confirmedStart by remember { mutableStateOf<Pair<OutdoorKind, RunningRoute?>?>(null) }
     var hint by remember {mutableStateOf<String?>(null)}
     var pending by remember {mutableStateOf(false)}
     var traceExpanded by rememberSaveable {mutableStateOf(false)}
@@ -71,8 +76,10 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var historyLimit by remember {mutableIntStateOf(5)}
     fun command(action:String) {
         try {
-            val selected=route.takeIf {prepared}
-            val activityKind=if(selected!=null) when(selected.travel) {TravelMode.BIKE->OutdoorKind.BIKE;TravelMode.WALK->OutdoorKind.HIKE;else->OutdoorKind.RUN} else OutdoorKind.valueOf(kind)
+            val start = if(action == OutdoorRecordingService.START) confirmedStart else null
+            if(action == OutdoorRecordingService.START && start == null) return
+            val selected = if(action == OutdoorRecordingService.START) start?.second else route
+            val activityKind = start?.first ?: view.metadata?.kind ?: return
             OutdoorRecordingService.command(context,action,activityKind,selected?.name ?: "Sortie libre",selected?.distanceM,selected?.id)
             pending=true;hint=null
         } catch(_:RuntimeException) {pending=false;hint="Android a refusé le démarrage. Gardez l’application visible et vérifiez la localisation."}
@@ -172,13 +179,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             Text("Trace mesurée indépendante du parcours prévu. Stockage privé chiffré sur cet appareil.",style=MaterialTheme.typography.bodySmall)
             val active=view.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
             if(!active && (view.phase!=OutdoorRecordingPhase.FINISHED || prepareNext)) {
-                if(route!=null) Row {FilterChip(prepared,{prepared=true},label={Text("Sortie préparée")});FilterChip(!prepared,{prepared=false},label={Text("Activité libre")})}
-                if(route==null || !prepared) FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-                    mapOf("WALK" to "Marche","HIKE" to "Randonnée","RUN" to "Course","TRAIL" to "Trail","BIKE" to "Vélo","MTB" to "VTT","LONG_DISTANCE" to "Vélo longue distance").forEach {(id,label)->
-                        FilterChip(kind==id,{kind=id},label={Text(label)},modifier=Modifier.testTag("recording-kind-$id"))
-                    }
-                }
-                Button({dialog="start"},enabled=!pending,modifier=Modifier.testTag("recording-start")) {Text("Enregistrer cette sortie")}
+                val entry = OutdoorStart.entry(route != null, following)
+                Button({ if(entry.opensSheet) { kind=null;dialog="start" } else onReturnToOuting?.invoke() },
+                    enabled=!pending,modifier=Modifier.testTag("recording-start")) {Text(entry.labelFr)}
             }
             recordingLine?.let { line -> OutingRecordingLine2027(line, Modifier.testTag("recording-experience"),
                 onAction = { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }) }
@@ -325,7 +328,23 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         }
     }
 
-    if(dialog!=null) AlertDialog(onDismissRequest={dialog=null},title={Text(when(dialog) {"stop"->"Terminer cette activité ?";"delete"->deletionChoice?.titleFr ?: "Vérification du journal sportif…";"backup"->"Sauvegarder les coordonnées de cette trace ?";else->"Autoriser l’enregistrement GPS ?"})},text={Text(when(dialog) {
+    if(dialog=="start") {
+        val startScene = OutdoorStart.scene(OutdoorStartInput2027(route?.travel, route?.name,
+            kind?.let(OutdoorKind2027::valueOf), pending)).let { if(onFollowOnly==null) it.copy(followFr=null) else it }
+        OutdoorStartSheet2027(startScene, onKind={ kind=it.name }, onIntent={ intent ->
+            when(intent) {
+                StartIntent2027.Cancel -> if(!pending) dialog=null
+                StartIntent2027.FollowOnly -> if(!pending && route!=null && onFollowOnly!=null) {
+                    dialog=null;onFollowOnly()
+                }
+                is StartIntent2027.Record -> if(!pending && OutdoorStart.record(startScene)==intent) {
+                    confirmedStart=OutdoorKind.valueOf(intent.kind.name) to route
+                    dialog=null;authorize(OutdoorRecordingService.START)
+                }
+            }
+        }, messageFr=hint)
+    }
+    if(dialog!=null && dialog!="start") AlertDialog(onDismissRequest={dialog=null},title={Text(when(dialog) {"stop"->"Terminer cette activité ?";"delete"->deletionChoice?.titleFr ?: "Vérification du journal sportif…";"backup"->"Sauvegarder les coordonnées de cette trace ?";else->"Autoriser l’enregistrement GPS ?"})},text={Text(when(dialog) {
         "backup"->"Cette action exporte volontairement les positions et événements de cette seule trace dans un fichier chiffré par mot de passe. Aucune clé Android n’est exportée. Limite : 20 000 événements et 4 Mio de journal source ; au-delà, l’export est refusé intégralement."
         "stop"->"Les mesures déjà persistées seront conservées. Aucun trajet prévu ne complétera la trace."
         "delete"->deletionChoice?.bodyFr ?: "Le journal doit être relu avant cette suppression."

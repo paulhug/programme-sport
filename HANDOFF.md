@@ -1,3 +1,7 @@
+## Checkpoint 42 — départ Outdoor et faits géographiques
+
+Feuille Claude `OutdoorStart2027` raccordée au service existant ; suivre sans enregistrer reste un choix volontaire distinct. Les faits et la préparation réutilisent les valeurs et causes typées canoniques, sans heure limite fiable sur une durée incertaine. Voir `docs/evidence/codex/beta-convergence-20261019/42-OUTDOOR-DEPART-FAITS.md`. Code écrit ; qualification ciblée ouverte. Les résultats du socle restent au SHA e662a2e. Aucun paquet utilisateur.
+
 # Lot 41 — CV-SANTE-5 raccordé, qualification ciblée ouverte
 
 Base b1299d3, code socle e662a2e2 acquis sans reprise de son assemblage. Historique : origine réelle des tâches/familles, métadonnées bornées et option du lecteur existant, reçus de permission datés, trous séparés et source préservée, vraie navigation vers canal en consultation sans import implicite. 21 nouveaux tests Kotlin écrits, pas encore exécutés ; 35 Python d’outillage verts. Checkpoint docs/evidence/codex/beta-convergence-20261019/41-HISTORIQUE-SANTE.md. Campagne native indépendante b1299d3 / run39327379494 : préflight KVM et build fixtures verts, instrumentation en cours, aucun résultat transféré au nouveau code Santé. Poursuivre Outdoor/journal et prescriptions ; gate hôte complet sur l’arbre consolidé. Aucune APK utilisateur/Preview, clé, permission ou fusion.

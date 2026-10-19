@@ -48,7 +48,7 @@ class OutdoorRecordingJourneyTest {
         compose.setContent {MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {if(shown) OutdoorRecordingPanel(app.outdoorRecording,route,{})}}}
         compose.onNodeWithTag("recording-start").performScrollTo().performClick()
         assertTrue(app.outdoorRecording.store.ids().isEmpty())
-        compose.onNodeWithTag("recording-confirm").performClick()
+        compose.onNodeWithTag("outing-start-record").performScrollTo().performClick()
         fun nextIntent():Intent {return requireNotNull(shadowOf(app).nextStartedService)}
         val started=nextIntent();assertEquals(OutdoorRecordingService.START,started.action)
         val ctrl=Robolectric.buildService(OutdoorRecordingService::class.java).create();val service=ctrl.get()

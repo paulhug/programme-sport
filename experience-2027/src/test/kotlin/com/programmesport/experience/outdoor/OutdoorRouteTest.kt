@@ -37,8 +37,8 @@ class OutdoorRouteTest {
         val reading = com.programmesport.outing.OutdoorUse.plan(current)
         val fact = OutdoorScenes.route(OutdoorInputs(current, planReading = reading))
             .facts.single { it.labelFr == "Durée" }
-        assertEquals(reading.duration.textFr, fact.noteFr)
-        assertTrue(fact.noteFr!!.contains("pas serré"))
+        assertTrue(fact.valueFr.startsWith("≈ "))
+        assertEquals("relief inconnu sur une partie du tracé",fact.noteFr)
         assertTrue(note(old.copy(notes = listOf("Durée indicative : montée"))).contains("méthode non documentée"))
         assertTrue(note(old.copy(durationEstimateSeconds = null)).contains("indisponible"))
     }
@@ -52,11 +52,11 @@ class OutdoorRouteTest {
         fun fact(value: com.programmesport.outing.OutdoorUse.Plan) = OutdoorScenes.route(
             OutdoorInputs(current, planReading = value)).facts.single { it.labelFr == "Durée" }
         assertEquals(com.programmesport.OutingFigures.Kind.JUSTIFIED_ESTIMATE, reading.duration.kind)
-        assertTrue(fact(reading).noteFr!!.contains("montés"))
+        assertTrue(fact(reading).noteFr!!.contains("montée"))
         val absent = reading.copy(duration = com.programmesport.OutingFigures.Figure(
             com.programmesport.OutingFigures.Kind.NOT_CALCULABLE, null, "Durée non calculée."))
         assertEquals("non estimée", fact(absent).valueFr)
-        assertEquals("Durée non calculée.", fact(absent).noteFr)
+        assertEquals("Durée indisponible : cause non documentée.", fact(absent).noteFr)
     }
 
     /** DÉMONSTRATION : une ligne nord-sud, 0,001° ≈ 111 m. */

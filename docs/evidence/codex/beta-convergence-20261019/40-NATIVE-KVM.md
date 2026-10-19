@@ -13,3 +13,13 @@ Qualification native réelle : à recevoir depuis le run du SHA de ce commit ; u
 Limites : local toujours limité à corretto.aws, aucun SDK privé/secret/appareil. Terminal brièvement déconnecté puis revenu, aucune installation répétée. Samsung officiel absent : pas de stub qualifiant ni de preuve Samsung/Galaxy. GPS décalé et tuiles lentes restent ouverts. La qualification native sur émulateur n’autorise pas la bêta utilisateur.
 
 Suite : pendant la campagne indépendante, terminer CV-SANTE-5 puis Outdoor et prescriptions ; tests ciblés et gate complet sur l’arbre consolidé. Ne pas attribuer automatiquement les résultats de cette campagne à un futur SHA de port.
+
+## Résultat terminal — 19 octobre 2026, 21:54 UTC
+
+Run [39327379494](https://github.com/paulhug/programme-sport/actions/runs/39327379494), job 118316597807, SHA **b1299d308ef2b87d8fb55954085a106db09e8ef1** : succès natif réel sous KVM/API 34. Préflight 63,636 s, compilation stricte des fixtures debug internes réussie ; 33 cas bibliothèque et 9 cas plateforme, zéro échec/ignoré, puis deux lecteurs après arrêt forcé (un par paquet), tous terminaux complets. Les six classes sélectionnées couvrent SQLCipher/durabilité, journal/récupération, Santé, migrations, mort du processus et restauration chiffrée Sport. Les neuf cas plateforme couvrent notamment notification/service réel, historique fin SQLCipher et réouverture, carte/GPS injecté, hors ligne et recréation Activity.
+
+Commandes : `python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/codex-beta-native/preflight`, puis `python3 tools/native-durability/accelerated.py --campaign beta --output build/reports/codex-beta-native` après les tâches assembleDebug/assembleDebugAndroidTest internes détaillées dans le workflow. Les budgets englobent le coût de PBKDF2 sans changer la cryptographie.
+
+Reçu durable : `40-NATIVE-KVM-RESULTAT.json`, transcrit des résumés terminaux du job. Artefact JSON détaillé 12224462251 conservé jusqu'au 22 octobre ; son empreinte est dans le reçu. Aucun APK ni base/clé/AVD publié. Ne pas additionner les deux lecteurs de reprise aux 42 scénarios principaux comme s'il s'agissait de nouveaux parcours fonctionnels.
+
+**Périmètre** : ce SHA contient le socle applicatif e662a2e et l'outillage natif, pas les ports Santé/Outdoor suivants. Aucune qualification Samsung officielle, Galaxy, GPU physique, voix disponible sur appareil ou inférence avec de vrais poids. Rejouer le banc sur l'arbre consolidé avant le jalon privé.
