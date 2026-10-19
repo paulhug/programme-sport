@@ -92,6 +92,9 @@ internal fun Planning2027(
     onGoal: (GoalLine) -> Unit = {},
     onChooseGoals: () -> Unit = {},
     revealUnplaced: Int = 0,
+    /** « Temps disponible pour mes séances » (L-CL-27) ; null tant que le réglage n'est pas raccordé. */
+    budget: BudgetSection? = null,
+    onEditBudget: () -> Unit = {},
 ) {
     var open by rememberSaveable { mutableStateOf(listOf<String>()) }
     var unplacedOpen by rememberSaveable { mutableStateOf(false) }
@@ -134,6 +137,7 @@ internal fun Planning2027(
             }
         }
         scene.goals?.let { GoalsBand2027(it, onGoal, onChooseGoals) }
+        budget?.let { BudgetSection2027(it, onEditBudget) }
         scene.unplaced?.let { u -> UnplacedLine2027(u, unplacedOpen, Modifier.bringIntoViewRequester(unplacedView)) { unplacedOpen = !unplacedOpen } }
         if (scene.suspended.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("Cours suspendus")
@@ -202,6 +206,12 @@ internal fun PlanningRow2027(
             Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, modifier = Modifier.testTag("planning-serves-${row.key}"))
         }
         if (!compact && row is PlannedRow) row.zoneFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = quiet) }
+        if (!compact && row is PlannedRow) row.detailFr?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurface, modifier = Modifier.testTag("planning-detail-${row.key}"))
+        }
+        if (!compact && row is ProposedRow) row.budgetFr?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant, modifier = Modifier.testTag("planning-budget-${row.key}"))
+        }
         if (!compact && row is PlannedRow) row.restoreFr?.let {
             TextButton(onRestore, Modifier.heightIn(min = 48.dp).testTag("planning-restore-${row.key}"), contentPadding = PaddingValues(horizontal = 0.dp)) {
                 Text(it, style = MaterialTheme.typography.labelLarge)
@@ -412,6 +422,7 @@ internal fun ProposalSheet2027(sheet: ProposalSheet, onView: () -> Unit, onStart
                 Text(it, Modifier.testTag("planning-proposal-program"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        sheet.budgetFr?.let { Text(it, Modifier.testTag("planning-proposal-budget"), style = MaterialTheme.typography.bodyMedium) }
         Text(sheet.reasonFr, style = MaterialTheme.typography.bodyMedium)
         sheet.startFr?.let { Button(onStart, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("planning-proposal-start")) { Text(it) } }
         OutlinedButton(onView, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("planning-proposal-view")) { Text(sheet.viewFr) }
@@ -542,6 +553,7 @@ private sealed interface PlanningOverlay {
     data class Edit(val engagementId: String) : PlanningOverlay
     data class Move(val key: String) : PlanningOverlay
     data class Goal(val goalId: String) : PlanningOverlay
+    data object Budget : PlanningOverlay
 }
 
 /**
@@ -561,8 +573,11 @@ internal fun Planning2027Prototype(
     onWrite: (PlanningIntent) -> Unit = {},
     onOpenGoal: (String) -> Unit = {},
     onChooseGoals: () -> Unit = {},
+    /** L'intention d'enregistrement du temps disponible, après confirmation (Codex écrit `Settings.weeklyMinutes`). */
+    onBudget: (WeeklyBudgetIntent.Save) -> Unit = {},
 ) {
     var input by remember { mutableStateOf(initial) }
+    var budgetReceipt by remember { mutableStateOf<Pair<String, WeeklyBudgetIntent.Save>?>(null) }
     var revealUnplaced by remember { mutableIntStateOf(0) }
     var before by remember { mutableStateOf<PlanningInput2027?>(null) }
     var receipt by remember { mutableStateOf<PlanningReceipt?>(null) }
@@ -576,6 +591,7 @@ internal fun Planning2027Prototype(
     val rows = scene.days.flatMap { it.rows }
 
     fun write(intent: PlanningIntent) {
+        budgetReceipt = null
         receipt = PlanningReceipts.of(intent, input.engagements, input.zoneId)
         before = input
         input = PlanningPrototype.reduce(input, intent)
@@ -591,6 +607,14 @@ internal fun Planning2027Prototype(
         receiptKey++
         onWrite(last)
     }
+    fun saveBudget(intent: WeeklyBudgetIntent.Save) {
+        val previous = input.weeklyBudget ?: WeeklyBudget2027()
+        budgetReceipt = WeeklyBudgets.receipt(previous, intent.budget, input.zoneId)
+        input = input.copy(weeklyBudget = intent.budget)
+        receiptKey++
+        overlay = null
+        onBudget(intent)
+    }
     fun openForm(d: EngagementDraft, o: PlanningOverlay) { draft = d; attempted = false; overlay = o }
 
     Box(Modifier.fillMaxSize()) {
@@ -603,11 +627,19 @@ internal fun Planning2027Prototype(
                 prototypeFr = if (prototype) PLANNING_PROTOTYPE_FR else null,
                 onGoal = { overlay = PlanningOverlay.Goal(it.goalId) },
                 onChooseGoals = onChooseGoals,
-                revealUnplaced = revealUnplaced)
+                revealUnplaced = revealUnplaced,
+                budget = input.weeklyBudget?.let(WeeklyBudgets::section),
+                onEditBudget = { overlay = PlanningOverlay.Budget })
             // La place du reçu, pour que la dernière ligne ne passe pas dessous.
             if (receipt != null) Spacer(Modifier.height(80.dp))
         }
-        receipt?.let { r ->
+        budgetReceipt?.let { (text, undo) ->
+            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface, shadowElevation = 6.dp,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = Spacing.pageMargin, vertical = 12.dp).widthIn(max = 720.dp)) {
+                Receipt2027(text, undo = { input = input.copy(weeklyBudget = undo.budget); budgetReceipt = null; onBudget(undo) }, key = receiptKey, tag = "budget-receipt")
+            }
+        }
+        receipt?.takeIf { budgetReceipt == null }?.let { r ->
             Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface, shadowElevation = 6.dp,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = Spacing.pageMargin, vertical = 12.dp).widthIn(max = 720.dp)) {
                 Receipt2027(r.textFr, undo = r.undo?.let { { undo() } }, key = receiptKey, tag = "planning-receipt")
@@ -671,6 +703,9 @@ internal fun Planning2027Prototype(
                     onOpenGoal = { overlay = null; onOpenGoal(sheet.goalId) },
                     onChoose = { overlay = null; onChooseGoals() })
             }
+        }
+        PlanningOverlay.Budget -> input.weeklyBudget?.let { saved ->
+            { WeeklyBudgetSheet2027(saved, onSave = ::saveBudget, onCancel = { overlay = null }) }
         }
         null -> null
     }

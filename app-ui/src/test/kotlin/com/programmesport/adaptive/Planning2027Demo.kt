@@ -73,6 +73,23 @@ object Planning2027Demo {
     val strength = "proposal-${day(10, 26)}-${17 * 60}"
 
     /** Identifiants neufs du prototype (« demo-1 », « demo-2 »…), un compteur par hôte. */
+    /*
+     * L-CL-27 — temps disponible de DÉMONSTRATION : rien de renseigné au départ ; une variante avec le mercredi à 45 min,
+     * la séance du mercredi qui y tient, et le judo du mardi 27 porteur de deux changements contradictoires.
+     */
+    val budgetUnset = input.copy(weeklyBudget = WeeklyBudget2027())
+    const val CONTRA_REASON = "Judo du 2026-10-27 : annulation et déplacement contradictoires ; aucune n'est appliquée."
+    val budgetSet = input.copy(
+        weeklyBudget = WeeklyBudget2027(mapOf(3 to 45)),
+        proposals = input.proposals.map { it.copy(declaredDayBudgetMinutes = 45) },
+        occurrences = input.occurrences.filterNot { it.engagementId == "judo-tue" && it.startAt >= day(10, 27) && it.startAt < day(10, 28) },
+        contradictions = listOf(ContradictoryOccurrence2027("judo-tue", "Judo", ZONE, LocalDate.of(2026, 10, 27), 18 * 60 + 30, 90,
+            listOf(ContradictoryOccurrence2027.Candidate(EngagementException2027.Kind.CANCELLED),
+                ContradictoryOccurrence2027.Candidate(EngagementException2027.Kind.MOVED, LocalDate.of(2026, 10, 29), 19 * 60)), CONTRA_REASON)),
+        discarded = input.discarded + CONTRA_REASON,
+    )
+    val judoContradictory = "course-judo-tue-${day(10, 27)}"
+
     fun ids(): () -> String { var n = 0; return { "demo-${++n}" } }
 
     // Clés des lignes du banc (celles de `PlanningAgenda.scene`).

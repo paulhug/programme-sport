@@ -112,6 +112,8 @@ data class ProposedSession2027(
     val proposal: SessionProposal2027,
     val reason: String,
     val placedForGoalId: String? = null,
+    /** `ProposedSession.declaredDayBudgetMinutes` (PR #116) : le temps disponible déclaré pour ce jour ; null : non renseigné. */
+    val declaredDayBudgetMinutes: Int? = null,
 )
 
 /**
@@ -203,4 +205,8 @@ data class PlanningInput2027(
     val goals: List<PlanningGoal2027>? = null,
     val programs: List<PlanningProgram2027> = emptyList(),
     val goalSelection: GoalSelection2027? = null,
+    /** Le temps disponible conservé (`Settings.weeklyMinutes`) ; null tant que non raccordé : la section ne s'affiche pas. */
+    val weeklyBudget: WeeklyBudget2027? = null,
+    /** `Plan.contradictions` (PR #116) : dates portant des changements contradictoires, dites et non placées. */
+    val contradictions: List<ContradictoryOccurrence2027> = emptyList(),
 )
