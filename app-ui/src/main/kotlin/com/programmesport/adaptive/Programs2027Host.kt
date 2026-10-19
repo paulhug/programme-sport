@@ -51,7 +51,16 @@ internal fun ProgramsHost(
     }
     Programs2027(scene, dismiss,
         open = { destination, id -> navigate(ProgramEntry(ProgramFamily.ADAPTIVE_PLAN, id ?: destination, "", "", destination, id)) },
-        aim = { aiming = it }, test = { openTests(it) }, createGoal = createGoal)
+        aim = { aiming = it }, test = { openTests(it) }, createGoal = createGoal, batteries = {
+            val journal by vm.sportState.collectAsState()
+            val batteries = computed(journal?.revision) {
+                journal?.let { snapshot -> snapshot.batteries.mapNotNull { b ->
+                    com.programmesport.experience.programs.BatteryJournalBinding.read(vm.pack, snapshot, b.id, System.currentTimeMillis())
+                } }.orEmpty()
+            }
+            batteries.value?.let { inputs -> BatteriesSection2027(com.programmesport.experience.programs.Batteries.section(inputs),
+                { openTests("battery:$it") }, { openTests("compose-battery") }) }
+        })
     aiming?.let { id ->
         val protocol = vm.pack.tests.firstOrNull { it.id == id }
         val save: (Goal) -> Unit = { g -> vm.save("goal", g.id, Codec.json.encodeToString(g)) { aiming = null } }

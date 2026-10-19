@@ -440,6 +440,21 @@ fun SportApp(
     var equipmentFromCalibration by rememberSaveable { mutableStateOf(false) }
     var testsOpen by rememberSaveable { mutableStateOf(false) }
     var testRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    var returningBatteryRun by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.liveBenchmark?.id, state.benchmarks) {
+        val live = state.liveBenchmark
+        if (live?.conditions?.battery != null) returningBatteryRun = live.id
+        else returningBatteryRun?.let { id ->
+            val finished = state.benchmarks.firstOrNull { it.id == id && it.finished != null }
+            finished?.conditions?.battery?.let { context ->
+                testRequest = "battery:${context.batteryId}"
+                testsOpen = true
+                tab = 0
+                returningBatteryRun = null
+            }
+        }
+    }
+
     var programsOpen by rememberSaveable { mutableStateOf(false) }
     // Cycle 0.37: the single PROGRAMMES entry point. `programsOpen` keeps its meaning —
     // the adaptive running programme — and is now reached through the hub rather than
@@ -906,6 +921,15 @@ fun SportApp(
                     BenchmarkHub(vm, state, { testsOpen = false }, showExercise, { programsOpen = true }, testRequest, { testRequest = null }, assessmentStarted = {
                         testsOpen = false
                         liveOpen = true
+                    }, openBatteryPlace = { place ->
+                        testsOpen = false
+                        when (place) {
+                            com.programmesport.experience.programs.BatteryPlace.CURRENT_SESSION -> { tab = 0; liveOpen = state.live != null }
+                            com.programmesport.experience.programs.BatteryPlace.SETTINGS,
+                            com.programmesport.experience.programs.BatteryPlace.EASY_PACE -> selectFeature("settings")
+                            com.programmesport.experience.programs.BatteryPlace.EQUIPMENT -> selectFeature("equipment")
+                            com.programmesport.experience.programs.BatteryPlace.RUN_SESSIONS -> selectFeature("running-program")
+                        }
                     }) {
                         testsOpen = false
                         programsHubOpen = false

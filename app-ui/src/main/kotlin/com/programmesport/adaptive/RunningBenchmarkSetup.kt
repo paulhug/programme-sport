@@ -16,6 +16,7 @@ fun RunningBenchmarkSetup(
     state: Snapshot,
     protocol: TestProtocol,
     started: () -> Unit,
+    batteryContext: BenchmarkBatteryContext? = null,
 ) {
     val shuttle = protocol.guided!!.mode == BenchmarkMode.SHUTTLE
     val now = System.currentTimeMillis()
@@ -157,6 +158,7 @@ fun RunningBenchmarkSetup(
                         warmupDose = 1,
                         course = course,
                         sound = sound,
+                        battery = batteryContext,
                         audioVersion = if (shuttle) ShuttleBenchmark.VERSION else null,
                     ),
                     started,

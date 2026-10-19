@@ -36,6 +36,9 @@ for entry in manifest['premiere_evaluation_preservee']:
   f=entry['fragment_preserve'];text=(r/entry['path']).read_text()
   fragment=text.split(f['marker'],1)[0] if f['side']=='prefix' else f['marker']+text.split(f['marker'],1)[1]
   assert hashlib.sha256(fragment.encode()).hexdigest()==f['sha256'],'Prise de repères modifiée : '+entry['path']
+ for f in entry.get('fragments_preserves',[]):
+  fragment=(r/entry['path']).read_text().split(f['start'],1)[1].split(f['end'],1)[0]
+  assert hashlib.sha256(fragment.encode()).hexdigest()==f['sha256'],'Prise de repères modifiée : '+entry['path']
 registry=json.loads((r/'docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.json').read_text())['decisions']
 ids=re.findall(r'^#### (CV-[A-Z]+-\d+) ·', (r/'docs/contracts/CONVERGENCE-EXPERIENCE-20261018.md').read_text(),re.M)
 assert len(registry)==72 and len(set(ids))==72 and set(ids)=={x['id'] for x in registry}

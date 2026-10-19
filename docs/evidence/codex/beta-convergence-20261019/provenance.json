@@ -948,8 +948,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "7194049bacbfaf9fc0a9478f4915e911f0aa1e1d",
-          "blob_recu": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
+          "blob_recu": "6beb98f48d2893c2fa2e6197cfd7944f3a95a5d5",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
@@ -1032,8 +1032,8 @@
         {
           "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
           "blob_source": "d8803e1b028c7d7412b0ab0108cf8ed40c2d1c6d",
-          "blob_recu": "7e7162ea712a4807d50e0b9e2d6e80016a714f1b",
-          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17."
+          "blob_recu": "ac83f5d53ec9d08848ddfb3849af59af764d2bfa",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Raccord batteries Claude et contexte canonique, preuve 29."
         },
         {
           "path": "docs/contracts/SPORTPLANNER-BUDGETS-HEBDO-CABLAGE-CODEX-CLAUDE.md",
@@ -1332,8 +1332,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "f9a5756839cab823c069ce773854b25f9f452f17",
-          "blob_recu": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
-          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée."
+          "blob_recu": "6beb98f48d2893c2fa2e6197cfd7944f3a95a5d5",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
@@ -1500,8 +1500,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
-          "blob_recu": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
-          "adaptation": null
+          "blob_recu": "6beb98f48d2893c2fa2e6197cfd7944f3a95a5d5",
+          "adaptation": " ; Raccord batteries Claude et contexte canonique, preuve 29."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
@@ -1696,12 +1696,57 @@
           "adaptation": null
         }
       ]
+    },
+    {
+      "lot": "claude-batteries-reelles",
+      "sha_source": "4a091c2d7e250d2687ce0ac4dd3c5fd567dbade2",
+      "fichiers": [
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/programs/Batteries.kt",
+          "blob_source": "8bb06ab0277b178eed490b96c56fed90de74b3f2",
+          "blob_recu": "a93c48dab8437fc7a74542a17e4e23b8bf99d8f2",
+          "adaptation": "Prototype et analyseur de phrases exclus ; causes typées #133, invalidation explicite et formulaire robuste ; preuve 29."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryInput.kt",
+          "blob_source": "2909c88a34fc48d42dd5dde8aa7ffd84c04367c2",
+          "blob_recu": "5190ff7c3e626fe88884a2196d5775a7bc8852ef",
+          "adaptation": "Prototype et analyseur de phrases exclus ; causes typées #133, invalidation explicite et formulaire robuste ; preuve 29."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryForm.kt",
+          "blob_source": "4d00b396da2aef4e42521acc673d46ed3027153c",
+          "blob_recu": "24b038bc793ebff852a13d0adcef8be17931fada",
+          "adaptation": "Prototype et analyseur de phrases exclus ; causes typées #133, invalidation explicite et formulaire robuste ; preuve 29."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Battery2027.kt",
+          "blob_source": "8edd52b5c33523711c9c614cb5a469240e55c551",
+          "blob_recu": "288fa3bb3087a209342c6f1f58ae494e6656ecaf",
+          "adaptation": "Prototype et analyseur de phrases exclus ; causes typées #133, invalidation explicite et formulaire robuste ; preuve 29."
+        },
+        {
+          "path": "docs/contracts/ASSESSMENT-BATTERIES-EXPERIENCE-20261018.md",
+          "blob_source": "7cf8f8311f55557cd89c1bb36e1a7b85c2f22004",
+          "blob_recu": "7cf8f8311f55557cd89c1bb36e1a7b85c2f22004",
+          "adaptation": "Prototype et analyseur de phrases exclus ; causes typées #133, invalidation explicite et formulaire robuste ; preuve 29."
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt",
-      "blob": "016a6cfb05d845853ae210cb15b6bb98ab825d7b"
+      "blob": "76d1253fd384cdb46c7513491a344450364fde1d",
+      "blob_historique": "016a6cfb05d845853ae210cb15b6bb98ab825d7b",
+      "adaptation": "Contexte de batterie et retour ajoutés. Bloc de première évaluation inchangé ; ses composants/tests et FirstAssessment restent épinglés.",
+      "fragments_preserves": [
+        {
+          "start": "            } else if (view == \"prepare\" && planning.reference(protocol, state.input(vm.pack)) == null) {",
+          "end": "            } else if (view == \"prepare\") {",
+          "sha256": "55dbf8c54eb28c472c27dc5831f056378fcf5a828d59d161a2df6cb66588da1b"
+        }
+      ]
     },
     {
       "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/FirstPullupAssessment.kt",

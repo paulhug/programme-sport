@@ -1,3 +1,9 @@
+# Jalon 29 — batteries Claude réellement raccordées, qualification interne #112
+
+Voir `docs/evidence/codex/beta-convergence-20261019/29-BATTERIES-REELLES.md` et SHA exact dans #112. Base 73eb57b611aee1824607df29291fb35912dab9fb compilée strictement en Actions (run 39273642779), aucun test exécuté : tâche connectors incorrecte, corrigée dans ce lot. Batteries : scènes Claude, formulaire, préparation Benchmark/prise de repères, contexte facultatif persistant, résultat/lien atomiques, correction et détail Progrès, retour, Undo à révision contrôlée. 14 tests nouveaux écrits, pas encore exécutés lors de cette publication. Lire/corriger le nouveau run avant verdict. Le rectificatif propriétaire est inscrit dans PROJECT-LAWS. Aucun APK/signature/fusion ; GPS/tuiles physiques ouverts.
+
+---
+
 # Jalon 28 — convergence P0 et réceptions #112
 
 Voir `docs/evidence/codex/beta-convergence-20261019/28-COMPILATION-ET-RECEPTIONS.md` et SHA courant de #112. Correctifs Oki 132/134/135/136, cohérence 131, garde Trail 130 et moteur typé batteries 133 reçus sélectivement. Compilation locale arrêtée sur dépendances absentes ; workflow interne autorisé sur SHA exact ajouté, sans APK/signature. Ne pas attribuer les résultats donneurs au nouvel arbre. Prochaine action : lire la qualification puis raccorder les vraies scènes batteries Claude ; GPS/tuiles Galaxy toujours ouverts.

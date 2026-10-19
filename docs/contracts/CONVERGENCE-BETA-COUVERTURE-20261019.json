@@ -450,13 +450,23 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Retour au test initial et à Programmes reçu ; publication durable attendue dans les tests Oki.",
+      "blocage_ou_prochaine_action": "Retour première évaluation conservé. Batteries Claude raccordées au vrai journal avec contexte, préparation, résultat transactionnel et retour ; preuve 29, qualification du nouveau SHA en attente.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryJournalBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/programs/Batteries.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryForm.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryInput.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Battery2027.kt",
+        "data-local/src/main/kotlin/com/programmesport/LocalStore.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryRealHostJourneyTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/programs/BatteryJournalBindingTest.kt"
       ],
       "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
     },

@@ -823,14 +823,52 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             if (canonical != null) require(Codec.json.decodeFromString<TestResult>(canonical.payload) == result) {
                 "La mesure a changé ; relisez le résultat canonique."
             } else append("test", result.id, Codec.json.encodeToString(result), result.at)
-            val link = BatteryResultLink(batteryId, itemId, result.id, result.at)
-            val previous = dao.head("battery_result_link:${link.entity}")?.takeUnless { it.deleted }
-                ?.let { Codec.json.decodeFromString<BatteryResultLink>(it.payload) }
-            require(previous == null || previous.testId == result.id) { "Une autre tentative est déjà associée à cette épreuve." }
-            appendSport("battery_result_link", link.entity, Codec.json.encodeToString(previous ?: link), result.at)
-            if (battery.status == AssessmentBattery.Status.PLANNED || battery.status == AssessmentBattery.Status.PARTIAL)
-                appendSport("assessment_battery", battery.id, Codec.json.encodeToString(battery.copy(status = AssessmentBattery.Status.IN_PROGRESS)), battery.createdAt)
-            previous ?: link
+            linkBatteryResult(battery, itemId, result, result.at)
+        }
+    }
+
+    /** Appel sous mutex et transaction : même résultat canonique, jamais une copie de score. */
+    private suspend fun linkBatteryResult(battery: AssessmentBattery, itemId: String, result: TestResult, attemptedAt: Long): BatteryResultLink {
+        require(BenchmarkReducer.validResult(result))
+        val item = requireNotNull(battery.items.singleOrNull { it.id == itemId })
+        require(item.protocolId == result.protocol)
+        val link = BatteryResultLink(battery.id, itemId, result.id, attemptedAt)
+        val links = dao.currentKinds(listOf("battery_result_link")).map { Codec.json.decodeFromString<BatteryResultLink>(it.payload) }
+        require(links.none { it.batteryId == battery.id && it.itemId != itemId && it.testId == result.id })
+        val previous = links.singleOrNull { it.batteryId == battery.id && it.itemId == itemId }
+        require(previous == null || previous.testId == result.id || dao.head("test:${previous.testId}")?.deleted == true) {
+            "Une autre tentative est déjà associée à cette épreuve."
+        }
+        if (previous?.testId != result.id)
+            appendSport("battery_result_link", link.entity, Codec.json.encodeToString(link), result.at)
+        val complete = battery.items.all { trial ->
+            val id = if (trial.id == itemId) result.id else links.singleOrNull { it.batteryId == battery.id && it.itemId == trial.id }?.testId
+            id?.let { dao.head("test:$it")?.takeUnless { row -> row.deleted }?.let { row ->
+                BenchmarkReducer.validResult(Codec.json.decodeFromString<TestResult>(row.payload))
+            } } == true
+        }
+        val status = if (complete) AssessmentBattery.Status.COMPLETED else AssessmentBattery.Status.IN_PROGRESS
+        if (battery.status != status)
+            appendSport("assessment_battery", battery.id, Codec.json.encodeToString(battery.copy(status = status)), battery.createdAt)
+        return previous?.takeIf { it.testId == result.id } ?: link
+    }
+
+    /** Undo limité à la révision relue : ne retire jamais une épreuve ou un résultat arrivé depuis. */
+    suspend fun undoAssessmentBattery(id: String, expectedRevision: String, restore: AssessmentBattery?) = mutex.withLock {
+        db.withTransaction {
+            val row = requireNotNull(dao.head("assessment_battery:$id")?.takeUnless { it.deleted })
+            require(row.id == expectedRevision) { "La batterie a changé : relisez-la avant de l'annuler." }
+            val current = Codec.json.decodeFromString<AssessmentBattery>(row.payload)
+            if (restore == null) {
+                require(current.status == AssessmentBattery.Status.PLANNED)
+                require(dao.currentKinds(listOf("battery_result_link")).none { Codec.json.decodeFromString<BatteryResultLink>(it.payload).batteryId == id })
+                append("assessment_battery", id, "null", clock.millis(), deleted = true)
+            } else {
+                require(restore.id == id && restore.copy(status = current.status) == current)
+                require(current.status in setOf(AssessmentBattery.Status.PARTIAL, AssessmentBattery.Status.IN_PROGRESS))
+                require(restore.status in setOf(AssessmentBattery.Status.PLANNED, AssessmentBattery.Status.PARTIAL, AssessmentBattery.Status.IN_PROGRESS))
+                appendSport("assessment_battery", id, Codec.json.encodeToString(restore), restore.createdAt)
+            }
         }
     }
 
@@ -1885,6 +1923,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     run.warmupFacts.isEmpty() &&
                     run.actions.isEmpty()
             )
+            run.conditions.battery?.let { context ->
+                val battery = requireNotNull(dao.head("assessment_battery:${context.batteryId}")?.takeUnless { it.deleted })
+                    .let { Codec.json.decodeFromString<AssessmentBattery>(it.payload) }
+                require(battery.status in setOf(AssessmentBattery.Status.PLANNED, AssessmentBattery.Status.IN_PROGRESS)) {
+                    "Reprenez la batterie avant de préparer son épreuve."
+                }
+                require(battery.items.singleOrNull { it.id == context.itemId }?.protocolId == run.protocol.id)
+            }
             append("benchmark", run.id, Codec.json.encodeToString(run), run.created)
         }
     }
@@ -1906,6 +1952,14 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     append("activity", next.id, Codec.json.encodeToString(activity), activity.at)
                     next.result?.let {
                         append("test", next.id, Codec.json.encodeToString(it), it.at)
+                        next.conditions.battery?.let { context ->
+                            // Un regroupement retiré/arrêté pendant le test n'efface jamais sa mesure.
+                            val battery = dao.head("assessment_battery:${context.batteryId}")?.takeUnless { row -> row.deleted }
+                                ?.let { row -> Codec.json.decodeFromString<AssessmentBattery>(row.payload) }
+                            if (battery != null && battery.status != AssessmentBattery.Status.ABANDONED &&
+                                battery.items.any { item -> item.id == context.itemId && item.protocolId == it.protocol })
+                                linkBatteryResult(battery, context.itemId, it, next.effortClock?.wall ?: it.at)
+                        }
                     }
                 }
             }
