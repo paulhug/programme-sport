@@ -1,3 +1,9 @@
+# Qualification : journaux terminés faisant foi
+
+Le SHA 6a7994da1dc42ec4eac0ba2610212182fd4dee96 compile strictement en 8 min 45 (run 39277095766). 29 tests réussis / 1 fixture invalide (lien sans tombe), corrigée à 4ee6687 ; aucun app-ui/Robolectric exécuté dans ce run. Des métadonnées jobs/steps sont restées périmées après sa fin : ne pas conclure à un blocage de compilation. Dernier code et nouveaux runs dans #112, preuve 29 rectifiée ; aucune qualification des nouveaux HEAD par transfert. Réglages mémoire du dépôt conservés, traces/budget CI préventifs. Prochaine action : lire les journaux du SHA final puis corriger les échecs réels. Aucun APK/signature/fusion/Galaxy.
+
+---
+
 # Jalon 29 — batteries Claude réellement raccordées, qualification interne #112
 
 Voir `docs/evidence/codex/beta-convergence-20261019/29-BATTERIES-REELLES.md` et SHA exact dans #112. Base 73eb57b611aee1824607df29291fb35912dab9fb compilée strictement en Actions (run 39273642779), aucun test exécuté : tâche connectors incorrecte, corrigée dans ce lot. Batteries : scènes Claude, formulaire, préparation Benchmark/prise de repères, contexte facultatif persistant, résultat/lien atomiques, correction et détail Progrès, retour, Undo à révision contrôlée. 16 tests nouveaux écrits après compléments concurrence/Programmes/Progrès, pas encore exécutés lors de cette publication. Lire/corriger le nouveau run avant verdict. Le rectificatif propriétaire est inscrit dans PROJECT-LAWS. Aucun APK/signature/fusion ; GPS/tuiles physiques ouverts.

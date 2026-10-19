@@ -48,3 +48,14 @@ Après les parcours ciblés verts, la CI reçoit la régression transversale dom
 
 
 La qualification obsolète de 6a7994da dépasse vingt minutes dans l'étape de compilation alors que le code a été complété et publié à `4ee668772baaa912994ce837459d9a64b39fc046`. Le workflow de **qualification seule**, sans publication d'application ni écriture du dépôt, remplace désormais les runs d'anciens SHA quand un nouveau code arrive sur la branche exclusive. Le run annulé reste non qualifié ; ses journaux sont conservés, aucun échec transformé en réussite. Cela ne modifie aucun workflow Preview/Release ni une publication d'application en cours. Reprendre le run exact du nouveau HEAD avec les diagnostics bornés, sans demander à Oki une répétition de ses anciennes campagnes.
+
+
+## Rectification par les journaux terminés — 6a7994da
+
+Les réponses d'état `jobs/steps` ont continué d'indiquer une compilation en cours après sa fin. Le journal terminé de `39277095766`, job `118144214049`, et la collection des runs contredisent ce relevé : compilation stricte **réussie le 19/10 à 15:29:59 UTC, en 8 min 45 s**, puis fin du run à 15:32 UTC. La durée de plus de vingt minutes évoquée plus haut était une interprétation erronée de métadonnées périmées, **pas un blocage de compilation démontré**. L'ancien run n'est pas déclaré annulé : il est terminé en échec de test.
+
+Résultats réellement exécutés sur `6a7994da1dc42ec4eac0ba2610212182fd4dee96` : RouteVariantTransportTest 6/6 ; OnDemandTypedAdapterTest 9/9 ; SessionSwitchJourneyTest 10/10 ; BatteryJournalBindingTest 4/5. Total **29 réussis, 1 échec, aucun ignoré**. L'échec est `unfinishedAndDeletedScoresNeverBecomeZeroOrSuccess` : fixture créant un lien sans test/tombe, rejetée par SportJournalValidation. Correction déjà publiée à `4ee668772baaa912994ce837459d9a64b39fc046` : vraie tombe de suppression, contrôle d'intégrité conservé. Les tests engine-core n'ont pas démarré avant cet échec (leur compilation était parallèle) ; aucun parcours app-ui/Robolectric de cette campagne n'est revendiqué.
+
+Puisque 6a7994da a effectivement compilé avec les réglages du dépôt, l'augmentation préventive à 4g du compilateur CI est retirée : aucune preuve ne l'impose. Le budget borné et les traces techniques restent un outil de diagnostic futur, pas un correctif à un deadlock allégué. La règle de remplacement concerne uniquement cette qualification interne en lecture ; aucun workflow de publication n'est modifié. Les nouveaux HEAD doivent fournir leurs propres résultats.
+
+Les 35 tests Python de supply chain (11), déclencheurs (18), références (6), ainsi que verify-assembly, ont été réexécutés et passent au SHA `8583f11a18609c62dce69f14febba68eb026d5d1`. Ils ne valident pas Android. Les commentaires précédents sur les tests non exécutés désignent leur état au moment de chaque publication ; le présent tableau et les liens CI dans #112 donnent les exécutions ultérieures exactes.

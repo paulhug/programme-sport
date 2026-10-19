@@ -34,9 +34,8 @@ def snapshot(elapsed):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     command = [str(ROOT / 'gradlew'), ':app-ui:compileDebugKotlin', ':app-ui:compileDebugUnitTestKotlin',
-               '--dependency-verification=strict', '--no-daemon', '--console=plain',
-               '-Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8']
-    print('PHASE compilation stricte ; heap du compilateur CI=4g ; aucun assemblage APK', flush=True)
+               '--dependency-verification=strict', '--no-daemon', '--console=plain']
+    print('PHASE compilation stricte ; réglages JVM du dépôt conservés ; aucun assemblage APK', flush=True)
     start = time.monotonic()
     process = subprocess.Popen(command, cwd=ROOT, start_new_session=True)
     next_snapshot = 180
