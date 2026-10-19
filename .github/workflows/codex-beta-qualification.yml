@@ -15,8 +15,8 @@ env:
   CODEX_BETA_GATE: targeted
 concurrency:
   group: codex-beta-qualification
-  # Laisser le SHA précédent terminer sa preuve ciblée avant le nouveau lot.
-  cancel-in-progress: false
+  # Un ciblé obsolète avec un défaut déjà corrigé ne retarde pas la réception suivante.
+  cancel-in-progress: true
 jobs:
   qualification:
     runs-on: ubuntu-24.04
@@ -71,7 +71,7 @@ jobs:
         if: ${{ !cancelled() && success() }}
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthHistoryReadingBindingTest --tests com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthBackfillHostTest --tests com.programmesport.adaptive.HealthPlatformStoreTest --tests com.programmesport.adaptive.HealthPlatformReadCostTest --tests com.programmesport.adaptive.HealthCatchUp2027JourneyTest --tests com.programmesport.adaptive.OutdoorStartHostJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.OutdoorOutingHost2027Test --tests com.programmesport.adaptive.OutdoorUse49JourneyTest --tests com.programmesport.adaptive.OutdoorRoute2027JourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
+          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthHistoryReadingBindingTest --tests com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthBackfillHostTest --tests com.programmesport.adaptive.HealthPlatformStoreTest --tests com.programmesport.adaptive.HealthPlatformReadCostTest --tests com.programmesport.adaptive.HealthCatchUp2027JourneyTest --tests com.programmesport.adaptive.OutdoorStartHostJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.OutdoorOutingHost2027Test --tests com.programmesport.adaptive.OutdoorUse49JourneyTest --tests com.programmesport.adaptive.OutdoorRoute2027JourneyTest --tests com.programmesport.adaptive.OutdoorActivitySheetBindingTest --tests com.programmesport.adaptive.OutdoorActivitySheetJourneyTest --tests com.programmesport.adaptive.OutdoorStagesReceptionTest --tests com.programmesport.adaptive.OutdoorStagesJourneyTest --tests com.programmesport.adaptive.OutdoorGuidanceChainTest --tests com.programmesport.adaptive.OutdoorRoadbookStoreTest --tests com.programmesport.adaptive.OutdoorJournalUiTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
       - name: Régressions transversales après les parcours ciblés
         if: env.CODEX_BETA_GATE == 'complete'
         run: |

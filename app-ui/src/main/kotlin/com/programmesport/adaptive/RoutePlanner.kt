@@ -58,6 +58,7 @@ internal fun RoutePlannerScreen(
     /** Identifiant porté par la notification « Ouvrir ». N'ouvre pas le GPS. */
     openRecordingId: String? = null,
     openRecordingRequest: Long = 0L,
+    openTraceRestore: Boolean = false,
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
@@ -138,8 +139,8 @@ internal fun RoutePlannerScreen(
     LaunchedEffect(Unit) { offlineController.refresh() }
     LaunchedEffect(state.selected) { offlineController.select(state.selected) }
     val pageScroll = rememberScrollState()
-    LaunchedEffect(openRecordingId, openRecordingRequest) {
-        if (openRecordingId != null) {
+    LaunchedEffect(openRecordingId, openRecordingRequest,openTraceRestore) {
+        if (openRecordingId != null || openTraceRestore) {
             plannerOpen = true; outdoorSheet = OutdoorSheet.FULL
             pageScroll.scrollTo(0)
         }
@@ -692,7 +693,10 @@ internal fun RoutePlannerScreen(
                     },
                     extras = {
                         state.selected?.let { r ->
-                            r.notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                            recordingRuntime.guidance?.let { OutdoorPreparedStages2027(it,r) }
+                            r.notes.filterNot { note -> com.programmesport.experience.outdoor.RouteFigures.isDurationNote(note) ||
+                                com.programmesport.experience.outdoor.RouteFigures.LAB_WORDS.any { note.contains(it,ignoreCase=true) } }
+                                .forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                             if (r.travel == TravelMode.BIKE && !r.imported)
                                 TextButton({ uriHandler.openUri("https://www.openstreetmap.org/copyright") }) { Text("Crédits OpenStreetMap ↗") }
                         }

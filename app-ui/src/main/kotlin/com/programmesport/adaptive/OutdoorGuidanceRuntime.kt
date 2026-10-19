@@ -106,6 +106,14 @@ class OutdoorGuidanceRuntime(
         return true
     }
 
+    /** Consultation de préparation : aucun follow, annonce, instantané de reprise ou GPS n'est lancé. */
+    @Synchronized fun previewStages(route:RunningRoute,kind:OutdoorKind):Pair<Roadbook,RoadbookSheet.Sheet> {
+        val kept=book?.takeIf { this.route?.id==route.id && it.routeKey==com.programmesport.OfflineCoverage.geometryKey(route) && it.kind==kind }
+            ?: roadbooks?.load(route.id,com.programmesport.OfflineCoverage.geometryKey(route))?.takeIf { it.kind==kind }
+            ?: OutdoorGuidanceUse.roadbook(route,kind)
+        return kept to OutdoorGuidanceUse.roadbookSheet(route,kept,today())
+    }
+
     /** Même position que celle du journal. N'écrit aucun échantillon. */
     @Synchronized fun onFix(lat: Double, lon: Double, timeMs: Long, accuracyM: Double?) {
         if (mutable.value.pausedByUser) return
@@ -155,6 +163,17 @@ class OutdoorGuidanceRuntime(
         val next = b.remove(pointId); val sheet = OutdoorGuidanceUse.roadbookSheet(r, next, today())
         mutable.value = mutable.value.copy(sheet = sheet, roadbook = f.replaceRoadbook(sheet)); book = next; keep(r, next)
         save(force = true)
+    }
+
+    /** Annulation locale conditionnelle : une modification plus récente ne peut pas être écrasée. */
+    @Synchronized fun restoreDeclared(expected:Roadbook,desired:Roadbook):Boolean {
+        val f=follow ?: return false;val r=route ?: return false
+        if(book!=expected || expected.routeKey!=desired.routeKey || expected.kind!=desired.kind || expected.id!=desired.id) return false
+        val sheet=OutdoorGuidanceUse.roadbookSheet(r,desired,today())
+        book=desired;keep(r,desired)
+        mutable.value=mutable.value.copy(sheet=sheet,roadbook=f.replaceRoadbook(sheet))
+        save(force=true)
+        return true
     }
 
     /** Fin du guidage (arrivée, arrêt, fin de sortie) : l'instantané de reprise est effacé. */

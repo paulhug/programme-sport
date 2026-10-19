@@ -349,6 +349,7 @@ fun SportApp(
     var routeOpenSavedId by rememberSaveable { mutableStateOf<String?>(null) }
     var routeOpenSavedRequest by rememberSaveable { mutableLongStateOf(0L) }
     var measuredTraceId by rememberSaveable { mutableStateOf<String?>(null) }
+    var openTraceRestore by rememberSaveable { mutableStateOf(false) }
     var measuredReturnActivityId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTraceActivity by rememberSaveable { mutableStateOf<String?>(null) }
     var openedOutingRequest by rememberSaveable { mutableLongStateOf(0L) }
@@ -381,6 +382,7 @@ fun SportApp(
         measuredTraceId = null
         tab = routeOriginTab
         measuredReturnActivityId = null
+        openTraceRestore=false
         pendingTraceActivity = backToActivity
         if (backToActivity == null) restoreSearch()
     }
@@ -439,7 +441,7 @@ fun SportApp(
         pendingTraceActivity = null
         if (saved != null) {
             activity = saved
-            modal = "activity"
+            modal = "activity-details"
         } else restoreSearch()
     }
     var goal by rememberJsonDraft<Goal?>(null)
@@ -747,10 +749,11 @@ fun SportApp(
                         returnFromRoutes,
                         onOutingVisibilityChanged = { routeOutingVisible = it },
                         openSavedRouteId = routeOpenSavedId, openSavedRouteRequest = routeOpenSavedRequest,
-                        onOpenActivity = {saved -> activity=saved;modal="activity"},
+                        onOpenActivity = {saved -> activity=saved;modal="activity-details"},
                         consultedTraceId = measuredTraceId,
                         onConsultTrace = { measuredTraceId = it },
                         openRecordingId = openedOutingId, openRecordingRequest = openedOutingRequest,
+                        openTraceRestore=openTraceRestore,
                     )
                 }
             } else if (detailId != null) {
@@ -816,7 +819,7 @@ fun SportApp(
                             "goal" -> if(state.goals.any { it.id==destination.id }) {
                                 selectFeature("coach");coachRoadmapId=destination.id
                             } else vm.message.value="Cet objectif a été supprimé ou n’est plus disponible."
-                            "activity" -> state.activities.firstOrNull { it.id==destination.id }?.let { activity=it;modal="activity" }
+                            "activity" -> state.activities.firstOrNull { it.id==destination.id }?.let { activity=it;modal="activity-details" }
                                 ?: run { vm.message.value="Cette séance a été supprimée ou n’est plus disponible." }
                             "observation" -> state.observations.firstOrNull { it.id==destination.id }?.let { observation=it;modal="observation" }
                                 ?: run { vm.message.value="Cette mesure a été supprimée ou n’est plus disponible." }
@@ -934,7 +937,7 @@ fun SportApp(
                                 goalProgramsOpen = true
                             }
                             "running-program" -> programsOpen = true
-                            "activity" -> state.activities.firstOrNull { it.id==entry.destinationId }?.let { activity=it;modal="activity" }
+                            "activity" -> state.activities.firstOrNull { it.id==entry.destinationId }?.let { activity=it;modal="activity-details" }
                                 ?: run { vm.message.value="Cette séance n’est plus disponible." }
                             else -> selectFeature(entry.destination)
                         }
@@ -1008,7 +1011,7 @@ fun SportApp(
                                         if (state.sessions.any { it.id == opened.id && it.finished != null }) trainingRecapId = opened.id
                                         else {
                                             activity = opened
-                                            modal = "activity"
+                                            modal = "activity-details"
                                         }
                                     },
                                     showPlan,
@@ -1182,6 +1185,21 @@ fun SportApp(
                 modal = null
                 csvExport.launch("programme-sport-${LocalDate.now()}.csv")
             }
+        "activity-details" -> activity?.let { saved ->
+            ActivityRecordDetails(saved, vm.pack,
+                onCorrect={modal="activity"},
+                onRemove={vm.deleteWorkout(saved.id) {modal=null;restoreSearch()}},
+                onOpenTrace={id -> vm.run {
+                    (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
+                    measuredTraceId=id;measuredReturnActivityId=saved.id;modal=null
+                    if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
+                }},
+                onRestoreTrace={
+                    measuredReturnActivityId=saved.id;measuredTraceId=null;openTraceRestore=true;modal=null
+                    if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
+                },
+                dismiss={modal=null;restoreSearch()})
+        }
         "activity" ->
             ActivityForm(activity, state.activities, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;restoreSearch()}}}, openTrace={id ->
                 vm.run {
@@ -1227,7 +1245,7 @@ fun SportApp(
                 is ObjectSearchTarget.Program -> { selectFeature("goal-projects"); assistantProgramId = target.value.id }
                 is ObjectSearchTarget.GoalItem -> { selectFeature("coach"); coachRoadmapId = target.value.id }
                 is ObjectSearchTarget.SessionItem -> trainingRecapId = target.value.id
-                is ObjectSearchTarget.ActivityItem -> { activity = target.value; modal = "activity" }
+                is ObjectSearchTarget.ActivityItem -> { activity = target.value; modal = "activity-details" }
                 is ObjectSearchTarget.Route -> { showRoutes(null); routeOpenSavedRequest++; routeOpenSavedId = target.value.id }
                 is ObjectSearchTarget.Definition, is ObjectSearchTarget.Feature -> Unit
             }

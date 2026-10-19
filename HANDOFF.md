@@ -1,3 +1,7 @@
+## Checkpoint 44 — fiche Outdoor en lecture et étapes canoniques
+
+Source Claude `dabe4ec6` reçue sélectivement : ActivitySheet/JournalStatus/OutdoorStages. Le reçu et l'historique ouvrent une fiche en lecture, correction séparée et retrait confirmé ; les étapes sont consultables avant départ et pendant le guidage, ajouts en pause sans durée inventée, annulation conditionnelle. Voir `docs/evidence/codex/beta-convergence-20261019/44-FICHE-ETAPES.md`. Treize nouveaux tests écrits, compilation/ciblés ouverts. Le reçu natif vert b1299d concerne le socle précédent. Pas de bêta déclarée prête.
+
 ## Checkpoint 42 — départ Outdoor et faits géographiques
 
 Feuille Claude `OutdoorStart2027` raccordée au service existant ; suivre sans enregistrer reste un choix volontaire distinct. Les faits et la préparation réutilisent les valeurs et causes typées canoniques, sans heure limite fiable sur une durée incertaine. Voir `docs/evidence/codex/beta-convergence-20261019/42-OUTDOOR-DEPART-FAITS.md`. Code écrit ; qualification ciblée ouverte. Les résultats du socle restent au SHA e662a2e. Aucun paquet utilisateur.

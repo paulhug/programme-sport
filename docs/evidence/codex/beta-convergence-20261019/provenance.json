@@ -279,8 +279,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt",
           "blob_source": "cc28d66fc7a4e98860117fe9f227ab46ed945f0a",
-          "blob_recu": "c67d62547b00e99cc28fa3e929f43e3c585df1e7",
-          "adaptation": "SportNames, checkpoint 05"
+          "blob_recu": "9035eba5e70ae2cc8f3013b23ad9a83260d0e843",
+          "adaptation": "SportNames, checkpoint 05 ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt",
@@ -840,8 +840,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
           "blob_source": "2f66059b87f5a5f445387de72b3d999ac11c6a54",
-          "blob_recu": "ae973fc9d5041aeeb4b8d9bede70971103cd31fd",
-          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42."
+          "blob_recu": "657ddaa43e072ec1868fdf9f5aa64b4d30217db5",
+          "adaptation": "Fusion 3 voies sur #112 ; LongGpx/SAF : cas limites et propriété après annulation, preuve 14. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "connectors/src/main/kotlin/com/programmesport/RouteController.kt",
@@ -948,8 +948,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "7194049bacbfaf9fc0a9478f4915e911f0aa1e1d",
-          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
+          "blob_recu": "d1d33e66b711cdc90b1d3cf83cc52396b6f09886",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
@@ -972,8 +972,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
           "blob_source": "7f167bf19201e1aa2e46b90785b793ee17a3646f",
-          "blob_recu": "ae973fc9d5041aeeb4b8d9bede70971103cd31fd",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42."
+          "blob_recu": "657ddaa43e072ec1868fdf9f5aa64b4d30217db5",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
@@ -1290,8 +1290,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
           "blob_source": "8452a43ca7706dcd05c0838e3e2f357345773064",
-          "blob_recu": "ae973fc9d5041aeeb4b8d9bede70971103cd31fd",
-          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42."
+          "blob_recu": "657ddaa43e072ec1868fdf9f5aa64b4d30217db5",
+          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt",
@@ -1332,8 +1332,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "f9a5756839cab823c069ce773854b25f9f452f17",
-          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
-          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
+          "blob_recu": "d1d33e66b711cdc90b1d3cf83cc52396b6f09886",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
@@ -1350,8 +1350,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
           "blob_source": "00a3c24282f6a5071fd62b1e677ad5b8ee5880ce",
-          "blob_recu": "ae973fc9d5041aeeb4b8d9bede70971103cd31fd",
-          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42."
+          "blob_recu": "657ddaa43e072ec1868fdf9f5aa64b4d30217db5",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt",
@@ -1500,8 +1500,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
-          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
-          "adaptation": " ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
+          "blob_recu": "d1d33e66b711cdc90b1d3cf83cc52396b6f09886",
+          "adaptation": " ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
@@ -1758,8 +1758,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
+          "blob_recu": "d1d33e66b711cdc90b1d3cf83cc52396b6f09886",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
@@ -1782,8 +1782,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
           "blob_source": null,
-          "blob_recu": "ae973fc9d5041aeeb4b8d9bede70971103cd31fd",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42."
+          "blob_recu": "657ddaa43e072ec1868fdf9f5aa64b4d30217db5",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt",
@@ -2070,14 +2070,14 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41."
+          "blob_recu": "d1d33e66b711cdc90b1d3cf83cc52396b6f09886",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
           "blob_source": null,
-          "blob_recu": "ae973fc9d5041aeeb4b8d9bede70971103cd31fd",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42."
+          "blob_recu": "657ddaa43e072ec1868fdf9f5aa64b4d30217db5",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; Correction de raccord compilation/plan v2, preuve 33. ; Ouverture de notification protégée contre une autre sortie et identifiant absent, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
@@ -2184,8 +2184,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "7aebc96258635262cfc08cd0a3b8b4fa51ffffb7",
-          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41."
+          "blob_recu": "d1d33e66b711cdc90b1d3cf83cc52396b6f09886",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
@@ -2274,8 +2274,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
           "blob_source": null,
-          "blob_recu": "ae973fc9d5041aeeb4b8d9bede70971103cd31fd",
-          "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42."
+          "blob_recu": "657ddaa43e072ec1868fdf9f5aa64b4d30217db5",
+          "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStartHostJourneyTest.kt",
@@ -2330,6 +2330,114 @@
           "blob_source": null,
           "blob_recu": "7d06cdd2b8d91a5a7c7207de9e1524d9e74f759b",
           "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42."
+        }
+      ]
+    },
+    {
+      "lot": "44-fiche-canonique-et-etapes",
+      "sha_source": "dabe4ec655cea975d9e5e496c67b638244375ab7",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ActivitySheet2027.kt",
+          "blob_source": "80e0d8ac543186303b84cbaf008f2c0f7bf5ffd5",
+          "blob_recu": "7a43456d72587e8195e4d14d9226c6e624a91877",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt",
+          "blob_source": null,
+          "blob_recu": "2924f296ee96f020f999faeb3f3ac6485d572502",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt",
+          "blob_source": null,
+          "blob_recu": "9035eba5e70ae2cc8f3013b23ad9a83260d0e843",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+          "blob_source": null,
+          "blob_recu": "d1d33e66b711cdc90b1d3cf83cc52396b6f09886",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+          "blob_source": null,
+          "blob_recu": "657ddaa43e072ec1868fdf9f5aa64b4d30217db5",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStages2027.kt",
+          "blob_source": "8fb20e36fc97bd82e17e671c943eb96e08cb8ad4",
+          "blob_recu": "8fb20e36fc97bd82e17e671c943eb96e08cb8ad4",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStagesBinding.kt",
+          "blob_source": null,
+          "blob_recu": "631cd3d12e4b7dcb2b2d67f8d1e6c4cc32a60069",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStagesHost2027.kt",
+          "blob_source": null,
+          "blob_recu": "1bb1de312dde79decf1d6502e4d1012a20179cb6",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceRuntime.kt",
+          "blob_source": null,
+          "blob_recu": "34b5073580729d8d04279828310f45c3458c8c11",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceLive2027.kt",
+          "blob_source": null,
+          "blob_recu": "5accfb356b6ce48b8a1c87db37576e01c6393018",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorActivitySheetBindingTest.kt",
+          "blob_source": null,
+          "blob_recu": "997e26bbdaf20725e56680965505126678bbf9f8",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorActivitySheetJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "1b941917e968f06dc0b38b8fc2895295fd3518fd",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStagesReceptionTest.kt",
+          "blob_source": null,
+          "blob_recu": "ce51762b4f8c9e42e4622f83ae98087456b83256",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStagesJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "a5f0d175995adb5f4e6a93b5138abdb1d33768cf",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/journal/ActivitySheet.kt",
+          "blob_source": "0d420159875dc753538293a4ddebfb96b06bc17f",
+          "blob_recu": "0d420159875dc753538293a4ddebfb96b06bc17f",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/journal/JournalStatus.kt",
+          "blob_source": "54c861aa3f55aa3aa2185fb97427ab80834f2cde",
+          "blob_recu": "54c861aa3f55aa3aa2185fb97427ab80834f2cde",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorStages.kt",
+          "blob_source": "d2ef9dc81d28a65ccd5d35902f59f946aa338c1d",
+          "blob_recu": "d2ef9dc81d28a65ccd5d35902f59f946aa338c1d",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44."
         }
       ]
     }
