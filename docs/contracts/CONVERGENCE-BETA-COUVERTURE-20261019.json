@@ -1782,5 +1782,18 @@
         "engine-core/src/test/kotlin/com/programmesport/RunTrainingZonesLabelTest.kt"
       ]
     }
-  ]
+  ],
+  "qualification_connue": {
+    "sha_code": "cabae5bb0069af4a3ddb1d4f477b86ad530c1a1f",
+    "run": 39285873445,
+    "compilation": "Gradle stricte app et tous tests hôtes réussie",
+    "xml_finaux": {
+      "tests": 2145,
+      "echecs": 0,
+      "ignores": 0
+    },
+    "preuve": "docs/evidence/codex/beta-convergence-20261019/32-QUALIFICATION-cabae5bb.md",
+    "portee": "Ciblés puis régressions transversales, pas gate app-ui complet ; aucun verdict global de couverture des 72 CV ni Galaxy",
+    "head_suivant": "Reçu documentaire uniquement ; pas une nouvelle exécution Gradle"
+  }
 }

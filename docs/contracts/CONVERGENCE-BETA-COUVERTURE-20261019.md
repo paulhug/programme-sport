@@ -4,6 +4,8 @@ Contrat Claude figé à `06429c102fd6bdb6b5a6006a5b8e03494275b7ee`. Ce registre 
 
 **Compilation Gradle stricte de 63a90b91b034b0f24de997fa6fc67d8781956ec6 réussie (run 39283618666) : 162/162 ciblés, puis 2142/2144 cas distincts des XML finaux après régression ; deux écarts analysés/corrigés ensuite, détail preuve 31. Les nouveaux HEAD et raccords ne sont pas qualifiés par ce résultat. Aucune fonctionnalité déclarée prête pour recette physique.** Les succès des donneurs Oki restent associés à leurs SHA. « Raccordé à qualifier » signifie un vrai chemin de code existant, jamais une validation acquise. Pour les lignes partielles, les tests référencés sont des contre-épreuves existantes à compléter/exécuter, pas une couverture CV revendiquée. Les résultats autonomes et commandes sont dans `docs/evidence/codex/beta-convergence-20261019/`.
 
+**Qualification ultérieure : code `cabae5bb0069af4a3ddb1d4f477b86ad530c1a1f`, run 39285873445, compilation stricte réussie, 162 ciblés verts puis XML finaux 2145/2145 sans ignoré.** Voir le reçu 32 ; aucun verdict global sur les 72 décisions, aucun résultat physique. Les champs génériques ci-dessous ne sont pas transformés en garanties de parcours par cette seule compilation.
+
 | Décision | Fonctionnalité | Port Android | Point de code réel | Réception / blocage |
 |---|---|---|---|---|
 | CV-SEANCE-1 | Le titre d'une étape dit « facile » au moment de l'effort le plus dur | partiel | [OnDemandWords.kt](../../experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt) | Titres/étapes dans le vrai aperçu et nom accepté au journal reçus à 60fba80a ; rôle pendant séance/bilan/Assistant et nom HYROX explicite restent à finir avec données typées. |

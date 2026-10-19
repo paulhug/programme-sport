@@ -1,3 +1,9 @@
+# Jalon fonctionnel compilé et reçu — 2 145/2 145
+
+Code testé **cabae5bb0069af4a3ddb1d4f477b86ad530c1a1f**, run **39285873445** : compilation Gradle stricte 6 min 58, 162 ciblés verts puis régressions transversales vertes ; XML finaux **2 145 cas distincts, zéro échec/ignoré**, dont 17 nouveaux cas batteries. Reçu durable : `docs/evidence/codex/beta-convergence-20261019/32-QUALIFICATION-cabae5bb.md` et JSON 32 détaillé. Publication finale documentaire seulement, aucun nouveau résultat Gradle attribué à son SHA. Batteries Programmes/préparation/journal/Progrès réellement raccordées ; ni ensemble des 72 CV ni Galaxy déclarés complets. Ligne Today/date de reprise batteries, GPS/tuiles physiques, SDK Samsung/instrumentation et gate complet app-ui restent ouverts. Claude vérifié à dabe4ec6 : prochaine réception sélective L-CL-29 (trois constats SessionSwitch, planning typé, sortie/notification) puis correction moteur CW-ENGINES-003, sans recopier le parcours déjà présent. Aucun APK utilisateur/signature/fusion.
+
+---
+
 # Réception réelle — 63a90b91 compilé, 2 142/2 144 cas XML verts
 
 Run 39283618666, SHA **63a90b91b034b0f24de997fa6fc67d8781956ec6** : compilation stricte app et tests hôtes 5 min 36 ; 162/162 ciblés (dont les 17 nouveaux cas batteries), puis régressions transversales réellement exécutées. Synthèse finale : **2 142/2 144 cas distincts XML**, deux échecs, zéro ignoré ; détail `docs/evidence/codex/beta-convergence-20261019/31-RESULTATS-63a90b91.json`. Le golden attend encore une proposition RUN malgré la pause corrigée par #131 ; l'assertion de durée Outdoor échouait déjà avant #112. Correctifs et contre-épreuves bornés dans la preuve 31 ; nouveau HEAD à qualifier, aucun transfert automatique de résultats. Pas de gate complet app-ui, instrumentation, SDK Samsung privé ni recette Galaxy. Aucun APK utilisateur/signature/fusion.
