@@ -12,3 +12,4 @@
 - PR draft #114 (compilation) et #115 (tests, empilée).
 - En cours : instrumenté sur grok-ps34 (TCG, -accel off).
 - 02:55 : RECU.md publié (sans l'instrumenté) ; émulateur grok-ps34 en démarrage TCG depuis 02:44, script /workspace/q112-out/run-instr.sh en attente du boot.
+- 03:00 : instrumenté essai 1 interrompu (émulateur arrêté par le chien de garde QEMU à 02:52 sous charge hôte, aucun cas exécuté). Essai 2 lancé (pid émulateur 542340, TCG). Le script /workspace/q112-out/finalize.sh publie instr-24f471a6/, arrête l'émulateur et libère le verrou.
