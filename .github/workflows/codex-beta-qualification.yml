@@ -6,6 +6,8 @@ on:
       - '**/src/**'
       - '.github/workflows/codex-beta-qualification.yml'
       - 'tools/beta-convergence/**'
+      # La provenance est une entrée du contrôle d'assemblage, pas un simple compte rendu.
+      - 'docs/evidence/codex/beta-convergence-20261019/provenance.json'
 permissions:
   contents: read
 concurrency:

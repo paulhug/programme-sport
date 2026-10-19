@@ -8,7 +8,7 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt",
           "blob_source": "c40830d7ab8acdde204c9277cf2e6e3e8d5e24e6",
-          "blob_recu": "932ec25856938da662c27eef4c116952a168085e",
+          "blob_recu": "fd83b76e7a5f881d5ffae873c24f411af6ac5ed4",
           "adaptation": " ; Complément budgets hebdomadaires #120/L-CL-27 et CAS, voir preuve 17 ; comportement antérieur conservé. ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33.",
           "blob_avant_budgets": "c40830d7ab8acdde204c9277cf2e6e3e8d5e24e6"
         },
@@ -177,7 +177,7 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
           "blob_source": "badf36f7c12878215bd9d90abd2441a17958dce9",
-          "blob_recu": "88cbac01aeecff3044f6151ddddf8a5803dc05e0",
+          "blob_recu": "8a9483478afaeaab4a7a8448ef33266872ce4dc8",
           "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
         },
         {
@@ -1032,7 +1032,7 @@
         {
           "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
           "blob_source": "d8803e1b028c7d7412b0ab0108cf8ed40c2d1c6d",
-          "blob_recu": "ec5af59b49f1577d8b8314805e01c9ca3ae32236",
+          "blob_recu": "57b3db74b42eab6b243310e96b361c185b135c61",
           "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Contre-épreuves du vrai parcours, concurrence et rendu asynchrone (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
         },
         {
@@ -1116,7 +1116,7 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt",
           "blob_source": "80aaa8f95ddad16825fe164ce5974406907f0905",
-          "blob_recu": "4f6fce090b7d73135be04d09aa13fefc62a5ee83",
+          "blob_recu": "6a99ea96add92bdfe619e6149f990d3833deba7b",
           "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Attribution #127, preuve 22. ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
         },
         {
@@ -1776,7 +1776,7 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt",
           "blob_source": "9800daa1181f6bbbfc9ad2a9122efe1ca63e2e0a",
-          "blob_recu": "4f6fce090b7d73135be04d09aa13fefc62a5ee83",
+          "blob_recu": "6a99ea96add92bdfe619e6149f990d3833deba7b",
           "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
         },
         {
@@ -1806,7 +1806,7 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningScreen.kt",
           "blob_source": null,
-          "blob_recu": "932ec25856938da662c27eef4c116952a168085e",
+          "blob_recu": "fd83b76e7a5f881d5ffae873c24f411af6ac5ed4",
           "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
         },
         {
@@ -1836,7 +1836,7 @@
         {
           "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
           "blob_source": null,
-          "blob_recu": "ec5af59b49f1577d8b8314805e01c9ca3ae32236",
+          "blob_recu": "57b3db74b42eab6b243310e96b361c185b135c61",
           "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
         },
         {
@@ -1854,7 +1854,7 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
           "blob_source": "15d3c5f8c76c2b4bd5a57b9397e7badf69f775fb",
-          "blob_recu": "88cbac01aeecff3044f6151ddddf8a5803dc05e0",
+          "blob_recu": "8a9483478afaeaab4a7a8448ef33266872ce4dc8",
           "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
         },
         {
@@ -1976,6 +1976,36 @@
           "blob_source": "d71c8cebd8c108822ed0329a0b56ea73ffac650b",
           "blob_recu": "d71c8cebd8c108822ed0329a0b56ea73ffac650b",
           "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
+        }
+      ]
+    },
+    {
+      "lot": "L-CL-28 lecture impossible et correction compilation du lot 33",
+      "sha_source": "dabe4ec655cea975d9e5e496c67b638244375ab7",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt",
+          "blob_source": null,
+          "blob_recu": "bd161d9bd869dac0ce3f842d80cf4e82933f50fd",
+          "adaptation": "Fragments HistoryRead.Failed et message Claude exact ; lecteur existant, annulation et contrôles d’empreinte conservés. Contre-épreuves de lecture réelle."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHistory.kt",
+          "blob_source": null,
+          "blob_recu": "bc6a1274f3231d9ba51e1571cf8e24472e314d4a",
+          "adaptation": "Fragments HistoryRead.Failed et message Claude exact ; lecteur existant, annulation et contrôles d’empreinte conservés. Contre-épreuves de lecture réelle."
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryTest.kt",
+          "blob_source": null,
+          "blob_recu": "8c2f1d9fc29c5f8ab47c5541ec66d55cb68cd55b",
+          "adaptation": "Fragments HistoryRead.Failed et message Claude exact ; lecteur existant, annulation et contrôles d’empreinte conservés. Contre-épreuves de lecture réelle."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryFailureJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "b6d6d543b78449ae23c1fa6c6b0e53e9215de96b",
+          "adaptation": "Fragments HistoryRead.Failed et message Claude exact ; lecteur existant, annulation et contrôles d’empreinte conservés. Contre-épreuves de lecture réelle."
         }
       ]
     }
