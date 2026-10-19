@@ -194,6 +194,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     externalChrome: Boolean = false,
     northReset: Int = 0,
     onBearing: (Float) -> Unit = {},
+    measured: List<List<GeoPoint>> = emptyList(),
+    measuredAnchors: List<GeoPoint> = emptyList(),
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -304,7 +306,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile) {
         routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
             emptyList(),
-            if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList())
+            if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
+            measured, measuredAnchors)
     }
     val styleJson = styleCalc.value
     val latestStyle by rememberUpdatedState(styleJson)
@@ -376,6 +379,15 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     LaunchedEffect(map, loaded, inspected) {
         if (loaded) map?.style?.getSourceAs<GeoJsonSource>("inspection")?.setGeoJson(mapPointsJson(listOfNotNull(inspected)))
     }
+    // Même géométrie que le canevas de secours : MeasuredTrace.geoJson / anchorJson. Aucune soudure.
+    LaunchedEffect(map, loaded, measured, measuredAnchors) {
+        if (loaded) map?.style?.let { style ->
+            style.getSourceAs<GeoJsonSource>(com.programmesport.outing.MeasuredTrace.MAP_SOURCE)
+                ?.setGeoJson(com.programmesport.outing.MeasuredTrace.geoJson(measured))
+            style.getSourceAs<GeoJsonSource>(com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE)
+                ?.setGeoJson(com.programmesport.outing.MeasuredTrace.anchorJson(measuredAnchors))
+        }
+    }
     // Android fixes stay in inline GeoJSON. No MapLibre location engine, network endpoint,
     // style reload or history journal is involved in a live update.
     LaunchedEffect(map, loaded, liveFix) {
@@ -387,7 +399,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         }
     }
     key(lifetime) {AndroidView(factory = { gestureHost.apply { addView(view, android.widget.FrameLayout.LayoutParams(-1, -1)) } }, modifier = modifier.testTag("map-gestures").semantics {
-        contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés."
+        contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés." +
+            if (measured.any { it.size >= 2 }) " Trace mesurée." else ""
         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
             if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else "Position live"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
     })}
@@ -490,7 +503,8 @@ internal fun offlineFeatureJson(features: List<OfflineMapFeature>): JsonObject =
 
 internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alternatives: List<RunningRoute>,
     origin: GeoPoint?, venue: GeoPoint?, features: List<OfflineMapFeature>, bounds: MapBounds?, local: Boolean,
-    tileSize: Int = 256, coverageAreas: List<MapBounds> = emptyList()): String {
+    tileSize: Int = 256, coverageAreas: List<MapBounds> = emptyList(),
+    measured: List<List<GeoPoint>> = emptyList(), measuredAnchors: List<GeoPoint> = emptyList()): String {
     val sources = linkedMapOf<String, JsonElement>()
     val rendered = mutableListOf<JsonElement>()
     fun layer(id:String,type:String,source:String?=null,paint:JsonObject,filter:JsonElement?=null,minzoom:Int?=null) {
@@ -533,6 +547,12 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     }
     data("alternatives",mapRouteJson(alternatives.filter {it.id!=route?.id}));line("alternative-halo","alternatives","#FFFDF7",5f,.85f);line("alternative-lines","alternatives","#8C8198",2.5f,.72f)
     data("route",mapRouteJson(listOfNotNull(route)));line("route-glow","route","#B599E6",14f,.25f);line("route-halo","route","#FFFDF7",8f);line("route-line","route","#7051CA",4.5f)
+    data(com.programmesport.outing.MeasuredTrace.MAP_SOURCE, com.programmesport.outing.MeasuredTrace.geoJson(measured))
+    line("measured-halo", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "#FFFDF7", 7f)
+    line("measured-line", com.programmesport.outing.MeasuredTrace.MAP_SOURCE, "#0E7C66", 4.5f)
+    data(com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE, com.programmesport.outing.MeasuredTrace.anchorJson(measuredAnchors))
+    layer("measured-anchor","circle",com.programmesport.outing.MeasuredTrace.ANCHOR_SOURCE,paint("circle-radius" to JsonPrimitive(6),"circle-color" to literal("#0E7C66"),
+        "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))
     data("waypoints",mapPointsJson(route?.waypoints?.map {it.point}.orEmpty()))
     data("origin",mapPointsJson(listOfNotNull(origin)));data("venue",mapPointsJson(listOfNotNull(venue)));data("inspection",mapPointsJson(emptyList()))
     listOf("waypoints" to "#FFFDF7","origin" to "#237E73","venue" to "#C06D45","inspection" to "#7051CA").forEach { (id,color)->

@@ -20,10 +20,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.programmesport.*
+import com.programmesport.outing.MeasuredTrace
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.serialization.encodeToString
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 val runModes =
     linkedMapOf(
@@ -50,6 +53,8 @@ internal fun RoutePlannerScreen(
     openSavedRouteId: String? = null,
     openSavedRouteRequest: Long = 0L,
     onOpenActivity: (Activity) -> Unit = {},
+    consultedTraceId: String? = null,
+    onConsultTrace: (String) -> Unit = {},
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
@@ -344,6 +349,23 @@ internal fun RoutePlannerScreen(
         if (r == null || p == null) null else com.programmesport.experience.outdoor.OutdoorRelief.scene(p) to
             com.programmesport.experience.outdoor.OutdoorConfidence.scene(r, p.totalM)
     }
+    var consultedTraceIdLocal by remember { mutableStateOf(consultedTraceId) }
+    LaunchedEffect(consultedTraceId) { consultedTraceIdLocal = consultedTraceId }
+    var measuredReading by remember { mutableStateOf<MeasuredTrace.Reading?>(null) }
+    val liveTraceId = recordingState.metadata?.id?.takeIf {
+        recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)
+    }
+    val shownTraceId = consultedTraceIdLocal ?: liveTraceId
+    LaunchedEffect(shownTraceId, recordingState.samples) {
+        val id = shownTraceId
+        measuredReading = if (id == null) null else withContext(Dispatchers.IO) {
+            runCatching { MeasuredTrace.read(recordingRuntime.store, id) }.getOrElse { MeasuredTrace.unreadable(id) }
+        }
+    }
+    val openMeasured: (String) -> Unit = { id ->
+        consultedTraceIdLocal = id
+        onConsultTrace(id)
+    }
     val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact, cameraPadding ->
                 NativeRouteMap(
                     state.selected?.takeIf { it.imported }?.origin ?: origin,
@@ -374,6 +396,9 @@ internal fun RoutePlannerScreen(
                     contentPadding = cameraPadding,
                     bare = !outingVisible,
                     controls = mapControls,
+                    measured = measuredReading?.segments.orEmpty(),
+                    measuredAnchors = measuredReading?.anchors.orEmpty(),
+                    frameMeasured = consultedTraceIdLocal != null,
                     optionsExtra = {
                         if(recordingState.phase==OutdoorRecordingPhase.RECORDING) Text("Position de l’enregistrement actif · commandes dans Enregistrement de la sortie.")
                         else OutdoorLocationControls(location.state,location.requested,
@@ -401,7 +426,8 @@ internal fun RoutePlannerScreen(
                 OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
-                        onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) })
+                        onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) },
+                    onOpenMeasuredTrace=openMeasured)
             }) else null,
             map = { m ->
                 val guidance = recordingRuntime.guidance
@@ -427,7 +453,13 @@ internal fun RoutePlannerScreen(
                     onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity=onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
-                        onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) })
+                        onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) },
+                    onOpenMeasuredTrace=openMeasured)
+                measuredReading?.takeIf { consultedTraceIdLocal != null }?.let { reading ->
+                    Text(reading.noticeFr, Modifier.testTag("measured-trace-notice"))
+                    if (reading.status == MeasuredTrace.Status.DRAWN && state.selected != null)
+                        Text("Tracé prévu", Modifier.testTag("planned-route-legend"))
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     travelModes.forEach { (key, label) ->
                         FilterChip(

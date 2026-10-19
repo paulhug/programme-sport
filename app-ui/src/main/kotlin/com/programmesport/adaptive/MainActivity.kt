@@ -322,6 +322,9 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
     var routeOriginTab by rememberSaveable { mutableIntStateOf(0) }
     var routeOpenSavedId by rememberSaveable { mutableStateOf<String?>(null) }
     var routeOpenSavedRequest by rememberSaveable { mutableLongStateOf(0L) }
+    var measuredTraceId by rememberSaveable { mutableStateOf<String?>(null) }
+    var measuredReturnActivityId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingTraceActivity by rememberSaveable { mutableStateOf<String?>(null) }
     val showRoutes: (Plan?) -> Unit = { plan ->
         if (routePlanJson != plan?.let { Codec.json.encodeToString(it) })
             vm.routeController.invalidate()
@@ -331,10 +334,14 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
         tab = 3
     }
     val returnFromRoutes = {
+        val backToActivity = measuredReturnActivityId
         routeOpen = false
         routeOpenSavedId = null
+        measuredTraceId = null
         tab = routeOriginTab
-        restoreSearch()
+        measuredReturnActivityId = null
+        pendingTraceActivity = backToActivity
+        if (backToActivity == null) restoreSearch()
     }
     BackHandler(enabled = routeOpen) { returnFromRoutes() }
     // Séance active (recette 0.46, WC-G46-TRAINING-01) : une surface qu'on ouvre et qu'on réduit, jamais
@@ -384,6 +391,15 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
     }
     BackHandler(enabled = detailId != null) { returnFromDetail() }
     var activity by rememberJsonDraft<Activity?>(null)
+    LaunchedEffect(pendingTraceActivity, state.activities) {
+        val id = pendingTraceActivity ?: return@LaunchedEffect
+        val saved = state.activities.firstOrNull { it.id == id }
+        pendingTraceActivity = null
+        if (saved != null) {
+            activity = saved
+            modal = "activity"
+        } else restoreSearch()
+    }
     var goal by rememberJsonDraft<Goal?>(null)
     var managingProgressGoal by rememberSaveable { mutableStateOf<String?>(null) }
     var pain by rememberJsonDraft<Pain?>(null)
@@ -657,6 +673,8 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
                         onOutingVisibilityChanged = { routeOutingVisible = it },
                         openSavedRouteId = routeOpenSavedId, openSavedRouteRequest = routeOpenSavedRequest,
                         onOpenActivity = {saved -> activity=saved;modal="activity"},
+                        consultedTraceId = measuredTraceId,
+                        onConsultTrace = { measuredTraceId = it },
                     )
                 }
             } else if (detailId != null) {
@@ -1062,8 +1080,17 @@ fun SportApp(vm: AppModel, state: Snapshot, openLiveRequest: Long = 0L, consumeO
             }
         "activity" ->
             ActivityForm(activity, state.activities, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;restoreSearch()}}}, openTrace={id ->
-                vm.run { (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
-                    modal=null;showRoutes(null) }
+                vm.run {
+                    (vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording.inspect(id)
+                    measuredTraceId = id
+                    measuredReturnActivityId = activity?.id
+                    modal = null
+                    if (!routeOpen) {
+                        routeOriginTab = tab
+                        routeOpen = true
+                        tab = 3
+                    }
+                }
             }, dismiss={ modal = null; restoreSearch() }) { a ->
                 vm.saveActivity(a) { modal = null; restoreSearch() }
             }

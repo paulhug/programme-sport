@@ -27,7 +27,9 @@ import kotlinx.coroutines.flow.map
 @Composable
 internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:RunningRoute?,onPrivateLocation:()->Unit, onOpenActivity:(Activity)->Unit = {},
     guidanceVibration:Boolean=true,onGuidanceVibration:((Boolean)->Unit)?=null,
-    guidanceHost: (@Composable (OutdoorGuidanceRuntime, RunningRoute, OutdoorKind, OutdoorLocationFix?) -> Unit)? = null) {
+    guidanceHost: (@Composable (OutdoorGuidanceRuntime, RunningRoute, OutdoorKind, OutdoorLocationFix?) -> Unit)? = null,
+    onOpenMeasuredTrace: ((String) -> Unit)? = null,
+) {
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     val repository=(context.applicationContext as SportApplication).repo
@@ -161,6 +163,9 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 }
                 if(view.phase==OutdoorRecordingPhase.FINISHED) {
                     Text("Après la sortie",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("recording-after"))
+                    onOpenMeasuredTrace?.let { open ->
+                        TextButton({ open(view.metadata!!.id) }, Modifier.testTag("recording-open-measured")) { Text("Consulter la trace source") }
+                    }
                     val receipt=journalReceipt
                     if(receiptReady && receipt==null) Button({
                         journalBusy=true
@@ -199,7 +204,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             (hint ?: view.message)?.let {Text(it,Modifier.testTag("recording-message"))}
             if(!active && history.isNotEmpty()) {
                 Text("Activités enregistrées",style=MaterialTheme.typography.titleSmall)
-                history.take(historyLimit).forEach {meta->TextButton({scope.launch {runCatching {runtime.inspect(meta.id)}.onFailure {hint="Lecture impossible ; journal conservé."}}}) {Text(meta.title+" · "+OutdoorPresentation.date(meta.consentedAt))}}
+                history.take(historyLimit).forEach {meta->TextButton({scope.launch {runCatching {runtime.inspect(meta.id)}.onSuccess {onOpenMeasuredTrace?.invoke(meta.id)}.onFailure {hint="Lecture impossible ; journal conservé."}}}) {Text(meta.title+" · "+OutdoorPresentation.date(meta.consentedAt))}}
                 if(history.size>historyLimit) TextButton({historyLimit+=5}) {Text("Afficher plus")}
             }
         }
