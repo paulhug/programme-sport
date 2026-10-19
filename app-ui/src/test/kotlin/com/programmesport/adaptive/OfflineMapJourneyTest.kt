@@ -56,7 +56,9 @@ class OfflineMapJourneyTest {
                     OfflineMapPanel(state,c) {c.select(it)}
                 } } }
             }
-            compose.waitUntil(15000) {!controller.state.value.busy && controller.state.value.route!=null}
+            // Une condition StateFlow seule ne synchronise pas les continuations Android Main
+            // sous Robolectric ; même frontière que les autres phases du parcours.
+            compose.awaitOrDump("Initialisation locale du contrôleur hors ligne",15000) {!controller.state.value.busy && controller.state.value.route!=null}
             compose.onNodeWithTag("offline-estimate").performScrollTo().performClick()
             compose.awaitOrDump("Estimation ou erreur hors ligne",15000) {controller.state.value.estimate!=null || controller.state.value.error!=null}
             assertNull(controller.state.value.error)
@@ -68,9 +70,18 @@ class OfflineMapJourneyTest {
             assertEquals(1,saves);assertEquals(24,calls)
             compose.onNodeWithTag("offline-ready").performScrollTo().assertIsDisplayed()
             // Destroy controller/store and composition; all new HTTP calls now throw.
-            compose.runOnIdle {scope.cancel();scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate);controller=create(false)}
+            val previousController=controller
+            val previousScope=scope
+            compose.repositoryFixture {
+                withContext(Dispatchers.Main.immediate) {
+                    previousController.stopAndJoin()
+                    previousScope.cancel()
+                    previousScope.coroutineContext[Job]!!.join()
+                }
+            }
+            compose.runOnIdle {scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate);controller=create(false)}
             restore.emulateSavedInstanceStateRestore()
-            compose.waitUntil(15000) {controller.state.value.manifest!=null && controller.state.value.summaries.size==1}
+            compose.awaitOrDump("Paquet chiffré relu sans réseau après réouverture",15000) {controller.state.value.manifest!=null && controller.state.value.summaries.size==1}
             compose.onNodeWithTag("offline-open-SYNTHETIC-route").performScrollTo().performClick()
             compose.onNodeWithTag("offline-map-active").performScrollTo().assertIsDisplayed()
             val oldView=controller.state.value.viewport
@@ -83,6 +94,18 @@ class OfflineMapJourneyTest {
             compose.onNodeWithTag("route-map").performScrollTo()
             val out=File("/tmp/ps-run51-offline-map.png")
             out.outputStream().use {compose.onNodeWithTag("route-map").captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
-        } finally {scope.cancel();dir.deleteRecursively()}
+        } finally {
+            val closingController=controller
+            val closingScope=scope
+            try {
+                compose.repositoryFixture {
+                    withContext(Dispatchers.Main.immediate) {
+                        closingController.stopAndJoin()
+                        closingScope.cancel()
+                        closingScope.coroutineContext[Job]!!.join()
+                    }
+                }
+            } finally {dir.deleteRecursively()}
+        }
     }
 }

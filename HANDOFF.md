@@ -1,3 +1,9 @@
+# Checkpoint 38 — gate app-ui entier, un rouge de synchronisation à corriger
+
+Code d486b29e : compilation stricte, ciblés, transversales et compilation instrumentée publique verts ; 3 503/3 504 cas XML verts, zéro ignoré. Un seul rouge OfflineMapJourneyTest sur première attente StateFlow sans synchronisation du looper. Correction de banc préparée (mêmes conditions/15 s, helper existant, terminaison des Jobs avant fermeture), nouvelle qualification requise. Voir docs/evidence/codex/beta-convergence-20261019/38-ATTENTE-CARTE-HORS-LIGNE.md et 38-RESULTATS-d486b29e.json. Aucun test ignoré ni APK/Samsung/Galaxy revendiqué.
+
+---
+
 # Checkpoint 37 — régression Santé ciblée, qualification du nouveau SHA requise
 
 Compilation et ciblés d2b9886f verts, dont affinité Main et Explorer ; six assertions Santé rouges en transversales, suite app-ui entière non exécutée. Alignement précis sur CV-SANTE-4/6/7 : ancienneté et consentement dans Sync/Glance ; périodes réelles dans le bloc de canal, hors coup d’œil d’accueil ; voir docs/evidence/codex/beta-convergence-20261019/37-REGRESSION-SANTE.md. Aucun nouveau vert transféré, aucune preuve ART/Samsung/Galaxy.

@@ -1146,8 +1146,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt",
           "blob_source": "c285bb70024c12232f4bf3d9d2e719ff9f0cfc8c",
-          "blob_recu": "c285bb70024c12232f4bf3d9d2e719ff9f0cfc8c",
-          "adaptation": null
+          "blob_recu": "0d1be6104c0a2cef4165cd80b3eef7fdd1f408ec",
+          "adaptation": " ; Synchronisation Main/Compose et terminaison de fixture hors ligne, défaut observé au gate entier d486b29e, preuve 38."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/UiJourneyTest.kt",
