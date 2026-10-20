@@ -1028,6 +1028,25 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** A model revision and its editor cursor commit together; stale editors cannot overwrite it. */
+    suspend fun saveWorkoutTemplate(draft: WorkoutDraft): WorkoutDraft = mutex.withLock {
+        require(WorkoutStudio.valid(draft)) { "Brouillon invalide." }
+        db.withTransaction {
+            val id = draft.templateId ?: java.util.UUID.randomUUID().toString()
+            val old = dao.head("${WorkoutStudio.TEMPLATE}:$id")
+            require(old?.takeUnless { it.deleted }?.id == draft.templateRevision &&
+                (draft.templateId == null || old?.deleted == false)) {
+                "Ce modèle a changé. Rouvrez-le ou créez une copie indépendante."
+            }
+            val template = WorkoutStudio.template(draft, id)
+            val at = clock.millis()
+            val entry = append(WorkoutStudio.TEMPLATE, id, Codec.json.encodeToString(template), at)
+            val saved = draft.copy(templateId = id, templateRevision = entry.id)
+            append(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT, Codec.json.encodeToString(saved), at)
+            saved
+        }
+    }
+
     suspend fun put(
         kind: String,
         entity: String,
@@ -2079,3 +2098,4 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             Codec.json.decodeFromString<Activity>(it.payload)
         }
 }
+

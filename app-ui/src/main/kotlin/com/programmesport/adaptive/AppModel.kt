@@ -814,6 +814,28 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value="Proposition écartée pour aujourd’hui ; aucune séance à rattraper."
     }
 
+    internal fun persistWorkoutDraft(draft: WorkoutDraft, onError: (String) -> Unit, onSaved: () -> Unit) =
+        run(onError) {
+            require(WorkoutStudio.valid(draft)) { "Vérifiez les champs du brouillon." }
+            val payload = Codec.json.encodeToString(draft)
+            val old = repo.currentKinds(setOf(WorkoutStudio.DRAFT)).firstOrNull { it.entity == WorkoutStudio.CURRENT }
+            if (old?.payload != payload) repo.put(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT, payload)
+            onSaved()
+        }
+
+    internal fun saveWorkoutTemplate(draft: WorkoutDraft, onError: (String) -> Unit, onSaved: (WorkoutDraft) -> Unit) =
+        run(onError) { onSaved(repo.saveWorkoutTemplate(draft)) }
+
+    internal fun prepareWorkout(draft: WorkoutDraft, onError: (String) -> Unit, onReady: (Plan) -> Unit) =
+        run(onError) {
+            require(WorkoutStudio.valid(draft)) { "Vérifiez les champs du brouillon." }
+            val snapshot = Snapshot(repo.current(), true)
+            val template = WorkoutStudio.template(draft, draft.templateId ?: UUID.randomUUID().toString())
+            val plan = WorkoutStudio.prepare(template, pack, snapshot.input(pack), System.currentTimeMillis())
+            repo.put(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT, Codec.json.encodeToString(draft))
+            onReady(plan)
+        }
+
     fun start(plan: Plan, onError: (String) -> Unit = {}, onSaved: () -> Unit = {}) =
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
@@ -1455,3 +1477,4 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = "Données locales effacées"
     }
 }
+

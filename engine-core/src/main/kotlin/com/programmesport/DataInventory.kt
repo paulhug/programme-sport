@@ -39,6 +39,11 @@ object DataInventory {
      */
     val categories: List<Category> = listOf(
         Category(
+            "workout_studio", "Modèles et brouillon du Studio",
+            "Vos modèles personnels et le brouillon de séance. Les séances réalisées et leurs résultats sont conservés.",
+            setOf("workout_template", "workout_draft"),
+        ),
+        Category(
             "goals", "Objectifs et programmes",
             "Tous vos objectifs et tous vos programmes d'objectifs. Les séances, mesures et " +
                 "résultats déjà enregistrés sont conservés.",
@@ -112,3 +117,4 @@ object DataInventory {
     fun totalErasable(entries: List<Entry>): Int =
         entries.count { !it.deleted && it.kind in categories.flatMap { c -> c.kinds }.toSet() }
 }
+

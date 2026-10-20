@@ -525,21 +525,72 @@ fun ProfileScreen(
 
 @Composable
 fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Unit = {}, preview: (Plan) -> Unit) {
-    var name by rememberSaveable { mutableStateOf("Ma séance") }
-    var calibration by rememberSaveable { mutableStateOf(true) }
-    var selected by rememberSaveable { mutableStateOf("squat") }
-    var search by rememberSaveable { mutableStateOf("") }
-    var sets by rememberSaveable { mutableStateOf("2") }
-    var reps by rememberSaveable { mutableStateOf("8") }
-    var seconds by rememberSaveable { mutableStateOf("") }
-    var rest by rememberSaveable { mutableStateOf("60") }
-    var rir by rememberSaveable { mutableStateOf("4") }
-    var tempo by rememberSaveable { mutableStateOf("2 / 1 / 2") }
-    var loadId by rememberSaveable { mutableStateOf("body") }
-    var kg by rememberSaveable { mutableStateOf("") }
-    var steps by rememberJsonDraft<List<Step>>(emptyList())
+    if (!state.loaded) return
+    val initial = remember { state.values<WorkoutDraft>(WorkoutStudio.DRAFT).firstOrNull() ?: WorkoutDraft() }
+    val busy by vm.busy.collectAsState()
+    var templateId by rememberSaveable { mutableStateOf(initial.templateId) }
+    var templateRevision by rememberSaveable { mutableStateOf(initial.templateRevision) }
+    var editing by rememberSaveable { mutableStateOf(initial.editing) }
+    var block by rememberSaveable { mutableStateOf(initial.block.name) }
+    var name by rememberSaveable { mutableStateOf(initial.name) }
+    var calibration by rememberSaveable { mutableStateOf(initial.calibration) }
+    var selected by rememberSaveable { mutableStateOf(initial.selected) }
+    var search by rememberSaveable { mutableStateOf(initial.search) }
+    var sets by rememberSaveable { mutableStateOf(initial.sets) }
+    var reps by rememberSaveable { mutableStateOf(initial.reps) }
+    var seconds by rememberSaveable { mutableStateOf(initial.seconds) }
+    var rest by rememberSaveable { mutableStateOf(initial.rest) }
+    var rir by rememberSaveable { mutableStateOf(initial.rir) }
+    var tempo by rememberSaveable { mutableStateOf(initial.tempo) }
+    var loadId by rememberSaveable { mutableStateOf(initial.loadId) }
+    var kg by rememberSaveable { mutableStateOf(initial.kg) }
+    var steps by rememberJsonDraft<List<Step>>(initial.steps)
     var error by remember { mutableStateOf<String?>(null) }
-    FormDialog("Composer une séance", dismiss) {
+    fun currentDraft() = WorkoutDraft(templateId, templateRevision, name, calibration, steps, selected, search,
+        sets, reps, seconds, rest, rir, tempo, loadId, kg, Block.valueOf(block), editing)
+    val draft = currentDraft()
+    var persisted by remember { mutableStateOf(initial) }
+    var saveFailed by remember { mutableStateOf(false) }
+    fun persist(next: WorkoutDraft = draft, after: () -> Unit = {}) {
+        vm.persistWorkoutDraft(next, { error = it; saveFailed = true }) {
+            persisted = next; saveFailed = false; after()
+        }
+    }
+    LaunchedEffect(draft, busy, saveFailed) {
+        if (draft != persisted && !busy && !saveFailed) {
+            kotlinx.coroutines.delay(600)
+            persist()
+        }
+    }
+    fun load(d: WorkoutDraft) {
+        templateId = d.templateId; templateRevision = d.templateRevision
+        name = d.name; calibration = d.calibration; steps = d.steps; selected = d.selected
+        search = d.search; sets = d.sets; reps = d.reps; seconds = d.seconds; rest = d.rest
+        rir = d.rir; tempo = d.tempo; loadId = d.loadId; kg = d.kg; block = d.block.name; editing = d.editing
+        error = null; saveFailed = false
+    }
+    FormDialog("Composer une séance", { if (!busy) persist(after = dismiss) }) {
+        SectionHeader("Studio · Mes modèles")
+        Text(if (busy) "Enregistrement…" else if (draft == persisted) "Brouillon conservé sur cet appareil"
+            else "Modifications en attente d’enregistrement", style = MaterialTheme.typography.bodySmall)
+        if (saveFailed) WideButton("Réessayer l’enregistrement", !busy) { persist() }
+        val templates = state.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE)
+        templates.forEach { t ->
+            FeatureTile(t.name, "${t.steps.size} exercices · ouvrir et personnaliser") {
+                if (!busy) {
+                    val revision = state.entries.first { it.kind == WorkoutStudio.TEMPLATE && it.entity == t.id }.id
+                    val next = WorkoutDraft(templateId = t.id, templateRevision = revision, name = t.name,
+                        calibration = t.calibration, steps = t.steps)
+                    persist(after = { load(next) })
+                }
+            }
+        }
+        if (templateId != null || steps.isNotEmpty()) {
+            Secondary("Créer une copie indépendante") {
+                if (!busy) load(draft.copy(templateId = null, templateRevision = null, name = name.take(110) + " · copie"))
+            }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         SignatureSurface(SignatureTone.CALM) {
             Overline("Votre atelier de séance")
             Text("Choisir. Doser. Assembler.",style=MaterialTheme.typography.headlineMedium)
@@ -547,7 +598,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             Text("L’aperçu vous permettra de vérifier la séance complète avant de la commencer.",style=MaterialTheme.typography.bodySmall)
         }
         SectionHeader("Intention de la séance")
-        Field("Nom de la séance", name, { name = it })
+        Field("Nom de la séance", name, { name = it.take(120) })
         FilterChip(
             calibration,
             { calibration = !calibration },
@@ -562,7 +613,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         SectionHeader("Ajouter un mouvement")
         Field("Chercher un exercice", search, { search = it })
         val matches = vm.pack.exercises.filter {
-            it.type !in setOf("run", "walk", "recovery") &&
+            it.type !in setOf("run", "walk", "recovery", "swim", "bike") &&
                 ContentSearch.matches(search, listOf(it.fr, it.en) + it.aliases)
         }
         val selectedVisible = matches.any { it.id == selected }
@@ -591,6 +642,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             }
         }
         SectionHeader("Dose et exécution")
+        Choose("Bloc", block, Block.entries.associate { it.name to blockLabel(it) }) { block = it }
         Field("Nombre de séries", sets, { sets = it }, keyboardType = KeyboardType.Number)
         Field("Répétitions" + (if (e.unilateral) " par côté" else ""), reps, { reps = it },
             keyboardType = KeyboardType.Number)
@@ -627,8 +679,9 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         val equipment = items.find { it.id == loadId }
         if (equipment != null) EquipmentLoadField("Charge disponible", kg, equipment) { kg = it }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Secondary("Ajouter cet exercice") {
+        Secondary(if (editing == null) "Ajouter cet exercice" else "Enregistrer cet exercice") {
             try {
+                require(steps.size < 100 || editing != null) { "Limite de 100 exercices par modèle." }
                 require(selectedVisible) { "Choisissez un exercice dans les résultats de votre recherche." }
                 require(TempoInput.valid(tempo)) {
                     "Complétez les durées du tempo ou utilisez une consigne de rythme."
@@ -640,7 +693,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                 require((r != null) xor (t != null))
                 require(r?.let { it > 0 } != false && t?.let { it > 0 } != false)
                 val pause = rest.toInt()
-                require(pause >= 0)
+                require(pause in 0..86400)
                 val margin = rir.takeIf { it.isNotBlank() }?.toInt()
                 require(margin?.let { it in 0..10 } != false)
                 val load =
@@ -651,12 +704,10 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                             require(inv.allows(it))
                         }
                     }
-                steps =
-                    steps +
-                        Step(
-                            UUID.randomUUID().toString(),
+                val updated = Step(
+                            editing ?: UUID.randomUUID().toString(),
                             e.id,
-                            Block.MAIN,
+                            Block.valueOf(block),
                             n,
                             r,
                             t,
@@ -669,7 +720,10 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                             purpose = "Séance composée manuellement ; consigner le réalisé.",
                             hard = e.type == "strength" && margin != null && margin <= 3,
                         )
+                steps = if (editing == null) steps + updated else steps.map { if (it.id == editing) updated else it }
+                editing = null
                 error = null
+                saveFailed = false
             } catch (_: Exception) {
                 error =
                     "Renseignez une seule dose, un repos valide et du matériel confirmé. Pour un exercice chargé, choisissez une charge disponible."
@@ -682,8 +736,16 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             Surface(Modifier.fillMaxWidth().testTag("builder-step-${s.id}"),shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 Overline("Mouvement ${i+1}")
-                Text(vm.pack.exercises.first{it.id==s.exercise}.fr,style=MaterialTheme.typography.titleLarge)
-                Text(s.label())
+                Text(vm.pack.exercises.firstOrNull{it.id==s.exercise}?.fr ?: "Exercice indisponible",style=MaterialTheme.typography.titleLarge)
+                Text("${blockLabel(s.block)} · ${s.label()}")
+                TextButton({
+                    editing = s.id; selected = s.exercise; search = ""
+                    sets = s.sets.toString(); reps = s.reps?.toString().orEmpty()
+                    seconds = s.seconds?.toString().orEmpty(); rest = s.rest.toString()
+                    rir = s.rir?.toString().orEmpty(); tempo = s.tempo.orEmpty()
+                    loadId = if (s.load.kind == LoadKind.BODYWEIGHT) "body" else s.load.equipment.orEmpty()
+                    kg = s.load.kg?.toString().orEmpty(); block = s.block.name
+                }) { Text("Modifier la dose") }
                 if (i > 0)
                     TextButton({
                         val m = steps.toMutableList()
@@ -694,24 +756,26 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                     }) {
                         Text("Monter dans l’ordre")
                     }
-                TextButton({ steps = steps.filterNot { it.id == s.id } }) { Text("Retirer") }
+                TextButton({
+                    steps = steps.filterNot { it.id == s.id }
+                    if (editing == s.id) editing = null
+                }) { Text("Retirer") }
                 }
             }
         }
-        WideButton("Vérifier la séance complète", steps.isNotEmpty()) {
-            val base = vm.pack.templates.first { it.id == "foundation" }
-            val p =
-                Plan(
-                    "custom-${UUID.randomUUID()}",
-                    name.ifBlank { "Ma séance" },
-                    "strength",
-                    base.steps.filter { it.block == Block.WARMUP } +
-                        steps +
-                        base.steps.filter { it.block == Block.COOLDOWN },
-                    calibration = calibration,
-                )
-            val errors = Validator(vm.pack).errors(p, state.input(vm.pack).equipment)
-            if (errors.isEmpty()) preview(p) else error = errors.joinToString(" ; ")
+        WideButton(if (templateId == null) "Enregistrer mon modèle" else "Mettre à jour mon modèle",
+            steps.isNotEmpty() && !busy && editing == null) {
+            vm.saveWorkoutTemplate(draft, { error = it }) { saved ->
+                // Typing can continue during disk I/O. Only adopt the identity; never discard newer input.
+                if (currentDraft() == draft) load(saved)
+                else { templateId = saved.templateId; templateRevision = saved.templateRevision }
+                persisted = saved
+            }
         }
+        WideButton("Vérifier la séance complète", steps.isNotEmpty() && !busy && editing == null) {
+            vm.prepareWorkout(draft, { error = it }) { plan -> persisted = draft; preview(plan) }
+        }
+        Text("Le modèle reste un choix personnel. L’aperçu vérifie les références, la récupération et le matériel actuels. Seul ce que vous validez pendant la séance devient un résultat.",
+            style = MaterialTheme.typography.bodySmall)
     }
 }
