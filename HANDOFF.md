@@ -1,3 +1,7 @@
+## Checkpoint67 — PHANTOM-02 en réception ciblée
+
+Base `2e9f824f40a000e06498dca86501eaa338a64b19` qualifiée hôte : run39406331180, 3577 tests/568 classes, zéro échec/erreur/ignoré. Nouveau lot : titres acceptés conservés jusqu’au bilan/journal, quatre consignes matériel Claude, préparation/consultation de la couverture hors ligne et retour au tracé conservé après modification. Aucun second moteur. Reçu et limites : `docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md`. Nouveaux Kotlin non exécutés localement ; workflow ciblé phantom-02 sur le SHA publié, puis qualification native fonctionnelle. Aucun ART/Galaxy acquis par ce lot, aucune APK utilisateur, aucun gel fonctionnel implicite.
+
 ## Checkpoint66 — PHANTOM hôte verte, consolidation complète demandée
 
 SHA reçu2e00aa8d607a91b28976eaac68690131c7f17a0d, run39403914485 vert. Préalable navigation réussi ; sélection Experience25/25 et app-ui54/54, zéro ignoré. Compilation principale, tests hôtes et sources instrumentées réussie. PHANTOM-01 qualifiée au niveau hôte ciblé, pas ART/Galaxy. Le présent commit ne change aucun Kotlin : preuves et passage du gate existant à complete pour consolider l'arbre. Lire `docs/evidence/codex/beta-convergence-20261019/66-PHANTOM-VERTE-CONSOLIDATION.md` et reçu66-RESULTAT-PHANTOM.json. Prochain raccord étudié : CV-OUTDOOR-15, après réception de la base. Aucune APK utilisateur ni fusion.

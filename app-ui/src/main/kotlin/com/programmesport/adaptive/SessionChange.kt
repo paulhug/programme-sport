@@ -112,17 +112,21 @@ internal object SessionChange {
             focus,
             runKind,
             multisportKind,
-        )
+        ).let { view ->
+            val proposal = view.consultation.proposal
+            val offered = proposal.plan ?: return@let view
+            view.copy(consultation = view.consultation.copy(proposal = proposal.copy(
+                plan = offered.copy(plan = OnDemandWords.namedPlan(offered.plan, view.editorialRequest())))))
+        }
     }
 
     fun accept(view: SessionChangeView, now: Long): SessionChangeView {
         if (!view.canAccept) return view
         val accepted = SessionOnDemandBridge.accept(view.consultation, now)
         val started = accepted.started ?: return view.copy(consultation = accepted)
-        val title = OnDemandWords.sessionTitleFr(view.editorialRequest())
-        // Le nom accepté suit la séance au journal ; doses, identités et empreinte de prescription sont intactes.
-        val named = started.copy(plan = started.plan.copy(name = title),
-            initialPlan = started.initialPlan?.copy(name = title))
+        // Les titres acceptés suivent le même plan au journal, sans entrer dans la signature de dose.
+        val named = started.copy(plan = OnDemandWords.namedPlan(started.plan, view.editorialRequest()),
+            initialPlan = started.initialPlan?.let { OnDemandWords.namedPlan(it, view.editorialRequest()) })
         return view.copy(consultation = accepted.copy(started = named))
     }
 

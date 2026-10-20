@@ -10,22 +10,24 @@
       "fonctionnalite": "Le titre d'une étape dit « facile » au moment de l'effort le plus dur",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
+      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "parcours_ecran_journal": "Raccord des titres acceptés à la séance active et au bilan ; métadonnée additive, anciennes données neutres. Assistant et Aujourd’hui utilisent le même SessionSwitch.",
+      "compilation": "Nouveau lot non compilé localement ; CI stricte ciblée prévue au SHA publié.",
+      "tests_jvm": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
+      "tests_robolectric": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Titres/étapes dans le vrai aperçu et nom accepté au journal reçus à 60fba80a ; rôle pendant séance/bilan/Assistant et nom HYROX explicite restent à finir avec données typées.",
+      "blocage_ou_prochaine_action": "Recevoir les ciblés PHANTOM-02 sur SHA exact. ART/Samsung/Galaxy non déduits ; source fine des allures et nom de l’objectif HYROX restent à compléter.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPresentationContinuityTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt"
       ],
       "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
       "preuves_hotes_nommees_checkpoint59": {
@@ -41,7 +43,8 @@
           }
         ],
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
-      }
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md"
     },
     {
       "id": "CV-SEANCE-2",
@@ -49,21 +52,22 @@
       "fonctionnalite": "Les avis du moteur s'affichent deux fois, avec des mots internes",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
+      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "parcours_ecran_journal": "Raccord typed existant vérifié : SessionSwitchBinding.preview → OnDemandWords.lines → KnowBlock. Aucun second moteur ni nouvelle reconnaissance de phrase. Les anciennes scènes SessionChangeSheet restent historiques ; provenance fine des allures persistées à compléter.",
+      "compilation": "Nouveau lot non compilé localement ; CI stricte ciblée prévue au SHA publié.",
+      "tests_jvm": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
+      "tests_robolectric": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "OnDemandWords reçu, neuf méthodes autonomes passent ; faits typés et liste À savoir unique à raccorder sans reconnaître de nouvelles phrases.",
+      "blocage_ou_prochaine_action": "Recevoir les ciblés PHANTOM-02 sur SHA exact. ART/Samsung/Galaxy non déduits ; source fine des allures et nom de l’objectif HYROX restent à compléter.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
       ],
       "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
       "preuves_hotes_nommees_checkpoint59": {
@@ -79,7 +83,8 @@
           }
         ],
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
-      }
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md"
     },
     {
       "id": "CV-SEANCE-3",
@@ -87,15 +92,15 @@
       "fonctionnalite": "Un refus connu mène à une action (ENGINES §1 et §2.5 : décidé, non appliqué)",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
+      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "parcours_ecran_journal": "Refus typés et actions existants conservés via SessionSwitchHost et callbacks Today/Training/Assistant ; contre-épreuves de revalidation conservées.",
+      "compilation": "Nouveau lot non compilé localement ; CI stricte ciblée prévue au SHA publié.",
+      "tests_jvm": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
+      "tests_robolectric": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Raccord réel trois entrées, pont #119 corrigé #122, confirmations ponctuelles séparées du matériel, refus/actions typés, proposition/aperçu et départ revalidé. Qualification du nouveau SHA ouverte ; formulaires externes génériques à spécialiser. Preuves 25/26.",
+      "blocage_ou_prochaine_action": "Recevoir les ciblés PHANTOM-02 sur SHA exact. ART/Samsung/Galaxy non déduits ; source fine des allures et nom de l’objectif HYROX restent à compléter.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
@@ -109,7 +114,9 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt"
       ],
       "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
       "preuves_hotes_nommees_checkpoint59": {
@@ -137,7 +144,8 @@
           }
         ],
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
-      }
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md"
     },
     {
       "id": "CV-SEANCE-4",
@@ -145,15 +153,15 @@
       "fonctionnalite": "La piscine surveillée n'est jamais demandée ; le vélo dehors est refusé sans explication",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
+      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "parcours_ecran_journal": "Confirmations piscine/vélo ponctuelles et matériel restent distincts dans SessionSwitchBinding.proof et startRefusal ; aucune nouvelle préférence écrite.",
+      "compilation": "Nouveau lot non compilé localement ; CI stricte ciblée prévue au SHA publié.",
+      "tests_jvm": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
+      "tests_robolectric": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Raccord réel trois entrées, pont #119 corrigé #122, confirmations ponctuelles séparées du matériel, refus/actions typés, proposition/aperçu et départ revalidé. Qualification du nouveau SHA ouverte ; formulaires externes génériques à spécialiser. Preuves 25/26.",
+      "blocage_ou_prochaine_action": "Recevoir les ciblés PHANTOM-02 sur SHA exact. ART/Samsung/Galaxy non déduits ; source fine des allures et nom de l’objectif HYROX restent à compléter.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
         "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt",
@@ -193,7 +201,8 @@
           }
         ],
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
-      }
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md"
     },
     {
       "id": "CV-SEANCE-5",
@@ -1622,21 +1631,23 @@
       "fonctionnalite": "Zones hors ligne d'un long parcours : jargon, et « trace » pour le tracé",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
+      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "parcours_ecran_journal": "Préparer/consulter/retour au tracé conservé : tailles lisibles, couverture vérifiée, vue partielle explicite et nouvelle préparation après changement de tracé. Les limites réelles restent dessinées ; aucune section inventée.",
+      "compilation": "Nouveau lot non compilé localement ; CI stricte ciblée prévue au SHA publié.",
+      "tests_jvm": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
+      "tests_robolectric": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Couverture hors ligne par sections préservée ; libellés/surfaces à harmoniser avec préparation Grok.",
+      "blocage_ou_prochaine_action": "Recevoir les contre-épreuves PHANTOM-02 ; confort et rendu sur Galaxy restent à vérifier.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineRouteController.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOfflineCoverage2027Test.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOfflineCoverage2027Test.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineCoveragePresentationTest.kt"
       ],
       "preuves_hotes_nommees_checkpoint59": {
         "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
@@ -1651,7 +1662,8 @@
           }
         ],
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
-      }
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md"
     },
     {
       "id": "CV-JOURNAL-1",
@@ -2718,21 +2730,22 @@
       "fonctionnalite": "Les textes d'étape contredisent le matériel",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
+      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "sans objet (présentation/contenu)",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "parcours_ecran_journal": "Quatre consignes approuvées de Claude reçues textuellement : kettlebell, haltères, arraché unilatéral et fente avant-arrière. Aucun dessin ni admission modifié.",
+      "compilation": "Nouveau lot non compilé localement ; CI stricte ciblée prévue au SHA publié.",
+      "tests_jvm": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
+      "tests_robolectric": "Nouveaux cas écrits, non exécutés au checkpoint67 ; voir reçu CI ultérieur.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Textes d'étape et matériel à vérifier selon contenu admis ; aucune retouche graphique autorisée.",
+      "blocage_ou_prochaine_action": "Recevoir les contre-épreuves PHANTOM-02 ; confort et rendu sur Galaxy restent à vérifier.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentPedagogyReceptionTest.kt"
       ],
       "preuves_hotes_nommees_checkpoint59": {
         "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
@@ -2747,7 +2760,8 @@
           }
         ],
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
-      }
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md"
     },
     {
       "id": "CV-GUIDES-2",

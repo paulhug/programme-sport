@@ -469,14 +469,14 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
           "blob_source": "411dc6718ff96eff5a6a6782ff7bda37aaee9fd5",
-          "blob_recu": "a08d0f4e8260f9aee481868dca1812844871ed4c",
-          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07"
+          "blob_recu": "32dbb6b22825f4266370cd4e448752d4ca719c70",
+          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07 ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
           "blob_source": "f43e39414050927711851c36c7dd61a28ddd971c",
-          "blob_recu": "5e0a604a83e83b6795b5258b38f756cdf1f7337c",
-          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07"
+          "blob_recu": "e4ba127f6dbbafb0e16ee87fd041431e92882716",
+          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07 ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/journal/ActivityDurations.kt",
@@ -499,8 +499,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
           "blob_source": null,
-          "blob_recu": "48cfb26db8c71c7cc15465819f0b02a1c896895e",
-          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07 ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Raccord final SessionSwitch corrigé, preuve 27. ; Raccord final, garde de confirmation sur la requête canonique et nettoyage de fin de fichier."
+          "blob_recu": "019db418620114c09e6b8093578ce5268644e41e",
+          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07 ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Raccord final SessionSwitch corrigé, preuve 27. ; Raccord final, garde de confirmation sur la requête canonique et nettoyage de fin de fichier. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt",
@@ -1063,8 +1063,8 @@
         {
           "path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
           "blob_source": "c3c0b82cdda12278ba62d8d40dc95aae8b258a98",
-          "blob_recu": "c3c0b82cdda12278ba62d8d40dc95aae8b258a98",
-          "adaptation": null
+          "blob_recu": "f5d128e79fcea23a9d9cce75b28011e96651ff41",
+          "adaptation": " ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
         },
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/Journal.kt",
@@ -1153,8 +1153,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt",
           "blob_source": "c285bb70024c12232f4bf3d9d2e719ff9f0cfc8c",
-          "blob_recu": "0d1be6104c0a2cef4165cd80b3eef7fdd1f408ec",
-          "adaptation": " ; Synchronisation Main/Compose et terminaison de fixture hors ligne, défaut observé au gate entier d486b29e, preuve 38."
+          "blob_recu": "2c1f583a6a49782c88dee62eb048e8eb5046af5f",
+          "adaptation": " ; Synchronisation Main/Compose et terminaison de fixture hors ligne, défaut observé au gate entier d486b29e, preuve 38. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/UiJourneyTest.kt",
@@ -1487,14 +1487,14 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt",
           "blob_source": "4f425b2463d0caf4c461c1700c1b301262dd61ac",
-          "blob_recu": "8b3d4f4e2707870dea4c3abfbcbea6e698e93245",
-          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md"
+          "blob_recu": "b4fa9ab922c85711a512f0555c1dcff13a4cefb8",
+          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
           "blob_source": "8e176726b3af7127ab13fc75b705dde78e48d19b",
-          "blob_recu": "d660d14300d4faaafb26b599a730ea93786e2660",
-          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md ; Conventions de charges non déterminées conservées et provenance absente des allures explicitée, preuve 45."
+          "blob_recu": "64ca1ae210c5cccb399c77958b9c118831a7a3a7",
+          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md ; Conventions de charges non déterminées conservées et provenance absente des allures explicitée, preuve 45. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/DayActions.kt",
@@ -2468,8 +2468,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
           "blob_source": null,
-          "blob_recu": "d660d14300d4faaafb26b599a730ea93786e2660",
-          "adaptation": "Correction Codex du raccord existant après audit du composant Claude dabe4ec6 ; aucune copie du calcul de durée Claude et aucun nouveau moteur."
+          "blob_recu": "64ca1ae210c5cccb399c77958b9c118831a7a3a7",
+          "adaptation": "Correction Codex du raccord existant après audit du composant Claude dabe4ec6 ; aucune copie du calcul de durée Claude et aucun nouveau moteur. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
         },
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/PrescriptionTruthReceptionTest.kt",
@@ -2918,6 +2918,97 @@
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/LivePresenceTest.kt",
           "blob_recu": "79aba5ea8c9c33f342665c28af4020993343400d"
+        }
+      ]
+    },
+    {
+      "lot": "PHANTOM-02 continuité séance, pédagogie et couverture hors ligne",
+      "sha_source": "2e9f824f40a000e06498dca86501eaa338a64b19",
+      "source_pedagogie": "Claude 012b7d10, textes seulement ; HEAD relu dabe4ec655cea975d9e5e496c67b638244375ab7",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/CatalogueSketches.kt",
+          "blob_source": null,
+          "blob_recu": "3df99e8ecded7a19fce3239d4841360cdc2b2c18",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapPanel.kt",
+          "blob_source": null,
+          "blob_recu": "85a05e01666239d59e270c750fc3bf4be1d05917",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
+          "blob_source": null,
+          "blob_recu": "019db418620114c09e6b8093578ce5268644e41e",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "2c1f583a6a49782c88dee62eb048e8eb5046af5f",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
+          "blob_source": null,
+          "blob_recu": "f5d128e79fcea23a9d9cce75b28011e96651ff41",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
+          "blob_source": null,
+          "blob_recu": "32dbb6b22825f4266370cd4e448752d4ca719c70",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt",
+          "blob_source": null,
+          "blob_recu": "b4fa9ab922c85711a512f0555c1dcff13a4cefb8",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
+          "blob_source": null,
+          "blob_recu": "64ca1ae210c5cccb399c77958b9c118831a7a3a7",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt",
+          "blob_source": null,
+          "blob_recu": "ff657af4f840e0f9e5dbbfec79923239bff56882",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
+          "blob_source": null,
+          "blob_recu": "e4ba127f6dbbafb0e16ee87fd041431e92882716",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentPedagogyReceptionTest.kt",
+          "blob_source": null,
+          "blob_recu": "40a2ab43727e09f6a68d5b9ad3f99384149e1634",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineCoveragePresentationTest.kt",
+          "blob_source": null,
+          "blob_recu": "259f003c50a6503f20d0127c07658a028e261f58",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "3786720ec4c59767730d5872e31931e9e6955ddf",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPresentationContinuityTest.kt",
+          "blob_source": null,
+          "blob_recu": "2fe34339b761f2947deaf2aeb95174d0db614d05",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
         }
       ]
     }

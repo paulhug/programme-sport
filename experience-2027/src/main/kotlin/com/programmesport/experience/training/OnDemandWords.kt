@@ -2,6 +2,8 @@ package com.programmesport.experience.training
 
 import com.programmesport.Block
 import com.programmesport.Step
+import com.programmesport.Plan
+import com.programmesport.StepPresentation
 import com.programmesport.experience.journal.ActivityDurations
 import com.programmesport.experience.journal.SportNames
 import com.programmesport.number
@@ -334,6 +336,32 @@ object OnDemandWords {
         val cardio = step.exercise in CARDIO_IDS || exerciseType in CARDIO_TYPES
         return if (cardio && step.sets == 1 && seconds > 0 && step.reps == null && step.distanceM == null)
             "${ActivityDurations.durationFr(seconds.toLong())} d'affilée" else null
+    }
+
+    /** Capture les mots issus de la demande acceptée, sans recalculer ni modifier une prescription. */
+    fun namedPlan(plan: Plan, request: OnDemandRequest2027): Plan = plan.copy(
+        name = sessionTitleFr(request),
+        steps = plan.steps.map { step ->
+            // Les autres exercices gardent leur fiche de catalogue, y compris après adaptation.
+            if (step.exercise !in CARDIO_IDS) step else step.copy(presentation = StepPresentation(
+                step.exercise, step.block, stepTitleFr(request, step, plan.steps, when (step.exercise) {
+                    "walk" -> "Marche"; "bike_easy" -> INDOOR_BIKE_FR; "swim_freestyle" -> "Crawl en piscine"; else -> neutralTitle(step)
+                })))
+        },
+    )
+
+    /** Lecture durable commune aperçu / séance / bilan. Aucune intensité déduite d'un ancien nom. */
+    fun savedStepTitleFr(step: Step, catalogNameFr: String?): String =
+        step.presentation?.takeIf { it.exercise == step.exercise && it.block == step.block && it.titleFr.isNotBlank() }
+            ?.titleFr ?: when (step.exercise) {
+                "run" -> neutralTitle(step)
+                else -> catalogNameFr?.takeIf(String::isNotBlank) ?: UNNAMED_STEP_FR
+            }
+
+    private fun neutralTitle(step: Step): String = when (step.block) {
+        Block.WARMUP -> "Course · échauffement"
+        Block.COOLDOWN -> "Course · retour au calme"
+        else -> "Course"
     }
 
     // — CV-SEANCE-2 : « À savoir » —

@@ -86,7 +86,7 @@ object TrainingReports {
     fun of(s: Session, exercises: Map<String, Exercise>, duration: DurationView, zone: ZoneId): SessionReport {
         val initial = (s.initialPlan ?: s.plan).steps.map { it.id }.toSet()
         val corrected = s.corrections.mapNotNull { c -> c.target.takeIf { c.kind == ActionKind.EDIT_RESULT.name } }.toSet()
-        fun name(step: Step) = exercises[step.exercise]?.fr ?: step.exercise
+        fun name(step: Step) = OnDemandWords.savedStepTitleFr(step, exercises[step.exercise]?.fr)
         val closed = s.finished != null
         val lines = s.plan.steps.map { step ->
             val results = s.actual.filter { it.step == step.id }.sortedBy { it.ordinal }
@@ -193,7 +193,7 @@ object TrainingReports {
     }
 
     fun timeline(s: Session, exercises: Map<String, Exercise>, zone: ZoneId): List<TimelineEvent> {
-        fun stepName(id: String?) = id?.let { sid -> s.plan.steps.find { it.id == sid }?.let { exercises[it.exercise]?.fr ?: it.exercise } }
+        fun stepName(id: String?) = id?.let { sid -> s.plan.steps.find { it.id == sid }?.let { OnDemandWords.savedStepTitleFr(it, exercises[it.exercise]?.fr) } }
         val events = s.timelineActions.mapNotNull { a ->
             val name = stepName(a.step)
             val text = when (a.kind) {

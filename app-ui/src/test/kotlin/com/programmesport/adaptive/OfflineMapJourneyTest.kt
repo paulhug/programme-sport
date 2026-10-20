@@ -62,8 +62,8 @@ class OfflineMapJourneyTest {
             compose.onNodeWithTag("offline-estimate").performScrollTo().performClick()
             compose.awaitOrDump("Estimation ou erreur hors ligne",15000) {controller.state.value.estimate!=null || controller.state.value.error!=null}
             assertNull(controller.state.value.error)
-            compose.onNodeWithTag("offline-estimate-size").performScrollTo().assertTextContains("2 extraits",substring=true)
-            compose.onNodeWithTag("offline-estimate-size").assertTextContains("1 sections",substring=true)
+            compose.onNodeWithTag("offline-estimate-size").performScrollTo().assertTextContains("À télécharger : environ",substring=true)
+            compose.onNodeWithTag("offline-estimate-size").assertTextContains("1 zone(s) le long du parcours",substring=true)
             compose.onNodeWithTag("offline-download").performScrollTo().performClick()
             compose.awaitOrDump("Paquet prêt ou erreur hors ligne",15000) {!controller.state.value.busy && (controller.state.value.manifest!=null || controller.state.value.error!=null)}
             assertNull(controller.state.value.error)
@@ -91,6 +91,15 @@ class OfflineMapJourneyTest {
             compose.onNodeWithText("SYNTHETIC source").performScrollTo().assertIsDisplayed()
             assertEquals(24,calls);assertEquals(1,saves)
             assertNull(controller.state.value.error)
+            // Modifier le tracé invalide sa couverture, sans télécharger ni effacer la carte précédente.
+            val changed = route.copy(points = listOf(a, RouteMath.destination(a, 2500.0, 90.0)))
+            compose.runOnIdle { controller.select(changed) }
+            compose.awaitOrDump("Ancienne carte reconnue après modification",15000) { !controller.state.value.busy && controller.state.value.outdated }
+            compose.onNodeWithTag("offline-update").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("offline-open-original").performScrollTo().performClick()
+            compose.awaitOrDump("Retour volontaire au tracé réellement conservé",15000) { !controller.state.value.busy && controller.state.value.route == route && !controller.state.value.outdated }
+            assertEquals(route, controller.state.value.manifest!!.route)
+            assertEquals(24,calls);assertEquals(1,saves)
             compose.onNodeWithTag("route-map").performScrollTo()
             val out=File("/tmp/ps-run51-offline-map.png")
             out.outputStream().use {compose.onNodeWithTag("route-map").captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}

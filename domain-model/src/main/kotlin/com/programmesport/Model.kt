@@ -253,6 +253,8 @@ data class Step(
     val adjustment: PrescriptionAdjustment? = null,
     val suggestion: SuggestionTrace? = null,
     val prepares: String? = null,
+    /** Présentation acceptée, sans autorité sur les doses. Absente dans les anciennes sauvegardes. */
+    val presentation: StepPresentation? = null,
 ) {
     fun label() =
         "$sets × " +
@@ -268,6 +270,10 @@ data class Step(
             (tempo?.let { " · tempo $it" } ?: "") +
             (rir?.let { " · RIR cible $it" } ?: "")
 }
+
+/** Le témoin exercice/bloc empêche de réutiliser le titre après un remplacement d'exercice. */
+@Serializable
+data class StepPresentation(val exercise: String, val block: Block, val titleFr: String)
 
 @Serializable
 data class Plan(

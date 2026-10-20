@@ -78,7 +78,7 @@ object Prescriptions {
             step.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
             step.distanceM?.let { distanceFr(it) },
         ).joinToString(" · ").ifEmpty { issues += PrescriptionIssue.DOSE_MISSING; "quantité non prescrite" } + side
-        val dose = if (step.sets == 1) perSet.replaceFirstChar { it.uppercase() }
+        val dose = OnDemandWords.continuousDoseFr(step, exercise?.type) ?: if (step.sets == 1) perSet.replaceFirstChar { it.uppercase() }
             else "${step.sets} séries × $perSet"
         val load = loadFr(step.load)
         if (step.load.kind in LOADED && step.load.kg == null) issues += PrescriptionIssue.LOAD_MISSING

@@ -297,7 +297,7 @@ object LiveSessions {
             StepStatus.RETIRED -> if (results.isEmpty()) "Retirée pendant la séance" else "Remplacée · ${results.size} série${if (results.size > 1) "s" else ""} conservée${if (results.size > 1) "s" else ""}"
         }
         return RailStep(
-            step.id, step.exercise, e?.fr ?: step.exercise, step.block, blockFr(step.block), status,
+            step.id, step.exercise, OnDemandWords.savedStepTitleFr(step, e?.fr), step.block, blockFr(step.block), status,
             results.size, step.sets, Prescriptions.of(step, e), step.instruction, step.purpose, prepares,
             step.id !in initial, step.perSide, step.seconds != null, e?.type == "run",
             results.map { SetLine(it.id, it.ordinal, setText(it), it.id in corrected) }, statusFr,
