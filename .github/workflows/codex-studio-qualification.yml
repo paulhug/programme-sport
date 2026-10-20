@@ -58,7 +58,7 @@ jobs:
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.WorkoutStudioPersistenceTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest :engine-core:test --tests com.programmesport.SessionVoicePolicyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          ./gradlew :engine-core:test --tests com.programmesport.SessionVoicePolicyTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.WorkoutStudioPersistenceTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
       - name: Gate hôte consolidé — Studio, coach vocal et non-régressions
         timeout-minutes: 45
         run: |

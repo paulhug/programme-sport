@@ -20,6 +20,8 @@ Revue avant consolidation : la transition désigne le prochain exercice admissib
 
 Local : Java 17 officiel installé et checksum vérifiée, mais dépendances Gradle épinglées absentes du cache et réseau de résolution indisponible. Aucun verdict Kotlin local. Contrôles chaîne CI, auto-déclenchements, genres du journal et six tests de leur contrôleur réussis.
 
+Sur `05d3c0d8`, run39450810682 : compilation réussie, trois tests de persistance/sécurité réussis ; le parcours atteint la séance et valide un effort, mais la commande de fin reste non affichée après défilement dans la feuille d’outils partiellement ouverte. Correctif : ouverture complète de cette feuille, puis vérification du parcours avec recréation d’Activity et série personnelle à six répétitions jusqu’au bilan. Aucune qualification complète déduite du parcours interrompu. Les tests vocaux sont désormais exécutés indépendamment du résultat du parcours Android dans le ciblé.
+
 ## Suite autonome
 
 Recevoir le prochain run #146, corriger toute défaillance démontrée, terminer le parcours créer → enregistrer → fermer/retrouver → modifier → lancer → valider → bilan. Puis gate consolidé sur SHA figé et qualification native ciblée. Poursuivre les blocs N4 multisports, N8/N7 avec les moteurs existants ; N1 batteries et N2 course/fantôme restent autorisées. Ne pas annoncer six nouveautés achevées à partir de cette fondation.

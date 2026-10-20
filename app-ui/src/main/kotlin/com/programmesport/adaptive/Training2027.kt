@@ -189,7 +189,8 @@ internal fun TrainingLive2027(
         }
         BottomAction(scene, draft, confirmFinish, busy, { confirmFinish = it }, send, newId, now)
     }
-    if (toolsOpen) ModalBottomSheet(onDismissRequest = { toolsOpen = false }) {
+    if (toolsOpen) ModalBottomSheet(onDismissRequest = { toolsOpen = false },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp)
             .testTag("training-tools-sheet"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SessionTools(scene, tools, busy, { c -> toolsOpen = false; send(c) }, close = { toolsOpen = false }) { toolsOpen = false; confirmFinish = true }
