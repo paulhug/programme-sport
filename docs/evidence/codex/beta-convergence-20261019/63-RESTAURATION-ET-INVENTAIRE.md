@@ -1,6 +1,6 @@
 # Checkpoint63 — restauration de trace et inventaire étendu
 
-Mandat : poursuivre après PHANTOM-01 sur la seule branche `codex/beta-convergence-20261019`, PR112. Base distante revérifiée : `dd72176364d17ecb5ac2438422274d48cdbc50b7`. Le commit contenant ce fichier porte le lot de code ; son SHA exact est reporté dans la PR et le reçu de publication suivant. Claude reste à `dabe4ec655cea975d9e5e496c67b638244375ab7`.
+Mandat : poursuivre après PHANTOM-01 sur la seule branche `codex/beta-convergence-20261019`, PR112. Base distante revérifiée : `dd72176364d17ecb5ac2438422274d48cdbc50b7`. Code publié : `e57a2c3f25854bf7b439033d08099f6bce40200e`. Le reçu ci-dessous est documentaire ; il ne change pas ce code. Claude reste à `dabe4ec655cea975d9e5e496c67b638244375ab7`.
 
 ## Code effectivement développé
 
@@ -65,3 +65,7 @@ Prêt à examiner : le delta fonctionnel et ses contre-épreuves. Non prêt à i
 Relais Oki1 : figer le SHA de code publié, compiler strictement, exécuter les 16 classes ciblées du workflow (4 Experience + 12 app-ui). Puis sur ART recevoir restauration/annulation/identité et les deux scénarios Activity de PHANTOM-01 ; enfin seulement consolider le gate complet. Aucun résultat du SHA57316d62 (reçu Oki144) n'est transféré à celui-ci. Si le runner reste inaccessible, fournir l'annotation exacte et un environnement de qualification autorisé ; ne pas refaire les anciens contrôles à l'aveugle.
 
 Suite : lecture des écarts hors ligne/guides et arbitrages candidats pendant l'attente ; **pas de troisième lot produit non compilé empilé**. Samsung officiel, poids IA et matériel Galaxy restent des dépendances séparées. Aucun APK utilisateur, signature, Release ou fusion.
+
+## Réception après publication
+
+Run39399511354 sur `e57a2c3f25854bf7b439033d08099f6bce40200e`, job118550414871 : échec entre09:16:47 et09:16:49UTC, runner_id0, steps[]. **Zéro compilation et zéro test exécuté.** Reçu `63-RESULTAT-CI.json`. Assemblage statique revérifié après publication ; aucun résultat Android nouveau. Aucune relance. Cause administrative ou technique non établie. PR112 conservée en brouillon, passation de qualification sur le SHA de code ci-dessus.
