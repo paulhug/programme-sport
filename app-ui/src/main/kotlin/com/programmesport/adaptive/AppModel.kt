@@ -32,6 +32,11 @@ open class SportApplication : Application() {
         roadbooks=OutdoorRoadbookStore(EncryptedOutingPersistence(java.io.File(noBackupFilesDir,"outdoor-roadbooks"))))
     val outdoorGuidance by lazy { createOutdoorGuidanceRuntime().also { it.purgeExpired(); it.output=AndroidGuidanceOutput(this) } }
     val outdoorRecording by lazy { createOutdoorRecordingRuntime().also { it.guidance=outdoorGuidance } }
+    /** Expéditions, relief et carnet. Même clé de journal Outdoor, dossier distinct des traces GPS. */
+    val outdoorUniverse by lazy {
+        com.programmesport.experience.outdoor.OutdoorUniverseStore(
+            EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "outdoor-universe")))
+    }
     val sessionPack by lazy { ContentPack.load() }
     private val healthGate = kotlinx.coroutines.sync.Mutex()
 

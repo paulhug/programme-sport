@@ -167,6 +167,7 @@ internal fun RoutePlannerScreen(
         else {plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++}
     }
     var savedOffset by rememberSaveable {mutableIntStateOf(0)}
+    var universeOpen by rememberSaveable { mutableStateOf(false) }
     val savedRoutes by remember(vm.repo,savedOffset) {vm.repo.routeSummaries(savedOffset)}.collectAsStateWithLifecycle(initialValue=emptyList())
     var inspectedRoutePoint by remember { mutableStateOf<GeoPoint?>(null) }
     LaunchedEffect(state.selected?.id) { inspectedRoutePoint=null }
@@ -520,6 +521,7 @@ internal fun RoutePlannerScreen(
         @Composable fun PlannerBody() {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
                 recordingOpenError?.let { Text(it, Modifier.testTag("recording-open-error"), color = MaterialTheme.colorScheme.error) }
+                OutlinedButton({ universeOpen = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("outdoor-universe-open")) { Text("Expéditions et carnet") }
                 OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
                     onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity=onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
@@ -1212,6 +1214,44 @@ internal fun RoutePlannerScreen(
                 onClose={searchOpen=false},
                 statusFr=if(state.loading) "Recherche…" else state.error,
             )
+            if (universeOpen) {
+                val loadedTraces by androidx.compose.runtime.produceState(emptyList<TraceChoice>(), universeOpen) {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { traceChoices(recordingRuntime.store) }.getOrDefault(emptyList())
+                    }
+                }
+                OutdoorUniverseHost(
+                    routes = snapshot.routes,
+                    activities = snapshot.activities,
+                    traces = loadedTraces,
+                    offline = { id ->
+                        val summary = offline.summaries.any { it.routeId == id }
+                        val manifest = offline.manifest?.takeIf { it.route.id == id }
+                        when {
+                            manifest != null && offline.coverage2027() == com.programmesport.experience.outdoor.OfflineCoverage.CURRENT -> com.programmesport.experience.outdoor.OfflineHint.CURRENT
+                            manifest != null && offline.coverage2027() == com.programmesport.experience.outdoor.OfflineCoverage.OUTDATED -> com.programmesport.experience.outdoor.OfflineHint.OUTDATED
+                            manifest != null && offline.coverage2027() == com.programmesport.experience.outdoor.OfflineCoverage.FAILED -> com.programmesport.experience.outdoor.OfflineHint.FAILED
+                            summary -> com.programmesport.experience.outdoor.OfflineHint.PRESENT
+                            else -> com.programmesport.experience.outdoor.OfflineHint.ABSENT
+                        }
+                    },
+                    contours = contoursFrom(offline.viewport?.features.orEmpty()),
+                    store = (androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorUniverse,
+                    onClose = { universeOpen = false },
+                    onPrepareOffline = { route ->
+                        universeOpen = false
+                        offlineController.select(route)
+                        plannerOpen = true
+                        outdoorSheet = OutdoorSheet.FULL
+                        uiScope.launch { pageScroll.animateScrollTo(offlineY) }
+                    },
+                    onShowOnMap = { id ->
+                        universeOpen = false
+                        showSavedRoute(id)
+                    },
+                    loadTraceLines = { id -> traceLines(recordingRuntime.store, id) },
+                )
+            }
         }
     }
 }

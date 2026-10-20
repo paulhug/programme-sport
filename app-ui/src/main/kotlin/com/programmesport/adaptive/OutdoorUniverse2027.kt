@@ -1,0 +1,583 @@
+package com.programmesport.adaptive
+
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.programmesport.Activity
+import com.programmesport.GeoPoint
+import com.programmesport.OfflineMapFeature
+import com.programmesport.OfflineMapLayer
+import com.programmesport.RunningRoute
+import com.programmesport.experience.outdoor.AdventureBook2027
+import com.programmesport.experience.outdoor.AdventureResult
+import com.programmesport.experience.outdoor.DayStatus
+import com.programmesport.experience.outdoor.Expedition2027
+import com.programmesport.experience.outdoor.ExpeditionKind
+import com.programmesport.experience.outdoor.ExpeditionResult
+import com.programmesport.experience.outdoor.NoteAnchor
+import com.programmesport.experience.outdoor.NoteAnchorKind
+import com.programmesport.experience.outdoor.OfflineHint
+import com.programmesport.experience.outdoor.OutdoorUniverseStore
+import com.programmesport.experience.outdoor.RouteOffer
+import com.programmesport.experience.outdoor.SourcedContour
+import com.programmesport.experience.outdoor.StopKind
+import com.programmesport.experience.outdoor.Terrain2027
+import com.programmesport.experience.outdoor.TerrainCamera
+import com.programmesport.experience.outdoor.TerrainInput
+import com.programmesport.outing.SampleUse
+import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+internal data class TraceChoice(val id: String, val title: String)
+
+internal fun contoursFrom(features: List<OfflineMapFeature>): List<SourcedContour> =
+    features.filter { it.layer == OfflineMapLayer.CONTOURS && it.altitudeM != null && it.paths.any { path -> path.size > 1 } }
+        .map { feature ->
+            SourcedContour(feature.id, feature.altitudeM!!, feature.paths.flatten(), "Courbe du paquet hors ligne déjà ouvert")
+        }
+
+/** Lecture seule des traces. N'ouvre pas le GPS et ne charge pas une sortie dans l'enregistreur. */
+internal fun traceChoices(store: com.programmesport.outing.OutingStore): List<TraceChoice> =
+    store.ids().mapNotNull { id -> runCatching { store.metadata(id) }.getOrNull() }.map { TraceChoice(it.id, it.title) }
+
+internal fun traceLines(store: com.programmesport.outing.OutingStore, id: String): List<List<GeoPoint>> {
+    val points = runCatching { store.readJournal(id) }.getOrDefault(emptyList())
+        .filter { it.use == SampleUse.ACCEPTED || it.use == SampleUse.STILL }
+        .map { GeoPoint(it.lat, it.lon) }
+    return if (points.size > 1) listOf(points) else emptyList()
+}
+
+private enum class UniversePage { HOME, EXPEDITION, DAY, ROADBOOK, TERRAIN, JOURNAL, ADVENTURE }
+
+@Composable
+internal fun OutdoorUniverseHost(
+    routes: List<RunningRoute>,
+    activities: List<Activity>,
+    traces: List<TraceChoice>,
+    offline: (String) -> OfflineHint,
+    contours: List<SourcedContour>,
+    store: OutdoorUniverseStore,
+    onClose: () -> Unit,
+    onPrepareOffline: (RunningRoute) -> Unit,
+    onShowOnMap: (String) -> Unit,
+    loadTraceLines: (String) -> List<List<GeoPoint>> = { emptyList() },
+) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var revision by remember { mutableIntStateOf(0) }
+    val index = remember(revision) { store.index() }
+    var page by remember { mutableStateOf(UniversePage.HOME) }
+    var expeditionId by remember { mutableStateOf<String?>(null) }
+    var dayId by remember { mutableStateOf<String?>(null) }
+    var adventureKey by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var statement by remember { mutableStateOf<String?>(null) }
+    var relief by remember { mutableStateOf(false) }
+    var camera by remember { mutableStateOf(TerrainCamera()) }
+    var selectedPart by remember { mutableStateOf<String?>(null) }
+    var selectedDistance by remember { mutableStateOf<Double?>(null) }
+    var pendingPhotoAdventure by remember { mutableStateOf<String?>(null) }
+    val expedition = index.expeditions.firstOrNull { it.id == expeditionId }
+    val day = expedition?.days?.firstOrNull { it.id == dayId }
+    val routesById = remember(routes) { routes.associateBy { it.id } }
+    fun refresh() { revision++ }
+    fun now() = System.currentTimeMillis()
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+        val adventureId = pendingPhotoAdventure
+        pendingPhotoAdventure = null
+        if (uri == null || adventureId == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val copy = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                }.getOrNull()?.let { OutdoorPhotoIntake.privateCopy(it) }
+            }
+            val current = store.index().adventures.firstOrNull { it.id == adventureId }
+            if (copy == null || current == null) {
+                error = "Cette image n'a pas pu être recopiée. Rien n'a été ajouté."
+            } else {
+                val added = AdventureBook2027.addPhoto(current, "", now())
+                if (added is AdventureResult.Ok) {
+                    store.savePhoto(added.adventure.photos.last().id, copy)
+                    store.saveAdventure(added.adventure)
+                    refresh()
+                } else error = (added as AdventureResult.Rejected).messageFr
+            }
+        }
+    }
+    BackHandler {
+        when (page) {
+            UniversePage.HOME -> onClose()
+            UniversePage.DAY -> page = UniversePage.EXPEDITION
+            UniversePage.ADVENTURE -> page = UniversePage.JOURNAL
+            else -> page = UniversePage.HOME
+        }
+    }
+    val scroll = rememberScrollState()
+    LaunchedEffect(page) { scroll.scrollTo(0) }
+    Surface(Modifier.fillMaxSize().testTag("ou-host")) {
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("ou-error")) }
+            when (page) {
+                UniversePage.HOME -> HomePage(index, onClose, { name, kind, count ->
+                    when (val result = Expedition2027.create(name, kind, count, now())) {
+                        is ExpeditionResult.Ok -> { store.saveExpedition(result.expedition); expeditionId = result.expedition.id; page = UniversePage.EXPEDITION; refresh() }
+                        is ExpeditionResult.Rejected -> error = result.messageFr
+                    }
+                }, { id -> expeditionId = id; page = UniversePage.EXPEDITION }, { page = UniversePage.JOURNAL })
+                UniversePage.EXPEDITION -> expedition?.let { exp ->
+                    ExpeditionPage(exp, routesById, statement, { page = UniversePage.HOME }, { id -> dayId = id; page = UniversePage.DAY }, { id, delta ->
+                        when (val moved = Expedition2027.moveDay(exp, id, delta, now())) {
+                            is ExpeditionResult.Ok -> { store.saveExpedition(moved.expedition); refresh() }
+                            is ExpeditionResult.Rejected -> error = moved.messageFr
+                        }
+                    }, {
+                        val proposal = Expedition2027.propose(exp, routes.map { RouteOffer(it.id, it.name, it.distanceM.takeIf { d -> d.isFinite() && d > 0 }, it.ascentM) }, now())
+                        val ok = proposal.result as ExpeditionResult.Ok
+                        store.saveExpedition(ok.expedition); statement = proposal.statementFr; refresh()
+                    }, { page = UniversePage.ROADBOOK }, {
+                        selectedPart = exp.days.firstOrNull()?.id
+                        relief = false
+                        page = UniversePage.TERRAIN
+                    }, {
+                        val undone = store.undoExpedition(exp.id)
+                        if (undone == null) error = "Aucune modification précédente à annuler." else refresh()
+                    })
+                } ?: Text("Expédition introuvable.")
+                UniversePage.DAY -> if (expedition != null && day != null) DayPage(expedition, day, routes, traces, activities, offline, onPrepareOffline, onShowOnMap, { page = UniversePage.EXPEDITION }, { updated ->
+                    store.saveExpedition(updated); refresh()
+                }, { message -> error = message }, {
+                    selectedPart = day.id
+                    relief = false
+                    page = UniversePage.TERRAIN
+                }) else Text("Journée introuvable.")
+                UniversePage.ROADBOOK -> expedition?.let { exp ->
+                    val book = Expedition2027.roadbook(exp, routesById, offline)
+                    Text(book.titleFr, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ou-roadbook").semantics { heading() })
+                    Text(book.introFr)
+                    book.days.forEach { dayBook ->
+                        Text(dayBook.titleFr, style = MaterialTheme.typography.titleMedium)
+                        dayBook.lines.forEach { Text(it) }
+                    }
+                    OutlinedButton({ page = UniversePage.EXPEDITION }, Modifier.heightIn(min = 48.dp)) { Text("Retour à l'expédition") }
+                }
+                UniversePage.TERRAIN -> {
+                    val inputs = (expedition?.days ?: emptyList()).map { item ->
+                        TerrainInput(item.id, item.title, item.routeId?.let { routesById[it] })
+                    }.ifEmpty { listOf(TerrainInput("libre", "Parcours", routes.firstOrNull())) }
+                    val model = remember(inputs, contours, revision) { Terrain2027.build(inputs, contours) }
+                    val plan = remember(inputs) { Terrain2027.plan(inputs) }
+                    Text("Relief reçu", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+                    Text(model.explanationFr, modifier = Modifier.testTag("ou-terrain-explanation"))
+                    Text(if (relief && model.vertices.isNotEmpty()) "Vue en relief" else "Vue en plan", modifier = Modifier.testTag("ou-view-mode"))
+                    ControlRow {
+                        OutlinedButton({ relief = false }, Modifier.heightIn(min = 48.dp).testTag("ou-show-2d")) { Text("Carte 2D") }
+                        Button({ relief = true }, Modifier.heightIn(min = 48.dp).testTag("ou-show-3d"), enabled = model.vertices.isNotEmpty()) { Text("Voir en relief") }
+                    }
+                    if (relief && model.vertices.isNotEmpty()) ReliefCanvas(model, camera, selectedPart, selectedDistance, { camera = it })
+                    else PlanCanvas(plan, selectedPart, selectedDistance)
+                    Text(camera.yawDeg.roundToInt().toString(), modifier = Modifier.testTag("ou-yaw"))
+                    val distanceLabel = selectedDistance?.let { "${it.roundToInt()} m" } ?: "aucun"
+                    Text("Repère $distanceLabel", modifier = Modifier.testTag("ou-marker"))
+                    ControlRow {
+                        OutlinedButton({ camera = camera.rotate(-15.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-yaw-left")) { Text("Tourner à gauche") }
+                        OutlinedButton({ camera = camera.rotate(15.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-yaw-right")) { Text("Tourner à droite") }
+                    }
+                    ControlRow {
+                        OutlinedButton({ camera = camera.tilt(-8.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-tilt-down")) { Text("Relever") }
+                        OutlinedButton({ camera = camera.tilt(8.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-tilt-up")) { Text("Incliner") }
+                        OutlinedButton({ camera = camera.zoomBy(1.25) }, Modifier.heightIn(min = 48.dp).testTag("ou-zoom-in")) { Text("Zoomer") }
+                        OutlinedButton({ camera = camera.zoomBy(0.8) }, Modifier.heightIn(min = 48.dp).testTag("ou-zoom-out")) { Text("Éloigner") }
+                    }
+                    OutlinedButton({ camera = camera.reset() }, Modifier.heightIn(min = 48.dp)) { Text("Recentrer") }
+                    model.features.forEach { feature ->
+                        OutlinedButton({
+                            selectedPart = feature.partId
+                            selectedDistance = (feature.fromM + feature.toM) / 2
+                        }, Modifier.heightIn(min = 48.dp).testTag("ou-feature-${feature.id}")) { Text(feature.labelFr) }
+                    }
+                    model.difficulties.forEach { Text(it.textFr) }
+                    expedition?.days?.forEach { item ->
+                        OutlinedButton({ selectedPart = item.id }, Modifier.heightIn(min = 48.dp).testTag("ou-part-${item.id}")) { Text(item.title) }
+                    }
+                    OutlinedButton({ page = if (dayId != null) UniversePage.DAY else UniversePage.EXPEDITION }, Modifier.heightIn(min = 48.dp)) { Text("Retour") }
+                }
+                UniversePage.JOURNAL -> JournalPage(index, activities, traces.map { it.id }.toSet(), { page = UniversePage.HOME }) { key ->
+                    adventureKey = key
+                    page = UniversePage.ADVENTURE
+                }
+                UniversePage.ADVENTURE -> {
+                    val scene = AdventureBook2027.timeline(activities, index.adventures, traces.map { it.id }.toSet(), index.expeditions)
+                    val line = scene.lived.firstOrNull { it.key == adventureKey || it.adventureId == adventureKey }
+                    if (line == null) Text("Aventure introuvable.")
+                    else {
+                        val traceId = line.traceId
+                        var geometry by remember(line.key) { mutableStateOf<List<List<GeoPoint>>?>(null) }
+                        LaunchedEffect(line.key, line.tracePresent, traceId) {
+                            geometry = if (!line.tracePresent || traceId == null) null
+                            else withContext(Dispatchers.IO) { runCatching { loadTraceLines(traceId) }.getOrDefault(emptyList()) }
+                        }
+                        val view = AdventureBook2027.view(line, geometry)
+                        Text(line.titleFr, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ou-adventure-title").semantics { heading() })
+                        Text(if (line.tracePresent && view.geometry == null) "Trace référencée, sans segment affichable. Le parcours prévu ne la remplace pas." else view.messageFr, modifier = Modifier.testTag("ou-adventure-message"))
+                        view.geometry?.let { lines -> PlanOfTrace(lines) }
+                        val adventure = index.adventures.firstOrNull { it.id == line.adventureId }
+                        adventure?.notes?.forEach { note ->
+                            Text(note.text, modifier = Modifier.testTag("ou-note-${note.id}"))
+                            OutlinedButton({
+                                store.saveAdventure(AdventureBook2027.deleteNote(adventure, note.id))
+                                refresh()
+                            }, Modifier.heightIn(min = 48.dp).testTag("ou-delete-note-${note.id}")) { Text("Supprimer la note") }
+                        }
+                        adventure?.photos?.forEach { photo ->
+                            Text(photo.caption.ifBlank { "Photo du carnet" })
+                            OutlinedButton({
+                                store.deletePhoto(photo.id)
+                                store.saveAdventure(AdventureBook2027.deletePhoto(adventure, photo.id))
+                                refresh()
+                            }, Modifier.heightIn(min = 48.dp).testTag("ou-delete-photo-${photo.id}")) { Text("Supprimer la photo") }
+                        }
+                        var draft by remember(line.key) { mutableStateOf("") }
+                        OutlinedTextField(draft, { draft = it }, Modifier.fillMaxWidth().testTag("ou-note-draft"), label = { Text("Note") })
+                        Button({
+                            val base = adventure ?: activities.firstOrNull { it.id == line.activityId }?.let { activity ->
+                                (AdventureBook2027.remember(activity, traces.map { it.id }.toSet(), expeditionId, dayId) as? AdventureResult.Ok)?.adventure
+                            }
+                            if (base == null) error = "Aucune sortie Outdoor à annoter."
+                            else when (val added = AdventureBook2027.addNote(base, draft, NoteAnchor(NoteAnchorKind.ADVENTURE), now())) {
+                                is AdventureResult.Ok -> { store.saveAdventure(added.adventure); draft = ""; refresh() }
+                                is AdventureResult.Rejected -> error = added.messageFr
+                            }
+                        }, Modifier.heightIn(min = 48.dp).testTag("ou-add-note")) { Text("Ajouter la note") }
+                        OutlinedButton({
+                            val base = adventure ?: activities.firstOrNull { it.id == line.activityId }?.let { activity ->
+                                (AdventureBook2027.remember(activity, traces.map { it.id }.toSet(), null, null) as? AdventureResult.Ok)?.adventure?.also { store.saveAdventure(it); refresh() }
+                            }
+                            if (base == null) error = "Aucune sortie Outdoor pour une photo."
+                            else { pendingPhotoAdventure = base.id; picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                        }, Modifier.heightIn(min = 48.dp).testTag("ou-add-photo")) { Text("Ajouter une photo") }
+                        OutlinedButton({ page = UniversePage.JOURNAL }, Modifier.heightIn(min = 48.dp)) { Text("Retour au carnet") }
+                    }
+                }
+            }
+            if (index.unreadable > 0) Text("${index.unreadable} document(s) illisible(s) conservé(s), non interprété(s).")
+        }
+    }
+}
+
+@Composable
+private fun HomePage(
+    index: OutdoorUniverseStore.Index,
+    onClose: () -> Unit,
+    onCreate: (String, ExpeditionKind, Int) -> Unit,
+    onOpen: (String) -> Unit,
+    onJournal: () -> Unit,
+) {
+    Text("Expéditions et carnet", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ou-title").semantics { heading() })
+    Text("Préparer un voyage, consulter le relief reçu, retrouver une sortie déjà au journal.")
+    index.expeditions.forEach { exp ->
+        OutlinedButton({ onOpen(exp.id) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ou-open-${exp.id}")) {
+            Text("${exp.name}, ${exp.days.size} journées")
+        }
+    }
+    var name by remember { mutableStateOf("") }
+    var kind by remember { mutableStateOf(ExpeditionKind.RANDONNEE) }
+    var days by remember { mutableStateOf("5") }
+    OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth().testTag("ou-name"), label = { Text("Nom de l'expédition") })
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ExpeditionKind.entries.forEach { item ->
+            FilterChip(kind == item, { kind = item }, label = { Text(Expedition2027.kindFr(item)) })
+        }
+    }
+    OutlinedTextField(days, { days = it }, Modifier.fillMaxWidth().testTag("ou-days"), label = { Text("Nombre de journées") })
+    Button({ onCreate(name, kind, days.toIntOrNull() ?: -1) }, Modifier.heightIn(min = 48.dp).testTag("ou-create")) { Text("Créer l'expédition") }
+    OutlinedButton(onJournal, Modifier.heightIn(min = 48.dp).testTag("ou-journal")) { Text("Carnet d'aventures") }
+    OutlinedButton(onClose, Modifier.heightIn(min = 48.dp).testTag("ou-close")) { Text("Fermer") }
+}
+
+@Composable
+private fun ExpeditionPage(
+    exp: com.programmesport.experience.outdoor.Expedition,
+    routes: Map<String, RunningRoute>,
+    statement: String?,
+    onBack: () -> Unit,
+    onDay: (String) -> Unit,
+    onMove: (String, Int) -> Unit,
+    onPropose: () -> Unit,
+    onRoadbook: () -> Unit,
+    onTerrain: () -> Unit,
+    onUndo: () -> Unit,
+) {
+    Text(exp.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+    Text(Expedition2027.kindFr(exp.kind))
+    Text("Aucune activité sportive n'est créée parce qu'une journée est planifiée.", modifier = Modifier.testTag("ou-no-activity"))
+    statement?.let { Text(it, modifier = Modifier.testTag("ou-proposal")) }
+    exp.days.forEachIndexed { index, day ->
+        val routeName = day.routeId?.let { routes[it]?.name ?: "Parcours introuvable" } ?: "Sans parcours"
+        Text("Journée ${index + 1}. ${day.title}. ${Expedition2027.statusFr(day.status)}. $routeName", modifier = Modifier.testTag("ou-day-${day.id}"))
+        ControlRow {
+            OutlinedButton({ onDay(day.id) }, Modifier.heightIn(min = 48.dp).testTag("ou-edit-${day.id}")) { Text("Ouvrir") }
+            OutlinedButton({ onMove(day.id, -1) }, Modifier.heightIn(min = 48.dp).testTag("ou-earlier-${day.id}")) { Text("Plus tôt") }
+            OutlinedButton({ onMove(day.id, 1) }, Modifier.heightIn(min = 48.dp).testTag("ou-later-${day.id}")) { Text("Plus tard") }
+        }
+    }
+    Button(onPropose, Modifier.heightIn(min = 48.dp).testTag("ou-propose")) { Text("Proposer une organisation") }
+    OutlinedButton(onRoadbook, Modifier.heightIn(min = 48.dp).testTag("ou-roadbook-open")) { Text("Carnet de route") }
+    OutlinedButton(onTerrain, Modifier.heightIn(min = 48.dp).testTag("ou-terrain-open")) { Text("Relief des journées") }
+    OutlinedButton(onUndo, Modifier.heightIn(min = 48.dp).testTag("ou-undo")) { Text("Annuler la dernière modification") }
+    OutlinedButton(onBack, Modifier.heightIn(min = 48.dp)) { Text("Toutes les expéditions") }
+}
+
+@Composable
+private fun DayPage(
+    exp: com.programmesport.experience.outdoor.Expedition,
+    day: com.programmesport.experience.outdoor.ExpeditionDay,
+    routes: List<RunningRoute>,
+    traces: List<TraceChoice>,
+    activities: List<Activity>,
+    offline: (String) -> OfflineHint,
+    onPrepareOffline: (RunningRoute) -> Unit,
+    onShowOnMap: (String) -> Unit,
+    onBack: () -> Unit,
+    onSave: (com.programmesport.experience.outdoor.Expedition) -> Unit,
+    onError: (String) -> Unit,
+    onTerrain: () -> Unit,
+) {
+    val routeId = day.routeId
+    val route = routeId?.let { id -> routes.firstOrNull { it.id == id } }
+    val facts = route?.let { Expedition2027.facts(it, offline(it.id)) }
+    Text(day.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ou-day-title").semantics { heading() })
+    Text("État : ${Expedition2027.statusFr(day.status)}")
+    facts?.let {
+        Text(it.distanceFr)
+        Text(it.ascentFr)
+        Text(it.durationFr)
+        Text(it.provenanceFr, modifier = Modifier.testTag("ou-provenance"))
+        it.terrainFr.forEach { line -> Text(line) }
+        it.unknownFr.forEach { line -> Text(line) }
+        Text(it.offlineFr, modifier = Modifier.testTag("ou-offline"))
+    } ?: Text(if (day.routeId == null) "Aucun parcours associé." else "Parcours introuvable. Il n'est pas recréé.")
+    DayStatus.entries.forEach { status ->
+        OutlinedButton({
+            when (val result = Expedition2027.setStatus(exp, day.id, status, System.currentTimeMillis())) {
+                is ExpeditionResult.Ok -> onSave(result.expedition)
+                is ExpeditionResult.Rejected -> onError(result.messageFr)
+            }
+        }, Modifier.heightIn(min = 48.dp).testTag("ou-status-${status.name}")) { Text(Expedition2027.statusFr(status)) }
+    }
+    Text("Parcours déjà obtenus")
+    routes.forEach { item ->
+        OutlinedButton({
+            when (val result = Expedition2027.attachRoute(exp, day.id, item.id, System.currentTimeMillis())) {
+                is ExpeditionResult.Ok -> onSave(result.expedition)
+                is ExpeditionResult.Rejected -> onError(result.messageFr)
+            }
+        }, Modifier.heightIn(min = 48.dp).testTag("ou-route-${item.id}")) { Text(item.name) }
+    }
+    Text("Traces enregistrées")
+    traces.forEach { trace ->
+        OutlinedButton({
+            when (val result = Expedition2027.attachTrace(exp, day.id, trace.id, System.currentTimeMillis())) {
+                is ExpeditionResult.Ok -> onSave(result.expedition)
+                is ExpeditionResult.Rejected -> onError(result.messageFr)
+            }
+        }, Modifier.heightIn(min = 48.dp).testTag("ou-trace-${trace.id}")) { Text(trace.title) }
+    }
+    activities.filter(AdventureBook2027::isOutdoor).forEach { activity ->
+        OutlinedButton({
+            val traceId = AdventureBook2027.traceId(activity, traces.map { it.id }.toSet())
+            when (val result = Expedition2027.attachActivity(exp, day.id, activity.id, traceId, System.currentTimeMillis())) {
+                is ExpeditionResult.Ok -> onSave(result.expedition)
+                is ExpeditionResult.Rejected -> onError(result.messageFr)
+            }
+        }, Modifier.heightIn(min = 48.dp).testTag("ou-activity-${activity.id}")) { Text(activity.notes ?: activity.sport) }
+    }
+    if (route != null) {
+        OutlinedButton({ onShowOnMap(route.id) }, Modifier.heightIn(min = 48.dp).testTag("ou-classic-map")) { Text("Voir sur la carte") }
+        OutlinedButton({ onPrepareOffline(route) }, Modifier.heightIn(min = 48.dp).testTag("ou-prepare-map")) { Text("Préparer la carte hors ligne") }
+    }
+    OutlinedButton(onTerrain, Modifier.heightIn(min = 48.dp).testTag("ou-day-terrain")) { Text("Relief de cette journée") }
+    var notes by remember(day.id, day.notes) { mutableStateOf(day.notes) }
+    OutlinedTextField(notes, { notes = it }, Modifier.fillMaxWidth().testTag("ou-day-notes"), label = { Text("Notes de la journée") })
+    OutlinedButton({
+        when (val result = Expedition2027.setNotes(exp, day.id, notes, System.currentTimeMillis())) {
+            is ExpeditionResult.Ok -> onSave(result.expedition)
+            is ExpeditionResult.Rejected -> onError(result.messageFr)
+        }
+    }, Modifier.heightIn(min = 48.dp).testTag("ou-save-notes")) { Text("Enregistrer les notes") }
+    var stopName by remember(day.id) { mutableStateOf("") }
+    var stopKind by remember(day.id) { mutableStateOf(StopKind.PAUSE) }
+    OutlinedTextField(stopName, { stopName = it }, Modifier.fillMaxWidth().testTag("ou-stop-name"), label = { Text("Arrêt déclaré") })
+    ControlRow {
+        StopKind.entries.forEach { kind ->
+            FilterChip(stopKind == kind, { stopKind = kind }, modifier = Modifier.testTag("ou-stop-kind-${kind.name}"), label = { Text(Expedition2027.stopFr(kind)) })
+        }
+    }
+    Button({
+        when (val result = Expedition2027.addStop(exp, day.id, stopKind, stopName, "", System.currentTimeMillis())) {
+            is ExpeditionResult.Ok -> { onSave(result.expedition); stopName = "" }
+            is ExpeditionResult.Rejected -> onError(result.messageFr)
+        }
+    }, Modifier.heightIn(min = 48.dp).testTag("ou-add-stop")) { Text("Ajouter l'arrêt déclaré") }
+    day.stops.forEach { stop ->
+        Text("${Expedition2027.stopFr(stop.kind)} : ${stop.name}", modifier = Modifier.testTag("ou-stop-${stop.id}"))
+        OutlinedButton({
+            when (val result = Expedition2027.removeStop(exp, day.id, stop.id, System.currentTimeMillis())) {
+                is ExpeditionResult.Ok -> onSave(result.expedition)
+                is ExpeditionResult.Rejected -> onError(result.messageFr)
+            }
+        }, Modifier.heightIn(min = 48.dp).testTag("ou-remove-stop-${stop.id}")) { Text("Retirer cet arrêt") }
+    }
+    OutlinedButton(onBack, Modifier.heightIn(min = 48.dp)) { Text("Retour aux journées") }
+}
+
+@Composable
+private fun JournalPage(
+    index: OutdoorUniverseStore.Index,
+    activities: List<Activity>,
+    traces: Set<String>,
+    onBack: () -> Unit,
+    onOpen: (String) -> Unit,
+) {
+    val scene = AdventureBook2027.timeline(activities, index.adventures, traces, index.expeditions)
+    Text("Carnet d'aventures", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ou-journal-title").semantics { heading() })
+    if (scene.lived.isEmpty()) Text("Aucune sortie vécue dans le journal Outdoor.", modifier = Modifier.testTag("ou-journal-empty"))
+    scene.lived.forEach { line ->
+        OutlinedButton({ onOpen(line.key) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("ou-lived-${line.key}")) {
+            Text("${line.titleFr}. ${line.noteCount} notes. ${line.photoCount} photos.")
+        }
+    }
+    scene.plannedFr.forEach { Text(it, modifier = Modifier.testTag("ou-planned")) }
+    OutlinedButton(onBack, Modifier.heightIn(min = 48.dp)) { Text("Retour") }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ControlRow(content: @Composable () -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+}
+
+@Composable
+private fun ReliefCanvas(
+    model: com.programmesport.experience.outdoor.TerrainModel,
+    camera: TerrainCamera,
+    selectedPart: String?,
+    selectedDistance: Double?,
+    onCamera: (TerrainCamera) -> Unit,
+) {
+    val color = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.fillMaxWidth().height(240.dp).testTag("ou-terrain-canvas").semantics { contentDescription = model.explanationFr }.pointerInput(Unit) {
+        detectTransformGestures { _, pan, zoom, _ ->
+            onCamera(camera.pan(pan.x / 500.0, pan.y / 500.0).zoomBy(zoom.toDouble()))
+        }
+    }) {
+        val projected = Terrain2027.project(model, camera)
+        fun px(index: Int): Offset {
+            val point = projected[index]
+            return Offset((((point.x + 1.4) / 2.8) * size.width).toFloat(), (((point.y + 1.4) / 2.8) * size.height).toFloat())
+        }
+        model.triangles.forEach { triangle ->
+            val path = Path().apply {
+                val a = px(triangle.a); val b = px(triangle.b); val c = px(triangle.c)
+                moveTo(a.x, a.y); lineTo(b.x, b.y); lineTo(c.x, c.y); close()
+            }
+            drawPath(path, color.copy(alpha = 0.28f))
+        }
+        model.parts.forEach { part ->
+            part.trace.forEach { line ->
+                val path = Path()
+                line.forEachIndexed { index, vertex ->
+                    val point = px(vertex)
+                    if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+                }
+                drawPath(path, color, style = Stroke(4f))
+            }
+        }
+        val marker = selectedPart?.let { part -> selectedDistance?.let { Terrain2027.nearest(model, part, it) } }
+        marker?.let { drawCircle(Color.Red, 10f, px(it)) }
+    }
+}
+
+@Composable
+private fun PlanCanvas(
+    plan: com.programmesport.experience.outdoor.TerrainPlan,
+    selectedPart: String?,
+    selectedDistance: Double?,
+) {
+    val color = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.fillMaxWidth().height(240.dp).testTag("ou-plan-canvas").semantics { contentDescription = plan.explanationFr }) {
+        val points = plan.parts.flatMap { it.lines.flatMap { line -> line.x.zip(line.y) } }
+        if (points.isEmpty()) return@Canvas
+        val minX = points.minOf { it.first }; val maxX = points.maxOf { it.first }
+        val minY = points.minOf { it.second }; val maxY = points.maxOf { it.second }
+        val span = maxOf(maxX - minX, maxY - minY).coerceAtLeast(1.0)
+        fun px(x: Double, y: Double) = Offset((((x - minX) / span) * size.width * 0.9f + size.width * 0.05f).toFloat(), (((maxY - y) / span) * size.height * 0.9f + size.height * 0.05f).toFloat())
+        plan.parts.forEach { part ->
+            part.lines.forEach { line ->
+                val path = Path()
+                line.x.indices.forEach { index ->
+                    val point = px(line.x[index], line.y[index])
+                    if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+                }
+                drawPath(path, color, style = Stroke(4f))
+            }
+        }
+        val target = selectedDistance
+        val marker = if (target == null) null else plan.parts.firstOrNull { it.id == selectedPart }?.lines
+            ?.flatMap { line -> line.distanceM.zip(line.x.zip(line.y)) }
+            ?.minByOrNull { kotlin.math.abs(it.first - target) }
+        marker?.let { drawCircle(Color.Red, 10f, px(it.second.first, it.second.second)) }
+    }
+    Text(plan.explanationFr)
+}
+
+@Composable
+private fun PlanOfTrace(lines: List<List<GeoPoint>>) {
+    Text("Trace enregistrée", modifier = Modifier.testTag("ou-trace-drawn"))
+    Text("${lines.sumOf { it.size }} points reçus, sans altitude GPS utilisée comme relief.")
+}
