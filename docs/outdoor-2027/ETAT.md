@@ -1,6 +1,6 @@
 # Outdoor 2027 : N5, N6, N9
 
-Branche `grokbot/outdoor-n5-n6-n9-2027`. Code de cette réception : `7a5daa7c`. Il contient la fusion `1029cdd6` de `3011d900` (documents PHANTOM-02 seulement). Base Codex relue le 20 octobre 2026 : `3011d900`. PR brouillon #145, base `codex/beta-convergence-20261019`. Pas de fusion. PHANTOM-02 n'est pas clos. La matrice des régions est `docs/outdoor-2027/MATRICE-INTERNATIONALE.md`.
+Branche `grokbot/outdoor-n5-n6-n9-2027`. Code produit qualifié pour le relief mondial et Overpass : `b74a07ed`. Il contient l'intégration `9db65752`, elle-même issue de `7a5daa7c`, qui contient la fusion `1029cdd6` de `3011d900` (documents PHANTOM-02 seulement). Ce document est écrit après la campagne : il n'est pas dans `b74a07ed`. Base Codex relue le 20 octobre 2026 : `3011d900`. PR brouillon #145, base `codex/beta-convergence-20261019`. Pas de fusion. PHANTOM-02 n'est pas clos. La matrice des régions est `docs/outdoor-2027/MATRICE-INTERNATIONALE.md`.
 
 ## Existant, laissé en place
 
@@ -152,7 +152,7 @@ Non exécuté : test instrumenté, GPS réel, GPU, Galaxy, second appel réseau,
 
 Décision du propriétaire, 20/10/2026 19:21 (Paris). Branche `grokbot/outdoor-n5-n6-n9-2027` seulement. Pas de fusion.
 
-La préparation hors ligne déjà déclenchée appelle `WorldRelief` : IGN pour les points de l'anneau `FranceCoverage`, puis Copernicus GLO-30 (en-tête de 64 Kio et une tuile interne, hôte `copernicus-dem-30m.s3.eu-central-1.amazonaws.com`), puis une tuile Terrarium (`elevation-tiles-prod.s3.amazonaws.com`) si Copernicus manque ou si la valeur est hors -500 m à 9 000 m. Chaque cellule garde sa phrase. Un échec réseau de l'IGN remonte et n'écrit pas une grille de trous. Plafonds : 6 tuiles d'un degré, 8 tuiles internes, 12 tuiles terrain, 720 sondes.
+La préparation hors ligne déjà déclenchée appelle `WorldRelief` : IGN pour les points de l'anneau `FranceCoverage` (assez large pour le Queyras public déjà testé, Saint-Véran inclus, Courmayeur exclu), puis Copernicus GLO-30 (en-tête de 64 Kio et une tuile interne, hôte `copernicus-dem-30m.s3.eu-central-1.amazonaws.com`), puis une tuile Terrarium (`elevation-tiles-prod.s3.amazonaws.com`) si Copernicus manque ou si la valeur est hors -500 m à 9 000 m. Chaque cellule garde sa phrase. Un échec réseau de l'IGN remonte et n'écrit pas une grille de trous. Plafonds : 6 tuiles d'un degré, 8 tuiles internes, 12 tuiles terrain, 720 sondes.
 
 La recherche de lieux part du bouton de la journée. Boîte du parcours, 0,25 degré carré au plus, refus sur l'antiméridien. User-Agent `ProgrammeSport/0.5.0`. Délai 2 s. Pas de cache HTTP du corps (l'URL contient la zone). Huit recherches au plus dans l'expédition chiffrée. La même boîte n'est pas redemandée. Potabilité seulement avec `drinking_water=yes` ou `no`. Un abri cartographié n'est pas ouvert. Un 502 n'est pas une absence.
 
@@ -177,4 +177,34 @@ Appels mesurés le 2026-10-20, rejoués hors ligne depuis `engine-core/src/test/
 | BRouter hiking-beta Aoraki long | 200, arrivée à 618 m | refusé, pas de liaison |
 | BRouter hiking-beta Torla | 200, 2 833 m | refusé, demi-tour d'environ 65 m |
 
-La campagne Gradle unique de ce SHA est ajoutée ci-dessous après son exécution. Elle n'est pas relancée.
+## Qualification unique de `b74a07ed`
+
+Une invocation, code de sortie 1, Gradle « BUILD FAILED in 13m 57s », journal de 2026-10-20T18:39:41Z à 2026-10-20T18:53:39Z. Commande : `./gradlew --continue --dependency-verification=strict --no-daemon --console=plain :app-ui:assembleDebug :engine-core:test :connectors:testDebugUnitTest :experience-2027:test :app-ui:testDebugUnitTest`. JDK 17 pour Gradle, `SPORT_TEST_JAVA_HOME` JDK 21. Journal `/tmp/outdoor-open-data-final.log`. `--continue` a laissé Robolectric s'exécuter après l'échec connectors. Cette suite n'a pas été relancée. Une invocation plus tôt le même jour, arrêtée au bout d'environ 1 min 35 s parce que l'anneau France était trop étroit, n'est pas cette qualification.
+
+- `:app-ui:assembleDebug` a écrit `app-ui/build/outputs/apk/debug/app-ui-debug.apk`, 191 641 816 octets, 2026-10-20 18:41:32 UTC. Signature debug de la machine. Pas une signature Preview ni Release, pas un APK utilisateur.
+- `:engine-core:test` : 190 fichiers XML, 1 643 tests, 0 échec, 0 erreur, 0 ignoré. `OpenDataReplayTest` : 12 tests, 0 échec, 0,179 s, XML 2026-10-20T18:40:08.276Z. Copie `docs/outdoor-2027/preuves/b74a07ed-OpenDataReplayTest.xml`.
+- `:connectors:testDebugUnitTest` : 25 fichiers XML, 160 tests, 2 échecs, 0 erreur, 0 ignoré. `OpenDataPolicyTest` : 3 tests, 0 échec, 0,025 s, XML 2026-10-20T18:40:27.581Z. Copie `docs/outdoor-2027/preuves/b74a07ed-OpenDataPolicyTest.xml`.
+- `:experience-2027:test` : 58 fichiers XML, 366 tests, 0 échec, 0 erreur, 0 ignoré. `OpenDataOutdoorTest` : 2 tests, 0 échec, 0,050 s, XML 2026-10-20T18:40:32.058Z. `OutdoorUniverse2027Test` : 15 tests, 0 échec, 1,777 s, XML 2026-10-20T18:40:32.252Z. Copie `docs/outdoor-2027/preuves/b74a07ed-OpenDataOutdoorTest.xml`.
+- `:app-ui:testDebugUnitTest` : 300 fichiers XML, 1 398 tests, 2 échecs, 0 erreur, 0 ignoré. Outdoor de cette suite, sans échec : `OutdoorUniverseJourneyTest` 5 tests, 1,494 s, XML 2026-10-20T18:50:19.841Z (copie `docs/outdoor-2027/preuves/b74a07ed-OutdoorUniverseJourneyTest.xml`) ; `OutdoorTerrainInteractionTest` 2 tests, 0,888 s, XML 2026-10-20T18:50:11.409Z. FortyTwoKm SDK 34 en 0,297 s, variante non paramétrée en 0,705 s. `EntityLifecycleJourneyTest` « the running goals screen offers the same lifecycle actions » en 0,430 s. Soulevé de terre en 0,256 s. Traction en 0,172 s.
+
+Échecs de cette invocation, tests non modifiés depuis `09549223`, non neutralisés :
+
+- `RouteControllerTest.aWalkTrailItinerarySendsTheSupportedImportanceConstraint`, ligne 458. La première URL s'arrête à `cleabs`. Le test attend déjà `importance` = 6 sur cet appel. La paire existante envoie d'abord la sonde ordinaire, sans contrainte. XML `docs/outdoor-2027/preuves/b74a07ed-RouteControllerTest.xml`.
+- `RouteOrderedServiceTest.failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall`, ligne 52 : attendu 1 parcours publié, obtenu 0. Le tronçon partiel n'est pas publiable. XML `docs/outdoor-2027/preuves/b74a07ed-RouteOrderedServiceTest.xml`.
+- `ExerciseIllustration2027JourneyTest.newlyAdmittedBackSquatGuideIsAccessible`, 0,156 s, `admittedGuideIsAccessible` ligne 210, appelé ligne 216. Un nœud `m3d-canvas` restait présent alors que le test en attendait zéro. Même assertion que la traction observée sur `7a5daa7c`. La traction et le soulevé de terre sont verts dans cette classe. XML `docs/outdoor-2027/preuves/b74a07ed-ExerciseIllustration2027JourneyTest.xml`.
+- `PerformanceReviewJourneyTest.waitForIdleReturnsWhileADelayedCalculationIsStillReading`, 0,041 s, ligne 315 : `entered.count` attendu 0, obtenu 1. `waitForIdle` est revenu alors que le calcul retardé avait déjà démarré. Ce n'est pas une assertion Outdoor. XML `docs/outdoor-2027/preuves/b74a07ed-PerformanceReviewJourneyTest.xml`.
+
+Non exécuté : test instrumenté, GPS réel, GPU, Galaxy, second appel réseau pendant la campagne, sélecteur de photos ouvert, sélecteur de document ouvert. Robolectric ne les remplace pas. La suite n'est pas relancée pour faire disparaître ces quatre échecs.
+
+Réserves encore ouvertes, avec une action possible et non faite ici :
+
+- Asie et Amérique : non qualifiées. Un appel public mesuré, puis figé, pourrait les couvrir.
+- Lieux d'Andorre : non appelés. Une boîte Overpass distincte le pourrait.
+- Aoraki Overpass : HTTP 502 figé. Un nouvel appel quand l'instance publique répond pourrait remplacer la fixture d'échec, sans la faire passer pour une absence.
+- Torla à pied : réponse reçue, refusée par le seuil de demi-tour de 60 m (environ 65 m). Afficher une note au lieu du refus demanderait un accord du propriétaire. Le seuil n'est pas baissé.
+- Carte hors ligne : toujours le paquet français. Aucune tuile OSM n'est mise en cache.
+- SRTM : pas un jeu téléchargé à part. Le repli est Terrarium.
+- Anneau France : grossier, élargi sur le Queyras public (Saint-Véran inclus, Courmayeur exclu). Une bande près de 7 degrés est peut-être lue comme française. Une frontière juridique serait une autre source.
+- Relief sur la couture 180 degrés : non appelé. La recherche de lieux de cette boîte est refusée avant l'envoi.
+- GeoNames : toujours hors des modules livrés.
+- Les deux échecs connectors : une lecture du second appel pour l'importance, ou une publication limitée au parcours joint, pourrait les faire passer. Ce n'est pas fait, pour ne pas changer le contrat de publication dans cette mission.

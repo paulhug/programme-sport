@@ -21,3 +21,5 @@ La direction artistique reste ouverte. Les moteurs et l'état sont séparés des
 - Le résumé d'altitude dit « Sources distinctes par cellule » quand deux phrases coexistent. Ne pas les remplacer par une seule attribution.
 
 Ne pas ajouter d'altitude, de lieu ou de durée pour rendre un écran plus plein.
+
+Qualification du 20 octobre 2026, code produit `b74a07ed`, chiffres dans `ETAT.md`. Les phrases rejouées restent : source par cellule, trou conservé, « Potabilité inconnue. », abri cartographié non ouvert, échec de recherche qui n'est pas une absence. Un restyle ne les contredit pas et ne fusionne pas IGN, Copernicus et Terrarium.

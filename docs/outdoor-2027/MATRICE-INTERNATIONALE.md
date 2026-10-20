@@ -2,7 +2,7 @@
 
 Ce n'est pas un nouveau produit. Décision du propriétaire le 20/10/2026 à 19:21 (Paris) : Copernicus/AWS pour le relief, Overpass pour les lieux utiles. Une recherche qui échoue ne prouve pas qu'un lieu n'existe pas. Une carte française ne couvre pas une portion italienne. Aucune couverture mondiale n'est revendiquée.
 
-Code précédent : `7a5daa7c`. Codex relu : `3011d900`. Le SHA qualifié par la campagne unique est dans `ETAT.md`. Aucun second moteur de parcours, de carte ou de GPS.
+Code produit qualifié : `b74a07ed` (intégration `9db65752`, réception précédente `7a5daa7c`). Codex relu : `3011d900`. Campagne unique du 20 octobre 2026, sortie 1, décompte dans `ETAT.md`. Le document de qualification est postérieur au SHA testé. Aucun second moteur de parcours, de carte ou de GPS.
 
 ## Fournisseurs déjà dans le produit
 

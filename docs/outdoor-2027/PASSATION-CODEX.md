@@ -1,6 +1,6 @@
 # Passation Codex : N5, N6, N9
 
-Codex reste responsable de l'intégration finale et de PHANTOM-02. Cette branche ne doit pas être fusionnée automatiquement. Base de réception : `codex/beta-convergence-20261019`, HEAD relu `3011d900`, fusionné dans `1029cdd6` (documents seulement). PR brouillon #145. Code Outdoor de cette réception : `7a5daa7c`. PHANTOM-02 n'est pas stabilisé. Matrice : `docs/outdoor-2027/MATRICE-INTERNATIONALE.md`.
+Codex reste responsable de l'intégration finale et de PHANTOM-02. Cette branche ne doit pas être fusionnée automatiquement. Base de réception : `codex/beta-convergence-20261019`, HEAD relu `3011d900`, fusionné dans `1029cdd6` (documents seulement). PR brouillon #145. Code produit qualifié pour Copernicus et Overpass : `b74a07ed` (intégration `9db65752`, réception précédente `7a5daa7c`). Ce document est postérieur au SHA testé. PHANTOM-02 n'est pas stabilisé. Matrice : `docs/outdoor-2027/MATRICE-INTERNATIONALE.md`.
 
 ## Ordre de réception
 
@@ -132,3 +132,15 @@ La qualification de `7a5daa7c` est dans `ETAT.md`.
 - À pied hors France, `RouteVariantSearch` n'envoie qu'une URL BRouter `hiking-beta`. Le profil nommé `hiking` a répondu vide. L'altitude du GeoJSON n'entre pas dans la grille. Le garde-fou de demi-tour existant reste : la réponse Torla est refusée, aucune droite n'est ajoutée.
 - `FranceCoverage` est un anneau grossier, pas une frontière. L'IGN reste la première lecture à l'intérieur. Une cellule étrangère ne reprend pas la phrase IGN.
 - Overpass : boîte au plus 0,25 degré carré, refus si l'antiméridien est traversé, User-Agent `ProgrammeSport/0.5.0`, `cacheResponse = false`, délai 2 s, cache `Expedition.osmLookups` (8 boîtes). Un 502 reste un échec.
+
+### Qualification de `b74a07ed`
+
+Une commande, 13 min 57 s, sortie 1, le 20 octobre 2026. Détail, copies XML et réserves dans `ETAT.md`.
+
+- `:engine-core:test` : 1 643 tests, 0 échec. `OpenDataReplayTest` : 12 tests.
+- `:connectors:testDebugUnitTest` : 160 tests, 2 échecs déjà présents comme contrat (première URL sans `importance` 6, tronçon partiel non publié). `OpenDataPolicyTest` : 3 tests, 0 échec.
+- `:experience-2027:test` : 366 tests, 0 échec. `OpenDataOutdoorTest` : 2 tests. `OutdoorUniverse2027Test` : 15 tests.
+- `:app-ui:testDebugUnitTest` : 1 398 tests, 2 échecs hors Outdoor (`m3d-canvas` du squat arrière, `waitForIdle` d'une lecture retardée). `OutdoorUniverseJourneyTest` : 5 tests, 0 échec.
+- APK debug : 191 641 816 octets, 2026-10-20 18:41:32 UTC.
+
+La suite n'est pas relancée. Les quatre tests en échec ne sont pas modifiés.
