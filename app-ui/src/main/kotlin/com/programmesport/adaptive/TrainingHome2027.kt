@@ -3,6 +3,7 @@
 package com.programmesport.adaptive
 
 import com.programmesport.experience.training.SessionScores
+import com.programmesport.experience.today.DayActions
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -67,13 +68,17 @@ internal fun TrainingHome2027(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(live.progressFr, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Button(resumeLive, Modifier.testTag("training-home-resume")) { Text("Reprendre") }
+                    }
+                    Button(resumeLive, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("training-home-resume")) {
+                        Text(DayActions.RESUME_FR)
                     }
                 }
             }
         }
         Column(Modifier.testTag("training-next-session"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        when (val hero = scene.hero) {
+        if (scene.live != null) Text("La prochaine séance sera proposée après celle en cours.",
+            Modifier.testTag("training-home-held"), style = MaterialTheme.typography.bodyMedium)
+        else when (val hero = scene.hero) {
             is TrainingHero.Next -> Column(Modifier.testTag("training-home-next"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Overline("Prochaine séance")
                 FitText(hero.nameFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
@@ -83,7 +88,7 @@ internal fun TrainingHome2027(
                 val score = remember(hero.planId, hero.blocks) { SessionScores.of(hero.blocks) }
                 if (score != null) SessionScore2027(score, compact = true, tag = "training-home-score") else MiniFrieze(hero.blocks)
                 hero.issuesFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                WideButton(if (scene.live == null) "Voir et commencer" else "Voir la séance") { preview(hero.planId) }
+                WideButton(DayActions.VIEW_SESSION_FR) { preview(hero.planId) }
                 if (hero.reasonsFr.isNotEmpty()) {
                     TextButton({ why = !why }, Modifier.testTag("training-why")) { Text(if (why) "Masquer les raisons" else "Pourquoi cette séance ?") }
                     if (why) hero.reasonsFr.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
@@ -100,15 +105,12 @@ internal fun TrainingHome2027(
             }
             is TrainingHero.Empty -> EmptyState(SportIcons.Goals, "Pas encore de séance proposée", hero.messageFr, hero.actionFr) { navigate(TrainingPlaces.GOALS) }
         }
-            WideButton(
-                if (scene.hero is TrainingHero.Next) "Choisir une autre séance" else "Choisir une séance",
-                modifier = Modifier.testTag("training-home-choose-session"),
-                onClick = chooseSession,
-            )
-            Text("Discipline, durée et matériel. Fermer cette feuille ne crée aucune séance, même si une course est déjà proposée.",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            DayActions.available((scene.hero as? TrainingHero.Next)?.nameFr, scene.live != null,
+                scene.hero is TrainingHero.Computing)?.let { entry ->
+                WideButton(entry.labelFr, modifier = Modifier.testTag("training-home-choose-session"), onClick = chooseSession)
+            }
         }
-        if (scene.trajectory.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
+        if (scene.live == null && scene.trajectory.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("Ensuite", trailing = { TextButton({ navigate(TrainingPlaces.GOALS) }) { Text("Trajectoire") } })
             scene.trajectoryNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

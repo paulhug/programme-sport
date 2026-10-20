@@ -91,7 +91,7 @@ class CoachJourneyTest {
         compose.waitUntil(20000) { compose.onAllNodesWithText("Pourquoi cette séance ?").fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText("Pourquoi cette séance ?").onFirst().performScrollTo().performClick()
         capture("trajectoire")
-        click("Pas aujourd’hui")
+        click("Écarter pour aujourd'hui")
         settled {vm.state.value.decisions.any {it.deferredPlan==first.id}}
         compose.activityRule.scenario.recreate()
         settled {vm().state.value.goals.isNotEmpty()}

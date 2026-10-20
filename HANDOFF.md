@@ -1,3 +1,11 @@
+## PHANTOM-01 — checkpoint62, 20 octobre 2026
+
+Base vérifiée #112 : `57316d6220ae565f99b860b64b6275d28b142c26`. Reçu indépendant #144 au HEAD `686c9d9a4c293c6cabf2c1209e3a32ede4052403` : compilation des trois APK techniques, 2112 JVM et 1375 app-ui verts sur cette base, aucun ART. Le correctif de recréation 3a9860ad est donc compilé, pas validé en instrumentation. Les preuves antérieures ci-dessous restent historiques.
+
+Nouveau lot : actions Aujourd'hui/Entraînement CV-SEANCE-9/10, priorité à la reprise de la séance canonique, mots et réglages Claude raccordés. Tests ajoutés ; verdict du nouveau code dans `docs/evidence/codex/beta-convergence-20261019/62-PHANTOM-01.md`. Politique du 20 octobre adoptée, inventaire groupé et trois propositions non adoptées dans `docs/phantom/`.
+
+Prochaine réception : ciblés DayActions/Today/Training/Coach, puis deux scénarios Activity natifs et campagne beta si réussite. Ne pas relancer les jobs refusés sans indice de retour des runners. Samsung officiel, poids IA et Galaxy restent réserves distinctes. Aucune APK utilisateur, Release, signature ni fusion.
+
 ## Checkpoint61 — livraison vérifiable, runners refusés avant démarrage
 
 Codeàqualifier3a9860ad36bb3cd3c13cee079b6c5b665a0cb58f. Hôtebcc5 :3564/565verts ; native85 :61/62exécutions, bibliothèque/plateforme/Outdoor/recherche verts, défautfixtureActivityScenario corrigé60 mais non compilé/exécuté. Nouveauxjobs39360990280 et39360990342 :runner_id0,steps[], logs404 ; zérotest/code exécuté, causeadministrative non confirmée. Reçu `60-RESULTAT-REFUS-RUNNER.json`. Aucune relance/installationlocale. PassationOki avec ciblésActivity puisbeta, scope/limites/planSamsung-Galaxy-Preview dans `61-JALON-ET-RELAIS-DE-QUALIFICATION.md`. Aucun verdictbêtaprête, APKutilisateur ou fusion.

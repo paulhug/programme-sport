@@ -418,7 +418,7 @@
       "fonctionnalite": "Pendant une séance ouverte, le bouton propose d'en démarrer une autre",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
+      "port_android": "raccordé-à-qualifier",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
       "compilation": "non vérifiée pour le HEAD commun",
@@ -426,13 +426,15 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Entrée de reprise pendant séance ouverte à vérifier/corriger ; le refus métier reste actif.",
+      "blocage_ou_prochaine_action": "PHANTOM-01/62 : reprise prioritaire, choix/changement selon proposition réelle, réglages du jour accessibles et mots Claude. Tests du nouveau code à recevoir ; pas de résultat Android revendiqué.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/TodayFunctionalConvergenceTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlSheetTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/today/DayActionsAvailabilityTest.kt"
       ],
       "preuves_hotes_nommees_checkpoint59": {
         "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
@@ -455,7 +457,7 @@
       "fonctionnalite": "Trois boutons, deux feuilles et un même titre",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
+      "port_android": "raccordé-à-qualifier",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
       "compilation": "non vérifiée pour le HEAD commun",
@@ -463,14 +465,16 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Libellés et scène Today/Training réconciliés annoncés mais pas encore livrés.",
+      "blocage_ou_prochaine_action": "PHANTOM-01/62 : reprise prioritaire, choix/changement selon proposition réelle, réglages du jour accessibles et mots Claude. Tests du nouveau code à recevoir ; pas de résultat Android revendiqué.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/TodayFunctionalConvergenceTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlSheetTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/today/DayActionsAvailabilityTest.kt"
       ],
       "preuves_hotes_nommees_checkpoint59": {
         "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
@@ -3460,5 +3464,18 @@
       "raison_demontree": "Aucun runner attribué, aucune étape. Cause administrative détaillée inconnue."
     },
     "physique": false
+  },
+  "cycle_courant": {
+    "id": "PHANTOM-01",
+    "statut": "développement à qualifier",
+    "manifeste": "docs/phantom/PHANTOM-01.md",
+    "gel_proprietaire": false,
+    "recu_independant_base": {
+      "sha": "57316d6220ae565f99b860b64b6275d28b142c26",
+      "pr": 144,
+      "jvm": 2112,
+      "app_ui": 1375,
+      "instrumentation": false
+    }
   }
 }

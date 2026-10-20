@@ -1,5 +1,7 @@
 # Point d’entrée — agents Programme Sport
 
+Priorité actuelle : directive propriétaire du 20 octobre 2026 dans PROJECT-LAWS. Codex porte développement et intégration ; bêtas fantômes sans APK utilisateur. Les anciens mandats Work ci-dessous sont historiques dans les points remplacés.
+
 Vérifier le HEAD distant de la branche autorisée avant modification. Lire dans l’ordre [PROJECT-LAWS](PROJECT-LAWS.md) → [HANDOFF](HANDOFF.md) → [DECISIONS](DECISIONS.md) → [KNOWN_ISSUES](KNOWN_ISSUES.md), puis l’aperçu de [BOUNDARIES-2027](docs/BOUNDARIES-2027.md). Pour concevoir : [EXPERIENCE-2027](docs/EXPERIENCE-2027.md) et [VISUAL-DIRECTION-2027](docs/VISUAL-DIRECTION-2027.md). Vérifier le code réel du lot.
 
 **Données/garanties et capacités sont sacrées ; Experience Layer, écrans, layouts, composants, flows, navigation et tests de présentation sont réécrivables.** L’agent arbitre dans l’autonomie des lois ; aucun choix esthétique écran par écran à renvoyer au propriétaire.

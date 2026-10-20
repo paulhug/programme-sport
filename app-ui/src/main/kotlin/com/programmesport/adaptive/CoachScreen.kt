@@ -161,7 +161,7 @@ fun CoachScreen(vm: AppModel, state: Snapshot, back: () -> Unit, preview: (Plan)
                             }
                         }
                         WideButton(if(index==0) "Voir la séance complète" else "Examiner cette séance envisagée") { preview(item.plan) }
-                        if(index==0) Secondary("Pas aujourd’hui") { vm.deferCoach(item.plan) }
+                        if(index==0) Secondary(com.programmesport.experience.today.DayActions.DISMISS_PROPOSAL_FR) { vm.deferCoach(item.plan) }
                         else Secondary("Préférer cette séance en prochain") { vm.coachPreference(plan=item.plan.id) }
                     }
                 }

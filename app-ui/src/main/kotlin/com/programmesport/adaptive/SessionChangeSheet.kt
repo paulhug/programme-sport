@@ -372,7 +372,7 @@ internal fun SessionChangeSheetContent(
                 onClose()
             },
             modifier = Modifier.testTag("session-change-rest"),
-        ) { Text(if (resting) "Revoir les propositions" else "Pas aujourd'hui") }
+        ) { Text(if (resting) com.programmesport.experience.today.DayActions.REST_UNDO_FR else com.programmesport.experience.today.DayActions.REST_FR) }
     }
 }
 

@@ -303,7 +303,7 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
           "blob_source": "211aa5f5e92f27abfd82bbaca66e10971cf7bd0f",
-          "blob_recu": "1c2e84d4041acf65260311bec89f1d19ebb19b62",
+          "blob_recu": "8b3f91bfb71636b79d5f66cea71afc5354abb637",
           "adaptation": "SportNames, checkpoint 05 ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
         },
         {
@@ -1488,7 +1488,7 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/DayActions.kt",
           "blob_source": "ce02924a1c0498186147eafefd6ec6ead021adf3",
-          "blob_recu": "f3973fc24d20114534caab690febc72ca03d2b48",
+          "blob_recu": "e0d2ff431e00353f2c5834ad1b8ee96c7a400681",
           "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md"
         }
       ]
@@ -1512,7 +1512,7 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
           "blob_source": "9c103fb138734b8e12e0eeca5cf0f5e2e5660cee",
-          "blob_recu": "1c2e84d4041acf65260311bec89f1d19ebb19b62",
+          "blob_recu": "8b3f91bfb71636b79d5f66cea71afc5354abb637",
           "adaptation": " ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
         }
       ]
@@ -1740,7 +1740,7 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt",
           "blob_source": null,
-          "blob_recu": "376fdcd5a18cf1cbc9b46d1ba7014d6445416ce9",
+          "blob_recu": "425503b6f6c96c6ee2b3c85f5943faeef5c4a73b",
           "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
         },
         {
@@ -1812,7 +1812,7 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
           "blob_source": null,
-          "blob_recu": "1c2e84d4041acf65260311bec89f1d19ebb19b62",
+          "blob_recu": "8b3f91bfb71636b79d5f66cea71afc5354abb637",
           "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
         },
         {
@@ -2744,6 +2744,63 @@
           "blob_source": "77370ec893667a30d79289ad3d274fd956a39993",
           "blob_recu": "df5493f2e917d484de67937934a1ffba536ae52f",
           "adaptation": "Observateur Intent du banc adapté après notification réelle ; Intent réel non réécrit, recréations et assertions métier maintenues ; preuve60."
+        }
+      ]
+    },
+    {
+      "lot": "PHANTOM-01 / 62 — reprise et actions du jour CV-SEANCE-9/10",
+      "sha_source": "57316d6220ae565f99b860b64b6275d28b142c26",
+      "contrat_claude_sha": "dabe4ec655cea975d9e5e496c67b638244375ab7",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt",
+          "blob_recu": "425503b6f6c96c6ee2b3c85f5943faeef5c4a73b",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
+          "blob_recu": "ce6205d1c6db05b1311b69c1e72b254183598c0c",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+          "blob_recu": "8b3f91bfb71636b79d5f66cea71afc5354abb637",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
+          "blob_recu": "441aaac8659bbdcd6adcc6548a968192b258f3c5",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/CoachJourneyTest.kt",
+          "blob_recu": "8cc12964c9623bb17c548b3ce8ec00a38bde55e4",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/TodayFunctionalConvergenceTest.kt",
+          "blob_recu": "9fc2cac58ebf34526693e19792ce497185db7bba",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlSheetTest.kt",
+          "blob_recu": "dbc06c5d750ef9d84dedd3e0a70c0c98b75ca911",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/DayActions.kt",
+          "blob_recu": "e0d2ff431e00353f2c5834ad1b8ee96c7a400681",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/TodayComposer.kt",
+          "blob_recu": "26e369a4878451b12f6f71c60eb519bd0376d712",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/today/DayActionsAvailabilityTest.kt",
+          "blob_recu": "191263ba5d04c9a02dfcb35d3b5c7a2a2225fc51",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
         }
       ]
     }

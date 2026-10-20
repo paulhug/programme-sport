@@ -12,7 +12,7 @@ permissions:
   contents: read
 # Développement ciblé ; passer à complete pour la qualification de l'arbre consolidé.
 env:
-  CODEX_BETA_GATE: complete
+  CODEX_BETA_GATE: phantom-01
 concurrency:
   group: codex-beta-qualification
   # Conserver la preuve du SHA en cours avant de qualifier le correctif suivant.
@@ -64,15 +64,22 @@ jobs:
         if: env.CODEX_BETA_GATE == 'complete'
         run: python3 tools/beta-convergence/verify-mobility-regression.py
       - name: Réception ciblée des moteurs et de l’Experience
+        if: env.CODEX_BETA_GATE != 'phantom-01'
         run: |
           set -euo pipefail
           ./gradlew :domain-model:test --continue --tests com.programmesport.healtharchive.HealthImportReadingScopeTest :experience-2027:test --tests com.programmesport.experience.health.HealthHistoryReadingScopeTest --tests com.programmesport.experience.health.HealthHistoryTest --tests com.programmesport.experience.health.BackfillLedgerTest --tests com.programmesport.experience.health.HealthSyncTest --tests com.programmesport.experience.outdoor.RouteFiguresTypedReceptionTest --tests com.programmesport.experience.outdoor.OutdoorPreparationTest --tests com.programmesport.experience.outdoor.OutdoorRouteTest --tests com.programmesport.experience.outdoor.OutdoorReceptionTest --tests com.programmesport.experience.training.PrescriptionTruthReceptionTest --tests com.programmesport.experience.training.UnknownLoadIntegrationTest --tests com.programmesport.experience.training.SessionSwitchJourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/moteurs.log
       - name: Parcours Android réels sous Robolectric
         # Le diagnostic JVM reste rouge ; les parcours indépendants s'exécutent si leur code compile.
-        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.CODEX_BETA_GATE != 'phantom-01' }}
         run: |
           set -euo pipefail
           ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ExperienceConvergenceJourneyTest --tests com.programmesport.adaptive.OutdoorCivilDateJourneyTest --tests com.programmesport.adaptive.SessionChangeGuardSheetTest --tests com.programmesport.adaptive.HealthHistoryReadingBindingTest --tests com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthBackfillHostTest --tests com.programmesport.adaptive.HealthPlatformStoreTest --tests com.programmesport.adaptive.HealthPlatformReadCostTest --tests com.programmesport.adaptive.HealthCatchUp2027JourneyTest --tests com.programmesport.adaptive.OutdoorStartHostJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.OutdoorOutingHost2027Test --tests com.programmesport.adaptive.OutdoorUse49JourneyTest --tests com.programmesport.adaptive.OutdoorRoute2027JourneyTest --tests com.programmesport.adaptive.ActivityRecordNavigationIntegrityTest --tests com.programmesport.adaptive.OutdoorActivitySheetBindingTest --tests com.programmesport.adaptive.OutdoorActivitySheetJourneyTest --tests com.programmesport.adaptive.OutdoorStagesReceptionTest --tests com.programmesport.adaptive.OutdoorStagesJourneyTest --tests com.programmesport.adaptive.OutdoorGuidanceChainTest --tests com.programmesport.adaptive.OutdoorRoadbookStoreTest --tests com.programmesport.adaptive.OutdoorJournalUiTest --tests com.programmesport.adaptive.Training2027JourneyTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.SessionSwitchTypedHostTest --tests com.programmesport.adaptive.OutdoorRecordedPageBindingTest --tests com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingBindingTest --tests com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
+      - name: PHANTOM-01 — actions du jour et reprise de la séance canonique
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.CODEX_BETA_GATE == 'phantom-01' }}
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          ./gradlew :experience-2027:test --tests com.programmesport.experience.today.DayActionsAvailabilityTest --tests com.programmesport.experience.today.TodayComposerTest --tests com.programmesport.experience.today.TodayInteractionTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.TodayFunctionalConvergenceTest --tests com.programmesport.adaptive.UsabilityControlSheetTest --tests com.programmesport.adaptive.CoachJourneyTest --tests com.programmesport.adaptive.TodayResponsiveRecipeTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.LiveSessionNavigationStateTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/phantom01-actions.log
       - name: Conserver les contrôles transport et admissions du gate historique
         if: env.CODEX_BETA_GATE == 'complete'
         run: |

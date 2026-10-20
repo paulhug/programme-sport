@@ -248,7 +248,7 @@ class TodayComposer(private val anatomy: ExerciseAnatomyCatalog? = null, private
     }
 
     private fun actions(input: TodayInputs) = listOf(
-        QuickAction(QuickAction.Id.OTHER_SPORT, "Faire un autre sport"),
+        QuickAction(QuickAction.Id.OTHER_SPORT, DayActions.NOTE_ACTIVITY_FR),
         QuickAction(QuickAction.Id.PAIN, "Signaler une douleur ou une restriction"),
         QuickAction(QuickAction.Id.EQUIPMENT, if (input.withoutEquipment) "Rétablir mon matériel" else "Sans matériel aujourd'hui", input.withoutEquipment),
         QuickAction(QuickAction.Id.REST, if (input.declined) "Revoir les propositions" else "Me reposer aujourd'hui", input.declined),

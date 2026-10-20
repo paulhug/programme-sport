@@ -19,6 +19,38 @@ import org.robolectric.annotation.*
 class TodayFunctionalConvergenceTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
     private fun waitTag(tag:String)=compose.awaitOrDump(tag,20_000) {compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()}
+
+    @Test fun todayResumesTheSameOpenSessionWithoutCreatingAProposalOrResult() {
+        val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
+        compose.repositoryFixture {vm.repo.reset()}
+        waitTag("today-2027")
+        val now=System.currentTimeMillis()
+        val step=Step("SYNTHETIC_DAY_STEP","pushup",Block.MAIN,1,reps=8,rest=0,
+            instruction="Consigne synthétique",purpose="Fixture de navigation")
+        val plan=Plan("SYNTHETIC_DAY_PLAN","Séance à reprendre","strength",listOf(step))
+        val session=SessionReducer.start("SYNTHETIC_DAY_SESSION",plan,now).copy(current=step.id,stage=Stage.WORK)
+        compose.repositoryFixture {vm.repo.start(session,Decision("SYNTHETIC_DAY_DECISION",now,plan.id,emptyList()))}
+        waitTag("live-session-bar")
+        compose.awaitOrDump("reprise depuis Aujourd'hui") {
+            compose.onAllNodesWithTag("today-open-session").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("today-change-session").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("today-open-session").assertTextContains("Reprendre la séance").performClick()
+        waitTag("training-live")
+        assertEquals(session,compose.repositoryFixture {Snapshot(vm.repo.current(),true).live})
+        compose.onNodeWithTag("training-minimize").performClick()
+        waitTag("today-2027")
+        compose.onNodeWithTag("nav-training").performClick()
+        waitTag("training-home-resume")
+        compose.onNodeWithTag("training-home-choose-session").assertDoesNotExist()
+        compose.onNodeWithTag("training-home-resume").performClick()
+        waitTag("training-live")
+        val final=compose.repositoryFixture {Snapshot(vm.repo.current(),true)}
+        assertEquals(session,final.live)
+        assertEquals(listOf(session),final.sessions)
+        assertTrue(final.activities.isEmpty())
+    }
+
     @Test fun realGestureGoalTrajectoryAndWeekRemainLinkedToCurrentProgramAndCompletedFacts() {
         val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture {vm.repo.reset()}

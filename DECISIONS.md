@@ -1,5 +1,17 @@
 # Décisions actives — 8 octobre 2026
 
+## Directive propriétaire du 20 octobre 2026 — bêtas fantômes (active)
+
+Codex est responsable technique principal du développement, de la convergence, de la qualité et de la préparation des versions. Il termine les capacités approuvées, choisit les architectures et corrections nécessaires, explore les travaux historiques et propose des nouveautés. Une nouveauté indépendante reste soumise à adoption propriétaire ; un prototype isolé ne vaut pas adoption. Claude conserve la direction Experience ; ses décisions existantes guident les raccords. Les autres branches restent en lecture/réception sélective.
+
+Calendrier : exploration → choix du périmètre → bêtas fantômes successives → gel explicite par le propriétaire → dernière qualification consolidée → Bêta Révélation autorisée → Bêta Correction → application officielle. Aucun nombre de cycles imposé, aucun gel implicite. Une bêta fantôme est un produit exécutable soumis à qualification, sans APK utilisateur. APK debug/androidTest éphémères autorisés seulement pour instrumentation isolée, jamais publiés comme livraison.
+
+Cette directive **remplace** l'interdiction d'explorer/proposer des nouveautés du rectificatif du 19 octobre et l'obligation de passer directement à une bêta physique après le cycle courant. Elle remplace l'exclusivité technique Work des mandats antérieurs. Leurs preuves datées sont conservées, pas réécrites.
+
+Refactorings, migrations non destructives, performances, accessibilité, tests et CI sont autonomes ; aucune baisse des garanties, aucun fournisseur/permission sensible implicite. Restent réservés : adoption de nouvelles capacités indépendantes, gel/réouverture du périmètre, dépenses, secrets/signatures, suppression irréversible, transferts sensibles, engagement juridique et livraison utilisateur. Aucun force-push, fusion Samsung/main, changement de version utilisateur, Preview ou Release sans autorisation appropriée.
+
+Chaque cycle a un périmètre et un SHA exécuté, des preuves séparées hôte / Android natif / Samsung officiel / matériel et un verdict indépendant. Ni compilation, ni modèle téléchargé, ni émulateur vert ne prouvent Galaxy ou inférence réelle. Ciblés pendant le développement, gate consolidé après lot cohérent ; pas de relances sans nouvel élément. Suivi : [PHANTOM-01](docs/phantom/PHANTOM-01.md), [inventaire et propositions](docs/phantom/PERIMETRE-20261020.md).
+
 Les [lois](PROJECT-LAWS.md) protègent garanties/capacités ; [BOUNDARIES-2027](docs/BOUNDARIES-2027.md) classe les éléments. L’[archive intégrale](docs/archive/pre-experience-2027/DECISIONS.md) conserve les arbitrages et leurs preuves. Les choix de cycle ci-dessous sont réexaminables à partir d’un gain démontré.
 
 | Décision active | Pourquoi / portée | Statut historique remplacé |

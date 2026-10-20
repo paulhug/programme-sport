@@ -50,7 +50,9 @@ object DayActions {
     /** Le bouton d'ouverture de la séance à la demande : « Changer ma séance » si [plannedFr] est connue, sinon « Choisir une séance ». */
     fun entry(plannedFr: String?): SessionEntry = SessionEntry(if (plannedFr != null) CHANGE_FR else CHOOSE_FR, plannedFr)
 
-
+    /** Raccord de présentation aux faits courants : aucune deuxième séance proposée pendant la première. */
+    fun available(plannedFr: String?, live: Boolean, computing: Boolean = false): SessionEntry? =
+        if (live || computing) null else entry(plannedFr)
 }
 
 /**
