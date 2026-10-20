@@ -1,3 +1,7 @@
+## Checkpoint73 — PHANTOM-02 ciblée verte, consolidation
+
+`4564ebf0c4d481825bc351b4ee9ff2fd954103a0` / run39423205197 : **127/127 tests**, zéro échec/erreur/ignoré, compilations strictes et instrumentées réussies. Parcours Today complet reçu ; titres, allures sourcées, HYROX, consignes et cartes couverts. ART : 2/2 sur f0b0ac95, natif élargi39424066791 sur4cece225 en cours. Ce checkpoint ne change que le mode du gate hôte vers complete et les preuves ; code produit stable. Voir `73-PHANTOM-02-CIBLE-RECU.md`. Recevoir ces deux campagnes avant verdict consolidé ; Samsung/Galaxy ouverts, F1–F11 non adoptées, aucune APK utilisateur.
+
 ## Checkpoint72 — deux parcours ART reçus, élargissement KVM à reprendre
 
 Natif `f0b0ac95d1ae729d716354ccbf69843506b207b8`, run39421860388 : compilation stricte, **2/2 tests Activity/recréation/notification/recherche réussis**. Élargissement arrêté avant test : accès KVM absent entre campagnes ; contrôle ACL existant réappliqué à cette frontière, sans TCG. Voir `72-RECEPTION-ART-ET-KVM.md`. Code Android inchangé ; hôte71 au SHA4564ebf0 toujours en cours. Ne pas attribuer ces 2 ART au parcours Today de proposition ni à Galaxy.

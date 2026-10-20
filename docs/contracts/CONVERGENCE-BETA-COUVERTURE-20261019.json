@@ -10,15 +10,15 @@
       "fonctionnalite": "Le titre d'une étape dit « facile » au moment de l'effort le plus dur",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
-      "moteur_android": "socle présent ; raccord CV incomplet",
+      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Raccord des titres acceptés à la séance active et au bilan ; métadonnée additive, anciennes données neutres. Assistant et Aujourd’hui utilisent le même SessionSwitch. Complément68 : origine d’allure attachée à la fenêtre et objectif HYROX sélectionné, prescription complète au bilan.",
-      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
-      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
-      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
+      "compilation": "4564ebf0c4d481825bc351b4ee9ff2fd954103a0 : principale/tests hôtes/sources instrumentées strictes réussies.",
+      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
+      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
       "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le ciblé71 ; accès KVM rétabli au prochain lancement pour élargir après les 2 ART reçus. Samsung/Galaxy distincts.",
+      "blocage_ou_prochaine_action": "Recevoir gate consolidé73 et natif élargi72. Matériel Samsung/Galaxy non validé.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
@@ -48,7 +48,8 @@
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
       "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
-      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json"
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md"
     },
     {
       "id": "CV-SEANCE-2",
@@ -56,15 +57,15 @@
       "fonctionnalite": "Les avis du moteur s'affichent deux fois, avec des mots internes",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
-      "moteur_android": "socle présent ; raccord CV incomplet",
+      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Raccord typed existant vérifié : SessionSwitchBinding.preview → OnDemandWords.lines → KnowBlock. Aucun second moteur ni nouvelle reconnaissance de phrase. Les anciennes scènes SessionChangeSheet restent historiques ; provenance fine des allures persistées à compléter.",
-      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
-      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
-      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
+      "compilation": "4564ebf0c4d481825bc351b4ee9ff2fd954103a0 : principale/tests hôtes/sources instrumentées strictes réussies.",
+      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
+      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
       "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le ciblé71 ; accès KVM rétabli au prochain lancement pour élargir après les 2 ART reçus. Samsung/Galaxy distincts.",
+      "blocage_ou_prochaine_action": "Recevoir gate consolidé73 et natif élargi72. Matériel Samsung/Galaxy non validé.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt"
@@ -92,7 +93,8 @@
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
       "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
-      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json"
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md"
     },
     {
       "id": "CV-SEANCE-3",
@@ -100,15 +102,15 @@
       "fonctionnalite": "Un refus connu mène à une action (ENGINES §1 et §2.5 : décidé, non appliqué)",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
-      "moteur_android": "socle présent ; raccord CV incomplet",
+      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Refus typés et actions existants conservés via SessionSwitchHost et callbacks Today/Training/Assistant ; contre-épreuves de revalidation conservées.",
-      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
-      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
-      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
+      "compilation": "4564ebf0c4d481825bc351b4ee9ff2fd954103a0 : principale/tests hôtes/sources instrumentées strictes réussies.",
+      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
+      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
       "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le ciblé71 ; accès KVM rétabli au prochain lancement pour élargir après les 2 ART reçus. Samsung/Galaxy distincts.",
+      "blocage_ou_prochaine_action": "Recevoir gate consolidé73 et natif élargi72. Matériel Samsung/Galaxy non validé.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
@@ -157,7 +159,8 @@
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
       "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
-      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json"
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md"
     },
     {
       "id": "CV-SEANCE-4",
@@ -165,15 +168,15 @@
       "fonctionnalite": "La piscine surveillée n'est jamais demandée ; le vélo dehors est refusé sans explication",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
-      "moteur_android": "socle présent ; raccord CV incomplet",
+      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Confirmations piscine/vélo ponctuelles et matériel restent distincts dans SessionSwitchBinding.proof et startRefusal ; aucune nouvelle préférence écrite.",
-      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
-      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
-      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
+      "compilation": "4564ebf0c4d481825bc351b4ee9ff2fd954103a0 : principale/tests hôtes/sources instrumentées strictes réussies.",
+      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
+      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
       "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le ciblé71 ; accès KVM rétabli au prochain lancement pour élargir après les 2 ART reçus. Samsung/Galaxy distincts.",
+      "blocage_ou_prochaine_action": "Recevoir gate consolidé73 et natif élargi72. Matériel Samsung/Galaxy non validé.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
         "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt",
@@ -218,7 +221,8 @@
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
       "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
-      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json"
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md"
     },
     {
       "id": "CV-SEANCE-5",
@@ -1647,15 +1651,15 @@
       "fonctionnalite": "Zones hors ligne d'un long parcours : jargon, et « trace » pour le tracé",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
-      "moteur_android": "socle présent ; raccord CV incomplet",
+      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Préparer/consulter/retour au tracé conservé : tailles lisibles, couverture vérifiée, vue partielle explicite et nouvelle préparation après changement de tracé. Les limites réelles restent dessinées ; aucune section inventée.",
-      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
-      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
-      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
+      "compilation": "4564ebf0c4d481825bc351b4ee9ff2fd954103a0 : principale/tests hôtes/sources instrumentées strictes réussies.",
+      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
+      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
+      "blocage_ou_prochaine_action": "Recevoir gate consolidé73 et natif élargi72. Matériel Samsung/Galaxy non validé.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineRouteController.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
@@ -1682,7 +1686,8 @@
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
-      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md"
     },
     {
       "id": "CV-JOURNAL-1",
@@ -2749,15 +2754,15 @@
       "fonctionnalite": "Les textes d'étape contredisent le matériel",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord développé, qualification PHANTOM-02 en attente",
-      "moteur_android": "sans objet (présentation/contenu)",
+      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Quatre consignes approuvées de Claude reçues textuellement : kettlebell, haltères, arraché unilatéral et fente avant-arrière. Aucun dessin ni admission modifié.",
-      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
-      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
-      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
+      "compilation": "4564ebf0c4d481825bc351b4ee9ff2fd954103a0 : principale/tests hôtes/sources instrumentées strictes réussies.",
+      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
+      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
+      "blocage_ou_prochaine_action": "Recevoir gate consolidé73 et natif élargi72. Matériel Samsung/Galaxy non validé.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"
@@ -2783,7 +2788,8 @@
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
-      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md"
     },
     {
       "id": "CV-GUIDES-2",
