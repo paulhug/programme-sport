@@ -1,3 +1,7 @@
+## Checkpoint57 — corriger le faux négatif de géométrie tuilée
+
+SDK13.6.1 interrogé : géométries rendues reconstruites sur une grille8192. Le prédicat1e-7 peut rejeter un point rendu correctement (4,4cm au zoom14 de la fixture). Test natif : pixel réel/contrôleur/caméra conservés, géométrie interrogée bornée25cm au zoom>=14 ; nouvelle contre-épreuve rejette33cm. Trois booléens présence/exact/25cm, sans coordonnées. 70Pythonverts ; Kotlin/ART du nouveau HEAD à exécuter. Workflow revient à beta sans overlay, dix méthodes plateforme. Voir `57-PRECISION-DU-MARQUEUR-NATIF.md` et JSON numérique. Ne pas interpréter les anciens booléens exacts comme une preuve de source vide ou de marqueur absent.
+
 ## Checkpoint 56 — hôte complet vert, défaut natif d’ordre reproduit
 
 Hôte a2d7c3f7 /run39343883416 :3564cas,565classes, zéro échec/erreur/ignoré, compilations strictes vertes. Reçu `53-RESULTAT-HOTE.json`. Diagnostic60aef0ac /39347270838 : raster→position rouge, position seule et Santé→position verts ; caméra/projection correctes, marqueur absent. Reçu `55-RESULTAT-ORDRE-NATIF.json`. Deux booléens source GeoJSON/contrôleur ajoutés à l’overlay épinglé, sans modifier production/assertions/délais. 69Pythonverts ; nouveau diagnostic ART à exécuter, non qualification du HEAD. Détail `56-HOTE-VERT-ET-PUBLICATION-GEOJSON.md`.

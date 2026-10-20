@@ -33,6 +33,10 @@ def case_diagnostics(result, log):
     if flags:
         names=('camera_matches','projection_matches','marker_matches','style_present','source_present','layer_present','source_matches','controller_matches')
         rows.append(dict(native_position_checks=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(flags)]))
+    precision=re.findall(r'^INSTRUMENTATION_STATUS: native_marker_precision=([01]{3})\r?$',log,re.MULTILINE)
+    if precision:
+        names=('rendered_hit','exact_1e7_degree_match','within_25cm')
+        rows.append(dict(native_marker_precision=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(precision)]))
     return rows
 
 

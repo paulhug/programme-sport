@@ -1,5 +1,5 @@
-name: Codex — diagnostic natif borné de position
-# Surcouche technique épinglée sur un test ; aucune qualification du HEAD par ce run.
+name: Codex — qualification native de la convergence bêta
+# Sources exactes du HEAD, sans surcouche diagnostique.
 on:
   push:
     branches: ['codex/beta-convergence-20261019']
@@ -53,8 +53,6 @@ jobs:
       - name: Vérifier un boot KVM avant toute compilation de fixture
         timeout-minutes: 6
         run: python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/codex-beta-native/preflight
-      - name: Préparer la surcouche de marqueurs sur le seul test de position
-        run: python3 tools/native-durability/apply_position_probe.py --output build/reports/codex-beta-native/position-probe.json
       - name: Construire les fixtures debug internes, sans Preview ni Release
         timeout-minutes: 21
         run: |
@@ -69,9 +67,9 @@ jobs:
             sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           fi
           test -r /dev/kvm && test -w /dev/kvm
-      - name: Comparer carte isolée, après raster et après Santé, sans qualifier le HEAD
+      - name: Qualifier bibliothèque, plateforme et Outdoor au SHA exact
         timeout-minutes: 45
-        run: python3 tools/native-durability/accelerated.py --campaign position-order --diagnostic-only --output build/reports/codex-beta-native
+        run: python3 tools/native-durability/accelerated.py --campaign beta --output build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()
         run: |

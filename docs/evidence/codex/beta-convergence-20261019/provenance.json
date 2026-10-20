@@ -2722,6 +2722,18 @@
           "adaptation": "Reprise des contrôles du parcours réel et synchronisation du looper, garanties intactes, preuve 53."
         }
       ]
+    },
+    {
+      "lot": "precision-geometrie-native-sdk-13.6.1",
+      "sha_source": "6487f9e53d2cb88cbd74e0e11f6288723e8114af",
+      "fichiers": [
+        {
+          "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+          "blob_source": "03c63b9f88f18eca9b34e1d4fe411191a005a1d4",
+          "blob_recu": "ec5293fbe1147b3c55d8fc81f98fe5a4393c3c48",
+          "adaptation": "Comparaison de la géométrie interrogée tuilée à25cm, pixel réel et caméra/contrôleur exacts préservés ; contre-épreuve33cm et zoom14–18 ; preuve57. Aucun code produit modifié."
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [

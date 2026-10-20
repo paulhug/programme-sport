@@ -18,6 +18,7 @@ PLATFORM_METHODS = (
     "isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
     "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim",
     "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+    "nativeQueriedMarkerRejectsAnotherFixButAllowsSdkTileQuantization",
     "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
     "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal",
     "nativeCipherMillionFinePointsRevisitAndReopenExactly",

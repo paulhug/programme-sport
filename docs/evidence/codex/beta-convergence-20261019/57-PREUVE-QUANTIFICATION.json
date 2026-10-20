@@ -1,0 +1,45 @@
+{
+  "classification": "REPRODUCTION_NUMERIQUE_DU_CODE_SDK_PAS_INSTRUMENTATION",
+  "sdk": "MapLibre Android 13.6.1 déjà utilisé",
+  "commit_sdk": "c7506d6aff3800e946f89e1a51432fc22d1a6534",
+  "extent": 8192,
+  "fixture": "point synthétique existant de NativePlatformDurabilityTest",
+  "sources": [
+    "src/mln/geometry/feature_index.cpp",
+    "src/mln/tile/geometry_tile_data.cpp",
+    "include/mln/util/constants.hpp"
+  ],
+  "resultats": [
+    {
+      "zoom": 14,
+      "egalite_1e_7": false,
+      "ecart_metres": 0.04383842015218657,
+      "bornage_25cm": true
+    },
+    {
+      "zoom": 15,
+      "egalite_1e_7": false,
+      "ecart_metres": 0.04383842015218657,
+      "bornage_25cm": true
+    },
+    {
+      "zoom": 16,
+      "egalite_1e_7": false,
+      "ecart_metres": 0.031142220859736617,
+      "bornage_25cm": true
+    },
+    {
+      "zoom": 17,
+      "egalite_1e_7": true,
+      "ecart_metres": 0.007479921007860293,
+      "bornage_25cm": true
+    },
+    {
+      "zoom": 18,
+      "egalite_1e_7": true,
+      "ecart_metres": 0.006166051924146973,
+      "bornage_25cm": true
+    }
+  ],
+  "limite": "Le calcul prouve un faux négatif possible ; seuls les booléens rendu/exact/25cm du prochain vrai HEAD pourront rattacher ce mécanisme au rouge observé."
+}

@@ -153,6 +153,31 @@ class NativePlatformDurabilityTest {
         // No IGN server, real network, cache-hit rate or GPU performance claim.
     }
 
+    // SDK 13.6.1 FeatureIndex/convertGeometry returns integer tile geometry (extent 8192),
+    // not the original GeoJSON doubles. At this fixture's zoom >=14 the quantization is
+    // below 25 cm. Still require an actual rendered hit at the exact projected fix pixel.
+    private fun queriedMarkerMatches(expected:GeoPoint,geometry:org.maplibre.geojson.Point?) =
+        geometry!=null && RouteMath.distance(expected,GeoPoint(geometry.latitude(),geometry.longitude()))<=0.25
+
+    @Test fun nativeQueriedMarkerRejectsAnotherFixButAllowsSdkTileQuantization() {
+        val point=GeoPoint(45.0,6.0)
+        fun tiled(zoom:Int):org.maplibre.geojson.Point {
+            val size=8192.0*Math.pow(2.0,zoom.toDouble())
+            val x=kotlin.math.floor((point.lon+180.0)/360.0*size+0.5)
+            val y=kotlin.math.floor((1.0-kotlin.math.asinh(kotlin.math.tan(Math.toRadians(point.lat)))/Math.PI)/2.0*size+0.5)
+            return org.maplibre.geojson.Point.fromLngLat(x*360.0/size-180.0,
+                Math.toDegrees(kotlin.math.atan(kotlin.math.sinh(Math.PI*(1.0-2.0*y/size)))))
+        }
+        val rounded=tiled(14)
+        assertFalse(kotlin.math.abs(rounded.latitude()-point.lat)<1e-7 && kotlin.math.abs(rounded.longitude()-point.lon)<1e-7)
+        for(zoom in 14..18)assertTrue(queriedMarkerMatches(point,tiled(zoom)))
+        assertFalse(queriedMarkerMatches(point,null))
+        // 33 cm is already too far, although it is well inside the synthetic GPS accuracy
+        // and can fall inside the same six-pixel circle. A nearby wrong fix must fail too.
+        assertFalse(queriedMarkerMatches(point,org.maplibre.geojson.Point.fromLngLat(point.lon,point.lat+0.000003)))
+        assertFalse(queriedMarkerMatches(point,org.maplibre.geojson.Point.fromLngLat(point.lon,point.lat+0.001)))
+    }
+
     @Test fun nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle()=runBlocking {
         check(android.os.Build.HARDWARE in setOf("ranchu","goldfish")) {"INJECTED_LOCATION_REQUIRES_DISPOSABLE_EMULATOR"}
         val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -200,20 +225,30 @@ class NativePlatformDurabilityTest {
             val end=android.os.SystemClock.elapsedRealtime()+120_000
             while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_POSITION_TIMEOUT"};Thread.sleep(100)}
         }
+        var previousMarkerPrecision:String?=null
         fun at(p:GeoPoint):Boolean {
             var matches=false
+            var markerPrecision:String?=null
             scenario.onActivity {
                 val m=map.get() ?: return@onActivity
                 val target=m.cameraPosition.target ?: return@onActivity
                 val pixel=m.projection.toScreenLocation(org.maplibre.android.geometry.LatLng(p.lat,p.lon))
                 val back=m.projection.fromScreenLocation(pixel)
-                val marker=m.queryRenderedFeatures(pixel,"live-position-dot").any {feature ->
+                val queried=m.queryRenderedFeatures(pixel,"live-position-dot")
+                val marker=queried.any {queriedMarkerMatches(p,it.geometry() as? org.maplibre.geojson.Point)}
+                val exact=queried.any {feature ->
                     val geometry=feature.geometry() as? org.maplibre.geojson.Point
                     geometry!=null && kotlin.math.abs(geometry.latitude()-p.lat)<1e-7 && kotlin.math.abs(geometry.longitude()-p.lon)<1e-7
                 }
-                matches=kotlin.math.abs(target.latitude-p.lat)<1e-7 && kotlin.math.abs(target.longitude-p.lon)<1e-7 &&
+                val preciseZoom=m.cameraPosition.zoom>=14.0
+                markerPrecision=listOf(queried.isNotEmpty(),exact,marker).joinToString("") {if(it) "1" else "0"}
+                matches=preciseZoom && kotlin.math.abs(target.latitude-p.lat)<1e-7 && kotlin.math.abs(target.longitude-p.lon)<1e-7 &&
                     RouteMath.distance(p,GeoPoint(back.latitude,back.longitude))<1 && marker
             }
+            markerPrecision?.let {flags->if(flags!=previousMarkerPrecision) {
+                previousMarkerPrecision=flags
+                InstrumentationRegistry.getInstrumentation().sendStatus(0,Bundle().apply {putString("native_marker_precision",flags)})
+            }}
             return matches
         }
         try {

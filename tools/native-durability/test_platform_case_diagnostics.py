@@ -31,6 +31,11 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         self.assertEqual(243,result[1]['failed_test_source_locations'][0]['line'])
         flags=result[2]['native_position_checks'][0]
         self.assertFalse(flags['camera_matches']);self.assertTrue(flags['marker_matches']);self.assertEqual(8,len(flags));self.assertTrue(flags['source_matches']);self.assertFalse(flags['controller_matches'])
+    def test_precision_reports_a_real_hit_without_publishing_the_geometry(self):
+        result=module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_marker_precision=101\n')
+        self.assertEqual([dict(native_marker_precision=[dict(rendered_hit=True,exact_1e7_degree_match=False,within_25cm=True)])],result)
+        self.assertEqual([],module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_marker_precision=101PRIVATE\n'))
+
     def test_malformed_or_coordinate_like_markers_are_not_retained(self):
         log='INSTRUMENTATION_STATUS: native_position_checks=45.0,6.0\nINSTRUMENTATION_STATUS: native_position_checks=11111111PRIVATE\n'
         self.assertEqual([],module.case_diagnostics({},log))

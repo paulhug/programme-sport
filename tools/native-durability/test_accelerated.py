@@ -31,7 +31,7 @@ class LaunchDiagnosticsTest(unittest.TestCase):
             self.assertNotIn("--force-stop",args);self.assertFalse(fine);self.assertLessEqual(timeout,360)
             self.assertNotIn("nativeCipherMillion",repr(args));self.assertNotIn("run.py",args)
 
-    def test_platform_diagnostic_keeps_all_nine_cases_fine_history_and_process_reader(self):
+    def test_platform_diagnostic_keeps_all_ten_cases_fine_history_and_process_reader(self):
         plan=module.suite_plan("platform")
         self.assertEqual(module.suite_plan("full")[1:],plan)
         self.assertEqual(1,len(plan))
@@ -39,7 +39,7 @@ class LaunchDiagnosticsTest(unittest.TestCase):
         self.assertEqual("platform",name)
         self.assertTrue(fine)
         self.assertIn("--force-stop",args)
-        self.assertEqual(9,len(args[args.index("--classes")+1].split(",")))
+        self.assertEqual(10,len(args[args.index("--classes")+1].split(",")))
         self.assertEqual(600,timeout)
 
     def test_beta_uses_the_existing_library_harness_and_all_required_integrity_classes(self):
