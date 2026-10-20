@@ -158,4 +158,29 @@ class WorkoutStudioPersistenceTest {
         val repeated=model.copy(steps=many.map(WorkoutStudio::anchor),guided=many)
         assertTrue(runCatching { WorkoutStudio.prepare(repeated,pack,input,now) }.isFailure)
     }
+    @Test fun compatibleRunBikeAndPoolPhasesUseCanonicalDosesAndARealizedPhaseIsNeverInvented() {
+        val pack=ContentPack.load()
+        val now=System.currentTimeMillis()
+        val base=Snapshot(loaded=true).input(pack)
+        val input=base.copy(equipment=pack.equipment.map { it.copy(confirmed=true) },
+            settings=base.settings.copy(easyPace=420,coachMaxMinutes=null))
+        val consent=WorkoutStudio.Confirmation(supervisedPool=true,indoorBike=true)
+        for(sport in listOf(WorkoutGuidedSport.SWIM,WorkoutGuidedSport.BIKE)) {
+            val part=WorkoutGuidedPart("phase",sport,30)
+            val t=WorkoutTemplate("single",sport.label,steps=listOf(WorkoutStudio.anchor(part)),guided=listOf(part))
+            val p=WorkoutStudio.prepare(t,pack,input,now,confirmation=consent)
+            assertEquals(sport.sport,p.sport)
+            assertTrue(p.steps.none { it.exercise==WorkoutStudio.GUIDED_ANCHOR })
+        }
+        val parts=listOf(WorkoutGuidedPart("run",WorkoutGuidedSport.RUN,30),WorkoutGuidedPart("bike",WorkoutGuidedSport.BIKE,30))
+        val t=WorkoutTemplate("chain","Course et vélo",steps=parts.map(WorkoutStudio::anchor),guided=parts)
+        val p=WorkoutStudio.prepare(t,pack,input,now,confirmation=consent)
+        assertEquals("multisport",p.sport)
+        val run=p.steps.first { it.block==Block.MAIN && MultisportJournal.disciplineOf(pack,it)=="run" }
+        val a=Activity("partial","multisport",now,"UTC",sources=emptyList(),targets=p.steps,
+            sets=listOf(SetResult("real",run.id,run.exercise,run.block,1,now,run.load,seconds=60,distanceM=100.0)))
+        val actual=MultisportJournal.realized(pack,a)
+        assertEquals(listOf("run"),actual.phases.map { it.discipline })
+        assertTrue(p.steps.filter { it.exercise=="bike_easy" }.all { it.id in actual.notRealized })
+    }
 }

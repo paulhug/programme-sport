@@ -86,7 +86,7 @@ class WorkoutStudioAdvancedJourneyTest {
                 compose.runOnIdle { vm().message.value=null }
                 tag("training-pause")
                 waitFor("pause"){
-                    assertNull("La commande de pause a été refusée",vm().message.value)
+                    assertNull("La commande de pause a été refusée : ${vm().activeSession.runtime.diagnostics.snapshot()}",vm().message.value)
                     vm().state.value.live?.stage==Stage.PAUSED
                 }
                 compose.activityRule.scenario.recreate()

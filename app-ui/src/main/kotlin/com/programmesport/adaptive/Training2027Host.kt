@@ -87,17 +87,20 @@ internal fun TrainingLiveHost(
     }
     val timers = remember(runtime) { TimerReader { t -> SessionTime.remaining(t, runtime.clock.now()).millis } }
     fun send(c: TrainingCommand) {
-        if (c is TrainingCommand.UndoEdit) { vm.undoLiveEdit(s); return }
+        // Header actions can retain a stable callback while only the work panel changes.
+        // Read the latest rendered revision through State; never substitute an unseen store revision.
+        val rendered = latestSession
+        if (c is TrainingCommand.UndoEdit) { vm.undoLiveEdit(rendered); return }
         val command = when (c) {
-            is TrainingCommand.Act -> runtime.action(s, c.kind, target = c.target)
-            is TrainingCommand.Validate -> runtime.action(s, ActionKind.VALIDATE, c.result)
-            is TrainingCommand.Correct -> runtime.action(s, ActionKind.EDIT_RESULT, c.result, c.result.id)
+            is TrainingCommand.Act -> runtime.action(rendered, c.kind, target = c.target)
+            is TrainingCommand.Validate -> runtime.action(rendered, ActionKind.VALIDATE, c.result)
+            is TrainingCommand.Correct -> runtime.action(rendered, ActionKind.EDIT_RESULT, c.result, c.result.id)
             is TrainingCommand.UndoEdit -> return
         }
-        sent[command.action.id] = s
+        sent[command.action.id] = rendered
         if (sent.size > 128) sent.remove(sent.keys.first())
-        vm.sessionCommand(s, command, owner) {
-            if (command.action.kind in setOf(ActionKind.FINISH, ActionKind.ABORT)) finished(s.id)
+        vm.sessionCommand(rendered, command, owner) {
+            if (command.action.kind in setOf(ActionKind.FINISH, ActionKind.ABORT)) finished(rendered.id)
         }
     }
     val duration = SessionTime.reading(s, clock)

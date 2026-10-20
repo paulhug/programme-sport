@@ -88,7 +88,7 @@ internal fun RunningOpponentPanel(runtime: OutdoorRecordingRuntime) {
             runCatching {
                 if (value == null) repo.delete(RunningOpponentEngine.KIND, meta.id)
                 else {
-                    require(RunningOpponentEngine.valid(value)) { "Renseignez une distance de 100 à 100 000 m et une durée de 1 minute à 24 heures." }
+                    require(RunningOpponentEngine.valid(value)) { "Distance : 100 à 100 000 m ; durée : 1 minute à 24 heures ; plage de saisie : 2 à 60 min/km." }
                     repo.put(RunningOpponentEngine.KIND, meta.id, Codec.json.encodeToString(value))
                 }
             }.onSuccess { open = false; lastKm = 0; speech.stop(owner) }
@@ -99,9 +99,16 @@ internal fun RunningOpponentPanel(runtime: OutdoorRecordingRuntime) {
     Column(Modifier.fillMaxWidth().testTag("running-opponent"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Duel de course", style = MaterialTheme.typography.titleMedium)
         if (opponent == null) Text("Choisissez une cible ou une trace antérieure. Le temps compte depuis le départ de cet enregistrement, pauses comprises.")
+        Text("Une cible libre est votre objectif personnel ; elle ne constitue ni une prescription du coach, ni une performance passée.")
         reading?.let { r ->
             Text(r.message, Modifier.testTag("running-opponent-reading"))
             r.targetPace?.let { Text("Allure cible régulière : ${it / 60}:${(it % 60).toString().padStart(2, '0')} min/km. Ce n’est pas une vitesse mesurée.") }
+            if (r.passages.isNotEmpty()) {
+                Text("Derniers passages — premier point GPS admissible après chaque kilomètre, sans interpolation.")
+                r.passages.takeLast(6).forEach { p ->
+                    Text("Km ${p.kilometre} · ${number(p.measuredM)} m mesurés · ${p.elapsedSeconds / 60}:${(p.elapsedSeconds % 60).toString().padStart(2,'0')} écoulées")
+                }
+            }
         }
         TextButton({ open = !open }, enabled = !busy) { Text(if (open) "Fermer le choix" else "Choisir ou modifier l’adversaire") }
         if (open) {

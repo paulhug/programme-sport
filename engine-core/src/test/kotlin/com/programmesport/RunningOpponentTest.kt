@@ -8,14 +8,14 @@ import org.junit.Test
 class RunningOpponentTest {
     private val start = 1_800_000_000_000L
     private val origin = GeoPoint(48.0, 2.0)
-    private fun trace(id: String, secondsPerPoint: Int = 5, bearing: Double = 90.0): RecordingSummary {
+    private fun trace(id: String, secondsPerPoint: Int = 5, bearing: Double = 90.0, points: Int = 20): RecordingSummary {
         val recorder = ActivityRecorder(id, OutdoorKind.RUN)
         recorder.start(Instant.ofEpochMilli(start))
-        (0..20).forEach { n ->
+        (0..points).forEach { n ->
             val p = RouteMath.destination(origin, n * 10.0, bearing)
             recorder.accept(p.lat, p.lon, Instant.ofEpochMilli(start + n * secondsPerPoint * 1000L), 3.0, 50.0)
         }
-        recorder.stop(Instant.ofEpochMilli(start + 20 * secondsPerPoint * 1000L))
+        recorder.stop(Instant.ofEpochMilli(start + points * secondsPerPoint * 1000L))
         return recorder.summary()
     }
     private fun marks(seconds: Int = 100) = listOf(OutingMark(OutingMarkKind.START, start), OutingMark(OutingMarkKind.STOP, start + seconds * 1000))
@@ -47,5 +47,19 @@ class RunningOpponentTest {
         assertNull(RunningOpponentEngine.read(intent, current, marks() + OutingMark(OutingMarkKind.INTERRUPT, start + 10_000), start + 100_000).deltaSeconds)
         assertFalse(RunningOpponentEngine.valid(RunningOpponent("live", Double.NaN, 500)))
         assertFalse(RunningOpponentEngine.valid(RunningOpponent("live", referenceId = "live")))
+    }
+    @Test fun kilometrePassagesUseRealSamplesAndFinishingNeverInterpolatesTheExactTargetTime() {
+        val current=trace("long",points=220)
+        val result=RunningOpponentEngine.read(RunningOpponent("long",10_000.0,5000),current,marks(1100),start+1_100_000)
+        assertEquals(listOf(1,2),result.passages.map { it.kilometre })
+        result.passages.forEach { passage ->
+            assertTrue(passage.measuredM >= passage.kilometre*1000)
+            assertTrue(current.samples.any { (it.timeMs-start)/1000==passage.elapsedSeconds.toLong() })
+        }
+        val finish=RunningOpponentEngine.read(RunningOpponent("long",1000.0,500),current,marks(1100),start+1_100_000)
+        assertNull(finish.deltaSeconds)
+        assertTrue(finish.message.contains("n’est pas interpolé"))
+        assertEquals(2,finish.passages.size)
+        assertFalse(RunningOpponentEngine.valid(RunningOpponent("bad",100_000.0,60)))
     }
 }

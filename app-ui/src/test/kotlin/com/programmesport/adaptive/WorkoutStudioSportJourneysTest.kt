@@ -95,4 +95,27 @@ class WorkoutStudioSportJourneysTest {
         run(WorkoutDraft(name="SYNTHETIC boxe",steps=listOf(step)),
             listOf("Sans contact, gestes déjà appris, espace dégagé"),CombatTraining.EXERCISE)
     }
+    @Test fun aStudioPoolSlotUsesTheExistingPlanningAndCreatesNoRealizedActivity() {
+        val model=vm()
+        val part=WorkoutGuidedPart("pool",WorkoutGuidedSport.SWIM,30)
+        compose.repositoryFixture {
+            model.repo.reset()
+            model.repo.saveWorkoutTemplate(WorkoutDraft(name="Piscine personnelle",steps=listOf(WorkoutStudio.anchor(part)),guided=listOf(part)))
+        }
+        waitFor("brouillon chargé"){vm().state.value.loaded && vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size==1}
+        tap("find-feature");compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
+        tap("global-search-hit-feature-builder");click("Prévoir un créneau dans mon planning")
+        waitFor("formulaire du planning"){compose.onAllNodesWithTag("planning-form-name").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("planning-form-name").assertTextContains("Piscine personnelle",substring=true)
+        compose.onNodeWithTag("planning-form-sport-swim").assertIsSelected()
+        val date=java.time.LocalDate.now().plusDays(2).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+        compose.onNodeWithTag("planning-form-date").performScrollTo().performTextReplacement(date)
+        compose.onNodeWithTag("planning-form-time").performScrollTo().performTextReplacement("18:30")
+        compose.onNodeWithTag("planning-form-custom-minutes").performScrollTo().performTextReplacement("30")
+        tap("planning-form-submit")
+        waitFor("créneau canonique"){vm().sportState.value?.engagements?.size==1}
+        assertEquals("swim",vm().sportState.value!!.engagements.single().sport)
+        assertTrue(vm().state.value.activities.isEmpty())
+        assertEquals(1,vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size)
+    }
 }
