@@ -1,3 +1,7 @@
+## Checkpoint59 — hôte3564vert et recette APK bibliothèque rétablie
+
+Hôtebcc5fcc1 /39351668259 vert3564cas,565classes, zéroignoré ; reçu `57-RESULTAT-HOTE.json`. Natifbcc5 /39351668352 :26exécutions vertes plateforme/Outdoor, bibliothèque33non exécutée avant installation. Tâchedata-local:assembleDebugAndroidTest omise en retour beta, rétablie ; trois APK vérifiés avant adb (manifest/DEX/taille/SHA), pas une preuve de tests. 77Pythonverts ; aucun Kotlin/produit changé. Remplacement explicite `[native-fixtures]` de la recette58incomplète, campagnes des autres agents et gate hôte préservés. Détail `59-FIXTURE-NATIVE-BIBLIOTHEQUE.md`. Nouvelle native élargie à recevoir, SDK/Galaxy ouverts.
+
 ## Checkpoint58 — recevoir les deux parcours Activity existants
 
 La campagne beta sélectionne désormais NativeFunctionalConvergenceTest dans une instrumentation séparée : séance/notification/recréation/fin canonique et recherche/clavier/fiche/retour. Aucun Kotlin ni produit changé. 73Pythonverts ; watcher de corps existant repris sans messages libres ; deux scénarios écrits antérieurement mais ART encore à exécuter. Parentbcc5fcc1 en cours de qualification propre. Diagnostic56 terminé3/5verts, position également rouge seule ; preuve `56-RESULTAT-ORDRE-NATIF.json`, pas dépendance exclusive raster ni preuve de source vide. Détail `58-RECEPTION-DES-PARCOURS-ACTIVITY.md`.

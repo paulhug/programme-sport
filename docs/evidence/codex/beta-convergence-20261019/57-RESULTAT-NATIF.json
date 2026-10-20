@@ -1,0 +1,144 @@
+{
+  "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+  "run": 39351668352,
+  "job": 118397819900,
+  "resultat_global": "failure",
+  "bibliotheque": {
+    "statut": "NON_EXECUTEE_AVANT_INSTALLATION",
+    "tests_attendus": 33,
+    "tests_terminaux": 0,
+    "lecteur_apres_force_stop": "NON_EXECUTE",
+    "operation_en_echec": "adb install",
+    "cause_recette_demontree": "La tâche :data-local:assembleDebugAndroidTest présente au workflow vert3e7e0bb1 manque dans le retour à beta57. Le chemin APK demandé par run.py est celui de cette tâche. Le message brut adb n’est pas publié."
+  },
+  "plateforme": {
+    "tests": 10,
+    "echecs": 0,
+    "ignores": 0,
+    "lecteur_apres_force_stop": 1,
+    "observations": [
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": "SERVICE_STOPPED",
+        "duration_ms": 43680.125672
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 277430.562944
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeQueriedMarkerRejectsAnotherFixButAllowsSdkTileQuantization",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 18.705549
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 808.495749
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 106.000182
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 200522.751319
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 12124.908065
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": "RASTER_PIXELS_VISIBLE",
+        "duration_ms": 14060.696767
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 267.1695
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": "MAP_RESUMED_POSITION",
+        "duration_ms": 25870.833226
+      },
+      {
+        "native_marker_precision": [
+          {
+            "rendered_hit": true,
+            "exact_1e7_degree_match": true,
+            "within_25cm": true
+          },
+          {
+            "rendered_hit": false,
+            "exact_1e7_degree_match": false,
+            "within_25cm": false
+          }
+        ]
+      }
+    ]
+  },
+  "outdoor": {
+    "source_sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+    "level": "Android instrumentation Outdoor",
+    "complete": true,
+    "execution_count": 15,
+    "distinct_method_count": 14,
+    "failure_count": 0,
+    "ignored_count": 0,
+    "process_death_events": 2,
+    "writer_terminal_success_claimed": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "apk_sha256": {
+      "app-ui-debug.apk": "d678d65d1050a83f9f0ad1311ffa27a79ea215069332ea16e2eaf8d614f01fdb",
+      "app-ui-debug-androidTest.apk": "a7f241e58d278e6962ef62aa98a3ec02a011e69435d5da0989011127f37282b5"
+    }
+  },
+  "executions_terminales_reussies": 26,
+  "evenements_writers_tues": 2,
+  "limite": "Les 33 tests bibliothèque ne sont pas validés par cette campagne. Géométrie25cm vérifiée avec contre-épreuve native, mais aucun rendu=true/exact=false/25cm=true observé ici : ne pas attribuer définitivement les anciens rouges à cette cause.",
+  "artefacts": [
+    {
+      "id": 12234169806,
+      "name": "codex-beta-native-evidence",
+      "octets": 19627,
+      "digest": "sha256:a5bc9c8b886dc62f2bdfffbe362185ef82e8a76ef1cccc2b11d5c3a9057d645d",
+      "archive_telechargee": false
+    }
+  ]
+}

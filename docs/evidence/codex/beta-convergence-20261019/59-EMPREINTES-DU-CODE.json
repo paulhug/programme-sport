@@ -1,0 +1,126 @@
+{
+  "classification": "IDENTITE_STATIQUE_DES_ENTREES_GIT_PAS_EXECUTION_DE_TESTS",
+  "arbres": [
+    {
+      "sha": "a2d7c3f78a8c61669f3cefd92be4200eea9500f9",
+      "groupes": {
+        "banc_natif": {
+          "fichiers": 19,
+          "sha256_entrees_git": "c060dccab63cb8a2ce1d305189fe59a4abd0afe2c7c75baf9eea9bfefa9bec53"
+        },
+        "banc_hote": {
+          "fichiers": 14,
+          "sha256_entrees_git": "8e62c6857fa0cd5483a935a46e19d41b33ce60594bd1429921b485fb50ea39ac"
+        },
+        "construction_dependances": {
+          "fichiers": 38,
+          "sha256_entrees_git": "e750792593cf0548e0dc9a3de409218ea0397a2234bf4f386e2d744cdd856597"
+        },
+        "production": {
+          "fichiers": 1103,
+          "sha256_entrees_git": "520a1f4e3b228794735343c8395cb3fc42ce66b99b234197e03bf71be7fb8e81"
+        },
+        "tests_hotes": {
+          "fichiers": 802,
+          "sha256_entrees_git": "7b0a00de1bed1884846a68e56ee98bccfbe574d847a7e3b547e04f598fccb908"
+        },
+        "tests_instrumentes": {
+          "fichiers": 25,
+          "sha256_entrees_git": "b93d5444d707fc9bb8e542ac33a1369d29dd6ed5016fc34ee4d2fa429e9880c5"
+        }
+      }
+    },
+    {
+      "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+      "groupes": {
+        "banc_natif": {
+          "fichiers": 25,
+          "sha256_entrees_git": "7ad26876107a5b870d7d0723ff6a2a0898716b13e78b6904cf24e2982e874862"
+        },
+        "banc_hote": {
+          "fichiers": 14,
+          "sha256_entrees_git": "8e62c6857fa0cd5483a935a46e19d41b33ce60594bd1429921b485fb50ea39ac"
+        },
+        "construction_dependances": {
+          "fichiers": 38,
+          "sha256_entrees_git": "e750792593cf0548e0dc9a3de409218ea0397a2234bf4f386e2d744cdd856597"
+        },
+        "production": {
+          "fichiers": 1103,
+          "sha256_entrees_git": "520a1f4e3b228794735343c8395cb3fc42ce66b99b234197e03bf71be7fb8e81"
+        },
+        "tests_hotes": {
+          "fichiers": 802,
+          "sha256_entrees_git": "7b0a00de1bed1884846a68e56ee98bccfbe574d847a7e3b547e04f598fccb908"
+        },
+        "tests_instrumentes": {
+          "fichiers": 25,
+          "sha256_entrees_git": "c18ec28945398dc3d657feae9777cfbab7ad5473afe1759c86ab2ca38a633707"
+        }
+      }
+    },
+    {
+      "sha": "dd809bd46ce319517871809c807c54fca128fa90",
+      "groupes": {
+        "banc_natif": {
+          "fichiers": 25,
+          "sha256_entrees_git": "f17bb4a90280ce04f6879cc70d6eab2b040856010f6338afcc14d6f61782d8b5"
+        },
+        "banc_hote": {
+          "fichiers": 14,
+          "sha256_entrees_git": "8e62c6857fa0cd5483a935a46e19d41b33ce60594bd1429921b485fb50ea39ac"
+        },
+        "construction_dependances": {
+          "fichiers": 38,
+          "sha256_entrees_git": "e750792593cf0548e0dc9a3de409218ea0397a2234bf4f386e2d744cdd856597"
+        },
+        "production": {
+          "fichiers": 1103,
+          "sha256_entrees_git": "520a1f4e3b228794735343c8395cb3fc42ce66b99b234197e03bf71be7fb8e81"
+        },
+        "tests_hotes": {
+          "fichiers": 802,
+          "sha256_entrees_git": "7b0a00de1bed1884846a68e56ee98bccfbe574d847a7e3b547e04f598fccb908"
+        },
+        "tests_instrumentes": {
+          "fichiers": 25,
+          "sha256_entrees_git": "c18ec28945398dc3d657feae9777cfbab7ad5473afe1759c86ab2ca38a633707"
+        }
+      }
+    }
+  ],
+  "differences": [
+    {
+      "de": "a2d7c3f78a8c61669f3cefd92be4200eea9500f9",
+      "vers": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+      "chemins": [
+        ".github/workflows/codex-beta-native-qualification.yml",
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+        "tools/native-durability/accelerated.py",
+        "tools/native-durability/apply_position_probe.py",
+        "tools/native-durability/prepare_disk.py",
+        "tools/native-durability/prepare_runner_space.py",
+        "tools/native-durability/probes/position-checks.json",
+        "tools/native-durability/probes/position-checks.patch",
+        "tools/native-durability/test_accelerated.py",
+        "tools/native-durability/test_apply_position_probe.py",
+        "tools/native-durability/test_platform_case_diagnostics.py",
+        "tools/native-durability/test_prepare_runner_space.py",
+        "tools/native-durability/ui_platform.py"
+      ]
+    },
+    {
+      "de": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+      "vers": "dd809bd46ce319517871809c807c54fca128fa90",
+      "chemins": [
+        ".github/workflows/codex-beta-native-qualification.yml",
+        "tools/native-durability/README.md",
+        "tools/native-durability/accelerated.py",
+        "tools/native-durability/test_accelerated.py",
+        "tools/native-durability/test_platform_case_diagnostics.py",
+        "tools/native-durability/ui_platform.py"
+      ]
+    }
+  ],
+  "limite": "Ces empreintes comparent les sources suivies ; elles ne déplacent pas un résultat de tests vers un autre SHA et ne qualifient ni environnement ni Galaxy."
+}
