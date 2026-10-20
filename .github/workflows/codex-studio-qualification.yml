@@ -54,10 +54,27 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/beta-convergence/compile-qualification.py 2>&1 | tee build/reports/codex-beta/compilation.log
-      - name: Studio — persistance, sauvegarde et parcours Android
+      - name: Recevoir le parcours Studio et les annonces avant le gate consolidé
+        timeout-minutes: 10
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.WorkoutStudioPersistenceTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest --tests com.programmesport.adaptive.FeatureDiscoveryJourneyTest --tests com.programmesport.adaptive.Training2027JourneyTest --tests com.programmesport.adaptive.ActiveSessionAndroidTest --tests com.programmesport.adaptive.ActiveSessionRuntimeTest --tests com.programmesport.adaptive.LiveSessionNavigationStateTest :engine-core:test --tests com.programmesport.DataInventoryTest --tests com.programmesport.SessionVoicePolicyTest --tests com.programmesport.SessionTimeTest --tests com.programmesport.SessionTest --tests com.programmesport.LiveSessionEditingTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio.log
+          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.WorkoutStudioPersistenceTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest :engine-core:test --tests com.programmesport.SessionVoicePolicyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+      - name: Gate hôte consolidé — Studio, coach vocal et non-régressions
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          ./gradlew :domain-model:test :content:test :engine-core:test :experience-2027:test :exercise-visual-2027:test :data-local:testDebugUnitTest :connectors:testDebugUnitTest :app-ui:testDebugUnitTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio.log
+      - name: Rendre les résultats et les erreurs lisibles
+        if: always()
+        run: |
+          python3 tools/report_test_failures.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          for path in sorted(Path('.').glob('*/build/test-results/**/TEST-*.xml')):
+              r = ET.parse(path).getroot()
+              print(r.get('name'), 'tests='+r.get('tests','?'), 'failures='+r.get('failures','?'), 'errors='+r.get('errors','?'), 'skipped='+r.get('skipped','?'))
+          PY
       - name: Conserver les preuves hôtes
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -66,5 +83,4 @@ jobs:
           retention-days: 3
           path: |
             build/reports/codex-beta/
-            app-ui/build/test-results/testDebugUnitTest/
-            engine-core/build/test-results/test/
+            */build/test-results/**/TEST-*.xml

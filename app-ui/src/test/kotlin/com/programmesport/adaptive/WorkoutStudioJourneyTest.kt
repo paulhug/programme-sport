@@ -34,7 +34,9 @@ class WorkoutStudioJourneyTest {
     }
     private fun tap(tag: String) {
         waitFor(tag) { !vm().busy.value && compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag(tag).performScrollTo().performClick()
+        val node = compose.onNodeWithTag(tag)
+        if (!node.isDisplayed()) node.performScrollTo()
+        node.assertIsDisplayed().assertIsEnabled().performClick()
     }
 
     @Test fun createSaveCloseReopenEditStartAndKeepOnlyThePerformedWork() {

@@ -45,12 +45,18 @@ class SessionVoicePolicy {
 
     private fun words(s: Session, name: (String) -> String): String {
         if (s.stage == Stage.REST) return "Repos. ${s.timer?.seconds?.let { HumanDuration.seconds(it.toLong()) }.orEmpty()}"
-        val step = s.plan.steps.firstOrNull { it.id == s.current } ?: return "Consultez la prochaine étape à l’écran."
+        val current = s.plan.steps.firstOrNull { it.id == s.current }
+        val step = if (s.stage == Stage.TRANSITION) {
+            fun available(step: Step) = step.id !in s.done + s.pending + s.skipped && s.done.containsAll(step.dependsOn)
+            current?.takeIf(::available) ?: s.plan.steps.firstOrNull(::available)
+        } else current
+        if (step == null) return "Consultez la séance à l’écran pour choisir la suite ou terminer."
         val intro = if (s.stage == Stage.TRANSITION) "Prochaine étape." else when (step.block) {
             Block.WARMUP -> "Échauffement."
             Block.COOLDOWN -> "Retour au calme."
             else -> "Exercice."
         }
-        return "$intro ${name(step.exercise)}. ${step.label()}. ${step.instruction}".take(1200)
+        val ordinal = s.actual.count { it.step == step.id } + 1
+        return "$intro ${name(step.exercise)}. Série $ordinal sur ${step.sets}. ${step.label()}. ${step.instruction}".take(1200)
     }
 }

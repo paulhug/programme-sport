@@ -3,7 +3,7 @@ name: Codex — qualification native de la convergence bêta
 # Diagnostic77 ciblé après le seul échec SQLite du banc beta74 ; aucun verdict beta complète.
 on:
   push:
-    branches: ['codex/beta-convergence-20261019']
+    branches: ['codex/beta-convergence-20261019', 'codex/studio-coach-20261020']
     paths:
       - '.github/workflows/codex-beta-native-qualification.yml'
       - 'tools/native-durability/**'
@@ -12,12 +12,12 @@ env:
 permissions:
   contents: read
 concurrency:
-  group: codex-beta-native-qualification
+  group: codex-beta-native-qualification-${{ github.ref }}
   # Préserver les preuves, sauf remplacement explicite d'une recette sans APK bibliothèque.
   cancel-in-progress: ${{ contains(github.event.head_commit.message, '[native-fixtures]') }}
 jobs:
   native:
-    if: github.ref == 'refs/heads/codex/beta-convergence-20261019'
+    if: github.ref == 'refs/heads/codex/beta-convergence-20261019' || github.ref == 'refs/heads/codex/studio-coach-20261020'
     runs-on: ubuntu-24.04
     timeout-minutes: 85
     steps:

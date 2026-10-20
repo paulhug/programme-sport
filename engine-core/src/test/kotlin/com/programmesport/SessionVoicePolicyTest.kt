@@ -29,6 +29,20 @@ class SessionVoicePolicyTest {
         assertEquals(SessionVoicePolicy.Update(true), p.update(corrected, clock, names))
     }
 
+    @Test fun transitionNamesTheNextEligibleExerciseAndNeverRepeatsACompletedPrescription() {
+        val next = step.copy(id = "next", exercise = "other", reps = 6, dependsOn = setOf(step.id))
+        val transition = session.copy(plan = session.plan.copy(steps = listOf(step, next)),
+            stage = Stage.TRANSITION, done = setOf(step.id))
+        val policy = SessionVoicePolicy()
+        val text = policy.update(transition, clock, { if (it == "other") "Mouvement suivant" else "Squat" }, explicit = true).text!!
+        assertTrue(text.contains("Mouvement suivant"))
+        assertFalse(text.contains("Squat"))
+        assertFalse(text.contains("8 répétitions"))
+        val ended = transition.copy(done = setOf(step.id, next.id))
+        assertTrue(policy.update(ended, clock, names, explicit = true).text!!.contains("terminer"))
+        assertEquals(session.actual, ended.actual)
+    }
+
     @Test fun deadlineUsesMonotonicOriginIsAnnouncedOnceAndLateOrUnknownDeadlinesAreSilent() {
         val timer = Timer(clock.wall, clock.mono, clock.boot, 60)
         val resting = session.copy(stage = Stage.REST, timer = timer)

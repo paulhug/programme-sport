@@ -2,11 +2,15 @@
 
 Branche `codex/studio-coach-20261020`, [PR brouillon #146](https://github.com/paulhug/programme-sport/pull/146) vers la branche de #112. Socle réellement vérifié : `3011d900face23e233b144ac6d8334563cd377b4`. Vérifier le HEAD de #146 et ses runs avant reprise ; aucun merge. Le mandat N1–N9 adopté est résumé dans PROJECT-LAWS.
 
+Code Studio/voix publié dans `76633f935b1edb7b1426e2589e76bf1dc852ebc7`, qualification ciblée run39447931923 en cours au moment de cette rédaction. Le présent correctif prépare le gate consolidé (seulement après succès du ciblé Studio/voix dans le même job) et rend la recette native officielle `journal-order` exécutable sur cette branche. Ces recettes ne sont pas des verdicts.
+
 ## Capacité développée et état de réception
 
 Studio : modèles personnels et brouillon complet dans le journal chiffré existant ; enregistrement transactionnel modèle/brouillon, contrôle de révision, copie indépendante, sauvegarde/restauration, fermeture/reprise, modification et ordre des doses, aperçu puis démarrage dans la séance canonique. Les restrictions, références et équipements sont revérifiés au départ ; seuls les efforts validés rejoignent le bilan. Première tranche renforcement/mobilité ; course guidée accessible séparément. L’éditeur multisport N4 complet reste à développer.
 
 Coach vocal : activation volontaire pour la séance, voix française installée et locale, instructions/doses/repos, échéance monotone sans validation automatique, arrêt sur pause/correction/fin et abandon des annonces périmées. Service de séance et écran visible partagent le même observateur. Pas de micro ni de nouvelle permission. Après mort du processus, une nouvelle activation est nécessaire. La voix sur appareil et le comportement Android en veille restent à qualifier.
+
+Revue avant consolidation : la transition désigne le prochain exercice admissible plutôt que l’exercice déjà terminé ; une contre-épreuve couvre aussi la fin de toutes les étapes sans résultat inventé. Le parcours ne demande plus de défilement aux commandes fixes déjà visibles (départ, validation, outils, confirmation de fin).
 
 **Preuve sur `6929b60d9402236dbc1f807fcefa1514af35eb8b` uniquement** : [run 39445741983](https://github.com/paulhug/programme-sport/actions/runs/39445741983), compilation principale et de tous les tests hôtes réussie. Persistance Studio (fermeture/réouverture DB, backup idempotent, conflit de révision, contrôles de sécurité) et parcours existants ciblés réussis. Le nouveau parcours Studio échoue avant ses gestes : accès à Activity depuis `repositoryFixture` sur le thread IO, interdit par Robolectric. Correction : obtenir le ViewModel avant la fixture et réutiliser sa référence ; fermeture par le bouton réel « Fermer ». Aucun parcours complet Studio déclaré acquis sur ce SHA. Les ajouts vocaux et corrections suivants doivent être qualifiés sur leur propre SHA.
 
