@@ -12,7 +12,7 @@ permissions:
   contents: read
 # Développement ciblé ; passer à complete pour la qualification de l'arbre consolidé.
 env:
-  CODEX_BETA_GATE: phantom-01
+  CODEX_BETA_GATE: complete
 concurrency:
   group: codex-beta-qualification
   # Conserver la preuve du SHA en cours avant de qualifier le correctif suivant.

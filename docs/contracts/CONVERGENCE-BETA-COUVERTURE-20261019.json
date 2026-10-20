@@ -418,15 +418,15 @@
       "fonctionnalite": "Pendant une séance ouverte, le bouton propose d'en démarrer une autre",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccordé-à-qualifier",
+      "port_android": "raccordé ; réception hôte ciblée verte au SHA2e00aa8d",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "compilation": "principale, tests hôtes et sources instrumentées compilés sur 2e00aa8d607a91b28976eaac68690131c7f17a0d",
+      "tests_jvm": "sélection Experience25/25 verte sur 2e00aa8d ; préalable LivePresenceTest vert",
+      "tests_robolectric": "sélection app-ui54/54 verte sur 2e00aa8d ; préalable navigation vert",
+      "tests_instrumentes": "sources compilées sur 2e00aa8d ; aucune exécution ART de ce lot",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "PHANTOM-01/62 : reprise prioritaire, choix/changement selon proposition réelle, réglages du jour accessibles et mots Claude. Tests du nouveau code à recevoir ; pas de résultat Android revendiqué.",
+      "blocage_ou_prochaine_action": "Consolidation complète sur le SHA du checkpoint66, puis ART et Galaxy. Ne pas transférer la réception ciblée à un futur code produit.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt"
@@ -449,6 +449,12 @@
           }
         ],
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint66": {
+        "sha": "2e00aa8d607a91b28976eaac68690131c7f17a0d",
+        "run": 39403914485,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/66-RESULTAT-PHANTOM.json",
+        "note": "79cas dans la sélection élargie ; préalable distinct non additionné en doublon. Ce verdict est hôte ciblé, pas Galaxy."
       }
     },
     {
@@ -457,15 +463,15 @@
       "fonctionnalite": "Trois boutons, deux feuilles et un même titre",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccordé-à-qualifier",
+      "port_android": "raccordé ; réception hôte ciblée verte au SHA2e00aa8d",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "compilation": "principale, tests hôtes et sources instrumentées compilés sur 2e00aa8d607a91b28976eaac68690131c7f17a0d",
+      "tests_jvm": "sélection Experience25/25 verte sur 2e00aa8d ; préalable LivePresenceTest vert",
+      "tests_robolectric": "sélection app-ui54/54 verte sur 2e00aa8d ; préalable navigation vert",
+      "tests_instrumentes": "sources compilées sur 2e00aa8d ; aucune exécution ART de ce lot",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "PHANTOM-01/62 : reprise prioritaire, choix/changement selon proposition réelle, réglages du jour accessibles et mots Claude. Tests du nouveau code à recevoir ; pas de résultat Android revendiqué.",
+      "blocage_ou_prochaine_action": "Consolidation complète sur le SHA du checkpoint66, puis ART et Galaxy. Ne pas transférer la réception ciblée à un futur code produit.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
@@ -489,6 +495,12 @@
           }
         ],
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint66": {
+        "sha": "2e00aa8d607a91b28976eaac68690131c7f17a0d",
+        "run": 39403914485,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/66-RESULTAT-PHANTOM.json",
+        "note": "79cas dans la sélection élargie ; préalable distinct non additionné en doublon. Ce verdict est hôte ciblé, pas Galaxy."
       }
     },
     {
@@ -2034,15 +2046,15 @@
       "fonctionnalite": "Sauvegarde et restauration d'une trace : messages précis, chemin depuis le Profil",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord développé au checkpoint63 ; qualification Android ouverte",
+      "port_android": "raccordé ; réception hôte ciblée verte au SHA2e00aa8d",
       "moteur_android": "même restauration et Repository ; résultat et refus transitoires typés",
       "parcours_ecran_journal": "Profil → Outdoor/Sauvegardes → restauration volontaire → Après la sortie → activité existante ; refus de confirmation explicite",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "12 contrôles Kotlin autonomes exécutés sur les deux fichiers purs ; JUnit Gradle non exécuté",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "compilation": "principale, tests hôtes et sources instrumentées compilés sur 2e00aa8d607a91b28976eaac68690131c7f17a0d",
+      "tests_jvm": "sélection Experience25/25 verte sur 2e00aa8d ; préalable LivePresenceTest vert",
+      "tests_robolectric": "sélection app-ui54/54 verte sur 2e00aa8d ; préalable navigation vert",
+      "tests_instrumentes": "sources compilées sur 2e00aa8d ; aucune exécution ART de ce lot",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Compiler le SHA du checkpoint63 puis exécuter les ciblés ; SAF, annulation, recréation et Galaxy restent à recevoir. Aucun verdict transféré de la base.",
+      "blocage_ou_prochaine_action": "Consolidation complète sur le SHA du checkpoint66, puis ART et Galaxy. Ne pas transférer la réception ciblée à un futur code produit.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceBackup.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
@@ -2076,6 +2088,12 @@
           }
         ],
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint66": {
+        "sha": "2e00aa8d607a91b28976eaac68690131c7f17a0d",
+        "run": 39403914485,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/66-RESULTAT-PHANTOM.json",
+        "note": "79cas dans la sélection élargie ; préalable distinct non additionné en doublon. Ce verdict est hôte ciblé, pas Galaxy."
       }
     },
     {
@@ -2084,15 +2102,15 @@
       "fonctionnalite": "« Check failed. » s'affiche à la confirmation",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord développé au checkpoint63 ; qualification Android ouverte",
+      "port_android": "raccordé ; réception hôte ciblée verte au SHA2e00aa8d",
       "moteur_android": "même restauration et Repository ; résultat et refus transitoires typés",
       "parcours_ecran_journal": "Profil → Outdoor/Sauvegardes → restauration volontaire → Après la sortie → activité existante ; refus de confirmation explicite",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "12 contrôles Kotlin autonomes exécutés sur les deux fichiers purs ; JUnit Gradle non exécuté",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "compilation": "principale, tests hôtes et sources instrumentées compilés sur 2e00aa8d607a91b28976eaac68690131c7f17a0d",
+      "tests_jvm": "sélection Experience25/25 verte sur 2e00aa8d ; préalable LivePresenceTest vert",
+      "tests_robolectric": "sélection app-ui54/54 verte sur 2e00aa8d ; préalable navigation vert",
+      "tests_instrumentes": "sources compilées sur 2e00aa8d ; aucune exécution ART de ce lot",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Compiler le SHA du checkpoint63 puis exécuter les ciblés ; SAF, annulation, recréation et Galaxy restent à recevoir. Aucun verdict transféré de la base.",
+      "blocage_ou_prochaine_action": "Consolidation complète sur le SHA du checkpoint66, puis ART et Galaxy. Ne pas transférer la réception ciblée à un futur code produit.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
         "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceResult.kt",
@@ -2116,6 +2134,12 @@
           }
         ],
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint66": {
+        "sha": "2e00aa8d607a91b28976eaac68690131c7f17a0d",
+        "run": 39403914485,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/66-RESULTAT-PHANTOM.json",
+        "note": "79cas dans la sélection élargie ; préalable distinct non additionné en doublon. Ce verdict est hôte ciblé, pas Galaxy."
       }
     },
     {

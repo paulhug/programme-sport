@@ -1,3 +1,7 @@
+## Checkpoint66 — PHANTOM hôte verte, consolidation complète demandée
+
+SHA reçu2e00aa8d607a91b28976eaac68690131c7f17a0d, run39403914485 vert. Préalable navigation réussi ; sélection Experience25/25 et app-ui54/54, zéro ignoré. Compilation principale, tests hôtes et sources instrumentées réussie. PHANTOM-01 qualifiée au niveau hôte ciblé, pas ART/Galaxy. Le présent commit ne change aucun Kotlin : preuves et passage du gate existant à complete pour consolider l'arbre. Lire `docs/evidence/codex/beta-convergence-20261019/66-PHANTOM-VERTE-CONSOLIDATION.md` et reçu66-RESULTAT-PHANTOM.json. Prochain raccord étudié : CV-OUTDOOR-15, après réception de la base. Aucune APK utilisateur ni fusion.
+
 ## Checkpoint65 — navigation PHANTOM, contrat préservé
 
 Parent14725741 : compilation hôte et sources instrumentées vertes, Experience25/25, app-ui52/53. Échec du test Today qui attendait la barre avant réduction de la séance récente. Scénario corrigé sans modifier le produit ; séance ancienne et frontière90minutes couvertes. Même journal, session unique et zéro activité vérifiés. Réception séquentielle : trois classes de navigation puis PHANTOM seulement si vert. Reçu et détails : `docs/evidence/codex/beta-convergence-20261019/65-NAVIGATION-PHANTOM.md`. Nouveau SHA à qualifier ; aucun verdict Galaxy ni APK utilisateur.
