@@ -1,5 +1,6 @@
 name: Codex — qualification native de la convergence bêta
-# Sources exactes du HEAD, sans surcouche diagnostique.
+# PHANTOM-02 : recevoir le correctif de recréation sur les sources exactes du HEAD.
+# Fonctionnel d’abord ; campagne élargie seulement si ces deux parcours réussissent.
 on:
   push:
     branches: ['codex/beta-convergence-20261019']

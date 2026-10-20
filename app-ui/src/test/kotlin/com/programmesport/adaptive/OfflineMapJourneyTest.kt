@@ -100,6 +100,13 @@ class OfflineMapJourneyTest {
             compose.awaitOrDump("Retour volontaire au tracé réellement conservé",15000) { !controller.state.value.busy && controller.state.value.route == route && !controller.state.value.outdated }
             assertEquals(route, controller.state.value.manifest!!.route)
             assertEquals(24,calls);assertEquals(1,saves)
+            // La confirmation vise les cartes seulement, jamais une sortie mesurée ou le parcours prévu.
+            compose.onNodeWithText("Supprimer la zone SYNTHETIC Ceillac").performScrollTo().performClick()
+            compose.onNodeWithText("Le parcours prévu conservé dans Mes parcours reste disponible. La carte devra être téléchargée à nouveau.").assertIsDisplayed()
+            compose.onNodeWithText("Conserver").performClick()
+            assertEquals(route, controller.state.value.route)
+            assertEquals(route, controller.state.value.manifest!!.route)
+            assertEquals(24,calls);assertEquals(1,saves)
             compose.onNodeWithTag("route-map").performScrollTo()
             val out=File("/tmp/ps-run51-offline-map.png")
             out.outputStream().use {compose.onNodeWithTag("route-map").captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}

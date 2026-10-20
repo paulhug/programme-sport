@@ -1,3 +1,7 @@
+## Checkpoint69 — 124/125 ciblés, défilement corrigé, recette native engagée
+
+Parent `361f3d73bab2bf362b5025d7e44f539a2019e557` : compilations strictes et instrumentées vertes, run39419499751, 124/125 tests. Défaut restant : défilement du scénario Today vers le pager horizontal ; reprise du geste vertical déjà utilisé par TodayResponsiveRecipeTest, toutes les assertions journal conservées. Test de zones réellement nommé ajouté ; confirmation Outdoor corrigée. Voir `69-DEFILEMENT-ET-RECETTE-NATIVE.md`. Recevoir les nouveaux runs hôte et natif au SHA exact ; natif fonctionnel avant élargissement. Aucun résultat ART/Galaxy anticipé, aucune APK utilisateur.
+
 ## Checkpoint68 — prescriptions sourcées, ciblé à reprendre
 
 Lot67 `16b369c9295174e49b24d44d413f1120e6551194` : run39416923244, compilations hôte/instrumentée vertes ; 84/86 tests, deux échecs conservés au reçu68. Assertion de durée continue corrigée ; parcours Today instrumenté par action sémantique pour isoler le raccord, sans prétendre expliquer son tap manquant. Compléments : source d’allure conservée et revérifiée, objectif HYROX issu du moteur, repos au bilan ; 78 tests Python du banc passent, aucun ART. Voir `68-PRESCRIPTIONS-ET-RECEPTION.md`. Requalifier le SHA publié, puis banc natif fonctionnel. Propositions F7–F11 non adoptées ; aucun APK utilisateur.

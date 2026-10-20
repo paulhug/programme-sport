@@ -1153,8 +1153,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt",
           "blob_source": "c285bb70024c12232f4bf3d9d2e719ff9f0cfc8c",
-          "blob_recu": "2c1f583a6a49782c88dee62eb048e8eb5046af5f",
-          "adaptation": " ; Synchronisation Main/Compose et terminaison de fixture hors ligne, défaut observé au gate entier d486b29e, preuve 38. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
+          "blob_recu": "c46e3687ae6621f5e3b4151780ee335efc0d8b89",
+          "adaptation": " ; Synchronisation Main/Compose et terminaison de fixture hors ligne, défaut observé au gate entier d486b29e, preuve 38. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale. ; Checkpoint69 défilement vertical et distinction parcours/carte."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/UiJourneyTest.kt",
@@ -2935,8 +2935,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapPanel.kt",
           "blob_source": null,
-          "blob_recu": "85a05e01666239d59e270c750fc3bf4be1d05917",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+          "blob_recu": "0253d3888d35030c6913da9658aadfb4436619bf",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Checkpoint69 défilement vertical et distinction parcours/carte."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
@@ -2947,8 +2947,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "2c1f583a6a49782c88dee62eb048e8eb5046af5f",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+          "blob_recu": "c46e3687ae6621f5e3b4151780ee335efc0d8b89",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Checkpoint69 défilement vertical et distinction parcours/carte."
         },
         {
           "path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
@@ -3001,8 +3001,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "62ebb908fabe9c9b3438ae19f7195090f51dd8ec",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
+          "blob_recu": "b0b5047f53a00fc1a2c5ded97e84f2c8e54e6d89",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios. ; Checkpoint69 défilement vertical et distinction parcours/carte."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPresentationContinuityTest.kt",
@@ -3031,8 +3031,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "62ebb908fabe9c9b3438ae19f7195090f51dd8ec",
-          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+          "blob_recu": "b0b5047f53a00fc1a2c5ded97e84f2c8e54e6d89",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md. ; Checkpoint69 défilement vertical et distinction parcours/carte."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningProgramsJourneyTest.kt",
@@ -3081,6 +3081,30 @@
           "blob_source": null,
           "blob_recu": "450217921f1a837b880ead8f4fbec926a0434ce3",
           "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        }
+      ]
+    },
+    {
+      "lot": "PHANTOM-02 checkpoint69 défilement et recette native",
+      "sha_source": "361f3d73bab2bf362b5025d7e44f539a2019e557",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapPanel.kt",
+          "blob_source": null,
+          "blob_recu": "0253d3888d35030c6913da9658aadfb4436619bf",
+          "adaptation": "Voir 69-DEFILEMENT-ET-RECETTE-NATIVE.md."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "c46e3687ae6621f5e3b4151780ee335efc0d8b89",
+          "adaptation": "Voir 69-DEFILEMENT-ET-RECETTE-NATIVE.md."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "b0b5047f53a00fc1a2c5ded97e84f2c8e54e6d89",
+          "adaptation": "Voir 69-DEFILEMENT-ET-RECETTE-NATIVE.md."
         }
       ]
     }

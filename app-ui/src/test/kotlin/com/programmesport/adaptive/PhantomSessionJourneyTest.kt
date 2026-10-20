@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
@@ -21,15 +22,28 @@ class PhantomSessionJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private fun await(tag: String) = compose.awaitOrDump(tag, 20_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
     private fun tap(tag: String) { await(tag); compose.onNodeWithTag(tag).performScrollTo().performClick() }
+    private fun tapToday(tag: String) {
+        await(tag)
+        val button = compose.onNodeWithTag(tag)
+        // Même contrat que TodayResponsiveRecipeTest : le parent immédiat est le pager
+        // horizontal. C'est la page verticale extérieure qui doit rendre le bouton visible.
+        val page = compose.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        val offset = page.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        if (offset > 0f) {
+            page.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -offset) }
+            compose.waitForIdle()
+        }
+        for (gesture in 0 until 12) {
+            if (button.isDisplayed()) break
+            page.performTouchInput { swipeUp(startY = height * .85f, endY = height * .2f) }
+        }
+        button.assertIsDisplayed().assertIsEnabled().performClick()
+    }
     @Test fun todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { vm.repo.reset() }
         compose.awaitOrDump("Journal vide chargé", 20_000) { vm.state.value.loaded && vm.state.value.sessions.isEmpty() && vm.state.value.activities.isEmpty() }
-        await("today-change-session")
-        // L'action accessible isole le raccord de navigation du geste physique dans le pager.
-        // La praticabilité du tap matériel reste une recette ART/Galaxy distincte.
-        compose.onNodeWithTag("today-change-session").performScrollTo().assertIsDisplayed().assertIsEnabled()
-            .performSemanticsAction(SemanticsActions.OnClick) { assertTrue(it()) }
+        tapToday("today-change-session")
         tap("switch-tile-walk")
         tap("switch-tile-WALK:ENDURANCE")
         tap("switch-tile-45")
@@ -46,7 +60,7 @@ class PhantomSessionJourneyTest {
         val walk = started.plan.steps.first { it.exercise == "walk" && it.block == Block.MAIN }
         assertEquals("Marche", OnDemandWords.savedStepTitleFr(walk, "Marche facile"))
         compose.onNodeWithTag("training-minimize").performClick()
-        tap("today-open-session")
+        tapToday("today-open-session")
         await("training-live")
         assertEquals(started.id, compose.repositoryFixture { Snapshot(vm.repo.current(), true).live!!.id })
         compose.onNodeWithTag("training-tools").performClick()

@@ -13,12 +13,12 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "Raccord des titres acceptés à la séance active et au bilan ; métadonnée additive, anciennes données neutres. Assistant et Aujourd’hui utilisent le même SessionSwitch. Complément68 : origine d’allure attachée à la fenêtre et objectif HYROX sélectionné, prescription complète au bilan.",
-      "compilation": "Lot67 16b369c9295174e49b24d44d413f1120e6551194 compilé strictement ; complément68 non encore compilé.",
-      "tests_jvm": "Lot67 : Experience33/34, classes app-ui JVM incluses dans51/52 ; reçu68 détaillé. Nouveau complément à exécuter.",
-      "tests_robolectric": "Lot67 : classes app-ui au reçu68, 51/52 au total (JVM+Robolectric) ; parcours Today incomplet. Nouveau complément à exécuter.",
+      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
+      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
+      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le complément68 et isoler le geste Aujourd’hui ; recette native puis Galaxy distinctes.",
+      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
@@ -45,7 +45,8 @@
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
-      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md"
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
     },
     {
       "id": "CV-SEANCE-2",
@@ -56,12 +57,12 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "Raccord typed existant vérifié : SessionSwitchBinding.preview → OnDemandWords.lines → KnowBlock. Aucun second moteur ni nouvelle reconnaissance de phrase. Les anciennes scènes SessionChangeSheet restent historiques ; provenance fine des allures persistées à compléter.",
-      "compilation": "Lot67 16b369c9295174e49b24d44d413f1120e6551194 compilé strictement ; complément68 non encore compilé.",
-      "tests_jvm": "Lot67 : Experience33/34, classes app-ui JVM incluses dans51/52 ; reçu68 détaillé. Nouveau complément à exécuter.",
-      "tests_robolectric": "Lot67 : classes app-ui au reçu68, 51/52 au total (JVM+Robolectric) ; parcours Today incomplet. Nouveau complément à exécuter.",
+      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
+      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
+      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le complément68 et isoler le geste Aujourd’hui ; recette native puis Galaxy distinctes.",
+      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt"
@@ -86,7 +87,8 @@
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
-      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md"
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
     },
     {
       "id": "CV-SEANCE-3",
@@ -97,12 +99,12 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "Refus typés et actions existants conservés via SessionSwitchHost et callbacks Today/Training/Assistant ; contre-épreuves de revalidation conservées.",
-      "compilation": "Lot67 16b369c9295174e49b24d44d413f1120e6551194 compilé strictement ; complément68 non encore compilé.",
-      "tests_jvm": "Lot67 : Experience33/34, classes app-ui JVM incluses dans51/52 ; reçu68 détaillé. Nouveau complément à exécuter.",
-      "tests_robolectric": "Lot67 : classes app-ui au reçu68, 51/52 au total (JVM+Robolectric) ; parcours Today incomplet. Nouveau complément à exécuter.",
+      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
+      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
+      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le complément68 et isoler le geste Aujourd’hui ; recette native puis Galaxy distinctes.",
+      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
@@ -148,7 +150,8 @@
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
-      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md"
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
     },
     {
       "id": "CV-SEANCE-4",
@@ -159,12 +162,12 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "Confirmations piscine/vélo ponctuelles et matériel restent distincts dans SessionSwitchBinding.proof et startRefusal ; aucune nouvelle préférence écrite.",
-      "compilation": "Lot67 16b369c9295174e49b24d44d413f1120e6551194 compilé strictement ; complément68 non encore compilé.",
-      "tests_jvm": "Lot67 : Experience33/34, classes app-ui JVM incluses dans51/52 ; reçu68 détaillé. Nouveau complément à exécuter.",
-      "tests_robolectric": "Lot67 : classes app-ui au reçu68, 51/52 au total (JVM+Robolectric) ; parcours Today incomplet. Nouveau complément à exécuter.",
+      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
+      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
+      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le complément68 et isoler le geste Aujourd’hui ; recette native puis Galaxy distinctes.",
+      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
         "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt",
@@ -206,7 +209,8 @@
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
-      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md"
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
     },
     {
       "id": "CV-SEANCE-5",
@@ -1638,12 +1642,12 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "Préparer/consulter/retour au tracé conservé : tailles lisibles, couverture vérifiée, vue partielle explicite et nouvelle préparation après changement de tracé. Les limites réelles restent dessinées ; aucune section inventée.",
-      "compilation": "Lot67 16b369c9295174e49b24d44d413f1120e6551194 compilé strictement ; complément68 non encore compilé.",
-      "tests_jvm": "Lot67 : Experience33/34, classes app-ui JVM incluses dans51/52 ; reçu68 détaillé. Nouveau complément à exécuter.",
-      "tests_robolectric": "Lot67 : classes app-ui au reçu68, 51/52 au total (JVM+Robolectric) ; parcours Today incomplet. Nouveau complément à exécuter.",
+      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
+      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
+      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le complément68 et isoler le geste Aujourd’hui ; recette native puis Galaxy distinctes.",
+      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineRouteController.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
@@ -1668,7 +1672,8 @@
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
-      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md"
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
     },
     {
       "id": "CV-JOURNAL-1",
@@ -2738,12 +2743,12 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "sans objet (présentation/contenu)",
       "parcours_ecran_journal": "Quatre consignes approuvées de Claude reçues textuellement : kettlebell, haltères, arraché unilatéral et fente avant-arrière. Aucun dessin ni admission modifié.",
-      "compilation": "Lot67 16b369c9295174e49b24d44d413f1120e6551194 compilé strictement ; complément68 non encore compilé.",
-      "tests_jvm": "Lot67 : Experience33/34, classes app-ui JVM incluses dans51/52 ; reçu68 détaillé. Nouveau complément à exécuter.",
-      "tests_robolectric": "Lot67 : classes app-ui au reçu68, 51/52 au total (JVM+Robolectric) ; parcours Today incomplet. Nouveau complément à exécuter.",
+      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
+      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
+      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le complément68 et isoler le geste Aujourd’hui ; recette native puis Galaxy distinctes.",
+      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"
@@ -2767,7 +2772,8 @@
         "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
-      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md"
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
     },
     {
       "id": "CV-GUIDES-2",

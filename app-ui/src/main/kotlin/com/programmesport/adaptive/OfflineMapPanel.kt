@@ -90,7 +90,7 @@ internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/
         if(state.error!=null || state.summaries.isNotEmpty())TextButton({remove="*"},enabled=!state.busy) { Text("Effacer les cartes téléchargées") }
     }
     if(remove!=null)AlertDialog(onDismissRequest={remove=null},title={Text("Supprimer ${if(remove=="*")"les cartes téléchargées" else "cette zone"} ?")},
-        text={Text("La trace enregistrée dans Mes parcours reste disponible. Le fond cartographique devra être téléchargé à nouveau.")},
+        text={Text("Le parcours prévu conservé dans Mes parcours reste disponible. La carte devra être téléchargée à nouveau.")},
         confirmButton={TextButton({val id=remove!!;remove=null;if(id=="*")controller.deleteAll() else controller.delete(id)}) {Text("Supprimer")}},
         dismissButton={TextButton({remove=null}) {Text("Conserver")}})
 }
