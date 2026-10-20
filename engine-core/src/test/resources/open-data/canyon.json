@@ -28,7 +28,6 @@
   "tieLat": 37.0,
   "scaleX": 0.0002777777777777778,
   "scaleY": 0.0002777777777777778,
-  "internal": 15,
   "localX": 139,
   "localY": 304,
   "pixelX": 3211.1999999999853,
@@ -45,5 +44,6 @@
   },
   "zRaw": 2106.521484375,
   "zM": 2106.521484375,
-  "hole": false
+  "hole": false,
+  "internalTile": 15
 }

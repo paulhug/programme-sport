@@ -28,7 +28,6 @@
   "tieLat": -16.0,
   "scaleX": 0.0002777777777777778,
   "scaleY": 0.0002777777777777778,
-  "internal": 11,
   "localX": 524,
   "localY": 1020,
   "pixelX": 3596.499999999969,
@@ -53,5 +52,6 @@
     "localY": 1012,
     "zM": 0.0,
     "note": "Valeur 0.0 présente dans le fichier, sans balise nodata. Ce n'est pas un trou inventé ni une absence."
-  }
+  },
+  "internalTile": 11
 }
