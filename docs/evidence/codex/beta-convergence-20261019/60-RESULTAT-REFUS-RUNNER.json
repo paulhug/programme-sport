@@ -1,0 +1,35 @@
+{
+  "sha": "3a9860ad36bb3cd3c13cee079b6c5b665a0cb58f",
+  "classification": "ENVIRONMENT_REFUSED_BEFORE_RUNNER_NOT_TEST_FAILURE",
+  "observations": [
+    {
+      "run": 39360990280,
+      "job": 118426878711,
+      "role": "hote",
+      "conclusion": "failure",
+      "runner_id": 0,
+      "runner_name": "",
+      "steps": [],
+      "started": "2026-10-20T02:49:27Z",
+      "completed": "2026-10-20T02:49:29Z"
+    },
+    {
+      "run": 39360990342,
+      "job": 118426878787,
+      "role": "natif",
+      "conclusion": "failure",
+      "runner_id": 0,
+      "runner_name": "",
+      "steps": [],
+      "started": "2026-10-20T02:49:27Z",
+      "completed": "2026-10-20T02:49:29Z"
+    }
+  ],
+  "commandes_executees_sur_ce_sha": [],
+  "tests_executes_sur_ce_sha": 0,
+  "compilation_verifiee_sur_ce_sha": false,
+  "logs": "Les deux lectures des journaux terminaux retournent404BlobNotFound ; aucun runner/step disponible.",
+  "cause_detaillee": "Non établie. Compte/quota/service runner possibles, aucune de ces hypothèses déclarée démontrée. Annotations détaillées non exposées par les endpoints GitHub autorisés du connecteur.",
+  "politique": "Aucune relance répétée ni installation locale ; environnement local sans SDK/adb/KVM, réseaucorretto.aws seulement.",
+  "reprise": "Qualifier d'abord les deux méthodesActivity sur ce SHA exact dans un environnement Android disponible, puis les garanties de la campagnebeta complète."
+}

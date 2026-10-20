@@ -1,3 +1,7 @@
+## Checkpoint61 — livraison vérifiable, runners refusés avant démarrage
+
+Codeàqualifier3a9860ad36bb3cd3c13cee079b6c5b665a0cb58f. Hôtebcc5 :3564/565verts ; native85 :61/62exécutions, bibliothèque/plateforme/Outdoor/recherche verts, défautfixtureActivityScenario corrigé60 mais non compilé/exécuté. Nouveauxjobs39360990280 et39360990342 :runner_id0,steps[], logs404 ; zérotest/code exécuté, causeadministrative non confirmée. Reçu `60-RESULTAT-REFUS-RUNNER.json`. Aucune relance/installationlocale. PassationOki avec ciblésActivity puisbeta, scope/limites/planSamsung-Galaxy-Preview dans `61-JALON-ET-RELAIS-DE-QUALIFICATION.md`. Aucun verdictbêtaprête, APKutilisateur ou fusion.
+
 ## Checkpoint60 — corriger le filtre ActivityScenario après notification
 
 85ca8d20 /39355837464 :61/62exécutions natives réussies, zéroignoré ; bibliothèque33, plateforme10 et Outdoor15+lecteurs verts. Recherche native passe ; séance échoue àActivityScenario.recreate. SourceAndroidX : observateur filtré sur Intent initial, devenu incompatible aprèsMainActivity.setIntent(OPEN_SESSION). Fixture corrigée sans modifierMainActivity ni réécrire l’Intent réel ; contre-assertions après livraison et deux recréations, neufrépétitions et journal unique conservés. Deux ciblés nommés avantbeta large sur mêmeSHA. 78Pythonverts, nouveauKotlin/ART à recevoir. Carte : hit=true/exact1e-7=false/25cm=true réellement observé, faux négatif de quantification confirmé. Reçus `59-RESULTAT-NATIF.json`, `58-RESULTAT-INTERRUPTION.json` ; détail `60-SUIVI-INTENT-ET-RECREATION.md`.

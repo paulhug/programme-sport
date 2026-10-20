@@ -189,8 +189,6 @@
     }
   },
   "total_executions_terminales": 62,
-  "methodes_reussies": 61,
-  "methodes_en_echec": 1,
   "arrets_forces_bibliotheque_plateforme": 2,
   "evenements_writers_outdoor": 2,
   "writers_comptes_comme_tests_terminaux_reussis": false,
@@ -274,5 +272,8 @@
     "Le marqueur rendu avec exact_1e7_degree_match=false et within_25cm=true confirme en exécution Android le faux négatif de quantification de l’ancien prédicat.",
     "Recréation de séance : le scénario suit l’Intent initial ; MainActivity.setIntent reçoit l’action OPEN_SESSION. Son filtre d’observation devient incompatible. Correctif du banc à qualifier, aucune preuve de deadlock ou de perte de données.",
     "Le résultat global demeure rouge ; aucune qualification de la bêta revendiquée."
-  ]
+  ],
+  "executions_reussies": 61,
+  "executions_en_echec": 1,
+  "note_comptage": "Exécutions terminales, pas62méthodes uniques : le lecteur Outdoor est exécuté après deux causes d’arrêt. Les writers interrompus ne sont pas comptés comme réussites."
 }

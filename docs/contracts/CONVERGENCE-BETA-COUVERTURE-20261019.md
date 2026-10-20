@@ -8,6 +8,8 @@ Contrat Claude figé à `06429c102fd6bdb6b5a6006a5b8e03494275b7ee`. Ce registre 
 
 **Réception59 :** hôte `bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad`, run39351668259 :3564cas/565classes verts, zéroignoré, source publique et sources instrumentées compilées strictement. Associations de classes nommées par CV dans le JSON (non additives). Santé5, Outdoor1/2/5/6/14 et Journal5 ont un parcours réel raccordé, qualifié hôte ; natif partiel et physique ouverts. Nativebcc :26exécutions réussies, bibliothèque33non exécutée avant installation, recette APK corrigée59 ; aucun verdict beta global.
 
+**Réception61 :** native85ca8d20/run39355837464 :61/62exécutions réussies, zéroignoré ; bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15verts, recherche passe. Séance : défaut du suiviIntentActivityScenario, correctif3a9860ad publié mais non exécuté (deuxjobs sansrunner, aucuneétape). Reçus59/60, relais61. Aucun verdictglobalbeta ou physique.
+
 | Décision | Fonctionnalité | Port Android | Point de code réel | Réception / blocage |
 |---|---|---|---|---|
 | CV-SEANCE-1 | Le titre d'une étape dit « facile » au moment de l'effort le plus dur | partiel | [OnDemandWords.kt](../../experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt) | Titres/étapes dans le vrai aperçu et nom accepté au journal reçus à 60fba80a ; rôle pendant séance/bilan/Assistant et nom HYROX explicite restent à finir avec données typées. |

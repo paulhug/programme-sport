@@ -904,7 +904,7 @@
       "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
       "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
       "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
-      "tests_instrumentes": "BCC : backend plateforme10 et Outdoor15+lecteur1 verts, voir57-RESULTAT-NATIF.json ; bibliothèque non exécutée faute de recette APK ; couverture de chaque nouvelle scène UI non présumée, SDK Samsung/Galaxy non validés.",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Même feuille Claude reliée au service ; type déclaré exact, suivi seul distinct, annulation sans trace et passage à la page après accusé réel du runtime. Preuves 42/46 ; entrée directe carte et actions fixes en panneau réduit raccordées, qualification ouverte. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
@@ -957,7 +957,7 @@
       "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
       "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
       "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
-      "tests_instrumentes": "BCC : backend plateforme10 et Outdoor15+lecteur1 verts, voir57-RESULTAT-NATIF.json ; bibliothèque non exécutée faute de recette APK ; couverture de chaque nouvelle scène UI non présumée, SDK Samsung/Galaxy non validés.",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Page ouverte après état réel RECORDING y compris sans tracé ; état sous titre, commandes fixes service unique, reprise confirmée, FINISHED conserve Après la sortie. Position projetée et distance mesurée distinctes. Preuve 46, qualification ouverte ; recette petit écran/Galaxy requise. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
@@ -1111,7 +1111,7 @@
       "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
       "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
       "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
-      "tests_instrumentes": "BCC : backend plateforme10 et Outdoor15+lecteur1 verts, voir57-RESULTAT-NATIF.json ; bibliothèque non exécutée faute de recette APK ; couverture de chaque nouvelle scène UI non présumée, SDK Samsung/Galaxy non validés.",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Même lecture canonique transmise aux faits et à Avant de partir ; causes GeoCause prioritaires, aucun délai certain sur durée incertaine ; action marche ouvre la préparation à recalculer volontairement. Preuve 42, qualification ouverte. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
@@ -1164,7 +1164,7 @@
       "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
       "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
       "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
-      "tests_instrumentes": "BCC : backend plateforme10 et Outdoor15+lecteur1 verts, voir57-RESULTAT-NATIF.json ; bibliothèque non exécutée faute de recette APK ; couverture de chaque nouvelle scène UI non présumée, SDK Samsung/Galaxy non validés.",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Présentation Claude des durées arrondies et causes, mêmes valeurs moteur ; jargon technique retiré des faits, incertitude conservée. Preuves 42/44/49 : étapes du roadbook reçues, durées absentes sans horaire fabriqué ; contre-épreuves JVM vertes au SHA 8330345d, qualification du nouvel assemblage ouverte. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
@@ -1575,7 +1575,7 @@
       "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
       "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
       "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
-      "tests_instrumentes": "BCC : backend plateforme10 et Outdoor15+lecteur1 verts, voir57-RESULTAT-NATIF.json ; bibliothèque non exécutée faute de recette APK ; couverture de chaque nouvelle scène UI non présumée, SDK Samsung/Galaxy non validés.",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Surface Experience du guidage existante conservée, étapes Claude raccordées au même runtime ; canaux vocaux/haptiques et reprise couverts par les bancs existants à requalifier sur ce SHA, appareil physique ouvert. Preuves 40/44. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
@@ -1827,7 +1827,7 @@
       "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
       "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
       "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
-      "tests_instrumentes": "BCC : backend plateforme10 et Outdoor15+lecteur1 verts, voir57-RESULTAT-NATIF.json ; bibliothèque non exécutée faute de recette APK ; couverture de chaque nouvelle scène UI non présumée, SDK Samsung/Galaxy non validés.",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Reçu Outdoor, historique et destinations/recherche Main ouvrent la fiche en lecture Claude ; correction séparée, retrait confirmé, trace réelle et retour à la fiche. Progrès et les lecteurs partagés utilisent les callbacks du même hôte Main ; correction sur révision courante, tombstone externe non rééditable, identité de trace/retour conservés. Preuves 44/49, qualification ouverte. Preuve 50 : consultation sans sélection de session, éditeur relisant la tête canonique ; nouveaux cas à qualifier. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
@@ -2373,7 +2373,7 @@
       "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
       "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
       "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
-      "tests_instrumentes": "BCC : backend plateforme10 et Outdoor15+lecteur1 verts, voir57-RESULTAT-NATIF.json ; bibliothèque non exécutée faute de recette APK ; couverture de chaque nouvelle scène UI non présumée, SDK Samsung/Galaxy non validés.",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Raccord réel source/producteur/familles par tâches confirmées, reçus HC datés, trous v2 et actions de canal sans lecture automatique développés. Tests écrits et qualification ciblée ouverte, SDK privé/ART du nouveau SHA non validés ; preuve 41. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
@@ -3434,6 +3434,30 @@
       "executions_terminales_reussies": 26,
       "bibliotheque": "33non exécutées avant installation",
       "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-NATIF.json"
+    },
+    "physique": false
+  },
+  "dernieres_preuves_checkpoint61": {
+    "hote": {
+      "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+      "run": 39351668259,
+      "cas": 3564,
+      "resultat": "success",
+      "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json"
+    },
+    "natif": {
+      "sha": "85ca8d20d51d155646e1a5dc8f75352eba0eb765",
+      "run": 39355837464,
+      "executions_terminales": 62,
+      "executions_reussies": 61,
+      "executions_en_echec": 1,
+      "resultat_global": "failure",
+      "recu": "docs/evidence/codex/beta-convergence-20261019/59-RESULTAT-NATIF.json"
+    },
+    "candidat_non_execute": {
+      "sha": "3a9860ad36bb3cd3c13cee079b6c5b665a0cb58f",
+      "recu": "docs/evidence/codex/beta-convergence-20261019/60-RESULTAT-REFUS-RUNNER.json",
+      "raison_demontree": "Aucun runner attribué, aucune étape. Cause administrative détaillée inconnue."
     },
     "physique": false
   }
