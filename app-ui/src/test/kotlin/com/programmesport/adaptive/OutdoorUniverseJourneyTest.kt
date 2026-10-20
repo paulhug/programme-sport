@@ -71,6 +71,8 @@ class OutdoorUniverseJourneyTest {
                 )
             }
         }
+        compose.onNodeWithTag("ou-backup-export").assertExists()
+        compose.onNodeWithTag("ou-backup-import").assertExists()
         compose.onNodeWithTag("ou-name").performScrollTo().performTextInput("CampementSecretXYZ")
         compose.onNodeWithTag("ou-create").performScrollTo().performClick()
         compose.onNodeWithText("CampementSecretXYZ").assertExists()
@@ -83,6 +85,9 @@ class OutdoorUniverseJourneyTest {
         compose.onNodeWithTag("ou-offline").assertExists()
         compose.onNodeWithTag("ou-status-INTERRUPTED").performScrollTo().performClick()
         compose.onNodeWithText("État : Interrompue").assertExists()
+        compose.onNodeWithTag("ou-day-date").performScrollTo().performTextInput("2027-06-12")
+        compose.onNodeWithTag("ou-save-date").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-day-date-shown").assertExists()
         compose.onNodeWithTag("ou-stop-name").performScrollTo().performTextInput("Cabane déclarée")
         compose.onNodeWithTag("ou-stop-kind-BIVOUAC").performScrollTo().performClick()
         compose.onNodeWithTag("ou-add-stop").performScrollTo().performClick()

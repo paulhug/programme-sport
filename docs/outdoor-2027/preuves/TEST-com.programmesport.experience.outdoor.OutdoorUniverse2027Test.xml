@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-20T13:31:55.662Z" hostname="cursor" time="1.008">
+  <properties/>
+  <testcase name="theUniverseSurvivesReopenUndoAndRefusesASilentOverwrite" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.816"/>
+  <testcase name="aProfileHoleIsNotASurfaceAndNoAltitudeIsInvented" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.011"/>
+  <testcase name="theNotebookDoesNotCopyARouteOrDeleteTheOuting" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.016"/>
+  <testcase name="colsAndValleysComeFromReceivedReliefAndALargeRouteStaysBounded" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.144"/>
+  <testcase name="decimateKeepsARealColSample" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.0"/>
+  <testcase name="contoursCanFormASurfaceAndABareLineCannot" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.007"/>
+  <testcase name="aMissingRouteIsNotRebuiltAndDurationKeepsItsProvenance" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.001"/>
+  <testcase name="aPlannedExpeditionIsNotALivedAdventure" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.0"/>
+  <testcase name="fiveDaysCanBeOrganisedWithoutInventingADayOrAnActivity" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

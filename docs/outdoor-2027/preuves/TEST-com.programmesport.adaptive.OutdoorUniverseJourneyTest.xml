@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorUniverseJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-20T13:50:28.011Z" hostname="cursor" time="6.937">
+  <properties/>
+  <testcase name="aChosenImageDoesNotKeepALocationMarker" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="3.946"/>
+  <testcase name="withoutReliefThePlanStaysUsableAndTheThirdDimensionStaysClosed" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="1.342"/>
+  <testcase name="fiveDaysStaySharedAcrossTheRoadbookTheReliefAndTheNotebook" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="1.151"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
