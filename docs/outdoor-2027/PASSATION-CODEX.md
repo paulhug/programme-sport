@@ -144,3 +144,12 @@ Une commande, 13 min 57 s, sortie 1, le 20 octobre 2026. Détail, copies XML et 
 - APK debug : 191 641 816 octets, 2026-10-20 18:41:32 UTC.
 
 La suite n'est pas relancée. Les quatre tests en échec ne sont pas modifiés.
+
+### Responsabilité face à `3011d900`
+
+Les quatre tests ont été rejoués seuls, le 2026-10-20, sur `3011d900` et sur le produit de `b74a07ed`. Preuves `docs/outdoor-2027/preuves/3011d900-cible-*` et `b74a07ed-cible-*`. Détail dans `ETAT.md`.
+
+- Les deux échecs connectors échouent déjà sur `3011d900`, avec le même message. Ils sont préexistants. Le code de publication n'est pas changé. En France, la paire ordinaire puis `importance` 6 reste celle de Codex. `hiking-beta` n'est ajouté que si un point est hors de l'anneau.
+- `waitForIdle` et le `m3d-canvas` du squat arrière passent seuls des deux côtés. L'échec vu dans la suite complète n'est pas reproduit. C'est la famille instable déjà observée sans ces ajouts réseau. Les assertions ne sont pas modifiées.
+
+Mesures ajoutées, toujours sans clé : Fuji, Grand Canyon, Taveuni et le degré `W180`, boîtes Overpass Andorre, Fuji, Grand Canyon, Aoraki (HTTP 200). Zermatt lieux : 502 puis délai, aucun lieu inventé. Le 502 Aoraki du premier appel reste dans les fixtures.

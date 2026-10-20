@@ -200,6 +200,70 @@ class OpenDataReplayTest {
         assertEquals("Tag drinking_water=no : non indiqué comme potable.", rules.places[1].waterFr)
     }
 
+    @Test fun scenarioCReplaysFujiAndTheGrandCanyon() {
+        val fuji = copernicus("fuji.json", "fuji.hdr", "fuji.tile")
+        val canyon = copernicus("canyon.json", "canyon.hdr", "canyon.tile")
+        assertEquals(3767.584716796875, fuji.zM!!, 0.02)
+        assertEquals(2106.521484375, canyon.zM!!, 0.02)
+        assertTrue(fuji.sourceFr.contains("Copernicus_DSM_COG_10_N35_00_E138_00_DEM"))
+        assertTrue(canyon.sourceFr.contains("Copernicus_DSM_COG_10_N36_00_W113_00_DEM"))
+        assertFalse(fuji.sourceFr.contains("IGN"))
+        assertFalse(canyon.sourceFr.contains("AWS Terrain"))
+    }
+
+    @Test fun scenarioGReplaysEachSideOfTheAntimeridianSeparately() {
+        val west = copernicus("taveuni.json", "taveuni.hdr", "taveuni.tile")
+        val east = copernicus("seam-east.json", "seam-east.hdr", "seam-east.tile")
+        assertEquals(559.8683471679688, west.zM!!, 0.02)
+        assertEquals(814.7804565429688, east.zM!!, 0.02)
+        assertTrue(west.sourceFr.contains("S17_00_E179_00_DEM"))
+        assertTrue(east.sourceFr.contains("S17_00_W180_00_DEM"))
+        assertFalse(west.sourceFr.contains("W180"))
+        assertFalse(east.sourceFr.contains("E179"))
+        val ocean = wrapper("taveuni.json")["oceanInSameTile"]!!.jsonObject
+        val zero = CopernicusDem.samples(bytes("taveuni.tile"), 1024, 1024, listOf(ocean.i("localX") to ocean.i("localY"))).single()
+        assertEquals(0.0, zero!!, 0.0)
+        val seam = OsmPlaces.decide(
+            listOf(
+                GeoPoint(wrapper("taveuni.json").d("lat"), wrapper("taveuni.json").d("lon")),
+                GeoPoint(wrapper("seam-east.json").d("lat"), wrapper("seam-east.json").d("lon")),
+            ),
+        )
+        assertTrue(seam is OsmPlaces.BoxDecision.Refused)
+        assertTrue((seam as OsmPlaces.BoxDecision.Refused).messageFr.contains("antiméridien"))
+    }
+
+    @Test fun placesReplayAndorraFujiCanyonAndTheLaterAorakiReply() {
+        val andorra = OsmPlaces.parse(body("overpass-andorra.json"), "2026-10-20")
+        val font = andorra.places.first { it.name == "Font del Bosc Negre" }
+        assertEquals("WATER", font.kind)
+        assertEquals("Potabilité indiquée par le tag drinking_water=yes. À confirmer sur place.", font.waterFr)
+        assertTrue(font.detailFr.contains("ne rend pas l'eau potable"))
+        assertTrue(andorra.licenceFr.contains("2026-10-20T19:01:21Z"))
+        assertTrue(andorra.licenceFr.contains("ODbL"))
+        val fuji = OsmPlaces.parse(body("overpass-fuji.json"), "2026-10-20")
+        val hut = fuji.places.first { it.name == "万年雪山荘" }
+        assertEquals("LODGING", hut.kind)
+        assertTrue(hut.detailFr.contains("n'est pas une ouverture"))
+        assertTrue(fuji.places.first { it.name == "剣ヶ峰" }.detailFr.contains("Difficulté non déduite"))
+        assertTrue(fuji.places.none { it.waterFr.contains("drinking_water=yes") })
+        val canyon = OsmPlaces.parse(body("overpass-canyon.json"), "2026-10-20")
+        assertTrue(canyon.places.any { it.name == "Burro Spring" && it.waterFr == "Potabilité inconnue." })
+        assertTrue(canyon.places.any { it.kind == "WATER" && it.name == "Point d'eau cartographié" && it.waterFr == "Potabilité inconnue." })
+        assertTrue(canyon.places.any { it.name == "O'Neill Butte" && it.detailFr.contains("Difficulté non déduite") })
+        val aoraki = OsmPlaces.parse(body("overpass-aoraki-ok.json"), "2026-10-20")
+        assertEquals(5, aoraki.places.size)
+        assertTrue(aoraki.places.any { it.name == "Mount Ollivier" })
+        assertTrue(aoraki.places.any { it.name == "Waihī Pass" && it.detailFr.contains("Difficulté non déduite") })
+        assertTrue(aoraki.licenceFr.contains("2026-10-20T19:04:22Z"))
+        val failed = wrapper("overpass-zermatt.json")
+        assertEquals(502, failed["fetch"]!!.jsonObject["status"]!!.jsonPrimitive.content.toInt())
+        assertTrue(runCatching { OsmPlaces.parse(failed["fetch"]!!.jsonObject["error"]!!.jsonPrimitive.content, "2026-10-20") }.isFailure)
+        val retry = wrapper("overpass-zermatt-retry.json")
+        assertEquals(0, retry["fetch"]!!.jsonObject["status"]!!.jsonPrimitive.content.toInt())
+        assertTrue(retry["fetch"]!!.jsonObject["error"]!!.jsonPrimitive.content.contains("Timeout"))
+    }
+
     @Test fun aSmallAbroadBoxIsQueryableAndTheAntimeridianIsRefused() {
         val ready = OsmPlaces.decide(listOf(GeoPoint(45.796, 6.968), GeoPoint(45.802, 6.975)))
         assertTrue(ready is OsmPlaces.BoxDecision.Ready)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PerformanceReviewJourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-20T19:05:17.170Z" hostname="cursor" time="4.665">
+  <properties/>
+  <testcase name="waitForIdleReturnsWhileADelayedCalculationIsStillReading" classname="com.programmesport.adaptive.PerformanceReviewJourneyTest" time="4.514"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

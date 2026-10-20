@@ -208,3 +208,34 @@ Réserves encore ouvertes, avec une action possible et non faite ici :
 - Relief sur la couture 180 degrés : non appelé. La recherche de lieux de cette boîte est refusée avant l'envoi.
 - GeoNames : toujours hors des modules livrés.
 - Les deux échecs connectors : une lecture du second appel pour l'importance, ou une publication limitée au parcours joint, pourrait les faire passer. Ce n'est pas fait, pour ne pas changer le contrat de publication dans cette mission.
+
+## Responsabilité, puis mesures encore couvertes par la décision de 19:21
+
+Comparaison ciblée du 2026-10-20, filtres `--tests` seulement. Base Codex `3011d900` dans un arbre détaché. Côté Outdoor : arbre `fccaf9ed`, dont la seule différence avec le produit `b74a07ed` est le document de qualification. Les tests Kotlin de ces quatre méthodes sont identiques entre `3011d900` et `b74a07ed`. Aucune assertion n'a été modifiée. Le contrat de publication de Codex n'a pas été modifié.
+
+| Test | `3011d900` | Produit `b74a07ed` (arbre `fccaf9ed`) | Verdict |
+| --- | --- | --- | --- |
+| `RouteControllerTest.aWalkTrailItinerarySendsTheSupportedImportanceConstraint` | Échec, 0,181 s, XML 2026-10-20T19:00:37.170Z. Première URL arrêtée à `cleabs`, sans `importance` 6 | Même échec, 0,132 s, XML 2026-10-20T18:59:42.719Z. Même message | Préexistant. La paire ordinaire puis `importance` 6 est déjà celle de Codex. Les points du test sont en France. Le chemin `hiking-beta` n'est pas emprunté |
+| `RouteOrderedServiceTest.failedLegIsNamedAndRetryReusesGoodGeometryWithoutAnotherNetworkCall` | Échec, 0,097 s, XML 2026-10-20T19:00:37.363Z. Attendu 1, obtenu 0 | Même échec, 0,090 s, XML 2026-10-20T18:59:42.856Z | Préexistant. `RouteController` et `RouteFreshness` n'ont pas de différence avec `3011d900`. Les trois points du test restent dans l'anneau France |
+| `PerformanceReviewJourneyTest.waitForIdleReturnsWhileADelayedCalculationIsStillReading` | Réussi, 3,647 s, XML 2026-10-20T19:05:26.211Z | Réussi, 4,514 s, XML 2026-10-20T19:05:17.170Z | Pas une régression reproductible. L'échec de la suite complète de `b74a07ed` (0,041 s, compteur 1) ne se reproduit pas seul. Famille de temps déjà observée sans ces ajouts réseau |
+| `ExerciseIllustration2027JourneyTest.newlyAdmittedBackSquatGuideIsAccessible` | Réussi, 5,994 s, XML 2026-10-20T19:05:19.474Z | Réussi, 7,661 s, XML 2026-10-20T19:05:08.725Z | Pas une régression reproductible. L'échec `m3d-canvas` de la suite complète reste celui de la famille déjà vue sur la traction, sans Outdoor. Le test isolé passe des deux côtés |
+
+Copies : `docs/outdoor-2027/preuves/3011d900-cible-*` et `docs/outdoor-2027/preuves/b74a07ed-cible-*`. Journaux `/tmp/blame-b74.log`, `/tmp/blame-3011.log`, `/tmp/blame-ui-b74.log`, `/tmp/blame-ui-3011.log`.
+
+Mesures publiques du même jour, User-Agent `ProgrammeSport/0.5.0`, zones publiques. Overpass : une requête, puis 20 s, sans rafale. Zermatt a eu un second essai plusieurs minutes après le 502, pas un second essai immédiat. Il a dépassé le délai. Aucun troisième essai.
+
+| Appel | Réponse | Lecture |
+| --- | --- | --- |
+| Copernicus Fuji 35,3606 / 138,7274 | 206, tuile `N35 E138`, interne 10, 2 640 078 octets | 3 767,58 m |
+| Copernicus Grand Canyon 36,062 / -112,108 | 206, tuile `N36 W113`, interne 15, 698 560 octets | 2 106,52 m |
+| Copernicus Taveuni -16,852361 / 179,999028 | 206, tuile `S17 E179`, interne 11, 374 755 octets | 559,87 m. Un autre pixel du même fichier vaut 0,0 m, sans balise nodata : valeur gardée |
+| Copernicus -16,850 / -179,950 | 206, tuile `S17 W180`, interne 8, 798 227 octets | 814,78 m. Phrase distincte de la tuile E179 |
+| Overpass Andorre 42,49 / 1,51 / 42,52 / 1,54 | 200 en 31,0 s, 40 éléments, OSM 2026-10-20T19:01:21Z | « Font del Bosc Negre », `drinking_water=yes` |
+| Overpass Zermatt 46,01 / 7,73 / 46,03 / 7,76 | 502 en 0,4 s, puis délai à 40 s | échec, zéro lieu |
+| Overpass Fuji | 200 en 32,6 s, 17 éléments, OSM 2026-10-20T19:02:22Z | refuge cartographié, non ouvert |
+| Overpass Grand Canyon | 200 en 34,2 s, 13 éléments, OSM 2026-10-20T19:03:22Z | eau sans tag : potabilité inconnue |
+| Overpass Aoraki, même boîte que le 502 | 200 en 39,9 s, 5 éléments, OSM 2026-10-20T19:04:22Z | sommets et un col. Le 502 précédent reste une fixture d'échec |
+
+La recherche de lieux qui joindrait les deux points de la couture est refusée avant l'envoi. Le seuil de demi-tour de 60 m n'a pas bougé. Pas de cache de tuiles OSM. Pas de GeoNames.
+
+La campagne Gradle unique du commit qui contient ces fixtures est ajoutée ci-dessous après son exécution. Elle n'est pas relancée.
