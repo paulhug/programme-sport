@@ -48,6 +48,25 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         row['phase']='recreating_session_PRIVATE@example.test'
         self.assertIsNone(module.functional_body_error(json.dumps(row)))
 
+    def test_search_recreation_frames_are_bounded_and_do_not_emit_messages(self):
+        import json
+        good = dict(method='androidx.test.core.app.ActivityScenario.recreate', file='ActivityScenario.java', line=900)
+        row = dict(test='globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation',
+            phase='recreating_search', category='IllegalStateException', message='PRIVATE',
+            scenario_intent_matches=False, lifecycle_before_recreation='RESUMED',
+            source_frames=[dict(good, payload='PRIVATE'),
+                dict(method='private.Person.name', file='Personal.kt', line=3),
+                dict(good, file='/private/Person.kt'), dict(good, line=True), dict(good, method='PRIVATE@example.test')])
+        result = module.functional_body_error(json.dumps(row))
+        self.assertEqual([good], result['source_frames'])
+        self.assertFalse(result['scenario_intent_matches']); self.assertEqual('RESUMED', result['lifecycle_before_recreation'])
+        self.assertNotIn('PRIVATE', str(result)); self.assertNotIn('payload', str(result))
+        row['scenario_intent_matches'] = 'PRIVATE'; row['lifecycle_before_recreation'] = 'PRIVATE'
+        self.assertNotIn('PRIVATE', str(module.functional_body_error(json.dumps(row))))
+        row['lifecycle_before_recreation'] = ['PRIVATE']
+        self.assertNotIn('PRIVATE', str(module.functional_body_error(json.dumps(row))))
+        row['source_frames'] = [good] * 25
+        self.assertEqual(20, len(module.functional_body_error(json.dumps(row))['source_frames']))
     def test_malformed_or_private_functional_watcher_values_are_refused(self):
         import json
         row=dict(test='globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation',phase='waiting for private@owner.test',category='AssertionError')

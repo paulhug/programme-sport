@@ -16,7 +16,7 @@
       "compilation": "4564ebf0c4d481825bc351b4ee9ff2fd954103a0 : principale/tests hôtes/sources instrumentées strictes réussies.",
       "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
       "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
-      "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
+      "tests_instrumentes": "2/2 sur f0b0ac95/run39421860388 puis 1/2 sur4cece225/run39424066791 : séance/recréation verte, recherche/recréation instable. Aucun verdict ART du nouveau parcours Today.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Recevoir gate consolidé73 et natif élargi72. Matériel Samsung/Galaxy non validé.",
       "fichiers": [
@@ -49,7 +49,8 @@
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
       "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
       "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
-      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md"
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
+      "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json"
     },
     {
       "id": "CV-SEANCE-2",
@@ -63,7 +64,7 @@
       "compilation": "4564ebf0c4d481825bc351b4ee9ff2fd954103a0 : principale/tests hôtes/sources instrumentées strictes réussies.",
       "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
       "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
-      "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
+      "tests_instrumentes": "2/2 sur f0b0ac95/run39421860388 puis 1/2 sur4cece225/run39424066791 : séance/recréation verte, recherche/recréation instable. Aucun verdict ART du nouveau parcours Today.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Recevoir gate consolidé73 et natif élargi72. Matériel Samsung/Galaxy non validé.",
       "fichiers": [
@@ -94,7 +95,8 @@
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
       "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
       "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
-      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md"
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
+      "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json"
     },
     {
       "id": "CV-SEANCE-3",
@@ -108,7 +110,7 @@
       "compilation": "4564ebf0c4d481825bc351b4ee9ff2fd954103a0 : principale/tests hôtes/sources instrumentées strictes réussies.",
       "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
       "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
-      "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
+      "tests_instrumentes": "2/2 sur f0b0ac95/run39421860388 puis 1/2 sur4cece225/run39424066791 : séance/recréation verte, recherche/recréation instable. Aucun verdict ART du nouveau parcours Today.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Recevoir gate consolidé73 et natif élargi72. Matériel Samsung/Galaxy non validé.",
       "fichiers": [
@@ -160,7 +162,8 @@
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
       "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
       "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
-      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md"
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
+      "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json"
     },
     {
       "id": "CV-SEANCE-4",
@@ -174,7 +177,7 @@
       "compilation": "4564ebf0c4d481825bc351b4ee9ff2fd954103a0 : principale/tests hôtes/sources instrumentées strictes réussies.",
       "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
       "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
-      "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
+      "tests_instrumentes": "2/2 sur f0b0ac95/run39421860388 puis 1/2 sur4cece225/run39424066791 : séance/recréation verte, recherche/recréation instable. Aucun verdict ART du nouveau parcours Today.",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Recevoir gate consolidé73 et natif élargi72. Matériel Samsung/Galaxy non validé.",
       "fichiers": [
@@ -222,7 +225,8 @@
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
       "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
       "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
-      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md"
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
+      "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json"
     },
     {
       "id": "CV-SEANCE-5",

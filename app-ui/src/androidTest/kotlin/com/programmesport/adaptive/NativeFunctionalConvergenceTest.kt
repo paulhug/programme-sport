@@ -45,6 +45,8 @@ class NativeFunctionalConvergenceTest {
         },
     )
     private var phase="not started"
+    private var scenarioIntentMatches:Boolean?=null
+    private var lifecycleBeforeRecreation:String?=null
     // Inner rule records the body failure before ActivityScenario.close can mask it. Metadata only.
     @get:Rule(order=2) val bodyEvidence=object:TestWatcher() {
         override fun failed(failure:Throwable,description:Description) {
@@ -52,7 +54,17 @@ class NativeFunctionalConvergenceTest {
             android.util.AtomicFile(File(app.filesDir,"native-functional-body-error.json")).let {file ->
                 val stream=file.startWrite()
                 try {stream.write(org.json.JSONObject().put("test",description.methodName).put("phase",phase)
-                    .put("category",failure.javaClass.simpleName).toString().toByteArray());file.finishWrite(stream)}
+                    .put("category",failure.javaClass.simpleName)
+                    .put("scenario_intent_matches",scenarioIntentMatches)
+                    .put("lifecycle_before_recreation",lifecycleBeforeRecreation)
+                    .put("source_frames",org.json.JSONArray().also { frames ->
+                        failure.stackTrace.filter { frame ->
+                            (frame.className.startsWith("com.programmesport.") || frame.className.startsWith("androidx.test.") ||
+                                frame.className.startsWith("androidx.compose.ui.test.") || frame.className.startsWith("androidx.lifecycle.")) &&
+                                frame.fileName?.matches(Regex("[A-Za-z0-9_]+\\.(kt|java)")) == true && frame.lineNumber > 0
+                        }.take(20).forEach { frame -> frames.put(org.json.JSONObject()
+                            .put("method",frame.className + "." + frame.methodName).put("file",frame.fileName).put("line",frame.lineNumber)) }
+                    }).toString().toByteArray());file.finishWrite(stream)}
                 catch(error:Throwable) {file.failWrite(stream);throw error}
             }
         }
@@ -132,10 +144,16 @@ class NativeFunctionalConvergenceTest {
         val field=compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction())
         field.performTextReplacement("tractions");waitTag("global-search-hit-exercise-pullup")
         field.assertIsFocused()
+        phase="search_opening_exercise"
         compose.onNodeWithTag("global-search-hit-exercise-pullup").performScrollTo().performClick();waitTag("exercise-sheet")
+        phase="search_returning_from_exercise"
         compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()};waitTag("global-search-hit-exercise-pullup")
+        phase="recreating_search"
         val previous=compose.activity
+        scenarioIntentMatches=scenarioIntent.filterEquals(previous.intent)
+        lifecycleBeforeRecreation=previous.lifecycle.currentState.name
         compose.activityRule.scenario.recreate();waitTag("global-search-hit-exercise-pullup")
+        phase="search_recreated_assertions"
         assertNotSame(previous,compose.activity);assertEquals("tractions",model().globalSearchContext.query)
         assertFalse(model().globalSearchContext.personal)
         compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction()).performTextReplacement("développée coucher")

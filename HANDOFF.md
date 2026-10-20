@@ -1,3 +1,7 @@
+## Checkpoint74 — réserve native recherche, diagnostic précis ajouté
+
+Run39424066791 sur4cece225 : compilation stricte, séance/recréation réussie, recherche/recréation en IllegalStateException (1/2). Le reçu précédent2/2 ne prouve pas le déterminisme. Phases et références de code filtrées ajoutées au seul test, aucun message/donnée utilisateur ; **80 Python verts**. Voir `74-DIAGNOSTIC-RECHERCHE-NATIVE.md`. Gate73 continue surea0a48c9 ; prochains ciblés restreints, pas de gate complet dupliqué. Aucun produit modifié pour masquer le défaut, aucun ART nouveau anticipé.
+
 ## Checkpoint73 — PHANTOM-02 ciblée verte, consolidation
 
 `4564ebf0c4d481825bc351b4ee9ff2fd954103a0` / run39423205197 : **127/127 tests**, zéro échec/erreur/ignoré, compilations strictes et instrumentées réussies. Parcours Today complet reçu ; titres, allures sourcées, HYROX, consignes et cartes couverts. ART : 2/2 sur f0b0ac95, natif élargi39424066791 sur4cece225 en cours. Ce checkpoint ne change que le mode du gate hôte vers complete et les preuves ; code produit stable. Voir `73-PHANTOM-02-CIBLE-RECU.md`. Recevoir ces deux campagnes avant verdict consolidé ; Samsung/Galaxy ouverts, F1–F11 non adoptées, aucune APK utilisateur.

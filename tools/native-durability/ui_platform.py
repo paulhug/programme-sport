@@ -47,9 +47,25 @@ def functional_body_error(raw):
     if not isinstance(data,dict):return None
     if data.get('test') not in {'sessionNavigationNotificationActivityRecreationAndActualFinish',
             'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation'}:return None
-    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|waiting for [a-z0-9_-]{1,80}|recreating_session_first|recreating_session_with_result)',data['phase']):return None
+    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|waiting for [a-z0-9_-]{1,80}|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise)',data['phase']):return None
     if not isinstance(data.get('category'),str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_$]{0,99}',data['category']):return None
-    return {key:data[key] for key in ('test','phase','category')}
+    result = {key:data[key] for key in ('test','phase','category')}
+    if type(data.get('scenario_intent_matches')) is bool:
+        result['scenario_intent_matches'] = data['scenario_intent_matches']
+    if isinstance(data.get('lifecycle_before_recreation'), str) and data['lifecycle_before_recreation'] in {'DESTROYED', 'INITIALIZED', 'CREATED', 'STARTED', 'RESUMED'}:
+        result['lifecycle_before_recreation'] = data['lifecycle_before_recreation']
+    frames = data.get('source_frames')
+    if isinstance(frames, list):
+        safe = []
+        for frame in frames[:20]:
+            if not isinstance(frame, dict): continue
+            method, file, line = frame.get('method'), frame.get('file'), frame.get('line')
+            if (isinstance(method, str) and re.fullmatch(r'(?:com\.programmesport|androidx\.test|androidx\.compose\.ui\.test|androidx\.lifecycle)\.[A-Za-z0-9_.$]+', method)
+                    and isinstance(file, str) and re.fullmatch(r'[A-Za-z0-9_]+\.(?:kt|java)', file)
+                    and type(line) is int and 0 < line <= 100000):
+                safe.append(dict(method=method, file=file, line=line))
+        if safe: result['source_frames'] = safe
+    return result
 
 
 def main():
