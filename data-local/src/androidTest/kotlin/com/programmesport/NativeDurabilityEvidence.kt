@@ -12,18 +12,41 @@ import org.junit.runner.Result
 import org.junit.runner.notification.Failure
 import org.junit.runner.notification.RunListener
 
+internal enum class NativeJournalPhase {
+    SETUP, OPEN_FIRST, START_SESSION, ATTACH_FIRST, READ_INITIAL, VALIDATE,
+    READ_REST, PAUSE, RELEASE_FIRST, REOPEN_PAUSED, READ_PAUSED, ATTACH_RESTORED,
+    REPLAY_VALIDATION, DETACHED_OWNER, CLAIM_REPLAY, CHECK_UNCERTAIN_CLOCK, RESUME,
+    REPLAY_RESUME, READ_RESUMED, REPLAY_PAUSE, REJECT_STALE, FINISH,
+    REOPEN_FINISHED, READ_FINISHED
+}
+internal object NativeJournalProbe { @Volatile var phase: NativeJournalPhase? = null }
+
 /** Diagnostic metadata only. No exception messages, payload, secret or user identifiers. */
 class NativeDurabilityEvidence : RunListener() {
     private val tests=JSONArray()
     private var started=0L
     private var status="passed"
     private var category: String?=null
-    override fun testStarted(description: Description) { started=SystemClock.elapsedRealtimeNanos();status="passed";category=null }
-    override fun testFailure(failure: Failure) {status="failed";category=failure.exception.javaClass.simpleName}
+    private var failures=JSONArray()
+    override fun testStarted(description: Description) { started=SystemClock.elapsedRealtimeNanos();status="passed";category=null;failures=JSONArray();NativeJournalProbe.phase=null }
+    override fun testFailure(failure: Failure) {
+        status="failed";category=failure.exception.javaClass.simpleName
+        if (failures.length() < 4) {
+            val frames=JSONArray()
+            failure.exception.stackTrace.filter { frame ->
+                (frame.className.startsWith("com.programmesport.") || frame.className.startsWith("androidx.room.") ||
+                    frame.className.startsWith("net.zetetic.database.sqlcipher.")) &&
+                    frame.fileName?.matches(Regex("[A-Za-z0-9_]+\\.(kt|java)")) == true && frame.lineNumber > 0
+            }.take(20).forEach { frame -> frames.put(JSONObject().put("method",frame.className+"."+frame.methodName)
+                .put("file",frame.fileName).put("line",frame.lineNumber)) }
+            failures.put(JSONObject().put("category",category).put("phase",NativeJournalProbe.phase?.name)
+                .put("source_frames",frames))
+        }
+    }
     override fun testAssumptionFailure(failure: Failure) {status="skipped";category="assumption"}
     override fun testFinished(description: Description) {
         tests.put(JSONObject().put("class",description.className).put("test",description.methodName)
-            .put("status",status).put("failure_category",category)
+            .put("status",status).put("failure_category",category).put("failures",failures)
             .put("duration_ms",(SystemClock.elapsedRealtimeNanos()-started)/1_000_000.0))
         writeEvidence(false,tests.length(),(0 until tests.length()).count { tests.getJSONObject(it).getString("status")=="failed" })
     }

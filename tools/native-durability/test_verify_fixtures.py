@@ -36,6 +36,9 @@ class NativeFixtureRecipeTest(unittest.TestCase):
         for task in (':data-local:assembleDebugAndroidTest',':app-ui:assembleDebug',':app-ui:assembleDebugAndroidTest'):
             self.assertIn(task,workflow)
         self.assertLess(workflow.index(':data-local:assembleDebugAndroidTest'),workflow.index('verify_fixtures.py'))
-        self.assertLess(workflow.index('verify_fixtures.py'),workflow.index('--campaign beta'))
+        for campaign in ('beta','functional','journal-order'):
+            self.assertLess(workflow.index('verify_fixtures.py'),workflow.index('--campaign '+campaign))
+        self.assertIn("if: env.CODEX_NATIVE_CAMPAIGN == 'beta'",workflow)
+        self.assertIn("if: env.CODEX_NATIVE_CAMPAIGN == 'journal-order'",workflow)
 
 if __name__=='__main__':unittest.main()
