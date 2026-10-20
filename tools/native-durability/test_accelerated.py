@@ -15,6 +15,16 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_journal_order_keeps_real_library_case_and_preceding_integrity_classes(self):
+        rows=module.suite_plan("journal-order")
+        self.assertEqual(["journal-alone","journal-after-database"],[r[0] for r in rows])
+        selections=[r[1][r[1].index("--classes")+1] for r in rows]
+        self.assertEqual("com.programmesport.NativeJournalRecoveryTest#sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation",selections[0])
+        self.assertEqual("com.programmesport.NativeDatabaseDurabilityTest,com.programmesport.NativeJournalRecoveryTest",selections[1])
+        for _,args,budget,fine in rows:
+            self.assertEqual("tools/native-durability/run.py",args[1])
+            self.assertNotIn("--force-stop",args);self.assertFalse(fine);self.assertLessEqual(budget,600)
+
     def test_emulator_space_numbers_are_reported_without_the_volatile_path(self):
         result=module.launch_diagnostics('PANIC: not enough disk space at /private/owner/device token=SECRET. Available: 7372.25 MB, need 7420.80 MB',1)
         self.assertEqual({'available':{'amount':7372.25,'unit':'MB'},'required':{'amount':7420.8,'unit':'MB'}},result['diskCapacity'])

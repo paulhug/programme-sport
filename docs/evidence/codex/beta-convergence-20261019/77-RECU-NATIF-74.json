@@ -1,0 +1,390 @@
+{
+  "source_sha": "9a953512a301120833c089cb32a1b076853a1c08",
+  "run": 39427981217,
+  "job": 118645278675,
+  "artifact": 12268603923,
+  "artifact_sha256": "f2baf1536d9def11b967dc83338669606bf5313ba2f88bcecad9cd51977b017c",
+  "receipts": {
+    "beta-library/results.json": {
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 33,
+      "failure_count": 1,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "unsupportedSchemaPreservesCiphertextAndNeverDestructivelyMigrates",
+          "status": "passed",
+          "duration_ms": 18658.023623
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "missingTruncatedAndTamperedEnvelopeNeverGeneratesReplacement",
+          "status": "passed",
+          "duration_ms": 10268.308927
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "absentDeletedInvalidOrCryptoIncompatibleKeystoreEntryPreservesDatabase",
+          "status": "passed",
+          "duration_ms": 8104.307216
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "independentConnectionsSeeCommittedTransactionsAndNeverHalfAWrite",
+          "status": "passed",
+          "duration_ms": 10822.688301
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "rollbackAndCancelledTransactionLeaveNoEventHeadOrMetadata",
+          "status": "passed",
+          "duration_ms": 5926.980962
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "wrongTruncatedAndEmptySecretsFailWithoutReplacingCiphertext",
+          "status": "passed",
+          "duration_ms": 8572.092076
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "zeroHeaderPageTruncationAndForeignDatabaseFailClosed",
+          "status": "passed",
+          "duration_ms": 9557.595379
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "simultaneousFirstOpensReuseOneKeystoreEnvelope",
+          "status": "passed",
+          "duration_ms": 4112.733138
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "productionFactoryUsesCipherKeystoreWalAndReopensExactly",
+          "status": "passed",
+          "duration_ms": 3686.023528
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "encryptedBackupRestoreRejectsTamperWrongPasswordAndCollisionsAtomically",
+          "status": "passed",
+          "duration_ms": 52890.289855
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "concurrentPurgeAcrossDatabaseHandlesAlwaysWinsAfterBothComplete",
+          "status": "passed",
+          "duration_ms": 2616.97943
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "independentDatabaseHandlesCannotResurrectAPurgedConversation",
+          "status": "passed",
+          "duration_ms": 6300.339297
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "olderAndNewerSnapshotsReplaceExactlyWithoutAnImplicitMerge",
+          "status": "passed",
+          "duration_ms": 2428.148939
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "failedRestoreAfterRealInsertsRollsBackJournalHeadsAndIndexes",
+          "status": "passed",
+          "duration_ms": 2698.561351
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "editorialCommittedSelectionFavoritesAndRetiredReferencesAreStable",
+          "status": "passed",
+          "duration_ms": 4876.859816
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation",
+          "status": "failed",
+          "failure_category": "SQLiteDatabaseLockedException",
+          "duration_ms": 6723.604358
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "assistantPagesMetadataAndPurgeSurviveFreshRepositories",
+          "status": "passed",
+          "duration_ms": 2306.492181
+        },
+        {
+          "class": "com.programmesport.NativeHealthDurabilityTest",
+          "test": "closeDuringCorrectionWaitsForTheTransactionAndInvalidatesReadResources",
+          "status": "passed",
+          "duration_ms": 1329.181359
+        },
+        {
+          "class": "com.programmesport.NativeHealthDurabilityTest",
+          "test": "missingKeyAndCorruptArchivePreserveFilesAndNeverPublishAnInstance",
+          "status": "passed",
+          "duration_ms": 1364.340306
+        },
+        {
+          "class": "com.programmesport.NativeHealthDurabilityTest",
+          "test": "rawHistoryCorrectionsIdentitySleepAndIndexesSurviveNativeReopen",
+          "status": "passed",
+          "duration_ms": 8591.360759
+        },
+        {
+          "class": "com.programmesport.NativeHealthDurabilityTest",
+          "test": "portableRestoreIsAtomicAgainstCancellationTamperAndRetryThenSurvivesReopen",
+          "status": "passed",
+          "duration_ms": 35236.027396
+        },
+        {
+          "class": "com.programmesport.NativeHealthDurabilityTest",
+          "test": "portableCorrectionsTombstonesAndNewerLocalHeadsSurviveNativeMergeAndReopen",
+          "status": "passed",
+          "duration_ms": 12539.662563
+        },
+        {
+          "class": "com.programmesport.NativeHealthDurabilityTest",
+          "test": "pendingImportCursorSurvivesReopenWithoutPromotingUnconfirmedFacts",
+          "status": "passed",
+          "duration_ms": 1659.726713
+        },
+        {
+          "class": "com.programmesport.NativeMigrationDurabilityTest",
+          "test": "committedPlaintextWalIsIncludedInTheNativePromotion",
+          "status": "passed",
+          "duration_ms": 1734.863132
+        },
+        {
+          "class": "com.programmesport.NativeMigrationDurabilityTest",
+          "test": "plaintextPromotionSurvivesFailureBeforeValidatedRoomOpenAndCleansOnlyOnSuccess",
+          "status": "passed",
+          "duration_ms": 2776.462828
+        },
+        {
+          "class": "com.programmesport.NativeMigrationDurabilityTest",
+          "test": "everyPublishedRoomSchemaMigratesThroughTheProductionCipherFactory",
+          "status": "passed",
+          "duration_ms": 16833.696787
+        },
+        {
+          "class": "com.programmesport.NativeProcessDeathTest",
+          "test": "killedWriterRecoversCommittedWalAndRollsBackTheEntireOpenTransaction",
+          "status": "passed",
+          "duration_ms": 1917.506364
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "selectiveErasureDeclaresAndRemovesTheNewSportDataWithoutErasingOtherKinds",
+          "status": "passed",
+          "duration_ms": 2316.088141
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "invalidAssociationAndFailedWriteLeaveTheExistingJournalIntact",
+          "status": "passed",
+          "duration_ms": 708.207036
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "batteryInterruptionCorrectionMissingResultAndRestoreKeepOneCanonicalMeasure",
+          "status": "passed",
+          "duration_ms": 2372.490605
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "guidanceAndPlanningPreferencesMergeAndRestoreWithoutLosingExistingSettings",
+          "status": "passed",
+          "duration_ms": 2260.039102
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "repeatedImportLateCorrectionAndDeletionNeverDoubleTheContribution",
+          "status": "passed",
+          "duration_ms": 1778.587905
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities",
+          "status": "passed",
+          "duration_ms": 8903.421234
+        }
+      ]
+    },
+    "functional-targeted/functional/results.json": {
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 2,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+          "status": "passed",
+          "duration_ms": 108393.621952
+        },
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation",
+          "status": "passed",
+          "duration_ms": 56185.866986
+        }
+      ]
+    },
+    "platform/results.json": {
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 10,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+          "status": "passed",
+          "last_phase": "SERVICE_STOPPED",
+          "duration_ms": 25400.703382
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+          "status": "passed",
+          "duration_ms": 203939.576101
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeQueriedMarkerRejectsAnotherFixButAllowsSdkTileQuantization",
+          "status": "passed",
+          "duration_ms": 16.283906
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
+          "status": "passed",
+          "duration_ms": 766.205588
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload",
+          "status": "passed",
+          "duration_ms": 153.670007
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal",
+          "status": "passed",
+          "duration_ms": 187273.318978
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle",
+          "status": "passed",
+          "duration_ms": 10079.472596
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+          "status": "passed",
+          "last_phase": "RASTER_PIXELS_VISIBLE",
+          "duration_ms": 13411.128626
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim",
+          "status": "passed",
+          "duration_ms": 526.845074
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+          "status": "passed",
+          "last_phase": "MAP_RESUMED_POSITION",
+          "duration_ms": 25680.128539
+        }
+      ]
+    },
+    "platform/force-stop-reader-results.json": {
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformProcessCheckpointTest",
+          "test": "realApplicationAfterHostForceStop",
+          "status": "passed",
+          "duration_ms": 14347.933129
+        }
+      ]
+    },
+    "functional/results.json": {
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 2,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+          "status": "passed",
+          "duration_ms": 63221.917554
+        },
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation",
+          "status": "passed",
+          "duration_ms": 41746.851747
+        }
+      ]
+    },
+    "outdoor/outdoor-strict-receipt.json": {
+      "level": "Android instrumentation Outdoor",
+      "complete": true,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "execution_count": 15,
+      "distinct_method_count": 14,
+      "source_sha": "9a953512a301120833c089cb32a1b076853a1c08",
+      "process_death_events": 2,
+      "writer_terminal_success_claimed": false
+    },
+    "accelerated.json": {
+      "status": "NOT_COMPLETED",
+      "suites": [
+        {
+          "suite": "beta-library",
+          "timeoutSeconds": 900,
+          "status": "FAILED_OR_INCOMPLETE",
+          "category": "CalledProcessError"
+        },
+        {
+          "suite": "platform",
+          "timeoutSeconds": 600,
+          "status": "VALIDÉ INSTRUMENTATION"
+        },
+        {
+          "suite": "functional",
+          "timeoutSeconds": 600,
+          "status": "VALIDÉ INSTRUMENTATION"
+        },
+        {
+          "suite": "outdoor",
+          "timeoutSeconds": 1200,
+          "status": "VALIDÉ INSTRUMENTATION"
+        }
+      ],
+      "failures": [
+        {
+          "suite": "beta-library",
+          "category": "CalledProcessError"
+        }
+      ],
+      "source_sha": "9a953512a301120833c089cb32a1b076853a1c08"
+    }
+  }
+}
