@@ -10,15 +10,15 @@
       "fonctionnalite": "Le titre d'une étape dit « facile » au moment de l'effort le plus dur",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
       "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Raccord des titres acceptés à la séance active et au bilan ; métadonnée additive, anciennes données neutres. Assistant et Aujourd’hui utilisent le même SessionSwitch. Complément68 : origine d’allure attachée à la fenêtre et objectif HYROX sélectionné, prescription complète au bilan.",
-      "compilation": "261ae6d878e8c37126b92a50bbac99caa8249a9f : principale/tests hôtes/sources instrumentées strictes réussies, run39428710457.",
-      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
-      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
-      "tests_instrumentes": "2/2 sur f0b0ac95/run39421860388 puis 1/2 sur4cece225/run39424066791 : séance/recréation verte, recherche/recréation instable. Aucun verdict ART du nouveau parcours Today.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
+      "tests_instrumentes": "9a953512/run39427981217 : séance/notification et recherche/recréation passent aux deux sélections functional2/2. Réserve SQLite bibliothèque32/33 ; aucun verdict ART du nouveau parcours Today de proposition.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Ciblé75 reçu130/130, dont3 golden ; recevoir gate consolidé76. Natif74 : functional réussi, beta en cours ; cause de l’instabilité antérieure non démontrée. Samsung/Galaxy non validés.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
@@ -51,7 +51,8 @@
       "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
       "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
       "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json",
-      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md"
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-SEANCE-2",
@@ -59,15 +60,15 @@
       "fonctionnalite": "Les avis du moteur s'affichent deux fois, avec des mots internes",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
       "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Raccord typed existant vérifié : SessionSwitchBinding.preview → OnDemandWords.lines → KnowBlock. Aucun second moteur ni nouvelle reconnaissance de phrase. Les anciennes scènes SessionChangeSheet restent historiques ; provenance fine des allures persistées reçue au complément68 et vérifiée par SessionPresentationContinuityTest.",
-      "compilation": "261ae6d878e8c37126b92a50bbac99caa8249a9f : principale/tests hôtes/sources instrumentées strictes réussies, run39428710457.",
-      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
-      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
-      "tests_instrumentes": "2/2 sur f0b0ac95/run39421860388 puis 1/2 sur4cece225/run39424066791 : séance/recréation verte, recherche/recréation instable. Aucun verdict ART du nouveau parcours Today.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
+      "tests_instrumentes": "9a953512/run39427981217 : séance/notification et recherche/recréation passent aux deux sélections functional2/2. Réserve SQLite bibliothèque32/33 ; aucun verdict ART du nouveau parcours Today de proposition.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Ciblé75 reçu130/130, dont3 golden ; recevoir gate consolidé76. Natif74 : functional réussi, beta en cours ; cause de l’instabilité antérieure non démontrée. Samsung/Galaxy non validés.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt"
@@ -98,7 +99,8 @@
       "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
       "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
       "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json",
-      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md"
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-SEANCE-3",
@@ -106,15 +108,15 @@
       "fonctionnalite": "Un refus connu mène à une action (ENGINES §1 et §2.5 : décidé, non appliqué)",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
       "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Refus typés et actions existants conservés via SessionSwitchHost et callbacks Today/Training/Assistant ; contre-épreuves de revalidation conservées.",
-      "compilation": "261ae6d878e8c37126b92a50bbac99caa8249a9f : principale/tests hôtes/sources instrumentées strictes réussies, run39428710457.",
-      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
-      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
-      "tests_instrumentes": "2/2 sur f0b0ac95/run39421860388 puis 1/2 sur4cece225/run39424066791 : séance/recréation verte, recherche/recréation instable. Aucun verdict ART du nouveau parcours Today.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
+      "tests_instrumentes": "9a953512/run39427981217 : séance/notification et recherche/recréation passent aux deux sélections functional2/2. Réserve SQLite bibliothèque32/33 ; aucun verdict ART du nouveau parcours Today de proposition.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Ciblé75 reçu130/130, dont3 golden ; recevoir gate consolidé76. Natif74 : functional réussi, beta en cours ; cause de l’instabilité antérieure non démontrée. Samsung/Galaxy non validés.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
@@ -166,7 +168,8 @@
       "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
       "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
       "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json",
-      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md"
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-SEANCE-4",
@@ -174,15 +177,15 @@
       "fonctionnalite": "La piscine surveillée n'est jamais demandée ; le vélo dehors est refusé sans explication",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
       "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Confirmations piscine/vélo ponctuelles et matériel restent distincts dans SessionSwitchBinding.proof et startRefusal ; aucune nouvelle préférence écrite.",
-      "compilation": "261ae6d878e8c37126b92a50bbac99caa8249a9f : principale/tests hôtes/sources instrumentées strictes réussies, run39428710457.",
-      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
-      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
-      "tests_instrumentes": "2/2 sur f0b0ac95/run39421860388 puis 1/2 sur4cece225/run39424066791 : séance/recréation verte, recherche/recréation instable. Aucun verdict ART du nouveau parcours Today.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
+      "tests_instrumentes": "9a953512/run39427981217 : séance/notification et recherche/recréation passent aux deux sélections functional2/2. Réserve SQLite bibliothèque32/33 ; aucun verdict ART du nouveau parcours Today de proposition.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Ciblé75 reçu130/130, dont3 golden ; recevoir gate consolidé76. Natif74 : functional réussi, beta en cours ; cause de l’instabilité antérieure non démontrée. Samsung/Galaxy non validés.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
         "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt",
@@ -230,7 +233,8 @@
       "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
       "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
       "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json",
-      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md"
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-SEANCE-5",
@@ -1659,15 +1663,15 @@
       "fonctionnalite": "Zones hors ligne d'un long parcours : jargon, et « trace » pour le tracé",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
       "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Préparer/consulter/retour au tracé conservé : tailles lisibles, couverture vérifiée, vue partielle explicite et nouvelle préparation après changement de tracé. Les limites réelles restent dessinées ; aucune section inventée.",
-      "compilation": "261ae6d878e8c37126b92a50bbac99caa8249a9f : principale/tests hôtes/sources instrumentées strictes réussies, run39428710457.",
-      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
-      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
+      "tests_instrumentes": "9a953512/run39427981217 : usine de cartes hors ligne et rendu plateforme reçus, Outdoor15 exécutions/14 méthodes vertes ; pas de recette physique du panneau PHANTOM-02 en mode avion.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Ciblé75 reçu130/130, dont3 golden ; recevoir gate consolidé76. Natif74 : functional réussi, beta en cours ; cause de l’instabilité antérieure non démontrée. Samsung/Galaxy non validés.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineRouteController.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
@@ -1696,7 +1700,8 @@
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
       "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
       "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
-      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md"
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-JOURNAL-1",
@@ -2763,15 +2768,15 @@
       "fonctionnalite": "Les textes d'étape contredisent le matériel",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "raccord utilisateur présent et ciblés hôtes reçus ; consolidation et recette physique distinctes",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
       "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
       "parcours_ecran_journal": "Quatre consignes approuvées de Claude reçues textuellement : kettlebell, haltères, arraché unilatéral et fente avant-arrière. Aucun dessin ni admission modifié.",
-      "compilation": "261ae6d878e8c37126b92a50bbac99caa8249a9f : principale/tests hôtes/sources instrumentées strictes réussies, run39428710457.",
-      "tests_jvm": "Run39423205197 : classes JVM au reçu73 ; total127 cas JVM/Robolectric, tous verts, zéro erreur/ignoré.",
-      "tests_robolectric": "Run39423205197 : classes du reçu73, toutes vertes, dont parcours Today complet et carte modifiée/retour/annulation ; pas de verdict Galaxy.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Ciblé75 reçu130/130, dont3 golden ; recevoir gate consolidé76. Natif74 : functional réussi, beta en cours ; cause de l’instabilité antérieure non démontrée. Samsung/Galaxy non validés.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"
@@ -2799,7 +2804,8 @@
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
       "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
       "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
-      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md"
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-GUIDES-2",
@@ -3551,11 +3557,27 @@
     "physique": false
   },
   "cycle_courant": {
-    "id": "PHANTOM-01",
-    "statut": "développement à qualifier",
-    "manifeste": "docs/phantom/PHANTOM-01.md",
+    "id": "PHANTOM-02",
+    "statut": "lot produit qualifié sur hôte ; natif partiel avec réserve SQLite, pas de verdict Galaxy",
+    "manifeste": "docs/phantom/PHANTOM-02.md",
     "gel_proprietaire": false,
-    "recu_independant_base": {
+    "base_hote": {
+      "sha": "2e9f824f40a000e06498dca86501eaa338a64b19",
+      "run": 39406331180,
+      "tests": 3577
+    },
+    "recu_hote": {
+      "sha": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083",
+      "run": 39431832673,
+      "tests": 3588,
+      "classes": 572,
+      "app_ui": 1391,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    "diagnostic_natif_non_execute": "e0702d9d939fd9c8e05fb6fb4f0646417741ed4a",
+    "recu_independant_historique": {
       "sha": "57316d6220ae565f99b860b64b6275d28b142c26",
       "pr": 144,
       "jvm": 2112,

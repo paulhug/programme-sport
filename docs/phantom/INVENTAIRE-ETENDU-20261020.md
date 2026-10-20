@@ -17,7 +17,7 @@ Cette table actualise les sous-capacités vérifiées ; les seize lignes histori
 | Séance/notification/recréation native | A ART surf0b0ac95 et4cece225, test de séance réussi dans les deux recettes | Recherche/recréation1/2 au second passage ; diagnostic74, pas de qualification native générale |
 | Nouvelles capacités visibles F7–F11 | F : études de réutilisation et coût dans PROPOSITIONS-PHANTOM-02.md | Aucun code ni adoption ; ne pas les compter comme fonctions livrées |
 
-Le gate73 s’est arrêté sur un golden historique (2345/2346), avant app-ui complète. Le correctif75 est uniquement dans le sérialiseur de test et ses contre-épreuves ; les snapshots restent inchangés. Suivre [PHANTOM-02](PHANTOM-02.md) et HANDOFF pour son reçu, pas les suites historiques ci-dessous. Les 186 branches recensées ne sont toujours pas présentées comme186 branches entièrement auditées.
+Le gate73 s’est arrêté sur un golden historique (2345/2346), avant app-ui complète. Le correctif75 est uniquement dans le sérialiseur de test et ses contre-épreuves ; les snapshots restent inchangés. **Gate76 reçu :3588/3588 surd02e6d0b,572 classes,1391 app-ui ; natif74 partiel avec un verrou SQLite et diagnostic77 sans exécution associée au relevé78.** Suivre [PHANTOM-02](PHANTOM-02.md) et HANDOFF pour son reçu, pas les suites historiques ci-dessous. Les 186 branches recensées ne sont toujours pas présentées comme186 branches entièrement auditées.
 
 ## Sources et méthode
 
