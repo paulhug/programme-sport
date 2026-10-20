@@ -1,3 +1,7 @@
+## Checkpoint 55 — marge disque et unique reprise diagnostique
+
+988923e7 /39346433040 : refus DISK_SPACE_LOW avant boot, zéro compilation/ART, preuve `54-RESULTAT-PREFLIGHT.json`. Seuil porté de6à8Gio ; nettoyage conditionnel du seul.NET inutilisé sur runner GitHub hébergé jetable, refus ailleurs/liens. 69Pythonverts ; reprise bornée des séquences54, non qualifiante. Si nouvel échec capacité/boot : arrêter et passer à plus spacieux. Hôte53 entier toujours indépendant. Détail `55-MARGE-DISQUE-DU-DIAGNOSTIC.md`.
+
 ## Checkpoint 54 — diagnostic natif de position, non qualifiant
 
 400f6fb2 /run39339708378 : huit méthodes plateforme vertes, carte native échoue après MAP_FIRST_FIX avant alignement caméra/projection/marqueur, borne120s ; reçu `52-RESULTAT-PLATEFORME.json`. Contre-épreuve publiée : overlay additif épinglé dans le seul test, six booléens sans coordonnées, groupes raster→position / position seule / Santé dense→position. Aucun produit modifié, aucun succès de cet overlay ne qualifie le HEAD. 63Pythonverts ; ART du diagnostic à exécuter. Détail `54-DIAGNOSTIC-POSITION-NATIVE.md`. Hôte53 entier en cours ; natif51 vert reste historique, intermittence non close.

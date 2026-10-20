@@ -15,6 +15,11 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_emulator_space_numbers_are_reported_without_the_volatile_path(self):
+        result=module.launch_diagnostics('PANIC: not enough disk space at /private/owner/device token=SECRET. Available: 7372.25 MB, need 7420.80 MB',1)
+        self.assertEqual({'available':{'amount':7372.25,'unit':'MB'},'required':{'amount':7420.8,'unit':'MB'}},result['diskCapacity'])
+        self.assertNotIn('private',str(result));self.assertNotIn('SECRET',str(result))
+
     def test_position_order_compares_raster_archive_and_an_isolated_case_without_the_million_point_fixture(self):
         plan=module.suite_plan("position-order")
         self.assertEqual(["position-after-raster","position-alone","position-after-health"],[p[0] for p in plan])

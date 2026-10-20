@@ -48,6 +48,8 @@ jobs:
           fi
           test -r /dev/kvm && test -w /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64'
+      - name: Garantir la marge disque sur le runner jetable avant le premier boot
+        run: sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/codex-beta-native/runner-space.json
       - name: Vérifier un boot KVM avant toute compilation de fixture
         timeout-minutes: 6
         run: python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/codex-beta-native/preflight
@@ -76,7 +78,7 @@ jobs:
           python3 - <<'PY'
           import json
           from pathlib import Path
-          for name in ('position-probe.json', 'preflight/accelerated.json', 'accelerated.json', 'outdoor/outdoor-strict-receipt.json'):
+          for name in ('runner-space.json', 'position-probe.json', 'preflight/accelerated.json', 'accelerated.json', 'outdoor/outdoor-strict-receipt.json'):
               p=Path('build/reports/codex-beta-native')/name
               if p.is_file():
                   print(name, json.dumps(json.loads(p.read_text()), ensure_ascii=False))

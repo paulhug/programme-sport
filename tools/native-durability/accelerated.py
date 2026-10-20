@@ -27,7 +27,7 @@ PLATFORM_METHODS = (
 )
 
 DISPOSABLE_PARTITION_MB = 2048
-MINIMUM_FREE_BYTES = 6 * 1024**3
+MINIMUM_FREE_BYTES = 8 * 1024**3
 
 # K already qualified library + reader, million fine points, Binder missing weights
 # and production offline storage. These are the six incomplete platform boundaries.
@@ -107,7 +107,7 @@ def command(args, *, env=None, timeout=60, input=None):
 
 def launch_diagnostics(log, returncode):
     """Categories only: never export paths, gRPC tokens, URLs or raw host logs."""
-    return dict(exitCode=returncode, signals=[name for name, pattern in (
+    result=dict(exitCode=returncode, signals=[name for name, pattern in (
         ("AVD_NOT_FOUND", r"unknown avd|cannot find avd|avd.*not found"),
         ("AVD_CONFIG_MISSING", r"could not.*(avd|config)\.ini|missing.*config\.ini|avd.*ini.*not found"),
         ("AVD_ALREADY_RUNNING", r"running multiple emulators.*same avd|another emulator.*running|avd.*already.*running"),
@@ -123,6 +123,11 @@ def launch_diagnostics(log, returncode):
         ("HOST_LIBRARY_MISSING", r"error while loading shared libraries|cannot open shared object file"),
         ("PANIC_OR_FATAL", r"\bpanic\b|\bfatal\b|segmentation fault"),
     ) if re.search(pattern, log, re.IGNORECASE)])
+    numbers=re.findall(r'(?i)\b(available|need(?:ed)?|required)\s*:?\s*([0-9]{1,12}(?:\.[0-9]{1,6})?)\s*(GiB|MiB|KiB|GB|MB|KB|bytes)\b',log)
+    if numbers:
+        result['diskCapacity']={('available' if key.lower()=='available' else 'required'):dict(amount=float(value),unit=unit)
+            for key,value,unit in numbers}
+    return result
 
 
 def isolated_avd_environment(directory):
