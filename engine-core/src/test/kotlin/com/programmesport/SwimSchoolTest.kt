@@ -27,6 +27,10 @@ class SwimSchoolTest {
             sets = main.mapIndexed { n,s -> SetResult("r$n",s.id,s.exercise,s.block,1,now,Load(LoadKind.BODYWEIGHT),
                 seconds=45,techniqueOk=true) })
         assertEquals(SwimSchool.Progress(1,1,"BREATHING"), SwimSchool.progress(listOf(activity)))
+        assertEquals("BREATHING",SwimSchool.suggestedFocus(listOf(activity)))
+        val three=(1..3).map { activity.copy(id="a$it",at=now+it) }
+        assertEquals("ALIGNMENT",SwimSchool.suggestedFocus(three))
+        assertEquals("BREATHING",SwimSchool.suggestedFocus(three.dropLast(1)))
         val partial = activity.copy(sets = activity.sets.dropLast(1))
         assertEquals(0, SwimSchool.progress(listOf(partial)).confirmed)
         assertEquals(1, SwimSchool.progress(listOf(partial)).sessions)

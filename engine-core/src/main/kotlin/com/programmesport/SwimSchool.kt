@@ -42,7 +42,12 @@ object SwimSchool {
             if (actual.isEmpty()) null else Triple(activity.at, targets, actual)
         }.sortedByDescending { it.first }
         return Progress(school.size, school.count { (_, targets, actual) ->
-            targets.all { target -> actual.any { it.step == target.id && it.techniqueOk == true && (it.seconds ?: 0) > 0 } }
+            targets.all { target -> actual.any { it.step == target.id && it.techniqueOk == true && (it.seconds ?: 0) >= 15 } }
         }, school.firstOrNull()?.second?.firstOrNull()?.purpose?.removePrefix(PREFIX)?.substringBefore('.'))
     }
+    /** Three self-reported exposures suggest another focus; this is not a skill test or a dose increase. */
+    fun suggestedFocus(activities: List<Activity>): String =
+        listOf("BREATHING","ALIGNMENT","COORDINATION").firstOrNull { focus ->
+            progress(activities.filter { a -> a.targets.any { it.purpose.startsWith("$PREFIX$focus.") } }).confirmed < 3
+        } ?: "COORDINATION"
 }

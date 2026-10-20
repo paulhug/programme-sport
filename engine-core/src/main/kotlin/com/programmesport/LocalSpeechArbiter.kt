@@ -10,7 +10,7 @@ class LocalSpeechArbiter {
     fun offer(owner: String, priority: Int, text: String, at: Long): Turn? {
         require(owner.isNotBlank() && text.isNotBlank() && at >= 0)
         val old = current
-        if (old != null && old.owner != owner && old.priority > priority) return null
+        if (old != null && old.owner != owner && old.priority >= priority) return null
         return Turn(owner, ++sequence, priority, text, at).also { current = it }
     }
     fun fresh(turn: Turn, now: Long) = current == turn && now - turn.at in 0..5000

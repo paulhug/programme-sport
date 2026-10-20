@@ -846,6 +846,13 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             val progress = SwimSchool.progress(vm.state.value.activities)
             Text("${progress.sessions} séance(s) pédagogique(s) réellement notée(s), dont ${progress.confirmed} avec tous les passages déclarés techniquement corrects. Ce bilan déclaratif ne certifie aucun niveau.")
             progress.lastFocus?.let { Text("Dernier travail : ${SwimSchool.focuses[it] ?: it}. Consolidez un point à la fois avant d’en choisir un autre.") }
+            val suggestion = SwimSchool.suggestedFocus(state.activities)
+            Text("Étape proposée : ${SwimSchool.focuses.getValue(suggestion)}. Après trois séances déclarées maîtrisées sur un point, l’école propose le suivant sans augmenter les durées. Ce repère logiciel ne remplace pas l’avis d’un enseignant.")
+            Secondary("Préparer l’étape pédagogique proposée") {
+                val first = guided.first { it.sport == WorkoutGuidedSport.SWIM && it.swimFocus != "ENDURANCE" }
+                load(draft.copy(guided = guided.map { if (it.stepId == first.stepId) it.copy(swimFocus = suggestion) else it },
+                    swimFocus = suggestion))
+            }
         }
         if (guided.any { it.sport == WorkoutGuidedSport.BIKE })
             FilterChip(indoorBike, { indoorBike = !indoorBike }, label = { Text("J’ai un vélo d’intérieur pour cette séance") })

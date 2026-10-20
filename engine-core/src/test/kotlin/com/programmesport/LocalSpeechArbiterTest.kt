@@ -39,4 +39,12 @@ class LocalSpeechArbiterTest {
         assertNull(a.current)
         assertFalse(a.fresh(old,400)) // No older cue resurfaces after the critical one ends.
     }
+    @Test fun competingTrainingClientsDoNotCutEachOtherOffAtEqualPriority() {
+        val a=LocalSpeechArbiter()
+        val active=a.offer("session",10,"Allure de la séance",100)!!
+        assertNull(a.offer("opponent",10,"Passage mesuré",200))
+        assertEquals(active,a.current)
+        a.finish(active)
+        assertNotNull(a.offer("opponent",10,"Nouveau passage",300))
+    }
 }
