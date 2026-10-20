@@ -54,6 +54,8 @@ import com.programmesport.OfflineMapLayer
 import com.programmesport.RunningRoute
 import com.programmesport.experience.outdoor.AdventureBook2027
 import com.programmesport.experience.outdoor.AdventureResult
+import com.programmesport.experience.outdoor.AltitudeCorridor2027
+import com.programmesport.experience.outdoor.AltitudeGrid
 import com.programmesport.experience.outdoor.DayStatus
 import com.programmesport.experience.outdoor.Expedition2027
 import com.programmesport.experience.outdoor.ExpeditionKind
@@ -62,6 +64,7 @@ import com.programmesport.experience.outdoor.NoteAnchor
 import com.programmesport.experience.outdoor.NoteAnchorKind
 import com.programmesport.experience.outdoor.OfflineHint
 import com.programmesport.experience.outdoor.OutdoorUniverseStore
+import com.programmesport.experience.outdoor.OutingSignal
 import com.programmesport.experience.outdoor.RouteOffer
 import com.programmesport.experience.outdoor.SourcedContour
 import com.programmesport.experience.outdoor.StopKind
@@ -107,6 +110,10 @@ internal fun OutdoorUniverseHost(
     onPrepareOffline: (RunningRoute) -> Unit,
     onShowOnMap: (String) -> Unit,
     loadTraceLines: (String) -> List<List<GeoPoint>> = { emptyList() },
+    coverageAreas: (String) -> Int? = { null },
+    altitude: (String) -> AltitudeGrid? = { null },
+    outingSignal: (String) -> OutingSignal = { OutingSignal.ABSENT },
+    onBindOffline: (RunningRoute) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -129,6 +136,13 @@ internal fun OutdoorUniverseHost(
     val expedition = index.expeditions.firstOrNull { it.id == expeditionId }
     val day = expedition?.days?.firstOrNull { it.id == dayId }
     val routesById = remember(routes) { routes.associateBy { it.id } }
+    val routeIds = remember(routes) { routes.map { it.id } }
+    var storedGrids by remember { mutableStateOf<Map<String, AltitudeGrid>>(emptyMap()) }
+    LaunchedEffect(routeIds, revision, page) {
+        storedGrids = withContext(Dispatchers.IO) {
+            routeIds.mapNotNull { id -> runCatching { altitude(id) }.getOrNull()?.let { id to it } }.toMap()
+        }
+    }
     fun refresh() { revision++ }
     fun now() = System.currentTimeMillis()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
@@ -263,7 +277,7 @@ internal fun OutdoorUniverseHost(
                         if (undone == null) error = "Aucune modification précédente à annuler." else refresh()
                     })
                 } ?: Text("Expédition introuvable.")
-                UniversePage.DAY -> if (expedition != null && day != null) DayPage(expedition, day, routes, traces, activities, offline, onPrepareOffline, onShowOnMap, { page = UniversePage.EXPEDITION }, { updated ->
+                UniversePage.DAY -> if (expedition != null && day != null) DayPage(expedition, day, routes, traces, activities, offline, coverageAreas, storedGrids, outingSignal, onPrepareOffline, onShowOnMap, onBindOffline, { page = UniversePage.EXPEDITION }, { updated ->
                     store.saveExpedition(updated); refresh()
                 }, { message -> error = message }, {
                     selectedPart = day.id
@@ -271,7 +285,7 @@ internal fun OutdoorUniverseHost(
                     page = UniversePage.TERRAIN
                 }) else Text("Journée introuvable.")
                 UniversePage.ROADBOOK -> expedition?.let { exp ->
-                    val book = Expedition2027.roadbook(exp, routesById, offline)
+                    val book = Expedition2027.roadbook(exp, routesById, coverageAreas, offline)
                     Text(book.titleFr, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ou-roadbook").semantics { heading() })
                     Text(book.introFr)
                     book.days.forEach { dayBook ->
@@ -284,16 +298,30 @@ internal fun OutdoorUniverseHost(
                     val inputs = (expedition?.days ?: emptyList()).map { item ->
                         TerrainInput(item.id, item.title, item.routeId?.let { routesById[it] })
                     }.ifEmpty { listOf(TerrainInput("libre", "Parcours", routes.firstOrNull())) }
-                    val model = remember(inputs, contours, revision) { Terrain2027.build(inputs, contours) }
+                    val usable = inputs.mapNotNull { input ->
+                        val route = input.route ?: return@mapNotNull null
+                        AltitudeCorridor2027.matching(route, storedGrids[route.id])
+                    }
+                    val stale = inputs.count { input ->
+                        val route = input.route ?: return@count false
+                        val grid = storedGrids[route.id]
+                        grid != null && AltitudeCorridor2027.matching(route, grid) == null
+                    }
+                    val sourced = usable.flatMap { AltitudeCorridor2027.sourced(it) }
+                    val holes = usable.sumOf { it.holes }
+                    val model = remember(inputs, contours, usable, revision) { Terrain2027.build(inputs, contours, sourced, holes) }
                     val plan = remember(inputs) { Terrain2027.plan(inputs) }
+                    val projected = remember(model, camera) { Terrain2027.project(model, camera) }
                     Text("Relief reçu", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
                     Text(model.explanationFr, modifier = Modifier.testTag("ou-terrain-explanation"))
+                    if (stale > 0) Text("$stale grille(s) enregistrée(s) pour un autre tracé. Elles ne sont pas affichées.", modifier = Modifier.testTag("ou-altitude-stale"))
+                    usable.forEach { grid -> Text(grid.summaryFr, modifier = Modifier.testTag("ou-altitude-${grid.routeId}")) }
                     Text(if (relief && model.vertices.isNotEmpty()) "Vue en relief" else "Vue en plan", modifier = Modifier.testTag("ou-view-mode"))
                     ControlRow {
                         OutlinedButton({ relief = false }, Modifier.heightIn(min = 48.dp).testTag("ou-show-2d")) { Text("Carte 2D") }
                         Button({ relief = true }, Modifier.heightIn(min = 48.dp).testTag("ou-show-3d"), enabled = model.vertices.isNotEmpty()) { Text("Voir en relief") }
                     }
-                    if (relief && model.vertices.isNotEmpty()) ReliefCanvas(model, camera, selectedPart, selectedDistance, { camera = it })
+                    if (relief && model.vertices.isNotEmpty()) ReliefCanvas(model, projected, camera, selectedPart, selectedDistance, { camera = it })
                     else PlanCanvas(plan, selectedPart, selectedDistance)
                     Text(camera.yawDeg.roundToInt().toString(), modifier = Modifier.testTag("ou-yaw"))
                     val distanceLabel = selectedDistance?.let { "${it.roundToInt()} m" } ?: "aucun"
@@ -478,8 +506,12 @@ private fun DayPage(
     traces: List<TraceChoice>,
     activities: List<Activity>,
     offline: (String) -> OfflineHint,
+    coverageAreas: (String) -> Int?,
+    storedGrids: Map<String, AltitudeGrid>,
+    outingSignal: (String) -> OutingSignal,
     onPrepareOffline: (RunningRoute) -> Unit,
     onShowOnMap: (String) -> Unit,
+    onBindOffline: (RunningRoute) -> Unit,
     onBack: () -> Unit,
     onSave: (com.programmesport.experience.outdoor.Expedition) -> Unit,
     onError: (String) -> Unit,
@@ -487,7 +519,19 @@ private fun DayPage(
 ) {
     val routeId = day.routeId
     val route = routeId?.let { id -> routes.firstOrNull { it.id == id } }
-    val facts = route?.let { Expedition2027.facts(it, offline(it.id)) }
+    LaunchedEffect(route?.id) { route?.let(onBindOffline) }
+    LaunchedEffect(day.id, day.traceId, day.activityId, day.status) {
+        val signal = day.traceId?.let(outingSignal) ?: OutingSignal.ABSENT
+        val published = day.activityId?.let { id -> activities.any { it.id == id } } == true
+        val result = Expedition2027.observe(exp, day.id, signal, published, System.currentTimeMillis())
+        if (result is ExpeditionResult.Ok) {
+            val updated = result.expedition.days.firstOrNull { it.id == day.id }
+            if (updated != null && updated.status != day.status) onSave(result.expedition)
+        }
+    }
+    val facts = route?.let { Expedition2027.facts(it, offline(it.id), coverageAreas(it.id)) }
+    val stored = route?.let { storedGrids[it.id] }
+    val freshGrid = route?.let { AltitudeCorridor2027.matching(it, stored) }
     Text(day.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ou-day-title").semantics { heading() })
     Text("État : ${Expedition2027.statusFr(day.status)}")
     day.civilDate?.let { Text("Date civile choisie : $it. Sans heure.", modifier = Modifier.testTag("ou-day-date-shown")) }
@@ -499,7 +543,13 @@ private fun DayPage(
         it.terrainFr.forEach { line -> Text(line) }
         it.unknownFr.forEach { line -> Text(line) }
         Text(it.offlineFr, modifier = Modifier.testTag("ou-offline"))
+        Text(it.sectionsFr, modifier = Modifier.testTag("ou-sections"))
     } ?: Text(if (day.routeId == null) "Aucun parcours associé." else "Parcours introuvable. Il n'est pas recréé.")
+    when {
+        freshGrid != null -> Text(freshGrid.summaryFr, modifier = Modifier.testTag("ou-altitude"))
+        stored != null -> Text("Une grille d'altitude existe pour un autre tracé. Elle n'est pas affichée.", modifier = Modifier.testTag("ou-altitude-stale"))
+        route != null -> Text("Pas de grille d'altitude préparée pour cette journée.", modifier = Modifier.testTag("ou-altitude-absent"))
+    }
     DayStatus.entries.forEach { status ->
         OutlinedButton({
             when (val result = Expedition2027.setStatus(exp, day.id, status, System.currentTimeMillis())) {
@@ -619,18 +669,18 @@ private fun ControlRow(content: @Composable () -> Unit) {
 @Composable
 private fun ReliefCanvas(
     model: com.programmesport.experience.outdoor.TerrainModel,
+    projected: List<com.programmesport.experience.outdoor.ProjectedPoint>,
     camera: TerrainCamera,
     selectedPart: String?,
     selectedDistance: Double?,
     onCamera: (TerrainCamera) -> Unit,
 ) {
     val color = MaterialTheme.colorScheme.primary
-    Canvas(Modifier.fillMaxWidth().height(240.dp).testTag("ou-terrain-canvas").semantics { contentDescription = model.explanationFr }.pointerInput(Unit) {
+    Canvas(Modifier.fillMaxWidth().height(240.dp).testTag("ou-terrain-canvas").semantics { contentDescription = model.explanationFr }.pointerInput(camera) {
         detectTransformGestures { _, pan, zoom, _ ->
             onCamera(camera.pan(pan.x / 500.0, pan.y / 500.0).zoomBy(zoom.toDouble()))
         }
     }) {
-        val projected = Terrain2027.project(model, camera)
         fun px(index: Int): Offset {
             val point = projected[index]
             return Offset((((point.x + 1.4) / 2.8) * size.width).toFloat(), (((point.y + 1.4) / 2.8) * size.height).toFloat())

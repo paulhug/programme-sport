@@ -366,6 +366,25 @@ object RouteMath {
         }
     }
 
+    /**
+     * Même réponse IGN, en conservant les trous. Une valeur absente, non finie ou hors plage
+     * reste nulle : elle n'est ni remplacée ni interpolée. Un tableau de mauvaise taille est inexploitable.
+     */
+    fun parseSourcedElevations(text: String, count: Int): List<Double?>? {
+        InputLimits.json(text)
+        val elevations = Codec.json.parseToJsonElement(text).jsonObject["elevations"]?.jsonArray ?: return null
+        if (elevations.size != count || count < 0) return null
+        return elevations.map { element ->
+            val z = when (element) {
+                is JsonNull -> null
+                is JsonPrimitive -> element.doubleOrNull
+                is JsonObject -> element.num("z")
+                else -> null
+            }
+            if (z == null || !z.isFinite() || z !in -500.0..9000.0) null else z
+        }
+    }
+
     fun ascent(points: List<GeoPoint>): Double? {
         if (points.size < 2 || points.any { it.elevation == null }) return null
         // 3 m hysteresis limits accumulation of elevation raster noise; it is still an estimate.

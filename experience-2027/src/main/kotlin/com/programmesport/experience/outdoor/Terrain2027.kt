@@ -105,7 +105,12 @@ object Terrain2027 {
     private const val CELL_MAX_M = 80.0
     private const val SURFACE_THICKNESS_M = 40.0
 
-    fun build(inputs: List<TerrainInput>, contours: List<SourcedContour> = emptyList()): TerrainModel {
+    fun build(
+        inputs: List<TerrainInput>,
+        contours: List<SourcedContour> = emptyList(),
+        sourced: List<SourcedAltitude> = emptyList(),
+        sourcedHoles: Int = 0,
+    ): TerrainModel {
         val kept = ArrayList<Sample>()
         val partModels = ArrayList<TerrainPartModel>()
         val features = ArrayList<TerrainFeature>()
@@ -142,10 +147,12 @@ object Terrain2027 {
         }
         val contourNote = absorbContours(kept, contours)
         if (contourNote != null) notes += contourNote
+        val sourcedNote = absorbSourced(kept, sourced, sourcedHoles)
+        if (sourcedNote != null) notes += sourcedNote
         if (kept.size > MAX_VERTICES) {
             notes += "Fenêtre limitée à $MAX_VERTICES altitudes sourcées pour rester dans la mémoire prévue."
         }
-        val used = if (kept.size > MAX_VERTICES) kept.take(MAX_VERTICES) else kept
+        val used = bounded(kept)
         val origin = used.firstOrNull()
         val vertices = used.mapIndexed { index, sample ->
             val (x, y) = if (origin == null) 0.0 to 0.0 else project(sample.lat, sample.lon, origin.lat, origin.lon)
@@ -256,9 +263,29 @@ object Terrain2027 {
         return "Courbes de niveau déjà présentes : altitude de chaque courbe, sans interpolation entre elles quand une maille est vide. ${usable.first().sourceFr}"
     }
 
+    private fun absorbSourced(kept: MutableList<Sample>, sourced: List<SourcedAltitude>, holes: Int): String? {
+        val usable = sourced.filter { it.zM.isFinite() && it.zM in -500.0..9000.0 && GeoPoint(it.lat, it.lon).valid() }
+        if (sourced.isEmpty() && holes <= 0) return null
+        usable.forEach { sample ->
+            kept += Sample("grille", -1, null, sample.lat, sample.lon, sample.zM)
+        }
+        val holeText = if (holes > 0) "$holes altitudes manquantes restent des zones inconnues, sans interpolation." else "Aucun trou signalé dans cette grille."
+        return "Grille d'altitudes sourcées : ${usable.size} points retenus. $holeText ${usable.firstOrNull()?.sourceFr ?: "Source non reçue."}"
+    }
+
+    private fun bounded(kept: List<Sample>): List<Sample> {
+        if (kept.size <= MAX_VERTICES) return kept
+        val grid = kept.filter { it.partId == "grille" }
+        val other = kept.filter { it.partId != "grille" }
+        val keptGrid = if (grid.size > MAX_VERTICES) grid.take(MAX_VERTICES) else grid
+        val room = (MAX_VERTICES - keptGrid.size).coerceAtLeast(0)
+        return other.take(room) + keptGrid
+    }
+
     private fun mesh(vertices: List<TerrainVertex>): Triple<List<TerrainTriangle>, Boolean, Int> {
         if (vertices.size < 4) return Triple(emptyList(), false, 0)
-        val spacing = medianSpacing(vertices.filter { it.group > 0 }.ifEmpty { vertices })
+        val corridor = vertices.filter { it.partId == "grille" }
+        val spacing = if (corridor.size >= 4) gridSpacing(corridor) else medianSpacing(vertices.filter { it.group > 0 }.ifEmpty { vertices })
         if (spacing > 200) return Triple(emptyList(), false, 0)
         val cell = spacing.coerceIn(CELL_MIN_M, CELL_MAX_M)
         val buckets = linkedMapOf<Pair<Int, Int>, TerrainVertex>()
@@ -334,6 +361,22 @@ object Terrain2027 {
             abs((point.xM - farA.xM) * dy - (point.yM - farA.yM) * dx) / len
         }.sorted()
         return crosses[(crosses.size * 9) / 10]
+    }
+
+    private fun gridSpacing(points: List<TerrainVertex>): Double {
+        val sample = if (points.size > 180) points.filterIndexed { index, _ -> index % (points.size / 180 + 1) == 0 } else points
+        val nearest = sample.map { point ->
+            sample.minOf { other ->
+                if (other.index == point.index) Double.POSITIVE_INFINITY
+                else {
+                    val dx = point.xM - other.xM
+                    val dy = point.yM - other.yM
+                    kotlin.math.sqrt(dx * dx + dy * dy)
+                }
+            }
+        }.filter { it.isFinite() && it > 1.0 }.sorted()
+        if (nearest.isEmpty()) return 40.0
+        return nearest[nearest.size / 2]
     }
 
     private fun medianSpacing(vertices: List<TerrainVertex>): Double {

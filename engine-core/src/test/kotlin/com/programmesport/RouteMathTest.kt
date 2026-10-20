@@ -17,6 +17,13 @@ class RouteMathTest {
         assertEquals(listOf("Lille", "Lille"), places.map { it.city })
     }
 
+    @Test fun sourcedElevationsKeepHolesAndRejectAShortArray() {
+        val parsed = RouteMath.parseSourcedElevations("""{"elevations":[1.0, null, 9001, {"z":12}]}""", 4)
+        assertEquals(listOf(1.0, null, null, 12.0), parsed)
+        assertNull(RouteMath.parseSourcedElevations("""{"elevations":[1.0]}""", 2))
+        assertNull(RouteMath.parseElevation("""{"elevations":[1.0, null]}""", listOf(GeoPoint(45.0, 6.0), GeoPoint(45.1, 6.1))))
+    }
+
     @Test fun aWaterCategoryIsKeptAndNotInventedFromTheName() {
         val places = RouteMath.parsePlaces("""{"features":[
             {"geometry":{"type":"Point","coordinates":[6.81,44.61]},"properties":{"name":"Lac Sainte-Anne","city":"Ceillac","type":"poi","_type":"poi","category":["lac","hydrographie"]}},

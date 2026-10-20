@@ -1220,6 +1220,7 @@ internal fun RoutePlannerScreen(
                         runCatching { traceChoices(recordingRuntime.store) }.getOrDefault(emptyList())
                     }
                 }
+                val outdoorApp = androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication
                 OutdoorUniverseHost(
                     routes = snapshot.routes,
                     activities = snapshot.activities,
@@ -1236,7 +1237,7 @@ internal fun RoutePlannerScreen(
                         }
                     },
                     contours = contoursFrom(offline.viewport?.features.orEmpty()),
-                    store = (androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorUniverse,
+                    store = outdoorApp.outdoorUniverse,
                     onClose = { universeOpen = false },
                     onPrepareOffline = { route ->
                         universeOpen = false
@@ -1250,6 +1251,22 @@ internal fun RoutePlannerScreen(
                         showSavedRoute(id)
                     },
                     loadTraceLines = { id -> traceLines(recordingRuntime.store, id) },
+                    coverageAreas = { id ->
+                        offline.manifest?.takeIf { it.route.id == id }?.coverageAreas?.size
+                    },
+                    altitude = { id -> runCatching { outdoorApp.offlineAltitude.read(id) }.getOrNull() },
+                    outingSignal = { id ->
+                        runCatching {
+                            when (recordingRuntime.store.readMarks(id).lastOrNull()?.kind) {
+                                com.programmesport.outing.OutingMarkKind.STOP -> com.programmesport.experience.outdoor.OutingSignal.TERMINAL
+                                com.programmesport.outing.OutingMarkKind.INTERRUPT -> com.programmesport.experience.outdoor.OutingSignal.INTERRUPTED
+                                com.programmesport.outing.OutingMarkKind.PAUSE -> com.programmesport.experience.outdoor.OutingSignal.PAUSED
+                                com.programmesport.outing.OutingMarkKind.START, com.programmesport.outing.OutingMarkKind.RESUME -> com.programmesport.experience.outdoor.OutingSignal.RECORDING
+                                null -> com.programmesport.experience.outdoor.OutingSignal.ABSENT
+                            }
+                        }.getOrDefault(com.programmesport.experience.outdoor.OutingSignal.ABSENT)
+                    },
+                    onBindOffline = { route -> offlineController.select(route) },
                 )
             }
         }

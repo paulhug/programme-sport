@@ -9,7 +9,7 @@ import kotlinx.coroutines.sync.withLock
 internal data class OfflineRouteState(val route:RunningRoute?=null,val manifest:OfflineMapManifest?=null,
     val estimate:OfflineMapEstimate?=null,val busy:Boolean=false,val progress:String?=null,val error:String?=null,
     val summaries:List<OfflineMapSummary> = emptyList(),val viewport:OfflineMapViewport?=null,
-    val verifiedPages:Int=0,val integrityFailure:Boolean=false) {
+    val verifiedPages:Int=0,val integrityFailure:Boolean=false,val reliefNote:String?=null) {
     val outdated get()=manifest!=null && route?.let { it.points!=manifest.route.points || it.segments!=manifest.route.segments }==true
 }
 
@@ -27,7 +27,8 @@ internal fun OfflineRouteState.coverage2027(): com.programmesport.experience.out
 }
 
 internal class OfflineRouteController(private val scope:CoroutineScope,private val store:OfflineMapStore,
-    private val service:OfflineMapService,private val saveRoute:suspend (RunningRoute)->Unit) {
+    private val service:OfflineMapService,private val prepareAltitude:(suspend (RunningRoute)->String)?=null,
+    private val saveRoute:suspend (RunningRoute)->Unit) {
     companion object { private val downloadGate=Mutex() }
     private val mutable=MutableStateFlow(OfflineRouteState())
     val state=mutable.asStateFlow()
@@ -48,7 +49,7 @@ internal class OfflineRouteController(private val scope:CoroutineScope,private v
     fun select(route:RunningRoute?,force:Boolean=false) {
         if(!force && mutable.value.route==route)return
         viewTask?.cancel();viewGeneration++
-        mutable.update { it.copy(route=route,manifest=null,estimate=null,viewport=null,verifiedPages=0,integrityFailure=false) }
+        mutable.update { it.copy(route=route,manifest=null,estimate=null,viewport=null,verifiedPages=0,integrityFailure=false,reliefNote=null) }
         execute { token->
             val manifest=withContext(Dispatchers.IO) { route?.let { store.manifest(it.id) } }
             val context=currentCoroutineContext()
@@ -76,8 +77,16 @@ internal class OfflineRouteController(private val scope:CoroutineScope,private v
                 }
                 currentCoroutineContext().ensureActive()
                 withContext(NonCancellable+Dispatchers.IO) { store.publish(m);saveRoute(m.route) } // also findable in the normal route hub, not just in the package list
+                val relief=prepareAltitude?.let { prepare ->
+                    try { withContext(Dispatchers.IO) { prepare(m.route) } }
+                    catch (c: CancellationException) { throw c }
+                    catch (t: Throwable) {
+                        if (ScreenFailures.fatal(t)) throw t
+                        "Altitude du corridor non enregistrée. La carte locale reste disponible."
+                    }
+                }
                 val summaries=withContext(Dispatchers.IO) { store.summaries() }
-                update(token) { it.copy(manifest=m,estimate=null,summaries=summaries,viewport=null,verifiedPages=m.pages.size,integrityFailure=false) }
+                update(token) { it.copy(manifest=m,estimate=null,summaries=summaries,viewport=null,verifiedPages=m.pages.size,integrityFailure=false,reliefNote=relief) }
             } finally {
                 withContext(NonCancellable+Dispatchers.IO) { store.discardUncommitted(estimate.route.id) }
             }

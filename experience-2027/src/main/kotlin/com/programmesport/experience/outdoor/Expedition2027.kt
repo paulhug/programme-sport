@@ -61,6 +61,9 @@ data class Expedition(
 
 enum class OfflineHint { ABSENT, PRESENT, CURRENT, OUTDATED, FAILED }
 
+/** Dernière marque d'une sortie déjà enregistrée. Aucune activité n'en est déduite ici. */
+enum class OutingSignal { ABSENT, RECORDING, PAUSED, INTERRUPTED, TERMINAL }
+
 data class RouteOffer(val routeId: String, val name: String, val distanceM: Double?, val ascentM: Double?)
 
 sealed class ExpeditionResult {
@@ -78,6 +81,7 @@ data class DayFacts(
     val terrainFr: List<String>,
     val unknownFr: List<String>,
     val offlineFr: String,
+    val sectionsFr: String,
 )
 
 data class RoadbookDay(val id: String, val titleFr: String, val lines: List<String>)
@@ -177,6 +181,24 @@ object Expedition2027 {
     fun setStatus(exp: Expedition, dayId: String, status: DayStatus, now: Long): ExpeditionResult =
         edit(exp, dayId, now) { it.copy(status = status) }
 
+    /**
+     * Aligne l'état d'une journée sur une sortie déjà enregistrée.
+     * N'ouvre pas le GPS, ne crée pas d'activité, ne retire pas le lien.
+     * Une journée marquée non effectuée le reste. Une sortie absente ne change rien.
+     */
+    fun observe(exp: Expedition, dayId: String, signal: OutingSignal, journalActivityPresent: Boolean, now: Long): ExpeditionResult {
+        val day = exp.days.firstOrNull { it.id == dayId } ?: return ExpeditionResult.Rejected("Journée introuvable.")
+        if (day.status == DayStatus.SKIPPED) return ExpeditionResult.Ok(exp)
+        val next = when {
+            journalActivityPresent || signal == OutingSignal.TERMINAL -> DayStatus.DONE
+            signal == OutingSignal.INTERRUPTED -> DayStatus.INTERRUPTED
+            signal == OutingSignal.RECORDING || signal == OutingSignal.PAUSED -> DayStatus.STARTED
+            else -> return ExpeditionResult.Ok(exp)
+        }
+        if (next == day.status) return ExpeditionResult.Ok(exp)
+        return setStatus(exp, dayId, next, now)
+    }
+
     fun attachRoute(exp: Expedition, dayId: String, routeId: String?, now: Long): ExpeditionResult =
         edit(exp, dayId, now) { it.copy(routeId = routeId?.takeIf { id -> id.isNotBlank() }) }
 
@@ -259,7 +281,7 @@ object Expedition2027 {
         return ExpeditionProposal(ExpeditionResult.Ok(exp.copy(days = days, updatedAt = now)), statement)
     }
 
-    fun facts(route: RunningRoute?, offline: OfflineHint): DayFacts {
+    fun facts(route: RunningRoute?, offline: OfflineHint, coverageAreas: Int? = null): DayFacts {
         if (route == null) {
             return DayFacts(
                 "Distance inconnue : le parcours n'est plus disponible et n'est pas recréé.",
@@ -269,6 +291,7 @@ object Expedition2027 {
                 emptyList(),
                 listOf("Parcours introuvable."),
                 offlineFr(offline),
+                sectionsFr(coverageAreas),
             )
         }
         val profile = OutdoorScenes.profile(route)
@@ -303,10 +326,15 @@ object Expedition2027 {
             if (route.terrain.isEmpty()) add("Caractéristiques de terrain non reçues.")
             if (profile == null) add("Profil de relief non reçu.")
         }
-        return DayFacts(distance, ascent, duration, provenance, terrain, unknown, offlineFr(offline))
+        return DayFacts(distance, ascent, duration, provenance, terrain, unknown, offlineFr(offline), sectionsFr(coverageAreas))
     }
 
-    fun roadbook(exp: Expedition, routes: Map<String, RunningRoute>, offline: (String) -> OfflineHint): RoadbookScene {
+    fun roadbook(
+        exp: Expedition,
+        routes: Map<String, RunningRoute>,
+        coverageAreas: (String) -> Int? = { null },
+        offline: (String) -> OfflineHint,
+    ): RoadbookScene {
         val days = exp.days.mapIndexed { index, day ->
             val route = day.routeId?.let { routes[it] }
             val lines = buildList {
@@ -323,11 +351,12 @@ object Expedition2027 {
                     }
                     else -> {
                         add("Parcours : ${route.name}.")
-                        val facts = facts(route, offline(day.routeId))
+                        val facts = facts(route, offline(day.routeId), coverageAreas(day.routeId))
                         add(facts.distanceFr)
                         add(facts.ascentFr)
                         add(facts.durationFr)
                         add(facts.provenanceFr)
+                        add(facts.sectionsFr)
                         if (facts.terrainFr.isEmpty()) add("Aucune caractéristique de terrain à recopier.")
                         else facts.terrainFr.forEach { add(it) }
                         facts.unknownFr.forEach { add(it) }
@@ -345,9 +374,15 @@ object Expedition2027 {
         }
         return RoadbookScene(
             exp.name,
-            "${kindFr(exp.kind)}. Carnet de route des journées préparées. Aucune liaison géographique n'est établie entre elles. Aucune activité sportive n'est créée parce qu'une journée est planifiée.",
+            "${kindFr(exp.kind)}. Carnet de route des journées préparées, consultable sans réseau à partir des seules données déjà enregistrées. Aucune liaison géographique n'est établie entre elles. Aucune activité sportive n'est créée parce qu'une journée est planifiée.",
             days,
         )
+    }
+
+    private fun sectionsFr(areas: Int?) = when (areas) {
+        null -> "Portions de couverture : non lues. La journée les demande au contrôleur de carte hors ligne."
+        0 -> "Aucune portion de couverture n'est enregistrée pour ce parcours."
+        else -> "$areas portion(s) de couverture raccordée(s) au contrôleur de carte hors ligne."
     }
 
     private fun offlineFr(hint: OfflineHint) = when (hint) {

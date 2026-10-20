@@ -37,6 +37,11 @@ open class SportApplication : Application() {
         com.programmesport.experience.outdoor.OutdoorUniverseStore(
             EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "outdoor-universe")))
     }
+    /** Grille d'altitude du corridor. Même clé, dossier distinct du paquet de carte et du carnet. */
+    val offlineAltitude by lazy {
+        com.programmesport.experience.outdoor.OfflineAltitudeStore(
+            EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "offline-altitude")))
+    }
     val sessionPack by lazy { ContentPack.load() }
     private val healthGate = kotlinx.coroutines.sync.Mutex()
 
@@ -291,7 +296,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val sessionOwner = activeSession.runtime.attach()
     internal val offlineMaps by lazy {
         val http=MapHttp(java.io.File(app.cacheDir,"map-responses"),minimumIntervalMillis=200)
-        OfflineRouteController(viewModelScope,OfflineMapFiles.open(app),OfflineMapService(get={ http.text(it,ttlSeconds=0,cacheResponse=false) })) { route->
+        val altitude=RouteService { url -> http.text(url, ttlSeconds=86400, cacheResponse=true) }
+        val grids=(app as SportApplication).offlineAltitude
+        OfflineRouteController(viewModelScope,OfflineMapFiles.open(app),OfflineMapService(get={ http.text(it,ttlSeconds=0,cacheResponse=false) }),
+            prepareAltitude={ route ->
+                com.programmesport.experience.outdoor.AltitudeCorridor2027.prepare(route, altitude::sourcedElevations, grids, System.currentTimeMillis())
+            }) { route->
             repo.put("route",route.id,Codec.json.encodeToString(route),route.computedAt)
         }
     }

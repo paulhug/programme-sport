@@ -12,6 +12,7 @@ import com.programmesport.RunMode
 import com.programmesport.RunningRoute
 import com.programmesport.Source
 import com.programmesport.TravelMode
+import com.programmesport.EncryptedBackup
 import com.programmesport.outing.OutingPersistence
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -203,6 +204,130 @@ class OutdoorUniverse2027Test {
         store.deletePhoto("abcdef12")
         assertNull(store.photo("abcdef12"))
         assertNotNull(store.index().expeditions.single())
+    }
+
+    @Test fun aRecordedOutingMovesTheDayWithoutCreatingAnActivityOrRevivingASkip() {
+        val created = (Expedition2027.create("États", ExpeditionKind.RANDONNEE, 2, 1) as ExpeditionResult.Ok).expedition
+        val day = created.days[0].id
+        val started = (Expedition2027.observe(created, day, OutingSignal.RECORDING, false, 2) as ExpeditionResult.Ok).expedition
+        assertEquals(DayStatus.STARTED, started.days[0].status)
+        assertNull(started.days[0].activityId)
+        val paused = Expedition2027.observe(started, day, OutingSignal.PAUSED, false, 3) as ExpeditionResult.Ok
+        assertTrue(paused.expedition === started)
+        val interrupted = (Expedition2027.observe(started, day, OutingSignal.INTERRUPTED, false, 4) as ExpeditionResult.Ok).expedition
+        assertEquals(DayStatus.INTERRUPTED, interrupted.days[0].status)
+        val done = (Expedition2027.observe(interrupted, day, OutingSignal.TERMINAL, false, 5) as ExpeditionResult.Ok).expedition
+        assertEquals(DayStatus.DONE, done.days[0].status)
+        val fromJournal = (Expedition2027.observe(created, day, OutingSignal.ABSENT, true, 6) as ExpeditionResult.Ok).expedition
+        assertEquals(DayStatus.DONE, fromJournal.days[0].status)
+        assertNull(fromJournal.days[0].activityId)
+        val absent = Expedition2027.observe(started, day, OutingSignal.ABSENT, false, 7) as ExpeditionResult.Ok
+        assertTrue(absent.expedition === started)
+        val skipped = (Expedition2027.setStatus(started, day, DayStatus.SKIPPED, 8) as ExpeditionResult.Ok).expedition
+        val sticky = Expedition2027.observe(skipped, day, OutingSignal.RECORDING, true, 9) as ExpeditionResult.Ok
+        assertTrue(sticky.expedition === skipped)
+        assertEquals(DayStatus.SKIPPED, sticky.expedition.days[0].status)
+    }
+
+    @Test fun aCorridorGridKeepsHolesAndDoesNotBridgeAMultipartGap() {
+        val left = (0 until 8).map { GeoPoint(45.0 + it * 0.0003, 6.0) }
+        val right = (0 until 8).map { GeoPoint(46.0 + it * 0.0003, 7.0) }
+        val split = routeOf("split", left + right, emptyList()).copy(points = left + right, segments = listOf(left, right))
+        val placed = AltitudeCorridor2027.probes(split)
+        assertTrue(placed.isNotEmpty())
+        assertTrue(placed.none { it.lat in 45.2..45.8 })
+        val attached = (Expedition2027.attachRoute(
+            (Expedition2027.create("Longue", ExpeditionKind.TREK, 1, 1) as ExpeditionResult.Ok).expedition,
+            "ignored",
+            split.id,
+            2,
+        ))
+        assertTrue(attached is ExpeditionResult.Rejected || (attached as? ExpeditionResult.Ok)?.expedition?.days?.single()?.routeId == null)
+        val created = (Expedition2027.create("Longue", ExpeditionKind.TREK, 1, 1) as ExpeditionResult.Ok).expedition
+        val linked = (Expedition2027.attachRoute(created, created.days.single().id, split.id, 2) as ExpeditionResult.Ok).expedition
+        assertEquals(split.id, linked.days.single().routeId)
+        assertFalse(linked.toString().contains("45.0"))
+        val dense = (0 until 20_000).map { GeoPoint(45.0 + it * 0.00002, 6.0) }
+        val longRoute = routeOf("dense", dense, emptyList())
+        val probes = AltitudeCorridor2027.probes(longRoute)
+        assertTrue(probes.size in 1..AltitudeCorridor2027.MAX_PROBES)
+        val memory = MemoryPersistence()
+        val store = OfflineAltitudeStore(memory)
+        val longProbes = AltitudeCorridor2027.probes(longRoute)
+        val refused = AltitudeCorridor2027.record(longRoute, longProbes, List(longProbes.size) { null }, store, 3)
+        assertTrue(refused.contains("Aucune altitude"))
+        assertNull(store.read(longRoute.id))
+        val splitProbes = AltitudeCorridor2027.probes(split)
+        val kept = AltitudeCorridor2027.record(split, splitProbes, splitProbes.mapIndexed { index, _ -> if (index % 3 == 0) null else 1400.0 + index }, store, 4, AltitudeCorridor2027.layout(split).stepM)
+        assertTrue(kept.contains("manquantes"))
+        val grid = checkNotNull(store.read(split.id))
+        assertTrue(grid.holes > 0)
+        assertEquals(split.id, grid.routeId)
+        assertNull(AltitudeCorridor2027.matching(split.copy(points = split.points.dropLast(1) + GeoPoint(44.2, 5.2)), grid))
+        assertNotNull(AltitudeCorridor2027.matching(split, grid))
+        val sourced = AltitudeCorridor2027.sourced(grid)
+        assertTrue(sourced.all { sample -> grid.samples.any { it.zM == sample.zM } })
+        val model = Terrain2027.build(listOf(TerrainInput(linked.days.single().id, "Jour", split)), sourced = sourced, sourcedHoles = grid.holes)
+        assertTrue(model.explanationFr.contains("sans interpolation") || model.explanationFr.contains("zones inconnues") || model.explanationFr.contains("manquantes"))
+        assertTrue(model.vertices.map { it.zM }.all { z -> sourced.any { it.zM == z } || split.points.any { it.elevation == z } })
+        assertTrue(model.vertices.size <= Terrain2027.MAX_VERTICES)
+        assertTrue(model.triangles.size <= Terrain2027.MAX_TRIANGLES)
+        assertNull(AdventureBook2027.livedGeometry(false, listOf(listOf(GeoPoint(45.0, 6.0), GeoPoint(45.1, 6.1)))))
+    }
+
+    @Test fun aSourcedCorridorMeshesOnceAndAnOldInstallStaysEmpty() {
+        val origin = GeoPoint(45.0, 6.0)
+        val sourced = (0 until 720).map { index ->
+            val along = RouteMath.destination(origin, (index / 4) * 80.0, 90.0)
+            val point = RouteMath.destination(along, (index % 4) * 80.0, 0.0)
+            SourcedAltitude(point.lat, point.lon, 800.0 + (index % 11) * 3.0, AltitudeCorridor2027.SOURCE_FR)
+        }
+        val route = routeOf("corridor", listOf(origin, RouteMath.destination(origin, 14_000.0, 90.0)), emptyList())
+        val started = System.nanoTime()
+        val model = Terrain2027.build(listOf(TerrainInput("j", "Journée", route)), sourced = sourced, sourcedHoles = 2)
+        val elapsedMs = (System.nanoTime() - started) / 1_000_000
+        assertTrue("maille $elapsedMs ms", elapsedMs < 2_000)
+        assertTrue(model.surface)
+        assertTrue(model.vertices.size <= Terrain2027.MAX_VERTICES)
+        assertTrue(model.triangles.size <= Terrain2027.MAX_TRIANGLES)
+        assertTrue(model.explanationFr.contains("zones inconnues") || model.explanationFr.contains("manquantes"))
+        val hole = sourced.filterIndexed { index, _ -> index != 7 }
+        val opened = Terrain2027.build(listOf(TerrainInput("j", "Journée", route)), sourced = hole, sourcedHoles = 1)
+        assertFalse(opened.vertices.any { it.lat == sourced[7].lat && it.lon == sourced[7].lon })
+        assertTrue(opened.vertices.map { it.zM }.all { z -> hole.any { kotlin.math.abs(it.zM - z) < 0.001 } })
+        val memory = MemoryPersistence()
+        assertTrue(OutdoorUniverseStore(memory).index().expeditions.isEmpty())
+        assertNull(OfflineAltitudeStore(MemoryPersistence()).read("ancien"))
+        memory.importAbsent(AltitudeCorridor2027.fileId("illisible"), listOf("pas-une-grille"))
+        assertNull(OfflineAltitudeStore(memory).read("illisible"))
+        val exp = (Expedition2027.create("Ancienne", ExpeditionKind.VELO, 1, 1) as ExpeditionResult.Ok).expedition
+        val universe = OutdoorUniverseStore(memory)
+        universe.saveExpedition(exp)
+        val grid = AltitudeCorridor2027.grid("secret", "tampon", listOf(AltitudeProbe(48.111, 2.222, 0.0, 40.0)), listOf(1234.0), 9, 80.0)
+        OfflineAltitudeStore(memory).save(grid)
+        val bytes = universe.exportEncrypted("phrase-secrete-2".toCharArray())
+        val plain = String(EncryptedBackup.decrypt(bytes, "phrase-secrete-2".toCharArray()), Charsets.UTF_8)
+        assertFalse(plain.contains("48.111"))
+        assertFalse(plain.contains("2.222"))
+        assertFalse(plain.contains("GPSLatitude"))
+        val elsewhere = MemoryPersistence()
+        OutdoorUniverseStore(elsewhere).restoreEncrypted(bytes, "phrase-secrete-2".toCharArray())
+        assertEquals(exp.name, OutdoorUniverseStore(elsewhere).index().expeditions.single().name)
+        assertNull(OfflineAltitudeStore(elsewhere).read("secret"))
+        assertEquals(1234.0, OfflineAltitudeStore(memory).read("secret")!!.samples.single().zM!!, 0.001)
+        val undone = universe.undoExpedition(exp.id)
+        assertNull(undone)
+        val facts = Expedition2027.facts(route, OfflineHint.CURRENT, 3)
+        assertTrue(facts.sectionsFr.contains("3 portion"))
+        assertTrue(facts.sectionsFr.contains("contrôleur"))
+        val book = Expedition2027.roadbook(
+            (Expedition2027.attachRoute(exp, exp.days.single().id, route.id, 2) as ExpeditionResult.Ok).expedition,
+            mapOf(route.id to route),
+            { 3 },
+            { OfflineHint.CURRENT },
+        )
+        assertTrue(book.introFr.contains("sans réseau"))
+        assertTrue(book.days.single().lines.any { it.contains("3 portion") })
     }
 
     private fun outdoorActivity(id: String, title: String) = Activity(

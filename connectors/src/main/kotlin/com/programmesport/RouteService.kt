@@ -625,4 +625,34 @@ class RouteService(private val get: suspend (String) -> String) {
         )
         return if (request == null) enriched else RouteDuration.apply(enriched, request)
     }
+
+    /**
+     * Altitudes IGN RGE ALTI aux emplacements déjà choisis. Même hôte et même ressource que le profil.
+     * Un lot illisible ou une valeur absente laisse un trou, sans altitude de remplacement.
+     * L'échec réseau n'est pas transformé en trou : il remonte, pour ne pas enregistrer une grille vide.
+     */
+    suspend fun sourcedElevations(points: List<GeoPoint>): List<Double?> {
+        require(points.size <= 2_000 && points.all { it.valid() }) {
+            "Demande d'altitude refusée. Aucune grille n'est enregistrée."
+        }
+        if (points.isEmpty()) return emptyList()
+        val result = ArrayList<Double?>(points.size)
+        points.chunked(60).forEach { batch ->
+            val params = linkedMapOf(
+                "lon" to batch.joinToString("|") { "%.6f".format(java.util.Locale.ROOT, it.lon) },
+                "lat" to batch.joinToString("|") { "%.6f".format(java.util.Locale.ROOT, it.lat) },
+                "resource" to "ign_rge_alti_wld",
+                "zonly" to "true",
+                "indent" to "false",
+                "delimiter" to "|",
+            )
+            val text = get(
+                "https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?" + RouteMath.query(params),
+            )
+            val parsed = RouteMath.parseSourcedElevations(text, batch.size)
+                ?: error("Réponse d'altitude inexploitable. Aucune grille n'est enregistrée.")
+            result += parsed
+        }
+        return result
+    }
 }
