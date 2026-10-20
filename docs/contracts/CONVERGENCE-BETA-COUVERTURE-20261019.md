@@ -4,6 +4,8 @@ Contrat Claude figé à `06429c102fd6bdb6b5a6006a5b8e03494275b7ee`. Ce registre 
 
 **Socle e662a2e234b2d43209a7c8ad73d32dd2246c4d25 : compilation stricte et 3 504 tests hôtes distincts verts au run 39319178205 (preuve 39). Les ports Santé et Outdoor suivants ont leur qualification propre ouverte ; aucun résultat du socle ne qualifie automatiquement le nouveau HEAD. Aucune recette Galaxy ou Samsung acquise.** « Raccordé à qualifier » désigne un parcours réel à éprouver ; les preuves par SHA sont dans `docs/evidence/codex/beta-convergence-20261019/`.
 
+**Actualisation checkpoint56 :** gate hôte complet au SHA `a2d7c3f78a8c61669f3cefd92be4200eea9500f9`, run39343883416 :3564cas verts, aucun ignoré (reçu53). Diagnostic natif `60aef0ac`, run39347270838 : dépendance raster→position reproduite, marqueur absent malgré caméra/projection correctes (reçu55). Nouveau HEAD non qualifié automatiquement. Les niveaux fonctionnels des72 décisions sont conservés ; Samsung/Galaxy restent ouverts.
+
 | Décision | Fonctionnalité | Port Android | Point de code réel | Réception / blocage |
 |---|---|---|---|---|
 | CV-SEANCE-1 | Le titre d'une étape dit « facile » au moment de l'effort le plus dur | partiel | [OnDemandWords.kt](../../experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt) | Titres/étapes dans le vrai aperçu et nom accepté au journal reçus à 60fba80a ; rôle pendant séance/bilan/Assistant et nom HYROX explicite restent à finir avec données typées. |

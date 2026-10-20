@@ -29,9 +29,9 @@ def case_diagnostics(result, log):
             frame=dict(method=method,file=file,line=int(line))
             if frame not in locations:locations.append(frame)
         rows.append(dict(failed_test_source_locations=locations[:20]))
-    flags=re.findall(r'^INSTRUMENTATION_STATUS: native_position_checks=([01]{6})\r?$',log,re.MULTILINE)
+    flags=re.findall(r'^INSTRUMENTATION_STATUS: native_position_checks=([01]{8})\r?$',log,re.MULTILINE)
     if flags:
-        names=('camera_matches','projection_matches','marker_matches','style_present','source_present','layer_present')
+        names=('camera_matches','projection_matches','marker_matches','style_present','source_present','layer_present','source_matches','controller_matches')
         rows.append(dict(native_position_checks=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(flags)]))
     return rows
 

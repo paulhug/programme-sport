@@ -1864,5 +1864,24 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt"
       ]
     }
-  ]
+  ],
+  "dernieres_preuves_checkpoint56": {
+    "hote": {
+      "sha": "a2d7c3f78a8c61669f3cefd92be4200eea9500f9",
+      "run": 39343883416,
+      "cas": 3564,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0,
+      "recu": "docs/evidence/codex/beta-convergence-20261019/53-RESULTAT-HOTE.json"
+    },
+    "diagnostic_natif": {
+      "sha": "60aef0acc4fa83e96d9572d297e4433a1cf82662",
+      "run": 39347270838,
+      "recu": "docs/evidence/codex/beta-convergence-20261019/55-RESULTAT-ORDRE-NATIF.json",
+      "blocage": "Raster puis position : marqueur absent ; position seule et après Santé passent. Diagnostic, pas qualification du HEAD."
+    },
+    "recette_physique": false,
+    "note": "Les 72 décisions gardent leur niveau fonctionnel ; un test vert ne vaut pas clôture UX/Galaxy."
+  }
 }

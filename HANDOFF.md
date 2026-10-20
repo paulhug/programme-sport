@@ -1,3 +1,7 @@
+## Checkpoint 56 — hôte complet vert, défaut natif d’ordre reproduit
+
+Hôte a2d7c3f7 /run39343883416 :3564cas,565classes, zéro échec/erreur/ignoré, compilations strictes vertes. Reçu `53-RESULTAT-HOTE.json`. Diagnostic60aef0ac /39347270838 : raster→position rouge, position seule et Santé→position verts ; caméra/projection correctes, marqueur absent. Reçu `55-RESULTAT-ORDRE-NATIF.json`. Deux booléens source GeoJSON/contrôleur ajoutés à l’overlay épinglé, sans modifier production/assertions/délais. 69Pythonverts ; nouveau diagnostic ART à exécuter, non qualification du HEAD. Détail `56-HOTE-VERT-ET-PUBLICATION-GEOJSON.md`.
+
 ## Checkpoint 55 — marge disque et unique reprise diagnostique
 
 988923e7 /39346433040 : refus DISK_SPACE_LOW avant boot, zéro compilation/ART, preuve `54-RESULTAT-PREFLIGHT.json`. Seuil porté de6à8Gio ; nettoyage conditionnel du seul.NET inutilisé sur runner GitHub hébergé jetable, refus ailleurs/liens. 69Pythonverts ; reprise bornée des séquences54, non qualifiante. Si nouvel échec capacité/boot : arrêter et passer à plus spacieux. Hôte53 entier toujours indépendant. Détail `55-MARGE-DISQUE-DU-DIAGNOSTIC.md`.
