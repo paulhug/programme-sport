@@ -16,9 +16,9 @@
       "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
       "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
       "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
+      "blocage_ou_prochaine_action": "Recevoir le ciblé71 ; accès KVM rétabli au prochain lancement pour élargir après les 2 ART reçus. Samsung/Galaxy distincts.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
@@ -47,7 +47,8 @@
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
-      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json"
     },
     {
       "id": "CV-SEANCE-2",
@@ -61,9 +62,9 @@
       "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
       "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
       "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
+      "blocage_ou_prochaine_action": "Recevoir le ciblé71 ; accès KVM rétabli au prochain lancement pour élargir après les 2 ART reçus. Samsung/Galaxy distincts.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt"
@@ -90,7 +91,8 @@
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
-      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json"
     },
     {
       "id": "CV-SEANCE-3",
@@ -104,9 +106,9 @@
       "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
       "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
       "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
+      "blocage_ou_prochaine_action": "Recevoir le ciblé71 ; accès KVM rétabli au prochain lancement pour élargir après les 2 ART reçus. Samsung/Galaxy distincts.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
@@ -154,7 +156,8 @@
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
-      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json"
     },
     {
       "id": "CV-SEANCE-4",
@@ -168,9 +171,9 @@
       "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
       "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
       "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "tests_instrumentes": "f0b0ac95d1ae729d716354ccbf69843506b207b8/run39421860388 : 2 parcours Activity adjacents verts (séance/recréation/notification et recherche). Pas de qualification ART du nouveau parcours de proposition Today.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
+      "blocage_ou_prochaine_action": "Recevoir le ciblé71 ; accès KVM rétabli au prochain lancement pour élargir après les 2 ART reçus. Samsung/Galaxy distincts.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
         "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt",
@@ -214,7 +217,8 @@
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
       "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
-      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json"
     },
     {
       "id": "CV-SEANCE-5",

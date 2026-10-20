@@ -1,3 +1,7 @@
+## Checkpoint72 — deux parcours ART reçus, élargissement KVM à reprendre
+
+Natif `f0b0ac95d1ae729d716354ccbf69843506b207b8`, run39421860388 : compilation stricte, **2/2 tests Activity/recréation/notification/recherche réussis**. Élargissement arrêté avant test : accès KVM absent entre campagnes ; contrôle ACL existant réappliqué à cette frontière, sans TCG. Voir `72-RECEPTION-ART-ET-KVM.md`. Code Android inchangé ; hôte71 au SHA4564ebf0 toujours en cours. Ne pas attribuer ces 2 ART au parcours Today de proposition ni à Galaxy.
+
 ## Checkpoint71 — position Today à recevoir ; natif en compilation
 
 Hôte69 `6fa5ab4bd62281870d3129cb5025b8f0ab804e58` : 126/127 tests, compilations strictes réussies. Le geste n’a pas rendu le bouton visible. Scénario corrigé vers l’action verticale accessible existante, déplacement observé, géométries techniques et borne commune20s ; code produit inchangé. Voir `71-POSITION-AUJOURDHUI.md`. Natif70 run39421860388 : Python et boot KVM verts, fixtures en compilation ; aucun ART encore reçu. Ne pas lancer le gate complet avant réception du ciblé.
