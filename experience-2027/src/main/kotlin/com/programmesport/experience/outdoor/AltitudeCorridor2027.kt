@@ -20,7 +20,14 @@ data class AltitudeProbe(val lat: Double, val lon: Double, val alongM: Double, v
 }
 
 @Serializable
-data class AltitudeSample(val lat: Double, val lon: Double, val zM: Double? = null, val alongM: Double = 0.0, val offsetM: Double = 0.0) {
+data class AltitudeSample(
+    val lat: Double,
+    val lon: Double,
+    val zM: Double? = null,
+    val alongM: Double = 0.0,
+    val offsetM: Double = 0.0,
+    val sourceFr: String = "",
+) {
     override fun toString() = if (zM == null) "AltitudeSample(trou)" else "AltitudeSample(z=$zM)"
 }
 
@@ -37,7 +44,17 @@ data class AltitudeGrid(
     val known: Int get() = samples.count { it.zM != null }
     val holes: Int get() = samples.size - known
     val summaryFr: String
-        get() = "$known altitudes IGN reçues, $holes manquantes laissées vides. $sourceFr"
+        get() {
+            val lines = samples.map { it.sourceFr.ifBlank { sourceFr } }.filter { it.isNotBlank() }.distinct()
+            val ignOnly = lines.isNotEmpty() && lines.all { "IGN" in it && "Copernicus" !in it && "AWS Terrain" !in it }
+            val head = if (ignOnly) "$known altitudes IGN reçues" else "$known altitudes reçues"
+            val body = when {
+                lines.isEmpty() -> sourceFr
+                lines.size == 1 -> lines.single()
+                else -> "Sources distinctes par cellule. " + lines.joinToString(" ")
+            }
+            return "$head, $holes manquantes laissées vides. $body"
+        }
     override fun toString() = "AltitudeGrid(route=$routeId, known=$known, holes=$holes)"
 }
 
@@ -49,7 +66,7 @@ object AltitudeCorridor2027 {
     const val MAX_PROBES = 720
     private const val ALONG_M = 80.0
     private val OFFSETS_M = doubleArrayOf(-120.0, -40.0, 40.0, 120.0)
-    const val SOURCE_FR = "IGN RGE ALTI, service altimétrique Géoplateforme, ressource ign_rge_alti_wld, Licence Ouverte. Échantillons du corridor, pas une interpolation."
+    const val SOURCE_FR = com.programmesport.IgnRelief.SOURCE_FR
 
     /**
      * Empreinte de toute la géométrie reçue. Un point intermédiaire modifié change l'empreinte :
@@ -126,7 +143,53 @@ object AltitudeCorridor2027 {
     }
 
     fun sourced(grid: AltitudeGrid): List<SourcedAltitude> =
-        grid.samples.mapNotNull { sample -> sample.zM?.let { SourcedAltitude(sample.lat, sample.lon, it, grid.sourceFr) } }
+        grid.samples.mapNotNull { sample ->
+            sample.zM?.let { SourcedAltitude(sample.lat, sample.lon, it, sample.sourceFr.ifBlank { grid.sourceFr }) }
+        }
+
+    /**
+     * Enregistre une grille dont chaque cellule porte sa source.
+     * Une valeur hors plage redevient un trou. Aucune altitude n'est inventée si tout est vide.
+     */
+    fun recordCells(
+        route: RunningRoute,
+        probes: List<AltitudeProbe>,
+        cells: List<com.programmesport.CellAltitude>,
+        store: OfflineAltitudeStore,
+        now: Long,
+        stepM: Double,
+    ): String {
+        if (probes.isEmpty()) return "Aucun emplacement à interroger sur ce parcours. Aucune grille n'est enregistrée."
+        require(cells.size == probes.size) { "Réponse d'altitude incomplète. Aucune grille n'est enregistrée." }
+        val samples = probes.zip(cells) { probe, cell ->
+            val kept = cell.zM?.takeIf { it.isFinite() && it in -500.0..9000.0 }
+            AltitudeSample(probe.lat, probe.lon, kept, probe.alongM, probe.offsetM, cell.sourceFr)
+        }
+        if (samples.none { it.zM != null }) return "Aucune altitude reçue. Aucune grille n'est enregistrée."
+        val grid = AltitudeGrid(
+            route.id,
+            stamp(route),
+            now,
+            resource = "cellules",
+            sourceFr = "Source indiquée sur chaque cellule.",
+            alongStepM = stepM,
+            samples = samples,
+        )
+        store.save(grid)
+        return grid.summaryFr
+    }
+
+    suspend fun prepareWorld(
+        route: RunningRoute,
+        elevations: suspend (List<com.programmesport.GeoPoint>) -> List<com.programmesport.CellAltitude>,
+        store: OfflineAltitudeStore,
+        now: Long,
+    ): String {
+        val planned = layout(route)
+        if (planned.probes.isEmpty()) return "Aucun emplacement à interroger sur ce parcours. Aucune grille n'est enregistrée."
+        val cells = elevations(planned.probes.map { com.programmesport.GeoPoint(it.lat, it.lon) })
+        return recordCells(route, planned.probes, cells, store, now, planned.stepM)
+    }
 
     private fun place(segments: List<List<GeoPoint>>, step: Double): List<AltitudeProbe> {
         val out = ArrayList<AltitudeProbe>()

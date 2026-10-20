@@ -1,0 +1,31 @@
+{
+  "place": "courmayeur",
+  "lat": 45.796,
+  "lon": 6.968,
+  "z": 12,
+  "x": 2127,
+  "y": 1460,
+  "decode": {
+    "pngW": 256,
+    "pngH": 256,
+    "color": 2,
+    "px": 71,
+    "py": 137,
+    "r": 132,
+    "g": 178,
+    "b": 2,
+    "zM": 1202.0078125
+  },
+  "fetch": {
+    "urlHost": "elevation-tiles-prod.s3.amazonaws.com",
+    "urlPath": "/terrarium/12/2127/1460.png",
+    "status": 200,
+    "elapsedMs": 122,
+    "bytes": 138779,
+    "contentType": "image/png",
+    "lastModified": "Wed, 15 Nov 2017 21:20:15 GMT",
+    "imagery": "eudem/eudem_dem_5deg_n45e005.tif",
+    "fetchedAt": "2026-10-20T17:39:54Z"
+  },
+  "note": "AWS Terrain Tiles, not Copernicus. Height=(R*256+G+B/256)-32768."
+}

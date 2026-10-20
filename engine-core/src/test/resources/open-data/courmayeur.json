@@ -1,0 +1,49 @@
+{
+  "place": "courmayeur",
+  "lat": 45.796,
+  "lon": 6.968,
+  "zM": 1202.5233154296875,
+  "tileKey": "Copernicus_DSM_COG_10_N45_00_E006_00_DEM",
+  "internalTile": 3,
+  "localX": 412,
+  "localY": 734,
+  "pixelX": 3484.7999999999997,
+  "pixelY": 734.4000000000023,
+  "offset": 18673359,
+  "count": 1321224,
+  "width": 3600,
+  "height": 3600,
+  "tileWidth": 1024,
+  "predictor": 3,
+  "compression": 8,
+  "sampleFormat": 3,
+  "tieLon": 6.0,
+  "tieLat": 46.0,
+  "scaleX": 0.0002777777777777778,
+  "scaleY": 0.0002777777777777778,
+  "neighbors": [
+    1202.523,
+    1194.968,
+    1209.47,
+    1202.651,
+    1204.282
+  ],
+  "header": {
+    "status": 206,
+    "bytes": 65536,
+    "lastModified": "Mon, 09 May 2022 14:24:54 GMT",
+    "fetchedAt": "2026-10-20T17:24:00Z",
+    "reusedRange": true,
+    "urlHost": "copernicus-dem-30m.s3.eu-central-1.amazonaws.com",
+    "urlPath": "/Copernicus_DSM_COG_10_N45_00_E006_00_DEM/Copernicus_DSM_COG_10_N45_00_E006_00_DEM.tif"
+  },
+  "tileFetch": {
+    "status": 206,
+    "bytes": 1321224,
+    "reusedRange": true
+  },
+  "licence": "produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+  "doi": "https://doi.org/10.5270/ESA-c5d3d65",
+  "registry": "https://registry.opendata.aws/copernicus-dem/",
+  "licenceUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf"
+}

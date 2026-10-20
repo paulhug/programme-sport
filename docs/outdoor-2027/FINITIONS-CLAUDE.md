@@ -16,5 +16,8 @@ La direction artistique reste ouverte. Les moteurs et l'état sont séparés des
 - Le mot de passe de copie est masqué par le composant standard. Les deux boutons sont des `OutlinedButton` pleine largeur, sans fiche dédiée.
 - Le contraste, le focus clavier et le mode sombre héritent du thème sport déjà en place. Rien n'a été revu pour cet écran.
 - Les phrases sont volontairement techniques (provenance, paquet non revérifié, trace non recréée). On peut les raccourcir si l'information reste vraie.
+- Le bloc « Lieux utiles OpenStreetMap » est un bouton lancé par la personne, puis des puces Tous, Eau, Hébergement, Ravitaillement, Pratique. On peut changer la forme des puces. On ne lance pas la recherche tout seul, on n'écrit pas « potable » sans le tag `drinking_water`, et on ne transforme pas un abri cartographié en lieu ouvert.
+- La phrase de consentement du planificateur et celle de la préparation hors ligne nomment IGN, BRouter, Copernicus, les tuiles terrain AWS et Overpass. Un restyle ne les retire pas et ne les fusionne pas en une source unique.
+- Le résumé d'altitude dit « Sources distinctes par cellule » quand deux phrases coexistent. Ne pas les remplacer par une seule attribution.
 
 Ne pas ajouter d'altitude, de lieu ou de durée pour rendre un écran plus plein.

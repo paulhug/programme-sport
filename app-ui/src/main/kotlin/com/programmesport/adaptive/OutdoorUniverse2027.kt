@@ -81,6 +81,7 @@ import com.programmesport.experience.outdoor.TerrainCamera
 import com.programmesport.experience.outdoor.TerrainInput
 import com.programmesport.outing.SampleUse
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -125,6 +126,7 @@ internal fun OutdoorUniverseHost(
     places: List<OfflineMapFeature> = emptyList(),
     onShowTrace: (String) -> Unit = {},
     onShowPlace: (Double, Double) -> Unit = { _, _ -> },
+    onSearchOsm: (suspend (com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -297,7 +299,7 @@ internal fun OutdoorUniverseHost(
                     selectedPart = day.id
                     relief = false
                     page = UniversePage.TERRAIN
-                }, places, onShowPlace) else Text("Journée introuvable.")
+                }, places, onShowPlace, onSearchOsm) else Text("Journée introuvable.")
                 UniversePage.ROADBOOK -> expedition?.let { exp ->
                     val book = Expedition2027.roadbook(exp, routesById, coverageAreas, offline)
                     Text(book.titleFr, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ou-roadbook").semantics { heading() })
@@ -598,6 +600,7 @@ private fun DayPage(
     onTerrain: () -> Unit,
     places: List<OfflineMapFeature> = emptyList(),
     onShowPlace: (Double, Double) -> Unit = { _, _ -> },
+    onSearchOsm: (suspend (com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse)? = null,
 ) {
     val routeId = day.routeId
     val route = routeId?.let { id -> routes.firstOrNull { it.id == id } }
@@ -712,7 +715,7 @@ private fun DayPage(
     }, Modifier.heightIn(min = 48.dp).testTag("ou-save-notes")) { Text("Enregistrer les notes") }
     val offered = places.mapNotNull { com.programmesport.experience.outdoor.UsefulPlace2027.from(it) }.take(24)
     Text(
-        if (offered.isEmpty()) "Aucun lieu du paquet hors ligne ouvert pour cette vue. Un nom ne crée pas de position. Cette journée n'interroge pas un service de recherche."
+        if (offered.isEmpty()) "Aucun lieu du paquet hors ligne ouvert pour cette vue. Un nom ne crée pas de position."
         else "Lieux du paquet hors ligne déjà ouvert. Une pièce jointe reprend la position reçue. Ce n'est pas un détour calculé.",
         modifier = Modifier.testTag("ou-places"),
     )
@@ -725,6 +728,7 @@ private fun DayPage(
             }
         }, Modifier.heightIn(min = 48.dp).testTag("ou-attach-place-${place.featureId}")) { Text("Rattacher ce lieu à la journée") }
     }
+    OsmSearchBlock(exp, day, route, onSearchOsm, onSave, onError, onShowPlace)
     var stopName by remember(day.id) { mutableStateOf("") }
     var stopKind by remember(day.id) { mutableStateOf(StopKind.PAUSE) }
     var stopLat by remember(day.id) { mutableStateOf("") }
@@ -764,6 +768,113 @@ private fun DayPage(
         }, Modifier.heightIn(min = 48.dp).testTag("ou-remove-stop-${stop.id}")) { Text("Retirer cet arrêt") }
     }
     OutlinedButton(onBack, Modifier.heightIn(min = 48.dp)) { Text("Retour aux journées") }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OsmSearchBlock(
+    exp: com.programmesport.experience.outdoor.Expedition,
+    day: com.programmesport.experience.outdoor.ExpeditionDay,
+    route: RunningRoute?,
+    onSearchOsm: (suspend (com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse)?,
+    onSave: (com.programmesport.experience.outdoor.Expedition) -> Unit,
+    onError: (String) -> Unit,
+    onShowPlace: (Double, Double) -> Unit,
+) {
+    val decision = com.programmesport.OsmPlaces.decide(route?.points.orEmpty())
+    Text(
+        "Lieux utiles OpenStreetMap : la recherche part seulement si vous la lancez, et n'envoie que la boîte du parcours prévu. Aucune note, photo ou trace enregistrée n'est envoyée. Un échec ne prouve pas qu'un lieu n'existe pas.",
+        modifier = Modifier.testTag("ou-osm-consent"),
+    )
+    when (decision) {
+        is com.programmesport.OsmPlaces.BoxDecision.Refused -> Text(decision.messageFr, modifier = Modifier.testTag("ou-osm-refused"))
+        is com.programmesport.OsmPlaces.BoxDecision.Ready -> {
+            val cached = exp.osmLookups.firstOrNull { it.bboxKey == decision.box.key }
+            val freshFailure = cached != null && cached.failureFr.isNotEmpty() && System.currentTimeMillis() - cached.fetchedAt < 30 * 60_000
+            if (cached != null && cached.failureFr.isEmpty()) {
+                Text("Résultat déjà obtenu pour cette zone. Aucune nouvelle requête.", modifier = Modifier.testTag("ou-osm-cached"))
+                Text(cached.licenceFr)
+                if (cached.noticeFr.isNotBlank()) Text(cached.noticeFr)
+                OsmPlaceList(exp, day, cached.places, onSave, onError, onShowPlace)
+            } else if (freshFailure) {
+                Text(cached!!.failureFr, modifier = Modifier.testTag("ou-osm-failure"))
+            } else if (onSearchOsm == null) {
+                Text("Recherche OpenStreetMap non branchée dans cet écran.", modifier = Modifier.testTag("ou-osm-off"))
+            } else {
+                val scope = rememberCoroutineScope()
+                var busy by remember(day.id) { mutableStateOf(false) }
+                Button({
+                    scope.launch {
+                        busy = true
+                        try {
+                            val parsed = onSearchOsm(decision.box)
+                            val lookup = com.programmesport.experience.outdoor.OsmLookup(
+                                bboxKey = decision.box.key,
+                                fetchedAt = System.currentTimeMillis(),
+                                licenceFr = parsed.licenceFr.take(400),
+                                places = if (parsed.failed) emptyList() else parsed.places.map { place ->
+                                    com.programmesport.experience.outdoor.CachedOsmPlace(
+                                        place.name,
+                                        Expedition2027.osmKind(place.kind),
+                                        place.lat,
+                                        place.lon,
+                                        place.sourceFr,
+                                        place.waterFr,
+                                        place.detailFr,
+                                    )
+                                },
+                                failureFr = if (parsed.failed) com.programmesport.OsmPlaces.FAILURE_FR else "",
+                                noticeFr = if (parsed.failed) "" else parsed.noticeFr.take(400),
+                            )
+                            when (val saved = Expedition2027.rememberOsm(exp, lookup, System.currentTimeMillis())) {
+                                is com.programmesport.experience.outdoor.ExpeditionResult.Ok -> onSave(saved.expedition)
+                                is com.programmesport.experience.outdoor.ExpeditionResult.Rejected -> onError(saved.messageFr)
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            onError(com.programmesport.OsmPlaces.FAILURE_FR)
+                        } finally {
+                            busy = false
+                        }
+                    }
+                }, Modifier.heightIn(min = 48.dp).testTag("ou-osm-search"), enabled = !busy) {
+                    Text(if (busy) "Recherche en cours" else "Chercher les lieux utiles (OpenStreetMap)")
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OsmPlaceList(
+    exp: com.programmesport.experience.outdoor.Expedition,
+    day: com.programmesport.experience.outdoor.ExpeditionDay,
+    places: List<com.programmesport.experience.outdoor.CachedOsmPlace>,
+    onSave: (com.programmesport.experience.outdoor.Expedition) -> Unit,
+    onError: (String) -> Unit,
+    onShowPlace: (Double, Double) -> Unit,
+) {
+    var filter by remember { mutableStateOf("ALL") }
+    ControlRow {
+        listOf("ALL" to "Tous", "WATER" to "Eau", "LODGING" to "Hébergement", "SUPPLY" to "Ravitaillement", "PRACTICAL" to "Pratique").forEach { (key, label) ->
+            FilterChip(filter == key, { filter = key }, modifier = Modifier.testTag("ou-osm-filter-$key"), label = { Text(label) })
+        }
+    }
+    val shown = places.filter { filter == "ALL" || it.kind.name == filter }
+    if (shown.isEmpty()) Text("Aucun lieu de ce filtre dans le résultat enregistré.", modifier = Modifier.testTag("ou-osm-empty"))
+    shown.forEachIndexed { index, place ->
+        Text("${Expedition2027.stopFr(place.kind)} : ${place.name}. ${place.detailFr} ${place.waterFr}".trim(), modifier = Modifier.testTag("ou-osm-$index"))
+        Text(place.sourceFr, modifier = Modifier.testTag("ou-osm-source-$index"))
+        OutlinedButton({
+            when (val result = Expedition2027.addStop(exp, day.id, place.kind, place.name, place.detailFr, System.currentTimeMillis(), place.lat, place.lon, place.sourceFr, place.waterFr)) {
+                is com.programmesport.experience.outdoor.ExpeditionResult.Ok -> onSave(result.expedition)
+                is com.programmesport.experience.outdoor.ExpeditionResult.Rejected -> onError(result.messageFr)
+            }
+        }, Modifier.heightIn(min = 48.dp).testTag("ou-osm-attach-$index")) { Text("Rattacher ce lieu à la journée") }
+        OutlinedButton({ onShowPlace(place.lat, place.lon) }, Modifier.heightIn(min = 48.dp).testTag("ou-osm-map-$index")) { Text("Voir ce lieu sur la carte") }
+    }
 }
 
 @Composable

@@ -297,10 +297,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val offlineMaps by lazy {
         val http=MapHttp(java.io.File(app.cacheDir,"map-responses"),minimumIntervalMillis=200)
         val altitude=RouteService { url -> http.text(url, ttlSeconds=86400, cacheResponse=true) }
+        val relief=WorldRelief(altitude::sourcedElevations) { url, range ->
+            http.binary(url, MapChannel.RELIEF, range, if (range == null) "image/png" else "image/tiff", 3_000_000)
+        }
         val grids=(app as SportApplication).offlineAltitude
         OfflineRouteController(viewModelScope,OfflineMapFiles.open(app),OfflineMapService(get={ http.text(it,ttlSeconds=0,cacheResponse=false) }),
             prepareAltitude={ route ->
-                com.programmesport.experience.outdoor.AltitudeCorridor2027.prepare(route, altitude::sourcedElevations, grids, System.currentTimeMillis())
+                val fetchedOn = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()
+                com.programmesport.experience.outdoor.AltitudeCorridor2027.prepareWorld(route, { points -> relief.cells(points, fetchedOn) }, grids, System.currentTimeMillis())
             }) { route->
             repo.put("route",route.id,Codec.json.encodeToString(route),route.computedAt)
         }

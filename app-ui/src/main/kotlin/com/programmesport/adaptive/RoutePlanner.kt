@@ -802,7 +802,7 @@ internal fun RoutePlannerScreen(
                     "Ex. : Lac Sainte-Anne, Ceillac",
                 )
                 Empty(
-                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied, à BRouter à vélo (données OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement n’est envoyée."
+                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si vous la lancez, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée."
                 )
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Suggestions en ligne pendant la saisie",Modifier.weight(1f))
@@ -1221,6 +1221,9 @@ internal fun RoutePlannerScreen(
                     }
                 }
                 val outdoorApp = androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication
+                val osmHttp = remember(outdoorApp) {
+                    MapHttp(java.io.File(outdoorApp.cacheDir, "osm-gate"), minimumIntervalMillis = 2000)
+                }
                 OutdoorUniverseHost(
                     routes = snapshot.routes,
                     activities = snapshot.activities,
@@ -1277,6 +1280,14 @@ internal fun RoutePlannerScreen(
                         plannerOpen = false
                         val point = com.programmesport.GeoPoint(lat, lon)
                         if (point.valid()) inspectedRoutePoint = point
+                    },
+                    onSearchOsm = { box ->
+                        val search = OsmSearch { url ->
+                            osmHttp.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = false, channel = MapChannel.PLACES)
+                        }
+                        withContext(Dispatchers.IO) {
+                            search.lookup(box, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString())
+                        }
                     },
                 )
             }

@@ -33,9 +33,15 @@ class MapHttp(
             "ProgrammeSport/0.5.0 (com.programmesport.adaptive; personal Android training app)"
     }
 
-    suspend fun text(url: String, ttlSeconds: Long = 86400, cacheResponse: Boolean = true, retryTransient: Boolean = true): String = gate.withLock {
+    suspend fun text(
+        url: String,
+        ttlSeconds: Long = 86400,
+        cacheResponse: Boolean = true,
+        retryTransient: Boolean = true,
+        channel: MapChannel = MapChannel.ROUTING,
+    ): String = gate.withLock {
         withContext(Dispatchers.IO) {
-            val target = MapNetworkPolicy.url(url)
+            val target = MapNetworkPolicy.url(url, channel)
             if(cacheResponse)directory.mkdirs()
             val name =
                 MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") {
@@ -81,12 +87,80 @@ class MapHttp(
     }
 
     private fun mapServiceLabel(url: java.net.URL): String = when {
-        url.host == "brouter.de" -> "L’itinéraire vélo (BRouter)"
+        url.host == "brouter.de" -> "L’itinéraire (BRouter)"
         url.host == "data.geopf.fr" && "/navigation/" in url.path -> "L’itinéraire piéton (IGN Géoportail)"
         url.host == "data.geopf.fr" && "/geocodage/" in url.path -> "La recherche de lieux (IGN Géoportail)"
         url.host == "data.geopf.fr" && "/altimetrie/" in url.path -> "L’altitude (IGN Géoportail)"
+        url.host == OsmPlaces.HOST -> "La recherche de lieux (Overpass, OpenStreetMap)"
+        url.host == CopernicusDem.HOST -> "Le relief Copernicus (AWS Open Data)"
+        url.host == Terrarium.HOST -> "Le relief des tuiles terrain AWS"
         else -> "Le service cartographique"
     }
+
+    /**
+     * Octets d'une tuile ou d'une réponse déjà autorisée. Pas de cache en clair : l'URL contient la zone.
+     * 404 et 403 sont une absence de tuile. 200 et 206 sont un corps. Le reste remonte.
+     */
+    suspend fun binary(url: String, channel: MapChannel, range: String?, accept: String, maxBytes: Int): ReliefBlob =
+        gate.withLock {
+            withContext(Dispatchers.IO) {
+                val target = MapNetworkPolicy.url(url, channel)
+                val pause = minimumIntervalMillis.coerceAtLeast(200) - (System.nanoTime() / 1_000_000 - lastCall)
+                if (pause > 0) delay(pause)
+                lastCall = System.nanoTime() / 1_000_000
+                val connection = open(target)
+                withTimeoutOrNull(callTimeoutMillis) { readBinary(connection, range, accept, maxBytes) }
+                    ?: throw SocketTimeoutException("Map request exceeded its total deadline")
+            }
+        }
+
+    private suspend fun readBinary(connection: HttpURLConnection, range: String?, accept: String, maxBytes: Int): ReliefBlob =
+        suspendCancellableCoroutine { continuation ->
+            continuation.invokeOnCancellation {
+                Dispatchers.IO.dispatch(EmptyCoroutineContext) { runCatching { connection.disconnect() } }
+            }
+            Dispatchers.IO.dispatch(EmptyCoroutineContext) {
+                fun checkActive() {
+                    if (!continuation.isActive) throw CancellationException()
+                }
+                val result = runCatching {
+                    checkActive()
+                    connection.connectTimeout = 15000
+                    connection.readTimeout = 25000
+                    connection.instanceFollowRedirects = false
+                    connection.setRequestProperty("User-Agent", USER_AGENT)
+                    connection.setRequestProperty("Accept", accept)
+                    if (range != null) connection.setRequestProperty("Range", range)
+                    val status = connection.responseCode
+                    val headers = listOf("Last-Modified", "Content-Type", "x-amz-meta-x-imagery-sources")
+                        .mapNotNull { name -> connection.getHeaderField(name)?.let { name to it.take(180) } }
+                        .toMap()
+                    val service = mapServiceLabel(connection.url)
+                    when (status) {
+                        200, 206 -> Unit
+                        404, 403 -> return@runCatching ReliefBlob(status, ByteArray(0), headers["Last-Modified"], headers["x-amz-meta-x-imagery-sources"])
+                        429 -> throw MapServiceUnavailable("$service a répondu 429 : trop de demandes. Réessayez plus tard.", 429)
+                        in 500..599, 408 -> throw MapServiceUnavailable("$service a répondu $status. Le service est temporairement indisponible.", status)
+                        else -> throw MapRequestRejected("$service n’a pas pu répondre ($status).", status)
+                    }
+                    val bytes = connection.inputStream.use { stream ->
+                        val out = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            checkActive()
+                            val n = stream.read(buffer)
+                            if (n < 0) break
+                            require(out.size() + n <= maxBytes) { "Tuile trop volumineuse. Aucune altitude inventée." }
+                            out.write(buffer, 0, n)
+                        }
+                        out.toByteArray()
+                    }
+                    ReliefBlob(status, bytes, headers["Last-Modified"], headers["x-amz-meta-x-imagery-sources"])
+                }
+                runCatching { connection.disconnect() }
+                continuation.resumeWith(result)
+            }
+        }
 
     // HttpURLConnection reads are blocking. Suspending the caller separately lets cancellation
     // release the request gate immediately. Socket cleanup stays off the Android main thread.
@@ -247,13 +321,16 @@ class RouteService(private val get: suspend (String) -> String) {
                 "Choisissez un terrain situé entre 50 m et 20 km du départ"
             }
             progress("Calcul de l’accès piéton au terrain…")
+            val venueLeg = listOf(request.origin, venue, request.origin)
             val route =
                 RouteMath.parseRoute(
                     get(
                         RouteMath.routeUrl(
-                            listOf(request.origin, venue, request.origin),
+                            venueLeg,
                             RunMode.EASY,
                             request.travel,
+                            abroadOnFoot = request.travel != TravelMode.BIKE &&
+                                venueLeg.any { !FranceCoverage.contains(it.lat, it.lon) },
                         )
                     ),
                     request,
@@ -299,24 +376,15 @@ class RouteService(private val get: suspend (String) -> String) {
             progress("Recherche du parcours ${variant+1} sur 5…")
             onAttempt(RouteAttempt(variant, RouteAttemptStatus.RUNNING))
             try {
-                suspend fun compute(scale: Double): RunningRoute =
-                    RouteMath.parseRoute(
-                        get(
-                            RouteMath.routeUrl(
-                                RouteMath.waypoints(
-                                    request.origin,
-                                    target,
-                                    request.seed,
-                                    variant,
-                                    scale,
-                                ),
-                                request.mode,
-                                request.travel,
-                            )
-                        ),
+                suspend fun compute(scale: Double): RunningRoute {
+                    val shape = RouteMath.waypoints(request.origin, target, request.seed, variant, scale)
+                    val abroad = request.travel != TravelMode.BIKE && shape.any { !FranceCoverage.contains(it.lat, it.lon) }
+                    return RouteMath.parseRoute(
+                        get(RouteMath.routeUrl(shape, request.mode, request.travel, abroadOnFoot = abroad)),
                         request,
                         System.currentTimeMillis(),
                     )
+                }
                 var route = compute(1.0)
                 if (abs(route.distanceM - target) / target > .08) {
                     try {
@@ -597,6 +665,12 @@ class RouteService(private val get: suspend (String) -> String) {
 
     suspend fun withElevation(route: RunningRoute, request: RouteRequest? = null): RunningRoute {
         val samples = RouteMath.sampled(route.points)
+        if (samples.any { !FranceCoverage.contains(it.lat, it.lon) }) {
+            return route.copy(
+                notes = route.notes +
+                    "Profil altimétrique IGN non demandé : au moins un point est hors de France. Le relief du corridor, s'il est préparé, interroge Copernicus ou les tuiles terrain AWS.",
+            )
+        }
         val params =
             linkedMapOf(
                 "lon" to samples.joinToString("|") { "%.6f".format(java.util.Locale.ROOT, it.lon) },

@@ -18,6 +18,7 @@ import com.programmesport.EffortContinuity
 import com.programmesport.EncryptedOutingPersistence
 import com.programmesport.GeoPoint
 import com.programmesport.Origin
+import com.programmesport.OsmPlaces
 import com.programmesport.OutdoorJournal
 import com.programmesport.ReviewState
 import com.programmesport.RouteMath
@@ -30,6 +31,8 @@ import com.programmesport.experience.outdoor.OutdoorUniverseStore
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import javax.crypto.KeyGenerator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -154,6 +157,117 @@ class OutdoorUniverseJourneyTest {
         assertNull(store.index().expeditions.single().days.single().activityId)
     }
 
+    @Test fun anExplicitOsmSearchAttachesAPlaceAndDoesNotRepeatTheRequest() {
+        val root = Files.createTempDirectory("universe-osm").toFile()
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        val store = OutdoorUniverseStore(EncryptedOutingPersistence(File(root, "u")) { key })
+        val calls = AtomicInteger()
+        val shown = AtomicReference<Pair<Double, Double>?>(null)
+        val parsed = OsmPlaces.Parse(
+            places = listOf(
+                OsmPlaces.Place(
+                    "Fontaine du test",
+                    "WATER",
+                    45.7914068,
+                    6.9690922,
+                    "© contributeurs OpenStreetMap, ODbL. Nœud reçu.",
+                    "Potabilité inconnue.",
+                    "Cartographié dans OpenStreetMap. La nature cartographiée ne rend pas l'eau potable à elle seule.",
+                ),
+            ),
+            dropped = 0,
+            licenceFr = "© contributeurs OpenStreetMap, ODbL. Lecture 2026-10-20.",
+            noticeFr = "",
+        )
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                OutdoorUniverseHost(
+                    listOf(route("osm-jour", null)),
+                    emptyList(),
+                    emptyList(),
+                    { OfflineHint.ABSENT },
+                    emptyList(),
+                    store,
+                    {},
+                    {},
+                    {},
+                    onSearchOsm = {
+                        calls.incrementAndGet()
+                        parsed
+                    },
+                    onShowPlace = { lat, lon -> shown.set(lat to lon) },
+                )
+            }
+        }
+        compose.onNodeWithTag("ou-name").performScrollTo().performTextInput("LieuxPublics")
+        compose.onNodeWithTag("ou-days").performScrollTo().performTextReplacement("1")
+        compose.onNodeWithTag("ou-create").performScrollTo().performClick()
+        val dayId = store.index().expeditions.single().days.single().id
+        compose.onNodeWithTag("ou-edit-$dayId").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-osm-consent").performScrollTo().assertExists()
+        compose.onNodeWithTag("ou-route-osm-jour").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-osm-search").performScrollTo().performClick()
+        compose.onNodeWithText("Fontaine du test", substring = true).assertExists()
+        compose.onNodeWithText("Potabilité inconnue.", substring = true).assertExists()
+        compose.onNodeWithTag("ou-osm-source-0").assertExists()
+        compose.onNodeWithTag("ou-osm-cached").assertExists()
+        assertEquals(1, calls.get())
+        compose.onNodeWithTag("ou-osm-search").assertDoesNotExist()
+        compose.onNodeWithTag("ou-osm-filter-LODGING").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-osm-empty").assertExists()
+        compose.onNodeWithTag("ou-osm-filter-WATER").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-osm-attach-0").performScrollTo().performClick()
+        val stopId = store.index().expeditions.single().days.single().stops.single().id
+        compose.onNodeWithTag("ou-stop-$stopId").assertExists()
+        compose.onNodeWithTag("ou-osm-map-0").performScrollTo().performClick()
+        assertEquals(45.7914068 to 6.9690922, shown.get())
+        val disk = File(root, "u").walk().filter { it.isFile }.joinToString("") { String(it.readBytes(), Charsets.ISO_8859_1) }
+        assertFalse(disk.contains("Fontaine du test"))
+        assertFalse(disk.contains("45.7914068"))
+        assertEquals(1, store.index().expeditions.single().osmLookups.size)
+    }
+
+    @Test fun aFailedOsmSearchDoesNotInventAPlaceAndTheAntimeridianSendsNothing() {
+        val root = Files.createTempDirectory("universe-osm-fail").toFile()
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        val store = OutdoorUniverseStore(EncryptedOutingPersistence(File(root, "u")) { key })
+        compose.setContent {
+            MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+                OutdoorUniverseHost(
+                    listOf(route("osm-fail", null), seam()),
+                    emptyList(),
+                    emptyList(),
+                    { OfflineHint.ABSENT },
+                    emptyList(),
+                    store,
+                    {},
+                    {},
+                    {},
+                    onSearchOsm = {
+                        OsmPlaces.Parse(emptyList(), 0, OsmPlaces.LICENCE, OsmPlaces.FAILURE_FR, failed = true)
+                    },
+                )
+            }
+        }
+        compose.onNodeWithTag("ou-name").performScrollTo().performTextInput("EchecLieux")
+        compose.onNodeWithTag("ou-days").performScrollTo().performTextReplacement("1")
+        compose.onNodeWithTag("ou-create").performScrollTo().performClick()
+        val dayId = store.index().expeditions.single().days.single().id
+        compose.onNodeWithTag("ou-edit-$dayId").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-route-osm-fail").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-osm-search").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-osm-failure").assertExists()
+        compose.onNodeWithText(OsmPlaces.FAILURE_FR, substring = true).assertExists()
+        compose.onNodeWithTag("ou-osm-search").assertDoesNotExist()
+        assertTrue(store.index().expeditions.single().osmLookups.single().places.isEmpty())
+        compose.onNodeWithText("Retour aux journées").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-edit-$dayId").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-route-seam").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-osm-refused").performScrollTo().assertExists()
+        compose.onNodeWithText("antiméridien", substring = true).assertExists()
+        compose.onNodeWithTag("ou-osm-search").assertDoesNotExist()
+    }
+
     @Test fun aChosenImageDoesNotKeepALocationMarker() {
         val bitmap = Bitmap.createBitmap(12, 6, Bitmap.Config.ARGB_8888)
         val base = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
@@ -161,6 +275,25 @@ class OutdoorUniverseJourneyTest {
         val copy = checkNotNull(OutdoorPhotoIntake.privateCopy(poisoned))
         assertFalse(String(copy, Charsets.ISO_8859_1).contains("GPSLatitude"))
         assertNull(OutdoorPhotoIntake.privateCopy("pas une image".toByteArray()))
+    }
+
+    private fun seam(): RunningRoute {
+        val points = listOf(GeoPoint(-43.73, 179.8), GeoPoint(-43.73, -179.8))
+        val distance = RouteMath.distance(points[0], points[1])
+        return RunningRoute(
+            "seam",
+            "seam",
+            points.first(),
+            points,
+            distance,
+            null,
+            null,
+            ascentM = null,
+            mode = RunMode.TRAIL,
+            computedAt = 1,
+            travel = TravelMode.WALK,
+            imported = true,
+        )
     }
 
     private fun route(id: String, elevation: Int?): RunningRoute {

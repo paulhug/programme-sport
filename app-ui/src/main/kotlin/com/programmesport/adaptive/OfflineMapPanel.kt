@@ -28,7 +28,7 @@ internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/
                     FilterChip(margin==m,{margin=m;controller.clearEstimate()},enabled=!state.busy,label={Text(if(m<1000)"$m m" else "${m/1000} km")})
                 }
             }
-            Text("L’estimation puis le téléchargement envoient uniquement cette zone géographique au service IGN. Aucun téléchargement de tuiles OSM n’est effectué.")
+            Text("L’estimation puis le téléchargement de la carte envoient uniquement cette zone géographique au service IGN. Aucun téléchargement de tuiles OSM n’est effectué. La grille d'altitude préparée avec le parcours envoie les emplacements du corridor à l'IGN en France, et à Copernicus sur AWS ou aux tuiles terrain AWS hors de France ou en repli d'un trou. Aucune trace enregistrée n'est envoyée.")
             OutlinedButton({controller.estimate(margin)},enabled=!state.busy,modifier=Modifier.testTag("offline-estimate")) { Text("Estimer la zone à télécharger") }
         }
         state.estimate?.let { e->

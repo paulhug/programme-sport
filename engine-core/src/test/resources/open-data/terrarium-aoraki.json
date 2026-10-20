@@ -1,0 +1,31 @@
+{
+  "place": "aoraki",
+  "lat": -43.734,
+  "lon": 170.096,
+  "z": 12,
+  "x": 3983,
+  "y": 2602,
+  "decode": {
+    "pngW": 256,
+    "pngH": 256,
+    "color": 2,
+    "px": 80,
+    "py": 106,
+    "r": 130,
+    "g": 235,
+    "b": 227,
+    "zM": 747.88671875
+  },
+  "fetch": {
+    "urlHost": "elevation-tiles-prod.s3.amazonaws.com",
+    "urlPath": "/terrarium/12/3983/2602.png",
+    "status": 200,
+    "elapsedMs": 201,
+    "bytes": 124321,
+    "contentType": "image/png",
+    "lastModified": "Tue, 21 Nov 2017 21:43:22 GMT",
+    "imagery": "nzlinz/lds-tile-qe.tif",
+    "fetchedAt": "2026-10-20T17:39:56Z"
+  },
+  "note": "AWS Terrain Tiles, not Copernicus. Height=(R*256+G+B/256)-32768."
+}

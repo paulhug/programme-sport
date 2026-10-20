@@ -64,6 +64,31 @@ data class ExpeditionDay(
 }
 
 @Serializable
+data class CachedOsmPlace(
+    val name: String,
+    val kind: StopKind,
+    val lat: Double,
+    val lon: Double,
+    val sourceFr: String,
+    val waterFr: String,
+    val detailFr: String,
+) {
+    override fun toString() = "CachedOsmPlace(kind=$kind)"
+}
+
+@Serializable
+data class OsmLookup(
+    val bboxKey: String,
+    val fetchedAt: Long,
+    val licenceFr: String,
+    val places: List<CachedOsmPlace> = emptyList(),
+    val failureFr: String = "",
+    val noticeFr: String = "",
+) {
+    override fun toString() = "OsmLookup(places=${places.size}, failure=${failureFr.isNotEmpty()})"
+}
+
+@Serializable
 data class Expedition(
     val id: String,
     val name: String,
@@ -72,8 +97,9 @@ data class Expedition(
     val createdAt: Long,
     val updatedAt: Long,
     val gear: List<GearItem> = emptyList(),
+    val osmLookups: List<OsmLookup> = emptyList(),
 ) {
-    override fun toString() = "Expedition(id=$id, kind=$kind, days=${days.size})"
+    override fun toString() = "Expedition(id=$id, kind=$kind, days=${days.size}, lookups=${osmLookups.size})"
 }
 
 enum class OfflineHint { ABSENT, PRESENT, CURRENT, OUTDATED, FAILED }
@@ -292,6 +318,32 @@ object Expedition2027 {
             else -> waterFr.trim()
         }
         day.copy(stops = day.stops + DeclaredStop(freshId(), kind, clean, note.trim(), lat, lon, source, water))
+    }
+
+    fun osmKind(kind: String): StopKind = when (kind) {
+        "WATER" -> StopKind.WATER
+        "LODGING" -> StopKind.LODGING
+        "SUPPLY" -> StopKind.SUPPLY
+        else -> StopKind.PRACTICAL
+    }
+
+    /** Mémorise une recherche déjà faite. La même boîte ne redemande pas le réseau. */
+    fun rememberOsm(exp: Expedition, lookup: OsmLookup, now: Long): ExpeditionResult {
+        if (lookup.bboxKey.length !in 7..80) return ExpeditionResult.Rejected("Zone de recherche illisible. Rien n'est enregistré.")
+        if (lookup.places.size > 40) return ExpeditionResult.Rejected("Trop de lieux dans cette réponse. Rien n'est enregistré.")
+        if (lookup.licenceFr.length > 400 || lookup.failureFr.length > 400 || lookup.noticeFr.length > 400) {
+            return ExpeditionResult.Rejected("Mention de source trop longue. Rien n'est enregistré.")
+        }
+        lookup.places.forEach { place ->
+            if (place.name.length !in 1..80 || place.sourceFr.length > 200 || place.waterFr.length > 200 || place.detailFr.length > 4_000) {
+                return ExpeditionResult.Rejected("Lieu OpenStreetMap illisible. Rien n'est enregistré.")
+            }
+            if (!com.programmesport.GeoPoint(place.lat, place.lon).valid()) {
+                return ExpeditionResult.Rejected("Position OpenStreetMap hors plage. Rien n'est enregistré.")
+            }
+        }
+        val next = listOf(lookup) + exp.osmLookups.filter { it.bboxKey != lookup.bboxKey }
+        return ExpeditionResult.Ok(exp.copy(osmLookups = next.take(8), updatedAt = now))
     }
 
     /** Suggestions selon le type. Elles ne sont pas enregistrées tant que la personne ne les ajoute pas, et ne sont jamais suffisantes. */

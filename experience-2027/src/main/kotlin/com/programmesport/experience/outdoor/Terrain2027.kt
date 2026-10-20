@@ -282,7 +282,9 @@ object Terrain2027 {
             kept += Sample("grille", -1, null, sample.lat, sample.lon, sample.zM)
         }
         val holeText = if (holes > 0) "$holes altitudes manquantes restent des zones inconnues, sans interpolation." else "Aucun trou signalé dans cette grille."
-        return "Grille d'altitudes sourcées : ${usable.size} points retenus. $holeText ${usable.firstOrNull()?.sourceFr ?: "Source non reçue."}"
+        val names = usable.map { it.sourceFr }.distinct()
+        val attribution = if (names.size <= 1) names.firstOrNull().orEmpty() else "Sources distinctes par point, non mélangées."
+        return "Grille d'altitudes sourcées : ${usable.size} points retenus. $holeText $attribution"
     }
 
     private fun bounded(kept: List<Sample>): List<Sample> {

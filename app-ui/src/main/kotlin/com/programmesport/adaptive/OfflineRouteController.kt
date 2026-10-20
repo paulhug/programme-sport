@@ -82,7 +82,7 @@ internal class OfflineRouteController(private val scope:CoroutineScope,private v
                     catch (c: CancellationException) { throw c }
                     catch (t: Throwable) {
                         if (ScreenFailures.fatal(t)) throw t
-                        "Altitude du corridor non enregistrée. La carte locale reste disponible."
+                        "Altitude du corridor non enregistrée. La carte locale reste disponible. L'échec du réseau n'est pas une absence de relief."
                     }
                 }
                 val summaries=withContext(Dispatchers.IO) { store.summaries() }

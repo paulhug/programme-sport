@@ -147,3 +147,34 @@ Une invocation, code de sortie 1, 12 min 14 s, le 20 octobre 2026. Commande : `.
 - Outdoor dans cette suite : `OutdoorTerrainInteractionTest` 2 tests, 0 échec, 0,854 s, XML 2026-10-20T17:00:03.957Z. `OutdoorUniverseJourneyTest` 3 tests, 0 échec, 1,023 s, XML 2026-10-20T17:00:12.474Z.
 
 Non exécuté : test instrumenté, GPS réel, GPU, Galaxy, second appel réseau, sélecteur de photos ouvert, sélecteur de document ouvert. Robolectric ne les remplace pas. La suite n'est pas relancée pour faire disparaître l'échec unique.
+
+## Relief mondial et lieux Overpass
+
+Décision du propriétaire, 20/10/2026 19:21 (Paris). Branche `grokbot/outdoor-n5-n6-n9-2027` seulement. Pas de fusion.
+
+La préparation hors ligne déjà déclenchée appelle `WorldRelief` : IGN pour les points de l'anneau `FranceCoverage`, puis Copernicus GLO-30 (en-tête de 64 Kio et une tuile interne, hôte `copernicus-dem-30m.s3.eu-central-1.amazonaws.com`), puis une tuile Terrarium (`elevation-tiles-prod.s3.amazonaws.com`) si Copernicus manque ou si la valeur est hors -500 m à 9 000 m. Chaque cellule garde sa phrase. Un échec réseau de l'IGN remonte et n'écrit pas une grille de trous. Plafonds : 6 tuiles d'un degré, 8 tuiles internes, 12 tuiles terrain, 720 sondes.
+
+La recherche de lieux part du bouton de la journée. Boîte du parcours, 0,25 degré carré au plus, refus sur l'antiméridien. User-Agent `ProgrammeSport/0.5.0`. Délai 2 s. Pas de cache HTTP du corps (l'URL contient la zone). Huit recherches au plus dans l'expédition chiffrée. La même boîte n'est pas redemandée. Potabilité seulement avec `drinking_water=yes` ou `no`. Un abri cartographié n'est pas ouvert. Un 502 n'est pas une absence.
+
+À pied hors France, une seule sonde BRouter `hiking-beta`. Le vélo ne change pas de profil. L'altitude du GeoJSON n'est pas reprise. Le garde-fou de demi-tour n'est pas assoupli : Torla est refusé.
+
+Appels mesurés le 2026-10-20, rejoués hors ligne depuis `engine-core/src/test/resources/open-data/` (licences dans `LICENCES.txt`) :
+
+| Appel | Réponse | Lecture rejouée |
+| --- | --- | --- |
+| Copernicus Courmayeur N45 E006 | 206, en-tête 65 536 octets, tuile 1 321 224 octets | 1 202,52 m |
+| Copernicus Zermatt N46 E007 | 206, tuile 1 270 426 octets | 1 603,91 m |
+| Copernicus Torla N42 W001 | 206, tuile 1 344 416 octets | 978,18 m |
+| Copernicus Andorre N42 E001 | 206, tuile 2 500 170 octets | 1 009,74 m |
+| Copernicus Aoraki S44 E170 | 206, tuile 2 514 407 octets | 747,88 m |
+| Terrarium Courmayeur z12/2127/1460 | 200, 138 779 octets, raster EU-DEM | 1 202,01 m, phrase distincte |
+| Terrarium Aoraki z12/3983/2602 | 200, 124 321 octets, raster LINZ | 747,89 m |
+| Overpass Courmayeur | 200 en 30,8 s, 14 éléments, OSM 2026-10-20T17:43:18Z | eau : potabilité inconnue |
+| Overpass Torla | 200 en 34,5 s, 19 éléments | source inconnue, abri non ouvert |
+| Overpass Aoraki | 502 en 0,3 s | échec, zéro lieu inventé |
+| BRouter hiking-beta Courmayeur | 200, 1 740 m | affiché, altitude du profil ignorée |
+| BRouter hiking-beta Aoraki court | 200, 1 581 m, arrivée à 15 m | affiché |
+| BRouter hiking-beta Aoraki long | 200, arrivée à 618 m | refusé, pas de liaison |
+| BRouter hiking-beta Torla | 200, 2 833 m | refusé, demi-tour d'environ 65 m |
+
+La campagne Gradle unique de ce SHA est ajoutée ci-dessous après son exécution. Elle n'est pas relancée.

@@ -1,0 +1,173 @@
+package com.programmesport
+
+import java.net.URLEncoder
+import java.util.Locale
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+
+/**
+ * Recherche groupée de lieux utiles déjà cartographiés. Aucune position n'est déduite d'un nom.
+ * La potabilité ne vient que du tag drinking_water. Un refuge cartographié n'est pas déclaré ouvert.
+ */
+object OsmPlaces {
+    const val HOST = "overpass-api.de"
+    const val MAX_AREA = 0.25
+    const val FAILURE_FR = "La recherche de lieux n'a pas abouti. Cela ne signifie pas que le lieu n'existe pas."
+    const val LICENCE = "© contributeurs OpenStreetMap, ODbL"
+    const val POLICY = "https://dev.overpass-api.de/overpass-doc/en/preface/commons.html"
+
+    data class Box(val south: Double, val west: Double, val north: Double, val east: Double) {
+        val key: String
+            get() = listOf(south, west, north, east).joinToString(",") { "%.2f".format(Locale.ROOT, it) }
+    }
+
+    sealed class BoxDecision {
+        data class Ready(val box: Box) : BoxDecision()
+        data class Refused(val messageFr: String) : BoxDecision()
+    }
+
+    data class Place(
+        val name: String,
+        val kind: String,
+        val lat: Double,
+        val lon: Double,
+        val sourceFr: String,
+        val waterFr: String,
+        val detailFr: String,
+    ) {
+        override fun toString() = "OsmPlace(kind=$kind)"
+    }
+
+    data class Parse(
+        val places: List<Place>,
+        val dropped: Int,
+        val licenceFr: String,
+        val noticeFr: String,
+        val failed: Boolean = false,
+    )
+
+    fun decide(points: List<GeoPoint>): BoxDecision {
+        if (points.isEmpty()) return BoxDecision.Refused("Aucun point de parcours. Aucune recherche n'est envoyée.")
+        if (points.any { !it.valid() }) return BoxDecision.Refused("Point de parcours invalide. Aucune recherche n'est envoyée.")
+        val south0 = points.minOf { it.lat }
+        val north0 = points.maxOf { it.lat }
+        val west0 = points.minOf { it.lon }
+        val east0 = points.maxOf { it.lon }
+        if (east0 - west0 > 180.0) {
+            return BoxDecision.Refused("Le parcours traverse l'antiméridien. La boîte ne serait pas la zone utile. Aucune recherche n'est envoyée.")
+        }
+        val south = floor( (south0 - 0.01) * 100.0) / 100.0
+        val north = ceil((north0 + 0.01) * 100.0) / 100.0
+        val west = floor((west0 - 0.01) * 100.0) / 100.0
+        val east = ceil((east0 + 0.01) * 100.0) / 100.0
+        if (south < -85.0 || north > 85.0 || west < -180.0 || east > 180.0) {
+            return BoxDecision.Refused("La zone sort des limites géographiques. Aucune recherche n'est envoyée.")
+        }
+        if ((north - south) * (east - west) > MAX_AREA) {
+            return BoxDecision.Refused("La zone dépasse 0,25 degré carré. Aucune recherche n'est envoyée.")
+        }
+        return BoxDecision.Ready(Box(south, west, north, east))
+    }
+
+    fun query(box: Box): String {
+        val b = listOf(box.south, box.west, box.north, box.east).joinToString(",") { "%.2f".format(Locale.ROOT, it) }
+        return "[out:json][timeout:25];\n(\n" +
+            "node[\"amenity\"=\"drinking_water\"]($b);\n" +
+            "node[\"man_made\"=\"water_tap\"]($b);\n" +
+            "node[\"natural\"=\"spring\"]($b);\n" +
+            "node[\"tourism\"~\"alpine_hut|wilderness_hut|camp_site\"]($b);\n" +
+            "node[\"amenity\"=\"shelter\"]($b);\n" +
+            "node[\"shop\"~\"convenience|supermarket|general\"]($b);\n" +
+            "node[\"railway\"=\"station\"]($b);\n" +
+            "node[\"amenity\"=\"toilets\"]($b);\n" +
+            "node[\"natural\"~\"peak|saddle\"]($b);\n" +
+            ");\nout center 40;"
+    }
+
+    fun url(box: Box): String =
+        "https://$HOST/api/interpreter?data=" + URLEncoder.encode(query(box), "UTF-8")
+
+    fun parse(text: String, fetchedOn: String): Parse {
+        InputLimits.json(text, 1_000_000)
+        val root = Codec.json.parseToJsonElement(text).jsonObject
+        val elements = root["elements"]?.jsonArray ?: error("Réponse Overpass sans éléments. Aucun lieu n'est inventé.")
+        val osm = root["osm3s"]?.jsonObject
+        val dataDate = osm?.get("timestamp_osm_base")?.jsonPrimitive?.contentOrNull?.take(40).orEmpty()
+        val copyright = osm?.get("copyright")?.jsonPrimitive?.contentOrNull?.take(180).orEmpty()
+        val licence = "$LICENCE. overpass-api.de. ${copyright.ifBlank { "ODbL" }}. Données ${dataDate.ifBlank { "date non fournie" }}. Lecture $fetchedOn."
+        val perPlace = "$LICENCE. overpass-api.de. Données ${dataDate.ifBlank { "date non fournie" }.take(32)}. Lecture $fetchedOn. Nœud reçu."
+        val places = ArrayList<Place>()
+        var dropped = 0
+        for (element in elements) {
+            val obj = element as? JsonObject ?: continue
+            val place = toPlace(obj, perPlace.take(200))
+            if (place == null) dropped += 1 else if (places.size < 40) places += place else dropped += 1
+        }
+        val notice = when {
+            elements.isNotEmpty() && places.isEmpty() ->
+                "La réponse contient ${elements.size} éléments sans position exploitable. Aucun lieu n'est placé. Cela ne signifie pas qu'il n'y en a pas."
+            places.isEmpty() ->
+                "Aucun lieu des catégories demandées dans cette boîte. Cela ne signifie pas qu'il n'en existe pas ailleurs, ni sous une autre étiquette."
+            else -> ""
+        }
+        return Parse(places, dropped, licence.take(400), notice)
+    }
+
+    private fun toPlace(obj: JsonObject, source: String): Place? {
+        val tags = obj["tags"]?.jsonObject ?: return null
+        val map = tags.mapNotNull { (key, value) ->
+            val text = value.jsonPrimitive.contentOrNull ?: return@mapNotNull null
+            key to text
+        }.toMap()
+        val lat = obj["lat"]?.jsonPrimitive?.doubleOrNull
+            ?: obj["center"]?.jsonObject?.get("lat")?.jsonPrimitive?.doubleOrNull
+        val lon = obj["lon"]?.jsonPrimitive?.doubleOrNull
+            ?: obj["center"]?.jsonObject?.get("lon")?.jsonPrimitive?.doubleOrNull
+        if (lat == null || lon == null || !GeoPoint(lat, lon).valid()) return null
+        val kind = kindOf(map)
+        val name = map["name"]?.trim()?.take(80)?.takeIf { it.isNotEmpty() } ?: defaultName(kind, map)
+        val water = when (map["drinking_water"]) {
+            "yes" -> "Potabilité indiquée par le tag drinking_water=yes. À confirmer sur place."
+            "no" -> "Tag drinking_water=no : non indiqué comme potable."
+            else -> if (kind == "WATER") "Potabilité inconnue." else ""
+        }
+        val detail = buildString {
+            append("Cartographié dans OpenStreetMap. ")
+            if (kind == "LODGING") append("Un refuge, un abri ou un camping cartographié n'est pas une ouverture. ")
+            if (map["natural"] == "peak" || map["natural"] == "saddle") append("Difficulté non déduite. ")
+            if (map["natural"] == "spring" || map["amenity"] == "drinking_water") {
+                append("La nature cartographiée ne rend pas l'eau potable à elle seule. ")
+            }
+            map["opening_hours"]?.take(120)?.let {
+                append("Tag opening_hours reçu : $it. Ce n'est pas une disponibilité vérifiée. ")
+            }
+            append("Aucune réservation n'est connue.")
+        }
+        return Place(name.take(80), kind, lat, lon, source.take(200), water.take(200), detail.take(4_000))
+    }
+
+    private fun kindOf(tags: Map<String, String>): String = when {
+        tags["amenity"] == "drinking_water" || tags["man_made"] == "water_tap" || tags["natural"] == "spring" -> "WATER"
+        tags["tourism"] in setOf("alpine_hut", "wilderness_hut", "camp_site") || tags["amenity"] == "shelter" -> "LODGING"
+        tags["shop"] in setOf("convenience", "supermarket", "general") -> "SUPPLY"
+        else -> "PRACTICAL"
+    }
+
+    private fun defaultName(kind: String, tags: Map<String, String>): String = when {
+        kind == "WATER" && tags["natural"] == "spring" -> "Source cartographiée"
+        kind == "WATER" -> "Point d'eau cartographié"
+        kind == "LODGING" -> "Abri ou refuge cartographié"
+        kind == "SUPPLY" -> "Commerce cartographié"
+        tags["natural"] == "peak" -> "Sommet cartographié"
+        tags["natural"] == "saddle" -> "Col cartographié"
+        tags["amenity"] == "toilets" -> "Toilettes cartographiées"
+        tags["railway"] == "station" -> "Gare cartographiée"
+        else -> "Lieu cartographié"
+    }
+}
