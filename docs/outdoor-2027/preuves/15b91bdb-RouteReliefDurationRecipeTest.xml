@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteReliefDurationRecipeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-20T14:26:12.597Z" hostname="cursor" time="0.064">
+  <properties/>
+  <testcase name="sourcedElevationsUseTheOpenIgnResourceAndKeepHoles" classname="com.programmesport.RouteReliefDurationRecipeTest" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

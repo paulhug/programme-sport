@@ -1,12 +1,12 @@
 # Outdoor 2027 : N5, N6, N9
 
-Branche `grokbot/outdoor-n5-n6-n9-2027`. Base Codex au moment des premiers commits Outdoor : `261ae6d8`, puis fusion `d02e6d0b` dans `638b46c6`. Commits moteurs et parcours : `ce787a78`, `6ed4a315`. La copie chiffrée à l'écran, la date civile et ce dossier suivent `638b46c6`. PR brouillon #145, base `codex/beta-convergence-20261019`. Pas de fusion.
+Branche `grokbot/outdoor-n5-n6-n9-2027`. Pointe poussée de ce dossier : `15b91bdb`, après fusion de `e0702d9d` (commit `85f66194`). Base Codex relue le 20 octobre 2026 : `e0702d9d`. PR brouillon #145, base `codex/beta-convergence-20261019`. Pas de fusion.
 
 ## Existant, laissé en place
 
 Parcours longs, étapes, roadbook, GPX (y compris multiparties et LongGpx), cartes hors ligne par sections, enregistrement GPS, journal Outdoor et export de trace chiffré existent déjà. Ils ne sont pas réécrits.
 
-Le relief déjà honnête est un profil le long du parcours : `RouteService.withElevation` interroge `ign_rge_alti_wld` quand l'appel en ligne a déjà eu lieu, ou les altitudes GPX, ou les courbes BD TOPO déjà dans un paquet `.omap`. Ce n'est pas une grille MNT. L'altitude des échantillons GPS n'est pas un relief.
+Le relief déjà honnête comprend le profil le long du parcours (`RouteService.withElevation`, ressource `ign_rge_alti_wld`) et les courbes BD TOPO déjà dans un paquet `.omap`. L'altitude des échantillons GPS n'est pas un relief. Depuis `15b91bdb`, la préparation hors ligne peut en plus demander une grille de corridor au même service.
 
 `OutdoorRoadbookStore` et les traces vivent dans des dossiers chiffrés séparés. Le journal publie une activité canonique `outdoor-$id` avec l'observation `outdoor:$id`. Aucune deuxième base de sorties n'est créée.
 
@@ -22,7 +22,7 @@ Un univers partagé, dossier `noBackupFilesDir/outdoor-universe`, même alias Ke
 | N5 sauvegarde portable et restauration additive | Fait. Moteur `EncryptedBackup`, et écran : mot de passe de 12 à 256 caractères, fichier choisi avec `CreateDocument` ou `OpenDocument`. Pas de permission de stockage. L'archive n'embarque pas les traces GPS. Un contenu différent déjà présent n'est pas écrasé. Le mot de passe est effacé, il n'est pas journalisé |
 | N5 activité créée parce qu'une journée est planifiée | Non. Le texte de l'écran et la proposition le disent |
 | N6 tracé en relief si des altitudes sourcées existent | Fait, Canvas Compose, sans dépendance nouvelle |
-| N6 maille de zone | Seulement si des courbes déjà ouvertes forment une surface assez épaisse. Un profil seul reste un tracé, pas un MNT |
+| N6 maille de zone | Courbes déjà ouvertes, ou grille de corridor sourcée. Un profil seul reste un tracé. Les trous restent vides. Plafond 4 000 sommets et 2 000 faces. Projection mémorisée, pas recalculée à chaque frame |
 | N6 zone sans altitude | 2D conservée, bouton 3D fermé, explication affichée |
 | N6 mêmes parcours et même repère entre 2D et 3D | Fait |
 | N9 chronologie vécue et expédition seulement planifiée | Fait, projection du journal |
@@ -30,16 +30,20 @@ Un univers partagé, dossier `noBackupFilesDir/outdoor-universe`, même alias Ke
 | N9 photo | Sélecteur Android `PickVisualMedia` ImageOnly, copie JPEG privée, côté le plus long 1600 px, source refusée au-delà de 20 Mo, copie refusée au-delà de 1 200 000 octets. Pas de `READ_MEDIA_IMAGES`. Pas de journal de l'URI ni de l'EXIF |
 | N9 trace source absente | Géométrie nulle. Le parcours prévu ne la remplace pas |
 
-Entrée utilisateur : bouton « Expéditions et carnet » dans le corps du planificateur. « Préparer la carte hors ligne » ferme l'univers, sélectionne le parcours dans `OfflineRouteController` et ouvre la feuille déjà existante. « Voir sur la carte » réutilise `showSavedRoute`.
+Entrée utilisateur : bouton « Expéditions et carnet » dans le corps du planificateur. Ouvrir une journée sélectionne son parcours dans `OfflineRouteController`. Le nombre de portions vient de `coverageAreas` du manifeste ouvert pour cet identifiant. « Préparer la carte hors ligne » ferme l'univers, sélectionne le parcours et ouvre la feuille déjà existante. Le téléchargement publié appelle ensuite la grille d'altitude. Un échec d'altitude ne retire pas le paquet de carte. « Voir sur la carte » réutilise `showSavedRoute`.
+
+La grille vit dans `noBackupFilesDir/offline-altitude`, même alias Keystore, hors du dossier `.omap` et hors de l'archive portable de l'univers. Tampon du tracé conservé. Un tampon différent n'est pas affiché. Une réponse entièrement vide n'est pas enregistrée. Les emplacements le long du tracé reçu sont des points d'interrogation, pas des altitudes interpolées.
+
+Une journée suit les marques déjà écrites de sa trace : enregistrement ou pause vers « commencée », interruption vers « interrompue », arrêt ou activité du journal déjà présente vers « réalisée ». « Non effectuée » reste. Une trace absente ne change rien et ne retire pas le lien. Aucune activité n'est créée. Le carnet de route lit seulement le dossier local. GPX multiparties : les sondes ne traversent pas une coupure. Un parcours de 20 000 points reste sous 720 sondes. Annulation : un niveau, déjà en place.
 
 ## Limites honnêtes
 
-- Aucune grille RGE ALTI ou BD ALTI n'est embarquée. L'écran ne déclenche pas un nouvel appel d'altitude. Il lit ce qui est déjà sur le parcours ou dans le viewport hors ligne ouvert.
-- Une courbe sans `altitudeM`, ou un paquet non ouvert, ne fabrique pas de relief.
+- Aucune grille RGE ALTI raster n'est embarquée. Le corridor est demandé seulement pendant le téléchargement hors ligne déjà déclenché par la personne, sur `data.geopf.fr` et `ign_rge_alti_wld`, déjà autorisés pour le profil. Pas de clé, pas de service payant, pas de permission nouvelle.
+- Une courbe sans `altitudeM`, un paquet non ouvert, ou une grille d'un autre tracé ne fabriquent pas de relief. Les mailles sans altitude sourcée restent absentes.
 - La 3D est un maillage Canvas. Elle n'a pas été exécutée sur un GPU, un émulateur ou un Galaxy. Robolectric ne prouve ni le tactile réel, ni la fluidité, ni la batterie.
 - Le sélecteur de photos n'est pas ouvert dans Robolectric. Seule la recopie JPEG est exécutée : un JPEG suivi de `GPSLatitude=48.858` ne conserve pas cette chaîne.
-- La restauration portable n'a pas d'écran. Elle n'est pas branchée sur l'archive santé.
-- `coverage2027()` n'est lu comme courant, périmé ou en échec que si le manifeste ouvert porte le même identifiant de parcours. Sinon un résumé existant reste « paquet présent, adéquation non revérifiée ».
+- La restauration portable a un écran (fichier choisi). Elle n'est pas branchée sur l'archive santé et n'importe pas la grille d'altitude.
+- `coverage2027()` n'est lu comme courant, périmé ou en échec que si le manifeste ouvert porte le même identifiant de parcours. Sinon un résumé existant reste « paquet présent, adéquation non revérifiée ». Le nombre de portions n'est affiché que pour ce manifeste.
 - Pas de GPS second, pas de remplacement silencieux d'une trace, pas de permission nouvelle. Une permission large ou un envoi de données privées resterait une décision du propriétaire : elle n'est pas demandée ici.
 - Variante Samsung non modifiée, aucun AAR de substitution.
 
@@ -47,7 +51,7 @@ Entrée utilisateur : bouton « Expéditions et carnet » dans le corps du plani
 
 Reprise de `docs/OUTDOOR-2027-WORK-SOURCES.md`, sans extension :
 
-- Altitude le long du parcours : API IGN `ign_rge_alti_wld`, ressource RGE ALTI, déjà appelée par le service de parcours. Ce n'est pas une mesure exacte ni une grille de zone.
+- Altitude : API IGN `ign_rge_alti_wld`, ressource RGE ALTI, Géoplateforme, Licence Ouverte. Le profil existant et, depuis `15b91bdb`, les sondes du corridor (pas plus de 720, pas au travers d'une coupure de GPX). Ce n'est pas une mesure exacte ni une interpolation hors des réponses.
 - Courbes du paquet hors ligne : BD TOPO, métadonnées IGN / Licence Ouverte 2.0. Seulement les objets déjà extraits dans le rectangle du parcours.
 - Fonds WMTS : attribution IGN dans le shell existant. Cette livraison n'ajoute pas de couche.
 - Aucune source payante, aucune clé nouvelle.
@@ -66,4 +70,26 @@ Une seule invocation Gradle, code de sortie 1, durée 14 min 46 s, le 20 octobre
 
 Non exécuté : test instrumenté, GPS réel, GPU, Galaxy, sélecteur de photos ouvert, sélecteur de document ouvert. Robolectric ne les remplace pas.
 
-La base Codex a ensuite avancé jusqu'à `d02e6d0b` (documents PHANTOM-02 seulement). Cette branche la reçoit par fusion, sans relancer le gate.
+## Rejeu FortyTwoKm sur la base sans commits Outdoor
+
+Suite `:app-ui:testDebugUnitTest` sur `d02e6d0b`, worktree `/tmp/codex-base-d02e6d0b`, une invocation, code de sortie 1, 14 min 44 s. 1 391 tests, 1 échec, 0 erreur, 0 ignoré. L'échec est `ExerciseIllustration2027JourneyTest.newlyAdmittedDeadliftGuideIsAccessible` (un nœud `m3d-canvas` présent alors que le test n'en attend aucun). `FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity` SDK 34 (0,31 s) et la variante non paramétrée (0,954 s) sont verts. XML de ce worktree, horodatage de la classe `ExtendedRunningJourneyTest` sans balise d'échec.
+
+Sur `6ed4a315`, la même suite avait l'échec inverse : seulement FortyTwoKm, et le soulevé de terre avait démarré sans être l'échec unique. Sur `15b91bdb`, FortyTwoKm est de nouveau vert (SDK 34, 0,272 s) et le soulevé de terre aussi (0,238 s). L'échec unique est ailleurs. Aucun de ces tests n'est neutralisé. Le diff Outdoor ne touche ni `Today2027`, ni `Repository.startBenchmark`, ni ce test. Aucune écriture Outdoor dans le journal sport n'a été trouvée sur ce chemin : les dossiers `outdoor-universe` et `offline-altitude` sont paresseux, et ce test n'ouvre pas le planificateur.
+
+## Gate de `15b91bdb`
+
+Une invocation, code de sortie 1, 15 min 18 s, le 20 octobre 2026. Commande : `./gradlew --dependency-verification=strict --no-daemon --console=plain :app-ui:assembleDebug :experience-2027:test :app-ui:testDebugUnitTest`. JDK 17 pour Gradle, `SPORT_TEST_JAVA_HOME` JDK 21. Parent de fusion `e0702d9d`.
+
+- `:app-ui:assembleDebug` a écrit `app-ui/build/outputs/apk/debug/app-ui-debug.apk`, 191 467 776 octets, horodatage fichier 2026-10-20 14:32:47 UTC. Signature debug de la machine. Pas une signature Preview ni Release, pas un APK utilisateur.
+- `:experience-2027:test` : 57 classes, 361 tests, 0 échec, 0 erreur, 0 ignoré. Horodatages XML de 2026-10-20T14:31:19Z à 2026-10-20T14:31:26Z. `OutdoorUniverse2027Test` : 12 tests, 0 échec, 1,504 s, XML 2026-10-20T14:31:23.019Z, copie `docs/outdoor-2027/preuves/15b91bdb-OutdoorUniverse2027Test.xml`.
+- `:app-ui:testDebugUnitTest` : 299 fichiers XML, 1 394 tests, 1 échec, 0 erreur, 0 ignoré. Échec : `EntityLifecycleJourneyTest.the running goals screen offers the same lifecycle actions`, 15,235 s, attente de 15 s restée sur l'écran Entraînement sans atteindre « Mes objectifs de course ». Ce test ne passe pas par l'univers Outdoor. XML copié dans `docs/outdoor-2027/preuves/15b91bdb-EntityLifecycleJourneyTest.xml`.
+
+Avant cette invocation, hors de la commande unique : `:engine-core:test` filtré sur `sourcedElevationsKeepHolesAndRejectAShortArray`, code 0, XML 2026-10-20T14:21:52.136Z ; `:connectors:testDebugUnitTest` filtré sur `sourcedElevationsUseTheOpenIgnResourceAndKeepHoles`, code 0, XML 2026-10-20T14:26:12.597Z, aucun appel réseau ; `:app-ui:compileDebugUnitTestKotlin`, code 0.
+
+`OutdoorUniverseJourneyTest` dans la suite : 3 tests, 0 échec, XML 2026-10-20T14:42:38.745Z. `OfflineCoveragePresentationTest` : 0 échec, la phrase de grille non préparée puis la note d'altitudes reçues.
+
+Non exécuté : test instrumenté, GPS réel, GPU, Galaxy, appel réel à `data.geopf.fr` pour remplir une grille, sélecteur de photos ouvert, sélecteur de document ouvert.
+
+## Synchronisation
+
+`e0702d9d` dit localiser le verrou natif sans modifier le produit. Il ne touche ni `RoutePlanner.kt` ni `AppModel.kt`. PHANTOM-02 n'est pas clos : la recherche et la recréation natives restent ouvertes dans `docs/phantom/PHANTOM-02.md`. La fusion `85f66194` prend ce commit tel quel. Aucun conflit à résoudre.

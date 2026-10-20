@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.RouteMathTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-20T14:21:52.136Z" hostname="cursor" time="0.042">
+  <properties/>
+  <testcase name="sourcedElevationsKeepHolesAndRejectAShortArray" classname="com.programmesport.RouteMathTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
