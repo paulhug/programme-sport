@@ -15,11 +15,12 @@ class OfflineAltitudeStore(private val persistence: OutingPersistence) {
         val payload = json.encodeToString(AltitudeGrid.serializer(), grid)
         val chunks = payload.chunked(20_000)
         val lines = listOf("1|altitude|${chunks.size}") + chunks
-        if (id in persistence.ids()) persistence.delete(id)
-        persistence.importAbsent(id, lines)
+        AtomicOutdoorDocuments.recover(persistence)
+        AtomicOutdoorDocuments.publish(persistence, id, lines, keepPreviousAsUndo = false)
     }
 
     @Synchronized fun read(routeId: String): AltitudeGrid? = runCatching {
+        AtomicOutdoorDocuments.recover(persistence)
         val id = AltitudeCorridor2027.fileId(routeId)
         if (id !in persistence.ids()) return null
         val lines = persistence.lines(id)

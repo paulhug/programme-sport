@@ -18,7 +18,7 @@ internal object OutdoorPhotoIntake {
         if (bytes.isEmpty() || bytes.size > MAX_SOURCE_BYTES) return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        if (!com.programmesport.experience.outdoor.ImageBounds2027.readable(bounds.outWidth, bounds.outHeight)) return null
         var sample = 1
         while (bounds.outWidth / sample > MAX_EDGE * 2 || bounds.outHeight / sample > MAX_EDGE * 2) sample *= 2
         val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
@@ -32,5 +32,22 @@ internal object OutdoorPhotoIntake {
         if (!ok) return null
         val copy = out.toByteArray()
         return copy.takeIf { it.isNotEmpty() && it.size <= MAX_STORED }
+    }
+
+    /** Miniature bornée. Ne décode pas l'image entière si les dimensions déclarées dépassent la garde. */
+    fun thumbnail(bytes: ByteArray, edge: Int): Bitmap? {
+        if (bytes.isEmpty() || bytes.size > MAX_SOURCE_BYTES || edge !in 16..800) return null
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (!com.programmesport.experience.outdoor.ImageBounds2027.readable(bounds.outWidth, bounds.outHeight)) return null
+        var sample = 1
+        while (bounds.outWidth / sample > edge * 2 || bounds.outHeight / sample > edge * 2) sample *= 2
+        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+        val longest = max(decoded.width, decoded.height).coerceAtLeast(1)
+        if (longest <= edge) return decoded
+        val scale = edge.toFloat() / longest
+        val image = Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt().coerceAtLeast(1), (decoded.height * scale).toInt().coerceAtLeast(1), true)
+        if (image !== decoded) decoded.recycle()
+        return image
     }
 }

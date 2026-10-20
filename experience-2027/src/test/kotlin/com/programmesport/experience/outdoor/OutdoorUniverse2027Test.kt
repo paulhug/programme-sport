@@ -3,6 +3,9 @@ package com.programmesport.experience.outdoor
 import com.programmesport.Activity
 import com.programmesport.EffortContinuity
 import com.programmesport.GeoPoint
+import com.programmesport.MapBounds
+import com.programmesport.OfflineMapFeature
+import com.programmesport.OfflineMapLayer
 import com.programmesport.Origin
 import com.programmesport.OutdoorJournal
 import com.programmesport.ReviewState
@@ -382,6 +385,86 @@ class OutdoorUniverse2027Test {
         assertTrue(model.explanationFr.contains("sans interpolation"))
         assertTrue(model.vertices.size <= Terrain2027.MAX_VERTICES)
     }
+
+    @Test fun aChangedMiddlePointRetiresTheGridAndALongTripStaysOrganisable() {
+        val points = listOf(GeoPoint(45.0, 6.0), GeoPoint(45.2, 6.2), GeoPoint(45.4, 6.4))
+        val route = routeOf("alpin", points, emptyList())
+        val moved = route.copy(points = listOf(points[0], GeoPoint(45.25, 6.25), points[2]))
+        assertTrue(AltitudeCorridor2027.stamp(route) != AltitudeCorridor2027.stamp(moved))
+        val grid = AltitudeCorridor2027.grid(route.id, AltitudeCorridor2027.stamp(route), listOf(AltitudeProbe(45.0, 6.0, 0.0, 40.0)), listOf(1000.0), 1)
+        assertNull(AltitudeCorridor2027.matching(moved, grid))
+        assertNotNull(AltitudeCorridor2027.matching(route, grid))
+        val month = Expedition2027.create("Grand tour", ExpeditionKind.TREK, 28, 1)
+        assertTrue(month is ExpeditionResult.Ok)
+        assertEquals(28, (month as ExpeditionResult.Ok).expedition.days.size)
+        assertTrue(Expedition2027.create("Trop", ExpeditionKind.TREK, Expedition2027.MAX_DAYS + 1, 1) is ExpeditionResult.Rejected)
+        val exp = month.expedition
+        val rest = (Expedition2027.setRole(exp, exp.days[6].id, DayRole.REST, 2) as ExpeditionResult.Ok).expedition
+        val proposal = Expedition2027.propose(rest, listOf(RouteOffer("r1", "Etape", 10_000.0, 400.0)), 3)
+        val organised = (proposal.result as ExpeditionResult.Ok).expedition
+        assertNull(organised.days[6].routeId)
+        assertEquals("r1", organised.days[0].routeId)
+        assertTrue(proposal.statementFr.contains("ne suffisent pas"))
+        assertTrue(Expedition2027.suggestions(ExpeditionKind.TREK).isNotEmpty())
+        assertTrue(exp.gear.isEmpty())
+        val packed = (Expedition2027.addGear(exp, GearSlot.WATER, "Gourde", 4) as ExpeditionResult.Ok).expedition
+        assertEquals(1, packed.gear.size)
+        val named = (Expedition2027.addStop(packed, packed.days[0].id, StopKind.WATER, "Fontaine du village", "", 5) as ExpeditionResult.Ok).expedition
+        val water = named.days[0].stops.single()
+        assertNull(water.lat)
+        assertEquals("Potabilité inconnue.", water.waterFr)
+        assertTrue(Expedition2027.addStop(named, named.days[0].id, StopKind.PAUSE, "Point", "", 6, lat = 45.0, lon = null) is ExpeditionResult.Rejected)
+        val placed = (Expedition2027.addStop(named, named.days[0].id, StopKind.LODGING, "Refuge choisi", "", 7, 45.1, 6.2) as ExpeditionResult.Ok).expedition
+        val refuge = placed.days[0].stops.last()
+        assertEquals(45.1, refuge.lat!!, 0.0001)
+        assertTrue(refuge.positionSourceFr.contains("choisie"))
+        assertFalse(ImageBounds2027.readable(20_000, 20_000))
+        assertFalse(ImageBounds2027.readable(0, 10))
+        assertTrue(ImageBounds2027.readable(1600, 1200))
+        val memory = MemoryPersistence()
+        val store = OutdoorUniverseStore(memory)
+        store.saveExpedition(placed)
+        val id = "xu-e-${placed.id}"
+        val lines = memory.lines(id)
+        assertTrue(memory.delete(id))
+        memory.importAbsent(AtomicOutdoorDocuments.stageId(id), lines)
+        val recovered = OutdoorUniverseStore(memory).index().expeditions.single()
+        assertEquals(placed.name, recovered.name)
+        assertEquals(45.1, recovered.days[0].stops.last().lat!!, 0.0001)
+        assertTrue(memory.ids().none { it.startsWith("xu-s-") })
+        val heavy = MemoryPersistence()
+        heavy.importAbsent("xu-p-abcdefghijklmnop", listOf("1|photo|1", "A".repeat(51 * 1024 * 1024)))
+        val refused = runCatching { OutdoorUniverseStore(heavy).exportEncrypted("phrase-secrete-9".toCharArray()) }
+        assertTrue(refused.exceptionOrNull()!!.message!!.contains("50 Mio"))
+        assertTrue(refused.exceptionOrNull()!!.message!!.contains("Rien n'a été écrit"))
+    }
+
+    @Test fun aSourcedPlaceKeepsItsUncertaintyAndTheDateLineStaysShort() {
+        val spring = UsefulPlace2027.from(feature("src", OfflineMapLayer.HYDRO_POI, "Fontaine", listOf(GeoPoint(-45.2, 170.1))))
+        assertNotNull(spring)
+        assertEquals(StopKind.WATER, spring!!.kind)
+        assertEquals("Potabilité inconnue.", spring.waterFr)
+        assertEquals(-45.2, spring.lat, 0.0001)
+        val stream = UsefulPlace2027.from(feature("ruisseau", OfflineMapLayer.STREAMS, "Torrent", listOf(GeoPoint(42.0, 1.0))))
+        assertEquals(StopKind.PRACTICAL, stream!!.kind)
+        assertEquals("", stream.waterFr)
+        assertTrue(stream.detailFr.contains("n'est pas une eau potable"))
+        assertNull(UsefulPlace2027.from(feature("vide", OfflineMapLayer.PLACES, "Refuge", emptyList())))
+        val refuge = UsefulPlace2027.from(feature("ref", OfflineMapLayer.PLACES, "Refuge de la frontière", listOf(GeoPoint(44.9, 6.9)), access = "sentier"))
+        assertEquals(StopKind.LODGING, refuge!!.kind)
+        assertTrue(refuge.detailFr.contains("Accès indiqué : sentier"))
+        assertTrue(refuge.detailFr.contains("non fournis"))
+        val attached = Expedition2027.create("Frontière", ExpeditionKind.TREK, 1, 1) as ExpeditionResult.Ok
+        val saved = Expedition2027.addStop(attached.expedition, attached.expedition.days[0].id, refuge.kind, refuge.name, refuge.detailFr, 2, refuge.lat, refuge.lon, refuge.sourceFr, refuge.waterFr)
+        assertTrue(saved is ExpeditionResult.Ok)
+        val lons = GeoSpan2027.unwrapped(listOf(GeoPoint(-41.0, 179.0), GeoPoint(-41.2, -179.0)))
+        assertEquals(179.0, lons[0], 0.0001)
+        assertEquals(181.0, lons[1], 0.0001)
+        assertTrue(GeoSpan2027.crossesAntimeridian(GeoPoint(-41.0, 179.0), GeoPoint(-41.2, -179.0)))
+    }
+
+    private fun feature(id: String, layer: OfflineMapLayer, name: String, path: List<GeoPoint>, access: String? = null) =
+        OfflineMapFeature(id, layer, "point", if (path.isEmpty()) emptyList() else listOf(path), MapBounds(-180.0, -85.0, 180.0, 85.0), name, null, null, access)
 
     private fun outdoorActivity(id: String, title: String) = Activity(
         id, "hike", 1_700_000_000_000, "Europe/Paris", duration = 1000, distanceM = 2000.0,

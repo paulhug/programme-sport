@@ -75,6 +75,7 @@ sealed class AdventureResult {
 
 object AdventureBook2027 {
     private const val MAX_NOTE = 4_000
+    const val MAX_PHOTOS = 80
 
     fun isOutdoor(activity: Activity): Boolean =
         activity.id.startsWith("outdoor-") ||
@@ -132,7 +133,7 @@ object AdventureBook2027 {
 
     fun addPhoto(adventure: Adventure, caption: String, now: Long): AdventureResult {
         if (caption.length > 200) return AdventureResult.Rejected("Légende trop longue.")
-        if (adventure.photos.size >= 40) return AdventureResult.Rejected("Quarante photos au plus par aventure.")
+        if (adventure.photos.size >= MAX_PHOTOS) return AdventureResult.Rejected("$MAX_PHOTOS photos au plus par aventure. La copie chiffrée reste limitée à 50 Mio.")
         val photo = AdventurePhoto(freshId(), caption.trim(), now)
         return AdventureResult.Ok(adventure.copy(photos = adventure.photos + photo))
     }

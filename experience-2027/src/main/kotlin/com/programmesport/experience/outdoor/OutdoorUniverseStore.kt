@@ -25,6 +25,7 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
     data class RestoreReport(val added: Int, val unchanged: Int, val conflicts: List<String>)
 
     @Synchronized fun index(): Index {
+        AtomicOutdoorDocuments.recover(persistence)
         var unreadable = 0
         val expeditions = ArrayList<Expedition>()
         val adventures = ArrayList<Adventure>()
@@ -64,11 +65,15 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
     @Synchronized fun deletePhoto(id: String): Boolean = delete(PHOTO + id)
 
     @Synchronized fun exportEncrypted(password: CharArray): ByteArray {
-        val documents = persistence.ids().filter { it.startsWith("xu-") && !it.startsWith(UNDO) }.map { id ->
+        AtomicOutdoorDocuments.recover(persistence)
+        val documents = persistence.ids().filter { it.startsWith("xu-") && !it.startsWith(UNDO) && !it.startsWith("xu-s-") }.map { id ->
             PortableDoc(id, persistence.lines(id))
         }
         val plain = json.encodeToString(PortableUniverse.serializer(), PortableUniverse(documents = documents)).toByteArray(Charsets.UTF_8)
         try {
+            if (plain.size > com.programmesport.InputLimits.BACKUP_BYTES) {
+                error("La copie ferait ${plain.size} octets, au-delà de 50 Mio. Rien n'a été écrit. Retirez des photos avant une nouvelle copie.")
+            }
             return EncryptedBackup.encrypt(plain, password)
         } finally {
             plain.fill(0)
@@ -131,14 +136,7 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
     }.getOrNull()
 
     private fun replace(id: String, lines: List<String>) {
-        if (id in persistence.ids()) {
-            val previous = persistence.lines(id)
-            val undo = UNDO + id
-            if (undo in persistence.ids()) persistence.delete(undo)
-            persistence.importAbsent(undo, previous)
-            persistence.delete(id)
-        }
-        persistence.importAbsent(id, lines)
+        AtomicOutdoorDocuments.publish(persistence, id, lines, keepPreviousAsUndo = true)
     }
 
     private fun delete(id: String): Boolean {
@@ -149,8 +147,7 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
     private fun undo(id: String): String? {
         val undo = UNDO + id
         val previous = readRaw(undo) ?: return null
-        if (id in persistence.ids()) persistence.delete(id)
-        persistence.importAbsent(id, previous)
+        AtomicOutdoorDocuments.publish(persistence, id, previous, keepPreviousAsUndo = false)
         persistence.delete(undo)
         return read(id, kindOf(id))
     }

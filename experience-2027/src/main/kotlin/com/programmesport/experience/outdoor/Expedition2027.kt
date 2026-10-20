@@ -20,7 +20,18 @@ enum class ExpeditionKind { RANDONNEE, TREK, VELO }
 enum class DayStatus { PLANNED, STARTED, DONE, INTERRUPTED, SKIPPED }
 
 @Serializable
-enum class StopKind { PAUSE, SUPPLY, LODGING, BIVOUAC, PRACTICAL }
+enum class StopKind { PAUSE, SUPPLY, LODGING, BIVOUAC, PRACTICAL, WATER }
+
+@Serializable
+enum class DayRole { STAGE, REST, TRANSFER }
+
+@Serializable
+enum class GearSlot { SLEEP, CLOTHING, FOOD, WATER, ELECTRONICS, TECHNICAL, OTHER }
+
+@Serializable
+data class GearItem(val id: String, val slot: GearSlot, val label: String, val packed: Boolean = false) {
+    override fun toString() = "GearItem(id=$id, slot=$slot, packed=$packed)"
+}
 
 @Serializable
 data class DeclaredStop(
@@ -28,8 +39,12 @@ data class DeclaredStop(
     val kind: StopKind,
     val name: String,
     val note: String = "",
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val positionSourceFr: String = "",
+    val waterFr: String = "",
 ) {
-    override fun toString() = "DeclaredStop(id=$id, kind=$kind)"
+    override fun toString() = "DeclaredStop(id=$id, kind=$kind, positioned=${lat != null})"
 }
 
 @Serializable
@@ -41,6 +56,7 @@ data class ExpeditionDay(
     val traceId: String? = null,
     val activityId: String? = null,
     val status: DayStatus = DayStatus.PLANNED,
+    val role: DayRole = DayRole.STAGE,
     val stops: List<DeclaredStop> = emptyList(),
     val notes: String = "",
 ) {
@@ -55,6 +71,7 @@ data class Expedition(
     val days: List<ExpeditionDay>,
     val createdAt: Long,
     val updatedAt: Long,
+    val gear: List<GearItem> = emptyList(),
 ) {
     override fun toString() = "Expedition(id=$id, kind=$kind, days=${days.size})"
 }
@@ -90,8 +107,11 @@ data class RoadbookScene(val titleFr: String, val introFr: String, val days: Lis
 
 object Expedition2027 {
     const val SCHEMA = 1
-    private const val MAX_DAYS = 21
-    private const val MAX_STOPS = 40
+    /** Douze semaines. Une journée est un document court ; 21 n'était qu'un plafond de trois semaines. */
+    const val MAX_DAYS = 84
+    const val WEEK_DAYS = 7
+    private const val MAX_STOPS = 80
+    private const val MAX_GEAR = 200
     private const val MAX_NOTE = 4_000
 
     fun kindFr(kind: ExpeditionKind) = when (kind) {
@@ -114,6 +134,23 @@ object Expedition2027 {
         StopKind.LODGING -> "Hébergement"
         StopKind.BIVOUAC -> "Bivouac"
         StopKind.PRACTICAL -> "Info pratique"
+        StopKind.WATER -> "Eau"
+    }
+
+    fun roleFr(role: DayRole) = when (role) {
+        DayRole.STAGE -> "Étape"
+        DayRole.REST -> "Repos"
+        DayRole.TRANSFER -> "Transport"
+    }
+
+    fun slotFr(slot: GearSlot) = when (slot) {
+        GearSlot.SLEEP -> "Couchage"
+        GearSlot.CLOTHING -> "Vêtements"
+        GearSlot.FOOD -> "Alimentation"
+        GearSlot.WATER -> "Eau"
+        GearSlot.ELECTRONICS -> "Électronique"
+        GearSlot.TECHNICAL -> "Matériel"
+        GearSlot.OTHER -> "Autre"
     }
 
     fun create(name: String, kind: ExpeditionKind, dayCount: Int, now: Long): ExpeditionResult {
@@ -181,6 +218,9 @@ object Expedition2027 {
     fun setStatus(exp: Expedition, dayId: String, status: DayStatus, now: Long): ExpeditionResult =
         edit(exp, dayId, now) { it.copy(status = status) }
 
+    fun setRole(exp: Expedition, dayId: String, role: DayRole, now: Long): ExpeditionResult =
+        edit(exp, dayId, now) { it.copy(role = role) }
+
     /**
      * Aligne l'état d'une journée sur une sortie déjà enregistrée.
      * N'ouvre pas le GPS, ne crée pas d'activité, ne retire pas le lien.
@@ -219,14 +259,76 @@ object Expedition2027 {
             it.copy(notes = notes.trim())
         }
 
-    fun addStop(exp: Expedition, dayId: String, kind: StopKind, name: String, note: String, now: Long): ExpeditionResult =
-        edit(exp, dayId, now) { day ->
-            if (day.stops.size >= MAX_STOPS) return ExpeditionResult.Rejected("Quarante arrêts déclarés au plus par journée.")
-            val clean = name.trim()
-            if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Nommez la pause, le ravitaillement ou le lieu (1 à 80 caractères).")
-            if (note.length > MAX_NOTE) return ExpeditionResult.Rejected("Note trop longue (4 000 caractères au plus).")
-            day.copy(stops = day.stops + DeclaredStop(freshId(), kind, clean, note.trim()))
+    /**
+     * Un lieu n'a une position que si la personne fournit les deux coordonnées, ou une source déjà obtenue.
+     * Le nom seul ne devient jamais une position. La potabilité n'est pas déduite.
+     */
+    fun addStop(
+        exp: Expedition,
+        dayId: String,
+        kind: StopKind,
+        name: String,
+        note: String,
+        now: Long,
+        lat: Double? = null,
+        lon: Double? = null,
+        positionSourceFr: String = "",
+        waterFr: String = "",
+    ): ExpeditionResult = edit(exp, dayId, now) { day ->
+        if (day.stops.size >= MAX_STOPS) return ExpeditionResult.Rejected("$MAX_STOPS arrêts déclarés au plus par journée.")
+        val clean = name.trim()
+        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Nommez la pause, le ravitaillement ou le lieu (1 à 80 caractères).")
+        if (note.length > MAX_NOTE) return ExpeditionResult.Rejected("Note trop longue (4 000 caractères au plus).")
+        val positioned = lat != null || lon != null
+        if (positioned && (lat == null || lon == null || !com.programmesport.GeoPoint(lat, lon).valid())) {
+            return ExpeditionResult.Rejected("Les deux coordonnées doivent être fournies ensemble, dans une plage valide. Le nom ne les remplace pas.")
         }
+        val source = if (!positioned) "" else positionSourceFr.trim().ifBlank { "Position choisie par la personne. Aucun service n'a été interrogé." }
+        if (source.length > 200) return ExpeditionResult.Rejected("Source de position trop longue.")
+        val water = when {
+            kind != StopKind.WATER -> ""
+            waterFr.isBlank() -> "Potabilité inconnue."
+            waterFr.length > 200 -> return ExpeditionResult.Rejected("Mention d'eau trop longue.")
+            else -> waterFr.trim()
+        }
+        day.copy(stops = day.stops + DeclaredStop(freshId(), kind, clean, note.trim(), lat, lon, source, water))
+    }
+
+    /** Suggestions selon le type. Elles ne sont pas enregistrées tant que la personne ne les ajoute pas, et ne sont jamais suffisantes. */
+    fun suggestions(kind: ExpeditionKind): List<Pair<GearSlot, String>> {
+        val common = listOf(
+            GearSlot.SLEEP to "Couchage à vérifier selon la nuit prévue",
+            GearSlot.CLOTHING to "Vêtements de pluie",
+            GearSlot.FOOD to "Alimentation de la journée",
+            GearSlot.WATER to "Récipient d'eau, potabilité à confirmer sur place",
+            GearSlot.ELECTRONICS to "Moyen de recharge",
+            GearSlot.TECHNICAL to "Carte ou parcours déjà enregistré",
+        )
+        val extra = when (kind) {
+            ExpeditionKind.VELO -> listOf(GearSlot.TECHNICAL to "Réparation vélo")
+            ExpeditionKind.TREK -> listOf(GearSlot.TECHNICAL to "Sac pour plusieurs jours")
+            ExpeditionKind.RANDONNEE -> emptyList()
+        }
+        return common + extra
+    }
+
+    fun addGear(exp: Expedition, slot: GearSlot, label: String, now: Long): ExpeditionResult {
+        if (exp.gear.size >= MAX_GEAR) return ExpeditionResult.Rejected("$MAX_GEAR objets au plus dans la liste.")
+        val clean = label.trim()
+        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Nommez l'objet (1 à 80 caractères).")
+        if (exp.gear.any { it.label.equals(clean, ignoreCase = true) }) return ExpeditionResult.Ok(exp)
+        return ExpeditionResult.Ok(exp.copy(gear = exp.gear + GearItem(freshId(), slot, clean), updatedAt = now))
+    }
+
+    fun toggleGear(exp: Expedition, gearId: String, now: Long): ExpeditionResult {
+        if (exp.gear.none { it.id == gearId }) return ExpeditionResult.Rejected("Objet introuvable.")
+        return ExpeditionResult.Ok(exp.copy(gear = exp.gear.map { if (it.id == gearId) it.copy(packed = !it.packed) else it }, updatedAt = now))
+    }
+
+    fun removeGear(exp: Expedition, gearId: String, now: Long): ExpeditionResult {
+        if (exp.gear.none { it.id == gearId }) return ExpeditionResult.Rejected("Objet introuvable.")
+        return ExpeditionResult.Ok(exp.copy(gear = exp.gear.filterNot { it.id == gearId }, updatedAt = now))
+    }
 
     fun removeStop(exp: Expedition, dayId: String, stopId: String, now: Long): ExpeditionResult =
         edit(exp, dayId, now) { day ->
@@ -244,7 +346,7 @@ object Expedition2027 {
         var cursor = 0
         var filled = 0
         val days = exp.days.map { day ->
-            if (day.routeId != null || cursor > waiting.lastIndex) day
+            if (day.routeId != null || day.role != DayRole.STAGE || cursor > waiting.lastIndex) day
             else {
                 val offer = waiting[cursor++]
                 used += offer.routeId
@@ -262,7 +364,9 @@ object Expedition2027 {
             append(" sans parcours ")
             append(if (filled > 1) "reçoivent" else "reçoit")
             append(" un parcours. ")
+            append("Les journées de repos ou de transport ne reçoivent pas de parcours. ")
             append("Aucun hébergement, accès, point d'eau, durée certaine ni liaison entre journées n'est ajouté. ")
+            append("La liste d'équipement n'est pas remplie : des suggestions existent, elles ne suffisent pas. ")
             append("Aucune activité sportive n'est créée. ")
             if (known.isEmpty()) append("Aucune distance connue à sommer.")
             else {
@@ -273,7 +377,7 @@ object Expedition2027 {
             }
             val left = waiting.size - filled
             if (left > 0) append(" $left parcours restent non associés.")
-            val empty = days.count { it.routeId == null }
+            val empty = days.count { it.routeId == null && it.role == DayRole.STAGE }
             if (empty > 0) append(" $empty journée")
             if (empty > 1) append("s restent sans parcours.")
             else if (empty == 1) append(" reste sans parcours.")
@@ -339,6 +443,7 @@ object Expedition2027 {
             val route = day.routeId?.let { routes[it] }
             val lines = buildList {
                 add("État : ${statusFr(day.status)}.")
+                add("Rôle : ${roleFr(day.role)}.")
                 add(day.civilDate?.let { "Date civile choisie : $it. Sans heure." } ?: "Date non choisie.")
                 when {
                     day.routeId == null -> {
@@ -367,14 +472,19 @@ object Expedition2027 {
                 if (day.activityId != null) add("Activité du journal référencée : ${day.activityId}.")
                 if (day.routeId == null) add(offlineFr(OfflineHint.ABSENT))
                 if (day.stops.isEmpty()) add("Aucun arrêt déclaré.")
-                else day.stops.forEach { add("${stopFr(it.kind)} déclaré : ${it.name}" + if (it.note.isBlank()) "." else ". ${it.note}") }
+                else day.stops.forEach { stop ->
+                    val place = if (stop.lat == null || stop.lon == null) "Sans position. Le nom n'en crée pas."
+                    else "Position enregistrée (${stop.positionSourceFr}). Ce n'est pas un itinéraire calculé."
+                    val water = if (stop.kind == StopKind.WATER) " ${stop.waterFr.ifBlank { "Potabilité inconnue." }}" else ""
+                    add("${stopFr(stop.kind)} déclaré : ${stop.name}. $place$water" + if (stop.note.isBlank()) "" else " ${stop.note}")
+                }
                 if (day.notes.isNotBlank()) add("Notes : ${day.notes}")
             }
             RoadbookDay(day.id, "Journée ${index + 1} · ${day.title}", lines)
         }
         return RoadbookScene(
             exp.name,
-            "${kindFr(exp.kind)}. Carnet de route des journées préparées, consultable sans réseau à partir des seules données déjà enregistrées. Aucune liaison géographique n'est établie entre elles. Aucune activité sportive n'est créée parce qu'une journée est planifiée.",
+            "${kindFr(exp.kind)}. Carnet de route des journées préparées, consultable sans réseau à partir des seules données déjà enregistrées. Aucune liaison géographique n'est établie entre elles. Aucune activité sportive n'est créée parce qu'une journée est planifiée. Équipement déclaré : ${exp.gear.size}. Cette liste n'est pas présentée comme suffisante.",
             days,
         )
     }

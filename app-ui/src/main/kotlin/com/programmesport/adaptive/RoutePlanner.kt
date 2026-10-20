@@ -1267,6 +1267,17 @@ internal fun RoutePlannerScreen(
                         }.getOrDefault(com.programmesport.experience.outdoor.OutingSignal.ABSENT)
                     },
                     onBindOffline = { route -> offlineController.select(route) },
+                    places = offline.viewport?.features.orEmpty().filter { it.layer in offlinePoiLayers }.take(24),
+                    onShowTrace = { id ->
+                        universeOpen = false
+                        openMeasured(id)
+                    },
+                    onShowPlace = { lat, lon ->
+                        universeOpen = false
+                        plannerOpen = false
+                        val point = com.programmesport.GeoPoint(lat, lon)
+                        if (point.valid()) inspectedRoutePoint = point
+                    },
                 )
             }
         }

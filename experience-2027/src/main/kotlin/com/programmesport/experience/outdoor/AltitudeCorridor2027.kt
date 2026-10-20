@@ -51,12 +51,21 @@ object AltitudeCorridor2027 {
     private val OFFSETS_M = doubleArrayOf(-120.0, -40.0, 40.0, 120.0)
     const val SOURCE_FR = "IGN RGE ALTI, service altimétrique Géoplateforme, ressource ign_rge_alti_wld, Licence Ouverte. Échantillons du corridor, pas une interpolation."
 
+    /**
+     * Empreinte de toute la géométrie reçue. Un point intermédiaire modifié change l'empreinte :
+     * une grille calculée sur l'ancien tracé n'est plus affichée.
+     */
     fun stamp(route: RunningRoute): String {
-        val points = route.points
-        val first = points.firstOrNull()
-        val last = points.lastOrNull()
-        val raw = "${points.size}|${first?.lat}|${first?.lon}|${last?.lat}|${last?.lon}|${route.distanceM.toBits()}|${route.segments.size}"
-        return MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
+        val digest = MessageDigest.getInstance("SHA-256")
+        fun feed(text: String) = digest.update(text.toByteArray(Charsets.UTF_8))
+        val segments = RouteMath.segments(route)
+        feed("v2|${segments.size}|${route.points.size}|")
+        segments.forEach { segment ->
+            feed("s|${segment.size}|")
+            segment.forEach { point -> feed("${point.lat.toBits()}|${point.lon.toBits()}|") }
+        }
+        route.points.forEach { point -> feed("p|${point.lat.toBits()}|${point.lon.toBits()}|") }
+        return digest.digest().joinToString("") { "%02x".format(it) }.take(32)
     }
 
     fun fileId(routeId: String): String {
