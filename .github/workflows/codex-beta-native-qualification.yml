@@ -1,6 +1,6 @@
 name: Codex — qualification native de la convergence bêta
-# PHANTOM-02 : recevoir le correctif de recréation sur les sources exactes du HEAD.
-# Diagnostic77 ciblé après le seul échec SQLite du banc beta74 ; aucun verdict beta complète.
+# Studio : charger les ressources actuelles depuis une installation Android réelle.
+# Les recettes historiques beta/journal restent disponibles, sans être répétées par ce ciblé.
 on:
   push:
     branches: ['codex/beta-convergence-20261019', 'codex/studio-coach-20261020']
@@ -8,7 +8,7 @@ on:
       - '.github/workflows/codex-beta-native-qualification.yml'
       - 'tools/native-durability/**'
 env:
-  CODEX_NATIVE_CAMPAIGN: journal-order
+  CODEX_NATIVE_CAMPAIGN: pedagogy-resources
 permissions:
   contents: read
 concurrency:
@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CODEX_NATIVE_CAMPAIGN" in
-            beta|journal-order) ;;
+            beta|journal-order|pedagogy-resources) ;;
             *) echo 'Unknown native campaign'; exit 2 ;;
           esac
           mkdir -p build/reports/codex-beta-native
@@ -97,6 +97,10 @@ jobs:
         if: env.CODEX_NATIVE_CAMPAIGN == 'journal-order'
         timeout-minutes: 20
         run: python3 tools/native-durability/accelerated.py --campaign journal-order --output build/reports/codex-beta-native
+      - name: Recevoir le catalogue et les fiches depuis l’application installée
+        if: env.CODEX_NATIVE_CAMPAIGN == 'pedagogy-resources'
+        timeout-minutes: 8
+        run: python3 tools/native-durability/accelerated.py --campaign pedagogy-resources --output build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()
         run: |

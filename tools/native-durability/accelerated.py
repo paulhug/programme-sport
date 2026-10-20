@@ -48,6 +48,9 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "pedagogy-resources":
+        return [("pedagogy-resources", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
+            "--classes", "com.programmesport.adaptive.NativePlatformDurabilityTest#all201ExerciseSheetsLoadFromTheInstalledApplicationResources"], 180, False)]
     if campaign == "journal-order":
         base=[sys.executable,"tools/native-durability/run.py","--classes"]
         case="com.programmesport.NativeJournalRecoveryTest#sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation"
@@ -242,7 +245,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()

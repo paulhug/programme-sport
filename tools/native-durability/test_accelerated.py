@@ -15,6 +15,19 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_pedagogy_resources_uses_installed_application_without_repeating_journal_campaign(self):
+        rows=module.suite_plan("pedagogy-resources")
+        self.assertEqual(1,len(rows))
+        name,args,budget,fine=rows[0]
+        self.assertEqual("pedagogy-resources",name)
+        self.assertEqual("tools/native-durability/ui_platform.py",args[1])
+        self.assertEqual("com.programmesport.adaptive.NativePlatformDurabilityTest#all201ExerciseSheetsLoadFromTheInstalledApplicationResources",
+            args[args.index("--classes")+1])
+        self.assertIn("--disposable-install",args)
+        self.assertNotIn("--force-stop",args)
+        self.assertEqual(180,budget)
+        self.assertFalse(fine)
+
     def test_journal_order_keeps_real_library_case_and_preceding_integrity_classes(self):
         rows=module.suite_plan("journal-order")
         self.assertEqual(["journal-alone","journal-after-database"],[r[0] for r in rows])
