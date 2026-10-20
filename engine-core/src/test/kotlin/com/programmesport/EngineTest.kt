@@ -65,9 +65,10 @@ class EngineTest {
 
     @Test
     fun contentIntegrityAndCompleteness() {
-        assertEquals(202, pack.exercises.size)
-        assertEquals(201, pack.exercises.count { it.id != "swim_freestyle" })
+        assertEquals(203, pack.exercises.size)
+        assertEquals(201, pack.exercises.count { it.id !in setOf("swim_freestyle", "combat_shadow") })
         assertEquals(1, pack.exercises.count { it.id == "swim_freestyle" })
+        assertEquals(1, pack.exercises.count { it.id == "combat_shadow" })
         val p = pack.templates.first { it.id == "foundation" }
         assertTrue(Validator(pack).errors(p, pack.equipment).isEmpty())
         assertEquals(10, pack.qualities.size)

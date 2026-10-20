@@ -1,0 +1,124 @@
+{
+  "source": "40facc0f2bf33d0f1365711a1d2f1d262872652f",
+  "run_id": 39476745536,
+  "run_url": "https://github.com/paulhug/programme-sport/actions/runs/39476745536",
+  "artifact_id": 12292630216,
+  "artifact_sha256": "caef6d5b32a036b3dab9f085577f1c5240b19720429ffa611075d58e8e470542",
+  "evidence": "Downloaded artifact XML and source-sha, host tests only",
+  "totals": {
+    "classes": 607,
+    "tests": 3779,
+    "failures": 7,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": {
+    "app-ui": {
+      "classes": 304,
+      "tests": 1409,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    },
+    "connectors": {
+      "classes": 24,
+      "tests": 157,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "content": {
+      "classes": 2,
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "data-local": {
+      "classes": 3,
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "domain-model": {
+      "classes": 10,
+      "tests": 102,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "engine-core": {
+      "classes": 195,
+      "tests": 1652,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exercise-visual-2027": {
+      "classes": 13,
+      "tests": 71,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "experience-2027": {
+      "classes": 56,
+      "tests": 349,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.PedagogyInventoryPlatformTest",
+      "test": "everyCanonicalIdResolvesToItsActualSketchAndExportsFiniteAccessibleFacts[34]",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: expected:<[swim_freestyle]> but was:<[combat_shadow, swim_freestyle]>"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.PedagogyInventoryPlatformTest",
+      "test": "everyCanonicalIdResolvesToItsActualSketchAndExportsFiniteAccessibleFacts",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: expected:<[swim_freestyle]> but was:<[combat_shadow, swim_freestyle]>"
+    },
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.PedagogyResources2027Test",
+      "test": "theCatalogueIsCoveredExactlyOnceAndAllResourcesParseAsUtf8",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: expected:<[walk, run, wall_pushup, pushup, squat, bridge, dead_bug, side_plank, ankle, hip90, thoracic, wall_slide, hip_stretch, breathing, pullup, scap_pull, bench, low_row, farmer, calf, pallof, incline_pushup, knee_pushup, scap_pushup, sit_stand, reverse_lunge, split_squat, lateral_lunge, step_up, hip_hinge, bird_dog, front_plank, shoulder_tap, hollow_tuck, single_bridge, cat_cow, wrist_rocks, leg_swing, arm_circle, knee_march, double_calf, goblet_squat, db_rdl, deadlift, db_bench, db_row, lat_pulldown, leg_press, leg_curl, leg_extension, chest_press, db_press, lateral_raise, biceps_curl, triceps_pushdown, face_pull, bike_easy, rower, burpee_step, burpee, kb_swing, suitcase, wall_ball, sled_push, sled_pull, battle_rope, back_squat, front_squat, overhead_squat, db_front_squat, sumo_squat, zercher_squat, box_squat, bar_rdl, sumo_deadlift, trap_deadlift, kb_deadlift, single_rdl, good_morning, walking_lunge, db_lunge, front_rack_lunge, overhead_lunge, bulgarian_split, db_step_up, cossack, pistol, hip_thrust, incline_db_bench, incline_bar_bench, close_bench, floor_press, db_fly, pullover, strict_press, arnold_press, landmine_press, front_raise, reverse_fly, bar_row, chest_row, tbar_row, shrug, chinup, neutral_pullup, inverted_row, ring_row, ring_pushup, dips, ring_dip, pike_pushup, diamond_pushup, hack_squat, smith_squat, lying_leg_curl, calf_seated, hip_abduction, hip_adduction, pec_deck, reverse_pec_deck, shoulder_machine, cable_fly, straight_pulldown, cable_lateral, cable_kickback, cable_crunch, woodchop, hammer_curl, bar_curl, ez_curl, preacher_curl, incline_curl, reverse_curl, cable_curl, overhead_triceps, skullcrusher, triceps_kickback, wrist_curl, wrist_extension, push_press, push_jerk, split_jerk, power_clean, hang_power_clean, squat_clean, clean_jerk, power_snatch, hang_snatch, squat_snatch, snatch_balance, sumo_high_pull, medball_clean, db_clean, db_snatch, thruster, db_thruster, hollow_hold, arch_hold, hollow_rock, situp, crunch, reverse_crunch, vup, hanging_knee, knees_elbows, toes_bar, kip_swing, kipping_pullup, chest_bar, bar_muscleup, ring_muscleup, l_sit, handstand, hspu, wall_walk, rope_climb, mountain_climber, bear_crawl, box_jump, broad_jump, single_under, double_under, kb_american, kb_clean, kb_snatch, slam_ball, skierg, airbike, turkish_getup, db_hang_clean, db_push_press, db_push_jerk, ghd_situp, ghd_hip_extension, back_extension, butterfly_pullup, kipping_toes_bar, burpee_box, burpee_bar, handstand_walk, dead_hang, swim_freestyle, combat_shadow]> but was:<[bench, deadlift, pullup, pushup, back_squat, walk, run, ankle, breathing, dead_bug, wall_slide, dead_hang, scap_pull, dips, front_plank, side_plank, squat, bridge, calf, hip90, hip_stretch, thoracic, wall_pushup, goblet_squat, db_rdl, db_bench, lat_pulldown, leg_press, low_row, chest_press, lateral_raise, biceps_curl, triceps_pushdown, leg_curl, leg_extension, incline_pushup, knee_pushup, hip_hinge, sit_stand, double_calf, bar_rdl, bar_row, db_row, chest_row, db_press, arnold_press, close_bench, floor_press, db_fly, box_squat, db_front_squat, bulgarian_split, db_lunge, front_rack_lunge, db_step_up, db_thruster, db_push_press, db_clean, db_hang_clean, farmer, front_squat, good_morning, hack_squat, hip_thrust, incline_bar_bench, incline_db_bench, inverted_row, kb_deadlift, kb_swing, landmine_press, neutral_pullup, overhead_triceps, pullover, reverse_fly, shoulder_machine, shrug, single_rdl, smith_squat, strict_press, suitcase, sumo_deadlift, sumo_squat, tbar_row, trap_deadlift, front_raise, straight_pulldown, woodchop, sled_push, sled_pull, zercher_squat, power_clean, hang_power_clean, squat_clean, clean_jerk, power_snatch, hang_snatch, squat_snatch, snatch_balance, overhead_squat, overhead_lunge, push_press, push_jerk, split_jerk, thruster, sumo_high_pull, medball_clean, db_snatch, db_push_jerk, kb_american, kb_clean, kb_snatch, turkish_getup, wall_ball, slam_ball, burpee_bar, bar_curl, cable_curl, ez_curl, hammer_curl, incline_curl, preacher_curl, reverse_curl, skullcrusher, triceps_kickback, wrist_curl, wrist_extension, cable_fly, cable_lateral, calf_seated, face_pull, hip_abduction, hip_adduction, lying_leg_curl, pec_deck, reverse_pec_deck, chinup, chest_bar, bar_muscleup, ring_muscleup, hanging_knee, knees_elbows, toes_bar, kip_swing, kipping_pullup, butterfly_pullup, kipping_toes_bar, rope_climb, pike_pushup, handstand, wall_walk, handstand_walk, hspu, box_jump, broad_jump, burpee, burpee_box, single_under, double_under, skierg, reverse_lunge, split_squat, walking_lunge, lateral_lunge, cossack, pistol, step_up, single_bridge, scap_pushup, diamond_pushup, ring_row, ring_pushup, ring_dip, pallof, bird_dog, shoulder_tap, hollow_tuck, hollow_hold, hollow_rock, arch_hold, crunch, reverse_crunch, situp, vup, cable_crunch, l_sit, mountain_climber, bear_crawl, back_extension, ghd_hip_extension, ghd_situp, cable_kickback, knee_march, bike_easy, airbike, rower, burpee_step, battle_rope, cat_cow, wrist_rocks, leg_swing, arm_circle, swim_freestyle]>"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.EngineTest",
+      "test": "contentIntegrityAndCompleteness",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: expected:<202> but was:<203>"
+    },
+    {
+      "module": "engine-core",
+      "classname": "com.programmesport.TeachingTimerTest",
+      "test": "oldSessionPayloadAndCompleteTeachingPackRemainReadable",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: Missing steps for combat_shadow"
+    },
+    {
+      "module": "experience-2027",
+      "classname": "com.programmesport.experience.pedagogy.Family12Test",
+      "test": "everyExerciseHasNamedEquipmentMusclesByRoleAndOwnNamesOnly",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: combat_shadow : muscles"
+    },
+    {
+      "module": "experience-2027",
+      "classname": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "test": "everyPrescribedExerciseHasMoreThanTheCatalogueSheet",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: expected:<202> but was:<203>"
+    }
+  ]
+}

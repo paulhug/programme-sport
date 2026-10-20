@@ -200,3 +200,4 @@ cat_cow
 wrist_rocks
 leg_swing
 arm_circle
+combat_shadow

@@ -13462,6 +13462,7 @@
         "steps": [
           "Vérifier l’espace et retrouver la garde apprise.",
           "Répéter les gestes déjà maîtrisés à faible intensité.",
+          "Ralentir ou arrêter dès que le contrôle des gestes se dégrade.",
           "Prendre le repos prévu puis renseigner le travail réellement effectué."
         ],
         "checks": [

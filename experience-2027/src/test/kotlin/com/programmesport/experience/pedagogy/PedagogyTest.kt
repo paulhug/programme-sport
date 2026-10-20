@@ -55,9 +55,9 @@ class PedagogyTest {
     @Test fun everyPrescribedExerciseHasMoreThanTheCatalogueSheet() {
         val coverage = PedagogyPlan.coverage(pack, full)
         assertEquals("prescrits sans fiche : ${coverage.prescribedOnCatalogue.map { it.exercise.id }}", emptyList<String>(), coverage.prescribedOnCatalogue.map { it.exercise.id })
-        assertEquals(202, pack.exercises.size)
+        assertEquals(203, pack.exercises.size)
         assertTrue(pack.exercises.any { it.id == "swim_freestyle" })
-        assertEquals(202, coverage.entries.size)
+        assertEquals(203, coverage.entries.size)
         assertEquals(5, coverage.count(PedagogyTier.FULL))
         assertEquals(EssentialGuides.IDS.size, coverage.count(PedagogyTier.ESSENTIAL))
         // Ordre de la méthode : un exercice prescrit passe avant un exercice complexe et chargé non prescrit.

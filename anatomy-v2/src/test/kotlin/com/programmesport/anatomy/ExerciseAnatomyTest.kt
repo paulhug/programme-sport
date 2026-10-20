@@ -15,10 +15,12 @@ class ExerciseAnatomyTest {
     @Test
     fun `chaque exercice du catalogue de Work a son anatomie, et rien d autre`() {
         assertEquals(pack.exercises.map { it.id }.toSet(), anatomy.exercises.exerciseIds)
-        // 201 entrées historiques + swim_freestyle. L'égalité des identifiants reste exacte :
-        // le contrôle n'est pas abaissé, il suit les 202 exercices du catalogue.
-        assertEquals(202, anatomy.exercises.exerciseIds.size)
+        // 201 entrées historiques + swim_freestyle + combat_shadow. L'égalité des identifiants reste exacte :
+        // le contrôle n'est pas abaissé, il suit les 203 exercices du catalogue.
+        assertEquals(203, anatomy.exercises.exerciseIds.size)
         assertTrue("swim_freestyle" in anatomy.exercises.exerciseIds)
+        assertTrue("combat_shadow" in anatomy.exercises.exerciseIds)
+        assertTrue(CatalogueDiscrepancies.compute(anatomy, pack).none { it.exerciseId == "combat_shadow" })
     }
 
     @Test
@@ -62,7 +64,7 @@ class ExerciseAnatomyTest {
     @Test
     fun `les 201 entrees anterieures a swim_freestyle restent identiques`() {
         val lines = ExerciseAnatomyCatalogV2.entries
-            .filter { it.exerciseId != "swim_freestyle" }
+            .filter { it.exerciseId !in setOf("swim_freestyle", "combat_shadow") }
             .map { canonical(it) }
             .sorted()
         assertEquals(201, lines.size)
