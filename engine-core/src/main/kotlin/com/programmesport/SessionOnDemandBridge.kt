@@ -43,6 +43,8 @@ data class OnDemandConsultation(
     val hostState: OnDemandHostState,
     /** Point de départ seulement après une acceptation réelle. Jamais une activité. */
     val started: Session? = null,
+    /** Intentions du même calcul que la proposition, non persistées par le pont. */
+    val intents: Map<String, StepPrescriptions.Intent> = emptyMap(),
 ) {
     fun canAccept(): Boolean =
         hostState == OnDemandHostState.PROPOSED && proposal.acceptable()
@@ -94,10 +96,10 @@ object SessionOnDemandBridge {
         facts: OnDemandLocalFacts,
         now: Long,
         request: SessionOnDemandRequest,
-    ): OnDemandConsultation = OnDemandConsultation(
-        proposal = SessionOnDemand.propose(pack, input(pack, facts), now, request, facts.tests),
-        hostState = OnDemandHostState.PROPOSED,
-    )
+    ): OnDemandConsultation {
+        val explained = SessionOnDemand.proposeExplained(pack, input(pack, facts), now, request, facts.tests)
+        return OnDemandConsultation(explained.proposal, OnDemandHostState.PROPOSED, intents = explained.intents)
+    }
 
     /**
      * Accepte seulement une proposition encore PROPOSED, sans bloqueur.

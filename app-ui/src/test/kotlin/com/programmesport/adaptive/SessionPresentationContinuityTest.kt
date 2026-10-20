@@ -44,9 +44,40 @@ class SessionPresentationContinuityTest {
         val report = TrainingReports.of(restored, exercises, DurationView.Unknown("sans mesure"), zone).lines.single { it.stepId == main.id }
         assertEquals("Course · VMA", preview.nameFr); assertEquals(preview.nameFr, live.nameFr); assertEquals(live.nameFr, report.nameFr)
         assertEquals(preview.prescription, live.prescription)
+        assertEquals(StepPaceOrigin.LEGER_TEST, main.presentation!!.pace!!.origin)
+        assertEquals(now - 3 * 86_400_000L, main.presentation!!.pace!!.at)
+        assertTrue(live.prescription.paceProvenanceFr!!.contains("test Luc Léger"))
+        assertTrue(report.plannedFr.contains("test Luc Léger"))
+        // Une nouvelle fenêtre ne peut garder une provenance attachée aux anciens nombres.
+        assertTrue(Prescriptions.of(main.copy(paceLow = main.paceLow!! + 1), exercises["run"])
+            .paceProvenanceFr!!.contains("n’est pas conservée"))
         assertTrue(restored.actual.isEmpty()); assertTrue(restored.done.isEmpty()); assertNull(restored.finished)
         assertEquals("Course facile", exercises.getValue("run").fr) // La fiche n'est pas renommée.
     }
+    @Test fun aChangedPaceReferenceRequiresANewConsultationEvenWhenTheNumbersMatch() {
+        val before = facts()
+        val view = SessionChange.accept(SessionChange.consult(pack, before, now, SessionKind.RUN, 45, false,
+            runKind = RunSessionsOnDemand.Kind.VMA), now)
+        val session = requireNotNull(SessionChange.sessionToStart(view))
+        val changed = before.copy(tests = before.tests.map { it.copy(at = it.at + 60_000L) })
+        assertNotNull(SessionChange.startRefusal(pack, changed, view, session, false))
+        assertTrue(session.actual.isEmpty())
+    }
+    @Test fun hyroxUsesTheGoalSelectedByTheExistingEngine() {
+        val goal = Goal("SYNTHETIC-hybrid", "Objectif synthétique", "hybrid", "general_hybrid", null, "qualité",
+            1.0, null, GoalStatus.ACTIVE, now, now)
+        val before = facts().copy(goals = listOf(goal))
+        val view = SessionChange.consult(pack, before, now, SessionKind.HYROX, 90, false)
+        assertEquals(goal.name, view.hyroxGoalFr)
+        assertTrue(view.blockers.toString(), view.canAccept)
+        val session = requireNotNull(SessionChange.sessionToStart(SessionChange.accept(view, now)))
+        assertEquals("HYROX · Objectif synthétique", session.plan.name)
+        assertEquals(session.plan.name, SessionChange.preview(pack, view)!!.title)
+        assertNull(SessionChange.startRefusal(pack, before, view, session, false))
+        assertNotNull(SessionChange.startRefusal(pack, before.copy(goals = listOf(goal.copy(id = "SYNTHETIC-other"))), view, session, false))
+        assertTrue(session.actual.isEmpty())
+    }
+
     @Test fun oldPlansStayReadableAndAReplacedExerciseDoesNotInheritThePreviousLabel() {
         val old = """{"id":"old","exercise":"run","block":"MAIN","sets":1,"seconds":600,"rest":0,"instruction":"","purpose":""}"""
         val step = Codec.json.decodeFromString<Step>(old)

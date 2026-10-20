@@ -55,6 +55,8 @@ internal data class SessionChangeView(
     val runKind: RunSessionsOnDemand.Kind? = null,
     val multisportKind: MultisportOnDemand.MultisportSessionKind? = null,
     val confirmationProof: OnDemandTypedAdapter.SessionProof = OnDemandTypedAdapter.SessionProof(),
+    val hyroxGoalFr: String? = null,
+    val hyroxGoalId: String? = null,
 ) {
     val estimatedMinutes: Int? get() = consultation.proposal.plan?.estimatedMinutes
     val blockers: List<String> get() = consultation.proposal.blockers
@@ -104,6 +106,12 @@ internal object SessionChange {
         multisportKind: MultisportOnDemand.MultisportSessionKind? = null,
     ): SessionChangeView {
         val request = SessionOnDemandBridge.request(kind, minutes, bodyweightOnly, excludedSports, now, gymSetup = sessionEquipmentIds != null && !bodyweightOnly, focus = focus, sessionEquipment = sessionEquipmentIds.orEmpty(), runKind = runKind, multisportKind = multisportKind)
+        val local = facts.copy(sessionEquipmentIds = sessionEquipmentIds)
+        val hyroxGoal = if (kind != SessionKind.HYROX) null else {
+            val input = SessionOnDemandBridge.input(pack, local)
+            val selected = com.programmesport.HyroxPrograms.eligibility(pack, input).goalId
+            input.goals.singleOrNull { it.id == selected }
+        }
         return SessionChangeView(
             SessionOnDemandBridge.propose(pack, facts.copy(sessionEquipmentIds = sessionEquipmentIds), now, request),
             minutes,
@@ -112,11 +120,13 @@ internal object SessionChange {
             focus,
             runKind,
             multisportKind,
+            hyroxGoalFr = hyroxGoal?.name,
+            hyroxGoalId = hyroxGoal?.id,
         ).let { view ->
             val proposal = view.consultation.proposal
             val offered = proposal.plan ?: return@let view
             view.copy(consultation = view.consultation.copy(proposal = proposal.copy(
-                plan = offered.copy(plan = OnDemandWords.namedPlan(offered.plan, view.editorialRequest())))))
+                plan = offered.copy(plan = OnDemandWords.namedPlan(offered.plan, view.editorialRequest(), view.hyroxGoalFr, view.consultation.intents)))))
         }
     }
 
@@ -125,8 +135,8 @@ internal object SessionChange {
         val accepted = SessionOnDemandBridge.accept(view.consultation, now)
         val started = accepted.started ?: return view.copy(consultation = accepted)
         // Les titres acceptés suivent le même plan au journal, sans entrer dans la signature de dose.
-        val named = started.copy(plan = OnDemandWords.namedPlan(started.plan, view.editorialRequest()),
-            initialPlan = started.initialPlan?.let { OnDemandWords.namedPlan(it, view.editorialRequest()) })
+        val named = started.copy(plan = OnDemandWords.namedPlan(started.plan, view.editorialRequest(), view.hyroxGoalFr, view.consultation.intents),
+            initialPlan = started.initialPlan?.let { OnDemandWords.namedPlan(it, view.editorialRequest(), view.hyroxGoalFr, view.consultation.intents) })
         return view.copy(consultation = accepted.copy(started = named))
     }
 
@@ -333,7 +343,7 @@ internal fun SessionChange.preview(pack: Pack, view: SessionChangeView): Session
         else sections += SessionPreviewSection(step.block, label, listOf(row))
     }
     return SessionPreview(
-        title = OnDemandWords.sessionTitleFr(view.editorialRequest()),
+        title = OnDemandWords.sessionTitleFr(view.editorialRequest(), view.hyroxGoalFr),
         typeFr = "${view.runKind?.label ?: view.multisportKind?.label ?: view.focus?.label ?: SESSION_CHANGE_TYPE} · ${if(view.kind in setOf(SessionKind.WALK,SessionKind.RUCK,SessionKind.HYROX)) sportName(view.kind.sport) else view.kind.label}",
         estimatedMinutes = offered.estimatedMinutes,
         requestedMinutes = view.requestedMinutes,
@@ -412,6 +422,10 @@ internal fun SessionChange.startRefusal(
         return "Le réglage sans matériel a changé depuis la consultation. Consultez à nouveau. Rien n'est écrit."
     }
     val request = view.consultation.proposal.request
+    if (view.kind == SessionKind.HYROX && com.programmesport.HyroxPrograms.eligibility(pack,
+            SessionOnDemandBridge.input(pack, facts.copy(sessionEquipmentIds = view.sessionEquipmentIds))).goalId != view.hyroxGoalId) {
+        return "L’objectif de cette séance a changé. Consultez la nouvelle proposition ; rien n’est écrit."
+    }
     // L'instant du départ, pas l'heure de la consultation : une restriction échue
     // ou un fait daté après la consultation doit être visible pour le moteur.
     val fresh = SessionOnDemandBridge.propose(pack, facts.copy(sessionEquipmentIds = view.sessionEquipmentIds), session.started, request)
@@ -419,7 +433,7 @@ internal fun SessionChange.startRefusal(
         val why = fresh.proposal.blockers.joinToString("\n").ifBlank { "La demande n'a plus de séance acceptable." }
         return "Le contexte a changé. $why Rien n'est écrit."
     }
-    val proposed = fresh.proposal.plan!!.plan
+    val proposed = OnDemandWords.namedPlan(fresh.proposal.plan!!.plan, view.editorialRequest(), view.hyroxGoalFr, fresh.intents)
     if (!samePrescription(proposed, session.plan)) {
         return "Le contexte a changé depuis la consultation (douleur, matériel ou restrictions). La proposition n'est plus celle qui est affichée. Consultez à nouveau. Rien n'est écrit."
     }
@@ -431,7 +445,7 @@ private fun samePrescription(fresh: com.programmesport.Plan, accepted: com.progr
 
 private fun doseSignature(step: Step): List<Any?> = listOf(
     step.exercise, step.block, step.sets, step.reps, step.seconds, step.distanceM,
-    step.load, step.rest, step.paceLow, step.paceHigh, step.perSide, step.instruction, step.purpose,
+    step.load, step.rest, step.paceLow, step.paceHigh, step.perSide, step.instruction, step.purpose, step.presentation?.pace,
 )
 
 /**

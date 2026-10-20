@@ -110,7 +110,7 @@ object TrainingReports {
             }
             val p = Prescriptions.of(step, exercises[step.exercise])
             ReportLine(step.id, step.exercise, name(step), step.block, LiveSessions.blockFr(step.block),
-                listOfNotNull(p.doseFr, p.loadFr, p.paceFr, p.tempo?.shortFr, p.rirFr).joinToString(" · "),
+                p.lineFr,
                 status, statusFr, results.map { SetCompare(it.id, it.ordinal, LiveSessions.setText(it), delta(step, it), it.id in corrected) },
                 step.id !in initial,
                 step.prepares?.let { id -> s.plan.steps.find { it.id == id }?.let(::name) })

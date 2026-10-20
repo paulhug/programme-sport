@@ -1,0 +1,25 @@
+# PHANTOM-02 — finir les parcours existants
+
+Périmètre propriétaire : CV-SEANCE-1/2/3/4, CV-GUIDES-1, CV-OUTDOOR-15 et réception native encore ouverte. Pas de nouveauté indépendante adoptée, pas de livraison APK utilisateur.
+
+Base qualifiée hôte : `2e9f824f40a000e06498dca86501eaa338a64b19`, run39406331180, 3577 tests/568 classes, aucun échec/erreur/ignoré. Le blocage de facturation est levé : des runners exécutent de nouveau les campagnes. Aucun verdict ART/Samsung/Galaxy implicite.
+
+| Parcours relu | Écart démontré | Développement PHANTOM-02 | Réception |
+|---|---|---|---|
+| Aujourd’hui/Assistant → SessionSwitch → séance → bilan | Titres adaptés dans l’aperçu, mais noms génériques du catalogue en séance/bilan | Titres attachés au même plan, anciennes données neutres, changement d’exercice/bloc invalidant l’ancien titre | Code67 `16b369c9295174e49b24d44d413f1120e6551194` ; ciblés en cours, reçu exact à suivre |
+| Source des allures, charge, repos | Source typée disponible dans le calcul, absente de la prescription durable ; bilan omet le repos | Complément68 : preuve d’allure attachée à sa fenêtre, revalidation de la référence, prescription complète au bilan | En attente de compilation/réception du complément |
+| HYROX | Objectif choisi par le moteur connu, titre générique | Complément68 : nom et ID du choix moteur, revalidation de l’identité au départ | En attente de réception |
+| À savoir/refus/confirmations | Ancien registre décrit encore un raccord incomplet malgré SessionSwitch typé reçu | Relecture des chemins Today/Training/Assistant, maintien du pont et de ses tests ; pas de second contrôleur | Contre-épreuves incluses, aucune réécriture sans défaut démontré |
+| Fiches d’exercice | Textes barre réutilisés avec kettlebell/haltères ; fente peu précise | Quatre textes Claude reçus, figures et admissions gelées | Code67, tests ciblés ajoutés |
+| Outdoor → zones hors ligne | Vocabulaire technique, ancien tracé peu explicite, disponibilité non conditionnée dans ce panneau à la vérification | Taille lisible, pages vérifiées, vue partielle, nouveau téléchargement volontaire ou retour à l’ancien tracé revérifié | Code67, contre-épreuves contrôleur/store/UI |
+| Recréation/notification native | Correctif antérieur compilé, pas encore reçu sous ART | Banc officiel fonctionnel à exécuter puis élargissement conditionnel | 78 tests Python du banc verts localement ; **aucune instrumentation déduite** |
+
+Les garanties des moteurs, les confirmations et l’intégrité restent canoniques. Les nouvelles métadonnées de présentation sont facultatives et ne changent ni doses ni format de chiffrement. Les sélections CI sont ciblées ; le gate consolidé vient après un lot reçu, pas après chaque micro-modification.
+
+## Exploration produit
+
+[Propositions F7–F11](PROPOSITIONS-PHANTOM-02.md) : choix de séance réutilisables, notes de terrain, bilan Santé composé, consignes parlées, voyage par journées. Non adoptées et non développées. Les points d’entrée et modèles existants ont été comparés pour distinguer leurs gestes nouveaux des capacités déjà présentes. F1–F6 restent ouvertes, sans bloquer les raccords autorisés.
+
+## Suite autonome
+
+Recevoir la sélection ciblée sur SHA exact ; corriger les erreurs démontrées ; lancer la recette native fonctionnelle officielle sur un SHA compilable puis élargir si verte. Mettre à jour les preuves avant toute annonce de qualification. Les impossibilités de SDK Samsung, de voix locale ou de matériel Galaxy sont des réserves spécifiques, jamais remplacées par un test hôte. Aucun gel ni adoption de nouveauté décidé par l’agent.

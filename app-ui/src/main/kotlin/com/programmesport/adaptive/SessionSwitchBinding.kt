@@ -72,7 +72,7 @@ internal object SessionSwitchBinding {
         val names = pack.equipment.associate { it.id to it.name }
         val request = view.editorialRequest()
         val base = PlanPreviews.of(plan, exercises, zone)
-        return base.copy(titleFr = OnDemandWords.sessionTitleFr(request), know = OnDemandWords.lines(typed.report, zone, now),
+        return base.copy(titleFr = OnDemandWords.sessionTitleFr(request, view.hyroxGoalFr), know = OnDemandWords.lines(typed.report, zone, now),
             blocks = base.blocks.map { block -> block.copy(steps = block.steps.map { row ->
                 val step = plan.steps.first { it.id == row.id }
                 val exercise = exercises[step.exercise]

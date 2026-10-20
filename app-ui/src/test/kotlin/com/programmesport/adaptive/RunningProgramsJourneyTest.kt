@@ -21,11 +21,11 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RunningProgramsJourneyTest {
     @get:Rule val compose=createAndroidComposeRule<MainActivity>()
-    private fun previewStep(vm: AppModel, plan: Plan, block: Block, exercise: String) {
+    private fun previewStep(vm: AppModel, plan: Plan, block: Block, exercise: String, title: String = exercise) {
         val step = plan.steps.first { it.block == block && vm.pack.exercises.first { e -> e.id == it.exercise }.fr == exercise }
         compose.onNodeWithText(blockLabel(block)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("training-preview-step-${step.id}").performScrollTo().assertIsDisplayed()
-        compose.onNode(hasText(exercise) and hasAnyAncestor(hasTestTag("training-preview-step-${step.id}")))
+        compose.onNode(hasText(title) and hasAnyAncestor(hasTestTag("training-preview-step-${step.id}")))
             .assertIsDisplayed()
     }
     private fun capture(name:String) {
@@ -73,7 +73,7 @@ class RunningProgramsJourneyTest {
         previewStep(vm, expectedPlan, Block.WARMUP, "Marche facile")
         previewStep(vm, expectedPlan, Block.CORE, "Insecte mort alterné")
         previewStep(vm, expectedPlan, Block.MOBILITY, "Rotations de hanche assises")
-        previewStep(vm, expectedPlan, Block.COOLDOWN, "Course facile")
+        previewStep(vm, expectedPlan, Block.COOLDOWN, "Course facile", "Course · retour au calme")
         capture("aperçu-endurance")
         compose.onNodeWithTag("training-start").assertIsDisplayed().performClick()
         compose.waitUntil(15000){compose.onAllNodes(isRoot()).fetchSemanticsNodes();!vm.busy.value && vm.state.value.live!=null}

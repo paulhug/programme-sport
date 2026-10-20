@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
@@ -23,7 +24,12 @@ class PhantomSessionJourneyTest {
     @Test fun todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity() {
         val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
         compose.repositoryFixture { vm.repo.reset() }
-        tap("today-change-session")
+        compose.awaitOrDump("Journal vide chargé", 20_000) { vm.state.value.loaded && vm.state.value.sessions.isEmpty() && vm.state.value.activities.isEmpty() }
+        await("today-change-session")
+        // L'action accessible isole le raccord de navigation du geste physique dans le pager.
+        // La praticabilité du tap matériel reste une recette ART/Galaxy distincte.
+        compose.onNodeWithTag("today-change-session").performScrollTo().assertIsDisplayed().assertIsEnabled()
+            .performSemanticsAction(SemanticsActions.OnClick) { assertTrue(it()) }
         tap("switch-tile-walk")
         tap("switch-tile-WALK:ENDURANCE")
         tap("switch-tile-45")

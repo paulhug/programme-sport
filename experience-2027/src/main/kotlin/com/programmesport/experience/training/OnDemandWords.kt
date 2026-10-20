@@ -3,6 +3,9 @@ package com.programmesport.experience.training
 import com.programmesport.Block
 import com.programmesport.Step
 import com.programmesport.Plan
+import com.programmesport.StepPaceReference
+import com.programmesport.StepPaceOrigin
+import com.programmesport.StepPrescriptions
 import com.programmesport.StepPresentation
 import com.programmesport.experience.journal.ActivityDurations
 import com.programmesport.experience.journal.SportNames
@@ -339,16 +342,29 @@ object OnDemandWords {
     }
 
     /** Capture les mots issus de la demande acceptée, sans recalculer ni modifier une prescription. */
-    fun namedPlan(plan: Plan, request: OnDemandRequest2027): Plan = plan.copy(
-        name = sessionTitleFr(request),
+    fun namedPlan(plan: Plan, request: OnDemandRequest2027, hyroxGoalFr: String? = null,
+                  intents: Map<String, StepPrescriptions.Intent> = emptyMap()): Plan = plan.copy(
+        name = sessionTitleFr(request, hyroxGoalFr),
         steps = plan.steps.map { step ->
             // Les autres exercices gardent leur fiche de catalogue, y compris après adaptation.
             if (step.exercise !in CARDIO_IDS) step else step.copy(presentation = StepPresentation(
                 step.exercise, step.block, stepTitleFr(request, step, plan.steps, when (step.exercise) {
                     "walk" -> "Marche"; "bike_easy" -> INDOOR_BIKE_FR; "swim_freestyle" -> "Crawl en piscine"; else -> neutralTitle(step)
-                })))
+                }), paceReference(step, intents[step.id])))
         },
     )
+
+    private fun paceReference(step: Step, intent: StepPrescriptions.Intent?): StepPaceReference? {
+        val low = step.paceLow ?: return null
+        val source = intent ?: return null
+        val origin = when (source.paceBasis ?: return null) {
+            StepPrescriptions.PaceBasis.DECLARED_EASY_PACE -> StepPaceOrigin.DECLARED_EASY_PACE
+            StepPrescriptions.PaceBasis.DEFAULT_PRUDENT_PACE -> StepPaceOrigin.DEFAULT_PRUDENT_PACE
+            StepPrescriptions.PaceBasis.LEGER_TEST -> StepPaceOrigin.LEGER_TEST
+            StepPrescriptions.PaceBasis.COOPER_ESTIMATE -> StepPaceOrigin.COOPER_ESTIMATE
+        }
+        return StepPaceReference(origin, source.paceBasisAt, low, step.paceHigh ?: low)
+    }
 
     /** Lecture durable commune aperçu / séance / bilan. Aucune intensité déduite d'un ancien nom. */
     fun savedStepTitleFr(step: Step, catalogNameFr: String?): String =

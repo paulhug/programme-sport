@@ -1,3 +1,7 @@
+## Checkpoint68 — prescriptions sourcées, ciblé à reprendre
+
+Lot67 `16b369c9295174e49b24d44d413f1120e6551194` : run39416923244, compilations hôte/instrumentée vertes ; 84/86 tests, deux échecs conservés au reçu68. Assertion de durée continue corrigée ; parcours Today instrumenté par action sémantique pour isoler le raccord, sans prétendre expliquer son tap manquant. Compléments : source d’allure conservée et revérifiée, objectif HYROX issu du moteur, repos au bilan ; 78 tests Python du banc passent, aucun ART. Voir `68-PRESCRIPTIONS-ET-RECEPTION.md`. Requalifier le SHA publié, puis banc natif fonctionnel. Propositions F7–F11 non adoptées ; aucun APK utilisateur.
+
 ## Checkpoint67 — PHANTOM-02 en réception ciblée
 
 Base `2e9f824f40a000e06498dca86501eaa338a64b19` qualifiée hôte : run39406331180, 3577 tests/568 classes, zéro échec/erreur/ignoré. Nouveau lot : titres acceptés conservés jusqu’au bilan/journal, quatre consignes matériel Claude, préparation/consultation de la couverture hors ligne et retour au tracé conservé après modification. Aucun second moteur. Reçu et limites : `docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md`. Nouveaux Kotlin non exécutés localement ; workflow ciblé phantom-02 sur le SHA publié, puis qualification native fonctionnelle. Aucun ART/Galaxy acquis par ce lot, aucune APK utilisateur, aucun gel fonctionnel implicite.

@@ -45,7 +45,7 @@ class TrainingEngineTest {
         // Course : allure chiffrée, ou le manque est signalé.
         val easy = Prescriptions.of(run.steps[1], exercises["run"])
         assertEquals("5:45 à 6:05 /km", easy.paceFr)
-        assertEquals("20 min", easy.doseFr)
+        assertEquals("20 min d'affilée", easy.doseFr)
         val cool = Prescriptions.of(run.steps[2], exercises["run"])
         assertNull(cool.paceFr)
         assertTrue(PrescriptionIssue.PACE_MISSING in cool.issues)

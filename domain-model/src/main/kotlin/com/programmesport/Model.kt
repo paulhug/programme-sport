@@ -273,7 +273,15 @@ data class Step(
 
 /** Le témoin exercice/bloc empêche de réutiliser le titre après un remplacement d'exercice. */
 @Serializable
-data class StepPresentation(val exercise: String, val block: Block, val titleFr: String)
+data class StepPresentation(val exercise: String, val block: Block, val titleFr: String,
+    val pace: StepPaceReference? = null)
+
+@Serializable
+enum class StepPaceOrigin { DECLARED_EASY_PACE, DEFAULT_PRUDENT_PACE, LEGER_TEST, COOPER_ESTIMATE }
+
+/** Preuve fournie par le moteur, liée à la fenêtre exacte ; jamais déduite de sa valeur. */
+@Serializable
+data class StepPaceReference(val origin: StepPaceOrigin, val at: Long?, val low: Int, val high: Int)
 
 @Serializable
 data class Plan(

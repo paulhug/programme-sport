@@ -1,3 +1,5 @@
+> Actualisation PHANTOM-02 : PHANTOM-01 est désormais qualifiée sur hôte au SHA `2e9f824f40a000e06498dca86501eaa338a64b19` (3577 tests, run39406331180). Les réserves CI du relevé63 ci-dessous sont historiques. Les écarts réellement constatés, leurs raccords et les niveaux de preuve actuels sont dans [PHANTOM-02](PHANTOM-02.md). Les [propositions F7–F11](PROPOSITIONS-PHANTOM-02.md) restent non adoptées.
+
 # Inventaire étendu — PHANTOM, checkpoint63
 
 Base de lecture Android : `dd72176364d17ecb5ac2438422274d48cdbc50b7`. Le checkpoint63 ajoute le raccord CV-JOURNAL-10/11 ; il ne qualifie pas Android. Les états ci-dessous complètent `PERIMETRE-20261020.md` et les 72 décisions, sans remplacer leurs preuves par un verdict global.

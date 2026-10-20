@@ -469,8 +469,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
           "blob_source": "411dc6718ff96eff5a6a6782ff7bda37aaee9fd5",
-          "blob_recu": "32dbb6b22825f4266370cd4e448752d4ca719c70",
-          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07 ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
+          "blob_recu": "7e6488ccd608aeb72646377b1bbe62c0b0afd8d7",
+          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07 ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
@@ -499,8 +499,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
           "blob_source": null,
-          "blob_recu": "019db418620114c09e6b8093578ce5268644e41e",
-          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07 ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Raccord final SessionSwitch corrigé, preuve 27. ; Raccord final, garde de confirmation sur la requête canonique et nettoyage de fin de fichier. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
+          "blob_recu": "d3c5feed2d903654835e8843621bef37b2a46100",
+          "adaptation": "Réception 06 / raccord Android et assertions selon contrat 07 ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Raccord final SessionSwitch corrigé, preuve 27. ; Raccord final, garde de confirmation sur la requête canonique et nettoyage de fin de fichier. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt",
@@ -1063,8 +1063,8 @@
         {
           "path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
           "blob_source": "c3c0b82cdda12278ba62d8d40dc95aae8b258a98",
-          "blob_recu": "f5d128e79fcea23a9d9cce75b28011e96651ff41",
-          "adaptation": " ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
+          "blob_recu": "24b0872250aa469451f8b1b3e2131e3e4a42cc35",
+          "adaptation": " ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/Journal.kt",
@@ -1493,8 +1493,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
           "blob_source": "8e176726b3af7127ab13fc75b705dde78e48d19b",
-          "blob_recu": "64ca1ae210c5cccb399c77958b9c118831a7a3a7",
-          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md ; Conventions de charges non déterminées conservées et provenance absente des allures explicitée, preuve 45. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
+          "blob_recu": "adfd4431e95f5c22ecab1b2b60296765cf7bb540",
+          "adaptation": "Port sélectif sur convergence ; 26-SESSION-SWITCH-RECEPTION.md ; Conventions de charges non déterminées conservées et provenance absente des allures explicitée, preuve 45. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/DayActions.kt",
@@ -1518,8 +1518,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
           "blob_source": "e450e8e3a9fd9f60cd95386c2a3a407734930ecf",
-          "blob_recu": "e450e8e3a9fd9f60cd95386c2a3a407734930ecf",
-          "adaptation": null
+          "blob_recu": "644fb20a9bc1a7ebc97a0a437ea255a5c597f6ee",
+          "adaptation": " ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
@@ -2468,8 +2468,8 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
           "blob_source": null,
-          "blob_recu": "64ca1ae210c5cccb399c77958b9c118831a7a3a7",
-          "adaptation": "Correction Codex du raccord existant après audit du composant Claude dabe4ec6 ; aucune copie du calcul de durée Claude et aucun nouveau moteur. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale."
+          "blob_recu": "adfd4431e95f5c22ecab1b2b60296765cf7bb540",
+          "adaptation": "Correction Codex du raccord existant après audit du composant Claude dabe4ec6 ; aucune copie du calcul de durée Claude et aucun nouveau moteur. ; PHANTOM-02, checkpoint67 : continuité des titres, consignes approuvées ou couverture locale. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/PrescriptionTruthReceptionTest.kt",
@@ -2941,8 +2941,8 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
           "blob_source": null,
-          "blob_recu": "019db418620114c09e6b8093578ce5268644e41e",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+          "blob_recu": "d3c5feed2d903654835e8843621bef37b2a46100",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt",
@@ -2953,14 +2953,14 @@
         {
           "path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
           "blob_source": null,
-          "blob_recu": "f5d128e79fcea23a9d9cce75b28011e96651ff41",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+          "blob_recu": "24b0872250aa469451f8b1b3e2131e3e4a42cc35",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
           "blob_source": null,
-          "blob_recu": "32dbb6b22825f4266370cd4e448752d4ca719c70",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+          "blob_recu": "7e6488ccd608aeb72646377b1bbe62c0b0afd8d7",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt",
@@ -2971,14 +2971,14 @@
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
           "blob_source": null,
-          "blob_recu": "64ca1ae210c5cccb399c77958b9c118831a7a3a7",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+          "blob_recu": "adfd4431e95f5c22ecab1b2b60296765cf7bb540",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt",
           "blob_source": null,
-          "blob_recu": "ff657af4f840e0f9e5dbbfec79923239bff56882",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+          "blob_recu": "8705103279de44aa43c758074fe09b747923bfb2",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
@@ -3001,14 +3001,86 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "3786720ec4c59767730d5872e31931e9e6955ddf",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+          "blob_recu": "62ebb908fabe9c9b3438ae19f7195090f51dd8ec",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPresentationContinuityTest.kt",
           "blob_source": null,
-          "blob_recu": "2fe34339b761f2947deaf2aeb95174d0db614d05",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67."
+          "blob_recu": "ead404e61350a3e53cdddcc41eccc796fb06a026",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios."
+        }
+      ]
+    },
+    {
+      "lot": "PHANTOM-02 complément68 prescriptions et réception",
+      "sha_source": "16b369c9295174e49b24d44d413f1120e6551194",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
+          "blob_source": null,
+          "blob_recu": "d3c5feed2d903654835e8843621bef37b2a46100",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+          "blob_source": null,
+          "blob_recu": "644fb20a9bc1a7ebc97a0a437ea255a5c597f6ee",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "62ebb908fabe9c9b3438ae19f7195090f51dd8ec",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningProgramsJourneyTest.kt",
+          "blob_source": null,
+          "blob_recu": "3952389bfc32a618b533ad95ae26ecd6ff7a8968",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPresentationContinuityTest.kt",
+          "blob_source": null,
+          "blob_recu": "ead404e61350a3e53cdddcc41eccc796fb06a026",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        },
+        {
+          "path": "domain-model/src/main/kotlin/com/programmesport/Model.kt",
+          "blob_source": null,
+          "blob_recu": "24b0872250aa469451f8b1b3e2131e3e4a42cc35",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/SessionOnDemandBridge.kt",
+          "blob_source": null,
+          "blob_recu": "c3e7f8836aa07132a6d27e2422ffa1847f5ba2cc",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
+          "blob_source": null,
+          "blob_recu": "7e6488ccd608aeb72646377b1bbe62c0b0afd8d7",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
+          "blob_source": null,
+          "blob_recu": "adfd4431e95f5c22ecab1b2b60296765cf7bb540",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingReport.kt",
+          "blob_source": null,
+          "blob_recu": "8705103279de44aa43c758074fe09b747923bfb2",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/TrainingEngineTest.kt",
+          "blob_source": null,
+          "blob_recu": "450217921f1a837b880ead8f4fbec926a0434ce3",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md."
         }
       ]
     }
