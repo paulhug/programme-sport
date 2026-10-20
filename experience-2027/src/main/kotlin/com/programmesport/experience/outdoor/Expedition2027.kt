@@ -1,0 +1,379 @@
+package com.programmesport.experience.outdoor
+
+import com.programmesport.RunningRoute
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
+import java.util.Locale
+import java.util.UUID
+import kotlin.math.roundToInt
+import kotlinx.serialization.Serializable
+
+/**
+ * N5. Une expédition est une organisation de journées qui référencent des parcours,
+ * des traces et des activités déjà identifiés. Elle ne copie pas leur géométrie et
+ * ne publie aucune activité sportive.
+ */
+@Serializable
+enum class ExpeditionKind { RANDONNEE, TREK, VELO }
+
+@Serializable
+enum class DayStatus { PLANNED, STARTED, DONE, INTERRUPTED, SKIPPED }
+
+@Serializable
+enum class StopKind { PAUSE, SUPPLY, LODGING, BIVOUAC, PRACTICAL }
+
+@Serializable
+data class DeclaredStop(
+    val id: String,
+    val kind: StopKind,
+    val name: String,
+    val note: String = "",
+) {
+    override fun toString() = "DeclaredStop(id=$id, kind=$kind)"
+}
+
+@Serializable
+data class ExpeditionDay(
+    val id: String,
+    val title: String,
+    val civilDate: String? = null,
+    val routeId: String? = null,
+    val traceId: String? = null,
+    val activityId: String? = null,
+    val status: DayStatus = DayStatus.PLANNED,
+    val stops: List<DeclaredStop> = emptyList(),
+    val notes: String = "",
+) {
+    override fun toString() = "ExpeditionDay(id=$id, status=$status, routeId=$routeId, traceId=$traceId, activityId=$activityId, stops=${stops.size})"
+}
+
+@Serializable
+data class Expedition(
+    val id: String,
+    val name: String,
+    val kind: ExpeditionKind,
+    val days: List<ExpeditionDay>,
+    val createdAt: Long,
+    val updatedAt: Long,
+) {
+    override fun toString() = "Expedition(id=$id, kind=$kind, days=${days.size})"
+}
+
+enum class OfflineHint { ABSENT, PRESENT, CURRENT, OUTDATED, FAILED }
+
+data class RouteOffer(val routeId: String, val name: String, val distanceM: Double?, val ascentM: Double?)
+
+sealed class ExpeditionResult {
+    data class Ok(val expedition: Expedition) : ExpeditionResult()
+    data class Rejected(val messageFr: String) : ExpeditionResult()
+}
+
+data class ExpeditionProposal(val result: ExpeditionResult, val statementFr: String)
+
+data class DayFacts(
+    val distanceFr: String,
+    val ascentFr: String,
+    val durationFr: String,
+    val provenanceFr: String,
+    val terrainFr: List<String>,
+    val unknownFr: List<String>,
+    val offlineFr: String,
+)
+
+data class RoadbookDay(val id: String, val titleFr: String, val lines: List<String>)
+
+data class RoadbookScene(val titleFr: String, val introFr: String, val days: List<RoadbookDay>)
+
+object Expedition2027 {
+    const val SCHEMA = 1
+    private const val MAX_DAYS = 21
+    private const val MAX_STOPS = 40
+    private const val MAX_NOTE = 4_000
+
+    fun kindFr(kind: ExpeditionKind) = when (kind) {
+        ExpeditionKind.RANDONNEE -> "Randonnée"
+        ExpeditionKind.TREK -> "Trek"
+        ExpeditionKind.VELO -> "Vélo"
+    }
+
+    fun statusFr(status: DayStatus) = when (status) {
+        DayStatus.PLANNED -> "Prévue"
+        DayStatus.STARTED -> "Commencée"
+        DayStatus.DONE -> "Réalisée"
+        DayStatus.INTERRUPTED -> "Interrompue"
+        DayStatus.SKIPPED -> "Non effectuée"
+    }
+
+    fun stopFr(kind: StopKind) = when (kind) {
+        StopKind.PAUSE -> "Pause"
+        StopKind.SUPPLY -> "Ravitaillement"
+        StopKind.LODGING -> "Hébergement"
+        StopKind.BIVOUAC -> "Bivouac"
+        StopKind.PRACTICAL -> "Info pratique"
+    }
+
+    fun create(name: String, kind: ExpeditionKind, dayCount: Int, now: Long): ExpeditionResult {
+        val clean = name.trim()
+        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Donnez un nom de 1 à 80 caractères.")
+        if (dayCount !in 1..MAX_DAYS) return ExpeditionResult.Rejected("Choisissez entre 1 et $MAX_DAYS journées.")
+        if (now < 0) return ExpeditionResult.Rejected("Horodatage de création invalide.")
+        val days = (1..dayCount).map { index ->
+            ExpeditionDay(id = freshId(), title = "Journée $index")
+        }
+        return ExpeditionResult.Ok(Expedition(freshId(), clean, kind, days, now, now))
+    }
+
+    fun rename(exp: Expedition, name: String, now: Long): ExpeditionResult {
+        val clean = name.trim()
+        if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Donnez un nom de 1 à 80 caractères.")
+        return ExpeditionResult.Ok(exp.copy(name = clean, updatedAt = now))
+    }
+
+    fun addDay(exp: Expedition, now: Long): ExpeditionResult {
+        if (exp.days.size >= MAX_DAYS) return ExpeditionResult.Rejected("Cette expédition a déjà $MAX_DAYS journées.")
+        val day = ExpeditionDay(id = freshId(), title = "Journée ${exp.days.size + 1}")
+        return ExpeditionResult.Ok(exp.copy(days = exp.days + day, updatedAt = now))
+    }
+
+    fun removeDay(exp: Expedition, dayId: String, now: Long): ExpeditionResult {
+        if (exp.days.size <= 1) return ExpeditionResult.Rejected("Une expédition garde au moins une journée.")
+        if (exp.days.none { it.id == dayId }) return ExpeditionResult.Rejected("Journée introuvable.")
+        return ExpeditionResult.Ok(exp.copy(days = exp.days.filterNot { it.id == dayId }, updatedAt = now))
+    }
+
+    fun moveDay(exp: Expedition, dayId: String, delta: Int, now: Long): ExpeditionResult {
+        if (delta != -1 && delta != 1) return ExpeditionResult.Rejected("Déplacement d'une seule place.")
+        val index = exp.days.indexOfFirst { it.id == dayId }
+        if (index < 0) return ExpeditionResult.Rejected("Journée introuvable.")
+        val target = index + delta
+        if (target !in exp.days.indices) return ExpeditionResult.Ok(exp)
+        val next = exp.days.toMutableList()
+        val day = next.removeAt(index)
+        next.add(target, day)
+        return ExpeditionResult.Ok(exp.copy(days = next, updatedAt = now))
+    }
+
+    fun retitleDay(exp: Expedition, dayId: String, title: String, now: Long): ExpeditionResult =
+        edit(exp, dayId, now) { day ->
+            val clean = title.trim()
+            if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Titre de journée : 1 à 80 caractères.")
+            day.copy(title = clean)
+        }
+
+    fun setDate(exp: Expedition, dayId: String, civilDate: String?, now: Long): ExpeditionResult =
+        edit(exp, dayId, now) { day ->
+            if (civilDate.isNullOrBlank()) day.copy(civilDate = null)
+            else {
+                val text = civilDate.trim()
+                try {
+                    LocalDate.parse(text)
+                } catch (_: DateTimeParseException) {
+                    return ExpeditionResult.Rejected("Date civile attendue au format AAAA-MM-JJ, sans heure.")
+                }
+                day.copy(civilDate = text)
+            }
+        }
+
+    fun setStatus(exp: Expedition, dayId: String, status: DayStatus, now: Long): ExpeditionResult =
+        edit(exp, dayId, now) { it.copy(status = status) }
+
+    fun attachRoute(exp: Expedition, dayId: String, routeId: String?, now: Long): ExpeditionResult =
+        edit(exp, dayId, now) { it.copy(routeId = routeId?.takeIf { id -> id.isNotBlank() }) }
+
+    fun attachTrace(exp: Expedition, dayId: String, traceId: String?, now: Long): ExpeditionResult =
+        edit(exp, dayId, now) { it.copy(traceId = traceId?.takeIf { id -> id.isNotBlank() }) }
+
+    fun attachActivity(exp: Expedition, dayId: String, activityId: String?, traceIdIfPresent: String?, now: Long): ExpeditionResult =
+        edit(exp, dayId, now) {
+            it.copy(
+                activityId = activityId?.takeIf { id -> id.isNotBlank() },
+                traceId = traceIdIfPresent?.takeIf { id -> id.isNotBlank() } ?: it.traceId,
+            )
+        }
+
+    fun setNotes(exp: Expedition, dayId: String, notes: String, now: Long): ExpeditionResult =
+        edit(exp, dayId, now) {
+            if (notes.length > MAX_NOTE) return ExpeditionResult.Rejected("Note trop longue (4 000 caractères au plus).")
+            it.copy(notes = notes.trim())
+        }
+
+    fun addStop(exp: Expedition, dayId: String, kind: StopKind, name: String, note: String, now: Long): ExpeditionResult =
+        edit(exp, dayId, now) { day ->
+            if (day.stops.size >= MAX_STOPS) return ExpeditionResult.Rejected("Quarante arrêts déclarés au plus par journée.")
+            val clean = name.trim()
+            if (clean.isEmpty() || clean.length > 80) return ExpeditionResult.Rejected("Nommez la pause, le ravitaillement ou le lieu (1 à 80 caractères).")
+            if (note.length > MAX_NOTE) return ExpeditionResult.Rejected("Note trop longue (4 000 caractères au plus).")
+            day.copy(stops = day.stops + DeclaredStop(freshId(), kind, clean, note.trim()))
+        }
+
+    fun removeStop(exp: Expedition, dayId: String, stopId: String, now: Long): ExpeditionResult =
+        edit(exp, dayId, now) { day ->
+            if (day.stops.none { it.id == stopId }) return ExpeditionResult.Rejected("Arrêt introuvable.")
+            day.copy(stops = day.stops.filterNot { it.id == stopId })
+        }
+
+    /**
+     * Range les parcours encore libres sur les journées sans parcours, dans l'ordre reçu.
+     * N'ajoute ni arrêt, ni hébergement, ni activité, ni liaison entre journées.
+     */
+    fun propose(exp: Expedition, offers: List<RouteOffer>, now: Long): ExpeditionProposal {
+        val used = exp.days.mapNotNull { it.routeId }.toMutableSet()
+        val waiting = offers.filter { it.routeId.isNotBlank() && it.routeId !in used }
+        var cursor = 0
+        var filled = 0
+        val days = exp.days.map { day ->
+            if (day.routeId != null || cursor > waiting.lastIndex) day
+            else {
+                val offer = waiting[cursor++]
+                used += offer.routeId
+                filled++
+                day.copy(routeId = offer.routeId)
+            }
+        }
+        val known = offers.mapNotNull { it.distanceM?.takeIf { metres -> metres.isFinite() && metres > 0 } }
+        val unknownDistances = offers.count { it.distanceM == null || !it.distanceM.isFinite() || it.distanceM <= 0 }
+        val sum = known.sum()
+        val statement = buildString {
+            append("Organisation proposée à partir des parcours déjà obtenus, dans l'ordre où ils sont fournis. ")
+            append("$filled journée")
+            if (filled > 1) append("s")
+            append(" sans parcours ")
+            append(if (filled > 1) "reçoivent" else "reçoit")
+            append(" un parcours. ")
+            append("Aucun hébergement, accès, point d'eau, durée certaine ni liaison entre journées n'est ajouté. ")
+            append("Aucune activité sportive n'est créée. ")
+            if (known.isEmpty()) append("Aucune distance connue à sommer.")
+            else {
+                append("Somme des distances connues : ${km(sum)}. ")
+                append("Cette somme n'est pas une longueur de trajet entre les journées.")
+                if (unknownDistances > 0) append(" $unknownDistances parcours sans distance connue ")
+                append(if (unknownDistances > 1) "restent en dehors de cette somme." else if (unknownDistances == 1) "reste en dehors de cette somme." else "")
+            }
+            val left = waiting.size - filled
+            if (left > 0) append(" $left parcours restent non associés.")
+            val empty = days.count { it.routeId == null }
+            if (empty > 0) append(" $empty journée")
+            if (empty > 1) append("s restent sans parcours.")
+            else if (empty == 1) append(" reste sans parcours.")
+        }
+        return ExpeditionProposal(ExpeditionResult.Ok(exp.copy(days = days, updatedAt = now)), statement)
+    }
+
+    fun facts(route: RunningRoute?, offline: OfflineHint): DayFacts {
+        if (route == null) {
+            return DayFacts(
+                "Distance inconnue : le parcours n'est plus disponible et n'est pas recréé.",
+                "Dénivelé inconnu.",
+                "Durée non estimée.",
+                "Provenance absente.",
+                emptyList(),
+                listOf("Parcours introuvable."),
+                offlineFr(offline),
+            )
+        }
+        val profile = OutdoorScenes.profile(route)
+        val distance = if (route.distanceM.isFinite() && route.distanceM > 0) "Distance ${km(route.distanceM)}." else "Distance inconnue."
+        val ascentM = route.ascentM
+        val ascent = when {
+            ascentM == null -> "Dénivelé inconnu."
+            profile == null -> "Dénivelé positif ${ascentM.roundToInt()} m porté par la source, sans profil détaillé."
+            profile.gaps.isNotEmpty() || profile.coverageFraction < 0.98 ->
+                "Dénivelé positif au moins ${ascentM.roundToInt()} m, relief connu sur ${(profile.coverageFraction * 100).roundToInt()} % du profil reçu."
+            else -> "Dénivelé positif ${ascentM.roundToInt()} m, relief connu sur l'ensemble du profil reçu."
+        }
+        val note = route.notes.firstOrNull { it.startsWith("Durée indicative") || it.startsWith("Repère d’allure") || it.startsWith("Repère de vitesse") }
+        val seconds = route.durationEstimateSeconds?.takeIf { it > 0 }
+        val duration = if (seconds == null) "Durée non estimée." else "Durée estimée ${hours(seconds)}. Ce n'est pas une durée certaine."
+        val provenance = if (note != null) "Provenance : $note" else "Provenance absente : la durée n'est pas présentée comme sûre."
+        val terrain = route.terrain.mapNotNull { item ->
+            val bits = listOfNotNull(
+                item.nature.takeIf { it.isNotBlank() },
+                item.surface?.let { "surface $it" },
+                item.access?.let { "accès indiqué : $it" },
+                item.hikingGrade?.let { "cotation $it" },
+                item.mtbGrade?.let { "VTT $it" },
+                item.ford?.let { "gué $it" },
+                item.barrier?.let { "obstacle $it" },
+            )
+            if (bits.isEmpty()) null else bits.joinToString(", ") + ", ${item.distanceM.roundToInt()} m reçus avec le parcours."
+        }
+        val unknown = buildList {
+            profile?.gaps?.forEach { add(it.labelFr) }
+            if (route.trailShare == null) add("Part de chemins inconnue.")
+            if (route.terrain.isEmpty()) add("Caractéristiques de terrain non reçues.")
+            if (profile == null) add("Profil de relief non reçu.")
+        }
+        return DayFacts(distance, ascent, duration, provenance, terrain, unknown, offlineFr(offline))
+    }
+
+    fun roadbook(exp: Expedition, routes: Map<String, RunningRoute>, offline: (String) -> OfflineHint): RoadbookScene {
+        val days = exp.days.mapIndexed { index, day ->
+            val route = day.routeId?.let { routes[it] }
+            val lines = buildList {
+                add("État : ${statusFr(day.status)}.")
+                add(day.civilDate?.let { "Date civile choisie : $it. Sans heure." } ?: "Date non choisie.")
+                when {
+                    day.routeId == null -> {
+                        add("Aucun parcours associé.")
+                        add("Distance, dénivelé et durée : inconnus tant qu'un parcours n'est pas choisi.")
+                    }
+                    route == null -> {
+                        add("Parcours ${day.routeId} introuvable. Il n'est pas recréé.")
+                        add("Distance, dénivelé et durée : inconnus.")
+                    }
+                    else -> {
+                        add("Parcours : ${route.name}.")
+                        val facts = facts(route, offline(day.routeId))
+                        add(facts.distanceFr)
+                        add(facts.ascentFr)
+                        add(facts.durationFr)
+                        add(facts.provenanceFr)
+                        if (facts.terrainFr.isEmpty()) add("Aucune caractéristique de terrain à recopier.")
+                        else facts.terrainFr.forEach { add(it) }
+                        facts.unknownFr.forEach { add(it) }
+                        add(facts.offlineFr)
+                    }
+                }
+                if (day.traceId != null) add("Trace enregistrée référencée : ${day.traceId}.")
+                if (day.activityId != null) add("Activité du journal référencée : ${day.activityId}.")
+                if (day.routeId == null) add(offlineFr(OfflineHint.ABSENT))
+                if (day.stops.isEmpty()) add("Aucun arrêt déclaré.")
+                else day.stops.forEach { add("${stopFr(it.kind)} déclaré : ${it.name}" + if (it.note.isBlank()) "." else ". ${it.note}") }
+                if (day.notes.isNotBlank()) add("Notes : ${day.notes}")
+            }
+            RoadbookDay(day.id, "Journée ${index + 1} · ${day.title}", lines)
+        }
+        return RoadbookScene(
+            exp.name,
+            "${kindFr(exp.kind)}. Carnet de route des journées préparées. Aucune liaison géographique n'est établie entre elles. Aucune activité sportive n'est créée parce qu'une journée est planifiée.",
+            days,
+        )
+    }
+
+    private fun offlineFr(hint: OfflineHint) = when (hint) {
+        OfflineHint.ABSENT -> "Pas de paquet de carte hors ligne connu pour ce parcours."
+        OfflineHint.PRESENT -> "Un paquet hors ligne existe. Son adéquation au tracé actuel n'est pas revérifiée ici."
+        OfflineHint.CURRENT -> "Paquet hors ligne vérifié pour le tracé courant de ce parcours."
+        OfflineHint.OUTDATED -> "Paquet hors ligne périmé : il ne couvre plus le tracé courant."
+        OfflineHint.FAILED -> "Préparation hors ligne interrompue ou paquet non authentifié. Rien n'est déclaré prêt."
+    }
+
+    private inline fun edit(exp: Expedition, dayId: String, now: Long, change: (ExpeditionDay) -> ExpeditionDay): ExpeditionResult {
+        val index = exp.days.indexOfFirst { it.id == dayId }
+        if (index < 0) return ExpeditionResult.Rejected("Journée introuvable.")
+        val days = exp.days.toMutableList()
+        days[index] = change(exp.days[index])
+        return ExpeditionResult.Ok(exp.copy(days = days, updatedAt = now))
+    }
+
+    private fun km(metres: Double): String =
+        if (metres < 1000) "${metres.roundToInt()} m" else "%.1f km".format(Locale.FRANCE, metres / 1000).replace('.', ',')
+
+    private fun hours(seconds: Int): String {
+        val h = seconds / 3600
+        val m = (seconds % 3600) / 60
+        return if (h > 0) "$h h $m min" else "$m min"
+    }
+
+    private fun freshId(): String = UUID.randomUUID().toString().replace("-", "").take(16)
+}
