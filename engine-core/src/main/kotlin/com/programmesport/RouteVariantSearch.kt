@@ -14,8 +14,8 @@ import kotlinx.serialization.json.jsonPrimitive
  * aucune ligne n'est tracée entre les étapes, aucun paramètre IGN hors GetCapabilities du 12/10/2026
  * n'est envoyé, et [RouteNetworkRank] décide ensuite de l'ordre.
  *
- * Pour la marche hors route et le trail, deux sondes au plus : la demande ordinaire (plus court, sans contrainte),
- * puis `prefer importance=6`. Ailleurs, une seule demande, celle que [RouteMath.routeUrl] envoie déjà.
+ * Pour la marche hors route et le trail en France, deux sondes au plus : la demande ordinaire (plus court, sans contrainte),
+ * puis `prefer importance=6`. Hors de France, une seule demande BRouter hiking-beta. Ailleurs, une seule demande, celle que [RouteMath.routeUrl] envoie déjà.
  * L'accès réseau, le délai réel et MapLibre restent à Work.
  */
 object RouteVariantSearch {
@@ -115,7 +115,8 @@ object RouteVariantSearch {
         if (refusal != null) return Plan(emptyList(), false, refusal, bound)
         val importance = documentedImportance()
         val own = RouteMath.footConstraints(request.mode, request.travel)
-        val pair = importance != null &&
+        val abroad = request.travel != TravelMode.BIKE && points.any { !FranceCoverage.contains(it.lat, it.lon) }
+        val pair = !abroad && importance != null &&
             request.venue == null &&
             request.shape != RouteShape.GENERATED_LOOP &&
             legCount in 1..MAX_LEGS_FOR_PAIR &&
@@ -431,7 +432,8 @@ object RouteVariantSearch {
     private fun JsonObject.str(key: String) = this[key]?.jsonPrimitive?.contentOrNull
 
     private fun probe(kind: Kind, ordinal: Int, points: List<GeoPoint>, request: RouteRequest, constraints: List<String>?): Probe {
-        val url = RouteMath.routeUrl(points, request.mode, request.travel, constraints)
+        val abroad = request.travel != TravelMode.BIKE && points.any { !FranceCoverage.contains(it.lat, it.lon) }
+        val url = if (abroad) BicycleRoutes.hikingUrl(points) else RouteMath.routeUrl(points, request.mode, request.travel, constraints)
         return Probe(kind, ordinal, url, label(kind))
     }
 

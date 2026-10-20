@@ -19,6 +19,20 @@ class RouteReliefDurationRecipeTest {
         assertNull(unknown.ascentM); assertNull(unknown.durationEstimateSeconds)
     }
 
+    @Test fun sourcedElevationsUseTheOpenIgnResourceAndKeepHoles() = runBlocking {
+        val points = listOf(GeoPoint(45.0, 6.0), GeoPoint(45.001, 6.001), GeoPoint(45.002, 6.002))
+        val urls = ArrayList<String>()
+        val service = RouteService { url ->
+            urls += url
+            """{"elevations":[320.0, null, {"z":410.5}]}"""
+        }
+        assertEquals(listOf(320.0, null, 410.5), service.sourcedElevations(points))
+        assertTrue(urls.single().contains("https://data.geopf.fr/altimetrie/"))
+        assertTrue(urls.single().contains("ign_rge_alti_wld"))
+        assertTrue(runCatching { RouteService { """{"nope":true}""" }.sourcedElevations(points) }.isFailure)
+        assertTrue(runCatching { RouteService { error("réseau") }.sourcedElevations(points) }.isFailure)
+    }
+
     @Test fun publicQueyrasFixtureDisclosesRoadsAndUnknownTechnicalDifficulty() {
         val raw = javaClass.getResource("/run52-public-trek/leg-0.json")!!.readText()
         val json = Codec.json.parseToJsonElement(raw) as kotlinx.serialization.json.JsonObject

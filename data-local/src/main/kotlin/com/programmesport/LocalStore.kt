@@ -910,6 +910,23 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** A dated learning report links facts without rewriting provider measures or creating a duplicate activity. */
+    suspend fun saveAquaticLesson(lesson: AquaticLesson, expectedRevision: String?) = mutex.withLock {
+        db.withTransaction {
+            require(AquaticLearning.valid(lesson)) { "Vérifiez l’objectif et la provenance de l’observation." }
+            val old = dao.head("aquatic_lesson:${lesson.id}")
+            require(old?.id == expectedRevision && old?.deleted != true) { "Ce bilan a changé. Rouvrez-le avant de corriger." }
+            lesson.activityId?.let { id ->
+                val activity = dao.head("activity:$id")?.takeUnless { it.deleted }
+                    ?.let { Codec.json.decodeFromString<Activity>(it.payload) }
+                require(activity != null && activity.sport == "swim" && ActivityFacts.isObserved(activity)) {
+                    "Choisissez une séance de natation réellement enregistrée dans le journal."
+                }
+            }
+            append("aquatic_lesson", lesson.id, Codec.json.encodeToString(lesson), lesson.preparedAt)
+        }
+    }
+
     suspend fun saveActivity(activity: Activity) = mutex.withLock {
         db.withTransaction {
             val current=dao.head("activity:${activity.id}")
@@ -1082,7 +1099,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         source: String = "manual",
         sourceId: String? = null,
     ) = mutex.withLock {
-        require(kind !in setOf("sport_engagement", "assessment_battery", "battery_result_link")) { "Utilisez les opérations Sport transactionnelles." }
+        require(kind !in setOf("sport_engagement", "assessment_battery", "battery_result_link", "aquatic_lesson")) { "Utilisez les opérations Sport transactionnelles." }
         db.withTransaction {
             if (
                 kind in setOf("activity", "test") && dao.head("benchmark:$entity")?.deleted == false

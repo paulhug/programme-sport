@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OpenDataReplayTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-20T18:40:08.276Z" hostname="cursor" time="0.179">
+  <properties/>
+  <testcase name="terrariumFallbackAtCourmayeurIsNotLabeledCopernicus" classname="com.programmesport.OpenDataReplayTest" time="0.034"/>
+  <testcase name="providerSwitchLeavesTheNamedForeignPointsOutsideFrance" classname="com.programmesport.OpenDataReplayTest" time="0.0"/>
+  <testcase name="abroadOnFootUsesOneHikingProbeAndFranceKeepsTheIgnUrl" classname="com.programmesport.OpenDataReplayTest" time="0.001"/>
+  <testcase name="holesAndOutOfRangeValuesStayEmpty" classname="com.programmesport.OpenDataReplayTest" time="0.001"/>
+  <testcase name="scenarioAKeepsIgnOnTheFrenchCellAndCopernicusAbroad" classname="com.programmesport.OpenDataReplayTest" time="0.024"/>
+  <testcase name="scenarioCAndGReplayAorakiInTheSouthernHemisphere" classname="com.programmesport.OpenDataReplayTest" time="0.022"/>
+  <testcase name="aSeventhDegreeTileIsLeftAsAHole" classname="com.programmesport.OpenDataReplayTest" time="0.001"/>
+  <testcase name="hikingBetaReplaysTheShortLegsAndRejectsTheDisconnectedAorakiEnd" classname="com.programmesport.OpenDataReplayTest" time="0.006"/>
+  <testcase name="placesReplayCourmayeurAndTorlaAndKeepTheAorakiFailure" classname="com.programmesport.OpenDataReplayTest" time="0.002"/>
+  <testcase name="aSmallAbroadBoxIsQueryableAndTheAntimeridianIsRefused" classname="com.programmesport.OpenDataReplayTest" time="0.001"/>
+  <testcase name="scenarioAReplaysCourmayeurAndZermattWithoutCallingIgn" classname="com.programmesport.OpenDataReplayTest" time="0.022"/>
+  <testcase name="scenarioBReplaysTorlaAndAndorra" classname="com.programmesport.OpenDataReplayTest" time="0.065"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

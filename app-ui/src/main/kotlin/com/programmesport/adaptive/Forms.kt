@@ -201,9 +201,10 @@ fun ActivityForm(
     openTrace: ((String) -> Unit)? = null,
     traceAvailable: Boolean? = null,
     remove: (() -> Unit)? = null,
+    initialSport: String = "strength",
     save: (Activity) -> Unit,
 ) {
-    var sport by rememberSaveable { mutableStateOf(old?.sport ?: "strength") }
+    var sport by rememberSaveable { mutableStateOf(old?.sport ?: initialSport) }
     var at by rememberSaveable { mutableStateOf(inputDate(old?.at ?: System.currentTimeMillis())) }
     var minutes by rememberSaveable {
         mutableStateOf(old?.duration?.let { number(it / 60.0) } ?: "")

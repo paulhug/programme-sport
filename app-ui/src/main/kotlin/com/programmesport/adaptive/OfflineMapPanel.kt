@@ -28,7 +28,7 @@ internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/
                     FilterChip(margin==m,{margin=m;controller.clearEstimate()},enabled=!state.busy,label={Text(if(m<1000)"$m m" else "${m/1000} km")})
                 }
             }
-            Text("L’estimation puis le téléchargement envoient uniquement cette zone géographique au service IGN. Aucun téléchargement de tuiles OSM n’est effectué.")
+            Text("L’estimation puis le téléchargement de la carte envoient uniquement cette zone géographique au service IGN. Aucun téléchargement de tuiles OSM n’est effectué. La grille d'altitude préparée avec le parcours envoie les emplacements du corridor à l'IGN en France, et à Copernicus sur AWS ou aux tuiles terrain AWS hors de France ou en repli d'un trou. Aucune trace enregistrée n'est envoyée.")
             OutlinedButton({controller.estimate(margin)},enabled=!state.busy,modifier=Modifier.testTag("offline-estimate")) { Text("Estimer la zone à télécharger") }
         }
         state.estimate?.let { e->
@@ -68,7 +68,7 @@ internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/
             }
             state.viewport?.message?.let { Text(it) }
             Text("Carte : routes, chemins, bâtiments, eau et végétation disponibles selon les objets de la source. Bordure sur la carte = couverture téléchargée.")
-            Text("Courbes de niveau : ${m.layerCounts[OfflineMapLayer.CONTOURS] ?: 0} objets fournis. Relief ombré et grille d’altitude : non inclus.")
+            Text("Courbes de niveau : ${m.layerCounts[OfflineMapLayer.CONTOURS] ?: 0} objets fournis. Relief ombré : non inclus. ${state.reliefNote ?: "Grille d'altitude du corridor : non préparée avec ce paquet."}")
             val poi=m.layerCounts.filterKeys { it in offlinePoiLayers }.values.sum()
             Text("Lieux : $poi objets fournis (des zones peuvent se recouper) (eau, refuges, sites, sommets, cols, transport et lieux). Une couche vide signifie qu’aucun objet n’a été fourni dans la zone, pas que le lieu n’existe pas.")
             Text("Tracé du parcours prévu : inclus, avec ses coupures. Ce n’est pas la trace d’une sortie enregistrée. Altitudes : profil conservé et courbes de niveau. Calculer ou recalculer un parcours demande une connexion ; consulter la carte conservée n’en demande pas.")

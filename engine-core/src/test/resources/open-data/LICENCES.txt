@@ -1,0 +1,25 @@
+Réponses publiques figées le 2026-10-20. Aucune coordonnée privée, aucune note, aucune photo, aucune trace enregistrée.
+
+Copernicus WorldDEM-30, tuiles COG du jeu AWS copernicus-dem-30m (eu-central-1), sans compte :
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+DOI https://doi.org/10.5270/ESA-c5d3d65
+Jeu ouvert : https://registry.opendata.aws/copernicus-dem/
+Licence du produit : https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf
+Fichiers : courmayeur, zermatt, torla, andorra, aoraki, fuji, canyon, taveuni, seam-east (.json, .hdr, .tile).
+Complément du 2026-10-20, vers 19:00 UTC : Fuji 35,3606 / 138,7274 ; Grand Canyon 36,062 / -112,108 ; Taveuni -16,852361 / 179,999028 (tuile E179) et -16,850 / -179,950 (tuile W180). Un pixel de la tuile E179 vaut 0,0 m dans le fichier, sans balise nodata : ce n'est pas un trou.
+
+AWS Terrain Tiles, encodage Terrarium, ce n'est pas Copernicus :
+https://registry.opendata.aws/terrain-tiles/
+Attribution des rasters : https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Fichiers : terrarium-courmayeur, terrarium-aoraki (.json, .png).
+
+Lieux OpenStreetMap via l'instance publique overpass-api.de :
+© contributeurs OpenStreetMap, ODbL.
+Politique : https://dev.overpass-api.de/overpass-doc/en/preface/commons.html
+Fichiers : overpass2-courmayeur.json, overpass2-torla.json (corps JSON), overpass2-aoraki.json (échec HTTP 502, aucun lieu inventé).
+Complément, requêtes espacées d'au moins 20 s, un seul essai puis un seul nouvel essai Zermatt après plusieurs minutes : overpass-andorra.json, overpass-fuji.json, overpass-canyon.json, overpass-aoraki-ok.json (HTTP 200). overpass-zermatt.json reste un HTTP 502. overpass-zermatt-retry.json est un délai dépassé, sans lieu.
+
+Itinéraires à pied hors France, instance publique brouter.de, profil hiking-beta, données OSM :
+BRouter, © contributeurs OpenStreetMap (ODbL).
+L'altitude présente dans le GeoJSON n'est pas une source de relief.
+Fichiers : brouter-hiking-courmayeur.json, brouter-hiking-torla.json, brouter-hiking-aoraki-short.json, brouter-hiking-aoraki.json.

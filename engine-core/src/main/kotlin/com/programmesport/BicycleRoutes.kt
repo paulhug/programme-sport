@@ -9,6 +9,25 @@ import kotlinx.serialization.json.*
 object BicycleRoutes {
     fun profile(mode: RunMode) = if (mode == RunMode.ROAD) "fastbike-verylowtraffic" else "trekking"
 
+    /**
+     * Marche hors de France. Le profil public nommé hiking a répondu HTTP 500 vide le 2026-10-20.
+     * hiking-beta est le profil qui a répondu, et le nom de la réponse doit le confirmer.
+     * L'altitude du profil n'est pas recopiée : ce n'est pas le relief du corridor.
+     */
+    const val HIKING_PROFILE = "hiking-beta"
+
+    fun hikingUrl(points: List<GeoPoint>): String =
+        "https://brouter.de/brouter?" +
+            RouteMath.query(
+                linkedMapOf(
+                    "lonlats" to points.joinToString("|") { "${it.lon},${it.lat}" },
+                    "profile" to HIKING_PROFILE,
+                    "alternativeidx" to "0",
+                    "format" to "geojson",
+                    "profile:allow_ferries" to "0",
+                )
+            )
+
     fun url(points: List<GeoPoint>, mode: RunMode): String =
         "https://brouter.de/brouter?" +
             RouteMath.query(
@@ -165,5 +184,94 @@ object BicycleRoutes {
                     },
             )
             .also { require(RouteMath.valid(it)) }
+    }
+
+    fun parseHiking(text: String, request: RouteRequest, at: Long): RunningRoute {
+        InputLimits.json(text)
+        require(request.travel != TravelMode.BIKE)
+        fun JsonObject.str(k: String) = this[k]?.jsonPrimitive?.contentOrNull
+        val root = Codec.json.parseToJsonElement(text).jsonObject
+        require(root.str("type") == "FeatureCollection") { "Le service de marche n'a pas renvoyé un tracé exploitable" }
+        val features = root["features"]!!.jsonArray
+        require(features.size == 1)
+        val feature = features.single().jsonObject
+        val props = feature["properties"]!!.jsonObject
+        require(props.str("creator")?.startsWith("BRouter-") == true && props.str("name")?.startsWith("brouter_${HIKING_PROFILE}_") == true) {
+            "Le service n'a pas confirmé le profil de marche demandé"
+        }
+        val geom = feature["geometry"]!!.jsonObject
+        require(geom.str("type") == "LineString")
+        val coords = geom["coordinates"]!!.jsonArray
+        require(coords.size in 2..20000)
+        val points = coords.map { item ->
+            val c = item.jsonArray
+            require(c.size in 2..3)
+            GeoPoint(c[1].jsonPrimitive.double, c[0].jsonPrimitive.double).also { require(it.valid()) }
+        }
+        require(points.zipWithNext().all { RouteMath.distance(it.first, it.second) <= 1500 }) { "Tracé de marche discontinu" }
+        val measured = points.zipWithNext().sumOf { RouteMath.distance(it.first, it.second) }
+        val metres = props.str("track-length")?.toDoubleOrNull() ?: error("Distance de marche absente")
+        require(metres.isFinite() && metres in 100.0..RouteMath.maxCalculatedDistanceM(request.travel) && abs(measured - metres) / metres <= .15) {
+            "Distance de marche incohérente avec le tracé"
+        }
+        RouteItinerary.validateGeometry(points, request)
+        val quality = RouteQuality.inspect(points, request)
+        val messages = props["messages"]?.jsonArray ?: error("Informations de réseau de marche absentes")
+        require(messages.size in 2..20001)
+        val headings = messages.first().jsonArray.map { it.jsonPrimitive.content }
+        val tagsIndex = headings.indexOf("WayTags")
+        val distanceIndex = headings.indexOf("Distance")
+        val nodeIndex = headings.indexOf("NodeTags")
+        require(tagsIndex >= 0 && nodeIndex >= 0)
+        val terrain = mutableListOf<RouteTerrain>()
+        messages.drop(1).forEach { row ->
+            val cells = row.jsonArray
+            fun bag(index: Int) = cells.getOrNull(index)?.jsonPrimitive?.content.orEmpty().split(' ').mapNotNull {
+                val pair = it.split('=', limit = 2)
+                if (pair.size == 2) pair[0] to pair[1] else null
+            }.toMap()
+            val tags = bag(tagsIndex)
+            val nodes = bag(nodeIndex)
+            val foot = tags["foot"] ?: nodes["foot"]
+            val access = tags["access"] ?: nodes["access"]
+            val allowed = foot in setOf("yes", "designated", "official", "permissive")
+            require(foot !in setOf("no", "private") && tags["highway"] !in setOf("motorway", "motorway_link") && tags["route"] != "ferry" && (allowed || access !in setOf("no", "private"))) {
+                "Un tronçon n'est pas annoncé accessible à pied"
+            }
+            val length = cells.getOrNull(distanceIndex)?.jsonPrimitive?.content?.toDoubleOrNull()
+            if (length != null && length.isFinite() && length in 0.0..metres) {
+                terrain += RouteTerrain(tags["highway"]?.take(160) ?: "Nature non renseignée", length, foot?.take(120), tags["surface"]?.take(120))
+            }
+        }
+        val terrainComplete = terrain.isNotEmpty() && kotlin.math.abs(terrain.sumOf { it.distanceM } - metres) <= maxOf(30.0, metres * .03)
+        return RunningRoute(
+            id = UUID.randomUUID().toString(),
+            name = RouteItinerary.label(request),
+            origin = request.origin,
+            points = points,
+            distanceM = metres,
+            requestedDistanceM = RouteItinerary.target(request),
+            durationEstimateSeconds = RouteMath.pace(request)?.let { (metres / 1000 * it).roundToInt() },
+            ascentM = null,
+            mode = request.mode,
+            travel = request.travel,
+            closed = RouteMath.distance(points.first(), points.last()) <= 30,
+            outAndBack = request.shape == RouteShape.OUT_AND_BACK,
+            shape = request.shape,
+            waypoints = request.waypoints,
+            repeatedDistanceM = quality.repeatedM,
+            terrain = if (terrainComplete) terrain else emptyList(),
+            computedAt = at,
+            source = "BRouter · © contributeurs OpenStreetMap (ODbL)",
+            sourceVersion = props.str("creator"),
+            elevationProfile = emptyList(),
+            notes = buildList {
+                addAll(quality.notes)
+                addAll(RouteItinerary.endpointNotes(points, request))
+                add("Itinéraire BRouter profil $HIKING_PROFILE, OSM. Altitude du profil non reprise dans le relief.")
+                if (!terrainComplete) add("Répartition des voies non publiée : distances des attributs absentes ou incohérentes avec le tracé.")
+                add("Le profil public nommé hiking a répondu vide le 2026-10-20. Ce tracé est celui de hiking-beta, confirmé par le nom de la réponse.")
+            },
+        ).also { require(RouteMath.valid(it)) }
     }
 }

@@ -41,6 +41,10 @@ class OfflineCoveragePresentationTest {
             compose.runOnIdle { state = state.copy(integrityFailure=true) }
             compose.onNodeWithTag("offline-ready").assertDoesNotExist()
             compose.onNodeWithTag("offline-unverified").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Relief ombré : non inclus.", substring = true).assertExists()
+            compose.onNodeWithText("Grille d'altitude du corridor : non préparée", substring = true).assertExists()
+            compose.runOnIdle { state = state.copy(reliefNote = "4 altitudes IGN reçues, 1 manquantes laissées vides.") }
+            compose.onNodeWithText("4 altitudes IGN reçues", substring = true).assertExists()
         } finally { scope.cancel(); dir.deleteRecursively() }
     }
 }

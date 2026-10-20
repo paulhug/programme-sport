@@ -529,6 +529,8 @@ fun ProfileScreen(
 fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Unit = {},
     planning: (() -> Unit)? = null, preview: (Plan) -> Unit) {
     if (!state.loaded) return
+    var aquaticOpen by rememberSaveable { mutableStateOf(false) }
+    if (aquaticOpen) AquaticLearningScreen(vm, state) { aquaticOpen = false }
     val initial = remember { state.values<WorkoutDraft>(WorkoutStudio.DRAFT).firstOrNull() ?: WorkoutDraft() }
     val busy by vm.busy.collectAsState()
     var templateId by rememberSaveable { mutableStateOf(initial.templateId) }
@@ -646,8 +648,9 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             else
                 "Séance habituelle : les références, restrictions et conditions de reprise seront contrôlées au démarrage."
         )
+        Secondary("Mon parcours aquatique · préparer et faire le bilan") { aquaticOpen = true }
         WorkoutStudioGuided(draft, busy, ::load)
-        Secondary("Préparer des rounds de boxe sans contact") {
+        if (searchText(search).contains("boxe")) Secondary("Gestes déjà appris : préparer des rounds sans contact") {
             selected = CombatTraining.EXERCISE; search = "boxe"; sets = "3"; reps = ""; seconds = "60"
             rest = "60"; tempo = ""; rir = ""; loadId = "body"; kg = ""; block = Block.MAIN.name
         }
@@ -847,7 +850,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             Text("${progress.sessions} séance(s) pédagogique(s) réellement notée(s), dont ${progress.confirmed} avec tous les passages déclarés techniquement corrects. Ce bilan déclaratif ne certifie aucun niveau.")
             progress.lastFocus?.let { Text("Dernier travail : ${SwimSchool.focuses[it] ?: it}. Consolidez un point à la fois avant d’en choisir un autre.") }
             val suggestion = SwimSchool.suggestedFocus(state.activities)
-            Text("Étape proposée : ${SwimSchool.focuses.getValue(suggestion)}. Après trois séances déclarées maîtrisées sur un point, l’école propose le suivant sans augmenter les durées. Ce repère logiciel ne remplace pas l’avis d’un enseignant.")
+            Text("Étape proposée : ${SwimSchool.focuses.getValue(suggestion)}. Après trois séances où les passages sont déclarés corrects, l’école propose un autre point de travail sans augmenter les durées. Ce repère logiciel ne remplace pas l’avis d’un enseignant.")
             Secondary("Préparer l’étape pédagogique proposée") {
                 val first = guided.first { it.sport == WorkoutGuidedSport.SWIM && it.swimFocus != "ENDURANCE" }
                 load(draft.copy(guided = guided.map { if (it.stepId == first.stepId) it.copy(swimFocus = suggestion) else it },

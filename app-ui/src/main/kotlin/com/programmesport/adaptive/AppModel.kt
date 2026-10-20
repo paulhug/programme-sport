@@ -32,6 +32,16 @@ open class SportApplication : Application() {
         roadbooks=OutdoorRoadbookStore(EncryptedOutingPersistence(java.io.File(noBackupFilesDir,"outdoor-roadbooks"))))
     val outdoorGuidance by lazy { createOutdoorGuidanceRuntime().also { it.purgeExpired(); it.output=AndroidGuidanceOutput(this) } }
     val outdoorRecording by lazy { createOutdoorRecordingRuntime().also { it.guidance=outdoorGuidance } }
+    /** Expéditions, relief et carnet. Même clé de journal Outdoor, dossier distinct des traces GPS. */
+    val outdoorUniverse by lazy {
+        com.programmesport.experience.outdoor.OutdoorUniverseStore(
+            EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "outdoor-universe")))
+    }
+    /** Grille d'altitude du corridor. Même clé, dossier distinct du paquet de carte et du carnet. */
+    val offlineAltitude by lazy {
+        com.programmesport.experience.outdoor.OfflineAltitudeStore(
+            EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "offline-altitude")))
+    }
     val sessionPack by lazy { ContentPack.load() }
     private val healthGate = kotlinx.coroutines.sync.Mutex()
 
@@ -286,7 +296,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val sessionOwner = activeSession.runtime.attach()
     internal val offlineMaps by lazy {
         val http=MapHttp(java.io.File(app.cacheDir,"map-responses"),minimumIntervalMillis=200)
-        OfflineRouteController(viewModelScope,OfflineMapFiles.open(app),OfflineMapService(get={ http.text(it,ttlSeconds=0,cacheResponse=false) })) { route->
+        val altitude=RouteService { url -> http.text(url, ttlSeconds=86400, cacheResponse=true) }
+        val relief=WorldRelief(altitude::sourcedElevations) { url, range ->
+            http.binary(url, MapChannel.RELIEF, range, if (range == null) "image/png" else "image/tiff", 3_000_000)
+        }
+        val grids=(app as SportApplication).offlineAltitude
+        OfflineRouteController(viewModelScope,OfflineMapFiles.open(app),OfflineMapService(get={ http.text(it,ttlSeconds=0,cacheResponse=false) }),
+            prepareAltitude={ route ->
+                val fetchedOn = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()
+                com.programmesport.experience.outdoor.AltitudeCorridor2027.prepareWorld(route, { points -> relief.cells(points, fetchedOn) }, grids, System.currentTimeMillis())
+            }) { route->
             repo.put("route",route.id,Codec.json.encodeToString(route),route.computedAt)
         }
     }

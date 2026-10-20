@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-10-20T16:51:40.858Z" hostname="cursor" time="1.547">
+  <properties/>
+  <testcase name="aRecordedOutingMovesTheDayWithoutCreatingAnActivityOrRevivingASkip" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.005"/>
+  <testcase name="theUniverseSurvivesReopenUndoAndRefusesASilentOverwrite" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.716"/>
+  <testcase name="aProfileHoleIsNotASurfaceAndNoAltitudeIsInvented" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.003"/>
+  <testcase name="theNotebookDoesNotCopyARouteOrDeleteTheOuting" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.007"/>
+  <testcase name="colsAndValleysComeFromReceivedReliefAndALargeRouteStaysBounded" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.065"/>
+  <testcase name="decimateKeepsARealColSample" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.001"/>
+  <testcase name="contoursCanFormASurfaceAndABareLineCannot" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.002"/>
+  <testcase name="aMissingRouteIsNotRebuiltAndDurationKeepsItsProvenance" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.003"/>
+  <testcase name="aCorridorGridKeepsHolesAndDoesNotBridgeAMultipartGap" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.031"/>
+  <testcase name="aPlannedExpeditionIsNotALivedAdventure" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.001"/>
+  <testcase name="aSourcedCorridorMeshesOnceAndAnOldInstallStaysEmpty" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.355"/>
+  <testcase name="anAuthenticIgnCorridorIsReplayedOfflineWithoutInventingAltitude" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.003"/>
+  <testcase name="aSourcedPlaceKeepsItsUncertaintyAndTheDateLineStaysShort" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.003"/>
+  <testcase name="fiveDaysCanBeOrganisedWithoutInventingADayOrAnActivity" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.001"/>
+  <testcase name="aChangedMiddlePointRetiresTheGridAndALongTripStaysOrganisable" classname="com.programmesport.experience.outdoor.OutdoorUniverse2027Test" time="0.35"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

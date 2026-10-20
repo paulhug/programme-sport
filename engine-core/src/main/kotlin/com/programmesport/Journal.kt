@@ -6,6 +6,7 @@ import kotlinx.serialization.decodeFromString
 object Journal {
     val kinds =
         setOf(
+            "aquatic_lesson",
             "workout_template",
             "workout_draft",
             "running_opponent",
@@ -78,6 +79,10 @@ object Journal {
                 if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
                 if (!e.deleted)
                     when (e.kind) {
+                        "aquatic_lesson" -> {
+                            val value = Codec.json.decodeFromString<AquaticLesson>(e.payload)
+                            require(value.id == e.entity && AquaticLearning.valid(value))
+                        }
                         "running_opponent" -> {
                             val value = Codec.json.decodeFromString<RunningOpponent>(e.payload)
                             require(value.recordingId == e.entity && RunningOpponentEngine.valid(value))

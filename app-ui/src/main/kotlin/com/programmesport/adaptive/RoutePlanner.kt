@@ -167,6 +167,7 @@ internal fun RoutePlannerScreen(
         else {plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++}
     }
     var savedOffset by rememberSaveable {mutableIntStateOf(0)}
+    var universeOpen by rememberSaveable { mutableStateOf(false) }
     val savedRoutes by remember(vm.repo,savedOffset) {vm.repo.routeSummaries(savedOffset)}.collectAsStateWithLifecycle(initialValue=emptyList())
     var inspectedRoutePoint by remember { mutableStateOf<GeoPoint?>(null) }
     LaunchedEffect(state.selected?.id) { inspectedRoutePoint=null }
@@ -520,6 +521,7 @@ internal fun RoutePlannerScreen(
         @Composable fun PlannerBody() {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
                 recordingOpenError?.let { Text(it, Modifier.testTag("recording-open-error"), color = MaterialTheme.colorScheme.error) }
+                OutlinedButton({ universeOpen = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("outdoor-universe-open")) { Text("Expéditions et carnet") }
                 OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
                     onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity=onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
@@ -800,7 +802,7 @@ internal fun RoutePlannerScreen(
                     "Ex. : Lac Sainte-Anne, Ceillac",
                 )
                 Empty(
-                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied, à BRouter à vélo (données OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement n’est envoyée."
+                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si vous la lancez, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée."
                 )
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Suggestions en ligne pendant la saisie",Modifier.weight(1f))
@@ -1212,6 +1214,83 @@ internal fun RoutePlannerScreen(
                 onClose={searchOpen=false},
                 statusFr=if(state.loading) "Recherche…" else state.error,
             )
+            if (universeOpen) {
+                val loadedTraces by androidx.compose.runtime.produceState(emptyList<TraceChoice>(), universeOpen) {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { traceChoices(recordingRuntime.store) }.getOrDefault(emptyList())
+                    }
+                }
+                val outdoorApp = androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication
+                val osmHttp = remember(outdoorApp) {
+                    MapHttp(java.io.File(outdoorApp.cacheDir, "osm-gate"), minimumIntervalMillis = 2000)
+                }
+                OutdoorUniverseHost(
+                    routes = snapshot.routes,
+                    activities = snapshot.activities,
+                    traces = loadedTraces,
+                    offline = { id ->
+                        val summary = offline.summaries.any { it.routeId == id }
+                        val manifest = offline.manifest?.takeIf { it.route.id == id }
+                        when {
+                            manifest != null && offline.coverage2027() == com.programmesport.experience.outdoor.OfflineCoverage.CURRENT -> com.programmesport.experience.outdoor.OfflineHint.CURRENT
+                            manifest != null && offline.coverage2027() == com.programmesport.experience.outdoor.OfflineCoverage.OUTDATED -> com.programmesport.experience.outdoor.OfflineHint.OUTDATED
+                            manifest != null && offline.coverage2027() == com.programmesport.experience.outdoor.OfflineCoverage.FAILED -> com.programmesport.experience.outdoor.OfflineHint.FAILED
+                            summary -> com.programmesport.experience.outdoor.OfflineHint.PRESENT
+                            else -> com.programmesport.experience.outdoor.OfflineHint.ABSENT
+                        }
+                    },
+                    contours = contoursFrom(offline.viewport?.features.orEmpty()),
+                    store = outdoorApp.outdoorUniverse,
+                    onClose = { universeOpen = false },
+                    onPrepareOffline = { route ->
+                        universeOpen = false
+                        offlineController.select(route)
+                        plannerOpen = true
+                        outdoorSheet = OutdoorSheet.FULL
+                        uiScope.launch { pageScroll.animateScrollTo(offlineY) }
+                    },
+                    onShowOnMap = { id ->
+                        universeOpen = false
+                        showSavedRoute(id)
+                    },
+                    loadTraceLines = { id -> traceLines(recordingRuntime.store, id) },
+                    coverageAreas = { id ->
+                        offline.manifest?.takeIf { it.route.id == id }?.coverageAreas?.size
+                    },
+                    altitude = { id -> runCatching { outdoorApp.offlineAltitude.read(id) }.getOrNull() },
+                    outingSignal = { id ->
+                        runCatching {
+                            when (recordingRuntime.store.readMarks(id).lastOrNull()?.kind) {
+                                com.programmesport.outing.OutingMarkKind.STOP -> com.programmesport.experience.outdoor.OutingSignal.TERMINAL
+                                com.programmesport.outing.OutingMarkKind.INTERRUPT -> com.programmesport.experience.outdoor.OutingSignal.INTERRUPTED
+                                com.programmesport.outing.OutingMarkKind.PAUSE -> com.programmesport.experience.outdoor.OutingSignal.PAUSED
+                                com.programmesport.outing.OutingMarkKind.START, com.programmesport.outing.OutingMarkKind.RESUME -> com.programmesport.experience.outdoor.OutingSignal.RECORDING
+                                null -> com.programmesport.experience.outdoor.OutingSignal.ABSENT
+                            }
+                        }.getOrDefault(com.programmesport.experience.outdoor.OutingSignal.ABSENT)
+                    },
+                    onBindOffline = { route -> offlineController.select(route) },
+                    places = offline.viewport?.features.orEmpty().filter { it.layer in offlinePoiLayers }.take(24),
+                    onShowTrace = { id ->
+                        universeOpen = false
+                        openMeasured(id)
+                    },
+                    onShowPlace = { lat, lon ->
+                        universeOpen = false
+                        plannerOpen = false
+                        val point = com.programmesport.GeoPoint(lat, lon)
+                        if (point.valid()) inspectedRoutePoint = point
+                    },
+                    onSearchOsm = { box ->
+                        val search = OsmSearch { url ->
+                            osmHttp.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = false, channel = MapChannel.PLACES)
+                        }
+                        withContext(Dispatchers.IO) {
+                            search.lookup(box, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString())
+                        }
+                    },
+                )
+            }
         }
     }
 }
