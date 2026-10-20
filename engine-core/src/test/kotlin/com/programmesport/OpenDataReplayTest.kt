@@ -17,6 +17,8 @@ class OpenDataReplayTest {
         assertTrue(FranceCoverage.contains(45.90, 6.50))
         assertTrue(FranceCoverage.contains(42.80, 0.10))
         assertTrue(FranceCoverage.contains(48.8566, 2.3522))
+        assertTrue(FranceCoverage.contains(44.70008, 6.867623))
+        assertTrue(FranceCoverage.contains(44.66, 6.7827))
         assertFalse(FranceCoverage.contains(45.796, 6.968))
         assertFalse(FranceCoverage.contains(46.204, 6.143))
         assertFalse(FranceCoverage.contains(46.020, 7.749))

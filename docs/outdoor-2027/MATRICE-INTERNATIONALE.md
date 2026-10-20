@@ -30,7 +30,7 @@ Autorisation du 20/10/2026 à 19:21 (Paris) : Copernicus/AWS pour le relief, Ove
 | Overpass API publique | Une recherche explicite, User-Agent `ProgrammeSport/0.5.0`, délai d'au moins 2 s dans l'écran, timeout 25 s, pas de second essai immédiat, cache chiffré lié à l'expédition | https://dev.overpass-api.de/overpass-doc/en/preface/commons.html. © contributeurs OpenStreetMap, ODbL, avec l'horodatage `timestamp_osm_base` quand il est fourni |
 | SRTM comme jeu distinct | Non branché | Le repli réel est la tuile Terrarium, dont le raster d'origine est indiqué dans l'en-tête quand AWS le fournit (EU-DEM à Courmayeur, LINZ à Aoraki). Aucun fichier SRTM n'est téléchargé sous ce nom |
 
-L'anneau `FranceCoverage` n'est pas une frontière juridique. Il garde l'IGN prioritaire en France métropolitaine et en Corse. Courmayeur, Genève, Zermatt, Torla, Andorre et Aoraki tombent dehors dans les tests. Un point limite peut changer de fournisseur. Il ne reçoit pas une altitude pour autant.
+L'anneau `FranceCoverage` n'est pas une frontière juridique. Il garde l'IGN prioritaire en France métropolitaine et en Corse, y compris le Queyras des réponses publiques déjà dans le dépôt (Guillestre, Ceillac, Saint-Véran). Courmayeur, Genève, Zermatt, Torla, Andorre et Aoraki tombent dehors dans les tests. Un point limite peut changer de fournisseur. Il ne reçoit pas une altitude pour autant.
 
 ## Scénarios de réception
 
