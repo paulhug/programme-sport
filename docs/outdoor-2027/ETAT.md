@@ -1,6 +1,6 @@
 # Outdoor 2027 : N5, N6, N9
 
-Branche `grokbot/outdoor-n5-n6-n9-2027`. Code produit qualifié pour le relief mondial et Overpass : `b74a07ed`. Il contient l'intégration `9db65752`, elle-même issue de `7a5daa7c`, qui contient la fusion `1029cdd6` de `3011d900` (documents PHANTOM-02 seulement). Ce document est écrit après la campagne : il n'est pas dans `b74a07ed`. Base Codex relue le 20 octobre 2026 : `3011d900`. PR brouillon #145, base `codex/beta-convergence-20261019`. Pas de fusion. PHANTOM-02 n'est pas clos. La matrice des régions est `docs/outdoor-2027/MATRICE-INTERNATIONALE.md`.
+Branche `grokbot/outdoor-n5-n6-n9-2027`. Kotlin de production du relief et d'Overpass : `b74a07ed`. Il contient l'intégration `9db65752`, elle-même issue de `7a5daa7c`, qui contient la fusion `1029cdd6` de `3011d900` (documents PHANTOM-02 seulement). Fixtures complémentaires et campagne qui les rejoue : `eba2b4a6`. Ce document de chiffres est postérieur à `eba2b4a6`. Base Codex relue le 20 octobre 2026 : `3011d900`. PR brouillon #145, base `codex/beta-convergence-20261019`. Pas de fusion. PHANTOM-02 n'est pas clos. La matrice des régions est `docs/outdoor-2027/MATRICE-INTERNATIONALE.md`.
 
 ## Existant, laissé en place
 
@@ -238,4 +238,14 @@ Mesures publiques du même jour, User-Agent `ProgrammeSport/0.5.0`, zones publiq
 
 La recherche de lieux qui joindrait les deux points de la couture est refusée avant l'envoi. Le seuil de demi-tour de 60 m n'a pas bougé. Pas de cache de tuiles OSM. Pas de GeoNames.
 
-La campagne Gradle unique du commit qui contient ces fixtures est ajoutée ci-dessous après son exécution. Elle n'est pas relancée.
+## Qualification unique de `eba2b4a6`
+
+Une invocation, code de sortie 1, Gradle « BUILD FAILED in 13m 34s », journal de 2026-10-20T19:16:33Z à 2026-10-20T19:30:08Z. Commande : `./gradlew --continue --dependency-verification=strict --no-daemon --console=plain :app-ui:assembleDebug :engine-core:test :connectors:testDebugUnitTest :experience-2027:test :app-ui:testDebugUnitTest`. Journal `/tmp/qual-eba2.log`. Cette suite n'a pas été relancée. Le code produit Kotlin est celui de `b74a07ed`. Ce SHA ajoute les fixtures et le rejeu. Le document de chiffres est postérieur.
+
+- `:app-ui:assembleDebug` a écrit `app-ui/build/outputs/apk/debug/app-ui-debug.apk`, 191 641 816 octets, 2026-10-20 19:18:06 UTC. Même taille que sur `b74a07ed` : aucune source d'application n'a changé. Signature debug de la machine.
+- `:engine-core:test` : 190 fichiers XML, 1 646 tests, 0 échec, 0 erreur, 0 ignoré. `OpenDataReplayTest` : 15 tests, 0 échec, 0,327 s, XML 2026-10-20T19:16:57.767Z. Copie `docs/outdoor-2027/preuves/eba2b4a6-OpenDataReplayTest.xml`.
+- `:connectors:testDebugUnitTest` : 25 fichiers XML, 160 tests, 2 échecs, 0 erreur, 0 ignoré. Ce sont les deux échecs déjà obtenus sur `3011d900`. `OpenDataPolicyTest` n'est pas en cause.
+- `:experience-2027:test` : UP-TO-DATE. Aucune entrée de ce module n'a changé depuis la campagne de `b74a07ed`. Le dernier XML reste celui de 2026-10-20T18:40:32Z : 58 fichiers, 366 tests, 0 échec. Il n'a pas été relancé pour le faire changer de date.
+- `:app-ui:testDebugUnitTest` : 300 fichiers XML, 1 398 tests, 0 échec, 0 erreur, 0 ignoré. `OutdoorUniverseJourneyTest` : 5 tests, 1,455 s, XML 2026-10-20T19:26:51.902Z. `OutdoorTerrainInteractionTest` : 2 tests, 0,835 s. FortyTwoKm SDK 34 en 0,262 s, variante non paramétrée en 0,873 s. Écran des objectifs en 0,489 s. Soulevé de terre 0,260 s, squat arrière 0,094 s, traction 0,127 s. `waitForIdle` 0,039 s. Les deux échecs d'interface de la suite de `b74a07ed` ne se reproduisent pas ici.
+
+La sortie 1 vient seulement des deux tests connectors préexistants. Aucun test n'a été modifié pour l'obtenir.

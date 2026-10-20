@@ -2,7 +2,7 @@
 
 Ce n'est pas un nouveau produit. Décision du propriétaire le 20/10/2026 à 19:21 (Paris) : Copernicus/AWS pour le relief, Overpass pour les lieux utiles. Une recherche qui échoue ne prouve pas qu'un lieu n'existe pas. Une carte française ne couvre pas une portion italienne. Aucune couverture mondiale n'est revendiquée.
 
-Campagne précédente : code `b74a07ed` (intégration `9db65752`, réception `7a5daa7c`), sortie 1, décompte dans `ETAT.md`. Codex relu : `3011d900`. Les fixtures Fuji, Grand Canyon, couture 180 degrés, Andorre, Aoraki et l'échec Zermatt sont dans le commit qui suit `fccaf9ed`. La campagne de ce commit est ajoutée dans `ETAT.md` après son exécution. Aucun second moteur de parcours, de carte ou de GPS.
+Code qualifié par la campagne du 20 octobre 2026 à 19:16 UTC : `eba2b4a6`. Il contient les fixtures complémentaires. Le Kotlin de production est celui de `b74a07ed` (intégration `9db65752`, réception `7a5daa7c`). Codex relu : `3011d900`. Sortie 1, seulement les deux tests connectors déjà en échec sur `3011d900`. Décompte dans `ETAT.md`. Le document de chiffres est postérieur au SHA testé. Aucun second moteur de parcours, de carte ou de GPS.
 
 ## Fournisseurs déjà dans le produit
 

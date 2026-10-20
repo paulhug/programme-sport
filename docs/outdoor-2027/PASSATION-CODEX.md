@@ -1,6 +1,6 @@
 # Passation Codex : N5, N6, N9
 
-Codex reste responsable de l'intégration finale et de PHANTOM-02. Cette branche ne doit pas être fusionnée automatiquement. Base de réception : `codex/beta-convergence-20261019`, HEAD relu `3011d900`, fusionné dans `1029cdd6` (documents seulement). PR brouillon #145. Code produit qualifié pour Copernicus et Overpass : `b74a07ed` (intégration `9db65752`, réception précédente `7a5daa7c`). Ce document est postérieur au SHA testé. PHANTOM-02 n'est pas stabilisé. Matrice : `docs/outdoor-2027/MATRICE-INTERNATIONALE.md`.
+Codex reste responsable de l'intégration finale et de PHANTOM-02. Cette branche ne doit pas être fusionnée automatiquement. Base de réception : `codex/beta-convergence-20261019`, HEAD relu `3011d900`, fusionné dans `1029cdd6` (documents seulement). PR brouillon #145. Kotlin de production : `b74a07ed` (intégration `9db65752`, réception précédente `7a5daa7c`). Campagne des fixtures complémentaires : `eba2b4a6`. Ce document est postérieur à ce SHA. PHANTOM-02 n'est pas stabilisé. Matrice : `docs/outdoor-2027/MATRICE-INTERNATIONALE.md`.
 
 ## Ordre de réception
 
@@ -153,3 +153,15 @@ Les quatre tests ont été rejoués seuls, le 2026-10-20, sur `3011d900` et sur 
 - `waitForIdle` et le `m3d-canvas` du squat arrière passent seuls des deux côtés. L'échec vu dans la suite complète n'est pas reproduit. C'est la famille instable déjà observée sans ces ajouts réseau. Les assertions ne sont pas modifiées.
 
 Mesures ajoutées, toujours sans clé : Fuji, Grand Canyon, Taveuni et le degré `W180`, boîtes Overpass Andorre, Fuji, Grand Canyon, Aoraki (HTTP 200). Zermatt lieux : 502 puis délai, aucun lieu inventé. Le 502 Aoraki du premier appel reste dans les fixtures.
+
+### Qualification de `eba2b4a6`
+
+Une commande, 13 min 34 s, sortie 1, le 20 octobre 2026. Le Kotlin de production n'a pas changé depuis `b74a07ed`.
+
+- `:engine-core:test` : 1 646 tests, 0 échec. `OpenDataReplayTest` : 15 tests.
+- `:connectors:testDebugUnitTest` : 160 tests, les deux mêmes échecs que sur `3011d900`.
+- `:experience-2027:test` : UP-TO-DATE, 366 tests, 0 échec, XML du 2026-10-20T18:40:32Z.
+- `:app-ui:testDebugUnitTest` : 1 398 tests, 0 échec. Le squat arrière et `waitForIdle` sont verts dans cette suite.
+- APK debug : 191 641 816 octets, 2026-10-20 19:18:06 UTC.
+
+La suite n'est pas relancée.
