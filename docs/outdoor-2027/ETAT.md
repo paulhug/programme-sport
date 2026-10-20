@@ -1,6 +1,6 @@
 # Outdoor 2027 : N5, N6, N9
 
-Branche `grokbot/outdoor-n5-n6-n9-2027`. Pointe poussée : `769514eb`. Elle contient la fusion `1029cdd6` de `3011d900` (documents PHANTOM-02 seulement). Base Codex relue le 20 octobre 2026 : `3011d900`. PR brouillon #145, base `codex/beta-convergence-20261019`. Pas de fusion. Le code produit du relief est `f38ee720` ; `769514eb` ne change que le test Robolectric qui rattache le parcours.
+Branche `grokbot/outdoor-n5-n6-n9-2027`. Code de cette réception : `7a5daa7c`. Il contient la fusion `1029cdd6` de `3011d900` (documents PHANTOM-02 seulement). Base Codex relue le 20 octobre 2026 : `3011d900`. PR brouillon #145, base `codex/beta-convergence-20261019`. Pas de fusion. PHANTOM-02 n'est pas clos. La matrice des régions est `docs/outdoor-2027/MATRICE-INTERNATIONALE.md`.
 
 ## Existant, laissé en place
 
@@ -17,17 +17,22 @@ Un univers partagé, dossier `noBackupFilesDir/outdoor-universe`, même alias Ke
 | Fonction | État |
 | --- | --- |
 | N5 créer, renommer le modèle, réordonner, états, parcours, trace, activité, notes, arrêts déclarés, proposition, carnet de route | Fait dans le moteur et l'écran |
+| N5 jusqu'à 84 journées, par semaine | Fait. 21 n'était qu'un plafond de trois semaines. Une journée est un document court. Repos et transport ne reçoivent pas de parcours |
+| N5 équipement | Liste par expédition, ajout libre, suggestions selon le type. Le texte dit qu'elles ne suffisent pas |
+| N5 lieu | Position seulement si les deux coordonnées sont choisies, ou reprises d'un objet du paquet hors ligne déjà ouvert. Le nom ne géocode pas. Eau : potabilité inconnue si rien ne la dit. Un cours d'eau n'est pas une eau potable |
 | N5 survit à la fermeture | Fait : réouverture du dossier chiffré |
 | N5 annulation d'une modification | Fait : un niveau, écran et moteur |
 | N5 sauvegarde portable et restauration additive | Fait. Moteur `EncryptedBackup`, et écran : mot de passe de 12 à 256 caractères, fichier choisi avec `CreateDocument` ou `OpenDocument`. Pas de permission de stockage. L'archive n'embarque pas les traces GPS. Un contenu différent déjà présent n'est pas écrasé. Le mot de passe est effacé, il n'est pas journalisé |
 | N5 activité créée parce qu'une journée est planifiée | Non. Le texte de l'écran et la proposition le disent |
-| N6 tracé en relief si des altitudes sourcées existent | Fait, Canvas Compose, sans dépendance nouvelle |
+| N6 tracé en relief si des altitudes sourcées existent | Fait, Canvas Compose, sans dépendance nouvelle. L'opacité des faces suit les altitudes réelles. Ce n'est pas un relief ombré |
+| N6 empreinte de grille | SHA-256 de tous les tronçons et de tous les points. Un point intermédiaire modifié retire l'ancienne grille |
 | N6 maille de zone | Courbes déjà ouvertes, ou grille de corridor sourcée. Un profil seul reste un tracé. Les trous restent vides. Plafond 4 000 sommets et 2 000 faces. Projection mémorisée, pas recalculée à chaque frame |
 | N6 zone sans altitude | 2D conservée, bouton 3D fermé, explication affichée |
 | N6 mêmes parcours et même repère entre 2D et 3D | Fait |
 | N9 chronologie vécue et expédition seulement planifiée | Fait, projection du journal |
 | N9 note, correction du modèle, suppression | Fait. La suppression n'efface ni la trace ni l'activité |
-| N9 photo | Sélecteur Android `PickVisualMedia` ImageOnly, copie JPEG privée, côté le plus long 1600 px, source refusée au-delà de 20 Mo, copie refusée au-delà de 1 200 000 octets. Pas de `READ_MEDIA_IMAGES`. Pas de journal de l'URI ni de l'EXIF |
+| N9 photo | Sélecteur Android `PickVisualMedia` ImageOnly, copie JPEG privée, côté le plus long 1600 px, source refusée au-delà de 20 Mo, copie refusée au-delà de 1 200 000 octets. 80 photos au plus par aventure. Bornes lues avant décodage : côté 16 000 px et 48 millions de pixels. Miniature 160, plein écran 800, douze par page. Pas de `READ_MEDIA_IMAGES`. Pas de journal de l'URI ni de l'EXIF. Retirer une photo retire d'abord la référence, puis le fichier. Ni l'activité ni la trace ne sont effacées |
+| N9 trace sur la carte | Le carnet dessine la trace enregistrée. Le bouton ouvre la carte existante via `openMeasured`. Le parcours prévu n'est pas mis à sa place |
 | N9 trace source absente | Géométrie nulle. Le parcours prévu ne la remplace pas |
 
 Entrée utilisateur : bouton « Expéditions et carnet » dans le corps du planificateur. Ouvrir une journée sélectionne son parcours dans `OfflineRouteController`. Le nombre de portions vient de `coverageAreas` du manifeste ouvert pour cet identifiant. « Préparer la carte hors ligne » ferme l'univers, sélectionne le parcours et ouvre la feuille déjà existante. Le téléchargement publié appelle ensuite la grille d'altitude. Un échec d'altitude ne retire pas le paquet de carte. « Voir sur la carte » réutilise `showSavedRoute`.
@@ -113,3 +118,32 @@ Non exécuté : suite Robolectric complète sur cette pointe, test instrumenté,
 `e0702d9d` dit localiser le verrou natif sans modifier le produit. Il ne touche ni `RoutePlanner.kt` ni `AppModel.kt`. PHANTOM-02 n'est pas clos : la recherche et la recréation natives restent ouvertes dans `docs/phantom/PHANTOM-02.md`. La fusion `85f66194` prend ce commit tel quel. Aucun conflit à résoudre.
 
 `3011d900` reçoit 3588 tests hôtes et borne la réserve native. Le diff ne touche ni `RoutePlanner.kt` ni `AppModel.kt`. Fusion `1029cdd6`, sans conflit. PHANTOM-02 n'est toujours pas clos.
+
+## Limites tenues sur `7a5daa7c`
+
+| Limite | Valeur | Pourquoi |
+| --- | --- | --- |
+| Journées | 84 | Douze semaines. 21 n'était qu'un plafond de trois semaines. Test : 28 acceptées, 85 refusées |
+| Arrêts par journée | 80 | Document court. Au-delà, refus |
+| Équipement | 200 objets | Liste, pas un inventaire infini |
+| Photos par aventure | 80 | Le vrai verrou est la copie de 50 Mio |
+| Photo stockée | 1 200 000 octets, source 20 Mo, côté 1 600 px | Déjà en place |
+| Image avant décodage | côté 16 000 px, 48 millions de pixels | Une image déclarée énorme n'est pas ouverte |
+| Copie chiffrée | 50 Mio de clair | Refus avant chiffrement. Le test pose un document au-delà et vérifie « Rien n'a été écrit ». Durée du test qui inclut ce refus : 0,35 s |
+| Paquets de carte | 20 dossiers, 64 Mio par paquet, 256 Mio au total | Inchangé. C'est le budget de stockage, pas un plafond de parcours |
+| Grille | 720 sondes, 4 000 sommets, 2 000 faces | Inchangé. Maillage sourcé : 0,355 s dans le test JVM |
+| Notes | 4 000 caractères | Inchangé |
+
+Écriture : le document visible n'est retiré qu'après un secours `xu-s-`. Le test retire l'identifiant, laisse le secours, et la réouverture republie le nom et la position. Une restauration différente n'écrase pas l'existant.
+
+## Qualification unique de `7a5daa7c`
+
+Une invocation, code de sortie 1, 12 min 14 s, le 20 octobre 2026. Commande : `./gradlew --dependency-verification=strict --no-daemon --console=plain :app-ui:assembleDebug :experience-2027:test :app-ui:testDebugUnitTest`. JDK 17 pour Gradle, `SPORT_TEST_JAVA_HOME` JDK 21. Journal `/tmp/outdoor-final-qual.log`. Cette suite n'a pas été relancée.
+
+- `:app-ui:packageDebug` a écrit `app-ui/build/outputs/apk/debug/app-ui-debug.apk`, 191 605 604 octets, 2026-10-20 16:51:44 UTC. Signature debug de la machine. Pas une signature Preview ni Release, pas un APK utilisateur.
+- `:experience-2027:test` : 57 classes, 364 tests, 0 échec, 0 erreur, 0 ignoré. `OutdoorUniverse2027Test` : 15 tests, 0 échec, 1,547 s, XML 2026-10-20T16:51:40.858Z. Copie `docs/outdoor-2027/preuves/7a5daa7c-OutdoorUniverse2027Test.xml`.
+- `:app-ui:testDebugUnitTest` : 300 fichiers XML, 1 396 tests, 1 échec, 0 erreur, 0 ignoré. Échec unique : `ExerciseIllustration2027JourneyTest.newlyAdmittedPullupGuideIsAccessible`, 0,123 s. Même assertion que le soulevé de terre déjà observé sans Outdoor : un nœud `m3d-canvas` était présent alors que le test n'en attendait aucun. Appel `admittedGuideIsAccessible` ligne 210, depuis la ligne 215. Le test n'est pas modifié. XML `docs/outdoor-2027/preuves/7a5daa7c-ExerciseIllustration2027JourneyTest.xml`.
+- Dans cette même suite, sans échec : FortyTwoKm SDK 34 en 0,283 s, variante non paramétrée en 0,817 s ; `EntityLifecycleJourneyTest` « the running goals screen offers the same lifecycle actions » en 0,547 s ; soulevé de terre en 0,175 s.
+- Outdoor dans cette suite : `OutdoorTerrainInteractionTest` 2 tests, 0 échec, 0,854 s, XML 2026-10-20T17:00:03.957Z. `OutdoorUniverseJourneyTest` 3 tests, 0 échec, 1,023 s, XML 2026-10-20T17:00:12.474Z.
+
+Non exécuté : test instrumenté, GPS réel, GPU, Galaxy, second appel réseau, sélecteur de photos ouvert, sélecteur de document ouvert. Robolectric ne les remplace pas. La suite n'est pas relancée pour faire disparaître l'échec unique.

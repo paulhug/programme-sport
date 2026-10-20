@@ -1,6 +1,6 @@
 # Passation Codex : N5, N6, N9
 
-Codex reste responsable de l'intégration finale et de PHANTOM-02. Cette branche ne doit pas être fusionnée automatiquement. Base de réception : `codex/beta-convergence-20261019`, HEAD relu `3011d900`, fusionné dans `1029cdd6` (documents seulement). PR brouillon #145. Pointe Outdoor `769514eb`. PHANTOM-02 n'est pas stabilisé.
+Codex reste responsable de l'intégration finale et de PHANTOM-02. Cette branche ne doit pas être fusionnée automatiquement. Base de réception : `codex/beta-convergence-20261019`, HEAD relu `3011d900`, fusionné dans `1029cdd6` (documents seulement). PR brouillon #145. Code Outdoor de cette réception : `7a5daa7c`. PHANTOM-02 n'est pas stabilisé. Matrice : `docs/outdoor-2027/MATRICE-INTERNATIONALE.md`.
 
 ## Ordre de réception
 
@@ -25,7 +25,11 @@ Codex reste responsable de l'intégration finale et de PHANTOM-02. Cette branche
 - `app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineRouteController.kt` (`prepareAltitude` optionnel avant `saveRoute`, pour que les lambdas finales restent l'enregistrement du parcours)
 - `app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineMapPanel.kt` (relief ombré toujours absent ; note de grille séparée)
 - `app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt` (deux `lazy`, et le branchement d'altitude dans `offlineMaps`)
-- `app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt` (bouton `outdoor-universe-open`, overlay `if (universeOpen)`, lecture de grille et de marques)
+- `app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt` (bouton `outdoor-universe-open`, overlay `if (universeOpen)`, lecture de grille et de marques, `onShowTrace` vers `openMeasured`, `onShowPlace` vers le point inspecté, lieux du viewport déjà ouvert)
+- `experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/AtomicOutdoorDocuments.kt` (secours `xu-s-` puis publication)
+- `experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/ImageBounds2027.kt`
+- `experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/UsefulPlace2027.kt`
+- `experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/GeoSpan2027.kt`
 - `app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUniverseJourneyTest.kt`
 
 Aucune dépendance Gradle. Métadonnées de vérification inchangées. Aucun manifeste de permission.
@@ -40,7 +44,7 @@ Aucune dépendance Gradle. Métadonnées de vérification inchangées. Aucun man
 - Courbes : `contoursFrom` ne garde que `OfflineMapLayer.CONTOURS` avec `altitudeM` et un chemin d'au moins deux points, dans le viewport déjà ouvert.
 - Durée : la provenance reste la note du parcours (`Durée indicative`, repère d'allure ou de vitesse) plus `durationEstimateSeconds`. Rien n'est inventé pour une journée.
 - Sauvegarde d'une trace GPS : rester sur `OutdoorTraceBackup`. L'archive d'univers (`programme-sport/outdoor-universe`, version 1) n'embarque pas ces traces.
-- N2, plus tard : un adversaire fantôme peut prendre les mêmes `routeId`. Il ne doit pas lire les notes d'expédition comme une géométrie.
+- N2, plus tard : un adversaire fantôme peut prendre les mêmes `routeId`. Il ne doit pas lire les notes d'expédition, les photos ni la liste d'équipement. L'archive d'univers ne copie pas ces notes sur le parcours. Le parcours reste référencé par son identifiant canonique.
 - N5 lit le journal, il n'écrit pas une séance. N9 retrouve l'activité par son identifiant canonique.
 
 ## Conflit PHANTOM-02
@@ -105,3 +109,22 @@ Trois invocations complètes de `:app-ui:testDebugUnitTest`, trois échecs uniqu
 - La cause dans `TodayEditorial`, dans Robolectric, ou dans l'ordre des classes. L'hypothèse du commit éditorial entre `current()` et `startBenchmark` reste une lecture du code, pas une capture de cette course.
 
 La suite complète n'a pas été relancée sur `769514eb`.
+
+### 4. Pointe Outdoor `7a5daa7c`
+
+- Même commande groupée. Durée 12 min 14 s. Code de sortie 1.
+- Volume Robolectric : 1 396 tests, 1 échec, 0 erreur, 0 ignoré.
+- Échec : `ExerciseIllustration2027JourneyTest.newlyAdmittedPullupGuideIsAccessible`, 0,123 s. Même assertion que le cas du soulevé de terre sur `d02e6d0b` : un nœud `m3d-canvas` présent. Le soulevé de terre, FortyTwoKm et l'écran des objectifs sont verts dans cette suite. Détail et copies XML dans `ETAT.md`.
+- Le test n'est pas modifié. La suite n'est pas relancée.
+
+La qualification de `7a5daa7c` est dans `ETAT.md`.
+
+## Depuis `7a5daa7c`
+
+- Empreinte de grille : `AltitudeCorridor2027.stamp` hache tous les tronçons puis tous les points (`v2`). Une grille d'un autre tracé n'est pas affichée. Les grilles déjà stockées avec l'ancienne empreinte deviennent périmées. C'est voulu.
+- Publication : `AtomicOutdoorDocuments.publish` écrit d'abord `xu-s-...`, puis retire l'identifiant visible, puis pose le nouveau. `recover` republie le secours si le visible a disparu, et retire le secours si le visible est encore là. L'annulation passe par le même échange, sans garder l'ancienne version comme second undo.
+- Copie chiffrée : si le clair dépasse `InputLimits.BACKUP_BYTES` (50 Mio), `exportEncrypted` échoue avant `EncryptedBackup.encrypt`. Rien n'est écrit. Le message est montré tel quel.
+- Photos : `ImageBounds2027.readable` avant le décodage complet. 80 références au plus. La copie reste bornée à 1 200 000 octets.
+- Journées : `Expedition2027.MAX_DAYS` = 84. `MAX_STOPS` = 80. `MAX_GEAR` = 200. Les 20 dossiers de cartes et les 256 Mio ne bougent pas : c'est le budget de stockage, pas un plafond de parcours.
+- Raccord carte : `onShowTrace` appelle `openMeasured`. `onShowPlace` pose `inspectedRoutePoint` sans créer de parcours. `places` reprend au plus 24 objets du viewport hors ligne déjà chargé. Pas de nouvel hôte.
+- N'activez pas Copernicus, SRTM ni les tuiles terrain AWS sans décision du propriétaire. Ne branchez pas Overpass. Ne copiez pas les notes privées dans le parcours fantôme.
