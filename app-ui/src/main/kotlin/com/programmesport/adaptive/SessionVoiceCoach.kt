@@ -1,14 +1,6 @@
 package com.programmesport.adaptive
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.AudioFocusRequest
-import android.media.AudioManager
-import android.os.Handler
-import android.os.Looper
-import android.os.SystemClock
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import com.programmesport.*
@@ -18,91 +10,32 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Shared local speech output for canonical training sessions. No microphone, download or network voice. */
 internal class SessionVoiceCoach(context: Context) {
     enum class Voice { OFF, STARTING, READY, UNAVAILABLE }
-    private val app = context.applicationContext
-    private val main = Handler(Looper.getMainLooper())
-    private val audio = app.getSystemService(AudioManager::class.java)
+    private val output = LocalSpeechOutput.get(context)
+    private val owner = "training-${java.util.UUID.randomUUID()}"
     private val state = MutableStateFlow(Voice.OFF)
     val voice = state.asStateFlow()
-    private var engine: TextToSpeech? = null
     private var sessionId: String? = null
-    private var generation = 0L
-    private var utterance = 0L
-    private var pending: Pair<String, Long>? = null
-    private var focused = false
     private val policy = SessionVoicePolicy()
-    private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-        .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-        .setAcceptsDelayedFocusGain(false)
-        .setOnAudioFocusChangeListener({ if (it != AudioManager.AUDIOFOCUS_GAIN) silence() }, main).build()
 
     fun enabled(id: String) = sessionId == id
-
     fun enable(s: Session, clock: BenchmarkClock, names: (String) -> String) {
         disable()
         sessionId = s.id
-        state.value = Voice.STARTING
-        val token = generation
-        // Always post: some engines call onInit synchronously from their constructor.
-        engine = runCatching { TextToSpeech(app) { status -> main.post {
-            if (generation != token || sessionId == null) return@post
-            val tts = engine ?: return@post
-            val local = if (status == TextToSpeech.SUCCESS) runCatching {
-                tts.voices?.filter { !it.isNetworkConnectionRequired && it.locale.language == "fr" &&
-                    TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }
-                    ?.sortedBy { it.name }?.firstOrNull()
-            }.getOrNull() else null
-            val ready = local != null && runCatching { tts.setVoice(local) == TextToSpeech.SUCCESS }.getOrDefault(false)
-            state.value = if (ready) Voice.READY else Voice.UNAVAILABLE
-            val next = pending
-            pending = null
-            if (ready && next != null && SystemClock.elapsedRealtime() - next.second <= 5000) speak(next.first)
-        } } }.getOrNull()
-        if (engine == null) state.value = Voice.UNAVAILABLE
-        engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) = Unit
-            override fun onDone(id: String?) { main.post { if (id == "$generation:$utterance") releaseFocus() } }
-            @Deprecated("Android compatibility callback")
-            override fun onError(id: String?) { main.post {
-                if (id == "$generation:$utterance") { releaseFocus(); state.value = Voice.UNAVAILABLE }
-            } }
-        })
-        update(s, clock, names, explicit = true)
+        output.connect(owner) { state.value = Voice.valueOf(it.name) }
+        val initial = policy.update(s, clock, names, explicit = true, detailed = false)
+        initial.text?.let { output.speak(owner, it, LocalSpeechArbiter.TRAINING) }
     }
-
     fun update(s: Session, clock: BenchmarkClock, names: (String) -> String, explicit: Boolean = false) {
         if (!enabled(s.id)) return
         val result = policy.update(s, clock, names, explicit)
         if (result.invalidate) silence()
-        result.text?.let { text ->
-            if (state.value == Voice.STARTING) pending = text to SystemClock.elapsedRealtime()
-            else if (state.value == Voice.READY) speak(text)
-        }
+        result.text?.let { output.speak(owner, it, LocalSpeechArbiter.TRAINING) }
         if (s.finished != null) disable()
     }
-
-    private fun speak(text: String) {
-        if (sessionId == null || state.value != Voice.READY) return
-        if (runCatching { audio?.requestAudioFocus(focus) }.getOrNull() != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
-        focused = true
-        val status = runCatching { engine?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "$generation:$utterance") }.getOrNull()
-        if (status != TextToSpeech.SUCCESS) { releaseFocus(); state.value = Voice.UNAVAILABLE }
-    }
-
-    private fun releaseFocus() {
-        if (focused) { focused = false; runCatching { audio?.abandonAudioFocusRequest(focus) } }
-    }
-    fun silence() {
-        utterance++
-        pending = null
-        runCatching { engine?.stop() }
-        releaseFocus()
-    }
+    fun silence() { output.stop(owner) }
     fun disable() {
-        generation++
-        silence()
-        runCatching { engine?.shutdown() }
-        engine = null; sessionId = null; policy.clear(); state.value = Voice.OFF
+        output.disconnect(owner)
+        sessionId = null; policy.clear(); state.value = Voice.OFF
     }
 }
 

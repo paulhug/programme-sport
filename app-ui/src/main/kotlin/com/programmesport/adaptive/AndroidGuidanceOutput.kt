@@ -8,13 +8,12 @@ import android.os.Looper
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.VibratorManager
-import android.speech.tts.TextToSpeech
 import android.view.Display
 import android.view.HapticFeedbackConstants
 import android.view.View
 import com.programmesport.nav.CourseCues
+import com.programmesport.LocalSpeechArbiter
 import java.lang.ref.WeakReference
-import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,9 +37,9 @@ class AndroidGuidanceOutput(context: Context, private val vibrateFor: ((CourseCu
     private val voiceState = MutableStateFlow(Voice.NOT_STARTED)
     val voice: StateFlow<Voice> = voiceState.asStateFlow()
     private val main = Handler(Looper.getMainLooper())
-    private var tts: TextToSpeech? = null
-    @Volatile private var ready = false
-    private val pending = ArrayList<String>()
+    private val speech = LocalSpeechOutput.get(app)
+    private val owner = "outdoor-${java.util.UUID.randomUUID()}"
+    private var connected = false
     private var view = WeakReference<View>(null)
 
     /** Réglage « Retours haptiques » de l'application : retour haptique de la vue visible. */
@@ -55,31 +54,25 @@ class AndroidGuidanceOutput(context: Context, private val vibrateFor: ((CourseCu
 
     override fun speak(cue: CourseCues.Cue) = onMain { speakOnMain(cue) }
 
-    @Synchronized private fun speakOnMain(cue: CourseCues.Cue) {
-        val engine = tts ?: start()
-        if (!ready) { pending += cue.textFr; return }
-        val mode = if (cue.priority == CourseCues.Priority.CRITICAL) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-        engine.speak(cue.textFr, mode, null, cue.key)
+    private fun connectVoice() {
+        if (connected) return
+        connected = true
+        speech.connect(owner) { value -> voiceState.value = when(value) {
+            LocalSpeechOutput.State.OFF -> Voice.NOT_STARTED
+            LocalSpeechOutput.State.STARTING -> Voice.STARTING
+            LocalSpeechOutput.State.READY -> Voice.READY
+            LocalSpeechOutput.State.UNAVAILABLE -> Voice.UNAVAILABLE
+        } }
     }
 
-    /** Prépare la voix au lancement du guidage, avant la première annonce. */
-    fun warmUp() = onMain { synchronized(this) { if (tts == null) start() } }
-
-    private fun start(): TextToSpeech {
-        voiceState.value = Voice.STARTING
-        return TextToSpeech(app) { status -> onReady(status == TextToSpeech.SUCCESS) }.also { tts = it }
+    private fun speakOnMain(cue: CourseCues.Cue) {
+        connectVoice()
+        speech.speak(owner, cue.textFr, if (cue.priority == CourseCues.Priority.CRITICAL)
+            LocalSpeechArbiter.CRITICAL else LocalSpeechArbiter.OUTDOOR)
     }
 
-    @Synchronized private fun onReady(ok: Boolean) {
-        // Sans moteur installé, Android rappelle onInit(ERROR) DANS le constructeur, avant que `tts` soit affecté
-        // (constaté sur l'émulateur AOSP sans moteur : état resté STARTING).
-        if (!ok) { ready = false; voiceState.value = Voice.UNAVAILABLE; pending.clear(); return }
-        val engine = tts ?: return
-        ready = engine.setLanguage(Locale.FRANCE) >= TextToSpeech.LANG_AVAILABLE
-        voiceState.value = if (ready) Voice.READY else Voice.UNAVAILABLE
-        if (ready) pending.forEach { engine.speak(it, TextToSpeech.QUEUE_ADD, null, null) }
-        pending.clear()
-    }
+    /** Shared offline voice is warmed before the first cue. */
+    fun warmUp() = onMain { connectVoice() }
 
     override fun haptic(pattern: CourseCues.Haptic) {
         val v = view.get()?.takeIf { it.isAttachedToWindow && it.isShown && it.display?.state == Display.STATE_ON }
@@ -115,9 +108,9 @@ class AndroidGuidanceOutput(context: Context, private val vibrateFor: ((CourseCu
     /** Arrête une vibration en cours (pause de l'enregistrement, arrêt du guidage, fin de sortie). */
     fun cancelVibration() { runCatching { app.getSystemService(VibratorManager::class.java)?.defaultVibrator?.cancel() } }
 
-    override fun pause() = cancelVibration()
+    override fun pause() { cancelVibration(); speech.stop(owner) }
 
-    override fun silence() { cancelVibration(); onMain { synchronized(this) { tts?.stop(); pending.clear() } } }
+    override fun silence() { cancelVibration(); onMain { speech.disconnect(owner); connected = false } }
 
     companion object {
         /** Formes brèves et distinctes ; aucune ne se répète (index -1), aucune ne dépasse 1,4 s. */

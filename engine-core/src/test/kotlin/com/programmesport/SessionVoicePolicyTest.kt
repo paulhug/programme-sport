@@ -10,6 +10,33 @@ class SessionVoicePolicyTest {
     private val session = SessionReducer.start("s", Plan("p", "Séance", "strength", listOf(step)), clock.wall, clock)
     private val names: (String) -> String = { "Squat" }
 
+    @Test fun automaticSpeechIsShortWhileExplicitReplayIncludesTechniqueTempoAndReserve() {
+        val prescribed=step.copy(perSide=true,load=Load(LoadKind.PAIR,8.5),tempo="2 / 1 / 2",rir=3,
+            instruction="Consigne détaillée demandée seulement à la relecture.")
+        val s=session.copy(plan=session.plan.copy(steps=listOf(prescribed)))
+        val brief=SessionVoicePolicy().update(s,clock,names,explicit=true,detailed=false).text!!
+        assertTrue(brief.contains("8 répétitions de chaque côté"))
+        assertTrue(brief.contains("8,5 kilogrammes par main"))
+        assertFalse(brief.contains("Consigne détaillée"))
+        assertFalse(brief.contains("Tempo"))
+        val replay=SessionVoicePolicy().update(s,clock,names,explicit=true).text!!
+        assertTrue(replay.contains("Consigne détaillée"))
+        assertTrue(replay.contains("répétitions en réserve"))
+        assertTrue(replay.contains("Tempo"))
+        assertEquals(s.actual,session.actual)
+    }
+
+    @Test fun spokenPaceAndLoadNeverConfusePerHandTotalAndMachineConventions() {
+        assertTrue(SpokenPrescription.load(Load(LoadKind.BAR_TOTAL,42.5,tare=20.0)).contains("42,5 kilogrammes au total, barre comprise"))
+        assertTrue(SpokenPrescription.load(Load(LoadKind.MACHINE,30.0)).contains("affichés sur la machine"))
+        assertEquals("au poids du corps",SpokenPrescription.load(Load(LoadKind.BODYWEIGHT)))
+        val run=step.copy(reps=null,seconds=300,paceLow=360,paceHigh=390)
+        val text=SpokenPrescription.short(run)
+        assertTrue(text.contains("6 minutes à 6 minutes et 30 secondes par kilomètre"))
+        assertTrue(text.contains("Repos prévu : 1 minute"))
+        assertFalse(text.contains("/km"))
+    }
+
     @Test fun recreationIsSilentWhileExplicitReadingUsesTheCurrentPrescription() {
         val p = SessionVoicePolicy()
         assertNull(p.update(session, clock, names).text)

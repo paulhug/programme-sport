@@ -74,7 +74,7 @@ object WorkoutStudio {
     private fun expandedSize(steps: List<Step>, blocks: List<WorkoutBlock>): Int =
         steps.sumOf { s -> if (blocks.any { it.mode == WorkoutBlockMode.SUPERSET && s.id in it.steps }) s.sets else 1 }
 
-    fun expand(steps: List<Step>, blocks: List<WorkoutBlock>): List<Step> {
+    fun expand(steps: List<Step>, blocks: List<WorkoutBlock>, names: (String) -> String = { it }): List<Step> {
         require(blocksValid(steps, blocks)) { "Vérifiez l’ordre des blocs, les séries identiques du superset et la limite de 190 étapes." }
         val byId = steps.associateBy { it.id }
         return steps.flatMap { step ->
@@ -90,6 +90,7 @@ object WorkoutStudio {
                             sets = 1,
                             rest = if (index == block.steps.lastIndex) block.afterSeconds else block.betweenSeconds,
                             instruction = "${block.name} · passage $round sur ${step.sets}. ${member.instruction}",
+                            presentation = StepPresentation(member.exercise, member.block, "${names(member.exercise)} · ${block.name} · passage $round sur ${step.sets}"),
                         )
                     }
                 }
@@ -161,7 +162,7 @@ object WorkoutStudio {
                 "Les phases répétées dépassent le volume actuellement admissible en ${parts.first().sport.label}. Réduisez leur durée."
             }
         }
-        val expanded = expand(t.steps, t.blocks).flatMap { step ->
+        val expanded = expand(t.steps, t.blocks) { id -> pack.exercises.firstOrNull { it.id == id }?.fr ?: id }.flatMap { step ->
             val source = generatedPlans[step.id]
             if (source == null) listOf(step) else {
                 val ids = source.steps.associate { it.id to java.util.UUID.nameUUIDFromBytes("${step.id}:${source.steps.indexOf(it)}".toByteArray()).toString() }

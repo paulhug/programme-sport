@@ -58,7 +58,7 @@ jobs:
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          ./gradlew :engine-core:test --tests com.programmesport.SessionVoicePolicyTest --tests com.programmesport.WorkoutStudioBlocksTest :app-ui:testDebugUnitTest --tests 'com.programmesport.adaptive.WorkoutStudio*' --tests com.programmesport.adaptive.ActiveSessionRuntimeTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          ./gradlew :engine-core:test --tests com.programmesport.SessionVoicePolicyTest --tests com.programmesport.LocalSpeechArbiterTest --tests com.programmesport.WorkoutStudioBlocksTest :app-ui:testDebugUnitTest --tests 'com.programmesport.adaptive.WorkoutStudio*' --tests com.programmesport.adaptive.ActiveSessionRuntimeTest --tests com.programmesport.adaptive.AndroidGuidanceOutputTest --tests com.programmesport.adaptive.LocalSpeechOutputTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
       - name: Gate consolidé du lot Studio multisport
         if: ${{ success() && contains(github.event.head_commit.message, '[studio-consolidated]') }}
         timeout-minutes: 45

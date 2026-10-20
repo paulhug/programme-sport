@@ -8,7 +8,7 @@ class SessionVoicePolicy {
 
     fun clear() { previous = null; announcedTimer = null }
 
-    fun update(s: Session, now: BenchmarkClock, name: (String) -> String, explicit: Boolean = false): Update {
+    fun update(s: Session, now: BenchmarkClock, name: (String) -> String, explicit: Boolean = false, detailed: Boolean = explicit): Update {
         val old = previous
         previous = s
         val changed = old != s
@@ -17,7 +17,7 @@ class SessionVoicePolicy {
         if (explicit) {
             // Explicit replay may read today's state, but must not replay an expired deadline later.
             if (timer != null && SessionTime.remaining(timer, now).millis == 0L) announcedTimer = timer
-            return Update(true, words(s, name))
+            return Update(true, words(s, name, detailed))
         }
         // A service/recreated observer first establishes its baseline, without replaying old instructions.
         if (old == null || old.id != s.id) { announcedTimer = timer; return Update(true) }
@@ -29,7 +29,7 @@ class SessionVoicePolicy {
             )
             if (correction) { announcedTimer = timer; return Update(true) }
             if (old.current != s.current || old.stage != s.stage)
-                return Update(true, words(s, name))
+                return Update(true, words(s, name, false))
             return Update(true)
         }
         if (timer != null && timer != announcedTimer && timer.frozen == null &&
@@ -43,8 +43,8 @@ class SessionVoicePolicy {
         return Update(false)
     }
 
-    private fun words(s: Session, name: (String) -> String): String {
-        if (s.stage == Stage.REST) return "Repos. ${s.timer?.seconds?.let { HumanDuration.seconds(it.toLong()) }.orEmpty()}"
+    private fun words(s: Session, name: (String) -> String, detailed: Boolean): String {
+        if (s.stage == Stage.REST) return "Repos. ${s.timer?.seconds?.let(SpokenPrescription::duration).orEmpty()}"
         val current = s.plan.steps.firstOrNull { it.id == s.current }
         val step = if (s.stage == Stage.TRANSITION) {
             fun available(step: Step) = step.id !in s.done + s.pending + s.skipped && s.done.containsAll(step.dependsOn)
@@ -57,6 +57,9 @@ class SessionVoicePolicy {
             else -> "Exercice."
         }
         val ordinal = s.actual.count { it.step == step.id } + 1
-        return "$intro ${name(step.exercise)}. Série $ordinal sur ${step.sets}. ${step.label()}. ${step.instruction}".take(1200)
+        val context = step.presentation?.takeIf { it.exercise == step.exercise && it.block == step.block }?.titleFr
+            ?.takeIf { it != name(step.exercise) }?.removePrefix("${name(step.exercise)} · ")?.let { "$it. " }.orEmpty()
+        val dose = if (detailed) SpokenPrescription.detailed(step) else SpokenPrescription.short(step)
+        return "$intro ${name(step.exercise)}. ${context}Série $ordinal sur ${step.sets}. $dose".take(1400)
     }
 }
