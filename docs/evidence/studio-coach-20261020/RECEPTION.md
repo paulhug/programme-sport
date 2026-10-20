@@ -44,7 +44,7 @@ Le champ Studio attend désormais sa présence dans l’arbre sémantique fusion
 
 Le contrôleur conserve un tronçon partiel uniquement s’il appartient aux segments READY de la génération courante et correspond à ses propres extrémités, forme point-à-point et mode. Il conserve son origine et son nom de tronçon ; il n’est jamais déguisé en trajet complet. L’échec réseau, la reprise sans recalcul du bon tronçon, l’invalidation et le cas où seul le second tronçon réussit sont vérifiés. La correction est sur la branche de convergence Studio, sans écriture sur la branche Outdoor.
 
-La réception suivante compile toutes les sources hôtes, exécute les ciblés Studio/voix/runtime/fraîcheur et tout le module connectors. Elle ne remplace pas rétroactivement le verdict du consolidé et ne relance pas les autres modules inchangés.
+La réception du [run39457612447](https://github.com/paulhug/programme-sport/actions/runs/39457612447) sur **`5f1fcaf82cbd59798cafc23b2ab140909ee6717b`** réussit : compilation de toutes les sources hôtes, ciblés Studio/voix/runtime/fraîcheur et tout le module connectors, **216 tests, zéro échec/erreur/ignoré**. [Reçu vérifié depuis l’archive et son source-sha](corrections-receipt.json). Le parcours avec recréation, dose de six répétitions et bilan réel repasse ; les deux cas de tronçons partiels et la reprise passent. Ce ciblé ne remplace pas rétroactivement le verdict du consolidé ; les autres modules inchangés ne sont pas relancés.
 
 ## Points de reprise dans le code existant
 
