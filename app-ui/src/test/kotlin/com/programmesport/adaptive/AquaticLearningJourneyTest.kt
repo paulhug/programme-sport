@@ -42,6 +42,7 @@ class AquaticLearningJourneyTest {
         compose.awaitOrDump("Studio",20_000) { compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         click("Mon parcours aquatique · préparer et faire le bilan")
+        compose.runOnIdle { assertTrue(compose.activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0) }
         click("Conserver cette préparation")
         compose.waitUntil(60_000) { vm().state.value.values<AquaticLesson>(AquaticLearning.KIND).size == 1 }
         assertTrue(vm().state.value.activities.isEmpty())

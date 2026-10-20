@@ -32,7 +32,7 @@ internal fun AquaticImportedMeasures() {
                 message = if (window.limited) "Lecture partielle des 31 derniers jours. Consultez Santé pour l’historique complet."
                     else "Données confirmées des 31 derniers jours. Sources conservées séparément : ne les additionnez pas comme des séances distinctes."
             } catch (c: CancellationException) { throw c }
-            catch (_: Exception) { message = "L’archive locale ne peut pas être lue. Consultez Sources et imports dans Santé ; aucune connexion à la montre n’a été lancée." }
+            catch (_: Exception) { records = null; message = "L’archive locale ne peut pas être lue. Consultez Sources et imports dans Santé ; aucune connexion à la montre n’a été lancée." }
             finally { busy = false }
         }
     }

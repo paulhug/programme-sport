@@ -1215,6 +1215,21 @@ internal fun RoutePlannerScreen(
                 statusFr=if(state.loading) "Recherche…" else state.error,
             )
             if (universeOpen) {
+                var routeOffset by rememberSaveable { mutableIntStateOf(0) }
+                var pinnedRouteIds by remember { mutableStateOf(emptySet<String>()) }
+                var routeRetry by remember { mutableIntStateOf(0) }
+                val routePage by remember(vm.repo, routeOffset) { vm.repo.routeSummaries(routeOffset) }
+                    .collectAsStateWithLifecycle(initialValue = emptyList())
+                val routeRevisions by remember(vm.repo) { vm.repo.objectSearchRevisions(setOf("route")) }
+                    .collectAsStateWithLifecycle(initialValue = emptyList())
+                val routeReading by produceState<Result<List<RunningRoute>>?>(null, routePage, pinnedRouteIds, routeRevisions, routeRetry) {
+                    value = null
+                    value = withContext(Dispatchers.IO) {
+                        try { Result.success(readOutdoorRoutes(vm.repo, routePage.take(10).map { it.id }, pinnedRouteIds)) }
+                        catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                        catch (failure: Exception) { Result.failure(failure) }
+                    }
+                }
                 val loadedTraces by androidx.compose.runtime.produceState(emptyList<TraceChoice>(), universeOpen) {
                     value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         runCatching { traceChoices(recordingRuntime.store) }.getOrDefault(emptyList())
@@ -1225,7 +1240,20 @@ internal fun RoutePlannerScreen(
                     MapHttp(java.io.File(outdoorApp.cacheDir, "osm-gate"), minimumIntervalMillis = 2000)
                 }
                 OutdoorUniverseHost(
-                    routes = snapshot.routes,
+                    routes = routeReading?.getOrNull().orEmpty(),
+                    onRoutesNeeded = { pinnedRouteIds = it },
+                    routeChoicesControls = {
+                        Text("Parcours enregistrés · page ${routeOffset / 10 + 1}")
+                        if (routeReading == null) Text("Lecture des parcours…")
+                        if (routeReading?.isFailure == true) {
+                            Text("Lecture impossible. Les parcours conservés n’ont pas été modifiés.")
+                            OutlinedButton({ routeRetry++ }) { Text("Relire les parcours") }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton({ routeOffset = (routeOffset - 10).coerceAtLeast(0) }, enabled = routeOffset > 0) { Text("Précédents") }
+                            OutlinedButton({ routeOffset += 10 }, enabled = routePage.size > 10) { Text("Suivants") }
+                        }
+                    },
                     activities = snapshot.activities,
                     traces = loadedTraces,
                     offline = { id ->
@@ -1431,3 +1459,7 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
 /** Online map consent predating GPS cannot silently authorize revealing a live viewport. */
 internal fun outdoorOnlineAllowed(online:Boolean,privateViewport:Boolean,liveTilesConsent:Boolean):Boolean =
     online && (!privateViewport || liveTilesConsent)
+
+/** The dashboard deliberately excludes route geometry. Read only this page and the open expedition. */
+internal suspend fun readOutdoorRoutes(repo: Repository, pageIds: List<String>, referencedIds: Set<String>): List<RunningRoute> =
+    (pageIds + referencedIds).distinct().mapNotNull { repo.route(it) }

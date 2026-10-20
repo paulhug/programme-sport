@@ -10,6 +10,8 @@ Source de départ : #112 `3011d900face23e233b144ac6d8334563cd377b4`, Studio #146
 - N7 : préparations et bilans typés `aquatic_lesson` dans le journal existant, sans nouvelle table. Objectifs d’aisance et de technique, compétences avancées en cadre enseignant uniquement. Une préparation ne crée pas d’activité ; un bilan peut associer une activité réelle déjà présente, sans modifier les mesures. Saisie manuelle par le formulaire canonique après piscine. Corrections par révision, sauvegarde/restauration et catégorie d’effacement dédiées. Avis d’enseignant rapporté par la personne, pas certification authentifiée. Aucune maîtrise déduite d’une distance/durée ; aucun volume augmenté automatiquement.
 - N8 : code conservé, raccourci proposé seulement après recherche explicite « boxe », confirmation des gestes déjà appris conservée. Aucun nouveau perfectionnement boxe.
 
+Le raccord réel Outdoor lit désormais les parcours via `Repository.routeSummaries` et `Repository.route`, car l’instantané d’accueil exclut volontairement leurs géométries. Choix paginés par dix, références de l’expédition ouverte chargées en plus, tombstones respectés ; erreur de lecture visible et retry. Un test Room couvre page suivante, ancien parcours référencé, absence et suppression. Le carnet aquatique garde ses anciens bilans accessibles par recherche et pagination ; les mesures importées activent la protection fenêtre Santé existante, sans prétendre prouver une capture physique.
+
 ## Samsung et données disponibles
 
 Matériel déclaré : Samsung Galaxy Watch Ultra 2. Aucune connexion à cet appareil n’est attestée par ce travail. Aucun compagnon Wear OS développé.

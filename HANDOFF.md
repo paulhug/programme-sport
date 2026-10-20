@@ -1,3 +1,15 @@
+# Reprise — convergence 2027 en qualification
+
+Directive propriétaire du 20 octobre : intégrer N1–N9 sur la branche existante, élargir N7 à l’aisance aquatique, suspendre les nouveaux travaux N8, réutiliser Samsung/Health Connect. [Réception active](docs/evidence/convergence-2027-20261020/RECEPTION.md).
+
+Branche `codex/studio-coach-20261020`, [PR brouillon146](https://github.com/paulhug/programme-sport/pull/146) vers #112. Sources intégrées publiées `1761457d9d20c9b9832de33fbced99c10d4c43fe` ; compilation hôte run39506304715 et natif run39506304695 en cours au checkpoint. Le présent delta corrige le raccord des parcours Outdoor au lecteur canonique paginé et protège les mesures aquatiques avec la protection fenêtre Santé existante ; nouvelle qualification nécessaire sur ce delta.
+
+Outdoor #145 `770bc03b1a3a936e3271c2e7b5ab6171d984361f` incorporé sélectivement, sans modifier sa branche ni écraser les corrections Studio. Réparation des écritures après panne et des callbacks UI ajoutée. Journal, carte et moteur GPS existants uniques. N7 : préparations/bilans corrigibles, activité réelle canonique, distinction déclaration/pratique/avis d’enseignant/mesure importée. Aucun apprentissage avancé sans enseignant, aucune métrique assimilée à une compétence. N8 conserve uniquement la pratique facultative de gestes déjà appris.
+
+Les 3 822 tests et le reçu Android ressources précédents restent historiques : ils ne qualifient pas cette intégration. Première compilation intégrée `4158aecd` arrêtée avant tests sur deux smart casts intermodules, corrigés explicitement. PHANTOM-02 reste ouvert : verrou SQLite non reproduit, cause inconnue. Appareil Galaxy déclaré, aucune preuve physique de connexion, de mesure piscine, d’audio/Bluetooth ou de GPS de terrain. Aucun APK utilisateur, Release, fusion main/Samsung ni nouvelle signature.
+
+## Checkpoint historique, remplacé pour le périmètre actif
+
 # Reprise — Studio multisport reçu sur hôte, ressources reçues sur Android
 
 Branche `codex/studio-coach-20261020`, [PR brouillon146](https://github.com/paulhug/programme-sport/pull/146) vers #112. Base inchangée `3011d900face23e233b144ac6d8334563cd377b4`. Vérifier le HEAD réel avant écriture ; les commits documentaires suivent les sources qualifiées.

@@ -128,6 +128,8 @@ internal fun OutdoorUniverseHost(
     places: List<OfflineMapFeature> = emptyList(),
     onShowTrace: (String) -> Unit = {},
     onShowPlace: (Double, Double) -> Unit = { _, _ -> },
+    onRoutesNeeded: (Set<String>) -> Unit = {},
+    routeChoicesControls: @Composable () -> Unit = {},
     onSearchOsm: (suspend (com.programmesport.OsmPlaces.Box) -> com.programmesport.OsmPlaces.Parse)? = null,
 ) {
     val scope = rememberCoroutineScope()
@@ -151,6 +153,8 @@ internal fun OutdoorUniverseHost(
     var backupBytes by remember { mutableStateOf<ByteArray?>(null) }
     var pendingBackupPassword by remember { mutableStateOf(CharArray(0)) }
     val expedition = index.expeditions.firstOrNull { it.id == expeditionId }
+    val neededRoutes = expedition?.days.orEmpty().mapNotNull { it.routeId }.toSet()
+    LaunchedEffect(neededRoutes) { onRoutesNeeded(neededRoutes) }
     val day = expedition?.days?.firstOrNull { it.id == dayId }
     val routesById = remember(routes) { routes.associateBy { it.id } }
     val routeIds = remember(routes) { routes.map { it.id } }
@@ -291,6 +295,7 @@ internal fun OutdoorUniverseHost(
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("ou-error"))
                 OutlinedButton({ refresh() }) { Text("Relire les données conservées") }
             }
+            routeChoicesControls()
             when (page) {
                 UniversePage.HOME -> HomePage(index, onClose, backupMessage, { name, kind, count ->
                     when (val result = pendingCreation?.takeIf { it.name == name.trim() && it.kind == kind && it.days.size == count }

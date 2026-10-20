@@ -3,11 +3,17 @@ package com.programmesport.adaptive
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
 import com.programmesport.*
 import kotlinx.serialization.decodeFromString
 
 @Composable
 internal fun AquaticLearningScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit) {
+    val window = LocalContext.current.healthActivity()?.window
+    DisposableEffect(window) {
+        val release = HealthWindowPrivacy.acquire(window)
+        onDispose { release() }
+    }
     val busy by vm.busy.collectAsState()
     val rows = state.entries.filter { it.kind == AquaticLearning.KIND && !it.deleted }
     val lessons = rows.map { Codec.json.decodeFromString<AquaticLesson>(it.payload) }
@@ -23,6 +29,8 @@ internal fun AquaticLearningScreen(vm: AppModel, state: Snapshot, dismiss: () ->
     var teacher by rememberSaveable { mutableStateOf("") }
     var observedAt by rememberSaveable { mutableStateOf(inputDate(System.currentTimeMillis())) }
     var activityId by rememberSaveable { mutableStateOf("") }
+    var lessonPage by rememberSaveable { mutableStateOf(0) }
+    var lessonSearch by rememberSaveable { mutableStateOf("") }
     var activityForm by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val lesson = lessons.firstOrNull { it.id == selected }
@@ -65,9 +73,10 @@ internal fun AquaticLearningScreen(vm: AppModel, state: Snapshot, dismiss: () ->
             Text("Objectif conservé : ${lesson.goal}")
             val swims = state.activities.filter { it.sport == "swim" && ActivityFacts.isObserved(it) }.sortedByDescending { it.at }
             val choices = linkedMapOf("" to "Pas encore de séance associée")
-            swims.take(100).forEach { a -> choices[a.id] = "${date(a.at)} · ${a.duration?.let { "$it s" } ?: "durée absente"} · ${a.sources.joinToString { it.name }} · ${a.id.takeLast(6)}" }
+            (swims.take(100) + swims.filter { it.id == activityId }).distinctBy { it.id }.forEach { a -> choices[a.id] = "${date(a.at)} · ${a.duration?.let { "$it s" } ?: "durée absente"} · ${a.sources.joinToString { it.name }} · ${a.id.takeLast(6)}" }
             val current = activityId
             Choose("Séance réellement effectuée", current, choices) { activityId = it }
+            if (swims.size > 100) Text("Les 100 séances récentes et la séance déjà associée sont proposées. Les autres restent accessibles dans le journal.")
             swims.firstOrNull { it.id == current }?.let { a ->
                 Text("Séance associée : ${a.distanceM?.let { number(it) + " m" } ?: "distance non renseignée"}. " +
                     "Origine distance : ${(a.fieldSources["distanceM"]?.name ?: a.sources.joinToString { it.name })}. Aucune longueur déduite de la durée.")
@@ -114,11 +123,18 @@ internal fun AquaticLearningScreen(vm: AppModel, state: Snapshot, dismiss: () ->
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         AquaticImportedMeasures()
         Text("Mes préparations et bilans", style = MaterialTheme.typography.titleMedium)
-        lessons.sortedByDescending { it.preparedAt }.take(100).forEach { item ->
+        Field("Rechercher une préparation", lessonSearch, { lessonSearch = it.take(200); lessonPage = 0 })
+        val filtered = lessons.filter { ContentSearch.matches(lessonSearch, listOf(it.goal, AquaticLearning.guides.getValue(it.skill).title)) }
+            .sortedByDescending { it.preparedAt }
+        val page = lessonPage.coerceIn(0, ((filtered.size - 1) / 10).coerceAtLeast(0))
+        Text("${filtered.size} préparation(s) · page ${page + 1}")
+        filtered.drop(page * 10).take(10).forEach { item ->
             Secondary("${AquaticLearning.guides.getValue(item.skill).title} · ${date(item.preparedAt)} · ${item.observations.size} observation(s)") {
                 selected = item.id; selectedRevision = rows.firstOrNull { it.entity == item.id }?.id; activityId = item.activityId ?: ""; note = ""; editingObservation = null; error = null
             }
         }
+        if (page > 0) Secondary("Préparations précédentes") { lessonPage = page - 1 }
+        if ((page + 1) * 10 < filtered.size) Secondary("Préparations suivantes") { lessonPage = page + 1 }
     }
     if (activityForm) ActivityForm(null, state.activities, { activityForm = false }, initialSport = "swim") { activity ->
         vm.run({ error = it }) { vm.repo.saveActivity(activity); activityForm = false }

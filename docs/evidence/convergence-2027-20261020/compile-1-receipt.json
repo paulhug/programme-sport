@@ -1,0 +1,23 @@
+{
+  "source_sha": "4158aecd852c6ca59ef2af75aba029b053686761",
+  "run_id": 39505003996,
+  "job_id": 118911610518,
+  "phase": "COMPILATION",
+  "status": "FAILED",
+  "module": "engine-core",
+  "diagnostic": [
+    "AquaticLearning.kt:41:34 smart cast activityId intermodule",
+    "AquaticLearning.kt:43:35 smart cast teacher intermodule"
+  ],
+  "tests_executed": false,
+  "artifact_id": 12302708811,
+  "artifact_bytes": 21782,
+  "artifact_sha256": "2eed89f1f02f13eab08680f48c59c31af41a9586bb4ee43163e25b4515a4b63c",
+  "source_verified": true,
+  "archive_files": [
+    "build/reports/codex-beta/compilation-threads-180-2400.txt",
+    "build/reports/codex-beta/compilation.log",
+    "build/reports/codex-beta/source-sha.txt"
+  ],
+  "correction": "Nullable properties validated through local ?.let in source1761457d; no test assertion changed."
+}
