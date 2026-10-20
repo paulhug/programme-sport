@@ -15,6 +15,17 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_position_order_compares_raster_archive_and_an_isolated_case_without_the_million_point_fixture(self):
+        plan=module.suite_plan("position-order")
+        self.assertEqual(["position-after-raster","position-alone","position-after-health"],[p[0] for p in plan])
+        selections=[p[1][p[1].index("--classes")+1].split(",") for p in plan]
+        self.assertEqual([2,1,2],[len(x) for x in selections])
+        self.assertEqual(selections[1][0],selections[0][1]);self.assertEqual(selections[1][0],selections[2][1])
+        self.assertIn("nativeCipherHealthSummary",selections[2][0])
+        for name,args,timeout,fine in plan:
+            self.assertNotIn("--force-stop",args);self.assertFalse(fine);self.assertLessEqual(timeout,360)
+            self.assertNotIn("nativeCipherMillion",repr(args));self.assertNotIn("run.py",args)
+
     def test_platform_diagnostic_keeps_all_nine_cases_fine_history_and_process_reader(self):
         plan=module.suite_plan("platform")
         self.assertEqual(module.suite_plan("full")[1:],plan)
@@ -188,7 +199,10 @@ class LaunchDiagnosticsTest(unittest.TestCase):
             self.assertEqual("NOT_COMPLETED",report["status"])
             self.assertNotIn("failures",report)
 
-    def _directory_lifetime(self, *, preflight, boot_fails):
+    def test_successful_diagnostic_overlay_never_qualifies_the_head(self):
+        self._directory_lifetime(preflight=False,boot_fails=False,diagnostic=True)
+
+    def _directory_lifetime(self, *, preflight, boot_fails, diagnostic=False):
         with tempfile.TemporaryDirectory() as directory:
             sdk = Path(directory) / "sdk"
             (sdk / "emulator").mkdir(parents=True)
@@ -216,13 +230,14 @@ class LaunchDiagnosticsTest(unittest.TestCase):
                     avd = Path(args[args.index("--path") + 1]); avd.mkdir(parents=True)
                     (avd / "config.ini").write_text("disk.dataPartition.size=6G\nhw.lcd.width=1080\n")
                 return "synthetic-source\n"
-            argv = ["accelerated.py", "--output", str(output)] + (["--preflight-only"] if preflight else [])
+            argv = ["accelerated.py", "--output", str(output)] + (["--preflight-only"] if preflight else []) + (["--diagnostic-only"] if diagnostic else [])
             with patch.dict(os.environ, {"ANDROID_HOME": str(sdk)}), patch.object(sys, "argv", argv), \
                  patch.object(module, "command", side_effect=fixture_command), \
                  patch.object(module.os, "access", return_value=True), \
                  patch.object(module.shutil,"disk_usage",return_value=type("Usage",(),{"free":8*1024**3})()), \
                  patch.object(module.subprocess, "Popen", side_effect=launch), \
                  patch.object(module.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "1\n")), \
+                 patch.object(module, "run_suites", return_value=[]), \
                  patch.object(module, "stop_owned_emulator", side_effect=stop):
                 if boot_fails:
                     with self.assertRaises(RuntimeError): module.main()
@@ -231,8 +246,13 @@ class LaunchDiagnosticsTest(unittest.TestCase):
             self.assertTrue(state["stopped"])
             self.assertFalse(state["avd"].exists())
             report = json.loads((output / "accelerated.json").read_text())
-            self.assertEqual("NOT_COMPLETED" if boot_fails else "ENVIRONMENT_READY, NO INSTRUMENTATION", report["status"])
-            self.assertNotIn("failures", report)  # No instrumentation was called.
+            if diagnostic:
+                self.assertTrue(report["diagnosticOnly"])
+                self.assertEqual("DIAGNOSTIC TERMINÉ, PAS QUALIFICATION DU HEAD",report["status"])
+                self.assertEqual([],report["failures"])
+            else:
+                self.assertEqual("NOT_COMPLETED" if boot_fails else "ENVIRONMENT_READY, NO INSTRUMENTATION", report["status"])
+                self.assertNotIn("failures", report)  # No instrumentation was called.
 
     def test_stop_terminates_a_real_launcher_and_its_uncooperative_child(self):
         # Host subprocess lifecycle only; this is deliberately not an Android proof.

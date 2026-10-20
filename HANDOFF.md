@@ -1,3 +1,7 @@
+## Checkpoint 54 — diagnostic natif de position, non qualifiant
+
+400f6fb2 /run39339708378 : huit méthodes plateforme vertes, carte native échoue après MAP_FIRST_FIX avant alignement caméra/projection/marqueur, borne120s ; reçu `52-RESULTAT-PLATEFORME.json`. Contre-épreuve publiée : overlay additif épinglé dans le seul test, six booléens sans coordonnées, groupes raster→position / position seule / Santé dense→position. Aucun produit modifié, aucun succès de cet overlay ne qualifie le HEAD. 63Pythonverts ; ART du diagnostic à exécuter. Détail `54-DIAGNOSTIC-POSITION-NATIVE.md`. Hôte53 entier en cours ; natif51 vert reste historique, intermittence non close.
+
 ## Checkpoint 53 — natif complet vert, hôte large à stabiliser
 
 Code3e7e0bb1 : run39338034864 natif **vert** (33bibliothèque,9plateforme,15exécutionsOutdoor, deux lecteurs force-stop). Reçu `51-RESULTAT-NATIF.json`. Hôte39338034857 : 3487cas, quatre échecs de parcours/fiche/attente repris sans code produit modifié ; 77contrôles transport/visuels rétablis pour le prochain gate complet. Preuves `51-RESULTAT-HOTE.json` et `53-RECEPTION-LARGE-ET-NATIVE.md`. Nouveau SHA à qualifier, aucune ancienne preuve attribuée au futur HEAD. Samsung/Galaxy/Gemma réel restent ouverts.

@@ -23,12 +23,16 @@ def case_diagnostics(result, log):
     failed=any(row['status'] not in ('passed',) for row in rows)
     if failed:
         # Kotlin source locations of disposable platform tests only; no arbitrary stack/payload output.
-        pattern=r'\bat (com\.programmesport\.adaptive\.Native(?:PlatformDurability|FunctionalConvergence)Test\.[A-Za-z0-9_$]+)\((Native(?:PlatformDurability|FunctionalConvergence)Test\.kt):([0-9]+)\)'
+        pattern=r'\bat (com\.programmesport\.adaptive\.Native(?:PlatformDurability|FunctionalConvergence)Test(?:\$[A-Za-z0-9_$]+)?\.[A-Za-z0-9_$]+)\((Native(?:PlatformDurability|FunctionalConvergence)Test\.kt):([0-9]+)\)'
         locations=[]
         for method,file,line in re.findall(pattern,log):
             frame=dict(method=method,file=file,line=int(line))
             if frame not in locations:locations.append(frame)
         rows.append(dict(failed_test_source_locations=locations[:20]))
+    flags=re.findall(r'^INSTRUMENTATION_STATUS: native_position_checks=([01]{6})\r?$',log,re.MULTILINE)
+    if flags:
+        names=('camera_matches','projection_matches','marker_matches','style_present','source_present','layer_present')
+        rows.append(dict(native_position_checks=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(flags)]))
     return rows
 
 

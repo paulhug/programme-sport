@@ -42,6 +42,15 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "position-order":
+        base=[sys.executable,"tools/native-durability/ui_platform.py","--disposable-install","--classes"]
+        raster="com.programmesport.adaptive.NativePlatformDurabilityTest#nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation"
+        position="com.programmesport.adaptive.NativePlatformDurabilityTest#nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle"
+        dense="com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal"
+        pair=raster+","+position
+        return [("position-after-raster",base+[pair],360,False),
+                ("position-alone",base+[position],180,False),
+                ("position-after-health",base+[dense+","+position],360,False)]
     if campaign == "platform":
         return suite_plan("full")[1:]
     if campaign == "beta":
@@ -212,7 +221,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order"), default="full")
+    parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -220,7 +230,7 @@ def main():
                   acceleration="KVM required, no software CPU fallback", api=34,
                   samsungOfficialSdk=False, realGemmaWeights=False, Galaxy_physique="NON TESTÉ",
                   gpu="software emulator, no Galaxy GPU claim", gpuMode="software",
-                  preflightOnly=args.preflight_only, campaign=args.campaign, status="NOT_COMPLETED")
+                  preflightOnly=args.preflight_only, campaign=args.campaign, diagnosticOnly=args.diagnostic_only, status="NOT_COMPLETED")
     sdk = Path(os.environ["ANDROID_HOME"])
     emulator = sdk / "emulator/emulator"
     adb = sdk / "platform-tools/adb"
@@ -296,7 +306,7 @@ def main():
         report["failures"] = failures
         if failures:
             raise RuntimeError("Native suite incomplete or failed")
-        report["status"] = "VALIDÉ INSTRUMENTATION, PAS GALAXY"
+        report["status"] = "DIAGNOSTIC TERMINÉ, PAS QUALIFICATION DU HEAD" if args.diagnostic_only else "VALIDÉ INSTRUMENTATION, PAS GALAXY"
     except Exception as error:
         report["failureCategory"] = type(error).__name__
         raise

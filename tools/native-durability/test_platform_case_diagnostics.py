@@ -25,4 +25,14 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         self.assertEqual(1,len(result[1]['failed_test_source_locations']))
         self.assertNotIn('private',str(result));self.assertNotIn('Personal',str(result))
 
+    def test_boolean_position_markers_and_coroutine_source_frames_are_metadata_only(self):
+        log='INSTRUMENTATION_STATUS: native_position_checks=011111\n'+(' at com.programmesport.adaptive.NativePlatformDurabilityTest$nativeMap$1.invokeSuspend(NativePlatformDurabilityTest.kt:243)\n')
+        result=module.case_diagnostics({'tests':[{'status':'failed'}]},log)
+        self.assertEqual(243,result[1]['failed_test_source_locations'][0]['line'])
+        flags=result[2]['native_position_checks'][0]
+        self.assertFalse(flags['camera_matches']);self.assertTrue(flags['marker_matches']);self.assertEqual(6,len(flags))
+    def test_malformed_or_coordinate_like_markers_are_not_retained(self):
+        log='INSTRUMENTATION_STATUS: native_position_checks=45.0,6.0\nINSTRUMENTATION_STATUS: native_position_checks=111111PRIVATE\n'
+        self.assertEqual([],module.case_diagnostics({},log))
+
 if __name__=='__main__':unittest.main()
