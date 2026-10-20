@@ -615,7 +615,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         SectionHeader("Ajouter un mouvement")
         Field("Chercher un exercice", search, { search = it })
         val matches = vm.pack.exercises.filter {
-            it.type !in setOf("run", "walk", "recovery", "swim", "bike") &&
+            WorkoutStudio.editable(it) &&
                 ContentSearch.matches(search, listOf(it.fr, it.en) + it.aliases)
         }
         val selectedVisible = matches.any { it.id == selected }

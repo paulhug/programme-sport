@@ -7,6 +7,11 @@ object WorkoutStudio {
     const val TEMPLATE = "workout_template"
     const val CURRENT = "current"
 
+    // The pack classifies swimming and cycling as "cardio", not as separate exercise types.
+    // Keep their per-session guided confirmations outside this first editor tranche.
+    fun editable(e: Exercise) = e.type !in setOf("run", "walk", "recovery", "swim", "bike") &&
+        e.id !in setOf("swim_freestyle", "bike_easy") && "pool" !in e.equipment
+
     private fun stepsValid(steps: List<Step>): Boolean =
         steps.size <= 100 && steps.map { it.id }.distinct().size == steps.size &&
             steps.all { s ->
@@ -38,7 +43,7 @@ object WorkoutStudio {
         require(valid(t)) { "Ce modèle doit être corrigé avant utilisation." }
         // Swimming/cycling require their separate, per-session confirmations. Do not bypass them.
         require(t.steps.all { step ->
-            pack.exercises.any { it.id == step.exercise && it.type !in setOf("run", "walk", "recovery", "swim", "bike") }
+            pack.exercises.any { it.id == step.exercise && editable(it) }
         }) { "Utilisez la préparation guidée pour cette discipline." }
         val foundation = pack.templates.first { it.id == "foundation" }
         val before = if (t.steps.any { it.block == Block.WARMUP }) emptyList()

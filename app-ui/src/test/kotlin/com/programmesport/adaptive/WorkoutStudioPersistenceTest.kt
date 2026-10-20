@@ -82,5 +82,13 @@ class WorkoutStudioPersistenceTest {
         assertTrue(runCatching { WorkoutStudio.prepare(model.copy(steps = model.steps.map {
             it.copy(load = Load(LoadKind.BAR_TOTAL, 80.0, "unavailable", 20.0))
         }), pack, base, now) }.isFailure)
+        for (id in listOf("swim_freestyle", "bike_easy")) {
+            val exercise = pack.exercises.single { it.id == id }
+            assertEquals("cardio", exercise.type)
+            assertFalse(WorkoutStudio.editable(exercise))
+            val aquaticOrBike = model.copy(steps = model.steps.map { it.copy(exercise = id, reps = null, seconds = 60) })
+            assertEquals("Utilisez la préparation guidée pour cette discipline.",
+                runCatching { WorkoutStudio.prepare(aquaticOrBike, pack, base, now) }.exceptionOrNull()?.message)
+        }
     }
 }
