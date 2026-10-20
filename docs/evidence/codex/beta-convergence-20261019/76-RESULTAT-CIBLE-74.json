@@ -1,0 +1,168 @@
+{
+  "source_sha": "9a953512a301120833c089cb32a1b076853a1c08",
+  "run": 39427981177,
+  "job": 118645277664,
+  "classes": [
+    {
+      "classe": "com.programmesport.adaptive.EquipmentPedagogyReceptionTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.LiveSessionNavigationStateTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OfflineCoveragePresentationTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OfflineMapJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PhantomSessionJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.RunningProgramsJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionChangeGuardTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionChangeTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionPresentationContinuityTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionSwitchHostFindingsTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Training2027JourneyTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.HyroxProgramsTest",
+      "tests": 17,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RunSessionsOnDemandTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.RunTrainingZonesLabelTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.SessionOnDemandBridgeTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.OnDemandWordsTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.PrescriptionTruthReceptionTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.SessionSwitchJourneyTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.TrainingEngineTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    }
+  ]
+}

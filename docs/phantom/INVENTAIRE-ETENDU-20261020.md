@@ -4,6 +4,21 @@
 
 Base de lecture Android : `dd72176364d17ecb5ac2438422274d48cdbc50b7`. Le checkpoint63 ajoute le raccord CV-JOURNAL-10/11 ; il ne qualifie pas Android. Les états ci-dessous complètent `PERIMETRE-20261020.md` et les 72 décisions, sans remplacer leurs preuves par un verdict global.
 
+## Écarts refermés depuis le relevé63 — réception PHANTOM-02
+
+Cette table actualise les sous-capacités vérifiées ; les seize lignes historiques plus bas conservent leur date de lecture. Leurs anciennes mentions « non qualifié » ne décrivent plus le socle courant.
+
+| Sous-capacité | État actuel vérifiable | Réserve restante |
+|---|---|---|
+| Choix/reprise de séance et restauration depuis Profil | PHANTOM-01 reçue sur2e9f824f, run39406331180, 3577 tests hôtes ; checkpoints65–67 | ART de restauration SAF et Galaxy distincts |
+| Titres adaptés, sources d’allure, HYROX, prescriptions au bilan | A au niveau ciblé hôte sur9a953512, run39427981177, classes SessionPresentationContinuity/SessionChange/PhantomSessionJourney | Gate complet du lot corrigé à recevoir ; aucun chronométrage physique déduit |
+| Consignes kettlebell/haltères et fente | A hôte, EquipmentPedagogyReceptionTest2/2 sur9a953512 | Admissions et figures inchangées ; revue physique séparée |
+| Carte vérifiée, couverture partielle, retour après modification | A hôte, OfflineMapJourney/OfflineCoveragePresentation/OutdoorOfflineCoverage verts sur9a953512 | Téléchargement réel long, mode avion, GPU et terrain restent G |
+| Séance/notification/recréation native | A ART surf0b0ac95 et4cece225, test de séance réussi dans les deux recettes | Recherche/recréation1/2 au second passage ; diagnostic74, pas de qualification native générale |
+| Nouvelles capacités visibles F7–F11 | F : études de réutilisation et coût dans PROPOSITIONS-PHANTOM-02.md | Aucun code ni adoption ; ne pas les compter comme fonctions livrées |
+
+Le gate73 s’est arrêté sur un golden historique (2345/2346), avant app-ui complète. Le correctif75 est uniquement dans le sérialiseur de test et ses contre-épreuves ; les snapshots restent inchangés. Suivre [PHANTOM-02](PHANTOM-02.md) et HANDOFF pour son reçu, pas les suites historiques ci-dessous. Les 186 branches recensées ne sont toujours pas présentées comme186 branches entièrement auditées.
+
 ## Sources et méthode
 
 Le relevé `INVENTAIRE-SOURCES-20261020.json` contient **186 branches et 58 PR fermées** du produit, avec leurs SHA. Les deux pages de branches ont été parcourues ; la seconde contient 86 éléments. Les PR fermées du laboratoire renvoient une liste vide. Ce recensement de références n'est pas une inspection exhaustive de tout leur code.
