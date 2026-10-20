@@ -60,6 +60,7 @@ class SessionVoicePolicy {
         val context = step.presentation?.takeIf { it.exercise == step.exercise && it.block == step.block }?.titleFr
             ?.takeIf { it != name(step.exercise) }?.removePrefix("${name(step.exercise)} · ")?.let { "$it. " }.orEmpty()
         val dose = if (detailed) SpokenPrescription.detailed(step) else SpokenPrescription.short(step)
-        return "$intro ${name(step.exercise)}. ${context}Série $ordinal sur ${step.sets}. $dose".take(1400)
+        val unit = if (step.exercise == CombatTraining.EXERCISE) "Round" else "Série"
+        return "$intro ${name(step.exercise)}. ${context}$unit $ordinal sur ${step.sets}. $dose".take(1400)
     }
 }

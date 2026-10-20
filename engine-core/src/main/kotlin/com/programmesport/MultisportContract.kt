@@ -20,7 +20,7 @@ package com.programmesport
 object MultisportContract {
 
     /** Sports disciplinaires reconnus pour les phases (les sports du pack demeurent la référence). */
-    val DISCIPLINES = setOf("swim", "bike", "run", "strength", "walk", "hyrox", "ruck", "climb", "mobility")
+    val DISCIPLINES = setOf("swim", "bike", "run", "strength", "walk", "hyrox", "ruck", "climb", "mobility", "combat")
 
     /** Une métrique de phase, propre à sa discipline, jamais convertie. */
     data class PhaseMetrics(

@@ -231,6 +231,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     val here by runtime.position.collectAsStateWithLifecycle()
                     guidanceHost?.invoke(guidance, route, view.metadata!!.kind, here.fix)
                 }
+                RunningOpponentPanel(runtime)
                 if(view.phase==OutdoorRecordingPhase.FINISHED) {
                     Text("Après la sortie",style=MaterialTheme.typography.titleMedium,modifier=Modifier.testTag("recording-after"))
                     onOpenMeasuredTrace?.let { open ->

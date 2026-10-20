@@ -1,0 +1,51 @@
+package com.programmesport
+
+import com.programmesport.outing.*
+import java.time.Instant
+import org.junit.Assert.*
+import org.junit.Test
+
+class RunningOpponentTest {
+    private val start = 1_800_000_000_000L
+    private val origin = GeoPoint(48.0, 2.0)
+    private fun trace(id: String, secondsPerPoint: Int = 5, bearing: Double = 90.0): RecordingSummary {
+        val recorder = ActivityRecorder(id, OutdoorKind.RUN)
+        recorder.start(Instant.ofEpochMilli(start))
+        (0..20).forEach { n ->
+            val p = RouteMath.destination(origin, n * 10.0, bearing)
+            recorder.accept(p.lat, p.lon, Instant.ofEpochMilli(start + n * secondsPerPoint * 1000L), 3.0, 50.0)
+        }
+        recorder.stop(Instant.ofEpochMilli(start + 20 * secondsPerPoint * 1000L))
+        return recorder.summary()
+    }
+    private fun marks(seconds: Int = 100) = listOf(OutingMark(OutingMarkKind.START, start), OutingMark(OutingMarkKind.STOP, start + seconds * 1000))
+    @Test fun regularTargetUsesMeasuredDistanceAndElapsedTimeAndKeepsItsFinishedReading() {
+        val s = trace("live")
+        val intent = RunningOpponent("live", 1000.0, 500)
+        val reading = RunningOpponentEngine.read(intent, s, marks(), start + 10_000_000)
+        assertEquals(0, reading.deltaSeconds)
+        assertEquals(500, reading.targetPace)
+        assertEquals(s.distanceM, reading.passageM!!, .01)
+    }
+    @Test fun previousPerformanceNeedsTheSameMeasuredCourseAndAdmissibleSamples() {
+        val past = trace("past")
+        val current = trace("live", 6)
+        val intent = RunningOpponent("live", referenceId = "past")
+        val r = RunningOpponentEngine.read(intent, current, marks(120), start + 120_000, past, marks())
+        assertEquals(20, r.deltaSeconds)
+        assertNull(RunningOpponentEngine.read(intent, current, marks(120), start + 120_000,
+            trace("past", bearing = 0.0), marks()).deltaSeconds)
+        assertNull(RunningOpponentEngine.read(intent, current, marks(120), start + 120_000).deltaSeconds)
+        val gap = current.copy(samples = current.samples.mapIndexed { n, p -> if (n == 10) p.copy(use = SampleUse.GAP) else p })
+        assertNull(RunningOpponentEngine.read(intent, gap, marks(120), start + 120_000, past, marks()).deltaSeconds)
+    }
+    @Test fun pauseInterruptionAndStaleLocationNeverAnnounceALead() {
+        val current = trace("live")
+        val intent = RunningOpponent("live", 1000.0, 500)
+        assertNull(RunningOpponentEngine.read(intent, current.copy(phase = RecorderPhase.PAUSED), marks(), start + 100_000).deltaSeconds)
+        assertNull(RunningOpponentEngine.read(intent, current.copy(phase = RecorderPhase.RECORDING), marks(), start + 111_000).deltaSeconds)
+        assertNull(RunningOpponentEngine.read(intent, current, marks() + OutingMark(OutingMarkKind.INTERRUPT, start + 10_000), start + 100_000).deltaSeconds)
+        assertFalse(RunningOpponentEngine.valid(RunningOpponent("live", Double.NaN, 500)))
+        assertFalse(RunningOpponentEngine.valid(RunningOpponent("live", referenceId = "live")))
+    }
+}

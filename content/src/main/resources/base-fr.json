@@ -1,6 +1,6 @@
 {
   "id": "base-fr",
-  "version": "1.6.0-sport49b",
+  "version": "1.7.0-studio-2027",
   "schema": 1,
   "glossary": [
     {
@@ -13417,6 +13417,65 @@
           }
         ]
       }
+    },
+    {
+      "id": "combat_shadow",
+      "fr": "Boxe sans contact · gestes déjà appris",
+      "en": "Non-contact shadow boxing",
+      "aliases": [
+        "Boxe",
+        "Shadow boxing",
+        "Rounds de boxe",
+        "Combat sans contact"
+      ],
+      "type": "cardio",
+      "zones": [
+        "epaule",
+        "coude",
+        "poignet",
+        "dos",
+        "hanche",
+        "genou",
+        "cheville"
+      ],
+      "transfers": {},
+      "fatigue": {},
+      "direct": [],
+      "equipment": [],
+      "unilateral": false,
+      "impact": false,
+      "overhead": false,
+      "families": [
+        "Boxe",
+        "Technique sans contact"
+      ],
+      "version": "1.0.0",
+      "level": "Gestes déjà appris avec un encadrant",
+      "technique": {
+        "setup": "Prévoir un espace dégagé et un sol non glissant. Garder les mains libres, sans haltères ni autre charge.",
+        "execution": "Répéter à faible intensité uniquement la garde, les déplacements et les gestes de boxe déjà appris avec un encadrant, sans partenaire, sac ni contact. Cette fiche ne remplace pas un enseignement technique.",
+        "breathing": "Respirer régulièrement ; réduire le rythme si la respiration ne reste pas confortable.",
+        "errors": "Éviter la recherche de puissance, les mouvements inconnus et la dégradation du geste en fin de round.",
+        "safety": "Sans contact uniquement. Arrêter en cas de douleur ou malaise. Les contacts, projections, clés, chutes et armes ne sont pas prescrits par cet outil.",
+        "progression": "Conserver la qualité des gestes. Les durées et repos sont des choix personnels, pas un protocole officiel. Faire revoir sa technique par un encadrant.",
+        "easier": "Raccourcir les rounds et travailler seulement la garde et les déplacements appris.",
+        "steps": [
+          "Vérifier l’espace et retrouver la garde apprise.",
+          "Répéter les gestes déjà maîtrisés à faible intensité.",
+          "Prendre le repos prévu puis renseigner le travail réellement effectué."
+        ],
+        "checks": [
+          "Les gestes restent contrôlés.",
+          "L’espace reste dégagé et aucun contact n’a lieu."
+        ],
+        "counting": "Chaque série correspond à un round. La durée prescrite ne valide pas le round : renseigner la durée réellement effectuée. Poids du corps, sans charge externe.",
+        "sources": [
+          {
+            "title": "England Boxing — pratique et encadrement du shadow boxing",
+            "url": "https://www.englandboxing.org/wp-content/uploads/2026/02/EB_Boxing-Coaching-Handbook-Part-1_09_02_26.pdf"
+          }
+        ]
+      }
     }
   ],
   "templates": [
@@ -14326,6 +14385,12 @@
       "fatigue": {
         "mobility": 5
       },
+      "direct": []
+    },
+    {
+      "id": "combat",
+      "qualities": {},
+      "fatigue": {},
       "direct": []
     }
   ],

@@ -41,6 +41,8 @@ data class WorkoutDraft(
     val guidedMinutes: String = "20",
     val guidedRunKind: String = "EASY",
     val guidedEditing: String? = null,
+    val swimFocus: String = "ENDURANCE",
+    val poolLength: String = "25",
 )
 
 @Serializable
@@ -69,4 +71,6 @@ data class WorkoutGuidedPart(
     val sport: WorkoutGuidedSport,
     val minutes: Int,
     val runKind: String = "EASY",
+    val swimFocus: String = "ENDURANCE",
+    val poolLengthM: Double? = null,
 )

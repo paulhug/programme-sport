@@ -27,8 +27,15 @@ internal fun WorkoutStudioGuided(draft: WorkoutDraft, busy: Boolean, change: (Wo
         }
         Text("Une allure facile personnelle est nécessaire, y compris pour l’échauffement. Les allures spécifiques exigent une référence de test admissible. Dans un enchaînement, la course reste facile.")
     }
-    if (draft.guidedSport == WorkoutGuidedSport.SWIM)
+    if (draft.guidedSport == WorkoutGuidedSport.SWIM) {
         Text("Bassin surveillé uniquement. La durée ne mesure ni une distance, ni un niveau technique. Les pauses au bord restent possibles.")
+        Choose("Objectif de natation", draft.swimFocus, SwimSchool.focuses) { change(draft.copy(swimFocus = it)) }
+        if (draft.swimFocus != "ENDURANCE") {
+            Text("École de natation : trois passages courts avec un seul point technique, issus de la fiche crawl. Réservé aux personnes sachant déjà nager en autonomie ; l’apprentissage initial nécessite un enseignant.")
+            Field("Longueur réelle du bassin (mètres)", draft.poolLength, { change(draft.copy(poolLength = it.take(200))) },
+                keyboardType = KeyboardType.Decimal)
+        }
+    }
     if (draft.guidedSport == WorkoutGuidedSport.BIKE)
         Text("Vélo d’intérieur confirmé. Une sortie extérieure utilise Outdoor.")
     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -38,7 +45,10 @@ internal fun WorkoutStudioGuided(draft: WorkoutDraft, busy: Boolean, change: (Wo
             require(minutes in 10..180) { "Budget de phase : 10 à 180 minutes." }
             val id = draft.guidedEditing ?: java.util.UUID.randomUUID().toString()
             val part = WorkoutGuidedPart(id, draft.guidedSport, minutes,
-                if (draft.guidedSport == WorkoutGuidedSport.RUN) draft.guidedRunKind else "EASY")
+                if (draft.guidedSport == WorkoutGuidedSport.RUN) draft.guidedRunKind else "EASY",
+                swimFocus = if (draft.guidedSport == WorkoutGuidedSport.SWIM) draft.swimFocus else "ENDURANCE",
+                poolLengthM = if (draft.guidedSport == WorkoutGuidedSport.SWIM && draft.swimFocus != "ENDURANCE")
+                    requireNotNull(draft.poolLength.replace(',', '.').toDoubleOrNull()) { "Renseignez la longueur réelle du bassin." } else null)
             val next = draft.copy(
                 steps = if (draft.guidedEditing == null) draft.steps + WorkoutStudio.anchor(part)
                     else draft.steps.map { if (it.id == id) WorkoutStudio.anchor(part) else it },

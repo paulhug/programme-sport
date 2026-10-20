@@ -8,7 +8,8 @@ object WorkoutStudio {
     const val CURRENT = "current"
     const val GUIDED_ANCHOR = "studio-guided-part"
 
-    data class Confirmation(val supervisedPool: Boolean = false, val indoorBike: Boolean = false)
+    data class Confirmation(val supervisedPool: Boolean = false, val indoorBike: Boolean = false,
+        val autonomousSwimmer: Boolean = false, val nonContactCombat: Boolean = false)
 
     fun anchor(part: WorkoutGuidedPart) = Step(part.stepId, GUIDED_ANCHOR, Block.MAIN, 1,
         seconds = part.minutes * 60, rest = 0, instruction = "Préparer ${part.sport.label} avec le moteur actuel.",
@@ -19,6 +20,7 @@ object WorkoutStudio {
             parts.sumOf { it.minutes.toLong() } <= 180 &&
             parts.all { p -> p.minutes in 10..180 &&
                 p.runKind in RunSessionsOnDemand.Kind.entries.map { it.name } &&
+                p.swimFocus in SwimSchool.focuses && (p.poolLengthM?.let { it.isFinite() && it in 5.0..100.0 } != false) &&
                 steps.singleOrNull { it.id == p.stepId } == anchor(p) &&
                 blocks.none { p.stepId in it.steps } } &&
             steps.filter { it.exercise == GUIDED_ANCHOR }.map { it.id }.toSet() == parts.map { it.stepId }.toSet()
@@ -50,7 +52,7 @@ object WorkoutStudio {
         listOf(d.selected, d.sets, d.reps, d.seconds, d.rest, d.rir, d.tempo, d.loadId, d.kg).all { it.length <= 200 } &&
         (d.editing == null || d.steps.any { it.id == d.editing }) && stepsValid(d.steps) &&
         blocksValid(d.steps, d.blocks) && guidedValid(d.steps, d.guided, d.blocks) &&
-        d.guidedMinutes.length <= 200 && d.guidedRunKind.length <= 200 &&
+        d.guidedMinutes.length <= 200 && d.guidedRunKind.length <= 200 && d.swimFocus in SwimSchool.focuses && d.poolLength.length <= 200 &&
         (d.guidedEditing == null || d.guided.any { it.stepId == d.guidedEditing })
 
     fun blocksValid(steps: List<Step>, blocks: List<WorkoutBlock>): Boolean {
@@ -142,6 +144,7 @@ object WorkoutStudio {
         require(t.guided.none { it.sport == WorkoutGuidedSport.RUN } || input.settings.easyPace != null) {
             "Renseignez une allure facile personnelle admissible avant de préparer la course ; aucune allure par défaut n’est imposée."
         }
+        CombatTraining.check(t.steps, confirmation.nonContactCombat)
         require(t.guided.size <= 1 || t.guided.filter { it.sport == WorkoutGuidedSport.RUN }.all { it.runKind == "EASY" }) {
             "Dans un enchaînement, la course reste facile. Préparez les allures spécifiques dans une séance de course seule."
         }
@@ -149,9 +152,10 @@ object WorkoutStudio {
             val kind = SessionKind.entries.first { it.sport == part.sport.sport }
             val proposal = SessionOnDemand.propose(pack, input, now, SessionOnDemandRequest(kind, minutes,
                 at = now, runKind = if (kind == SessionKind.RUN) RunSessionsOnDemand.Kind.valueOf(part.runKind) else null), tests)
-            return requireNotNull(proposal.plan?.plan?.takeIf { proposal.acceptable() }) {
+            val base = requireNotNull(proposal.plan?.plan?.takeIf { proposal.acceptable() }) {
                 proposal.blockers.joinToString(" ; ").ifBlank { "Cette discipline n’est pas disponible actuellement." }
             }
+            return if (kind == SessionKind.SWIM) SwimSchool.prepare(base, part, pack, confirmation.autonomousSwimmer) else base
         }
         val generatedPlans = t.guided.associate { it.stepId to generated(it) }
         // Repeating short requests must not bypass the same discipline's ordinary volume ceiling.
@@ -181,6 +185,7 @@ object WorkoutStudio {
         }
         val sport = if (disciplines.size == 1) disciplines.single().takeIf { it in MultisportContract.DISCIPLINES } ?: "strength" else "multisport"
         val full = before + expanded + after
+        CombatTraining.check(full, confirmation.nonContactCombat)
         require(full.size <= 200) { "La séance préparée dépasse 200 étapes. Réduisez les passages ou séparez les séances." }
         val plan = Plan("custom-studio-${t.id}", t.name, sport, full,
             calibration = t.calibration)

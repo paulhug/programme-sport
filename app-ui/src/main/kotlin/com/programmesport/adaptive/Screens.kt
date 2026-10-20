@@ -526,7 +526,8 @@ fun ProfileScreen(
 }
 
 @Composable
-fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Unit = {}, preview: (Plan) -> Unit) {
+fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Unit = {},
+    planning: (() -> Unit)? = null, preview: (Plan) -> Unit) {
     if (!state.loaded) return
     val initial = remember { state.values<WorkoutDraft>(WorkoutStudio.DRAFT).firstOrNull() ?: WorkoutDraft() }
     val busy by vm.busy.collectAsState()
@@ -554,7 +555,11 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
     var guidedMinutes by rememberSaveable { mutableStateOf(initial.guidedMinutes) }
     var guidedRunKind by rememberSaveable { mutableStateOf(initial.guidedRunKind) }
     var guidedEditing by rememberSaveable { mutableStateOf(initial.guidedEditing) }
+    var swimFocus by rememberSaveable { mutableStateOf(initial.swimFocus) }
+    var poolLength by rememberSaveable { mutableStateOf(initial.poolLength) }
     var supervisedPool by remember { mutableStateOf(false) }
+    var autonomousSwimmer by remember { mutableStateOf(false) }
+    var nonContactCombat by remember { mutableStateOf(false) }
     var indoorBike by remember { mutableStateOf(false) }
     val doseTarget = remember { BringIntoViewRequester() }
     LaunchedEffect(editing) { if (editing != null) doseTarget.bringIntoView() }
@@ -563,7 +568,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
     fun currentDraft() = WorkoutDraft(templateId, templateRevision, name, calibration, steps, selected, search,
         sets, reps, seconds, rest, rir, tempo, loadId, kg, Block.valueOf(block), editing, blocks = studioBlocks,
         guided = guided, guidedSport = WorkoutGuidedSport.valueOf(guidedSport), guidedMinutes = guidedMinutes,
-        guidedRunKind = guidedRunKind, guidedEditing = guidedEditing)
+        guidedRunKind = guidedRunKind, guidedEditing = guidedEditing, swimFocus = swimFocus, poolLength = poolLength)
     val draft = currentDraft()
     var persisted by remember { mutableStateOf(initial) }
     var saveFailed by remember { mutableStateOf(false) }
@@ -590,7 +595,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         onDispose { lifecycle.removeObserver(observer) }
     }
     fun load(d: WorkoutDraft) {
-        if (templateId != d.templateId) { supervisedPool = false; indoorBike = false }
+        if (templateId != d.templateId) { supervisedPool = false; indoorBike = false; autonomousSwimmer = false; nonContactCombat = false }
         templateId = d.templateId; templateRevision = d.templateRevision
         name = d.name; calibration = d.calibration; steps = d.steps; selected = d.selected
         search = d.search; sets = d.sets; reps = d.reps; seconds = d.seconds; rest = d.rest
@@ -598,6 +603,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         studioBlocks = d.blocks; grouping = emptyList()
         guided = d.guided; guidedSport = d.guidedSport.name; guidedMinutes = d.guidedMinutes
         guidedRunKind = d.guidedRunKind; guidedEditing = d.guidedEditing
+        swimFocus = d.swimFocus; poolLength = d.poolLength
         error = null; saveFailed = false
     }
     FormDialog("Composer une séance", { if (!busy) persist(after = dismiss) }) {
@@ -616,6 +622,9 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             Secondary("Créer une copie indépendante") {
                 if (!busy) load(draft.copy(templateId = null, templateRevision = null, name = name.take(110) + " · copie"))
             }
+        }
+        planning?.let { open ->
+            Secondary("Prévoir un créneau dans mon planning") { if (!busy) persist(after = open) }
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         SignatureSurface(SignatureTone.CALM) {
@@ -638,6 +647,10 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                 "Séance habituelle : les références, restrictions et conditions de reprise seront contrôlées au démarrage."
         )
         WorkoutStudioGuided(draft, busy, ::load)
+        Secondary("Préparer des rounds de boxe sans contact") {
+            selected = CombatTraining.EXERCISE; search = "boxe"; sets = "3"; reps = ""; seconds = "60"
+            rest = "60"; tempo = ""; rir = ""; loadId = "body"; kg = ""; block = Block.MAIN.name
+        }
         SectionHeader("Ajouter un mouvement")
         Text("Les mouvements utilisent les fiches du catalogue. Aucun geste inconnu ne reçoit une technique ou une prescription inventée.")
         Field("Chercher un exercice", search, { search = it.take(200) })
@@ -677,7 +690,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             Text("Dans « ${it.name} », changer le nombre de séries ou la partie de séance s’applique aux autres exercices du superset. Ses repos sont définis dans le bloc.")
         }
         Choose("Bloc", block, Block.entries.associate { it.name to blockLabel(it) }) { block = it }
-        Field("Nombre de séries", sets, { sets = it }, keyboardType = KeyboardType.Number)
+        Field(if (e.id == CombatTraining.EXERCISE) "Nombre de rounds" else "Nombre de séries", sets, { sets = it }, keyboardType = KeyboardType.Number)
         Field("Répétitions" + (if (e.unilateral) " par côté" else ""), reps, { reps = it },
             keyboardType = KeyboardType.Number)
         Field(
@@ -787,6 +800,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                 if (phase != null) TextButton({
                     guidedEditing = phase.stepId; guidedSport = phase.sport.name
                     guidedMinutes = phase.minutes.toString(); guidedRunKind = phase.runKind
+                    swimFocus = phase.swimFocus; poolLength = phase.poolLengthM?.let(::number) ?: "25"
                 }) { Text("Modifier la phase guidée") }
                 else TextButton({
                     editing = s.id; selected = s.exercise; search = ""
@@ -827,10 +841,22 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         }
         if (guided.any { it.sport == WorkoutGuidedSport.SWIM })
             FilterChip(supervisedPool, { supervisedPool = !supervisedPool }, label = { Text("Je nage aujourd’hui dans une piscine surveillée") })
+        if (guided.any { it.sport == WorkoutGuidedSport.SWIM && it.swimFocus != "ENDURANCE" }) {
+            FilterChip(autonomousSwimmer, { autonomousSwimmer = !autonomousSwimmer }, label = { Text("Je sais déjà nager seul et rejoindre le bord en sécurité") })
+            val progress = SwimSchool.progress(vm.state.value.activities)
+            Text("${progress.sessions} séance(s) pédagogique(s) réellement notée(s), dont ${progress.confirmed} avec tous les passages déclarés techniquement corrects. Ce bilan déclaratif ne certifie aucun niveau.")
+            progress.lastFocus?.let { Text("Dernier travail : ${SwimSchool.focuses[it] ?: it}. Consolidez un point à la fois avant d’en choisir un autre.") }
+        }
         if (guided.any { it.sport == WorkoutGuidedSport.BIKE })
             FilterChip(indoorBike, { indoorBike = !indoorBike }, label = { Text("J’ai un vélo d’intérieur pour cette séance") })
+        if (steps.any { it.exercise == CombatTraining.EXERCISE }) {
+            FilterChip(nonContactCombat, { nonContactCombat = !nonContactCombat },
+                label = { Text("Sans contact, gestes déjà appris, espace dégagé") })
+            Text("Chaque série sera un round chronométré dans la séance habituelle. La voix annonce le round et la fin de durée ; validez uniquement le réalisé avec le grand bouton, vous-même ou avec un partenaire. Les cours de club restent organisés dans votre planning.")
+            Text("Ce parcours couvre la boxe sans contact et sa préparation physique. Il ne prescrit ni combat avec partenaire, ni projection, clé, chute ou technique inconnue. Les transferts sportifs et la fatigue de ces gestes ne sont pas chiffrés automatiquement.")
+        }
         WideButton("Vérifier la séance complète", steps.isNotEmpty() && !busy && editing == null && guidedEditing == null) {
-            vm.prepareWorkout(draft, WorkoutStudio.Confirmation(supervisedPool, indoorBike), { error = it }) { plan ->
+            vm.prepareWorkout(draft, WorkoutStudio.Confirmation(supervisedPool, indoorBike, autonomousSwimmer, nonContactCombat), { error = it }) { plan ->
                 persisted = draft
                 if (currentDraft() == draft) preview(plan)
                 else error = "Vos choix ont changé pendant la vérification. Vérifiez à nouveau la séance."

@@ -1,0 +1,99 @@
+package com.programmesport
+
+import com.programmesport.outing.*
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** An elapsed-time comparison, never an invented historical trajectory or instant speed. */
+object RunningOpponentEngine {
+    const val KIND = "running_opponent"
+    data class Reading(
+        val message: String,
+        val deltaSeconds: Int? = null,
+        val targetPace: Int? = null,
+        val passageM: Double? = null,
+    )
+    fun valid(x: RunningOpponent) = x.recordingId.length in 1..100 &&
+        if (x.referenceId != null) x.referenceId!!.length in 1..100 && x.referenceId != x.recordingId &&
+            x.distanceM == null && x.targetSeconds == null
+        else x.distanceM?.let { it.isFinite() && it in 100.0..100_000.0 } == true &&
+            x.targetSeconds?.let { it in 60..86_400 } == true
+
+    private fun point(s: GpsSample) = GeoPoint(s.lat, s.lon)
+    private fun usable(s: GpsSample) = s.use in setOf(SampleUse.ACCEPTED, SampleUse.STILL) &&
+        s.accuracyM?.let { it.isFinite() && it in 0.0..20.0 } == true
+    private fun complete(samples: List<GpsSample>) = samples.isNotEmpty() && samples.all(::usable)
+
+    fun read(
+        intent: RunningOpponent, current: RecordingSummary, marks: List<OutingMark>,
+        now: Long, reference: RecordingSummary? = null, referenceMarks: List<OutingMark> = emptyList(),
+    ): Reading {
+        if (!valid(intent) || current.id != intent.recordingId || current.kind != OutdoorKind.RUN)
+            return Reading("Comparaison indisponible pour cet enregistrement.")
+        val pace = intent.targetSeconds?.let { (it * 1000.0 / intent.distanceM!!).roundToInt() }
+        fun unavailable(text: String) = Reading(text, targetPace = pace)
+        if (current.phase == RecorderPhase.PAUSED) return unavailable("Comparaison suspendue pendant la pause ; le temps total continue de compter.")
+        if (marks.any { it.kind == OutingMarkKind.INTERRUPT })
+            return unavailable("Enregistrement interrompu : comparaison indisponible, sans reconstruction.")
+        val start = marks.firstOrNull { it.kind == OutingMarkKind.START }?.timeMs
+            ?: return unavailable("Heure de départ manquante.")
+        val sample = current.samples.lastOrNull() ?: return unavailable("En attente de positions précises.")
+        val measuredUntil = if (current.phase == RecorderPhase.STOPPED)
+            marks.lastOrNull { it.kind == OutingMarkKind.STOP }?.timeMs ?: now else now
+        if (current.samples.size > 20_000 || !complete(current.samples) ||
+            measuredUntil < sample.timeMs || measuredUntil - sample.timeMs > 10_000)
+            return unavailable("Trace imprécise, interrompue ou position ancienne : aucun écart annoncé.")
+        if (sample.timeMs < start) return unavailable("Horloge de position incohérente.")
+        val elapsed = (sample.timeMs - start) / 1000.0
+        if (intent.referenceId == null) {
+            val distance = current.distanceM
+            val targetDistance = requireNotNull(intent.distanceM)
+            if (distance < 50) return unavailable("Attendez au moins 50 mètres mesurés.")
+            if (distance > targetDistance) return unavailable("Distance cible dépassée ; consultez le bilan de la trace.")
+            val expected = intent.targetSeconds!! * distance / targetDistance
+            val delta = (elapsed - expected).roundToInt()
+            return Reading(words(delta) + " sur la cible régulière, au dernier point mesuré. Pauses comprises.",
+                delta, pace, distance)
+        }
+        val past = reference ?: return unavailable("Trace de référence absente ou supprimée.")
+        if (past.id != intent.referenceId || past.kind != OutdoorKind.RUN || past.phase != RecorderPhase.STOPPED ||
+            past.samples.size > 20_000 || !complete(past.samples) || referenceMarks.any { it.kind == OutingMarkKind.INTERRUPT })
+            return unavailable("Performance antérieure incomplète ou imprécise : comparaison refusée.")
+        val pastStart = referenceMarks.firstOrNull { it.kind == OutingMarkKind.START }?.timeMs
+            ?: return unavailable("Départ de la performance antérieure manquant.")
+        val cumulative = ArrayList<Double>()
+        var distance = 0.0
+        past.samples.forEachIndexed { i, p ->
+            if (i > 0) distance += RouteMath.distance(point(past.samples[i - 1]), point(p))
+            cumulative += distance
+        }
+        // Match the whole measured prefix, in order. No shortcut or different course can earn a lead.
+        var position = 0
+        var liveDistance = 0.0
+        for ((i, p) in current.samples.withIndex()) {
+            if (i > 0) liveDistance += RouteMath.distance(point(current.samples[i - 1]), point(p))
+            val candidates = (position until past.samples.size).asSequence()
+                .takeWhile { cumulative[it] <= liveDistance + 40 }
+                .filter { abs(cumulative[it] - liveDistance) <= 40 && RouteMath.distance(point(p), point(past.samples[it])) <= 20 }
+                .toList()
+            if (candidates.isEmpty()) return unavailable("Écart de parcours ou données trop espacées : comparaison suspendue.")
+            position = candidates.minBy { RouteMath.distance(point(p), point(past.samples[it])) }
+            val altitude = p.elevationM
+            val oldAltitude = past.samples[position].elevationM
+            if (altitude != null && oldAltitude != null && abs(altitude - oldAltitude) > 20)
+                return unavailable("Dénivelé différent ou altitude incertaine : comparaison suspendue.")
+        }
+        val matched = past.samples[position]
+        if (current.distanceM < 50 || matched.timeMs < pastStart)
+            return unavailable("Pas encore de passage comparable.")
+        val delta = (elapsed - (matched.timeMs - pastStart) / 1000.0).roundToInt()
+        return Reading("Écart estimé : " + words(delta) + " au point enregistré le plus proche (tolérance 20 m). Temps total, pauses comprises." +
+            if (current.elevationPartial || past.elevationPartial) " Dénivelé non entièrement vérifié." else "",
+            delta, passageM = cumulative[position])
+    }
+    private fun words(delta: Int) = when {
+        delta < 0 -> "${-delta} secondes d’avance"
+        delta > 0 -> "$delta secondes de retard"
+        else -> "Même temps"
+    }
+}

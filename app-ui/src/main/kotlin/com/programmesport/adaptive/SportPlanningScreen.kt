@@ -30,6 +30,7 @@ import java.util.UUID
 internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan) -> Unit, nowMillis: () -> Long = System::currentTimeMillis,
     openGoal: (String) -> Unit = {},
     chooseGoals: () -> Unit = {},
+    initialDraft: EngagementDraft? = null,
     commitBudget: suspend (DomainWeeklyBudgets.State, Map<Int, Int>?) -> DomainWeeklyBudgets.Write = { expected, minutes -> vm.repo.replaceWeeklyBudgets(expected, minutes) },
 ) {
     val snapshot by vm.sportState.collectAsState()
@@ -43,9 +44,9 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     var openUnplacedRequest by rememberSaveable { mutableLongStateOf(0L) }
     var goalKey by rememberSaveable { mutableStateOf<String?>(null) }
     var rowKey by remember { mutableStateOf<String?>(null) }
-    var form by remember { mutableStateOf(false) }
+    var form by remember { mutableStateOf(initialDraft != null) }
     var editing by remember { mutableStateOf<Engagement2027?>(null) }
-    var draft by remember { mutableStateOf(EngagementDraft()) }
+    var draft by remember { mutableStateOf(initialDraft ?: EngagementDraft()) }
     var attempted by remember { mutableStateOf(false) }
     var move by remember { mutableStateOf<PlannedRow?>(null) }
     var moveDraft by remember { mutableStateOf(MoveDraft("", "")) }

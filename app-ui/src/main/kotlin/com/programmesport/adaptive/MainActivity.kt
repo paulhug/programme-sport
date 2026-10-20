@@ -1313,10 +1313,24 @@ fun SportApp(
                 }
             }
         "builder" ->
-            Builder(vm, state, { modal = null }, course = { modal = null; testsOpen = true }) { p ->
+            Builder(vm, state, { modal = null }, course = { modal = null; testsOpen = true },
+                planning = { modal = "studio-planning" }) { p ->
                 modal = null
                 chosenPlanJson = Codec.json.encodeToString(p)
             }
+        "studio-planning" -> {
+            val draft = state.values<WorkoutDraft>(WorkoutStudio.DRAFT).firstOrNull()
+            val disciplines = draft?.steps.orEmpty().map { step ->
+                draft?.guided?.firstOrNull { it.stepId == step.id }?.sport?.sport ?: MultisportJournal.disciplineOf(vm.pack, step)
+            }.distinct()
+            val sport = disciplines.singleOrNull()?.let { if (it == "combat") "martial_arts" else it }
+                ?.takeIf { id -> com.programmesport.experience.planning.PlanningForm.sports.any { it.id == id } } ?: "other"
+            SportPlanningScreen(vm, { modal = "builder" }, { p ->
+                modal = null; chosenPlanJson = Codec.json.encodeToString(p)
+            }, initialDraft = com.programmesport.experience.planning.EngagementDraft(
+                name = draft?.name.orEmpty(), sport = sport, weekly = false,
+                minutes = null, customMinutes = true))
+        }
         "reset" ->
             Confirm(
                 "Effacer le journal local ?",

@@ -8,6 +8,7 @@ object Journal {
         setOf(
             "workout_template",
             "workout_draft",
+            "running_opponent",
             "sport_engagement",
             "assessment_battery",
             "battery_result_link",
@@ -77,6 +78,10 @@ object Journal {
                 if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
                 if (!e.deleted)
                     when (e.kind) {
+                        "running_opponent" -> {
+                            val value = Codec.json.decodeFromString<RunningOpponent>(e.payload)
+                            require(value.recordingId == e.entity && RunningOpponentEngine.valid(value))
+                        }
                         "workout_template" -> {
                             val value = Codec.json.decodeFromString<WorkoutTemplate>(e.payload)
                             require(value.id == e.entity && WorkoutStudio.valid(value))
