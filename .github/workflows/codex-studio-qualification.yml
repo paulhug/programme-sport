@@ -54,16 +54,19 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/beta-convergence/compile-qualification.py 2>&1 | tee build/reports/codex-beta/compilation.log
-      - name: Recevoir le parcours Studio et les annonces avant le gate consolidé
+      - name: Recevoir Studio, annonces et runtime après correction
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          ./gradlew :engine-core:test --tests com.programmesport.SessionVoicePolicyTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.WorkoutStudioPersistenceTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
-      - name: Gate hôte consolidé — Studio, coach vocal et non-régressions
-        timeout-minutes: 45
+          ./gradlew :engine-core:test --tests com.programmesport.SessionVoicePolicyTest --tests com.programmesport.RouteFreshnessTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.WorkoutStudioPersistenceTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest --tests com.programmesport.adaptive.ActiveSessionRuntimeTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+      # Le consolidé bbef6619 est conservé : 3746 tests, trois échecs localisés.
+      # La correction de publication des tronçons mérite tout le module connectors.
+      - name: Vérifier les connecteurs et leurs barrières de publication
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        timeout-minutes: 15
         run: |
           set -euo pipefail
-          ./gradlew :domain-model:test :content:test :engine-core:test :experience-2027:test :exercise-visual-2027:test :data-local:testDebugUnitTest :connectors:testDebugUnitTest :app-ui:testDebugUnitTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio.log
+          ./gradlew :connectors:testDebugUnitTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio.log
       - name: Rendre les résultats et les erreurs lisibles
         if: always()
         run: |

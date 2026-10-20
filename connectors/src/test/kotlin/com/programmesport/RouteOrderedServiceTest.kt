@@ -75,6 +75,35 @@ class RouteOrderedServiceTest {
         assertEquals(1,firstCalls);assertEquals(d,changed.points.last());assertEquals(900.0,changed.distanceM,0.1)
     }
 
+    @Test fun aSuccessfulLaterLegRemainsAPartialRouteWithItsOwnOrigin()=runBlocking {
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Unconfined)
+        val controller=RouteController(scope,RouteService { url ->
+            val decoded=URLDecoder.decode(url,"UTF-8")
+            if("altimetrie" in url || "start=${a.lon},${a.lat}" in decoded)
+                throw java.io.IOException("SYNTHETIC first leg unavailable")
+            response(b,c)
+        })
+        try {
+            controller.calculate(request)
+            val partial=controller.state.value
+            assertNotNull(partial.error)
+            assertEquals(RouteSegmentStatus.FAILED,partial.segments[0].status)
+            assertEquals(RouteSegmentStatus.READY,partial.segments[1].status)
+            val leg=partial.routes.single()
+            assertEquals(listOf(b,c),leg.points)
+            assertEquals(b,leg.origin)
+            assertEquals(RouteShape.POINT_TO_POINT,leg.shape)
+            assertEquals(listOf(c),leg.waypoints.map { it.point })
+            assertTrue(leg.name.contains("B → C"))
+            assertNull(RouteFreshness.publishable(leg,RouteFreshness.Request(
+                request.origin,request.waypoints,request.shape,request.travel,
+            )))
+            controller.invalidate()
+            assertTrue(controller.state.value.routes.isEmpty())
+            assertTrue(controller.state.value.segments.isEmpty())
+        } finally { scope.cancel() }
+    }
+
     @Test fun autocompleteDisambiguatesAndBiasesNearbyWithoutInventingCoordinates()=runBlocking {
         var seen=""
         val service=RouteService { seen=URLDecoder.decode(it,"UTF-8");"""{"status":"OK","results":[{"x":6.811687,"y":44.61678,"names":["Lac Sainte-Anne"],"city":"Ceillac","zipcode":"05600","kind":"lac"},{"x":181,"y":95,"names":["Invalid"]}]}""" }

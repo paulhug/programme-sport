@@ -455,8 +455,11 @@ class RouteControllerTest {
             waypoints = listOf(RouteWaypoint("b", "Ceillac", end)),
         )
         runCatching { service.compute(trail) }
-        assertEquals(RouteMath.routeUrl(listOf(start, end), RunMode.TRAIL, TravelMode.WALK), calls.first())
-        assertTrue(java.net.URLDecoder.decode(calls.first(), "UTF-8").contains(""""key":"importance","operator":"=","value":6"""))
+        val routingCalls = calls.filterNot { "altimetrie" in it }
+        assertEquals(2, routingCalls.size)
+        assertFalse(java.net.URLDecoder.decode(routingCalls.first(), "UTF-8").contains("constraints="))
+        assertEquals(RouteMath.routeUrl(listOf(start, end), RunMode.TRAIL, TravelMode.WALK), routingCalls[1])
+        assertTrue(java.net.URLDecoder.decode(routingCalls[1], "UTF-8").contains(""""key":"importance","operator":"=","value":6"""))
         calls.clear()
         runCatching { service.compute(trail.copy(mode = RunMode.ROAD, travel = TravelMode.RUN)) }
         val road = java.net.URLDecoder.decode(calls.first(), "UTF-8")

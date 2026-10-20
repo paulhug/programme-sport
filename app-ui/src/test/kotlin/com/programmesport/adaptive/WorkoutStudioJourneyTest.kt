@@ -26,8 +26,10 @@ class WorkoutStudioJourneyTest {
         node.assertIsDisplayed().assertIsEnabled().performClick()
     }
     private fun field(label: String, value: String) {
+        waitFor("$label disponible") { compose.onAllNodesWithText(label).fetchSemanticsNodes().size == 1 }
         val node = compose.onNodeWithText(label)
         if (!node.isDisplayed()) node.performScrollTo()
+        waitFor("$label visible") { node.isDisplayed() }
         node.assertIsDisplayed().performTextReplacement(value)
     }
     private fun openStudio() {
@@ -35,6 +37,7 @@ class WorkoutStudioJourneyTest {
         field("Que cherchez-vous ?", "composer")
         waitFor("Studio accessible") { compose.onAllNodesWithTag("global-search-hit-feature-builder").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
+        waitFor("Éditeur Studio ouvert") { compose.onAllNodesWithText("Nom de la séance").fetchSemanticsNodes().size == 1 }
     }
     private fun tap(tag: String) {
         waitFor(tag) { !vm().busy.value && compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }

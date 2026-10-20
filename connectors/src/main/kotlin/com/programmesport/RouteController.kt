@@ -125,7 +125,21 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     private fun results(token: Long, routes: List<RunningRoute>, request: RouteRequest, published: MutableSet<String>) =
         update(token) { s ->
             val current = RouteFreshness.Request(request.origin, request.waypoints, request.shape, request.travel)
-            require(routes.all { RouteFreshness.publishable(it, current) != null }) {
+            require(routes.all { route ->
+                RouteFreshness.publishable(route, current) != null ||
+                    s.segments.any { segment ->
+                        // A failed itinerary may publish its successful legs, each against its
+                        // own current endpoints. Never relabel a leg as the complete itinerary.
+                        val points = RouteItinerary.points(request)
+                        segment.status == RouteSegmentStatus.READY && segment.route == route &&
+                            segment.index in 0 until points.lastIndex &&
+                            RouteFreshness.publishable(route, RouteFreshness.Request(
+                                points[segment.index],
+                                listOf(RouteWaypoint("arrival", segment.to, points[segment.index + 1])),
+                                RouteShape.POINT_TO_POINT, request.travel,
+                            )) != null
+                    }
+            }) {
                 "Le résultat ne correspond plus au départ, aux étapes ou au mode demandés. Aucun ancien tracé n’est publié."
             }
             val merged = if(request.shape!=RouteShape.GENERATED_LOOP) routes else RouteCollection.merge(s.routes, routes, request)
