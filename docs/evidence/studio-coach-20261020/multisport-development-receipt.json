@@ -449,11 +449,25 @@
         "Only new combat guide attribution wording check failed on selon les gestes choisis; wording clarified without changing the test."
       ],
       "consolidated": "skipped"
+    },
+    {
+      "id": 39486827432,
+      "url": "https://github.com/paulhug/programme-sport/actions/runs/39486827432",
+      "source": "10c21ca8f6b69d2d8b6083d917c16a37aecb49ec",
+      "compilation": "success",
+      "targeted": "success",
+      "consolidated": "success",
+      "tests": 3822,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "receipt": "consolidated-24-receipt.json"
     }
   ],
   "remaining": [
-    "Targeted and nine-module consolidated qualification running on 10c21ca8f6b69d2d8b6083d917c16a37aecb49ec, run39486827432.",
-    "No new ART or physical-device qualification."
+    "Physical-device speech audibility, Bluetooth/music/calls, screen lock/sleep, gloves and real GPS are not qualified.",
+    "Current ART receipt covers installed resources only, not all new journeys.",
+    "Historical SQLite lock root cause remains unknown; old journal17/17 is not silently transferred to current sources."
   ],
   "replaced_runs": [
     39473349283,
@@ -462,5 +476,7 @@
     39481104018,
     39483330249,
     39484174130
-  ]
+  ],
+  "final_host_receipt": "consolidated-24-receipt.json",
+  "native_resources_receipt": "native-25-receipt.json"
 }
