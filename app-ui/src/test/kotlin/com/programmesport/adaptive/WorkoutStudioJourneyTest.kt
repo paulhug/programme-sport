@@ -21,10 +21,14 @@ class WorkoutStudioJourneyTest {
     private fun waitFor(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 20_000, predicate)
     private fun click(text: String) {
         waitFor(text) { !vm().busy.value && compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
-        compose.onAllNodesWithText(text).onLast().performScrollTo().performClick()
+        val node = compose.onAllNodesWithText(text).onLast()
+        if (!node.isDisplayed()) node.performScrollTo()
+        node.assertIsDisplayed().assertIsEnabled().performClick()
     }
     private fun field(label: String, value: String) {
-        compose.onNodeWithText(label).performScrollTo().performTextReplacement(value)
+        val node = compose.onNodeWithText(label)
+        if (!node.isDisplayed()) node.performScrollTo()
+        node.assertIsDisplayed().performTextReplacement(value)
     }
     private fun openStudio() {
         compose.onNodeWithTag("find-feature").performClick()

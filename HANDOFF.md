@@ -2,7 +2,11 @@
 
 Branche `codex/studio-coach-20261020`, [PR brouillon #146](https://github.com/paulhug/programme-sport/pull/146) vers la branche de #112. Socle réellement vérifié : `3011d900face23e233b144ac6d8334563cd377b4`. Vérifier le HEAD de #146 et ses runs avant reprise ; aucun merge. Le mandat N1–N9 adopté est résumé dans PROJECT-LAWS.
 
-Code Studio/voix publié dans `76633f935b1edb7b1426e2589e76bf1dc852ebc7`, qualification ciblée run39447931923 en cours au moment de cette rédaction. Le présent correctif prépare le gate consolidé (seulement après succès du ciblé Studio/voix dans le même job) et rend la recette native officielle `journal-order` exécutable sur cette branche. Ces recettes ne sont pas des verdicts.
+Code Studio/voix publié dans `76633f935b1edb7b1426e2589e76bf1dc852ebc7`, qualification ciblée run39447931923 reçue ci-dessous. La recette prépare le gate consolidé (seulement après succès du ciblé Studio/voix dans le même job) et rend la recette native officielle `journal-order` exécutable sur cette branche. Ces recettes ne sont pas des verdicts.
+
+Résultat ciblé `76633f93`, run39447931923 : compilation principale/tests hôtes réussie, 88 tests app-ui exécutés, deux échecs de banc. Le parcours demandait un défilement au champ fixe de recherche globale : désormais défiler seulement si le champ/bouton n’est pas affiché. `fiveMinuteBackgroundDoesNotGenerateTicksOrJournalWrites` lisait le compteur initial avant son incrément (StateFlow publie la séance avant `diagnostics.count`, ActiveSessionRuntime lignes55–58) : attendre ce premier diagnostic avant de prendre la mesure, en gardant toutes les assertions sur écritures/snapshots/ressources. Aucune correction de production déduite de ce compteur.
+
+Code produit suivant : `2c49c900dca741e0a7286ace60f9fc39de0bc97a`. Run hôte39449064485 remplacé explicitement par le correctif de banc, car son helper de champ portait encore le défaut démontré. Run natif39449064535 conservé sur ce SHA produit ; les corrections ultérieures de ces tests JVM ne modifient pas ses sources instrumentées.
 
 ## Capacité développée et état de réception
 

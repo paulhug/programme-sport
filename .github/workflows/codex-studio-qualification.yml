@@ -10,8 +10,8 @@ permissions:
   contents: read
 concurrency:
   group: codex-studio-qualification
-  # Conserver la preuve du SHA en cours avant de qualifier le correctif suivant.
-  cancel-in-progress: false
+  # Remplacement explicite d’un banc dont le défaut est déjà localisé ; les autres preuves sont conservées.
+  cancel-in-progress: ${{ contains(github.event.head_commit.message, '[studio-fixture-fix]') }}
 jobs:
   qualification:
     runs-on: ubuntu-24.04
