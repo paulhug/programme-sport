@@ -11,7 +11,6 @@ import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
 import com.programmesport.outing.*
 import java.time.Instant
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -30,7 +29,7 @@ class RunningOpponentJourneyTest {
         val app = ApplicationProvider.getApplicationContext<RecordingTestApplication>()
         var at = Instant.ofEpochMilli(System.currentTimeMillis() - 100_000)
         val runtime = OutdoorRecordingRuntime(app.outdoorRecording.store) { at }
-        runBlocking {
+        compose.repositoryFixture {
             app.repo.reset()
             runtime.start(OutdoorKind.RUN, "SYNTHETIC course", null, null, true, true)
             val origin = GeoPoint(48.0, 2.0)
@@ -48,9 +47,9 @@ class RunningOpponentJourneyTest {
         compose.onNodeWithText("Distance cible (mètres)").performScrollTo().performTextInput("1000")
         compose.onNodeWithText("Temps cible (minutes)").performScrollTo().performTextInput("8")
         compose.onNodeWithTag("running-opponent-target").performScrollTo().performClick()
-        compose.waitUntil(20_000) { runBlocking { app.repo.current().any { it.kind == RunningOpponentEngine.KIND } } }
+        compose.waitUntil(20_000) { compose.repositoryFixture { app.repo.current().any { it.kind == RunningOpponentEngine.KIND } } }
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("running-opponent-reading").fetchSemanticsNodes().isNotEmpty() }
-        runBlocking {
+        compose.repositoryFixture {
             val before = Snapshot(app.repo.current(), true)
             assertTrue(before.activities.isEmpty())
             val intent = before.values<RunningOpponent>(RunningOpponentEngine.KIND).single()
@@ -60,8 +59,8 @@ class RunningOpponentJourneyTest {
             assertEquals(listOf(intent), Snapshot(app.repo.current(), true).values<RunningOpponent>(RunningOpponentEngine.KIND))
         }
         click("Retirer l’adversaire")
-        compose.waitUntil(20_000) { runBlocking { app.repo.current().none { it.kind == RunningOpponentEngine.KIND } } }
+        compose.waitUntil(20_000) { compose.repositoryFixture { app.repo.current().none { it.kind == RunningOpponentEngine.KIND } } }
         assertNotNull(runtime.store.loadRecording(id))
-        assertTrue(runBlocking { Snapshot(app.repo.current(), true).activities.isEmpty() })
+        assertTrue(compose.repositoryFixture { Snapshot(app.repo.current(), true).activities.isEmpty() })
     }
 }
