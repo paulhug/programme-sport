@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Pedagogy2027JourneyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:29:50.934Z" hostname="cursor" time="0.861">
+  <properties/>
+  <testcase name="anotherStageCanBeReadAndTheJournalStageStaysSaid" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.203"/>
+  <testcase name="atTwiceTheTextSizeOnANarrowScreenEverythingStaysReachable" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.186"/>
+  <testcase name="aMissingLoadIsSaidNeverInvented" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.091"/>
+  <testcase name="aBodyweightExerciseOpenedOutsideASessionHasNoDose" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.078"/>
+  <testcase name="aLoadedExerciseOpenedFromASessionSaysItsPrescribedLoadAndItsMuscles" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.076"/>
+  <testcase name="aGlossaryWordOpensInPlaceAndCloses" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.094"/>
+  <testcase name="aSessionExplainsItselfWithoutLeavingThePreview" classname="com.programmesport.adaptive.Pedagogy2027JourneyTest" time="0.13"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

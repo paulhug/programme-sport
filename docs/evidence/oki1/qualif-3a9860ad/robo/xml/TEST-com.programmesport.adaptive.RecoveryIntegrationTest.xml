@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RecoveryIntegrationTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:30:14.465Z" hostname="cursor" time="0.099">
+  <properties/>
+  <testcase name="closedRecoveryRemainsReplayableAfterCorrectionAndRestore" classname="com.programmesport.adaptive.RecoveryIntegrationTest" time="0.097"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

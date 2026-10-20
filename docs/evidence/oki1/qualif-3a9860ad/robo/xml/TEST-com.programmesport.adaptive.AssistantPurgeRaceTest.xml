@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantPurgeRaceTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:22:23.851Z" hostname="cursor" time="0.236">
+  <properties/>
+  <testcase name="aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository[34]" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.015"/>
+  <testcase name="successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot[34]" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.013"/>
+  <testcase name="simultaneousCommitAndPurgeNeverResurrectTheConversation[34]" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.035"/>
+  <testcase name="categoryErasureAndResetInvalidatePendingSendsAcrossOwners[34]" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.009"/>
+  <testcase name="aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer[34]" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.016"/>
+  <testcase name="committingBeforePurgeLeavesNoPayloadOrMetadata[34]" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.009"/>
+  <testcase name="anInvalidPurgeDoesNotInvalidateAValidSend[34]" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.01"/>
+  <testcase name="aLeaseFromBeforePurgeCannotCommitThroughARecreatedRepository" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.012"/>
+  <testcase name="successfulRestoreInvalidatesOldSendsButRejectedRestoreDoesNot" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.016"/>
+  <testcase name="simultaneousCommitAndPurgeNeverResurrectTheConversation" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.048"/>
+  <testcase name="categoryErasureAndResetInvalidatePendingSendsAcrossOwners" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.009"/>
+  <testcase name="aLateModelCompletionAfterPurgeNeitherStreamsNorStoresItsAnswer" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.017"/>
+  <testcase name="committingBeforePurgeLeavesNoPayloadOrMetadata" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.01"/>
+  <testcase name="anInvalidPurgeDoesNotInvalidateAValidSend" classname="com.programmesport.adaptive.AssistantPurgeRaceTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

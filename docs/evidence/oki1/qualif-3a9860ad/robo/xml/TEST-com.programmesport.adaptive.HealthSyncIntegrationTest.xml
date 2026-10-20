@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthSyncIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:27:11.485Z" hostname="cursor" time="0.139">
+  <properties/>
+  <testcase name="encryptedCheckpointSurvivesReopenAndIsExcludedFromBackupAndInvalidatedByRestore" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.034"/>
+  <testcase name="linkedManualActivityRemainsIntactWhenTheExternalSessionDisappears" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.025"/>
+  <testcase name="commitBeforeAcknowledgementReplaysAsAlreadyPresentThenCanClearTheQueue" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.021"/>
+  <testcase name="authenticatedEncryptionRejectsTamperingAndUsesFreshNonces" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.007"/>
+  <testcase name="sourceDeletionCannotEraseALocalCorrectionAndIgnoredDeletionIsTraceable" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.023"/>
+  <testcase name="sourceDeletionRequiresSelectionAndCreatesAnAuditedTombstoneWithoutReplay" classname="com.programmesport.adaptive.HealthSyncIntegrationTest" time="0.027"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

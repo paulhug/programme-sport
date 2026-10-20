@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:29:15.604Z" hostname="cursor" time="0.324">
+  <properties/>
+  <testcase name="anAbsentZoneDoesNotShowAZeroSize" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.031"/>
+  <testcase name="descendreIsNotTallerThanMonterAtLargeText" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.03"/>
+  <testcase name="aBadDistanceBlocksTheTotalAndTheEndsCannotPassEachOther" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.027"/>
+  <testcase name="anEmptyRouteDoesNotInventADistance" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.022"/>
+  <testcase name="aReadingSearchShowsTheWaitAndNoRetry" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.025"/>
+  <testcase name="aFailedSearchOffersARealRetry" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.022"/>
+  <testcase name="anUnknownDistanceIsNotReplacedAndTheFirstPartCannotMoveUp" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.023"/>
+  <testcase name="reviewFramesLight" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.041"/>
+  <testcase name="aSinglePartUsesTheSingularAndCannotMove" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.022"/>
+  <testcase name="homonymsStayUnchosenUntilThePersonTaps" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.023"/>
+  <testcase name="onePlaceIsNamedAndNotChosenForThePerson" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.02"/>
+  <testcase name="reviewFramesDark" classname="com.programmesport.adaptive.OutdoorPlanning2027JourneyTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

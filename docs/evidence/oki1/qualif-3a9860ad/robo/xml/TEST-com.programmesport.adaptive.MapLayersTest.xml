@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MapLayersTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:28:18.732Z" hostname="cursor" time="0.623">
+  <properties/>
+  <testcase name="aPrivatePositionDoesNotLoadTilesUntilThePersonAllowsThatViewport" classname="com.programmesport.adaptive.MapLayersTest" time="0.081"/>
+  <testcase name="topo25OpensTheOfficialViewerAtTheCurrentViewportOnlyAfterAnExplicitClick" classname="com.programmesport.adaptive.MapLayersTest" time="0.046"/>
+  <testcase name="realIgnTilesCanBeOverlaidAndToggledWithoutTouchingTheSelectedRoute" classname="com.programmesport.adaptive.MapLayersTest" time="0.388"/>
+  <testcase name="overlaysUseThePublishedMatricesAndRemainAvailableAboveTheirNativeZoom" classname="com.programmesport.adaptive.MapLayersTest" time="0.02"/>
+  <testcase name="allAlternativesAreVisibleAndCanBeFramedWhileTheSelectedRouteStaysHighlighted" classname="com.programmesport.adaptive.MapLayersTest" time="0.085"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

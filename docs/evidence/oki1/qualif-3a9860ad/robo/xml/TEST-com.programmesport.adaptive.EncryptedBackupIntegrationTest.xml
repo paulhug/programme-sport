@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EncryptedBackupIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:24:10.566Z" hostname="cursor" time="4.478">
+  <properties/>
+  <testcase name="cancellationDiscardsPendingSecretAndImport[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.554"/>
+  <testcase name="encryptedExportWrongPasswordAndExplicitRestore[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="1.859"/>
+  <testcase name="csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.192"/>
+  <testcase name="cancellationDiscardsPendingSecretAndImport" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.456"/>
+  <testcase name="encryptedExportWrongPasswordAndExplicitRestore" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="1.218"/>
+  <testcase name="csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.195"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthPlatformStoreTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:26:57.917Z" hostname="cursor" time="3.637">
+  <properties/>
+  <testcase name="corruptedCompactFactsRemainInvalidInsteadOfAbsent" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.014"/>
+  <testcase name="revisionMarkerIsIndexedAndSeparatesCurrentHistoricalLateAndRepeatedImports" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.015"/>
+  <testcase name="importOrCorrectionDuringMultiDayReadDiscardsTheEntireFactsResult" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.017"/>
+  <testcase name="clearAndSourceDeletionRemoveCurrentFactsWithoutResurrection" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.015"/>
+  <testcase name="portableRestoreRetainsRevisionFactsAndExclusionsAndDoesNotDoubleCount" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="2.641"/>
+  <testcase name="cancelledReaderDoesNotReturnPartialFactsOrWriteSourceState" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.016"/>
+  <testcase name="incompleteWindowDoesNotReturnZeroExclusionsOrAQuantityTotal" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.371"/>
+  <testcase name="excessiveConflictedRevisionHistoryHasBoundedUnknownEvidence" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.013"/>
+  <testcase name="midnightAndDstWindowsStayWholeWithoutProration" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.013"/>
+  <testcase name="bulkRecordLimitFallsBackToDaysWithoutDroppingValidDenseArchive" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.411"/>
+  <testcase name="conflictedAndSourceChangedOnlyVersionsDoNotInventAnAcceptedProviderRevision" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.012"/>
+  <testcase name="dashboardFactsDetectOverlapAndKeepExistingSourceValues" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.011"/>
+  <testcase name="boundedFineExclusionCountsTrackRevisionAndRestoreWithoutCorrectionPayload" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.016"/>
+  <testcase name="oldCompactSleepIsRebuiltOnceAndWarmReadUsesNoRawChunks" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.046"/>
+  <testcase name="derivedRangeIndexIsAdditiveRetryableAndReconstructibleWithoutSourceChanges" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.01"/>
+  <testcase name="factsOutsideTheReadWindowAreUnreadAndMidReadCancellationReturnsNothing" classname="com.programmesport.adaptive.HealthPlatformStoreTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

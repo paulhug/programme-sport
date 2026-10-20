@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthRecentReadStoreTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:27:11.063Z" hostname="cursor" time="0.048">
+  <properties/>
+  <testcase name="recentReadBesideAnOldFailureKeepsBothRunsAndDoesNotWriteAChangeToken" classname="com.programmesport.adaptive.HealthRecentReadStoreTest" time="0.012"/>
+  <testcase name="aSecondPendingRecentReadIsRejectedWithoutDiscardingAnything" classname="com.programmesport.adaptive.HealthRecentReadStoreTest" time="0.008"/>
+  <testcase name="snapshotOnlyHistoryDoesNotFreezeTheCurrentChangeFeed" classname="com.programmesport.adaptive.HealthRecentReadStoreTest" time="0.008"/>
+  <testcase name="manualPendingStillBlocksAutomaticCollection" classname="com.programmesport.adaptive.HealthRecentReadStoreTest" time="0.007"/>
+  <testcase name="anotherSelectionAndAChangesTaskCannotUseTheRecentException" classname="com.programmesport.adaptive.HealthRecentReadStoreTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

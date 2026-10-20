@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.StatesAndHealthCharts2027Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:31:21.197Z" hostname="cursor" time="0.103">
+  <properties/>
+  <testcase name="retryReexecutesAFailedLocalCalculationWithoutShowingItsException" classname="com.programmesport.adaptive.StatesAndHealthCharts2027Test" time="0.043"/>
+  <testcase name="largerFontGrowsTheHealthChartAndKeepsTheSameSourcePointSelectable" classname="com.programmesport.adaptive.StatesAndHealthCharts2027Test" time="0.058"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

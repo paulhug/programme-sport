@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:32:23.152Z" hostname="cursor" time="0.185">
+  <properties/>
+  <testcase name="sqliteInsertFailureRollsBackAndCannotProduceASuccessReceipt" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.033"/>
+  <testcase name="undoRestoresDurablyAndAnAbaOrUnrelatedSettingsRevisionCannotBeOverwritten" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.04"/>
+  <testcase name="clearingTheLastBudgetWritesOnceAndEmptyThenNullAreNoOps" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.02"/>
+  <testcase name="wholeWeekWritesOnceNoOpWritesNothingInvalidMapWritesNothingAndReopenIsDurable" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.03"/>
+  <testcase name="changingBudgetsPreservesExistingActivitiesCoursesAndExceptionsExactly" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.038"/>
+  <testcase name="twoIndependentRepositoriesUsingTheSameRevisionHaveOnlyOneWinner" classname="com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

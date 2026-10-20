@@ -1,0 +1,398 @@
+Fetching distribution (retrying 2 times, with an initial back off of 500 ms).
+Downloading https://downloads.gradle.org/distributions/gradle-9.6.0-bin.zip
+.............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:processResources NO-SOURCE
+> Task :content:processResources
+> Task :engine-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :engine-core:processResources NO-SOURCE
+> Task :data-local:preBuild UP-TO-DATE
+> Task :data-local:preDebugBuild UP-TO-DATE
+> Task :data-local:generateDebugResources
+> Task :data-local:packageDebugResources
+> Task :data-local:processDebugNavigationResources
+> Task :data-local:parseDebugLocalResources
+> Task :data-local:generateDebugRFile
+> Task :data-local:javaPreCompileDebug
+> Task :data-local:preDebugAndroidTestBuild UP-TO-DATE
+> Task :data-local:generateDebugAndroidTestResources
+> Task :data-local:packageDebugAndroidTestResources
+> Task :data-local:processDebugAndroidTestNavigationResources
+> Task :data-local:parseDebugAndroidTestLocalResources
+> Task :data-local:generateDebugAndroidTestRFile
+> Task :data-local:javaPreCompileDebugAndroidTest
+> Task :data-local:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :data-local:generateDebugAssets UP-TO-DATE
+> Task :data-local:mergeDebugAssets
+> Task :data-local:mergeDebugAndroidTestAssets
+> Task :data-local:compressDebugAndroidTestAssets
+> Task :data-local:generateDebugAndroidTestGlobalSynthetics
+> Task :data-local:checkDebugAndroidTestDuplicateClasses
+> Task :data-local:desugarDebugAndroidTestFileDependencies
+> Task :data-local:mergeExtDexDebugAndroidTest
+> Task :data-local:writeDebugAarMetadata
+> Task :data-local:checkDebugAndroidTestAarMetadata
+> Task :data-local:mapDebugAndroidTestSourceSetPaths
+> Task :data-local:compileDebugAndroidTestNavigationResources
+> Task :data-local:mapDebugSourceSetPaths
+> Task :data-local:compileDebugLibraryResources
+> Task :data-local:mergeDebugAndroidTestResources
+> Task :data-local:extractDeepLinksDebug
+> Task :data-local:processDebugManifest
+> Task :data-local:mergeDebugAndroidTestManifest
+> Task :data-local:processDebugAndroidTestManifest
+> Task :data-local:processDebugAndroidTestResources
+> Task :data-local:mergeDebugJniLibFolders
+> Task :data-local:mergeDebugNativeLibs NO-SOURCE
+> Task :data-local:copyDebugJniLibsProjectOnly
+> Task :data-local:mergeDebugAndroidTestJniLibFolders
+
+> Task :domain-model:compileKotlin
+w: file:///tmp/ps-qual/57316d62/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:57:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/domain-model/src/main/kotlin/com/programmesport/AssistantMemory.kt:60:75 Unnecessary non-null assertion (!!) on a non-null receiver of type 'MatchResult'.
+w: file:///tmp/ps-qual/57316d62/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:14 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthBrowseProjection.kt:65:21 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthIntervalTotals.kt:71:68 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthDashboardValue'.
+w: file:///tmp/ps-qual/57316d62/domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthSleepSummary.kt:43:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonPrimitive'.
+
+> Task :data-local:validateSigningDebugAndroidTest
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar
+> Task :content:compileKotlin
+> Task :content:compileJava NO-SOURCE
+> Task :content:classes
+> Task :content:jar
+> Task :data-local:writeDebugAndroidTestSigningConfigVersions
+> Task :app-ui:preBuild UP-TO-DATE
+> Task :app-ui:preDebugBuild UP-TO-DATE
+> Task :app-ui:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :anatomy-v2:compileKotlin
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources
+> Task :anatomy-v2:classes
+> Task :anatomy-v2:jar
+> Task :editorial-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :editorial-2027:compileKotlin
+w: file:///tmp/ps-qual/57316d62/editorial-2027/src/main/kotlin/com/programmesport/editorial/citation/CitationHistory.kt:57:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.serialization.ExperimentalSerializationApi' or '@OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)'
+
+> Task :editorial-2027:compileJava NO-SOURCE
+> Task :editorial-2027:processResources
+> Task :editorial-2027:classes
+> Task :editorial-2027:jar
+> Task :experience-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :map-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :map-v2:compileKotlin
+w: file:///tmp/ps-qual/57316d62/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:173:45 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+w: file:///tmp/ps-qual/57316d62/map-v2/src/main/kotlin/com/programmesport/map/RouteIndex.kt:177:50 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RouteIndex.RoutePosition'.
+
+> Task :map-v2:compileJava NO-SOURCE
+> Task :map-v2:processResources NO-SOURCE
+> Task :map-v2:classes UP-TO-DATE
+> Task :map-v2:jar
+> Task :route-safety-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :route-safety-v2:compileKotlin
+> Task :route-safety-v2:compileJava NO-SOURCE
+> Task :route-safety-v2:processResources NO-SOURCE
+> Task :route-safety-v2:classes UP-TO-DATE
+> Task :route-safety-v2:jar
+> Task :experience-2027:processResources
+> Task :outdoor-follow:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :outdoor-follow:processResources NO-SOURCE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :exercise-visual-2027:compileKotlin
+w: file:///tmp/ps-qual/57316d62/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:545:30 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/ps-qual/57316d62/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt:545:144 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/ps-qual/57316d62/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FigureScene2027.kt:130:71 Unnecessary non-null assertion (!!) on a non-null receiver of type 'StanceSpec'.
+w: file:///tmp/ps-qual/57316d62/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/IllustrationCoverage2027.kt:27:9 Redundant creation of Json format. Creating instances for each use can be slow.
+w: file:///tmp/ps-qual/57316d62/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:405:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/ps-qual/57316d62/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:411:122 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+w: file:///tmp/ps-qual/57316d62/exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt:470:96 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Float'.
+
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources
+> Task :exercise-visual-2027:classes
+> Task :exercise-visual-2027:jar
+> Task :app-ui:generateDebugBuildConfig
+> Task :app-ui:generateDebugResources
+> Task :app-ui:packageDebugResources
+> Task :connectors:preBuild UP-TO-DATE
+> Task :connectors:preDebugBuild UP-TO-DATE
+> Task :connectors:processDebugNavigationResources
+> Task :app-ui:processDebugNavigationResources
+> Task :app-ui:parseDebugLocalResources
+> Task :app-ui:generateDebugRFile
+> Task :connectors:generateDebugResources
+> Task :connectors:packageDebugResources
+> Task :connectors:parseDebugLocalResources
+> Task :connectors:generateDebugRFile
+> Task :connectors:javaPreCompileDebug
+> Task :app-ui:javaPreCompileDebug
+> Task :app-ui:generateDebugAssets UP-TO-DATE
+> Task :connectors:generateDebugAssets UP-TO-DATE
+> Task :connectors:mergeDebugAssets
+> Task :app-ui:mergeDebugAssets
+> Task :app-ui:compressDebugAssets
+> Task :app-ui:generateDebugGlobalSynthetics
+> Task :app-ui:checkDebugDuplicateClasses
+> Task :app-ui:desugarDebugFileDependencies
+
+> Task :engine-core:compileKotlin
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:99:40 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/CoachPeriodization.kt:99:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:67 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:110:104 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:111:69 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/GoalProgress.kt:112:41 Unnecessary safe call on a non-null receiver of type 'BenchmarkProtocol'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:216:48 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:217:51 Unnecessary safe call on a non-null receiver of type 'ExerciseExposure'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:305:31 Condition is always 'true'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt:307:41 Condition is always 'true'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/LiveSuggestions.kt:252:54 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Load'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt:105:54 Condition is always 'true'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/RouteDuration.kt:94:104 Condition is always 'true'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/RouteMath.kt:59:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt:128:107 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Activity'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:383:99 Unnecessary non-null assertion (!!) on a non-null receiver of type 'RunSessionsOnDemand.Kind'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt:730:17 Unnecessary safe call on a non-null receiver of type 'Plan'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt:224:31 Unnecessary non-null assertion (!!) on a non-null receiver of type 'SessionKind'.
+w: file:///tmp/ps-qual/57316d62/engine-core/src/main/kotlin/com/programmesport/SessionReducer.kt:179:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Step'.
+
+> Task :engine-core:compileJava NO-SOURCE
+> Task :engine-core:classes UP-TO-DATE
+> Task :engine-core:jar
+> Task :app-ui:mergeExtDexDebug
+> Task :data-local:kspDebugKotlin
+> Task :data-local:mergeDebugAndroidTestNativeLibs
+
+> Task :data-local:stripDebugAndroidTestDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libsqlcipher.so. Run with --info option to learn more.
+
+> Task :data-local:compileDebugKotlin
+w: file:///tmp/ps-qual/57316d62/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:770:46 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///tmp/ps-qual/57316d62/data-local/src/main/kotlin/com/programmesport/LocalStore.kt:1504:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt:442:141 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JsonObject'.
+w: file:///tmp/ps-qual/57316d62/data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt:186:88 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthImportRun'.
+
+> Task :data-local:compileDebugJavaWithJavac NO-SOURCE
+> Task :data-local:bundleLibCompileToJarDebug
+> Task :data-local:kspDebugAndroidTestKotlin
+> Task :data-local:compileDebugAndroidTestKotlin
+> Task :data-local:compileDebugAndroidTestJavaWithJavac NO-SOURCE
+> Task :data-local:processDebugAndroidTestJavaRes
+> Task :data-local:processDebugJavaRes
+> Task :data-local:mergeDebugAndroidTestJavaResource
+> Task :data-local:bundleLibRuntimeToDirDebug
+> Task :data-local:mergeLibDexDebugAndroidTest
+> Task :data-local:dexBuilderDebugAndroidTest
+> Task :data-local:mergeProjectDexDebugAndroidTest
+> Task :data-local:packageDebugAndroidTest
+> Task :data-local:createDebugAndroidTestApkListingFileRedirect
+> Task :data-local:assembleDebugAndroidTest
+
+> Task :experience-2027:compileKotlin
+w: file:///tmp/ps-qual/57316d62/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:529:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LocalDate'.
+w: file:///tmp/ps-qual/57316d62/experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt:530:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'BackfillWindow'.
+w: file:///tmp/ps-qual/57316d62/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:495:104 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/ps-qual/57316d62/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:529:82 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/ps-qual/57316d62/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:558:77 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///tmp/ps-qual/57316d62/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorGuidanceSession.kt:562:26 Unnecessary non-null assertion (!!) on a non-null receiver of type 'ManeuverInput2027'.
+w: file:///tmp/ps-qual/57316d62/experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt:416:98 Unnecessary safe call on a non-null receiver of type 'SwitchSport'.
+
+> Task :experience-2027:compileJava NO-SOURCE
+> Task :experience-2027:classes
+> Task :experience-2027:jar
+
+> Task :outdoor-follow:compileKotlin
+w: file:///tmp/ps-qual/57316d62/outdoor-follow/src/main/kotlin/com/programmesport/nav/LiveGuidance.kt:184:84 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Double'.
+w: file:///tmp/ps-qual/57316d62/outdoor-follow/src/main/kotlin/com/programmesport/outing/Roadbook.kt:267:69 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+
+> Task :outdoor-follow:compileJava NO-SOURCE
+> Task :outdoor-follow:classes UP-TO-DATE
+> Task :outdoor-follow:jar
+
+> Task :connectors:compileDebugKotlin
+w: file:///tmp/ps-qual/57316d62/connectors/src/main/kotlin/com/programmesport/OfflineMapService.kt:78:34 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Int'.
+
+> Task :connectors:compileDebugJavaWithJavac NO-SOURCE
+> Task :connectors:bundleLibCompileToJarDebug
+> Task :connectors:processDebugJavaRes
+> Task :connectors:bundleLibRuntimeToDirDebug
+> Task :app-ui:mergeLibDexDebug
+> Task :connectors:writeDebugAarMetadata
+> Task :app-ui:checkDebugAarMetadata
+> Task :app-ui:mapDebugSourceSetPaths
+> Task :app-ui:compileDebugNavigationResources
+> Task :app-ui:mergeDebugResources
+> Task :app-ui:createDebugCompatibleScreenManifests
+> Task :app-ui:extractDeepLinksDebug
+> Task :connectors:extractDeepLinksDebug
+> Task :connectors:processDebugManifest
+
+> Task :app-ui:processDebugMainManifest
+/tmp/ps-qual/57316d62/app-ui/src/main/AndroidManifest.xml:8:2-101 Warning:
+	uses-permission#android.permission.ACCESS_BACKGROUND_LOCATION was tagged at AndroidManifest.xml:8 to remove other declarations but no other declaration present
+
+> Task :app-ui:processDebugManifest
+> Task :app-ui:processDebugManifestForPackage
+> Task :connectors:mapDebugSourceSetPaths
+> Task :connectors:compileDebugLibraryResources
+> Task :app-ui:processDebugResources
+> Task :app-ui:mergeDebugJniLibFolders
+> Task :connectors:mergeDebugJniLibFolders
+> Task :connectors:mergeDebugNativeLibs NO-SOURCE
+> Task :connectors:copyDebugJniLibsProjectOnly
+> Task :app-ui:mergeDebugNativeLibs
+
+> Task :app-ui:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, liblitertlm_jni.so, libmaplibre.so, libsqlcipher.so. Run with --info option to learn more.
+
+> Task :app-ui:validateSigningDebug
+> Task :app-ui:writeDebugAppMetadata
+> Task :app-ui:writeDebugSigningConfigVersions
+> Task :app-ui:preDebugAndroidTestBuild SKIPPED
+> Task :app-ui:mergeDebugAndroidTestManifest
+> Task :app-ui:processDebugAndroidTestManifest
+> Task :app-ui:generateDebugAndroidTestBuildConfig
+> Task :app-ui:generateDebugAndroidTestResources
+> Task :app-ui:packageDebugAndroidTestResources
+> Task :app-ui:processDebugAndroidTestNavigationResources
+> Task :app-ui:parseDebugAndroidTestLocalResources
+> Task :app-ui:generateDebugAndroidTestRFile
+> Task :app-ui:javaPreCompileDebugAndroidTest
+> Task :app-ui:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app-ui:mergeDebugAndroidTestAssets
+> Task :app-ui:compressDebugAndroidTestAssets
+> Task :app-ui:generateDebugAndroidTestGlobalSynthetics
+> Task :app-ui:checkDebugAndroidTestDuplicateClasses
+> Task :app-ui:desugarDebugAndroidTestFileDependencies
+> Task :app-ui:mergeExtDexDebugAndroidTest
+> Task :app-ui:mergeLibDexDebugAndroidTest
+> Task :app-ui:checkDebugAndroidTestAarMetadata
+> Task :app-ui:mapDebugAndroidTestSourceSetPaths
+> Task :app-ui:compileDebugAndroidTestNavigationResources
+> Task :app-ui:mergeDebugAndroidTestResources
+> Task :app-ui:processDebugAndroidTestResources
+> Task :app-ui:mergeDebugAndroidTestJniLibFolders
+> Task :app-ui:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app-ui:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app-ui:validateSigningDebugAndroidTest
+> Task :app-ui:writeDebugAndroidTestSigningConfigVersions
+> Task :app-ui:compileDebugKotlin
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt:106:162 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/AndroidSceneViewport.kt:4:42 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt:135:62 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt:104:64 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:63:76 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/CapacitiesScreen.kt:73:112 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:97:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:141:48 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt:252:110 Unnecessary safe call on a non-null receiver of type 'GoalProgram'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/EnduranceProgressScreen.kt:146:220 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseProgressScreen.kt:329:94 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt:119:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/GoalProgramsScreen.kt:143:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt:1289:34 Unnecessary safe call on a non-null receiver of type 'HealthExclusionCounts'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:155:23 Unnecessary safe call on a non-null receiver of type 'HealthAccess'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoSettings.kt:164:24 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HealthAccess'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:174:5 Expression is unused.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthBackfillHost.kt:253:48 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthDataCoverageScreen.kt:211:44 Unnecessary safe call on a non-null receiver of type 'HealthCoverageProducer'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/HealthRecordViews.kt:158:92 Cast is redundant.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/InferenceService.kt:210:42 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:218:26 'constructor(): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:221:14 'fun setPrefetchesTiles(p0: Boolean): MapLibreMapOptions' is deprecated. Deprecated in Java.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:239:23 'fun setPrefetchesTiles(p0: Boolean): Unit' is deprecated. Deprecated in Java.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:289:26 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt:290:81 'static field TRIM_MEMORY_RUNNING_LOW: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:296:30 Unnecessary safe call on a non-null receiver of type 'RunningRoute'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt:745:40 Unnecessary safe call on a non-null receiver of type 'OfflineMapManifest'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt:53:72 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationAcquisitionProbe.kt:54:39 Non-public primary constructor is exposed via the generated 'copy()' method of the 'data' class.
+
+The generated 'copy()' will change its visibility in future releases.
+
+To suppress the warning do one of the following:
+- Annotate the data class with the '@ConsistentCopyVisibility' annotation.
+- Use the '-Xconsistent-data-class-copy-visibility' compiler flag.
+- Annotate the data class with the '@ExposedCopyVisibility' annotation 
+  (Discouraged, but can be used to keep binary compatibility).
+
+To learn more, see the documentation of the '@ConsistentCopyVisibility' and '@ExposedCopyVisibility' annotations.
+
+This will become an error in language version 2.5. See https://youtrack.jetbrains.com/issue/KT-11914.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:193:35 'class LocationProvider : Any' is deprecated. Deprecated in Java.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt:193:52 'static field AVAILABLE: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:98:22 Unnecessary safe call on a non-null receiver of type 'Intent'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt:108:61 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Intent'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:105:93 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:142:74 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt:181:217 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:54:131 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/ProductHomeScreens.kt:74:64 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/RawModelSmokeTestScreen.kt:37:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:59:40 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:67:32 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:70:82 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:72:77 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/RemoteInferenceClient.kt:84:72 Unnecessary safe call on a non-null receiver of type 'Bundle'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/RunningProgramsScreen.kt:32:66 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt:189:79 Redundant call of conversion method.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:118:65 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:118:100 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:118:116 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt:118:134 Unnecessary safe call on a non-null receiver of type 'OnDemandConversationState'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:204:73 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:209:30 Unnecessary safe call on a non-null receiver of type 'Pair<Recommendation, CoachTrajectory>'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt:251:39 Unchecked cast of 'MutableState<ClaudeTodayCheckpoint>' to 'MutableState<ClaudeTodayCheckpoint?>'.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt:260:109 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :app-ui:compileDebugJavaWithJavac
+> Task :app-ui:processDebugJavaRes
+> Task :app-ui:mergeDebugJavaResource
+> Task :app-ui:dexBuilderDebug
+> Task :app-ui:bundleDebugClassesToCompileJar
+> Task :app-ui:mergeProjectDexDebug
+> Task :app-ui:packageDebug
+> Task :app-ui:createDebugApkListingFileRedirect
+> Task :app-ui:assembleDebug
+
+> Task :app-ui:compileDebugAndroidTestKotlin
+w: file:///tmp/ps-qual/57316d62/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt:39:36 'constructor<R : TestRule, A : ComponentActivity>(activityRule: R, activityProvider: (R) -> A): AndroidComposeTestRule<R, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.AndroidComposeTestRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt:624:70 The corresponding parameter in the supertype 'LocalChatBackend' is named 'message'. This may cause problems when calling this function with named arguments.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorPlanning2027InstrumentedTest.kt:31:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///tmp/ps-qual/57316d62/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/OutdoorPositionDiagnosticInstrumentedTest.kt:23:29 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :app-ui:compileDebugAndroidTestJavaWithJavac
+> Task :app-ui:processDebugAndroidTestJavaRes
+> Task :app-ui:mergeDebugAndroidTestJavaResource
+> Task :app-ui:dexBuilderDebugAndroidTest
+> Task :app-ui:mergeProjectDexDebugAndroidTest
+> Task :app-ui:packageDebugAndroidTest
+> Task :app-ui:createDebugAndroidTestApkListingFileRedirect
+> Task :app-ui:assembleDebugAndroidTest
+
+[Incubating] Problems report is available at: file:///tmp/ps-qual/57316d62/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 3m
+166 actionable tasks: 166 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BenchmarkIntegrationTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:22:35.105Z" hostname="cursor" time="0.672">
+  <properties/>
+  <testcase name="PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal[34]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.036"/>
+  <testcase name="ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[34]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.068"/>
+  <testcase name="TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit[34]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.041"/>
+  <testcase name="PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal[35]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.149"/>
+  <testcase name="ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore[35]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.136"/>
+  <testcase name="TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit[35]" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.064"/>
+  <testcase name="PainStopsCurrentTestAndBackupTamperingNeverReplacesTheJournal" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.052"/>
+  <testcase name="ResumeCorrectDeleteAndRestoreKeepExactlyOneLinkedActivityAndScore" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.078"/>
+  <testcase name="TestAndSessionStartsAreExclusiveAndStaleStageActionsCannotCommit" classname="com.programmesport.adaptive.BenchmarkIntegrationTest" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

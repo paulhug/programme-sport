@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Movement3DNativePipelineTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:28:22.506Z" hostname="cursor" time="1.565">
+  <properties/>
+  <testcase name="muscleLayerUsesTheNativePainterAndCanBeRemovedWithoutChangingTheGuide" classname="com.programmesport.adaptive.Movement3DNativePipelineTest" time="0.837"/>
+  <testcase name="allFiveGuidesViewsThemesPhasesAndFaultsCompileAndPaintWithBoundedFrames" classname="com.programmesport.adaptive.Movement3DNativePipelineTest" time="0.726"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

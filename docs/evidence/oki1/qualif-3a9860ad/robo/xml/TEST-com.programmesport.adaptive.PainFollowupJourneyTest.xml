@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PainFollowupJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:29:40.450Z" hostname="cursor" time="10.48">
+  <properties/>
+  <testcase name="frontAndBackKeepTheUsersLeftSideAndDraftAcrossRecreation[34]" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="0.958"/>
+  <testcase name="editingUsingTheListPreservesLegacyExpiryAndHiddenFollowupFields[34]" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="0.238"/>
+  <testcase name="frontAndBackKeepTheUsersLeftSideAndDraftAcrossRecreation[35]" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="4.338"/>
+  <testcase name="editingUsingTheListPreservesLegacyExpiryAndHiddenFollowupFields[35]" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="0.309"/>
+  <testcase name="frontAndBackKeepTheUsersLeftSideAndDraftAcrossRecreation" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="4.252"/>
+  <testcase name="editingUsingTheListPreservesLegacyExpiryAndHiddenFollowupFields" classname="com.programmesport.adaptive.PainFollowupJourneyTest" time="0.314"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

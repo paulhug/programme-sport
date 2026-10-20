@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.UiJourneyTest" tests="36" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:31:26.177Z" hostname="cursor" time="18.349">
+  <properties/>
+  <testcase name="decimalPaceIsExplainedAndLongDistanceLimitFollowsTheActivity[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.307"/>
+  <testcase name="fullSessionPreviewThenStartShowsExactlyWhatWillBeRecorded[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.196"/>
+  <testcase name="mapMakesAllThreeTravelModesDiscoverable[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.257"/>
+  <testcase name="emptyJournalDoesNotInventPerformanceAndNavigationWorks[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.322"/>
+  <testcase name="accidentalValidationCanBeUndoneFromTheLiveSession[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.25"/>
+  <testcase name="lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.417"/>
+  <testcase name="exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.243"/>
+  <testcase name="exerciseProgressUsesComparableWorkAndReturnsFromItsExerciseDetail[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.222"/>
+  <testcase name="assistantConversationDoesNotBlockScreenshots[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.072"/>
+  <testcase name="editingAValidatedSeriesKeepsTheSessionPositionAndTimers[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.265"/>
+  <testcase name="equipmentCanBeFoundAndEditedInItsOwnSectionWithEarlierValuesPreserved[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.329"/>
+  <testcase name="preferencesSaveDecimalMinutesAndReopenTheSamePace[34]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.237"/>
+  <testcase name="decimalPaceIsExplainedAndLongDistanceLimitFollowsTheActivity[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="4.974"/>
+  <testcase name="fullSessionPreviewThenStartShowsExactlyWhatWillBeRecorded[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.535"/>
+  <testcase name="mapMakesAllThreeTravelModesDiscoverable[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.581"/>
+  <testcase name="emptyJournalDoesNotInventPerformanceAndNavigationWorks[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.551"/>
+  <testcase name="accidentalValidationCanBeUndoneFromTheLiveSession[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.501"/>
+  <testcase name="lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.626"/>
+  <testcase name="exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.406"/>
+  <testcase name="exerciseProgressUsesComparableWorkAndReturnsFromItsExerciseDetail[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.394"/>
+  <testcase name="assistantConversationDoesNotBlockScreenshots[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.161"/>
+  <testcase name="editingAValidatedSeriesKeepsTheSessionPositionAndTimers[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.39"/>
+  <testcase name="equipmentCanBeFoundAndEditedInItsOwnSectionWithEarlierValuesPreserved[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.755"/>
+  <testcase name="preferencesSaveDecimalMinutesAndReopenTheSamePace[35]" classname="com.programmesport.adaptive.UiJourneyTest" time="0.297"/>
+  <testcase name="decimalPaceIsExplainedAndLongDistanceLimitFollowsTheActivity" classname="com.programmesport.adaptive.UiJourneyTest" time="0.927"/>
+  <testcase name="fullSessionPreviewThenStartShowsExactlyWhatWillBeRecorded" classname="com.programmesport.adaptive.UiJourneyTest" time="0.328"/>
+  <testcase name="mapMakesAllThreeTravelModesDiscoverable" classname="com.programmesport.adaptive.UiJourneyTest" time="0.655"/>
+  <testcase name="emptyJournalDoesNotInventPerformanceAndNavigationWorks" classname="com.programmesport.adaptive.UiJourneyTest" time="0.43"/>
+  <testcase name="accidentalValidationCanBeUndoneFromTheLiveSession" classname="com.programmesport.adaptive.UiJourneyTest" time="0.316"/>
+  <testcase name="lexiconSearchIgnoresAccentsAndReturnsFromTheLinkedExercise" classname="com.programmesport.adaptive.UiJourneyTest" time="0.496"/>
+  <testcase name="exerciseDetailReturnsToTheLiveDraftWithoutValidatingIt" classname="com.programmesport.adaptive.UiJourneyTest" time="0.403"/>
+  <testcase name="exerciseProgressUsesComparableWorkAndReturnsFromItsExerciseDetail" classname="com.programmesport.adaptive.UiJourneyTest" time="0.385"/>
+  <testcase name="assistantConversationDoesNotBlockScreenshots" classname="com.programmesport.adaptive.UiJourneyTest" time="0.118"/>
+  <testcase name="editingAValidatedSeriesKeepsTheSessionPositionAndTimers" classname="com.programmesport.adaptive.UiJourneyTest" time="0.274"/>
+  <testcase name="equipmentCanBeFoundAndEditedInItsOwnSectionWithEarlierValuesPreserved" classname="com.programmesport.adaptive.UiJourneyTest" time="0.43"/>
+  <testcase name="preferencesSaveDecimalMinutesAndReopenTheSamePace" classname="com.programmesport.adaptive.UiJourneyTest" time="0.219"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

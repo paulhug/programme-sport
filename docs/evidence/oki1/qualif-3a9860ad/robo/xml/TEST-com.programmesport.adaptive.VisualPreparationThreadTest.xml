@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.VisualPreparationThreadTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:32:15.324Z" hostname="cursor" time="0.888">
+  <properties/>
+  <testcase name="calculationStaysOffMainAndPublicationReturnsToMainFromEitherCaller" classname="com.programmesport.adaptive.VisualPreparationThreadTest" time="0.793"/>
+  <testcase name="calculationFailureIsPropagatedWithoutPublishingAReplacement" classname="com.programmesport.adaptive.VisualPreparationThreadTest" time="0.023"/>
+  <testcase name="cancellationDuringCalculationNeverPublishesAResult" classname="com.programmesport.adaptive.VisualPreparationThreadTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

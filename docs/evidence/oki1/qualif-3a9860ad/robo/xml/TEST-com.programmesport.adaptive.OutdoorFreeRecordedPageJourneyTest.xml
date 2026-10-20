@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:28:44.424Z" hostname="cursor" time="4.46">
+  <properties/>
+  <testcase name="theMapEntryOpensTheSameConsentAndCancellationNeverStartsGps" classname="com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest" time="3.634"/>
+  <testcase name="aFreeDepartureOpensThePageAndKeepsFixedControlsAndTheTerminalJournalAction" classname="com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest" time="0.775"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+Intent = Intent { act=android.location.MODE_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

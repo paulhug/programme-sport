@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.GoalDraftFormsJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:25:02.812Z" hostname="cursor" time="6.463">
+  <properties/>
+  <testcase name="free distance can return change distance restore and save the retained target once[34]" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.373"/>
+  <testcase name="free distance guard also protects a retained target after distance is cleared[34]" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.223"/>
+  <testcase name="exercise draft and open discard survive restoration without creating an objective[34]" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.361"/>
+  <testcase name="running edit preserves canonical metadata and inheritance until explicit save[34]" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.134"/>
+  <testcase name="free distance can return change distance restore and save the retained target once" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="4.186"/>
+  <testcase name="free distance guard also protects a retained target after distance is cleared" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.434"/>
+  <testcase name="exercise draft and open discard survive restoration without creating an objective" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.512"/>
+  <testcase name="running edit preserves canonical metadata and inheritance until explicit save" classname="com.programmesport.adaptive.GoalDraftFormsJourneyTest" time="0.131"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

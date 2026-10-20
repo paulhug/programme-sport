@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.OutdoorCapacityBoundaryTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:18:21.484Z" hostname="cursor" time="0.18">
+  <properties/>
+  <testcase name="maximumPointGpxRoundTripRetainsGapsAndMissingAltitudeWithoutActivityTimes" classname="com.programmesport.OutdoorCapacityBoundaryTest" time="0.07"/>
+  <testcase name="denseProfileNeverCountsPairsAcrossMissingAltitude" classname="com.programmesport.OutdoorCapacityBoundaryTest" time="0.015"/>
+  <testcase name="longRouteWithSixteenStopsRetainsTheRealNextStopAndDistance" classname="com.programmesport.OutdoorCapacityBoundaryTest" time="0.095"/>
+  <system-out><![CDATA[OUTDOOR_CASE gpx points=20000 bytes=1095887 elapsed_ms=65.856882
+OUTDOOR_CASE dense-profile points=20000 known_pairs=14285 elapsed_ms=13.504907
+OUTDOOR_CASE long-route points=20000 stops=16 elapsed_ms=92.487202
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BatteryRealHostJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:22:32.234Z" hostname="cursor" time="2.784">
+  <properties/>
+  <testcase name="typedMissingMarkerOpensTheExistingAssessmentWithoutStartingATest" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.864"/>
+  <testcase name="currentBatteryAppearsOnceTodayAndAnInterruptionRemovesTheLine" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.557"/>
+  <testcase name="realBatteryContextAndHistoricalResumeSurviveActivityRecreation" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.381"/>
+  <testcase name="claudeComposerCreatesOnlyTheExplicitBatteryAndNoScore" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.404"/>
+  <testcase name="interruptionAndUndoKeepTheOnlyRealResultAndTheMissingTrial" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.289"/>
+  <testcase name="realProgrammesCardKeepsTheChosenBatteryAndReturnsToProgrammes" classname="com.programmesport.adaptive.BatteryRealHostJourneyTest" time="0.283"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.CalibrationJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:22:42.396Z" hostname="cursor" time="1.886">
+  <properties/>
+  <testcase name="detailsAndPreviewKeepTheChosenDoseAndStartOnlyOnExplicitValidation" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.707"/>
+  <testcase name="journalExplainsMissingMarginAndCorrectionUnlocksOrdinaryNextSession" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.6"/>
+  <testcase name="loadedReferenceRequiresExplicitAvailableChargesAndRetainsTotalBarConvention" classname="com.programmesport.adaptive.CalibrationJourneyTest" time="0.577"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

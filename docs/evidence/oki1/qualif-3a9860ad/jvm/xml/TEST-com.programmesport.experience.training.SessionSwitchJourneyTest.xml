@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.SessionSwitchJourneyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:18:07.360Z" hostname="cursor" time="0.012">
+  <properties/>
+  <testcase name="aLoadNothingDeterminesIsToBeChosenOnSiteNeverInvented" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="vmaWithoutReferenceSaysWhyAtOnceWithTheTestAndAnEasyRunInstead" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.004"/>
+  <testcase name="hyroxWithoutAGoalOffersToCreateOne" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="strengthWithoutSavedEquipmentSaysSoAndOnSiteListsWhatIsAtHand" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="swimmingNeverStartsWithoutAnExplicitSupervisedPool" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.001"/>
+  <testcase name="vmaWithAnAdmissibleReferenceReachesAProposalNamedVmaWithItsTestDate" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="otherDurationStaysWithinTheEngineBounds" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="theLongRunRefusalGivesTheRuleAndTheLongestConfirmedRun" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <testcase name="thePlannedSessionCanBeKeptAtEveryStepAndBackClosesFromTheFirst" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.005"/>
+  <testcase name="indoorBikeAsksUnlessTheBikeIsConfirmedAndPointsOutdoorsForARide" classname="com.programmesport.experience.training.SessionSwitchJourneyTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

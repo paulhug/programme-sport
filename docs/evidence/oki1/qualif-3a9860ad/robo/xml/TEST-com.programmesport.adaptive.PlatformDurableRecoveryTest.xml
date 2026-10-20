@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlatformDurableRecoveryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:30:01.510Z" hostname="cursor" time="2.203">
+  <properties/>
+  <testcase name="cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen[34]" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="0.069"/>
+  <testcase name="committedViewportXmlCanBeDecodedWithoutTheSharedPreferencesObjectCache[34]" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="0.02"/>
+  <testcase name="encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen[34]" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="1.005"/>
+  <testcase name="cancelledTransactionCannotPromoteAssistantOutdoorOrEditorialFactsAfterReopen" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="0.075"/>
+  <testcase name="committedViewportXmlCanBeDecodedWithoutTheSharedPreferencesObjectCache" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="0.038"/>
+  <testcase name="encryptedJournalRestoresIntoIndependentDatabaseAndEffectiveEraseSurvivesReopen" classname="com.programmesport.adaptive.PlatformDurableRecoveryTest" time="0.993"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:29:16.474Z" hostname="cursor" time="1.312">
+  <properties/>
+  <testcase name="anUnavailableNotificationIdGivesARefusalWithoutReplacingTheRetainedTrace" classname="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" time="0.287"/>
+  <testcase name="anOldNotificationCannotReplaceAnotherOpenRecordingOrPretendItWasOpened" classname="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" time="0.412"/>
+  <testcase name="openingTheSameRealOutingTwiceShowsItsCommandsWithoutStartingAnyGps" classname="com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest" time="0.612"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

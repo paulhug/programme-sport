@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.DataManagementJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:23:52.855Z" hostname="cursor" time="2.209">
+  <properties/>
+  <testcase name="data management is two taps from Plus and names every category" classname="com.programmesport.adaptive.DataManagementJourneyTest" time="1.2"/>
+  <testcase name="the screen counts what is actually stored" classname="com.programmesport.adaptive.DataManagementJourneyTest" time="0.377"/>
+  <testcase name="an empty category offers nothing to erase" classname="com.programmesport.adaptive.DataManagementJourneyTest" time="0.231"/>
+  <testcase name="confirming alone does not erase without the system authentication" classname="com.programmesport.adaptive.DataManagementJourneyTest" time="0.397"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

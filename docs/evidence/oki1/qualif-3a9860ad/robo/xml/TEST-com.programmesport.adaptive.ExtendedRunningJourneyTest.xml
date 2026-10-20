@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExtendedRunningJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:24:40.112Z" hostname="cursor" time="3.324">
+  <properties/>
+  <testcase name="ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.435"/>
+  <testcase name="FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.265"/>
+  <testcase name="ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.268"/>
+  <testcase name="ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="1.159"/>
+  <testcase name="FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.569"/>
+  <testcase name="ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.618"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

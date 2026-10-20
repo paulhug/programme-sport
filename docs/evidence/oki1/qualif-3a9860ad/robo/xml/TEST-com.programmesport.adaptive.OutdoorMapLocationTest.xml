@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorMapLocationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:29:04.827Z" hostname="cursor" time="1.429">
+  <properties/>
+  <testcase name="onlineBackgroundRequiresDistinctLiveConsentAndExternalCentreRequiresAnExplicitAction[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.096"/>
+  <testcase name="plannerKeepsLiveViewportPrivateAfterStoppingAndDoesNotSaveThePosition[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.12"/>
+  <testcase name="dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.058"/>
+  <testcase name="accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources[34]" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.051"/>
+  <testcase name="onlineBackgroundRequiresDistinctLiveConsentAndExternalCentreRequiresAnExplicitAction" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.354"/>
+  <testcase name="plannerKeepsLiveViewportPrivateAfterStoppingAndDoesNotSaveThePosition" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.527"/>
+  <testcase name="dragFreesTheCameraAndNewFixesDoNotSilentlyReenableFollowing" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.098"/>
+  <testcase name="accuracyUsesRealMetresAndLocalStyleRetainsOnlyInlineLiveSources" classname="com.programmesport.adaptive.OutdoorMapLocationTest" time="0.119"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

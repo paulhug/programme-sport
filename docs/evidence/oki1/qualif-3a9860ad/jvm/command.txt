@@ -1,0 +1,1 @@
+./gradlew :domain-model:test :content:test :engine-core:test :experience-2027:test :data-local:testDebugUnitTest --continue --dependency-verification=strict --no-daemon --console=plain

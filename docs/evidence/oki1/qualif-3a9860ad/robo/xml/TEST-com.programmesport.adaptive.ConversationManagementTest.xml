@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ConversationManagementTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:23:51.565Z" hostname="cursor" time="1.042">
+  <properties/>
+  <testcase name="searchFindsOldAnswersAndRenamedTitlesBeforePagingAndSeparatesArchives[34]" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.417"/>
+  <testcase name="deleting a conversation removes every turn beyond the first page[34]" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.082"/>
+  <testcase name="renaming and archiving a conversation does not touch its turns[34]" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.017"/>
+  <testcase name="searchFindsOldAnswersAndRenamedTitlesBeforePagingAndSeparatesArchives" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.408"/>
+  <testcase name="deleting a conversation removes every turn beyond the first page" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.09"/>
+  <testcase name="renaming and archiving a conversation does not touch its turns" classname="com.programmesport.adaptive.ConversationManagementTest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

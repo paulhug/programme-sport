@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.experience.training.TrainingEngineTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:18:07.379Z" hostname="cursor" time="0.107">
+  <properties/>
+  <testcase name="loadStepsFollowTheRealInventoryThenTheUsualGrid" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.0"/>
+  <testcase name="occupiedSkipReturnPauseAndUndoKeepTheirExactMeaning" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.028"/>
+  <testcase name="aLiveReplacementIsReportedAndItsResultsAreKept" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.02"/>
+  <testcase name="thePreviewGroupsBlocksInOrderAndCallsItsDurationAnEstimate" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.0"/>
+  <testcase name="cuesNeverReplayAndRespectWhatHappened" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.002"/>
+  <testcase name="theHomeSaysWhatIsHappeningWhatComesAndWhatWasDone" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.015"/>
+  <testcase name="aSessionLivesStepByStepAndOnlyOffersWhatTheReducerAccepts" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.028"/>
+  <testcase name="everyPrescriptionSaysItsLoadItsPaceAndWhatIsMissing" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.0"/>
+  <testcase name="liveAdaptationIsOfferedOnlyWhereTheEditingEngineAcceptsIt" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.005"/>
+  <testcase name="finishingSaysWhatWillCountAndTheReportComparesPlannedAndDone" classname="com.programmesport.experience.training.TrainingEngineTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

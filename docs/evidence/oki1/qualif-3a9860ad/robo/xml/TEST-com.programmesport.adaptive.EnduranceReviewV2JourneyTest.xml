@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EnduranceReviewV2JourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:24:15.082Z" hostname="cursor" time="0.666">
+  <properties/>
+  <testcase name="overviewAndSportDistributionCountAllActivitiesButSeparateReviewedDurationFromMissingDuration" classname="com.programmesport.adaptive.EnduranceReviewV2JourneyTest" time="0.337"/>
+  <testcase name="unresolvedLatestIsVisibleWithoutInventedBenchmarksAndStillOpensItsOriginalSources" classname="com.programmesport.adaptive.EnduranceReviewV2JourneyTest" time="0.17"/>
+  <testcase name="dateOnlyRemainsUnknownAcrossSummaryEnduranceCalendarAndCapacityFacts" classname="com.programmesport.adaptive.EnduranceReviewV2JourneyTest" time="0.155"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

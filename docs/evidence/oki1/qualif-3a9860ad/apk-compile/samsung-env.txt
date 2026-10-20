@@ -1,0 +1,3 @@
+SAMSUNG_SDK_AAR=<unset>
+SAMSUNG_HEALTH_SDK=false in app-ui/build/generated/source/buildConfig/debug/com/programmesport/adaptive/BuildConfig.java
+samsungSdkAar property not passed; SAMSUNG_SDK_AAR unset; no AAR file on the machine; sources used are src/withoutSamsung/kotlin (app-ui/build.gradle.kts line 92). Official AAR not substituted. Variant not disabled in the script.

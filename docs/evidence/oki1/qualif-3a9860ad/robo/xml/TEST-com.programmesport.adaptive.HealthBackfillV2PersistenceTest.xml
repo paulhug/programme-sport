@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:26:17.440Z" hostname="cursor" time="2.182">
+  <properties/>
+  <testcase name="coverageDoesNotGrantConsentAndChangedSelectionIsNotReused" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.085"/>
+  <testcase name="v1MigratesWithoutForgettingHistoryOrClaimingTodayBeyondNine" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.018"/>
+  <testcase name="manualYearsSurviveReopenAndDoNotEnableAutomaticConsent" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.021"/>
+  <testcase name="incompleteOrUnconfirmedOrDifferentSelectionNeverConfirmsTheWholePeriod" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.024"/>
+  <testcase name="nineThenSixteenRefreshesButFourteenMinutesIsQuiet" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.022"/>
+  <testcase name="restoringSourcesDoesNotEraseTheLocalCursorOrEnableCollection" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="1.949"/>
+  <testcase name="aFullyReadButUnconfirmedPreviewDoesNotBecomeCoverage" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.017"/>
+  <testcase name="channelsAndReturningSelectionsRetainIndependentHistory" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.02"/>
+  <testcase name="aConfirmedPartialImportStillDoesNotClaimItsWholePeriod" classname="com.programmesport.adaptive.HealthBackfillV2PersistenceTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

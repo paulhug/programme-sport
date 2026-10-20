@@ -1,0 +1,7 @@
+HANDOFF.md
+docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.json
+docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.md
+docs/evidence/codex/beta-convergence-20261019/59-RESULTAT-NATIF.json
+docs/evidence/codex/beta-convergence-20261019/60-RESULTAT-REFUS-RUNNER.json
+docs/evidence/codex/beta-convergence-20261019/61-EMPREINTES-DU-CODE.json
+docs/evidence/codex/beta-convergence-20261019/61-JALON-ET-RELAIS-DE-QUALIFICATION.md

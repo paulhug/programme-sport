@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SecondaryFormsJourneyTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:30:51.652Z" hostname="cursor" time="4.525">
+  <properties/>
+  <testcase name="qualitativeDraftDoesNotDisappearWhenChangingTypeOrClosing[34]" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.499"/>
+  <testcase name="programmeDescriptionOnlyDraftRestoresInBothThemesAndSavesWithoutApplyingUncheckedDefaults[34]" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.494"/>
+  <testcase name="measurementReferenceOnlyDraftRestoresAndRetainsUnknownTargetAndExistingMetadata[34]" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.391"/>
+  <testcase name="preferencesKeepAvailabilityAndObservedPaceThroughCancelledCloseAndRestoration[34]" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.348"/>
+  <testcase name="equipmentVerificationAloneIsProtectedAndRestoredWithoutInventingLoadSteps[34]" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.308"/>
+  <testcase name="qualitativeDraftDoesNotDisappearWhenChangingTypeOrClosing" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.673"/>
+  <testcase name="programmeDescriptionOnlyDraftRestoresInBothThemesAndSavesWithoutApplyingUncheckedDefaults" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.533"/>
+  <testcase name="measurementReferenceOnlyDraftRestoresAndRetainsUnknownTargetAndExistingMetadata" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.488"/>
+  <testcase name="preferencesKeepAvailabilityAndObservedPaceThroughCancelledCloseAndRestoration" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.451"/>
+  <testcase name="equipmentVerificationAloneIsProtectedAndRestoredWithoutInventingLoadSteps" classname="com.programmesport.adaptive.SecondaryFormsJourneyTest" time="0.331"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

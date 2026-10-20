@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantPreparationLifecycleTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:22:22.753Z" hostname="cursor" time="0.863">
+  <properties/>
+  <testcase name="oldCompletionCannotClearOrBlockNewPreparation" classname="com.programmesport.adaptive.AssistantPreparationLifecycleTest" time="0.799"/>
+  <testcase name="releaseRetiresQueuedPreparationBeforeItCanRebind" classname="com.programmesport.adaptive.AssistantPreparationLifecycleTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

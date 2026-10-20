@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.DetailedBodyJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:23:55.147Z" hostname="cursor" time="1.214">
+  <properties/>
+  <testcase name="AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide[34]" classname="com.programmesport.adaptive.DetailedBodyJourneyTest" time="0.542"/>
+  <testcase name="AdductorThenThighCanBeSelectedFromTheOverviewAndRestoredWithoutChangingTheSide" classname="com.programmesport.adaptive.DetailedBodyJourneyTest" time="0.667"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

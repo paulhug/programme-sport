@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorOutingHost2027Test" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:29:15.095Z" hostname="cursor" time="0.505">
+  <properties/>
+  <testcase name="routeOutingAndStopKeepOneCameraAndStopLocationExplicitly" classname="com.programmesport.adaptive.OutdoorOutingHost2027Test" time="0.503"/>
+  <system-out><![CDATA[CONVERGENCE_ROBOLECTRIC planner_open_ms=34
+CONVERGENCE_ROBOLECTRIC outing_route_back_stop_ms=147
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

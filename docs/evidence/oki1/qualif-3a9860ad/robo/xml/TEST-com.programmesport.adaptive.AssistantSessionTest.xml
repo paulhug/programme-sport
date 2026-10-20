@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantSessionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:22:26.036Z" hostname="cursor" time="0.225">
+  <properties/>
+  <testcase name="the model claiming a write creates nothing and its sentence is not shown" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.027"/>
+  <testcase name="conversation retrieval remains isolated beyond the latest global turns" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.033"/>
+  <testcase name="alors refers to the goal named in the previous turn" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.041"/>
+  <testcase name="without a model the engine answers, and says why in the diagnostics" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.016"/>
+  <testcase name="a timeout falls back on the engine sentence without losing the turn" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.017"/>
+  <testcase name="a long thread keeps counting every turn, so the model conversation is reused past twelve" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.029"/>
+  <testcase name="the engine computes, the model explains, and the reply is streamed then stored" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.015"/>
+  <testcase name="disabledHealthConsentWithholdsJournalMeasurementsFromPrewarmAndActualModelTurn" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.026"/>
+  <testcase name="confirmation is atomic, keeps the answer, and cannot replay the same turn" classname="com.programmesport.adaptive.AssistantSessionTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

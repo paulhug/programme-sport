@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthBackfillHostTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:26:17.294Z" hostname="cursor" time="0.144">
+  <properties/>
+  <testcase name="channelsKeepIndependentProgressAndAnEmptyConfirmedWindowCreatesNoFacts" classname="com.programmesport.adaptive.HealthBackfillHostTest" time="0.053"/>
+  <testcase name="changingTheCatchUpHorizonRefusesAChangedChoiceOrCursorAtomically" classname="com.programmesport.adaptive.HealthBackfillHostTest" time="0.023"/>
+  <testcase name="reopeningRetriesThePendingWindowAndOnlyAnExactConfirmationAdvances" classname="com.programmesport.adaptive.HealthBackfillHostTest" time="0.029"/>
+  <testcase name="changingFamiliesNeverClaimsTheyWereReadWithThePreviousSelection" classname="com.programmesport.adaptive.HealthBackfillHostTest" time="0.019"/>
+  <testcase name="theCatchUpSceneKeepsTheConfirmedZoneAndNeverRepairsAnUnreadableChoice" classname="com.programmesport.adaptive.HealthBackfillHostTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

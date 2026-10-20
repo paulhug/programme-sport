@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:29:58.620Z" hostname="cursor" time="2.885">
+  <properties/>
+  <testcase name="undoOfAnAddEndsTheSameIdentityAndUndoDisappearsWhenTheJournalChangedElsewhere" classname="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" time="0.981"/>
+  <testcase name="endingACourseOffersNoUndoAndKeepsItsReceipt" classname="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" time="0.395"/>
+  <testcase name="addEditMoveCancelRestoreThenUndoKeepReceiptsAndWriteOnceEach" classname="com.programmesport.adaptive.PlanningUndoReceiptJourneyTest" time="1.507"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

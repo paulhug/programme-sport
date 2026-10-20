@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.NativeMapGestureHostTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:28:24.688Z" hostname="cursor" time="0.168">
+  <properties/>
+  <testcase name="nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap[34]" classname="com.programmesport.adaptive.NativeMapGestureHostTest" time="0.086"/>
+  <testcase name="nativeChildReceivesPanAndBothPinchesWithoutParentCancelOrAccidentalTap" classname="com.programmesport.adaptive.NativeMapGestureHostTest" time="0.078"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

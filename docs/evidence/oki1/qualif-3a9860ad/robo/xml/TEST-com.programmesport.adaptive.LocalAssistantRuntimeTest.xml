@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LocalAssistantRuntimeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:28:16.225Z" hostname="cursor" time="0.099">
+  <properties/>
+  <testcase name="releaseEngine and onTrimMemory never throw even without a bound service" classname="com.programmesport.adaptive.LocalAssistantRuntimeTest" time="0.045"/>
+  <testcase name="preparing without a model is a no-op, and stop or forget never throw" classname="com.programmesport.adaptive.LocalAssistantRuntimeTest" time="0.028"/>
+  <testcase name="chat fails cleanly without crashing when no model is installed" classname="com.programmesport.adaptive.LocalAssistantRuntimeTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

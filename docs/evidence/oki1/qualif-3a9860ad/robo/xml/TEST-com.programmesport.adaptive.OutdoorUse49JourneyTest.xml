@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorUse49JourneyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:29:33.595Z" hostname="cursor" time="0.844">
+  <properties/>
+  <testcase name="g49ReadingsAndBikeTimeAssumptionsAreVisibleInTheExistingPlanner" classname="com.programmesport.adaptive.OutdoorUse49JourneyTest" time="0.84"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

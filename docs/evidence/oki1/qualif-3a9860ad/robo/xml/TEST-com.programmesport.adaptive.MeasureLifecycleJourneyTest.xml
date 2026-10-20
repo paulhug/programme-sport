@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.MeasureLifecycleJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:28:19.560Z" hostname="cursor" time="1.375">
+  <properties/>
+  <testcase name="the form says what it is about to change" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.125"/>
+  <testcase name="a corrected imported measure stops claiming it was imported" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.111"/>
+  <testcase name="correcting keeps the identifier, so it is a revision and not a duplicate" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.102"/>
+  <testcase name="a measure opens its actions instead of being read-only" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.283"/>
+  <testcase name="editing opens the form on the measure that was chosen" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.178"/>
+  <testcase name="a new measure is still a new measure" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.113"/>
+  <testcase name="deleting asks first, and says what disappears" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.232"/>
+  <testcase name="a measure offers no pause and no archive, because it is a dated fact" classname="com.programmesport.adaptive.MeasureLifecycleJourneyTest" time="0.229"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

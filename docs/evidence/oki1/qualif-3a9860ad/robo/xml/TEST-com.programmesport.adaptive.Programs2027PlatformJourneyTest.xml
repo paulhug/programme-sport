@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Programs2027PlatformJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:30:04.501Z" hostname="cursor" time="3.468">
+  <properties/>
+  <testcase name="startingFromAProgramOpensTheRealLiveRuntimeInsteadOfItsParentHub" classname="com.programmesport.adaptive.Programs2027PlatformJourneyTest" time="0.736"/>
+  <testcase name="catalogSeedsTheRealGoalAndRequestsTheExactBenchmarkWithAContextualReturn" classname="com.programmesport.adaptive.Programs2027PlatformJourneyTest" time="2.731"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

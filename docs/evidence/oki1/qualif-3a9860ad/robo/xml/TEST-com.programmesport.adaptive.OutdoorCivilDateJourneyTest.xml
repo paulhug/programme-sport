@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorCivilDateJourneyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:28:38.577Z" hostname="cursor" time="3.95">
+  <properties/>
+  <testcase name="actualJournalAndActivitySheetKeepDepartureDateAfterTravel" classname="com.programmesport.adaptive.OutdoorCivilDateJourneyTest" time="3.68"/>
+  <testcase name="actualCalendarAndItsActivitySheetUseSameDepartureDay" classname="com.programmesport.adaptive.OutdoorCivilDateJourneyTest" time="0.22"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

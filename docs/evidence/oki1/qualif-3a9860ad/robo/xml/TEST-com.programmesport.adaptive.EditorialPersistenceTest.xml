@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EditorialPersistenceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:24:08.996Z" hostname="cursor" time="1.309">
+  <properties/>
+  <testcase name="concurrentSelectionsHaveOneWinnerAndInvalidFuturePayloadCannotEraseAnyData" classname="com.programmesport.adaptive.EditorialPersistenceTest" time="0.023"/>
+  <testcase name="historyBeyondOnePageIsCompleteAndSortedWithoutLoadingIntoTheDashboard" classname="com.programmesport.adaptive.EditorialPersistenceTest" time="0.598"/>
+  <testcase name="firstSelectionFavoritesAndRemovalSurviveDatabaseCloseBackupAndFreshRepositories" classname="com.programmesport.adaptive.EditorialPersistenceTest" time="0.687"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

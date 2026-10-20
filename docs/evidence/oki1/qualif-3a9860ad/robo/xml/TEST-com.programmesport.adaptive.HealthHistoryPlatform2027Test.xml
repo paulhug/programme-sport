@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthHistoryPlatform2027Test" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:26:34.283Z" hostname="cursor" time="0.382">
+  <properties/>
+  <testcase name="fiveSyntheticYearsExposeCompleteCoarseHistoryAndBoundedDailyDetail" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.243"/>
+  <testcase name="aggregationSpansKeepEachSourceAndDoNotFillAMissingDay" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.031"/>
+  <testcase name="fineHistoryUsesSamplesKeepsSourcesAndReReadsCorrectionsAndRevisions" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.022"/>
+  <testcase name="revisionDuringReadRefusesWholeResultAndCancellationPropagates" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.015"/>
+  <testcase name="correctionDuringAggregationRefusesTheWholePassAndLeavesTheOriginal" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.016"/>
+  <testcase name="intervalHistoryOnlyUsesCoveredNonOverlappingSourceDaysIncludingDst" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.024"/>
+  <testcase name="aSpanBeyondTheSummaryBudgetIsTooDenseWhileAChangedStampStaysRefused" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.013"/>
+  <testcase name="cancelledAggregationPublishesNothingAndTheNextReadStaysComplete" classname="com.programmesport.adaptive.HealthHistoryPlatform2027Test" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

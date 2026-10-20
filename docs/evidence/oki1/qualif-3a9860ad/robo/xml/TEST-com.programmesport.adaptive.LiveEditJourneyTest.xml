@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.LiveEditJourneyTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:27:53.051Z" hostname="cursor" time="21.686">
+  <properties/>
+  <testcase name="pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="1.099"/>
+  <testcase name="replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="1.296"/>
+  <testcase name="reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.9"/>
+  <testcase name="proposedDoseCanBeEditedAndKeepsItsOriginalRationale[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.55"/>
+  <testcase name="ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise[34]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.462"/>
+  <testcase name="pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="4.47"/>
+  <testcase name="replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="1.773"/>
+  <testcase name="reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.88"/>
+  <testcase name="proposedDoseCanBeEditedAndKeepsItsOriginalRationale[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.709"/>
+  <testcase name="ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise[35]" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.695"/>
+  <testcase name="pauseSurvivesLeavingAndActivityRecreationWithoutInventingResults" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="4.598"/>
+  <testcase name="replacementRequiresReviewAndSupportsUndoWithoutFabricatingResults" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="1.84"/>
+  <testcase name="reorderIsExplicitAndCancellingPreservesTheUnvalidatedDraft" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.911"/>
+  <testcase name="proposedDoseCanBeEditedAndKeepsItsOriginalRationale" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.813"/>
+  <testcase name="ChosenPreparationIsReviewedThenGuidedBeforeTheNewExercise" classname="com.programmesport.adaptive.LiveEditJourneyTest" time="0.595"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

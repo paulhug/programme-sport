@@ -1,0 +1,3 @@
+app-ui/build/outputs/apk/androidTest/debug/app-ui-debug-androidTest.apk	2988741	1a5e62827f65cfebc60e82046d1a268c03b76432ba2e33286dc9a622c0c27ab5
+app-ui/build/outputs/apk/debug/app-ui-debug.apk	174875152	cb9ac56e3bdd0256533a722322d4ce3091cfe2bfb40b8ca5d2cb0738d0e9a599
+data-local/build/outputs/apk/androidTest/debug/data-local-debug-androidTest.apk	22017639	b52242165a29fced604ca7fc04a28a73066c27ca6d58bc5b348026d09d003740

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SportConvergenceJourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:31:06.591Z" hostname="cursor" time="3.224">
+  <properties/>
+  <testcase name="batteryUiReadsCanonicalCorrectionsAndNeverFillsTheMissingTrial" classname="com.programmesport.adaptive.SportConvergenceJourneyTest" time="1.721"/>
+  <testcase name="multiplePersistedGoalsDriveAWholePrescribedSessionThenOneActivityAndANewTrajectory" classname="com.programmesport.adaptive.SportConvergenceJourneyTest" time="0.661"/>
+  <testcase name="persistedCourseReachesClaudeAgendaAndExceptionReturnsToTheSameJournal" classname="com.programmesport.adaptive.SportConvergenceJourneyTest" time="0.395"/>
+  <testcase name="actualPlanningShowsExaminedGoalsInEngineOrderAndOpensTheirTypedRefusals" classname="com.programmesport.adaptive.SportConvergenceJourneyTest" time="0.44"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

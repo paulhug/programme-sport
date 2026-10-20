@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.AssessmentBatteryTypedCausesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:18:13.545Z" hostname="cursor" time="0.102">
+  <properties/>
+  <testcase name="backupRestoreKeepsTheCorrectedResultThenTheDeletion" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.029"/>
+  <testcase name="effortClockOfTheGuidedAttemptWinsOverTheScoreInstant" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.007"/>
+  <testcase name="explanationLinksBatteryTrialResultDirectionLoadAndSourcedPace" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.008"/>
+  <testcase name="eligibleInstantChangesCivilDateWhenTheZoneChanges" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.008"/>
+  <testcase name="unknownProtocolRefusalIsReturnedWithTheHistoricalSentence" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.007"/>
+  <testcase name="deletedMeasureStaysDeletedAndAnInvalidScoreIsNotZero" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.01"/>
+  <testcase name="closeMaximalAttemptsStayBlockedWhenDeclaredRestAlreadyLooksSufficient" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.007"/>
+  <testcase name="recordedAttemptFeedsFamilySpacingAndTheExistingRecoveryControl" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.007"/>
+  <testcase name="staleRunAndStaleMarkerExposeAgeWithoutInventingAReference" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.01"/>
+  <testcase name="correctedGuidedResultKeepsOneValueAndThePersonsReason" classname="com.programmesport.AssessmentBatteryTypedCausesTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.IllustrationAudit2027Capture" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:27:14.607Z" hostname="cursor" time="27.308">
+  <properties/>
+  <testcase name="captureAll" classname="com.programmesport.adaptive.IllustrationAudit2027Capture" time="27.266"/>
+  <system-out><![CDATA[AUDIT 201 exercices → /tmp/ps-qual/57316d62/app-ui/build/reports/illustration-audit
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

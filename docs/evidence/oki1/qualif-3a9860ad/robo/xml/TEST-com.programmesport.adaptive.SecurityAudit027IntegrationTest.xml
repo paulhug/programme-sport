@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.SecurityAudit027IntegrationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:30:56.183Z" hostname="cursor" time="1.928">
+  <properties/>
+  <testcase name="malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.155"/>
+  <testcase name="exportPreparationClearsTheCallerPasswordArray[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.083"/>
+  <testcase name="impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.043"/>
+  <testcase name="aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState[34]" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.652"/>
+  <testcase name="malformedBackupDoesNotReplaceExistingJournalAndValidBackupStillRestores" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.181"/>
+  <testcase name="exportPreparationClearsTheCallerPasswordArray" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.111"/>
+  <testcase name="impossibleJournalDatesAreRejectedInsteadOfSilentlyChanged" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.044"/>
+  <testcase name="aLargeGpxExportDoesNotPutTheWholeTrackInAndroidSavedState" classname="com.programmesport.adaptive.SecurityAudit027IntegrationTest" time="0.653"/>
+  <system-out><![CDATA[audit_saved_state_bytes=22480
+audit_saved_state_bytes=22500
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

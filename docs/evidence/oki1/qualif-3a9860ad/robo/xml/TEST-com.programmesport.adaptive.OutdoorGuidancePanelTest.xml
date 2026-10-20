@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorGuidancePanelTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:28:49.796Z" hostname="cursor" time="0.273">
+  <properties/>
+  <testcase name="everyActionDrivesTheRealGuidanceRuntime" classname="com.programmesport.adaptive.OutdoorGuidancePanelTest" time="0.271"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

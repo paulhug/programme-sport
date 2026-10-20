@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EffortFieldsV2Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:24:10.306Z" hostname="cursor" time="0.258">
+  <properties/>
+  <testcase name="editingOneTempoPhasePreservesAllOthersIncludingRapidEffortAndFourthPhase" classname="com.programmesport.adaptive.EffortFieldsV2Test" time="0.209"/>
+  <testcase name="displayedDerivedEffortIsNotWrittenWithoutAnExplicitChoice" classname="com.programmesport.adaptive.EffortFieldsV2Test" time="0.047"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

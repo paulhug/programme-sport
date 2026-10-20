@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:29:17.788Z" hostname="cursor" time="0.104">
+  <properties/>
+  <testcase name="persistedJournalSurvivesNewRuntimeAndResumesWithoutJoiningTheUnobservedPeriod" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.019"/>
+  <testcase name="incompletePowerLossTailRecoversTheCommittedPrefixAndNextWriteRemainsReadable" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.016"/>
+  <testcase name="consentAndPermissionAreBothRequiredAndRefusalCreatesNoJournal" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.006"/>
+  <testcase name="departureZoneSurvivesTravelProcessDeathAndInterruptedFinishWithoutNewIdentity" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.013"/>
+  <testcase name="permissionWithdrawalInterruptsAndRefusesResumeUntilReauthorized" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.012"/>
+  <testcase name="aSignalGapOrUnobservedActiveTailRemainsIncompleteAfterFinishing" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.011"/>
+  <testcase name="aLongVoluntaryPauseIsNotMistakenForAnUnobservedActivePeriod" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.011"/>
+  <testcase name="authenticatedCorruptionIsNotSilentlyReplacedByAnEmptyActivity" classname="com.programmesport.adaptive.OutdoorRecordingRuntimeTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

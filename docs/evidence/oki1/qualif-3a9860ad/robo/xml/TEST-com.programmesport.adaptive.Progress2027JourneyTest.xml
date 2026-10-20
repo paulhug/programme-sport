@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.Progress2027JourneyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:30:07.972Z" hostname="cursor" time="0.633">
+  <properties/>
+  <testcase name="thePeriodChangesTheFactsAndNothingIsInvented" classname="com.programmesport.adaptive.Progress2027JourneyTest" time="0.229"/>
+  <testcase name="aSessionInADifferentContextStaysVisibleButIsNotCompared" classname="com.programmesport.adaptive.Progress2027JourneyTest" time="0.128"/>
+  <testcase name="withoutDataTheStoryStartsHereWithoutZeros" classname="com.programmesport.adaptive.Progress2027JourneyTest" time="0.052"/>
+  <testcase name="theChartIsAnInstrumentAndSaysWhatIsNotComparable" classname="com.programmesport.adaptive.Progress2027JourneyTest" time="0.159"/>
+  <testcase name="anActivityToReviewIsExcludedFromTheVolumeAndTheScreenSaysSo" classname="com.programmesport.adaptive.Progress2027JourneyTest" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OnDemandJournalStartTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:28:33.353Z" hostname="cursor" time="2.998">
+  <properties/>
+  <testcase name="aSecondOpenSessionIsRefusedWithoutAPartialDecisionOrAGoalChange" classname="com.programmesport.adaptive.OnDemandJournalStartTest" time="2.624"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

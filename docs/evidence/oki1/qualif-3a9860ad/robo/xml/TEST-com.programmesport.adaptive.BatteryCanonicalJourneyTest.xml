@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BatteryCanonicalJourneyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:22:31.742Z" hostname="cursor" time="0.488">
+  <properties/>
+  <testcase name="undoWithAStaleReceiptDoesNotEraseANewResult" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.039"/>
+  <testcase name="deletedMeasureCanBeRetakenWithoutResurrectingTheOldOne" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.028"/>
+  <testcase name="stoppingTheGroupDuringTheTestNeverDiscardsTheCanonicalMeasurement" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.073"/>
+  <testcase name="realResultCorrectionAndRestoreKeepOneCanonicalIdentityAndOneLink" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.144"/>
+  <testcase name="interruptedPreparationRestoresItsContextWithoutAScoreOrCompletedBattery" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.079"/>
+  <testcase name="aLegacyAttemptHasNoImplicitBatteryContext" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.018"/>
+  <testcase name="voluntaryResumeDateSurvivesCanonicalUpdatesAndRestoreWithoutInventingLegacyDates" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.037"/>
+  <testcase name="anAssociationMadeDuringTheEffortCannotEraseItsLaterMeasuredResult" classname="com.programmesport.adaptive.BatteryCanonicalJourneyTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

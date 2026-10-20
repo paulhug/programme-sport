@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExerciseExplorer2027Test" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-20T06:24:29.516Z" hostname="cursor" time="1.298">
+  <properties/>
+  <testcase name="otherExercisesKeepTheirPoses[34]" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.094"/>
+  <testcase name="theTimelineIsScrubbable[34]" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.154"/>
+  <testcase name="fromALiveSessionTheExplorerFollowsThePrescribedTempo[34]" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.095"/>
+  <testcase name="guidedExerciseOpensTheExplorerWithStepsLayersAndErrors[34]" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.273"/>
+  <testcase name="otherExercisesKeepTheirPoses" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.174"/>
+  <testcase name="theTimelineIsScrubbable" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.191"/>
+  <testcase name="fromALiveSessionTheExplorerFollowsThePrescribedTempo" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.108"/>
+  <testcase name="guidedExerciseOpensTheExplorerWithStepsLayersAndErrors" classname="com.programmesport.adaptive.ExerciseExplorer2027Test" time="0.205"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>
