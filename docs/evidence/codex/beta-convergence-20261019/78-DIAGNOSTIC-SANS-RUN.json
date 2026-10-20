@@ -1,0 +1,31 @@
+{
+  "source_sha": "e0702d9d939fd9c8e05fb6fb4f0646417741ed4a",
+  "states": [
+    {
+      "endpoint": "actions/runs?head_sha=e0702d9d939fd9c8e05fb6fb4f0646417741ed4a&per_page=30",
+      "response": {
+        "total_count": 0,
+        "workflow_runs": []
+      }
+    },
+    {
+      "endpoint": "commits/e0702d9d939fd9c8e05fb6fb4f0646417741ed4a/check-suites?per_page=100",
+      "response": {
+        "total_count": 0,
+        "check_suites": []
+      }
+    },
+    {
+      "endpoint": "commits/e0702d9d939fd9c8e05fb6fb4f0646417741ed4a/check-runs?per_page=100",
+      "response": {
+        "total_count": 0,
+        "check_runs": []
+      }
+    }
+  ],
+  "conclusion": "Aucun run, check-suite ou check-run renvoyé pour le diagnostic publié. Cause non établie ; aucune annotation de facturation reçue.",
+  "intervalle_du_releve_utc": [
+    "2026-10-20T14:21:22Z",
+    "2026-10-20T14:23:58Z"
+  ]
+}
