@@ -70,8 +70,8 @@ class RunningOpponentJourneyTest {
         tap("recording-start");tap("outing-start-kind-run")
         if(reference) {
             choose("Performance précédente")
-            compose.waitUntil(20_000) { compose.onAllNodesWithText("SYNTHETIC référence",substring=true).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithText("SYNTHETIC référence",substring=true).performScrollTo().performClick()
+            compose.waitUntil(20_000) { compose.onAllNodesWithTag("opponent-preparation-reference-$previousId").fetchSemanticsNodes().isNotEmpty() }
+            tap("opponent-preparation-reference-$previousId")
         } else {
             choose("Cible chronométrique")
             compose.onNodeWithTag("outing-start-record").assertIsNotEnabled()

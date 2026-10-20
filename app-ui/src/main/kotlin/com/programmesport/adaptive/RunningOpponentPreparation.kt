@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.programmesport.RunningOpponent
@@ -69,6 +71,7 @@ internal fun RunningOpponentPreparationForm(
             else if(references.isEmpty()) Text("Aucune trace de course disponible.")
             references.forEach { ref ->
                 FilterChip(draft.referenceId==ref.id,{change(draft.copy(referenceId=ref.id))},
+                    modifier=Modifier.testTag("opponent-preparation-reference-${ref.id}"),
                     label={Text("${ref.title} · ${date(ref.consentedAt)} · ${ref.id.takeLast(6)}")})
             }
         }
