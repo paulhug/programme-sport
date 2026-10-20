@@ -1,3 +1,7 @@
+## Checkpoint71 — position Today à recevoir ; natif en compilation
+
+Hôte69 `6fa5ab4bd62281870d3129cb5025b8f0ab804e58` : 126/127 tests, compilations strictes réussies. Le geste n’a pas rendu le bouton visible. Scénario corrigé vers l’action verticale accessible existante, déplacement observé, géométries techniques et borne commune20s ; code produit inchangé. Voir `71-POSITION-AUJOURDHUI.md`. Natif70 run39421860388 : Python et boot KVM verts, fixtures en compilation ; aucun ART encore reçu. Ne pas lancer le gate complet avant réception du ciblé.
+
 ## Checkpoint70 — isoler l’entretien Git de la fixture native
 
 Code Android inchangé depuis `6fa5ab4bd62281870d3129cb5025b8f0ab804e58` ; hôte39421454349 toujours attaché à ce SHA. Natif39421454534 arrêté avant Android : erreur de nettoyage `.git` temporaire. Trace locale : commits lançant un entretien Git détaché. Contre-épreuve rouge puis verte après configuration locale de la fixture ; **79 tests Python réussis**. Voir `70-BANC-GIT-TEMPORAIRE.md`. Nouvelle recette native au commit portant ce checkpoint, aucune preuve ART anticipée.

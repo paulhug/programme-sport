@@ -13,9 +13,9 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "Raccord des titres acceptés à la séance active et au bilan ; métadonnée additive, anciennes données neutres. Assistant et Aujourd’hui utilisent le même SessionSwitch. Complément68 : origine d’allure attachée à la fenêtre et objectif HYROX sélectionné, prescription complète au bilan.",
-      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
-      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
-      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
+      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
+      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
+      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
@@ -46,7 +46,8 @@
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
-      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
     },
     {
       "id": "CV-SEANCE-2",
@@ -57,9 +58,9 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "Raccord typed existant vérifié : SessionSwitchBinding.preview → OnDemandWords.lines → KnowBlock. Aucun second moteur ni nouvelle reconnaissance de phrase. Les anciennes scènes SessionChangeSheet restent historiques ; provenance fine des allures persistées à compléter.",
-      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
-      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
-      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
+      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
+      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
+      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
@@ -88,7 +89,8 @@
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
-      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
     },
     {
       "id": "CV-SEANCE-3",
@@ -99,9 +101,9 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "Refus typés et actions existants conservés via SessionSwitchHost et callbacks Today/Training/Assistant ; contre-épreuves de revalidation conservées.",
-      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
-      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
-      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
+      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
+      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
+      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
@@ -151,7 +153,8 @@
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
-      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
     },
     {
       "id": "CV-SEANCE-4",
@@ -162,9 +165,9 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "Confirmations piscine/vélo ponctuelles et matériel restent distincts dans SessionSwitchBinding.proof et startRefusal ; aucune nouvelle préférence écrite.",
-      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
-      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
-      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
+      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
+      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
+      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
@@ -210,7 +213,8 @@
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
-      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
     },
     {
       "id": "CV-SEANCE-5",
@@ -1642,9 +1646,9 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "Préparer/consulter/retour au tracé conservé : tailles lisibles, couverture vérifiée, vue partielle explicite et nouvelle préparation après changement de tracé. Les limites réelles restent dessinées ; aucune section inventée.",
-      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
-      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
-      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
+      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
+      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
+      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
@@ -1673,7 +1677,8 @@
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
-      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
     },
     {
       "id": "CV-JOURNAL-1",
@@ -2743,9 +2748,9 @@
       "port_android": "raccord développé, qualification PHANTOM-02 en attente",
       "moteur_android": "sans objet (présentation/contenu)",
       "parcours_ecran_journal": "Quatre consignes approuvées de Claude reçues textuellement : kettlebell, haltères, arraché unilatéral et fente avant-arrière. Aucun dessin ni admission modifié.",
-      "compilation": "361f3d73bab2bf362b5025d7e44f539a2019e557 : principale, tests hôtes et sources instrumentées strictes réussies ; checkpoint69 à recevoir.",
-      "tests_jvm": "Run39419499751 : 125 cas au total dont classes JVM détaillées dans 69-RESULTAT-CIBLE.json ; 124 réussis, un échec de parcours Today.",
-      "tests_robolectric": "Run39419499751 : parcours carte et séances adjacents verts ; PhantomSessionJourneyTest échoue sur visibilité du bouton ; défilement vertical corrigé69 à recevoir.",
+      "compilation": "6fa5ab4bd62281870d3129cb5025b8f0ab804e58 : principale/tests hôtes/sources instrumentées strictes réussies ; source produit inchangée71.",
+      "tests_jvm": "Run39421454349 : classes JVM détaillées dans 71-RESULTAT-CIBLE.json ; total127 cas, 126 réussis, échec de visibilité Today.",
+      "tests_robolectric": "Run39421454349 : carte et confirmation conservant le parcours verts ; visibilité Today toujours en échec ; diagnostic71 à recevoir.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
       "blocage_ou_prochaine_action": "Recevoir le ciblé69 et le banc natif fonctionnel, puis élargissement conditionnel. Samsung/Galaxy distincts.",
@@ -2773,7 +2778,8 @@
       },
       "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
       "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
-      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md"
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md"
     },
     {
       "id": "CV-GUIDES-2",

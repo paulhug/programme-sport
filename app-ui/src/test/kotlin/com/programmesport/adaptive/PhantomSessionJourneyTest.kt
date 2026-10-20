@@ -25,18 +25,38 @@ class PhantomSessionJourneyTest {
     private fun tapToday(tag: String) {
         await(tag)
         val button = compose.onNodeWithTag(tag)
-        // Même contrat que TodayResponsiveRecipeTest : le parent immédiat est le pager
-        // horizontal. C'est la page verticale extérieure qui doit rendre le bouton visible.
+        val deadline = System.nanoTime() + 20_000_000_000L
+        fun remainingMillis(): Long {
+            val remaining = (deadline - System.nanoTime()) / 1_000_000L
+            check(remaining > 0L) { "Défilement Aujourd’hui non terminé dans les 20 secondes" }
+            return remaining
+        }
+        // Le parent immédiat est le pager horizontal : déplacer explicitement la page
+        // verticale, comme UiJourneyTest, puis cliquer réellement sur le bouton visible.
         val page = compose.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
-        val offset = page.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        fun range() = page.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        fun geometry(phase: String) {
+            println("PHANTOM_SCROLL phase=$phase tag=$tag offset=${range().value()} max=${range().maxValue()} page=${page.fetchSemanticsNode().boundsInRoot} pager=${compose.onNodeWithTag("today-days").fetchSemanticsNode().boundsInRoot} target=${button.fetchSemanticsNode().boundsInRoot}")
+        }
+        val offset = range().value()
         if (offset > 0f) {
             page.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, -offset) }
-            compose.waitForIdle()
+            compose.awaitOrDump("Retour au début de la page Aujourd’hui", remainingMillis()) { range().value() == 0f }
         }
-        for (gesture in 0 until 12) {
+        for (movement in 0 until 12) {
             if (button.isDisplayed()) break
-            page.performTouchInput { swipeUp(startY = height * .85f, endY = height * .2f) }
+            geometry("before-$movement")
+            val before = range().value()
+            if (before >= range().maxValue()) break
+            val height = page.fetchSemanticsNode().boundsInRoot.height
+            assertTrue("La page verticale doit avoir une hauteur visible", height > 0f)
+            page.performSemanticsAction(SemanticsActions.ScrollBy) { assertTrue(it(0f, height / 2f)) }
+            compose.awaitOrDump("Déplacement vertical réellement consommé", remainingMillis()) {
+                range().value() > before || button.isDisplayed()
+            }
+            geometry("after-$movement")
         }
+        geometry("before-click")
         button.assertIsDisplayed().assertIsEnabled().performClick()
     }
     @Test fun todayProposalPreviewStartMinimizeAndAbandonKeepOneHonestJournalIdentity() {

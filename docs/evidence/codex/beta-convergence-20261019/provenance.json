@@ -3001,8 +3001,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "b0b5047f53a00fc1a2c5ded97e84f2c8e54e6d89",
-          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios. ; Checkpoint69 défilement vertical et distinction parcours/carte."
+          "blob_recu": "bfd800a54167b9ad7e888e1769a02f00ccb2289e",
+          "adaptation": "Développement Codex sur contrats CV existants, voir checkpoint67. ; Complément68 : provenance d’allure, objectif HYROX et réception des scénarios. ; Checkpoint69 défilement vertical et distinction parcours/carte. ; Checkpoint71 : déplacement vertical observé et géométrie du scénario."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPresentationContinuityTest.kt",
@@ -3031,8 +3031,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "b0b5047f53a00fc1a2c5ded97e84f2c8e54e6d89",
-          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md. ; Checkpoint69 défilement vertical et distinction parcours/carte."
+          "blob_recu": "bfd800a54167b9ad7e888e1769a02f00ccb2289e",
+          "adaptation": "Voir 68-PRESCRIPTIONS-ET-RECEPTION.md. ; Checkpoint69 défilement vertical et distinction parcours/carte. ; Checkpoint71 : déplacement vertical observé et géométrie du scénario."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningProgramsJourneyTest.kt",
@@ -3103,8 +3103,8 @@
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt",
           "blob_source": null,
-          "blob_recu": "b0b5047f53a00fc1a2c5ded97e84f2c8e54e6d89",
-          "adaptation": "Voir 69-DEFILEMENT-ET-RECETTE-NATIVE.md."
+          "blob_recu": "bfd800a54167b9ad7e888e1769a02f00ccb2289e",
+          "adaptation": "Voir 69-DEFILEMENT-ET-RECETTE-NATIVE.md. ; Checkpoint71 : déplacement vertical observé et géométrie du scénario."
         }
       ]
     }
