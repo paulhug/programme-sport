@@ -1,3 +1,7 @@
+## Checkpoint70 — isoler l’entretien Git de la fixture native
+
+Code Android inchangé depuis `6fa5ab4bd62281870d3129cb5025b8f0ab804e58` ; hôte39421454349 toujours attaché à ce SHA. Natif39421454534 arrêté avant Android : erreur de nettoyage `.git` temporaire. Trace locale : commits lançant un entretien Git détaché. Contre-épreuve rouge puis verte après configuration locale de la fixture ; **79 tests Python réussis**. Voir `70-BANC-GIT-TEMPORAIRE.md`. Nouvelle recette native au commit portant ce checkpoint, aucune preuve ART anticipée.
+
 ## Checkpoint69 — 124/125 ciblés, défilement corrigé, recette native engagée
 
 Parent `361f3d73bab2bf362b5025d7e44f539a2019e557` : compilations strictes et instrumentées vertes, run39419499751, 124/125 tests. Défaut restant : défilement du scénario Today vers le pager horizontal ; reprise du geste vertical déjà utilisé par TodayResponsiveRecipeTest, toutes les assertions journal conservées. Test de zones réellement nommé ajouté ; confirmation Outdoor corrigée. Voir `69-DEFILEMENT-ET-RECETTE-NATIVE.md`. Recevoir les nouveaux runs hôte et natif au SHA exact ; natif fonctionnel avant élargissement. Aucun résultat ART/Galaxy anticipé, aucune APK utilisateur.

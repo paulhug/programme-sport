@@ -2,6 +2,7 @@ import difflib
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -14,6 +15,9 @@ class PositionProbeScopeTest(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=Path(self.tmp.name)
         self.git('init','-q');self.git('config','user.name','SYNTHETIC fixture');self.git('config','user.email','synthetic@example.invalid')
+        # Les commits synthétiques ne doivent pas survivre au TemporaryDirectory par
+        # un processus d'entretien détaché. Configuration locale à cette seule fixture.
+        self.git('config','maintenance.auto','false');self.git('config','gc.auto','0')
         self.file=self.root/module.FILE;self.file.parent.mkdir(parents=True);self.before='// SYNTHETIC original assertions\n'
         self.after=self.before+'// SYNTHETIC boolean markers\n';self.file.write_text(self.before)
         self.prod=self.root/'app-ui/src/main/Prod.kt';self.prod.parent.mkdir(parents=True);self.prod.write_text('// SYNTHETIC product\n')
@@ -25,6 +29,14 @@ class PositionProbeScopeTest(unittest.TestCase):
         self.manifest.write_text(json.dumps(self.data));self.git('add','.');self.git('commit','-qm','SYNTHETIC checkpoint')
     def git(self,*args):return subprocess.check_output(['git',*args],cwd=self.root,text=True).strip()
     def apply(self):return module.apply(self.root,self.manifest,self.patch,self.root/'out/receipt.json')
+    def test_fixture_commits_do_not_start_detached_maintenance(self):
+        trace = self.root / 'synthetic-git-trace.json'
+        subprocess.run(['git', 'commit', '--allow-empty', '-qm', 'SYNTHETIC maintenance boundary'],
+            cwd=self.root, check=True, env={**os.environ, 'GIT_TRACE2_EVENT': str(trace)})
+        events = [json.loads(line) for line in trace.read_text().splitlines()]
+        maintenance = [event for event in events if event.get('event') == 'child_start'
+            and event.get('argv', [])[:2] in (['git', 'maintenance'], ['git', 'gc'])]
+        self.assertEqual([], maintenance, 'Le dépôt jetable ne doit laisser aucun entretien Git concurrent au nettoyage')
     def test_only_the_pinned_test_changes_and_never_qualifies_the_head(self):
         result=self.apply();self.assertFalse(result['qualified_head']);self.assertTrue(result['production_unchanged'])
         self.assertEqual(self.after,self.file.read_text());self.assertEqual('// SYNTHETIC product\n',self.prod.read_text())
