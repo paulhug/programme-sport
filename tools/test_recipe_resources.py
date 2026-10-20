@@ -12,6 +12,9 @@ ROOT = Path(__file__).resolve().parent.parent
 class RecipeResourcesTest(unittest.TestCase):
     def fixture(self, destination, omit=None, change=None, duplicate=None, extra=None):
         with zipfile.ZipFile(destination, "w") as apk:
+            for name in ("base-fr.json", "base-fr.sha256"):
+                if name != omit:
+                    apk.writestr(name, b"{}" if name == change else (ROOT / "content/src/main/resources" / name).read_bytes())
             for module, folder in (("experience-2027", "pedagogy"), ("exercise-visual-2027", "guides"), ("editorial-2027", "editorial")):
                 directory = ROOT / module / "src/main/resources" / folder
                 for file in sorted(directory.iterdir()):
@@ -26,18 +29,18 @@ class RecipeResourcesTest(unittest.TestCase):
             if extra:
                 apk.writestr(extra, b"{}")
 
-    def test_all_201_and_the_bounded_editorial_are_exact_and_optional_coached_is_kept(self):
+    def test_all_203_and_the_bounded_editorial_are_exact_and_optional_coached_is_kept(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "fixture.zip"
             self.fixture(path)
             result = recipe.check_resources(path)
-            self.assertEqual((201, 196, 5, 57, 664), tuple(result[k] for k in
+            self.assertEqual((203, 197, 5, 58, 664), tuple(result[k] for k in
                 ("catalogueIds", "essentialSheets", "fullGuides", "coachedTrue", "editorialEntries")))
             self.assertTrue(result["byteExactPackaging"])
             self.assertFalse(result["pedagogicalReview"])
 
     def test_missing_full_guide_essential_index_or_unicode_change_is_refused(self):
-        for name in ("guides/back_squat.json", "pedagogy/walk.json", "pedagogy/index.txt", "editorial/originals-2.jsonl"):
+        for name in ("base-fr.json", "base-fr.sha256", "guides/back_squat.json", "pedagogy/walk.json", "pedagogy/index.txt", "editorial/originals-2.jsonl"):
             for operation in ("omit", "change"):
                 with self.subTest(name=name, operation=operation), tempfile.TemporaryDirectory() as temp:
                     path = Path(temp) / "fixture.zip"

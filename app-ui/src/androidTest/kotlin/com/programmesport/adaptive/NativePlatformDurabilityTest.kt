@@ -406,11 +406,20 @@ class NativePlatformDurabilityTest {
         phases.finish() // Never complete after a failed assertion, interruption or cleanup.
     }
 
+    // Nom conservé pour les sélecteurs de recette ; couverture actuelle : 203 exercices.
     @Test fun all201ExerciseSheetsLoadFromTheInstalledApplicationResources() {
         val full = com.programmesport.visual.guide.Guides.IDS.toSet()
         val essential = com.programmesport.experience.pedagogy.EssentialGuides
-        assertEquals(196, essential.IDS.size)
-        assertEquals(ContentPack.load().exercises.map { it.id }.toSet(), full + essential.IDS)
+        assertEquals(197, essential.IDS.size)
+        val catalogueOnly = setOf("swim_freestyle")
+        assertEquals(ContentPack.load().exercises.map { it.id }.toSet(), full + essential.IDS + catalogueOnly)
+        assertTrue(catalogueOnly.intersect(full + essential.IDS).isEmpty())
+        catalogueOnly.forEach { id ->
+            val exercise = ContentPack.load().exercises.single { it.id == id }
+            val sheet = com.programmesport.experience.pedagogy.ExerciseSheets.of(exercise, null, false)
+            assertEquals(com.programmesport.experience.pedagogy.PedagogyTier.CATALOGUE, sheet.tier)
+            assertTrue(sheet.setup.isNotEmpty() && sheet.execution.isNotEmpty() && sheet.stopFr.isNotBlank())
+        }
         assertEquals(5, full.size)
         assertTrue(full.intersect(essential.IDS.toSet()).isEmpty())
         essential.IDS.forEach { assertEquals(it, essential.of(it)!!.exerciseId) }

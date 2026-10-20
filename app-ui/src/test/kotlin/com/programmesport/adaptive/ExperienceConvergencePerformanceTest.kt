@@ -13,7 +13,7 @@ class ExperienceConvergencePerformanceTest {
     @Test fun boundedPedagogyCacheAndLongRoutePreparationAreMeasuredWithoutTimingThresholds() {
         fun ms(block: () -> Unit): Double { val t=System.nanoTime();block();return (System.nanoTime()-t)/1e6 }
         fun median(block: () -> Unit) = List(5) { ms(block) }.sorted()[2]
-        val indexMs=ms { assertEquals(196, EssentialGuides.IDS.size) }
+        val indexMs=ms { assertEquals(197, EssentialGuides.IDS.size) }
         val coldSheetMs=ms { assertNotNull(EssentialGuides.of("kb_swing")) }
         val warmSheetMs=median { repeat(100) { assertNotNull(EssentialGuides.of("kb_swing")) } }/100
         System.gc()
@@ -34,7 +34,7 @@ class ExperienceConvergencePerformanceTest {
         val data=buildJsonObject {
             put("level","JVM source preparation")
             put("java",System.getProperty("java.version"));put("repetitions",5)
-            put("essential_count",196);put("index_cold_ms",indexMs);put("sheet_cold_ms",coldSheetMs)
+            put("essential_count",EssentialGuides.IDS.size);put("index_cold_ms",indexMs);put("sheet_cold_ms",coldSheetMs)
             put("sheet_warm_ms",warmSheetMs);put("all_essential_load_ms",allMs);put("heap_delta_approx_bytes",heapDelta)
             put("profile_points",20_000);put("profile_median_ms",profileMs)
             put("alternatives",12);put("points_per_alternative",2000);put("style_bytes",styleBytes);put("style_median_ms",styleMs)
