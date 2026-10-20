@@ -29,7 +29,7 @@ object OutdoorTraceBackup {
         require(store.loadRecording(id)?.phase==RecorderPhase.STOPPED) {"Terminez la sortie avant sa sauvegarde."}
         val plaintext=Codec.json.encodeToString(PortableOutdoorTrace(recordingId=id,frames=frames)).toByteArray(Charsets.UTF_8)
         try {
-            require(plaintext.size<=MAX_PLAINTEXT_BYTES) {"Trace trop volumineuse ; aucune sauvegarde partielle créée."}
+            if(plaintext.size>MAX_PLAINTEXT_BYTES) throw OutdoorTraceFailure(OutdoorTraceProblem.TOO_LARGE)
             return EncryptedBackup.encrypt(plaintext,password)
         } finally {plaintext.fill(0)}
     }
@@ -37,14 +37,18 @@ object OutdoorTraceBackup {
     fun restore(store:OutingStore,encrypted:ByteArray,password:CharArray):Boolean = inspect(encrypted,password).restoreTo(store)
 
     fun inspect(encrypted:ByteArray,password:CharArray):VerifiedOutdoorTrace {
-        require(encrypted.size<=MAX_FILE_BYTES) {"Sauvegarde de trace trop volumineuse."}
-        val plaintext=EncryptedBackup.decrypt(encrypted,password)
+        if(encrypted.size>MAX_FILE_BYTES) throw OutdoorTraceFailure(OutdoorTraceProblem.TOO_LARGE)
+        if(!EncryptedBackup.isEncrypted(encrypted)) throw OutdoorTraceFailure(OutdoorTraceProblem.FORMAT)
+        val plaintext=try {EncryptedBackup.decrypt(encrypted,password)}
+            catch(_:IllegalArgumentException) {throw OutdoorTraceFailure(OutdoorTraceProblem.AUTHENTICATION_OR_DAMAGE)}
         try {
-            require(plaintext.size<=MAX_PLAINTEXT_BYTES)
+            if(plaintext.size>MAX_PLAINTEXT_BYTES) throw OutdoorTraceFailure(OutdoorTraceProblem.TOO_LARGE)
             val text=InputLimits.utf8(plaintext)
             InputLimits.json(text,MAX_PLAINTEXT_BYTES)
-            val archive=Codec.json.decodeFromString<PortableOutdoorTrace>(text)
-            require(archive.type=="programme-sport/outdoor-trace" && archive.version==1) {"Ce fichier n’est pas une sauvegarde de trace compatible."}
+            val archive=try {Codec.json.decodeFromString<PortableOutdoorTrace>(text)}
+                catch(_:kotlinx.serialization.SerializationException) {throw OutdoorTraceFailure(OutdoorTraceProblem.FORMAT)}
+            if(archive.type!="programme-sport/outdoor-trace" || archive.version!=1)
+                throw OutdoorTraceFailure(OutdoorTraceProblem.FORMAT)
             val source=OutingStore(object:OutingPersistence {
                 override fun append(id:String,line:String):Unit=error("Source de validation en lecture seule.")
                 override fun lines(id:String)=if(id==archive.recordingId) archive.frames else emptyList()
@@ -55,6 +59,8 @@ object OutdoorTraceBackup {
             val fingerprint=OutdoorJournal.sourceFingerprint(requireNotNull(source.metadata(archive.recordingId)),
                 source.readJournal(archive.recordingId),source.readMarks(archive.recordingId))
             return VerifiedOutdoorTrace(archive.recordingId,fingerprint,archive.frames)
-        } finally {plaintext.fill(0)}
+        } catch(error:OutdoorTraceFailure) {throw error}
+        catch(_:IllegalArgumentException) {throw OutdoorTraceFailure(OutdoorTraceProblem.FORMAT)}
+        finally {plaintext.fill(0)}
     }
 }

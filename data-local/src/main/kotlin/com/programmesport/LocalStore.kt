@@ -671,14 +671,26 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** No source may be restored under an identity already linked to a different sporting fact. */
-    suspend fun installOutdoorTrace(id:String,fingerprint:String,install:()->Boolean):Boolean = mutex.withLock {
+    suspend fun installOutdoorTrace(id:String,fingerprint:String,install:()->Boolean):Boolean =
+        installOutdoorTraceResult(id,fingerprint,install).inserted
+
+    /** Association et tombstone lus sous la même frontière que l'installation, sans écriture au journal. */
+    suspend fun installOutdoorTraceResult(id:String,fingerprint:String,install:()->Boolean):com.programmesport.outing.OutdoorTraceRestoreResult = mutex.withLock {
         db.withTransaction {
             val link=dao.head("outdoor_activity_link:$id")?.takeUnless {it.deleted}
                 ?.let {Codec.json.decodeFromString<OutdoorActivityLink>(it.payload)}
-            require(link==null || link.fingerprint==fingerprint) {"Cette identité est liée à une autre trace dans le journal sportif. Aucune trace remplacée."}
-            require(link!=null || dao.head("raw_activity:outdoor:$id")==null) {"Association existante non vérifiable ; restauration refusée."}
+            if(link!=null && link.fingerprint!=fingerprint)
+                throw com.programmesport.outing.OutdoorTraceFailure(com.programmesport.outing.OutdoorTraceProblem.IDENTITY_CONFLICT)
+            if(link==null && dao.head("raw_activity:outdoor:$id")!=null)
+                throw com.programmesport.outing.OutdoorTraceFailure(com.programmesport.outing.OutdoorTraceProblem.UNVERIFIABLE_LINK)
+            val activity=link?.let {dao.head("activity:${it.activityId}")}?.takeUnless {it.deleted}
+            val association=when {
+                link==null -> com.programmesport.outing.RestoredTraceAssociation.NONE
+                activity==null -> com.programmesport.outing.RestoredTraceAssociation.REMOVED
+                else -> com.programmesport.outing.RestoredTraceAssociation.LINKED
+            }
             // Hold the journal boundary until atomic private-file publication: concurrent confirmations cannot race it.
-            install()
+            com.programmesport.outing.OutdoorTraceRestoreResult(id,install(),association,link?.activityId)
         }
     }
 
@@ -715,7 +727,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         db.withTransaction {
             val review=outdoorReview(publication)
             review.link?.let {
-                require(it.fingerprint==publication.fingerprint) {"La trace source a changé. Aucun doublon créé."}
+                com.programmesport.outing.requireSameOutdoorPublication(it.fingerprint,publication.fingerprint)
                 return@withTransaction OutdoorJournalReceipt(it,review.activity) // Includes a deleted projection: never resurrect.
             }
             val raw=publication.raw

@@ -50,6 +50,8 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     }
     private val historyMutable=MutableStateFlow<List<OutingMetadata>>(emptyList())
     val history=historyMutable.asStateFlow()
+    private val restoredMutable=MutableStateFlow<OutdoorTraceRestoreResult?>(null)
+    val restoredTrace=restoredMutable.asStateFlow()
     private val noticeMutable=MutableStateFlow<OutingNotification.Card?>(null)
     /** État pour la barre de Claude. Pas une seconde barre, pas un second GPS. */
     val notice=noticeMutable.asStateFlow()
@@ -148,11 +150,19 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     suspend fun backupTrace(id:String,password:CharArray):ByteArray = io {
         OutdoorTraceBackup.export(store,id,password)
     }
-    suspend fun restoreTrace(encrypted:ByteArray,password:CharArray,repository:com.programmesport.Repository):Boolean = withContext(Dispatchers.IO) {
+    suspend fun restoreTrace(encrypted:ByteArray,password:CharArray,repository:com.programmesport.Repository):Boolean =
+        restoreTraceResult(encrypted,password,repository).inserted
+
+    suspend fun restoreTraceResult(encrypted:ByteArray,password:CharArray,repository:com.programmesport.Repository):OutdoorTraceRestoreResult = withContext(Dispatchers.IO) {
         lock.withLock {
+            restoredMutable.value=null
             val trace=OutdoorTraceBackup.inspect(encrypted,password)
-            val restored=repository.installOutdoorTrace(trace.recordingId,trace.fingerprint) {trace.restoreTo(store)}
+            val restored=repository.installOutdoorTraceResult(trace.recordingId,trace.fingerprint) {trace.restoreTo(store)}
+            restoredMutable.value=restored
             historyMutable.value=store.ids().mapNotNull {store.metadata(it)}.sortedByDescending {it.consentedAt}
+            // Restaurer n'autorise ni un deuxième GPS, ni le remplacement d'une sortie ouverte.
+            if(!serviceAttached && mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED))
+                load(trace.recordingId)
             restored
         }
     }

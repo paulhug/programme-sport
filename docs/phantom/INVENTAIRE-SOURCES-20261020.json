@@ -1,0 +1,1115 @@
+{
+  "date": "2026-10-20",
+  "base_android": "dd72176364d17ecb5ac2438422274d48cdbc50b7",
+  "limite": "Recensement des références ; pas une lecture exhaustive de chaque fichier de chaque branche.",
+  "closed_pull_requests": [
+    {
+      "number": 94,
+      "title": "Preview 0.48 — attendre la fin réelle du propriétaire natif dans le test",
+      "head": "209b91c933c6a5350443b37d50e8a7fe47f1fcc5",
+      "merged": true
+    },
+    {
+      "number": 93,
+      "title": "Preview 0.48 — corriger le dispatcher du banc Movement3D après Run90",
+      "head": "2bb4a061bf978bc3c4147fb4af988677cd7ba2b1",
+      "merged": true
+    },
+    {
+      "number": 92,
+      "title": "Preview 0.48 : exécuter les captures dans le gate strict",
+      "head": "7880572d5ee62d88dc7c6a0e5de60ad6a7c7b17d",
+      "merged": true
+    },
+    {
+      "number": 90,
+      "title": "Preview 0.48 — convergence Sport 47B, illustrations admises et véritable carte Outdoor",
+      "head": "7334ef7cb12825dbd4d3423fe4f1274c88311222",
+      "merged": true
+    },
+    {
+      "number": 88,
+      "title": "Candidate Android : séance libre #84 et historique Santé #87",
+      "head": "db30753da6d82567301aea5432688b591fdbfe44",
+      "merged": true
+    },
+    {
+      "number": 87,
+      "title": "fix(health): consulter plusieurs années sans bloquer une archive dense",
+      "head": "cffebf6a859476a933fb467cec27a17a8799fa22",
+      "merged": true
+    },
+    {
+      "number": 84,
+      "title": "Rendre la séance libre, l'annulation et le choix d'objectif utilisables",
+      "head": "8225d4e9195f3064028627f1408835dedcc930c0",
+      "merged": true
+    },
+    {
+      "number": 81,
+      "title": "Aperçu, consultations et départ protégé de « Changer ma séance »",
+      "head": "5c76b8f791a6fb055a5fb9a564b4521cd65b6ea4",
+      "merged": true
+    },
+    {
+      "number": 80,
+      "title": "Changer ma séance branché sur le moteur Lab 44 qualifié",
+      "head": "db13d62107f7b9136bd5cd28163b70fe57d5f5cf",
+      "merged": true
+    },
+    {
+      "number": 79,
+      "title": "Admission : marge caméra Outdoor et tests de restauration Santé",
+      "head": "8a0c42be88f4020adf17b7bcab9fd2a603b85a75",
+      "merged": true
+    },
+    {
+      "number": 77,
+      "title": "Accueil Santé : restauration testée, cause non démontrée",
+      "head": "5e253f9e17ae9efb39cb0357cc339c1ed629cf9a",
+      "merged": true
+    },
+    {
+      "number": 76,
+      "title": "Contrôle transversal UX : marge Outdoor en contentPadding caméra",
+      "head": "68198cb98e3176f726e8003eb9cb440bb2ac9813",
+      "merged": true
+    },
+    {
+      "number": 74,
+      "title": "Outdoor : coque à carte dominante sur MapLibre (L-CL-14)",
+      "head": "4bc6892fe4fdd94bc5baca95ba0ef0552ef5649a",
+      "merged": true
+    },
+    {
+      "number": 73,
+      "title": "Illustrations 2027 : premier lot de planches (L-CL-17)",
+      "head": "b18a3c694b1b43ed028b1bf3b87a976013b79942",
+      "merged": true
+    },
+    {
+      "number": 72,
+      "title": "Correctifs visibles bêta 0.46 (CL-19)",
+      "head": "a5a76cb7aa08a742210f523f4a6c67ee5b288213",
+      "merged": true
+    },
+    {
+      "number": 65,
+      "title": "fix(health): journal fait seulement si une confirmation est enregistrée",
+      "head": "8ea55f035e3aa24d188e99b62f61f68bc4f4de77",
+      "merged": true
+    },
+    {
+      "number": 63,
+      "title": "docs: checkpoint d'admission des PR #61 et #62",
+      "head": "802f418132c798df0c358688d1fc136e9e803097",
+      "merged": true
+    },
+    {
+      "number": 62,
+      "title": "fix(health): distinguer lecture, tentative et confirmation",
+      "head": "940679b3835239ef923bbae7f59f1d90e2275f75",
+      "merged": true
+    },
+    {
+      "number": 61,
+      "title": "fix(routes): diagnostic d'itinéraire sans présenter cinq demandes",
+      "head": "0c86c887a2700c66b44e0c84cbf51d1376a0fd53",
+      "merged": true
+    },
+    {
+      "number": 60,
+      "title": "fix(outdoor): retenir le départ et cesser d'étirer les tuiles",
+      "head": "e51c1abdb7b02d072f2e46a1480a1251825ddc00",
+      "merged": true
+    },
+    {
+      "number": 59,
+      "title": "fix(gpx): débloquer l'import sans republier une activité",
+      "head": "2999ef7bcb55cc2cf87c6e1de9aa64d24e2c9f09",
+      "merged": true
+    },
+    {
+      "number": 58,
+      "title": "fix(audio): annuler la préparation Luc Léger si le lecteur se ferme",
+      "head": "cb63d4b05153f33f6b017e22a223189224142f19",
+      "merged": true
+    },
+    {
+      "number": 56,
+      "title": "test(health): stabiliser le thread Compose, la police et le lifecycle multi-sources",
+      "head": "4102e0cc4d0bfcfd35027173b2bf06eba9ef95fb",
+      "merged": true
+    },
+    {
+      "number": 55,
+      "title": "fix(preview): ouvrir le Coach par l'action d'accessibilité",
+      "head": "55967cf349d8283b86fc050d94615a1dbe27b5a2",
+      "merged": true
+    },
+    {
+      "number": 54,
+      "title": "test(editorial): supprimer les lectures bloquantes et renforcer le refus d’export corrompu",
+      "head": "3168b93a87a96bb9b381e710107032a38b05496c",
+      "merged": true
+    },
+    {
+      "number": 53,
+      "title": "ci: prévalidation Samsung, diagnostic borné et arrêt rapide des tests",
+      "head": "27f2f75987b0a314828776c4ca8e33012d1c99b0",
+      "merged": true
+    },
+    {
+      "number": 52,
+      "title": "fix: corriger uniquement SuspiciousIndentation de ProductHero",
+      "head": "e6a0d5954985bf57945e81b3eb02022e9ec85c00",
+      "merged": true
+    },
+    {
+      "number": 50,
+      "title": "fix(preview): stabiliser les quatre échecs du gate unitaire",
+      "head": "587f16d2cf81e315ef1b63c1fa04adcf0091864d",
+      "merged": true
+    },
+    {
+      "number": 48,
+      "title": "fix(preview): réparer les 25 échecs du gate unitaire avant APK",
+      "head": "c77fa26ee7263adcfa288fc586a3f1015998e7f2",
+      "merged": true
+    },
+    {
+      "number": 44,
+      "title": "livraison(audit): cycle 15 — contre-épreuve @7568295 (statistiques non bloquantes, M1 = lab non exposé), Santé correct (réserve L-CL-12 levée), L-CL-13 conforme",
+      "head": "54769444ab8f4257a878b820b173b96a5ff19f32",
+      "merged": true
+    },
+    {
+      "number": 41,
+      "title": "livraison(audit): cycle 13 — L-GK-17 routage montagne (SHA 15d8b15, référence géospatiale consolidée)",
+      "head": "a180bd648c101949cf7e445ea8815bb5b3493d6b",
+      "merged": true
+    },
+    {
+      "number": 39,
+      "title": "livraison(audit): cycle 12 — L-GK-14/15/16 Outdoor (SHA 1adc3c2)",
+      "head": "be08555ecc6c97c951f55079076c411e87a43823",
+      "merged": true
+    },
+    {
+      "number": 38,
+      "title": "livraison(audit): cycle 11 — L-CL-11 (pret sous conditions), L-CL-12 (correction demandée: raccord TooDense)",
+      "head": "2d83ad638e847d58114382b3f01b9e79927c9400",
+      "merged": true
+    },
+    {
+      "number": 37,
+      "title": "livraison(audit): cycle 10 — L-ML-08, L-ML-09, L-ML-10 (journal sportif, SHA consolidé 525746d)",
+      "head": "4ba4d9aa2209894e2bacca68009d4387047f6495",
+      "merged": true
+    },
+    {
+      "number": 36,
+      "title": "livraison(audit): cycle 9 — L-ML-07, L-GK-13, L-CL-10 + matrice de convergence",
+      "head": "fbe9f8e303a2ba5c33c6a7a8bae5b3e7f38879e2",
+      "merged": true
+    },
+    {
+      "number": 30,
+      "title": "livraison(audit): verdicts cycle 8 — L-ML-06, L-GK-12, L-CL-09",
+      "head": "bbb15861118ffec49a9a822de248f8a15507e0d6",
+      "merged": true
+    },
+    {
+      "number": 29,
+      "title": "livraison L-ML-07",
+      "head": "67fc3f574f97c3fa5f9d7840b3a3ad9cbb120fef",
+      "merged": true
+    },
+    {
+      "number": 28,
+      "title": "livraison L-GK-13",
+      "head": "fe1c6c578ca558cd9c6785d67315f7a4f62aaf4b",
+      "merged": true
+    },
+    {
+      "number": 27,
+      "title": "livraison L-CL-10",
+      "head": "6bf99c9ef2305213a6fd5bba632cd4fd8b14e9ca",
+      "merged": true
+    },
+    {
+      "number": 26,
+      "title": "livraison L-CL-09",
+      "head": "11c05b282bb7b70c7b22e78a5d536f6f5ebdc0cb",
+      "merged": true
+    },
+    {
+      "number": 25,
+      "title": "livraison L-ML-06-rev1",
+      "head": "56f06358fe0a15fa0bb638f0cca6a72030edbafa",
+      "merged": true
+    },
+    {
+      "number": 24,
+      "title": "livraison L-GK-12",
+      "head": "6f7b91e4595d48862e958b7e49a657aea6836038",
+      "merged": true
+    },
+    {
+      "number": 23,
+      "title": "livraison L-ML-06",
+      "head": "2d5f41c4b2c07825e1577eb5d0294de0756286c0",
+      "merged": true
+    },
+    {
+      "number": 22,
+      "title": "livraison(audit): verdicts cycle 6 — L-GK-10, L-CL-07, note de dates corrigée",
+      "head": "174b6d291bc6bfc23974f5f7373d7091a864fbf3",
+      "merged": true
+    },
+    {
+      "number": 21,
+      "title": "livraison(grok): L-GK-11 admission des positions",
+      "head": "c189f2b2b444ecff0b3de9c2babfe8da72b78a76",
+      "merged": true
+    },
+    {
+      "number": 20,
+      "title": "livraison L-ML-05",
+      "head": "5a456f8361b9d21ab2f85da150e5228f567ddcee",
+      "merged": true
+    },
+    {
+      "number": 19,
+      "title": "livraison(audit): verdicts L-ML-04, L-GK-02, L-CL-04-08",
+      "head": "c436469e083804b7d523538ce2d76bdb5469d977",
+      "merged": true
+    },
+    {
+      "number": 18,
+      "title": "livraison L-GK-10",
+      "head": "a36b1eafdb36d14215ab410738aa3822bb1f88e3",
+      "merged": true
+    },
+    {
+      "number": 17,
+      "title": "livraison L-CL-07 et L-CL-08",
+      "head": "bc724f819f1a829dcf1299394f5718cd0564ce06",
+      "merged": true
+    },
+    {
+      "number": 16,
+      "title": "livraison L-CL-01 à L-CL-06",
+      "head": "57f3c01bba1af8da50e94fa2124d4e20a5f519e9",
+      "merged": true
+    },
+    {
+      "number": 15,
+      "title": "livraison L-ML-01, L-ML-02, L-ML-03, L-ML-04",
+      "head": "842653a28459408d30bb16a66390d0145a4c290e",
+      "merged": true
+    },
+    {
+      "number": 14,
+      "title": "livraison L-GK-09",
+      "head": "7e53975a65158cd0ab8974009e87e345d21959fd",
+      "merged": true
+    },
+    {
+      "number": 13,
+      "title": "livraison L-GK-08",
+      "head": "a04e9f637ead912f98bf1b50e8c412063e0ff68b",
+      "merged": true
+    },
+    {
+      "number": 12,
+      "title": "livraison L-GK-01 à L-GK-07",
+      "head": "0b2d97a454f23f43d6af6fa584245b6ab6d5bbee",
+      "merged": true
+    },
+    {
+      "number": 10,
+      "title": "UI Outdoor : R10 R11 R12 sur la base produit",
+      "head": "c25aff043400d45114fa038cbccb8932fb9f67bb",
+      "merged": true
+    },
+    {
+      "number": 9,
+      "title": "UI Outdoor : lieux, itinéraire composé, zones hors ligne",
+      "head": "49b50bb7a7258ff9f72186c6b06199694d116bf3",
+      "merged": false
+    },
+    {
+      "number": 6,
+      "title": "assemblage: candidate Preview Galaxy d4be4f49",
+      "head": "d4be4f49e12926363e2c786162368e52b6d2c1f2",
+      "merged": true
+    },
+    {
+      "number": 1,
+      "title": "Bêta 0.30 — Coach multi-objectifs et périodisation",
+      "head": "b1bdf9faeb89fc7a886f6f6a738547bf270352ea",
+      "merged": true
+    }
+  ],
+  "branches": [
+    {
+      "name": "beta/v0.40.0-source",
+      "sha": "dc30f0b679acf1b7a686b7afb6f9da246baa35f1"
+    },
+    {
+      "name": "beta/v0.41.0-source",
+      "sha": "e4769ec65086afe6efc9563ee00c338e9b5beb73"
+    },
+    {
+      "name": "chatgpt/samsung-health-android-043",
+      "sha": "ac7ff70f8324823bb68102bea11d1cde6ddaf027"
+    },
+    {
+      "name": "chatgpt/samsung-health-direct",
+      "sha": "e486b50976b70a54e5cbdc3b847139ba93a69a3b"
+    },
+    {
+      "name": "chatgpt/samsung-health-integration-043",
+      "sha": "95f46eedd0b77e8ac21fa9a69456e6236a2b0a10"
+    },
+    {
+      "name": "claude/bold-bardeen-dq1fup",
+      "sha": "7e57f393d3c58d058dc361ec47dffd9f1826463c"
+    },
+    {
+      "name": "claude/dreamy-ride-lzuhsy",
+      "sha": "1d3aa88e6368e0edb909d3e94b4e4da26441785f"
+    },
+    {
+      "name": "claude/programme-sport-handoff-jjr9go",
+      "sha": "ea6f0028eb18de3d89ec02586fe5c7b92f05df38"
+    },
+    {
+      "name": "claude/v2-specialized-systems",
+      "sha": "023b59080614570f4e13e55ec57191ec62b5cd80"
+    },
+    {
+      "name": "claude/youthful-faraday-jfif52",
+      "sha": "dabe4ec655cea975d9e5e496c67b638244375ab7"
+    },
+    {
+      "name": "codex/beta-convergence-20261019",
+      "sha": "dd72176364d17ecb5ac2438422274d48cdbc50b7"
+    },
+    {
+      "name": "codex/checkpoints-20261014",
+      "sha": "e2ab92375e7a302f05c3fa169db4241a99f6593b"
+    },
+    {
+      "name": "codex/convergence-android-sport54-experience-20261018",
+      "sha": "82461af4a587ba1b3bebe72b944c81dd36d7b124"
+    },
+    {
+      "name": "codex/editorial-export-fixture-20261013",
+      "sha": "3168b93a87a96bb9b381e710107032a38b05496c"
+    },
+    {
+      "name": "codex/first-pullup-assessment-20261018",
+      "sha": "8eab4968ee14b1dfc4b4ce64618a8166c06fe003"
+    },
+    {
+      "name": "codex/health-backfill-v2-20261019",
+      "sha": "3e701cc75116fc841e4e5fb6abc93ec0b74e0bf7"
+    },
+    {
+      "name": "codex/health-multisource-ui-thread-20261013",
+      "sha": "4102e0cc4d0bfcfd35027173b2bf06eba9ef95fb"
+    },
+    {
+      "name": "codex/integration-sport51-g51-lcl24-20261018",
+      "sha": "22b3f3ab9fe45b0ef941572e1017f4748850c5ef"
+    },
+    {
+      "name": "codex/outdoor-timezone-20261019",
+      "sha": "5924b2541b691af942d1c4eb76c04df6a5c5c48c"
+    },
+    {
+      "name": "codex/preparation-convergence-sport54-20261018",
+      "sha": "634aefba22ca525ad333294e571a499588cf3ac7"
+    },
+    {
+      "name": "codex/sport52-54-journal-20261018",
+      "sha": "f10768ff7a8e52c1b23619de09662fc773fc1910"
+    },
+    {
+      "name": "coordination/inventaire-experience-2027",
+      "sha": "433c5dbd6563495739628779f2509d6db6914648"
+    },
+    {
+      "name": "coordination/2027-direction-multiagents",
+      "sha": "abf58904ffe1f724d1e4891c9ab07b8ae953a57a"
+    },
+    {
+      "name": "cursor/admission-pr61-pr62-bf5f",
+      "sha": "802f418132c798df0c358688d1fc136e9e803097"
+    },
+    {
+      "name": "cursor/admit-ux-76-77-bf5f",
+      "sha": "cb42826feff17578a5e6b09bf296025abe14ecc4"
+    },
+    {
+      "name": "cursor/android-convergence-2027",
+      "sha": "55967cf349d8283b86fc050d94615a1dbe27b5a2"
+    },
+    {
+      "name": "cursor/android-convergence-bf5f",
+      "sha": "db30753da6d82567301aea5432688b591fdbfe44"
+    },
+    {
+      "name": "cursor/battery-typed-causes-05dc",
+      "sha": "c900046385585701c738ed88bd3c4390a2e45989"
+    },
+    {
+      "name": "cursor/explorer-error-card-bf5f",
+      "sha": "bc24cc671cfbac4cbdc20920bb4a7fb3ad6b1978"
+    },
+    {
+      "name": "cursor/gpx-import-stall-bf5f",
+      "sha": "2999ef7bcb55cc2cf87c6e1de9aa64d24e2c9f09"
+    },
+    {
+      "name": "cursor/health-backfill-bf5f",
+      "sha": "7578a941235cfac5e328ff0ca63bf1e015caad7e"
+    },
+    {
+      "name": "cursor/health-freshness-oct5-bf5f",
+      "sha": "4ea29a54d0c8e1d97bb1565d6cbb7b9a6e5c328f"
+    },
+    {
+      "name": "cursor/health-home-h1-h11-bf5f",
+      "sha": "2f4f15670836db39d8ae508fd7409c3358a04e98"
+    },
+    {
+      "name": "cursor/health-home-restore-bf5f",
+      "sha": "5e253f9e17ae9efb39cb0357cc339c1ed629cf9a"
+    },
+    {
+      "name": "cursor/health-multisource-compose-v2-bf5f",
+      "sha": "4102e0cc4d0bfcfd35027173b2bf06eba9ef95fb"
+    },
+    {
+      "name": "cursor/health-multiyear-history-bf5f",
+      "sha": "cffebf6a859476a933fb467cec27a17a8799fa22"
+    },
+    {
+      "name": "cursor/health-sync-dates-bf5f",
+      "sha": "940679b3835239ef923bbae7f59f1d90e2275f75"
+    },
+    {
+      "name": "cursor/journal-confirmation-state-bf5f",
+      "sha": "8ea55f035e3aa24d188e99b62f61f68bc4f4de77"
+    },
+    {
+      "name": "cursor/outdoor-departure-map-bf5f",
+      "sha": "e51c1abdb7b02d072f2e46a1480a1251825ddc00"
+    },
+    {
+      "name": "cursor/preview-047-bf5f",
+      "sha": "3325f4a00e2f2b4999858c8922b7a3f2b45a3821"
+    },
+    {
+      "name": "cursor/preview-047-static-bf5f",
+      "sha": "4629c68d51876d5e21d7f6c1f1239b01b1d55630"
+    },
+    {
+      "name": "cursor/route-outage-diagnostic-bf5f",
+      "sha": "0c86c887a2700c66b44e0c84cbf51d1376a0fd53"
+    },
+    {
+      "name": "cursor/search-route-back-bf5f",
+      "sha": "a54f85745a0cc31a20a7e96987516532bdfcf8ed"
+    },
+    {
+      "name": "cursor/session-change-bf5f",
+      "sha": "2aab24c8d97e6ef6d046e3bfff6079130a221dd9"
+    },
+    {
+      "name": "cursor/session-change-guards-bf5f",
+      "sha": "5c76b8f791a6fb055a5fb9a564b4521cd65b6ea4"
+    },
+    {
+      "name": "cursor/session-on-demand-bf5f",
+      "sha": "ec57eea695ca401d1ee2154b6876fb75e4898c5a"
+    },
+    {
+      "name": "cursor/session-recheck-clock-bf5f",
+      "sha": "725b2d28d14b267a2bb4282f652e09535cef070d"
+    },
+    {
+      "name": "cursor/shuttle-audio-close-bf5f",
+      "sha": "cb63d4b05153f33f6b017e22a223189224142f19"
+    },
+    {
+      "name": "cursor/usability-data-control-bf5f",
+      "sha": "8225d4e9195f3064028627f1408835dedcc930c0"
+    },
+    {
+      "name": "cursor/ux-beta-046-cl19-bf5f",
+      "sha": "a5a76cb7aa08a742210f523f4a6c67ee5b288213"
+    },
+    {
+      "name": "cursor/ux-crosscheck-73007779-bf5f",
+      "sha": "68198cb98e3176f726e8003eb9cb440bb2ac9813"
+    },
+    {
+      "name": "cursor/ux-illustrations-cl17-bf5f",
+      "sha": "b18a3c694b1b43ed028b1bf3b87a976013b79942"
+    },
+    {
+      "name": "cursor/ux-outdoor-shell-bf5f",
+      "sha": "4bc6892fe4fdd94bc5baca95ba0ef0552ef5649a"
+    },
+    {
+      "name": "cursor/ux-session-switch-contract-bf5f",
+      "sha": "73007779a08bd36fc58f6dc3dc600aba6ace5150"
+    },
+    {
+      "name": "cycle/mega-beta-90",
+      "sha": "1af71449ebe0387761946e32e1d806067b5829fb"
+    },
+    {
+      "name": "cycle/programmes-assistant-canonique",
+      "sha": "0c5a388fd22113d2074e2e369bdccb60b0997033"
+    },
+    {
+      "name": "grok/android-instrumented-20261018",
+      "sha": "a29b368f26eca08bb6d9c4fe4e1ba6ed02b1ec96"
+    },
+    {
+      "name": "grok/diag-codex-pr106-85aca20f-substring",
+      "sha": "c4916961baba10f66731d066de0d6261b8cf33d4"
+    },
+    {
+      "name": "grok/diag-codex-pr106-82461af4-planning-state",
+      "sha": "63d91d3320461c0d34b9bd340028a5ef417dc6fc"
+    },
+    {
+      "name": "grok/diag-codex-pr107-8eab4968-gk10703",
+      "sha": "16ba79f59ba9f3da1e7de357c3c089e8ed39611e"
+    },
+    {
+      "name": "grok/fix-codex-pr106-82461af4-planning",
+      "sha": "9f43bf42c1a8feaa30fcc9ee997fec22ed09709e"
+    },
+    {
+      "name": "grok/fix-codex-pr107-8eab4968-pullup",
+      "sha": "614da4bd83ee3f585572ab5fb8cce1cfedfb7250"
+    },
+    {
+      "name": "grok/fix-codex-pr112-64ea8d08-progression",
+      "sha": "24f471a683729f266200845ad124c74df8d835f1"
+    },
+    {
+      "name": "grok/fix-codex-pr112-64ea8d08-tests",
+      "sha": "6932b26a7d5ac4b1fb8892687e1447f30178b043"
+    },
+    {
+      "name": "grok/outdoor-android-2027",
+      "sha": "7552d2ec61b8ba851105f6d80755614846ae4bc5"
+    },
+    {
+      "name": "grok/outdoor-reception-pr23-25-26",
+      "sha": "0c9f3170a61dabf28e32acd0b4ee11b92f274cda"
+    },
+    {
+      "name": "grok/qualif-codex-pr99-22b3f3ab",
+      "sha": "ec3874e8ca1f0604510d9bf2ae1d41c6ee25a203"
+    },
+    {
+      "name": "grok/qualif-codex-pr99-20261018",
+      "sha": "52cde1e6c45dfedf55d4383a2f766a75a3275f9e"
+    },
+    {
+      "name": "grok/qualif-codex-pr105-d3e3ef11",
+      "sha": "9822f432bcb51a5da09ab8d36a7bffb91750c134"
+    },
+    {
+      "name": "grok/qualif-codex-pr105-f10768ff",
+      "sha": "56d88a26635aee095e290d38a6fb5172971815ea"
+    },
+    {
+      "name": "grok/qualif-codex-pr105-f10768ff-convergence-cd425a95",
+      "sha": "5a83923a72f556fa021221ed1de25b8b18d7a73a"
+    },
+    {
+      "name": "grok/qualif-codex-pr105-f10768ff-diagnostic",
+      "sha": "679d313f75aec5d398ad39446f8255d5422dc2e2"
+    },
+    {
+      "name": "grok/qualif-codex-pr106-85aca20f",
+      "sha": "399d99ab1de0fd9c74b41d260208a69a50cc6a4c"
+    },
+    {
+      "name": "grok/qualif-codex-pr106-82461af4",
+      "sha": "31c27653da56b80f292b2a057e68be5d89887924"
+    },
+    {
+      "name": "grok/qualif-codex-pr106-b8855496",
+      "sha": "b7e84c9f437e1b13681c2fef25db056cb164a10f"
+    },
+    {
+      "name": "grok/qualif-codex-pr106-cc56fc68",
+      "sha": "fb7bc8f80fb23c33651afad77dbfede11badb276"
+    },
+    {
+      "name": "grok/qualif-codex-pr107-8eab4968",
+      "sha": "e5e207edeabe5e3481e6d6ae961748ab86ed1387"
+    },
+    {
+      "name": "grok/qualif-codex-pr107-47dc6e61-diagnostic-empreinte",
+      "sha": "b109c5c8044204074266c4fd6c36eb0cf269095f"
+    },
+    {
+      "name": "grok/qualif-codex-pr107-47dc6e61",
+      "sha": "405763f5fc824d97f5219ba4aee4362c198953e3"
+    },
+    {
+      "name": "grok/qualif-codex-pr107-5675596b",
+      "sha": "dcd1815a3de153ba6f9e8ad7d9850d1cc360cf9b"
+    },
+    {
+      "name": "grok/qualif-codex-pr112-64ea8d08",
+      "sha": "e71f1c6b98c46d7e49a219ca19857b3a299abd97"
+    },
+    {
+      "name": "grok/qualif-codex-pr112-57461b2c",
+      "sha": "d048e2ae9c98aa978756cfef9b56fb9df64538d2"
+    },
+    {
+      "name": "grok/ui-2027-outdoor",
+      "sha": "49b50bb7a7258ff9f72186c6b06199694d116bf3"
+    },
+    {
+      "name": "grok/ui-2027-outdoor-cursor",
+      "sha": "5720ba9bb1d18e797b0c277a9ee7f1fec4cc4244"
+    },
+    {
+      "name": "grok1/measured-outdoor-trace-20261019",
+      "sha": "d39430b734a3a3f92f8eeca42c00b92168e95116"
+    },
+    {
+      "name": "grok1/mountain-route-20261019",
+      "sha": "39babc1021d86324fe36d4c8f63b440ecf25ebd9"
+    },
+    {
+      "name": "grok1/outdoor-notification-20261019",
+      "sha": "64de7b1833dcfa1c403f711ebaf53c2289578bd4"
+    },
+    {
+      "name": "grok1/position-fidelity-20261019",
+      "sha": "ee6badec1564503ad2dfdcf548e19f44bea5acfb"
+    },
+    {
+      "name": "grok1/recorded-gpx-export-20261019",
+      "sha": "c3a245261f7af460a54f21d942cd8b146f5482cf"
+    },
+    {
+      "name": "grokbot/android-integration-pilot-2027",
+      "sha": "198a8e72c04aa8435fb106e0d55f45552ca96356"
+    },
+    {
+      "name": "grokbot2/android-port-sportplanner-29-31-33",
+      "sha": "0e74edc70e6fc5215122efa921f520ec0e3ae97c"
+    },
+    {
+      "name": "grokbot3/free-run-goals-ui",
+      "sha": "f43107c08aa05a62fd381c8a5f8f7dae62cc3e05"
+    },
+    {
+      "name": "grokbot3/sport-canonical-port",
+      "sha": "f74c57624b0dff13816985e65a51851cdcc2a7a8"
+    },
+    {
+      "name": "grokmistral1/swim-freestyle-anatomy-20261019",
+      "sha": "4fd8b1c02f4af98c139fc242263b897f916be006"
+    },
+    {
+      "name": "grokmistral1/typed-bridge-proofs-20261019",
+      "sha": "488ea1e183e8c6d4e2d986a2f26b02f3c245fab2"
+    },
+    {
+      "name": "grokmistral1/typed-experience-bridge-20261019",
+      "sha": "7b7f4ba71a46f69b58daa25efbeda62d18d4c840"
+    },
+    {
+      "name": "handoff/audit-cycle6-verdicts",
+      "sha": "174b6d291bc6bfc23974f5f7373d7091a864fbf3"
+    },
+    {
+      "name": "handoff/audit-cycle8-verdicts",
+      "sha": "bbb15861118ffec49a9a822de248f8a15507e0d6"
+    },
+    {
+      "name": "handoff/audit-cycle9-verdicts",
+      "sha": "fbe9f8e303a2ba5c33c6a7a8bae5b3e7f38879e2"
+    },
+    {
+      "name": "handoff/audit-cycle10-verdicts",
+      "sha": "4ba4d9aa2209894e2bacca68009d4387047f6495"
+    },
+    {
+      "name": "handoff/audit-cycle11-verdicts",
+      "sha": "2d83ad638e847d58114382b3f01b9e79927c9400"
+    },
+    {
+      "name": "handoff/audit-cycle12-verdicts",
+      "sha": "be08555ecc6c97c951f55079076c411e87a43823"
+    },
+    {
+      "name": "handoff/audit-cycle13-verdicts",
+      "sha": "a180bd648c101949cf7e445ea8815bb5b3493d6b"
+    },
+    {
+      "name": "handoff/audit-cycle14-verdicts",
+      "sha": "d9dd83d1ac043d7ec40e3de45cf93b6233e2b1d9"
+    },
+    {
+      "name": "handoff/audit-cycle15-verdicts",
+      "sha": "54769444ab8f4257a878b820b173b96a5ff19f32"
+    },
+    {
+      "name": "handoff/audit-cycle16-verdicts",
+      "sha": "0774103c2e9c4e08519e791a717e952bed048172"
+    },
+    {
+      "name": "handoff/audit-cycle17-verdicts",
+      "sha": "fc279f8c936ec78241a1bffe013cff36b92e10c9"
+    },
+    {
+      "name": "handoff/audit-cycle18-verdicts",
+      "sha": "1b9be5849776cbdae0540d652515b67246f55406"
+    },
+    {
+      "name": "handoff/audit-cycle19-verdicts",
+      "sha": "42ac007e77758a97e7e8ccd46a759719a271deb7"
+    },
+    {
+      "name": "handoff/audit-cycle20-verdicts",
+      "sha": "639a5ebd99563808447bfc778cd3c48edd856032"
+    },
+    {
+      "name": "handoff/audit-verdicts-20261013",
+      "sha": "db565d412c255bf9854b31a2ecd150a090d79789"
+    },
+    {
+      "name": "handoff/claude-inventaire-20261012",
+      "sha": "57f3c01bba1af8da50e94fa2124d4e20a5f519e9"
+    },
+    {
+      "name": "handoff/claude-l-cl-09",
+      "sha": "11c05b282bb7b70c7b22e78a5d536f6f5ebdc0cb"
+    },
+    {
+      "name": "handoff/claude-l-cl-10",
+      "sha": "6bf99c9ef2305213a6fd5bba632cd4fd8b14e9ca"
+    },
+    {
+      "name": "handoff/claude-l-cl-11",
+      "sha": "5079a25cf1912383c2df57b4a1d56460ec6a1d2c"
+    },
+    {
+      "name": "handoff/claude-l-cl-12",
+      "sha": "8fb586a0a91744267c06750adc62748832c0740e"
+    },
+    {
+      "name": "handoff/claude-l-cl-13",
+      "sha": "7efcf9728ba092d01253356ffdf3b643848fc604"
+    },
+    {
+      "name": "handoff/claude-l-cl-14",
+      "sha": "5237f4e5311e74249ea85bb8f741df29868e7b8f"
+    },
+    {
+      "name": "handoff/claude-l-cl-15",
+      "sha": "926588188b00ffa3d31d390a44ab10e2f148f80e"
+    },
+    {
+      "name": "handoff/claude-l-cl-16",
+      "sha": "14c924ebbab8db55b81f6b29e3ad6d225eb9360c"
+    },
+    {
+      "name": "handoff/claude-l-cl-17",
+      "sha": "b207d3daf8613abfef6d5e2914b1f56c45750fae"
+    },
+    {
+      "name": "handoff/claude-l-cl-18",
+      "sha": "60075b5d46b99b0f4f45e89f9d9f1f51abdbf73e"
+    },
+    {
+      "name": "handoff/claude-l-cl-19",
+      "sha": "6bc9a8f5070aeb0c59e6187e76d6ff9f0e6df723"
+    },
+    {
+      "name": "handoff/claude-l-cl-20",
+      "sha": "b13a93b94c6e5c6414a9c58823cb489662df4b77"
+    },
+    {
+      "name": "handoff/claude-l-cl-21",
+      "sha": "4f4af23decc6ea9bfc36d84273fdb25a9368f590"
+    },
+    {
+      "name": "handoff/claude-l-cl-22",
+      "sha": "6e9a81a03e627a0f6403494091c9c4ad5765ac7b"
+    },
+    {
+      "name": "handoff/claude-l-cl-23",
+      "sha": "3556c89d3478cf34bd3d17f26045a9a0a86bd167"
+    },
+    {
+      "name": "handoff/claude-l-cl-24",
+      "sha": "f4ca2203ecdfe6af6dc8f0cfd173db198df9e704"
+    },
+    {
+      "name": "handoff/claude-l-cl-25",
+      "sha": "25819787939f99ee454e76f6df65e5625b2a3154"
+    },
+    {
+      "name": "handoff/claude-revue-r10-r12",
+      "sha": "bc724f819f1a829dcf1299394f5718cd0564ce06"
+    },
+    {
+      "name": "handoff/experience-2027",
+      "sha": "4e3eed1cb3259cd6f820ba199a02054f48b40900"
+    },
+    {
+      "name": "handoff/grok-antimeridien-20261012",
+      "sha": "6f7b91e4595d48862e958b7e49a657aea6836038"
+    },
+    {
+      "name": "handoff/grok-duree-20261017",
+      "sha": "c23d1d8a766928299cf5972781a27a391919f4af"
+    },
+    {
+      "name": "handoff/grok-g46-preuves-20261012",
+      "sha": "d4b4aafbc608b77af3c4fe046e868ea2a6c7a919"
+    },
+    {
+      "name": "handoff/grok-geo-s-01",
+      "sha": "8fa11be9563474d9384820f904795d2fea854f66"
+    },
+    {
+      "name": "handoff/grok-importance6-20261012",
+      "sha": "8c79cb88c6ec595ddcb133af2ea16e1ecdae055a"
+    },
+    {
+      "name": "handoff/grok-inventaire-20261012",
+      "sha": "10c46d537e32d3182c8dc13a45a36a444ee6fce4"
+    },
+    {
+      "name": "handoff/grok-localisation-20261012",
+      "sha": "c189f2b2b444ecff0b3de9c2babfe8da72b78a76"
+    },
+    {
+      "name": "handoff/grok-non-livre",
+      "sha": "84bd0f0b94f46d9de7a6953c2035f13852140c13"
+    },
+    {
+      "name": "handoff/grok-recherche-20261012",
+      "sha": "fe1c6c578ca558cd9c6785d67315f7a4f62aaf4b"
+    },
+    {
+      "name": "handoff/grok-rv13",
+      "sha": "a36b1eafdb36d14215ab410738aa3822bb1f88e3"
+    },
+    {
+      "name": "handoff/grok-suivi-20261012",
+      "sha": "d20a7decf96969c3bfeefc33319ab0476d9aaba2"
+    },
+    {
+      "name": "handoff/mistral-lab-l06",
+      "sha": "2d5f41c4b2c07825e1577eb5d0294de0756286c0"
+    },
+    {
+      "name": "handoff/mistral-lab-l07",
+      "sha": "67fc3f574f97c3fa5f9d7840b3a3ad9cbb120fef"
+    },
+    {
+      "name": "handoff/mistral-lab-l08-l09",
+      "sha": "18bfdb2e401b003d577aa1e223b31446e60c6180"
+    },
+    {
+      "name": "handoff/mistral-lab-livraisons",
+      "sha": "842653a28459408d30bb16a66390d0145a4c290e"
+    },
+    {
+      "name": "handoff/mistral-lab-ma08",
+      "sha": "5a456f8361b9d21ab2f85da150e5228f567ddcee"
+    },
+    {
+      "name": "handoff/mistral-lab-secu06",
+      "sha": "56f06358fe0a15fa0bb638f0cca6a72030edbafa"
+    },
+    {
+      "name": "lot/beta-0.30-gate",
+      "sha": "f8ea82512eec35fec7e3da06a3fcb146c91ab267"
+    },
+    {
+      "name": "lot/beta-0.30-gate2",
+      "sha": "15f56bcc1f1ebaca7939e268a83c7b0d383eedd7"
+    },
+    {
+      "name": "lot/beta-0.30-gate3",
+      "sha": "e1d6896c3297277be3ad05dee2babda9b015a6c7"
+    },
+    {
+      "name": "lot/beta-0.30-gate4",
+      "sha": "b1bdf9faeb89fc7a886f6f6a738547bf270352ea"
+    },
+    {
+      "name": "lot/coach-cycle-validation-fix",
+      "sha": "41468ea74a51675768fb8ffad948210b893098a9"
+    },
+    {
+      "name": "lot/coach-multi-objectifs-periodisation",
+      "sha": "b25fcf05e2653f6ce35e1c887707b5cb01b107ff"
+    },
+    {
+      "name": "lot/run52-physical-feedback-gate",
+      "sha": "f39fe9816adc3c9f684603ed2b0433a818129420"
+    },
+    {
+      "name": "main",
+      "sha": "b468ff3edd1947f2838dcbdac5544bd78143cb71"
+    },
+    {
+      "name": "oki1/fix-batterie-attente-carte",
+      "sha": "1baacb50f62140d1857e3e08ec12ce6fe35c691a"
+    },
+    {
+      "name": "oki1/fix-batterie-erreur-nom-non-fusionnee",
+      "sha": "a2d7b59c0436cbe79a06e0d4369596f947aaa7b6"
+    },
+    {
+      "name": "oki1/fix-batterie-erreur-nom-visible",
+      "sha": "ccb76248952fb52ac08b5434177ea1ac533fa81b"
+    },
+    {
+      "name": "oki1/fix-batterie-lien-sans-tombe",
+      "sha": "3b55725e97d8dcf94169582ac8d2e81ac3e74e7e"
+    },
+    {
+      "name": "oki1/fix-compilation-6309bdf7",
+      "sha": "5d2e6b94bd674e4ad77b896b527d9a37589eb831"
+    },
+    {
+      "name": "oki1/fix-empreinte-escalade-2a9cf7a8",
+      "sha": "f47796b6c0ff23b90800954042ca7b2287cd45e8"
+    },
+    {
+      "name": "oki1/fix-long-gpx-troncon-court",
+      "sha": "5ab53fbe8e38ed242f650f4fbc1d1cfae735f667"
+    },
+    {
+      "name": "oki1/fix-outdoor-notif-attente",
+      "sha": "bd2a69c51d60537b0313fe75abcf418133ffc117"
+    },
+    {
+      "name": "oki1/fix-planning-undo-cle-fuseau",
+      "sha": "867b1e10be2fe3de991b435952a95007544c5671"
+    },
+    {
+      "name": "oki1/fix-tests-perimes-20261019",
+      "sha": "a3f6690700556fd3b59c853aca9b01ee0447b0bb"
+    },
+    {
+      "name": "oki1/qualif-3a9860ad",
+      "sha": "686c9d9a4c293c6cabf2c1209e3a32ede4052403"
+    },
+    {
+      "name": "oki1/qualif-budgets-3ce4791d",
+      "sha": "266469bc145766929fa2ff97a88b0d4a9b4d683a"
+    },
+    {
+      "name": "oki1/qualif-croisee-20261019",
+      "sha": "8bcaf24fa839eafbb80902b316f79b6da9f4fa70"
+    },
+    {
+      "name": "oki1/qualif-da826ee6",
+      "sha": "c45737363fc9d90c38d7dd6b0eae7ab605ec0d38"
+    },
+    {
+      "name": "oki1/qualification-beta-20261019",
+      "sha": "2d012531aab057a517c25d86bcadb22c61cc85c2"
+    },
+    {
+      "name": "planning1/coach-planner-coherence-20261019",
+      "sha": "94f68897f385e5f9846bc1db0a780a41554f99f5"
+    },
+    {
+      "name": "planning1/goal-attribution-20261019",
+      "sha": "27febf1faba5454888b9d0b338831c7635e6bc4e"
+    },
+    {
+      "name": "planning1/weekly-budgets-host-20261019",
+      "sha": "d22c283a104a4799ccd3563b0298bf189bec04c3"
+    },
+    {
+      "name": "vibe/android-convergence-pilot-2027",
+      "sha": "7a9dad84f7cea405292a1656284f17823e6d2218"
+    },
+    {
+      "name": "work/convergence-preview-20261017",
+      "sha": "7880572d5ee62d88dc7c6a0e5de60ad6a7c7b17d"
+    },
+    {
+      "name": "work/fix-samsung-lint-indentation-20261013",
+      "sha": "e6a0d5954985bf57945e81b3eb02022e9ec85c00"
+    },
+    {
+      "name": "work/functional-qualification-20261017",
+      "sha": "588948631c7e9b530903dfabce0227f88d920150"
+    },
+    {
+      "name": "work/preview048-compose-owner-thread-20261017",
+      "sha": "2bb4a061bf978bc3c4147fb4af988677cd7ba2b1"
+    },
+    {
+      "name": "work/preview048-native-owner-barrier-20261017",
+      "sha": "37fa01361cc6aa6bbc5c1e418dceca735d6132d4"
+    },
+    {
+      "name": "work/qualification-sport-lab43-20261014",
+      "sha": "4183eae839620459b9bc09ad509ab0ccaa1a16e4"
+    },
+    {
+      "name": "work/samsung-diagnostic-sweep-20261013",
+      "sha": "8e5b7ea10c7013c22de1b306f46d815b0005aef6"
+    },
+    {
+      "name": "work/samsung-diagnostic-sweep-candidate-20261013",
+      "sha": "cde48cade618bd83a97ebff5469e718daaf4f3ea"
+    },
+    {
+      "name": "work/samsung-preview-prevalidation-20261013",
+      "sha": "27f2f75987b0a314828776c4ca8e33012d1c99b0"
+    },
+    {
+      "name": "work/sport-lab46-integration-20261017",
+      "sha": "917d44a376060361adb01f34a6813e85342ee49b"
+    },
+    {
+      "name": "work/substantial-convergence-20261017",
+      "sha": "f7602b1ae0a0705beafe95e2b8e7e75894ad93c7"
+    }
+  ],
+  "documents": [
+    {
+      "url": "https://github.com/paulhug/programme-sport/blob/433c5dbd6563495739628779f2509d6db6914648/docs/INVENTAIRE-FONCTIONNEL-EXPERIENCE-2027.md",
+      "blob": "cd3aa664f8d351620ddd4ac49d1edf5cd64aa99a"
+    },
+    {
+      "url": "https://github.com/paulhug/programme-sport/blob/84bd0f0b94f46d9de7a6953c2035f13852140c13/handoff/grok/HANDOFF.md",
+      "blob": "b2b9013f98c990f9a0bfcd51efce61788a611f22"
+    },
+    {
+      "url": "https://github.com/paulhug/programme-sport-lab/blob/612d9d57bc7242ac9e3e1e731d1e1bae290ee224/docs/contracts/SPORT-CANONICAL-RECEPTION.md",
+      "blob": "35cdb96b804e015ccf6dacc81f3d9b280e4928a7"
+    }
+  ]
+}

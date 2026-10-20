@@ -1,3 +1,5 @@
+> Mise à jour checkpoint63 : inventaire étendu des 16 familles, 186 branches et 58 PR fermées dans [INVENTAIRE-ETENDU-20261020.md](INVENTAIRE-ETENDU-20261020.md). Le texte ci-dessous conserve le relevé initial ; F1/F2/F3 restent non adoptées.
+
 # Inventaire de reprise et arbitrages — 20 octobre 2026
 
 Lecture arrêtée à Android57316d62, Claude `dabe4ec655cea975d9e5e496c67b638244375ab7`, laboratoire #35 `612d9d57bc7242ac9e3e1e731d1e1bae290ee224`, #22 `4244cb15b109b0a95ba6b8c057306daa0bf1ed32`, #23 `e379c81b06930a497d12fdc0135ce8e94c62d17e`, #24 `e6723468d2a4f09cd6f97594fe8530c761b0877b`, #33 `353d31a01d913907201d0c27c2dd5d4e64a47c5c`. PR ouvertes principales et laboratoire relevées ; ne pas déduire une absence Android de leur statut GitHub. Inventaire initial ciblé, **pas audit exhaustif de toutes les branches/PR fermées**.

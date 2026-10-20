@@ -422,6 +422,7 @@ fun ProfileScreen(
     restore: () -> Unit,
     reset: () -> Unit,
     body: () -> Unit = {},
+    restoreTrace: (() -> Unit)? = null,
 ) {
     var healthOpen by rememberSaveable { mutableStateOf(false) }
     var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
@@ -495,6 +496,10 @@ fun ProfileScreen(
             WideButton("Créer une sauvegarde chiffrée", onClick = export)
             Secondary("Exporter un CSV non chiffré", csv)
             Secondary("Vérifier et restaurer une sauvegarde", restore)
+            Empty("Traces GPS : restaurez chaque fichier .psoutdoor depuis Outdoor.")
+            restoreTrace?.let {open ->
+                TextButton(open,Modifier.testTag("profile-restore-trace")) {Text("Restaurer une trace GPS")}
+            }
             TextButton(reset) { Text("Effacer le journal local (hors traces Outdoor)") }
         }
         Panel("À propos de cette version") {

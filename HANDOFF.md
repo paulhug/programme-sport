@@ -1,3 +1,9 @@
+## PHANTOM — checkpoint63, restauration de trace et inventaire étendu
+
+Base dd72176364d17ecb5ac2438422274d48cdbc50b7. CV-JOURNAL-10/11 développé : Profil → restauration Outdoor → reçu typé → activité canonique, tombstones et sortie ouverte préservés, refus explicites sans exception brute. Six cas ajoutés, non exécutés sous Gradle. 12 contrôles Kotlin purs et 24 tests Python exécutés. Android bloqué avant compilation locale ; annotation118528493424 inaccessible via connecteur, cause inconnue. PHANTOM-01 toujours non qualifiée, aucune relance identique.
+
+Détail et commandes : `docs/evidence/codex/beta-convergence-20261019/63-RESTAURATION-ET-INVENTAIRE.md`. Inventaire étendu des16 familles, 186 branches et58PR fermées dans `docs/phantom/INVENTAIRE-ETENDU-20261020.md`. F1–F6 non adoptées. Réception Oki sur SHA figé : compilation stricte et16 classes ciblées, puis ART. Pas de troisième lot produit avant compilation de cette base. Aucun APK utilisateur, Preview, signature, Release ou fusion.
+
 ## PHANTOM-01 — checkpoint62, 20 octobre 2026
 
 Code publié `1fbee60b19cf2ddea897a5eec235c9978361ac27`. CI ciblée39392907395 refusée avant runner (0 étape, 0 test) ; reçu62-RESULTAT-CI.json. Pas de relance, qualification du code bloquée ; nouveau code non compilé.

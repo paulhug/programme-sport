@@ -1,0 +1,28 @@
+{
+  "base_sha": "dd72176364d17ecb5ac2438422274d48cdbc50b7",
+  "controle": "Compilation K2 JVM autonome de deux fichiers purs et exécution de TraceReceiptProbeKt",
+  "resultat": "12 contrôles réussis",
+  "sources": [
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceResult.kt",
+      "blob": "e6e9582027bff0ba626b0705bce5bcd4232dfc94"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/TraceBackupWords.kt",
+      "blob": "f58d9b09fbbcb3bab639fd45f95cb3708bcfbe0b"
+    }
+  ],
+  "non_execute": [
+    "JUnit Gradle",
+    "Room",
+    "Robolectric",
+    "Android ART",
+    "Samsung",
+    "Galaxy"
+  ],
+  "gradle": "Échec hors ligne avant configuration : FileLockContentionHandler / Could not determine a usable wildcard IP for this machine.",
+  "annotation_check_run": {
+    "id": 118528493424,
+    "etat": "Texte non obtenu ; deux endpoints refusés par le connecteur, 400 INVALID_ARGUMENT endpoint non autorisé ; cause non établie."
+  }
+}

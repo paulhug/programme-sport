@@ -2034,23 +2034,28 @@
       "fonctionnalite": "Sauvegarde et restauration d'une trace : messages précis, chemin depuis le Profil",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "port_android": "raccord développé au checkpoint63 ; qualification Android ouverte",
+      "moteur_android": "même restauration et Repository ; résultat et refus transitoires typés",
+      "parcours_ecran_journal": "Profil → Outdoor/Sauvegardes → restauration volontaire → Après la sortie → activité existante ; refus de confirmation explicite",
       "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_jvm": "12 contrôles Kotlin autonomes exécutés sur les deux fichiers purs ; JUnit Gradle non exécuté",
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Archives sécurisées présentes ; résultat typé et chemin Profil à compléter, réception complète de restauration encore ouverte.",
+      "blocage_ou_prochaine_action": "Compiler le SHA du checkpoint63 puis exécuter les ciblés ; SAF, annulation, recréation et Galaxy restent à recevoir. Aucun verdict transféré de la base.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceBackup.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+        "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceResult.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/TraceBackupWords.kt"
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceBackupTest.kt",
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/TraceBackupWordsTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceRestoreJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
       ],
       "preuves_hotes_nommees_checkpoint59": {
         "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
@@ -2079,20 +2084,24 @@
       "fonctionnalite": "« Check failed. » s'affiche à la confirmation",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "port_android": "raccord développé au checkpoint63 ; qualification Android ouverte",
+      "moteur_android": "même restauration et Repository ; résultat et refus transitoires typés",
+      "parcours_ecran_journal": "Profil → Outdoor/Sauvegardes → restauration volontaire → Après la sortie → activité existante ; refus de confirmation explicite",
       "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
+      "tests_jvm": "12 contrôles Kotlin autonomes exécutés sur les deux fichiers purs ; JUnit Gradle non exécuté",
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Messages techniques bruts de confirmation à remplacer par causes sûres sans masquer un refus réel.",
+      "blocage_ou_prochaine_action": "Compiler le SHA du checkpoint63 puis exécuter les ciblés ; SAF, annulation, recréation et Galaxy restent à recevoir. Aucun verdict transféré de la base.",
       "fichiers": [
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+        "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceResult.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/TraceBackupWords.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/TraceBackupWordsTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceRestoreJourneyTest.kt"
       ],
       "preuves_hotes_nommees_checkpoint59": {
         "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",

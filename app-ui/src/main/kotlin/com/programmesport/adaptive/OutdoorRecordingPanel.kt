@@ -53,6 +53,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     val recordingLine = com.programmesport.experience.outdoor.OutingRecording.line(recordingFacts,
         System.currentTimeMillis(), java.time.ZoneId.systemDefault())
     val history by runtime.history.collectAsStateWithLifecycle()
+    val restoredTrace by runtime.restoredTrace.collectAsStateWithLifecycle()
     val association=remember(repository,view.metadata?.id) {view.metadata?.id?.let {repository.outdoorAssociation(it).map { receipt->receipt to true }}
         ?: kotlinx.coroutines.flow.flowOf(null to true)}
     val receiptState by key(view.metadata?.id) {association.collectAsStateWithLifecycle(initialValue=null to false)}
@@ -280,11 +281,24 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                     if(!prepareNext) TextButton({prepareNext=true}) {Text("Préparer une autre sortie")}
                 }
             }
-            if(!active) TextButton({restoreFile.launch(arrayOf("application/octet-stream","*/*"))},enabled=!backupBusy,modifier=Modifier.testTag("recording-trace-restore")) {Text("Restaurer une trace chiffrée")}
             if(!compactOuting) {
                 Text("Sauvegardes",style=MaterialTheme.typography.titleSmall)
                 Text("Journal sportif — sauvegardé avec vos données ; ne contient pas les points GPS.",style=MaterialTheme.typography.bodySmall)
                 Text("Traces GPS — une par une, chiffrées par mot de passe, depuis chaque trace.",style=MaterialTheme.typography.bodySmall)
+                if(!active) TextButton({hint=null;restoreFile.launch(arrayOf("application/octet-stream","*/*"))},
+                    enabled=!backupBusy,modifier=Modifier.testTag("recording-trace-restore")) {Text("Restaurer une trace GPS")}
+                else Text("Terminez la sortie ouverte pour restaurer une trace GPS.")
+            }
+            restoredTrace?.takeIf {receiptReady && it.recordingId==view.metadata?.id}?.let {restored ->
+                val associationNow=when {
+                    journalReceipt==null -> com.programmesport.outing.RestoredTraceAssociation.NONE
+                    journalReceipt?.removed==true -> com.programmesport.outing.RestoredTraceAssociation.REMOVED
+                    else -> com.programmesport.outing.RestoredTraceAssociation.LINKED
+                }
+                Text(TraceBackupWords.restored(restored.copy(association=associationNow)),Modifier.testTag("recording-restore-receipt"))
+                journalReceipt?.activity?.let {saved ->
+                    TextButton({onOpenActivity(saved)},Modifier.testTag("recording-restore-activity")) {Text("Voir l'activité")}
+                }
             }
             (hint ?: view.message)?.let {Text(it,Modifier.testTag("recording-message"))}
             if(!compactOuting && !active && history.isNotEmpty()) {
@@ -307,10 +321,13 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                         portable=runtime.backupTrace(requireNotNull(backupId),password)
                         backupFile.launch("programme-sport-trace.psoutdoor")
                     } else {
-                        val added=runtime.restoreTrace(requireNotNull(encrypted),password,repository)
-                        hint=if(added) "Trace restaurée et chiffrée sur cet appareil. Elle n’est pas ajoutée au journal sportif : ajoutez-la depuis la trace si vous le souhaitez." else "Trace identique déjà présente ; aucune duplication."
+                        val result=runtime.restoreTraceResult(requireNotNull(encrypted),password,repository)
+                        hint=null
+                        if(runtime.state.value.metadata?.id==result.recordingId) onReturnToOuting?.invoke()
+                        else hint=TraceBackupWords.restored(result)+" La sortie en cours reste ouverte."
                     }
-                } catch(_:Exception) {portable?.fill(0);portable=null;hint="Sauvegarde ou restauration non confirmée : mot de passe, intégrité, identité ou limites à vérifier. Aucune trace existante remplacée."}
+                } catch(c:CancellationException) {throw c}
+                catch(error:Exception) {portable?.fill(0);portable=null;hint=TraceBackupWords.failure((error as? com.programmesport.outing.OutdoorTraceFailure)?.problem,mode=="export")}
                 finally {password.fill('\u0000');encrypted?.fill(0);backupBusy=false}
             }
         })
@@ -320,10 +337,14 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
             scope.launch {runCatching {
                 // Re-read the terminal source under the runtime lock before the central transaction.
                 val fresh=runtime.publication(review.publication.recordingId)
-                check(fresh.fingerprint==review.publication.fingerprint)
+                com.programmesport.outing.requireSameOutdoorPublication(review.publication.fingerprint,fresh.fingerprint)
                 repository.confirmOutdoor(fresh,target,separate)
             }.onSuccess {journalReview=null;hint=if(it.removed) "Activité déjà retirée ; aucune réapparition." else "Activité enregistrée dans le journal sportif."}
-                .onFailure {hint=it.message ?: "Ajout non effectué."}
+                .onFailure {
+                    journalBusy=false
+                    if(it is CancellationException) throw it
+                    hint=if(it is com.programmesport.outing.OutdoorPublicationChanged) TraceBackupWords.CHANGED else TraceBackupWords.ADD_FAILED
+                }
                 journalBusy=false}
         }
         FormDialog("Ajouter au journal",{if(!journalBusy)journalReview=null},actions={
@@ -367,7 +388,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         }, messageFr=hint)
     }
     if(dialog!=null && dialog!="start") AlertDialog(onDismissRequest={dialog=null},title={Text(when(dialog) {"stop"->"Terminer cette activité ?";"delete"->deletionChoice?.titleFr ?: "Vérification du journal sportif…";"backup"->"Sauvegarder les coordonnées de cette trace ?";else->"Autoriser l’enregistrement GPS ?"})},text={Text(when(dialog) {
-        "backup"->"Cette action exporte volontairement les positions et événements de cette seule trace dans un fichier chiffré par mot de passe. Aucune clé Android n’est exportée. Limite : 20 000 événements et 4 Mio de journal source ; au-delà, l’export est refusé intégralement."
+        "backup"->TraceBackupWords.EXPLANATION
         "stop"->"Les mesures déjà persistées seront conservées. Aucun trajet prévu ne complétera la trace."
         "delete"->deletionChoice?.bodyFr ?: "Le journal doit être relu avant cette suppression."
         else->"L’application conservera vos positions dans un journal privé chiffré. Le suivi peut continuer écran fermé avec une notification. Android peut l’interrompre ; aucune mesure manquante ne sera inventée. Vous pouvez mettre en pause ou terminer à tout moment."

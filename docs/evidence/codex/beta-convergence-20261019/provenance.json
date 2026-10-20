@@ -267,14 +267,16 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": "bc63753fb8594269149c7ccdfe8ddc371411cda5",
-          "blob_recu": "f40d8f5efae44e1b1686f4aaf4c444151f1f0244",
-          "adaptation": " ; confirmations Claude L-CL-26 par état réel du journal, preuve 15. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Page réelle des sorties libres et bilan terminal, commandes fixes du service existant, preuve 46."
+          "blob_recu": "cf85561459b67cf552fba5c24db549699ab33d6f",
+          "adaptation": " ; confirmations Claude L-CL-26 par état réel du journal, preuve 15. ; couche de trace mesurée #118 reçue sélectivement, preuve 16 ; dates civiles et confirmations conservées. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Page réelle des sorties libres et bilan terminal, commandes fixes du service existant, preuve 46.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
           "blob_source": "de55c23388caace8fd7e3bdf7f46845642560253",
-          "blob_recu": "493ea802a6323b7b46c89384ce713978461e1309",
-          "adaptation": " ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
+          "blob_recu": "78a2cad9d8d97562fc66a4e14f412d2b73114926",
+          "adaptation": " ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt",
@@ -291,8 +293,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
           "blob_source": "0732837d346cd2303574957188922096a2b4a207",
-          "blob_recu": "f768f261ac08c9f1138caa3c8e9f602fed4a1430",
-          "adaptation": "SportNames, checkpoint 05"
+          "blob_recu": "78e71bca5ffad50c50fe0e655fb584f875a3794f",
+          "adaptation": "SportNames, checkpoint 05",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SignatureV2.kt",
@@ -375,8 +378,9 @@
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutingStore.kt",
           "blob_source": "93d241cde32f14db55eae108f425b67bef9ed12b",
-          "blob_recu": "93d241cde32f14db55eae108f425b67bef9ed12b",
-          "adaptation": null
+          "blob_recu": "2020e1095d73b196c4172aa92d62be9014a4ed0f",
+          "adaptation": null,
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/ActivityCivilTimeChecks.kt",
@@ -948,8 +952,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "7194049bacbfaf9fc0a9478f4915e911f0aa1e1d",
-          "blob_recu": "25fae65ae45163acdf4bb6e85125fe06f50fd20b",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49)."
+          "blob_recu": "5b565f87ce579eab259c021690d0c616a7708abb",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49).",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MapLibreRouteRenderer.kt",
@@ -966,8 +971,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": "d5d415ca525ffa1e1becd459de8b4616ffe57f49",
-          "blob_recu": "f40d8f5efae44e1b1686f4aaf4c444151f1f0244",
-          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Page réelle des sorties libres et bilan terminal, commandes fixes du service existant, preuve 46."
+          "blob_recu": "cf85561459b67cf552fba5c24db549699ab33d6f",
+          "adaptation": "Fusion sélective ; historique #109, confirmations C, identité de lecture/retour et mode privé conservés, preuve 16. ; Réception 121 : 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Page réelle des sorties libres et bilan terminal, commandes fixes du service existant, preuve 46.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
@@ -1032,8 +1038,9 @@
         {
           "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
           "blob_source": "d8803e1b028c7d7412b0ab0108cf8ed40c2d1c6d",
-          "blob_recu": "ee2195baefd70252d6814ee83b5339461e16ffe1",
-          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Contre-épreuves du vrai parcours, concurrence et rendu asynchrone (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
+          "blob_recu": "4c4537d8a92147a72e18b20777351da801a655e0",
+          "adaptation": "Port sélectif sur hôte Work : carte atomique et révision, champs seulement utiles, instants DST réels ; preuve 17. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Contre-épreuves du vrai parcours, concurrence et rendu asynchrone (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "docs/contracts/SPORTPLANNER-BUDGETS-HEBDO-CABLAGE-CODEX-CLAUDE.md",
@@ -1278,14 +1285,16 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": "66aa48718682075c71bd5a4b516d9a457617eb10",
-          "blob_recu": "f40d8f5efae44e1b1686f4aaf4c444151f1f0244",
-          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Page réelle des sorties libres et bilan terminal, commandes fixes du service existant, preuve 46."
+          "blob_recu": "cf85561459b67cf552fba5c24db549699ab33d6f",
+          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Page réelle des sorties libres et bilan terminal, commandes fixes du service existant, preuve 46.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
           "blob_source": "a9f3026dc31544f4c23add2c590cb0d2378324c2",
-          "blob_recu": "493ea802a6323b7b46c89384ce713978461e1309",
-          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
+          "blob_recu": "78a2cad9d8d97562fc66a4e14f412d2b73114926",
+          "adaptation": "Port sélectif sur convergence ; 23-EXPORT-TRACE-MESUREE.md ; Réception 126 : 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
@@ -1332,14 +1341,16 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "f9a5756839cab823c069ce773854b25f9f452f17",
-          "blob_recu": "25fae65ae45163acdf4bb6e85125fe06f50fd20b",
-          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49)."
+          "blob_recu": "5b565f87ce579eab259c021690d0c616a7708abb",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Convergence réceptions du 19/10 : pont corrigé, SessionSwitch réel et notification, preuves 23 à 26. ; Réception P0/cohérence du jalon 28, provenance suivante conservée. ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49).",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
           "blob_source": "c6dabf4210449b92a702c15bb87e17a5e4e4c043",
-          "blob_recu": "493ea802a6323b7b46c89384ce713978461e1309",
-          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33."
+          "blob_recu": "78a2cad9d8d97562fc66a4e14f412d2b73114926",
+          "adaptation": "Port sélectif sur convergence ; 24-NOTIFICATION-SORTIE.md ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
@@ -1500,8 +1511,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": "de1850dc77735bb1ae819ccdd7dd63bb9d3273a1",
-          "blob_recu": "25fae65ae45163acdf4bb6e85125fe06f50fd20b",
-          "adaptation": " ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49)."
+          "blob_recu": "5b565f87ce579eab259c021690d0c616a7708abb",
+          "adaptation": " ; Raccord batteries Claude et contexte canonique, preuve 29. ; Compilation : format de date Claude local ; retour Programmes réel, reçu accessible (preuve 29). ; Réception sélective L-CL-29/L-CL-28, compléments contextuels et durée mobilité, preuve 33. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49).",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
@@ -1758,20 +1770,23 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "25fae65ae45163acdf4bb6e85125fe06f50fd20b",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49)."
+          "blob_recu": "5b565f87ce579eab259c021690d0c616a7708abb",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Navigation vers la vraie sortie et garde de révision du rattrapage, preuve 33. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49).",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": null,
-          "blob_recu": "f40d8f5efae44e1b1686f4aaf4c444151f1f0244",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Page réelle des sorties libres et bilan terminal, commandes fixes du service existant, preuve 46."
+          "blob_recu": "cf85561459b67cf552fba5c24db549699ab33d6f",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche. ; Correction ou contre-épreuve après gate app-ui entier, preuve 35. ; Entrée Outdoor volontaire et présentation géographique typée, preuve 42. ; Page réelle des sorties libres et bilan terminal, commandes fixes du service existant, preuve 46.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
           "blob_source": null,
-          "blob_recu": "493ea802a6323b7b46c89384ce713978461e1309",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
+          "blob_recu": "78a2cad9d8d97562fc66a4e14f412d2b73114926",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Planning2027.kt",
@@ -1836,8 +1851,9 @@
         {
           "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
           "blob_source": null,
-          "blob_recu": "ee2195baefd70252d6814ee83b5339461e16ffe1",
-          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche."
+          "blob_recu": "4c4537d8a92147a72e18b20777351da801a655e0",
+          "adaptation": "Raccord Android existant, journal/canaux/temps conservés ; L-CL-29 / compléments L-CL-28, pas fusion de branche.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
@@ -2070,8 +2086,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "25fae65ae45163acdf4bb6e85125fe06f50fd20b",
-          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49)."
+          "blob_recu": "5b565f87ce579eab259c021690d0c616a7708abb",
+          "adaptation": "Complément Android des capacités reçues ; pas de nouvelle acquisition ou résultat, garde atomique du store existant. ; CV-SANTE-5 source/familles, portée de lecture et actions réelles, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49).",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
@@ -2184,8 +2201,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "25fae65ae45163acdf4bb6e85125fe06f50fd20b",
-          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49)."
+          "blob_recu": "5b565f87ce579eab259c021690d0c616a7708abb",
+          "adaptation": "Raccord Codex aux tâches réelles et sélection confirmée ; développement et contre-épreuve, preuve 41. ; Fiche en lecture/retour trace et étapes du runtime unique, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49).",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt",
@@ -2268,8 +2286,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": null,
-          "blob_recu": "f40d8f5efae44e1b1686f4aaf4c444151f1f0244",
-          "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42. ; Page réelle des sorties libres et bilan terminal, commandes fixes du service existant, preuve 46."
+          "blob_recu": "cf85561459b67cf552fba5c24db549699ab33d6f",
+          "adaptation": "Composant/présentation Claude adaptés aux signatures et causes typées Android, ou raccord/contre-épreuve Codex ; voir preuve 42. ; Page réelle des sorties libres et bilan terminal, commandes fixes du service existant, preuve 46.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
@@ -2358,8 +2377,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "25fae65ae45163acdf4bb6e85125fe06f50fd20b",
-          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49)."
+          "blob_recu": "5b565f87ce579eab259c021690d0c616a7708abb",
+          "adaptation": "Source Claude reçue/adaptée ou raccord et contre-épreuve Codex ; lecture seule, commandes canoniques et absence de métrique inventée, preuve 44. ; Navigation partagée vers la fiche/trace, révision courante et tombstone respectés ; cause ancienne inconnue conservée (49).",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
@@ -2496,8 +2516,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
           "blob_source": null,
-          "blob_recu": "f40d8f5efae44e1b1686f4aaf4c444151f1f0244",
-          "adaptation": "Extrait Claude OutingCommandBar ou adaptation sélective des signatures Work/Claude ; raccord et contre-épreuve Codex, preuve 46."
+          "blob_recu": "cf85561459b67cf552fba5c24db549699ab33d6f",
+          "adaptation": "Extrait Claude OutingCommandBar ou adaptation sélective des signatures Work/Claude ; raccord et contre-épreuve Codex, preuve 46.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
@@ -2586,8 +2607,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "25fae65ae45163acdf4bb6e85125fe06f50fd20b",
-          "adaptation": "Correctif/raccord Codex sur le socle compilé 1afefeeb ; aucune nouvelle structure persistée ni moteur, voir preuve 49."
+          "blob_recu": "5b565f87ce579eab259c021690d0c616a7708abb",
+          "adaptation": "Correctif/raccord Codex sur le socle compilé 1afefeeb ; aucune nouvelle structure persistée ni moteur, voir preuve 49.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt",
@@ -2640,8 +2662,9 @@
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
           "blob_source": null,
-          "blob_recu": "25fae65ae45163acdf4bb6e85125fe06f50fd20b",
-          "adaptation": "Correction Codex ciblée, preuve 50 ; aucun moteur ou stockage parallèle."
+          "blob_recu": "5b565f87ce579eab259c021690d0c616a7708abb",
+          "adaptation": "Correction Codex ciblée, preuve 50 ; aucun moteur ou stockage parallèle.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt",
@@ -2658,8 +2681,9 @@
         {
           "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
           "blob_source": null,
-          "blob_recu": "ee2195baefd70252d6814ee83b5339461e16ffe1",
-          "adaptation": "Correction Codex ciblée, preuve 50 ; aucun moteur ou stockage parallèle."
+          "blob_recu": "4c4537d8a92147a72e18b20777351da801a655e0",
+          "adaptation": "Correction Codex ciblée, preuve 50 ; aucun moteur ou stockage parallèle.",
+          "adaptation_checkpoint63": "CV-JOURNAL-10/11 : restauration typée, accès Profil et refus sûrs ; format/crypto inchangés."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityRecordNavigationIntegrityTest.kt",
@@ -2801,6 +2825,83 @@
           "path": "experience-2027/src/test/kotlin/com/programmesport/experience/today/DayActionsAvailabilityTest.kt",
           "blob_recu": "191263ba5d04c9a02dfcb35d3b5c7a2a2225fc51",
           "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+        }
+      ]
+    },
+    {
+      "lot": "PHANTOM / 63 — restauration trace CV-JOURNAL-10/11",
+      "sha_source": "dd72176364d17ecb5ac2438422274d48cdbc50b7",
+      "contrat_claude_sha": "dabe4ec655cea975d9e5e496c67b638244375ab7",
+      "fichiers": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+          "blob_recu": "5b565f87ce579eab259c021690d0c616a7708abb",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+          "blob_recu": "cf85561459b67cf552fba5c24db549699ab33d6f",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
+          "blob_recu": "78a2cad9d8d97562fc66a4e14f412d2b73114926",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+          "blob_recu": "78e71bca5ffad50c50fe0e655fb584f875a3794f",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt",
+          "blob_recu": "c565303ef1a90f864bf219596717518c5b79a1bb",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceBackupTest.kt",
+          "blob_recu": "49d32db5adca36a92fc4d0764cdab07b567b8b25",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "data-local/src/main/kotlin/com/programmesport/EncryptedOutingPersistence.kt",
+          "blob_recu": "da45b1a6f9ec4189de3b176715759e98d7af7dc4",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+          "blob_recu": "4c4537d8a92147a72e18b20777351da801a655e0",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceBackup.kt",
+          "blob_recu": "19dcedb62c392b1e78d1a6bb2895f2cd642d8321",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutingStore.kt",
+          "blob_recu": "2020e1095d73b196c4172aa92d62be9014a4ed0f",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceResult.kt",
+          "blob_recu": "e6e9582027bff0ba626b0705bce5bcd4232dfc94",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/TraceBackupWords.kt",
+          "blob_recu": "f58d9b09fbbcb3bab639fd45f95cb3708bcfbe0b",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/TraceBackupWordsTest.kt",
+          "blob_recu": "ad566737f3034b0b447d3aaf22e11ae9cd9a35bb",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceRestoreJourneyTest.kt",
+          "blob_recu": "61e577249c1f10c68e9831055ced11b1f9aa8631",
+          "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
         }
       ]
     }

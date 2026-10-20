@@ -1132,6 +1132,10 @@ fun SportApp(
                                 },
                                 { modal = "reset" },
                                 { modal = "body" },
+                                restoreTrace = {
+                                    measuredTraceId=null;openedOutingId=null;measuredReturnActivityId=null
+                                    openTraceRestore=true;routeOriginTab=4;routeOpen=true;tab=3;modal=null
+                                },
                             )
                     }
                 }
