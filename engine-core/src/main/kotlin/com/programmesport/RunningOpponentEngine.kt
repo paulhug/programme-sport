@@ -28,12 +28,15 @@ object RunningOpponentEngine {
         samples.all { it.use == SampleUse.PAUSED || usable(it) }
     /** Accepted edges only, with the same pause boundaries as the canonical recorder. */
     private fun distances(summary: RecordingSummary, marks: List<OutingMark>): List<Double>? {
+        val boundaries=marks.filter { it.kind in setOf(OutingMarkKind.PAUSE,OutingMarkKind.RESUME,OutingMarkKind.INTERRUPT) }
+        val indices=boundaries.mapNotNull { it.afterSamples }.toHashSet()
+        val times=boundaries.filter { it.afterSamples==null }.map { it.timeMs }.sorted()
         var distance = 0.0
         val values = summary.samples.mapIndexed { i, sample ->
             if (i > 0 && sample.use == SampleUse.ACCEPTED) {
                 val previous = summary.samples[i-1]
-                val boundary = marks.any { it.kind in setOf(OutingMarkKind.PAUSE, OutingMarkKind.RESUME, OutingMarkKind.INTERRUPT) &&
-                    (it.afterSamples?.let { count -> count == i } ?: (it.timeMs in previous.timeMs..sample.timeMs)) }
+                val position=times.binarySearch(previous.timeMs).let { if(it>=0) it else -it-1 }
+                val boundary = i in indices || position<times.size && times[position]<=sample.timeMs
                 if (!boundary) distance += RouteMath.distance(point(previous), point(sample))
             }
             distance
@@ -56,7 +59,7 @@ object RunningOpponentEngine {
         val start = marks.firstOrNull { it.kind == OutingMarkKind.START }?.timeMs
             ?: return unavailable("Heure de départ manquante.")
         val sample = current.samples.lastOrNull() ?: return unavailable("En attente de positions précises.")
-        if (!usable(sample)) return unavailable("En attente d’une position précise après la pause.")
+        if (sample.use == SampleUse.PAUSED) return unavailable("En attente d’une position précise après la pause.")
         val measuredUntil = if (current.phase == RecorderPhase.STOPPED)
             marks.lastOrNull { it.kind == OutingMarkKind.STOP }?.timeMs ?: now else now
         if (current.samples.size > 20_000 || !complete(current.samples) ||
@@ -95,13 +98,20 @@ object RunningOpponentEngine {
         val pastStart = referenceMarks.firstOrNull { it.kind == OutingMarkKind.START }?.timeMs
             ?: return unavailable("Départ de la performance antérieure manquant.")
         val cumulative = distances(past, referenceMarks) ?: return unavailable("Chronologie de référence non comparable.")
+        if (current.distanceM < 50) return unavailable("Pas encore de passage comparable.")
         // Match the whole measured prefix, in order. No shortcut or different course can earn a lead.
         var position = 0
         for ((i, p) in current.samples.withIndex()) {
             if (p.use == SampleUse.PAUSED) continue
             val liveDistance = liveDistances[i]
-            val candidates = (position until past.samples.size).asSequence()
+            val window = (position until past.samples.size).asSequence()
                 .takeWhile { cumulative[it] <= liveDistance + 40 }
+                .take(257).toList()
+            // A long stationary prefix can otherwise make every live sample scan the whole
+            // reference. Such a passage has too many possible recorded times to choose one.
+            if (window.size > 256)
+                return unavailable("Arrêt prolongé ou référence trop dense : le passage comparable est ambigu.")
+            val candidates = window.asSequence()
                 .filter { usable(past.samples[it]) && abs(cumulative[it] - liveDistance) <= 40 &&
                     RouteMath.distance(point(p), point(past.samples[it])) <= 20 }
                 .toList()
@@ -113,7 +123,7 @@ object RunningOpponentEngine {
                 return unavailable("Dénivelé différent ou altitude incertaine : comparaison suspendue.")
         }
         val matched = past.samples[position]
-        if (current.distanceM < 50 || matched.timeMs < pastStart)
+        if (matched.timeMs < pastStart)
             return unavailable("Pas encore de passage comparable.")
         val delta = (elapsed - (matched.timeMs - pastStart) / 1000.0).roundToInt()
         return Reading("Écart estimé : " + words(delta) + " au point enregistré le plus proche (tolérance 20 m). Temps total, pauses comprises." +

@@ -71,18 +71,33 @@ class RunningOpponentTest {
             recorder.accept(p.lat,p.lon,Instant.ofEpochMilli(start+seconds*1000L),3.0,50.0)
         }
         (0..20).forEach { accept(it,it*5) }
-        recorder.pause(Instant.ofEpochMilli(start+100_000))
+        recorder.pause(Instant.ofEpochMilli(start+100_001))
         accept(20,103)
         assertEquals(SampleUse.PAUSED,recorder.summary().samples.last().use)
         recorder.resume(Instant.ofEpochMilli(start+110_000))
         accept(21,115);accept(22,120)
         val summary=recorder.summary()
         val marks=listOf(OutingMark(OutingMarkKind.START,start),
-            OutingMark(OutingMarkKind.PAUSE,start+100_000,afterSamples=21),
+            OutingMark(OutingMarkKind.PAUSE,start+100_001,afterSamples=21),
             OutingMark(OutingMarkKind.RESUME,start+110_000,afterSamples=22))
         val reading=RunningOpponentEngine.read(RunningOpponent(summary.id,1000.0,500),summary,marks,start+120_000)
         assertNotNull(reading.deltaSeconds)
         assertEquals(15,reading.deltaSeconds)
         assertEquals(summary.distanceM,reading.passageM!!,.01)
+        assertEquals(reading,RunningOpponentEngine.read(RunningOpponent(summary.id,1000.0,500),
+            summary,marks.map { it.copy(afterSamples=null) },start+120_000))
+    }
+
+    @Test fun aDenseStationaryReferenceIsAmbiguousInsteadOfRepeatedlyScanningThousandsOfPoints() {
+        val base=trace("past")
+        val last=base.samples.last()
+        val past=base.copy(samples=base.samples+(1..10_000).map { n ->
+            last.copy(timeMs=last.timeMs+n*5000L,use=SampleUse.STILL)
+        })
+        val current=trace("live")
+        val reading=RunningOpponentEngine.read(RunningOpponent(current.id,referenceId=past.id),
+            current,marks(),start+100_000,past,marks(50_100))
+        assertNull(reading.deltaSeconds)
+        assertTrue(reading.message.contains("ambigu"))
     }
 }

@@ -83,6 +83,15 @@ class WorkoutStudioSportJourneysTest {
         if(exercise=="swim_freestyle") {
             assertEquals(25.0,activity.sets.first { it.exercise==exercise }.distanceM!!,0.0)
             assertTrue(activity.sets.filter { it.exercise==exercise }.drop(1).all { it.distanceM==null })
+            val goal=Goal("school-goal","Natation personnelle","aerobic","school-duration",null,"s",
+                1.0,null,GoalStatus.ACTIVE,activity.at,activity.at)
+            val goalInput=Input(listOf(activity),listOf(goal),emptyList(),emptyList(),Settings())
+            val series=GoalProgress.series(model.pack,goal,goalInput,emptyList(),emptyList(),System.currentTimeMillis())
+                .single { it.id=="discipline:swim" }
+            assertEquals(3,series.review.facts.size)
+            assertEquals("s",series.review.valueUnit)
+            assertEquals(activity.sets.filter { it.exercise==exercise }.sumOf { it.seconds!! }.toDouble(),
+                series.review.facts.sumOf { it.point.value },0.0)
         }
         assertEquals(1,vm().state.value.activities.size)
         val before=activity
