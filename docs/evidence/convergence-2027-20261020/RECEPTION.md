@@ -1,4 +1,4 @@
-# Convergence 2027 — réception en cours
+# Convergence 2027 — réception hôte et Android KVM
 
 Source de départ : #112 `3011d900face23e233b144ac6d8334563cd377b4`, Studio #146 `83602ea8c7593833e11874a95634b68a9a530b33`, Outdoor #145 `770bc03b1a3a936e3271c2e7b5ab6171d984361f`. HEAD vérifiés avant modification. Aucun changement des branches donneuses ; incorporation sélective sur la branche Studio existante, sans fusion main/Samsung.
 
@@ -24,14 +24,27 @@ Le nouveau carnet lit, sur action explicite, les séances de natation déjà con
 
 Historique #146 : 3 822 tests hôtes réussis sur `10c21ca8`, ressources Android 1/1 sur `d60b1f3a`, acquis historiques uniquement.
 
-Première source intégrée `4158aecd852c6ca59ef2af75aba029b053686761`, [run39505003996](https://github.com/paulhug/programme-sport/actions/runs/39505003996), job118911610518 : compilation arrêtée sur deux smart casts intermodules du nouveau validateur aquatique, avant les tests. Correctif explicite par `?.let`, aucune assertion affaiblie. Nouveau verdict attendu.
+Première source intégrée `4158aecd852c6ca59ef2af75aba029b053686761`, [run39505003996](https://github.com/paulhug/programme-sport/actions/runs/39505003996), job118911610518 : compilation arrêtée sur deux smart casts intermodules du nouveau validateur aquatique, avant les tests. Correctif explicite par `?.let`, aucune assertion affaiblie ; verdicts suivants ci-dessous.
 
 Source `1761457d` : compilation réussie ; ciblés 264 tests / 1 échec (Robolectric : accès à l’Activity depuis le worker du préparateur de fixture). Le modèle est maintenant capturé avant le travail IO ; mêmes parcours et assertions. [Reçu XML](targeted-2-receipt.json). Correction supplémentaire : plusieurs préparations liées à la même activité natation ne multiplient plus le compteur de séances. Aucune activité modifiée.
 
+Code `09ac93b9b156994ff4b33ddc2d8957119fbf2430` : compilation et ciblés réussis, puis [consolidé hôte](https://github.com/paulhug/programme-sport/actions/runs/39508018550) **3 879 tests / 623 classes / neuf modules, zéro échec, erreur ou ignoré**, terminé le 20 octobre à 22:57:59 UTC. [Reçu XML et SHA vérifiés](consolidated-4-receipt.json). Les versions intermédiaires ont été remplacées après diagnostic du préparateur de fixture ; aucune assertion supprimée.
+
+Source `1761457d` : [campagne Android KVM](https://github.com/paulhug/programme-sport/actions/runs/39506304695) réussie, **28 exécutions / 27 méthodes distinctes, zéro échec/ignoré**, dont deux arrêts réels de processus Outdoor. [Reçu strict](native-2-receipt.json), empreintes des trois fixtures et sources concordantes. Ce premier résultat reste attaché à cette source.
+
+Code final `09ac93b9` : [campagne Android](https://github.com/paulhug/programme-sport/actions/runs/39508018267) **28 exécutions / 27 méthodes distinctes, zéro échec/ignoré**, terminée le 20 octobre à 23:07:14 UTC. [Reçu natif final](native-4-receipt.json), archive téléchargée, SHA source/événement/workflow, méthodes attendues, résultats terminaux et empreintes des trois fixtures concordants. Reçu Outdoor strict revalidé localement : quinze exécutions, quatorze méthodes distinctes, deux arrêts réels de processus. Les deux tests stockage/ressources, les deux parcours Activity et les neuf tests migrations/journal complètent ce total. Protection fenêtre Santé vérifiée dans le parcours natation. Aucun APK publié.
+
+[Comparaison des fichiers](integration-tree-receipt.json) : 2 587 fichiers locaux présents identiques au SHA publié, 115 des 121 fichiers Outdoor inchangés et 20 binaires exacts.
+
 Local : contrôles journal (27 kinds, 22 writers), navigation (17 modals), chaîne CI et auto-déclenchement réussis ; 83 tests Python du banc natif réussis. Ces scripts ne prouvent pas Android.
 
-Nouveau banc natif ciblé : préparation/bilan natation et recréation d’Activity ; séance réelle et notifications ; stockage SQLCipher et documents/photos Outdoor chiffrés ; restauration idempotente ; migrations Sport ; parcours Outdoor natifs existants. KVM requis, trois fixtures debug internes strictes, aucun APK exporté. PHANTOM-02 et verrou SQLite historique non clos par cette sélection.
+Périmètre natif effectivement reçu : préparation/bilan natation et recréation d’Activity ; séance réelle et notifications ; stockage SQLCipher et documents/photos Outdoor chiffrés ; restauration idempotente ; migrations Sport ; parcours Outdoor natifs existants. KVM requis, trois fixtures debug internes strictes, aucun APK exporté. PHANTOM-02 et verrou SQLite historique non clos par cette sélection.
 
 ## Limites préservées
 
 Ni audibilité/Bluetooth/appels, ni GPS de terrain, ni usage piscine ou Galaxy physique ne sont établis par les tests hôtes/émulateur. Samsung officiel doit rester distingué de la variante de qualification sans SDK Samsung. Les six gros fichiers de tuiles de test du donneur sont incorporés par leur SHA Git exact dans l’arbre distant (API locale limitée) ; la CI reçoit leurs octets par checkout, aucun remplacement synthétique.
+
+
+## État de livraison
+
+PR #146 brouillon vers #112, branche existante. N1–N9 intégrés avec N8 suspendu pour les nouveaux développements ; [branches donneuses et base inchangées](branches-receipt.json). Code qualifié `09ac93b9` ; la publication documentaire suivante conserve les sources et configurations exactement. Aucune fusion main/Samsung, Release, clé de distribution ou bêta utilisateur. Les archives des runs sont temporaires sur GitHub ; les reçus détaillés avec leurs empreintes restent versionnés ici.

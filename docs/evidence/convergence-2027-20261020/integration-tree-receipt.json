@@ -1,0 +1,19 @@
+{
+  "source": "09ac93b9b156994ff4b33ddc2d8957119fbf2430",
+  "matched_local_files": 2587,
+  "mismatches": [],
+  "local_checkout_is_partial": true,
+  "missing_non_document_paths": [
+    "engine-core/src/test/resources/open-data/andorra.tile",
+    "engine-core/src/test/resources/open-data/aoraki.tile",
+    "engine-core/src/test/resources/open-data/courmayeur.tile",
+    "engine-core/src/test/resources/open-data/fuji.tile",
+    "engine-core/src/test/resources/open-data/torla.tile",
+    "engine-core/src/test/resources/open-data/zermatt.tile"
+  ],
+  "remote_tree_is_complete": true,
+  "donor_files": 121,
+  "donor_files_unchanged": 115,
+  "donor_binary_files_verified": 20,
+  "qualification": "File integrity comparison, not runtime evidence"
+}
