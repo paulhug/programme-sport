@@ -50,8 +50,8 @@ class WorkoutStudioSportJourneysTest {
         tap("training-start")
         waitFor("séance réelle"){vm().state.value.live!=null}
         val session=vm().state.value.live!!
-        val lastMain=session.plan.steps.indexOfLast { it.exercise==exercise }
-        val performed=session.plan.steps.take(lastMain+1).flatMap { step -> List(step.sets) { step } }
+        // Finir aussi le retour au calme : un arrêt anticipé reste PARTIAL et ne compte pas comme séance complète.
+        val performed=session.plan.steps.flatMap { step -> List(step.sets) { step } }
         val count=performed.size
         var measured=false
         repeat(count) { n ->
@@ -79,6 +79,7 @@ class WorkoutStudioSportJourneysTest {
         tap("training-tools");tap("training-finish-tool");tap("training-finish-confirm")
         waitFor("bilan canonique"){vm().state.value.live==null && vm().state.value.activities.any { it.id==session.id }}
         val activity=vm().state.value.activities.single { it.id==session.id }
+        assertEquals(ActivityState.COMPLETED,activity.state)
         assertEquals(3,activity.sets.count { it.exercise==exercise })
         if(exercise=="swim_freestyle") {
             assertEquals(25.0,activity.sets.first { it.exercise==exercise }.distanceM!!,0.0)
@@ -88,6 +89,8 @@ class WorkoutStudioSportJourneysTest {
             val goalInput=Input(listOf(activity),listOf(goal),emptyList(),emptyList(),Settings())
             val series=GoalProgress.series(model.pack,goal,goalInput,emptyList(),emptyList(),System.currentTimeMillis())
                 .single { it.id=="discipline:swim" }
+            assertTrue(GoalProgress.series(model.pack,goal,goalInput.copy(activities=listOf(activity.copy(state=ActivityState.PARTIAL))),
+                emptyList(),emptyList(),System.currentTimeMillis()).none { it.id=="discipline:swim" })
             assertEquals(3,series.review.facts.size)
             assertEquals("s",series.review.valueUnit)
             assertEquals(activity.sets.filter { it.exercise==exercise }.sumOf { it.seconds!! }.toDouble(),
