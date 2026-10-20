@@ -1,0 +1,197 @@
+{
+  "sha": "6487f9e53d2cb88cbd74e0e11f6288723e8114af",
+  "run": 39349365866,
+  "job": 118389644259,
+  "classification": "DIAGNOSTIC_ONLY_NOT_HEAD_QUALIFICATION",
+  "overlay": "tools/native-durability/probes/position-checks.json au SHA indiqué",
+  "compilation": "BUILD SUCCESSFUL in 12m 3s",
+  "execution_count": 5,
+  "passed": 3,
+  "failed": 2,
+  "ignored": 0,
+  "sequences": [
+    {
+      "sequence": "raster puis position",
+      "observations": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+          "status": "passed",
+          "failure_category": null,
+          "last_phase": "RASTER_PIXELS_VISIBLE",
+          "duration_ms": 65625.913492
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+          "status": "failed",
+          "failure_category": "IllegalStateException",
+          "last_phase": "MAP_FIRST_FIX",
+          "duration_ms": 136536.43206
+        },
+        {
+          "failed_test_source_locations": [
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest$nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle$1.invokeSuspend$await",
+              "file": "NativePlatformDurabilityTest.kt",
+              "line": 201
+            },
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest$nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle$1.invokeSuspend",
+              "file": "NativePlatformDurabilityTest.kt",
+              "line": 269
+            },
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+              "file": "NativePlatformDurabilityTest.kt",
+              "line": 156
+            }
+          ]
+        },
+        {
+          "native_position_checks": [
+            {
+              "camera_matches": true,
+              "projection_matches": true,
+              "marker_matches": false,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true,
+              "source_matches": false,
+              "controller_matches": true
+            },
+            {
+              "camera_matches": true,
+              "projection_matches": true,
+              "marker_matches": false,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true,
+              "source_matches": false,
+              "controller_matches": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sequence": "position seule",
+      "observations": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+          "status": "failed",
+          "failure_category": "IllegalStateException",
+          "last_phase": "MAP_FIRST_FIX",
+          "duration_ms": 139713.53464
+        },
+        {
+          "failed_test_source_locations": [
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest$nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle$1.invokeSuspend$await",
+              "file": "NativePlatformDurabilityTest.kt",
+              "line": 201
+            },
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest$nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle$1.invokeSuspend",
+              "file": "NativePlatformDurabilityTest.kt",
+              "line": 269
+            },
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+              "file": "NativePlatformDurabilityTest.kt",
+              "line": 156
+            }
+          ]
+        },
+        {
+          "native_position_checks": [
+            {
+              "camera_matches": true,
+              "projection_matches": true,
+              "marker_matches": false,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true,
+              "source_matches": false,
+              "controller_matches": true
+            },
+            {
+              "camera_matches": true,
+              "projection_matches": true,
+              "marker_matches": false,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true,
+              "source_matches": false,
+              "controller_matches": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sequence": "Santé dense puis position",
+      "observations": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal",
+          "status": "passed",
+          "failure_category": null,
+          "last_phase": null,
+          "duration_ms": 230374.074826
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+          "status": "passed",
+          "failure_category": null,
+          "last_phase": "MAP_RESUMED_POSITION",
+          "duration_ms": 27854.472941
+        },
+        {
+          "native_position_checks": [
+            {
+              "camera_matches": true,
+              "projection_matches": true,
+              "marker_matches": true,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true,
+              "source_matches": true,
+              "controller_matches": true
+            },
+            {
+              "camera_matches": false,
+              "projection_matches": true,
+              "marker_matches": false,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true,
+              "source_matches": false,
+              "controller_matches": true
+            },
+            {
+              "camera_matches": false,
+              "projection_matches": true,
+              "marker_matches": false,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true,
+              "source_matches": true,
+              "controller_matches": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "conclusion": "Le défaut peut aussi se produire isolément ; pas de dépendance exclusive au raster. Les comparaisons marker_matches/source_matches utilisent une égalité invalidée numériquement par la quantification SDK : faux ne prouve pas absence. Le contrôleur possède initialement le point, puis le retire à expiration normale ; aucun deadlock démontré.",
+  "artefact": {
+    "id": 12233925463,
+    "nom": "codex-beta-native-evidence",
+    "octets": 18800,
+    "sha256": "096337f58098dc2b60fc69b1d7d4106052cb11fb3ce78da3b058e788b6b22309",
+    "archive_telechargee": false
+  }
+}

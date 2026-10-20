@@ -1,3 +1,7 @@
+## Checkpoint58 — recevoir les deux parcours Activity existants
+
+La campagne beta sélectionne désormais NativeFunctionalConvergenceTest dans une instrumentation séparée : séance/notification/recréation/fin canonique et recherche/clavier/fiche/retour. Aucun Kotlin ni produit changé. 73Pythonverts ; watcher de corps existant repris sans messages libres ; deux scénarios écrits antérieurement mais ART encore à exécuter. Parentbcc5fcc1 en cours de qualification propre. Diagnostic56 terminé3/5verts, position également rouge seule ; preuve `56-RESULTAT-ORDRE-NATIF.json`, pas dépendance exclusive raster ni preuve de source vide. Détail `58-RECEPTION-DES-PARCOURS-ACTIVITY.md`.
+
 ## Checkpoint57 — corriger le faux négatif de géométrie tuilée
 
 SDK13.6.1 interrogé : géométries rendues reconstruites sur une grille8192. Le prédicat1e-7 peut rejeter un point rendu correctement (4,4cm au zoom14 de la fixture). Test natif : pixel réel/contrôleur/caméra conservés, géométrie interrogée bornée25cm au zoom>=14 ; nouvelle contre-épreuve rejette33cm. Trois booléens présence/exact/25cm, sans coordonnées. 70Pythonverts ; Kotlin/ART du nouveau HEAD à exécuter. Workflow revient à beta sans overlay, dix méthodes plateforme. Voir `57-PRECISION-DU-MARQUEUR-NATIF.md` et JSON numérique. Ne pas interpréter les anciens booléens exacts comme une preuve de source vide ou de marqueur absent.

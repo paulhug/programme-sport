@@ -57,8 +57,15 @@ class LaunchDiagnosticsTest(unittest.TestCase):
 
     def test_beta_preserves_the_full_platform_suite_and_its_fine_point_receipt(self):
         self.assertEqual(module.suite_plan("full")[1:], module.suite_plan("beta")[1:2])
-        self.assertEqual(("outdoor",[sys.executable,"tools/native-durability/outdoor_receipt.py"],1200,False),module.suite_plan("beta")[2])
+        self.assertEqual(("outdoor",[sys.executable,"tools/native-durability/outdoor_receipt.py"],1200,False),module.suite_plan("beta")[3])
         self.assertTrue(module.suite_plan("beta")[1][3])
+
+    def test_beta_receives_existing_activity_journeys_in_a_separate_instrumentation(self):
+        name,args,budget,fine=module.suite_plan("beta")[2]
+        self.assertEqual("functional",name)
+        self.assertEqual("com.programmesport.adaptive.NativeFunctionalConvergenceTest",args[args.index("--classes")+1])
+        self.assertIn("--disposable-install",args);self.assertNotIn("--force-stop",args)
+        self.assertEqual(600,budget);self.assertFalse(fine)
 
     def test_data_partition_is_explicit_and_preserves_unrelated_sdk_properties(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -36,6 +36,18 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         self.assertEqual([dict(native_marker_precision=[dict(rendered_hit=True,exact_1e7_degree_match=False,within_25cm=True)])],result)
         self.assertEqual([],module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_marker_precision=101PRIVATE\n'))
 
+    def test_existing_functional_watcher_keeps_only_technical_test_tag_and_category(self):
+        import json
+        row=dict(test='sessionNavigationNotificationActivityRecreationAndActualFinish',phase='waiting for training-live',category='AssertionError',message='PRIVATE',coordinates='PRIVATE')
+        result=module.functional_body_error(json.dumps(row))
+        self.assertEqual({'test','phase','category'},set(result));self.assertNotIn('PRIVATE',str(result))
+    def test_malformed_or_private_functional_watcher_values_are_refused(self):
+        import json
+        row=dict(test='globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation',phase='waiting for private@owner.test',category='AssertionError')
+        self.assertIsNone(module.functional_body_error(json.dumps(row)))
+        self.assertIsNone(module.functional_body_error('PRIVATE non-JSON log'))
+        self.assertIsNone(module.functional_body_error('[]'))
+
     def test_malformed_or_coordinate_like_markers_are_not_retained(self):
         log='INSTRUMENTATION_STATUS: native_position_checks=45.0,6.0\nINSTRUMENTATION_STATUS: native_position_checks=11111111PRIVATE\n'
         self.assertEqual([],module.case_diagnostics({},log))

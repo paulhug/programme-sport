@@ -40,6 +40,18 @@ def case_diagnostics(result, log):
     return rows
 
 
+def functional_body_error(raw):
+    """The existing watcher writes fixed test/tag identities; never emit arbitrary payloads."""
+    try:data=json.loads(raw)
+    except (ValueError,TypeError):return None
+    if not isinstance(data,dict):return None
+    if data.get('test') not in {'sessionNavigationNotificationActivityRecreationAndActualFinish',
+            'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation'}:return None
+    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|waiting for [a-z0-9_-]{1,80})',data['phase']):return None
+    if not isinstance(data.get('category'),str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_$]{0,99}',data['category']):return None
+    return {key:data[key] for key in ('test','phase','category')}
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--serial',required=True);p.add_argument('--adb',default='adb');p.add_argument('--server-port',type=int,default=5037)
@@ -80,6 +92,7 @@ def main():
     extra=['-e','nativePlatformFixture','true']
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json')
+    call('shell','run-as',PACKAGE,'rm','-f','files/native-functional-body-error.json')
     command=['shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER]
     try:
         log=module.instrument(call,a.output,PACKAGE,command,a.timeout)
@@ -87,6 +100,11 @@ def main():
         collect_platform_progress(call,a.output,a.classes.split(','))
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
+        if 'NativeFunctionalConvergenceTest' in a.classes:
+            body=functional_body_error(call('shell','run-as',PACKAGE,'cat','files/native-functional-body-error.json',check=False))
+            if body is not None:
+                (a.output/'functional-body-error.json').write_text(json.dumps(body,ensure_ascii=False,indent=2)+'\n')
+                print('NATIVE_FUNCTIONAL_BODY '+json.dumps(body,ensure_ascii=False),flush=True)
     (a.output/'instrumentation.txt').write_text(log)
     result=json.loads(call('shell','run-as',PACKAGE,'cat','files/native-platform-results.json'))
     result.update({'application_apk_sha256':hashlib.sha256(a.apk.read_bytes()).hexdigest(),'test_apk_sha256':hashlib.sha256(a.test_apk.read_bytes()).hexdigest()})

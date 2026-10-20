@@ -1879,7 +1879,7 @@
       "sha": "60aef0acc4fa83e96d9572d297e4433a1cf82662",
       "run": 39347270838,
       "recu": "docs/evidence/codex/beta-convergence-20261019/55-RESULTAT-ORDRE-NATIF.json",
-      "blocage": "Raster puis position : marqueur absent ; position seule et après Santé passent. Diagnostic, pas qualification du HEAD."
+      "blocage": "Prédicat historique exact faux ; quantification SDK invalidant cette précision démontrée57. Présence non déduisible. Diagnostic56 également rouge isolément, reçu56 ; correctif et réception Activity à qualifier sur leurs SHA."
     },
     "recette_physique": false,
     "note": "Les 72 décisions gardent leur niveau fonctionnel ; un test vert ne vaut pas clôture UX/Galaxy."

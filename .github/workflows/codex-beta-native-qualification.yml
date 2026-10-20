@@ -67,7 +67,7 @@ jobs:
             sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           fi
           test -r /dev/kvm && test -w /dev/kvm
-      - name: Qualifier bibliothèque, plateforme et Outdoor au SHA exact
+      - name: Qualifier bibliothèque, plateforme, parcours Activity et Outdoor au SHA exact
         timeout-minutes: 45
         run: python3 tools/native-durability/accelerated.py --campaign beta --output build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites

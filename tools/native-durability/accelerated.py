@@ -62,6 +62,8 @@ def suite_plan(campaign):
             "NativeMigrationDurabilityTest", "NativeProcessDeathTest", "NativeSportJournalTest"))
         return [("beta-library", [sys.executable, "tools/native-durability/run.py", "--classes", ",".join(library),
                  "--force-stop"], 900, False)] + suite_plan("full")[1:] + [
+            ("functional", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
+                 "--classes", "com.programmesport.adaptive.NativeFunctionalConvergenceTest"], 600, False),
             ("outdoor",[sys.executable,"tools/native-durability/outdoor_receipt.py"],1200,False)]
     if campaign in {"pending-K", "pending-Q"}:
         pending = PENDING_K if campaign == "pending-K" else tuple(row for row in PENDING_K if row[0] in {"raster", "map-lifecycle"})
