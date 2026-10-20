@@ -1047,6 +1047,33 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** Tombstone only the model; completed/live sessions own their immutable accepted plans. */
+    suspend fun deleteWorkoutTemplate(id: String, expectedRevision: String): String = mutex.withLock {
+        db.withTransaction {
+            val current = requireNotNull(dao.head("${WorkoutStudio.TEMPLATE}:$id")?.takeUnless { it.deleted })
+            require(current.id == expectedRevision) { "Ce modèle a changé. Relisez-le avant de le supprimer." }
+            val at = clock.millis()
+            val deleted = append(WorkoutStudio.TEMPLATE, id, "null", at, deleted = true)
+            dao.head("${WorkoutStudio.DRAFT}:${WorkoutStudio.CURRENT}")?.takeUnless { it.deleted }?.let { row ->
+                val draft = Codec.json.decodeFromString<WorkoutDraft>(row.payload)
+                if (draft.templateId == id) append(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT,
+                    Codec.json.encodeToString(draft.copy(templateId = null, templateRevision = null)), at)
+            }
+            deleted.id
+        }
+    }
+
+    suspend fun restoreWorkoutTemplate(template: WorkoutTemplate, deletedRevision: String) = mutex.withLock {
+        require(WorkoutStudio.valid(template))
+        db.withTransaction {
+            val head = dao.head("${WorkoutStudio.TEMPLATE}:${template.id}")
+            require(head?.deleted == true && head.id == deletedRevision) {
+                "Cette suppression ne peut plus être annulée : le modèle a changé."
+            }
+            append(WorkoutStudio.TEMPLATE, template.id, Codec.json.encodeToString(template), clock.millis())
+        }
+    }
+
     suspend fun put(
         kind: String,
         entity: String,

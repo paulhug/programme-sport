@@ -91,4 +91,67 @@ class WorkoutStudioPersistenceTest {
                 runCatching { WorkoutStudio.prepare(aquaticOrBike, pack, base, now) }.exceptionOrNull()?.message)
         }
     }
+
+    @Test fun hundredsOfModelsDeletionUndoAndStaleEditsNeverRemovePerformedActivities() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        val restoredDb = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        try {
+            val repo = Repository(db)
+            val drafts = (1..200).map { repo.saveWorkoutTemplate(draft().copy(name = "Force ${it % 10}")) }
+            val chosen = drafts.last()
+            val before = Snapshot(repo.current(), true)
+            val template = before.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).single { it.id == chosen.templateId }
+            val activity = Activity("done", "strength", 1000, "UTC", sources = listOf(Source(Origin.MANUAL, "test", "done", 1000)),
+                sets = listOf(SetResult("actual", template.steps.first().id, "squat", Block.MAIN, 1, 1000,
+                    Load(LoadKind.BODYWEIGHT), reps = 8)), targets = template.steps)
+            repo.put("activity", activity.id, Codec.json.encodeToString(activity))
+            assertTrue(runCatching { repo.deleteWorkoutTemplate(template.id, "stale") }.isFailure)
+            val deletion = repo.deleteWorkoutTemplate(template.id, chosen.templateRevision!!)
+            val after = Snapshot(repo.current(), true)
+            assertEquals(199,after.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size)
+            assertEquals(activity,after.activities.single())
+            assertNull(after.values<WorkoutDraft>(WorkoutStudio.DRAFT).single().templateId)
+            assertEquals(chosen.steps,after.values<WorkoutDraft>(WorkoutStudio.DRAFT).single().steps)
+            assertTrue(runCatching { repo.saveWorkoutTemplate(chosen) }.isFailure)
+            val copy = repo.saveWorkoutTemplate(after.values<WorkoutDraft>(WorkoutStudio.DRAFT).single())
+            assertNotEquals(template.id,copy.templateId)
+            repo.restoreWorkoutTemplate(template,deletion)
+            assertTrue(runCatching { repo.restoreWorkoutTemplate(template,deletion) }.isFailure)
+            val restored = Repository(restoredDb)
+            val backup = Journal.inspect(Codec.json.encodeToString(repo.backup()))
+            restored.restore(backup); restored.restore(backup)
+            val result = Snapshot(restored.current(),true)
+            assertEquals(201,result.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size)
+            assertEquals(listOf(activity),result.activities)
+        } finally { restoredDb.close(); db.close() }
+    }
+
+    @Test fun guidedPartsRebuildCurrentPrescriptionsRequireFreshConfirmationsAndRejectMissingPace() {
+        val pack=ContentPack.load()
+        val now=System.currentTimeMillis()
+        val base=Snapshot(loaded=true).input(pack)
+        val run=WorkoutGuidedPart("run-part",WorkoutGuidedSport.RUN,20)
+        val model=WorkoutTemplate("multi","Course personnelle",steps=listOf(WorkoutStudio.anchor(run)),guided=listOf(run))
+        assertTrue(runCatching { WorkoutStudio.prepare(model,pack,base,now) }.isFailure)
+        val input=base.copy(settings=base.settings.copy(easyPace=420))
+        val plan=WorkoutStudio.prepare(model,pack,input,now)
+        assertTrue(plan.steps.none { it.exercise==WorkoutStudio.GUIDED_ANCHOR })
+        assertEquals("run",plan.sport)
+        assertTrue(plan.steps.filter { pack.exercises.single { e->e.id==it.exercise }.type=="run" }.all { it.paceLow!=null && it.paceHigh!=null })
+        assertEquals(plan.steps,WorkoutStudio.prepare(model,pack,input,now+1000).steps)
+        assertTrue(runCatching { WorkoutStudio.prepare(model,pack,input.copy(
+            settings=input.settings.copy(availability=mapOf("run" to "paused"))),now) }.isFailure)
+        for (sport in listOf(WorkoutGuidedSport.SWIM,WorkoutGuidedSport.BIKE)) {
+            val part=run.copy(sport=sport)
+            val t=model.copy(steps=listOf(WorkoutStudio.anchor(part)),guided=listOf(part))
+            val message=runCatching { WorkoutStudio.prepare(t,pack,input,now) }.exceptionOrNull()!!.message!!
+            assertTrue(message.contains("Confirmez"))
+            // Per-session consent does not invent unavailable equipment.
+            assertTrue(runCatching { WorkoutStudio.prepare(t,pack,input,now,
+                confirmation=WorkoutStudio.Confirmation(supervisedPool=true,indoorBike=true)) }.isFailure)
+        }
+        val many=(1..3).map { run.copy(stepId="r$it",minutes=40) }
+        val repeated=model.copy(steps=many.map(WorkoutStudio::anchor),guided=many)
+        assertTrue(runCatching { WorkoutStudio.prepare(repeated,pack,input,now) }.isFailure)
+    }
 }

@@ -10,6 +10,8 @@ data class WorkoutTemplate(
     val calibration: Boolean = true,
     val steps: List<Step> = emptyList(),
     val version: Int = 1,
+    val blocks: List<WorkoutBlock> = emptyList(),
+    val guided: List<WorkoutGuidedPart> = emptyList(),
 )
 
 /** Also retains unfinished field input; deliberately stored in the encrypted journal, not preferences. */
@@ -33,4 +35,38 @@ data class WorkoutDraft(
     val block: Block = Block.MAIN,
     val editing: String? = null,
     val version: Int = 1,
+    val blocks: List<WorkoutBlock> = emptyList(),
+    val guided: List<WorkoutGuidedPart> = emptyList(),
+    val guidedSport: WorkoutGuidedSport = WorkoutGuidedSport.RUN,
+    val guidedMinutes: String = "20",
+    val guidedRunKind: String = "EASY",
+    val guidedEditing: String? = null,
+)
+
+@Serializable
+enum class WorkoutBlockMode { SEQUENTIAL, SUPERSET }
+
+/** Membership and rest are explicit; canonical steps are generated only for the accepted session. */
+@Serializable
+data class WorkoutBlock(
+    val id: String,
+    val name: String,
+    val steps: List<String>,
+    val mode: WorkoutBlockMode = WorkoutBlockMode.SEQUENTIAL,
+    val betweenSeconds: Int = 0,
+    val afterSeconds: Int = 60,
+)
+
+@Serializable
+enum class WorkoutGuidedSport(val label: String, val sport: String) {
+    RUN("Course", "run"), BIKE("Vélo d’intérieur", "bike"), SWIM("Piscine surveillée", "swim"), WALK("Marche", "walk"),
+}
+
+/** A request, never a cached sporting approval. Its anchor cannot enter the live session. */
+@Serializable
+data class WorkoutGuidedPart(
+    val stepId: String,
+    val sport: WorkoutGuidedSport,
+    val minutes: Int,
+    val runKind: String = "EASY",
 )

@@ -308,7 +308,7 @@ class Engine(val pack: Pack, val clock: Clock) {
         return causes.uniqueTexts()
     }
 
-    fun recommend(i: Input): Recommendation {
+    fun recommend(i: Input, preserveRunPrescriptions: Boolean = false): Recommendation {
         val state = replay(i)
         val now = clock.millis()
         val pain =
@@ -365,7 +365,7 @@ class Engine(val pack: Pack, val clock: Clock) {
                         errors += "Références actuelles à construire"
                     val steps =
                         t.steps.map { s ->
-                            if (ex[s.exercise]?.type == "run") {
+                            if (ex[s.exercise]?.type == "run" && !preserveRunPrescriptions) {
                                 val pace = i.settings.easyPace
                                 val off =
                                     when (s.block) {

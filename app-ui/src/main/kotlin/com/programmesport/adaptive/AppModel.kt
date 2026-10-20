@@ -826,13 +826,24 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal fun saveWorkoutTemplate(draft: WorkoutDraft, onError: (String) -> Unit, onSaved: (WorkoutDraft) -> Unit) =
         run(onError) { onSaved(repo.saveWorkoutTemplate(draft)) }
 
-    internal fun prepareWorkout(draft: WorkoutDraft, onError: (String) -> Unit, onReady: (Plan) -> Unit) =
+    internal fun deleteWorkoutTemplate(id: String, revision: String, onError: (String) -> Unit, onDeleted: (String) -> Unit) =
+        run(onError) { onDeleted(repo.deleteWorkoutTemplate(id, revision)) }
+
+    internal fun restoreWorkoutTemplate(template: WorkoutTemplate, revision: String, onError: (String) -> Unit, onRestored: () -> Unit) =
+        run(onError) { repo.restoreWorkoutTemplate(template, revision); onRestored() }
+
+    private var studioPreparation: Pair<WorkoutTemplate, WorkoutStudio.Confirmation>? = null
+
+    internal fun prepareWorkout(draft: WorkoutDraft, confirmation: WorkoutStudio.Confirmation,
+        onError: (String) -> Unit, onReady: (Plan) -> Unit) =
         run(onError) {
+            studioPreparation = null
             require(WorkoutStudio.valid(draft)) { "Vérifiez les champs du brouillon." }
             val snapshot = Snapshot(repo.current(), true)
             val template = WorkoutStudio.template(draft, draft.templateId ?: UUID.randomUUID().toString())
-            val plan = WorkoutStudio.prepare(template, pack, snapshot.input(pack), System.currentTimeMillis())
+            val plan = WorkoutStudio.prepare(template, pack, snapshot.input(pack), System.currentTimeMillis(), snapshot.tests, confirmation)
             repo.put(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT, Codec.json.encodeToString(draft))
+            studioPreparation = template to confirmation
             onReady(plan)
         }
 
@@ -855,7 +866,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val approved = planned ?:
                 coachCandidates.firstOrNull { it.id==plan.id && it.steps==plan.steps && it.calibration==plan.calibration }
                     ?: compatible
-                    ?: if (plan.id.startsWith("custom-running-")) {
+                    ?: if (plan.id.startsWith("custom-studio-")) {
+                        val (template, proof) = requireNotNull(studioPreparation?.takeIf { "custom-studio-${it.first.id}" == plan.id }) {
+                            "Rouvrez le Studio et vérifiez la séance : les confirmations ne sont pas conservées après fermeture."
+                        }
+                        WorkoutStudio.prepare(template, pack, input, System.currentTimeMillis(), snapshot.tests, proof)
+                    } else if (plan.id.startsWith("custom-running-")) {
                         input.goals.asSequence().mapNotNull { goal ->
                             RunningGoals.protocol(pack, goal)?.let {
                                 RunningPrograms.build(
@@ -920,6 +936,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     applied = true,
                 )
             repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
+            if (plan.id.startsWith("custom-studio-")) studioPreparation = null
             if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
             onSaved()
         }

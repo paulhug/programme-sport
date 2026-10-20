@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -545,10 +547,23 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
     var loadId by rememberSaveable { mutableStateOf(initial.loadId) }
     var kg by rememberSaveable { mutableStateOf(initial.kg) }
     var steps by rememberJsonDraft<List<Step>>(initial.steps)
+    var studioBlocks by rememberJsonDraft<List<WorkoutBlock>>(initial.blocks)
+    var grouping by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var guided by rememberJsonDraft<List<WorkoutGuidedPart>>(initial.guided)
+    var guidedSport by rememberSaveable { mutableStateOf(initial.guidedSport.name) }
+    var guidedMinutes by rememberSaveable { mutableStateOf(initial.guidedMinutes) }
+    var guidedRunKind by rememberSaveable { mutableStateOf(initial.guidedRunKind) }
+    var guidedEditing by rememberSaveable { mutableStateOf(initial.guidedEditing) }
+    var supervisedPool by remember { mutableStateOf(false) }
+    var indoorBike by remember { mutableStateOf(false) }
+    val doseTarget = remember { BringIntoViewRequester() }
+    LaunchedEffect(editing) { if (editing != null) doseTarget.bringIntoView() }
     var error by remember { mutableStateOf<String?>(null) }
     var replacementDraft by remember { mutableStateOf<WorkoutDraft?>(null) }
     fun currentDraft() = WorkoutDraft(templateId, templateRevision, name, calibration, steps, selected, search,
-        sets, reps, seconds, rest, rir, tempo, loadId, kg, Block.valueOf(block), editing)
+        sets, reps, seconds, rest, rir, tempo, loadId, kg, Block.valueOf(block), editing, blocks = studioBlocks,
+        guided = guided, guidedSport = WorkoutGuidedSport.valueOf(guidedSport), guidedMinutes = guidedMinutes,
+        guidedRunKind = guidedRunKind, guidedEditing = guidedEditing)
     val draft = currentDraft()
     var persisted by remember { mutableStateOf(initial) }
     var saveFailed by remember { mutableStateOf(false) }
@@ -563,11 +578,26 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             persist()
         }
     }
+    val latestFlush by rememberUpdatedState<() -> Unit>({
+        if (currentDraft() != persisted && !vm.busy.value) persist(currentDraft())
+    })
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) latestFlush()
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     fun load(d: WorkoutDraft) {
+        if (templateId != d.templateId) { supervisedPool = false; indoorBike = false }
         templateId = d.templateId; templateRevision = d.templateRevision
         name = d.name; calibration = d.calibration; steps = d.steps; selected = d.selected
         search = d.search; sets = d.sets; reps = d.reps; seconds = d.seconds; rest = d.rest
         rir = d.rir; tempo = d.tempo; loadId = d.loadId; kg = d.kg; block = d.block.name; editing = d.editing
+        studioBlocks = d.blocks; grouping = emptyList()
+        guided = d.guided; guidedSport = d.guidedSport.name; guidedMinutes = d.guidedMinutes
+        guidedRunKind = d.guidedRunKind; guidedEditing = d.guidedEditing
         error = null; saveFailed = false
     }
     FormDialog("Composer une séance", { if (!busy) persist(after = dismiss) }) {
@@ -575,15 +605,10 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         Text(if (busy) "Enregistrement…" else if (draft == persisted) "Brouillon conservé sur cet appareil"
             else "Modifications en attente d’enregistrement", style = MaterialTheme.typography.bodySmall)
         if (saveFailed) WideButton("Réessayer l’enregistrement", !busy) { persist() }
-        val templates = state.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE)
-        templates.forEach { t ->
-            FeatureTile(t.name, "${t.steps.size} exercices · ouvrir et personnaliser") {
-                if (!busy) {
-                    val revision = state.entries.first { it.kind == WorkoutStudio.TEMPLATE && it.entity == t.id }.id
-                    val next = WorkoutDraft(templateId = t.id, templateRevision = revision, name = t.name,
-                        calibration = t.calibration, steps = t.steps)
-                    replacementDraft = next
-                }
+        WorkoutStudioLibrary(vm, state, busy, { replacementDraft = it }) { id ->
+            if (templateId == id) {
+                templateId = null; templateRevision = null
+                persisted = persisted.copy(templateId = null, templateRevision = null)
             }
         }
         Secondary("Nouveau modèle") { if (!busy) replacementDraft = WorkoutDraft() }
@@ -612,8 +637,10 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             else
                 "Séance habituelle : les références, restrictions et conditions de reprise seront contrôlées au démarrage."
         )
+        WorkoutStudioGuided(draft, busy, ::load)
         SectionHeader("Ajouter un mouvement")
-        Field("Chercher un exercice", search, { search = it })
+        Text("Les mouvements utilisent les fiches du catalogue. Aucun geste inconnu ne reçoit une technique ou une prescription inventée.")
+        Field("Chercher un exercice", search, { search = it.take(200) })
         val matches = vm.pack.exercises.filter {
             WorkoutStudio.editable(it) &&
                 ContentSearch.matches(search, listOf(it.fr, it.en) + it.aliases)
@@ -645,7 +672,10 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                 }
             }
         }
-        SectionHeader("Dose et exécution")
+        Box(Modifier.bringIntoViewRequester(doseTarget)) { SectionHeader("Dose et exécution") }
+        studioBlocks.firstOrNull { editing in it.steps && it.mode == WorkoutBlockMode.SUPERSET }?.let {
+            Text("Dans « ${it.name} », changer le nombre de séries ou la partie de séance s’applique aux autres exercices du superset. Ses repos sont définis dans le bloc.")
+        }
         Choose("Bloc", block, Block.entries.associate { it.name to blockLabel(it) }) { block = it }
         Field("Nombre de séries", sets, { sets = it }, keyboardType = KeyboardType.Number)
         Field("Répétitions" + (if (e.unilateral) " par côté" else ""), reps, { reps = it },
@@ -724,7 +754,10 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                             purpose = "Séance composée manuellement ; consigner le réalisé.",
                             hard = LiveSessionEditing.demanding(e, margin, null, state.settings.easyPace),
                         )
-                steps = if (editing == null) steps + updated else steps.map { if (it.id == editing) updated else it }
+                val group = studioBlocks.firstOrNull { editing in it.steps && it.mode == WorkoutBlockMode.SUPERSET }
+                steps = if (editing == null) steps + updated else steps.map {
+                    if (it.id == editing) updated else if (group != null && it.id in group.steps) it.copy(sets = n, block = updated.block) else it
+                }
                 editing = null
                 error = null
                 saveFailed = false
@@ -734,15 +767,28 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             }
         }
         }
+        WorkoutStudioBlocks(steps, studioBlocks, grouping, busy,
+            { nextSteps, nextBlocks -> steps = nextSteps; studioBlocks = nextBlocks }, { grouping = it })
         SectionHeader("Ordre de votre séance")
         if(steps.isEmpty()) EmptyState(SportIcons.Programs,"Votre séance prend forme ici","Ajoutez un mouvement pour composer l’ordre et relire chaque prescription.")
         steps.forEachIndexed { i, s ->
             Surface(Modifier.fillMaxWidth().testTag("builder-step-${s.id}"),shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
                 Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 Overline("Mouvement ${i+1}")
-                Text(vm.pack.exercises.firstOrNull{it.id==s.exercise}?.fr ?: "Exercice indisponible",style=MaterialTheme.typography.titleLarge)
-                Text("${blockLabel(s.block)} · ${s.label()}")
+                val phase = guided.firstOrNull { it.stepId == s.id }
+                Text(phase?.sport?.label ?: vm.pack.exercises.firstOrNull{it.id==s.exercise}?.fr ?: "Exercice indisponible",style=MaterialTheme.typography.titleLarge)
+                Text(if (phase == null) "${blockLabel(s.block)} · ${s.label()}" else "${phase.minutes} minutes demandées · dose préparée à l’aperçu")
+                studioBlocks.firstOrNull { s.id in it.steps }?.let { group ->
+                    Text("${group.name}${if (group.mode == WorkoutBlockMode.SUPERSET) " · passages alternés" else ""}")
+                }
                 TextButton({
+                    grouping = if (s.id in grouping) grouping - s.id else grouping + s.id
+                }, enabled = !busy && phase == null) { Text(if (s.id in grouping) "Ne plus grouper" else "Grouper") }
+                if (phase != null) TextButton({
+                    guidedEditing = phase.stepId; guidedSport = phase.sport.name
+                    guidedMinutes = phase.minutes.toString(); guidedRunKind = phase.runKind
+                }) { Text("Modifier la phase guidée") }
+                else TextButton({
                     editing = s.id; selected = s.exercise; search = ""
                     sets = s.sets.toString(); reps = s.reps?.toString().orEmpty()
                     seconds = s.seconds?.toString().orEmpty(); rest = s.rest.toString()
@@ -752,23 +798,26 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                 }) { Text("Modifier la dose") }
                 if (i > 0)
                     TextButton({
-                        val m = steps.toMutableList()
-                        val p = m[i - 1]
-                        m[i - 1] = m[i]
-                        m[i] = p
-                        steps = m
+                        steps = WorkoutStudio.move(steps, studioBlocks, s.id, -1)
                     }) {
                         Text("Monter dans l’ordre")
                     }
+                if (i < steps.lastIndex) TextButton({
+                    steps = WorkoutStudio.move(steps, studioBlocks, s.id, 1)
+                }) { Text("Descendre dans l’ordre") }
                 TextButton({
                     steps = steps.filterNot { it.id == s.id }
+                    studioBlocks = WorkoutStudio.withoutStep(studioBlocks, s.id)
+                    grouping = grouping - s.id
+                    guided = guided.filterNot { it.stepId == s.id }
+                    if (guidedEditing == s.id) guidedEditing = null
                     if (editing == s.id) editing = null
                 }) { Text("Retirer") }
                 }
             }
         }
         WideButton(if (templateId == null) "Enregistrer mon modèle" else "Mettre à jour mon modèle",
-            steps.isNotEmpty() && !busy && editing == null) {
+            steps.isNotEmpty() && !busy && editing == null && guidedEditing == null) {
             vm.saveWorkoutTemplate(draft, { error = it }) { saved ->
                 // Typing can continue during disk I/O. Only adopt the identity; never discard newer input.
                 if (currentDraft() == draft) load(saved)
@@ -776,8 +825,12 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                 persisted = saved
             }
         }
-        WideButton("Vérifier la séance complète", steps.isNotEmpty() && !busy && editing == null) {
-            vm.prepareWorkout(draft, { error = it }) { plan ->
+        if (guided.any { it.sport == WorkoutGuidedSport.SWIM })
+            FilterChip(supervisedPool, { supervisedPool = !supervisedPool }, label = { Text("Je nage aujourd’hui dans une piscine surveillée") })
+        if (guided.any { it.sport == WorkoutGuidedSport.BIKE })
+            FilterChip(indoorBike, { indoorBike = !indoorBike }, label = { Text("J’ai un vélo d’intérieur pour cette séance") })
+        WideButton("Vérifier la séance complète", steps.isNotEmpty() && !busy && editing == null && guidedEditing == null) {
+            vm.prepareWorkout(draft, WorkoutStudio.Confirmation(supervisedPool, indoorBike), { error = it }) { plan ->
                 persisted = draft
                 if (currentDraft() == draft) preview(plan)
                 else error = "Vos choix ont changé pendant la vérification. Vérifiez à nouveau la séance."
