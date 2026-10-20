@@ -27,6 +27,7 @@ import com.programmesport.outing.OutdoorKind
 import com.programmesport.outing.RecordedTraceExport
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.encodeToString
 
 /** Experience CW-OUTDOOR-005; data commands remain owned by the existing runtime/repository. */
 @Composable
@@ -79,11 +80,24 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var pending by remember {mutableStateOf(false)}
     var awaitingStart by remember { mutableStateOf(false) }
     var startBaselineId by remember { mutableStateOf<String?>(null) }
+    var opponentPreparation by rememberJsonDraft(RunningOpponentPreparation())
+    var confirmedOpponent by remember { mutableStateOf<RunningOpponentPreparation?>(null) }
     LaunchedEffect(startRequest) { if(startRequest>0L && view.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) {kind=null;dialog="start";onStartRequestConsumed()} }
     val latestOnStarted by rememberUpdatedState(onRecordStarted)
     LaunchedEffect(view.phase,view.metadata?.id) {
         if(awaitingStart && view.phase==OutdoorRecordingPhase.RECORDING && view.metadata?.id!=startBaselineId) {
-            awaitingStart=false;latestOnStarted?.invoke()
+            awaitingStart=false
+            val prepared=confirmedOpponent
+            confirmedOpponent=null
+            val meta=view.metadata
+            val saved=runCatching {
+                if(meta?.kind==OutdoorKind.RUN) prepared?.selection(meta.id)?.let { selected ->
+                    require(RunningOpponentEngine.valid(selected))
+                    repository.put(RunningOpponentEngine.KIND,meta.id,Codec.json.encodeToString(selected))
+                }
+            }.onFailure { if(it is CancellationException) throw it }
+            if(saved.isSuccess) latestOnStarted?.invoke()
+            else hint="L’enregistrement a démarré, mais le duel n’a pas été conservé. Choisissez à nouveau un adversaire."
         }
     }
     var traceExpanded by rememberSaveable {mutableStateOf(false)}
@@ -373,8 +387,12 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     }
 
     if(dialog=="start") {
-        val startScene = OutdoorStart.scene(OutdoorStartInput2027(route?.travel, route?.name,
+        val baseStartScene = OutdoorStart.scene(OutdoorStartInput2027(route?.travel, route?.name,
             kind?.let(OutdoorKind2027::valueOf), pending)).let { if(onFollowOnly==null) it.copy(followFr=null) else it }
+        val preparingRun=baseStartScene.kinds.any { it.selected && it.kind==OutdoorKind2027.RUN }
+        val startScene=if(preparingRun && !opponentPreparation.valid) baseStartScene.copy(
+            recordEnabled=false,recordWhyNotFr="Complétez une cible valide ou choisissez une performance précédente ; vous pouvez aussi partir sans duel.")
+            else baseStartScene
         OutdoorStartSheet2027(startScene, onKind={ kind=it.name }, onIntent={ intent ->
             when(intent) {
                 StartIntent2027.Cancel -> if(!pending) dialog=null
@@ -383,10 +401,13 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 }
                 is StartIntent2027.Record -> if(!pending && OutdoorStart.record(startScene)==intent) {
                     confirmedStart=OutdoorKind.valueOf(intent.kind.name) to route
+                    confirmedOpponent=opponentPreparation.takeIf { intent.kind==OutdoorKind2027.RUN }
                     dialog=null;authorize(OutdoorRecordingService.START)
                 }
             }
-        }, messageFr=hint)
+        }, messageFr=hint, preparation={
+            if(preparingRun) RunningOpponentPreparationForm(runtime,opponentPreparation) {opponentPreparation=it}
+        })
     }
     if(dialog!=null && dialog!="start") AlertDialog(onDismissRequest={dialog=null},title={Text(when(dialog) {"stop"->"Terminer cette activité ?";"delete"->deletionChoice?.titleFr ?: "Vérification du journal sportif…";"backup"->"Sauvegarder les coordonnées de cette trace ?";else->"Autoriser l’enregistrement GPS ?"})},text={Text(when(dialog) {
         "backup"->TraceBackupWords.EXPLANATION

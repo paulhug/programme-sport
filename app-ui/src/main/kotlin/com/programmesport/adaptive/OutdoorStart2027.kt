@@ -45,6 +45,7 @@ internal fun OutdoorStart2027(
     modifier: Modifier = Modifier,
     /** La réponse de l'hôte (autorisation refusée, démarrage refusé), dite au-dessus des boutons. */
     messageFr: String? = null,
+    preparation: (@Composable () -> Unit)? = null,
 ) {
     val c = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth().testTag("outing-start"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -71,6 +72,7 @@ internal fun OutdoorStart2027(
                 }
             }
         }
+        preparation?.invoke()
         // Le consentement : ce qui est gardé, où, et ce qu'Android peut faire. « Enregistrer » le vaut.
         Surface(shape = RoundedCornerShape(16.dp), color = c.surfaceVariant.copy(alpha = .5f), modifier = Modifier.fillMaxWidth().testTag("outing-start-consent")) {
             Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
@@ -108,12 +110,13 @@ internal fun OutdoorStartSheet2027(
     onKind: (OutdoorKind2027) -> Unit,
     onIntent: (StartIntent2027) -> Unit,
     messageFr: String? = null,
+    preparation: (@Composable () -> Unit)? = null,
 ) {
     val busy by rememberUpdatedState(scene.busy)
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden || !busy })
     ModalBottomSheet(onDismissRequest = { onIntent(StartIntent2027.Cancel) }, sheetState = state, modifier = Modifier.testTag("outing-start-sheet")) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
-            OutdoorStart2027(scene, onKind, onIntent, messageFr = messageFr)
+            OutdoorStart2027(scene, onKind, onIntent, messageFr = messageFr, preparation = preparation)
         }
     }
 }

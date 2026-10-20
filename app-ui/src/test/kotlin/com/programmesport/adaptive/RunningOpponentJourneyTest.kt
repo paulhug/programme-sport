@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import android.Manifest
+import android.os.Looper
+import android.location.LocationManager
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -17,6 +20,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -25,6 +30,84 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RunningOpponentJourneyTest {
     @get:Rule val compose = createComposeRule()
+    private fun prepareAndStart(reference:Boolean) {
+        val app=ApplicationProvider.getApplicationContext<RecordingTestApplication>()
+        val runtime=app.outdoorRecording
+        var previousId:String?=null
+        compose.repositoryFixture {
+            app.repo.reset()
+            if(reference) {
+                var at=app.recordingNow().minusSeconds(200)
+                val previous=OutdoorRecordingRuntime(runtime.store) { at }
+                previous.start(OutdoorKind.RUN,"SYNTHETIC référence",null,null,true,true)
+                repeat(21) { n ->
+                    val p=RouteMath.destination(GeoPoint(48.0,2.0),n*10.0,90.0)
+                    previous.accept(p.lat,p.lon,at,3.0,50.0)
+                    at=at.plusSeconds(5)
+                }
+                previous.finish()
+                previousId=previous.state.value.metadata!!.id
+                runtime.refresh()
+            }
+        }
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION,
+            Manifest.permission.POST_NOTIFICATIONS)
+        val gps=shadowOf(app.getSystemService(LocationManager::class.java))
+        gps.setLocationEnabled(true);gps.setProviderEnabled(LocationManager.GPS_PROVIDER,true)
+        var started=0
+        compose.setContent { MaterialTheme {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutdoorRecordingPanel(runtime,null,{},onRecordStarted={started++})
+            }
+        } }
+        fun tap(tag:String) {
+            val node=compose.onNodeWithTag(tag)
+            if(!node.isDisplayed())node.performScrollTo()
+            node.assertIsEnabled().performClick()
+        }
+        fun choose(text:String)=compose.onNodeWithText(text).performScrollTo().performClick()
+        if(reference) choose("Préparer une autre sortie")
+        tap("recording-start");tap("outing-start-kind-run")
+        if(reference) {
+            choose("Performance précédente")
+            compose.waitUntil(20_000) { compose.onAllNodesWithText("SYNTHETIC référence",substring=true).fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("SYNTHETIC référence",substring=true).performScrollTo().performClick()
+        } else {
+            choose("Cible chronométrique")
+            compose.onNodeWithTag("outing-start-record").assertIsNotEnabled()
+            compose.onNodeWithText("Objectif de distance (mètres)").performScrollTo().performTextInput("1000")
+            compose.onNodeWithText("Objectif de temps (minutes)").performScrollTo().performTextInput("8")
+        }
+        assertEquals(if(reference) OutdoorRecordingPhase.FINISHED else OutdoorRecordingPhase.EMPTY,runtime.state.value.phase)
+        assertNull(shadowOf(app).nextStartedService)
+        assertTrue(compose.repositoryFixture { app.repo.current().none { it.kind==RunningOpponentEngine.KIND } })
+        tap("outing-start-cancel")
+        assertEquals(0,started)
+        tap("recording-start");tap("outing-start-kind-run")
+        tap("outing-start-record")
+        val intent=checkNotNull(shadowOf(app).nextStartedService)
+        assertEquals(OutdoorRecordingService.START,intent.action)
+        val control=Robolectric.buildService(OutdoorRecordingService::class.java).create()
+        try {
+            control.get().onStartCommand(intent,0,1)
+            compose.waitUntil(20_000) { pumpDueMainTask();started==1 }
+            val id=runtime.state.value.metadata!!.id
+            val selected=compose.repositoryFixture {
+                Snapshot(app.repo.current(),true).values<RunningOpponent>(RunningOpponentEngine.KIND).single()
+            }
+            assertEquals(id,selected.recordingId)
+            if(reference) assertEquals(previousId,selected.referenceId)
+            else { assertEquals(1000.0,selected.distanceM!!,0.0);assertEquals(480,selected.targetSeconds) }
+            tap("recording-stop");tap("recording-confirm")
+            control.get().onStartCommand(checkNotNull(shadowOf(app).nextStartedService),0,2)
+            compose.waitUntil(20_000) { pumpDueMainTask();runtime.state.value.phase==OutdoorRecordingPhase.FINISHED }
+            assertEquals(1,started)
+            assertTrue(compose.repositoryFixture { Snapshot(app.repo.current(),true).activities.isEmpty() })
+        } finally { control.destroy();shadowOf(Looper.getMainLooper()).idle() }
+    }
+    @Test fun prepareATargetCancelThenStartTheExistingRecorderWithNoPreparationTimeCounted() = prepareAndStart(false)
+    @Test fun prepareAPreviousTraceBeforeStartingAndKeepItBoundToTheNewRecording() = prepareAndStart(true)
+
     @Test fun chooseCorrectRestoreAndRemoveATargetWithoutCreatingAPerformance() {
         val app = ApplicationProvider.getApplicationContext<RecordingTestApplication>()
         var at = Instant.ofEpochMilli(System.currentTimeMillis() - 100_000)
