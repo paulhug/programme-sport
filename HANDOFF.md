@@ -1,3 +1,7 @@
+## Checkpoint64 — tentative2 exécutée, import de test corrigé
+
+Facturation/plafond : cause de la première absence de runner confirmée par l'annotation transmise par le propriétaire. Run39399511354 tentative2 sur e57a2c3f25854bf7b439033d08099f6bce40200e : compilation produit app-ui passée, compilation des tests échouée sur l'import inexistant assertDoesNotExist (UsabilityControlSheetTest:5). Zéro test exécuté. Retrait du seul import, trois assertions d'absence conservées ; nouveau SHA à recevoir. Détails : `docs/evidence/codex/beta-convergence-20261019/64-COMPILATION-PHANTOM.md` et `64-RESULTAT-TENTATIVE2.json`. Les mentions « cause inconnue » ci-dessous décrivent les relevés antérieurs, désormais complétés.
+
 ## PHANTOM — checkpoint63, restauration de trace et inventaire étendu
 
 Code publié e57a2c3f25854bf7b439033d08099f6bce40200e. Run39399511354/job118550414871 : runner_id0, zéro étape, aucune compilation/test ; cause inconnue, pas de relance. Reçu63-RESULTAT-CI.json. Base dd72176364d17ecb5ac2438422274d48cdbc50b7. CV-JOURNAL-10/11 développé : Profil → restauration Outdoor → reçu typé → activité canonique, tombstones et sortie ouverte préservés, refus explicites sans exception brute. Six cas ajoutés, non exécutés sous Gradle. 12 contrôles Kotlin purs et 24 tests Python exécutés. Android bloqué avant compilation locale ; annotation118528493424 inaccessible via connecteur, cause inconnue. PHANTOM-01 toujours non qualifiée, aucune relance identique.

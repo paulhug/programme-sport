@@ -2808,8 +2808,9 @@
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlSheetTest.kt",
-          "blob_recu": "dbc06c5d750ef9d84dedd3e0a70c0c98b75ca911",
-          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+          "blob_recu": "baf3ea749f87f73c93e184d63d651ebfdd27bca8",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire",
+          "adaptation_checkpoint64": "Retrait du seul import inexistant assertDoesNotExist ; les trois appels membres et toutes les assertions restent présents."
         },
         {
           "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/DayActions.kt",
