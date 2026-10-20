@@ -2734,6 +2734,18 @@
           "adaptation": "Comparaison de la géométrie interrogée tuilée à25cm, pixel réel et caméra/contrôleur exacts préservés ; contre-épreuve33cm et zoom14–18 ; preuve57. Aucun code produit modifié."
         }
       ]
+    },
+    {
+      "lot": "suivi-activityscenario-apres-intent-notification",
+      "sha_source": "85ca8d20d51d155646e1a5dc8f75352eba0eb765",
+      "fichiers": [
+        {
+          "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+          "blob_source": "77370ec893667a30d79289ad3d274fd956a39993",
+          "blob_recu": "df5493f2e917d484de67937934a1ffba536ae52f",
+          "adaptation": "Observateur Intent du banc adapté après notification réelle ; Intent réel non réécrit, recréations et assertions métier maintenues ; preuve60."
+        }
+      ]
     }
   ],
   "premiere_evaluation_preservee": [

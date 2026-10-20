@@ -27,6 +27,11 @@ PLATFORM_METHODS = (
     "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
 )
 
+FUNCTIONAL_METHODS = (
+    "sessionNavigationNotificationActivityRecreationAndActualFinish",
+    "globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation",
+)
+
 DISPOSABLE_PARTITION_MB = 2048
 MINIMUM_FREE_BYTES = 8 * 1024**3
 
@@ -52,6 +57,8 @@ def suite_plan(campaign):
         return [("position-after-raster",base+[pair],360,False),
                 ("position-alone",base+[position],180,False),
                 ("position-after-health",base+[dense+","+position],360,False)]
+    if campaign == "functional":
+        return suite_plan("beta")[2:3]
     if campaign == "platform":
         return suite_plan("full")[1:]
     if campaign == "beta":
@@ -63,7 +70,7 @@ def suite_plan(campaign):
         return [("beta-library", [sys.executable, "tools/native-durability/run.py", "--classes", ",".join(library),
                  "--force-stop"], 900, False)] + suite_plan("full")[1:] + [
             ("functional", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
-                 "--classes", "com.programmesport.adaptive.NativeFunctionalConvergenceTest"], 600, False),
+                 "--classes", ",".join("com.programmesport.adaptive.NativeFunctionalConvergenceTest#"+name for name in FUNCTIONAL_METHODS)], 600, False),
             ("outdoor",[sys.executable,"tools/native-durability/outdoor_receipt.py"],1200,False)]
     if campaign in {"pending-K", "pending-Q"}:
         pending = PENDING_K if campaign == "pending-K" else tuple(row for row in PENDING_K if row[0] in {"raster", "map-lifecycle"})
@@ -229,7 +236,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()

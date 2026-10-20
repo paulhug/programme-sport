@@ -69,6 +69,9 @@ jobs:
             sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           fi
           test -r /dev/kvm && test -w /dev/kvm
+      - name: Recevoir les deux parcours Activity avant la campagne large
+        timeout-minutes: 15
+        run: python3 tools/native-durability/accelerated.py --campaign functional --output build/reports/codex-beta-native/functional-targeted
       - name: Qualifier bibliothèque, plateforme, parcours Activity et Outdoor au SHA exact
         timeout-minutes: 45
         run: python3 tools/native-durability/accelerated.py --campaign beta --output build/reports/codex-beta-native

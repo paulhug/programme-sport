@@ -1,3 +1,7 @@
+## Checkpoint60 — corriger le filtre ActivityScenario après notification
+
+85ca8d20 /39355837464 :61/62exécutions natives réussies, zéroignoré ; bibliothèque33, plateforme10 et Outdoor15+lecteurs verts. Recherche native passe ; séance échoue àActivityScenario.recreate. SourceAndroidX : observateur filtré sur Intent initial, devenu incompatible aprèsMainActivity.setIntent(OPEN_SESSION). Fixture corrigée sans modifierMainActivity ni réécrire l’Intent réel ; contre-assertions après livraison et deux recréations, neufrépétitions et journal unique conservés. Deux ciblés nommés avantbeta large sur mêmeSHA. 78Pythonverts, nouveauKotlin/ART à recevoir. Carte : hit=true/exact1e-7=false/25cm=true réellement observé, faux négatif de quantification confirmé. Reçus `59-RESULTAT-NATIF.json`, `58-RESULTAT-INTERRUPTION.json` ; détail `60-SUIVI-INTENT-ET-RECREATION.md`.
+
 ## Checkpoint59 — hôte3564vert et recette APK bibliothèque rétablie
 
 Hôtebcc5fcc1 /39351668259 vert3564cas,565classes, zéroignoré ; reçu `57-RESULTAT-HOTE.json`. Natifbcc5 /39351668352 :26exécutions vertes plateforme/Outdoor, bibliothèque33non exécutée avant installation. Tâchedata-local:assembleDebugAndroidTest omise en retour beta, rétablie ; trois APK vérifiés avant adb (manifest/DEX/taille/SHA), pas une preuve de tests. 77Pythonverts ; aucun Kotlin/produit changé. Remplacement explicite `[native-fixtures]` de la recette58incomplète, campagnes des autres agents et gate hôte préservés. Détail `59-FIXTURE-NATIVE-BIBLIOTHEQUE.md`. Nouvelle native élargie à recevoir, SDK/Galaxy ouverts.

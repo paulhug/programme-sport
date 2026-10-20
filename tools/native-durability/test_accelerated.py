@@ -63,7 +63,10 @@ class LaunchDiagnosticsTest(unittest.TestCase):
     def test_beta_receives_existing_activity_journeys_in_a_separate_instrumentation(self):
         name,args,budget,fine=module.suite_plan("beta")[2]
         self.assertEqual("functional",name)
-        self.assertEqual("com.programmesport.adaptive.NativeFunctionalConvergenceTest",args[args.index("--classes")+1])
+        selection=args[args.index("--classes")+1].split(",")
+        self.assertEqual(["com.programmesport.adaptive.NativeFunctionalConvergenceTest#"+name for name in module.FUNCTIONAL_METHODS],selection)
+        self.assertEqual(2,len(selection))
+        self.assertEqual(module.suite_plan("beta")[2:3],module.suite_plan("functional"))
         self.assertIn("--disposable-install",args);self.assertNotIn("--force-stop",args)
         self.assertEqual(600,budget);self.assertFalse(fine)
 

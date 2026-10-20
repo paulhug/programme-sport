@@ -2,7 +2,8 @@ package com.programmesport.adaptive
 
 import android.content.Intent
 import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -31,7 +32,18 @@ class NativeFunctionalConvergenceTest {
             runBlocking {app.repo.reset()}
         }
     }
-    @get:Rule(order=1) val compose=createAndroidComposeRule<MainActivity>()
+    // ActivityScenario filtre les événements sur l'Intent fourni, conservé par référence.
+    // Adapter cet observateur après une notification, sans réécrire l'Intent de l'Activity.
+    private val scenarioIntent=Intent(InstrumentationRegistry.getInstrumentation().targetContext,MainActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    @get:Rule(order=1) val compose=AndroidComposeTestRule<ActivityScenarioRule<MainActivity>,MainActivity>(
+        activityRule=ActivityScenarioRule<MainActivity>(scenarioIntent),
+        activityProvider={rule ->
+            var activity:MainActivity?=null
+            rule.scenario.onActivity {activity=it}
+            checkNotNull(activity)
+        },
+    )
     private var phase="not started"
     // Inner rule records the body failure before ActivityScenario.close can mask it. Metadata only.
     @get:Rule(order=2) val bodyEvidence=object:TestWatcher() {
@@ -64,16 +76,28 @@ class NativeFunctionalConvergenceTest {
         waitTag("live-session-bar")
         compose.onNodeWithTag("training-live").assertDoesNotExist()
         compose.onNodeWithTag("find-feature").performClick();waitTag("global-search")
-        compose.runOnIdle {compose.activity.startActivity(Intent(compose.activity,MainActivity::class.java)
-            .setAction(ActiveSessionNotification.OPEN_SESSION).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP))}
+        compose.runOnIdle {
+            val activity=compose.activity
+            val beforeAction=activity.intent.action
+            val notification=Intent(scenarioIntent).setAction(ActiveSessionNotification.OPEN_SESSION)
+                .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            scenarioIntent.action=notification.action
+            // Le changement porte sur l'observateur du banc, pas sur l'application.
+            assertEquals(beforeAction,activity.intent.action)
+            activity.startActivity(notification)
+        }
         waitTag("training-live");compose.onNodeWithTag("global-search").assertDoesNotExist()
+        assertEquals(ActiveSessionNotification.OPEN_SESSION,compose.activity.intent.action)
+        assertTrue(scenarioIntent.filterEquals(compose.activity.intent))
         compose.onNode(hasText("Durée non mesurée",substring=true)).assertExists()
         assertEquals(session,current(vm))
         compose.onNodeWithTag("training-minimize").performClick();waitTag("today-2027")
         val previous=compose.activity
+        phase="recreating_session_first"
         compose.activityRule.scenario.recreate()
         waitTag("today-2027");waitTag("live-session-bar")
         assertNotSame(previous,compose.activity)
+        assertEquals(ActiveSessionNotification.OPEN_SESSION,compose.activity.intent.action)
         compose.onNodeWithTag("training-live").assertDoesNotExist()
         assertEquals(session,current(model()))
         for(id in listOf("progress","health","today")) {
@@ -91,7 +115,9 @@ class NativeFunctionalConvergenceTest {
         val result=current(model())!!.actual.single();assertEquals(9,result.reps)
         compose.onNodeWithTag("training-minimize").performClick();waitTag("live-session-bar")
         compose.onNodeWithTag("nav-progress").performClick()
+        phase="recreating_session_with_result"
         compose.activityRule.scenario.recreate();waitTag("live-session-bar")
+        assertEquals(ActiveSessionNotification.OPEN_SESSION,compose.activity.intent.action)
         assertEquals(listOf(result.id),current(model())!!.actual.map {it.id})
         compose.onNodeWithTag("live-session-bar").performClick();waitTag("training-live")
         compose.onNodeWithTag("training-finish").performScrollTo().performClick()

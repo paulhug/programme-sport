@@ -47,7 +47,7 @@ def functional_body_error(raw):
     if not isinstance(data,dict):return None
     if data.get('test') not in {'sessionNavigationNotificationActivityRecreationAndActualFinish',
             'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation'}:return None
-    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|waiting for [a-z0-9_-]{1,80})',data['phase']):return None
+    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|waiting for [a-z0-9_-]{1,80}|recreating_session_first|recreating_session_with_result)',data['phase']):return None
     if not isinstance(data.get('category'),str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_$]{0,99}',data['category']):return None
     return {key:data[key] for key in ('test','phase','category')}
 

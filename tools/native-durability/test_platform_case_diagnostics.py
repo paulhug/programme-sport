@@ -41,6 +41,13 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         row=dict(test='sessionNavigationNotificationActivityRecreationAndActualFinish',phase='waiting for training-live',category='AssertionError',message='PRIVATE',coordinates='PRIVATE')
         result=module.functional_body_error(json.dumps(row))
         self.assertEqual({'test','phase','category'},set(result));self.assertNotIn('PRIVATE',str(result))
+    def test_recreation_is_an_explicit_fixed_phase_without_an_arbitrary_message(self):
+        import json
+        row=dict(test='sessionNavigationNotificationActivityRecreationAndActualFinish',phase='recreating_session_first',category='AssertionError')
+        self.assertEqual(row,module.functional_body_error(json.dumps(row)))
+        row['phase']='recreating_session_PRIVATE@example.test'
+        self.assertIsNone(module.functional_body_error(json.dumps(row)))
+
     def test_malformed_or_private_functional_watcher_values_are_refused(self):
         import json
         row=dict(test='globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation',phase='waiting for private@owner.test',category='AssertionError')
