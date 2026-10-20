@@ -1,6 +1,6 @@
 # Passation Codex : N5, N6, N9
 
-Codex reste responsable de l'intégration finale et de PHANTOM-02. Cette branche ne doit pas être fusionnée automatiquement. Base de réception : `codex/beta-convergence-20261019`, HEAD relu `e0702d9d`, fusionné dans `85f66194`. PR brouillon #145. Pointe Outdoor `15b91bdb`. PHANTOM-02 n'est pas stabilisé : le commit fusionné localise un verrou natif et ne change pas le produit.
+Codex reste responsable de l'intégration finale et de PHANTOM-02. Cette branche ne doit pas être fusionnée automatiquement. Base de réception : `codex/beta-convergence-20261019`, HEAD relu `3011d900`, fusionné dans `1029cdd6` (documents seulement). PR brouillon #145. Pointe Outdoor `769514eb`. PHANTOM-02 n'est pas stabilisé.
 
 ## Ordre de réception
 
@@ -55,4 +55,53 @@ Conserver le bouton et l'overlay tels quels, ou les reposer au même endroit apr
 
 Ne pas déplacer la préparation hors ligne dans un second contrôleur. Ne pas charger l'univers dans le dossier `outdoor-recordings`.
 
-`NativeFunctionalConvergenceTest` et les goldens métier n'ont pas été relus pour ce bouton. S'ils figent le texte du planificateur, le libellé « Expéditions et carnet » peut les faire échouer. Le gate Robolectric de cette branche le dira.
+`NativeFunctionalConvergenceTest` et les goldens métier n'ont pas été relus pour ce bouton. S'ils figent le texte du planificateur, le libellé « Expéditions et carnet » peut les faire échouer. La suite Robolectric complète n'a pas été relancée sur `769514eb`.
+
+Les boutons de déplacement du relief sont dans `OutdoorUniverse2027.kt` (`ou-pan-left`, `ou-pan-right`, `ou-pan-up`, `ou-pan-down`). La maille dépend d'une clé stable (journée, parcours, grille, courbes), pas de l'instance de liste recréée à chaque composition. `Terrain2027.buildCount` et `projectionCount` comptent les appels pour les tests. Ils ne changent pas le relief.
+
+La fixture `experience-2027/src/test/resources/altitude/ign-rge-alti-corridor-leg0.json` est une réponse réelle du 2026-10-20T14:55:09Z, Licence Ouverte 2.0, ressource `ign_rge_alti_wld`. Le test JVM la rejoue sans réseau.
+
+## Instabilité de la suite Robolectric
+
+Trois invocations complètes de `:app-ui:testDebugUnitTest`, trois échecs uniques différents. Aucun de ces tests n'a été modifié, affaibli ou neutralisé par cette branche. Les durées de méthode ne sont citées que lorsqu'un XML les porte encore.
+
+### 1. Base Codex sans Outdoor
+
+- SHA : `d02e6d0b`, worktree `/tmp/codex-base-d02e6d0b`, sans commit de `grokbot/outdoor-n5-n6-n9-2027`.
+- Commande : `:app-ui:testDebugUnitTest`, vérification stricte, un processus.
+- Durée : 14 min 44 s. Code de sortie 1.
+- Volume : 1 391 tests, 1 échec, 0 erreur, 0 ignoré.
+- Échec : `ExerciseIllustration2027JourneyTest.newlyAdmittedDeadliftGuideIsAccessible`, 0,241 s. `AssertionError` : un nœud était présent alors qu'aucun n'était attendu. TestTag `m3d-canvas`. Description d'accessibilité du soulevé de terre en 3D. Appel `admittedGuideIsAccessible` ligne 210, depuis la ligne 217.
+- `ExtendedRunningJourneyTest.FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity` : SDK 34 en 0,31 s, variante non paramétrée en 0,954 s, sans balise d'échec.
+
+### 2. Pointe Outdoor `6ed4a315`
+
+- Commande : `:app-ui:assembleDebug`, `:experience-2027:test`, `:app-ui:testDebugUnitTest`, une invocation.
+- Durée de l'invocation : 14 min 46 s. Code de sortie 1.
+- Volume Robolectric : 1 394 tests, 1 échec, 0 erreur, 0 ignoré.
+- Échec : `ExtendedRunningJourneyTest.FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity` sur SDK 34. `IllegalArgumentException` : « Le journal a changé. Vérifiez à nouveau le test. » `Repository.startBenchmark`, `LocalStore.kt` ligne 1923, via `ExtendedRunningJourneyTest.seed` ligne 85.
+- La durée propre de cette méthode dans cette suite n'a pas été conservée dans un XML. Une relance isolée de la classe, plus tard, a le code 0 en 42 s. Cela ne prouve pas le comportement sous la charge de la suite.
+- Le journal de cette suite démarre `newlyAdmittedDeadliftGuideIsAccessible` et `EntityLifecycleJourneyTest` sans en faire l'échec unique.
+
+### 3. Pointe Outdoor `15b91bdb`
+
+- Même commande groupée. Durée 15 min 18 s. Code de sortie 1.
+- Volume Robolectric : 1 394 tests, 1 échec, 0 erreur, 0 ignoré.
+- Échec : `EntityLifecycleJourneyTest.the running goals screen offers the same lifecycle actions`, 15,235 s, classe 17,511 s, XML 2026-10-20T14:36:10.986Z. Message : l'écran des tests, avec « Mes objectifs de course », toujours faux après 15000 ms. Le dump reste sur Entraînement (PROCHAINE SÉANCE, Prise de repères). Copie `docs/outdoor-2027/preuves/15b91bdb-EntityLifecycleJourneyTest.xml`. Le XML du framework contient un tiret long dans le séparateur de fenêtre.
+- FortyTwoKm SDK 34 : 0,272 s, sans échec. Soulevé de terre : 0,238 s, sans échec. Ces deux durées viennent des XML de cette suite, lus avant qu'une campagne filtrée ne les recouvre.
+
+### Ce qui est prouvé
+
+- L'échec unique change d'une suite complète à l'autre, y compris sur un SHA Codex qui ne contient pas Outdoor.
+- FortyTwoKm n'est pas un échec reproductible de cette branche : il passe sur `d02e6d0b` et sur `15b91bdb`, et il échoue sur `6ed4a315`.
+- Le diff Outdoor ne modifie pas `Repository.startBenchmark`, ni le test FortyTwoKm, ni le test du soulevé de terre, ni `EntityLifecycleJourneyTest`.
+- Aucune écriture Outdoor dans le journal sport n'a été trouvée sur ces chemins. `outdoor-universe` et `offline-altitude` sont des `lazy`. FortyTwoKm et l'écran des objectifs n'ouvrent pas le planificateur.
+
+### Ce qui n'est pas prouvé
+
+- Que l'échec soit déterministe.
+- Qu'Outdoor ne puisse pas déplacer le temps de la suite sous charge, même sans écrire dans le journal.
+- Qu'une quatrième suite complète donnerait un quatrième échec, ou aucun.
+- La cause dans `TodayEditorial`, dans Robolectric, ou dans l'ordre des classes. L'hypothèse du commit éditorial entre `current()` et `startBenchmark` reste une lecture du code, pas une capture de cette course.
+
+La suite complète n'a pas été relancée sur `769514eb`.

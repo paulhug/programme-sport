@@ -1,6 +1,6 @@
 # Outdoor 2027 : N5, N6, N9
 
-Branche `grokbot/outdoor-n5-n6-n9-2027`. Pointe poussée de ce dossier : `15b91bdb`, après fusion de `e0702d9d` (commit `85f66194`). Base Codex relue le 20 octobre 2026 : `e0702d9d`. PR brouillon #145, base `codex/beta-convergence-20261019`. Pas de fusion.
+Branche `grokbot/outdoor-n5-n6-n9-2027`. Pointe poussée : `769514eb`. Elle contient la fusion `1029cdd6` de `3011d900` (documents PHANTOM-02 seulement). Base Codex relue le 20 octobre 2026 : `3011d900`. PR brouillon #145, base `codex/beta-convergence-20261019`. Pas de fusion. Le code produit du relief est `f38ee720` ; `769514eb` ne change que le test Robolectric qui rattache le parcours.
 
 ## Existant, laissé en place
 
@@ -88,8 +88,28 @@ Avant cette invocation, hors de la commande unique : `:engine-core:test` filtré
 
 `OutdoorUniverseJourneyTest` dans la suite : 3 tests, 0 échec, XML 2026-10-20T14:42:38.745Z. `OfflineCoveragePresentationTest` : 0 échec, la phrase de grille non préparée puis la note d'altitudes reçues.
 
-Non exécuté : test instrumenté, GPS réel, GPU, Galaxy, appel réel à `data.geopf.fr` pour remplir une grille, sélecteur de photos ouvert, sélecteur de document ouvert.
+Non exécuté sur `15b91bdb` : test instrumenté, GPS réel, GPU, Galaxy, appel réel à `data.geopf.fr` pour remplir une grille, sélecteur de photos ouvert, sélecteur de document ouvert.
+
+## Appel réel puis rejeu hors ligne
+
+Un seul GET, le 2026-10-20T14:55:09Z, HTTP 200, sans clé. Hôte `data.geopf.fr`, chemin `/altimetrie/1.0/calcul/alti/rest/elevation.json`, ressource `ign_rge_alti_wld`. Douze emplacements : trois stations à 0, 80 et 160 m sur le début de `connectors/src/test/resources/run52-public-trek/leg-0.json` (bdtopo-pgr, 2026-10-01), décalages -120, -40, 40 et 120 m. Corps reçu : altitudes de 1004,91 m à 1030,6 m, aucun trou. Licence Ouverte 2.0 écrite dans la fixture `experience-2027/src/test/resources/altitude/ign-rge-alti-corridor-leg0.json`. Le test JVM relit ce fichier. Il n'ouvre pas le réseau. Une valeur de cette réponse, remise à nulle dans le test, reste absente de la maille.
+
+## Interactions N6
+
+Boutons : tourner, incliner, zoomer, déplacer, recentrer. Le geste sur le canvas reste. Les libellés d'accessibilité reprennent l'orientation, l'inclinaison, le zoom, le déplacement et le texte du canvas. La maille et la projection sont mémorisées : un changement de caméra ou de sélection ne reconstruit pas la maille.
+
+## Requalification de `769514eb`
+
+Pas de suite `:app-ui:testDebugUnitTest` complète : le changement d'écran est local (libellés, boutons de déplacement, clés de mémorisation). JDK 17, `SPORT_TEST_JAVA_HOME` JDK 21, `--dependency-verification=strict`.
+
+- `:app-ui:assembleDebug` sur `769514eb` : code 0, 16 s, `packageDebug` exécuté. APK debug 191 496 760 octets, 2026-10-20 15:09:03 UTC. Signature debug de la machine. Pas un APK utilisateur.
+- `:experience-2027:test` : code 0 sur `f38ee720` (1 min 55 s avec l'assemblage), 57 classes, 362 tests, 0 échec. XML `OutdoorUniverse2027Test` 13 tests, 0 échec, 1,52 s, 2026-10-20T15:01:09.301Z. La même tâche est `UP-TO-DATE` sur `769514eb` (les sources de ce module n'y changent pas). Copie `docs/outdoor-2027/preuves/769514eb-OutdoorUniverse2027Test.xml`.
+- Robolectric ciblé sur `769514eb`, code 0, 1 min 56 s. `OutdoorTerrainInteractionTest` : 2 tests, 0 échec, 7,123 s, XML 2026-10-20T15:06:37.589Z (parcours long 6,133 s, boutons 0,474 s). `OutdoorUniverseJourneyTest` : 3 tests, 0 échec, 1,299 s, XML 2026-10-20T15:06:44.722Z.
+
+Non exécuté : suite Robolectric complète sur cette pointe, test instrumenté, GPS réel, GPU, Galaxy, second appel réseau, sélecteur de photos ouvert, sélecteur de document ouvert.
 
 ## Synchronisation
 
 `e0702d9d` dit localiser le verrou natif sans modifier le produit. Il ne touche ni `RoutePlanner.kt` ni `AppModel.kt`. PHANTOM-02 n'est pas clos : la recherche et la recréation natives restent ouvertes dans `docs/phantom/PHANTOM-02.md`. La fusion `85f66194` prend ce commit tel quel. Aucun conflit à résoudre.
+
+`3011d900` reçoit 3588 tests hôtes et borne la réserve native. Le diff ne touche ni `RoutePlanner.kt` ni `AppModel.kt`. Fusion `1029cdd6`, sans conflit. PHANTOM-02 n'est toujours pas clos.
