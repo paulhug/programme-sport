@@ -1,0 +1,423 @@
+{
+  "kind": "targeted-host-development",
+  "not_general_gate": true,
+  "runs": [
+    {
+      "id": 39467094809,
+      "url": "https://github.com/paulhug/programme-sport/actions/runs/39467094809",
+      "source": "aadc7f3a034607570f04d31710024fcf458476bd",
+      "compilation": "success",
+      "tests": 61,
+      "failures": 2,
+      "classes": [
+        {
+          "name": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+          "tests": 46,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+          "tests": 2,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioJourneyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+          "tests": 5,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.SessionVoicePolicyTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.WorkoutStudioBlocksTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": 39468468460,
+      "url": "https://github.com/paulhug/programme-sport/actions/runs/39468468460",
+      "source": "1f80fe99e435e34a3f012bca659388d598d84622",
+      "compilation": "success",
+      "tests": 72,
+      "failures": 2,
+      "classes": [
+        {
+          "name": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+          "tests": 46,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.AndroidGuidanceOutputTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.LocalSpeechOutputTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+          "tests": 2,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioJourneyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+          "tests": 5,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.LocalSpeechArbiterTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.SessionVoicePolicyTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.WorkoutStudioBlocksTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": 39469255781,
+      "url": "https://github.com/paulhug/programme-sport/actions/runs/39469255781",
+      "source": "e5e81bc49555dff690a87ffa9f1e6dd14f426c7f",
+      "compilation": "success",
+      "tests": 88,
+      "failures": 1,
+      "classes": [
+        {
+          "name": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+          "tests": 46,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.AndroidGuidanceOutputTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.BatteryRealHostJourneyTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.LocalSpeechOutputTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+          "tests": 2,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioJourneyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.LocalSpeechArbiterTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.SessionVoicePolicyTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.WorkoutStudioBlocksTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "id": 39471771269,
+      "url": "https://github.com/paulhug/programme-sport/actions/runs/39471771269",
+      "source": "bcbefd58261249ddb9a0662c49ee3d30acf548a9",
+      "compilation": "success",
+      "result": "targeted_step_timeout",
+      "complete": false,
+      "completed_engine_tests": 19,
+      "classes": [
+        {
+          "name": "com.programmesport.CombatTrainingTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.LocalSpeechArbiterTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.RunningOpponentTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.SessionVoicePolicyTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.SwimSchoolTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.WorkoutStudioBlocksTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "blocked_at": "RunningOpponentJourneyTest.chooseCorrectRestoreAndRemoveATargetWithoutCreatingAPerformance",
+      "app_ui_xml_complete": false
+    },
+    {
+      "id": 39474825203,
+      "url": "https://github.com/paulhug/programme-sport/actions/runs/39474825203",
+      "source": "b1df31a5717965ddbe0c551450b590080a073c7f",
+      "compilation": "success",
+      "complete": true,
+      "tests": 104,
+      "failures": 2,
+      "classes": [
+        {
+          "name": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+          "tests": 46,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.AndroidGuidanceOutputTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.BatteryRealHostJourneyTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.LocalSpeechOutputTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.RunningOpponentJourneyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioJourneyTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+          "tests": 3,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.CombatTrainingTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.LocalSpeechArbiterTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.RunningOpponentTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.SessionVoicePolicyTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.SwimSchoolTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "name": "com.programmesport.WorkoutStudioBlocksTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "notes": [
+        "Superset pause/recreate passed with latest rendered session revision.",
+        "All three local speech output tests passed.",
+        "Running opponent fixture no longer deadlocks; canonical planning journey passed.",
+        "Combat journey reached its restoration fixture but accessed Activity from IO.",
+        "Swimming journey reached its activity but first passage distance assertion failed; exact step synchronization added, measurement assertions preserved."
+      ],
+      "consolidated": "skipped"
+    },
+    {
+      "id": 39476745536,
+      "url": "https://github.com/paulhug/programme-sport/actions/runs/39476745536",
+      "source": "40facc0f2bf33d0f1365711a1d2f1d262872652f",
+      "compilation": "success",
+      "targeted": "success",
+      "targeted_completed_at": "2026-10-20T18:52:24Z",
+      "consolidated": "in_progress",
+      "complete": false
+    }
+  ],
+  "remaining": [
+    "Consolidated gate running on 40facc0f2bf33d0f1365711a1d2f1d262872652f after targeted success.",
+    "Targeted qualification pending on b5f24e43ddaf6ad3fa8b9b19b16a910e524c7415 (bounded dense references and canonical swimming goals).",
+    "No new ART or physical-device qualification."
+  ],
+  "replaced_runs": [
+    39473349283,
+    39474483598
+  ]
+}

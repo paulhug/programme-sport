@@ -1,5 +1,7 @@
 # Pré-réception Outdoor #145 — 20 octobre 2026
 
+**Actualisation : lire le relevé sur `9db65752` ci-dessous. Les constats du premier HEAD sont historiques et ne décrivent pas tous le code courant.**
+
 Revue statique du HEAD `a13937fa891f9d94061b378480ed904d563dc994`, base `3011d900face23e233b144ac6d8334563cd377b4`. Aucun fichier de la branche GrokBot modifié, aucune incorporation ni fusion. Ce document n’est pas une qualification exécutée.
 
 ## Raccords compatibles constatés
@@ -29,3 +31,17 @@ Réception attendue : empreinte canonique de toute la géométrie effectivement 
 ## Limites et suite
 
 Les deux constats résultent de la lecture du code et de ses contrats ; aucune injection de panne Kotlin/Android ni recette terrain exécutée ici. Ces corrections doivent être reçues avec les ciblés de données et les gestes concernés avant toute fusion. Les trois échecs Robolectric variables rapportés par GrokBot restent un sujet distinct : ils ne prouvent ni la cause des défauts ci-dessus ni une régression déterministe d’Outdoor.
+
+
+## Actualisation sur `9db65752ef58ae4e7db92c734f53709bfce63fd6`
+
+HEAD distant relu le 20 octobre vers 18:30 UTC, après `09549223`. Le nouveau commit ajoute notamment des sources de relief mondiales et une recherche OpenStreetMap volontaire. Cette revue ne qualifie pas ces services ni leurs nouveaux parseurs ; elle ne transpose pas le verdict de l’ancien HEAD. La branche Studio n’incorpore aucun de ces changements.
+
+Le défaut d’empreinte intermédiaire décrit plus haut est corrigé dans le code : `AltitudeCorridor2027.stamp` alimente SHA-256 avec tous les points des segments, leurs tailles et toutes les coordonnées du tracé, en bits exacts. La grille ne réutilise donc plus uniquement les extrémités et le nombre de points. La qualification de ses contre-épreuves appartient au lot Outdoor.
+
+La publication dispose maintenant de `AtomicOutdoorDocuments` : elle écrit un secours chiffré avant de retirer le document visible, et `index`/export récupèrent un secours orphelin. Ce progrès remplace le constat initial d’absence de récupération. Deux réserves statiques précises restent ouvertes :
+
+- Dans [AtomicOutdoorDocuments.publish](https://github.com/paulhug/programme-sport/blob/9db65752ef58ae4e7db92c734f53709bfce63fd6/experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/AtomicOutdoorDocuments.kt#L32), un secours préexistant est supprimé avant le nouvel `importAbsent`. Après une première panne entre retrait du visible et publication, un second `saveExpedition`/`saveAdventure` sans `index` intermédiaire peut donc supprimer ce secours ; si le second import échoue, il n’y a plus de version visible ni de secours à récupérer. Une ancienne annulation peut subsister : cela n’établit pas une perte de tous les octets. Les méthodes de sauvegarde du magasin n’appellent pas `recover` avant `publish`. Recevoir une double panne injectée et la récupération/consultation/export avant de lever la réserve.
+- Les sauvegardes des [gestes d’expédition](https://github.com/paulhug/programme-sport/blob/9db65752ef58ae4e7db92c734f53709bfce63fd6/app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt#L269) et des notes appellent directement le magasin depuis les callbacks Compose ; leurs exceptions d’écriture ne sont pas converties en état récupérable. La recherche OSM a désormais son propre try/catch, mais cela ne couvre pas les autres gestes. Recevoir une erreur de stockage depuis ces gestes, avec brouillon conservé et réessai utile.
+
+Ces réserves viennent de la lecture du nouveau code, sans injection exécutée ici et sans modification du domaine GrokBot. Elles sont distinctes des résultats de ses campagnes et des preuves Studio.

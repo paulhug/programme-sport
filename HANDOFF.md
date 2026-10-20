@@ -1,28 +1,36 @@
-# Reprise — Studio et coach vocal 2027
+# Reprise — Studio multisport, voix et parcours 2027
 
-Branche `codex/studio-coach-20261020`, [PR brouillon #146](https://github.com/paulhug/programme-sport/pull/146) vers #112. Socle : `3011d900face23e233b144ac6d8334563cd377b4`. Code du lot : **`5f1fcaf82cbd59798cafc23b2ab140909ee6717b`** ; vérifier le HEAD réel avant écriture. Aucun merge. [Reçu détaillé et historique des corrections](docs/evidence/studio-coach-20261020/RECEPTION.md).
+Branche `codex/studio-coach-20261020`, [PR brouillon #146](https://github.com/paulhug/programme-sport/pull/146) vers #112. Socle inchangé : `3011d900face23e233b144ac6d8334563cd377b4`. **Second lot en qualification**, dernier code : `b5f24e43ddaf6ad3fa8b9b19b16a910e524c7415`. Vérifier le HEAD réel avant écriture. Aucun merge, aucune APK utilisateur.
 
-## Capacité vérifiée
+## Développement actuel
 
-Le parcours Robolectric réussit : créer/enregistrer un modèle, fermer l’éditeur, recréer l’Activity, retrouver le modèle, modifier à six répétitions, lancer la séance, valider une série personnelle puis retrouver exactement le réalisé au bilan/journal. Le brouillon garde les champs partiels ; copie indépendante et contrôle de révision. La persistance est vérifiée après fermeture/réouverture de DB et restauration idempotente d’une sauvegarde. Modèle/brouillon dans le journal chiffré canonique ; aucun second système de séances.
+N4 compose des blocs/supersets effectivement alternés, réutilise les moteurs de phases course/vélo/natation/marche et conserve la bibliothèque, les brouillons et les résultats dans le journal canonique. Recherche/pagination éprouvées avec 200 modèles ; suppression et annulation par révision sans suppression des activités. N3 partage une seule voix française locale avec Outdoor et le duel, avec arbitrage et interruption de focus sans reprise automatique d’annonce.
 
-Première tranche N4 renforcement/mobilité ; course guidée séparée. Crawl/vélo, classés « cardio » dans le pack, sont explicitement exclus pour conserver leurs confirmations ponctuelles. L’éditeur multisport complet reste ouvert.
+N1 verrouille ordre des épreuves et récupération après la fin de tentative disponible. N2 compare la course courante à une cible personnelle ou une trace réellement comparable, affiche des passages mesurés et refuse les données insuffisantes. N7 compose des passages pédagogiques crawl, suit la maîtrise déclarée et propose un objectif technique suivant ; jamais une certification ou une distance automatique. N8 prépare des rounds personnels de boxe sans contact dans la même séance. Le Studio ouvre le formulaire du planning canonique avec nom/discipline ; le créneau ne crée pas de réalisé et ne lance pas automatiquement le modèle.
 
-N3 : activation volontaire d’une voix française installée et locale, prescriptions/repos, prochaine étape admissible, échéance monotone, arrêt des annonces périmées sur pause/correction/fin. Les règles pures passent ; voix audible sur appareil/veille restent à qualifier. Aucun microphone, aucune validation d’effort par la voix, nouvelle activation après mort du processus.
+[Parcours, limites et qualification du second lot](docs/evidence/studio-coach-20261020/MULTISPORT-RECEPTION.md). Ne pas déclarer N1/N2/N3/N4/N7/N8 globalement reçus sur la seule compilation.
 
-## Preuves exactes et réserves
+## Preuves et réserves
 
-- **`5f1fcaf8`, run39457612447** : compilation principale/tests hôtes et réception des corrections Studio/itinéraires réussies : 216 tests sans échec/erreur/ignoré (ciblés Studio/voix/runtime/fraîcheur + tout connectors) ; les sources/tests/workflows locaux correspondent par hash aux blobs publiés (2 022 fichiers).
+- Second lot : compilations principales et tests hôtes compilés sur `aadc7f3a`, `1f80fe99`, `e5e81bc4`, `bcbefd58`. Ciblé `e5e81bc4` : **88 tests / 1 échec**, pause du superset depuis l’en-tête. Batteries 16 tests réussis. Correction de callback vers la dernière révision rendue reçue dans le parcours superset sur `b1df31a5` ; protection des révisions concurrentes conservée.
+- `bcbefd58`, run39471771269 : **19 tests de calcul terminés réussis**, puis blocage du test Android du duel, timeout dix minutes, absence de XML app-ui complet. Fixture bloquant Main remplacée par le helper borné existant. Les runs39473349283 et39474483598 ont été remplacés, aucun verdict repris.
+- `b1df31a5`, [run39474825203](https://github.com/paulhug/programme-sport/actions/runs/39474825203) : compilation réussie, **104 tests / 2 échecs**. Superset pause/recréation, duel restauré, voix partagée et planning passent. Les bilans natation/boxe atteignent leurs assertions finales mais échouent (distance du premier passage ; accès Activity depuis fixture IO). La suite attend maintenant l’étape précise avant de saisir la distance et capture le ViewModel sur Main ; assertions métier conservées et renforcées.
+- `40facc0f`, [run39476745536](https://github.com/paulhug/programme-sport/actions/runs/39476745536) : compilation et tous les ciblés réussis, y compris natation/boxe avec bilan/restauration, reprise du duel après pause et modification de cible. **Consolidé général en cours** sur ce SHA figé, démarré à 18:52:24 UTC.
+- `b5f24e43` : borne les fenêtres de comparaison ambiguës d’une référence immobile (cas 10 000 points), indexe les coupures pour éviter un balayage des pauses à chaque position, et ajoute la vérification du raccord natation → objectifs canoniques. Qualification ciblée en attente après le consolidé ; pas de second consolidé pour cette petite correction.
+- Premier lot `5f1fcaf8`, run39457612447 : **216 tests ciblés sans échec/erreur/ignoré**, corrections Studio/itinéraires/runtime/fraîcheur et tout connectors. [Reçu du premier lot](docs/evidence/studio-coach-20261020/RECEPTION.md).
+- Ancien consolidé `bbef6619`, run39452987223 : **3 746 tests / 3 échecs**, ensuite corrigés dans le ciblé 216 ; ce rouge historique n’est pas remplacé rétroactivement par un ciblé.
+- Android natif `2c49c900`, run39449064535 : recette `journal-order`, cas seul 1/1 puis classes précédentes et journal **17/17**. Ancien verrou SQLite non reproduit, cause inconnue ; réserve globale conservée. Aucune qualification physique du nouveau code déduite de ce résultat.
+- Local : contrôles CI, auto-déclenchement, navigation, genres du journal et couverture catalogue passent. Cache Gradle incomplet et aucun KVM : verdict Kotlin/Android exécutable obtenu en CI, pas localement.
+- PHANTOM-02 conservée, reçu78 `d02e6d0b`, run39431832673. Ne pas refaire ce lot ni transférer sa preuve au nouveau code.
 
-- **`bbef6619`, run39452987223** : compilation principale/tests hôtes et ciblés Studio/voix réussis ; consolidé terminé avec trois échecs sur 3 746 tests. Attente de disponibilité d’un champ Studio, assertion obsolète sur l’ordre des sondes, et rejet des tronçons valides partiels par la barrière de publication du trajet complet. Corrections reçues sur `5f1fcaf8` ; le consolidé rouge reste conservé.
-- **`2c49c900`, run39449064535** : recette native officielle `journal-order` réussie : cas seul **1/1**, puis classes précédentes et journal **17/17**, aucun échec/ignoré. SQLiteDatabaseLockedException non reproduite ; cause historique non démontrée, réserve globale conservée. Ne pas assimiler ce diagnostic à une qualification ART complète ni Galaxy.
-- Local : contrôles CI/genres du journal et tests Python du banc réussis. Dépendances Gradle épinglées absentes du cache, aucun verdict Kotlin local.
-- PHANTOM-02 conservée : reçu78, `d02e6d0b`, run39431832673. Ne pas refaire ce lot ni transférer ses résultats au nouveau code.
+## Convergence
 
-Outdoor #145 à `a13937fa891f9d94061b378480ed904d563dc994` : [pré-réception](docs/evidence/studio-coach-20261020/OUTDOOR-RECEPTION.md). Deux défauts statiques à corriger avant incorporation : suppression avant publication d’une version et empreinte d’altitude ignorant les points intermédiaires/coupures. Aucun fichier de sa branche modifié. Réutiliser `RunningRoute.id`, jamais les notes comme géométrie ; aucun second GPS/journal sportif.
+Outdoor #145 relu au **`9db65752ef58ae4e7db92c734f53709bfce63fd6`** : relief mondial/recherche OSM ajoutés ; empreinte de toute géométrie corrigée. [Revue actualisée](docs/evidence/studio-coach-20261020/OUTDOOR-RECEPTION.md) : réserve sur deux pannes successives de publication sans récupération intermédiaire, et erreurs d’écriture non protégées dans plusieurs callbacks Compose. Ces constats sont statiques, pas une injection exécutée ; aucun fichier de sa branche modifié ou incorporé. GrokBot garde N5/N6/N9.
 
-## Prochaine action autonome
+Claude garde esthétique et illustrations. HEAD relus : `dabe4ec655cea975d9e5e496c67b638244375ab7` et `7e57f393d3c58d058dc361ec47dffd9f1826463c`, inchangés ; L-CL-29 déjà reçu dans le socle. Le nouveau mouvement de combat déclare explicitement son absence d’illustration technique, sans altérer le registre historique.
 
-Le lot est publié et sa réception ciblée réussie. Ne pas relancer une suite complète pour ce reçu documentaire. Poursuivre N4 multisport, N7/N8 sur Studio/chronomètres/voix, N1 sur batteries/tests/liens transactionnels, N2 sur course/parcours/chronométrage admissibles. N5/N6/N9 restent chez GrokBot. Mandat adopté dans PROJECT-LAWS ; N10–N17 et F9 réservées à 2028.
+## Suite autonome
 
-Claude conserve esthétique et illustrations ; dernier relais L-CL-29 vérifié déjà reçu dans le socle. Aucun besoin de son retour pour les corrections fonctionnelles. Aucune APK utilisateur, signature, Release ni fusion Samsung/main autorisée. Samsung officiel, Gemma réelle, GPS/GPU, mode avion, voix physique et Galaxy restent séparés.
+Recevoir le consolidé figé `40facc0f`, puis le ciblé correctif `b5f24e43`. La pause/recréation réelle du superset, la voix partagée, les bilans natation/boxe et le duel ont passé leurs ciblés. Publier les corrections substantielles et leurs preuves exactes, puis un consolidé sur source figée après les ciblés réussis. Ne pas s’arrêter au compilateur ni réclamer une nouvelle autorisation de publication déjà donnée. Conserver les limites appareils : voix audible, Bluetooth, musique/appels, écran verrouillé, gants et GPS terrain ne sont pas prouvés par Robolectric.
+
+N10–N17 et F9 restent réservées à 2028. Aucune fusion main/Samsung, Release, signature, nouvelle permission sensible ou APK utilisateur autorisée.
