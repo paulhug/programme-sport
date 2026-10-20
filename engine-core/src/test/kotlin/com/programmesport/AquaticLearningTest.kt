@@ -24,6 +24,7 @@ class AquaticLearningTest {
         val activity = Activity("swim", "swim", 200, "UTC", duration = 1800, distanceM = 1000.0, sources = listOf(source))
         val l = lesson().copy(activityId = activity.id)
         assertEquals(1, AquaticLearning.practiced(listOf(l), listOf(activity), AquaticSkill.ENTRY))
+        assertEquals(1, AquaticLearning.practiced(listOf(l, l.copy(id = "another-preparation")), listOf(activity), AquaticSkill.ENTRY))
         assertEquals(0, AquaticLearning.practiced(listOf(l), emptyList(), AquaticSkill.ENTRY))
         assertEquals(AquaticSkill.ENTRY, AquaticLearning.suggested(listOf(l)))
         assertEquals(source, activity.sources.single())

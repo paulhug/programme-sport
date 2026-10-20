@@ -45,8 +45,9 @@ object AquaticLearning {
             (o.evidence == AquaticEvidence.DECLARED || v.activityId != null) }
 
     /** Observations stay visible if an activity is removed, but no longer establish practice. */
-    fun practiced(lessons: List<AquaticLesson>, activities: List<Activity>, skill: AquaticSkill): Int = lessons.count { l ->
-        l.skill == skill && activities.any { it.id == l.activityId && it.sport == "swim" && ActivityFacts.isObserved(it) }
+    fun practiced(lessons: List<AquaticLesson>, activities: List<Activity>, skill: AquaticSkill): Int {
+        val observed = activities.filter { it.sport == "swim" && ActivityFacts.isObserved(it) }.map { it.id }.toSet()
+        return lessons.filter { it.skill == skill }.mapNotNull { it.activityId }.toSet().count { it in observed }
     }
     fun suggested(lessons: List<AquaticLesson>): AquaticSkill = guides.keys.firstOrNull { skill ->
         lessons.flatMap { it.observations }.none { it.skill == skill && it.evidence == AquaticEvidence.TEACHER_VALIDATED }

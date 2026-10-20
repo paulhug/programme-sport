@@ -26,6 +26,8 @@ Historique #146 : 3 822 tests hôtes réussis sur `10c21ca8`, ressources Android
 
 Première source intégrée `4158aecd852c6ca59ef2af75aba029b053686761`, [run39505003996](https://github.com/paulhug/programme-sport/actions/runs/39505003996), job118911610518 : compilation arrêtée sur deux smart casts intermodules du nouveau validateur aquatique, avant les tests. Correctif explicite par `?.let`, aucune assertion affaiblie. Nouveau verdict attendu.
 
+Source `1761457d` : compilation réussie ; ciblés 264 tests / 1 échec (Robolectric : accès à l’Activity depuis le worker du préparateur de fixture). Le modèle est maintenant capturé avant le travail IO ; mêmes parcours et assertions. [Reçu XML](targeted-2-receipt.json). Correction supplémentaire : plusieurs préparations liées à la même activité natation ne multiplient plus le compteur de séances. Aucune activité modifiée.
+
 Local : contrôles journal (27 kinds, 22 writers), navigation (17 modals), chaîne CI et auto-déclenchement réussis ; 83 tests Python du banc natif réussis. Ces scripts ne prouvent pas Android.
 
 Nouveau banc natif ciblé : préparation/bilan natation et recréation d’Activity ; séance réelle et notifications ; stockage SQLCipher et documents/photos Outdoor chiffrés ; restauration idempotente ; migrations Sport ; parcours Outdoor natifs existants. KVM requis, trois fixtures debug internes strictes, aucun APK exporté. PHANTOM-02 et verrou SQLite historique non clos par cette sélection.

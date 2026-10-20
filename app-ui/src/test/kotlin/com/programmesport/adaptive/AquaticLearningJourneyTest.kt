@@ -78,7 +78,8 @@ class AquaticLearningJourneyTest {
     }
 
     @Test fun prepareBeforePoolAndRecordDeclarationAfterRecreationWithoutInventingAnActivity() {
-        compose.repositoryFixture { vm().repo.reset() }
+        val model = vm()
+        compose.repositoryFixture { model.repo.reset() }
         compose.awaitOrDump("chargé",20_000) { vm().state.value.loaded }
         compose.onNodeWithTag("find-feature").performClick()
         compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
