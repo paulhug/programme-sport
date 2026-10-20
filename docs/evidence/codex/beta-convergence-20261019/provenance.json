@@ -637,8 +637,8 @@
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
           "blob_source": "69f238dbc2020586c611446dbcc8954eb5df85ce",
-          "blob_recu": "5d1e433ac9bd240bae37ee10befe76a8bcfebb48",
-          "adaptation": " ; Réception bridge : 25-PONT-TYPE-SESSION-SWITCH.md ; Preuve 31 : six refus RUN en pause #131, durée avec lecture explicite ou absence documentée."
+          "blob_recu": "3b617d8eee590938a2763cb4f40a79515171ad8b",
+          "adaptation": " ; Réception bridge : 25-PONT-TYPE-SESSION-SWITCH.md ; Preuve 31 : six refus RUN en pause #131, durée avec lecture explicite ou absence documentée. ; Checkpoint75 : représentation historique conservée avec présentation UI obligatoirement absente."
         },
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002HybridPainSafetyTest.kt",
@@ -655,8 +655,8 @@
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002Scenarios.kt",
           "blob_source": "9400ebb9994f138e065c5d1e2d775977902cd603",
-          "blob_recu": "9400ebb9994f138e065c5d1e2d775977902cd603",
-          "adaptation": null
+          "blob_recu": "0765b40620bc3dd1a6acd417bc506bb32439eb2e",
+          "adaptation": " ; Checkpoint75 : représentation historique conservée avec présentation UI obligatoirement absente."
         },
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002TypedTest.kt",
@@ -1427,8 +1427,8 @@
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
           "blob_source": "01ffcd8326cff2ec13b2f963ddb514d9e6eb35e5",
-          "blob_recu": "5d1e433ac9bd240bae37ee10befe76a8bcfebb48",
-          "adaptation": " ; Preuve 31 : six refus RUN en pause #131, durée avec lecture explicite ou absence documentée."
+          "blob_recu": "3b617d8eee590938a2763cb4f40a79515171ad8b",
+          "adaptation": " ; Preuve 31 : six refus RUN en pause #131, durée avec lecture explicite ou absence documentée. ; Checkpoint75 : représentation historique conservée avec présentation UI obligatoirement absente."
         },
         {
           "path": "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt",
@@ -3105,6 +3105,24 @@
           "blob_source": null,
           "blob_recu": "bfd800a54167b9ad7e888e1769a02f00ccb2289e",
           "adaptation": "Voir 69-DEFILEMENT-ET-RECETTE-NATIVE.md. ; Checkpoint71 : déplacement vertical observé et géométrie du scénario."
+        }
+      ]
+    },
+    {
+      "lot": "PHANTOM-02 comparaison historique75",
+      "sha_source": "9a953512a301120833c089cb32a1b076853a1c08",
+      "fichiers": [
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002Scenarios.kt",
+          "blob_source": null,
+          "blob_recu": "0765b40620bc3dd1a6acd417bc506bb32439eb2e",
+          "adaptation": "Tests uniquement ; snapshots inchangés ; voir75-GOLDEN-HISTORIQUE-PRESERVE.md."
+        },
+        {
+          "path": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
+          "blob_source": null,
+          "blob_recu": "3b617d8eee590938a2763cb4f40a79515171ad8b",
+          "adaptation": "Tests uniquement ; snapshots inchangés ; voir75-GOLDEN-HISTORIQUE-PRESERVE.md."
         }
       ]
     }

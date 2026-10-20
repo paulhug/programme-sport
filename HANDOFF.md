@@ -1,3 +1,7 @@
+## Checkpoint75 — golden historique à recevoir avant consolidation
+
+Gate73 surea0a48c9 : 2345/2346 tests reçus, un défaut de représentation `Step.toString` (nouveau champ presentation=null) ; app-ui entière non lancée. Sérialiseur de test adapté : présentation moteur obligatoirement nulle, retrait du seul suffixe, snapshots et valeurs intacts ; deux contre-épreuves et classe golden ajoutées au ciblé. Voir `75-GOLDEN-HISTORIQUE-PRESERVE.md`. Natif74 continue sur9a953512 ; recherche/recréation toujours à localiser, aucune qualification déduite des anciens succès.
+
 ## Checkpoint74 — réserve native recherche, diagnostic précis ajouté
 
 Run39424066791 sur4cece225 : compilation stricte, séance/recréation réussie, recherche/recréation en IllegalStateException (1/2). Le reçu précédent2/2 ne prouve pas le déterminisme. Phases et références de code filtrées ajoutées au seul test, aucun message/donnée utilisateur ; **80 Python verts**. Voir `74-DIAGNOSTIC-RECHERCHE-NATIVE.md`. Gate73 continue surea0a48c9 ; prochains ciblés restreints, pas de gate complet dupliqué. Aucun produit modifié pour masquer le défaut, aucun ART nouveau anticipé.

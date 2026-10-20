@@ -2,6 +2,7 @@ package com.programmesport
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.File
 
@@ -74,6 +75,24 @@ class CwEngines002GoldenTest {
             "scenarios=${e.size} unchanged=${e.size - e.count { (k, v) -> Corrections.apply(k.removePrefix("=== "), v).second.isNotEmpty() || k.removePrefix("=== ") in vma }}\n" +
                 touched.toSortedMap().entries.joinToString("\n") { "${it.key}=${it.value}" } + "\n",
         )
+    }
+
+    @Test fun theHistoricalRendererRejectsPresentationInsteadOfSilentlyIgnoringIt() {
+        val step = Step("SYNTHETIC", "run", Block.MAIN, 1, seconds = 300, rest = 30,
+            instruction = "Fixture", purpose = "Fixture",
+            presentation = StepPresentation("run", Block.MAIN, "Course · VMA"))
+        assertThrows(IllegalArgumentException::class.java) { CwEngines002Scenarios.historicalStep(step) }
+    }
+
+    @Test fun theHistoricalRendererStillDistinguishesDoseLoadPaceAndRecovery() {
+        val step = Step("SYNTHETIC", "run", Block.MAIN, 1, seconds = 300, rest = 30,
+            paceLow = 390, paceHigh = 410, instruction = "Fixture", purpose = "Fixture")
+        val baseline = CwEngines002Scenarios.historicalStep(step)
+        val changed = listOf(step.copy(seconds = 301), step.copy(rest = 31), step.copy(paceLow = 391),
+            step.copy(load = Load(LoadKind.BODYWEIGHT_PLUS, 5.0)))
+        changed.forEach { assertTrue("Toute différence métier doit rester visible", baseline != CwEngines002Scenarios.historicalStep(it)) }
+        assertTrue(baseline.contains("seconds=300")); assertTrue(baseline.contains("paceLow=390, paceHigh=410"))
+        assertTrue(baseline.contains("rest=30")); assertTrue(!baseline.contains("presentation="))
     }
 
     /**

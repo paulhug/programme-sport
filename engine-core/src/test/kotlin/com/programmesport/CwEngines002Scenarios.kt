@@ -179,7 +179,7 @@ object CwEngines002Scenarios {
             op.reasons.forEach { appendLine("R|$it") }
             appendLine("P|${op.plan.id}|${op.plan.name}|${op.plan.sport}|cal=${op.plan.calibration}")
             op.plan.reasons.forEach { appendLine("PR|$it") }
-            op.plan.steps.forEach { appendLine("S|$it") }
+            op.plan.steps.forEach { appendLine("S|${historicalStep(it)}") }
         }
     }
 
@@ -193,8 +193,18 @@ object CwEngines002Scenarios {
         plan?.let { pl ->
             appendLine("P|${pl.id}|${pl.name}|${pl.sport}|cal=${pl.calibration}")
             pl.reasons.forEach { appendLine("PR|$it") }
-            pl.steps.forEach { appendLine("S|$it") }
+            pl.steps.forEach { appendLine("S|${historicalStep(it)}") }
         }
+    }
+
+    /** Le snapshot précède la métadonnée UI facultative. Le moteur doit la laisser absente.
+     * Retirer seulement ce suffixe nul maintient chaque valeur métier et les snapshots originaux. */
+    fun historicalStep(step: Step): String {
+        require(step.presentation == null) { "Le moteur historique ne doit pas produire une présentation UI" }
+        val rendered = step.toString()
+        val absentPresentation = ", presentation=null)"
+        check(rendered.endsWith(absentPresentation)) { "Forme Step modifiée : revoir explicitement le contrat historique" }
+        return rendered.removeSuffix(absentPresentation) + ")"
     }
 
     /** Enregistrement complet de la matrice : clé de scénario → rendu. */
