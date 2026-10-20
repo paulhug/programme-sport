@@ -44,16 +44,31 @@ class RunningOpponentJourneyTest {
         compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) { RunningOpponentPanel(runtime) } } }
         fun click(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
         click("Choisir ou modifier l’adversaire")
+        compose.onNodeWithTag("running-opponent-target").performScrollTo().performClick()
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithText("Distance : 100 à 100 000 m",substring=true).fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrue(compose.repositoryFixture { app.repo.current().none { it.kind==RunningOpponentEngine.KIND } })
         compose.onNodeWithText("Distance cible (mètres)").performScrollTo().performTextInput("1000")
         compose.onNodeWithText("Temps cible (minutes)").performScrollTo().performTextInput("8")
         compose.onNodeWithTag("running-opponent-target").performScrollTo().performClick()
         compose.waitUntil(20_000) { compose.repositoryFixture { app.repo.current().any { it.kind == RunningOpponentEngine.KIND } } }
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("running-opponent-reading").fetchSemanticsNodes().isNotEmpty() }
+        click("Choisir ou modifier l’adversaire")
+        compose.onNodeWithText("Distance cible (mètres)").assertTextContains("1000",substring=true)
+        compose.onNodeWithText("Temps cible (minutes)").performScrollTo().performTextReplacement("9")
+        compose.onNodeWithTag("running-opponent-target").performScrollTo().performClick()
+        compose.waitUntil(20_000) {
+            compose.repositoryFixture {
+                Snapshot(app.repo.current(),true).values<RunningOpponent>(RunningOpponentEngine.KIND).singleOrNull()?.targetSeconds==540
+            }
+        }
         compose.repositoryFixture {
             val before = Snapshot(app.repo.current(), true)
             assertTrue(before.activities.isEmpty())
             val intent = before.values<RunningOpponent>(RunningOpponentEngine.KIND).single()
             assertEquals(id, intent.recordingId)
+            assertEquals(540,intent.targetSeconds)
             val backup = Journal.inspect(Codec.json.encodeToString(app.repo.backup()))
             app.repo.reset(); app.repo.restore(backup); app.repo.restore(backup)
             assertEquals(listOf(intent), Snapshot(app.repo.current(), true).values<RunningOpponent>(RunningOpponentEngine.KIND))

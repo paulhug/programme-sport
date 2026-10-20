@@ -49,10 +49,16 @@ internal fun RunningOpponentPanel(runtime: OutdoorRecordingRuntime) {
         onDispose { speech.disconnect(owner) }
     }
     LaunchedEffect(open, meta.id) {
-        if (open) references = withContext(Dispatchers.IO) {
-            runtime.store.ids().mapNotNull { runtime.store.metadata(it) }
-                .filter { it.id != meta.id && it.kind == OutdoorKind.RUN }
-                .sortedByDescending { it.consentedAt }.take(30)
+        if (open) {
+            val listed = withContext(Dispatchers.IO) {
+                runCatching {
+                    runtime.store.ids().mapNotNull { runtime.store.metadata(it) }
+                        .filter { it.id != meta.id && it.kind == OutdoorKind.RUN }
+                        .sortedByDescending { it.consentedAt }.take(30)
+                }
+            }
+            references = listed.getOrDefault(emptyList())
+            if (listed.isFailure) error = "Les traces précédentes ne sont pas accessibles. Votre choix enregistré reste conservé."
         }
     }
     LaunchedEffect(opponent, view.samples, view.phase) {
@@ -110,7 +116,14 @@ internal fun RunningOpponentPanel(runtime: OutdoorRecordingRuntime) {
                 }
             }
         }
-        TextButton({ open = !open }, enabled = !busy) { Text(if (open) "Fermer le choix" else "Choisir ou modifier l’adversaire") }
+        TextButton({
+            if (!open) {
+                opponent?.distanceM?.let { metres = number(it) }
+                opponent?.targetSeconds?.let { minutes = number(it / 60.0) }
+                error = null
+            }
+            open = !open
+        }, enabled = !busy) { Text(if (open) "Fermer le choix" else "Choisir ou modifier l’adversaire") }
         if (open) {
             Field("Distance cible (mètres)", metres, { metres = it }, keyboardType = KeyboardType.Number)
             Field("Temps cible (minutes)", minutes, { minutes = it }, keyboardType = KeyboardType.Number)

@@ -62,4 +62,27 @@ class RunningOpponentTest {
         assertEquals(2,finish.passages.size)
         assertFalse(RunningOpponentEngine.valid(RunningOpponent("bad",100_000.0,60)))
     }
+
+    @Test fun resumedRecordingIgnoresPausedPositionsButStillCountsThePauseInElapsedTime() {
+        val recorder=ActivityRecorder("paused-run",OutdoorKind.RUN)
+        recorder.start(Instant.ofEpochMilli(start))
+        fun accept(n:Int,seconds:Int) {
+            val p=RouteMath.destination(origin,n*10.0,90.0)
+            recorder.accept(p.lat,p.lon,Instant.ofEpochMilli(start+seconds*1000L),3.0,50.0)
+        }
+        (0..20).forEach { accept(it,it*5) }
+        recorder.pause(Instant.ofEpochMilli(start+100_000))
+        accept(20,103)
+        assertEquals(SampleUse.PAUSED,recorder.summary().samples.last().use)
+        recorder.resume(Instant.ofEpochMilli(start+110_000))
+        accept(21,115);accept(22,120)
+        val summary=recorder.summary()
+        val marks=listOf(OutingMark(OutingMarkKind.START,start),
+            OutingMark(OutingMarkKind.PAUSE,start+100_000,afterSamples=21),
+            OutingMark(OutingMarkKind.RESUME,start+110_000,afterSamples=22))
+        val reading=RunningOpponentEngine.read(RunningOpponent(summary.id,1000.0,500),summary,marks,start+120_000)
+        assertNotNull(reading.deltaSeconds)
+        assertEquals(15,reading.deltaSeconds)
+        assertEquals(summary.distanceM,reading.passageM!!,.01)
+    }
 }

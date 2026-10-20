@@ -51,19 +51,29 @@ class WorkoutStudioSportJourneysTest {
         waitFor("séance réelle"){vm().state.value.live!=null}
         val session=vm().state.value.live!!
         val lastMain=session.plan.steps.indexOfLast { it.exercise==exercise }
-        val count=session.plan.steps.take(lastMain+1).sumOf { it.sets }
+        val performed=session.plan.steps.take(lastMain+1).flatMap { step -> List(step.sets) { step } }
+        val count=performed.size
         var measured=false
         repeat(count) { n ->
-            if (exercise=="swim_freestyle" && !measured &&
-                vm().state.value.live?.plan?.steps?.firstOrNull { it.id==vm().state.value.live?.current }?.exercise==exercise) {
+            val expected=performed[n]
+            waitFor("étape prête ${expected.id}") {
+                val live=model.state.value.live
+                live?.current==expected.id && live.stage in setOf(Stage.WARMUP,Stage.WORK,Stage.COOLDOWN) &&
+                    !model.busy.value
+            }
+            val measuring=exercise=="swim_freestyle" && !measured && expected.exercise==exercise
+            if (measuring) {
                 tap("training-more");click("Noter une distance mesurée")
                 compose.onNodeWithTag("training-validate").assertIsNotEnabled()
                 compose.onNodeWithText("Distance réellement nagée (mètres)").performScrollTo().performTextReplacement("25")
+                compose.onNodeWithTag("training-validate").assertTextContains("25 m",substring=true)
                 click("Maîtrisée")
+                compose.onNodeWithTag("training-validate").assertTextContains("25 m",substring=true)
                 measured=true
             }
             tap("training-validate")
             waitFor("réalisé ${n+1}"){vm().state.value.live?.actual?.size==n+1}
+            if (measuring) assertEquals(25.0,model.state.value.live!!.actual.last().distanceM ?: -1.0,0.0)
             if(n<count-1)tap("training-ready")
         }
         tap("training-tools");tap("training-finish-tool");tap("training-finish-confirm")
@@ -77,8 +87,8 @@ class WorkoutStudioSportJourneysTest {
         assertEquals(1,vm().state.value.activities.size)
         val before=activity
         compose.repositoryFixture {
-            val backup=Journal.inspect(Codec.json.encodeToString(vm().repo.backup()))
-            vm().repo.reset();vm().repo.restore(backup);vm().repo.restore(backup)
+            val backup=Journal.inspect(Codec.json.encodeToString(model.repo.backup()))
+            model.repo.reset();model.repo.restore(backup);model.repo.restore(backup)
         }
         waitFor("bilan restauré"){vm().state.value.activities.singleOrNull()?.id==session.id}
         assertEquals(before,vm().state.value.activities.single())

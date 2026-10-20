@@ -24,7 +24,8 @@ object RunningOpponentEngine {
     private fun point(s: GpsSample) = GeoPoint(s.lat, s.lon)
     private fun usable(s: GpsSample) = s.use in setOf(SampleUse.ACCEPTED, SampleUse.STILL) &&
         s.accuracyM?.let { it.isFinite() && it in 0.0..20.0 } == true
-    private fun complete(samples: List<GpsSample>) = samples.isNotEmpty() && samples.all(::usable)
+    private fun complete(samples: List<GpsSample>) = samples.isNotEmpty() &&
+        samples.all { it.use == SampleUse.PAUSED || usable(it) }
     /** Accepted edges only, with the same pause boundaries as the canonical recorder. */
     private fun distances(summary: RecordingSummary, marks: List<OutingMark>): List<Double>? {
         var distance = 0.0
@@ -55,6 +56,7 @@ object RunningOpponentEngine {
         val start = marks.firstOrNull { it.kind == OutingMarkKind.START }?.timeMs
             ?: return unavailable("Heure de départ manquante.")
         val sample = current.samples.lastOrNull() ?: return unavailable("En attente de positions précises.")
+        if (!usable(sample)) return unavailable("En attente d’une position précise après la pause.")
         val measuredUntil = if (current.phase == RecorderPhase.STOPPED)
             marks.lastOrNull { it.kind == OutingMarkKind.STOP }?.timeMs ?: now else now
         if (current.samples.size > 20_000 || !complete(current.samples) ||
@@ -96,10 +98,12 @@ object RunningOpponentEngine {
         // Match the whole measured prefix, in order. No shortcut or different course can earn a lead.
         var position = 0
         for ((i, p) in current.samples.withIndex()) {
+            if (p.use == SampleUse.PAUSED) continue
             val liveDistance = liveDistances[i]
             val candidates = (position until past.samples.size).asSequence()
                 .takeWhile { cumulative[it] <= liveDistance + 40 }
-                .filter { abs(cumulative[it] - liveDistance) <= 40 && RouteMath.distance(point(p), point(past.samples[it])) <= 20 }
+                .filter { usable(past.samples[it]) && abs(cumulative[it] - liveDistance) <= 40 &&
+                    RouteMath.distance(point(p), point(past.samples[it])) <= 20 }
                 .toList()
             if (candidates.isEmpty()) return unavailable("Écart de parcours ou données trop espacées : comparaison suspendue.")
             position = candidates.minBy { RouteMath.distance(point(p), point(past.samples[it])) }
