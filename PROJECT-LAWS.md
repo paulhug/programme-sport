@@ -1,3 +1,11 @@
+## Convergence finale 2027 — directive propriétaire du 20 octobre 2026
+
+Codex réceptionne et intègre N1–N9 sur la branche existante Studio, à partir de #112 et des HEAD vérifiés #145/#146. N8 est en pause : conserver les fonctions compatibles, sans nouveau développement spécifique ni proposition par défaut à une personne inexpérimentée. N7 accompagne un nageur autonome mais peu expérimenté : aisance, respiration, flottaison, stabilisation, orientation, crawl et endurance ; objectifs avancés uniquement avec enseignement adapté. Compétence déclarée, pratique, avis d’enseignant rapporté et mesure d’appareil restent distincts. Téléphone au sec ; préparation avant, bilan après piscine. Aucun défi d’apnée ou hyperventilation.
+
+Le matériel déclaré est Samsung Galaxy Watch Ultra 2. Examiner et réutiliser Samsung Health/Health Connect sans présumer la disponibilité des métriques. Aucune décision nouvelle fondée sur une Garmin. Aucun développement Wear OS maintenant ; aucune dépendance montre. Préserver moteur multisport, journal, restrictions et mode hors ligne. Cartographie mondiale détaillée étudiée séparément par Grok1 : raccord au moteur existant, pas de second moteur. PHANTOM-02 reste en réserve tant que le diagnostic n’est pas recevable. Les preuves historiques ne qualifient pas le produit convergé.
+
+Mandat autonome de corrections réversibles, publication et qualifications hôtes/natives. Pas de nouvelle branche ou délégation automatique ; branches Claude/Grok/Samsung préservées. Aucune fusion main/Samsung, Release, nouvelle clé ou APK utilisateur ; N10–N17 restent en 2028. Cette directive remplace le gel documentaire du précédent HANDOFF.
+
 # Lois permanentes — Programme Sport
 
 Normatif, révisé le 8 octobre 2026 sur instruction du propriétaire. Cette révision remplace les formulations historiques archivées ; elle ne supprime aucune preuve. Les instructions explicites plus récentes du propriétaire priment.

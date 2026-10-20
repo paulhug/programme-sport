@@ -137,6 +137,7 @@ internal fun OutdoorUniverseHost(
     val index = loadedIndex.getOrNull() ?: OutdoorUniverseStore.Index(emptyList(), emptyList(), 0)
     var page by remember { mutableStateOf(UniversePage.HOME) }
     var expeditionId by remember { mutableStateOf<String?>(null) }
+    var pendingCreation by remember { mutableStateOf<Expedition?>(null) }
     var dayId by remember { mutableStateOf<String?>(null) }
     var adventureKey by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -180,8 +181,8 @@ internal fun OutdoorUniverseHost(
         scope.launch {
             val copy = withContext(Dispatchers.IO) {
                 runCatching {
-                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                }.getOrNull()?.let { OutdoorPhotoIntake.privateCopy(it) }
+                    context.contentResolver.openInputStream(uri)?.use { com.programmesport.InputLimits.read(it, OutdoorPhotoIntake.MAX_SOURCE_BYTES) }
+                }.getOrNull()?.let { original -> try { OutdoorPhotoIntake.privateCopy(original) } finally { original.fill(0) } }
             }
             val current = runCatching { store.index() }.getOrNull()?.adventures?.firstOrNull { it.id == adventureId }
             if (copy == null || current == null) {
@@ -225,7 +226,7 @@ internal fun OutdoorUniverseHost(
         scope.launch {
             val message = withContext(Dispatchers.IO) {
                 runCatching {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching "Lecture impossible. Rien n'a été écrit."
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { com.programmesport.InputLimits.read(it, com.programmesport.EncryptedBackup.MAX_BYTES) } ?: return@runCatching "Lecture impossible. Rien n'a été écrit."
                     try {
                         val report = store.restoreEncrypted(bytes, password)
                         "Restauration : ${report.added} ajouté(s), ${report.unchanged} inchangé(s), ${report.conflicts.size} conflit(s). Un contenu différent déjà présent est conservé."
@@ -286,11 +287,18 @@ internal fun OutdoorUniverseHost(
                 OutlinedButton({ refresh() }) { Text("Relire le carnet") }
                 return@Column
             }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("ou-error")) }
+            error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("ou-error"))
+                OutlinedButton({ refresh() }) { Text("Relire les données conservées") }
+            }
             when (page) {
                 UniversePage.HOME -> HomePage(index, onClose, backupMessage, { name, kind, count ->
-                    when (val result = Expedition2027.create(name, kind, count, now())) {
-                        is ExpeditionResult.Ok -> { saveExpedition(result.expedition) { expeditionId = result.expedition.id; page = UniversePage.EXPEDITION } }
+                    when (val result = pendingCreation?.takeIf { it.name == name.trim() && it.kind == kind && it.days.size == count }
+                        ?.let { ExpeditionResult.Ok(it) } ?: Expedition2027.create(name, kind, count, now())) {
+                        is ExpeditionResult.Ok -> {
+                            pendingCreation = result.expedition
+                            saveExpedition(result.expedition) { expeditionId = result.expedition.id; page = UniversePage.EXPEDITION; pendingCreation = null }
+                        }
                         is ExpeditionResult.Rejected -> error = result.messageFr
                     }
                 }, { id -> expeditionId = id; page = UniversePage.EXPEDITION }, { page = UniversePage.JOURNAL }, ::exportUniverse, ::importUniverse)

@@ -1,0 +1,33 @@
+# Convergence 2027 — réception en cours
+
+Source de départ : #112 `3011d900face23e233b144ac6d8334563cd377b4`, Studio #146 `83602ea8c7593833e11874a95634b68a9a530b33`, Outdoor #145 `770bc03b1a3a936e3271c2e7b5ab6171d984361f`. HEAD vérifiés avant modification. Aucun changement des branches donneuses ; incorporation sélective sur la branche Studio existante, sans fusion main/Samsung.
+
+## Produit incorporé
+
+- N1/N2/N3/N4 : acquis Studio conservés, adversaire branché sur la trace canonique, voix commune, batteries et moteur multisport uniques.
+- N5/N6/N9 : lot Outdoor complet du donneur, dont relief mondial sourcé, expéditions, carnet, photos volontaires privées et sauvegardes chiffrées. `AppModel.kt` raccordé sans écraser les travaux Studio. Carte classique et fichiers offline existants réutilisés ; cartographie mondiale détaillée de Grok1 indépendante.
+- Correction de publication Outdoor après panne : récupérer le secours avant une nouvelle écriture ; recovery avant suppression/annulation/restauration. Exceptions ordinaires d’écriture visibles dans l’UI, brouillon conservé ; lecture d’image/archive bornée. Tests par injection de panne, parcours et stockage chiffré Android ajoutés.
+- N7 : préparations et bilans typés `aquatic_lesson` dans le journal existant, sans nouvelle table. Objectifs d’aisance et de technique, compétences avancées en cadre enseignant uniquement. Une préparation ne crée pas d’activité ; un bilan peut associer une activité réelle déjà présente, sans modifier les mesures. Saisie manuelle par le formulaire canonique après piscine. Corrections par révision, sauvegarde/restauration et catégorie d’effacement dédiées. Avis d’enseignant rapporté par la personne, pas certification authentifiée. Aucune maîtrise déduite d’une distance/durée ; aucun volume augmenté automatiquement.
+- N8 : code conservé, raccourci proposé seulement après recherche explicite « boxe », confirmation des gestes déjà appris conservée. Aucun nouveau perfectionnement boxe.
+
+## Samsung et données disponibles
+
+Matériel déclaré : Samsung Galaxy Watch Ultra 2. Aucune connexion à cet appareil n’est attestée par ce travail. Aucun compagnon Wear OS développé.
+
+Lecteurs existants inspectés : `SamsungRecordMapping` et `SamsungValues` conservent ExerciseSession (durée, distance en mètres, cardio moyen/min/max quand fourni), SwimmingLog (longueur et unité du bassin, durée, intervalles, gestes), sans inventer de métrique absente. `totalDistance` du SwimmingLog garde son unité non vérifiée ; elle ne doit pas être promue en mètres. Health Connect archive les ExerciseSessionRecord, tours et longueur éventuelle de chaque tour, DistanceRecord et HeartRateRecord séparés. Le pont sportif historique Health Connect importe la durée début–fin, pauses comprises, sans distance fabriquée. Les sources riches restent consultables dans Santé ; leur existence ne vaut pas une liaison automatique à une activité sportive.
+
+Le nouveau carnet lit, sur action explicite, les séances de natation déjà confirmées dans l’archive locale des 31 derniers jours, avec sources et fiche originale ; limite de lecture signalée. Aucun nouveau réseau, SDK, permission, secret ou service montre. La projection reconnaît désormais explicitement les types piscine/eau libre déjà utilisés par les lecteurs ; type inconnu inchangé. Compétence pédagogique et mesure fournisseur ne sont jamais fusionnées.
+
+## Preuves
+
+Historique #146 : 3 822 tests hôtes réussis sur `10c21ca8`, ressources Android 1/1 sur `d60b1f3a`, acquis historiques uniquement.
+
+Première source intégrée `4158aecd852c6ca59ef2af75aba029b053686761`, [run39505003996](https://github.com/paulhug/programme-sport/actions/runs/39505003996), job118911610518 : compilation arrêtée sur deux smart casts intermodules du nouveau validateur aquatique, avant les tests. Correctif explicite par `?.let`, aucune assertion affaiblie. Nouveau verdict attendu.
+
+Local : contrôles journal (27 kinds, 22 writers), navigation (17 modals), chaîne CI et auto-déclenchement réussis ; 83 tests Python du banc natif réussis. Ces scripts ne prouvent pas Android.
+
+Nouveau banc natif ciblé : préparation/bilan natation et recréation d’Activity ; séance réelle et notifications ; stockage SQLCipher et documents/photos Outdoor chiffrés ; restauration idempotente ; migrations Sport ; parcours Outdoor natifs existants. KVM requis, trois fixtures debug internes strictes, aucun APK exporté. PHANTOM-02 et verrou SQLite historique non clos par cette sélection.
+
+## Limites préservées
+
+Ni audibilité/Bluetooth/appels, ni GPS de terrain, ni usage piscine ou Galaxy physique ne sont établis par les tests hôtes/émulateur. Samsung officiel doit rester distingué de la variante de qualification sans SDK Samsung. Les six gros fichiers de tuiles de test du donneur sont incorporés par leur SHA Git exact dans l’arbre distant (API locale limitée) ; la CI reçoit leurs octets par checkout, aucun remplacement synthétique.

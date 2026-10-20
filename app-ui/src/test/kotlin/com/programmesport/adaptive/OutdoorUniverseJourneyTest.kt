@@ -53,6 +53,33 @@ import org.robolectric.annotation.GraphicsMode
 class OutdoorUniverseJourneyTest {
     @get:Rule val compose = createComposeRule()
 
+    @Test fun failedDocumentWriteKeepsTheVisibleDraftAndAllowsAnExplicitRetry() {
+        val root = Files.createTempDirectory("universe-failure").toFile()
+        val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+        val disk = EncryptedOutingPersistence(File(root, "u")) { key }
+        var fail = true
+        val failing = object : com.programmesport.outing.OutingPersistence by disk {
+            override fun importAbsent(id: String, lines: List<String>) {
+                if (fail) throw java.io.IOException("injected write failure")
+                disk.importAbsent(id, lines)
+            }
+        }
+        val store = OutdoorUniverseStore(failing)
+        try {
+            compose.setContent { MaterialTheme {
+                OutdoorUniverseHost(emptyList(), emptyList(), emptyList(), { OfflineHint.ABSENT }, emptyList(), store, {}, {}, {})
+            } }
+            compose.onNodeWithTag("ou-name").performScrollTo().performTextInput("Mon objectif conservé")
+            compose.onNodeWithTag("ou-create").performScrollTo().performClick()
+            compose.onNodeWithTag("ou-error").assertExists()
+            compose.onNodeWithTag("ou-name").performScrollTo().assertExists()
+            assertTrue(store.index().expeditions.isEmpty())
+            fail = false
+            compose.onNodeWithTag("ou-create").performScrollTo().performClick()
+            assertEquals("Mon objectif conservé", store.index().expeditions.single().name)
+        } finally { root.deleteRecursively() }
+    }
+
     @Test fun fiveDaysStaySharedAcrossTheRoadbookTheReliefAndTheNotebook() {
         val root = Files.createTempDirectory("universe-ui").toFile()
         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()

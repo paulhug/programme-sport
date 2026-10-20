@@ -77,6 +77,58 @@ class NativeFunctionalConvergenceTest {
     private fun model()=ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun current(vm:AppModel)=runBlocking {Snapshot(vm.repo.current(),true).live}
 
+    @Test fun aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate() {
+        fun click(text: String) {
+            compose.waitUntil(60_000) { !model().busy.value && compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+            val node = compose.onAllNodesWithText(text).onLast()
+            if (!node.isDisplayed()) node.performScrollTo()
+            node.assertIsEnabled().performClick()
+        }
+        fun field(label: String, value: String) {
+            val node = compose.onNodeWithText(label)
+            if (!node.isDisplayed()) node.performScrollTo()
+            node.performTextReplacement(value)
+        }
+        waitTag("today-2027")
+        compose.onNodeWithTag("find-feature").performClick()
+        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
+        waitTag("global-search-hit-feature-builder")
+        compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
+        click("Mon parcours aquatique · préparer et faire le bilan")
+        click("Conserver cette préparation")
+        compose.waitUntil(60_000) { model().state.value.values<AquaticLesson>(AquaticLearning.KIND).size == 1 }
+        assertTrue(model().state.value.activities.isEmpty())
+        val id = model().state.value.values<AquaticLesson>(AquaticLearning.KIND).single().id
+        compose.activityRule.scenario.recreate()
+        compose.waitUntil(60_000) { compose.onAllNodesWithText("Renseigner une séance après la piscine").fetchSemanticsNodes().isNotEmpty() }
+        click("Renseigner une séance après la piscine")
+        field("Durée en minutes · facultatif", "20")
+        click("Enregistrer")
+        compose.waitUntil(60_000) { model().state.value.activities.size == 1 && !model().busy.value }
+        val swim = model().state.value.activities.single()
+        assertEquals("swim", swim.sport)
+        assertEquals(1200L, swim.duration)
+        assertNull(swim.distanceM)
+        val choice = compose.onNodeWithTag("choice-Séance réellement effectuée")
+        if (!choice.isDisplayed()) choice.performScrollTo()
+        choice.performClick()
+        compose.onNode(hasText(swim.id.takeLast(6), substring = true)).performClick()
+        val evidenceChoice = compose.onNodeWithTag("choice-Nature de mon observation")
+        if (!evidenceChoice.isDisplayed()) evidenceChoice.performScrollTo()
+        evidenceChoice.performClick()
+        click("Travail réellement pratiqué")
+        field("Constat, confort, aides et difficultés", "Entrée par les marches, appui au bord")
+        click("Enregistrer le bilan pédagogique")
+        compose.waitUntil(60_000) { model().state.value.values<AquaticLesson>(AquaticLearning.KIND).single().observations.size == 1 }
+        val lesson = model().state.value.values<AquaticLesson>(AquaticLearning.KIND).single()
+        assertEquals(id, lesson.id)
+        assertEquals(swim.id, lesson.activityId)
+        assertEquals(AquaticEvidence.PRACTICED, lesson.observations.single().evidence)
+        assertNull(lesson.observations.single().teacher)
+        assertEquals(AquaticSkill.ENTRY, AquaticLearning.suggested(listOf(lesson)))
+        assertEquals(swim, model().state.value.activities.single())
+    }
+
     @Test fun sessionNavigationNotificationActivityRecreationAndActualFinish() {
         waitTag("today-2027")
         val vm=model();val now=System.currentTimeMillis()-86_400_000L

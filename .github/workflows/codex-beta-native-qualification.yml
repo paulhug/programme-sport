@@ -8,7 +8,7 @@ on:
       - '.github/workflows/codex-beta-native-qualification.yml'
       - 'tools/native-durability/**'
 env:
-  CODEX_NATIVE_CAMPAIGN: pedagogy-resources
+  CODEX_NATIVE_CAMPAIGN: multisport-convergence
 permissions:
   contents: read
 concurrency:
@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CODEX_NATIVE_CAMPAIGN" in
-            beta|journal-order|pedagogy-resources) ;;
+            beta|journal-order|pedagogy-resources|multisport-convergence) ;;
             *) echo 'Unknown native campaign'; exit 2 ;;
           esac
           mkdir -p build/reports/codex-beta-native
@@ -101,6 +101,10 @@ jobs:
         if: env.CODEX_NATIVE_CAMPAIGN == 'pedagogy-resources'
         timeout-minutes: 8
         run: python3 tools/native-durability/accelerated.py --campaign pedagogy-resources --output build/reports/codex-beta-native
+      - name: Recevoir stockage, natation, séance, migrations et Outdoor intégrés
+        if: env.CODEX_NATIVE_CAMPAIGN == 'multisport-convergence'
+        timeout-minutes: 45
+        run: python3 tools/native-durability/accelerated.py --campaign multisport-convergence --output build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()
         run: |

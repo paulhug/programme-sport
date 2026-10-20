@@ -48,6 +48,20 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "multisport-convergence":
+        platform = "com.programmesport.adaptive.NativePlatformDurabilityTest#"
+        functional = "com.programmesport.adaptive.NativeFunctionalConvergenceTest#"
+        return [
+            ("converged-storage", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
+                platform + "aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts" + "," +
+                platform + "all201ExerciseSheetsLoadFromTheInstalledApplicationResources"], 300, False),
+            ("converged-journeys", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
+                functional + "aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate" + "," +
+                functional + "sessionNavigationNotificationActivityRecreationAndActualFinish"], 600, False),
+            ("converged-migrations", [sys.executable, "tools/native-durability/run.py", "--classes",
+                "com.programmesport.NativeMigrationDurabilityTest,com.programmesport.NativeSportJournalTest"], 600, False),
+            ("converged-outdoor", [sys.executable, "tools/native-durability/outdoor_receipt.py"], 1200, False),
+        ]
     if campaign == "pedagogy-resources":
         return [("pedagogy-resources", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
             "--classes", "com.programmesport.adaptive.NativePlatformDurabilityTest#all201ExerciseSheetsLoadFromTheInstalledApplicationResources"], 180, False)]
@@ -245,7 +259,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()

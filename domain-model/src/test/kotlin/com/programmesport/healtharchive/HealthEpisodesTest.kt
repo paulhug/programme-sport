@@ -18,6 +18,19 @@ class HealthEpisodesTest {
     private fun exercise(id: String,from: Long=0,to: Long=3600)=record(id,"ExerciseType",from,to,buildJsonObject { put("EXERCISE_TYPE","RUNNING") })
     private fun sleep(id: String="sleep",fields: JsonObject=buildJsonObject {})=record(id,"SleepType",0,7200,fields)
     private fun build(vararg records: VersionedHealthRecord)=HealthEpisodes.build(records.toList(),zone=ZoneId.of("Europe/Paris"))
+    @Test fun poolAndOpenWaterAreKnownSwimmingWithoutInferringTechniqueFromDistance() {
+        for (type in listOf("POOL_SWIMMING", "OPEN_WATER_SWIMMING")) {
+            val raw = record("swim", "ExerciseType", 0, 600,
+                buildJsonObject { put("EXERCISE_TYPE", type) }).raw
+            assertEquals("SWIM", EventProjection.activity(raw))
+            assertEquals(HealthEpisodeKind.SPORT, EventProjection.kind(raw))
+            assertEquals(type, raw.fields.getValue("EXERCISE_TYPE").jsonPrimitive.content)
+            assertEquals("SWIM", EventProjection.observation(VersionedHealthRecord("revision", raw))!!.activity)
+        }
+        assertEquals("UNKNOWN", EventProjection.activity(record("unknown", "ExerciseType", 0, 600,
+            buildJsonObject { put("EXERCISE_TYPE", "UNRECOGNIZED_SWIM_VARIANT") }).raw))
+    }
+
     @Test fun observedSportWinsOverSleepAndEndBoundaryIsExclusive() {
         val episodes=build(sleep(),exercise("run"),hr("during",60),hr("end",3600))
         assertEquals(listOf("during"),episodes.single { it.kind==HealthEpisodeKind.RUN }.attachments.map { it.point.revision })

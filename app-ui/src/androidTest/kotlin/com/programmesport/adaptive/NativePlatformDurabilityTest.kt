@@ -407,6 +407,53 @@ class NativePlatformDurabilityTest {
     }
 
     // Nom conservé pour les sélecteurs de recette ; couverture actuelle : 203 exercices.
+    @Test fun aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts() = runBlocking {
+        val lesson = AquaticLesson("SYNTHETIC_AQUATIC", AquaticSkill.FLOATING, 1000, "Appui au bord", teacherPlanned = true)
+        app.repo.saveAquaticLesson(lesson, null)
+        assertTrue(Snapshot(app.repo.current(), true).activities.isEmpty())
+        val source = Source(Origin.MANUAL, "Fixture piscine", at = 2000)
+        val swim = Activity("SYNTHETIC_SWIM", "swim", 2000, "UTC", duration = 600, sources = listOf(source))
+        app.repo.saveActivity(swim)
+        val revision = app.repo.current().single { it.kind == AquaticLearning.KIND }.id
+        val observed = lesson.copy(activityId = swim.id, observations = listOf(
+            AquaticObservation(AquaticSkill.FLOATING, AquaticEvidence.TEACHER_OBSERVED, 3000, "Avec appui", "Enseignant fixture")))
+        app.repo.saveAquaticLesson(observed, revision)
+        assertTrue(runCatching { app.repo.saveAquaticLesson(lesson, revision) }.isFailure)
+        val archive = Journal.inspect(Codec.json.encodeToString(app.repo.backup()))
+        app.repo.reset(); app.repo.restore(archive); app.repo.restore(archive)
+        val restored = Snapshot(app.repo.current(), true)
+        assertEquals(observed, restored.values<AquaticLesson>(AquaticLearning.KIND).single())
+        assertEquals(1, restored.activities.size)
+        assertEquals(source, restored.activities.single().sources.single())
+        val root = File(app.noBackupFilesDir, "native-convergence-outdoor-fixture")
+        val otherRoot = File(app.noBackupFilesDir, "native-convergence-outdoor-restored")
+        check(root.deleteRecursively() && otherRoot.deleteRecursively())
+        try {
+            val disk = EncryptedOutingPersistence(root)
+            val store = com.programmesport.experience.outdoor.OutdoorUniverseStore(disk)
+            val exp = (com.programmesport.experience.outdoor.Expedition2027.create("SYNTHETIC_EXPEDITION",
+                com.programmesport.experience.outdoor.ExpeditionKind.TREK, 2, 4000) as com.programmesport.experience.outdoor.ExpeditionResult.Ok).expedition
+            store.saveExpedition(exp)
+            val photo = java.io.ByteArrayOutputStream().use { out ->
+                val bitmap = android.graphics.Bitmap.createBitmap(2, 2, android.graphics.Bitmap.Config.ARGB_8888)
+                try { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)); out.toByteArray() }
+                finally { bitmap.recycle() }
+            }
+            store.savePhoto("fixturephoto", photo)
+            val reopened = com.programmesport.experience.outdoor.OutdoorUniverseStore(EncryptedOutingPersistence(root))
+            assertEquals(exp, reopened.index().expeditions.single())
+            assertArrayEquals(photo, reopened.photo("fixturephoto"))
+            val bytes = reopened.exportEncrypted("synthetic-native-password".toCharArray())
+            val destination = com.programmesport.experience.outdoor.OutdoorUniverseStore(EncryptedOutingPersistence(otherRoot))
+            try {
+                assertEquals(2, destination.restoreEncrypted(bytes, "synthetic-native-password".toCharArray()).added)
+                assertEquals(2, destination.restoreEncrypted(bytes, "synthetic-native-password".toCharArray()).unchanged)
+                assertEquals(exp, destination.index().expeditions.single())
+                assertArrayEquals(photo, destination.photo("fixturephoto"))
+            } finally { bytes.fill(0); photo.fill(0) }
+        } finally { check(root.deleteRecursively() && otherRoot.deleteRecursively()) }
+    }
+
     @Test fun all201ExerciseSheetsLoadFromTheInstalledApplicationResources() {
         val full = com.programmesport.visual.guide.Guides.IDS.toSet()
         val essential = com.programmesport.experience.pedagogy.EssentialGuides

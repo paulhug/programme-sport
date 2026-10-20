@@ -12,6 +12,7 @@ internal fun AquaticLearningScreen(vm: AppModel, state: Snapshot, dismiss: () ->
     val rows = state.entries.filter { it.kind == AquaticLearning.KIND && !it.deleted }
     val lessons = rows.map { Codec.json.decodeFromString<AquaticLesson>(it.payload) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedRevision by rememberSaveable { mutableStateOf<String?>(null) }
     var skillName by rememberSaveable { mutableStateOf(AquaticSkill.ENTRY.name) }
     var goal by rememberSaveable { mutableStateOf("") }
     // A planned teacher is a plan, never an ongoing authorization to perform an advanced exercise alone.
@@ -28,8 +29,11 @@ internal fun AquaticLearningScreen(vm: AppModel, state: Snapshot, dismiss: () ->
     val skill = lesson?.skill ?: AquaticSkill.valueOf(skillName)
     val guide = AquaticLearning.guides.getValue(skill)
     fun save(value: AquaticLesson, done: () -> Unit = {}) {
-        val revision = rows.firstOrNull { it.entity == value.id }?.id
-        vm.run({ error = it }) { vm.repo.saveAquaticLesson(value, revision); error = null; done() }
+        val revision = if (value.id == selected) selectedRevision else null
+        vm.run({ error = it }) {
+            val saved = vm.repo.saveAquaticLesson(value, revision)
+            selectedRevision = saved.id; error = null; done()
+        }
     }
     FormDialog("Mon parcours aquatique", dismiss) {
         Text("Vous savez vous déplacer seul dans l’eau et souhaitez gagner en aisance. Chaque compétence reste à explorer : l’autonomie ne vaut pas maîtrise technique.")
@@ -105,13 +109,14 @@ internal fun AquaticLearningScreen(vm: AppModel, state: Snapshot, dismiss: () ->
                     evidence = o.evidence.name; observedAt = inputDate(o.at)
                 }
             }
-            Secondary("Préparer un autre objectif") { selected = null; activityId = ""; goal = ""; note = ""; editingObservation = null }
+            Secondary("Préparer un autre objectif") { selected = null; selectedRevision = null; activityId = ""; goal = ""; note = ""; editingObservation = null }
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        AquaticImportedMeasures()
         Text("Mes préparations et bilans", style = MaterialTheme.typography.titleMedium)
         lessons.sortedByDescending { it.preparedAt }.take(100).forEach { item ->
             Secondary("${AquaticLearning.guides.getValue(item.skill).title} · ${date(item.preparedAt)} · ${item.observations.size} observation(s)") {
-                selected = item.id; activityId = item.activityId ?: ""; note = ""; editingObservation = null; error = null
+                selected = item.id; selectedRevision = rows.firstOrNull { it.entity == item.id }?.id; activityId = item.activityId ?: ""; note = ""; editingObservation = null; error = null
             }
         }
     }

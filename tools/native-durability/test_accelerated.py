@@ -15,6 +15,15 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_multisport_convergence_covers_new_storage_journeys_migrations_and_real_outdoor(self):
+        rows = module.suite_plan("multisport-convergence")
+        self.assertEqual(["converged-storage", "converged-journeys", "converged-migrations", "converged-outdoor"], [row[0] for row in rows])
+        self.assertIn("aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts", " ".join(rows[0][1]))
+        self.assertIn("aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate", " ".join(rows[1][1]))
+        self.assertIn("NativeMigrationDurabilityTest", " ".join(rows[2][1]))
+        self.assertIn("tools/native-durability/outdoor_receipt.py", rows[3][1])
+        self.assertNotIn("NativeJournalRecoveryTest", " ".join(arg for row in rows for arg in row[1]))
+
     def test_pedagogy_resources_uses_installed_application_without_repeating_journal_campaign(self):
         rows=module.suite_plan("pedagogy-resources")
         self.assertEqual(1,len(rows))

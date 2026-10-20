@@ -38,9 +38,9 @@ object AquaticLearning {
     fun valid(v: AquaticLesson): Boolean = v.version == 1 && v.id.length in 1..100 &&
         v.preparedAt in 0L..253402300799999L && v.goal.isNotBlank() && v.goal.length <= 1000 &&
         (!guides.getValue(v.skill).teacherRequired || v.teacherPlanned) &&
-        (v.activityId == null || v.activityId.length in 1..100) && v.observations.size <= 100 &&
-        v.observations.all { o -> o.at in 0L..253402300799999L && o.note.isNotBlank() && o.note.length <= 2000 &&
-            (o.teacher == null || o.teacher.length in 1..120) &&
+        (v.activityId?.let { it.length in 1..100 } ?: true) && v.observations.size <= 100 &&
+        v.observations.all { o -> o.skill == v.skill && o.at in 0L..253402300799999L && o.note.isNotBlank() && o.note.length <= 2000 &&
+            (o.teacher?.let { it.length in 1..120 } ?: true) &&
             (o.evidence !in setOf(AquaticEvidence.TEACHER_OBSERVED, AquaticEvidence.TEACHER_VALIDATED) || !o.teacher.isNullOrBlank()) &&
             (o.evidence == AquaticEvidence.DECLARED || v.activityId != null) }
 
