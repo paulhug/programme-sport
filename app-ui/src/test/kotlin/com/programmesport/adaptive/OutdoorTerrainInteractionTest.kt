@@ -98,6 +98,7 @@ class OutdoorTerrainInteractionTest {
         }
         openTerrain("Longue")
         compose.onNodeWithTag("ou-show-3d").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-terrain-canvas").assertExists()
         compose.waitForIdle()
         Terrain2027.resetCallCounts()
         compose.onNodeWithTag("ou-yaw-right").performScrollTo().performClick()
@@ -119,6 +120,7 @@ class OutdoorTerrainInteractionTest {
         compose.onNodeWithTag("ou-name").performScrollTo().performTextInput(name)
         compose.onNodeWithTag("ou-days").performScrollTo().performTextReplacement("1")
         compose.onNodeWithTag("ou-create").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-propose").performScrollTo().performClick()
         compose.onNodeWithTag("ou-terrain-open").performScrollTo().performClick()
     }
 
