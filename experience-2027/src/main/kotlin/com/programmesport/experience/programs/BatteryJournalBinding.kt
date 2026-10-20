@@ -32,7 +32,8 @@ object BatteryJournalBinding {
                 resultDeleted = r.standing == TrialStanding.DELETED,
                 corrections = r.corrections,
                 previous = r.comparablePrevious.result.takeUnless { r.direction == ComparisonDirection.UNKNOWN },
-                invalidated = r.standing == TrialStanding.INVALIDATED)
+                invalidated = r.standing == TrialStanding.INVALIDATED,
+                completedAt = results[r.item.id]?.let { BatterySequence.completedAt(it, snapshot.benchmarks) })
         }), pack.tests, snapshot.input.settings.easyPace, snapshot.input.live, now, zone, resumedAt)
     }
 

@@ -135,7 +135,9 @@ object AssessmentBatteryEngine {
                 )
                 return@mapNotNull null
             }
-            val causes = causesFor(pack, input, witnessed, battery, item, protocol, results, now)
+            val sequenceCauses = BatterySequence.check(battery, item.id, results, runs, now).blockers
+                .map { BatteryCause(BatteryCauseCode.UNKNOWN, it) }
+            val causes = (causesFor(pack, input, witnessed, battery, item, protocol, results, now) + sequenceCauses)
                 .map { scope(it, item.id, protocol.id, zone) }
             Stage(
                 item = item,

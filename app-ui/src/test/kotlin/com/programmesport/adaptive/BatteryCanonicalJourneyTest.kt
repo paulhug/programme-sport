@@ -137,4 +137,40 @@ class BatteryCanonicalJourneyTest {
         assertNull(conditions.battery)
         assertFalse(Codec.json.encodeToString(conditions).contains("\"battery\""))
     }
+
+    @Test fun orderedBatteryRecoversAfterTheFinishedAttemptAndRestorationKeepsTheGate() = withRepo { repo ->
+        val first = ready(repo)
+        val group = battery().copy(items = battery().items + BatteryItem("two", "plank_120", 2, restMinutesBefore = 5))
+        repo.saveAssessmentBattery(pack, group)
+        finish(repo, first)
+        val snapshot = repo.sportSnapshot(pack)
+        val actual = snapshot.resultsFor(group.id)
+        val completed = BatterySequence.completedAt(actual.single(), snapshot.benchmarks)
+        assertTrue(completed >= now + 660_000)
+        val p = pack.tests.first { it.id == "plank_120" }
+        fun next(at: Long) = BenchmarkRun("second", p,
+            BenchmarkConditions("SYNTHETIC", warmupDose = 3, battery = BenchmarkBatteryContext(group.id, "two")),
+            at, BenchmarkPlanning.warmup(p, 3), "reference", warmupClock = BenchmarkClock(at, 5000, "synthetic-boot"))
+        val backup = repo.backup()
+        repo.reset(); repo.restore(Journal.inspect(Codec.json.encodeToString(backup)))
+        val tooSoon = next(completed + 299_999)
+        assertTrue(runCatching { repo.startBenchmark(tooSoon, repo.current().map { it.id }.toSet()) }.isFailure)
+        assertEquals(1, repo.sportSnapshot(pack).tests.size)
+        val allowed = next(completed + 300_000)
+        repo.startBenchmark(allowed, repo.current().map { it.id }.toSet())
+        assertEquals("second", Snapshot(repo.current(), true).liveBenchmark?.id)
+        assertEquals(1, repo.sportSnapshot(pack).tests.size)
+    }
+
+    @Test fun aLaterTrialCannotStartWhenThePreviousTrialIsMissing() = withRepo { repo ->
+        val group = battery().copy(items = battery().items + BatteryItem("two", "plank_120", 2))
+        repo.saveAssessmentBattery(pack, group)
+        val p = pack.tests.first { it.id == "plank_120" }
+        val run = BenchmarkRun("second", p,
+            BenchmarkConditions("SYNTHETIC", warmupDose = 3, battery = BenchmarkBatteryContext(group.id, "two")),
+            now, BenchmarkPlanning.warmup(p, 3), "reference", warmupClock = clock())
+        val before = repo.backup()
+        assertTrue(runCatching { repo.startBenchmark(run, repo.current().map { it.id }.toSet()) }.isFailure)
+        assertEquals(before.entries, repo.backup().entries)
+    }
 }

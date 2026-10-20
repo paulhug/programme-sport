@@ -1996,6 +1996,18 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     "Reprenez la batterie avant de préparer son épreuve."
                 }
                 require(battery.items.singleOrNull { it.id == context.itemId }?.protocolId == run.protocol.id)
+                val tests = entries.filter { it.kind == "test" }
+                    .map { Codec.json.decodeFromString<TestResult>(it.payload) }.associateBy { it.id }
+                val results = entries.filter { it.kind == "battery_result_link" }
+                    .map { Codec.json.decodeFromString<BatteryResultLink>(it.payload) }
+                    .filter { it.batteryId == battery.id }.mapNotNull { link ->
+                        val result = tests[link.testId] ?: return@mapNotNull null
+                        BatteryResult(battery.id, link.itemId, result.protocol, result, link.attemptedAt)
+                    }
+                val attempts = entries.filter { it.kind == "benchmark" }
+                    .map { Codec.json.decodeFromString<BenchmarkRun>(it.payload) }
+                val sequence = BatterySequence.check(battery, context.itemId, results, attempts, run.created)
+                require(sequence.blockers.isEmpty()) { sequence.blockers.joinToString(" ") }
                 val linkId = BatteryResultLink(context.batteryId, context.itemId, run.id, run.created).entity
                 val linked = dao.head("battery_result_link:$linkId")?.takeUnless { it.deleted }
                     ?.let { Codec.json.decodeFromString<BatteryResultLink>(it.payload) }

@@ -19,6 +19,7 @@ import com.programmesport.experience.progress.*
 import java.time.Instant
 import java.time.ZoneId
 import java.util.UUID
+import kotlinx.coroutines.delay
 
 /** Signature historique conservée ; le véritable hub fournit en plus le contexte d'épreuve. */
 @Composable
@@ -47,12 +48,15 @@ internal fun AssessmentBatteriesHost(
     var selected by rememberSaveable(initialId) { mutableStateOf(initialId) }
     var composing by rememberSaveable { mutableStateOf(initiallyCompose) }
     var progress by rememberSaveable { mutableStateOf<String?>(null) }
-    var draft by remember { mutableStateOf(BatteryDraft()) }
+    var draft by rememberJsonDraft(BatteryDraft())
     var check by remember { mutableStateOf<BatteryCheck?>(null) }
     var receipt by remember { mutableStateOf<String?>(null) }
     var undo by remember { mutableStateOf<BatteryUndo?>(null) }
     val current = snapshot
-    val now = System.currentTimeMillis()
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) { delay(1_000); now = System.currentTimeMillis() }
+    }
     val calculation = computed(current?.revision, now / 60_000) {
         current?.batteries.orEmpty().mapNotNull { b -> current?.let { BatteryJournalBinding.read(vm.pack, it, b.id, now) } }
     }

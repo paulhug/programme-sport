@@ -103,6 +103,7 @@ data class BatteryReview2027(
     val corrections: List<String> = emptyList(),
     val previous: TestResult? = null,
     val invalidated: Boolean = false,
+    val completedAt: Long? = null,
 )
 
 /** Miroir de `AssessmentBatteryEngine.Report` : `BatteryReport2027(toExperience(r.battery), r.stages…, r.reviews…, r.evolutions, r.overall)`. */

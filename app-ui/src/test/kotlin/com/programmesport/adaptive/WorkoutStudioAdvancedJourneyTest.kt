@@ -82,8 +82,13 @@ class WorkoutStudioAdvancedJourneyTest {
             tag("training-validate")
             waitFor("série réelle"){vm().state.value.live!!.actual.size==warmups+index+1}
             if(index==0) {
+                waitFor("transition affichée"){compose.onAllNodesWithTag("training-ready").fetchSemanticsNodes().isNotEmpty()}
+                compose.runOnIdle { vm().message.value=null }
                 tag("training-pause")
-                waitFor("pause"){vm().state.value.live?.stage==Stage.PAUSED}
+                waitFor("pause"){
+                    assertNull("La commande de pause a été refusée",vm().message.value)
+                    vm().state.value.live?.stage==Stage.PAUSED
+                }
                 compose.activityRule.scenario.recreate()
                 waitFor("reprise fidèle"){vm().state.value.loaded && vm().state.value.live?.id==session.id}
                 tag("training-resume")

@@ -12,8 +12,10 @@ import com.programmesport.TestResult
  */
 
 /** Une épreuve choisie : [restMinutes] avant elle (ignoré pour la première), [targetText] tel que tapé. */
+@kotlinx.serialization.Serializable
 data class TrialDraft(val protocolId: String, val restMinutes: Int = 0, val targetText: String = "")
 
+@kotlinx.serialization.Serializable
 data class BatteryDraft(val name: String = "", val trials: List<TrialDraft> = emptyList())
 
 /** Un groupe de tests à choisir. */
