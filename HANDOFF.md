@@ -1,5 +1,7 @@
 ## PHANTOM-01 — checkpoint62, 20 octobre 2026
 
+Code publié `1fbee60b19cf2ddea897a5eec235c9978361ac27`. CI ciblée39392907395 refusée avant runner (0 étape, 0 test) ; reçu62-RESULTAT-CI.json. Pas de relance, qualification du code bloquée ; nouveau code non compilé.
+
 Base vérifiée #112 : `57316d6220ae565f99b860b64b6275d28b142c26`. Reçu indépendant #144 au HEAD `686c9d9a4c293c6cabf2c1209e3a32ede4052403` : compilation des trois APK techniques, 2112 JVM et 1375 app-ui verts sur cette base, aucun ART. Le correctif de recréation 3a9860ad est donc compilé, pas validé en instrumentation. Les preuves antérieures ci-dessous restent historiques.
 
 Nouveau lot : actions Aujourd'hui/Entraînement CV-SEANCE-9/10, priorité à la reprise de la séance canonique, mots et réglages Claude raccordés. Tests ajoutés ; verdict du nouveau code dans `docs/evidence/codex/beta-convergence-20261019/62-PHANTOM-01.md`. Politique du 20 octobre adoptée, inventaire groupé et trois propositions non adoptées dans `docs/phantom/`.

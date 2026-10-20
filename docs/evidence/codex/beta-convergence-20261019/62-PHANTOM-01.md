@@ -1,6 +1,6 @@
 # Checkpoint62 — ouverture de PHANTOM-01 et actions du jour
 
-Mission : directive propriétaire du 20 octobre 2026, développement et convergence autonomes sur la seule branche Codex #112. Base réelle vérifiée `57316d6220ae565f99b860b64b6275d28b142c26`. SHA livré : celui du commit contenant ce checkpoint, référencé intégralement dans la PR112. Aucun gel fonctionnel décidé.
+Mission : directive propriétaire du 20 octobre 2026, développement et convergence autonomes sur la seule branche Codex #112. Base réelle vérifiée `57316d6220ae565f99b860b64b6275d28b142c26`. SHA code livré : `1fbee60b19cf2ddea897a5eec235c9978361ac27`. Aucun gel fonctionnel décidé.
 
 ## Développement réel
 
@@ -54,3 +54,7 @@ Prêt à examiner : delta produit, contrat de cycle, contre-épreuves et reçu i
 Relais Oki1 : compiler le SHA publié, exécuter le ciblé du workflow ; conserver contrôle de même Session, zéro résultat fictif et journal inchangé. Sur AVD, utiliser le banc existant `functional` avant `beta`. Aucun lancement d'agent demandé par ce checkpoint. Poursuite prévue : raccords CV de prescriptions/refus et pédagogie encore partiels après réception de cette base, sans multiplier les changements non compilés.
 
 **PHANTOM-01 n'est pas qualifiée. Aucune APK utilisateur, Preview, Release, changement de version, signature, clé, dépendance ou permission ; aucune fusion.**
+
+## Réception CI après publication
+
+Run39392907395, job118528493424, sur `1fbee60b19cf2ddea897a5eec235c9978361ac27` : terminé en échec à08:22:21UTC, deux secondes après début ; runner_id=0, nom vide, steps=[]. Zéro compilation et zéro test exécuté. Reçu `62-RESULTAT-CI.json`. Aucune relance. La qualification Android demeure bloquée avant allocation ; cause administrative inconnue. Les contrôles statiques ont été relancés avec succès après publication. Le commit suivant ne porte que ce reçu et les liens de suivi.

@@ -1,7 +1,7 @@
 # PHANTOM-01 — continuité des actions et réception du socle
 
 Statut : **développement publié à qualifier**, pas bêta fantôme réussie, pas gel fonctionnel.
-Code exact : commit portant le checkpoint62, SHA complet dans la PR #112. Base `57316d6220ae565f99b860b64b6275d28b142c26`.
+Code exact : `1fbee60b19cf2ddea897a5eec235c9978361ac27`. Base `57316d6220ae565f99b860b64b6275d28b142c26`.
 
 ## Produit observable
 
@@ -24,3 +24,5 @@ La réception Oki1 #144 qualifie la base57316d62 (2112 JVM +1375 app-ui, trois A
 Runner CI sans allocation sur les deux derniers jobs connus ; origine administrative inconnue. Local : réseau restreint à corretto.aws, pas SDK/AVD/KVM utilisable. Pas d'installation répétée ni contournement. Sources Samsung privées, vraies inférences Gemma, GPS/GPU/tuiles/énergie/voix/haptique/TalkBack Galaxy à prouver séparément.
 
 Le manifeste de gel sera créé uniquement après décision explicite du propriétaire. La prochaine recette utilisateur demeure la Bêta Révélation autorisée ; ce cycle n'en produit pas d'APK.
+
+Réception ciblée39392907395 : runner_id0, aucune étape, aucun test. PHANTOM-01 bloquée à la qualification Android ; reçu62-RESULTAT-CI.
