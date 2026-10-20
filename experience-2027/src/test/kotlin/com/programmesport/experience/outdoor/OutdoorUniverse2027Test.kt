@@ -14,6 +14,13 @@ import com.programmesport.Source
 import com.programmesport.TravelMode
 import com.programmesport.EncryptedBackup
 import com.programmesport.outing.OutingPersistence
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.double
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -328,6 +335,52 @@ class OutdoorUniverse2027Test {
         )
         assertTrue(book.introFr.contains("sans réseau"))
         assertTrue(book.days.single().lines.any { it.contains("3 portion") })
+    }
+
+    @Test fun anAuthenticIgnCorridorIsReplayedOfflineWithoutInventingAltitude() {
+        val text = requireNotNull(javaClass.getResourceAsStream("/altitude/ign-rge-alti-corridor-leg0.json")).use { it.readBytes().toString(Charsets.UTF_8) }
+        val root = Json.parseToJsonElement(text).jsonObject
+        assertEquals("Licence Ouverte 2.0", root.getValue("licence").jsonPrimitive.content)
+        assertEquals("2026-10-20T14:55:09Z", root.getValue("fetchedAt").jsonPrimitive.content)
+        assertEquals(200, root.getValue("httpStatus").jsonPrimitive.int)
+        assertEquals("data.geopf.fr", root.getValue("host").jsonPrimitive.content)
+        assertEquals("/altimetrie/1.0/calcul/alti/rest/elevation.json", root.getValue("path").jsonPrimitive.content)
+        assertEquals("ign_rge_alti_wld", root.getValue("resource").jsonPrimitive.content)
+        assertEquals(1, root.getValue("calls").jsonPrimitive.int)
+        assertFalse(root.getValue("keySent").jsonPrimitive.boolean)
+        assertTrue(root.getValue("routeFile").jsonPrimitive.content.endsWith("run52-public-trek/leg-0.json"))
+        val lons = root.getValue("requestedLons").jsonArray.map { it.jsonPrimitive.double }
+        val lats = root.getValue("requestedLats").jsonArray.map { it.jsonPrimitive.double }
+        val along = root.getValue("alongM").jsonArray.map { it.jsonPrimitive.double }
+        val offset = root.getValue("offsetM").jsonArray.map { it.jsonPrimitive.double }
+        val body = root.getValue("body").jsonPrimitive.content
+        assertEquals(12, lons.size)
+        val parsed = checkNotNull(RouteMath.parseSourcedElevations(body, lons.size))
+        assertEquals(1024.43, parsed.first()!!, 0.001)
+        assertEquals(1030.6, parsed.last()!!, 0.001)
+        assertTrue(parsed.all { it != null && it in 1000.0..1100.0 })
+        val probes = lons.indices.map { index -> AltitudeProbe(lats[index], lons[index], along[index], offset[index]) }
+        val grid = AltitudeCorridor2027.grid("leg0-extrait", "fixture", probes, parsed, 1_760_972_109_000)
+        assertEquals(0, grid.holes)
+        assertEquals(12, grid.known)
+        assertTrue(grid.samples.zip(parsed).all { (sample, z) -> sample.zM == z })
+        assertTrue(grid.sourceFr.contains("Licence Ouverte"))
+        val withHole = parsed.mapIndexed { index, z -> if (index == 2) null else z }
+        val holed = AltitudeCorridor2027.grid("leg0-extrait", "fixture", probes, withHole, 1_760_972_109_000)
+        assertNull(holed.samples[2].zM)
+        val sourced = AltitudeCorridor2027.sourced(holed)
+        assertEquals(11, sourced.size)
+        assertTrue(sourced.none { kotlin.math.abs(it.zM - 1009.19) < 0.001 })
+        val route = routeOf("leg0-extrait", listOf(GeoPoint(lats[1], lons[1]), GeoPoint(lats.last(), lons.last())), emptyList())
+        val model = Terrain2027.build(listOf(TerrainInput("jour", "Extrait", route)), sourced = sourced, sourcedHoles = holed.holes)
+        val allowed = sourced.map { it.zM }
+        assertTrue(model.vertices.isNotEmpty())
+        assertTrue(model.vertices.all { vertex -> allowed.any { kotlin.math.abs(it - vertex.zM) < 0.001 } })
+        assertTrue(model.vertices.none { kotlin.math.abs(it.zM - 1009.19) < 0.001 })
+        assertTrue(model.triangles.all { it.a in model.vertices.indices && it.b in model.vertices.indices && it.c in model.vertices.indices })
+        assertTrue(model.explanationFr.contains("zones inconnues"))
+        assertTrue(model.explanationFr.contains("sans interpolation"))
+        assertTrue(model.vertices.size <= Terrain2027.MAX_VERTICES)
     }
 
     private fun outdoorActivity(id: String, title: String) = Activity(

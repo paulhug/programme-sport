@@ -104,6 +104,16 @@ object Terrain2027 {
     private const val CELL_MIN_M = 25.0
     private const val CELL_MAX_M = 80.0
     private const val SURFACE_THICKNESS_M = 40.0
+    private val buildCalls = java.util.concurrent.atomic.AtomicInteger()
+    private val projectionCalls = java.util.concurrent.atomic.AtomicInteger()
+
+    /** Compteurs d'appels pour borner maille et projection. Ils ne changent pas le relief. */
+    fun buildCount(): Int = buildCalls.get()
+    fun projectionCount(): Int = projectionCalls.get()
+    fun resetCallCounts() {
+        buildCalls.set(0)
+        projectionCalls.set(0)
+    }
 
     fun build(
         inputs: List<TerrainInput>,
@@ -111,6 +121,7 @@ object Terrain2027 {
         sourced: List<SourcedAltitude> = emptyList(),
         sourcedHoles: Int = 0,
     ): TerrainModel {
+        buildCalls.incrementAndGet()
         val kept = ArrayList<Sample>()
         val partModels = ArrayList<TerrainPartModel>()
         val features = ArrayList<TerrainFeature>()
@@ -202,6 +213,7 @@ object Terrain2027 {
         model.vertices.filter { it.partId == partId && it.distanceM != null }.minByOrNull { abs(it.distanceM!! - distanceM) }?.index
 
     fun project(model: TerrainModel, camera: TerrainCamera): List<ProjectedPoint> {
+        projectionCalls.incrementAndGet()
         if (model.vertices.isEmpty()) return emptyList()
         val yaw = Math.toRadians(camera.yawDeg)
         val pitch = Math.toRadians(camera.pitchDeg)

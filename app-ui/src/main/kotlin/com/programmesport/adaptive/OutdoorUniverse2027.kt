@@ -309,8 +309,16 @@ internal fun OutdoorUniverseHost(
                     }
                     val sourced = usable.flatMap { AltitudeCorridor2027.sourced(it) }
                     val holes = usable.sumOf { it.holes }
-                    val model = remember(inputs, contours, usable, revision) { Terrain2027.build(inputs, contours, sourced, holes) }
-                    val plan = remember(inputs) { Terrain2027.plan(inputs) }
+                    val inputKey = inputs.joinToString("|") { input ->
+                        val route = input.route
+                        val first = route?.points?.firstOrNull()
+                        val last = route?.points?.lastOrNull()
+                        "${input.id}:${input.label}:${route?.id}:${route?.points?.size}:${first?.lat?.toBits()}:${last?.lon?.toBits()}:${route?.distanceM?.toBits()}"
+                    }
+                    val gridKey = usable.joinToString("|") { "${it.routeId}:${it.stamp}:${it.samples.size}:${it.known}" }
+                    val contourKey = contours.joinToString("|") { "${it.id}:${it.vertices.size}:${it.altitudeM}" }
+                    val model = remember(inputKey, gridKey, contourKey, revision) { Terrain2027.build(inputs, contours, sourced, holes) }
+                    val plan = remember(inputKey) { Terrain2027.plan(inputs) }
                     val projected = remember(model, camera) { Terrain2027.project(model, camera) }
                     Text("Relief reçu", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
                     Text(model.explanationFr, modifier = Modifier.testTag("ou-terrain-explanation"))
@@ -323,20 +331,33 @@ internal fun OutdoorUniverseHost(
                     }
                     if (relief && model.vertices.isNotEmpty()) ReliefCanvas(model, projected, camera, selectedPart, selectedDistance, { camera = it })
                     else PlanCanvas(plan, selectedPart, selectedDistance)
-                    Text(camera.yawDeg.roundToInt().toString(), modifier = Modifier.testTag("ou-yaw"))
+                    val yawLabel = "Orientation ${camera.yawDeg.roundToInt()} degrés"
+                    val pitchLabel = "Inclinaison ${camera.pitchDeg.roundToInt()} degrés"
+                    val zoomLabel = "Zoom ${(camera.zoom * 100).roundToInt()} pour cent"
+                    val panLabel = "Déplacement horizontal ${(camera.panX * 100).roundToInt()}"
+                    Text(yawLabel, modifier = Modifier.testTag("ou-yaw").semantics { contentDescription = yawLabel })
+                    Text(pitchLabel, modifier = Modifier.testTag("ou-pitch").semantics { contentDescription = pitchLabel })
+                    Text(zoomLabel, modifier = Modifier.testTag("ou-zoom").semantics { contentDescription = zoomLabel })
+                    Text(panLabel, modifier = Modifier.testTag("ou-pan-x").semantics { contentDescription = panLabel })
                     val distanceLabel = selectedDistance?.let { "${it.roundToInt()} m" } ?: "aucun"
                     Text("Repère $distanceLabel", modifier = Modifier.testTag("ou-marker"))
                     ControlRow {
-                        OutlinedButton({ camera = camera.rotate(-15.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-yaw-left")) { Text("Tourner à gauche") }
-                        OutlinedButton({ camera = camera.rotate(15.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-yaw-right")) { Text("Tourner à droite") }
+                        OutlinedButton({ camera = camera.rotate(-15.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-yaw-left").semantics { contentDescription = "Tourner à gauche" }) { Text("Tourner à gauche") }
+                        OutlinedButton({ camera = camera.rotate(15.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-yaw-right").semantics { contentDescription = "Tourner à droite" }) { Text("Tourner à droite") }
                     }
                     ControlRow {
-                        OutlinedButton({ camera = camera.tilt(-8.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-tilt-down")) { Text("Relever") }
-                        OutlinedButton({ camera = camera.tilt(8.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-tilt-up")) { Text("Incliner") }
-                        OutlinedButton({ camera = camera.zoomBy(1.25) }, Modifier.heightIn(min = 48.dp).testTag("ou-zoom-in")) { Text("Zoomer") }
-                        OutlinedButton({ camera = camera.zoomBy(0.8) }, Modifier.heightIn(min = 48.dp).testTag("ou-zoom-out")) { Text("Éloigner") }
+                        OutlinedButton({ camera = camera.tilt(-8.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-tilt-down").semantics { contentDescription = "Relever" }) { Text("Relever") }
+                        OutlinedButton({ camera = camera.tilt(8.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-tilt-up").semantics { contentDescription = "Incliner" }) { Text("Incliner") }
+                        OutlinedButton({ camera = camera.zoomBy(1.25) }, Modifier.heightIn(min = 48.dp).testTag("ou-zoom-in").semantics { contentDescription = "Zoomer" }) { Text("Zoomer") }
+                        OutlinedButton({ camera = camera.zoomBy(0.8) }, Modifier.heightIn(min = 48.dp).testTag("ou-zoom-out").semantics { contentDescription = "Éloigner" }) { Text("Éloigner") }
                     }
-                    OutlinedButton({ camera = camera.reset() }, Modifier.heightIn(min = 48.dp)) { Text("Recentrer") }
+                    ControlRow {
+                        OutlinedButton({ camera = camera.pan(-0.2, 0.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-pan-left").semantics { contentDescription = "Déplacer à gauche" }) { Text("Déplacer à gauche") }
+                        OutlinedButton({ camera = camera.pan(0.2, 0.0) }, Modifier.heightIn(min = 48.dp).testTag("ou-pan-right").semantics { contentDescription = "Déplacer à droite" }) { Text("Déplacer à droite") }
+                        OutlinedButton({ camera = camera.pan(0.0, -0.2) }, Modifier.heightIn(min = 48.dp).testTag("ou-pan-up").semantics { contentDescription = "Déplacer vers le haut" }) { Text("Déplacer vers le haut") }
+                        OutlinedButton({ camera = camera.pan(0.0, 0.2) }, Modifier.heightIn(min = 48.dp).testTag("ou-pan-down").semantics { contentDescription = "Déplacer vers le bas" }) { Text("Déplacer vers le bas") }
+                    }
+                    OutlinedButton({ camera = camera.reset() }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Recentrer" }) { Text("Recentrer") }
                     model.features.forEach { feature ->
                         OutlinedButton({
                             selectedPart = feature.partId
