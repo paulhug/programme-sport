@@ -1,0 +1,56 @@
+package com.programmesport
+
+/** Observes the canonical session; never advances a timer or validates a result. */
+class SessionVoicePolicy {
+    data class Update(val invalidate: Boolean, val text: String? = null)
+    private var previous: Session? = null
+    private var announcedTimer: Timer? = null
+
+    fun clear() { previous = null; announcedTimer = null }
+
+    fun update(s: Session, now: BenchmarkClock, name: (String) -> String, explicit: Boolean = false): Update {
+        val old = previous
+        previous = s
+        val changed = old != s
+        if (s.finished != null || s.stage == Stage.PAUSED) return Update(changed || explicit)
+        val timer = s.timer ?: s.workTimer
+        if (explicit) {
+            // Explicit replay may read today's state, but must not replay an expired deadline later.
+            if (timer != null && SessionTime.remaining(timer, now).millis == 0L) announcedTimer = timer
+            return Update(true, words(s, name))
+        }
+        // A service/recreated observer first establishes its baseline, without replaying old instructions.
+        if (old == null || old.id != s.id) { announcedTimer = timer; return Update(true) }
+        if (changed) {
+            if (timer != (old.timer ?: old.workTimer)) announcedTimer = null
+            val correction = s.timelineActions.lastOrNull()?.kind in setOf(
+                ActionKind.EDIT_RESULT, ActionKind.UNDO_LAST, ActionKind.RESET_STEP,
+                ActionKind.RESET_SESSION, ActionKind.EDIT_PLAN, ActionKind.UNDO_PLAN_EDIT,
+            )
+            if (correction) { announcedTimer = timer; return Update(true) }
+            if (old.current != s.current || old.stage != s.stage)
+                return Update(true, words(s, name))
+            return Update(true)
+        }
+        if (timer != null && timer != announcedTimer && timer.frozen == null &&
+            SessionTime.remaining(timer, now).millis == 0L) {
+            announcedTimer = timer
+            val lateBy = now.mono - timer.mono - (timer.durationMillis ?: timer.seconds.toLong() * 1000)
+            if (lateBy in 0..5000)
+                return Update(true, if (s.stage == Stage.REST) "Temps de repos prévu écoulé. Reprenez quand vous êtes prêt."
+                    else "Durée prévue écoulée. Confirmez uniquement l’effort réellement effectué.")
+        }
+        return Update(false)
+    }
+
+    private fun words(s: Session, name: (String) -> String): String {
+        if (s.stage == Stage.REST) return "Repos. ${s.timer?.seconds?.let { HumanDuration.seconds(it.toLong()) }.orEmpty()}"
+        val step = s.plan.steps.firstOrNull { it.id == s.current } ?: return "Consultez la prochaine étape à l’écran."
+        val intro = if (s.stage == Stage.TRANSITION) "Prochaine étape." else when (step.block) {
+            Block.WARMUP -> "Échauffement."
+            Block.COOLDOWN -> "Retour au calme."
+            else -> "Exercice."
+        }
+        return "$intro ${name(step.exercise)}. ${step.label()}. ${step.instruction}".take(1200)
+    }
+}

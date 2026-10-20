@@ -1477,4 +1477,3 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = "Données locales effacées"
     }
 }
-

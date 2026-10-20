@@ -38,15 +38,16 @@ class WorkoutStudioJourneyTest {
     }
 
     @Test fun createSaveCloseReopenEditStartAndKeepOnlyThePerformedWork() {
-        compose.repositoryFixture { vm().repo.reset() }
+        val model = vm()
+        compose.repositoryFixture { model.repo.reset() }
         waitFor("Journal chargé") { vm().state.value.loaded && vm().state.value.emptyExceptTodayEditorial }
         openStudio()
         field("Nom de la séance", "Ma force durable")
         click("Ajouter cet exercice")
         click("Enregistrer mon modèle")
-        waitFor("Modèle enregistré") { vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size == 1 }
+        waitFor("Modèle enregistré") { !vm().busy.value && vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size == 1 }
         val saved = vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).single()
-        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithText("Fermer").performClick()
         waitFor("Studio fermé") { compose.onAllNodesWithText("Studio · Mes modèles").fetchSemanticsNodes().isEmpty() }
         openStudio()
         assertTrue(compose.onAllNodesWithText("Ma force durable", substring = true).fetchSemanticsNodes().isNotEmpty())
@@ -68,7 +69,7 @@ class WorkoutStudioJourneyTest {
         tap("training-finish-tool")
         tap("training-finish-confirm")
         waitFor("Bilan consultable") { compose.onAllNodesWithTag("training-recap").fetchSemanticsNodes().isNotEmpty() }
-        val journal = compose.repositoryFixture { Snapshot(vm().repo.current(), true) }
+        val journal = compose.repositoryFixture { Snapshot(model.repo.current(), true) }
         assertNull(journal.live)
         assertEquals(id, journal.sessions.single().id)
         assertEquals(1, journal.sessions.single().actual.size)

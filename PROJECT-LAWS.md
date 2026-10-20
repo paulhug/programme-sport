@@ -10,7 +10,15 @@ Vérifier le HEAD distant, puis lire AGENTS → ce fichier → HANDOFF → DECIS
 
 Hiérarchie : instruction utilisateur récente → lois de garanties ci-présentes → frontières canoniques → doctrine Experience et direction visuelle → décisions actives → état opérationnel. Les anciennes directives, ADR, spécifications et recettes sont des sources de contrats/preuves, pas une seconde gouvernance. Une contradiction doit être explicitée et résolue avec cette hiérarchie, sans demander au propriétaire un arbitrage de layout. Une véritable décision réservée au propriétaire suit les neuf cas ci-dessous.
 
-## Directive propriétaire du 20 octobre 2026 — bêtas fantômes (active)
+## Mandat propriétaire du 20 octobre 2026 — nouveautés 2027 adoptées
+
+N1 sélection/concours, N2 compétition/fantôme, N3 coach vocal, N4 Studio (dont F7), N7 école de natation et N8 combat sont adoptées et confiées directement à Codex, responsable technique et intégrateur général. N5 expédition, N6 terrain 3D et N9 carnet d’aventures sont confiées à GrokBot (PR #145) ; réception sélective, aucune modification de sa branche ni fusion prématurée. Claude conserve esthétique, UX finale et illustrations ; son indisponibilité ne bloque pas les interfaces Android fonctionnelles et transformables.
+
+N10–N17 et F9 sont réservées à VERSION 2028. F5 contribue à N2, F10 à N3, F8/F11 à N9/N5. Les anciennes mentions « F1–F11 non adoptées » sont remplacées uniquement pour ces éléments. Pas de nouveau catalogue de propositions. Codex choisit l’ordre, développe des parcours complets avec persistance et journal canoniques, poursuit sans microgestion et publie les travaux substantiels sur une branche cohérente issue de #112. Les limites de livraison et les garanties ci-dessous restent applicables.
+
+Les preuves A (techniques/données), B (parcours utilisateurs) et C (Android/matériel) restent distinctes. Ciblés pendant les modifications, gate consolidé sur SHA figé après lot substantiel ; aucun compteur de tests ne remplace un parcours utilisable. Étudier la réserve native du journal sur preuves, sans répétition indéfinie ni cause supposée. Le gel formel et la livraison restent réservés au propriétaire.
+
+## Directive propriétaire du 20 octobre 2026 — bêtas fantômes (complétée ci-dessus)
 
 Codex est responsable technique principal du développement, de la convergence, de la qualité et de la préparation des versions. Il termine les capacités approuvées, choisit les architectures et corrections nécessaires, explore les travaux historiques et propose des nouveautés. Une nouveauté indépendante reste soumise à adoption propriétaire ; un prototype isolé ne vaut pas adoption. Claude conserve la direction Experience ; ses décisions existantes guident les raccords. Les autres branches restent en lecture/réception sélective.
 

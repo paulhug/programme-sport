@@ -54,7 +54,11 @@ internal fun TrainingLiveHost(
     var clock by remember { mutableStateOf(runtime.clock.now()) }
     LaunchedEffect(lifecycle, runtime) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) { clock = runtime.clock.now(); kotlinx.coroutines.delay(250) }
+            while (true) {
+                clock = runtime.clock.now()
+                runtime.state.value.session?.let { vm.activeSession.updateVoice(it, clock) }
+                kotlinx.coroutines.delay(250)
+            }
         }
     }
     val restrictions = remember(s, state.pain) { trainingRestrictions(s, state.pain, vm.pack, System.currentTimeMillis()) }
@@ -110,7 +114,7 @@ internal fun TrainingLiveHost(
                 route = if (s.plan.sport == "run") routes else null,
                 timeline = { TrainingReports.timeline(s, exercises, zone) },
                 // Note d'interruption et chronologie avec les mesures de santé de la séance : capacités existantes conservées.
-                more = { SessionContextControls(vm, s, busy) },
+                more = { SessionVoiceControls(vm, s); SessionContextControls(vm, s, busy) },
             ),
             inventory = vm.pack.equipment.map { gear -> state.equipment.find { it.id == gear.id } ?: gear },
             elapsedFr = elapsed,

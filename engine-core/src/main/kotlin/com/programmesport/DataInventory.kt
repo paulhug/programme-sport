@@ -117,4 +117,3 @@ object DataInventory {
     fun totalErasable(entries: List<Entry>): Int =
         entries.count { !it.deleted && it.kind in categories.flatMap { c -> c.kinds }.toSet() }
 }
-

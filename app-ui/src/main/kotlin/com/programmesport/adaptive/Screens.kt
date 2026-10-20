@@ -546,6 +546,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
     var kg by rememberSaveable { mutableStateOf(initial.kg) }
     var steps by rememberJsonDraft<List<Step>>(initial.steps)
     var error by remember { mutableStateOf<String?>(null) }
+    var replacementDraft by remember { mutableStateOf<WorkoutDraft?>(null) }
     fun currentDraft() = WorkoutDraft(templateId, templateRevision, name, calibration, steps, selected, search,
         sets, reps, seconds, rest, rir, tempo, loadId, kg, Block.valueOf(block), editing)
     val draft = currentDraft()
@@ -581,10 +582,11 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                     val revision = state.entries.first { it.kind == WorkoutStudio.TEMPLATE && it.entity == t.id }.id
                     val next = WorkoutDraft(templateId = t.id, templateRevision = revision, name = t.name,
                         calibration = t.calibration, steps = t.steps)
-                    persist(after = { load(next) })
+                    replacementDraft = next
                 }
             }
         }
+        Secondary("Nouveau modèle") { if (!busy) replacementDraft = WorkoutDraft() }
         if (templateId != null || steps.isNotEmpty()) {
             Secondary("Créer une copie indépendante") {
                 if (!busy) load(draft.copy(templateId = null, templateRevision = null, name = name.take(110) + " · copie"))
@@ -618,7 +620,9 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         }
         val selectedVisible = matches.any { it.id == selected }
         if (search.isBlank() || listOf("course", "cooper", "leger", "km", "run").any { searchText(search).contains(it) })
-            FeatureTile("Course et tests", "Luc Léger, Cooper et distances : ouvrir la préparation guidée", action = course)
+            FeatureTile("Course et tests", "Luc Léger, Cooper et distances : ouvrir la préparation guidée") {
+                if (!busy) persist(after = course)
+            }
         if (matches.isEmpty()) Empty("Aucun exercice de renforcement trouvé. La course et les tests disposent de l’accès ci-dessus.")
         Choose(
             "Exercice",
@@ -718,7 +722,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                             perSide = e.unilateral,
                             instruction = e.technique.execution,
                             purpose = "Séance composée manuellement ; consigner le réalisé.",
-                            hard = e.type == "strength" && margin != null && margin <= 3,
+                            hard = LiveSessionEditing.demanding(e, margin, null, state.settings.easyPace),
                         )
                 steps = if (editing == null) steps + updated else steps.map { if (it.id == editing) updated else it }
                 editing = null
@@ -773,9 +777,20 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
             }
         }
         WideButton("Vérifier la séance complète", steps.isNotEmpty() && !busy && editing == null) {
-            vm.prepareWorkout(draft, { error = it }) { plan -> persisted = draft; preview(plan) }
+            vm.prepareWorkout(draft, { error = it }) { plan ->
+                persisted = draft
+                if (currentDraft() == draft) preview(plan)
+                else error = "Vos choix ont changé pendant la vérification. Vérifiez à nouveau la séance."
+            }
         }
         Text("Le modèle reste un choix personnel. L’aperçu vérifie les références, la récupération et le matériel actuels. Seul ce que vous validez pendant la séance devient un résultat.",
             style = MaterialTheme.typography.bodySmall)
+    }
+    replacementDraft?.let { next ->
+        Confirm("Remplacer le brouillon ouvert ?",
+            "Les modèles déjà enregistrés et les séances réalisées sont conservés. Les modifications de ce brouillon qui ne sont pas enregistrées dans un modèle seront remplacées.",
+            "Remplacer le brouillon", { replacementDraft = null }) {
+            if (!busy) persist(next) { load(next); replacementDraft = null }
+        }
     }
 }

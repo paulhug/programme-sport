@@ -6,13 +6,8 @@ on:
       - '**/src/**'
       - '.github/workflows/codex-studio-qualification.yml'
       - 'tools/beta-convergence/**'
-      # La provenance est une entrée du contrôle d'assemblage, pas un simple compte rendu.
-      - 'docs/evidence/codex/studio-coach-20261020/provenance.json'
 permissions:
   contents: read
-# Développement ciblé ; passer à complete pour la qualification de l'arbre consolidé.
-env:
-  CODEX_BETA_GATE: phantom-02
 concurrency:
   group: codex-studio-qualification
   # Conserver la preuve du SHA en cours avant de qualifier le correctif suivant.
@@ -62,7 +57,7 @@ jobs:
       - name: Studio — persistance, sauvegarde et parcours Android
         run: |
           set -euo pipefail
-          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.WorkoutStudioPersistenceTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest --tests com.programmesport.adaptive.FeatureDiscoveryJourneyTest --tests com.programmesport.adaptive.Training2027JourneyTest :engine-core:test --tests com.programmesport.DataInventoryTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio.log
+          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.WorkoutStudioPersistenceTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest --tests com.programmesport.adaptive.FeatureDiscoveryJourneyTest --tests com.programmesport.adaptive.Training2027JourneyTest --tests com.programmesport.adaptive.ActiveSessionAndroidTest --tests com.programmesport.adaptive.ActiveSessionRuntimeTest --tests com.programmesport.adaptive.LiveSessionNavigationStateTest :engine-core:test --tests com.programmesport.DataInventoryTest --tests com.programmesport.SessionVoicePolicyTest --tests com.programmesport.SessionTimeTest --tests com.programmesport.SessionTest --tests com.programmesport.LiveSessionEditingTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio.log
       - name: Conserver les preuves hôtes
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

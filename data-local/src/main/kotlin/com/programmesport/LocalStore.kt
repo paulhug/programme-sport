@@ -2098,4 +2098,3 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             Codec.json.decodeFromString<Activity>(it.payload)
         }
 }
-
