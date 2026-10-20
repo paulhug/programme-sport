@@ -30,6 +30,11 @@ class TodayFunctionalConvergenceTest {
         val plan=Plan("SYNTHETIC_DAY_PLAN","Séance à reprendre","strength",listOf(step))
         val session=SessionReducer.start("SYNTHETIC_DAY_SESSION",plan,now).copy(current=step.id,stage=Stage.WORK)
         compose.repositoryFixture {vm.repo.start(session,Decision("SYNTHETIC_DAY_DECISION",now,plan.id,emptyList()))}
+        val journalBefore=compose.repositoryFixture {vm.repo.backup().entries.filter {it.kind in setOf("session","decision","activity")}}
+        // Une séance récente s'ouvre conformément à LivePresence ; la réduction est volontaire.
+        waitTag("training-live")
+        compose.onNodeWithTag("training-minimize").performClick()
+        waitTag("today-2027")
         waitTag("live-session-bar")
         compose.awaitOrDump("reprise depuis Aujourd'hui") {
             compose.onAllNodesWithTag("today-open-session").fetchSemanticsNodes().isNotEmpty() &&
@@ -44,6 +49,39 @@ class TodayFunctionalConvergenceTest {
         waitTag("training-home-resume")
         compose.onNodeWithTag("training-home-choose-session").assertDoesNotExist()
         compose.onNodeWithTag("training-home-resume").performClick()
+        waitTag("training-live")
+        compose.onNodeWithTag("training-minimize").performClick()
+        waitTag("training-home-resume")
+        waitTag("live-session-bar")
+        compose.onNodeWithTag("training-home-choose-session").assertDoesNotExist()
+        compose.onNodeWithTag("training-home-resume").performClick()
+        waitTag("training-live")
+        val final=compose.repositoryFixture {Snapshot(vm.repo.current(),true)}
+        assertEquals(session,final.live)
+        assertEquals(listOf(session),final.sessions)
+        assertTrue(final.activities.isEmpty())
+        assertEquals(journalBefore,compose.repositoryFixture {vm.repo.backup().entries.filter {it.kind in setOf("session","decision","activity")}})
+    }
+
+    @Test fun anOldOpenSessionWaitsInTheBarUntilExplicitlyResumed() {
+        val vm=ViewModelProvider(compose.activity)[AppModel::class.java]
+        compose.repositoryFixture {vm.repo.reset()}
+        waitTag("today-2027")
+        val started=System.currentTimeMillis()-2*60*60_000L
+        val step=Step("SYNTHETIC_OLD_STEP","pushup",Block.MAIN,1,reps=8,rest=0,
+            instruction="Consigne synthétique",purpose="Fixture de reprise ancienne")
+        val plan=Plan("SYNTHETIC_OLD_PLAN","Séance restée ouverte","strength",listOf(step))
+        val session=SessionReducer.start("SYNTHETIC_OLD_SESSION",plan,started).copy(current=step.id,stage=Stage.WORK)
+        assertTrue(System.currentTimeMillis()-com.programmesport.experience.training.LivePresence.lastActivity(session) >
+            com.programmesport.experience.training.LivePresence.REOPEN_WITHIN_MS)
+        compose.repositoryFixture {vm.repo.start(session,Decision("SYNTHETIC_OLD_DECISION",started,plan.id,emptyList()))}
+        waitTag("live-session-bar")
+        waitTag("today-open-session")
+        compose.onNodeWithTag("today-2027").assertExists()
+        compose.onNodeWithTag("training-live").assertDoesNotExist()
+        compose.onNodeWithTag("today-change-session").assertDoesNotExist()
+        assertEquals(session,compose.repositoryFixture {Snapshot(vm.repo.current(),true).live})
+        compose.onNodeWithTag("live-session-bar").performClick()
         waitTag("training-live")
         val final=compose.repositoryFixture {Snapshot(vm.repo.current(),true)}
         assertEquals(session,final.live)

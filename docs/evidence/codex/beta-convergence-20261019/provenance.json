@@ -2803,8 +2803,9 @@
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/TodayFunctionalConvergenceTest.kt",
-          "blob_recu": "9fc2cac58ebf34526693e19792ce497185db7bba",
-          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire"
+          "blob_recu": "ee2cc95c33095733fad61196e32a1175499c1436",
+          "adaptation": "Raccord DayActions aux états réels ; contrats Claude, sans moteur supplémentaire",
+          "adaptation_checkpoint65": "Scénario conforme à LivePresence : réduction volontaire de séance récente ; contre-épreuve ancienne et frontière90minutes."
         },
         {
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlSheetTest.kt",
@@ -2903,6 +2904,20 @@
           "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceRestoreJourneyTest.kt",
           "blob_recu": "61e577249c1f10c68e9831055ced11b1f9aa8631",
           "adaptation": "Résultat transitoire, même journal et moteur ; aucun modèle persisté ou chiffrement modifié."
+        }
+      ]
+    },
+    {
+      "lot": "65 — réception PHANTOM navigation récente/ancienne",
+      "sha_source": "14725741c14d7c53a8c2a56afb25f83d68bc12b4",
+      "fichiers": [
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/TodayFunctionalConvergenceTest.kt",
+          "blob_recu": "ee2cc95c33095733fad61196e32a1175499c1436"
+        },
+        {
+          "path": "experience-2027/src/test/kotlin/com/programmesport/experience/training/LivePresenceTest.kt",
+          "blob_recu": "79aba5ea8c9c33f342665c28af4020993343400d"
         }
       ]
     }

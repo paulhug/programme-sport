@@ -1,0 +1,36 @@
+{
+  "sha": "14725741c14d7c53a8c2a56afb25f83d68bc12b4",
+  "run": 39401376593,
+  "job": 118556645090,
+  "status": "completed",
+  "conclusion": "failure",
+  "app_ui": {
+    "executed": 53,
+    "passed": 52,
+    "failed": 1
+  },
+  "test_error": "TodayFunctionalConvergenceTest:33 attend live-session-bar alors que la séance récente ouvre training-live conformément à LivePresence.",
+  "evidence": [
+    "2026-10-20T09:38:38.1864840Z BUILD SUCCESSFUL in 6m 13s",
+    "2026-10-20T09:40:44.7854968Z     java.lang.AssertionError: live-session-bar : toujours faux après 20000 ms.",
+    "2026-10-20T09:40:48.5815121Z 53 tests completed, 1 failed",
+    "2026-10-20T09:41:22.4385516Z BUILD SUCCESSFUL in 33s",
+    "2026-10-20T09:41:22.6802946Z       java.lang.AssertionError: live-session-bar : toujours faux après 20000 ms.",
+    "2026-10-20T09:41:22.7002582Z com.programmesport.adaptive.CoachJourneyTest tests=8 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7003574Z com.programmesport.adaptive.LiveSessionNavigationStateTest tests=1 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7004709Z com.programmesport.adaptive.OutdoorJournalJourneyTest tests=14 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7005545Z com.programmesport.adaptive.OutdoorJournalUiTest tests=5 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7006354Z com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest tests=3 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7007432Z com.programmesport.adaptive.OutdoorRestorePublicationTest tests=2 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7008205Z com.programmesport.adaptive.OutdoorTraceBackupTest tests=6 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7008951Z com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest tests=2 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7009778Z com.programmesport.adaptive.SessionSwitchTypedJourneyTest tests=2 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7010612Z com.programmesport.adaptive.TodayFunctionalConvergenceTest tests=2 échecs=1 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7011426Z com.programmesport.adaptive.TodayResponsiveRecipeTest tests=1 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7012214Z com.programmesport.adaptive.UsabilityControlSheetTest tests=7 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7013044Z com.programmesport.experience.outdoor.TraceBackupWordsTest tests=3 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7014004Z com.programmesport.experience.today.DayActionsAvailabilityTest tests=3 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7014855Z com.programmesport.experience.today.TodayComposerTest tests=12 échecs=0 erreurs=0 ignorés=0",
+    "2026-10-20T09:41:22.7015667Z com.programmesport.experience.today.TodayInteractionTest tests=7 échecs=0 erreurs=0 ignorés=0"
+  ]
+}

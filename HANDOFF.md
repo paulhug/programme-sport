@@ -1,3 +1,7 @@
+## Checkpoint65 — navigation PHANTOM, contrat préservé
+
+Parent14725741 : compilation hôte et sources instrumentées vertes, Experience25/25, app-ui52/53. Échec du test Today qui attendait la barre avant réduction de la séance récente. Scénario corrigé sans modifier le produit ; séance ancienne et frontière90minutes couvertes. Même journal, session unique et zéro activité vérifiés. Réception séquentielle : trois classes de navigation puis PHANTOM seulement si vert. Reçu et détails : `docs/evidence/codex/beta-convergence-20261019/65-NAVIGATION-PHANTOM.md`. Nouveau SHA à qualifier ; aucun verdict Galaxy ni APK utilisateur.
+
 ## Checkpoint64 — tentative2 exécutée, import de test corrigé
 
 Facturation/plafond : cause de la première absence de runner confirmée par l'annotation transmise par le propriétaire. Run39399511354 tentative2 sur e57a2c3f25854bf7b439033d08099f6bce40200e : compilation produit app-ui passée, compilation des tests échouée sur l'import inexistant assertDoesNotExist (UsabilityControlSheetTest:5). Zéro test exécuté. Retrait du seul import, trois assertions d'absence conservées ; nouveau SHA à recevoir. Détails : `docs/evidence/codex/beta-convergence-20261019/64-COMPILATION-PHANTOM.md` et `64-RESULTAT-TENTATIVE2.json`. Les mentions « cause inconnue » ci-dessous décrivent les relevés antérieurs, désormais complétés.

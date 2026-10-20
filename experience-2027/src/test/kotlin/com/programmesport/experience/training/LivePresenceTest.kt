@@ -41,6 +41,8 @@ class LivePresenceTest {
         d.validate()
         val last = LivePresence.lastActivity(d.session)
         assertTrue(LivePresence.openOnLaunch(d.session, last + 10 * minute))
+        assertTrue(LivePresence.openOnLaunch(d.session, last + LivePresence.REOPEN_WITHIN_MS - 1))
+        assertFalse(LivePresence.openOnLaunch(d.session, last + LivePresence.REOPEN_WITHIN_MS))
         assertEquals(LiveIdle.QUIET, LivePresence.idle(d.session, last + 25 * minute, zone))
         assertFalse("1 h 30 sans geste : la séance attend dans la barre", LivePresence.openOnLaunch(d.session, last + 91 * minute))
         assertEquals(LiveIdle.LEFT_OPEN, LivePresence.idle(d.session, last + 4 * 60 * minute, zone))
