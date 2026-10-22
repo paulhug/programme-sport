@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import android.graphics.Bitmap
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
@@ -101,6 +102,7 @@ class OutdoorUniverseJourneyTest {
                 )
             }
         }
+        compose.onNodeWithTag("ou-backup").performScrollTo().performClick()
         compose.onNodeWithTag("ou-backup-export").assertExists()
         compose.onNodeWithTag("ou-backup-import").assertExists()
         compose.onNodeWithTag("ou-name").performScrollTo().performTextInput("CampementSecretXYZ")
@@ -110,11 +112,12 @@ class OutdoorUniverseJourneyTest {
         compose.onNodeWithTag("ou-propose").performScrollTo().performClick()
         compose.onNodeWithTag("ou-proposal").assertExists()
         assertTrue(store.index().adventures.isEmpty())
-        compose.onAllNodesWithText("Ouvrir")[0].performScrollTo().performClick()
+        compose.onNodeWithTag("ou-edit-${store.index().expeditions.single().days.first().id}").performScrollTo().performClick()
         compose.onNodeWithTag("ou-provenance").performScrollTo().assertExists()
         compose.onNodeWithTag("ou-offline").assertExists()
         compose.onNodeWithTag("ou-status-INTERRUPTED").performScrollTo().performClick()
         compose.onNodeWithText("État : Interrompue").assertExists()
+        compose.onNodeWithTag("ou-day-edit").performScrollTo().performClick()
         compose.onNodeWithTag("ou-day-date").performScrollTo().performTextInput("2027-06-12")
         compose.onNodeWithTag("ou-save-date").performScrollTo().performClick()
         compose.onNodeWithTag("ou-day-date-shown").assertExists()
@@ -125,6 +128,7 @@ class OutdoorUniverseJourneyTest {
         compose.onNodeWithTag("ou-classic-map").performScrollTo().performClick()
         assertEquals("jour-1", classic)
         compose.onNodeWithTag("ou-day-terrain").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-terrain-sources").performScrollTo().performClick()
         compose.onNodeWithTag("ou-terrain-explanation").assertExists()
         compose.onNodeWithTag("ou-plan-canvas").assertExists()
         compose.onNodeWithTag("ou-show-3d").performScrollTo().assertIsEnabled().performClick()
@@ -136,16 +140,16 @@ class OutdoorUniverseJourneyTest {
         assertFalse(before.config.get(androidx.compose.ui.semantics.SemanticsProperties.Text).toString() == after.config.get(androidx.compose.ui.semantics.SemanticsProperties.Text).toString())
         compose.onNodeWithTag("ou-show-2d").performScrollTo().performClick()
         compose.onNodeWithTag("ou-plan-canvas").assertExists()
-        compose.onNodeWithText("Retour").performScrollTo().performClick()
-        compose.onNodeWithText("Retour aux journées").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-back").assertContentDescriptionEquals("Retour à la journée").performClick()
+        compose.onNodeWithTag("ou-back").assertContentDescriptionEquals("Retour aux journées").performClick()
         val firstId = store.index().expeditions.single().days.first().id
         compose.onNodeWithTag("ou-later-$firstId").performScrollTo().performClick()
         assertEquals("jour-2", store.index().expeditions.single().days.first().routeId)
         compose.onNodeWithTag("ou-roadbook-open").performScrollTo().performClick()
         compose.onNodeWithTag("ou-roadbook").assertExists()
         compose.onNodeWithText("Cabane déclarée", substring = true).assertExists()
-        compose.onNodeWithText("Retour à l'expédition").performScrollTo().performClick()
-        compose.onNodeWithText("Toutes les expéditions").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-back").assertContentDescriptionEquals("Retour à l'expédition").performClick()
+        compose.onNodeWithTag("ou-back").assertContentDescriptionEquals("Toutes les expéditions").performClick()
         compose.onNodeWithTag("ou-journal").performScrollTo().performClick()
         compose.onNodeWithTag("ou-planned").assertExists()
         compose.onNodeWithTag("ou-lived-outdoor-trace-9").performScrollTo().performClick()
@@ -180,6 +184,7 @@ class OutdoorUniverseJourneyTest {
         compose.onNodeWithTag("ou-terrain-open").performScrollTo().performClick()
         compose.onNodeWithTag("ou-show-3d").assertIsNotEnabled()
         compose.onNodeWithTag("ou-plan-canvas").assertExists()
+        compose.onNodeWithTag("ou-terrain-sources").performScrollTo().performClick()
         compose.onNodeWithTag("ou-terrain-explanation").assertExists()
         assertNull(store.index().expeditions.single().days.single().activityId)
     }
@@ -287,8 +292,9 @@ class OutdoorUniverseJourneyTest {
         compose.onNodeWithText(OsmPlaces.FAILURE_FR, substring = true).assertExists()
         compose.onNodeWithTag("ou-osm-search").assertDoesNotExist()
         assertTrue(store.index().expeditions.single().osmLookups.single().places.isEmpty())
-        compose.onNodeWithText("Retour aux journées").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-back").performClick()
         compose.onNodeWithTag("ou-edit-$dayId").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-route-choose").performScrollTo().performClick()
         compose.onNodeWithTag("ou-route-seam").performScrollTo().performClick()
         compose.onNodeWithTag("ou-osm-refused").performScrollTo().assertExists()
         compose.onNodeWithText("antiméridien", substring = true).assertExists()

@@ -51,6 +51,7 @@ class OutdoorTerrainInteractionTest {
         val plan = described("ou-plan-canvas")
         assertTrue(plan.contains("2D") || plan.contains("points reçus"))
         compose.onNodeWithTag("ou-show-3d").performScrollTo().performClick()
+        compose.onNodeWithTag("ou-terrain-sources").performScrollTo().performClick()
         val explanation = textOf("ou-terrain-explanation")
         assertEquals(explanation, described("ou-terrain-canvas"))
         assertEquals("Orientation 32 degrés", textOf("ou-yaw"))

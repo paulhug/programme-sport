@@ -679,13 +679,18 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         if (selectedVisible) {
         val e = vm.pack.exercises.first { it.id == selected }
         Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(26.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
-            Row(Modifier.padding(18.dp),horizontalArrangement=Arrangement.spacedBy(16.dp),verticalAlignment=Alignment.CenterVertically) {
+            // Grand texte : le croquis passe au-dessus, le nom garde toute la largeur (il se coupait en colonne de mots).
+            @Composable fun Words(m: Modifier) = Column(m,verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                Overline("Mouvement choisi")
+                Text(e.fr,style=MaterialTheme.typography.titleLarge)
+                Text(e.technique.counting.ifBlank {if(e.unilateral) "Dose par côté" else "Dose du mouvement"},style=MaterialTheme.typography.bodySmall)
+            }
+            if (largeText()) Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                 ExerciseSketchPreview(e.id,Modifier.size(88.dp,112.dp))
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                    Overline("Mouvement choisi")
-                    Text(e.fr,style=MaterialTheme.typography.titleLarge)
-                    Text(e.technique.counting.ifBlank {if(e.unilateral) "Dose par côté" else "Dose du mouvement"},style=MaterialTheme.typography.bodySmall)
-                }
+                Words(Modifier.fillMaxWidth())
+            } else Row(Modifier.padding(18.dp),horizontalArrangement=Arrangement.spacedBy(16.dp),verticalAlignment=Alignment.CenterVertically) {
+                ExerciseSketchPreview(e.id,Modifier.size(88.dp,112.dp))
+                Words(Modifier.weight(1f))
             }
         }
         Box(Modifier.bringIntoViewRequester(doseTarget)) { SectionHeader("Dose et exécution") }

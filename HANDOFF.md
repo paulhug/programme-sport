@@ -25,3 +25,7 @@ Local : contrôles journal/navigation/CI réussis, 83 tests Python du banc. 2 58
 PHANTOM-02 reste ouvert : verrou SQLite historique non reproduit, cause inconnue. Aucune preuve physique sur Galaxy, piscine, GPS de terrain, audibilité, Bluetooth, appels, gants ou verrouillage réel. Les fixtures utilisent la variante sans SDK Samsung officiel. L’observation d’enseignant est rapportée par la personne, pas une certification authentifiée. Les tests photos portent sur les octets privés/restauration ; le sélecteur natif et l’usage physique ne sont pas qualifiés par ces assertions.
 
 Branche existante seulement ; branches Claude, GrokBot et Samsung préservées. Aucune fusion main/Samsung, Release, clé de distribution ni APK utilisateur. Cartographie mondiale détaillée de Grok1 non bloquante ; aucun second moteur créé. Code reçu : garder les sources stables sauf besoin nouveau ou défaut démontré. [HEAD des branches vérifiés](docs/evidence/convergence-2027-20261020/branches-receipt.json).
+
+## Finitions Experience Claude — 22 octobre 2026
+
+Branche `claude/bold-bardeen-dq1fup` (base = arbre `ab48cf4c`) : univers Outdoor N5/N6/N9 et parcours aquatique N7 refaits en présentation, entrée natation directe, constats Studio. [Réception](docs/contracts/EXPERIENCE-N5-N9-RECEPTION.md). Aucun moteur, schéma ni stockage modifié ; tests hôtes et captures synthétiques seulement, pas d'Android KVM ni de Galaxy.

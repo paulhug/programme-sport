@@ -23,3 +23,21 @@ La direction artistique reste ouverte. Les moteurs et l'état sont séparés des
 Ne pas ajouter d'altitude, de lieu ou de durée pour rendre un écran plus plein.
 
 Qualification du 20 octobre 2026, code produit `b74a07ed`, chiffres dans `ETAT.md`. Les phrases rejouées restent : source par cellule, trou conservé, « Potabilité inconnue. », abri cartographié non ouvert, échec de recherche qui n'est pas une absence. Un restyle ne les contredit pas et ne fusionne pas IGN, Copernicus et Terrarium.
+
+## Traitement Claude — 22 octobre 2026 (branche `claude/bold-bardeen-dq1fup`)
+
+Détail et fichiers : [EXPERIENCE-N5-N9-RECEPTION](../contracts/EXPERIENCE-N5-N9-RECEPTION.md). Point par point :
+
+- Rythme propre : barre de retour fixe qui nomme sa destination, pages en sections, surfaces arrondies, prévu (secondaire) et vécu (tertiaire) distingués partout. Fait.
+- Relief : rampe d'altitude entre min et max reçus, légende chiffrée, faces ordonnées en profondeur, maillage cadré dans la scène, repère primaire cerclé (plus de `Color.Red`). Toujours sans lumière ni ombre ; trous laissés vides. Fait.
+- Projection mémorisée avec modèle et caméra ; le cadrage est pris une fois par modèle sans projection supplémentaire. Conservé.
+- Commandes : un bouton nommé par mouvement, regroupés avec leur valeur ; pincement et glissement inchangés ; rotation toujours par bouton. Fait.
+- Passage carte classique → relief : inchangé (sortie vers le planificateur). Ouvert.
+- Puces : tuiles sélectionnables à icônes, lues comme boutons radio. Fait.
+- Carnet de route : une carte par journée, nœud d'état et rôle, tête (état, rôle, date) puis lignes du moteur. Fait ; aucune minute de marche dessinée (rien de tel n'est fourni).
+- Photos : grille, miniature 160 et plein écran 800 inchangés, douze par page, suppression confirmée. Fait.
+- Titres et « Retour » répétés : un seul retour par page, titres sans mot coupé. Fait.
+- Copie chiffrée : bloc dédié replié, mêmes phrases et contrôles. Fait.
+- Contraste, sombre, 360 dp à 200 % : revus sur captures synthétiques ; TalkBack réel non vérifié.
+- Phrases techniques : conservées mot pour mot ; les détails du relief sont un geste plus bas (« Sources et limites du relief »), toujours lus sur la scène. Fait.
+- Lieux utiles OSM, consentements, résumé d'altitude « Sources distinctes par cellule » : inchangés, restylés.
