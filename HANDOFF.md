@@ -29,3 +29,7 @@ Branche existante seulement ; branches Claude, GrokBot et Samsung préservées. 
 ## Finitions Experience Claude — 22 octobre 2026
 
 Branche `claude/bold-bardeen-dq1fup` (base = arbre `ab48cf4c`) : univers Outdoor N5/N6/N9 et parcours aquatique N7 refaits en présentation, entrée natation directe, constats Studio. [Réception](docs/contracts/EXPERIENCE-N5-N9-RECEPTION.md). Aucun moteur, schéma ni stockage modifié ; tests hôtes et captures synthétiques seulement, pas d'Android KVM ni de Galaxy.
+
+## Studio multisport 2027 — 22 octobre 2026
+
+Même branche Claude : atelier « Composer une séance » refait en présentation (cadre propre, carte de séance, lieux Séance / Ajouter / Modèles, retrait rétablissable, confirmations du jour regroupées), panneaux coach vocal, adversaire fantôme et batteries ajustés. Moteur, schéma, limites, confirmations et `FormDialog` inchangés. [Réception](docs/contracts/EXPERIENCE-STUDIO-2027-RECEPTION.md). Tests hôtes et rendus synthétiques seulement.

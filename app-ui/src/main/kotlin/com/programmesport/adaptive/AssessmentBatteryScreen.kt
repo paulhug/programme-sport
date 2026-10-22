@@ -9,6 +9,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -134,15 +136,14 @@ internal fun AssessmentBatteriesHost(
             contextFr = selected?.let { id -> current.batteries.firstOrNull { it.id == id }?.let { "Fait dans la batterie « ${it.name} »" } },
             back = { progress = null })
         else Page("Progrès du test") {
-            Reading2027("Lecture des résultats…", tag = "battery-progress-reading")
-            detail.error?.let { Text(it) }
+            // Une lecture qui a échoué n'est plus « en cours » : la phrase remplace la barre.
+            detail.error?.let { Unavailable2027(it, null, tag = "battery-progress-unavailable") } ?: Reading2027("Lecture des résultats…", tag = "battery-progress-reading")
         }
         return
     }
     Page("Batteries d'évaluation", "Chaque épreuve garde son protocole, sa préparation et ses résultats du journal.") {
         if (inputs == null) {
-            Reading2027("Lecture des batteries…", tag = "batteries-reading")
-            calculation.error?.let { Text(it) }
+            calculation.error?.let { Unavailable2027(it, null, tag = "batteries-unavailable") } ?: Reading2027("Lecture des batteries…", tag = "batteries-reading")
         } else {
             val input = inputs.firstOrNull { it.report.battery.id == selected }
             if (input == null) {
@@ -175,14 +176,20 @@ internal fun AssessmentBatteriesHost(
             }
         }
         receipt?.let { text ->
-            Text(text, Modifier.testTag("battery-receipt").semantics { liveRegion = LiveRegionMode.Polite })
-            undo?.let { token -> Secondary("Annuler") {
-                if (!busy) vm.run {
-                    vm.repo.undoAssessmentBattery(token.id, token.revision, token.restore)
-                    vm.repo.sportSnapshot(vm.pack); undo = null; receipt = "Modification annulée"
-                    if (token.restore == null) selected = null
+            // Le reçu d'une écriture réelle, et son annulation, dans une bande calme plutôt qu'en bas de page brute.
+            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.inverseSurface, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(text, Modifier.weight(1f).padding(vertical = 10.dp).testTag("battery-receipt").semantics { liveRegion = LiveRegionMode.Polite },
+                        color = MaterialTheme.colorScheme.inverseOnSurface, style = MaterialTheme.typography.bodyMedium)
+                    undo?.let { token -> TextButton({
+                        if (!busy) vm.run {
+                            vm.repo.undoAssessmentBattery(token.id, token.revision, token.restore)
+                            vm.repo.sportSnapshot(vm.pack); undo = null; receipt = "Modification annulée"
+                            if (token.restore == null) selected = null
+                        }
+                    }, Modifier.heightIn(min = 48.dp)) { Text("Annuler", color = MaterialTheme.colorScheme.inversePrimary) } }
                 }
-            } }
+            }
         }
     }
     if (composing) ModalBottomSheet(onDismissRequest = { composing = false }) {

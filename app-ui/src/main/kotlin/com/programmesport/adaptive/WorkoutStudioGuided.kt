@@ -14,30 +14,35 @@ internal fun WorkoutStudioGuided(draft: WorkoutDraft, busy: Boolean, change: (Wo
     var error by remember { mutableStateOf<String?>(null) }
     val target = remember { BringIntoViewRequester() }
     LaunchedEffect(draft.guidedEditing) { if (draft.guidedEditing != null) target.bringIntoView() }
-    Box(Modifier.bringIntoViewRequester(target)) { SectionHeader("Ajouter une phase guidée") }
-    Text("Le modèle garde votre demande. Les doses, allures, restrictions et matériels sont revérifiés à chaque utilisation. Le budget comprend la préparation et le retour au calme ; l’aperçu montre la durée réellement proposée.")
-    Choose("Discipline guidée", draft.guidedSport.name, WorkoutGuidedSport.entries.associate { it.name to it.label }) {
-        change(draft.copy(guidedSport = WorkoutGuidedSport.valueOf(it)))
+    Box(Modifier.bringIntoViewRequester(target)) {
+        StudioSection(if (draft.guidedEditing == null) "Ajouter une phase guidée" else "Modifier la phase guidée",
+            "Le modèle garde votre demande. Les doses, allures, restrictions et matériels sont revérifiés à chaque utilisation. Le budget comprend la préparation et le retour au calme ; l’aperçu montre la durée réellement proposée.") {}
     }
+    Text("Discipline guidée", style = MaterialTheme.typography.labelLarge)
+    ChoiceTiles(WorkoutGuidedSport.entries, draft.guidedSport, { it.label }, { "studio-guided-${it.name}" }, { when (it) {
+        WorkoutGuidedSport.SWIM -> OutdoorIcons2027.Wave
+        WorkoutGuidedSport.BIKE -> OutdoorIcons2027.Transfer
+        WorkoutGuidedSport.RUN, WorkoutGuidedSport.WALK -> SportIcons.Routes
+    } }) { change(draft.copy(guidedSport = it)) }
     Field("Budget de la phase (minutes)", draft.guidedMinutes, { change(draft.copy(guidedMinutes = it.take(200))) },
-        keyboardType = KeyboardType.Number)
+        keyboardType = KeyboardType.Number, help = "De 10 à 180 minutes ; 180 minutes au plus pour l’ensemble des phases.")
     if (draft.guidedSport == WorkoutGuidedSport.RUN) {
         Choose("Type de course du Studio", draft.guidedRunKind, RunSessionsOnDemand.Kind.entries.associate { it.name to it.label }) {
             change(draft.copy(guidedRunKind = it))
         }
-        Text("Une allure facile personnelle est nécessaire, y compris pour l’échauffement. Les allures spécifiques exigent une référence de test admissible. Dans un enchaînement, la course reste facile.")
+        QuietNote("Une allure facile personnelle est nécessaire, y compris pour l’échauffement. Les allures spécifiques exigent une référence de test admissible. Dans un enchaînement, la course reste facile.")
     }
     if (draft.guidedSport == WorkoutGuidedSport.SWIM) {
-        Text("Bassin surveillé uniquement. La durée ne mesure ni une distance, ni un niveau technique. Les pauses au bord restent possibles.")
+        QuietNote("Bassin surveillé uniquement. La durée ne mesure ni une distance, ni un niveau technique. Les pauses au bord restent possibles.")
         Choose("Objectif de natation", draft.swimFocus, SwimSchool.focuses) { change(draft.copy(swimFocus = it)) }
         if (draft.swimFocus != "ENDURANCE") {
-            Text("École de natation : trois passages courts avec un seul point technique, issus de la fiche crawl. Réservé aux personnes sachant déjà nager en autonomie ; l’apprentissage initial nécessite un enseignant.")
+            QuietNote("École de natation : trois passages courts avec un seul point technique, issus de la fiche crawl. Réservé aux personnes sachant déjà nager en autonomie ; l’apprentissage initial nécessite un enseignant.")
             Field("Longueur réelle du bassin (mètres)", draft.poolLength, { change(draft.copy(poolLength = it.take(200))) },
                 keyboardType = KeyboardType.Decimal)
         }
     }
     if (draft.guidedSport == WorkoutGuidedSport.BIKE)
-        Text("Vélo d’intérieur confirmé. Une sortie extérieure utilise Outdoor.")
+        QuietNote("Vélo d’intérieur à confirmer avant l’aperçu. Une sortie extérieure utilise Outdoor.")
     error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     WideButton(if (draft.guidedEditing == null) "Ajouter cette phase guidée" else "Enregistrer cette phase guidée", !busy) {
         try {

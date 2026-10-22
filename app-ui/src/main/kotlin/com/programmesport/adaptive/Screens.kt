@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -608,283 +609,358 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
         swimFocus = d.swimFocus; poolLength = d.poolLength
         error = null; saveFailed = false
     }
-    FormDialog("Composer une séance", { if (!busy) persist(after = dismiss) }) {
-        SectionHeader("Studio · Mes modèles")
-        Text(if (busy) "Enregistrement…" else if (draft == persisted) "Brouillon conservé sur cet appareil"
-            else "Modifications en attente d’enregistrement", style = MaterialTheme.typography.bodySmall)
-        if (saveFailed) WideButton("Réessayer l’enregistrement", !busy) { persist() }
-        WorkoutStudioLibrary(vm, state, busy, { replacementDraft = it }) { id ->
-            if (templateId == id) {
-                templateId = null; templateRevision = null
-                persisted = persisted.copy(templateId = null, templateRevision = null)
+    // Studio 2027 : trois lieux (la séance, l'ajout, les modèles), actions principales fixées en bas. Tout l'état
+    // ci-dessus reste celui du brouillon canonique : changer de lieu ne remet aucun champ à zéro.
+    var tab by rememberSaveable { mutableStateOf(if (initial.steps.isEmpty() && initial.editing == null) StudioTab.COMPOSE else StudioTab.SESSION) }
+    var addKind by rememberSaveable { mutableStateOf(if (initial.guidedEditing != null) StudioAddKind.GUIDED else StudioAddKind.MOVEMENT) }
+    var removal by remember { mutableStateOf<StudioRemoval?>(null) }
+    var addedFr by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(editing) { if (editing != null) { tab = StudioTab.COMPOSE; addKind = StudioAddKind.MOVEMENT } }
+    LaunchedEffect(guidedEditing) { if (guidedEditing != null) { tab = StudioTab.COMPOSE; addKind = StudioAddKind.GUIDED } }
+    val exerciseName: (String) -> String? = { id -> vm.pack.exercises.firstOrNull { it.id == id }?.fr }
+    val summary = com.programmesport.experience.studio.StudioScene2027.summary(draft)
+    val waiting = com.programmesport.experience.studio.StudioScene2027.waitingFr(draft, exerciseName)
+    val required = com.programmesport.experience.studio.StudioScene2027.confirmations(draft)
+    fun confirmed(c: com.programmesport.experience.studio.StudioConfirmation2027) = when (c) {
+        com.programmesport.experience.studio.StudioConfirmation2027.SUPERVISED_POOL -> supervisedPool
+        com.programmesport.experience.studio.StudioConfirmation2027.AUTONOMOUS_SWIMMER -> autonomousSwimmer
+        com.programmesport.experience.studio.StudioConfirmation2027.INDOOR_BIKE -> indoorBike
+        com.programmesport.experience.studio.StudioConfirmation2027.NON_CONTACT -> nonContactCombat
+    }
+    val modelCount = remember(state.entries) { state.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size }
+    val canFinish = steps.isNotEmpty() && !busy && editing == null && guidedEditing == null
+    StudioFrame(
+        statusFr = if (busy) "Enregistrement…" else if (saveFailed) "Brouillon non enregistré"
+            else if (draft == persisted) "Brouillon conservé sur cet appareil" else "Modifications en attente d’enregistrement",
+        saveFailed = saveFailed, busy = busy, onRetry = { persist() }, onClose = { if (!busy) persist(after = dismiss) },
+        bottom = {
+            // L'erreur d'une saisie de mouvement est déjà dite sous son bouton ; ailleurs, elle l'est ici.
+            if (!(tab == StudioTab.COMPOSE && addKind == StudioAddKind.MOVEMENT)) error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("studio-error"))
             }
-        }
-        Secondary("Nouveau modèle") { if (!busy) replacementDraft = WorkoutDraft() }
-        if (templateId != null || steps.isNotEmpty()) {
-            Secondary("Créer une copie indépendante") {
-                if (!busy) load(draft.copy(templateId = null, templateRevision = null, name = name.take(110) + " · copie"))
-            }
-        }
-        planning?.let { open ->
-            Secondary("Prévoir un créneau dans mon planning") { if (!busy) persist(after = open) }
-        }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        SignatureSurface(SignatureTone.CALM) {
-            Overline("Votre atelier de séance")
-            Text("Choisir. Doser. Assembler.",style=MaterialTheme.typography.headlineMedium)
-            Text(if(steps.isEmpty()) "Aucun exercice ajouté" else "${steps.size} exercices · ${steps.sumOf {it.sets}} séries prescrites",style=MaterialTheme.typography.titleMedium)
-            Text("L’aperçu vous permettra de vérifier la séance complète avant de la commencer.",style=MaterialTheme.typography.bodySmall)
-        }
-        SectionHeader("Intention de la séance")
-        Field("Nom de la séance", name, { name = it.take(120) })
-        FilterChip(
-            calibration,
-            { calibration = !calibration },
-            label = { Text("Séance de prise de repères") },
-        )
-        Empty(
-            if (calibration)
-                "Ces résultats serviront de repères ; ils resteront séparés des séances habituelles dans les comparaisons."
-            else
-                "Séance habituelle : les références, restrictions et conditions de reprise seront contrôlées au démarrage."
-        )
-        Secondary("Mon parcours aquatique · préparer et faire le bilan") { aquaticOpen = true }
-        WorkoutStudioGuided(draft, busy, ::load)
-        if (searchText(search).contains("boxe")) Secondary("Gestes déjà appris : préparer des rounds sans contact") {
-            selected = CombatTraining.EXERCISE; search = "boxe"; sets = "3"; reps = ""; seconds = "60"
-            rest = "60"; tempo = ""; rir = ""; loadId = "body"; kg = ""; block = Block.MAIN.name
-        }
-        SectionHeader("Ajouter un mouvement")
-        Text("Les mouvements utilisent les fiches du catalogue. Aucun geste inconnu ne reçoit une technique ou une prescription inventée.")
-        Field("Chercher un exercice", search, { search = it.take(200) })
-        val matches = vm.pack.exercises.filter {
-            WorkoutStudio.editable(it) &&
-                ContentSearch.matches(search, listOf(it.fr, it.en) + it.aliases)
-        }
-        val selectedVisible = matches.any { it.id == selected }
-        if (search.isBlank() || listOf("course", "cooper", "leger", "km", "run").any { searchText(search).contains(it) })
-            FeatureTile("Course et tests", "Luc Léger, Cooper et distances : ouvrir la préparation guidée") {
-                if (!busy) persist(after = course)
-            }
-        if (matches.isEmpty()) Empty("Aucun exercice de renforcement trouvé. La course et les tests disposent de l’accès ci-dessus.")
-        Choose(
-            "Exercice",
-            if (selectedVisible) selected else "",
-            mapOf("" to "Choisir dans les résultats") + matches.associate { it.id to it.fr },
-        ) {
-            if (it.isNotBlank()) selected = it
-            loadId = "body"
-            kg = ""
-        }
-        if (selectedVisible) {
-        val e = vm.pack.exercises.first { it.id == selected }
-        Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(26.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
-            // Grand texte : le croquis passe au-dessus, le nom garde toute la largeur (il se coupait en colonne de mots).
-            @Composable fun Words(m: Modifier) = Column(m,verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                Overline("Mouvement choisi")
-                Text(e.fr,style=MaterialTheme.typography.titleLarge)
-                Text(e.technique.counting.ifBlank {if(e.unilateral) "Dose par côté" else "Dose du mouvement"},style=MaterialTheme.typography.bodySmall)
-            }
-            if (largeText()) Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                ExerciseSketchPreview(e.id,Modifier.size(88.dp,112.dp))
-                Words(Modifier.fillMaxWidth())
-            } else Row(Modifier.padding(18.dp),horizontalArrangement=Arrangement.spacedBy(16.dp),verticalAlignment=Alignment.CenterVertically) {
-                ExerciseSketchPreview(e.id,Modifier.size(88.dp,112.dp))
-                Words(Modifier.weight(1f))
-            }
-        }
-        Box(Modifier.bringIntoViewRequester(doseTarget)) { SectionHeader("Dose et exécution") }
-        studioBlocks.firstOrNull { editing in it.steps && it.mode == WorkoutBlockMode.SUPERSET }?.let {
-            Text("Dans « ${it.name} », changer le nombre de séries ou la partie de séance s’applique aux autres exercices du superset. Ses repos sont définis dans le bloc.")
-        }
-        Choose("Bloc", block, Block.entries.associate { it.name to blockLabel(it) }) { block = it }
-        Field(if (e.id == CombatTraining.EXERCISE) "Nombre de rounds" else "Nombre de séries", sets, { sets = it }, keyboardType = KeyboardType.Number)
-        Field("Répétitions" + (if (e.unilateral) " par côté" else ""), reps, { reps = it },
-            keyboardType = KeyboardType.Number)
-        Field(
-            "Ou durée en secondes" + (if (e.unilateral) " par côté" else ""),
-            seconds,
-            { seconds = it },
-            keyboardType = KeyboardType.Number,
-        )
-        Field("Repos entre séries en secondes", rest, { rest = it }, keyboardType = KeyboardType.Number)
-        TempoFields(e.id, tempo) { tempo = it }
-        RirTargetField(rir) { rir = it }
-        val loaded =
-            e.equipment.any { id ->
-                vm.pack.equipment.any { it.id == id && it.kind != LoadKind.BODYWEIGHT }
-            }
-        val items =
-            state.input(vm.pack).equipment.filter {
-                it.confirmed && it.id in e.equipment && it.kind != LoadKind.BODYWEIGHT
-            }
-        SectionHeader("Matériel et charge")
-        Choose(
-            "Convention de charge",
-            loadId,
-            (if (!loaded) mapOf("body" to "Poids du corps") else emptyMap()) +
-                items.associate { it.id to it.name },
-        ) {
-            loadId = it
-        }
-        if (loaded && items.isEmpty())
-            Empty(
-                "Confirmez le matériel et ses charges dans Exercices → Matériel avant de composer cet exercice chargé."
-            )
-        val equipment = items.find { it.id == loadId }
-        if (equipment != null) EquipmentLoadField("Charge disponible", kg, equipment) { kg = it }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-        Secondary(if (editing == null) "Ajouter cet exercice" else "Enregistrer cet exercice") {
-            try {
-                require(steps.size < 100 || editing != null) { "Limite de 100 exercices par modèle." }
-                require(selectedVisible) { "Choisissez un exercice dans les résultats de votre recherche." }
-                require(TempoInput.valid(tempo)) {
-                    "Complétez les durées du tempo ou utilisez une consigne de rythme."
+            if (waiting != null) StudioWaiting(waiting)
+            else required.filterNot(::confirmed).takeIf { it.isNotEmpty() }?.let { missing ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (largeText()) (if (missing.size > 1) "${missing.size} confirmations à donner" else "1 confirmation à donner") + " avant l’aperçu."
+                        else "À confirmer avant l’aperçu : " + missing.joinToString(" ; ") { it.labelFr.replaceFirstChar(Char::lowercase) } + ".",
+                        Modifier.weight(1f).testTag("studio-confirm-missing"), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (tab != StudioTab.SESSION) TextButton({ tab = StudioTab.SESSION }, Modifier.heightIn(min = 48.dp)) { Text("Confirmer") }
                 }
-                val n = requireNotNull(sets.toIntOrNull())
-                require(n in 1..20)
-                val r = reps.takeIf { it.isNotBlank() }?.toInt()
-                val t = seconds.takeIf { it.isNotBlank() }?.toInt()
-                require((r != null) xor (t != null))
-                require(r?.let { it > 0 } != false && t?.let { it > 0 } != false)
-                val pause = rest.toInt()
-                require(pause in 0..86400)
-                val margin = rir.takeIf { it.isNotBlank() }?.toInt()
-                require(margin?.let { it in 0..10 } != false)
-                val load =
-                    if (loadId == "body" && !loaded) Load(LoadKind.BODYWEIGHT)
-                    else {
-                        val inv = requireNotNull(equipment)
-                        Load(inv.kind, requireNotNull(decimal(kg)), inv.id, inv.tare).also {
-                            require(inv.allows(it))
+            }
+            Button({
+                vm.prepareWorkout(draft, WorkoutStudio.Confirmation(supervisedPool, indoorBike, autonomousSwimmer, nonContactCombat), { error = it }) { plan ->
+                    persisted = draft
+                    if (currentDraft() == draft) preview(plan)
+                    else error = "Vos choix ont changé pendant la vérification. Vérifiez à nouveau la séance."
+                }
+            }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("studio-verify"), enabled = canFinish) { Text("Vérifier la séance complète") }
+        },
+    ) {
+        StudioSummaryCard(summary, nameField = { Field("Nom de la séance", name, { name = it.take(120) }) }, intention = {
+            OutlinedButton({
+                vm.saveWorkoutTemplate(draft, { error = it }) { saved ->
+                    // Typing can continue during disk I/O. Only adopt the identity; never discard newer input.
+                    if (currentDraft() == draft) load(saved)
+                    else { templateId = saved.templateId; templateRevision = saved.templateRevision }
+                    persisted = saved
+                }
+            }, Modifier.heightIn(min = 48.dp).testTag("studio-save-model"), enabled = canFinish) { Text(if (templateId == null) "Enregistrer mon modèle" else "Mettre à jour mon modèle") }
+            FilterChip(calibration, { calibration = !calibration }, label = { Text("Séance de prise de repères") })
+            Text(
+                if (calibration) "Ces résultats serviront de repères ; ils resteront séparés des séances habituelles dans les comparaisons."
+                else "Séance habituelle : les références, restrictions et conditions de reprise seront contrôlées au démarrage.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+        })
+        StudioTabs(tab, steps.size, modelCount) { tab = it }
+        when (tab) {
+            StudioTab.SESSION -> {
+                removal?.takeIf { it.after == Triple(steps, studioBlocks, guided) }?.let { r ->
+                    StudioUndoRemoval(r.titleFr, {
+                        steps = r.steps; studioBlocks = r.blocks; guided = r.guided; removal = null
+                    }) { removal = null }
+                }
+                if (steps.isEmpty()) {
+                    EmptyState(SportIcons.Programs, "Votre séance prend forme ici", "Ajoutez un mouvement du catalogue ou une phase guidée : course, vélo d’intérieur, piscine, marche.")
+                    Button({ tab = StudioTab.COMPOSE }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) { Text("Ajouter un premier élément") }
+                } else StudioSection("Ordre de la séance",
+                    "Dans l’ordre réel. L’aperçu ajoute la préparation et le retour au calme d’après vos références actuelles.") {
+                    steps.forEachIndexed { i, s ->
+                        val phase = guided.firstOrNull { it.stepId == s.id }
+                        val group = studioBlocks.firstOrNull { s.id in it.steps }
+                        val title = phase?.sport?.label ?: exerciseName(s.exercise) ?: "Exercice indisponible"
+                        StudioElementCard(
+                            index = i, count = steps.size, titleFr = title,
+                            detailFr = if (phase == null) "${blockLabel(s.block)} · ${s.label()}" else "${phase.minutes} minutes demandées · dose préparée à l’aperçu",
+                            groupFr = group?.let { "${it.name}${if (it.mode == WorkoutBlockMode.SUPERSET) " · passages alternés" else ""}" },
+                            guided = phase != null, selectedForBlock = s.id in grouping,
+                            editingNow = editing == s.id || guidedEditing == s.id, busy = busy, tag = "builder-step-${s.id}",
+                            editLabelFr = if (phase != null) "Modifier la phase guidée" else "Modifier la dose",
+                            onEdit = {
+                                if (phase != null) {
+                                    guidedEditing = phase.stepId; guidedSport = phase.sport.name
+                                    guidedMinutes = phase.minutes.toString(); guidedRunKind = phase.runKind
+                                    swimFocus = phase.swimFocus; poolLength = phase.poolLengthM?.let(::number) ?: "25"
+                                } else {
+                                    editing = s.id; selected = s.exercise; search = ""
+                                    sets = s.sets.toString(); reps = s.reps?.toString().orEmpty()
+                                    seconds = s.seconds?.toString().orEmpty(); rest = s.rest.toString()
+                                    rir = s.rir?.toString().orEmpty(); tempo = s.tempo.orEmpty()
+                                    loadId = if (s.load.kind == LoadKind.BODYWEIGHT) "body" else s.load.equipment.orEmpty()
+                                    kg = s.load.kg?.toString().orEmpty(); block = s.block.name
+                                }
+                            },
+                            onGroup = { grouping = if (s.id in grouping) grouping - s.id else grouping + s.id },
+                            onUp = { steps = WorkoutStudio.move(steps, studioBlocks, s.id, -1) },
+                            onDown = { steps = WorkoutStudio.move(steps, studioBlocks, s.id, 1) },
+                            onRemove = {
+                                val nextSteps = steps.filterNot { it.id == s.id }
+                                val nextBlocks = WorkoutStudio.withoutStep(studioBlocks, s.id)
+                                val nextGuided = guided.filterNot { it.stepId == s.id }
+                                removal = StudioRemoval(title, steps, studioBlocks, guided, Triple(nextSteps, nextBlocks, nextGuided))
+                                steps = nextSteps; studioBlocks = nextBlocks; guided = nextGuided
+                                grouping = grouping - s.id
+                                if (guidedEditing == s.id) guidedEditing = null
+                                if (editing == s.id) editing = null
+                            },
+                        )
+                    }
+                }
+                if (steps.size > 1 || studioBlocks.isNotEmpty()) WorkoutStudioBlocks(steps, studioBlocks, grouping, busy,
+                    { nextSteps, nextBlocks -> steps = nextSteps; studioBlocks = nextBlocks }, { grouping = it })
+                if (required.isNotEmpty() || planning != null) StudioSection("Avant de partir",
+                    if (required.isNotEmpty()) "Ces confirmations valent pour aujourd’hui seulement ; le modèle ne les garde pas." else null) {
+                    if (guided.any { it.sport == WorkoutGuidedSport.SWIM })
+                        FilterChip(supervisedPool, { supervisedPool = !supervisedPool }, label = { Text("Je nage aujourd’hui dans une piscine surveillée") })
+                    if (guided.any { it.sport == WorkoutGuidedSport.SWIM && it.swimFocus != "ENDURANCE" }) {
+                        FilterChip(autonomousSwimmer, { autonomousSwimmer = !autonomousSwimmer }, label = { Text("Je sais déjà nager seul et rejoindre le bord en sécurité") })
+                        StudioPanel("École de natation", OutdoorIcons2027.Wave) {
+                            val progress = SwimSchool.progress(vm.state.value.activities)
+                            Text("${progress.sessions} séance(s) pédagogique(s) réellement notée(s), dont ${progress.confirmed} avec tous les passages déclarés techniquement corrects. Ce bilan déclaratif ne certifie aucun niveau.",
+                                style = MaterialTheme.typography.bodyMedium)
+                            progress.lastFocus?.let { Text("Dernier travail : ${SwimSchool.focuses[it] ?: it}. Consolidez un point à la fois avant d’en choisir un autre.", style = MaterialTheme.typography.bodySmall) }
+                            val suggestion = SwimSchool.suggestedFocus(state.activities)
+                            Text("Étape proposée : ${SwimSchool.focuses.getValue(suggestion)}. Après trois séances où les passages sont déclarés corrects, l’école propose un autre point de travail sans augmenter les durées. Ce repère logiciel ne remplace pas l’avis d’un enseignant.",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Secondary("Préparer l’étape pédagogique proposée") {
+                                val first = guided.first { it.sport == WorkoutGuidedSport.SWIM && it.swimFocus != "ENDURANCE" }
+                                load(draft.copy(guided = guided.map { if (it.stepId == first.stepId) it.copy(swimFocus = suggestion) else it },
+                                    swimFocus = suggestion))
+                            }
                         }
                     }
-                val updated = Step(
-                            editing ?: UUID.randomUUID().toString(),
-                            e.id,
-                            Block.valueOf(block),
-                            n,
-                            r,
-                            t,
-                            load = load,
-                            rest = pause,
-                            tempo = tempo.takeIf { it.isNotBlank() },
-                            rir = margin,
-                            perSide = e.unilateral,
-                            instruction = e.technique.execution,
-                            purpose = "Séance composée manuellement ; consigner le réalisé.",
-                            hard = LiveSessionEditing.demanding(e, margin, null, state.settings.easyPace),
-                        )
-                val group = studioBlocks.firstOrNull { editing in it.steps && it.mode == WorkoutBlockMode.SUPERSET }
-                steps = if (editing == null) steps + updated else steps.map {
-                    if (it.id == editing) updated else if (group != null && it.id in group.steps) it.copy(sets = n, block = updated.block) else it
-                }
-                editing = null
-                error = null
-                saveFailed = false
-            } catch (_: Exception) {
-                error =
-                    "Renseignez une seule dose, un repos valide et du matériel confirmé. Pour un exercice chargé, choisissez une charge disponible."
-            }
-        }
-        }
-        WorkoutStudioBlocks(steps, studioBlocks, grouping, busy,
-            { nextSteps, nextBlocks -> steps = nextSteps; studioBlocks = nextBlocks }, { grouping = it })
-        SectionHeader("Ordre de votre séance")
-        if(steps.isEmpty()) EmptyState(SportIcons.Programs,"Votre séance prend forme ici","Ajoutez un mouvement pour composer l’ordre et relire chaque prescription.")
-        steps.forEachIndexed { i, s ->
-            Surface(Modifier.fillMaxWidth().testTag("builder-step-${s.id}"),shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surfaceContainerLow) {
-                Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                Overline("Mouvement ${i+1}")
-                val phase = guided.firstOrNull { it.stepId == s.id }
-                Text(phase?.sport?.label ?: vm.pack.exercises.firstOrNull{it.id==s.exercise}?.fr ?: "Exercice indisponible",style=MaterialTheme.typography.titleLarge)
-                Text(if (phase == null) "${blockLabel(s.block)} · ${s.label()}" else "${phase.minutes} minutes demandées · dose préparée à l’aperçu")
-                studioBlocks.firstOrNull { s.id in it.steps }?.let { group ->
-                    Text("${group.name}${if (group.mode == WorkoutBlockMode.SUPERSET) " · passages alternés" else ""}")
-                }
-                TextButton({
-                    grouping = if (s.id in grouping) grouping - s.id else grouping + s.id
-                }, enabled = !busy && phase == null) { Text(if (s.id in grouping) "Ne plus grouper" else "Grouper") }
-                if (phase != null) TextButton({
-                    guidedEditing = phase.stepId; guidedSport = phase.sport.name
-                    guidedMinutes = phase.minutes.toString(); guidedRunKind = phase.runKind
-                    swimFocus = phase.swimFocus; poolLength = phase.poolLengthM?.let(::number) ?: "25"
-                }) { Text("Modifier la phase guidée") }
-                else TextButton({
-                    editing = s.id; selected = s.exercise; search = ""
-                    sets = s.sets.toString(); reps = s.reps?.toString().orEmpty()
-                    seconds = s.seconds?.toString().orEmpty(); rest = s.rest.toString()
-                    rir = s.rir?.toString().orEmpty(); tempo = s.tempo.orEmpty()
-                    loadId = if (s.load.kind == LoadKind.BODYWEIGHT) "body" else s.load.equipment.orEmpty()
-                    kg = s.load.kg?.toString().orEmpty(); block = s.block.name
-                }) { Text("Modifier la dose") }
-                if (i > 0)
-                    TextButton({
-                        steps = WorkoutStudio.move(steps, studioBlocks, s.id, -1)
-                    }) {
-                        Text("Monter dans l’ordre")
+                    if (guided.any { it.sport == WorkoutGuidedSport.BIKE })
+                        FilterChip(indoorBike, { indoorBike = !indoorBike }, label = { Text("J’ai un vélo d’intérieur pour cette séance") })
+                    if (steps.any { it.exercise == CombatTraining.EXERCISE }) {
+                        FilterChip(nonContactCombat, { nonContactCombat = !nonContactCombat },
+                            label = { Text("Sans contact, gestes déjà appris, espace dégagé") })
+                        Text("Chaque série sera un round chronométré dans la séance habituelle. La voix annonce le round et la fin de durée ; validez uniquement le réalisé avec le grand bouton, vous-même ou avec un partenaire. Les cours de club restent organisés dans votre planning.",
+                            style = MaterialTheme.typography.bodySmall)
+                        Text("Ce parcours couvre la boxe sans contact et sa préparation physique. Il ne prescrit ni combat avec partenaire, ni projection, clé, chute ou technique inconnue. Les transferts sportifs et la fatigue de ces gestes ne sont pas chiffrés automatiquement.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                if (i < steps.lastIndex) TextButton({
-                    steps = WorkoutStudio.move(steps, studioBlocks, s.id, 1)
-                }) { Text("Descendre dans l’ordre") }
-                TextButton({
-                    steps = steps.filterNot { it.id == s.id }
-                    studioBlocks = WorkoutStudio.withoutStep(studioBlocks, s.id)
-                    grouping = grouping - s.id
-                    guided = guided.filterNot { it.stepId == s.id }
-                    if (guidedEditing == s.id) guidedEditing = null
-                    if (editing == s.id) editing = null
-                }) { Text("Retirer") }
+                    planning?.let { open ->
+                        Secondary("Prévoir un créneau dans mon planning") { if (!busy) persist(after = open) }
+                    }
+                }
+                Text("Le modèle reste un choix personnel. L’aperçu vérifie les références, la récupération et le matériel actuels. Seul ce que vous validez pendant la séance devient un résultat.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Secondary("Mon parcours aquatique · préparer et faire le bilan") { aquaticOpen = true }
+            }
+            StudioTab.COMPOSE -> {
+                ChoiceTiles(StudioAddKind.entries, addKind, { it.labelFr }, { "studio-add-${it.name}" }, { if (it == StudioAddKind.GUIDED) SportIcons.Routes else SportIcons.Programs },
+                    enabled = { editing == null && guidedEditing == null || it == addKind }) { addKind = it }
+                if (addKind == StudioAddKind.GUIDED) {
+                    WorkoutStudioGuided(draft, busy, ::load)
+                } else {
+                    addedFr?.let { text ->
+                        Row(Modifier.fillMaxWidth().semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.testTag("studio-added"),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                            TextButton({ tab = StudioTab.SESSION; addedFr = null }, Modifier.heightIn(min = 48.dp)) { Text("Voir la séance") }
+                        }
+                    }
+                    if (searchText(search).contains("boxe")) Secondary("Gestes déjà appris : préparer des rounds sans contact") {
+                        selected = CombatTraining.EXERCISE; search = "boxe"; sets = "3"; reps = ""; seconds = "60"
+                        rest = "60"; tempo = ""; rir = ""; loadId = "body"; kg = ""; block = Block.MAIN.name
+                    }
+                    StudioSection(if (editing == null) "Choisir un mouvement" else "Modifier ce mouvement",
+                        "Les mouvements utilisent les fiches du catalogue. Aucun geste inconnu ne reçoit une technique ou une prescription inventée.") {
+                        if (editing == null) Field("Chercher un exercice", search, { search = it.take(200) })
+                    }
+                    val matches = vm.pack.exercises.filter {
+                        WorkoutStudio.editable(it) &&
+                            ContentSearch.matches(search, listOf(it.fr, it.en) + it.aliases)
+                    }
+                    val selectedVisible = matches.any { it.id == selected }
+                    if (editing == null && (search.isBlank() || listOf("course", "cooper", "leger", "km", "run").any { searchText(search).contains(it) }))
+                        FeatureTile("Course et tests", "Luc Léger, Cooper et distances : ouvrir la préparation guidée") {
+                            if (!busy) persist(after = course)
+                        }
+                    if (matches.isEmpty()) Empty("Aucun exercice de renforcement trouvé. La course et les tests disposent de l’accès ci-dessus.")
+                    if (editing == null) Choose(
+                        "Exercice",
+                        if (selectedVisible) selected else "",
+                        mapOf("" to "Choisir dans les résultats") + matches.associate { it.id to it.fr },
+                    ) {
+                        if (it.isNotBlank()) selected = it
+                        loadId = "body"
+                        kg = ""
+                    }
+                    if (selectedVisible) {
+                        val e = vm.pack.exercises.first { it.id == selected }
+                        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                            // Grand texte : le croquis passe au-dessus, le nom garde toute la largeur (il se coupait en colonne de mots).
+                            @Composable fun Words(m: Modifier) = Column(m, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Overline("Mouvement choisi")
+                                Text(e.fr, style = MaterialTheme.typography.titleLarge)
+                                Text(e.technique.counting.ifBlank { if (e.unilateral) "Dose par côté" else "Dose du mouvement" }, style = MaterialTheme.typography.bodySmall)
+                            }
+                            if (largeText()) Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                ExerciseSketchPreview(e.id, Modifier.size(88.dp, 112.dp))
+                                Words(Modifier.fillMaxWidth())
+                            } else Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                ExerciseSketchPreview(e.id, Modifier.size(88.dp, 112.dp))
+                                Words(Modifier.weight(1f))
+                            }
+                        }
+                        val superset = studioBlocks.firstOrNull { editing in it.steps && it.mode == WorkoutBlockMode.SUPERSET }
+                        Box(Modifier.bringIntoViewRequester(doseTarget)) {
+                            StudioPanel("Dose", SportIcons.Programs, "studio-dose") {
+                                superset?.let {
+                                    Text("Dans « ${it.name} », changer le nombre de séries ou la partie de séance s’applique aux autres exercices du superset. Ses repos sont définis dans le bloc.",
+                                        style = MaterialTheme.typography.bodySmall)
+                                }
+                                Choose("Bloc", block, Block.entries.associate { it.name to blockLabel(it) }) { block = it }
+                                Field(if (e.id == CombatTraining.EXERCISE) "Nombre de rounds" else "Nombre de séries", sets, { sets = it }, keyboardType = KeyboardType.Number)
+                                Field("Répétitions" + (if (e.unilateral) " par côté" else ""), reps, { reps = it },
+                                    keyboardType = KeyboardType.Number)
+                                Field(
+                                    "Ou durée en secondes" + (if (e.unilateral) " par côté" else ""),
+                                    seconds,
+                                    { seconds = it },
+                                    keyboardType = KeyboardType.Number,
+                                    help = "Une seule dose : des répétitions ou une durée.",
+                                )
+                                Field("Repos entre séries en secondes", rest, { rest = it }, keyboardType = KeyboardType.Number)
+                            }
+                        }
+                        StudioPanel("Exécution", SportIcons.Tests) {
+                            TempoFields(e.id, tempo) { tempo = it }
+                            RirTargetField(rir) { rir = it }
+                        }
+                        val loaded =
+                            e.equipment.any { id ->
+                                vm.pack.equipment.any { it.id == id && it.kind != LoadKind.BODYWEIGHT }
+                            }
+                        val items =
+                            state.input(vm.pack).equipment.filter {
+                                it.confirmed && it.id in e.equipment && it.kind != LoadKind.BODYWEIGHT
+                            }
+                        val equipment = items.find { it.id == loadId }
+                        StudioPanel("Matériel et charge", SportIcons.Settings) {
+                            Choose(
+                                "Convention de charge",
+                                loadId,
+                                (if (!loaded) mapOf("body" to "Poids du corps") else emptyMap()) +
+                                    items.associate { it.id to it.name },
+                            ) {
+                                loadId = it
+                            }
+                            if (loaded && items.isEmpty())
+                                Empty(
+                                    "Confirmez le matériel et ses charges dans Exercices → Matériel avant de composer cet exercice chargé."
+                                )
+                            if (equipment != null) EquipmentLoadField("Charge disponible", kg, equipment) { kg = it }
+                        }
+                        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                        WideButton(if (editing == null) "Ajouter cet exercice" else "Enregistrer cet exercice", !busy) {
+                            try {
+                                require(steps.size < 100 || editing != null) { "Limite de 100 exercices par modèle." }
+                                require(selectedVisible) { "Choisissez un exercice dans les résultats de votre recherche." }
+                                require(TempoInput.valid(tempo)) {
+                                    "Complétez les durées du tempo ou utilisez une consigne de rythme."
+                                }
+                                val n = requireNotNull(sets.toIntOrNull())
+                                require(n in 1..20)
+                                val r = reps.takeIf { it.isNotBlank() }?.toInt()
+                                val t = seconds.takeIf { it.isNotBlank() }?.toInt()
+                                require((r != null) xor (t != null))
+                                require(r?.let { it > 0 } != false && t?.let { it > 0 } != false)
+                                val pause = rest.toInt()
+                                require(pause in 0..86400)
+                                val margin = rir.takeIf { it.isNotBlank() }?.toInt()
+                                require(margin?.let { it in 0..10 } != false)
+                                val load =
+                                    if (loadId == "body" && !loaded) Load(LoadKind.BODYWEIGHT)
+                                    else {
+                                        val inv = requireNotNull(equipment)
+                                        Load(inv.kind, requireNotNull(decimal(kg)), inv.id, inv.tare).also {
+                                            require(inv.allows(it))
+                                        }
+                                    }
+                                val updated = Step(
+                                    editing ?: UUID.randomUUID().toString(),
+                                    e.id,
+                                    Block.valueOf(block),
+                                    n,
+                                    r,
+                                    t,
+                                    load = load,
+                                    rest = pause,
+                                    tempo = tempo.takeIf { it.isNotBlank() },
+                                    rir = margin,
+                                    perSide = e.unilateral,
+                                    instruction = e.technique.execution,
+                                    purpose = "Séance composée manuellement ; consigner le réalisé.",
+                                    hard = LiveSessionEditing.demanding(e, margin, null, state.settings.easyPace),
+                                )
+                                val group = studioBlocks.firstOrNull { editing in it.steps && it.mode == WorkoutBlockMode.SUPERSET }
+                                val wasEditing = editing != null
+                                steps = if (editing == null) steps + updated else steps.map {
+                                    if (it.id == editing) updated else if (group != null && it.id in group.steps) it.copy(sets = n, block = updated.block) else it
+                                }
+                                editing = null
+                                error = null
+                                saveFailed = false
+                                if (wasEditing) { addedFr = null; tab = StudioTab.SESSION }
+                                else addedFr = "« ${e.fr} » ajouté en position ${steps.size}."
+                            } catch (_: Exception) {
+                                error =
+                                    "Renseignez une seule dose, un repos valide et du matériel confirmé. Pour un exercice chargé, choisissez une charge disponible."
+                            }
+                        }
+                        if (editing != null) Secondary("Annuler la modification") { editing = null; error = null; tab = StudioTab.SESSION }
+                    }
+                }
+                // N7 : la préparation et le bilan de piscine restent à un geste depuis l'atelier (et depuis Entraînement).
+                Secondary("Mon parcours aquatique · préparer et faire le bilan") { aquaticOpen = true }
+            }
+            StudioTab.MODELS -> {
+                StudioSection("Mes modèles", "Un modèle garde vos choix, jamais une prescription validée : il est revérifié à chaque utilisation.") {
+                    WorkoutStudioLibrary(vm, state, busy, templateId, { replacementDraft = it }) { id ->
+                        if (templateId == id) {
+                            templateId = null; templateRevision = null
+                            persisted = persisted.copy(templateId = null, templateRevision = null)
+                        }
+                    }
+                }
+                StudioSection("Repartir de zéro ou d’une copie") {
+                    Secondary("Nouveau modèle") { if (!busy) replacementDraft = WorkoutDraft() }
+                    if (templateId != null || steps.isNotEmpty()) {
+                        Secondary("Créer une copie indépendante") {
+                            if (!busy) { load(draft.copy(templateId = null, templateRevision = null, name = name.take(110) + " · copie")); tab = StudioTab.SESSION }
+                        }
+                    }
                 }
             }
         }
-        WideButton(if (templateId == null) "Enregistrer mon modèle" else "Mettre à jour mon modèle",
-            steps.isNotEmpty() && !busy && editing == null && guidedEditing == null) {
-            vm.saveWorkoutTemplate(draft, { error = it }) { saved ->
-                // Typing can continue during disk I/O. Only adopt the identity; never discard newer input.
-                if (currentDraft() == draft) load(saved)
-                else { templateId = saved.templateId; templateRevision = saved.templateRevision }
-                persisted = saved
-            }
-        }
-        if (guided.any { it.sport == WorkoutGuidedSport.SWIM })
-            FilterChip(supervisedPool, { supervisedPool = !supervisedPool }, label = { Text("Je nage aujourd’hui dans une piscine surveillée") })
-        if (guided.any { it.sport == WorkoutGuidedSport.SWIM && it.swimFocus != "ENDURANCE" }) {
-            FilterChip(autonomousSwimmer, { autonomousSwimmer = !autonomousSwimmer }, label = { Text("Je sais déjà nager seul et rejoindre le bord en sécurité") })
-            val progress = SwimSchool.progress(vm.state.value.activities)
-            Text("${progress.sessions} séance(s) pédagogique(s) réellement notée(s), dont ${progress.confirmed} avec tous les passages déclarés techniquement corrects. Ce bilan déclaratif ne certifie aucun niveau.")
-            progress.lastFocus?.let { Text("Dernier travail : ${SwimSchool.focuses[it] ?: it}. Consolidez un point à la fois avant d’en choisir un autre.") }
-            val suggestion = SwimSchool.suggestedFocus(state.activities)
-            Text("Étape proposée : ${SwimSchool.focuses.getValue(suggestion)}. Après trois séances où les passages sont déclarés corrects, l’école propose un autre point de travail sans augmenter les durées. Ce repère logiciel ne remplace pas l’avis d’un enseignant.")
-            Secondary("Préparer l’étape pédagogique proposée") {
-                val first = guided.first { it.sport == WorkoutGuidedSport.SWIM && it.swimFocus != "ENDURANCE" }
-                load(draft.copy(guided = guided.map { if (it.stepId == first.stepId) it.copy(swimFocus = suggestion) else it },
-                    swimFocus = suggestion))
-            }
-        }
-        if (guided.any { it.sport == WorkoutGuidedSport.BIKE })
-            FilterChip(indoorBike, { indoorBike = !indoorBike }, label = { Text("J’ai un vélo d’intérieur pour cette séance") })
-        if (steps.any { it.exercise == CombatTraining.EXERCISE }) {
-            FilterChip(nonContactCombat, { nonContactCombat = !nonContactCombat },
-                label = { Text("Sans contact, gestes déjà appris, espace dégagé") })
-            Text("Chaque série sera un round chronométré dans la séance habituelle. La voix annonce le round et la fin de durée ; validez uniquement le réalisé avec le grand bouton, vous-même ou avec un partenaire. Les cours de club restent organisés dans votre planning.")
-            Text("Ce parcours couvre la boxe sans contact et sa préparation physique. Il ne prescrit ni combat avec partenaire, ni projection, clé, chute ou technique inconnue. Les transferts sportifs et la fatigue de ces gestes ne sont pas chiffrés automatiquement.")
-        }
-        WideButton("Vérifier la séance complète", steps.isNotEmpty() && !busy && editing == null && guidedEditing == null) {
-            vm.prepareWorkout(draft, WorkoutStudio.Confirmation(supervisedPool, indoorBike, autonomousSwimmer, nonContactCombat), { error = it }) { plan ->
-                persisted = draft
-                if (currentDraft() == draft) preview(plan)
-                else error = "Vos choix ont changé pendant la vérification. Vérifiez à nouveau la séance."
-            }
-        }
-        Text("Le modèle reste un choix personnel. L’aperçu vérifie les références, la récupération et le matériel actuels. Seul ce que vous validez pendant la séance devient un résultat.",
-            style = MaterialTheme.typography.bodySmall)
     }
     replacementDraft?.let { next ->
         Confirm("Remplacer le brouillon ouvert ?",
             "Les modèles déjà enregistrés et les séances réalisées sont conservés. Les modifications de ce brouillon qui ne sont pas enregistrées dans un modèle seront remplacées.",
             "Remplacer le brouillon", { replacementDraft = null }) {
-            if (!busy) persist(next) { load(next); replacementDraft = null }
+            if (!busy) persist(next) { load(next); replacementDraft = null; tab = if (next.steps.isEmpty()) StudioTab.COMPOSE else StudioTab.SESSION }
         }
     }
 }

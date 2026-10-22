@@ -126,7 +126,8 @@ class RunningOpponentJourneyTest {
         val id = runtime.state.value.metadata!!.id
         compose.setContent { MaterialTheme { Column(Modifier.verticalScroll(rememberScrollState())) { RunningOpponentPanel(runtime) } } }
         fun click(text: String) = compose.onNodeWithText(text).performScrollTo().performClick()
-        click("Choisir ou modifier l’adversaire")
+        assertTrue(compose.onAllNodesWithText("Choisir l’adversaire").fetchSemanticsNodes().isNotEmpty())
+        compose.onNodeWithTag("running-opponent-choose").performScrollTo().performClick()
         compose.onNodeWithTag("running-opponent-target").performScrollTo().performClick()
         compose.waitUntil(20_000) {
             compose.onAllNodesWithText("Distance : 100 à 100 000 m",substring=true).fetchSemanticsNodes().isNotEmpty()
@@ -137,7 +138,8 @@ class RunningOpponentJourneyTest {
         compose.onNodeWithTag("running-opponent-target").performScrollTo().performClick()
         compose.waitUntil(20_000) { compose.repositoryFixture { app.repo.current().any { it.kind == RunningOpponentEngine.KIND } } }
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("running-opponent-reading").fetchSemanticsNodes().isNotEmpty() }
-        click("Choisir ou modifier l’adversaire")
+        compose.onNodeWithText("Modifier l’adversaire").assertExists()
+        compose.onNodeWithTag("running-opponent-choose").performScrollTo().performClick()
         compose.onNodeWithText("Distance cible (mètres)").assertTextContains("1000",substring=true)
         compose.onNodeWithText("Temps cible (minutes)").performScrollTo().performTextReplacement("9")
         compose.onNodeWithTag("running-opponent-target").performScrollTo().performClick()
