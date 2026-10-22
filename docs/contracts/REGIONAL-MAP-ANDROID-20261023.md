@@ -1,8 +1,8 @@
 # Cartes régionales — raccord Android
 
 Branche : `grok/regional-map-android-20261023`, fille de `grok/offline-regional-maps-20261023` @ `64e7ec3c`.
-Référence Codex observée avant le commit de ce lot : `codex/studio-coach-20261020` @ `19ee501a58dac34a013a080c3c84175d33585152`.
-Depuis `ab48cf4c`, aucun commit de cette branche ne touche `MapLibreRouteRenderer.kt` ni `NativeMap.kt`. Le dernier commit Codex, `19ee501a`, ne modifie que `NativeFunctionalConvergenceTest.kt`.
+Référence Codex observée avant la publication : `codex/studio-coach-20261020` @ `345763238c91c780d2d1c679d0b2217f7b602d99`.
+Depuis `ab48cf4c`, aucun commit de cette branche ne touche `MapLibreRouteRenderer.kt` ni `NativeMap.kt`. Les commits `19ee501a` et `34576323` ne modifient que `NativeFunctionalConvergenceTest.kt`.
 Ce fichier de rendu est modifié ici, de façon ciblée. Les branches Codex, Claude, Samsung et `main` ne sont pas modifiées. Les plafonds `.omap` non plus.
 
 Le lot JVM précédent n'est pas recommencé. Il est relu par le moteur déjà dans l'application.
