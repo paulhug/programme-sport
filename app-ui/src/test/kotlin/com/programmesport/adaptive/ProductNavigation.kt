@@ -67,6 +67,13 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
                 awaitOrDump("la vue du Coach ouverte par l’action d’accessibilité", 10_000) {
                     onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()
                 }
+            } else if (id == "exercises") {
+                // The asynchronously computed training hero can move this row too.
+                // Invoke its accessible click and require the actual catalogue before typing.
+                onNodeWithText(label).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+                awaitOrDump("le catalogue d’exercices") {
+                    onAllNodesWithText("Rechercher en français ou en anglais").fetchSemanticsNodes().isNotEmpty()
+                }
             } else onNodeWithText(label).performScrollTo().performClick()
             if (id == "programs") awaitOrDump("le hub Programmes") {
                 onAllNodesWithTag("programs-back").fetchSemanticsNodes().isNotEmpty() ||

@@ -75,7 +75,7 @@ class UsabilityControlSheetTest {
         )
         compose.setContent {
             MaterialTheme {
-                TrainingHome2027(proposed, {}, {}, {}, {}, {}, {}, {}, {}) { opened++ }
+                TrainingHome2027(proposed, {}, {}, {}, {}, {}, {}, {}, {}, chooseSession = { opened++ })
             }
         }
         compose.onNodeWithTag("training-home-choose-session").assertTextContains("Changer ma séance").performClick()
@@ -91,7 +91,7 @@ class UsabilityControlSheetTest {
         )
         compose.setContent {
             MaterialTheme {
-                TrainingHome2027(empty, {}, {}, {}, {}, {}, {}, {}, {}) { opened++ }
+                TrainingHome2027(empty, {}, {}, {}, {}, {}, {}, {}, {}, chooseSession = { opened++ })
             }
         }
         compose.onNodeWithTag("training-home-choose-session").assertTextContains("Choisir une séance").performClick()
@@ -108,7 +108,7 @@ class UsabilityControlSheetTest {
             emptyList(), null, emptyList(), "Semaine synthétique",
         )
         compose.setContent { MaterialTheme {
-            TrainingHome2027(scene, { resumed++ }, {}, {}, {}, {}, {}, {}, {}) { chosen++ }
+            TrainingHome2027(scene, { resumed++ }, {}, {}, {}, {}, {}, {}, {}, chooseSession = { chosen++ })
         } }
         compose.onNodeWithTag("training-home-choose-session").assertDoesNotExist()
         compose.onNodeWithTag("training-home-next").assertDoesNotExist()
@@ -121,7 +121,7 @@ class UsabilityControlSheetTest {
         val scene = TrainingHomeScene(null, TrainingHero.Computing("Calcul en cours"),
             emptyList(), null, emptyList(), "Semaine synthétique")
         compose.setContent { MaterialTheme {
-            TrainingHome2027(scene, {}, {}, {}, {}, {}, {}, {}, {}) {}
+            TrainingHome2027(scene, {}, {}, {}, {}, {}, {}, {}, {}, chooseSession = {})
         } }
         compose.onNodeWithTag("training-home-choose-session").assertDoesNotExist()
     }

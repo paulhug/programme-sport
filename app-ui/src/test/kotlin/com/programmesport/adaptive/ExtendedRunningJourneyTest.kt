@@ -82,9 +82,12 @@ class ExtendedRunningJourneyTest {
                 "ref",
                 warmupClock = clock(0),
             )
-        vm.repo.startBenchmark(r, vm.repo.current().map { it.id }.toSet())
-        suspend fun apply(a: BenchmarkAction) =
-            vm.repo.actBenchmark(a, vm.repo.current().map { it.id }.toSet())
+        // This fixture exercises review/save/late-fault restoration, not live audio.
+        // Publish only the completed review produced by the canonical reducer. Exposing
+        // synthetic RUNNING between repository writes lets ShuttleLifecycle correctly
+        // report missing real playback, racing the intended later injected fault.
+        var seeded = r
+        fun apply(a: BenchmarkAction) { seeded = BenchmarkReducer.apply(seeded, a) }
         r.warmup.forEachIndexed { n, s ->
             apply(
                 BenchmarkAction(
@@ -105,12 +108,15 @@ class ExtendedRunningJourneyTest {
         }
         apply(BenchmarkAction("begin", r.id, BenchmarkActionKind.BEGIN, clock(960000)))
         if (shuttle)
-            vm.repo.recordBenchmarkAudio(
+            apply(
                 BenchmarkAction("audio", r.id, BenchmarkActionKind.AUDIO_STARTED, clock(960100))
             )
         apply(
             BenchmarkAction("stop", r.id, BenchmarkActionKind.STOP, clock(960000 + seconds * 1000))
         )
+        check(seeded.stage == BenchmarkStage.REVIEW && !seeded.interrupted)
+        check(!shuttle || seeded.audioClock != null)
+        vm.repo.put("benchmark", seeded.id, Codec.json.encodeToString(seeded), seeded.created)
         return Snapshot(vm.repo.current(), true).liveBenchmark!!
     }
 
@@ -121,7 +127,7 @@ class ExtendedRunningJourneyTest {
         waitFor(vm) { vm.state.value.liveBenchmark?.stage == BenchmarkStage.REVIEW }
         field("Temps réellement réalisé · secondes", "4:15:30")
         field("Distance réellement parcourue · mètres", "42000")
-        compose.onNodeWithTag("benchmark-respected").performScrollTo().performClick()
+        compose.onNodeWithTag("benchmark-respected").performScrollTo().performClick().assertIsSelected()
         capture("60-course-42km-saisie")
         click("Confirmer le résultat")
         waitFor(vm) { vm.state.value.tests.size == 1 }
@@ -164,7 +170,7 @@ class ExtendedRunningJourneyTest {
             .assertIsDisplayed()
         field("Dernière navette réussie dans ce palier", "8")
         field("Fréquence cardiaque maximale relevée · bpm · facultative", "178")
-        compose.onNodeWithTag("benchmark-respected").performScrollTo().performClick()
+        compose.onNodeWithTag("benchmark-respected").performScrollTo().performClick().assertIsSelected()
         capture("61-luc-leger-palier-navette")
         click("Confirmer le résultat")
         waitFor(vm) { vm.state.value.tests.size == 1 }
