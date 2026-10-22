@@ -1,7 +1,14 @@
 package com.programmesport.adaptive
 
 import android.content.Context
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.*
 import com.programmesport.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,19 +51,31 @@ internal fun SessionVoiceControls(vm: AppModel, session: Session) {
     val coach = vm.activeSession.voiceCoach
     val voice by coach.voice.collectAsState()
     fun names(id: String) = vm.pack.exercises.firstOrNull { it.id == id }?.fr ?: id
+    val on = coach.enabled(session.id)
     SectionHeader("Coach vocal")
-    Text(when (voice) {
-        SessionVoiceCoach.Voice.OFF -> "Guidage parlé désactivé."
-        SessionVoiceCoach.Voice.STARTING -> "Préparation de la voix locale…"
-        SessionVoiceCoach.Voice.READY -> "Voix française locale prête pour cette séance."
-        SessionVoiceCoach.Voice.UNAVAILABLE -> "Voix française locale indisponible. Les consignes restent à l’écran."
-    })
-    Text("Le coach annonce les étapes et les durées prévues. Il ne valide aucun effort. En veille, une annonce peut être retardée ou omise.")
-    if (coach.enabled(session.id)) {
-        Secondary("Désactiver le coach vocal") { coach.disable() }
-        if (voice == SessionVoiceCoach.Voice.READY)
-            Secondary("Relire la consigne actuelle") { coach.update(session, vm.activeSession.runtime.clock.now(), ::names, explicit = true) }
-    } else Secondary("Activer le coach vocal pour cette séance") {
-        coach.enable(session, vm.activeSession.runtime.clock.now(), ::names)
+    // Un interrupteur nommé (activer / désactiver pour cette séance) et l'état réel de la voix locale, dit en clair.
+    androidx.compose.foundation.layout.Row(
+        androidx.compose.ui.Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .toggleable(on, role = androidx.compose.ui.semantics.Role.Switch) {
+                if (it) coach.enable(session, vm.activeSession.runtime.clock.now(), ::names) else coach.disable()
+            }.testTag("voice-coach-switch"),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+    ) {
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.weight(1f)) {
+            Text(if (on) "Guidage parlé pour cette séance" else "Activer le coach vocal pour cette séance", style = MaterialTheme.typography.titleSmall)
+            Text(when (voice) {
+                SessionVoiceCoach.Voice.OFF -> "Guidage parlé désactivé."
+                SessionVoiceCoach.Voice.STARTING -> "Préparation de la voix locale…"
+                SessionVoiceCoach.Voice.READY -> "Voix française locale prête pour cette séance."
+                SessionVoiceCoach.Voice.UNAVAILABLE -> "Voix française locale indisponible. Les consignes restent à l’écran."
+            }, style = MaterialTheme.typography.bodySmall, color = if (voice == SessionVoiceCoach.Voice.UNAVAILABLE) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Switch(on, null)
     }
+    Text("Le coach annonce les étapes et les durées prévues. Il ne valide aucun effort. En veille, une annonce peut être retardée ou omise.",
+        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (on && voice == SessionVoiceCoach.Voice.READY)
+        Secondary("Relire la consigne actuelle") { coach.update(session, vm.activeSession.runtime.clock.now(), ::names, explicit = true) }
 }

@@ -127,7 +127,17 @@ data class DayFacts(
     val sectionsFr: String,
 )
 
-data class RoadbookDay(val id: String, val titleFr: String, val lines: List<String>)
+data class RoadbookDay(
+    val id: String,
+    val titleFr: String,
+    val lines: List<String>,
+    /** État, rôle et date, dits en tête de la journée ; [lines] commence par eux. */
+    val headFr: List<String> = emptyList(),
+    /** Les lignes qui suivent la tête, telles quelles. */
+    val bodyFr: List<String> = lines,
+    val status: DayStatus = DayStatus.PLANNED,
+    val role: DayRole = DayRole.STAGE,
+)
 
 data class RoadbookScene(val titleFr: String, val introFr: String, val days: List<RoadbookDay>)
 
@@ -532,7 +542,7 @@ object Expedition2027 {
                 }
                 if (day.notes.isNotBlank()) add("Notes : ${day.notes}")
             }
-            RoadbookDay(day.id, "Journée ${index + 1} · ${day.title}", lines)
+            RoadbookDay(day.id, "Journée ${index + 1} · ${day.title}", lines, lines.take(3), lines.drop(3), day.status, day.role)
         }
         return RoadbookScene(
             exp.name,

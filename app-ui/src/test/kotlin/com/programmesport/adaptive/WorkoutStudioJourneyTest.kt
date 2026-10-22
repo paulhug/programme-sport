@@ -23,6 +23,8 @@ class WorkoutStudioJourneyTest {
         waitFor(text) { !vm().busy.value && compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
         val node = compose.onAllNodesWithText(text).onLast()
         if (!node.isDisplayed()) node.performScrollTo()
+        // Le défilement laisse passer l'enregistrement différé du brouillon (600 ms) : attendre qu'il se termine.
+        waitFor("$text disponible après défilement") { !vm().busy.value && runCatching { node.assertIsEnabled() }.isSuccess }
         node.assertIsDisplayed().assertIsEnabled().performClick()
     }
     private fun field(label: String, value: String) {
@@ -58,7 +60,7 @@ class WorkoutStudioJourneyTest {
         waitFor("Modèle enregistré") { !vm().busy.value && vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size == 1 }
         val saved = vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).single()
         compose.onNodeWithText("Fermer").performClick()
-        waitFor("Studio fermé") { compose.onAllNodesWithText("Studio · Mes modèles").fetchSemanticsNodes().isEmpty() }
+        waitFor("Studio fermé") { compose.onAllNodesWithTag("studio").fetchSemanticsNodes().isEmpty() }
         compose.activityRule.scenario.recreate()
         waitFor("Journal chargé après recréation") { vm().state.value.loaded && !vm().busy.value }
         openStudio()

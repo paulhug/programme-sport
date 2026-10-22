@@ -109,7 +109,7 @@ class WorkoutStudioAdvancedJourneyTest {
             (1..200).map { model.repo.saveWorkoutTemplate(draft().copy(name="Force ${it%10}")) }.last()
         }
         waitFor("bibliothèque chargée"){vm().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size==200}
-        open();click("Ouvrir la bibliothèque de modèles")
+        open();tag("studio-tab-MODELS")
         assertTrue(compose.onAllNodesWithText("200 modèles",substring=true).fetchSemanticsNodes().isNotEmpty())
         click("Modèles suivants")
         field("Rechercher mes modèles",chosen.templateId!!)

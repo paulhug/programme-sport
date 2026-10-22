@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -102,19 +104,45 @@ internal fun RunningOpponentPanel(runtime: OutdoorRecordingRuntime) {
             busy = false
         }
     }
-    Column(Modifier.fillMaxWidth().testTag("running-opponent"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Duel de course", style = MaterialTheme.typography.titleMedium)
-        if (opponent == null) Text("Choisissez une cible ou une trace antérieure. Le temps compte depuis le départ de cet enregistrement, pauses comprises.")
-        Text("Une cible libre est votre objectif personnel ; elle ne constitue ni une prescription du coach, ni une performance passée.")
+    // Le duel : l'écart (le seul chiffre qui compte en courant) en tête, puis les passages mesurés, puis le choix.
+    Surface(Modifier.fillMaxWidth().testTag("running-opponent"), shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Duel de course", style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+        if (opponent == null) Text("Choisissez une cible ou une trace antérieure. Le temps compte depuis le départ de cet enregistrement, pauses comprises.",
+            style = MaterialTheme.typography.bodyMedium)
         reading?.let { r ->
-            Text(r.message, Modifier.testTag("running-opponent-reading"))
-            r.targetPace?.let { Text("Allure cible régulière : ${it / 60}:${(it % 60).toString().padStart(2, '0')} min/km. Ce n’est pas une vitesse mesurée.") }
-            if (r.passages.isNotEmpty()) {
-                Text("Derniers passages — premier point GPS admissible après chaque kilomètre, sans interpolation.")
-                r.passages.takeLast(6).forEach { p ->
-                    Text("Km ${p.kilometre} · ${number(p.measuredM)} m mesurés · ${p.elapsedSeconds / 60}:${(p.elapsedSeconds % 60).toString().padStart(2,'0')} écoulées")
+            Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(r.message, Modifier.testTag("running-opponent-reading"), style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    r.targetPace?.let { Text("Allure cible régulière : ${it / 60}:${(it % 60).toString().padStart(2, '0')} min/km. Ce n’est pas une vitesse mesurée.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSecondaryContainer) }
                 }
             }
+            if (r.passages.isNotEmpty()) {
+                Text("Derniers passages — premier point GPS admissible après chaque kilomètre, sans interpolation.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                r.passages.takeLast(6).forEach { p ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Km ${p.kilometre}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.width(56.dp))
+                        Text("${p.elapsedSeconds / 60}:${(p.elapsedSeconds % 60).toString().padStart(2,'0')} écoulées · ${number(p.measuredM)} m mesurés",
+                            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        Text("Une cible libre est votre objectif personnel ; elle ne constitue ni une prescription du coach, ni une performance passée.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (opponent != null) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(voice, role = androidx.compose.ui.semantics.Role.Switch) { voice = it }
+                .testTag("running-opponent-voice"), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Annoncer les passages kilométriques", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Switch(voice, null)
+            }
+            if (voice && speechState == LocalSpeechOutput.State.UNAVAILABLE) Text("Voix locale indisponible : les écarts restent visibles.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
         TextButton({
             if (!open) {
@@ -123,27 +151,28 @@ internal fun RunningOpponentPanel(runtime: OutdoorRecordingRuntime) {
                 error = null
             }
             open = !open
-        }, enabled = !busy) { Text(if (open) "Fermer le choix" else "Choisir ou modifier l’adversaire") }
+        }, Modifier.heightIn(min = 48.dp).testTag("running-opponent-choose"), enabled = !busy) { Text(if (open) "Fermer le choix" else if (opponent == null) "Choisir l’adversaire" else "Modifier l’adversaire") }
         if (open) {
+            Text("Une cible", style = MaterialTheme.typography.labelLarge)
             Field("Distance cible (mètres)", metres, { metres = it }, keyboardType = KeyboardType.Number)
             Field("Temps cible (minutes)", minutes, { minutes = it }, keyboardType = KeyboardType.Number)
             Button({
                 val m = metres.replace(',', '.').toDoubleOrNull()
                 val t = minutes.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it in 1.0..1440.0 }?.let { (it * 60).toInt() }
                 save(RunningOpponent(meta.id, distanceM = m, targetSeconds = t))
-            }, enabled = !busy, modifier = Modifier.testTag("running-opponent-target")) { Text("Utiliser cette cible") }
-            Text("Performances antérieures récentes : la géométrie mesurée et la qualité seront vérifiées. Une trace absente ou différente ne donne aucun écart.")
+            }, enabled = !busy, modifier = Modifier.heightIn(min = 48.dp).testTag("running-opponent-target")) { Text("Utiliser cette cible") }
+            Text("Ou une course antérieure", style = MaterialTheme.typography.labelLarge)
+            Text("Performances antérieures récentes : la géométrie mesurée et la qualité seront vérifiées. Une trace absente ou différente ne donne aucun écart.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (references.isEmpty()) Text("Aucune course enregistrée à comparer pour l’instant.", style = MaterialTheme.typography.bodyMedium)
             references.forEach { ref ->
-                TextButton({ save(RunningOpponent(meta.id, referenceId = ref.id)) }, enabled = !busy) {
+                TextButton({ save(RunningOpponent(meta.id, referenceId = ref.id)) }, Modifier.heightIn(min = 48.dp), enabled = !busy) {
                     Text("${ref.title} · ${date(ref.consentedAt)} · ${ref.id.takeLast(6)}")
                 }
             }
         }
-        if (opponent != null) {
-            TextButton({ voice = !voice }) { Text(if (voice) "Couper les annonces de passage" else "Annoncer les passages kilométriques") }
-            if (voice && speechState == LocalSpeechOutput.State.UNAVAILABLE) Text("Voix locale indisponible : les écarts restent visibles.")
-            TextButton({ save(null) }, enabled = !busy) { Text("Retirer l’adversaire") }
-        }
+        if (opponent != null) TextButton({ save(null) }, Modifier.heightIn(min = 48.dp), enabled = !busy) { Text("Retirer l’adversaire") }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    }
     }
 }

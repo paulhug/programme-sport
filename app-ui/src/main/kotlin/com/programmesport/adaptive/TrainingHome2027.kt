@@ -52,6 +52,7 @@ internal fun TrainingHome2027(
     calibration: () -> Unit,
     retry: () -> Unit,
     chooseSession: () -> Unit = {},
+    aquatic: (() -> Unit)? = null,
 ) {
     var why by rememberSaveable { mutableStateOf(false) }
     Page("Entraînement") {
@@ -157,6 +158,7 @@ internal fun TrainingHome2027(
         ListRow("", "Programme de course adaptatif", "Progression guidée, sans semaine à rattraper", icon = SportIcons.Programs) { navigate(TrainingPlaces.RUNNING) }
         ListRow("", "Objectifs et trajectoire", "Plusieurs objectifs, une même progression", icon = SportIcons.Goals) { navigate(TrainingPlaces.GOALS) }
         ListRow("", "Tests physiques", "Course, force et qualités", icon = SportIcons.Tests) { navigate(TrainingPlaces.TESTS) }
+        aquatic?.let { ListRow("", "Natation · mon parcours aquatique", "Préparer avant la piscine, faire le bilan après", icon = OutdoorIcons2027.Wave, onClick = it) }
         ListRow("", "Prendre des repères sur un exercice", "Une séance sous-maximale guidée", icon = SportIcons.Tests, onClick = calibration)
         ListRow("", "Enregistrer une activité libre", "Garder aussi les séances partielles", icon = SportIcons.Today, onClick = activity)
         ListRow("", "Historique des séances", "Bilans, corrections, séances à reprendre", icon = SportIcons.Archive, onClick = history)

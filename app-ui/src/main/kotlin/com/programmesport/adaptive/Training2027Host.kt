@@ -251,6 +251,8 @@ internal fun TrainingHomeHost(
 ) {
     var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
+    // Le parcours aquatique (N7) n'avait qu'une entrée, au fond de « Composer une séance » : il s'ouvre aussi d'ici.
+    var aquaticOpen by rememberSaveable { mutableStateOf(false) }
     var demandGear by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); tick = System.currentTimeMillis() } }
     val declined = remember(state.decisions, state.activities, tick / 60_000) {
@@ -279,7 +281,8 @@ internal fun TrainingHomeHost(
         preview = { id -> sessions.firstOrNull { it.plan.id == id }?.plan?.let(preview) },
         openRecap = openRecap, history = history, navigate = navigate, activity = activity, calibration = calibration,
         retry = { tick = System.currentTimeMillis() + 60_000 },
-        chooseSession = { demandGear = false; sessionChangeOpen = true })
+        chooseSession = { demandGear = false; sessionChangeOpen = true }, aquatic = { aquaticOpen = true })
+    if (aquaticOpen) AquaticLearningScreen(vm, state) { aquaticOpen = false }
     if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
         SessionSwitchSheetContent(
             navigate = onSessionSwitchAction, openOutdoor = { navigate("routes") },
