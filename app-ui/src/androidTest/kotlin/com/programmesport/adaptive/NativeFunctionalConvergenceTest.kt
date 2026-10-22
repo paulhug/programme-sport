@@ -295,9 +295,13 @@ class NativeFunctionalConvergenceTest {
         compose.waitUntil(60_000) { !model().activeSession.voiceCoach.enabled(session.id) }
         voiceSwitch.assertIsOff()
         assertEquals(session, current(model()))
-        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        phase="dismissing_voice_tools_with_system_back"
+        // ModalBottomSheet owns a separate Android window. Send the real Back key to
+        // that focused window; calling the Activity dispatcher bypasses the sheet.
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.waitUntil(60_000) { compose.onAllNodesWithTag("training-tools-sheet").fetchSemanticsNodes().isEmpty() }
         waitTag("training-live")
+        assertEquals(session, current(model()))
         phase="background_active_session"
         val backgroundModel = model()
         compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
