@@ -15,7 +15,8 @@ permissions:
 concurrency:
   group: codex-beta-native-qualification-${{ github.ref }}
   # Préserver les preuves, sauf remplacement explicite d'une recette sans APK bibliothèque.
-  cancel-in-progress: ${{ contains(github.event.head_commit.message, '[native-fixtures]') }}
+  # Une livraison Experience achevée remplace explicitement le candidat précédent avant consolidation.
+  cancel-in-progress: ${{ contains(github.event.head_commit.message, '[native-fixtures]') || contains(github.event.head_commit.message, '[experience-reception]') }}
 jobs:
   native:
     if: github.ref == 'refs/heads/codex/beta-convergence-20261019' || github.ref == 'refs/heads/codex/studio-coach-20261020'

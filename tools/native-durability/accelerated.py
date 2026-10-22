@@ -59,9 +59,10 @@ def suite_plan(campaign):
                 platform + "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim" + "," +
                 platform + "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish"], 600, False),
             ("converged-journeys", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
+                functional + "programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol" + "," +
                 functional + "studioModelCorrectionRecreationAndPerformedWorkRemainCanonical" + "," +
                 functional + "aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate" + "," +
-                functional + "sessionNavigationNotificationActivityRecreationAndActualFinish"], 600, False),
+                functional + "sessionNavigationNotificationActivityRecreationAndActualFinish"], 900, False),
             ("converged-migrations", [sys.executable, "tools/native-durability/run.py", "--classes",
                 "com.programmesport.NativeMigrationDurabilityTest,com.programmesport.NativeSportJournalTest"], 600, False),
             ("converged-outdoor", [sys.executable, "tools/native-durability/outdoor_receipt.py"], 1200, False),

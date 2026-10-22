@@ -109,6 +109,40 @@ class NativeFunctionalConvergenceTest {
         waitTag("studio")
     }
 
+    @Test fun programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol() {
+        waitTag("today-2027")
+        val protocol = model().pack.tests.first { it.guided?.mode == BenchmarkMode.FIXED_REPS }
+        val guide = requireNotNull(protocol.guided)
+        compose.onNodeWithTag("nav-training").performClick()
+        tap("training-place-programmes")
+        tap("program-catalog-open-${protocol.id}")
+        tap("program-aim-${protocol.id}")
+        field("Nom de l’objectif", "SYNTHETIC-native-goal")
+        click("Enregistrer l’objectif")
+        waitFor("objectif canonique enregistré") { model().state.value.goals.any { it.name == "SYNTHETIC-native-goal" } }
+        val goal = model().state.value.goals.single()
+        assertEquals(guide.exercise, goal.exerciseTarget!!.exercise)
+        assertEquals(GoalMeasure.REPS, goal.exerciseTarget!!.measure)
+        assertEquals(guide.capSeconds, goal.exerciseTarget!!.windowSeconds)
+        waitFor("catalogue libéré après écriture") { model().message.value == null && !model().busy.value &&
+            compose.onAllNodesWithText("Objectif par exercice").fetchSemanticsNodes().isEmpty() }
+        compose.activityRule.scenario.recreate()
+        waitTag("program-catalog-open-${protocol.id}")
+        assertEquals(goal, model().state.value.goals.single())
+        if (compose.onAllNodesWithTag("program-test-${protocol.id}").fetchSemanticsNodes().isEmpty())
+            tap("program-catalog-open-${protocol.id}")
+        tap("program-test-${protocol.id}")
+        waitFor("protocole exact affiché") { compose.onAllNodesWithText(protocol.instruction).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Tous les tests").assertExists()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        waitTag("program-test-${protocol.id}")
+        val journal = runBlocking { Snapshot(model().repo.current(), true) }
+        assertEquals(listOf(goal), journal.goals)
+        assertTrue(journal.tests.isEmpty())
+        assertTrue(journal.activities.isEmpty())
+        assertNull(journal.live)
+    }
+
     @Test fun studioModelCorrectionRecreationAndPerformedWorkRemainCanonical() {
         waitTag("today-2027")
         waitFor("Journal chargé") { model().state.value.loaded && model().state.value.emptyExceptTodayEditorial }

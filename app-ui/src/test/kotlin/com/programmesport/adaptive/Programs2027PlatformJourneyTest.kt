@@ -36,7 +36,7 @@ class Programs2027PlatformJourneyTest {
         val protocol = vm.pack.tests.first { it.guided?.mode == BenchmarkMode.FIXED_REPS }
         val guide = requireNotNull(protocol.guided)
         compose.openProductDestination("programs")
-        compose.waitUntil(20_000) { compose.onAllNodesWithTag("program-aim-${protocol.id}").fetchSemanticsNodes().isNotEmpty() }
+        compose.openCatalogEntry(protocol.id)
         compose.onNodeWithTag("program-aim-${protocol.id}").performScrollTo().performClick()
         compose.onNodeWithText("Objectif par exercice").assertExists()
         compose.onNodeWithText("Fenêtre chronométrée · secondes · facultatif").performScrollTo().assertTextContains(guide.capSeconds.toString())
@@ -48,11 +48,12 @@ class Programs2027PlatformJourneyTest {
         assertEquals(guide.exercise, goal.exerciseTarget!!.exercise)
         assertEquals(GoalMeasure.REPS, goal.exerciseTarget!!.measure)
         assertEquals(guide.capSeconds, goal.exerciseTarget!!.windowSeconds)
-        compose.waitUntil(20_000) { compose.onAllNodesWithTag("program-test-${protocol.id}").fetchSemanticsNodes().isNotEmpty() &&
+        compose.waitUntil(20_000) { compose.onAllNodesWithTag("program-catalog-open-${protocol.id}").fetchSemanticsNodes().isNotEmpty() &&
             compose.onAllNodesWithText("Objectif par exercice").fetchSemanticsNodes().isEmpty() }
         compose.awaitOrDump("la confirmation de sauvegarde libère les commandes du catalogue", 15_000) {
             compose.onAllNodes(isRoot()).fetchSemanticsNodes(); vm.message.value == null && !vm.busy.value
         }
+        compose.openCatalogEntry(protocol.id)
         compose.onNodeWithTag("program-test-${protocol.id}").performScrollTo().assertIsDisplayed().performClick()
         compose.awaitOrDump("le protocole demandé s'ouvre dans le vrai BenchmarkHub", 20_000) {
             compose.onAllNodesWithText(protocol.instruction).fetchSemanticsNodes().isNotEmpty()
