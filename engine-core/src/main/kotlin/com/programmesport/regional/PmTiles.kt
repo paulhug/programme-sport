@@ -183,8 +183,9 @@ object PmTiles {
 
         fun metadataJson(): String {
             val head = rawHeader()
+            require(head.metadataLength in 1..PmTiles.MAX_METADATA)
             val bytes = range(head.metadataOffset, head.metadataLength.toInt())
-            return ungzip(bytes).decodeToString()
+            return ungzip(bytes, PmTiles.MAX_INFLATE_METADATA).decodeToString()
         }
 
         /** Tuile décompressée, ou null si cette dalle n'a pas été préparée. */
@@ -193,12 +194,14 @@ object PmTiles {
             val n = 1 shl z
             if (x !in 0 until n || y !in 0 until n) return null
             val head = rawHeader()
-            val directory = directory(ungzip(range(head.rootOffset, head.rootLength.toInt())))
+            require(head.rootLength in 1..PmTiles.MAX_DIRECTORY)
+            val directory = directory(ungzip(range(head.rootOffset, head.rootLength.toInt()), PmTiles.MAX_INFLATE_DIRECTORY))
             val id = zxyToTileId(z, x, y)
             val entry = find(directory, id) ?: return null
             if (entry.runLength <= 0 || id >= entry.tileId + entry.runLength) return null
+            require(entry.length in 1..PmTiles.MAX_TILE)
             val compressed = range(head.tileOffset + entry.offset, entry.length)
-            return if (head.tileCompression == GZIP) ungzip(compressed) else compressed
+            return if (head.tileCompression == GZIP) ungzip(compressed, PmTiles.MAX_INFLATE_TILE) else compressed
         }
 
         private data class Raw(
@@ -375,12 +378,32 @@ object PmTiles {
         error("varint")
     }
 
+    const val MAX_DIRECTORY = 4 * 1024 * 1024
+    const val MAX_METADATA = 256 * 1024
+    const val MAX_TILE = 2 * 1024 * 1024
+    const val MAX_INFLATE_DIRECTORY = 8 * 1024 * 1024
+    const val MAX_INFLATE_METADATA = 1024 * 1024
+    const val MAX_INFLATE_TILE = 4 * 1024 * 1024
+
     private fun gzip(bytes: ByteArray): ByteArray {
         val out = ByteArrayOutputStream()
         GZIPOutputStream(out).use { it.write(bytes) }
         return out.toByteArray()
     }
 
-    private fun ungzip(bytes: ByteArray) =
-        GZIPInputStream(ByteArrayInputStream(bytes)).use { it.readBytes() }
+    internal fun ungzip(bytes: ByteArray, limit: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        GZIPInputStream(ByteArrayInputStream(bytes)).use { input ->
+            val buf = ByteArray(8192)
+            var total = 0
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                total += n
+                if (total > limit) throw IllegalArgumentException("Décompression au-delà de la limite")
+                out.write(buf, 0, n)
+            }
+        }
+        return out.toByteArray()
+    }
 }

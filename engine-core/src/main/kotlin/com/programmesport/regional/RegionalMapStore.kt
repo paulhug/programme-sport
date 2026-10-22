@@ -12,7 +12,8 @@ import com.programmesport.GeoPoint
 /**
  * Dossier distinct des paquets `.omap`.
  * Une archive n'est prête que si le manifeste publié et les octets concordent.
- * Le remplacement interrompu laisse l'archive précédente en place.
+ * Le remplacement interrompu, y compris par la mort du processus, garde la dernière paire
+ * fichier/manifeste dont le hash a réellement été vérifié.
  * Les noms de fichiers sont l'identifiant de région, jamais une trace ou une note.
  */
 class RegionalMapStore(
@@ -31,99 +32,224 @@ class RegionalMapStore(
     }
 
     private val json = Json { ignoreUnknownKeys = true }
+    private val lock = Any()
+    private val hashed = HashMap<String, String>()
 
-    fun presence(slug: String): Presence {
-        val dir = directory(slug) ?: return Presence.ABSENT
-        val published = File(dir, PUBLISHED)
-        val manifest = File(dir, MANIFEST)
-        val incoming = File(dir, INCOMING)
-        if (!published.exists() && !manifest.exists()) {
-            return if (incoming.exists() || File(dir, INCOMING_MANIFEST).exists()) Presence.PARTIAL else Presence.ABSENT
-        }
-        return try {
-            val card = readManifest(manifest)
-            if (card.slug != slug) return Presence.CORRUPT
-            val bytes = published.readBytes()
-            if (bytes.size.toLong() != card.bytes || sha256(bytes) != card.sha256) return Presence.CORRUPT
-            val header = PmTiles.Archive(published).header()
-            if (header.version != 3 || header.tileType != PmTiles.TILE_MVT) return Presence.CORRUPT
-            Presence.READY
-        } catch (_: Exception) {
-            Presence.CORRUPT
-        }
+    fun presence(slug: String): Presence = synchronized(lock) { presenceLocked(slug) }
+
+    fun readySlugs(): List<String> = synchronized(lock) {
+        if (!root.isDirectory || Files.isSymbolicLink(root.toPath())) return emptyList()
+        root.listFiles().orEmpty()
+            .filter { it.isDirectory && !Files.isSymbolicLink(it.toPath()) }
+            .map { it.name }
+            .filter { presenceLocked(it) == Presence.READY }
+            .sorted()
     }
 
     /** Archives prêtes dont la boîte contient le point. Deux archives ne sont jamais reliées. */
-    fun readyCovering(point: GeoPoint): List<String> {
+    fun readyCovering(point: GeoPoint): List<String> = synchronized(lock) {
         if (!point.valid()) return emptyList()
-        val names = root.listFiles()?.filter { it.isDirectory }?.map { it.name }.orEmpty()
-        return names.mapNotNull { slug -> open(slug)?.takeIf { it.card.covers(point) }?.card?.slug }
+        readySlugsUnlocked().mapNotNull { slug -> openLocked(slug)?.takeIf { it.card.covers(point) }?.card?.slug }
     }
 
-    fun open(slug: String): Open? {
-        if (presence(slug) != Presence.READY) return null
-        val dir = directory(slug) ?: return null
-        val file = File(dir, PUBLISHED)
-        val card = readManifest(File(dir, MANIFEST))
+    fun open(slug: String): Open? = synchronized(lock) { openLocked(slug) }
+
+    fun publish(bytes: ByteArray, card: RegionalAtlas.Card): Open = synchronized(lock) {
+        val temp = File.createTempFile("regional-", ".pmtiles", root.also { prepareRoot() })
+        try {
+            temp.outputStream().use { stream ->
+                stream.write(bytes)
+                stream.fd.sync()
+            }
+            publishFileLocked(temp, card)
+        } finally {
+            temp.delete()
+        }
+    }
+
+    /** Copie un fichier déjà sur le disque. Le slug vient des métadonnées, pas du nom de fichier. */
+    fun importFile(source: File): Open = synchronized(lock) {
+        require(realFile(source)) { "Archive illisible : elle n'est pas publiée." }
+        require(source.length() in 1..archiveBytes) {
+            "Archive régionale hors du budget proposé ($archiveBytes octets). Le plafond IGN n'est pas modifié."
+        }
+        val opened = try {
+            PmTiles.Archive(source)
+        } catch (_: Exception) {
+            throw IllegalArgumentException("Archive illisible : elle n'est pas publiée.")
+        }
+        val header = opened.header()
+        require(header.tileType == PmTiles.TILE_MVT && header.minZoom <= header.maxZoom) {
+            "Archive illisible : elle n'est pas publiée."
+        }
+        publishFileLocked(source, RegionalAtlas.fromArchive(header, opened.metadataJson()))
+    }
+
+    fun delete(slug: String) {
+        synchronized(lock) {
+            if (!slug.matches(SLUG)) return@synchronized
+            val dir = File(root, slug)
+            if (!dir.exists()) return@synchronized
+            if (Files.isSymbolicLink(dir.toPath())) {
+                dir.delete()
+                return@synchronized
+            }
+            dir.listFiles()?.forEach { it.delete() }
+            dir.delete()
+        }
+    }
+
+    fun usedBytes(except: String? = null): Long = synchronized(lock) { usedBytesLocked(except) }
+
+    private fun presenceLocked(slug: String): Presence {
+        if (!slug.matches(SLUG)) return Presence.ABSENT
+        val dir = File(root, slug)
+        if (!dir.exists()) return Presence.ABSENT
+        if (Files.isSymbolicLink(dir.toPath()) || !dir.isDirectory) return Presence.CORRUPT
+        recover(dir)
+        val published = File(dir, PUBLISHED)
+        val manifest = File(dir, MANIFEST)
+        if (!realFile(published) || !realFile(manifest)) {
+            val incoming = File(dir, INCOMING)
+            val partial = dir.listFiles()?.any { it.name.endsWith(".partial") } == true
+            return if (realFile(incoming) || realFile(File(dir, INCOMING_MANIFEST)) || partial) Presence.PARTIAL else Presence.ABSENT
+        }
+        return if (pair(published, manifest, slug) != null) Presence.READY else Presence.CORRUPT
+    }
+
+    private fun readySlugsUnlocked(): List<String> {
+        if (!root.isDirectory || Files.isSymbolicLink(root.toPath())) return emptyList()
+        return root.listFiles().orEmpty()
+            .filter { it.isDirectory && !Files.isSymbolicLink(it.toPath()) }
+            .map { it.name }
+            .filter { presenceLocked(it) == Presence.READY }
+            .sorted()
+    }
+
+    private fun openLocked(slug: String): Open? {
+        if (presenceLocked(slug) != Presence.READY) return null
+        val file = File(root, "$slug/$PUBLISHED")
+        val card = readManifest(File(root, "$slug/$MANIFEST"))
         return Open(card, file, PmTiles.Archive(file))
     }
 
-    fun publish(bytes: ByteArray, card: RegionalAtlas.Card): Open {
+    private fun publishFileLocked(source: File, card: RegionalAtlas.Card): Open {
         require(card.slug.matches(SLUG)) { "Identifiant d'archive illisible" }
-        require(bytes.size.toLong() in 1..archiveBytes) {
+        require(realFile(source)) { "Archive illisible : elle n'est pas publiée." }
+        require(source.length() in 1..archiveBytes) {
             "Archive régionale hors du budget proposé ($archiveBytes octets). Le plafond IGN n'est pas modifié."
         }
-        val others = usedBytes(except = card.slug)
-        require(others + bytes.size <= totalBytes) {
+        require(usedBytesLocked(card.slug) + source.length() <= totalBytes) {
             "Budget régional proposé atteint. L'archive précédente, s'il y en a une, est conservée. Le plafond IGN de 256 Mio n'est pas utilisé ici."
         }
         val header = try {
-            val temp = File.createTempFile("regional-", ".pmtiles", root.also { it.mkdirs() })
-            try {
-                temp.writeBytes(bytes)
-                PmTiles.Archive(temp).header()
-            } finally {
-                temp.delete()
-            }
+            PmTiles.Archive(source).header()
         } catch (_: Exception) {
             throw IllegalArgumentException("Archive illisible : elle n'est pas publiée.")
         }
         require(header.tileType == PmTiles.TILE_MVT && header.minZoom <= header.maxZoom) {
             "Archive illisible : elle n'est pas publiée."
         }
+        prepareRoot()
         val dir = File(root, card.slug)
+        if (dir.exists() && (Files.isSymbolicLink(dir.toPath()) || !dir.isDirectory)) {
+            throw IllegalArgumentException("Dossier régional illisible")
+        }
         dir.mkdirs()
         val incoming = File(dir, INCOMING)
         val incomingManifest = File(dir, INCOMING_MANIFEST)
         try {
-            writeAtomically(incoming, bytes)
-            val stamped = card.copy(bytes = bytes.size.toLong(), sha256 = sha256(bytes))
+            copyAtomically(source, incoming)
+            val stamped = card.copy(bytes = incoming.length(), sha256 = sha256File(incoming))
             writeAtomically(incomingManifest, json.encodeToString(RegionalAtlas.Card.serializer(), stamped).toByteArray())
-            val reread = incoming.readBytes()
-            require(sha256(reread) == stamped.sha256 && reread.size == bytes.size)
-            PmTiles.Archive(incoming).header()
+            require(pair(incoming, incomingManifest, card.slug) != null) { "Archive illisible : elle n'est pas publiée." }
             commit(dir)
         } catch (e: Exception) {
-            incoming.delete()
-            incomingManifest.delete()
+            recover(dir)
             if (e is IllegalArgumentException) throw e
-            throw IllegalArgumentException("Publication interrompue : l'archive précédente reste la seule qui puisse être prête.")
+            throw IllegalArgumentException("Publication interrompue : la dernière archive validée reste consultable.")
         }
-        return requireNotNull(open(card.slug)) { "Publication interrompue : l'archive précédente reste la seule qui puisse être prête." }
+        return requireNotNull(openLocked(card.slug)) {
+            "Publication interrompue : la dernière archive validée reste consultable."
+        }
     }
 
-    fun delete(slug: String) {
-        val dir = directory(slug) ?: return
-        dir.listFiles()?.forEach { it.delete() }
-        dir.delete()
-    }
-
-    fun usedBytes(except: String? = null): Long {
-        val dirs = root.listFiles()?.filter { it.isDirectory && it.name != except }.orEmpty()
-        return dirs.sumOf { dir ->
-            val manifest = File(dir, MANIFEST)
+    private fun usedBytesLocked(except: String? = null): Long {
+        if (!root.isDirectory || Files.isSymbolicLink(root.toPath())) return 0L
+        return root.listFiles().orEmpty().filter { it.isDirectory && it.name != except && !Files.isSymbolicLink(it.toPath()) }.sumOf { dir ->
             val published = File(dir, PUBLISHED)
-            if (!manifest.exists() || !published.exists()) 0L else published.length()
+            if (!realFile(published) || !realFile(File(dir, MANIFEST))) 0L else published.length()
+        }
+    }
+
+    private fun prepareRoot() {
+        if (root.exists() && (Files.isSymbolicLink(root.toPath()) || !root.isDirectory)) {
+            throw IllegalArgumentException("Dossier régional illisible")
+        }
+        root.mkdirs()
+    }
+
+    /** Dernière paire dont le hash correspond. Un lien symbolique n'est jamais suivi. */
+    private fun recover(dir: File) {
+        val published = File(dir, PUBLISHED)
+        val manifest = File(dir, MANIFEST)
+        val incoming = File(dir, INCOMING)
+        val incomingManifest = File(dir, INCOMING_MANIFEST)
+        val previous = File(dir, PREVIOUS)
+        val previousManifest = File(dir, PREVIOUS_MANIFEST)
+        listOf(published, manifest, incoming, incomingManifest, previous, previousManifest).forEach { file ->
+            if (Files.isSymbolicLink(file.toPath())) file.delete()
+        }
+        val publishedCard = pair(published, manifest)
+        val incomingCard = pair(incoming, incomingManifest)
+        val publishedFromIncoming = pair(published, incomingManifest)
+        val previousCard = pair(previous, previousManifest)
+        val previousWithManifest = pair(previous, manifest)
+        when {
+            publishedFromIncoming != null && publishedCard == null -> {
+                relocate(incomingManifest, manifest)
+                incoming.delete()
+                previous.delete()
+                previousManifest.delete()
+            }
+            incomingCard != null -> {
+                if (published.exists()) published.delete()
+                if (manifest.exists()) manifest.delete()
+                relocate(incoming, published)
+                relocate(incomingManifest, manifest)
+                previous.delete()
+                previousManifest.delete()
+            }
+            publishedCard != null -> {
+                incoming.delete()
+                incomingManifest.delete()
+                previous.delete()
+                previousManifest.delete()
+                dir.listFiles()?.filter { it.name.endsWith(".partial") }?.forEach { it.delete() }
+            }
+            previousWithManifest != null && !realFile(published) -> relocate(previous, published)
+            previousCard != null -> {
+                if (published.exists()) published.delete()
+                if (manifest.exists()) manifest.delete()
+                relocate(previous, published)
+                relocate(previousManifest, manifest)
+                incoming.delete()
+                incomingManifest.delete()
+            }
+        }
+    }
+
+    private fun pair(file: File, manifest: File, slug: String? = null): RegionalAtlas.Card? {
+        if (!realFile(file) || !realFile(manifest)) return null
+        return try {
+            val card = readManifest(manifest)
+            if (slug != null && card.slug != slug) return null
+            if (file.length() != card.bytes || card.sha256.length != 64) return null
+            if (sha256File(file) != card.sha256) return null
+            val header = PmTiles.Archive(file).header()
+            if (header.version != 3 || header.tileType != PmTiles.TILE_MVT) null else card
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -136,48 +262,41 @@ class RegionalMapStore(
         val incomingManifest = File(dir, INCOMING_MANIFEST)
         previous.delete()
         previousManifest.delete()
-        try {
-            if (published.exists()) move(published, previous)
-            if (manifest.exists()) move(manifest, previousManifest)
-            move(incoming, published)
-            move(incomingManifest, manifest)
-            previous.delete()
-            previousManifest.delete()
-        } catch (e: Exception) {
-            restorePrevious(published, manifest, previous, previousManifest)
-            throw e
-        }
-    }
-
-    /** Remet l'ancienne paire, ou retire une publication neuve restée à moitié. */
-    private fun restorePrevious(published: File, manifest: File, previous: File, previousManifest: File) {
-        if (!previous.exists() && !previousManifest.exists()) {
-            if (published.exists() != manifest.exists()) {
-                published.delete()
-                manifest.delete()
-            }
-            return
-        }
-        if (previous.exists()) {
-            if (published.exists()) published.delete()
-            runCatching { relocate(previous, published) }
-        }
-        if (previousManifest.exists()) {
-            if (manifest.exists()) manifest.delete()
-            runCatching { relocate(previousManifest, manifest) }
-        }
-    }
-
-    private fun directory(slug: String): File? {
-        if (!slug.matches(SLUG)) return null
-        val dir = File(root, slug)
-        if (dir.exists() && !dir.isDirectory) return null
-        return dir.takeIf { it.exists() }
+        if (realFile(published)) move(published, previous)
+        MoveGate.haltIf(MoveGate.CrashPoint.AFTER_PUBLISHED_ASIDE)
+        if (realFile(manifest)) move(manifest, previousManifest)
+        MoveGate.haltIf(MoveGate.CrashPoint.AFTER_BOTH_ASIDE)
+        move(incoming, published)
+        MoveGate.haltIf(MoveGate.CrashPoint.AFTER_NEW_FILE)
+        move(incomingManifest, manifest)
+        previous.delete()
+        previousManifest.delete()
     }
 
     private fun readManifest(file: File): RegionalAtlas.Card {
-        require(file.isFile && file.length() <= 64 * 1024)
+        require(realFile(file) && file.length() <= 64 * 1024)
         return json.decodeFromString(RegionalAtlas.Card.serializer(), file.readText())
+    }
+
+    private fun copyAtomically(source: File, target: File) {
+        val temp = File(target.parentFile, target.name + ".partial")
+        try {
+            source.inputStream().use { input ->
+                temp.outputStream().use { stream ->
+                    val buf = ByteArray(1024 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        stream.write(buf, 0, n)
+                    }
+                    stream.fd.sync()
+                }
+            }
+            relocate(temp, target)
+        } catch (e: IOException) {
+            temp.delete()
+            throw e
+        }
     }
 
     private fun writeAtomically(target: File, bytes: ByteArray) {
@@ -187,13 +306,20 @@ class RegionalMapStore(
                 stream.write(bytes)
                 stream.fd.sync()
             }
-            move(temp, target)
+            relocate(temp, target)
         } catch (e: IOException) {
             temp.delete()
             throw e
         }
     }
 
+    private fun sha256File(file: File): String {
+        val key = "${file.absolutePath}:${file.length()}:${file.lastModified()}"
+        hashed[key]?.let { return it }
+        return sha256(file).also { hashed[key] = it }
+    }
+
+    /** Compte uniquement les déplacements du commit, pas la copie d'entrée. */
     private fun move(from: File, to: File) {
         if (MoveGate.remaining != Int.MAX_VALUE) {
             if (MoveGate.remaining <= 0) throw IOException("Déplacement interrompu")
@@ -203,6 +329,7 @@ class RegionalMapStore(
     }
 
     private fun relocate(from: File, to: File) {
+        if (Files.isSymbolicLink(from.toPath())) throw IOException("Lien refusé")
         if (to.exists()) to.delete()
         try {
             Files.move(from.toPath(), to.toPath(), StandardCopyOption.ATOMIC_MOVE)
@@ -210,6 +337,8 @@ class RegionalMapStore(
             require(from.renameTo(to)) { "Déplacement interrompu" }
         }
     }
+
+    private fun realFile(file: File) = file.isFile && !Files.isSymbolicLink(file.toPath())
 
     companion object {
         private const val PUBLISHED = "published.pmtiles"
@@ -222,12 +351,30 @@ class RegionalMapStore(
 
         fun sha256(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+        fun sha256(file: File): String {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buf = ByteArray(1024 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    digest.update(buf, 0, n)
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it) }
+        }
     }
 }
 
-/** Un test peut faire échouer le N-ième déplacement. La restauration n'utilise pas cette porte. */
+/** Un test peut couper le N-ième déplacement du commit, ou tuer le processus après un renommage. */
 internal object MoveGate {
     var remaining: Int = Int.MAX_VALUE
+    enum class CrashPoint { AFTER_PUBLISHED_ASIDE, AFTER_BOTH_ASIDE, AFTER_NEW_FILE }
+    var crash: CrashPoint? = null
+    fun haltIf(point: CrashPoint) {
+        if (crash == point) Runtime.getRuntime().halt(77)
+    }
 }
 
 /**

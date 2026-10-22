@@ -3,7 +3,10 @@ package com.programmesport.regional
 import com.programmesport.GeoPoint
 import com.programmesport.OfflineMapLimits
 import com.programmesport.RouteMath
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.nio.file.Files
+import java.util.zip.GZIPOutputStream
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonArray
@@ -11,6 +14,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -90,6 +94,13 @@ class RegionalMapTest {
         assertFalse(peaks.contains("Aoraki / Mount Cook"))
         val huts = features(closedCourmayeur, courmayeur.card, 14).filter { it.kind == "alpine_hut" }
         assertTrue(huts.any { it.name == "Rifugio Pavillon" && it.drinking == null })
+        val labels = RegionalLabels.visible(closedCourmayeur, courmayeur.card, 14)
+        assertTrue(labels.map { it.text }.toString(), labels.any { it.text == "Rifugio Pavillon" })
+        assertTrue(labels.size <= 24)
+        assertFalse(labels.any { it.text.contains("Hooker") })
+        val imported = RegionalMapStore(folder()).importFile(courmayeur.file)
+        assertEquals("it-courmayeur", imported.card.slug)
+        assertTrue(imported.card.attribution.contains("OpenStreetMap"))
         val taps = features(closedCourmayeur, courmayeur.card, 14).filter { it.kind == "drinking_water" }
         assertTrue(taps.isNotEmpty())
         assertTrue(taps.all { it.drinking == null })
@@ -131,20 +142,24 @@ class RegionalMapTest {
         assertTrue(bad.exceptionOrNull() is IllegalArgumentException)
         val kept = requireNotNull(openStore.open(card.slug))
         assertEquals(hash, kept.card.sha256)
-        MoveGate.remaining = 4
+        MoveGate.remaining = 2
+        val replacement = RegionalAtlas.build(card, listOf(RegionalAtlas.Line(
+            "roads", "residential", "Via Coupure", listOf(GeoPoint(45.800, 6.970), GeoPoint(45.803, 6.976)),
+        )), emptyList())
         try {
-            val cut = runCatching { openStore.publish(bytes, card) }
+            val cut = runCatching { openStore.publish(replacement, card) }
             val cutError = cut.exceptionOrNull()
             assertTrue(cutError is IllegalArgumentException)
-            assertTrue(cutError!!.message!!, cutError.message!!.contains("précédente"))
+            assertTrue(cutError!!.message!!, cutError.message!!.contains("validée"))
             assertEquals(RegionalMapStore.Presence.READY, openStore.presence(card.slug))
-            assertEquals(hash, requireNotNull(openStore.open(card.slug)).card.sha256)
+            assertEquals(RegionalMapStore.sha256(replacement), requireNotNull(openStore.open(card.slug)).card.sha256)
             val dir = File(root, card.slug)
             assertTrue(File(dir, "published.pmtiles").isFile)
             assertFalse(File(dir, "previous.pmtiles").exists())
             assertFalse(File(dir, "incoming.pmtiles").exists())
         } finally {
             MoveGate.remaining = Int.MAX_VALUE
+            MoveGate.crash = null
         }
         File(root, "${card.slug}/incoming.pmtiles").writeBytes(ByteArray(32) { 7 })
         assertEquals(RegionalMapStore.Presence.READY, openStore.presence(card.slug))
@@ -161,6 +176,62 @@ class RegionalMapTest {
         assertEquals(RegionalMapStore.Presence.PARTIAL, RegionalMapStore(root).presence("it-partial"))
         assertEquals(256L * 1024 * 1024, OfflineMapLimits.TOTAL_BYTES)
         assertEquals(64L * 1024 * 1024, OfflineMapLimits.PACKAGE_BYTES)
+    }
+
+    @Test fun processDeathKeepsTheLastValidatedPair() {
+        val card = sampleCard()
+        val first = RegionalAtlas.build(card, listOf(RegionalAtlas.Line(
+            "roads", "residential", "Via Test", listOf(GeoPoint(45.800, 6.970), GeoPoint(45.801, 6.972)),
+        )), emptyList())
+        val second = RegionalAtlas.build(card, listOf(RegionalAtlas.Line(
+            "roads", "residential", "Via Coupure", listOf(GeoPoint(45.800, 6.970), GeoPoint(45.804, 6.978)),
+        )), emptyList())
+        val secondHash = RegionalMapStore.sha256(second)
+        listOf("halt-aside", "halt-new-file").forEach { mode ->
+            val root = folder()
+            val code = runCrash(root, mode, first, second)
+            assertEquals(mode, 77, code)
+            val store = RegionalMapStore(root)
+            assertEquals(RegionalMapStore.Presence.READY, store.presence(card.slug))
+            val opened = requireNotNull(store.open(card.slug))
+            assertEquals(secondHash, opened.card.sha256)
+            assertTrue(namesAt(opened.archive, opened.card, 14).contains("Via Coupure"))
+            assertFalse(File(root, "${card.slug}/incoming.pmtiles").exists())
+        }
+    }
+
+    @Test fun symlinkHostileArchiveAndWideHashStayHonest() {
+        val root = folder()
+        val store = RegionalMapStore(root)
+        val card = sampleCard()
+        val bytes = RegionalAtlas.build(card, listOf(RegionalAtlas.Line(
+            "roads", "residential", "Via Test", listOf(GeoPoint(45.800, 6.970), GeoPoint(45.801, 6.972)),
+        )), emptyList())
+        val opened = store.publish(bytes, card)
+        val published = opened.file
+        val aside = File(published.parentFile, "aside.pmtiles")
+        assertTrue(published.renameTo(aside))
+        Files.createSymbolicLink(published.toPath(), aside.toPath())
+        assertNotEquals(RegionalMapStore.Presence.READY, store.presence(card.slug))
+        assertNull(store.open(card.slug))
+        val escaped = runCatching { store.publish(bytes, card.copy(slug = "../secret")) }
+        assertTrue(escaped.exceptionOrNull() is IllegalArgumentException)
+        assertFalse(File(root.parentFile, "secret").exists())
+        val wide = File(root, "wide.bin")
+        wide.outputStream().use { out ->
+            val block = ByteArray(1024 * 1024)
+            repeat(16) { out.write(block) }
+        }
+        val started = System.nanoTime()
+        val hash = RegionalMapStore.sha256(wide)
+        val elapsed = (System.nanoTime() - started) / 1_000_000
+        assertEquals(64, hash.length)
+        assertEquals(16L * 1024 * 1024, wide.length())
+        println("regional-sha256-16MiB ms=$elapsed")
+        val bomb = ByteArrayOutputStream()
+        GZIPOutputStream(bomb).use { it.write(ByteArray(80_000) { 7 }) }
+        val inflated = runCatching { PmTiles.ungzip(bomb.toByteArray(), 1000) }
+        assertTrue(inflated.exceptionOrNull() is IllegalArgumentException)
     }
 
     @Test fun offlineStyleHasNoRemoteTileUrlAndKeepsAGapInTheTrace() {
@@ -247,6 +318,20 @@ class RegionalMapTest {
         dataDate = "2026-10-15T20:21:10Z",
         methodFr = "Géométrie d'essai, sans serveur de tuiles.",
     )
+
+    private fun runCrash(root: File, mode: String, first: ByteArray, second: ByteArray): Int {
+        File(root, "first.pmtiles").writeBytes(first)
+        File(root, "second.pmtiles").writeBytes(second)
+        val java = File(System.getProperty("java.home"), "bin/java").absolutePath
+        val log = File(root, "crash.log")
+        val process = ProcessBuilder(
+            java, "-cp", System.getProperty("java.class.path"),
+            "com.programmesport.regional.RegionalMapCrashMain", root.absolutePath, mode,
+        ).redirectErrorStream(true).redirectOutput(log).start()
+        val code = process.waitFor()
+        if (code != 77) error("$mode exit $code\n${log.readText()}")
+        return code
+    }
 
     private fun folder(): File = File.createTempFile("regional-map-", "").also {
         it.delete()

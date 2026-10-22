@@ -40,6 +40,7 @@ import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
+import java.io.File
 import java.net.URI
 import java.net.URLDecoder
 import java.util.concurrent.atomic.AtomicBoolean
@@ -196,6 +197,10 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     onBearing: (Float) -> Unit = {},
     measured: List<List<GeoPoint>> = emptyList(),
     measuredAnchors: List<GeoPoint> = emptyList(),
+    regionalMode: Boolean = false,
+    regionalFile: File? = null,
+    regionalAttribution: String? = null,
+    regionalLabels: List<Pair<GeoPoint, String>> = emptyList(),
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -279,7 +284,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     pixel.x.toDouble(),pixel.y.toDouble(),GeoPoint(back.latitude,back.longitude),camera.bearing,camera.zoom)
             }
         }
-        GuardedMapResources.setOnline(online && !local)
+        GuardedMapResources.setOnline(online && !local && !regionalMode)
         map?.uiSettings?.setAllVelocityAnimationsEnabled(motion)
     }
     DisposableEffect(view, owner) {
@@ -303,17 +308,18 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     // The kit measured 20k-point JSON preparation at 124 ms on the JVM. Keep it off Main.
     val rasterTile = rasterStyleTileSize(density)
-    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile) {
+    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile, regionalMode, regionalFile?.path, regionalAttribution, regionalLabels) {
         routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
             emptyList(),
             if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
-            measured, measuredAnchors)
+            measured, measuredAnchors, if (regionalMode) regionalFile?.absolutePath else null, if (regionalMode) regionalAttribution else null,
+            if (regionalMode && regionalFile != null) regionalLabels else emptyList())
     }
     val styleJson = styleCalc.value
     val latestStyle by rememberUpdatedState(styleJson)
     // Turning the authorized background on must retry visible tiles immediately. Without
     // reinstalling the style the SDK may keep the earlier denial until its retry backoff.
-    LaunchedEffect(map, styleJson, online && !local) {
+    LaunchedEffect(map, styleJson, online && !local && !regionalMode) {
         GuardedMapResources.failures.value=0
         loaded = false
         renderedPosition=null
@@ -328,14 +334,14 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     // A new local viewport updates data in place. Reloading the entire style at every pan
     // would flash the map and rebuild route/label layers needlessly.
-    LaunchedEffect(map,loaded,local,offlineView,route,density) {
+    LaunchedEffect(map,loaded,local,offlineView,route,density,regionalLabels,regionalMode) {
         val style = map?.style.takeIf { loaded } ?: return@LaunchedEffect
         // Large offline GeoJSON and label bitmaps are CPU work. Keep only MapLibre mutations
         // on the UI thread; cancellation/style identity prevents a late viewport publication.
         withMapLabelImages { images ->
             val prepared = withContext(Dispatchers.Default) {
                 val features=if(local)offlineView?.features.orEmpty() else emptyList()
-                val labels=mapLabels(route,features)
+                val labels=mapLabels(route,features) + if(regionalMode) regionalLabels else emptyList()
                 labels.forEach { label ->
                     ensureActive()
                     images.add(localLabelBitmap(label.second,density))
@@ -504,12 +510,15 @@ internal fun offlineFeatureJson(features: List<OfflineMapFeature>): JsonObject =
 internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alternatives: List<RunningRoute>,
     origin: GeoPoint?, venue: GeoPoint?, features: List<OfflineMapFeature>, bounds: MapBounds?, local: Boolean,
     tileSize: Int = 256, coverageAreas: List<MapBounds> = emptyList(),
-    measured: List<List<GeoPoint>> = emptyList(), measuredAnchors: List<GeoPoint> = emptyList()): String {
+    measured: List<List<GeoPoint>> = emptyList(), measuredAnchors: List<GeoPoint> = emptyList(),
+    regionalPath: String? = null, regionalAttribution: String? = null,
+    regionalLabelPoints: List<Pair<GeoPoint, String>> = emptyList()): String {
     val sources = linkedMapOf<String, JsonElement>()
     val rendered = mutableListOf<JsonElement>()
-    fun layer(id:String,type:String,source:String?=null,paint:JsonObject,filter:JsonElement?=null,minzoom:Int?=null) {
+    fun layer(id:String,type:String,source:String?=null,paint:JsonObject,filter:JsonElement?=null,minzoom:Int?=null,sourceLayer:String?=null) {
         rendered += JsonObject(buildMap {
             put("id",JsonPrimitive(id));put("type",JsonPrimitive(type));source?.let {put("source",JsonPrimitive(it))}
+            sourceLayer?.let { put("source-layer", JsonPrimitive(it)) }
             put("paint",paint);filter?.let {put("filter",it)};minzoom?.let {put("minzoom",JsonPrimitive(it))}
             if(type=="line")put("layout",JsonObject(mapOf("line-cap" to JsonPrimitive("round"),"line-join" to JsonPrimitive("round"))))
         })
@@ -520,7 +529,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     fun line(id:String,source:String,color:String,width:Float,opacity:Float=1f) { layer(id,"line",source,paint(
         "line-color" to literal(color),"line-width" to JsonPrimitive(width),"line-opacity" to JsonPrimitive(opacity))) }
     layer("warm-ground","background",paint=paint("background-color" to literal("#F0EEE5")))
-    if (!local) layers.forEach { choice ->
+    if (!local && regionalPath == null) layers.forEach { choice ->
         val id="tiles-${choice.name}"
         val template=if(choice==MapLayer.OSM)"https://tile.openstreetmap.org/{z}/{x}/{y}.png" else
             choice.url(17001,17002,17).replace("TILEMATRIX=17","TILEMATRIX={z}").replace("TILEROW=17002","TILEROW={y}").replace("TILECOL=17001","TILECOL={x}")
@@ -545,6 +554,19 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         layer("local-poi","circle","offline",paint("circle-radius" to JsonPrimitive(3),"circle-color" to literal("#527364"),
             "circle-stroke-color" to literal("#FFFDF7"),"circle-stroke-width" to JsonPrimitive(1.5)),pointFilter,minzoom=12)
     }
+    if (regionalPath != null) {
+        sources["regional"]=JsonObject(mapOf("type" to literal("vector"),"url" to literal(
+            com.programmesport.regional.RegionalMapStyle.fileUrl(regionalPath))))
+        fun regionalPaint(color:String,width:Float,dash:Boolean)=JsonObject(buildMap {
+            put("line-color",literal(color));put("line-width",JsonPrimitive(width))
+            if(dash) put("line-dasharray",JsonArray(listOf(JsonPrimitive(1),JsonPrimitive(1.4))))
+        })
+        layer("regional-water","line","regional",regionalPaint("#79AFC5",1.4f,false),minzoom=12,sourceLayer="water")
+        layer("regional-roads","line","regional",regionalPaint("#5C5346",1.8f,false),minzoom=12,sourceLayer="roads")
+        layer("regional-paths","line","regional",regionalPaint("#2F6B45",1.6f,true),minzoom=13,sourceLayer="paths")
+        layer("regional-places","circle","regional",paint("circle-radius" to JsonPrimitive(3),"circle-color" to literal("#527364"),
+            "circle-stroke-color" to literal("#FFFDF7"),"circle-stroke-width" to JsonPrimitive(1.5)),minzoom=14,sourceLayer="places")
+    }
     data("alternatives",mapRouteJson(alternatives.filter {it.id!=route?.id}));line("alternative-halo","alternatives","#FFFDF7",5f,.85f);line("alternative-lines","alternatives","#8C8198",2.5f,.72f)
     data("route",mapRouteJson(listOfNotNull(route)));line("route-glow","route","#B599E6",14f,.25f);line("route-halo","route","#FFFDF7",8f);line("route-line","route","#7051CA",4.5f)
     data(com.programmesport.outing.MeasuredTrace.MAP_SOURCE, com.programmesport.outing.MeasuredTrace.geoJson(measured))
@@ -559,7 +581,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         layer("$id-marker","circle",id,paint("circle-radius" to JsonPrimitive(if(id=="inspection")7 else if(id=="origin")9 else 5),"circle-color" to literal(color),
             "circle-stroke-width" to JsonPrimitive(2.5),"circle-stroke-color" to literal("#FFFDF7")))
     }
-    val labels=mapLabels(route,features)
+    val labels=mapLabels(route,features) + if(regionalPath!=null) regionalLabelPoints else emptyList()
     sources["labels"]=JsonObject(mapOf("type" to literal("geojson"),"data" to mapLabelJson(labels)))
     rendered+=JsonObject(mapOf("id" to literal("place-labels"),"type" to literal("symbol"),"source" to literal("labels"),"minzoom" to JsonPrimitive(12.5),
         "layout" to JsonObject(mapOf("icon-image" to JsonArray(listOf(literal("get"),literal("image"))),"icon-anchor" to literal("left"),
@@ -578,7 +600,9 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
             "geometry" to JsonObject(mapOf("type" to literal("MultiLineString"),"coordinates" to JsonArray(rings.map { jsonArrayOf(it) })))))))
         line("coverage-border","coverage","#9483A6",1.5f,.75f)
     }
-    return JsonObject(mapOf("version" to JsonPrimitive(8),"name" to literal("Programme Sport · Outdoor"),
-        "sources" to JsonObject(sources),"layers" to JsonArray(rendered))).toString()
+    val document=linkedMapOf<String,JsonElement>("version" to JsonPrimitive(8),"name" to literal("Programme Sport · Outdoor"),
+        "sources" to JsonObject(sources),"layers" to JsonArray(rendered))
+    regionalAttribution?.let { document["metadata"]=JsonObject(mapOf("attribution" to literal(it))) }
+    return JsonObject(document).toString()
 }
 

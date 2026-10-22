@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -33,6 +35,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.*
 import com.programmesport.*
+import com.programmesport.regional.RegionalAtlas
+import com.programmesport.regional.RegionalLabels
+import com.programmesport.regional.RegionalMapBudget
+import com.programmesport.regional.RegionalMapStore
 import java.io.File
 import kotlin.math.*
 import kotlinx.coroutines.*
@@ -305,6 +311,75 @@ internal fun NativeRouteMap(
     var showAll by rememberSaveable { mutableStateOf(true) }
     var offlineSelected by rememberSaveable(route?.id) { mutableStateOf(offlineManifest!=null) }
     val local=offlineSelected && offlineManifest!=null
+    val regionalRoot = remember { File(context.filesDir, "regional-maps") }
+    val regionalStore = remember(regionalRoot) { RegionalMapStore(regionalRoot) }
+    var regionalOn by rememberSaveable { mutableStateOf(false) }
+    var regionalSlug by remember { mutableStateOf<String?>(null) }
+    var regionalTitle by remember { mutableStateOf<String?>(null) }
+    var regionalAttribution by remember { mutableStateOf<String?>(null) }
+    var regionalPath by remember { mutableStateOf<String?>(null) }
+    var regionalLabels by remember { mutableStateOf<List<Pair<GeoPoint, String>>>(emptyList()) }
+    var regionalNames by remember { mutableStateOf<List<String>>(emptyList()) }
+    var regionalMessage by remember { mutableStateOf<String?>(null) }
+    val importScope = rememberCoroutineScope()
+    val importRegional = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        importScope.launch {
+            val imported = withContext(Dispatchers.IO) {
+                val temp = File.createTempFile("regional-import-", ".pmtiles", context.cacheDir)
+                try {
+                    val input = context.contentResolver.openInputStream(uri) ?: error("Archive illisible")
+                    input.use { source ->
+                        temp.outputStream().use { output ->
+                            val buf = ByteArray(1024 * 1024)
+                            var total = 0L
+                            while (true) {
+                                val n = source.read(buf)
+                                if (n < 0) break
+                                total += n
+                                if (total > RegionalMapBudget.PROPOSED_ARCHIVE_BYTES) {
+                                    error("Archive régionale hors du budget proposé. Le plafond IGN n'est pas modifié.")
+                                }
+                                output.write(buf, 0, n)
+                            }
+                        }
+                    }
+                    val opened = regionalStore.importFile(temp)
+                    opened.card.titleFr to true
+                } catch (e: Exception) {
+                    (e.message ?: "Archive refusée") to false
+                } finally {
+                    temp.delete()
+                }
+            }
+            regionalMessage = if (imported.second) "Archive ${imported.first} prête. Ce n'est pas un itinéraire hors ligne." else imported.first
+            if (imported.second) {
+                regionalOn = true
+                offlineSelected = false
+            }
+        }
+    }
+    LaunchedEffect(regionalOn, lat, lon, zoom) {
+        if (!regionalOn) {
+            regionalPath = null
+            regionalSlug = null
+            regionalLabels = emptyList()
+            return@LaunchedEffect
+        }
+        val point = GeoPoint(lat, lon)
+        val loaded = withContext(Dispatchers.IO) {
+            val names = regionalStore.readySlugs()
+            val opened = regionalStore.readyCovering(point).firstOrNull()?.let(regionalStore::open)
+            val labels = if (opened == null) emptyList() else RegionalLabels.visible(opened.archive, opened.card, zoom.toInt()).map { it.point to it.text }
+            Triple(names, opened, labels)
+        }
+        regionalNames = loaded.first
+        regionalSlug = loaded.second?.card?.slug
+        regionalTitle = loaded.second?.card?.titleFr
+        regionalAttribution = loaded.second?.card?.attribution
+        regionalPath = loaded.second?.file?.absolutePath
+        regionalLabels = loaded.third
+    }
     LaunchedEffect(offlineManifest?.downloadedAt) { if(offlineManifest!=null)offlineSelected=true }
     val layer = MapLayer.valueOf(layerName)
     val layers =
@@ -461,13 +536,15 @@ internal fun NativeRouteMap(
             listOf(MapLayer.IGN, MapLayer.PHOTO, MapLayer.OSM).forEach { choice ->
                 FilterChip(
                     !local && layer == choice,
-                    { layerName = choice.name;offlineSelected=false },
+                    { layerName = choice.name;offlineSelected=false;regionalOn=false },
                     label = { Text(if (choice == MapLayer.OSM) "OSM" else choice.title) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 )
             }
         }
-        if(offlineManifest!=null)FilterChip(local,{offlineSelected=true},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
+        if(offlineManifest!=null)FilterChip(local,{offlineSelected=true;regionalOn=false},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
+        FilterChip(regionalOn,{ regionalOn=!regionalOn; if(regionalOn)offlineSelected=false },label={Text(if(regionalNames.isEmpty())"Région hors ligne" else "Région hors ligne · ${regionalNames.size}")},modifier=Modifier.testTag("regional-map-choice"))
+        TextButton({ importRegional.launch(arrayOf("*/*")) },modifier=Modifier.testTag("regional-map-import")) { Text("Importer une archive régionale") }
         TextButton(
             {
                 if(locationEnabled || privateViewport)confirmExternalMap=true
@@ -582,6 +659,16 @@ internal fun NativeRouteMap(
             Empty(
                 "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionnez un parcours dans la liste pour la mettre en avant."
             )
+        if(regionalOn) {
+            if(regionalPath==null) Text("Région non téléchargée. Aucune route n'est inventée.",Modifier.testTag("regional-map-absent"))
+            else {
+                Text("${regionalTitle ?: regionalSlug} · hors ligne",Modifier.testTag("regional-map-active"))
+                regionalAttribution?.let { Text(it,Modifier.testTag("regional-map-attribution")) }
+                Text("Détail préparé aux zooms 12 à 14. Au-delà, le dessin s'agrandit sans ajouter de chemins.")
+                Text(RegionalAtlas.LIMITS_FR.first())
+            }
+        }
+        regionalMessage?.let { Text(it,Modifier.testTag("regional-map-message")) }
         if(local) {
             Text("Carte locale détaillée · zoom jusqu’à 18 · aucune requête réseau",Modifier.testTag("offline-map-active"))
             if(offlineView==null)Text("Chargement des détails locaux…")
@@ -654,7 +741,9 @@ internal fun NativeRouteMap(
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
                 liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it },
-                measured=measured, measuredAnchors=measuredAnchors)
+                measured=measured, measuredAnchors=measuredAnchors,
+                regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
+                regionalLabels=regionalLabels)
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()

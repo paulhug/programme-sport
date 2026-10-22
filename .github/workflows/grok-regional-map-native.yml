@@ -1,0 +1,71 @@
+name: Grok — rendu régional MapLibre
+# Branche isolée. Ne remplace pas la campagne Codex. Aucune APK n'est publiée.
+on:
+  push:
+    branches: ['grok/regional-map-android-20261023']
+    paths:
+      - '.github/workflows/grok-regional-map-native.yml'
+      - 'app-ui/**'
+      - 'engine-core/**'
+      - 'tools/regional-map/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: grok-regional-map-native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Compiler l'application et le test régional interne
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+          ./gradlew :engine-core:test --tests com.programmesport.regional.RegionalMapTest :app-ui:compileDebugKotlin :app-ui:compileDebugUnitTestKotlin :app-ui:compileDebugAndroidTestKotlin -PregionalNativeTest=true --no-daemon --console=plain
+  native:
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: SDK, émulateur, rendu MapLibre
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64' 'platform-tools'
+          ./gradlew :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest -PregionalNativeTest=true --no-daemon --console=plain
+          python3 tools/regional-map/native_render.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: grok-regional-map-evidence
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            build/reports/regional-map/**/*.json
+            build/reports/regional-map/**/*.png
+            build/reports/regional-map/**/*.txt
