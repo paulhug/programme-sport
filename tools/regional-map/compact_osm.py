@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Réduit un extrait OSM XML (api/0.6/map) vers le JSON lu par les tests.
+
+Ne pas appeler tile.openstreetmap.org ni vector.openstreetmap.org.
+Exemple, une seule boîte, User-Agent identifié :
+
+  curl -A 'ProgrammeSport/0.5.0 (regional atlas)' \
+    -o courmayeur.osm \
+    'https://api.openstreetmap.org/api/0.6/map?bbox=6.93,45.79,7.04,45.85'
+  python3 tools/regional-map/compact_osm.py courmayeur.osm it-courmayeur \
+    --title "Courmayeur, Val Ferret et Val Vény" \
+    --bbox 6.93,45.79,7.04,45.85 \
+    -o engine-core/src/test/resources/regional/it-courmayeur.json
+
+Les noms d'éditeurs OSM ne sont pas copiés. Licence des données : ODbL.
+"""
+import argparse
+import json
+import xml.etree.ElementTree as ET
+
+ROADS = {
+    "motorway", "trunk", "primary", "secondary", "tertiary", "unclassified",
+    "residential", "service", "living_street", "motorway_link", "trunk_link",
+    "primary_link", "secondary_link", "tertiary_link",
+}
+PATHS = {"path", "footway", "track", "bridleway", "cycleway", "steps", "via_ferrata", "pedestrian"}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("osm")
+    parser.add_argument("slug")
+    parser.add_argument("--title", required=True)
+    parser.add_argument("--bbox", required=True, help="ouest,sud,est,nord")
+    parser.add_argument("-o", required=True)
+    args = parser.parse_args()
+    west, south, east, north = (float(part) for part in args.bbox.split(","))
+    nodes: dict[str, tuple[float, float]] = {}
+    lines = []
+    places = []
+    newest = ""
+    for _, el in ET.iterparse(args.osm, events=("end",)):
+        if el.tag not in {"node", "way"}:
+            continue
+        newest = max(newest, el.get("timestamp") or "")
+        tags = {tag.get("k"): tag.get("v") for tag in el.findall("tag")}
+        if el.tag == "node":
+            lat, lon = float(el.get("lat")), float(el.get("lon"))
+            nodes[el.get("id")] = (lat, lon)
+            kind = None
+            if tags.get("natural") == "peak":
+                kind = "peak"
+            elif tags.get("tourism") == "alpine_hut":
+                kind = "alpine_hut"
+            elif tags.get("amenity") == "drinking_water":
+                kind = "drinking_water"
+            if kind and south <= lat <= north and west <= lon <= east:
+                drink = tags.get("drinking_water")
+                places.append({
+                    "kind": kind,
+                    "name": tags.get("name"),
+                    "lat": lat,
+                    "lon": lon,
+                    "drinking": drink if drink in {"yes", "no"} else None,
+                })
+        else:
+            highway, waterway = tags.get("highway"), tags.get("waterway")
+            if highway in ROADS:
+                layer, kind = "roads", highway
+            elif highway in PATHS:
+                layer, kind = "paths", highway
+            elif waterway in {"stream", "river"}:
+                layer, kind = "water", waterway
+            else:
+                layer = kind = None
+            if layer:
+                points = []
+                inside = False
+                for node in el.findall("nd"):
+                    point = nodes.get(node.get("ref"))
+                    if not point:
+                        continue
+                    points.append([round(point[0], 6), round(point[1], 6)])
+                    if south <= point[0] <= north and west <= point[1] <= east:
+                        inside = True
+                # Garder la géométrie entière : retirer les points hors boîte
+                # joindrait les bouts qui restent par une droite.
+                if inside and len(points) >= 2:
+                    lines.append({"layer": layer, "kind": kind, "name": tags.get("name"), "pts": points})
+        el.clear()
+    document = {
+        "slug": args.slug,
+        "titleFr": args.title,
+        "west": west,
+        "south": south,
+        "east": east,
+        "north": north,
+        "license": "ODbL-1.0",
+        "attribution": "© contributeurs OpenStreetMap",
+        "dataDate": newest,
+        "methodFr": "Extrait brut OSM /api/0.6/map, converti localement en PMTiles. Pas un serveur de tuiles.",
+        "lines": lines,
+        "places": places,
+    }
+    with open(args.o, "w", encoding="utf-8") as handle:
+        json.dump(document, handle, ensure_ascii=False, separators=(",", ":"))
+    print(args.slug, "lines", len(lines), "places", len(places), "date", newest)
+
+
+if __name__ == "__main__":
+    main()
