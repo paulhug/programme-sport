@@ -145,7 +145,8 @@ class NativeFunctionalConvergenceTest {
 
     @Test fun studioModelCorrectionRecreationAndPerformedWorkRemainCanonical() {
         waitTag("today-2027")
-        waitFor("Journal chargé") { model().state.value.loaded && model().state.value.emptyExceptTodayEditorial }
+        waitFor("Journal chargé") { model().state.value.loaded && model().state.value.activities.isEmpty() &&
+            model().state.value.live == null && model().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).isEmpty() }
         openStudio()
         field("Nom de la séance", "Ma force durable")
         click("Ajouter cet exercice")
