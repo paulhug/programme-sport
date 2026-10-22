@@ -43,7 +43,10 @@ Composer → Studio ; Natation → parcours aquatique. Aucune entrée retirée, 
 | `app-ui/.../TrainingHome2027.kt` | familles d'accès |
 | Tests | `FirstPullupProgramJourneyTest`, `Programs2027PlatformJourneyTest` (ouvrir la fiche avant ses actions, via `ProgramCatalogNavigation.kt`) ; nouveaux `MuscleFocusViewTest` (JVM), `FinishingPassCaptureTest` (rendus + assertions TalkBack et fiche) |
 
-Conflits attendus : aucun si ces fichiers n'ont pas bougé depuis `ab48cf4c` (tous partent de cette base).
+Conflits attendus : aucun. Pendant ce lot, Codex a reçu les deux lots précédents (`acb0375d`, « Recevoir sélectivement
+les lots Experience Outdoor, Natation et Studio ») ; `Today2027.kt`, `Programs2027.kt` et `TrainingHome2027.kt` y sont
+identiques à `4c16db88`, et le diff de ce lot (`4c16db88..3b39f099`, hors `HANDOFF.md`) passe `git apply --check` sur
+`acb0375d`.
 
 ## 4. Tests exécutés
 
@@ -59,7 +62,7 @@ séance n'y porte pas de `focus`. La figure apparaît vide dans ces rendus ; sur
 
 ## 5. Raccords pour Codex
 
-- Recevoir les trois lots Claude ensemble (Outdoor/Natation, Studio, finition) : ils partent tous de `ab48cf4c` et ne
-  modifient ni moteur, ni schéma, ni persistance.
+- Les lots Outdoor/Natation et Studio sont déjà reçus (`acb0375d`) ; reste ce lot, qui ne modifie ni moteur, ni schéma,
+  ni persistance.
 - Les tests natifs Android (KVM) qui toucheraient le catalogue de Programmes doivent ouvrir la fiche
   (`program-catalog-open-{id}`) avant `program-test-{id}` / `program-aim-{id}` ; aucun ne le fait dans `ab48cf4c`.
