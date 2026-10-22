@@ -59,6 +59,8 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -705,21 +707,46 @@ internal fun SessionStructure(timeline: SessionTimeline, focus: Int?, d: Dawn, d
 
 /** Carte musculaire de la séance (face et dos), rendue par l'atlas 2027 et rejouée sur le Canvas natif. */
 @Composable
-private fun MuscleFocusRow(focus: MuscleFocus, anatomy: TodayAnatomy?, d: Dawn) {
+internal fun MuscleFocusRow(focus: MuscleFocus, anatomy: TodayAnatomy?, d: Dawn) {
     val dark = MaterialTheme.colorScheme.background.luminance() < .2f
     val ops by produceState<NativeDrawOps?>(null, anatomy, focus.highlights, dark) {
         value = anatomy?.let { a -> withContext(Dispatchers.Default) { runCatching { compileFocus(a.renderer, focus.highlights, dark) }.getOrNull() } }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(width = 120.dp, height = 146.dp).background(d.ink.copy(alpha = .06f), RoundedCornerShape(16.dp))
-            .semantics { contentDescription = focus.descriptionFr }, contentAlignment = Alignment.Center) {
-            ops?.let { compiled -> Canvas(Modifier.fillMaxSize().padding(6.dp)) { drawIntoCanvas { compiled.draw(it.nativeCanvas, size.width, size.height) } } }
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // Grand texte : la figure passe au-dessus des noms (côte à côte, ils s'écrasaient en colonne de mots) ; sinon, inchangé.
+    @Composable fun Figure() = Box(Modifier.size(width = 120.dp, height = 146.dp).background(d.ink.copy(alpha = .06f), RoundedCornerShape(16.dp))
+        .semantics { contentDescription = focus.descriptionFr }, contentAlignment = Alignment.Center) {
+        ops?.let { compiled -> Canvas(Modifier.fillMaxSize().padding(6.dp)) { drawIntoCanvas { compiled.draw(it.nativeCanvas, size.width, size.height) } } }
+    }
+    if (largeText()) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Figure()
+        MuscleWords(focus, d, Modifier.fillMaxWidth())
+    } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Figure()
+        MuscleWords(focus, d, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun MuscleWords(focus: MuscleFocus, d: Dawn, modifier: Modifier) {
+    // P1-8 : trois muscles principaux d'abord, le reste à la demande ; TalkBack lit toujours la liste entière.
+    val view = remember(focus) { com.programmesport.experience.today.MuscleFocusView.of(focus) }
+    var open by rememberSaveable(focus.primaryFr, focus.secondaryFr) { mutableStateOf(false) }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.testTag("today-muscles").clearAndSetSemantics { contentDescription = view.spokenFr }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("FAIT TRAVAILLER", style = SportType.overline, color = d.muted)
-            Text(focus.primaryFr.joinToString(", "), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-            if (focus.secondaryFr.isNotEmpty()) Text("Aussi : ${focus.secondaryFr.joinToString(", ")}", style = MaterialTheme.typography.bodySmall, color = d.muted)
+            Text(view.shownFr.joinToString(", "), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+            if (open && view.morePrimaryFr.isNotEmpty()) Text("Principaux aussi : ${view.morePrimaryFr.joinToString(", ")}",
+                style = MaterialTheme.typography.bodySmall, color = d.ink, modifier = Modifier.testTag("today-muscles-more-primary"))
+            if (open && view.secondaryFr.isNotEmpty()) Text("Aussi : ${view.secondaryFr.joinToString(", ")}", style = MaterialTheme.typography.bodySmall,
+                color = d.muted, modifier = Modifier.testTag("today-muscles-secondary"))
             if (focus.coverage < focus.total) Text("Carte partielle : ${focus.coverage} exercices sur ${focus.total}.", style = MaterialTheme.typography.bodySmall, color = d.muted)
+        }
+        view.moreFr?.let { more ->
+            TextButton({ open = !open }, Modifier.heightIn(min = 48.dp).testTag("today-muscles-toggle")
+                .semantics { stateDescription = if (open) "liste dépliée" else "liste repliée" },
+                contentPadding = PaddingValues(horizontal = 0.dp)) {
+                Text(if (open) "Réduire" else "$more muscles", style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
 }

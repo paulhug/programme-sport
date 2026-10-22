@@ -33,3 +33,7 @@ Branche `claude/bold-bardeen-dq1fup` (base = arbre `ab48cf4c`) : univers Outdoor
 ## Studio multisport 2027 — 22 octobre 2026
 
 Même branche Claude : atelier « Composer une séance » refait en présentation (cadre propre, carte de séance, lieux Séance / Ajouter / Modèles, retrait rétablissable, confirmations du jour regroupées), panneaux coach vocal, adversaire fantôme et batteries ajustés. Moteur, schéma, limites, confirmations et `FormDialog` inchangés. [Réception](docs/contracts/EXPERIENCE-STUDIO-2027-RECEPTION.md). Tests hôtes et rendus synthétiques seulement.
+
+## Dernière passe Experience — 22 octobre 2026
+
+Aujourd'hui (P1-8 : trois muscles, le reste à la demande, TalkBack complet), Programmes (P1-5 : une ligne par test, fiche avec ses deux actions), Entraînement (P1-3 : accès en trois familles, aucune entrée retirée). [Réception](docs/contracts/EXPERIENCE-FINITION-2027-RECEPTION.md). Fin de la passe de finition autonome de Claude : priorité à la réception consolidée par Codex.

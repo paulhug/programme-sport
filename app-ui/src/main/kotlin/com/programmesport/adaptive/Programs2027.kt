@@ -3,6 +3,8 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -35,6 +37,8 @@ internal fun Programs2027(
     batteries: @Composable () -> Unit = {},
 ) {
     var showResting by rememberSaveable { mutableStateOf(false) }
+    // P1-5 : une ligne par test ; une seule fiche ouverte à la fois, gardée au retour d'un protocole.
+    var openTest by rememberSaveable { mutableStateOf<String?>(null) }
     Page("Programmes", "Ce que vous suivez, ce que vous pouvez commencer.") {
         TextButton(back, Modifier.testTag("programs-back")) { Text("Retour") }
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
@@ -54,7 +58,9 @@ internal fun Programs2027(
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap), modifier = Modifier.testTag("programs-catalog-${group.titleFr.take(6)}")) {
                 SectionHeader(group.titleFr)
                 Text(group.introFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                group.items.forEach { CatalogRow(it, aim, test) }
+                group.items.forEach { item ->
+                    CatalogRow(item, openTest == item.protocolId, { openTest = if (openTest == item.protocolId) null else item.protocolId }, aim, test)
+                }
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
@@ -105,19 +111,38 @@ private fun GaugeView(g: Gauge) {
     }
 }
 
+/**
+ * Un test du catalogue (P1-5, bêta 0.46) : une ligne compacte — nom, dernier résultat et sa date, ou « Pas encore de
+ * résultat » — qui ouvre sa fiche ; la fiche dit ce que le test mesure et propose les deux choix volontaires, viser un
+ * objectif (si aucun objectif ne le suit déjà) ou passer le test. Mêmes rappels qu'avant : `aim`, `test`.
+ */
 @Composable
-private fun CatalogRow(item: CatalogItem, aim: (String) -> Unit, test: (String) -> Unit) {
-    Column(Modifier.fillMaxWidth().testTag("program-catalog-${item.protocolId}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(item.nameFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            if (item.followed) Text("Suivi", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-        }
-        Text(item.measuresFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(item.lastFr?.let { "Dernier résultat : $it" + (item.lastWhenFr?.let { w -> " · $w" } ?: "") } ?: "Pas encore de résultat",
-            style = MaterialTheme.typography.bodySmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!item.followed) TextButton({ aim(item.protocolId) }, Modifier.testTag("program-aim-${item.protocolId}")) { Text("Viser un objectif") }
-            TextButton({ test(item.protocolId) }, Modifier.testTag("program-test-${item.protocolId}")) { Text("Passer le test") }
+private fun CatalogRow(item: CatalogItem, open: Boolean, onToggle: () -> Unit, aim: (String) -> Unit, test: (String) -> Unit) {
+    val result = item.lastFr?.let { "Dernier résultat : $it" + (item.lastWhenFr?.let { w -> " · $w" } ?: "") } ?: "Pas encore de résultat"
+    Surface(shape = RoundedCornerShape(20.dp), color = if (open) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth().testTag("program-catalog-${item.protocolId}")) {
+        Column {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClickLabel = if (open) "Fermer la fiche" else "Ouvrir la fiche", onClick = onToggle)
+                .semantics { stateDescription = if (open) "fiche ouverte" else "fiche fermée" }
+                .testTag("program-catalog-open-${item.protocolId}").padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(item.nameFr, style = MaterialTheme.typography.titleMedium)
+                    Text(result, style = MaterialTheme.typography.bodySmall,
+                        color = if (item.lastFr == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                }
+                if (item.followed) Text("Suivi", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Icon(SportIcons.ChevronDown, null, Modifier.size(20.dp).rotate(if (open) 180f else 0f), MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (open) Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(item.measuresFr, style = MaterialTheme.typography.bodyMedium)
+                if (item.followed) Text("Un objectif actif suit déjà ce test.", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button({ test(item.protocolId) }, Modifier.heightIn(min = 48.dp).testTag("program-test-${item.protocolId}")) { Text("Passer le test") }
+                    if (!item.followed) OutlinedButton({ aim(item.protocolId) }, Modifier.heightIn(min = 48.dp).testTag("program-aim-${item.protocolId}")) { Text("Viser un objectif") }
+                }
+            }
         }
     }
 }

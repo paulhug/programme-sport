@@ -155,13 +155,17 @@ internal fun TrainingHome2027(
             Place("Bibliothèque d’exercices", "Technique, repères, matériel", SportIcons.Library, Modifier.weight(1f)) { navigate(TrainingPlaces.EXERCISES) }
             Place("Composer une séance", "Exercices, séries, charges, repos", SportIcons.Edit, Modifier.weight(1f)) { navigate(TrainingPlaces.BUILDER) }
         }
+        // P1-3 : les quatre lieux sont des tuiles ; la liste ne répète aucune tuile et se range en trois familles.
+        Overline("S’entraîner autrement", Modifier.padding(top = 8.dp).semantics { heading() })
         ListRow("", "Programme de course adaptatif", "Progression guidée, sans semaine à rattraper", icon = SportIcons.Programs) { navigate(TrainingPlaces.RUNNING) }
-        ListRow("", "Objectifs et trajectoire", "Plusieurs objectifs, une même progression", icon = SportIcons.Goals) { navigate(TrainingPlaces.GOALS) }
         ListRow("", "Tests physiques", "Course, force et qualités", icon = SportIcons.Tests) { navigate(TrainingPlaces.TESTS) }
         aquatic?.let { ListRow("", "Natation · mon parcours aquatique", "Préparer avant la piscine, faire le bilan après", icon = OutdoorIcons2027.Wave, onClick = it) }
         ListRow("", "Prendre des repères sur un exercice", "Une séance sous-maximale guidée", icon = SportIcons.Tests, onClick = calibration)
-        ListRow("", "Enregistrer une activité libre", "Garder aussi les séances partielles", icon = SportIcons.Today, onClick = activity)
+        Overline("Suivre", Modifier.padding(top = 8.dp).semantics { heading() })
+        ListRow("", "Objectifs et trajectoire", "Plusieurs objectifs, une même progression", icon = SportIcons.Goals) { navigate(TrainingPlaces.GOALS) }
         ListRow("", "Historique des séances", "Bilans, corrections, séances à reprendre", icon = SportIcons.Archive, onClick = history)
+        ListRow("", "Enregistrer une activité libre", "Garder aussi les séances partielles", icon = SportIcons.Today, onClick = activity)
+        Overline("Matériel et corps", Modifier.padding(top = 8.dp).semantics { heading() })
         ListRow("", "Matériel et charges", "Vos équipements disponibles", icon = SportIcons.Settings) { navigate(TrainingPlaces.EQUIPMENT) }
         ListRow("", "Douleurs et restrictions", "Carte corporelle et adaptations", icon = SportIcons.Body) { navigate(TrainingPlaces.BODY) }
         }

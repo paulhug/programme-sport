@@ -27,8 +27,9 @@ class FirstPullupProgramJourneyTest {
         // GK-107-04 : attendre que le bouton « Passer le test » existe dans l'arbre fusionné (vrai rendu du catalogue)
         // avant de faire défiler ; sans attente, la ligne n'est parfois encore que dans l'arbre non fusionné.
         compose.awaitOrDump("catalogue Programmes rendu") {
-            compose.onAllNodesWithTag("program-test-pullup_max").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("program-catalog-open-pullup_max").fetchSemanticsNodes().isNotEmpty()
         }
+        compose.openCatalogEntry("pullup_max")
         compose.onNodeWithTag("program-test-pullup_max").performScrollTo().performClick()
         compose.awaitOrDump("protocole de tractions ouvert") {
             compose.onAllNodesWithText("Retour à Programmes").fetchSemanticsNodes().isNotEmpty()
@@ -44,8 +45,9 @@ class FirstPullupProgramJourneyTest {
         compose.onNodeWithTag("first-pullup-preview").assertDoesNotExist()
         compose.onNodeWithText("Retour à Programmes").performScrollTo().performClick()
         compose.awaitOrDump("catalogue Programmes conservé") {
-            compose.onAllNodesWithTag("program-test-pullup_max").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("program-catalog-open-pullup_max").fetchSemanticsNodes().isNotEmpty()
         }
+        compose.openCatalogEntry("pullup_max")
         compose.onNodeWithTag("program-test-pullup_max").performScrollTo().performClick()
         compose.awaitOrDump("réouverture sans résultat inventé") {
             compose.onAllNodesWithText("D'abord, un repère facile").fetchSemanticsNodes().isNotEmpty()
@@ -144,7 +146,7 @@ class FirstPullupProgramJourneyTest {
         compose.onNodeWithText("Conditions à reproduire").assertTextContains("plus large que les épaules", substring = true)
         compose.onNodeWithText("Retour à Programmes").performScrollTo().performClick()
         compose.awaitOrDump("retour au catalogue initial") {
-            compose.onAllNodesWithTag("program-test-pullup_max").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithTag("program-catalog-open-pullup_max").fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(1, vm.state.value.activities.size)
     }
