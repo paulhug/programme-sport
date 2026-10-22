@@ -87,7 +87,6 @@ import com.programmesport.experience.outdoor.RouteOffer
 import com.programmesport.experience.outdoor.SourcedContour
 import com.programmesport.experience.outdoor.StopKind
 import com.programmesport.experience.outdoor.TerrainCamera
-import com.programmesport.outing.SampleUse
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -112,12 +111,9 @@ internal fun contoursFrom(features: List<OfflineMapFeature>): List<SourcedContou
 internal fun traceChoices(store: com.programmesport.outing.OutingStore): List<TraceChoice> =
     store.ids().mapNotNull { id -> runCatching { store.metadata(id) }.getOrNull() }.map { TraceChoice(it.id, it.title) }
 
-internal fun traceLines(store: com.programmesport.outing.OutingStore, id: String): List<List<GeoPoint>> {
-    val points = runCatching { store.readJournal(id) }.getOrDefault(emptyList())
-        .filter { it.use == SampleUse.ACCEPTED || it.use == SampleUse.STILL }
-        .map { GeoPoint(it.lat, it.lon) }
-    return if (points.size > 1) listOf(points) else emptyList()
-}
+/** Same measured segments as the map and GPX export: pauses and rejected samples remain gaps. */
+internal fun traceLines(store: com.programmesport.outing.OutingStore, id: String): List<List<GeoPoint>> =
+    com.programmesport.outing.MeasuredTrace.read(store, id).segments
 
 internal enum class UniversePage(val depth: Int) { HOME(0), EXPEDITION(1), JOURNAL(1), DAY(2), ROADBOOK(2), ADVENTURE(2), TERRAIN(3) }
 

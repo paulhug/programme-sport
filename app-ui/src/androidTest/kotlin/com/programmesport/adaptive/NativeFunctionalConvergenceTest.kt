@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import android.content.Intent
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.lifecycle.ViewModelProvider
@@ -77,6 +78,88 @@ class NativeFunctionalConvergenceTest {
     private fun model()=ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun current(vm:AppModel)=runBlocking {Snapshot(vm.repo.current(),true).live}
 
+    private fun waitFor(label: String, condition: () -> Boolean) {
+        phase = label
+        compose.waitUntil(120_000, condition)
+    }
+    private fun click(label: String) {
+        waitFor(label) { !model().busy.value && compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
+        val node = compose.onAllNodesWithText(label).onLast()
+        if (!node.isDisplayed()) node.performScrollTo()
+        waitFor("ready $label") { !model().busy.value && node.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Disabled) == null }
+        node.performClick()
+    }
+    private fun field(label: String, value: String) {
+        val node = compose.onNodeWithText(label)
+        if (!node.isDisplayed()) node.performScrollTo()
+        node.performTextReplacement(value)
+    }
+    private fun tap(tag: String) {
+        waitFor(tag) { !model().busy.value && compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+        val node = compose.onNodeWithTag(tag)
+        if (!node.isDisplayed()) node.performScrollTo()
+        waitFor("ready $tag") { !model().busy.value && node.fetchSemanticsNode().config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Disabled) == null }
+        node.performClick()
+    }
+    private fun openStudio() {
+        compose.onNodeWithTag("find-feature").performClick()
+        field("Que cherchez-vous ?", "composer")
+        waitTag("global-search-hit-feature-builder")
+        compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
+        waitTag("studio")
+    }
+
+    @Test fun studioModelCorrectionRecreationAndPerformedWorkRemainCanonical() {
+        waitTag("today-2027")
+        waitFor("Journal chargé") { model().state.value.loaded && model().state.value.emptyExceptTodayEditorial }
+        openStudio()
+        field("Nom de la séance", "Ma force durable")
+        click("Ajouter cet exercice")
+        click("Enregistrer mon modèle")
+        waitFor("Modèle enregistré") { !model().busy.value && model().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size == 1 }
+        val saved = model().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).single()
+        click("Fermer")
+        waitFor("Studio fermé") { compose.onAllNodesWithTag("studio").fetchSemanticsNodes().isEmpty() }
+        compose.activityRule.scenario.recreate()
+        waitFor("Journal chargé après recréation") { model().state.value.loaded && !model().busy.value }
+        openStudio()
+        assertTrue(compose.onAllNodesWithText("Ma force durable", substring = true).fetchSemanticsNodes().isNotEmpty())
+        click("Modifier la dose")
+        field("Répétitions", "6")
+        click("Enregistrer cet exercice")
+        click("Mettre à jour mon modèle")
+        waitFor("Dose conservée") { model().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).single().steps.single().reps == 6 }
+        assertEquals(saved.id, model().state.value.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).single().id)
+        click("Vérifier la séance complète")
+        tap("training-start")
+        waitFor("Séance active") { model().state.value.live != null }
+        val id = model().state.value.live!!.id
+        assertEquals("Ma force durable", model().state.value.live!!.plan.name)
+        assertEquals(6, model().state.value.live!!.plan.steps.single { it.id == saved.steps.single().id }.reps)
+        val warmupSets = model().state.value.live!!.plan.steps.takeWhile { it.id != saved.steps.single().id }.sumOf { it.sets }
+        repeat(warmupSets) { index ->
+            tap("training-validate")
+            waitFor("Échauffement réellement écrit") { model().state.value.live?.actual?.size == index + 1 }
+            tap("training-ready")
+            waitFor("Étape suivante prête") { model().state.value.live?.stage in setOf(Stage.WARMUP, Stage.WORK, Stage.COOLDOWN) }
+        }
+        assertEquals(saved.steps.single().id, model().state.value.live!!.current)
+        tap("training-validate")
+        waitFor("Série personnelle réellement écrite") { model().state.value.live?.actual?.size == warmupSets + 1 }
+        assertEquals(6, model().state.value.live!!.actual.single { it.step == saved.steps.single().id }.reps)
+        tap("training-tools")
+        tap("training-finish-tool")
+        tap("training-finish-confirm")
+        waitFor("Bilan consultable") { compose.onAllNodesWithTag("training-recap").fetchSemanticsNodes().isNotEmpty() }
+        val journal = runBlocking { Snapshot(model().repo.current(), true) }
+        assertNull(journal.live)
+        assertEquals(id, journal.sessions.single().id)
+        assertEquals(warmupSets + 1, journal.sessions.single().actual.size)
+        assertEquals(warmupSets + 1, journal.activities.single().sets.size)
+        assertEquals(6, journal.activities.single().sets.single { it.step == saved.steps.single().id }.reps)
+        assertEquals(1, journal.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).size)
+    }
+
     @Test fun aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate() {
         fun click(text: String) {
             compose.waitUntil(60_000) { !model().busy.value && compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
@@ -90,11 +173,8 @@ class NativeFunctionalConvergenceTest {
             node.performTextReplacement(value)
         }
         waitTag("today-2027")
-        compose.onNodeWithTag("find-feature").performClick()
-        compose.onNodeWithText("Que cherchez-vous ?").performTextInput("composer")
-        waitTag("global-search-hit-feature-builder")
-        compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
-        click("Mon parcours aquatique · préparer et faire le bilan")
+        compose.onNodeWithTag("nav-training").performClick()
+        click("Natation · mon parcours aquatique")
         compose.runOnIdle { assertTrue(compose.activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0) }
         click("Conserver cette préparation")
         compose.waitUntil(60_000) { model().state.value.values<AquaticLesson>(AquaticLearning.KIND).size == 1 }
@@ -170,6 +250,25 @@ class NativeFunctionalConvergenceTest {
             assertEquals(session,current(model()))
         }
         compose.onNodeWithTag("live-session-bar").performClick();waitTag("training-live")
+        tap("training-tools")
+        waitTag("voice-coach-switch")
+        val voiceSwitch = compose.onNodeWithTag("voice-coach-switch")
+        if (!voiceSwitch.isDisplayed()) voiceSwitch.performScrollTo()
+        voiceSwitch.assertIsOff().performClick()
+        compose.waitUntil(60_000) { model().activeSession.voiceCoach.enabled(session.id) }
+        voiceSwitch.assertIsOn().performClick()
+        compose.waitUntil(60_000) { !model().activeSession.voiceCoach.enabled(session.id) }
+        voiceSwitch.assertIsOff()
+        assertEquals(session, current(model()))
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntil(60_000) { compose.onAllNodesWithTag("training-tools-sheet").fetchSemanticsNodes().isEmpty() }
+        waitTag("training-live")
+        phase="background_active_session"
+        val backgroundModel = model()
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+        assertEquals(session.id, current(backgroundModel)!!.id)
+        compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+        waitTag("training-live")
         compose.onNodeWithText("Mettre en pause").performClick()
         compose.waitUntil(60_000) {model().state.value.live?.stage==Stage.PAUSED}
         compose.onNodeWithText("Reprendre").performClick()

@@ -13,6 +13,70 @@ concurrency:
   # Remplacement explicite d’un banc dont le défaut est déjà localisé ; les autres preuves sont conservées.
   cancel-in-progress: ${{ contains(github.event.head_commit.message, '[studio-fixture-fix]') }}
 jobs:
+  samsung-reception:
+    if: ${{ contains(github.event.head_commit.message, '[samsung-reception]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Vérifier les sources avant le transport SDK existant
+        run: |
+          set -euo pipefail
+          mkdir -p build/reports/samsung-reception
+          git rev-parse HEAD > build/reports/samsung-reception/source-sha.txt
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/reports/samsung-reception/checkout.json
+      - name: Vérifier l’accès réel à l’AAR officiel historique
+        id: sdk
+        env:
+          SAMSUNG_HEALTH_SDK_AAR_URL: ${{ secrets.SAMSUNG_HEALTH_SDK_AAR_URL }}
+          SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if python3 tools/prepare_samsung_ci_sdk.py > build/reports/samsung-reception/sdk.txt 2>&1; then
+            echo 'available=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'available=false' >> "$GITHUB_OUTPUT"
+            echo 'UNAVAILABLE: no Samsung compilation claim' >> build/reports/samsung-reception/sdk.txt
+          fi
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        if: steps.sdk.outputs.available == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Conserver Java 21 pour les tests Samsung
+        if: steps.sdk.outputs.available == 'true'
+        run: echo "SPORT_TEST_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        if: steps.sdk.outputs.available == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        if: steps.sdk.outputs.available == 'true'
+        with:
+          cache-disabled: true
+      - name: Compiler et recevoir les archives avec le SDK réel
+        if: steps.sdk.outputs.available == 'true'
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+          ./gradlew :app-ui:testDebugUnitTest --tests 'com.programmesport.healtharchive.samsung.*' --tests 'com.programmesport.adaptive.Samsung*' --tests 'com.programmesport.adaptive.Health*' --tests com.programmesport.adaptive.AssistantHealthArchiveTest --tests com.programmesport.adaptive.TodayHealthSignalsTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/samsung-reception/tests.log
+      - name: Conserver seulement les reçus, jamais l’AAR ni une APK
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: samsung-reception-${{ github.sha }}
+          retention-days: 3
+          path: |
+            build/reports/samsung-reception/
+            app-ui/build/test-results/**/TEST-*.xml
+      - name: Effacer le SDK éphémère
+        if: always()
+        run: rm -f "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
   qualification:
     runs-on: ubuntu-24.04
     timeout-minutes: 80
@@ -58,7 +122,7 @@ jobs:
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          ./gradlew :anatomy-v2:test :experience-2027:test --tests com.programmesport.experience.aquatic.AquaticJourney2027Test --tests com.programmesport.experience.studio.StudioScene2027Test --tests com.programmesport.experience.outdoor.OutdoorUniverseScenes2027Test --tests com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest --tests com.programmesport.experience.outdoor.OutdoorUniverse2027Test --tests com.programmesport.experience.pedagogy.Family12Test --tests com.programmesport.experience.pedagogy.PedagogyTest :engine-core:test --tests com.programmesport.AquaticLearningTest --tests com.programmesport.OpenDataReplayTest --tests com.programmesport.EngineTest --tests com.programmesport.TeachingTimerTest --tests com.programmesport.SessionVoicePolicyTest --tests com.programmesport.LocalSpeechArbiterTest --tests com.programmesport.RunningOpponentTest --tests com.programmesport.SwimSchoolTest --tests com.programmesport.CombatTrainingTest --tests com.programmesport.WorkoutStudioBlocksTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AquaticLearningJourneyTest --tests com.programmesport.adaptive.AquaticLearningPersistenceTest --tests com.programmesport.adaptive.OutdoorRouteRepositoryTest --tests com.programmesport.adaptive.OutdoorUniverseJourneyTest --tests com.programmesport.adaptive.OutdoorTerrainInteractionTest --tests com.programmesport.adaptive.ExperienceConvergencePerformanceTest --tests com.programmesport.adaptive.PedagogyInventoryPlatformTest --tests com.programmesport.adaptive.PedagogyResources2027Test --tests 'com.programmesport.adaptive.WorkoutStudio*' --tests com.programmesport.adaptive.ActiveSessionRuntimeTest --tests com.programmesport.adaptive.AndroidGuidanceOutputTest --tests com.programmesport.adaptive.LocalSpeechOutputTest --tests 'com.programmesport.adaptive.Battery*' --tests com.programmesport.adaptive.RunningOpponentJourneyTest --tests com.programmesport.adaptive.OutdoorStartHostJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          ./gradlew :anatomy-v2:test :experience-2027:test --tests com.programmesport.experience.aquatic.AquaticJourney2027Test --tests com.programmesport.experience.studio.StudioScene2027Test --tests com.programmesport.experience.outdoor.OutdoorUniverseScenes2027Test --tests com.programmesport.experience.outdoor.AtomicOutdoorRecoveryTest --tests com.programmesport.experience.outdoor.OutdoorUniverse2027Test --tests com.programmesport.experience.pedagogy.Family12Test --tests com.programmesport.experience.pedagogy.PedagogyTest :engine-core:test --tests com.programmesport.AquaticLearningTest --tests com.programmesport.OpenDataReplayTest --tests com.programmesport.EngineTest --tests com.programmesport.TeachingTimerTest --tests com.programmesport.SessionVoicePolicyTest --tests com.programmesport.LocalSpeechArbiterTest --tests com.programmesport.RunningOpponentTest --tests com.programmesport.SwimSchoolTest --tests com.programmesport.CombatTrainingTest --tests com.programmesport.WorkoutStudioBlocksTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AquaticLearningJourneyTest --tests com.programmesport.adaptive.AquaticLearningPersistenceTest --tests com.programmesport.adaptive.OutdoorTraceContinuityTest --tests com.programmesport.adaptive.LocalModelProviderTest --tests com.programmesport.adaptive.InferenceIdentityBindingTest --tests com.programmesport.adaptive.InferencePreparationRaceTest --tests com.programmesport.adaptive.RemoteInferenceBindingTest --tests com.programmesport.adaptive.OutdoorRouteRepositoryTest --tests com.programmesport.adaptive.OutdoorUniverseJourneyTest --tests com.programmesport.adaptive.OutdoorTerrainInteractionTest --tests com.programmesport.adaptive.ExperienceConvergencePerformanceTest --tests com.programmesport.adaptive.PedagogyInventoryPlatformTest --tests com.programmesport.adaptive.PedagogyResources2027Test --tests 'com.programmesport.adaptive.WorkoutStudio*' --tests com.programmesport.adaptive.ActiveSessionRuntimeTest --tests com.programmesport.adaptive.AndroidGuidanceOutputTest --tests com.programmesport.adaptive.LocalSpeechOutputTest --tests 'com.programmesport.adaptive.Battery*' --tests com.programmesport.adaptive.RunningOpponentJourneyTest --tests com.programmesport.adaptive.OutdoorStartHostJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
       - name: Gate consolidé du lot Studio multisport
         if: ${{ success() && contains(github.event.head_commit.message, '[studio-consolidated]') }}
         timeout-minutes: 45

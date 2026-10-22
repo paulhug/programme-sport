@@ -54,8 +54,12 @@ def suite_plan(campaign):
         return [
             ("converged-storage", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
                 platform + "aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts" + "," +
-                platform + "all201ExerciseSheetsLoadFromTheInstalledApplicationResources"], 300, False),
+                platform + "all201ExerciseSheetsLoadFromTheInstalledApplicationResources" + "," +
+                platform + "isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath" + "," +
+                platform + "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim" + "," +
+                platform + "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish"], 600, False),
             ("converged-journeys", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
+                functional + "studioModelCorrectionRecreationAndPerformedWorkRemainCanonical" + "," +
                 functional + "aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate" + "," +
                 functional + "sessionNavigationNotificationActivityRecreationAndActualFinish"], 600, False),
             ("converged-migrations", [sys.executable, "tools/native-durability/run.py", "--classes",
