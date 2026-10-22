@@ -1,5 +1,5 @@
 name: Codex — qualification native de la convergence bêta
-# Convergence : stockage, parcours aquatique et séance, migrations et Outdoor sur Android installé.
+# Convergence : Studio, Programmes, natation, séance, IPC/JNI, stockage et Outdoor sur le même SHA.
 # Les recettes historiques beta/journal restent disponibles, sans être répétées par ce ciblé.
 on:
   push:

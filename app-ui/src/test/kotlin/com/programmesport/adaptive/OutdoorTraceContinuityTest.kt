@@ -21,9 +21,14 @@ class OutdoorTraceContinuityTest {
         val uses = listOf(SampleUse.ACCEPTED, SampleUse.STILL, SampleUse.ACCEPTED,
             SampleUse.ACCEPTED, SampleUse.GAP, SampleUse.ACCEPTED, SampleUse.JUMP,
             SampleUse.ACCEPTED, SampleUse.ACCEPTED)
-        uses.forEachIndexed { i, use -> store.appendJournal(id, GpsSample(45.0 + i * .001, 6.0, 1000L + i * 1000, 4.0, null, use)) }
-        store.appendMark(id, OutingMark(OutingMarkKind.PAUSE, 2500, afterSamples = 2))
-        store.appendMark(id, OutingMark(OutingMarkKind.RESUME, 2900, afterSamples = 2))
+        uses.forEachIndexed { i, use ->
+            // OutingStore derives afterSamples from journal order, never from a caller-supplied index.
+            if (i == 2) {
+                store.appendMark(id, OutingMark(OutingMarkKind.PAUSE, 2500))
+                store.appendMark(id, OutingMark(OutingMarkKind.RESUME, 2900))
+            }
+            store.appendJournal(id, GpsSample(45.0 + i * .001, 6.0, 1000L + i * 1000, 4.0, null, use))
+        }
         val before = memory.lines(id)
         val lines = traceLines(store, id)
         assertEquals(listOf(2, 2, 2), lines.map { it.size })
