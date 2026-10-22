@@ -1,0 +1,24 @@
+{
+  "sha": "dd809bd46ce319517871809c807c54fca128fa90",
+  "run": 39352856906,
+  "job": 118407564294,
+  "conclusion": "cancelled",
+  "motif": "Remplacement explicite d’une recette connue incomplète sans construction de l’APK bibliothèque data-local, par le commit85ca8d20d51d155646e1a5dc8f75352eba0eb765.",
+  "etapes": [
+    {
+      "nom": "Vérifier un boot KVM avant toute compilation de fixture",
+      "resultat": "success"
+    },
+    {
+      "nom": "Construire les fixtures debug internes, sans Preview ni Release",
+      "resultat": "cancelled"
+    },
+    {
+      "nom": "Qualifier bibliothèque, plateforme, parcours Activity et Outdoor au SHA exact",
+      "resultat": "skipped"
+    }
+  ],
+  "tests_android_terminaux": 0,
+  "preuve_de_qualification": false,
+  "limite": "Annulation pendant la compilation ; étape de qualification Android ignorée par le workflow. Aucune réussite Android attribuée à ce SHA."
+}

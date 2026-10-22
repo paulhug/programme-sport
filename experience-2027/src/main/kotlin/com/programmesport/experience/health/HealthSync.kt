@@ -14,8 +14,15 @@ import java.util.Locale
  * **lecture → aperçu → votre confirmation → journal**, ce qui se passera ensuite, et trois façons
  * **différentes** d'arrêter — mettre en pause, déconnecter, effacer — chacune avec ce qu'elle change
  * et ce qu'elle garde. Aucune politique nouvelle : le moteur dit ce que la plateforme fait déjà
- * (aperçu chiffré local, confirmation toujours demandée, absence jamais lue comme zéro ni comme
- * suppression, rien envoyé à un serveur).
+ * (aperçu chiffré local, confirmation demandée à chaque aperçu, synchronisation à l'ouverture conservée
+ * seulement pour une sélection autorisée, absence jamais lue comme zéro ni comme suppression, rien
+ * envoyé à un serveur).
+ *
+ * Réconcilié le 18 octobre 2026 (CONVERGENCE-EXPERIENCE-20261018, CV-SANTE-4, 6 et 7) à partir de la
+ * version Work (`15a15423`), sans fusion : de Work, la lecture aboutie distincte d'une confirmation
+ * ([SyncFacts.confirmedAt], étape « non indiqué »), les repères de lecture et tout le rattrapage (plan,
+ * curseur, confirmation exacte d'une période) ; de Claude, l'état [SyncStage.STALE] (L-CL-15) et l'aperçu
+ * lu (L-CL-19) ; nouveaux, la garantie dite vraie, le canal nommé et les mots du rattrapage ([catchUp]).
  */
 enum class SyncAvailability { AVAILABLE, UPDATE_REQUIRED, UNAVAILABLE }
 
@@ -47,14 +54,27 @@ data class SyncFacts(
      * fourni. Ce n’est ni une confirmation, ni la preuve que le journal est vide.
      */
     val confirmedAt: Long? = null,
-    /** Période dont la lecture a été confirmée, bornes incluses. Null : ce fait n’est pas fourni. */
+    /**
+     * Canaux dont la synchronisation à l'ouverture est autorisée : elle conserve sans nouvel aperçu ce que la
+     * sélection autorisée couvre (PROJECT-LAWS : le périmètre explicitement autorisé). Adaptateur Work : réglage
+     * `auto_choice` présent → [BackfillChannel.SAMSUNG_DIRECT] ; `hc_auto_choice` présent → [BackfillChannel.HEALTH_CONNECT].
+     */
     val backfillTreatedFr: String? = null,
-    /** Période encore à lire, bornes incluses. Null : rien à dire, ou le fait n’est pas fourni. */
     val backfillRemainingFr: String? = null,
-    /** Refus d’une partie du rattrapage. Ce n’est pas une lecture. */
     val backfillRefusalFr: String? = null,
+    val openingSync: Set<BackfillChannel> = emptySet(),
+    /**
+     * Samsung Health direct a des données conservées dans le journal (CV-SANTE-6). Adaptateur Work : au moins une
+     * observation reçue par ce canal. Avec [openingSync], il retire de l'accueil la carte « Health Connect non connecté ».
+     */
+    val samsungDirectActive: Boolean = false,
 )
 
+/**
+ * [STALE] (L-CL-15, `edaed814`, reporté par CV-SANTE-6) : lectures automatiques actives, mais aucune lecture réussie
+ * depuis plus de [HealthSync.STALE_AFTER_MS], ou une tentative sans aucune réussite. Bêta 0.46 : « À jour · dernière
+ * lecture complète lundi 5 octobre » un 14 octobre — un état vieux de neuf jours ne se dit plus « à jour ».
+ */
 enum class SyncStage { UNAVAILABLE, NOT_CONNECTED, PERMISSION_LOST, READING, AWAITING_YOU, INTERRUPTED, PAUSED, UP_TO_DATE, STALE }
 enum class SyncStepState { DONE, CURRENT, WAITING, BLOCKED, UNSTATED }
 
@@ -93,10 +113,21 @@ enum class SyncTone { OK, BUSY, ACTION, PROBLEM, OFF }
 data class GlanceFact(val key: String, val labelFr: String, val valueFr: String, val alert: Boolean = false)
 
 /**
- * L'état de la synchronisation d'un coup d'œil. Les dates viennent des faits fournis :
- * une absence reste « aucune », et une lecture n'est jamais présentée comme une confirmation.
+ * L'état de la synchronisation d'un coup d'œil : un titre court et toujours les mêmes faits, dans le même ordre —
+ * dernière lecture réussie, dernière tentative, ce qui vous attend, lectures automatiques (puis l'autorisation retirée,
+ * la dernière confirmation et l'erreur, s'il y en a). Les dates viennent des faits fournis : une absence reste
+ * « aucune », et une lecture n'est jamais présentée comme une confirmation. Il ne parle pas du rattrapage (CV-SANTE-7).
  */
-data class SyncGlance(val tone: SyncTone, val titleFr: String, val facts: List<GlanceFact>)
+data class SyncGlance(
+    val tone: SyncTone,
+    val titleFr: String,
+    val facts: List<GlanceFact>,
+    /** Faux : la carte ne s'affiche pas sur l'accueil (Health Connect non connecté, Samsung Health direct actif). */
+    val onHome: Boolean = true,
+    /** L'action que la carte propose elle-même (« Relire maintenant » quand rien n'aboutit) ; null : un toucher ouvre la page. */
+    val primary: SyncAction? = null,
+    val primaryFr: String? = null,
+)
 
 data class SyncScene(
     val stage: SyncStage,
@@ -112,8 +143,21 @@ data class SyncScene(
 )
 
 object HealthSync {
+    private val DAY_MONTH = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
     private val TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.FRANCE)
     private val DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
+
+    /**
+     * La garantie, dite vraie (CV-SANTE-4) : deux canaux conservent seuls à l'ouverture ce que vous avez autorisé
+     * (PROJECT-LAWS). Avant : « Aucun import n’est confirmé à votre place : chaque lecture passe par un aperçu. »
+     */
+    const val GUARANTEE_FR = "Rien n’entre dans votre journal sans votre accord : un aperçu à confirmer, ou la synchronisation à l’ouverture " +
+        "autorisée pour une sélection précise. Une lecture incomplète attend toujours votre vérification."
+    const val CONFIRM_FR = "demandée à chaque aperçu"
+    const val CONFIRM_OPENING_FR = "demandée à chaque aperçu, sauf pour la synchronisation à l’ouverture que vous avez autorisée"
+
+    /** Sous-texte d'un bouton de rattrapage (CV-SANTE-4) : sa lecture est conservée comme celle de l'ouverture. */
+    const val CATCH_UP_NOTE_FR = "Entre dans votre journal sans nouvel aperçu, comme la synchronisation que vous avez autorisée."
 
     /**
      * Un nom de catégorie dans une phrase : « Pas quotidiens » → « pas quotidiens », mais « VFC / HRV RMSSD » reste tel
@@ -122,17 +166,7 @@ object HealthSync {
     fun inSentence(title: String): String =
         if (title.length > 1 && title[0].isUpperCase() && title[1].isLowerCase()) title.replaceFirstChar { it.lowercase(Locale.FRANCE) } else title
 
-    /**
-     * La garantie, dite vraie pour tous les canaux (CV-SANTE-4, L-CL-28) : les archives Samsung Health direct et Health
-     * Connect conservent seules à l'ouverture ce que vous avez autorisé (PROJECT-LAWS). Avant : « Aucun import n’est
-     * confirmé à votre place : chaque lecture passe par un aperçu. »
-     */
-    const val GUARANTEE_FR = "Rien n’entre dans votre journal sans votre accord : un aperçu à confirmer, ou la synchronisation à l’ouverture " +
-        "autorisée pour une sélection précise. Une lecture incomplète attend toujours votre vérification."
-    /** Ces lectures automatiques Health Connect (aperçu du journal sportif) attendent toujours l'aperçu : c'est leur fait, pas une règle générale. */
-    const val CONFIRM_FR = "demandée à chaque aperçu de ces lectures"
-
-    /** Au-delà, une lecture automatique réussie est trop ancienne pour que la catégorie retirée en cache l'âge. */
+    /** Au-delà, une lecture automatique réussie est trop ancienne pour dire « à jour » (une fenêtre par jour + marge). */
     const val STALE_AFTER_MS = 36L * 3_600_000
 
     private fun daysBetween(at: Long, now: Long, zone: ZoneId) =
@@ -175,32 +209,38 @@ object HealthSync {
         val lost = f.categories.filter { it.wanted && !it.granted }
         val waiting = f.pending > 0 || f.manualReview
         val lastOk = f.lastSuccess?.let { whenFr(it, f.now, f.zone) }
+        // Rien n'aboutit : plus de 36 h depuis la dernière réussite, ou des tentatives sans aucune réussite. Des réglages
+        // tout juste enregistrés, sans tentative ni réussite, ne sont pas encore un problème (Work : « Réglages enregistrés »).
+        val stale = f.autoEnabled && f.autoStatus != HealthAutoStatus.PERMISSION_REQUIRED &&
+            (if (f.lastSuccess == null) f.lastAttempt != null else f.now - f.lastSuccess > STALE_AFTER_MS)
         val stage = when {
             f.availability == SyncAvailability.UNAVAILABLE -> SyncStage.UNAVAILABLE
             f.availability == SyncAvailability.UPDATE_REQUIRED -> SyncStage.UNAVAILABLE
             granted.isEmpty() && f.lastSuccess == null && !waiting -> SyncStage.NOT_CONNECTED
             f.readingNow || f.autoStatus == HealthAutoStatus.READING -> SyncStage.READING
             waiting || f.autoStatus == HealthAutoStatus.NEEDS_REVIEW || f.autoStatus == HealthAutoStatus.PREVIEW_READY -> SyncStage.AWAITING_YOU
-            // Bêta 0.46 : une catégorie retirée masquait neuf jours sans lecture. Tant que d'autres données restent
-            // autorisées, l'ancienneté est dite en premier. Une lecture récente, ou l'absence de catégorie retirée,
-            // garde les étapes déjà admises (autorisation, ou lecture distincte d'une confirmation).
-            lost.isNotEmpty() && granted.isNotEmpty() && f.autoEnabled && f.autoStatus != HealthAutoStatus.PERMISSION_REQUIRED &&
-                (f.lastSuccess == null || f.now - f.lastSuccess > STALE_AFTER_MS) -> SyncStage.STALE
+            // Bêta 0.46 : une seule catégorie retirée (VFC) masquait 9 jours sans lecture réussie. Tant que des données restent
+            // autorisées, l'ancienneté de la lecture est le vrai problème, avec ou sans catégorie retirée, avant une
+            // interruption : la catégorie retirée et l'échec restent dits (faits, coup d'œil).
+            granted.isNotEmpty() && stale -> SyncStage.STALE
             granted.isEmpty() || (f.autoEnabled && (f.autoStatus == HealthAutoStatus.PERMISSION_REQUIRED || lost.isNotEmpty())) -> SyncStage.PERMISSION_LOST
             f.autoEnabled && f.autoStatus in setOf(HealthAutoStatus.RETRY, HealthAutoStatus.INTERRUPTED, HealthAutoStatus.UNAVAILABLE) -> SyncStage.INTERRUPTED
             !f.autoEnabled -> SyncStage.PAUSED
             else -> SyncStage.UP_TO_DATE
         }
+        // Une tentative plus récente que la dernière réussite (à la minute près) : elle n'a pas abouti.
         val attemptFailed = f.lastAttempt != null && (f.lastSuccess == null || f.lastAttempt - f.lastSuccess > 60_000)
         val count = if (f.pending > 0) f.pending else 0
         fun items(n: Int) = if (n > 1) "$n éléments" else "$n élément"
+        val staleFr = f.lastSuccess?.let { "Aucune lecture réussie depuis ${sinceFr(it, f.now, f.zone)}" }
         val headline = when (stage) {
             SyncStage.UNAVAILABLE -> if (f.availability == SyncAvailability.UPDATE_REQUIRED) "Health Connect demande une mise à jour avant toute lecture."
                 else "Health Connect n’est pas disponible sur ce téléphone."
-            SyncStage.NOT_CONNECTED -> "Rien n’est lu : aucune donnée de santé n’est autorisée."
-            SyncStage.PERMISSION_LOST -> if (granted.isEmpty()) "Autorisations retirées : plus aucune donnée n’est lue."
+            // CV-SANTE-6 : ces faits ne portent que sur Health Connect ; Samsung Health direct peut lire, lui.
+            SyncStage.NOT_CONNECTED -> "Rien n’est lu depuis Health Connect : aucune donnée n’y est autorisée."
+            SyncStage.PERMISSION_LOST -> if (granted.isEmpty()) "Autorisations Health Connect retirées : plus rien n’en est lu."
                 else "${lost.joinToString(", ") { inSentence(it.titleFr) }.replaceFirstChar { it.uppercase() }} : autorisation retirée, plus lu."
-            SyncStage.STALE -> f.lastSuccess?.let { "Aucune lecture réussie depuis ${sinceFr(it, f.now, f.zone)}." } ?: "Aucune lecture n’a encore abouti."
+            SyncStage.STALE -> staleFr?.let { "$it." } ?: "Aucune lecture n’a encore abouti."
             SyncStage.READING -> "Lecture en cours…"
             SyncStage.AWAITING_YOU -> if (count > 0) "${items(count)} attendent votre confirmation." else "Un aperçu attend votre confirmation."
             SyncStage.INTERRUPTED -> "Dernière lecture interrompue" + (f.nextWindow?.let { " ; nouvel essai prévu ${whenFr(it, f.now, f.zone)}" } ?: "") + "."
@@ -215,7 +255,10 @@ object HealthSync {
             }
         }
         val detail = when (stage) {
-            SyncStage.AWAITING_YOU -> "Rien n’entre dans votre journal avant que vous ayez vérifié l’aperçu."
+            // Le lecteur automatique ne relit rien tant qu'un aperçu attend (connectors/HealthAutoReader : NEEDS_REVIEW) :
+            // bêta 0.46, 49 éléments en attente depuis des jours, et Progrès « aucun repère cardio récent ».
+            SyncStage.AWAITING_YOU -> if (f.autoEnabled) "Rien n’entre dans votre journal avant votre vérification, et les lectures automatiques attendent aussi : rien de nouveau n’est lu d’ici là."
+                else "Rien n’entre dans votre journal avant que vous ayez vérifié l’aperçu."
             SyncStage.PAUSED -> if (granted.isNotEmpty()) "Les autorisations restent accordées ; vous pouvez lire à la main quand vous voulez." else null
             SyncStage.UP_TO_DATE -> buildString {
                 f.nextWindow?.let {
@@ -225,17 +268,18 @@ object HealthSync {
             }
             SyncStage.INTERRUPTED -> f.error ?: "Le journal reste cohérent ; rien n’a été perdu."
             SyncStage.PERMISSION_LOST -> "Les données déjà importées restent dans votre journal."
-            SyncStage.STALE -> buildString {
-                if (lost.isNotEmpty()) {
-                    append(lost.joinToString(", ") { inSentence(it.titleFr) }.replaceFirstChar { it.uppercase() })
-                    append(" : autorisation retirée, plus lu. ")
-                }
-                append("Les lectures automatiques sont activées, mais n’aboutissent pas. Cette ancienneté n’est pas une confirmation.")
-            }
+            // Les dates sont dans les faits (`glance`), juste dessous : la phrase dit seulement ce qui se passe.
+            SyncStage.STALE -> listOfNotNull(
+                if (attemptFailed) "Les lectures automatiques sont activées, mais n’aboutissent pas."
+                else "Les lectures automatiques sont activées, mais aucune n’a été tentée depuis : Android peut les retarder en arrière-plan.",
+                f.error,
+            ).joinToString(" ")
             else -> f.error
         }
         val readFact = when {
             stage == SyncStage.READING -> "en cours"
+            // Une lecture a produit l'aperçu : elle a abouti ; ce qui manque, c'est votre confirmation (L-CL-19).
+            waiting -> (f.lastSuccess ?: f.lastAttempt)?.let { "aperçu lu ${whenFr(it, f.now, f.zone)}" } ?: "aperçu lu"
             lastOk != null -> "aboutie $lastOk, sans confirmer l’import"
             f.lastAttempt != null -> "tentée ${whenFr(f.lastAttempt, f.now, f.zone)}, pas encore aboutie"
             else -> "jamais"
@@ -252,25 +296,22 @@ object HealthSync {
                 f.manualReview -> "prêt, chiffré sur ce téléphone"
                 stage == SyncStage.READING -> "en préparation"
                 else -> "rien en attente"
-            }, if (waiting) SyncStepState.DONE else if (stage == SyncStage.READING) SyncStepState.WAITING else SyncStepState.WAITING),
-            SyncStep("confirm", "Votre confirmation", CONFIRM_FR, if (waiting) SyncStepState.CURRENT else SyncStepState.WAITING),
+            }, if (waiting) SyncStepState.DONE else SyncStepState.WAITING),
+            // CV-SANTE-4 : « toujours demandée, jamais automatique » était faux dès qu'une synchronisation à l'ouverture
+            // est autorisée ; l'exception n'est dite que si elle existe.
+            SyncStep("confirm", "Votre confirmation", if (f.openingSync.isEmpty()) CONFIRM_FR else CONFIRM_OPENING_FR,
+                if (waiting) SyncStepState.CURRENT else SyncStepState.WAITING),
             SyncStep("journal", "Journal", journalFact(f, waiting, lastOk), journalState(f, waiting)),
         )
         val facts = buildList {
             add("Données autorisées" to if (granted.isEmpty()) "aucune" else granted.joinToString(", ") { inSentence(it.titleFr) })
             if (lost.isNotEmpty()) add("Voulues mais non autorisées" to lost.joinToString(", ") { inSentence(it.titleFr) })
-            add("Lectures automatiques" to if (f.autoEnabled) "activées" else "en pause")
             if (f.autoEnabled) add("En arrière-plan" to when {
                 !f.backgroundWanted -> "non demandé (seulement application ouverte)"
                 !f.backgroundAvailable -> "indisponible sur ce téléphone"
                 !f.backgroundGranted -> "autorisation Android manquante"
                 else -> "autorisé"
             })
-            f.lastSuccess?.let { add("Dernière lecture aboutie" to whenFr(it, f.now, f.zone)) }
-            when {
-                f.lastAttempt == null -> add("Dernière tentative" to "aucune depuis l’enregistrement de ces réglages")
-                f.lastAttempt != f.lastSuccess -> add("Dernière tentative" to whenFr(f.lastAttempt, f.now, f.zone))
-            }
         }
         val (primary, primaryFr) = when (stage) {
             SyncStage.UNAVAILABLE -> SyncAction.OPEN_HEALTH_CONNECT to if (f.availability == SyncAvailability.UPDATE_REQUIRED) "Mettre à jour Health Connect" else null
@@ -324,11 +365,11 @@ object HealthSync {
                 SyncStage.UP_TO_DATE -> if (f.lastAttempt == null) "Réglages enregistrés" else "Lecture aboutie"
                 SyncStage.READING -> "Lecture en cours"
                 SyncStage.AWAITING_YOU -> if (count > 0) "${items(count)} à vérifier" else "Un aperçu à vérifier"
-                SyncStage.STALE -> f.lastSuccess?.let { "Pas de lecture réussie depuis ${sinceFr(it, f.now, f.zone)}" } ?: "Aucune lecture réussie"
+                SyncStage.STALE -> staleFr ?: "Aucune lecture réussie"
                 SyncStage.INTERRUPTED -> "Dernière lecture interrompue"
                 SyncStage.PERMISSION_LOST -> "Autorisation retirée"
                 SyncStage.PAUSED -> "Lectures automatiques en pause"
-                SyncStage.NOT_CONNECTED -> "Santé non connectée"
+                SyncStage.NOT_CONNECTED -> "Health Connect non connecté"
                 SyncStage.UNAVAILABLE -> "Health Connect indisponible"
             },
             facts = buildList {
@@ -357,20 +398,19 @@ object HealthSync {
                 if (lost.isNotEmpty() && granted.isNotEmpty()) add(GlanceFact("lost", "Autorisation retirée",
                     lost.joinToString(", ") { inSentence(it.titleFr) } + " : plus lu", alert = true))
                 f.confirmedAt?.let { add(GlanceFact("confirmed", "Dernière confirmation", whenFr(it, f.now, f.zone))) }
-                f.backfillTreatedFr?.let { add(GlanceFact("backfill-treated", "Période déjà lue", it)) }
-                f.backfillRemainingFr?.let { add(GlanceFact("backfill-remaining", "Reste à lire", it)) }
-                f.backfillRefusalFr?.let { add(GlanceFact("backfill-refusal", "Rattrapage refusé", it, alert = true)) }
                 f.error?.let { add(GlanceFact("error", "Erreur", it, alert = true)) }
             },
+            // CV-SANTE-6 : « Health Connect non connecté » ne coiffe pas l'accueil quand Samsung Health direct est actif.
+            onHome = !(stage == SyncStage.NOT_CONNECTED && (f.samsungDirectActive || BackfillChannel.SAMSUNG_DIRECT in f.openingSync)),
+            primary = SyncAction.READ_NOW.takeIf { stage == SyncStage.STALE },
+            primaryFr = "Relire maintenant".takeIf { stage == SyncStage.STALE },
         )
         return SyncScene(stage, headline, detail, steps, facts, primary.takeIf { primaryFr != null }, primaryFr, never, stops, glance)
     }
 
-    /**
-     * Autorisation retirée, seulement quand [SyncFacts] le démontre.
-     * Un premier accès jamais accordé, une erreur seule, ou une source inconnue ne deviennent pas cette cause.
-     * Le nom est celui de Health Connect : les catégories retirées sont les siennes, pas celles de Samsung direct.
-     */
+    // ---------------------------------------------------------------- Synchronisation à l'ouverture (CV-SANTE-4)
+
+    /** Nom d'un canal à l'écran. */
     fun permissionReads(f: SyncFacts): List<SourceRead> {
         if (f.availability != SyncAvailability.AVAILABLE) return emptyList()
         val anyGranted = f.categories.any { it.granted }
@@ -413,6 +453,209 @@ object HealthSync {
      * d’une lecture. Seul le préfixe [CONFIRMED_ANCHOR_PREFIX] date le geste de confirmation.
      * Aucun n’est une validation médicale.
      */
+    fun channelFr(channel: BackfillChannel): String = when (channel) {
+        BackfillChannel.SAMSUNG_DIRECT -> "Samsung Health direct"
+        BackfillChannel.HEALTH_CONNECT -> "Health Connect"
+    }
+
+    /** L'application qui renvoie (ou non) une période, dans une phrase (« Samsung Health n’a pas renvoyé… »). */
+    private fun sourceFr(channel: BackfillChannel): String = when (channel) {
+        BackfillChannel.SAMSUNG_DIRECT -> "Samsung Health"
+        BackfillChannel.HEALTH_CONNECT -> "Health Connect"
+    }
+
+    /**
+     * La case de la synchronisation à l'ouverture, sous le choix des familles d'un écran d'import : jusqu'où, à quel
+     * rythme, sans aperçu. [from] : date de départ choisie.
+     */
+    fun openingSyncConsentFr(from: LocalDate): String =
+        "Après cette confirmation, lire à chaque ouverture de cet écran (au plus toutes les 15 min) ces familles, du ${backfillDay(from)} " +
+            "jusqu’à aujourd’hui, et les conserver sans nouvel aperçu. Une lecture incomplète attendra votre vérification."
+
+    /** Le bouton d'un canal dans « Données et sources » : il dit quand ce canal lit seul à l'ouverture. */
+    fun channelEntryFr(channel: BackfillChannel, openingSync: Boolean): String = when (channel) {
+        BackfillChannel.SAMSUNG_DIRECT -> if (openingSync) "Samsung Health direct · synchronisation à l’ouverture activée" else "Samsung Health direct"
+        BackfillChannel.HEALTH_CONNECT -> if (openingSync) "Health Connect · imports et synchronisation à l’ouverture" else "Health Connect · archive multi-sources"
+    }
+
+    /**
+     * L'onglet « Mes données » d'un canal. Avec la synchronisation à l'ouverture, l'écran lit pendant que l'onglet est
+     * ouvert : « Cette vue ne relance aucun import » serait faux. [lastRead] : fin de la dernière lecture ; null si inconnue.
+     */
+    fun myDataFr(openingSync: Boolean, lastRead: Long?, now: Long, zone: ZoneId): String =
+        if (!openingSync) "Lecture locale de vos données conservées. Cette vue ne relance aucun import."
+        else "Vos données conservées. À l’ouverture, la synchronisation que vous avez autorisée lit les derniers jours" +
+            (lastRead?.let { " (dernière lecture : ${whenFr(it, now, zone)})" } ?: "") + "."
+
+    // ---------------------------------------------------------------- Rattrapage, les mots (CV-SANTE-1, CV-SANTE-7)
+
+    /**
+     * Le bloc du rattrapage d'un canal, sous l'état de lecture : un titre, trois faits (« Lu et conservé », « Reste à
+     * relire », « Non lisible » s'il y a lieu), une action selon le plan, au plus une note. Jamais « curseur » ni
+     * « tranche » : on dit « période ». Aujourd'hui n'est jamais dit lu au-delà de l'heure de lecture. L'ordre des
+     * lectures, le compteur d'échecs et l'arrêt du rattrapage sont des règles de Work (CV-SANTE-1) : ce bloc les dit.
+     */
+    fun catchUp(f: CatchUpFacts): CatchUpScene {
+        val plan = f.plan
+        val readUntil = f.readAt?.atZone(f.zone)?.takeIf { it.toLocalDate() == f.today }?.let { TIME.format(it) }
+        val read = if (plan.cursor.coverage.isNotEmpty()) plan.cursor.coverage.joinToString(" ; ") {
+            readSpanFr(it.from, it.untilExclusive.minusDays(1), f.today, readUntil).orEmpty()
+        } else readSpanFr(plan.treatedFrom, plan.treatedUntilInclusive, f.today, readUntil)
+        val remaining = if (plan.missing.isNotEmpty()) plan.missing.joinToString(" ; ") { spanFr(it.from, it.untilExclusive.minusDays(1)) }
+        else if (plan.remainingFrom != null && plan.remainingUntilInclusive != null) spanFr(plan.remainingFrom, plan.remainingUntilInclusive) else null
+        val facts = listOfNotNull(
+            GlanceFact("read", "Lu et conservé", read ?: "aucune période pour l’instant"),
+            GlanceFact("remaining", "Reste à relire", remaining ?: "rien"),
+            unreadableFr(plan, sourceFr(f.channel))?.let { GlanceFact("unreadable", "Non lisible", it) },
+        )
+        val request = plan.request
+        val edge = plan.cursor.confirmedFrom
+        // Deux échecs de suite sur la période qui touche le déjà-lu : le rattrapage s'arrête là ; la lecture récente continue.
+        val stopped = f.failures >= 2 && plan.kind == BackfillKind.RETRY && request != null && edge != null && request.untilExclusive == edge
+        val (primary, primaryFr) = when {
+            stopped -> CatchUpAction.RETRY_PERIOD to "Réessayer cette période"
+            request == null -> null to null
+            plan.kind == BackfillKind.FRESHNESS -> CatchUpAction.READ_RECENT to "Lire les derniers jours"
+            plan.kind == BackfillKind.OLDER -> CatchUpAction.READ_OLDER to "Rattraper ${spanFr(request)}"
+            plan.kind == BackfillKind.RETRY -> CatchUpAction.RESUME to "Reprendre ${spanFr(request)}"
+            else -> null to null
+        }
+        val pending = request?.takeIf { f.pendingPartial }?.let {
+            "${spanFr(it).replaceFirstChar { c -> c.uppercase() }} : lu en partie, en attente de votre vérification ci-dessus. " +
+                "Confirmer conserve ce qui a été lu ; la période sera relue en entier ensuite. Annuler la relit à la prochaine ouverture."
+        }
+        val note = when {
+            pending != null -> pending
+            stopped -> "Le rattrapage s’est arrêté au ${backfillDay(edge!!)} : ${sourceFr(f.channel)} n’a pas renvoyé la période " +
+                "${spanFr(request!!, knownYear = edge.year)} (${if (f.failures == 2) "deux" else f.failures} essais). Vos données récentes continuent d’être lues."
+            f.newSelectionFr != null -> "Nouvelle sélection (${f.newSelectionFr}) : rien n’est encore relu pour elle."
+            f.lastResult != null -> resultFr(f.lastResult, sourceFr(f.channel), plan)
+            else -> null
+        }
+        val done = "Historique choisi rattrapé. Les derniers jours sont relus à chaque ouverture.".takeIf { plan.kind == BackfillKind.DONE }
+        return CatchUpScene(
+            titleFr = "Rattrapage de l’historique · ${channelFr(f.channel)}",
+            facts = facts,
+            primary = primary, primaryFr = primaryFr,
+            secondary = CatchUpAction.STOP_HERE.takeIf { stopped },
+            secondaryFr = edge?.takeIf { stopped }?.let { "Arrêter le rattrapage au ${if (it.year == f.today.year) it.format(DAY_MONTH) else backfillDay(it)}" },
+            primaryNoteFr = CATCH_UP_NOTE_FR.takeIf { primary != null },
+            noteFr = listOfNotNull(note, done).joinToString(" ").ifEmpty { null },
+            readAllFr = readAllFr(plan, stopped || f.pendingPartial),
+            historyFr = historyFr(plan, f.historyPermission),
+            historyActionFr = HISTORY_ACTION_FR.takeIf { plan.unreadableBefore != null && f.historyPermission == HistoryPermission2027.AVAILABLE },
+        )
+    }
+
+    const val HISTORY_ACTION_FR = "Autoriser l’historique ancien"
+
+    /** Les périodes de [BACKFILL_WINDOW_DAYS] jours qui restent ; au-delà de trois, la lecture d'un coup est proposée. */
+    fun remainingPeriods(plan: BackfillPlan): Int {
+        val from = plan.remainingFrom ?: return 0
+        val through = plan.remainingUntilInclusive ?: return 0
+        if (from.isAfter(through)) return 0
+        val days = java.time.temporal.ChronoUnit.DAYS.between(from, through) + 1
+        return ((days + BACKFILL_WINDOW_DAYS - 1) / BACKFILL_WINDOW_DAYS).toInt()
+    }
+
+    private fun readAllFr(plan: BackfillPlan, blocked: Boolean): String? {
+        if (blocked || remainingPeriods(plan) <= 3) return null
+        return "Lire toute la période restante (${spanFr(plan.remainingFrom!!, plan.remainingUntilInclusive!!)})"
+    }
+
+    /** CV-SANTE-9 : la limite de Health Connect, et le moyen de la lever quand il existe. */
+    private fun historyFr(plan: BackfillPlan, permission: HistoryPermission2027?): String? {
+        val floor = plan.unreadableBefore ?: return null
+        return when (permission) {
+            HistoryPermission2027.AVAILABLE -> "Non lisible : avant le ${backfillDay(floor)}. Health Connect ne donne l’historique ancien qu’avec une autorisation distincte."
+            HistoryPermission2027.UNSUPPORTED -> "Cette version de Health Connect ne permet pas de lire avant le ${backfillDay(floor)}."
+            null -> null
+        }
+    }
+
+    /** Une ligne d'un fait du bloc, telle qu'elle se lit : « Lu et conservé : du 21 août au 17 octobre 2026, et aujourd’hui jusqu’à 09:12. » */
+    fun lineFr(fact: GlanceFact): String = "${fact.labelFr} : ${fact.valueFr}."
+
+    /**
+     * La ligne de « Mes données » quand une période reste à relire ; null sinon. Le détail est dans « Sources et imports ».
+     */
+    fun myDataCatchUpFr(plan: BackfillPlan): String? {
+        val from = plan.remainingFrom ?: return null
+        val through = plan.remainingUntilInclusive ?: return null
+        return "Rattrapage en cours : ${spanFr(from, through)} reste à relire › Sources et imports"
+    }
+
+    /**
+     * Les périodes qu'un canal n'a pas encore relues, pour l'historique (CV-SANTE-5) : ce qui reste à relire, et ce qui
+     * précède l'autorisation d'historique de Health Connect. Une limite de la source n'est pas une période en attente.
+     */
+
+    /** CV-SANTE-5 : chaque trou v2 séparément ; ni les îlots confirmés ni une limite fournisseur ne deviennent attente. */
+    fun unreadSpans(channel: BackfillChannel, plan: BackfillPlan, sourceKey: String? = null): List<UnreadSpan> {
+        val floor=plan.unreadableBefore
+        val locked=listOfNotNull(floor?.let { edge -> plan.cursor.horizon?.takeIf { it < edge }?.let {
+            UnreadSpan(channel,it,edge.minusDays(1),UnreadKind.NOT_AUTHORIZED,sourceKey)
+        } })
+        if (plan.providerLimitBefore != null || plan.cursor.refusal == "PROVIDER_LIMIT") return locked
+        val gaps=plan.missing.ifEmpty { listOfNotNull(plan.remainingFrom?.let { first ->
+            plan.remainingUntilInclusive?.takeIf { it >= first }?.let { BackfillRange(first,it.plusDays(1)) }
+        }) }
+        val pending=gaps.mapNotNull { gap ->
+            val first=maxOf(gap.from,floor ?: gap.from)
+            val stopped=plan.cursor.failures.any { it.code == "PROVIDER_LIMIT" && it.from < gap.untilExclusive && it.untilExclusive > first }
+            if (first < gap.untilExclusive && !stopped) UnreadSpan(channel,first,gap.untilExclusive.minusDays(1),UnreadKind.PENDING,sourceKey) else null
+        }
+        return locked + pending
+    }
+
+    /**
+     * « du 21 août au 17 octobre 2026, et aujourd’hui jusqu’à 09:12 » ; null : rien n'est encore lu. [readUntil] : heure de
+     * la dernière lecture d'aujourd'hui (« 09:12 ») ; inconnue, aujourd'hui n'est dit lu qu'« en partie ».
+     */
+    private fun readSpanFr(from: LocalDate?, through: LocalDate?, today: LocalDate, readUntil: String?): String? {
+        if (from == null || through == null) return null
+        if (through.isBefore(today)) return spanFr(from, through)
+        val time = readUntil?.let { "aujourd’hui jusqu’à $it" }
+        val yesterday = today.minusDays(1)
+        return when {
+            from.isAfter(yesterday) -> time ?: "aujourd’hui, en partie"
+            time != null -> "${spanFr(from, yesterday)}, et $time"
+            else -> "${spanFr(from, yesterday)}, et aujourd’hui en partie"
+        }
+    }
+
+    /** « Du 21 août au 17 septembre 2026 : 3 nouveaux, 0 mise à jour, 412 déjà connus. Reste à relire : du 24 juillet au 20 août. » */
+    private fun resultFr(r: CatchUpResult, source: String, plan: BackfillPlan): String {
+        val span = spanFr(r.from, r.through).replaceFirstChar { it.uppercase() }
+        // « Peut être vide » ne se dit qu'après une lecture vide, et pour cette période seulement.
+        if (r.added == 0 && r.updated == 0 && r.known == 0) return "$span : lu, aucune mesure dans $source pour cette période."
+        fun n(v: Int, one: String, many: String) = "$v ${if (v > 1) many else one}"
+        val rest = if (plan.remainingFrom != null && plan.remainingUntilInclusive != null)
+            " Reste à relire : ${spanFr(plan.remainingFrom, plan.remainingUntilInclusive, knownYear = r.through.year)}." else ""
+        return "$span : ${n(r.added, "nouveau", "nouveaux")}, ${n(r.updated, "mise à jour", "mises à jour")}, ${n(r.known, "déjà connu", "déjà connus")}.$rest"
+    }
+
+    /** Ce qui ne se lit pas, et pourquoi, en une valeur de fait ; null : tout ce qui est choisi est lisible. */
+    private fun unreadableFr(plan: BackfillPlan, source: String?): String? = listOfNotNull(
+        plan.providerLimitBefore?.let { "avant le ${backfillDay(it)}, limite de ${source ?: "la source"}" },
+        plan.unreadableBefore?.let { "avant le ${backfillDay(it)}, sans l’autorisation d’historique Health Connect" },
+        "une partie de la période choisie, limite enregistrée".takeIf { plan.otherRefusal },
+    ).ifEmpty { null }?.joinToString(" ; ")
+
+    internal fun spanFr(from: LocalDate, through: LocalDate, knownYear: Int? = null): String {
+        val end = if (through.year == knownYear) through.format(DAY_MONTH) else backfillDay(through)
+        if (from == through) return "le $end"
+        val start = when {
+            from.year != through.year -> backfillDay(from)
+            from.month == through.month -> from.dayOfMonth.toString()
+            else -> from.format(DAY_MONTH)
+        }
+        return "du $start au $end"
+    }
+
+    private fun spanFr(window: BackfillWindow, knownYear: Int? = null) = spanFr(window.from, window.untilExclusive.minusDays(1), knownYear)
+
+
     fun closureMoments(
         startedAt: String,
         finishedAt: String?,
@@ -567,6 +810,8 @@ object HealthSync {
         return BackfillPlan(
             cursor, request, kind, treatedFrom, treatedUntilInclusive,
             remaining?.first, remaining?.second, refusalFr, phrase,
+            unreadableBefore = permissionFloor?.takeIf { edge -> requestedHorizon.isBefore(edge) },
+            otherRefusal = refusalFr != null && permissionFloor == null,
         )
     }
 
@@ -660,6 +905,68 @@ data class BackfillPlan(
     val refusalFr: String?,
     val phraseFr: String,
     val missing: List<BackfillRange> = emptyList(),
+    val unreadableBefore: LocalDate? = null,
+    val providerLimitBefore: LocalDate? = null,
+    val otherRefusal: Boolean = false,
 )
 
 data class AutomaticAnchor(val instant: Instant?, val confirmation: Boolean)
+
+data class CatchUpResult(val from: LocalDate, val through: LocalDate, val added: Int, val updated: Int, val known: Int)
+
+/**
+ * Ce que l'hôte sait du rattrapage d'un canal, à l'ouverture de son écran (CV-SANTE-1, CV-SANTE-7).
+ *
+ * Adaptateur Work (`HealthBackfillHost`), champ à champ : [plan] = `HealthSync.planBackfill(…)` de ce canal ; [today]
+ * = le jour local de l'instantané ; [readAt] = fin des pages de la dernière lecture confirmée (`finishedAt`, jamais
+ * l'heure du geste), seulement si elle date d'aujourd'hui ; [failures] = échecs de suite sur `plan.request` (compteur
+ * à tenir dans le curseur, CV-SANTE-1) ; [lastResult] = comptes du dernier import confirmé d'une période, dans cette
+ * ouverture ; [newSelectionFr] = les familles de la sélection enregistrée (« pas, sommeil, poids ») quand elle diffère
+ * de celle que le curseur couvre.
+ */
+data class CatchUpFacts(
+    val channel: BackfillChannel,
+    val plan: BackfillPlan,
+    val today: LocalDate,
+    val zone: ZoneId,
+    val readAt: Instant? = null,
+    val failures: Int = 0,
+    val lastResult: CatchUpResult? = null,
+    val newSelectionFr: String? = null,
+    /**
+     * Health Connect seulement (CV-SANTE-9) : l'état de `FEATURE_READ_HEALTH_DATA_HISTORY` quand [BackfillPlan.unreadableBefore]
+     * borne la lecture ; null : autre canal, ou rien d'illisible.
+     */
+    val historyPermission: HistoryPermission2027? = null,
+    /** Un import lu en partie attend la vérification de la personne, sur la période en cours de rattrapage (CV-SANTE-10). */
+    val pendingPartial: Boolean = false,
+)
+
+/** L'autorisation d'historique ancien de Health Connect : demandable, ou absente de cette version. */
+enum class HistoryPermission2027 { AVAILABLE, UNSUPPORTED }
+
+enum class CatchUpAction { READ_RECENT, READ_OLDER, RESUME, RETRY_PERIOD, STOP_HERE, READ_ALL_REMAINING, ALLOW_HISTORY }
+
+data class CatchUpScene(
+    /** « Rattrapage de l’historique · Samsung Health direct ». */
+    val titleFr: String,
+    /** « Lu et conservé », « Reste à relire », puis « Non lisible » s'il y a lieu ; [HealthSync.lineFr] en fait une ligne. */
+    val facts: List<GlanceFact>,
+    val primary: CatchUpAction?,
+    val primaryFr: String?,
+    /** Après deux échecs : « Arrêter le rattrapage au 21 août », qui change la date de départ ; la période n'est jamais dite lue. */
+    val secondary: CatchUpAction?,
+    val secondaryFr: String?,
+    /** Sous-texte du bouton : la lecture entre dans le journal sans nouvel aperçu. */
+    val primaryNoteFr: String?,
+    /** Au plus une note : arrêt, nouvelle sélection, résultat de la dernière période, fin du rattrapage. */
+    val noteFr: String?,
+    /**
+     * Plus de trois périodes restent (CV-SANTE-8) : « Lire toute la période restante (du 1 janvier 2024 au 20 septembre
+     * 2026) », par le parcours « Lire toute la période » (pages enchaînées, aperçu, une seule confirmation).
+     */
+    val readAllFr: String? = null,
+    /** Health Connect : la limite d'historique et, si la version le permet, « Autoriser l'historique ancien » (CV-SANTE-9). */
+    val historyFr: String? = null,
+    val historyActionFr: String? = null,
+)

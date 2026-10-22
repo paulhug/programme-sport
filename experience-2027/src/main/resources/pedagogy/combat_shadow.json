@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "exerciseId": "combat_shadow",
+  "purposeFr": "Entretenir des gestes de boxe déjà appris avec un encadrant, sans contact ni recherche de puissance.",
+  "setup": [
+    "Dégagez un espace où les bras et les déplacements ne rencontreront aucun obstacle ; vérifiez que le sol ne glisse pas.",
+    "Gardez les mains libres, sans haltères, et retrouvez la garde apprise avec votre encadrant."
+  ],
+  "execution": [
+    "Commencez par les déplacements que vous connaissez, avec des appuis contrôlés.",
+    "Ajoutez seulement des gestes déjà appris, à faible intensité, sans partenaire ni sac.",
+    "Revenez à la garde entre les gestes et ralentissez dès que leur contrôle diminue.",
+    "Arrêtez le round si nécessaire et renseignez ensuite le travail réellement effectué."
+  ],
+  "breathingFr": "Laissez l’air circuler pendant les gestes et les retours en garde ; ralentissez si vous retenez votre souffle.",
+  "keyPoints": [
+    "Les gestes restent ceux appris avec un encadrant.",
+    "Les appuis restent contrôlés dans l’espace disponible.",
+    "Aucun contact, aucune charge dans les mains."
+  ],
+  "errors": [
+    {
+      "errorFr": "Chercher la puissance au détriment du contrôle.",
+      "fixFr": "Réduisez le rythme et revenez à la garde et aux déplacements connus."
+    },
+    {
+      "errorFr": "Essayer une technique inconnue à partir du chronomètre ou de cette fiche.",
+      "fixFr": "Réservez son apprentissage à une séance encadrée ; restez sur les gestes déjà appris."
+    }
+  ],
+  "feelFr": "Épaules, bras, tronc et jambes participent aux gestes choisis ; ces repères ne mesurent ni la technique ni la fatigue.",
+  "stopFr": "Arrêtez en cas de douleur, malaise, appuis incontrôlés ou espace devenu encombré. Aucun contact, projection, clé, chute ou arme.",
+  "easierFr": "Revenez à la garde et aux déplacements appris, à un rythme confortable ; raccourcissez le round si nécessaire.",
+  "harderFr": "Faites revoir les gestes par votre encadrant avant de complexifier les enchaînements. La fiche n’ajoute pas de contact.",
+  "provenance": "Synthèse de repères d’entraînement usuels (Programme Sport, 2026-10), non relue par un professionnel.",
+  "coached": true
+}

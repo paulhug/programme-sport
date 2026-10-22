@@ -1,0 +1,93 @@
+{
+  "source_sha": "4cece2255e319cab79b5acc425745baed4bbb196",
+  "run": 39424066791,
+  "job": 118632031129,
+  "artifact": 12265787955,
+  "artifact_sha256": "6e2db872117885c981f4492a8c8426f97a67dfb8680ffc21c5e0504a855a6b4f",
+  "results": {
+    "level": "Android instrumentation",
+    "api": 34,
+    "abi": "x86_64",
+    "process_pid": 3543,
+    "device_model": "sdk_gphone64_x86_64",
+    "hardware": "ranchu",
+    "complete": true,
+    "run_count": 2,
+    "failure_count": 1,
+    "ignored_count": 0,
+    "tests": [
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+        "status": "passed",
+        "duration_ms": 123379.704589
+      },
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation",
+        "status": "failed",
+        "failure_category": "IllegalStateException",
+        "duration_ms": 45570.845296
+      }
+    ],
+    "application_apk_sha256": "c75d445a43297bb34b15e25b579b50e020be593d72268e9908d4c9b5cebe8159",
+    "test_apk_sha256": "3e69a95f6097dd41db2f0c66af346872b04a44ee0b2694b55f4206a55683ac43"
+  },
+  "body_error": {
+    "test": "globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation",
+    "phase": "waiting for global-search-hit-exercise-pullup",
+    "category": "IllegalStateException"
+  },
+  "acceleration": {
+    "source_sha": "4cece2255e319cab79b5acc425745baed4bbb196",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": false,
+    "campaign": "functional",
+    "diagnosticOnly": false,
+    "status": "NOT_COMPLETED",
+    "phase": "INSTRUMENTATION",
+    "emulatorVersion": "37.2.12",
+    "storage": {
+      "freeBeforeAvdBytes": 14249902080,
+      "requiredFreeBytes": 8589934592,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 1327456256,
+        "logicalBytes": 1391369615,
+        "files": 35
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 14249840640
+    },
+    "bootSeconds": 59.498,
+    "launchDiagnostics": {
+      "exitCode": null,
+      "signals": []
+    },
+    "suites": [
+      {
+        "suite": "functional",
+        "timeoutSeconds": 600,
+        "status": "FAILED_OR_INCOMPLETE",
+        "category": "CalledProcessError"
+      }
+    ],
+    "failures": [
+      {
+        "suite": "functional",
+        "category": "CalledProcessError"
+      }
+    ],
+    "failureCategory": "RuntimeError"
+  }
+}

@@ -156,3 +156,15 @@ le hook d'exception Ubuntu. Les commandes vivantes sont mises à jour ; reçus h
 `python3 tools/native-durability/accelerated.py --campaign pending-K --output build/reports/work-native`
 
 Six frontières K incomplètes, invocations et budgets individuels, poursuite après un échec et bilan persisté après chaque cas. Bibliothèque/data-local reader/million/Binder/offline acquis exclus. Le lecteur UI force-stop suit le cas Activity, distinct du lecteur data-local. Listener AtomicFile avant attentes ; collecteur strict de progression en finally, rapport partiel jamais qualifiant. [Plan et budgets](../../docs/evidence/resume-2027-20261011/P-NATIVE-PLAN.md). Aucun APK publié/Galaxy/poids réel.
+
+### Réception bêta Outdoor (checkpoint 48)
+
+`accelerated.py --campaign beta` conserve les six classes de durabilité et les neuf méthodes plateforme, puis appelle le **banc existant** `tools/grok-instrumented/run.py` dans le même AVD KVM jetable, via `outdoor_receipt.py`. Aucun appareil physique ni APK utilisateur. Le banc Outdoor réinstalle seulement les fixtures debug de cet AVD ; les preuves plateforme sont collectées avant cette réinstallation.
+
+Le reçu supplémentaire exige les sept sélections terminales de méthodes (journal, refus, service, guidage, guidage/service, deux lecteurs après mort) et les deux événements d'arrêt du writer. Inventaire actuel : 15 exécutions / 14 méthodes distinctes ; un writer tué n'est jamais revendiqué comme test terminal réussi. Il vérifie aussi source Git, empreintes des APK fournis puis réellement installés, absence de doublon, aucun ignoré/hypothèse/échec, complétude et arrêt des processus/services attendus. Le contrôle ne remplace aucune assertion des tests. Les 49 tests Python du banc vérifient son orchestration et ses contre-exemples ; ils ne sont pas des tests Android.
+
+### Réception native des parcours Activity (checkpoint58)
+
+La sélection beta courante conserve les33méthodes bibliothèque, les lecteurs après force-stop, les dix méthodes plateforme (neuf initiales et contre-épreuve de quantification57), puis exécute les deux méthodes existantes de `NativeFunctionalConvergenceTest` dans une instrumentation séparée avant Outdoor. Aucun parcours réécrit. Le test ne transforme pas une recréation d’Activity en mort de processus. La présence dans la sélection n’est pas une preuve d’exécution : lire les cas terminaux du SHA concerné.
+
+Le watcher Kotlin existant peut conserver une erreur de corps avant fermeture de l’Activity. Le lanceur retire le précédent fichier avant instrumentation, puis ne publie que les deux identités de tests autorisées, une phase de tag technique validée et une catégorie simple. Aucun message libre ou donnée d’archive. Une erreur de nettoyage ne doit pas effacer la preuve déjà disponible du corps.

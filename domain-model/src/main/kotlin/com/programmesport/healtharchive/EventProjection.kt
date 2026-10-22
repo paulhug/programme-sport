@@ -8,7 +8,7 @@ import kotlinx.serialization.json.*
 /** Interpretations are separate from the SDK projection. HC constants verified against the
  * pinned connect-client 1.1.0 AAR; keeping the original integer is mandatory. */
 object EventProjection {
-    const val VERSION="event-projection-1/hc-1.1.0"
+    const val VERSION="event-projection-2-swim/hc-1.1.0"
     private fun text(o: JsonObject,key: String)=(o[key] as? JsonPrimitive)?.contentOrNull
     fun activity(raw: RawHealthRecord): String = when(raw.key.type) {
         "SleepType","SleepSessionRecord"->"SLEEP"
@@ -17,11 +17,12 @@ object EventProjection {
             "BIKING","MOUNTAIN_BIKING","STATIONARY_BIKING"->"BIKE"
             "WALKING"->"WALK";"HIKING"->"HIKE"
             "WEIGHT_MACHINE","CIRCUIT_TRAINING","PUSH_UPS","PULL_UPS","SIT_UPS","BENCH_PRESS","SQUATS","LUNGES","DEADLIFTS","PLANK"->"TRAINING"
+            "POOL_SWIMMING","OPEN_WATER_SWIMMING"->"SWIM"
             "ROWING_MACHINE"->"ROW"
             else->"UNKNOWN"
         }
         "ExerciseSessionRecord"->when(text(raw.fields,"exerciseType")?.toIntOrNull()) {
-            56,57->"RUN";8,9->"BIKE";79->"WALK";37->"HIKE";70,81,13->"TRAINING";53,54->"ROW"
+            56,57->"RUN";8,9->"BIKE";79->"WALK";37->"HIKE";70,81,13->"TRAINING";53,54->"ROW";73,74->"SWIM"
             else->"UNKNOWN"
         }
         else->"UNKNOWN"

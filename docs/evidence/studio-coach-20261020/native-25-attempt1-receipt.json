@@ -1,0 +1,17 @@
+{
+  "source": "d60b1f3a20bcf2816e1784d4433ddcf366bb11c5",
+  "run_id": 39488264503,
+  "run_url": "https://github.com/paulhug/programme-sport/actions/runs/39488264503",
+  "attempt": 1,
+  "job_id": 118854283459,
+  "artifact_id": 12293903559,
+  "artifact_sha256": "dd6ec591f4e95aaccd03c89987236fec855006e738a14160bf9896f43a51ba76",
+  "status": "ENVIRONMENT_BLOCKED",
+  "instrumentation_executed": false,
+  "fixture_build_executed": false,
+  "phase": "Official Android system image installation",
+  "error": "Error on ZipFile unknown archive",
+  "package": "system-images;android-34;google_apis;x86_64",
+  "qualification": null,
+  "followup": "One retry of this failed job on a fresh runner, same source and package; no test assertion or SDK integrity control changed."
+}

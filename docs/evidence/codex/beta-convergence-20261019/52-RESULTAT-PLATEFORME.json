@@ -1,0 +1,141 @@
+{
+  "sha": "400f6fb2516a15380fee3254f56ab90ca60ebd0b",
+  "run": 39339708378,
+  "job": 118368213119,
+  "conclusion": "failure",
+  "cas": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+      "status": "passed",
+      "failure_category": null,
+      "last_phase": "SERVICE_STOPPED",
+      "duration_ms": 41036.220373
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+      "status": "passed",
+      "failure_category": null,
+      "last_phase": null,
+      "duration_ms": 182572.697265
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
+      "status": "passed",
+      "failure_category": null,
+      "last_phase": null,
+      "duration_ms": 697.361802
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload",
+      "status": "passed",
+      "failure_category": null,
+      "last_phase": null,
+      "duration_ms": 68.396689
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal",
+      "status": "passed",
+      "failure_category": null,
+      "last_phase": null,
+      "duration_ms": 147238.958436
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle",
+      "status": "passed",
+      "failure_category": null,
+      "last_phase": null,
+      "duration_ms": 10540.074332
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+      "status": "passed",
+      "failure_category": null,
+      "last_phase": "RASTER_PIXELS_VISIBLE",
+      "duration_ms": 9962.728349
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim",
+      "status": "passed",
+      "failure_category": null,
+      "last_phase": null,
+      "duration_ms": 728.740327
+    },
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+      "status": "failed",
+      "failure_category": "IllegalStateException",
+      "last_phase": "MAP_FIRST_FIX",
+      "duration_ms": 130879.163301
+    },
+    {
+      "failed_test_source_locations": [
+        {
+          "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+          "file": "NativePlatformDurabilityTest.kt",
+          "line": 156
+        }
+      ]
+    }
+  ],
+  "orchestrateur": {
+    "source_sha": "400f6fb2516a15380fee3254f56ab90ca60ebd0b",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": false,
+    "campaign": "platform",
+    "status": "NOT_COMPLETED",
+    "phase": "INSTRUMENTATION",
+    "emulatorVersion": "37.2.12",
+    "storage": {
+      "freeBeforeAvdBytes": 8083922944,
+      "requiredFreeBytes": 6442450944,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 1730699264,
+        "logicalBytes": 1794612627,
+        "files": 35
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 8085229568
+    },
+    "bootSeconds": 50.922,
+    "launchDiagnostics": {
+      "exitCode": null,
+      "signals": []
+    },
+    "suites": [
+      {
+        "suite": "platform",
+        "timeoutSeconds": 600,
+        "status": "FAILED_OR_INCOMPLETE",
+        "category": "CalledProcessError"
+      }
+    ],
+    "failures": [
+      {
+        "suite": "platform",
+        "category": "CalledProcessError"
+      }
+    ],
+    "failureCategory": "RuntimeError"
+  },
+  "interpretation": "Huit méthodes plateforme réussies, une échoue après MAP_FIRST_FIX ; cause non attribuée, aucune preuve de deadlock. Ce résultat ne prouve pas l'identité du cas rouge de 786a45a4."
+}

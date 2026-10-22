@@ -112,9 +112,11 @@ object RouteMath {
         mode: RunMode,
         travel: TravelMode = TravelMode.RUN,
         constraintOverride: List<String>? = null,
+        abroadOnFoot: Boolean = false,
     ): String {
         require(points.size in 2..17 && points.all { it.valid() })
         if (travel == TravelMode.BIKE) return BicycleRoutes.url(points, mode)
+        if (abroadOnFoot) return BicycleRoutes.hikingUrl(points)
         fun point(p: GeoPoint) = "${p.lon},${p.lat}"
         val constraints = constraintOverride ?: footConstraints(mode, travel)
         val params =
@@ -168,6 +170,7 @@ object RouteMath {
         if (request.travel == TravelMode.BIKE) return BicycleRoutes.parse(text, request, at)
         require(text.length <= 4_000_000) { "Réponse cartographique trop volumineuse" }
         val obj = Codec.json.parseToJsonElement(text).jsonObject
+        if (obj.str("type") == "FeatureCollection") return BicycleRoutes.parseHiking(text, request, at)
         require(obj.str("profile") == null || obj.str("profile") == "pedestrian") {
             "Le service n’a pas renvoyé un itinéraire piéton"
         }
@@ -363,6 +366,25 @@ object RouteMath {
             val z = if (e is JsonPrimitive) e.doubleOrNull else e.jsonObject.num("z")
             if (z == null || !z.isFinite() || z !in -500.0..9000.0) return null
             points[index].copy(elevation = z)
+        }
+    }
+
+    /**
+     * Même réponse IGN, en conservant les trous. Une valeur absente, non finie ou hors plage
+     * reste nulle : elle n'est ni remplacée ni interpolée. Un tableau de mauvaise taille est inexploitable.
+     */
+    fun parseSourcedElevations(text: String, count: Int): List<Double?>? {
+        InputLimits.json(text)
+        val elevations = Codec.json.parseToJsonElement(text).jsonObject["elevations"]?.jsonArray ?: return null
+        if (elevations.size != count || count < 0) return null
+        return elevations.map { element ->
+            val z = when (element) {
+                is JsonNull -> null
+                is JsonPrimitive -> element.doubleOrNull
+                is JsonObject -> element.num("z")
+                else -> null
+            }
+            if (z == null || !z.isFinite() || z !in -500.0..9000.0) null else z
         }
     }
 

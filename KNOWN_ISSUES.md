@@ -1,4 +1,16 @@
-# Défauts et validations ouvertes — 11 octobre 2026
+# Défauts et validations ouvertes — convergence du 20 octobre 2026
+
+## Réserves de la convergence N1–N9
+
+État et SHA de qualification : [réception active](docs/evidence/convergence-2027-20261020/RECEPTION.md). Les checkpoints datés ci-dessous conservent leurs faits historiques ; leurs anciens mandats ne remplacent pas la directive propriétaire et la passation courantes.
+
+- **PHANTOM-02 reste ouvert** : verrou SQLite historique non reproduit lors du diagnostic précédent, cause non établie. La nouvelle sélection migrations/journal n’est pas une clôture de ce diagnostic.
+- **Galaxy physique non qualifié par cette convergence** : usage piscine, mesures de la Galaxy Watch Ultra 2, GPS de terrain, audibilité, Bluetooth/appels, gants et verrouillage physique restent à éprouver. Les fixtures Android utilisent la variante sans SDK Samsung officiel ; aucune connexion montre n’est déduite des enregistrements de test.
+- **Photos Outdoor** : copie privée et restauration chiffrée testées ; le sélecteur photo natif et son parcours sur appareil réel ne sont pas couverts par ces seules assertions.
+- **Progression aquatique** : les avis d’enseignant sont rapportés par la personne, sans authentification de certification. Les mesures fournisseur ne valident pas la technique. Les capacités avancées restent encadrées ; aucun compagnon Wear OS nécessaire au parcours smartphone.
+
+## Registre historique du 11 octobre 2026
+
 
 ## Checkpoint N — qualification Experience acquise, lab en cours
 

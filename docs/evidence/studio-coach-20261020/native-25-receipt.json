@@ -1,0 +1,64 @@
+{
+  "source": "d60b1f3a20bcf2816e1784d4433ddcf366bb11c5",
+  "source_tree": "0a9d6d6582e7d50f9754712bd9c09f03f40e2503",
+  "run_id": 39488264503,
+  "run_url": "https://github.com/paulhug/programme-sport/actions/runs/39488264503",
+  "attempt": 2,
+  "job_id": 118856204810,
+  "artifact_id": 12294664314,
+  "artifact_sha256": "ee3bb5e6d51bf92acd5f20056ca21b820dced45b5d070133646ea9ea70264677",
+  "status": "PASSED_ANDROID_INSTRUMENTATION_RESOURCES_ONLY",
+  "source_binding": "Checkout/event/workflow/accelerated source hashes agree; installed application and test APK hashes verified by the existing harness and match fixture hashes.",
+  "coverage_asserted_by_test": {
+    "catalogue_ids": 203,
+    "essential_guides": 197,
+    "full_guides": 5,
+    "catalogue_only": [
+      "swim_freestyle"
+    ]
+  },
+  "result": {
+    "level": "Android instrumentation",
+    "api": 34,
+    "abi": "x86_64",
+    "process_pid": 4112,
+    "device_model": "sdk_gphone64_x86_64",
+    "hardware": "ranchu",
+    "complete": true,
+    "run_count": 1,
+    "failure_count": 0,
+    "ignored_count": 0,
+    "tests": [
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "all201ExerciseSheetsLoadFromTheInstalledApplicationResources",
+        "status": "passed",
+        "duration_ms": 5106.599576
+      }
+    ],
+    "application_apk_sha256": "09a790646f7e804c2477362c4195c33efe5a1ac398e1ef7fa4f54a3d3e2f7d6f",
+    "test_apk_sha256": "5fb559f3dcc4859af114104f0a8f82ebe2a02e7620ba50dde819d1c773aacdd9"
+  },
+  "environment": {
+    "api": "34",
+    "abi": "x86_64",
+    "model": "sdk_gphone64_x86_64",
+    "hardware": "ranchu",
+    "emulator": "1",
+    "Galaxy_physique": "NON TESTÉ",
+    "animation_scales": {
+      "animator_duration_scale": "null",
+      "window_animation_scale": "1.0",
+      "transition_animation_scale": "1.0"
+    },
+    "notification_permission": "POST_NOTIFICATIONS granted only to disposable debug fixture",
+    "bluetooth_setting": "1"
+  },
+  "owned_emulator_directory_removed": true,
+  "limits": [
+    "Resources loaded in the actual installed application on API 34 x86_64 KVM emulator.",
+    "Not a native qualification of all new sport journeys, speech audibility, Bluetooth, calls, lock screen, real GPS or physical Galaxy.",
+    "First attempt SDK ZIP installation failure remains in native-25-attempt1-receipt.json.",
+    "Internal debug fixtures only; no APK published."
+  ]
+}

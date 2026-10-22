@@ -288,6 +288,11 @@ class ActiveSessionRuntimeTest {
     }
     @Test fun fiveMinuteBackgroundDoesNotGenerateTicksOrJournalWrites() = runBlocking {
         fixture { repo, rt, clock, _, _ ->
+            // StateFlow publishes the first session just before its diagnostic counter.
+            // Finish that initial observation before measuring additional background work.
+            withTimeout(5000) {
+                while (rt.diagnostics.snapshot()["durable_snapshot"] == null) yield()
+            }
             val before = repo.backup().entries.size
             val snapshots = rt.diagnostics.snapshot()["durable_snapshot"]
             clock.value = clock.value.copy(mono = 301000)

@@ -60,6 +60,23 @@ class ArchiveMappingTest {
         assertEquals(0.00008,r.fields["caffeine"]!!.jsonObject["value"]!!.jsonPrimitive.double,1e-12)
         assertTrue(r.fields.containsKey("vitaminK"))
     }
+    @Test fun swimmingLapsUseActualSdkConstantsKeepMissingLengthAndNeverBecomeSkillValidation() {
+        val exercise = ExerciseSessionRecord(start, null, end, null, metadata(),
+            ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_POOL,
+            laps = listOf(ExerciseLap(start, start.plusSeconds(60), Length.meters(25.0)),
+                ExerciseLap(start.plusSeconds(60), start.plusSeconds(120), null)))
+        val raw = map(exercise)
+        assertEquals("SWIM", EventProjection.activity(raw))
+        val laps = raw.fields.getValue("laps").jsonArray
+        assertEquals(2, laps.size)
+        assertEquals(25.0, laps[0].jsonObject.getValue("length").jsonObject.getValue("value").jsonPrimitive.double, 0.0)
+        assertEquals(JsonNull, laps[1].jsonObject["length"])
+        assertEquals("TEST-WATCH", raw.provenance.model)
+        assertFalse(raw.fields.containsKey("skill"))
+        assertEquals("SWIM", EventProjection.activity(map(ExerciseSessionRecord(start, null, end, null,
+            metadata(), ExerciseSessionRecord.EXERCISE_TYPE_SWIMMING_OPEN_WATER))))
+    }
+
     @Test fun routeRequiresSeparateExplicitChoice() {
         val route=ExerciseRoute(listOf(ExerciseRoute.Location(start,50.0,3.0,altitude=Length.meters(12.0))))
         val exercise=ExerciseSessionRecord(start,null,end,null,metadata(),ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,exerciseRoute=route)

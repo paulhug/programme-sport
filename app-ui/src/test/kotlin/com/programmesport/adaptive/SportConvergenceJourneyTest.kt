@@ -109,14 +109,46 @@ class SportConvergenceJourneyTest {
         val score = TestResult("fixture-score", "pullup_max", 5.0, now, true, true)
         compose.repositoryFixture { vm.repo.saveAssessmentBattery(vm.pack, battery); vm.repo.recordBatteryResult(vm.pack, battery.id, "one", score) }
         compose.activity.setContent { MaterialTheme { AssessmentBatteryScreen(vm, {}, { _, _ -> }) } }
-        compose.awaitOrDump("batterie persistée", 20_000) { vm.sportState.value?.batteries?.isNotEmpty() == true }
-        compose.onNodeWithText("SYNTHETIC battery").performScrollTo().performClick()
-        compose.onNodeWithTag("battery-result-one").performScrollTo().assertTextContains("Résultat : 5 répétitions ·", substring = true)
-        compose.onNodeWithTag("battery-result-two").performScrollTo().assertTextEquals("Épreuve non réalisée · aucun zéro ni échec")
+        compose.awaitOrDump("batterie persistée et rendue", 20_000) {
+            compose.onAllNodesWithTag("battery-card-fixture-battery").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("battery-card-fixture-battery").performScrollTo().performClick()
+        compose.onNodeWithTag("battery-review-value-one", useUnmergedTree = true).performScrollTo().assertTextEquals("5 répétitions")
+        compose.onNodeWithTag("battery-review-missing-two", useUnmergedTree = true).performScrollTo().assertTextEquals("Pas faite : ni échec, ni zéro.")
         compose.repositoryFixture { vm.repo.put("test", score.id, Codec.json.encodeToString(TestResult.serializer(), score.copy(value = 8.0)), now) }
-        compose.awaitOrDump("correction canonique dans la batterie", 20_000) { vm.sportState.value?.tests?.singleOrNull()?.value == 8.0 }
-        compose.onNodeWithTag("battery-result-one").performScrollTo().assertTextContains("Résultat : 8 répétitions ·", substring = true)
+        compose.awaitOrDump("correction canonique rendue dans la batterie", 20_000) {
+            compose.onAllNodes(hasTestTag("battery-review-value-one") and hasText("8 répétitions"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("battery-review-value-one", useUnmergedTree = true).performScrollTo().assertTextEquals("8 répétitions")
         assertEquals(1, compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).tests.size })
         assertTrue(compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack).input.activities.isEmpty() })
     }
+    @Test fun actualPlanningShowsExaminedGoalsInEngineOrderAndOpensTheirTypedRefusals() {
+        val vm = ViewModelProvider(compose.activity)[AppModel::class.java]
+        val now = java.time.Instant.parse("2026-10-20T07:00:00Z").toEpochMilli()
+        val goals = listOf(
+            Goal("z-run", "SYNTHETIC course", "run", "run_5k_seconds", 1500.0, "s", 1.5, now + 30 * 86_400_000L, GoalStatus.ACTIVE, now, now),
+            Goal("a-pull", "SYNTHETIC tractions", "pull", "pullup_max", 10.0, "reps", 0.5, now + 30 * 86_400_000L, GoalStatus.ACTIVE, now, now))
+        compose.repositoryFixture {
+            vm.repo.reset()
+            goals.forEach { vm.repo.put("goal", it.id, Codec.json.encodeToString(Goal.serializer(), it), now) }
+            assertTrue(vm.repo.replaceWeeklyBudgets(vm.repo.weeklyBudgetState(), (1..7).associateWith { 10 }).accepted)
+        }
+        compose.activity.setContent { MaterialTheme { SportPlanningScreen(vm, {}, {}, nowMillis = { now }) } }
+        compose.awaitOrDump("bande réelle des objectifs") { compose.onAllNodesWithTag("planning-goal-a-pull").fetchSemanticsNodes().isNotEmpty() }
+        val before = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }
+        val bound = SportPlanningBinding.input(vm.pack, before, now, before.input.settings.timeZoneId ?: "Europe/Paris")
+        assertEquals(listOf("a-pull", "z-run"), bound.second.examinedGoalIds)
+        assertEquals(bound.second.examinedGoalIds, bound.first.goals!!.map { it.id })
+        assertEquals(mapOf("z-run" to 1.5, "a-pull" to 0.5), before.input.goals.associate { it.id to it.priority })
+        compose.onNodeWithTag("planning-goal-a-pull").performScrollTo().performClick()
+        compose.awaitOrDump("refus typé dans la feuille") { compose.onAllNodesWithTag("planning-goal-sheet-why").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("planning-goal-sheet-unplaced").performScrollTo().performClick()
+        compose.awaitOrDump("section des refus réellement ouverte") { compose.onAllNodesWithTag("planning-unplaced-reason-0").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("planning-unplaced-reason-0").performScrollTo().assertIsDisplayed()
+        val after = compose.repositoryFixture { vm.repo.sportSnapshot(vm.pack) }
+        assertEquals(before.entries, after.entries)
+        assertTrue(after.input.activities.isEmpty()); assertTrue(after.input.sessions.isEmpty())
+    }
+
 }

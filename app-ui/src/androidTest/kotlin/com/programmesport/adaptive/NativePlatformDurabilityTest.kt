@@ -153,6 +153,31 @@ class NativePlatformDurabilityTest {
         // No IGN server, real network, cache-hit rate or GPU performance claim.
     }
 
+    // SDK 13.6.1 FeatureIndex/convertGeometry returns integer tile geometry (extent 8192),
+    // not the original GeoJSON doubles. At this fixture's zoom >=14 the quantization is
+    // below 25 cm. Still require an actual rendered hit at the exact projected fix pixel.
+    private fun queriedMarkerMatches(expected:GeoPoint,geometry:org.maplibre.geojson.Point?) =
+        geometry!=null && RouteMath.distance(expected,GeoPoint(geometry.latitude(),geometry.longitude()))<=0.25
+
+    @Test fun nativeQueriedMarkerRejectsAnotherFixButAllowsSdkTileQuantization() {
+        val point=GeoPoint(45.0,6.0)
+        fun tiled(zoom:Int):org.maplibre.geojson.Point {
+            val size=8192.0*Math.pow(2.0,zoom.toDouble())
+            val x=kotlin.math.floor((point.lon+180.0)/360.0*size+0.5)
+            val y=kotlin.math.floor((1.0-kotlin.math.asinh(kotlin.math.tan(Math.toRadians(point.lat)))/Math.PI)/2.0*size+0.5)
+            return org.maplibre.geojson.Point.fromLngLat(x*360.0/size-180.0,
+                Math.toDegrees(kotlin.math.atan(kotlin.math.sinh(Math.PI*(1.0-2.0*y/size)))))
+        }
+        val rounded=tiled(14)
+        assertFalse(kotlin.math.abs(rounded.latitude()-point.lat)<1e-7 && kotlin.math.abs(rounded.longitude()-point.lon)<1e-7)
+        for(zoom in 14..18)assertTrue(queriedMarkerMatches(point,tiled(zoom)))
+        assertFalse(queriedMarkerMatches(point,null))
+        // 33 cm is already too far, although it is well inside the synthetic GPS accuracy
+        // and can fall inside the same six-pixel circle. A nearby wrong fix must fail too.
+        assertFalse(queriedMarkerMatches(point,org.maplibre.geojson.Point.fromLngLat(point.lon,point.lat+0.000003)))
+        assertFalse(queriedMarkerMatches(point,org.maplibre.geojson.Point.fromLngLat(point.lon,point.lat+0.001)))
+    }
+
     @Test fun nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle()=runBlocking {
         check(android.os.Build.HARDWARE in setOf("ranchu","goldfish")) {"INJECTED_LOCATION_REQUIRES_DISPOSABLE_EMULATOR"}
         val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -200,20 +225,30 @@ class NativePlatformDurabilityTest {
             val end=android.os.SystemClock.elapsedRealtime()+120_000
             while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_POSITION_TIMEOUT"};Thread.sleep(100)}
         }
+        var previousMarkerPrecision:String?=null
         fun at(p:GeoPoint):Boolean {
             var matches=false
+            var markerPrecision:String?=null
             scenario.onActivity {
                 val m=map.get() ?: return@onActivity
                 val target=m.cameraPosition.target ?: return@onActivity
                 val pixel=m.projection.toScreenLocation(org.maplibre.android.geometry.LatLng(p.lat,p.lon))
                 val back=m.projection.fromScreenLocation(pixel)
-                val marker=m.queryRenderedFeatures(pixel,"live-position-dot").any {feature ->
+                val queried=m.queryRenderedFeatures(pixel,"live-position-dot")
+                val marker=queried.any {queriedMarkerMatches(p,it.geometry() as? org.maplibre.geojson.Point)}
+                val exact=queried.any {feature ->
                     val geometry=feature.geometry() as? org.maplibre.geojson.Point
                     geometry!=null && kotlin.math.abs(geometry.latitude()-p.lat)<1e-7 && kotlin.math.abs(geometry.longitude()-p.lon)<1e-7
                 }
-                matches=kotlin.math.abs(target.latitude-p.lat)<1e-7 && kotlin.math.abs(target.longitude-p.lon)<1e-7 &&
+                val preciseZoom=m.cameraPosition.zoom>=14.0
+                markerPrecision=listOf(queried.isNotEmpty(),exact,marker).joinToString("") {if(it) "1" else "0"}
+                matches=preciseZoom && kotlin.math.abs(target.latitude-p.lat)<1e-7 && kotlin.math.abs(target.longitude-p.lon)<1e-7 &&
                     RouteMath.distance(p,GeoPoint(back.latitude,back.longitude))<1 && marker
             }
+            markerPrecision?.let {flags->if(flags!=previousMarkerPrecision) {
+                previousMarkerPrecision=flags
+                InstrumentationRegistry.getInstrumentation().sendStatus(0,Bundle().apply {putString("native_marker_precision",flags)})
+            }}
             return matches
         }
         try {
@@ -371,11 +406,67 @@ class NativePlatformDurabilityTest {
         phases.finish() // Never complete after a failed assertion, interruption or cleanup.
     }
 
+    // Nom conservé pour les sélecteurs de recette ; couverture actuelle : 203 exercices.
+    @Test fun aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts() = runBlocking {
+        val lesson = AquaticLesson("SYNTHETIC_AQUATIC", AquaticSkill.FLOATING, 1000, "Appui au bord", teacherPlanned = true)
+        app.repo.saveAquaticLesson(lesson, null)
+        assertTrue(Snapshot(app.repo.current(), true).activities.isEmpty())
+        val source = Source(Origin.MANUAL, "Fixture piscine", at = 2000)
+        val swim = Activity("SYNTHETIC_SWIM", "swim", 2000, "UTC", duration = 600, sources = listOf(source))
+        app.repo.saveActivity(swim)
+        val revision = app.repo.current().single { it.kind == AquaticLearning.KIND }.id
+        val observed = lesson.copy(activityId = swim.id, observations = listOf(
+            AquaticObservation(AquaticSkill.FLOATING, AquaticEvidence.TEACHER_OBSERVED, 3000, "Avec appui", "Enseignant fixture")))
+        app.repo.saveAquaticLesson(observed, revision)
+        assertTrue(runCatching { app.repo.saveAquaticLesson(lesson, revision) }.isFailure)
+        val archive = Journal.inspect(Codec.json.encodeToString(app.repo.backup()))
+        app.repo.reset(); app.repo.restore(archive); app.repo.restore(archive)
+        val restored = Snapshot(app.repo.current(), true)
+        assertEquals(observed, restored.values<AquaticLesson>(AquaticLearning.KIND).single())
+        assertEquals(1, restored.activities.size)
+        assertEquals(source, restored.activities.single().sources.single())
+        val root = File(app.noBackupFilesDir, "native-convergence-outdoor-fixture")
+        val otherRoot = File(app.noBackupFilesDir, "native-convergence-outdoor-restored")
+        check(root.deleteRecursively() && otherRoot.deleteRecursively())
+        try {
+            val disk = EncryptedOutingPersistence(root)
+            val store = com.programmesport.experience.outdoor.OutdoorUniverseStore(disk)
+            val exp = (com.programmesport.experience.outdoor.Expedition2027.create("SYNTHETIC_EXPEDITION",
+                com.programmesport.experience.outdoor.ExpeditionKind.TREK, 2, 4000) as com.programmesport.experience.outdoor.ExpeditionResult.Ok).expedition
+            store.saveExpedition(exp)
+            val photo = java.io.ByteArrayOutputStream().use { out ->
+                val bitmap = android.graphics.Bitmap.createBitmap(2, 2, android.graphics.Bitmap.Config.ARGB_8888)
+                try { check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)); out.toByteArray() }
+                finally { bitmap.recycle() }
+            }
+            store.savePhoto("fixturephoto", photo)
+            val reopened = com.programmesport.experience.outdoor.OutdoorUniverseStore(EncryptedOutingPersistence(root))
+            assertEquals(exp, reopened.index().expeditions.single())
+            assertArrayEquals(photo, reopened.photo("fixturephoto"))
+            val bytes = reopened.exportEncrypted("synthetic-native-password".toCharArray())
+            val destination = com.programmesport.experience.outdoor.OutdoorUniverseStore(EncryptedOutingPersistence(otherRoot))
+            try {
+                assertEquals(2, destination.restoreEncrypted(bytes, "synthetic-native-password".toCharArray()).added)
+                assertEquals(2, destination.restoreEncrypted(bytes, "synthetic-native-password".toCharArray()).unchanged)
+                assertEquals(exp, destination.index().expeditions.single())
+                assertArrayEquals(photo, destination.photo("fixturephoto"))
+            } finally { bytes.fill(0); photo.fill(0) }
+        } finally { check(root.deleteRecursively() && otherRoot.deleteRecursively()) }
+    }
+
     @Test fun all201ExerciseSheetsLoadFromTheInstalledApplicationResources() {
         val full = com.programmesport.visual.guide.Guides.IDS.toSet()
         val essential = com.programmesport.experience.pedagogy.EssentialGuides
-        assertEquals(196, essential.IDS.size)
-        assertEquals(ContentPack.load().exercises.map { it.id }.toSet(), full + essential.IDS)
+        assertEquals(197, essential.IDS.size)
+        val catalogueOnly = setOf("swim_freestyle")
+        assertEquals(ContentPack.load().exercises.map { it.id }.toSet(), full + essential.IDS + catalogueOnly)
+        assertTrue(catalogueOnly.intersect(full + essential.IDS).isEmpty())
+        catalogueOnly.forEach { id ->
+            val exercise = ContentPack.load().exercises.single { it.id == id }
+            val sheet = com.programmesport.experience.pedagogy.ExerciseSheets.of(exercise, null, false)
+            assertEquals(com.programmesport.experience.pedagogy.PedagogyTier.CATALOGUE, sheet.tier)
+            assertTrue(sheet.setup.isNotEmpty() && sheet.execution.isNotEmpty() && sheet.stopFr.isNotBlank())
+        }
         assertEquals(5, full.size)
         assertTrue(full.intersect(essential.IDS.toSet()).isEmpty())
         essential.IDS.forEach { assertEquals(it, essential.of(it)!!.exerciseId) }

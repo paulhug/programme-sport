@@ -87,7 +87,11 @@ object RunningPrograms {
     )
 
     private fun easyPlan(pack: Pack, goal: Goal, protocol: TestProtocol, input: Input, easy: Int, now: Long, recovery: GoalRecovery): Plan {
-        val eligible = input.activities.filter { it.sport=="run" && it.at in (now-28*DAY+1)..now && it.context=="normal" && it.rpe?.let { r -> r in 1.0..6.0 }==true &&
+        // Un footing non observé (annulé, prévu, proposé, commencé, abandonné) n'est pas
+        // un réalisé facile. PARTIAL reste observé : il alimente le volume, pas le compteur
+        // de séances réalisées. Sans ce filtre, Coach.build traitait une annulation comme
+        // le dernier footing et retirait l'endurance facile de l'horizon.
+        val eligible = input.activities.filter { ActivityFacts.isObserved(it) && it.sport=="run" && it.at in (now-28*DAY+1)..now && it.context=="normal" && it.rpe?.let { r -> r in 1.0..6.0 }==true &&
             it.carriedKg == null && it.sets.isEmpty() && it.targets.isEmpty() && it.duration?.let { d -> d in 60..86400 } == true }
         val recent = eligible.maxWithOrNull(compareBy<Activity>{it.at}.thenBy{it.id})
         // A recorded continuous run includes all of its running time. Do not add the

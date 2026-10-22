@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorUniverseJourneyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-20T18:50:19.841Z" hostname="cursor" time="1.494">
+  <properties/>
+  <testcase name="anExplicitOsmSearchAttachesAPlaceAndDoesNotRepeatTheRequest" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.364"/>
+  <testcase name="aChosenImageDoesNotKeepALocationMarker" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.039"/>
+  <testcase name="withoutReliefThePlanStaysUsableAndTheThirdDimensionStaysClosed" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.167"/>
+  <testcase name="aFailedOsmSearchDoesNotInventAPlaceAndTheAntimeridianSendsNothing" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.286"/>
+  <testcase name="fiveDaysStaySharedAcrossTheRoadbookTheReliefAndTheNotebook" classname="com.programmesport.adaptive.OutdoorUniverseJourneyTest" time="0.634"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

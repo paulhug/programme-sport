@@ -2,6 +2,8 @@ package com.programmesport.adaptive
 
 import android.view.WindowManager
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -27,7 +29,9 @@ import kotlinx.serialization.json.*
 @Composable fun SamsungHealthEntry(dataOverride: HealthDataStore? = null,
     transportOverride: SamsungReadTransport? = null, legacyOverride: ReviewedHealthPages? = null,
     importerOverride: ((HealthDataStore,SamsungReadTransport)->SamsungDataImport)? = null,
-    dismiss: ()->Unit) {
+    historyCatchUpOnly: Boolean = false, dismiss: ()->Unit) {
+    val catchUpTarget=remember { BringIntoViewRequester() }
+    var catchUpFocused by rememberSaveable { mutableStateOf(false) }
     val context=LocalContext.current
     val activity=context.samsungActivity()
     val lifecycle=LocalLifecycleOwner.current.lifecycle
@@ -52,12 +56,15 @@ import kotlinx.serialization.json.*
     var limited by remember { mutableStateOf(false) }
     var autoEnabled by remember { mutableStateOf(false) }
     var autoAnchor by remember { mutableStateOf<String?>(null) }
+    var catchUpChoice by remember { mutableStateOf<String?>(null) }
+    var catchUpCursor by remember { mutableStateOf<String?>(null) }
+    var catchUpPlan by remember { mutableStateOf<com.programmesport.experience.health.BackfillPlan?>(null) }
+    val displayedCatchUpChoice = catchUpChoice
+    val displayedCatchUpCursor = catchUpCursor
+    val displayedCatchUpZone = remember(displayedCatchUpChoice) { confirmedCatchUpZone(displayedCatchUpChoice) }
     var backfillPhrase by remember { mutableStateOf<String?>(null) }
     var backfillFailures by remember { mutableStateOf<List<com.programmesport.experience.health.BackfillFailure>>(emptyList()) }
     var backfillFrom by remember { mutableStateOf<String?>(null) }
-    // L-CL-28 : l'état du canal Samsung Health direct dès l'ouverture, d'après le registre v2 et les imports réels.
-    var channelScene by remember { mutableStateOf<com.programmesport.experience.health.ChannelScene?>(null) }
-    var lastErrorCode by remember { mutableStateOf<String?>(null) }
     var resumeTick by remember { mutableIntStateOf(0) }
     var autoAttempt by remember { mutableIntStateOf(-1) }
     var browseDay by rememberSaveable { mutableStateOf(LocalDate.now().minusDays(27).toString()) }
@@ -107,26 +114,15 @@ import kotlinx.serialization.json.*
             pendingIssue="Impossible de vérifier les imports Samsung en attente. Réessayez ; aucune donnée n’a été effacée."
         }
     }
-    /** L-CL-28 : relit l'état du canal, sans écrire le registre ni toucher l'import en attente. L'accès Samsung n'est pas relu ici. */
-    suspend fun refreshChannel() {
-        val d=data ?: return
-        channelScene=try {
-            com.programmesport.experience.health.HealthChannels.scene(d.channelFacts(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,
-                readingNow=job!=null,lastErrorCode=lastErrorCode,
-                supported=HOST_CHANNEL_ACTIONS-com.programmesport.experience.health.ChannelAction.ALLOW_HISTORY))
-        } catch(c: CancellationException) { throw c }
-        catch(t: Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;null }
-    }
     fun action(block: suspend ()->Unit) {
         if(busy)return
         completionMessage=null
         val task=scope.launch(start=CoroutineStart.LAZY) {
-            try { block();lastErrorCode=null }
+            try { block() }
             catch(c: CancellationException) { completionMessage="Lecture en pause. Les pages et le point de reprise sont conservés chiffrés.";throw c }
             catch(t: Throwable) {
                 if(com.programmesport.ScreenFailures.fatal(t))throw t
                 resolution=(t as? ResolvablePlatformException)?.takeIf { it.hasResolution }
-                lastErrorCode=t.message?.takeIf { it.matches(Regex("[A-Z_]{1,80}")) } ?: "HEALTH_ACTION_FAILED"
                 completionMessage=when(t.message) {
                     "HEALTH_CONTEXT_POINT_LIMIT"->"Trop de mesures pour cette vue. Réduisez la période ; toutes les données source restent conservées."
                     "HEALTH_IMPORT_TASK_LIMIT","HEALTH_IMPORT_PAGE_LIMIT","HEALTH_IMPORT_STORAGE_LIMIT"->"Limite locale atteinte. Import en pause, sans troncature ; réduisez la période ou libérez de l’espace."
@@ -137,7 +133,6 @@ import kotlinx.serialization.json.*
                 withContext(NonCancellable) { refreshPending() }
                 completionMessage?.let { message=it };completionMessage=null
                 job=null
-                withContext(NonCancellable) { refreshChannel() }
             }
         }
         job=task;task.start()
@@ -157,9 +152,11 @@ import kotlinx.serialization.json.*
             "${saved.zone}|${saved.families.sorted().joinToString(",")}" + "|${saved.route}", phase = phase,
         )
         backfillFailures=slice.plan.cursor.failures.filter { (it.attempts >= 2 || it.code == "PROVIDER_LIMIT") && it.untilExclusive <= LocalDate.now(zone).minusDays(2) }
+        catchUpPlan=slice.plan
+        catchUpChoice=encoded
+        catchUpCursor=withContext(Dispatchers.IO) { d.setting(com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT)) }
         backfillPhrase=slice.plan.phraseFr
         backfillFrom=slice.from?.toString()
-        refreshChannel()
         return slice
     }
     suspend fun refresh() {
@@ -303,7 +300,7 @@ import kotlinx.serialization.json.*
     }
     LaunchedEffect(resumeTick,data,initialized,busy) {
         val d=data ?: return@LaunchedEffect
-        if(job!=null || diagnostic || healthConnect || !initialized || autoAttempt==resumeTick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
+        if(historyCatchUpOnly || job!=null || diagnostic || healthConnect || !initialized || autoAttempt==resumeTick || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))return@LaunchedEffect
         autoAttempt=resumeTick
         action { launchAutomatic(false) }
     }
@@ -348,27 +345,45 @@ import kotlinx.serialization.json.*
         }
 
             Text(message,Modifier.testTag("samsung-data-status"))
-            channelScene?.let { scene -> HealthChannelCard2027(scene, enabled=!busy && localIssue==null, onAction={ a -> when(a) {
-                com.programmesport.experience.health.ChannelAction.READ_RECENT -> action { launchAutomatic(true) }
-                com.programmesport.experience.health.ChannelAction.READ_NEXT -> action { launchAutomatic(true,historyOnly=true) }
-                com.programmesport.experience.health.ChannelAction.RETRY_PERIOD -> backfillFailures.lastOrNull()?.let { failed -> action {
-                    val store=requireNotNull(data)
-                    val encoded=withContext(Dispatchers.IO) { store.setting("auto_choice") } ?: return@action
-                    val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
-                    store.retryBackfill(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,"${saved.zone}|${saved.families.sorted().joinToString(",")}|${saved.route}",failed.from,failed.untilExclusive)
-                    launchAutomatic(true,historyOnly=true)
-                } }
-                com.programmesport.experience.health.ChannelAction.STOP_AT -> backfillFailures.lastOrNull()?.let { failed -> action {
-                    val store=requireNotNull(data)
-                    val encoded=withContext(Dispatchers.IO) { store.setting("auto_choice") } ?: return@action
-                    val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
-                    withContext(Dispatchers.IO) { store.setting("auto_choice",saved.copy(from=failed.untilExclusive.toString(),until=LocalDate.now(ZoneId.of(saved.zone)).plusDays(1).toString()).json().toString()) }
-                    refresh()
-                } }
-                else -> { manage=true;form=true }
-            } }, modifier=Modifier.testTag("samsung-channel")) }
-            if(channelScene==null)backfillPhrase?.let { Text(it,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-backfill-status")) }
-        if(channelScene==null)backfillFailures.lastOrNull()?.let { failed ->
+            if (autoEnabled && displayedCatchUpZone != null) catchUpPlan?.let { plan ->
+                val zone=displayedCatchUpZone
+                val scene=com.programmesport.experience.health.HealthSync.catchUp(com.programmesport.experience.health.CatchUpFacts(
+                    com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,plan,LocalDate.now(zone),zone,
+                    failures=backfillFailures.maxOfOrNull { it.attempts } ?: 0,
+                    pendingPartial=activeRun?.partial == true))
+                LaunchedEffect(historyCatchUpOnly,plan) {
+                    if(historyCatchUpOnly && !catchUpFocused) {
+                        withFrameNanos { }
+                        catchUpTarget.bringIntoView();catchUpFocused=true
+                    }
+                }
+                HealthCatchUp2027(scene, modifier=Modifier.bringIntoViewRequester(catchUpTarget), enabled = !busy && pendingState?.item == null && pendingIssue == null, onAction={ wanted -> if (!busy && pendingState?.item == null && pendingIssue == null) action {
+                    val confirmedStore=requireNotNull(data)
+                    val ledgerKey=com.programmesport.experience.health.HealthSync.backfillSetting(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT)
+                    withContext(Dispatchers.IO) {
+                        check(confirmedStore.setting("auto_choice") == displayedCatchUpChoice && confirmedStore.setting(ledgerKey) == displayedCatchUpCursor) {
+                            "Le rattrapage ou la sélection a changé. Relisez les sources avant de continuer."
+                        }
+                    }
+                    when(wanted) {
+                        com.programmesport.experience.health.CatchUpAction.READ_ALL_REMAINING -> {
+                            val begin=plan.remainingFrom ?: return@action
+                            val end=plan.remainingUntilInclusive ?: return@action
+                            val raw=withContext(Dispatchers.IO) { confirmedStore.setting("auto_choice") } ?: return@action
+                            val selection=SamsungImportChoice.decode(Json.parseToJsonElement(raw).jsonObject)
+                            val started=importer().begin(selection.copy(from=begin.toString(),until=end.plusDays(1).toString(),automatic=false));activeRun=started;collect(started.id)
+                        }
+                        com.programmesport.experience.health.CatchUpAction.ALLOW_HISTORY -> { error("L’autorisation d’historique n’est pas proposée par ce canal.") }
+                        com.programmesport.experience.health.CatchUpAction.STOP_HERE -> { val store=requireNotNull(data);val raw=withContext(Dispatchers.IO) { store.setting("auto_choice") } ?: return@action
+                        val saved=SamsungImportChoice.decode(Json.parseToJsonElement(raw).jsonObject)
+                        val edge=plan.cursor.confirmedFrom ?: return@action
+                        store.changeCatchUpHorizon(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,
+                            requireNotNull(displayedCatchUpChoice), displayedCatchUpCursor, saved.copy(from=edge.toString()).json().toString());refresh() }
+                        else -> launchAutomatic(true, historyOnly = wanted != com.programmesport.experience.health.CatchUpAction.READ_RECENT)
+                    }
+                } })
+            } else backfillPhrase?.let { Text(it,style=MaterialTheme.typography.bodySmall,modifier=Modifier.testTag("health-backfill-status")) }
+        backfillFailures.lastOrNull()?.let { failed ->
             TextButton(enabled=!busy,onClick={ action {
                 val store=requireNotNull(data)
                 val encoded=withContext(Dispatchers.IO) { store.setting("auto_choice") } ?: return@action
@@ -380,7 +395,9 @@ import kotlinx.serialization.json.*
                 val store=requireNotNull(data)
                 val encoded=withContext(Dispatchers.IO) { store.setting("auto_choice") } ?: return@action
                 val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
-                withContext(Dispatchers.IO) { store.setting("auto_choice",saved.copy(from=failed.untilExclusive.toString(),until=LocalDate.now(ZoneId.of(saved.zone)).plusDays(1).toString()).json().toString()) }
+                store.changeCatchUpHorizon(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,
+                    requireNotNull(displayedCatchUpChoice), displayedCatchUpCursor,
+                    saved.copy(from=failed.untilExclusive.toString(),until=LocalDate.now(ZoneId.of(saved.zone)).plusDays(1).toString()).json().toString())
                 refresh()
             } }) { Text("Arrêter le rattrapage au ${failed.untilExclusive}") }
         }
@@ -584,7 +601,7 @@ import kotlinx.serialization.json.*
             }
             if(autoEnabled) {
                 Text("Synchronisation automatique autorisée à l’ouverture de cet écran. Aucun travail en arrière-plan lorsque l’application est fermée. Chaque ouverture lit une fenêtre d’au plus 28 jours ; les jours plus anciens suivent après confirmation de la fenêtre précédente.")
-                if(backfillFrom!=null && channelScene==null) TextButton(
+                if(backfillFrom!=null) TextButton(
                     enabled=!busy && pendingState?.item==null && pendingIssue==null && localIssue==null,
                     onClick={action { launchAutomatic(true) }},
                 ) { Text("Lire la fenêtre de rattrapage") }

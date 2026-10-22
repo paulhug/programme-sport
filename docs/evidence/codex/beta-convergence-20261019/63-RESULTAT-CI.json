@@ -1,0 +1,20 @@
+{
+  "code_sha": "e57a2c3f25854bf7b439033d08099f6bce40200e",
+  "run_id": 39399511354,
+  "url": "https://github.com/paulhug/programme-sport/actions/runs/39399511354",
+  "status": "completed",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 118550414871,
+      "status": "completed",
+      "conclusion": "failure",
+      "runner_id": 0,
+      "steps": [],
+      "started_at": "2026-10-20T09:16:47Z",
+      "completed_at": "2026-10-20T09:16:49Z"
+    }
+  ],
+  "interpretation": "Aucune étape, compilation ou test Android exécuté. Cause non établie ; aucune relance. PHANTOM-01 et checkpoint63 non qualifiés.",
+  "annotation_precedente": "118528493424 : contenu exact non obtenu ; endpoints refusés par le connecteur."
+}

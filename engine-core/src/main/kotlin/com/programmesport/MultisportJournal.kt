@@ -55,6 +55,7 @@ object MultisportJournal {
             "cardio" -> when (step.exercise) {
                 "swim_freestyle" -> "swim"
                 "bike_easy" -> "bike"
+                "combat_shadow" -> "combat"
                 else -> "cardio"
             }
             "strength" -> "strength"

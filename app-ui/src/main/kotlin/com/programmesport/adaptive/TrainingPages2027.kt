@@ -95,6 +95,7 @@ internal fun TrainingPreview2027(
                     block.steps.forEach { PreviewStepCard(it, openExercise) }
                 }
             }
+            scene.know?.let { KnowBlock(it, "preview-know") }
             Spacer(Modifier.height(8.dp))
         }
         Surface(tonalElevation = 3.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
@@ -126,6 +127,7 @@ private fun PreviewStepCard(step: PreviewStep, openExercise: (String) -> Unit) {
                 Text(p.doseFr, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                 Text(p.loadFr, style = MaterialTheme.typography.bodyMedium)
                 p.paceFr?.let { Text("Allure $it", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) }
+                p.paceProvenanceFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 p.tempo?.let { Text(it.textFr, style = MaterialTheme.typography.bodySmall) }
                 p.rirFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 p.restFr?.let { Text("Repos $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }

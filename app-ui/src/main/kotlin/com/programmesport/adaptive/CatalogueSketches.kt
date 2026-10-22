@@ -359,7 +359,9 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
             "barbell|rack",
         ),
     )
-    bind("db_front_squat", drawings.getValue("front_squat").copy(backdrop = "db"))
+    bind("db_front_squat", drawings.getValue("front_squat").copy(backdrop = "db",
+        startText = "Haltères posés sur l’avant des épaules ; coudes devant.",
+        endText = "Fléchir hanches et genoux en gardant les haltères sur les épaules."))
     bind(
         "overhead_squat",
         scene(
@@ -455,7 +457,9 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
         ),
     )
     bind("trap_deadlift", base.getValue("deadlift").copy(backdrop = "trapbar"))
-    bind("kb_deadlift", base.getValue("deadlift").copy(backdrop = "kettlebell"))
+    bind("kb_deadlift", base.getValue("deadlift").copy(backdrop = "kettlebell",
+        startText = "Kettlebell au sol entre les pieds, dos stable, bras allongés.",
+        endText = "Pousser le sol puis finir debout ; la kettlebell reste près des jambes."))
     bind(
         "single_rdl",
         scene(
@@ -1846,7 +1850,7 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
             "barbell",
             rackStand to "Barre aux épaules.",
             rack(dip) to "Impulsion verticale des jambes.",
-            splitCatch to "Recevoir en fente, bras allongés et appuis séparés en largeur.",
+            splitCatch to "Recevoir en fente avant-arrière, bras allongés, pieds à largeur de hanches.",
             overheadStand to "Rassembler les pieds par petits pas après stabilisation.",
         ),
     )
@@ -1981,7 +1985,11 @@ internal fun completeSketches(base: Map<String, ExerciseSketch>): Map<String, Ex
     )
     bind("db_clean", drawings.getValue("power_clean").copy(backdrop = "db"))
     bind("db_hang_clean", drawings.getValue("hang_power_clean").copy(backdrop = "db"))
-    bind("db_snatch", drawings.getValue("power_snatch").copy(backdrop = "single_db"))
+    bind("db_snatch", drawings.getValue("power_snatch").copy(backdrop = "single_db").let { d ->
+        d.copy(frames = d.sequence.map { f -> f.copy(text = f.text
+            .replace("Prise large au sol", "Haltère au sol entre les pieds, une main")
+            .replace("stabiliser la barre", "stabiliser l’haltère au-dessus de la tête")) })
+    })
     bind("db_push_press", drawings.getValue("push_press").copy(backdrop = "db"))
     bind("db_push_jerk", drawings.getValue("push_jerk").copy(backdrop = "db"))
     bind(

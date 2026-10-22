@@ -359,6 +359,17 @@ object SessionOnDemand {
         //    focus (Full Body compris) — sinon le matériel demandé serait ignoré.
         val focus = request.effectiveFocus()
         val focused = request.kind.sport == "strength" && (focus != SessionFocus.FULL_BODY || sessionIds.isNotEmpty())
+        // CW-PLANNING-003 : même disponibilité que le Coach, y compris sans type de course.
+        // La cause est émise ici ; le pont Experience ne reconnaît aucune phrase.
+        if (request.kind == SessionKind.RUN &&
+            (request.runKind == null || request.runKind == RunSessionsOnDemand.Kind.EASY) &&
+            input.settings.availability["run"]?.let { it != "active" } == true
+        ) {
+            blockers.add(reason(Code.DISCIPLINE_PAUSED,
+                "La course est en pause ou indisponible dans vos préférences.",
+                Facts(sport = "run"), Alternative(Action.REACTIVATE_DISCIPLINE, sport = "run")))
+            return refused(blockers.distinct(), notices.reasons.toList())
+        }
         // Intentions transmises par les moteurs délégués (course typée, multisport, hybride).
         var delegated: Map<String, Intent> = emptyMap()
         val skeleton: Plan? = when (request.kind) {
@@ -507,9 +518,12 @@ object SessionOnDemand {
         }
 
         if (Coach.estimateMinutes(composed) > budget) {
-            val feasible = firstFeasibleBudget(pack, recoveryFiltered)
-            blockers.add(reason(Code.BUDGET_TOO_SHORT, "Budget de $budget minutes insuffisant : la séance complète la plus réduite possible (échauffement, travail, retour au calme) demande $feasible minutes dans ce contexte. Une séance tronquée ne serait pas honnête ; demandez au moins $feasible minutes ou une autre discipline.",
-                Facts(sport = request.kind.sport, budgetMinutes = budget, requiredMinutes = feasible), Alternative(Action.REQUEST_AT_LEAST_MINUTES, minutes = feasible)))
+            val feasible = if (request.kind == SessionKind.MOBILITY) Coach.estimateMinutes(composed).takeIf { it in MIN_MINUTES..MAX_MINUTES }
+                else firstFeasibleBudget(pack, recoveryFiltered)
+            val durationMessage = if (feasible == null) "Budget de $budget minutes insuffisant : aucune durée admissible n'est déterminable dans la plage de $MIN_MINUTES à $MAX_MINUTES minutes. Choisissez une autre discipline."
+                else "Budget de $budget minutes insuffisant : la séance complète la plus réduite possible (échauffement, travail, retour au calme) demande $feasible minutes dans ce contexte. Une séance tronquée ne serait pas honnête ; demandez au moins $feasible minutes ou une autre discipline."
+            blockers.add(reason(Code.BUDGET_TOO_SHORT, durationMessage,
+                Facts(sport = request.kind.sport, budgetMinutes = budget, requiredMinutes = feasible), feasible?.let { Alternative(Action.REQUEST_AT_LEAST_MINUTES, minutes = it) }))
             return refused(blockers.distinct(), notices.reasons.toList())
         }
 
@@ -1301,14 +1315,11 @@ object SessionOnDemand {
         )
 
     /** Premier budget réellement faisable : le minimum annoncé au refus doit réussir. */
-    private fun firstFeasibleBudget(pack: Pack, skeleton: Plan): Int {
-        val base = minimalMinutes(pack, skeleton)
-        var budget = base
-        repeat(20) {
+    private fun firstFeasibleBudget(pack: Pack, skeleton: Plan): Int? {
+        for (budget in minimalMinutes(pack, skeleton).coerceAtLeast(MIN_MINUTES)..MAX_MINUTES) {
             if (Coach.estimateMinutes(reduceToFit(skeleton, budget)) <= budget) return budget
-            budget++
         }
-        return budget
+        return null
     }
 
     // — charges —

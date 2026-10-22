@@ -3,18 +3,25 @@ package com.programmesport
 import java.net.URI
 import java.net.URL
 
+enum class MapChannel { ROUTING, TILE, RELIEF, PLACES }
+
 object MapNetworkPolicy {
     private val routing = setOf("data.geopf.fr", "brouter.de")
     private val tiles = setOf("data.geopf.fr", "tile.openstreetmap.org")
+    private val copernicusPath =
+        Regex("/(Copernicus_DSM_COG_10_[NS]\\d{2}_00_[EW]\\d{3}_00_DEM)/(Copernicus_DSM_COG_10_[NS]\\d{2}_00_[EW]\\d{3}_00_DEM)\\.tif")
+    private val terrariumPath = Regex("/terrarium/(\\d{1,2})/(\\d{1,7})/(\\d{1,7})\\.png")
 
-    fun url(value: String, tile: Boolean = false): URL {
+    fun url(value: String, tile: Boolean = false): URL = url(value, if (tile) MapChannel.TILE else MapChannel.ROUTING)
+
+    fun url(value: String, channel: MapChannel): URL {
         require(value.length <= 32768 && value.none { it.code < 33 || it == '\\' }) {
             "Adresse réseau invalide"
         }
         val uri = URI(value)
         require(
             uri.scheme == "https" &&
-                uri.host in (if (tile) tiles else routing) &&
+                allowed(uri, channel) &&
                 uri.rawUserInfo == null &&
                 uri.fragment == null &&
                 uri.port in setOf(-1, 443)
@@ -22,5 +29,34 @@ object MapNetworkPolicy {
             "Adresse réseau non autorisée"
         }
         return uri.toURL()
+    }
+
+    private fun allowed(uri: URI, channel: MapChannel): Boolean = when (channel) {
+        MapChannel.ROUTING -> uri.host in routing
+        MapChannel.TILE -> uri.host in tiles
+        MapChannel.RELIEF -> relief(uri)
+        MapChannel.PLACES -> places(uri)
+    }
+
+    private fun relief(uri: URI): Boolean {
+        if (uri.rawQuery != null) return false
+        val path = uri.path ?: return false
+        return when (uri.host) {
+            CopernicusDem.HOST -> {
+                val match = copernicusPath.matchEntire(path) ?: return false
+                match.groupValues[1] == match.groupValues[2]
+            }
+            Terrarium.HOST -> {
+                val match = terrariumPath.matchEntire(path) ?: return false
+                match.groupValues[1].toInt() in 0..15
+            }
+            else -> false
+        }
+    }
+
+    private fun places(uri: URI): Boolean {
+        if (uri.host != OsmPlaces.HOST || uri.path != "/api/interpreter") return false
+        val query = uri.rawQuery ?: return false
+        return query.startsWith("data=") && query.length <= 8_000
     }
 }

@@ -14,8 +14,8 @@ import kotlinx.serialization.json.jsonPrimitive
  * aucune ligne n'est tracée entre les étapes, aucun paramètre IGN hors GetCapabilities du 12/10/2026
  * n'est envoyé, et [RouteNetworkRank] décide ensuite de l'ordre.
  *
- * Pour la marche hors route et le trail, deux sondes au plus : la demande ordinaire (plus court, sans contrainte),
- * puis `prefer importance=6`. Ailleurs, une seule demande, celle que [RouteMath.routeUrl] envoie déjà.
+ * Pour la marche hors route et le trail en France, deux sondes au plus : la demande ordinaire (plus court, sans contrainte),
+ * puis `prefer importance=6`. Hors de France, une seule demande BRouter hiking-beta. Ailleurs, une seule demande, celle que [RouteMath.routeUrl] envoie déjà.
  * L'accès réseau, le délai réel et MapLibre restent à Work.
  */
 object RouteVariantSearch {
@@ -24,6 +24,13 @@ object RouteVariantSearch {
     const val MAX_LEGS = 16
     const val ATTEMPT_TIMEOUT_MS = 12_000L
     const val BUDGET_MS = 20_000L
+
+    /**
+     * Limite dite quand le tracé qui serait affiché pour un trail a pour nature la plus longue une route.
+     * La géométrie reste dans [Outcome.kept]. Elle n'est pas dessinée et aucune autre ligne n'est créée.
+     */
+    const val CARRIAGE_TRAIL_LIMIT =
+        "La nature la plus longue est une route carrossable. Ce tracé n'est pas présenté comme un parcours de trail. Importez un tracé vérifié ; aucune ligne droite n'est ajoutée."
 
     /** Écart sous lequel deux géométries reçues sont le même tracé. Seuil d'affichage, pas de sécurité. */
     const val DUPLICATE_M = 20.0
@@ -108,7 +115,8 @@ object RouteVariantSearch {
         if (refusal != null) return Plan(emptyList(), false, refusal, bound)
         val importance = documentedImportance()
         val own = RouteMath.footConstraints(request.mode, request.travel)
-        val pair = importance != null &&
+        val abroad = request.travel != TravelMode.BIKE && points.any { !FranceCoverage.contains(it.lat, it.lon) }
+        val pair = !abroad && importance != null &&
             request.venue == null &&
             request.shape != RouteShape.GENERATED_LOOP &&
             legCount in 1..MAX_LEGS_FOR_PAIR &&
@@ -204,7 +212,7 @@ object RouteVariantSearch {
         }
         val (verdict, rank) = judge(request, kept)
         val lines = explain(plan, effective, verdict, kept, rank)
-        return finish(effective, verdict, plan, kept, discarded, rank, lines)
+        return withholdCarriageTrail(request, finish(effective, verdict, plan, kept, discarded, rank, lines))
     }
 
     /** Même tracé reçu deux fois : sommets confondus, ou écart mutuel ≤ [DUPLICATE_M] et longueurs à 2 % près. */
@@ -271,6 +279,30 @@ object RouteVariantSearch {
             lines + "Ne pas présenter ce résultat comme un sentier de montagne."
         }
         return Outcome(stop, verdict, plan.pair, kept, discarded, order, display, rank, title, said.distinct(), false)
+    }
+
+    /** Vrai seulement pour un trail non vélo dont la classe la plus longue est déjà une route carrossable. */
+    fun carriageTrailRefused(request: RouteRequest, route: RunningRoute): Boolean {
+        if (request.mode != RunMode.TRAIL || request.travel == TravelMode.BIKE) return false
+        val reading = RouteNetworkRank.read(route, request.travel, request.mode)
+        return reading.relevance == RouteNetworkRank.Relevance.CARRIAGE_LEADING
+    }
+
+    /**
+     * N'enlève pas la géométrie de [Outcome.kept]. Retire seulement l'affichage et l'ordre
+     * quand le tracé mis devant est une route alors que le mode demandé est le trail.
+     * Marche facile, course, vélo, chemin, piste et nature inconnue restent affichés.
+     */
+    private fun withholdCarriageTrail(request: RouteRequest, outcome: Outcome): Outcome {
+        val display = outcome.display ?: return outcome
+        if (request.mode != RunMode.TRAIL || request.travel == TravelMode.BIKE) return outcome
+        if (display.reading.relevance != RouteNetworkRank.Relevance.CARRIAGE_LEADING) return outcome
+        return outcome.copy(
+            display = null,
+            order = emptyList(),
+            mountainTrailTitleAllowed = false,
+            linesFr = (outcome.linesFr + CARRIAGE_TRAIL_LIMIT).distinct(),
+        )
     }
 
     private fun explain(
@@ -400,7 +432,8 @@ object RouteVariantSearch {
     private fun JsonObject.str(key: String) = this[key]?.jsonPrimitive?.contentOrNull
 
     private fun probe(kind: Kind, ordinal: Int, points: List<GeoPoint>, request: RouteRequest, constraints: List<String>?): Probe {
-        val url = RouteMath.routeUrl(points, request.mode, request.travel, constraints)
+        val abroad = request.travel != TravelMode.BIKE && points.any { !FranceCoverage.contains(it.lat, it.lon) }
+        val url = if (abroad) BicycleRoutes.hikingUrl(points) else RouteMath.routeUrl(points, request.mode, request.travel, constraints)
         return Probe(kind, ordinal, url, label(kind))
     }
 

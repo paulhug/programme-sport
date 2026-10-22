@@ -18,6 +18,7 @@ PLATFORM_METHODS = (
     "isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
     "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim",
     "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+    "nativeQueriedMarkerRejectsAnotherFixButAllowsSdkTileQuantization",
     "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
     "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal",
     "nativeCipherMillionFinePointsRevisitAndReopenExactly",
@@ -26,8 +27,13 @@ PLATFORM_METHODS = (
     "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
 )
 
+FUNCTIONAL_METHODS = (
+    "sessionNavigationNotificationActivityRecreationAndActualFinish",
+    "globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation",
+)
+
 DISPOSABLE_PARTITION_MB = 2048
-MINIMUM_FREE_BYTES = 6 * 1024**3
+MINIMUM_FREE_BYTES = 8 * 1024**3
 
 # K already qualified library + reader, million fine points, Binder missing weights
 # and production offline storage. These are the six incomplete platform boundaries.
@@ -42,6 +48,53 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "multisport-convergence":
+        platform = "com.programmesport.adaptive.NativePlatformDurabilityTest#"
+        functional = "com.programmesport.adaptive.NativeFunctionalConvergenceTest#"
+        return [
+            ("converged-storage", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
+                platform + "aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts" + "," +
+                platform + "all201ExerciseSheetsLoadFromTheInstalledApplicationResources"], 300, False),
+            ("converged-journeys", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
+                functional + "aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate" + "," +
+                functional + "sessionNavigationNotificationActivityRecreationAndActualFinish"], 600, False),
+            ("converged-migrations", [sys.executable, "tools/native-durability/run.py", "--classes",
+                "com.programmesport.NativeMigrationDurabilityTest,com.programmesport.NativeSportJournalTest"], 600, False),
+            ("converged-outdoor", [sys.executable, "tools/native-durability/outdoor_receipt.py"], 1200, False),
+        ]
+    if campaign == "pedagogy-resources":
+        return [("pedagogy-resources", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
+            "--classes", "com.programmesport.adaptive.NativePlatformDurabilityTest#all201ExerciseSheetsLoadFromTheInstalledApplicationResources"], 180, False)]
+    if campaign == "journal-order":
+        base=[sys.executable,"tools/native-durability/run.py","--classes"]
+        case="com.programmesport.NativeJournalRecoveryTest#sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation"
+        preceding="com.programmesport.NativeDatabaseDurabilityTest,com.programmesport.NativeJournalRecoveryTest"
+        return [("journal-alone",base+[case],360,False),
+                ("journal-after-database",base+[preceding],600,False)]
+    if campaign == "position-order":
+        base=[sys.executable,"tools/native-durability/ui_platform.py","--disposable-install","--classes"]
+        raster="com.programmesport.adaptive.NativePlatformDurabilityTest#nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation"
+        position="com.programmesport.adaptive.NativePlatformDurabilityTest#nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle"
+        dense="com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal"
+        pair=raster+","+position
+        return [("position-after-raster",base+[pair],360,False),
+                ("position-alone",base+[position],180,False),
+                ("position-after-health",base+[dense+","+position],360,False)]
+    if campaign == "functional":
+        return suite_plan("beta")[2:3]
+    if campaign == "platform":
+        return suite_plan("full")[1:]
+    if campaign == "beta":
+        # Même banc de production : étendre la sélection, pas remplacer ses preuves.
+        # Le budget comprend PBKDF2 sans en changer la dose ni les algorithmes.
+        library = tuple("com.programmesport." + name for name in (
+            "NativeDatabaseDurabilityTest", "NativeJournalRecoveryTest", "NativeHealthDurabilityTest",
+            "NativeMigrationDurabilityTest", "NativeProcessDeathTest", "NativeSportJournalTest"))
+        return [("beta-library", [sys.executable, "tools/native-durability/run.py", "--classes", ",".join(library),
+                 "--force-stop"], 900, False)] + suite_plan("full")[1:] + [
+            ("functional", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
+                 "--classes", ",".join("com.programmesport.adaptive.NativeFunctionalConvergenceTest#"+name for name in FUNCTIONAL_METHODS)], 600, False),
+            ("outdoor",[sys.executable,"tools/native-durability/outdoor_receipt.py"],1200,False)]
     if campaign in {"pending-K", "pending-Q"}:
         pending = PENDING_K if campaign == "pending-K" else tuple(row for row in PENDING_K if row[0] in {"raster", "map-lifecycle"})
         return [(name, [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
@@ -87,7 +140,7 @@ def command(args, *, env=None, timeout=60, input=None):
 
 def launch_diagnostics(log, returncode):
     """Categories only: never export paths, gRPC tokens, URLs or raw host logs."""
-    return dict(exitCode=returncode, signals=[name for name, pattern in (
+    result=dict(exitCode=returncode, signals=[name for name, pattern in (
         ("AVD_NOT_FOUND", r"unknown avd|cannot find avd|avd.*not found"),
         ("AVD_CONFIG_MISSING", r"could not.*(avd|config)\.ini|missing.*config\.ini|avd.*ini.*not found"),
         ("AVD_ALREADY_RUNNING", r"running multiple emulators.*same avd|another emulator.*running|avd.*already.*running"),
@@ -103,6 +156,11 @@ def launch_diagnostics(log, returncode):
         ("HOST_LIBRARY_MISSING", r"error while loading shared libraries|cannot open shared object file"),
         ("PANIC_OR_FATAL", r"\bpanic\b|\bfatal\b|segmentation fault"),
     ) if re.search(pattern, log, re.IGNORECASE)])
+    numbers=re.findall(r'(?i)\b(available|need(?:ed)?|required)\s*:?\s*([0-9]{1,12}(?:\.[0-9]{1,6})?)\s*(GiB|MiB|KiB|GB|MB|KB|bytes)\b',log)
+    if numbers:
+        result['diskCapacity']={('available' if key.lower()=='available' else 'required'):dict(amount=float(value),unit=unit)
+            for key,value,unit in numbers}
+    return result
 
 
 def isolated_avd_environment(directory):
@@ -201,7 +259,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence"), default="full")
+    parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -209,7 +268,7 @@ def main():
                   acceleration="KVM required, no software CPU fallback", api=34,
                   samsungOfficialSdk=False, realGemmaWeights=False, Galaxy_physique="NON TESTÉ",
                   gpu="software emulator, no Galaxy GPU claim", gpuMode="software",
-                  preflightOnly=args.preflight_only, campaign=args.campaign, status="NOT_COMPLETED")
+                  preflightOnly=args.preflight_only, campaign=args.campaign, diagnosticOnly=args.diagnostic_only, status="NOT_COMPLETED")
     sdk = Path(os.environ["ANDROID_HOME"])
     emulator = sdk / "emulator/emulator"
     adb = sdk / "platform-tools/adb"
@@ -285,7 +344,7 @@ def main():
         report["failures"] = failures
         if failures:
             raise RuntimeError("Native suite incomplete or failed")
-        report["status"] = "VALIDÉ INSTRUMENTATION, PAS GALAXY"
+        report["status"] = "DIAGNOSTIC TERMINÉ, PAS QUALIFICATION DU HEAD" if args.diagnostic_only else "VALIDÉ INSTRUMENTATION, PAS GALAXY"
     except Exception as error:
         report["failureCategory"] = type(error).__name__
         raise

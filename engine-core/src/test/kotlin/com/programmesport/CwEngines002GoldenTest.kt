@@ -2,6 +2,7 @@ package com.programmesport
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.io.File
 
@@ -11,6 +12,13 @@ import java.io.File
  * dédié) : mêmes refus, mêmes avis, mêmes plans, mêmes chaînes, pour toute la matrice
  * [CwEngines002Scenarios]. Seules les corrections nommées du laboratoire sont admises : (a), (b), (f) ;
  * (c)/(d) (libellés, à Claude) ne sont pas portées ; (g)/(h) sont déjà dans Android (15a15423).
+ *
+ * Le libellé de fenêtre corrige un suffixe « /km » doublé (correction i) : `paceLabel` contient
+ * déjà l'unité. La base historique n'est pas réécrite ; la comparaison retire ce seul suffixe.
+ *
+ * Réception #131 : six demandes RUN null/EASY du contexte paused-run-bike deviennent
+ * explicitement refusées (discipline en pause). Les demandes typées déléguées et tous les
+ * autres contextes gardent leur comparaison historique exacte. Voir preuve 31.
  *
  * Enregistrement (uniquement à la base historique) : variable d'environnement `CWENGINES_RECORD=true`.
  *
@@ -61,11 +69,30 @@ class CwEngines002GoldenTest {
                 assertEquals("scénario $k (g-vma-units)", after, a.getValue(k))
             }
         }
+        assertEquals("six demandes null/EASY seulement, réception #131", 6, touched["j-run-paused-131"])
         File("build/cw-engines-002").mkdirs()
         File("build/cw-engines-002/golden-deltas.txt").writeText(
             "scenarios=${e.size} unchanged=${e.size - e.count { (k, v) -> Corrections.apply(k.removePrefix("=== "), v).second.isNotEmpty() || k.removePrefix("=== ") in vma }}\n" +
                 touched.toSortedMap().entries.joinToString("\n") { "${it.key}=${it.value}" } + "\n",
         )
+    }
+
+    @Test fun theHistoricalRendererRejectsPresentationInsteadOfSilentlyIgnoringIt() {
+        val step = Step("SYNTHETIC", "run", Block.MAIN, 1, seconds = 300, rest = 30,
+            instruction = "Fixture", purpose = "Fixture",
+            presentation = StepPresentation("run", Block.MAIN, "Course · VMA"))
+        assertThrows(IllegalArgumentException::class.java) { CwEngines002Scenarios.historicalStep(step) }
+    }
+
+    @Test fun theHistoricalRendererStillDistinguishesDoseLoadPaceAndRecovery() {
+        val step = Step("SYNTHETIC", "run", Block.MAIN, 1, seconds = 300, rest = 30,
+            paceLow = 390, paceHigh = 410, instruction = "Fixture", purpose = "Fixture")
+        val baseline = CwEngines002Scenarios.historicalStep(step)
+        val changed = listOf(step.copy(seconds = 301), step.copy(rest = 31), step.copy(paceLow = 391),
+            step.copy(load = Load(LoadKind.BODYWEIGHT_PLUS, 5.0)))
+        changed.forEach { assertTrue("Toute différence métier doit rester visible", baseline != CwEngines002Scenarios.historicalStep(it)) }
+        assertTrue(baseline.contains("seconds=300")); assertTrue(baseline.contains("paceLow=390, paceHigh=410"))
+        assertTrue(baseline.contains("rest=30")); assertTrue(!baseline.contains("presentation="))
     }
 
     /**
@@ -79,7 +106,8 @@ class CwEngines002GoldenTest {
 
         /**
          * (g) Neutralise UNIQUEMENT ce que le correctif d'unité VMA peut changer : les allures
-         * chiffrées des étapes (paceLow/paceHigh, fenêtre « m:ss/km à m:ss/km/km · x à y km/h »)
+         * chiffrées des étapes (paceLow/paceHigh, fenêtre « m:ss/km à m:ss/km · x à y km/h »,
+         * ou l'ancien suffixe doublé « m:ss/km/km »)
          * et la base affichée du palier Léger : historique « palier N, navette n (v m/s du
          * palier) » → base Android « dernier palier entièrement réussi N (v km/h) ». La
          * réécriture garde N et v tels quels : si le palier retenu change (navette incomplète),
@@ -87,7 +115,7 @@ class CwEngines002GoldenTest {
          */
         fun vmaNeutral(text: String): String = text
             .replace(Regex("paceLow=\\d+, paceHigh=\\d+"), "paceLow=?, paceHigh=?")
-            .replace(Regex("\\d+:\\d\\d/km à \\d+:\\d\\d/km/km · [\\d.]+ à [\\d.]+ km/h"), "?/km à ?/km/km · ? à ? km/h")
+            .replace(Regex("\\d+:\\d\\d/km à \\d+:\\d\\d/km(?:/km)? · [\\d.]+ à [\\d.]+ km/h"), "?/km à ?/km · ? à ? km/h")
             .replace(Regex("Luc Léger : palier (\\d+), navette \\d+ \\(([\\d.]+) (?:m/s|km/h) du palier\\)"), "Luc Léger : dernier palier entièrement réussi $1 ($2 km/h)")
 
         fun apply(key: String, value: String): Pair<String, List<String>> {
@@ -110,7 +138,24 @@ class CwEngines002GoldenTest {
                     lines = lines.filter { !it.startsWith("B|") || seen.add(it) }; applied += "f-run-duplicate-refusals"
                 }
             }
+            // (j) #131 bloque RUN null/EASY lorsque la course est en pause. Ce n'est
+            // pas un changement global de mots : ces six propositions deviennent des refus.
+            // Les séances typées (INTERVALS, etc.) restent dans leur moteur délégué.
+            if (key in setOf("propose/paused-run-bike/run-10", "propose/paused-run-bike/run-25",
+                    "propose/paused-run-bike/run-45", "propose/paused-run-bike/run-90",
+                    "propose/paused-run-bike/run-EASY-30", "propose/paused-run-bike/run-EASY-60")) {
+                lines = listOf(key, "state=PROPOSED acceptable=false",
+                    "B|La course est en pause ou indisponible dans vos préférences.")
+                applied += "j-run-paused-131"
+            }
             var text = lines.joinToString("\n")
+            // (i) PaceWindow.labelFr collait « /km » après paceLabel, qui le contient déjà.
+            // Les secondes/km, les km/h et le palier ne bougent pas : seul le second suffixe tombe.
+            val doubledPace = Regex("(\\d+:\\d\\d/km à \\d+:\\d\\d/km)/km( · [\\d.]+ à [\\d.]+ km/h)")
+            if (doubledPace.containsMatchIn(text)) {
+                text = doubledPace.replace(text, "$1$2")
+                applied += "i-pace-window-single-unit"
+            }
             // (c) et (d) ne sont PAS appliquées au portage : ce sont des corrections de libellé,
             // le wording appartient à Claude ; les chaînes Android restent exactes.
             return text to applied

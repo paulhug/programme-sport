@@ -16,6 +16,11 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk=[34],application=TestSportApplication::class)
 class OutdoorTraceBackupTest {
+    private fun assertProblem(expected:OutdoorTraceProblem,operation:()->Unit) {
+        val error=runCatching(operation).exceptionOrNull()
+        assertTrue("Refus typé attendu",error is OutdoorTraceFailure)
+        assertEquals(expected,(error as OutdoorTraceFailure).problem)
+    }
     private val password get()="SYNTHETIC long backup passphrase".toCharArray()
     private fun key()=KeyGenerator.getInstance("AES").apply {init(256)}.generateKey()
     private val sourceRoot=Files.createTempDirectory("trace-source").toFile()
@@ -46,9 +51,9 @@ class OutdoorTraceBackupTest {
     @Test fun wrongPasswordTamperingAndTruncationLeaveDestinationUntouched()=runBlocking {
         val (_,id)=recorded();val bytes=OutdoorTraceBackup.export(source,id,password)
         val target=OutingStore(EncryptedOutingPersistence(Files.createTempDirectory("trace-reject").toFile()){key()})
-        assertTrue(runCatching {OutdoorTraceBackup.restore(target,bytes,"WRONG synthetic phrase".toCharArray())}.isFailure)
+        assertProblem(OutdoorTraceProblem.AUTHENTICATION_OR_DAMAGE) {OutdoorTraceBackup.restore(target,bytes,"WRONG synthetic phrase".toCharArray())}
         val damaged=bytes.clone();damaged[damaged.lastIndex]=(damaged.last().toInt() xor 1).toByte()
-        for(file in listOf(damaged,bytes.copyOf(bytes.size-1))) assertTrue(runCatching {OutdoorTraceBackup.restore(target,file,password)}.isFailure)
+        for(file in listOf(damaged,bytes.copyOf(bytes.size-1))) assertProblem(OutdoorTraceProblem.AUTHENTICATION_OR_DAMAGE) {OutdoorTraceBackup.restore(target,file,password)}
         assertTrue(target.ids().isEmpty())
     }
     @Test fun existingDifferentIdentityIsNeverOverwrittenAndNoPendingFileBecomesAnActivity()=runBlocking {
@@ -58,7 +63,7 @@ class OutdoorTraceBackupTest {
         target.create(OutingMetadata(id,OutdoorKind.WALK,"SYNTHETIC conflicting original",now.toEpochMilli()))
         val before=root.listFiles()!!.single().readBytes()
         java.io.File(root,"restore-interrupted.pending").writeText("SYNTHETIC incomplete temporary file")
-        assertTrue(runCatching {OutdoorTraceBackup.restore(target,encrypted,password)}.isFailure)
+        assertProblem(OutdoorTraceProblem.IDENTITY_CONFLICT) {OutdoorTraceBackup.restore(target,encrypted,password)}
         assertArrayEquals(before,java.io.File(root,"$id.outdoor").readBytes());assertEquals(listOf(id),target.ids())
         assertEquals("SYNTHETIC conflicting original",target.metadata(id)!!.title)
     }
@@ -69,7 +74,8 @@ class OutdoorTraceBackupTest {
         val invalid=JsonObject(archive+("recordingId" to JsonPrimitive("../escape"))).toString().toByteArray()
         val target=OutingStore(EncryptedOutingPersistence(Files.createTempDirectory("trace-invalid").toFile()){key()})
         assertTrue(runCatching {OutdoorTraceBackup.restore(target,EncryptedBackup.encrypt(invalid,password),password)}.isFailure)
-        assertTrue(runCatching {OutdoorTraceBackup.restore(target,ByteArray(OutdoorTraceBackup.MAX_FILE_BYTES+1),password)}.isFailure)
+        assertProblem(OutdoorTraceProblem.TOO_LARGE) {OutdoorTraceBackup.restore(target,ByteArray(OutdoorTraceBackup.MAX_FILE_BYTES+1),password)}
+        assertProblem(OutdoorTraceProblem.FORMAT) {OutdoorTraceBackup.restore(target,"SYNTHETIC not a backup".toByteArray(),password)}
         val frames=archive.getValue("frames").jsonArray.toMutableList()
         frames[1]=JsonPrimitive("{".repeat(65)+"}".repeat(65))
         val tooDeep=JsonObject(archive+("frames" to JsonArray(frames))).toString().toByteArray()
@@ -83,7 +89,7 @@ class OutdoorTraceBackupTest {
             override fun ids()=listOf("synthetic")
             override fun delete(id:String)=false
         }
-        assertTrue(runCatching {OutdoorTraceBackup.export(OutingStore(storage),"synthetic",password)}.isFailure)
+        assertProblem(OutdoorTraceProblem.TOO_LARGE) {OutdoorTraceBackup.export(OutingStore(storage),"synthetic",password)}
     }
     @Test fun interruptedProcessFinishedImmediatelyRemainsUnqualifiedAfterPrivateAndPortableRestore()=runBlocking {
         val first=OutdoorRecordingRuntime(source){now};first.start(OutdoorKind.RUN,"SYNTHETIC",null,null,true,true)

@@ -153,7 +153,19 @@ internal fun activityNeedsReview(activity: Activity) =
 
 
 /** Read the existing journal fact. No imported, declared or calculated field is completed. */
-@Composable internal fun ActivityRecordDetails(activity: Activity, pack: Pack? = null, dismiss: () -> Unit) {
+@Composable internal fun ActivityRecordDetails(activity: Activity, pack: Pack? = null,
+    onCorrect: ((Activity) -> Unit)? = null, onRemove: (() -> Unit)? = null,
+    onOpenTrace: ((String) -> Unit)? = null, onRestoreTrace: (() -> Unit)? = null,
+    dismiss: () -> Unit) {
+    if(activity.sources.any { it.recordId?.startsWith("outdoor:")==true }) {
+        val navigation=LocalActivityRecordNavigation.current
+        OutdoorActivityRecordHost(activity,
+            onCorrect ?: navigation?.let { owner -> {fresh:Activity -> dismiss();owner.correct(fresh)} },
+            onRemove ?: navigation?.let { owner -> {owner.remove(activity,dismiss)} },
+            onOpenTrace ?: navigation?.let { owner -> {id:String -> owner.openTrace(activity,id,dismiss)} },
+            onRestoreTrace ?: navigation?.let { owner -> {dismiss();owner.restoreTrace(activity)} },dismiss)
+        return
+    }
     var seriesLimit by rememberSaveable(activity.id) { mutableIntStateOf(30) }
     var diagnostic by rememberSaveable(activity.id) { mutableStateOf(false) }
     val stamp = activityDateLabel(activity)

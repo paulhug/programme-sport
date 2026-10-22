@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MODULES = ("domain-model", "engine-core", "content", "data-local", "connectors", "app-ui",
            "anatomy-v2", "exercise-media-v2", "map-v2", "navigation-v2", "route-export-v2",
            "media-factory-v2", "exercise-visual-2027", "route-safety-v2", "editorial-2027", "experience-2027")
-MINIMUM_FREE = 6 * 1024**3
+MINIMUM_FREE = 8 * 1024**3
 
 def reclaim(root, gradle_home, minimum=MINIMUM_FREE):
     root, gradle_home = Path(root), Path(gradle_home)

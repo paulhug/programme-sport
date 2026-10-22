@@ -1,0 +1,181 @@
+{
+  "source": "1761457d9d20c9b9832de33fbced99c10d4c43fe",
+  "source_tree": "ca1f5f7fc1285864c532bb9d22de2d714ad3e70d",
+  "run_id": 39506304695,
+  "run_url": "https://github.com/paulhug/programme-sport/actions/runs/39506304695",
+  "artifact_id": 12305870373,
+  "artifact_sha256": "0381934dfbc375bbdf09c142a1fc22e93e4b7deda4a1d9bc914b90eb82694472",
+  "status": "PASSED_ANDROID_INSTRUMENTATION",
+  "api": 34,
+  "abi": "x86_64",
+  "execution_count": 28,
+  "distinct_method_count": 27,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "source_binding": "Downloaded checkout/event/workflow/accelerated SHA agree; every suite matches the expected method set, terminal receipts and fixture APK hashes; strict Outdoor receipt revalidated.",
+  "fixtures": {
+    "library": "e95de2d1b0fd915fa0af597221852660a206322284396eee264e9b85f4d150e8",
+    "application": "78550b83e92caf571cb8b540a4262272e78517d14329bc58af943e209db55d2e",
+    "application_tests": "797035323cee6ec2c58fb487c278c275c9fdc05c653ac32f7155c5f3597b2d8a"
+  },
+  "suites": {
+    "converged-journeys": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 5448,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 2,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+          "status": "passed",
+          "duration_ms": 99320.752217
+        },
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate",
+          "status": "passed",
+          "duration_ms": 71973.07654
+        }
+      ],
+      "application_apk_sha256": "78550b83e92caf571cb8b540a4262272e78517d14329bc58af943e209db55d2e",
+      "test_apk_sha256": "797035323cee6ec2c58fb487c278c275c9fdc05c653ac32f7155c5f3597b2d8a"
+    },
+    "converged-migrations": {
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 6660,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 9,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.NativeMigrationDurabilityTest",
+          "test": "committedPlaintextWalIsIncludedInTheNativePromotion",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 3365.505235
+        },
+        {
+          "class": "com.programmesport.NativeMigrationDurabilityTest",
+          "test": "plaintextPromotionSurvivesFailureBeforeValidatedRoomOpenAndCleansOnlyOnSuccess",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 3888.678824
+        },
+        {
+          "class": "com.programmesport.NativeMigrationDurabilityTest",
+          "test": "everyPublishedRoomSchemaMigratesThroughTheProductionCipherFactory",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 16989.786283
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "selectiveErasureDeclaresAndRemovesTheNewSportDataWithoutErasingOtherKinds",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 2490.33012
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "invalidAssociationAndFailedWriteLeaveTheExistingJournalIntact",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 1346.173104
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "batteryInterruptionCorrectionMissingResultAndRestoreKeepOneCanonicalMeasure",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 2518.637191
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "guidanceAndPlanningPreferencesMergeAndRestoreWithoutLosingExistingSettings",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 1815.703177
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "repeatedImportLateCorrectionAndDeletionNeverDoubleTheContribution",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 1797.111097
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 13050.517141
+        }
+      ],
+      "metrics": [],
+      "apk_sha256": "e95de2d1b0fd915fa0af597221852660a206322284396eee264e9b85f4d150e8"
+    },
+    "converged-storage": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 3652,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 2,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "all201ExerciseSheetsLoadFromTheInstalledApplicationResources",
+          "status": "passed",
+          "duration_ms": 9052.784258
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts",
+          "status": "passed",
+          "duration_ms": 53032.938276
+        }
+      ],
+      "application_apk_sha256": "78550b83e92caf571cb8b540a4262272e78517d14329bc58af943e209db55d2e",
+      "test_apk_sha256": "797035323cee6ec2c58fb487c278c275c9fdc05c653ac32f7155c5f3597b2d8a"
+    },
+    "converged-outdoor": {
+      "source_sha": "1761457d9d20c9b9832de33fbced99c10d4c43fe",
+      "level": "Android instrumentation Outdoor",
+      "complete": true,
+      "execution_count": 15,
+      "distinct_method_count": 14,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "process_death_events": 2,
+      "writer_terminal_success_claimed": false,
+      "Galaxy_physique": "NON TESTÉ",
+      "apk_sha256": {
+        "app-ui-debug.apk": "78550b83e92caf571cb8b540a4262272e78517d14329bc58af943e209db55d2e",
+        "app-ui-debug-androidTest.apk": "797035323cee6ec2c58fb487c278c275c9fdc05c653ac32f7155c5f3597b2d8a"
+      }
+    }
+  },
+  "owned_emulator_directory_removed": true,
+  "limits": [
+    "KVM emulator, no physical Galaxy, pool, real GPS, audio audibility or Bluetooth qualification.",
+    "Samsung official SDK disabled in this fixture variant.",
+    "PHANTOM-02 remains unresolved; historical SQLite lock diagnostic not replaced.",
+    "Internal debug fixtures only, no APK publication."
+  ]
+}

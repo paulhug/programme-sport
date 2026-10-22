@@ -10,24 +10,49 @@
       "fonctionnalite": "Le titre d'une étape dit « facile » au moment de l'effort le plus dur",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
+      "parcours_ecran_journal": "Raccord des titres acceptés à la séance active et au bilan ; métadonnée additive, anciennes données neutres. Assistant et Aujourd’hui utilisent le même SessionSwitch. Complément68 : origine d’allure attachée à la fenêtre et objectif HYROX sélectionné, prescription complète au bilan.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
+      "tests_instrumentes": "9a953512/run39427981217 : séance/notification et recherche/recréation passent aux deux sélections functional2/2. Réserve SQLite bibliothèque32/33 ; aucun verdict ART du nouveau parcours Today de proposition.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Titres/étapes dans le vrai aperçu et nom accepté au journal reçus à 60fba80a ; rôle pendant séance/bilan/Assistant et nom HYROX explicite restent à finir avec données typées.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionPresentationContinuityTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/PhantomSessionJourneyTest.kt"
       ],
-      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed"
+      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SessionChangeTest",
+            "cas": 6,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
+      "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json",
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-SEANCE-2",
@@ -35,23 +60,47 @@
       "fonctionnalite": "Les avis du moteur s'affichent deux fois, avec des mots internes",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
+      "parcours_ecran_journal": "Raccord typed existant vérifié : SessionSwitchBinding.preview → OnDemandWords.lines → KnowBlock. Aucun second moteur ni nouvelle reconnaissance de phrase. Les anciennes scènes SessionChangeSheet restent historiques ; provenance fine des allures persistées reçue au complément68 et vérifiée par SessionPresentationContinuityTest.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
+      "tests_instrumentes": "9a953512/run39427981217 : séance/notification et recherche/recréation passent aux deux sélections functional2/2. Réserve SQLite bibliothèque32/33 ; aucun verdict ART du nouveau parcours Today de proposition.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "OnDemandWords reçu, neuf méthodes autonomes passent ; faits typés et liste À savoir unique à raccorder sans reconnaître de nouvelles phrases.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
       ],
-      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed"
+      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SessionChangeSheetTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
+      "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json",
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-SEANCE-3",
@@ -59,24 +108,68 @@
       "fonctionnalite": "Un refus connu mène à une action (ENGINES §1 et §2.5 : décidé, non appliqué)",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
+      "parcours_ecran_journal": "Refus typés et actions existants conservés via SessionSwitchHost et callbacks Today/Training/Assistant ; contre-épreuves de revalidation conservées.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
+      "tests_instrumentes": "9a953512/run39427981217 : séance/notification et recherche/recréation passent aux deux sélections functional2/2. Réserve SQLite bibliothèque32/33 ; aucun verdict ART du nouveau parcours Today de proposition.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Scène de refus pure reçue et testée en autonome ; actions/navigations et SessionSwitch restent à raccorder avec le moteur canonique Grokmistral. Adaptateur typé Grokmistral1 attendu : aucun nouveau parsing de phrases moteur ajouté.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandWords.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
-        "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt"
+        "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt"
       ],
-      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed"
+      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SessionChangeGuardSheetTest",
+            "cas": 7,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
+      "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json",
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-SEANCE-4",
@@ -84,22 +177,64 @@
       "fonctionnalite": "La piscine surveillée n'est jamais demandée ; le vélo dehors est refusé sans explication",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
+      "parcours_ecran_journal": "Confirmations piscine/vélo ponctuelles et matériel restent distincts dans SessionSwitchBinding.proof et startRefusal ; aucune nouvelle préférence écrite.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
+      "tests_instrumentes": "9a953512/run39427981217 : séance/notification et recherche/recréation passent aux deux sélections functional2/2. Réserve SQLite bibliothèque32/33 ; aucun verdict ART du nouveau parcours Today de proposition.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "SessionSwitch et confirmations ponctuelles piscine/vélo à recevoir ; ne pas enregistrer de consentement implicite.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
-        "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt"
+        "engine-core/src/main/kotlin/com/programmesport/MultisportOnDemand.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SessionChangeGuardTest",
+            "cas": 15,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_native_checkpoint72": "docs/evidence/codex/beta-convergence-20261019/72-RECU-NATIF-FONCTIONNEL.json",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
+      "preuve_native_checkpoint74": "docs/evidence/codex/beta-convergence-20261019/74-RECU-NATIF-INSTABLE.json",
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-SEANCE-5",
@@ -107,22 +242,59 @@
       "fonctionnalite": "Marche chargée : « poids du corps », puis une saisie qui n'existe pas",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
       "compilation": "non vérifiée pour le HEAD commun",
       "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Contrôler la convention du sac/poids du corps dans tout le parcours ; port de prescriptions Claude à recevoir.",
+      "blocage_ou_prochaine_action": "Charges et conventions affichées dans aperçu/séance ; charge à choisir conserve barre/par-main/tare/PDC, équipement inconnu reste inconnu. Allure sans provenance persistée explicitée sans fabriquer une référence. Durées canoniques intactes. Preuve 45, qualification ouverte ; contexte de charge portée dans bilan encore à vérifier.",
       "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingPrescription.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingPages2027.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt"
       ],
       "tests_de_reception": [
+        "experience-2027/src/test/kotlin/com/programmesport/experience/training/PrescriptionTruthReceptionTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SportLab46LoadUiTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SportLab46LoadUiTest",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportLab46LoadUiTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.Training2027JourneyTest",
+            "cas": 9,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.training.PrescriptionTruthReceptionTest",
+            "cas": 5,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/PrescriptionTruthReceptionTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.experience.training.UnknownLoadIntegrationTest",
+            "cas": 2,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SEANCE-6",
@@ -147,7 +319,27 @@
         "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionStopTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt"
       ],
-      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed"
+      "composant_source_sha": "f8e3f1aa61be7fd304900bcd4772c154606a66ed",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.Training2027JourneyTest",
+            "cas": 9,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/Training2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.training.SessionStopTest",
+            "cas": 3,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/SessionStopTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SEANCE-7",
@@ -163,14 +355,47 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "SessionSwitch2027 étendue non livrée selon §5 ; contrôleur et revalidation existants à conserver.",
+      "blocage_ou_prochaine_action": "Raccord réel trois entrées, pont #119 corrigé #122, confirmations ponctuelles séparées du matériel, refus/actions typés, proposition/aperçu et départ revalidé. Qualification du nouveau SHA ouverte ; formulaires externes génériques à spécialiser. Preuves 25/26.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SessionChangeCompactSheetTest",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SEANCE-8",
@@ -186,14 +411,47 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Aperçu unifié et charge à choisir sur place attendus ; aucune charge à inventer.",
+      "blocage_ou_prochaine_action": "Aperçu SessionSwitch canonique et faits réels déjà raccordés ; conventions de charge ponctuelle restaurées, prescription complète conservée (45). Pas de provenance d’allure inventée depuis les nombres. Qualification du nouveau SHA ouverte.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChange.kt",
-        "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt"
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/PlanPreview.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitch2027.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt"
       ],
       "tests_de_reception": [
-        "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt"
-      ]
+        "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.training.UnknownLoadIntegrationTest",
+            "cas": 2,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/training/UnknownLoadIntegrationTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SEANCE-9",
@@ -201,22 +459,44 @@
       "fonctionnalite": "Pendant une séance ouverte, le bouton propose d'en démarrer une autre",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
+      "port_android": "raccordé ; réception hôte ciblée verte au SHA2e00aa8d",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "compilation": "principale, tests hôtes et sources instrumentées compilés sur 2e00aa8d607a91b28976eaac68690131c7f17a0d",
+      "tests_jvm": "sélection Experience25/25 verte sur 2e00aa8d ; préalable LivePresenceTest vert",
+      "tests_robolectric": "sélection app-ui54/54 verte sur 2e00aa8d ; préalable navigation vert",
+      "tests_instrumentes": "sources compilées sur 2e00aa8d ; aucune exécution ART de ce lot",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Entrée de reprise pendant séance ouverte à vérifier/corriger ; le refus métier reste actif.",
+      "blocage_ou_prochaine_action": "Consolidation complète sur le SHA du checkpoint66, puis ART et Galaxy. Ne pas transférer la réception ciblée à un futur code produit.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/TodayFunctionalConvergenceTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlSheetTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/today/DayActionsAvailabilityTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SessionChangeGuardSheetTest",
+            "cas": 7,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeGuardSheetTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint66": {
+        "sha": "2e00aa8d607a91b28976eaac68690131c7f17a0d",
+        "run": 39403914485,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/66-RESULTAT-PHANTOM.json",
+        "note": "79cas dans la sélection élargie ; préalable distinct non additionné en doublon. Ce verdict est hôte ciblé, pas Galaxy."
+      }
     },
     {
       "id": "CV-SEANCE-10",
@@ -224,23 +504,45 @@
       "fonctionnalite": "Trois boutons, deux feuilles et un même titre",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
+      "port_android": "raccordé ; réception hôte ciblée verte au SHA2e00aa8d",
       "moteur_android": "socle présent ; raccord CV incomplet",
       "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "compilation": "principale, tests hôtes et sources instrumentées compilés sur 2e00aa8d607a91b28976eaac68690131c7f17a0d",
+      "tests_jvm": "sélection Experience25/25 verte sur 2e00aa8d ; préalable LivePresenceTest vert",
+      "tests_robolectric": "sélection app-ui54/54 verte sur 2e00aa8d ; préalable navigation vert",
+      "tests_instrumentes": "sources compilées sur 2e00aa8d ; aucune exécution ART de ce lot",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Libellés et scène Today/Training réconciliés annoncés mais pas encore livrés.",
+      "blocage_ou_prochaine_action": "Consolidation complète sur le SHA du checkpoint66, puis ART et Galaxy. Ne pas transférer la réception ciblée à un futur code produit.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/CoachScreen.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/TodayFunctionalConvergenceTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlSheetTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/today/DayActionsAvailabilityTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SessionChangeCompactSheetTest",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeCompactSheetTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint66": {
+        "sha": "2e00aa8d607a91b28976eaac68690131c7f17a0d",
+        "run": 39403914485,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/66-RESULTAT-PHANTOM.json",
+        "note": "79cas dans la sélection élargie ; préalable distinct non additionné en doublon. Ce verdict est hôte ciblé, pas Galaxy."
+      }
     },
     {
       "id": "CV-SEANCE-11",
@@ -248,22 +550,52 @@
       "fonctionnalite": "Assistant : une boucle sur un refus, une arrivée dans Coach, « tu » et « vous » mêlés",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
       "compilation": "non vérifiée pour le HEAD commun",
       "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Actions par cas et retour conversation à raccorder après réception du contrat canonique et des mots Claude.",
+      "blocage_ou_prochaine_action": "Audit 45 : AssistantScreen utilise déjà SessionSwitchSheetContent, les actions typées et startOnDemand revalidé ; pas de second parcours développé. Ciblés puis gate commun requis, actions externes encore à spécialiser selon contrat.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
         "engine-core/src/main/kotlin/com/programmesport/SessionOnDemandConversation.kt"
       ],
       "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedHostTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchTypedJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.SessionOnDemandConversationTest",
+            "cas": 17,
+            "source": "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandConversationTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SEANCE-12",
@@ -286,7 +618,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OnDemandJournalStartTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OnDemandJournalStartTest",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OnDemandJournalStartTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-TESTS-1",
@@ -310,7 +656,21 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-TESTS-2",
@@ -333,7 +693,21 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.FirstPullupAssessmentUiTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-TESTS-3",
@@ -358,7 +732,27 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupFeedbackTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.FirstPullupFeedbackTest",
+            "cas": 7,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupFeedbackTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.FirstPullupJournalTest",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-TESTS-4",
@@ -383,7 +777,27 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.FirstPullupAssessmentUiTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupAssessmentUiTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.FirstTrainingTest",
+            "cas": 8,
+            "source": "engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-TESTS-5",
@@ -406,7 +820,21 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-TESTS-6",
@@ -422,15 +850,60 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Retour au test initial et à Programmes reçu ; publication durable attendue dans les tests Oki.",
+      "blocage_ou_prochaine_action": "Batteries existantes conservées ; ligne Today, date de reprise manuelle vérifiable dans les révisions et réouverture contextuelle raccordées. Anciennes dates non établies restent inconnues ; nouveaux tests à qualifier.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/BenchmarkScreens.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Progress2027.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryJournalBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/programs/Batteries.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryForm.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/programs/BatteryInput.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Battery2027.kt",
+        "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+        "engine-core/src/main/kotlin/com/programmesport/SportJournalSnapshot.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt"
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryRealHostJourneyTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/programs/BatteryJournalBindingTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+            "cas": 8,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryCanonicalJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.BatteryRealHostJourneyTest",
+            "cas": 6,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/BatteryRealHostJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.programs.BatteryJournalBindingTest",
+            "cas": 6,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/programs/BatteryJournalBindingTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-TESTS-7",
@@ -454,7 +927,27 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt"
       ],
-      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun"
+      "preuve_donneur": "Oki 7bdf63735a20fc6a406766b03f0d8549d5effe4e, reçu publié 614da4bd ; pas qualification du HEAD commun",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.FirstPullupJournalTest",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupJournalTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.FirstPullupProgramJourneyTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-1",
@@ -462,22 +955,52 @@
       "fonctionnalite": "Une seule entrée : « Commencer »",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "moteurs et contrôleurs canoniques présents, aucune duplication",
+      "parcours_ecran_journal": "parcours réel raccordé dans Main et les scènes existantes ; détails et contre-épreuves dans les checkpoints41–50",
+      "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
+      "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Feuille Commencer la sortie et entrée unique attendues de Claude ; GPS unique conservé.",
+      "blocage_ou_prochaine_action": "Même feuille Claude reliée au service ; type déclaré exact, suivi seul distinct, annulation sans trace et passage à la page après accusé réel du runtime. Preuves 42/46 ; entrée directe carte et actions fixes en panneau réduit raccordées, qualification ouverte. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStart2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRecording.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorDepartureRetentionTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStartHostJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOutingHost2027Test.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorOutingHost2027Test",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOutingHost2027Test.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorStartHostJourneyTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStartHostJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-2",
@@ -485,22 +1008,62 @@
       "fonctionnalite": "La page sortie ne dit pas qu'on enregistre et se vide à la fin",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "moteurs et contrôleurs canoniques présents, aucune duplication",
+      "parcours_ecran_journal": "parcours réel raccordé dans Main et les scènes existantes ; détails et contre-épreuves dans les checkpoints41–50",
+      "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
+      "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Scène sortie complète réconciliée en attente ; préserver guidage et contrôles déjà reçus de #102.",
+      "blocage_ou_prochaine_action": "Page ouverte après état réel RECORDING y compris sans tracé ; état sous titre, commandes fixes service unique, reprise confirmée, FINISHED conserve Après la sortie. Position projetée et distance mesurée distinctes. Preuve 46, qualification ouverte ; recette petit écran/Galaxy requise. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorOuting.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoute2027.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutingCommandBar2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorOutingCommands.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingBinding.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
       ],
       "tests_de_reception": [
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordedPageBindingTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFreeRecordedPageJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOutingHost2027Test.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorFreeRecordedPageJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorOutingHost2027Test",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOutingHost2027Test.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorRecordedPageBindingTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordedPageBindingTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-3",
@@ -516,14 +1079,45 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Barre globale de reprise Outdoor à recevoir/raccorder et coût batterie à mesurer.",
+      "blocage_ou_prochaine_action": "Barre globale Claude et état de page raccordés à la notification du runtime unique ; mêmes causes typées et ouverture volontaire sans nouveau GPS. Compilation/tests et batterie physique à qualifier.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/LiveSessionBar2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRecording.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingBindingTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutingNoticeCoherenceTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorRecordingBindingTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingBindingTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+            "cas": 8,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.outdoor.OutingNoticeCoherenceTest",
+            "cas": 4,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutingNoticeCoherenceTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-4",
@@ -546,7 +1140,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPositionHonesty2027Test.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorPositionHonesty2027Test",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorPositionHonesty2027Test.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-5",
@@ -554,22 +1162,52 @@
       "fonctionnalite": "« Avant de partir » donne une heure limite sur une durée incertaine",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "moteurs et contrôleurs canoniques présents, aucune duplication",
+      "parcours_ecran_journal": "parcours réel raccordé dans Main et les scènes existantes ; détails et contre-épreuves dans les checkpoints41–50",
+      "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
+      "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Passage des faits planReading et causes géographiques attendu du port Grok ; pas d'heure limite certaine sur durée incertaine.",
+      "blocage_ou_prochaine_action": "Même lecture canonique transmise aux faits et à Avant de partir ; causes GeoCause prioritaires, aucun délai certain sur durée incertaine ; action marche ouvre la préparation à recalculer volontairement. Preuve 42, qualification ouverte. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorPreparation.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/RouteFigures.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+        "engine-core/src/main/kotlin/com/programmesport/GeoFidelity.kt"
       ],
       "tests_de_reception": [
-        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorPreparationTest.kt"
-      ]
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/RouteFiguresTypedReceptionTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorPreparationTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReceptionTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.experience.outdoor.OutdoorPreparationTest",
+            "cas": 3,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorPreparationTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.experience.outdoor.OutdoorReceptionTest",
+            "cas": 2,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorReceptionTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.experience.outdoor.RouteFiguresTypedReceptionTest",
+            "cas": 6,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/RouteFiguresTypedReceptionTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-6",
@@ -577,25 +1215,53 @@
       "fonctionnalite": "Les faits du parcours effacent l'incertitude et parlent comme un laboratoire",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "moteurs et contrôleurs canoniques présents, aucune duplication",
+      "parcours_ecran_journal": "parcours réel raccordé dans Main et les scènes existantes ; détails et contre-épreuves dans les checkpoints41–50",
+      "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
+      "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Causes reçues et préparation réelle RoutePlanner raccordée ; RouteFigures Claude encore à recevoir, qualification Android requise.",
+      "blocage_ou_prochaine_action": "Présentation Claude des durées arrondies et causes, mêmes valeurs moteur ; jargon technique retiré des faits, incertitude conservée. Preuves 42/44/49 : étapes du roadbook reçues, durées absentes sans horaire fabriqué ; contre-épreuves JVM vertes au SHA 8330345d, qualification du nouvel assemblage ouverte. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorRoute.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/RouteFigures.kt",
         "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt",
         "engine-core/src/main/kotlin/com/programmesport/GeoFidelity.kt",
         "engine-core/src/main/kotlin/com/programmesport/GeoCause.kt"
       ],
       "tests_de_reception": [
-        "engine-core/src/test/kotlin/com/programmesport/OutdoorUse49ReadTest.kt",
-        "engine-core/src/test/kotlin/com/programmesport/GeoFidelityTest.kt"
-      ]
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/RouteFiguresTypedReceptionTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorRouteTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUse49JourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorUse49JourneyTest",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUse49JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.outdoor.OutdoorRouteTest",
+            "cas": 10,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorRouteTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.experience.outdoor.RouteFiguresTypedReceptionTest",
+            "cas": 6,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/RouteFiguresTypedReceptionTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-7",
@@ -611,14 +1277,28 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Lexique Claude stabilisé à reporter sans modifier le stockage ni confondre tracé/trace.",
+      "blocage_ou_prochaine_action": "Lexique suivre/enregistrer et état de page reçus (42/46), reprise/fin avec consentement explicite ; pas de parcours prévu pris pour mesure. Qualification du SHA ouvert.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt"
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-8",
@@ -634,14 +1314,28 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Messages pause/reprise/interruption à harmoniser ; aucune reprise GPS automatique.",
+      "blocage_ou_prochaine_action": "Commandes fixes Pause/Reprendre/Terminer et état typé commun à page/barre/notification ; permission de reprise revérifiée et identité retenue, aucune reprise automatique. Preuves 35/46, qualification ouverte.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt"
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntimeTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+            "cas": 8,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntimeTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-9",
@@ -657,13 +1351,43 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Notification et écran verrouillé à qualifier ; aucune permission supplémentaire prévue.",
+      "blocage_ou_prochaine_action": "Notice typée du runtime reliée à la page/barre/carte ; service raccordé aux causes permission/interruption avec notification terminale Ouvrir et identité conservée, sans nouveau GPS. Qualification du nouveau code et performance/recette physique ouvertes ; preuves 24/33/35.",
       "fichiers": [
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
+        "engine-core/src/main/kotlin/com/programmesport/outing/OutingNotification.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/OutingNotificationTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorNotificationServiceTest",
+            "cas": 7,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorRecordingServiceTest",
+            "cas": 8,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRecordingServiceTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.OutingNotificationTest",
+            "cas": 7,
+            "source": "engine-core/src/test/kotlin/com/programmesport/OutingNotificationTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-10",
@@ -686,7 +1410,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocationUiTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorLocationUiTest",
+            "cas": 24,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorLocationUiTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-11",
@@ -716,7 +1454,39 @@
         "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceGeometryTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/MeasuredTraceMapStyleTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.MeasuredTraceMapStyleTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/MeasuredTraceMapStyleTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.MeasuredTraceGeometryTest",
+            "cas": 3,
+            "source": "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceGeometryTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.MeasuredTraceTest",
+            "cas": 9,
+            "source": "engine-core/src/test/kotlin/com/programmesport/MeasuredTraceTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-12",
@@ -732,19 +1502,60 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "GPX prévu multipartie raccordé au RoutePlanner/SAF ; export de trace mesurée existant préservé. Treize méthodes autonomes GPX passent, SAF Robolectric et Android non exécutés.",
+      "blocage_ou_prochaine_action": "Export mesuré #121 raccordé au SAF existant, ruptures conservées, refus avant sélecteur et écriture. Contrôles purs réussis ; Android/SAF non exécutés sur le nouveau SHA. Preuve 23.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
         "engine-core/src/main/kotlin/com/programmesport/LongGpx.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt",
+        "engine-core/src/main/kotlin/com/programmesport/outing/RecordedTraceExport.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/OutdoorRecordingJournalTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/LongGpxTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/LongGpxReceptionSafetyTest.kt",
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/LongGpxSafJourneyTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/LongGpxSafJourneyTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/RecordedTraceExportTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.LongGpxSafJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/LongGpxSafJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.LongGpxReceptionSafetyTest",
+            "cas": 5,
+            "source": "engine-core/src/test/kotlin/com/programmesport/LongGpxReceptionSafetyTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.LongGpxTest",
+            "cas": 9,
+            "source": "engine-core/src/test/kotlin/com/programmesport/LongGpxTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.OutdoorRecordingJournalTest",
+            "cas": 8,
+            "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorRecordingJournalTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.RecordedTraceExportTest",
+            "cas": 5,
+            "source": "engine-core/src/test/kotlin/com/programmesport/RecordedTraceExportTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-13",
@@ -752,22 +1563,62 @@
       "fonctionnalite": "Le roadbook (G54, branche Grok) n'a aucune décision Experience",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "socle présent ; capacité CV à qualifier",
+      "parcours_ecran_journal": "raccord réel présent, non qualifié sur cet assemblage",
       "compilation": "non vérifiée pour le HEAD commun",
       "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Moteur roadbook #102 présent ; composants OutdoorStages Claude à recevoir avec preuves, pas de second moteur.",
+      "blocage_ou_prochaine_action": "Étapes Claude dans Avant de partir et feuille existante du guidage ; pas de démarrage en consultation, ajout en pause sur fix frais, aucune pause inventée, refus hors tracé et annulation conditionnelle sans écrasement. Preuve 44, qualification ouverte ; canaux physiques à vérifier.",
       "fichiers": [
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRoadbookStore.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceLive2027.kt"
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorStages.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStages2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStagesBinding.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorStagesHost2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceRuntime.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceLive2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookStoreTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStagesReceptionTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStagesJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookStoreTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+            "cas": 6,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorRoadbookStoreTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRoadbookStoreTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorStagesJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStagesJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorStagesReceptionTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorStagesReceptionTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-14",
@@ -775,22 +1626,36 @@
       "fonctionnalite": "Une seule surface de guidage",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "moteurs et contrôleurs canoniques présents, aucune duplication",
+      "parcours_ecran_journal": "parcours réel raccordé dans Main et les scènes existantes ; détails et contre-épreuves dans les checkpoints41–50",
+      "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
+      "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Guidage réel #102 présent ; surface Experience unique à réceptionner, canaux vocal/haptique et interruption à qualifier.",
+      "blocage_ou_prochaine_action": "Surface Experience du guidage existante conservée, étapes Claude raccordées au même runtime ; canaux vocaux/haptiques et reprise couverts par les bancs existants à requalifier sur ce SHA, appareil physique ouvert. Preuves 40/44. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceLive2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorGuidanceRuntime.kt"
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorGuidanceChainTest",
+            "cas": 6,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorGuidanceChainTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-OUTDOOR-15",
@@ -798,22 +1663,45 @@
       "fonctionnalite": "Zones hors ligne d'un long parcours : jargon, et « trace » pour le tracé",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
+      "parcours_ecran_journal": "Préparer/consulter/retour au tracé conservé : tailles lisibles, couverture vérifiée, vue partielle explicite et nouvelle préparation après changement de tracé. Les limites réelles restent dessinées ; aucune section inventée.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
+      "tests_instrumentes": "9a953512/run39427981217 : usine de cartes hors ligne et rendu plateforme reçus, Outdoor15 exécutions/14 méthodes vertes ; pas de recette physique du panneau PHANTOM-02 en mode avion.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Couverture hors ligne par sections préservée ; libellés/surfaces à harmoniser avec préparation Grok.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OfflineRouteController.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RoutePlanner.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOfflineCoverage2027Test.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOfflineCoverage2027Test.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineMapJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OfflineCoveragePresentationTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorOfflineCoverage2027Test.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-JOURNAL-1",
@@ -838,7 +1726,33 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
         "experience-2027/src/test/kotlin/com/programmesport/experience/journal/TraceDeletionReceptionTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/TraceDeletionReceptionJourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.TraceDeletionReceptionJourneyTest",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/TraceDeletionReceptionJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.journal.TraceDeletionReceptionTest",
+            "cas": 3,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/journal/TraceDeletionReceptionTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-JOURNAL-2",
@@ -861,7 +1775,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+            "cas": 13,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-JOURNAL-3",
@@ -887,7 +1815,27 @@
         "engine-core/src/test/kotlin/com/programmesport/OutdoorTimezoneTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt"
       ],
-      "contre_epreuves_locales": "43 Kotlin autonomes (outdoor/), restauration complète non exécutée"
+      "contre_epreuves_locales": "43 Kotlin autonomes (outdoor/), restauration complète non exécutée",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorCivilDateJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorCivilDateJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.OutdoorTimezoneTest",
+            "cas": 6,
+            "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorTimezoneTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-JOURNAL-4",
@@ -911,7 +1859,27 @@
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/ActivityFormCorrectionTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityFormIntegrityJourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ActivityFormIntegrityJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityFormIntegrityJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.ActivityFormCorrectionTest",
+            "cas": 3,
+            "source": "engine-core/src/test/kotlin/com/programmesport/ActivityFormCorrectionTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-JOURNAL-5",
@@ -919,22 +1887,62 @@
       "fonctionnalite": "Deux fiches pour une même sortie ; « Voir l'activité » ouvre un formulaire de correction",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "moteurs et contrôleurs canoniques présents, aucune duplication",
+      "parcours_ecran_journal": "parcours réel raccordé dans Main et les scènes existantes ; détails et contre-épreuves dans les checkpoints41–50",
+      "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
+      "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Fiche existante mais entrée Outdoor ouvre encore le formulaire ; scène canonique et redirection à recevoir/raccorder.",
+      "blocage_ou_prochaine_action": "Reçu Outdoor, historique et destinations/recherche Main ouvrent la fiche en lecture Claude ; correction séparée, retrait confirmé, trace réelle et retour à la fiche. Progrès et les lecteurs partagés utilisent les callbacks du même hôte Main ; correction sur révision courante, tombstone externe non rééditable, identité de trace/retour conservés. Preuves 44/49, qualification ouverte. Preuve 50 : consultation sans sélection de session, éditeur relisant la tête canonique ; nouveaux cas à qualifier. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
+        "experience-2027/src/main/kotlin/com/programmesport/experience/journal/ActivitySheet.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ActivitySheet2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorActivityRecordHost.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ProductActivityVisuals.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityRecordNavigation.kt",
+        "data-local/src/main/kotlin/com/programmesport/LocalStore.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorActivitySheetBindingTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorActivitySheetJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityRecordNavigationIntegrityTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ActivityRecordNavigationIntegrityTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ActivityRecordNavigationIntegrityTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorActivitySheetBindingTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorActivitySheetBindingTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorActivitySheetJourneyTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorActivitySheetJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-JOURNAL-6",
@@ -957,7 +1965,21 @@
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.OutdoorJournalContractTest",
+            "cas": 4,
+            "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-JOURNAL-7",
@@ -979,7 +2001,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-JOURNAL-8",
@@ -1002,7 +2038,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorJournalUiTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalUiTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-JOURNAL-9",
@@ -1024,7 +2074,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+            "cas": 13,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-JOURNAL-10",
@@ -1032,24 +2096,55 @@
       "fonctionnalite": "Sauvegarde et restauration d'une trace : messages précis, chemin depuis le Profil",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "raccordé ; réception hôte ciblée verte au SHA2e00aa8d",
+      "moteur_android": "même restauration et Repository ; résultat et refus transitoires typés",
+      "parcours_ecran_journal": "Profil → Outdoor/Sauvegardes → restauration volontaire → Après la sortie → activité existante ; refus de confirmation explicite",
+      "compilation": "principale, tests hôtes et sources instrumentées compilés sur 2e00aa8d607a91b28976eaac68690131c7f17a0d",
+      "tests_jvm": "sélection Experience25/25 verte sur 2e00aa8d ; préalable LivePresenceTest vert",
+      "tests_robolectric": "sélection app-ui54/54 verte sur 2e00aa8d ; préalable navigation vert",
+      "tests_instrumentes": "sources compilées sur 2e00aa8d ; aucune exécution ART de ce lot",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Archives sécurisées présentes ; résultat typé et chemin Profil à compléter, réception complète de restauration encore ouverte.",
+      "blocage_ou_prochaine_action": "Consolidation complète sur le SHA du checkpoint66, puis ART et Galaxy. Ne pas transférer la réception ciblée à un futur code produit.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceBackup.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+        "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceResult.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/TraceBackupWords.kt"
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceBackupTest.kt",
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/TraceBackupWordsTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceRestoreJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorRestorePublicationTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorRestorePublicationTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+            "cas": 6,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceBackupTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint66": {
+        "sha": "2e00aa8d607a91b28976eaac68690131c7f17a0d",
+        "run": 39403914485,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/66-RESULTAT-PHANTOM.json",
+        "note": "79cas dans la sélection élargie ; préalable distinct non additionné en doublon. Ce verdict est hôte ciblé, pas Galaxy."
+      }
     },
     {
       "id": "CV-JOURNAL-11",
@@ -1057,21 +2152,45 @@
       "fonctionnalite": "« Check failed. » s'affiche à la confirmation",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "raccordé ; réception hôte ciblée verte au SHA2e00aa8d",
+      "moteur_android": "même restauration et Repository ; résultat et refus transitoires typés",
+      "parcours_ecran_journal": "Profil → Outdoor/Sauvegardes → restauration volontaire → Après la sortie → activité existante ; refus de confirmation explicite",
+      "compilation": "principale, tests hôtes et sources instrumentées compilés sur 2e00aa8d607a91b28976eaac68690131c7f17a0d",
+      "tests_jvm": "sélection Experience25/25 verte sur 2e00aa8d ; préalable LivePresenceTest vert",
+      "tests_robolectric": "sélection app-ui54/54 verte sur 2e00aa8d ; préalable navigation vert",
+      "tests_instrumentes": "sources compilées sur 2e00aa8d ; aucune exécution ART de ce lot",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Messages techniques bruts de confirmation à remplacer par causes sûres sans masquer un refus réel.",
+      "blocage_ou_prochaine_action": "Consolidation complète sur le SHA du checkpoint66, puis ART et Galaxy. Ne pas transférer la réception ciblée à un futur code produit.",
       "fichiers": [
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingPanel.kt",
+        "engine-core/src/main/kotlin/com/programmesport/outing/OutdoorTraceResult.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/TraceBackupWords.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/TraceBackupWordsTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceRestoreJourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.OutdoorJournalJourneyTest",
+            "cas": 13,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint66": {
+        "sha": "2e00aa8d607a91b28976eaac68690131c7f17a0d",
+        "run": 39403914485,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/66-RESULTAT-PHANTOM.json",
+        "note": "79cas dans la sélection élargie ; préalable distinct non additionné en doublon. Ce verdict est hôte ciblé, pas Galaxy."
+      }
     },
     {
       "id": "CV-JOURNAL-12",
@@ -1094,7 +2213,21 @@
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.OutdoorJournalContractTest",
+            "cas": 4,
+            "source": "engine-core/src/test/kotlin/com/programmesport/OutdoorJournalContractTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-JOURNAL-13",
@@ -1116,7 +2249,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformStoreTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthPlatformStoreTest",
+            "cas": 16,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformStoreTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-1",
@@ -1143,7 +2290,27 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRecentReadStoreTest.kt"
       ],
-      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android"
+      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+            "cas": 9,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.HealthRecentReadStoreTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRecentReadStoreTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-2",
@@ -1167,7 +2334,21 @@
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
       ],
-      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android"
+      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+            "cas": 9,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-3",
@@ -1192,7 +2373,27 @@
         "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
       ],
-      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android"
+      "contre_epreuves_locales": "34 Kotlin autonomes (sante/), pas JUnit/Android",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+            "cas": 9,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.health.BackfillLedgerTest",
+            "cas": 9,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/BackfillLedgerTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-4",
@@ -1208,16 +2409,44 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Scène Claude réconciliée non livrée ; préserver les consentements du registre v2 et corriger les promesses UX.",
+      "blocage_ou_prochaine_action": "Scène Sync/Glance L-CL-28 reçue, garantie distinguant aperçu et sélection autorisée à l’ouverture ; données des deux choix relues sans IPC ni écriture. Tests du nouveau SHA à recevoir.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthOpeningFacts.kt"
       ],
       "tests_de_reception": [
         "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoJourneyTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthAutoJourneyTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.HealthOpeningFactsTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.health.HealthSyncTest",
+            "cas": 26,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-5",
@@ -1225,22 +2454,67 @@
       "fonctionnalite": "L'historique dit « aucune mesure » pour une période pas encore relue",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "socle présent ; raccord CV incomplet",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
-      "tests_instrumentes": "non exécutés pour le HEAD commun",
+      "port_android": "raccordé-à-qualifier",
+      "moteur_android": "moteurs et contrôleurs canoniques présents, aucune duplication",
+      "parcours_ecran_journal": "parcours réel raccordé dans Main et les scènes existantes ; détails et contre-épreuves dans les checkpoints41–50",
+      "compilation": "publique stricte au SHA bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad, run39351668259 ; Samsung privé exclu",
+      "tests_jvm": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_robolectric": "voir classes réellement exécutées et runners déclarés dans preuves_hotes_nommees_checkpoint59",
+      "tests_instrumentes": "SHA85ca8d20 : bibliothèque33+lecteur, plateforme10+lecteur et Outdoor15exécutions verts ; recherche native passe, séance native échoue au suiviActivityScenario (voir59-RESULTAT-NATIF.json). Correction fixture3a9860ad non exécutée : aucun runner. Nouveaux écrans non globalement validés enART ; Samsung réel/Galaxy non validés.",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Couverture calculable par v2 ; scène historique et lien vers rattrapage attendus de Claude.",
+      "blocage_ou_prochaine_action": "Raccord réel source/producteur/familles par tâches confirmées, reçus HC datés, trous v2 et actions de canal sans lecture automatique développés. Tests écrits et qualification ciblée ouverte, SDK privé/ART du nouveau SHA non validés ; preuve 41. Réception hôte complète bcc5fcc1 verte, preuve57-RESULTAT-HOTE.json. Les anciens termes «tests écrits/à qualifier» désignent désormais le reste natif/SDK/physique ; aucune absence de parcours déduite du statut.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHistory.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistory2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryReadingBinding.kt",
+        "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthImportReadingScope.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt"
-      ]
+        "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryReadingScopeTest.kt",
+        "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthImportReadingScopeTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryReadingBindingTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryCatchUpJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryPlatform2027Test.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryCatchUpJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+            "cas": 8,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryPlatform2027Test.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.HealthHistoryReadingBindingTest",
+            "cas": 7,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryReadingBindingTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.healtharchive.HealthImportReadingScopeTest",
+            "cas": 6,
+            "source": "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthImportReadingScopeTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.experience.health.HealthHistoryReadingScopeTest",
+            "cas": 6,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthHistoryReadingScopeTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-6",
@@ -1256,14 +2530,36 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Fraîcheur/canal Samsung : faits disponibles mais scène réconciliée et raccord à vérifier.",
+      "blocage_ou_prochaine_action": "Faits de canaux réels dans le store ouvert et scène Claude de fraîcheur/visibilité reçus. Connexion HC non imposée aux observations Samsung ; qualification du nouvel arbre et SDK privé encore requise.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthOpeningFacts.kt"
       ],
       "tests_de_reception": [
-        "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt"
-      ]
+        "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthOpeningFactsTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthOpeningFactsTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.health.HealthSyncTest",
+            "cas": 26,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/health/HealthSyncTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-7",
@@ -1279,14 +2575,38 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Registre v2 reçu ; composant HealthCatchUp2027 et scène réconciliée non livrés (§5).",
+      "blocage_ou_prochaine_action": "Composant L-CL-28 aux deux canaux, périodes v2 disjointes, borne historique réelle et fuseau du choix confirmé ; CAS de choix/curseur et boutons désactivés en attente. SDK Samsung et nouvelle qualification requis ; preuves 33/35.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthSync.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SyncHubScreen.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthCatchUp2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthConnectDataEntry.kt",
+        "app-ui/src/samsung/kotlin/com/programmesport/adaptive/SamsungHealthDataEntry.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthCatchUp2027JourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthBackfillHostTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillHostTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.HealthCatchUp2027JourneyTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthCatchUp2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-8",
@@ -1309,7 +2629,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+            "cas": 9,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-9",
@@ -1331,7 +2665,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoAndroidTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthAutoAndroidTest",
+            "cas": 15,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthAutoAndroidTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-10",
@@ -1354,7 +2702,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+            "cas": 9,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthBackfillV2PersistenceTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-SANTE-11",
@@ -1370,14 +2732,35 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "État Failed et différenciation refus/erreur de lecture attendus de Claude puis raccord hôte.",
+      "blocage_ou_prochaine_action": "HistoryRead.Failed Claude reçu ; vraie exception du lecteur distinguée de la modification d’empreinte. Réessai sans effacement ; contre-épreuve SQLite fermée/Compose à exécuter.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt",
         "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthHistory.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryFailureJourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.HealthHistory2027JourneyTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistory2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.HealthHistoryFailureJourneyTest",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthHistoryFailureJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-GUIDES-1",
@@ -1385,22 +2768,44 @@
       "fonctionnalite": "Les textes d'étape contredisent le matériel",
       "decision_source_sha": "06429c102fd6bdb6b5a6006a5b8e03494275b7ee",
       "laboratoire": "Décision Experience ; moteurs existants du socle, capacités nouvelles signalées séparément",
-      "port_android": "partiel",
-      "moteur_android": "sans objet (présentation/contenu)",
-      "parcours_ecran_journal": "parcours existant partiel ; décision complète non reçue",
-      "compilation": "non vérifiée pour le HEAD commun",
-      "tests_jvm": "non exécutés via Gradle pour le HEAD commun",
-      "tests_robolectric": "non exécutés pour le HEAD commun",
+      "port_android": "parcours utilisateur raccordé et lot reçu sur hôte ; recette native/physique non déclarée complète",
+      "moteur_android": "moteurs et contrôleurs canoniques utilisés par le parcours Android ; aucun moteur parallèle",
+      "parcours_ecran_journal": "Quatre consignes approuvées de Claude reçues textuellement : kettlebell, haltères, arraché unilatéral et fente avant-arrière. Aucun dessin ni admission modifié.",
+      "compilation": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083, run39431832673 : principale, tests hôtes et sources instrumentées strictes réussies. Le diagnostic natif ultérieur e0702d9d reste non compilé.",
+      "tests_jvm": "Gate3588/3588 cas hôtes JVM/Robolectric,572 classes, au reçu78 ; zéro échec/erreur/ignoré. Ne pas additionner les ciblés antérieurs.",
+      "tests_robolectric": "Parcours Compose reçus dans la suite app-ui complète1391/1391 sur d02e6d0b. Les comptes par classe sont au reçu78 ; toutes les classes app-ui ne sont pas présentées comme des tests Robolectric.",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Textes d'étape et matériel à vérifier selon contenu admis ; aucune retouche graphique autorisée.",
+      "blocage_ou_prochaine_action": "Recevoir diagnostic natif e0702d9d (zéro run/check au relevé78) : verrou SQLite de NativeJournalRecoveryTest non localisé. Recherche/recréation repassée mais ancienne instabilité inexpliquée. Pas de verdict Samsung/Galaxy.",
       "fichiers": [
         "experience-2027/src/main/kotlin/com/programmesport/experience/training/TrainingSession.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/EquipmentPedagogyReceptionTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      },
+      "preuve_checkpoint67": "docs/evidence/codex/beta-convergence-20261019/67-PHANTOM-02.md",
+      "preuve_checkpoint68": "docs/evidence/codex/beta-convergence-20261019/68-PRESCRIPTIONS-ET-RECEPTION.md",
+      "preuve_checkpoint69": "docs/evidence/codex/beta-convergence-20261019/69-DEFILEMENT-ET-RECETTE-NATIVE.md",
+      "preuve_checkpoint71": "docs/evidence/codex/beta-convergence-20261019/71-POSITION-AUJOURDHUI.md",
+      "preuve_checkpoint73": "docs/evidence/codex/beta-convergence-20261019/73-PHANTOM-02-CIBLE-RECU.md",
+      "preuve_checkpoint76": "docs/evidence/codex/beta-convergence-20261019/76-RECEPTION-ET-CONSOLIDATION.md",
+      "preuve_checkpoint78": "docs/evidence/codex/beta-convergence-20261019/78-PHANTOM-02-RECEPTION.md"
     },
     {
       "id": "CV-GUIDES-2",
@@ -1416,14 +2821,45 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Absence explicite du crawl et registre historique préservés ; phrase/lecteur vide à harmoniser avec Claude.",
+      "blocage_ou_prochaine_action": "Snapshot historique et absence du crawl préservés ; défaut leg_curl démontré au gate cde77a63 : moteur technique décalé des assets admis. Trois blobs exacts d’abb08de0 reçus sans modifier images/admissions/verrous ; nouvelle qualification requise, preuve 35.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseDetails.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt",
+        "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt",
+        "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredWorld2027.kt",
+        "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/MachineKit2027.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt",
+        "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredRenderLock2027Test.kt",
+        "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/IllustrationRegister2027Test.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+            "cas": 11,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.visual.AuthoredRenderLock2027Test",
+            "cas": 2,
+            "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredRenderLock2027Test.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.visual.IllustrationRegister2027Test",
+            "cas": 3,
+            "source": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/IllustrationRegister2027Test.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-GUIDES-3",
@@ -1445,7 +2881,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+            "cas": 11,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-GUIDES-4",
@@ -1461,14 +2911,52 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Lecture textuelle de secours préservée ; états de chargement/échec et mesure Galaxy encore ouverts.",
+      "blocage_ou_prochaine_action": "Lecture de secours préservée ; affinité Main des préparations visuelles renforcée après défaut de SnapshotStateObserver démontré dans le banc. Calculs Default et verrous inchangés ; nouvelle qualification requise, preuve 36. Rendu/mesure Galaxy non validés.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt",
-        "app-ui/src/main/kotlin/com/programmesport/adaptive/StableGuideReading2027.kt"
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/StableGuideReading2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/Movement3D2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/VisualPreparation.kt"
       ],
       "tests_de_reception": [
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/StableGuideReading2027Test.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/StableGuideReading2027Test.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/VisualPreparationThreadTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExplorerConvergencePlatformTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+            "cas": 11,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.ExplorerConvergencePlatformTest",
+            "cas": 6,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExplorerConvergencePlatformTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.StableGuideReading2027Test",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/StableGuideReading2027Test.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.VisualPreparationThreadTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/VisualPreparationThreadTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-GUIDES-5",
@@ -1490,7 +2978,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+            "cas": 8,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-GUIDES-6",
@@ -1513,7 +3015,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-GUIDES-7",
@@ -1536,7 +3052,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ExerciseSheet2027JourneyTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseSheet2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-GUIDES-8",
@@ -1560,7 +3090,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+            "cas": 11,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-GUIDES-9",
@@ -1583,7 +3127,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+            "cas": 8,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseExplorer2027Test.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-COMMUN-1",
@@ -1599,7 +3157,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Reçus planning reçus ; Receipt2027 et annulations des autres actions à converger sans effacement d'historique.",
+      "blocage_ou_prochaine_action": "Reçus planning reçus ; Receipt2027 et annulations des autres actions à converger sans effacement d'historique. Budgets : reçu après relecture et Undo conditionnel à la révision, raccordés mais non qualifiés sous Robolectric.",
       "fichiers": [
         "app-ui/src/main/kotlin/com/programmesport/adaptive/States2027.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/EntityLifecycle.kt",
@@ -1607,8 +3165,42 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt",
-        "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt"
-      ]
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistenceContractTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.EntityLifecycleJourneyTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.PlanningUndoReceiptJourneyTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/PlanningUndoReceiptJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.WeeklyBudgetHostJourneyTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.WeeklyBudgetPersistenceContractTest",
+            "cas": 6,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistenceContractTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-COMMUN-2",
@@ -1631,7 +3223,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.EntityLifecycleJourneyTest",
+            "cas": 5,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/EntityLifecycleJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-COMMUN-3",
@@ -1655,7 +3261,21 @@
       ],
       "tests_de_reception": [
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt"
-      ]
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SessionChangeSheetTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionChangeSheetTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-COMMUN-4",
@@ -1682,7 +3302,27 @@
         "experience-2027/src/test/kotlin/com/programmesport/experience/journal/SportNamesTest.kt",
         "app-ui/src/test/kotlin/com/programmesport/adaptive/SportNamesConvergenceTest.kt"
       ],
-      "contre_epreuves_locales": "2 méthodes Claude via adaptateur autonome + 4 contrôles purs, pas JUnit/Android"
+      "contre_epreuves_locales": "2 méthodes Claude via adaptateur autonome + 4 contrôles purs, pas JUnit/Android",
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.SportNamesConvergenceTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportNamesConvergenceTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.experience.journal.SportNamesTest",
+            "cas": 2,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/journal/SportNamesTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     },
     {
       "id": "CV-MOTEURS-1",
@@ -1698,7 +3338,7 @@
       "tests_robolectric": "non exécutés pour le HEAD commun",
       "tests_instrumentes": "non exécutés pour le HEAD commun",
       "pret_recette_physique": false,
-      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des budgets attendue de Planning1/Claude. GeoFidelity reçu et préparation réelle raccordée ; qualification du nouvel arbre requise.",
+      "blocage_ou_prochaine_action": "Port canonique #113 reçu ; API explicables non encore affichées partout. Courses réalisées maintenant affichées dans Mes objectifs de course (#117), Coach/Progrès conservés ; nouvel arbre à qualifier. Planning #116 reçu : préférences et contradictions passent par le binding existant ; saisie des sept jours L-CL-27 et persistance #120 raccordées au vrai Planning ; remplacement atomique, relecture et annulation CAS à qualifier par Oki, preuve 17. GeoFidelity reçu et préparation réelle raccordée ; qualification du nouvel arbre requise. #127 attribution/ordre/refus typés reçus sans réimport #120 ; #122 corrige seulement les unités de libellé et le pont de confirmations, politique Léger/Cooper préservée. L-CL-29 : bande des objectifs, refus typés/jours écartés et corrections SessionSwitch reçus ; mobilité CW-ENGINES-003 corrigée sans réduire sa dose catalogue, contre-épreuve à exécuter.",
       "fichiers": [
         "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportReasons.kt",
@@ -1709,7 +3349,14 @@
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalRealizedRuns.kt",
         "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningGoalsScreen.kt",
         "engine-core/src/main/kotlin/com/programmesport/SportDirector.kt",
-        "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt"
+        "engine-core/src/main/kotlin/com/programmesport/OutingFigures.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudget2027.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/WeeklyBudgetPersistence.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/training/OnDemandTypedAdapter.kt",
+        "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchBinding.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningRefusals.kt",
+        "experience-2027/src/main/kotlin/com/programmesport/experience/planning/PlanningGoals.kt"
       ],
       "tests_de_reception": [
         "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt",
@@ -1719,8 +3366,223 @@
         "app-ui/src/test/kotlin/com/programmesport/adaptive/FreeRunGoalJourneyTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/SportPlannerAndroidReceptionTest.kt",
         "engine-core/src/test/kotlin/com/programmesport/SportPlannerWeeklyBudgetsTest.kt",
-        "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt"
-      ]
+        "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetsHostTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsBindingTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/RunTrainingZonesLabelTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/MobilityAdmissibleBudgetTest.kt",
+        "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningRefusalsTest.kt",
+        "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt"
+      ],
+      "preuves_hotes_nommees_checkpoint59": {
+        "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+        "run": 39351668259,
+        "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json",
+        "classes": [
+          {
+            "classe": "com.programmesport.adaptive.FreeRunGoalJourneyTest",
+            "cas": 1,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/FreeRunGoalJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.RunningGoalRealizedRunsTest",
+            "cas": 10,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningGoalRealizedRunsTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.adaptive.SessionSwitchHostFindingsTest",
+            "cas": 3,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.WeeklyBudgetAtomicPersistenceTest",
+            "cas": 6,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetAtomicPersistenceTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.WeeklyBudgetHostJourneyTest",
+            "cas": 4,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetHostJourneyTest.kt",
+            "runner_declare": "RobolectricTestRunner"
+          },
+          {
+            "classe": "com.programmesport.adaptive.WeeklyBudgetsBindingTest",
+            "cas": 2,
+            "source": "app-ui/src/test/kotlin/com/programmesport/adaptive/WeeklyBudgetsBindingTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.CwEngines002GoldenTest",
+            "cas": 1,
+            "source": "engine-core/src/test/kotlin/com/programmesport/CwEngines002GoldenTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.FreeRunGoalProgressTest",
+            "cas": 13,
+            "source": "engine-core/src/test/kotlin/com/programmesport/FreeRunGoalProgressTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.MobilityAdmissibleBudgetTest",
+            "cas": 2,
+            "source": "engine-core/src/test/kotlin/com/programmesport/MobilityAdmissibleBudgetTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.RunTrainingZonesLabelTest",
+            "cas": 2,
+            "source": "engine-core/src/test/kotlin/com/programmesport/RunTrainingZonesLabelTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.SessionOnDemandQualificationTest",
+            "cas": 3,
+            "source": "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.SportPlannerAndroidReceptionTest",
+            "cas": 6,
+            "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerAndroidReceptionTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.SportPlannerContradictoryExceptionsTest",
+            "cas": 9,
+            "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerContradictoryExceptionsTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.SportPlannerGoalAttributionTest",
+            "cas": 4,
+            "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerGoalAttributionTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.SportPlannerWeeklyBudgetsTest",
+            "cas": 12,
+            "source": "engine-core/src/test/kotlin/com/programmesport/SportPlannerWeeklyBudgetsTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.WeeklyBudgetsHostTest",
+            "cas": 7,
+            "source": "engine-core/src/test/kotlin/com/programmesport/WeeklyBudgetsHostTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.experience.planning.PlanningRefusalsTest",
+            "cas": 6,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/PlanningRefusalsTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          },
+          {
+            "classe": "com.programmesport.experience.planning.WeeklyBudgetsTest",
+            "cas": 10,
+            "source": "experience-2027/src/test/kotlin/com/programmesport/experience/planning/WeeklyBudgetsTest.kt",
+            "runner_declare": "JUnit/JVM, pas de Robolectric déclaré dans ce fichier"
+          }
+        ],
+        "note": "Associations non additives entre CV ; le succès ne clôt pas à lui seul la décision UX ou physique."
+      }
     }
-  ]
+  ],
+  "dernieres_preuves_checkpoint56": {
+    "hote": {
+      "sha": "a2d7c3f78a8c61669f3cefd92be4200eea9500f9",
+      "run": 39343883416,
+      "cas": 3564,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0,
+      "recu": "docs/evidence/codex/beta-convergence-20261019/53-RESULTAT-HOTE.json"
+    },
+    "diagnostic_natif": {
+      "sha": "60aef0acc4fa83e96d9572d297e4433a1cf82662",
+      "run": 39347270838,
+      "recu": "docs/evidence/codex/beta-convergence-20261019/55-RESULTAT-ORDRE-NATIF.json",
+      "blocage": "Prédicat historique exact faux ; quantification SDK invalidant cette précision démontrée57. Présence non déduisible. Diagnostic56 également rouge isolément, reçu56 ; correctif et réception Activity à qualifier sur leurs SHA."
+    },
+    "recette_physique": false,
+    "note": "Les 72 décisions gardent leur niveau fonctionnel ; un test vert ne vaut pas clôture UX/Galaxy."
+  },
+  "dernieres_preuves_checkpoint59": {
+    "hote": {
+      "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+      "run": 39351668259,
+      "cas": 3564,
+      "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json"
+    },
+    "natif": {
+      "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+      "run": 39351668352,
+      "resultat": "failure",
+      "executions_terminales_reussies": 26,
+      "bibliotheque": "33non exécutées avant installation",
+      "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-NATIF.json"
+    },
+    "physique": false
+  },
+  "dernieres_preuves_checkpoint61": {
+    "hote": {
+      "sha": "bcc5fcc1f2a2f7635be5a2567fcc7994802e52ad",
+      "run": 39351668259,
+      "cas": 3564,
+      "resultat": "success",
+      "recu": "docs/evidence/codex/beta-convergence-20261019/57-RESULTAT-HOTE.json"
+    },
+    "natif": {
+      "sha": "85ca8d20d51d155646e1a5dc8f75352eba0eb765",
+      "run": 39355837464,
+      "executions_terminales": 62,
+      "executions_reussies": 61,
+      "executions_en_echec": 1,
+      "resultat_global": "failure",
+      "recu": "docs/evidence/codex/beta-convergence-20261019/59-RESULTAT-NATIF.json"
+    },
+    "candidat_non_execute": {
+      "sha": "3a9860ad36bb3cd3c13cee079b6c5b665a0cb58f",
+      "recu": "docs/evidence/codex/beta-convergence-20261019/60-RESULTAT-REFUS-RUNNER.json",
+      "raison_demontree": "Aucun runner attribué, aucune étape. Cause administrative détaillée inconnue."
+    },
+    "physique": false
+  },
+  "cycle_courant": {
+    "id": "PHANTOM-02",
+    "statut": "lot produit qualifié sur hôte ; natif partiel avec réserve SQLite, pas de verdict Galaxy",
+    "manifeste": "docs/phantom/PHANTOM-02.md",
+    "gel_proprietaire": false,
+    "base_hote": {
+      "sha": "2e9f824f40a000e06498dca86501eaa338a64b19",
+      "run": 39406331180,
+      "tests": 3577
+    },
+    "recu_hote": {
+      "sha": "d02e6d0b604280fdaf4d12211d86fc8a6d1bd083",
+      "run": 39431832673,
+      "tests": 3588,
+      "classes": 572,
+      "app_ui": 1391,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    "diagnostic_natif_non_execute": "e0702d9d939fd9c8e05fb6fb4f0646417741ed4a",
+    "recu_independant_historique": {
+      "sha": "57316d6220ae565f99b860b64b6275d28b142c26",
+      "pr": 144,
+      "jvm": 2112,
+      "app_ui": 1375,
+      "instrumentation": false
+    }
+  }
 }

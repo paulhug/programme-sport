@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +47,7 @@ import com.programmesport.Block
 import com.programmesport.Equipment
 import com.programmesport.SetResult
 import com.programmesport.Timer
+import com.programmesport.number
 import com.programmesport.experience.training.*
 import kotlinx.coroutines.delay
 
@@ -189,7 +191,8 @@ internal fun TrainingLive2027(
         }
         BottomAction(scene, draft, confirmFinish, busy, { confirmFinish = it }, send, newId, now)
     }
-    if (toolsOpen) ModalBottomSheet(onDismissRequest = { toolsOpen = false }) {
+    if (toolsOpen) ModalBottomSheet(onDismissRequest = { toolsOpen = false },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp)
             .testTag("training-tools-sheet"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SessionTools(scene, tools, busy, { c -> toolsOpen = false; send(c) }, close = { toolsOpen = false }) { toolsOpen = false; confirmFinish = true }
@@ -402,6 +405,7 @@ private fun PrescriptionLines(p: Prescription, big: Boolean = false) {
             fontWeight = FontWeight.SemiBold)
         Text(p.loadFr, style = MaterialTheme.typography.bodyLarge)
         p.paceFr?.let { Text("Allure $it", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium) }
+        p.paceProvenanceFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         p.tempo?.let { Text(it.textFr, style = MaterialTheme.typography.bodyMedium) }
         p.rirFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         p.restFr?.let { Text("Repos $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -558,6 +562,18 @@ private fun MoreDetails(d: SetDraft, change: (SetDraft) -> Unit) {
     TextButton({ open = !open }, Modifier.testTag("training-more")) { Text(if (open) "Moins de détails" else "Technique, contexte, repos réel") }
     if (!open) return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (d.exercise == "swim_freestyle" && d.targetDistanceM == null) {
+            if (d.distanceM == null) TextButton({ change(d.copy(distanceM = 0.0)) }) { Text("Noter une distance mesurée") }
+            else {
+                var distance by remember(d.stepId, d.ordinal) { mutableStateOf(d.distanceM?.takeIf { it > 0 }?.let(::number).orEmpty()) }
+                Field("Distance réellement nagée (mètres)", distance, { raw ->
+                    distance = raw
+                    change(d.copy(distanceM = raw.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 } ?: 0.0))
+                }, keyboardType = KeyboardType.Decimal)
+                Text("Saisissez seulement une distance connue : longueurs terminées × longueur réelle du bassin. Le chronomètre ne la mesure pas.")
+                TextButton({ change(d.copy(distanceM = null)) }) { Text("Ne pas noter de distance") }
+            }
+        }
         Text("Technique", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(null to "Non évaluée", true to "Maîtrisée", false to "Dégradée").forEach { (v, l) ->

@@ -63,7 +63,7 @@ class EncryptedOutingPersistence(private val root: File, private val key: () -> 
                 val frame=ByteArray(size);input.readFully(frame)
                 val plaintext=crypt(Cipher.DECRYPT_MODE,id,lines.size,frame)
                 bytes+=plaintext.size
-                require(lines.size<maxFrames && bytes<=maxBytes) {"Trace trop volumineuse pour cette sauvegarde portable ; aucun export partiel."}
+                if(lines.size>=maxFrames || bytes>maxBytes) throw com.programmesport.outing.OutdoorTraceFailure(com.programmesport.outing.OutdoorTraceProblem.TOO_LARGE)
                 lines += String(plaintext,Charsets.UTF_8)
                 offset=input.filePointer
             }

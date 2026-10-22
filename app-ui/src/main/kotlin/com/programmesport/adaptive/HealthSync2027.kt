@@ -29,6 +29,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.times
 import com.programmesport.experience.health.GlanceFact
 import com.programmesport.experience.health.StopChoice
 import com.programmesport.experience.health.StopKind
@@ -54,6 +56,7 @@ internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) ->
                 modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("health-sync-headline"))
             scene.detailFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
+        GlanceFacts(scene.glance.facts)
         Column(Modifier.testTag("health-sync-steps")) {
             scene.steps.forEachIndexed { i, step ->
                 StepRow(step.titleFr, step.factFr, step.state, first = i == 0, last = i == scene.steps.lastIndex, tag = "health-sync-step-${step.key}")
@@ -91,6 +94,7 @@ private fun StepRow(title: String, fact: String, state: SyncStepState, first: Bo
     val color = when (state) {
         SyncStepState.DONE -> MaterialTheme.colorScheme.secondary
         SyncStepState.CURRENT -> MaterialTheme.colorScheme.primary
+        // « non indiqué » (Work, `confirmedAt` absent) se dessine comme une attente : jamais comme « fait ».
         SyncStepState.WAITING, SyncStepState.UNSTATED -> MaterialTheme.colorScheme.outline
         SyncStepState.BLOCKED -> MaterialTheme.colorScheme.error
     }
@@ -177,15 +181,19 @@ private fun SyncTone.color(): Color = when (this) {
 }
 
 /**
- * Carte de synchronisation de l'accueil. Un toucher ouvre le parcours indiqué par l'hôte.
- * Elle n'écrit rien : un aperçu lu reste un aperçu.
+ * L'état de la synchronisation d'un coup d'œil (bêta 0.46 : la date de dernière lecture ne se voyait qu'en lisant une
+ * phrase, et se disait « à jour » neuf jours après). Une carte : pastille + titre court, puis toujours les mêmes faits
+ * — dernière lecture réussie, dernière tentative, ce qui vous attend, lectures automatiques. Un toucher ouvre la page
+ * de synchronisation ; TalkBack lit le tout en une phrase.
  */
 @Composable
 internal fun HealthSyncGlance2027(glance: SyncGlance, onOpen: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val tone = glance.tone.color()
     val spoken = glance.titleFr + ". " + glance.facts.joinToString(". ") { "${it.labelFr} : ${it.valueFr}" }
+    // Ligne : « À jour · aujourd'hui à 08:12 › » ; rien d'autre quand tout va bien.
     val inline = glance.facts.firstOrNull { it.key == "success" }?.takeIf { glance.tone == SyncTone.OK }?.valueFr
     Surface(shape = RoundedCornerShape(if (compact) 16.dp else 24.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
+        // Une seule annonce (titre puis faits) au lieu de chaque texte : `clearAndSetSemantics` porte aussi le toucher.
         modifier = modifier.fillMaxWidth().testTag("health-sync-glance")
             .clearAndSetSemantics {
                 contentDescription = spoken; role = Role.Button; liveRegion = LiveRegionMode.Polite
@@ -195,7 +203,8 @@ internal fun HealthSyncGlance2027(glance: SyncGlance, onOpen: () -> Unit, modifi
         Column(Modifier.heightIn(min = 48.dp).padding(horizontal = 18.dp, vertical = if (compact) 12.dp else 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
             val style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium
-            val line = with(LocalDensity.current) { (style.fontSize * 1.3f).toDp() }
+            // Pastille et chevron à hauteur de la première ligne (le titre passe à la ligne en grand texte).
+            val line = with(LocalDensity.current) { (if (style.lineHeight.isSpecified) style.lineHeight else style.fontSize * 1.3f).toDp() }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(Modifier.height(line), contentAlignment = Alignment.Center) { Box(Modifier.size(10.dp).background(tone, CircleShape)) }
                 Text(if (compact && inline != null) "${glance.titleFr} · $inline" else glance.titleFr, Modifier.weight(1f).testTag("health-sync-glance-title"),
@@ -209,6 +218,7 @@ internal fun HealthSyncGlance2027(glance: SyncGlance, onOpen: () -> Unit, modifi
     }
 }
 
+/** Deux colonnes de faits (une seule en grand texte) ; un fait en alerte prend la teinte d'erreur et le dit. */
 @Composable
 private fun GlanceFacts(facts: List<GlanceFact>) {
     val columns = if (largeText()) 1 else 2
@@ -228,4 +238,3 @@ private fun GlanceFacts(facts: List<GlanceFact>) {
         }
     }
 }
-

@@ -67,7 +67,7 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
     if(problem==null && run?.status==HealthImportStatus.REVIEW && run.partial)Button(enabled=!busy,onClick={resume(item.id)}) { Text("Réessayer les tâches en échec") }
     state?.report?.takeIf { problem==null && run?.status==HealthImportStatus.REVIEW }?.let { r->
         Text("Bilan : ${r.newRecords} nouveaux · ${r.alreadyKnown} déjà connus · ${r.updates} mises à jour · ${r.conflicts} conflits · ${r.stale} versions anciennes · ${r.deletions} suppressions source établies.")
-        Text("Les conflits et anciennes versions restent auditables. Cet import n’entre dans votre journal qu’après votre confirmation.",style=MaterialTheme.typography.bodySmall)
+        Text("Les conflits et anciennes versions restent auditables. Aucune confirmation automatique.",style=MaterialTheme.typography.bodySmall)
         val reviewRun=requireNotNull(run)
         if(reviewRun.pages>0)Button(enabled=!busy,onClick={confirm(reviewRun)}) { Text(if(reviewRun.partial)"Conserver cet import partiel" else confirmLabel) }
         else Text("Aucune page conservée : réessayez les tâches en échec ou annulez cet import.")

@@ -97,7 +97,8 @@ data class SetDraft(
     val blockerFr: String? get() = when {
         targetReps != null && (reps == null || reps <= 0) -> "Indiquez les répétitions faites."
         targetSeconds != null && (seconds == null || seconds <= 0) -> "Indiquez la durée faite."
-        targetDistanceM != null && (distanceM == null || distanceM <= 0) -> "Indiquez la distance faite."
+        targetDistanceM != null && distanceM == null -> "Indiquez la distance faite."
+        distanceM != null && (!distanceM.isFinite() || distanceM <= 0) -> "Indiquez une distance réellement mesurée positive, ou retirez cette mesure facultative."
         loadAdjustable && load.kg == null -> "Indiquez la charge réellement utilisée."
         !load.valid() -> if (load.kind == LoadKind.BAR_TOTAL) "La charge totale ne peut pas être inférieure à la barre." else "Charge invalide."
         else -> null

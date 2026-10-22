@@ -253,6 +253,8 @@ data class Step(
     val adjustment: PrescriptionAdjustment? = null,
     val suggestion: SuggestionTrace? = null,
     val prepares: String? = null,
+    /** Présentation acceptée, sans autorité sur les doses. Absente dans les anciennes sauvegardes. */
+    val presentation: StepPresentation? = null,
 ) {
     fun label() =
         "$sets × " +
@@ -268,6 +270,18 @@ data class Step(
             (tempo?.let { " · tempo $it" } ?: "") +
             (rir?.let { " · RIR cible $it" } ?: "")
 }
+
+/** Le témoin exercice/bloc empêche de réutiliser le titre après un remplacement d'exercice. */
+@Serializable
+data class StepPresentation(val exercise: String, val block: Block, val titleFr: String,
+    val pace: StepPaceReference? = null)
+
+@Serializable
+enum class StepPaceOrigin { DECLARED_EASY_PACE, DEFAULT_PRUDENT_PACE, LEGER_TEST, COOPER_ESTIMATE }
+
+/** Preuve fournie par le moteur, liée à la fenêtre exacte ; jamais déduite de sa valeur. */
+@Serializable
+data class StepPaceReference(val origin: StepPaceOrigin, val at: Long?, val low: Int, val high: Int)
 
 @Serializable
 data class Plan(
@@ -610,6 +624,13 @@ data class Settings(
     val guidanceVoice: Boolean = true,
     val guidanceTurns: Boolean = true,
     val guidanceWaypoints: Boolean = true,
+    /**
+     * Budgets hebdomadaires déclarés, facultatifs. Clé = jour ISO 1 (lundi) … 7 (dimanche),
+     * valeur = minutes de 10 à 180. null ou carte vide = aucun budget. Un jour absent est
+     * inconnu : jamais 0, jamais « indisponible ». Les sauvegardes antérieures sans ce champ
+     * se relisent avec null.
+     */
+    val weeklyMinutes: Map<Int, Int>? = null,
 )
 
 @Serializable

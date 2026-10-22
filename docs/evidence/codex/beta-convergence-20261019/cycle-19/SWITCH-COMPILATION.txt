@@ -1,0 +1,3 @@
+experience-2027/src/main/kotlin/com/programmesport/experience/training/SessionSwitch.kt:405:98: warning: unnecessary safe call on a non-null receiver of type 'SwitchSport'.
+        val crumb = listOfNotNull(s?.option?.titleFr, practice?.option?.titleFr?.takeIf { it != s?.option?.titleFr }, type?.titleFr, c.minutes?.let(::minutesFr), equipmentFr)
+                                                                                                 ^^

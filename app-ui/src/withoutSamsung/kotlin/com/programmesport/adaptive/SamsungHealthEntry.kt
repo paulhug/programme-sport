@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 
 /** An explicit unavailable screen, never a source that simulates readings. */
 @Composable
-fun SamsungHealthEntry(dismiss: () -> Unit) {
+fun SamsungHealthEntry(historyCatchUpOnly: Boolean = false, dismiss: () -> Unit) {
     Page("Samsung Health direct", "Cette version ne contient pas le SDK Samsung.") {
         Secondary("Retour",dismiss)
         Text("Installez la version de recette Samsung préparée avec le SDK officiel. Health Connect reste disponible dans cette version.")

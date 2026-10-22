@@ -157,4 +157,11 @@ class HealthHistoryTest {
         val sept = s.columns.single { it.labelFr == "sept" }.compareFr!!
         assertTrue(sept, sept.startsWith("Écart avec août 2026 : +") && sept.endsWith("(30 et 31 jours vérifiés)."))
     }
+    @Test fun aReadFailureDoesNotPretendTheArchiveChangedOrInventAnEmptyHistory() {
+        val s = HealthHistory.scene(input(HistoryRead.Failed))
+        assertTrue(s.retry)
+        assertEquals("Lecture impossible : l'archive locale n'a pas pu être lue. Rien n'a été effacé.", s.statusFr)
+        assertTrue(s.columns.isEmpty())
+    }
+
 }

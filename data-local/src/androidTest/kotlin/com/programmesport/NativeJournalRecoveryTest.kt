@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class NativeJournalRecoveryTest {
     private lateinit var h: NativeDurabilityHarness
-    @Before fun setup() { h = NativeDurabilityHarness(); h.close(); h = NativeDurabilityHarness() }
+    @Before fun setup() { NativeJournalProbe.phase=NativeJournalPhase.SETUP; h = NativeDurabilityHarness(); h.close(); h = NativeDurabilityHarness() }
     @After fun cleanup() = h.close()
 
     @Test fun independentDatabaseHandlesCannotResurrectAPurgedConversation() = runBlocking {
@@ -87,47 +87,71 @@ class NativeJournalRecoveryTest {
     }
 
     @Test fun sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation() = runBlocking {
+        NativeJournalProbe.phase=NativeJournalPhase.OPEN_FIRST
         var repo = Repository(h.open())
         val now = BenchmarkClock(100000, 1000, "boot-a")
         val plan = Plan("native-plan", "SYNTHETIC", "strength", listOf(Step("step", "squat", Block.MAIN, 3, reps=5, rest=30, instruction="SYNTHETIC", purpose="fixture")))
         val initial = SessionReducer.start("native-session", plan, now.wall, now)
+        NativeJournalProbe.phase=NativeJournalPhase.START_SESSION
         repo.start(initial, Decision("native-decision", now.wall, plan.id, emptyList()))
         val clock = SessionClock { now.copy(mono=2000, wall=101000) }
         var scope = CoroutineScope(SupervisorJob()+Dispatchers.Default)
         var rt = ActiveSessionRuntime(repo, clock, scope)
+        NativeJournalProbe.phase=NativeJournalPhase.ATTACH_FIRST
         val owner = rt.attach()
         withTimeout(20000) { rt.state.first { it.session != null } }
+        NativeJournalProbe.phase=NativeJournalPhase.READ_INITIAL
         val s = repo.activeSession()!!
         val result = SetResult("native-result", "step", "squat", Block.MAIN, 1, 101000, Load(LoadKind.BODYWEIGHT), reps=5)
         val command = rt.action(s, ActionKind.VALIDATE, result, id="native-command")
+        NativeJournalProbe.phase=NativeJournalPhase.VALIDATE
         assertEquals(RuntimeCommandStatus.APPLIED, rt.command(command, owner))
+        NativeJournalProbe.phase=NativeJournalPhase.READ_REST
         val rest = repo.activeSession()!!
         assertEquals(1, rest.actual.size); assertNotNull(rest.timer)
         val pause = rt.action(rest, ActionKind.PAUSE, id="native-pause")
+        NativeJournalProbe.phase=NativeJournalPhase.PAUSE
         assertEquals(RuntimeCommandStatus.APPLIED, rt.command(pause, owner))
-        rt.release(); scope.cancel(); repo = Repository(h.reopen())
+        NativeJournalProbe.phase=NativeJournalPhase.RELEASE_FIRST
+        rt.release(); scope.cancel()
+        NativeJournalProbe.phase=NativeJournalPhase.REOPEN_PAUSED
+        repo = Repository(h.reopen())
+        NativeJournalProbe.phase=NativeJournalPhase.READ_PAUSED
         val restored = repo.activeSession()!!
         assertEquals(Stage.PAUSED, restored.stage); assertEquals(1, restored.actual.size)
         scope = CoroutineScope(SupervisorJob()+Dispatchers.Default)
         rt = ActiveSessionRuntime(repo, SessionClock { BenchmarkClock(999999999, 1, "boot-b") }, scope)
         try {
             val restoreStart=android.os.SystemClock.elapsedRealtimeNanos()
+            NativeJournalProbe.phase=NativeJournalPhase.ATTACH_RESTORED
             val nextOwner = rt.attach(); withTimeout(120000) { rt.state.first { it.session != null } }
             NativeDurabilityMetrics.add("session_runtime_restore",listOf((android.os.SystemClock.elapsedRealtimeNanos()-restoreStart)/1_000_000.0))
+            NativeJournalProbe.phase=NativeJournalPhase.REPLAY_VALIDATION
             assertEquals(RuntimeCommandStatus.REPLAY, rt.command(command, nextOwner))
+            NativeJournalProbe.phase=NativeJournalPhase.DETACHED_OWNER
             assertEquals(RuntimeCommandStatus.DETACHED, rt.command(pause, owner))
+            NativeJournalProbe.phase=NativeJournalPhase.CLAIM_REPLAY
             assertFalse(rt.claim(SessionCue(command.action.id, ActionKind.VALIDATE), nextOwner))
+            NativeJournalProbe.phase=NativeJournalPhase.CHECK_UNCERTAIN_CLOCK
             assertNotNull(rt.duration(restored).issue); assertNull(rt.duration(restored).exactMillis)
             val resume = rt.action(restored, ActionKind.RESUME)
+            NativeJournalProbe.phase=NativeJournalPhase.RESUME
             assertEquals(RuntimeCommandStatus.APPLIED, rt.command(resume, nextOwner))
+            NativeJournalProbe.phase=NativeJournalPhase.REPLAY_RESUME
             assertEquals(RuntimeCommandStatus.REPLAY, rt.command(resume, nextOwner))
+            NativeJournalProbe.phase=NativeJournalPhase.READ_RESUMED
             assertEquals(1, repo.activeSession()!!.actual.size)
+            NativeJournalProbe.phase=NativeJournalPhase.REPLAY_PAUSE
             assertEquals(RuntimeCommandStatus.REPLAY, rt.command(pause, nextOwner))
             val obsolete=pause.copy(action=pause.action.copy(id="native-never-applied-pause"))
+            NativeJournalProbe.phase=NativeJournalPhase.REJECT_STALE
             assertEquals(RuntimeCommandStatus.STALE, rt.command(obsolete, nextOwner))
+            NativeJournalProbe.phase=NativeJournalPhase.FINISH
             assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(repo.activeSession()!!, ActionKind.FINISH), nextOwner))
         } finally { rt.release(); scope.cancel() }
+        NativeJournalProbe.phase=NativeJournalPhase.REOPEN_FINISHED
         val finished = Repository(h.reopen())
+        NativeJournalProbe.phase=NativeJournalPhase.READ_FINISHED
         assertNull(finished.activeSession()); assertEquals(1, finished.backup().entries.count { it.kind=="activity" })
     }
 

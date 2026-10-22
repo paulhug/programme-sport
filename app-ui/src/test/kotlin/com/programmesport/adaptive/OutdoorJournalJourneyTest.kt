@@ -228,19 +228,54 @@ class OutdoorJournalJourneyTest {
             frames[0]=JsonPrimitive(JsonObject(frame+("metadata" to JsonObject(meta+("title" to JsonPrimitive("SYNTHETIC another source under same identity"))))).toString())
             val different=JsonObject(archive+("frames" to JsonArray(frames))).toString().toByteArray()
             r.delete(p.recordingId);assertNull(r.store.metadata(p.recordingId))
-            assertTrue(runCatching {r.restoreTrace(EncryptedBackup.encrypt(different,password),password,repo)}.isFailure)
+            val rejected=runCatching {r.restoreTraceResult(EncryptedBackup.encrypt(different,password),password,repo)}.exceptionOrNull()
+            assertEquals(OutdoorTraceProblem.IDENTITY_CONFLICT,(rejected as OutdoorTraceFailure).problem)
             assertNull(r.store.metadata(p.recordingId));assertEquals(a,activities(repo).single())
-            assertTrue(r.restoreTrace(encrypted,password,repo));assertFalse(r.restoreTrace(encrypted,password,repo))
+            val before=repo.backup().entries
+            val restored=r.restoreTraceResult(encrypted,password,repo)
+            assertEquals(OutdoorTraceRestoreResult(p.recordingId,true,RestoredTraceAssociation.LINKED,a.id),restored)
+            assertEquals(restored,r.restoredTrace.value)
+            assertEquals(p.recordingId,r.state.value.metadata?.id)
+            assertEquals(restored.copy(inserted=false),r.restoreTraceResult(encrypted,password,repo))
+            assertEquals(before,repo.backup().entries)
             assertEquals(a,repo.confirmOutdoor(p).activity);assertEquals(1,activities(repo).size)
             r.delete(p.recordingId);repo.deleteWorkout(a.id)
-            assertTrue(r.restoreTrace(encrypted,password,repo));assertTrue(repo.confirmOutdoor(p).removed)
+            val removedBefore=repo.backup().entries
+            assertEquals(OutdoorTraceRestoreResult(p.recordingId,true,RestoredTraceAssociation.REMOVED,a.id),r.restoreTraceResult(encrypted,password,repo))
+            assertEquals(removedBefore,repo.backup().entries)
+            assertTrue(repo.confirmOutdoor(p).removed)
             assertTrue(activities(repo).isEmpty());original.fill(0)
+        } finally {password.fill('\u0000');db.close()}
+    }
+
+    @Test fun restoringAnUnlinkedTracePreservesAnOpenRecordingAndCreatesNoJournalEntry()=runBlocking {
+        val (r,p)=recorded();val db=open();val repo=Repository(db)
+        val password="SYNTHETIC portable unlinked passphrase".toCharArray()
+        try {
+            val encrypted=r.backupTrace(p.recordingId,password)
+            r.delete(p.recordingId)
+            now=now.plusSeconds(60)
+            r.start(OutdoorKind.WALK,"SYNTHETIC current outing",null,null,true,true)
+            r.accept(45.0,6.0,now,4.0,null)
+            val current=r.state.value
+            val before=repo.backup().entries
+            val restored=r.restoreTraceResult(encrypted,password,repo)
+            assertEquals(OutdoorTraceRestoreResult(p.recordingId,true,RestoredTraceAssociation.NONE),restored)
+            assertEquals(current,r.state.value)
+            assertNotNull(r.store.metadata(p.recordingId))
+            assertEquals(before,repo.backup().entries)
+            assertTrue(activities(repo).isEmpty())
+            assertFalse(r.serviceAttached)
         } finally {password.fill('\u0000');db.close()}
     }
 
     @Test fun changedFingerprintDoesNotRewriteAnExistingAssociation()=runBlocking {
         val (_,p)=recorded();val db=open();val repo=Repository(db)
-        try {repo.confirmOutdoor(p);assertTrue(runCatching {repo.confirmOutdoor(p.copy(fingerprint="0".repeat(64)))}.isFailure)
+        try {repo.confirmOutdoor(p)
+            val before=repo.backup().entries
+            val error=runCatching {repo.confirmOutdoor(p.copy(fingerprint="0".repeat(64)))}.exceptionOrNull()
+            assertTrue(error is OutdoorPublicationChanged)
+            assertEquals(before,repo.backup().entries)
             assertEquals(3,repo.backup().entries.size)
         } finally {db.close()}
     }

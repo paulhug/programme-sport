@@ -78,7 +78,7 @@ class UsabilityControlSheetTest {
                 TrainingHome2027(proposed, {}, {}, {}, {}, {}, {}, {}, {}) { opened++ }
             }
         }
-        compose.onNodeWithTag("training-home-choose-session").assertTextContains("Choisir une autre séance").performClick()
+        compose.onNodeWithTag("training-home-choose-session").assertTextContains("Changer ma séance").performClick()
         assertEquals(1, opened)
     }
 
@@ -96,6 +96,34 @@ class UsabilityControlSheetTest {
         }
         compose.onNodeWithTag("training-home-choose-session").assertTextContains("Choisir une séance").performClick()
         assertEquals(1, opened)
+    }
+
+
+    @Test fun anOpenSessionOffersOnlyResumeEvenWhenAnotherPlanExists() {
+        var resumed = 0
+        var chosen = 0
+        val scene = TrainingHomeScene(
+            com.programmesport.experience.training.LiveTeaser("OPEN", "Séance ouverte", "En pause", "Séries 1/3", 1f/3),
+            TrainingHero.Next("NEXT", "Autre proposition", "32 min", null, emptyList(), emptyList(), emptyList()),
+            emptyList(), null, emptyList(), "Semaine synthétique",
+        )
+        compose.setContent { MaterialTheme {
+            TrainingHome2027(scene, { resumed++ }, {}, {}, {}, {}, {}, {}, {}) { chosen++ }
+        } }
+        compose.onNodeWithTag("training-home-choose-session").assertDoesNotExist()
+        compose.onNodeWithTag("training-home-next").assertDoesNotExist()
+        compose.onNodeWithTag("training-home-resume").assertTextContains("Reprendre la séance").performClick()
+        assertEquals(1, resumed)
+        assertEquals(0, chosen)
+    }
+
+    @Test fun computationDoesNotPresentAnInventedAbsenceOfPlan() {
+        val scene = TrainingHomeScene(null, TrainingHero.Computing("Calcul en cours"),
+            emptyList(), null, emptyList(), "Semaine synthétique")
+        compose.setContent { MaterialTheme {
+            TrainingHome2027(scene, {}, {}, {}, {}, {}, {}, {}, {}) {}
+        } }
+        compose.onNodeWithTag("training-home-choose-session").assertDoesNotExist()
     }
 
     private fun trajectoryWithBothGoals(): AppModel {

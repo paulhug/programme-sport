@@ -6,6 +6,7 @@ import com.programmesport.HumanDuration
 import com.programmesport.Load
 import com.programmesport.LoadKind
 import com.programmesport.Step
+import com.programmesport.StepPaceOrigin
 import com.programmesport.TempoInput
 import com.programmesport.number
 import com.programmesport.pace
@@ -37,9 +38,13 @@ data class Prescription(
     val estimatedSeconds: Int,
     /** Le rythme prévu de l'étape (séries, travail estimé, repos prescrit), pour la partition de la séance. */
     val rhythm: StepRhythm? = null,
+    val paceSourceFr: String? = null,
 ) {
+    /** Sans preuve liée à la fenêtre, aucune origine n'est déduite du nombre. */
+    val paceProvenanceFr: String? get() = paceFr?.let { paceSourceFr ?: "La source de cette allure n’est pas conservée dans la prescription." }
+
     /** Une ligne complète, pour TalkBack et les listes : rien de la prescription n'y manque. */
-    val lineFr: String get() = listOfNotNull(doseFr, loadFr, paceFr, tempo?.shortFr, rirFr, restFr?.let { "repos $it" })
+    val lineFr: String get() = listOfNotNull(doseFr, loadFr, paceFr, paceProvenanceFr, tempo?.shortFr, rirFr, restFr?.let { "repos $it" })
         .joinToString(" · ")
 }
 
@@ -75,7 +80,7 @@ object Prescriptions {
             step.seconds?.let { HumanDuration.seconds(it.toLong(), HumanDuration.Precision.SECONDS) },
             step.distanceM?.let { distanceFr(it) },
         ).joinToString(" · ").ifEmpty { issues += PrescriptionIssue.DOSE_MISSING; "quantité non prescrite" } + side
-        val dose = if (step.sets == 1) perSet.replaceFirstChar { it.uppercase() }
+        val dose = OnDemandWords.continuousDoseFr(step, exercise?.type) ?: if (step.sets == 1) perSet.replaceFirstChar { it.uppercase() }
             else "${step.sets} séries × $perSet"
         val load = loadFr(step.load)
         if (step.load.kind in LOADED && step.load.kg == null) issues += PrescriptionIssue.LOAD_MISSING
@@ -92,12 +97,40 @@ object Prescriptions {
         }
         val rir = step.rir?.let { if (it == 0) "Jusqu'à ne plus pouvoir faire une répétition propre (RIR 0)"
             else "Garder $it répétition${if (it > 1) "s" else ""} en réserve (RIR $it)" }
-        return Prescription(dose, perSet, load, paceText, rest, tempo, rir, issues, estimate(step, tempo), rhythm(step, tempo))
+        return Prescription(dose, perSet, load, paceText, rest, tempo, rir, issues, estimate(step, tempo), rhythm(step, tempo), paceSource(step))
+    }
+
+    private fun paceSource(step: Step): String? {
+        val presentation = step.presentation?.takeIf { it.exercise == step.exercise && it.block == step.block } ?: return null
+        val proof = presentation.pace?.takeIf { it.low == step.paceLow && it.high == (step.paceHigh ?: step.paceLow) } ?: return null
+        val date = proof.at?.let { java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.FRANCE)
+            .withZone(java.time.ZoneId.systemDefault()).format(java.time.Instant.ofEpochMilli(it)) }
+        return when (proof.origin) {
+            StepPaceOrigin.DECLARED_EASY_PACE -> "Source : allure facile déclarée."
+            StepPaceOrigin.DEFAULT_PRUDENT_PACE -> "Repère prudent du moteur, sans test mesuré."
+            StepPaceOrigin.LEGER_TEST -> "Source : test Luc Léger" + (date?.let { " du $it" } ?: "") + "."
+            StepPaceOrigin.COOPER_ESTIMATE -> "Estimation issue du test Cooper" + (date?.let { " du $it" } ?: "") + "."
+        }
     }
 
     fun rhythm(step: Step, tempo: TempoView?): StepRhythm {
         val r = com.programmesport.PlanDurationPresentation.timing(step)
         return StepRhythm(r.sets, r.workSeconds, r.restSeconds, r.setupSeconds, r.workIsEstimated)
+    }
+
+    /** Complément L-CL-26 : le matériel est un nom du catalogue ; aucune charge n'est inventée. */
+    fun loadParts(load: Load, equipmentFr: String?): Pair<String, String?> =
+        if (load.kg == null && load.kind !in setOf(LoadKind.BODYWEIGHT,LoadKind.BAND,LoadKind.EQUIPMENT_UNKNOWN))
+            "À choisir" to listOfNotNull("sur place",loadParts(load).second,"notez la charge utilisée").joinToString(" · ")
+        else loadParts(load)
+
+    fun loadFr(load: Load, equipmentFr: String?): String {
+        if(load.kind == LoadKind.EQUIPMENT_UNKNOWN || load.kg != null || load.kind in setOf(LoadKind.BODYWEIGHT,LoadKind.BAND)) return loadFr(load)
+        val equipment=equipmentFr?.trim()?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+        // La charge manque, sa convention ne manque pas : barre totale, par main ou tare inconnue restent dites.
+        val convention=loadParts(load).second
+        val body=if(load.kind==LoadKind.BODYWEIGHT_PLUS) "Poids du corps + lest à choisir sur place" else "Charge à choisir sur place"
+        return body+equipment+(convention?.let { " · $it" } ?: "")
     }
 
     fun loadFr(load: Load): String = when (load.kind) {
@@ -162,6 +195,7 @@ object Prescriptions {
  * répétition ; repos prescrits ; installation estimée). Une estimation, dite comme telle.
  */
 object PlanDurations {
+    fun approxFr(minutes: Int): String = "≈ " + HumanDuration.minutes(minutes.toLong())
     fun seconds(plan: com.programmesport.Plan): Int = com.programmesport.PlanDurationPresentation.seconds(plan)
     fun minutes(plan: com.programmesport.Plan): Int = com.programmesport.PlanDurationPresentation.minutes(plan)
 }

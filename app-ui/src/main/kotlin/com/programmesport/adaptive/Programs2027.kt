@@ -32,6 +32,7 @@ internal fun Programs2027(
     aim: (protocolId: String) -> Unit,
     test: (protocolId: String) -> Unit,
     createGoal: () -> Unit,
+    batteries: @Composable () -> Unit = {},
 ) {
     var showResting by rememberSaveable { mutableStateOf(false) }
     Page("Programmes", "Ce que vous suivez, ce que vous pouvez commencer.") {
@@ -40,6 +41,7 @@ internal fun Programs2027(
             SectionHeader("En cours", trailing = { TextButton(createGoal, Modifier.testTag("programs-new-goal")) { Text("Nouvel objectif") } })
             scene.active.forEach { PlanCardView(it, open) }
         }
+        batteries()
         if (scene.resting.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("En pause, atteints ou archivés (${scene.resting.size})", trailing = {
                 TextButton({ showResting = !showResting }, Modifier.testTag("programs-resting-toggle")) { Text(if (showResting) "Masquer" else "Afficher") }

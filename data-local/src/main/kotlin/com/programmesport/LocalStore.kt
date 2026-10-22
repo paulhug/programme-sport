@@ -199,6 +199,7 @@ interface EventDao {
     )
     suspend fun head(key: String): EventRow?
 
+    @Query("SELECT * FROM journal WHERE kind='assessment_battery' ORDER BY recorded,id") suspend fun batteryHistory(): List<EventRow>
     @Query("SELECT * FROM journal ORDER BY recorded,id") suspend fun all(): List<EventRow>
 
     @Query("SELECT * FROM journal WHERE kind='activity' AND deleted=0 ORDER BY recorded,id")
@@ -453,6 +454,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         require(offset>=0 && limit in 1..100)
         return dao.observeRouteSummaries(limit,offset)
     }
+    /** Une révision canonique pour l'ouverture d'un éditeur, sans relire tout le journal ni restaurer un tombstone. */
+    suspend fun activity(id:String):Activity? = dao.head("activity:$id")?.takeUnless {it.deleted}?.let {
+        Codec.json.decodeFromString<Activity>(it.payload)
+    }
+
     suspend fun route(id:String):RunningRoute? = dao.head("route:$id")?.takeUnless {it.deleted}?.let {
         Codec.json.decodeFromString<RunningRoute>(it.payload)
     }
@@ -665,14 +671,26 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     }
 
     /** No source may be restored under an identity already linked to a different sporting fact. */
-    suspend fun installOutdoorTrace(id:String,fingerprint:String,install:()->Boolean):Boolean = mutex.withLock {
+    suspend fun installOutdoorTrace(id:String,fingerprint:String,install:()->Boolean):Boolean =
+        installOutdoorTraceResult(id,fingerprint,install).inserted
+
+    /** Association et tombstone lus sous la même frontière que l'installation, sans écriture au journal. */
+    suspend fun installOutdoorTraceResult(id:String,fingerprint:String,install:()->Boolean):com.programmesport.outing.OutdoorTraceRestoreResult = mutex.withLock {
         db.withTransaction {
             val link=dao.head("outdoor_activity_link:$id")?.takeUnless {it.deleted}
                 ?.let {Codec.json.decodeFromString<OutdoorActivityLink>(it.payload)}
-            require(link==null || link.fingerprint==fingerprint) {"Cette identité est liée à une autre trace dans le journal sportif. Aucune trace remplacée."}
-            require(link!=null || dao.head("raw_activity:outdoor:$id")==null) {"Association existante non vérifiable ; restauration refusée."}
+            if(link!=null && link.fingerprint!=fingerprint)
+                throw com.programmesport.outing.OutdoorTraceFailure(com.programmesport.outing.OutdoorTraceProblem.IDENTITY_CONFLICT)
+            if(link==null && dao.head("raw_activity:outdoor:$id")!=null)
+                throw com.programmesport.outing.OutdoorTraceFailure(com.programmesport.outing.OutdoorTraceProblem.UNVERIFIABLE_LINK)
+            val activity=link?.let {dao.head("activity:${it.activityId}")}?.takeUnless {it.deleted}
+            val association=when {
+                link==null -> com.programmesport.outing.RestoredTraceAssociation.NONE
+                activity==null -> com.programmesport.outing.RestoredTraceAssociation.REMOVED
+                else -> com.programmesport.outing.RestoredTraceAssociation.LINKED
+            }
             // Hold the journal boundary until atomic private-file publication: concurrent confirmations cannot race it.
-            install()
+            com.programmesport.outing.OutdoorTraceRestoreResult(id,install(),association,link?.activityId)
         }
     }
 
@@ -709,7 +727,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         db.withTransaction {
             val review=outdoorReview(publication)
             review.link?.let {
-                require(it.fingerprint==publication.fingerprint) {"La trace source a changé. Aucun doublon créé."}
+                com.programmesport.outing.requireSameOutdoorPublication(it.fingerprint,publication.fingerprint)
                 return@withTransaction OutdoorJournalReceipt(it,review.activity) // Includes a deleted projection: never resurrect.
             }
             val raw=publication.raw
@@ -736,7 +754,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
 
     /** Instantané cohérent du journal, sans dépendance à AppModel ni à une interface. */
     suspend fun sportSnapshot(pack: Pack): SportJournalSnapshot = mutex.withLock {
-        db.withTransaction { SportJournalSnapshot.fromCurrent(pack, dao.currentIncludingDeleted().map { it.entry() }) }
+        db.withTransaction { SportJournalSnapshot.fromCurrent(pack, dao.currentIncludingDeleted().map { it.entry() }, dao.batteryHistory().map { it.entry() }) }
     }
 
     private suspend fun appendSport(kind: String, entity: String, payload: String, at: Long): Entry {
@@ -823,14 +841,52 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             if (canonical != null) require(Codec.json.decodeFromString<TestResult>(canonical.payload) == result) {
                 "La mesure a changé ; relisez le résultat canonique."
             } else append("test", result.id, Codec.json.encodeToString(result), result.at)
-            val link = BatteryResultLink(batteryId, itemId, result.id, result.at)
-            val previous = dao.head("battery_result_link:${link.entity}")?.takeUnless { it.deleted }
-                ?.let { Codec.json.decodeFromString<BatteryResultLink>(it.payload) }
-            require(previous == null || previous.testId == result.id) { "Une autre tentative est déjà associée à cette épreuve." }
-            appendSport("battery_result_link", link.entity, Codec.json.encodeToString(previous ?: link), result.at)
-            if (battery.status == AssessmentBattery.Status.PLANNED || battery.status == AssessmentBattery.Status.PARTIAL)
-                appendSport("assessment_battery", battery.id, Codec.json.encodeToString(battery.copy(status = AssessmentBattery.Status.IN_PROGRESS)), battery.createdAt)
-            previous ?: link
+            linkBatteryResult(battery, itemId, result, result.at)
+        }
+    }
+
+    /** Appel sous mutex et transaction : même résultat canonique, jamais une copie de score. */
+    private suspend fun linkBatteryResult(battery: AssessmentBattery, itemId: String, result: TestResult, attemptedAt: Long): BatteryResultLink {
+        require(BenchmarkReducer.validResult(result))
+        val item = requireNotNull(battery.items.singleOrNull { it.id == itemId })
+        require(item.protocolId == result.protocol)
+        val link = BatteryResultLink(battery.id, itemId, result.id, attemptedAt)
+        val links = dao.currentKinds(listOf("battery_result_link")).map { Codec.json.decodeFromString<BatteryResultLink>(it.payload) }
+        require(links.none { it.batteryId == battery.id && it.itemId != itemId && it.testId == result.id })
+        val previous = links.singleOrNull { it.batteryId == battery.id && it.itemId == itemId }
+        require(previous == null || previous.testId == result.id || dao.head("test:${previous.testId}")?.deleted == true) {
+            "Une autre tentative est déjà associée à cette épreuve."
+        }
+        if (previous?.testId != result.id)
+            appendSport("battery_result_link", link.entity, Codec.json.encodeToString(link), result.at)
+        val complete = battery.items.all { trial ->
+            val id = if (trial.id == itemId) result.id else links.singleOrNull { it.batteryId == battery.id && it.itemId == trial.id }?.testId
+            id?.let { dao.head("test:$it")?.takeUnless { row -> row.deleted }?.let { row ->
+                BenchmarkReducer.validResult(Codec.json.decodeFromString<TestResult>(row.payload))
+            } } == true
+        }
+        val status = if (complete) AssessmentBattery.Status.COMPLETED else AssessmentBattery.Status.IN_PROGRESS
+        if (battery.status != status)
+            appendSport("assessment_battery", battery.id, Codec.json.encodeToString(battery.copy(status = status)), battery.createdAt)
+        return previous?.takeIf { it.testId == result.id } ?: link
+    }
+
+    /** Undo limité à la révision relue : ne retire jamais une épreuve ou un résultat arrivé depuis. */
+    suspend fun undoAssessmentBattery(id: String, expectedRevision: String, restore: AssessmentBattery?) = mutex.withLock {
+        db.withTransaction {
+            val row = requireNotNull(dao.head("assessment_battery:$id")?.takeUnless { it.deleted })
+            require(row.id == expectedRevision) { "La batterie a changé : relisez-la avant de l'annuler." }
+            val current = Codec.json.decodeFromString<AssessmentBattery>(row.payload)
+            if (restore == null) {
+                require(current.status == AssessmentBattery.Status.PLANNED)
+                require(dao.currentKinds(listOf("battery_result_link")).none { Codec.json.decodeFromString<BatteryResultLink>(it.payload).batteryId == id })
+                append("assessment_battery", id, "null", clock.millis(), deleted = true)
+            } else {
+                require(restore.id == id && restore.copy(status = current.status) == current)
+                require(current.status in setOf(AssessmentBattery.Status.PARTIAL, AssessmentBattery.Status.IN_PROGRESS))
+                require(restore.status in setOf(AssessmentBattery.Status.PLANNED, AssessmentBattery.Status.PARTIAL, AssessmentBattery.Status.IN_PROGRESS))
+                appendSport("assessment_battery", id, Codec.json.encodeToString(restore), restore.createdAt)
+            }
         }
     }
 
@@ -847,8 +903,27 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     ?.let { dao.head("test:${it.testId}")?.deleted == false } == true }) { "Les épreuves manquantes restent manquantes." }
             }
             val next = old.copy(status = status)
-            appendSport("assessment_battery", id, Codec.json.encodeToString(next), old.createdAt)
+            if (old.status in setOf(AssessmentBattery.Status.PARTIAL, AssessmentBattery.Status.COMPLETED) && status == AssessmentBattery.Status.IN_PROGRESS)
+                append("assessment_battery", id, Codec.json.encodeToString(next), old.createdAt, sourceId = "battery-resume:$id")
+            else appendSport("assessment_battery", id, Codec.json.encodeToString(next), old.createdAt)
             next
+        }
+    }
+
+    /** A dated learning report links facts without rewriting provider measures or creating a duplicate activity. */
+    suspend fun saveAquaticLesson(lesson: AquaticLesson, expectedRevision: String?) = mutex.withLock {
+        db.withTransaction {
+            require(AquaticLearning.valid(lesson)) { "Vérifiez l’objectif et la provenance de l’observation." }
+            val old = dao.head("aquatic_lesson:${lesson.id}")
+            require(old?.id == expectedRevision && old?.deleted != true) { "Ce bilan a changé. Rouvrez-le avant de corriger." }
+            lesson.activityId?.let { id ->
+                val activity = dao.head("activity:$id")?.takeUnless { it.deleted }
+                    ?.let { Codec.json.decodeFromString<Activity>(it.payload) }
+                require(activity != null && activity.sport == "swim" && ActivityFacts.isObserved(activity)) {
+                    "Choisissez une séance de natation réellement enregistrée dans le journal."
+                }
+            }
+            append("aquatic_lesson", lesson.id, Codec.json.encodeToString(lesson), lesson.preparedAt)
         }
     }
 
@@ -870,6 +945,72 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     id=match.first.id,rawObservationIds=(match.first.rawObservationIds+raw.id).filterNot {it.startsWith("canonical:")}.toSet())
                 append("activity",canonical.id,Codec.json.encodeToString(canonical),canonical.at,source="manual",sourceId=raw.id)
             }
+        }
+    }
+
+    private suspend fun currentSettings(): Settings =
+        dao.head("settings:preferences")?.takeUnless { it.deleted }?.let { Codec.json.decodeFromString<Settings>(it.payload) } ?: Settings()
+
+    /**
+     * Budgets hebdomadaires déclarés, dans le journal `settings` / `preferences` existant.
+     * Un refus ne crée aucune révision. Engagements, exceptions et activités ne sont pas lus pour être modifiés.
+     */
+    suspend fun consultWeeklyBudgets(): WeeklyBudgets.Receipt = mutex.withLock {
+        WeeklyBudgets.consult(currentSettings())
+    }
+
+    /** Lecture cohérente du budget et de la révision qui le porte, y compris une tombe de réglages. */
+    suspend fun weeklyBudgetState(): WeeklyBudgets.State = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            db.withTransaction {
+                val head = dao.head("settings:preferences")
+                WeeklyBudgets.State(head?.id, WeeklyBudgets.declared(currentSettings().weeklyMinutes))
+            }
+        }
+    }
+
+    /** Une seule révision pour la carte confirmée, avec contrôle de concurrence dans la même transaction. */
+    suspend fun replaceWeeklyBudgets(expected: WeeklyBudgets.State, minutes: Map<Int, Int>?): WeeklyBudgets.Write {
+        val wanted = minutes?.toMap()
+        val expectedState = expected.copy(minutes = expected.minutes?.toMap())
+        return withContext(Dispatchers.IO) {
+            mutex.withLock {
+                db.withTransaction {
+                    val head = dao.head("settings:preferences")
+                    val old = currentSettings()
+                    val before = WeeklyBudgets.State(head?.id, WeeklyBudgets.declared(old.weeklyMinutes))
+                    if (before != expectedState) return@withTransaction WeeklyBudgets.Write(before, before, false, WeeklyBudgets.STALE)
+                    val change = WeeklyBudgets.replace(old, wanted)
+                    if (!change.receipt.accepted) return@withTransaction WeeklyBudgets.Write(before, before, false, change.receipt.reason)
+                    if (change.receipt.after == before.minutes) return@withTransaction WeeklyBudgets.Write(before, before, true, null)
+                    val written = append("settings", "preferences", Codec.json.encodeToString(change.settings), clock.millis())
+                    val durable = requireNotNull(dao.head("settings:preferences"))
+                    check(durable.id == written.id) { "La révision des temps disponibles n'a pas été relue." }
+                    val after = WeeklyBudgets.State(durable.id, WeeklyBudgets.declared(currentSettings().weeklyMinutes))
+                    check(after.minutes == change.receipt.after) { "Les temps disponibles n'ont pas été relus à l'identique." }
+                    WeeklyBudgets.Write(before, after, true, null)
+                }
+            }
+        }
+    }
+
+    suspend fun recordWeeklyBudget(day: Int, minutes: Int): WeeklyBudgets.Receipt =
+        writeWeeklyBudgets { WeeklyBudgets.record(it, day, minutes) }
+
+    suspend fun clearWeeklyBudgetDay(day: Int): WeeklyBudgets.Receipt =
+        writeWeeklyBudgets { WeeklyBudgets.clearDay(it, day) }
+
+    suspend fun clearWeeklyBudgets(): WeeklyBudgets.Receipt =
+        writeWeeklyBudgets { WeeklyBudgets.clearAll(it) }
+
+    private suspend fun writeWeeklyBudgets(transform: (Settings) -> WeeklyBudgets.Change): WeeklyBudgets.Receipt = mutex.withLock {
+        db.withTransaction {
+            val old = currentSettings()
+            val change = transform(old)
+            if (change.receipt.accepted && change.receipt.before != change.receipt.after) {
+                append("settings", "preferences", Codec.json.encodeToString(change.settings), clock.millis())
+            }
+            change.receipt
         }
     }
 
@@ -904,6 +1045,52 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    /** A model revision and its editor cursor commit together; stale editors cannot overwrite it. */
+    suspend fun saveWorkoutTemplate(draft: WorkoutDraft): WorkoutDraft = mutex.withLock {
+        require(WorkoutStudio.valid(draft)) { "Brouillon invalide." }
+        db.withTransaction {
+            val id = draft.templateId ?: java.util.UUID.randomUUID().toString()
+            val old = dao.head("${WorkoutStudio.TEMPLATE}:$id")
+            require(old?.takeUnless { it.deleted }?.id == draft.templateRevision &&
+                (draft.templateId == null || old?.deleted == false)) {
+                "Ce modèle a changé. Rouvrez-le ou créez une copie indépendante."
+            }
+            val template = WorkoutStudio.template(draft, id)
+            val at = clock.millis()
+            val entry = append(WorkoutStudio.TEMPLATE, id, Codec.json.encodeToString(template), at)
+            val saved = draft.copy(templateId = id, templateRevision = entry.id)
+            append(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT, Codec.json.encodeToString(saved), at)
+            saved
+        }
+    }
+
+    /** Tombstone only the model; completed/live sessions own their immutable accepted plans. */
+    suspend fun deleteWorkoutTemplate(id: String, expectedRevision: String): String = mutex.withLock {
+        db.withTransaction {
+            val current = requireNotNull(dao.head("${WorkoutStudio.TEMPLATE}:$id")?.takeUnless { it.deleted })
+            require(current.id == expectedRevision) { "Ce modèle a changé. Relisez-le avant de le supprimer." }
+            val at = clock.millis()
+            val deleted = append(WorkoutStudio.TEMPLATE, id, "null", at, deleted = true)
+            dao.head("${WorkoutStudio.DRAFT}:${WorkoutStudio.CURRENT}")?.takeUnless { it.deleted }?.let { row ->
+                val draft = Codec.json.decodeFromString<WorkoutDraft>(row.payload)
+                if (draft.templateId == id) append(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT,
+                    Codec.json.encodeToString(draft.copy(templateId = null, templateRevision = null)), at)
+            }
+            deleted.id
+        }
+    }
+
+    suspend fun restoreWorkoutTemplate(template: WorkoutTemplate, deletedRevision: String) = mutex.withLock {
+        require(WorkoutStudio.valid(template))
+        db.withTransaction {
+            val head = dao.head("${WorkoutStudio.TEMPLATE}:${template.id}")
+            require(head?.deleted == true && head.id == deletedRevision) {
+                "Cette suppression ne peut plus être annulée : le modèle a changé."
+            }
+            append(WorkoutStudio.TEMPLATE, template.id, Codec.json.encodeToString(template), clock.millis())
+        }
+    }
+
     suspend fun put(
         kind: String,
         entity: String,
@@ -912,7 +1099,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         source: String = "manual",
         sourceId: String? = null,
     ) = mutex.withLock {
-        require(kind !in setOf("sport_engagement", "assessment_battery", "battery_result_link")) { "Utilisez les opérations Sport transactionnelles." }
+        require(kind !in setOf("sport_engagement", "assessment_battery", "battery_result_link", "aquatic_lesson")) { "Utilisez les opérations Sport transactionnelles." }
         db.withTransaction {
             if (
                 kind in setOf("activity", "test") && dao.head("benchmark:$entity")?.deleted == false
@@ -1819,6 +2006,32 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     run.warmupFacts.isEmpty() &&
                     run.actions.isEmpty()
             )
+            run.conditions.battery?.let { context ->
+                val battery = requireNotNull(dao.head("assessment_battery:${context.batteryId}")?.takeUnless { it.deleted })
+                    .let { Codec.json.decodeFromString<AssessmentBattery>(it.payload) }
+                require(battery.status in setOf(AssessmentBattery.Status.PLANNED, AssessmentBattery.Status.IN_PROGRESS)) {
+                    "Reprenez la batterie avant de préparer son épreuve."
+                }
+                require(battery.items.singleOrNull { it.id == context.itemId }?.protocolId == run.protocol.id)
+                val tests = entries.filter { it.kind == "test" }
+                    .map { Codec.json.decodeFromString<TestResult>(it.payload) }.associateBy { it.id }
+                val results = entries.filter { it.kind == "battery_result_link" }
+                    .map { Codec.json.decodeFromString<BatteryResultLink>(it.payload) }
+                    .filter { it.batteryId == battery.id }.mapNotNull { link ->
+                        val result = tests[link.testId] ?: return@mapNotNull null
+                        BatteryResult(battery.id, link.itemId, result.protocol, result, link.attemptedAt)
+                    }
+                val attempts = entries.filter { it.kind == "benchmark" }
+                    .map { Codec.json.decodeFromString<BenchmarkRun>(it.payload) }
+                val sequence = BatterySequence.check(battery, context.itemId, results, attempts, run.created)
+                require(sequence.blockers.isEmpty()) { sequence.blockers.joinToString(" ") }
+                val linkId = BatteryResultLink(context.batteryId, context.itemId, run.id, run.created).entity
+                val linked = dao.head("battery_result_link:$linkId")?.takeUnless { it.deleted }
+                    ?.let { Codec.json.decodeFromString<BatteryResultLink>(it.payload) }
+                require(linked == null || dao.head("test:${linked.testId}")?.deleted != false) {
+                    "Un résultat est déjà associé à cette épreuve : consultez-le ou corrigez-le."
+                }
+            }
             append("benchmark", run.id, Codec.json.encodeToString(run), run.created)
         }
     }
@@ -1840,6 +2053,18 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     append("activity", next.id, Codec.json.encodeToString(activity), activity.at)
                     next.result?.let {
                         append("test", next.id, Codec.json.encodeToString(it), it.at)
+                        next.conditions.battery?.let { context ->
+                            // Un regroupement retiré/arrêté pendant le test n'efface jamais sa mesure.
+                            val battery = dao.head("assessment_battery:${context.batteryId}")?.takeUnless { row -> row.deleted }
+                                ?.let { row -> Codec.json.decodeFromString<AssessmentBattery>(row.payload) }
+                            val entity = BatteryResultLink(context.batteryId, context.itemId, it.id, it.at).entity
+                            val linked = dao.head("battery_result_link:$entity")?.takeUnless { row -> row.deleted }
+                                ?.let { row -> Codec.json.decodeFromString<BatteryResultLink>(row.payload) }
+                            val associationAvailable = linked == null || linked.testId == it.id || dao.head("test:${linked.testId}")?.deleted != false
+                            if (associationAvailable && battery != null && battery.status != AssessmentBattery.Status.ABANDONED &&
+                                battery.items.any { item -> item.id == context.itemId && item.protocolId == it.protocol })
+                                linkBatteryResult(battery, context.itemId, it, next.effortClock?.wall ?: it.at)
+                        }
                     }
                 }
             }

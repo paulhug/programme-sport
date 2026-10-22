@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
 
-internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes/1048576.0)
+internal fun mapSize(bytes:Long)="%.1f Mo".format(java.util.Locale.FRANCE,bytes/1000000.0)
 
 @Composable internal fun OfflineMapPanel(state:OfflineRouteState,controller:OfflineRouteController,onOpen:(RunningRoute)->Unit) {
     var margin by rememberSaveable { mutableIntStateOf(500) }
@@ -22,20 +22,24 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
         Text("Préparez une zone depuis le parcours sélectionné, puis retrouvez-la ici après fermeture.")
         state.route?.let { route->
             Text(route.name,style=MaterialTheme.typography.titleMedium)
-            Text("Couverture : sections le long du tracé, avec la marge choisie. Les espaces entre les sections ne sont pas téléchargés.")
+            Text("Parcours prévu : le tracé ne constitue pas une sortie réalisée. La carte sera préparée autour de ses portions réelles ; les coupures du parcours restent séparées.")
             FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 listOf(250,500,1000,2000,5000).forEach { m->
                     FilterChip(margin==m,{margin=m;controller.clearEstimate()},enabled=!state.busy,label={Text(if(m<1000)"$m m" else "${m/1000} km")})
                 }
             }
-            Text("L’estimation puis le téléchargement envoient uniquement cette zone géographique au service IGN. Aucun téléchargement de tuiles OSM n’est effectué.")
+            Text("L’estimation puis le téléchargement de la carte envoient uniquement cette zone géographique au service IGN. Aucun téléchargement de tuiles OSM n’est effectué. La grille d'altitude préparée avec le parcours envoie les emplacements du corridor à l'IGN en France, et à Copernicus sur AWS ou aux tuiles terrain AWS hors de France ou en repli d'un trou. Aucune trace enregistrée n'est envoyée.")
             OutlinedButton({controller.estimate(margin)},enabled=!state.busy,modifier=Modifier.testTag("offline-estimate")) { Text("Estimer la zone à télécharger") }
         }
         state.estimate?.let { e->
-            Text("Transfert estimé : ${mapSize(e.estimatedBytes)} · ${e.layers.sumOf { it.count }} extraits · ${e.sections.size.coerceAtLeast(1)} sections",Modifier.testTag("offline-estimate-size"))
-            Text("Stockage estimé après découpe : ${mapSize(e.estimatedStoredBytes)}. Échantillon de 20 objets par couche et section : tailles variables, pas des plafonds garantis. Maximum 256 Mio reçus, 64 Mio conservés par paquet et 256 Mio de stockage total. Un dépassement garde l’ancien paquet ; vous pouvez réduire la marge ou choisir une portion de sortie.")
+            Text("À télécharger : environ ${mapSize(e.estimatedBytes)} · ${e.sections.size.coerceAtLeast(1)} zone(s) le long du parcours",Modifier.testTag("offline-estimate-size"))
+            Text("Place estimée sur le téléphone : ${mapSize(e.estimatedStoredBytes)}. La taille réelle peut varier. Si la zone est trop volumineuse, la carte précédente est conservée : réduisez la marge ou préparez une portion du parcours.")
+            Text("Marge choisie : ${e.marginM} m autour du tracé. Au-delà des limites affichées et entre les zones séparées, la carte peut manquer sans réseau.")
             TextButton({layers=!layers}) { Text(if(layers)"Masquer les couches" else "Voir les couches et leur couverture") }
-            if(layers)e.layers.forEach { Text("${it.layer.label} : ${it.count} extraits") }
+            if(layers) {
+                e.layers.forEach { Text("${it.layer.label} : ${it.count} objets annoncés par la source") }
+                Text("Estimation sur 20 objets par couche et zone. Limites : ${mapSize(OfflineMapLimits.TRANSFER_BYTES)} téléchargés, ${mapSize(OfflineMapLimits.PACKAGE_BYTES)} conservés par carte et ${mapSize(OfflineMapLimits.TOTAL_BYTES)} au total.")
+            }
             Button(controller::download,enabled=!state.busy,modifier=Modifier.testTag("offline-download")) { Text("Télécharger cette zone") }
         }
         if(state.busy) {
@@ -46,7 +50,7 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
         state.error?.let { error->
             Text(error,color=MaterialTheme.colorScheme.error,modifier=Modifier.testTag("offline-error"))
             if(error.contains("trop d’objets",ignoreCase=true) || error.contains("trop d’extraits",ignoreCase=true)) {
-                Text("La marge choisie est trop large pour un seul paquet. Le parcours reste intact ; essayez une couverture plus proche du tracé.")
+                Text("La marge choisie est trop large pour une seule carte. Le parcours reste intact ; essayez une couverture plus proche du tracé.")
                 FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     if(margin>2000)TextButton({margin=2000;controller.estimate(2000)},enabled=!state.busy) { Text("Réessayer à 2 km") }
                     if(margin>1000)TextButton({margin=1000;controller.estimate(1000)},enabled=!state.busy) { Text("Réessayer à 1 km") }
@@ -55,16 +59,24 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
             }
         }
         state.manifest?.let { m->
-            Text("Zone téléchargée · ${mapSize(m.storedBytes)} · ${date(m.downloadedAt)}",Modifier.testTag("offline-ready"))
+            val verified = !state.integrityFailure && m.pages.isNotEmpty() && state.verifiedPages == m.pages.size
+            if (verified) Text("Carte locale vérifiée · ${mapSize(m.storedBytes)} · ${date(m.downloadedAt)}",Modifier.testTag("offline-ready"))
+            else Text("Carte non disponible : sa lecture complète n’est pas vérifiée. Préparez de nouveau la zone avec une connexion.", Modifier.testTag("offline-unverified"))
+            if (verified) Text("${OfflineMapGeometry.coverage(m).size} zone(s) conservée(s), marge ${m.marginM} m. Seules les limites dessinées correspondent à la couverture téléchargée.", Modifier.testTag("offline-coverage"))
+            state.viewport?.takeIf { !it.insideCoverage }?.let {
+                Text("Couverture partielle dans la vue affichée : hors des zones conservées, des détails de carte manquent sans réseau.", Modifier.testTag("offline-partial"))
+            }
+            state.viewport?.message?.let { Text(it) }
             Text("Carte : routes, chemins, bâtiments, eau et végétation disponibles selon les objets de la source. Bordure sur la carte = couverture téléchargée.")
-            Text("Courbes de niveau : ${m.layerCounts[OfflineMapLayer.CONTOURS] ?: 0} extraits. Relief ombré et grille d’altitude : non inclus.")
+            Text("Courbes de niveau : ${m.layerCounts[OfflineMapLayer.CONTOURS] ?: 0} objets fournis. Relief ombré : non inclus. ${state.reliefNote ?: "Grille d'altitude du corridor : non préparée avec ce paquet."}")
             val poi=m.layerCounts.filterKeys { it in offlinePoiLayers }.values.sum()
-            Text("POI : $poi extraits source (des sections peuvent se recouper) (eau, refuges, sites, sommets, cols, transport et lieux). Une couche vide signifie qu’aucun objet n’a été fourni dans la zone, pas que le lieu n’existe pas.")
-            Text("Trace : incluse. Altitudes : profil déjà enregistré et courbes de niveau. Routage hors ligne : non inclus ; calcul et recalcul demandent une connexion.")
+            Text("Lieux : $poi objets fournis (des zones peuvent se recouper) (eau, refuges, sites, sommets, cols, transport et lieux). Une couche vide signifie qu’aucun objet n’a été fourni dans la zone, pas que le lieu n’existe pas.")
+            Text("Tracé du parcours prévu : inclus, avec ses coupures. Ce n’est pas la trace d’une sortie enregistrée. Altitudes : profil conservé et courbes de niveau. Calculer ou recalculer un parcours demande une connexion ; consulter la carte conservée n’en demande pas.")
             Text("${m.licence}. Données cartographiques datées ; accès, eau potable, ouverture et sécurité ne sont pas garantis.")
             if(state.outdated) {
-                Text("Le tracé sélectionné diffère de celui de ce paquet. Téléchargez sa nouvelle zone ou ouvrez la trace conservée.")
-                TextButton({onOpen(m.route)}) { Text("Ouvrir la trace du paquet") }
+                Text("Le parcours a changé : cette carte correspond à l’ancien tracé. Sa couverture n’est pas validée pour le parcours sélectionné. Estimez puis téléchargez sa nouvelle zone, ou consultez le tracé conservé.")
+                TextButton({controller.openSaved(m.route.id,onOpen)}, enabled=!state.busy, modifier=Modifier.testTag("offline-open-original")) { Text("Ouvrir le tracé de cette zone") }
+                OutlinedButton({controller.estimate(margin)}, enabled=!state.busy, modifier=Modifier.testTag("offline-update")) { Text("Préparer la carte du parcours modifié") }
             }
             Text("Avant le départ : fermez l’app, activez le mode avion, rouvrez cette zone et vérifiez les détails au zoom.")
         }
@@ -78,7 +90,7 @@ internal fun mapSize(bytes:Long)="%.1f Mio".format(java.util.Locale.FRANCE,bytes
         if(state.error!=null || state.summaries.isNotEmpty())TextButton({remove="*"},enabled=!state.busy) { Text("Effacer les cartes téléchargées") }
     }
     if(remove!=null)AlertDialog(onDismissRequest={remove=null},title={Text("Supprimer ${if(remove=="*")"les cartes téléchargées" else "cette zone"} ?")},
-        text={Text("La trace enregistrée dans Mes parcours reste disponible. Le fond cartographique devra être téléchargé à nouveau.")},
+        text={Text("Le parcours prévu conservé dans Mes parcours reste disponible. La carte devra être téléchargée à nouveau.")},
         confirmButton={TextButton({val id=remove!!;remove=null;if(id=="*")controller.deleteAll() else controller.delete(id)}) {Text("Supprimer")}},
         dismissButton={TextButton({remove=null}) {Text("Conserver")}})
 }

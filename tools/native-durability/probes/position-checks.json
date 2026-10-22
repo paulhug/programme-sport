@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "classification": "DIAGNOSTIC_ONLY_NOT_HEAD_QUALIFICATION",
+  "file": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+  "before_blob": "03c63b9f88f18eca9b34e1d4fe411191a005a1d4",
+  "after_blob": "1e07500b2e20375e3477b7d145a66000b3ac858e",
+  "patch_sha256": "3dad7685ce9c785cae1d7d4fdfe5f6b0dc00bcee4254c2199a2596607e96af98",
+  "fields": [
+    "camera_matches",
+    "projection_matches",
+    "marker_matches",
+    "style_present",
+    "source_present",
+    "layer_present",
+    "source_matches",
+    "controller_matches"
+  ]
+}

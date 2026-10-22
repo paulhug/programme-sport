@@ -1,0 +1,279 @@
+{
+  "sha": "85ca8d20d51d155646e1a5dc8f75352eba0eb765",
+  "run": 39355837464,
+  "job": 118410372968,
+  "resultat_global": "failure",
+  "compilation": "BUILD SUCCESSFUL in 12m 58s",
+  "fixtures": {
+    "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+    "fixtures": [
+      {
+        "role": "library",
+        "octets": 22017639,
+        "sha256": "39cb2e5afc00e31415abf070bd12a4ae19aeda04e77fb40a57553271cf109615"
+      },
+      {
+        "role": "application",
+        "octets": 174875152,
+        "sha256": "bc0eee639927cd327a7d09309646f66ba61cfca47af0ba41463947f48868a9c6"
+      },
+      {
+        "role": "application_tests",
+        "octets": 2987293,
+        "sha256": "3146d1753c5f51c8b94ac3df9d530b0007276549ef3c552fadce7b89dfdb7219"
+      }
+    ]
+  },
+  "bibliotheque": {
+    "tests": 33,
+    "echecs": 0,
+    "ignores": 0,
+    "lecteur_apres_force_stop": 1
+  },
+  "plateforme": {
+    "tests": 10,
+    "echecs": 0,
+    "ignores": 0,
+    "lecteur_apres_force_stop": 1,
+    "observations": [
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": "SERVICE_STOPPED",
+        "duration_ms": 23533.525491
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 211201.947676
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeQueriedMarkerRejectsAnotherFixButAllowsSdkTileQuantization",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 19.900403
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 815.715236
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "productionOfflineFactoryReopensReadyPackagesAndNeverPromotesAPartialDownload",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 90.41213
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 190903.15542
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "realActivityRecreationKeepsCommittedDataAndViewModelDraftOutOfTheBundle",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 10986.096437
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": "RASTER_PIXELS_VISIBLE",
+        "duration_ms": 12320.819762
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 328.492677
+      },
+      {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": "MAP_RESUMED_POSITION",
+        "duration_ms": 25680.899436
+      },
+      {
+        "native_marker_precision": [
+          {
+            "rendered_hit": true,
+            "exact_1e7_degree_match": false,
+            "within_25cm": true
+          },
+          {
+            "rendered_hit": false,
+            "exact_1e7_degree_match": false,
+            "within_25cm": false
+          }
+        ]
+      }
+    ]
+  },
+  "parcours_activity": {
+    "tests": 2,
+    "methodes_reussies": 1,
+    "methodes_en_echec": 1,
+    "evenements_echec_junit": 2,
+    "ignores": 0,
+    "observations": [
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+        "status": "failed",
+        "failure_category": "AssertionError",
+        "last_phase": null,
+        "duration_ms": 118536.462785
+      },
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 43649.459238
+      },
+      {
+        "failed_test_source_locations": [
+          {
+            "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.sessionNavigationNotificationActivityRecreationAndActualFinish",
+            "file": "NativeFunctionalConvergenceTest.kt",
+            "line": 74
+          }
+        ]
+      }
+    ],
+    "erreur_corps": {
+      "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+      "phase_anterieure": "waiting for today-2027",
+      "categorie": "AssertionError",
+      "operation_localisee": "ActivityScenario.recreate(), NativeFunctionalConvergenceTest.kt:74"
+    }
+  },
+  "outdoor": {
+    "source_sha": "85ca8d20d51d155646e1a5dc8f75352eba0eb765",
+    "level": "Android instrumentation Outdoor",
+    "complete": true,
+    "execution_count": 15,
+    "distinct_method_count": 14,
+    "failure_count": 0,
+    "ignored_count": 0,
+    "process_death_events": 2,
+    "writer_terminal_success_claimed": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "apk_sha256": {
+      "app-ui-debug.apk": "bc0eee639927cd327a7d09309646f66ba61cfca47af0ba41463947f48868a9c6",
+      "app-ui-debug-androidTest.apk": "3146d1753c5f51c8b94ac3df9d530b0007276549ef3c552fadce7b89dfdb7219"
+    }
+  },
+  "total_executions_terminales": 62,
+  "arrets_forces_bibliotheque_plateforme": 2,
+  "evenements_writers_outdoor": 2,
+  "writers_comptes_comme_tests_terminaux_reussis": false,
+  "bilan_banc": {
+    "source_sha": "85ca8d20d51d155646e1a5dc8f75352eba0eb765",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": false,
+    "campaign": "beta",
+    "diagnosticOnly": false,
+    "status": "NOT_COMPLETED",
+    "phase": "INSTRUMENTATION",
+    "emulatorVersion": "37.2.12",
+    "storage": {
+      "freeBeforeAvdBytes": 13464403968,
+      "requiredFreeBytes": 8589934592,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 2016301056,
+        "logicalBytes": 2080216558,
+        "files": 32
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 13463891968
+    },
+    "bootSeconds": 61.353,
+    "launchDiagnostics": {
+      "exitCode": null,
+      "signals": []
+    },
+    "suites": [
+      {
+        "suite": "beta-library",
+        "timeoutSeconds": 900,
+        "status": "VALIDÉ INSTRUMENTATION"
+      },
+      {
+        "suite": "platform",
+        "timeoutSeconds": 600,
+        "status": "VALIDÉ INSTRUMENTATION"
+      },
+      {
+        "suite": "functional",
+        "timeoutSeconds": 600,
+        "status": "FAILED_OR_INCOMPLETE",
+        "category": "CalledProcessError"
+      },
+      {
+        "suite": "outdoor",
+        "timeoutSeconds": 1200,
+        "status": "VALIDÉ INSTRUMENTATION"
+      }
+    ],
+    "failures": [
+      {
+        "suite": "functional",
+        "category": "CalledProcessError"
+      }
+    ],
+    "failureCategory": "RuntimeError"
+  },
+  "artefacts": [
+    {
+      "id": 12236956781,
+      "name": "codex-beta-native-evidence",
+      "octets": 25362,
+      "digest": "sha256:9cc6809ab8208c29711c8ad02861b4a7122c31c119387899e5114ae97fbc78a5",
+      "archive_telechargee": false
+    }
+  ],
+  "conclusions": [
+    "Le marqueur rendu avec exact_1e7_degree_match=false et within_25cm=true confirme en exécution Android le faux négatif de quantification de l’ancien prédicat.",
+    "Recréation de séance : le scénario suit l’Intent initial ; MainActivity.setIntent reçoit l’action OPEN_SESSION. Son filtre d’observation devient incompatible. Correctif du banc à qualifier, aucune preuve de deadlock ou de perte de données.",
+    "Le résultat global demeure rouge ; aucune qualification de la bêta revendiquée."
+  ],
+  "executions_reussies": 61,
+  "executions_en_echec": 1,
+  "note_comptage": "Exécutions terminales, pas62méthodes uniques : le lecteur Outdoor est exécuté après deux causes d’arrêt. Les writers interrompus ne sont pas comptés comme réussites."
+}

@@ -6,6 +6,10 @@ import kotlinx.serialization.decodeFromString
 object Journal {
     val kinds =
         setOf(
+            "aquatic_lesson",
+            "workout_template",
+            "workout_draft",
+            "running_opponent",
             "sport_engagement",
             "assessment_battery",
             "battery_result_link",
@@ -75,6 +79,22 @@ object Journal {
                 if (!e.deleted) InputLimits.json(e.payload, InputLimits.BACKUP_BYTES)
                 if (!e.deleted)
                     when (e.kind) {
+                        "aquatic_lesson" -> {
+                            val value = Codec.json.decodeFromString<AquaticLesson>(e.payload)
+                            require(value.id == e.entity && AquaticLearning.valid(value))
+                        }
+                        "running_opponent" -> {
+                            val value = Codec.json.decodeFromString<RunningOpponent>(e.payload)
+                            require(value.recordingId == e.entity && RunningOpponentEngine.valid(value))
+                        }
+                        "workout_template" -> {
+                            val value = Codec.json.decodeFromString<WorkoutTemplate>(e.payload)
+                            require(value.id == e.entity && WorkoutStudio.valid(value))
+                        }
+                        "workout_draft" -> {
+                            val value = Codec.json.decodeFromString<WorkoutDraft>(e.payload)
+                            require(e.entity == WorkoutStudio.CURRENT && WorkoutStudio.valid(value))
+                        }
                         "sport_engagement" -> {
                             val value = Codec.json.decodeFromString<SportEngagement>(e.payload)
                             require(value.id == e.entity && SportJournalValidation.engagement(value))
@@ -193,6 +213,7 @@ object Journal {
                             require(settings.departure?.valid() != false)
                             require(settings.easyPace == null || settings.easyPace in PaceInput.range(TravelMode.RUN))
                             require(CoachPreferences.valid(settings))
+                            require(WeeklyBudgets.issues(settings.weeklyMinutes).isEmpty())
                         }
                         "route" -> {
                             val route = Codec.json.decodeFromString<RunningRoute>(e.payload)

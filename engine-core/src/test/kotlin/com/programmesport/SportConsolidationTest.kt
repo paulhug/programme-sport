@@ -55,14 +55,14 @@ class SportConsolidationTest {
         assertEquals("sans réalisé observé, la proposition reste 20 min", 20 * 60, fallback)
     }
 
-    @Test fun auditedEngineStillCountsAnAbandonedContinuousRunWhenItIsPassedDirectly() {
-        // Anomalie intrinsèque de 525746d, documentée pour Mistral Sport, non corrigée ici :
-        // easyPlan ne consulte pas ActivityFacts. Une activité ABANDONED qui a encore la
-        // forme d'un footing (durée, RPE facile, aucune série, aucune cible) est retenue.
-        // Le flux produit l'écarte avant l'appel, via ActivityFacts.isObserved.
+    @Test fun anAbandonedContinuousRunPassedDirectlyDoesNotSizeTheEasyPlan() {
+        // 525746d laissait easyPlan retenir un ABANDONED qui avait encore la forme d'un
+        // footing. Coach.build transmet le journal tel quel : cette annulation devenait
+        // le dernier footing et changeait l'horizon. Le filtre est ActivityFacts.isObserved.
+        // PARTIAL reste un volume (partialOutingFeedsTheNextPrescriptionAndAnAbandonedOneDoesNot).
         val abandoned = footing("shaped", 80, 2, ActivityState.ABANDONED)
         val seconds = runSeconds(easy(listOf(goal("g21", "21 km", "run_21k_seconds", 6300.0)), listOf(abandoned)))
-        assertEquals(80 * 60, seconds)
+        assertEquals("sans réalisé observé, la proposition reste 20 min", 20 * 60, seconds)
     }
 
     @Test fun gripDoseComesFromAValidTestAndRejectsAMismatchedAttempt() {

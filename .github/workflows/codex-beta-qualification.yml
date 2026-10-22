@@ -1,0 +1,162 @@
+name: Codex — qualification interne de la convergence bêta
+on:
+  push:
+    branches: ['codex/beta-convergence-20261019']
+    paths:
+      - '**/src/**'
+      - '.github/workflows/codex-beta-qualification.yml'
+      - 'tools/beta-convergence/**'
+      # La provenance est une entrée du contrôle d'assemblage, pas un simple compte rendu.
+      - 'docs/evidence/codex/beta-convergence-20261019/provenance.json'
+permissions:
+  contents: read
+# Développement ciblé ; passer à complete pour la qualification de l'arbre consolidé.
+env:
+  CODEX_BETA_GATE: phantom-02
+concurrency:
+  group: codex-beta-qualification
+  # Conserver la preuve du SHA en cours avant de qualifier le correctif suivant.
+  cancel-in-progress: false
+jobs:
+  qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Identifier exactement les sources
+        run: |
+          set -euo pipefail
+          mkdir -p build/reports/codex-beta
+          git rev-parse HEAD | tee build/reports/codex-beta/source-sha.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/beta-convergence/verify-assembly.py
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Conserver Java 21 pour Robolectric
+        run: echo "SPORT_TEST_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Préparer les composants Android officiels
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+      - name: Compiler l’assemblage et tous les tests hôtes
+        id: compile
+        timeout-minutes: 21
+        run: |
+          set -euo pipefail
+          python3 tools/beta-convergence/compile-qualification.py 2>&1 | tee build/reports/codex-beta/compilation.log
+      - name: Prouver le défaut mobilité sur le moteur historique
+        if: env.CODEX_BETA_GATE == 'complete'
+        run: python3 tools/beta-convergence/verify-mobility-regression.py
+      - name: Réception ciblée des moteurs et de l’Experience
+        if: env.CODEX_BETA_GATE == 'complete'
+        run: |
+          set -euo pipefail
+          ./gradlew :domain-model:test --continue --tests com.programmesport.healtharchive.HealthImportReadingScopeTest :experience-2027:test --tests com.programmesport.experience.health.HealthHistoryReadingScopeTest --tests com.programmesport.experience.health.HealthHistoryTest --tests com.programmesport.experience.health.BackfillLedgerTest --tests com.programmesport.experience.health.HealthSyncTest --tests com.programmesport.experience.outdoor.RouteFiguresTypedReceptionTest --tests com.programmesport.experience.outdoor.OutdoorPreparationTest --tests com.programmesport.experience.outdoor.OutdoorRouteTest --tests com.programmesport.experience.outdoor.OutdoorReceptionTest --tests com.programmesport.experience.training.PrescriptionTruthReceptionTest --tests com.programmesport.experience.training.UnknownLoadIntegrationTest --tests com.programmesport.experience.training.SessionSwitchJourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/moteurs.log
+      - name: Parcours Android réels sous Robolectric
+        # Le diagnostic JVM reste rouge ; les parcours indépendants s'exécutent si leur code compile.
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.CODEX_BETA_GATE == 'complete' }}
+        run: |
+          set -euo pipefail
+          ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ExperienceConvergenceJourneyTest --tests com.programmesport.adaptive.OutdoorCivilDateJourneyTest --tests com.programmesport.adaptive.SessionChangeGuardSheetTest --tests com.programmesport.adaptive.HealthHistoryReadingBindingTest --tests com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.HealthBackfillV2PersistenceTest --tests com.programmesport.adaptive.HealthBackfillHostTest --tests com.programmesport.adaptive.HealthPlatformStoreTest --tests com.programmesport.adaptive.HealthPlatformReadCostTest --tests com.programmesport.adaptive.HealthCatchUp2027JourneyTest --tests com.programmesport.adaptive.OutdoorStartHostJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.OutdoorOutingHost2027Test --tests com.programmesport.adaptive.OutdoorUse49JourneyTest --tests com.programmesport.adaptive.OutdoorRoute2027JourneyTest --tests com.programmesport.adaptive.ActivityRecordNavigationIntegrityTest --tests com.programmesport.adaptive.OutdoorActivitySheetBindingTest --tests com.programmesport.adaptive.OutdoorActivitySheetJourneyTest --tests com.programmesport.adaptive.OutdoorStagesReceptionTest --tests com.programmesport.adaptive.OutdoorStagesJourneyTest --tests com.programmesport.adaptive.OutdoorGuidanceChainTest --tests com.programmesport.adaptive.OutdoorRoadbookStoreTest --tests com.programmesport.adaptive.OutdoorJournalUiTest --tests com.programmesport.adaptive.Training2027JourneyTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.SessionSwitchTypedHostTest --tests com.programmesport.adaptive.OutdoorRecordedPageBindingTest --tests com.programmesport.adaptive.OutdoorFreeRecordedPageJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingBindingTest --tests com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/parcours.log
+      - name: PHANTOM-02 — continuité de séance, consignes et carte hors ligne
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.CODEX_BETA_GATE == 'phantom-02' }}
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          ./gradlew :engine-core:test --tests com.programmesport.CwEngines002GoldenTest --tests com.programmesport.SessionOnDemandBridgeTest --tests com.programmesport.RunTrainingZonesLabelTest --tests com.programmesport.RunSessionsOnDemandTest --tests com.programmesport.HyroxProgramsTest :experience-2027:test --tests com.programmesport.experience.training.OnDemandWordsTest --tests com.programmesport.experience.training.TrainingEngineTest --tests com.programmesport.experience.training.SessionSwitchJourneyTest --tests com.programmesport.experience.training.PrescriptionTruthReceptionTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.RunningProgramsJourneyTest --tests com.programmesport.adaptive.SessionPresentationContinuityTest --tests com.programmesport.adaptive.PhantomSessionJourneyTest --tests com.programmesport.adaptive.EquipmentPedagogyReceptionTest --tests com.programmesport.adaptive.OfflineCoveragePresentationTest --tests com.programmesport.adaptive.OfflineMapJourneyTest --tests com.programmesport.adaptive.OutdoorOfflineCoverage2027Test --tests com.programmesport.adaptive.SessionChangeGuardTest --tests com.programmesport.adaptive.SessionChangeTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.SessionSwitchTypedHostTest --tests com.programmesport.adaptive.SessionSwitchHostFindingsTest --tests com.programmesport.adaptive.Training2027JourneyTest --tests com.programmesport.adaptive.TodayFunctionalConvergenceTest --tests com.programmesport.adaptive.LiveSessionNavigationStateTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/phantom02.log
+      - name: PHANTOM — réception préalable de la navigation de séance
+        id: phantom_navigation
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' && env.CODEX_BETA_GATE == 'phantom-01' }}
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          ./gradlew :experience-2027:test --tests com.programmesport.experience.training.LivePresenceTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.TodayFunctionalConvergenceTest --tests com.programmesport.adaptive.LiveSessionNavigationStateTest --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/phantom-navigation.log
+      - name: PHANTOM-01 — actions du jour et reprise de la séance canonique
+        if: ${{ !cancelled() && steps.phantom_navigation.outcome == 'success' && env.CODEX_BETA_GATE == 'phantom-01' }}
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          ./gradlew :experience-2027:test --tests com.programmesport.experience.today.DayActionsAvailabilityTest --tests com.programmesport.experience.today.TodayComposerTest --tests com.programmesport.experience.today.TodayInteractionTest --tests com.programmesport.experience.outdoor.TraceBackupWordsTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.TodayFunctionalConvergenceTest --tests com.programmesport.adaptive.UsabilityControlSheetTest --tests com.programmesport.adaptive.CoachJourneyTest --tests com.programmesport.adaptive.TodayResponsiveRecipeTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.LiveSessionNavigationStateTest --tests com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest --tests com.programmesport.adaptive.OutdoorJournalJourneyTest --tests com.programmesport.adaptive.OutdoorJournalUiTest --tests com.programmesport.adaptive.OutdoorTraceBackupTest --tests com.programmesport.adaptive.OutdoorRestorePublicationTest --tests com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/phantom01-actions.log
+      - name: Conserver les contrôles transport et admissions du gate historique
+        if: env.CODEX_BETA_GATE == 'complete'
+        run: |
+          set -euo pipefail
+          ./gradlew :connectors:testDebugUnitTest --tests com.programmesport.RouteVariantTransportTest :exercise-visual-2027:test --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/transport-visuels.log
+      - name: Régressions transversales après les parcours ciblés
+        if: env.CODEX_BETA_GATE == 'complete'
+        run: |
+          set -euo pipefail
+          ./gradlew :domain-model:test :content:test :engine-core:test :experience-2027:test :data-local:testDebugUnitTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/regressions.log
+      - name: Suite app-ui complète sur le même SHA
+        # Après le premier diagnostic entier, réparer les prérequis ciblés avant de relancer ce gate.
+        # Un ciblé rouge reste rouge ; une suite non exécutée ne constitue jamais une qualification.
+        if: ${{ !cancelled() && success() && steps.compile.outcome == 'success' && env.CODEX_BETA_GATE == 'complete' }}
+        timeout-minutes: 40
+        run: |
+          set -euo pipefail
+          ./gradlew :app-ui:testDebugUnitTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/app-ui-complet.log
+      - name: Compiler les sources instrumentées publiques sans APK
+        if: ${{ !cancelled() && steps.compile.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          ./gradlew :app-ui:compileDebugAndroidTestKotlin :data-local:compileDebugAndroidTestKotlin --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/instrumentation-compilation.log
+      - name: Rendre les résultats visibles sans artefact privé
+        if: always()
+        run: |
+          python3 tools/report_test_failures.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          import re
+          for path in sorted(Path('.').glob('*/build/test-results/**/TEST-*.xml')):
+              root = ET.parse(path).getroot()
+              print(root.get('name'), 'tests='+root.get('tests','?'), 'échecs='+root.get('failures','?'), 'erreurs='+root.get('errors','?'), 'ignorés='+root.get('skipped','?'))
+              for output in root.findall('system-out'):
+                  for metric in re.findall(r'NOTIFICATION_COST cards=20000 ms=[0-9.]+', output.text or ''):
+                      print(metric)
+          PY
+      - name: Conserver les preuves techniques internes
+        if: always()
+        continue-on-error: true
+        id: evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: codex-beta-qualification
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            build/reports/codex-beta/*.txt
+            build/reports/codex-beta/*.log
+            build/reports/codex-beta/*.xml
+            app-ui/build/test-results/**/TEST-*.xml
+            data-local/build/test-results/**/TEST-*.xml
+            connectors/build/test-results/**/TEST-*.xml
+            domain-model/build/test-results/**/TEST-*.xml
+            content/build/test-results/**/TEST-*.xml
+            engine-core/build/test-results/**/TEST-*.xml
+            experience-2027/build/test-results/**/TEST-*.xml
+      - name: Signaler une preuve manquante
+        if: always()
+        env:
+          EVIDENCE_OUTCOME: ${{ steps.evidence.outcome }}
+        run: |
+          if [ "$EVIDENCE_OUTCOME" != success ]; then
+            echo '::warning::Preuves non téléversées ; lire les résultats et le SHA dans le journal du job.'
+          fi

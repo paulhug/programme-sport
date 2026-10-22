@@ -18,7 +18,7 @@ class PedagogyInventoryPlatformTest {
     @Test fun everyCanonicalIdResolvesToItsActualSketchAndExportsFiniteAccessibleFacts() {
         val pack = ContentPack.load()
         val unillustrated = com.programmesport.visual.IllustrationCoverage2027.unillustrated.entries.keys
-        assertEquals(setOf("swim_freestyle"), unillustrated)
+        assertEquals(setOf("swim_freestyle", "combat_shadow"), unillustrated)
         assertEquals(pack.exercises.map { it.id }.toSet() - unillustrated, ExerciseSketches.keys)
         val rows = pack.exercises.sortedBy { it.id }.map { e ->
             val sketch = ExerciseSketches[e.id]

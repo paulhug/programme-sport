@@ -1,0 +1,81 @@
+import importlib.util
+from pathlib import Path
+import unittest
+
+spec=importlib.util.spec_from_file_location('ui_platform_diagnostics',Path(__file__).with_name('ui_platform.py'))
+module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+
+class PlatformCaseDiagnosticsTest(unittest.TestCase):
+    def test_failure_keeps_the_exact_case_phase_and_source_line_without_any_message(self):
+        row=dict(class_='unused',test='nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation',
+            status='failed',failure_category='AssertionError',last_phase='RASTER_PIXELS_VISIBLE',duration_ms=42,
+            message='PRIVATE fixture value',payload='PRIVATE archive')
+        row['class']='com.programmesport.adaptive.NativePlatformDurabilityTest'
+        log='PRIVATE exception message\n at com.programmesport.adaptive.NativePlatformDurabilityTest.nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation(NativePlatformDurabilityTest.kt:123)\n'
+        result=module.case_diagnostics({'tests':[row]},log)
+        self.assertEqual(row['test'],result[0]['test']);self.assertEqual(42,result[0]['duration_ms'])
+        self.assertEqual(123,result[1]['failed_test_source_locations'][0]['line'])
+        self.assertNotIn('PRIVATE',str(result));self.assertNotIn('message',result[0]);self.assertNotIn('payload',result[0])
+    def test_success_does_not_emit_a_previous_failures_stack(self):
+        result=module.case_diagnostics({'tests':[{'status':'passed','test':'case'}]},' at com.programmesport.adaptive.NativePlatformDurabilityTest.old(NativePlatformDurabilityTest.kt:999)')
+        self.assertEqual(1,len(result))
+    def test_foreign_frames_and_duplicate_locations_are_omitted(self):
+        frame=' at com.programmesport.adaptive.NativePlatformDurabilityTest.probe(NativePlatformDurabilityTest.kt:9)'
+        result=module.case_diagnostics({'tests':[{'status':'failed'}]},frame+'\n'+frame+'\n at private.Person.value(Personal.kt:7)')
+        self.assertEqual(1,len(result[1]['failed_test_source_locations']))
+        self.assertNotIn('private',str(result));self.assertNotIn('Personal',str(result))
+
+    def test_boolean_position_markers_and_coroutine_source_frames_are_metadata_only(self):
+        log='INSTRUMENTATION_STATUS: native_position_checks=01111110\n'+(' at com.programmesport.adaptive.NativePlatformDurabilityTest$nativeMap$1.invokeSuspend(NativePlatformDurabilityTest.kt:243)\n')
+        result=module.case_diagnostics({'tests':[{'status':'failed'}]},log)
+        self.assertEqual(243,result[1]['failed_test_source_locations'][0]['line'])
+        flags=result[2]['native_position_checks'][0]
+        self.assertFalse(flags['camera_matches']);self.assertTrue(flags['marker_matches']);self.assertEqual(8,len(flags));self.assertTrue(flags['source_matches']);self.assertFalse(flags['controller_matches'])
+    def test_precision_reports_a_real_hit_without_publishing_the_geometry(self):
+        result=module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_marker_precision=101\n')
+        self.assertEqual([dict(native_marker_precision=[dict(rendered_hit=True,exact_1e7_degree_match=False,within_25cm=True)])],result)
+        self.assertEqual([],module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_marker_precision=101PRIVATE\n'))
+
+    def test_existing_functional_watcher_keeps_only_technical_test_tag_and_category(self):
+        import json
+        row=dict(test='sessionNavigationNotificationActivityRecreationAndActualFinish',phase='waiting for training-live',category='AssertionError',message='PRIVATE',coordinates='PRIVATE')
+        result=module.functional_body_error(json.dumps(row))
+        self.assertEqual({'test','phase','category'},set(result));self.assertNotIn('PRIVATE',str(result))
+    def test_recreation_is_an_explicit_fixed_phase_without_an_arbitrary_message(self):
+        import json
+        row=dict(test='sessionNavigationNotificationActivityRecreationAndActualFinish',phase='recreating_session_first',category='AssertionError')
+        self.assertEqual(row,module.functional_body_error(json.dumps(row)))
+        row['phase']='recreating_session_PRIVATE@example.test'
+        self.assertIsNone(module.functional_body_error(json.dumps(row)))
+
+    def test_search_recreation_frames_are_bounded_and_do_not_emit_messages(self):
+        import json
+        good = dict(method='androidx.test.core.app.ActivityScenario.recreate', file='ActivityScenario.java', line=900)
+        row = dict(test='globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation',
+            phase='recreating_search', category='IllegalStateException', message='PRIVATE',
+            scenario_intent_matches=False, lifecycle_before_recreation='RESUMED',
+            source_frames=[dict(good, payload='PRIVATE'),
+                dict(method='private.Person.name', file='Personal.kt', line=3),
+                dict(good, file='/private/Person.kt'), dict(good, line=True), dict(good, method='PRIVATE@example.test')])
+        result = module.functional_body_error(json.dumps(row))
+        self.assertEqual([good], result['source_frames'])
+        self.assertFalse(result['scenario_intent_matches']); self.assertEqual('RESUMED', result['lifecycle_before_recreation'])
+        self.assertNotIn('PRIVATE', str(result)); self.assertNotIn('payload', str(result))
+        row['scenario_intent_matches'] = 'PRIVATE'; row['lifecycle_before_recreation'] = 'PRIVATE'
+        self.assertNotIn('PRIVATE', str(module.functional_body_error(json.dumps(row))))
+        row['lifecycle_before_recreation'] = ['PRIVATE']
+        self.assertNotIn('PRIVATE', str(module.functional_body_error(json.dumps(row))))
+        row['source_frames'] = [good] * 25
+        self.assertEqual(20, len(module.functional_body_error(json.dumps(row))['source_frames']))
+    def test_malformed_or_private_functional_watcher_values_are_refused(self):
+        import json
+        row=dict(test='globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation',phase='waiting for private@owner.test',category='AssertionError')
+        self.assertIsNone(module.functional_body_error(json.dumps(row)))
+        self.assertIsNone(module.functional_body_error('PRIVATE non-JSON log'))
+        self.assertIsNone(module.functional_body_error('[]'))
+
+    def test_malformed_or_coordinate_like_markers_are_not_retained(self):
+        log='INSTRUMENTATION_STATUS: native_position_checks=45.0,6.0\nINSTRUMENTATION_STATUS: native_position_checks=11111111PRIVATE\n'
+        self.assertEqual([],module.case_diagnostics({},log))
+
+if __name__=='__main__':unittest.main()

@@ -1,0 +1,182 @@
+{
+  "run_id": 39399511354,
+  "run_attempt": 2,
+  "sha": "e57a2c3f25854bf7b439033d08099f6bce40200e",
+  "status": "completed",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "id": 118551424605,
+      "runner_id": 1000000605,
+      "started_at": "2026-10-20T09:19:21Z",
+      "completed_at": "2026-10-20T09:29:20Z",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 3,
+          "name": "Identifier exactement les sources",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 4,
+          "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 5,
+          "name": "Conserver Java 21 pour Robolectric",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 6,
+          "name": "Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Préparer les composants Android officiels",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Compiler l’assemblage et tous les tests hôtes",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "number": 10,
+          "name": "Prouver le défaut mobilité sur le moteur historique",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 11,
+          "name": "Réception ciblée des moteurs et de l’Experience",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 12,
+          "name": "Parcours Android réels sous Robolectric",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 13,
+          "name": "PHANTOM-01 — actions du jour et reprise de la séance canonique",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 14,
+          "name": "Conserver les contrôles transport et admissions du gate historique",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 15,
+          "name": "Régressions transversales après les parcours ciblés",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 16,
+          "name": "Suite app-ui complète sur le même SHA",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 17,
+          "name": "Compiler les sources instrumentées publiques sans APK",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 18,
+          "name": "Rendre les résultats visibles sans artefact privé",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 19,
+          "name": "Conserver les preuves techniques internes",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 20,
+          "name": "Signaler une preuve manquante",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 37,
+          "name": "Post Run gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 38,
+          "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 39,
+          "name": "Post Run actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 40,
+          "name": "Post Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "number": 41,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "first_attempt_cause": {
+    "source": "Annotation transmise par le propriétaire le 20 octobre 2026 ; non lue directement via le connecteur.",
+    "annotation": "The job was not started because recent account payments have failed or your spending limit needs to be increased.",
+    "owner_observation": "Usage blocked avec plafond à zéro ; plafond augmenté puis relance manuelle de la tentative2."
+  },
+  "compiler_error": "UsabilityControlSheetTest.kt:5:33 Unresolved reference 'assertDoesNotExist'.",
+  "tests_executed": 0,
+  "product_compilation": "app-ui:compileDebugKotlin et compileDebugJavaWithJavac terminées ; échec suivant à compileDebugUnitTestKotlin.",
+  "qualification": "Non acquise ; sources instrumentées et tests ciblés non exécutés.",
+  "log_extract": [
+    "2026-10-20T09:29:13.7855647Z > Task :app-ui:compileDebugUnitTestKotlin FAILED",
+    "2026-10-20T09:29:13.7857620Z e: file:///home/runner/work/programme-sport/programme-sport/app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlSheetTest.kt:5:33 Unresolved reference 'assertDoesNotExist'.",
+    "2026-10-20T09:29:13.9485204Z BUILD FAILED in 9m 32s",
+    "2026-10-20T09:29:14.5543989Z Aucun rapport de test : l'echec precede l'execution des tests."
+  ]
+}

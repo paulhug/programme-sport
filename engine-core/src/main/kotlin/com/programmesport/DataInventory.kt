@@ -38,6 +38,14 @@ object DataInventory {
      * fabriquer d'abord, ce qui a demandé un effort à saisir ensuite.
      */
     val categories: List<Category> = listOf(
+        Category("aquatic_learning", "Apprentissages aquatiques",
+            "Préparations et observations pédagogiques. Les activités et mesures importées restent conservées.",
+            setOf("aquatic_lesson")),
+        Category(
+            "workout_studio", "Modèles et brouillon du Studio",
+            "Vos modèles personnels et le brouillon de séance. Les séances réalisées et leurs résultats sont conservés.",
+            setOf("workout_template", "workout_draft"),
+        ),
         Category(
             "goals", "Objectifs et programmes",
             "Tous vos objectifs et tous vos programmes d'objectifs. Les séances, mesures et " +

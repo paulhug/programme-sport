@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.OutdoorTerrainInteractionTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-20T15:06:37.589Z" hostname="cursor" time="7.123">
+  <properties/>
+  <testcase name="aLargeRouteKeepsTheMeshWhenTheCameraOrTheSelectionChanges" classname="com.programmesport.adaptive.OutdoorTerrainInteractionTest" time="6.133"/>
+  <testcase name="buttonsMoveTheViewAndKeepTheRouteAndTheSelectionAcrossModes" classname="com.programmesport.adaptive.OutdoorTerrainInteractionTest" time="0.474"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

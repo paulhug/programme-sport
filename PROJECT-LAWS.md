@@ -1,3 +1,11 @@
+## Convergence finale 2027 — directive propriétaire du 20 octobre 2026
+
+Codex réceptionne et intègre N1–N9 sur la branche existante Studio, à partir de #112 et des HEAD vérifiés #145/#146. N8 est en pause : conserver les fonctions compatibles, sans nouveau développement spécifique ni proposition par défaut à une personne inexpérimentée. N7 accompagne un nageur autonome mais peu expérimenté : aisance, respiration, flottaison, stabilisation, orientation, crawl et endurance ; objectifs avancés uniquement avec enseignement adapté. Compétence déclarée, pratique, avis d’enseignant rapporté et mesure d’appareil restent distincts. Téléphone au sec ; préparation avant, bilan après piscine. Aucun défi d’apnée ou hyperventilation.
+
+Le matériel déclaré est Samsung Galaxy Watch Ultra 2. Examiner et réutiliser Samsung Health/Health Connect sans présumer la disponibilité des métriques. Aucune décision nouvelle fondée sur une Garmin. Aucun développement Wear OS maintenant ; aucune dépendance montre. Préserver moteur multisport, journal, restrictions et mode hors ligne. Cartographie mondiale détaillée étudiée séparément par Grok1 : raccord au moteur existant, pas de second moteur. PHANTOM-02 reste en réserve tant que le diagnostic n’est pas recevable. Les preuves historiques ne qualifient pas le produit convergé.
+
+Mandat autonome de corrections réversibles, publication et qualifications hôtes/natives. Pas de nouvelle branche ou délégation automatique ; branches Claude/Grok/Samsung préservées. Aucune fusion main/Samsung, Release, nouvelle clé ou APK utilisateur ; N10–N17 restent en 2028. Cette directive remplace le gel documentaire du précédent HANDOFF.
+
 # Lois permanentes — Programme Sport
 
 Normatif, révisé le 8 octobre 2026 sur instruction du propriétaire. Cette révision remplace les formulations historiques archivées ; elle ne supprime aucune preuve. Les instructions explicites plus récentes du propriétaire priment.
@@ -9,6 +17,30 @@ Normatif, révisé le 8 octobre 2026 sur instruction du propriétaire. Cette ré
 Vérifier le HEAD distant, puis lire AGENTS → ce fichier → HANDOFF → DECISIONS → KNOWN_ISSUES. Le cadre de conception est [BOUNDARIES-2027](docs/BOUNDARIES-2027.md), puis [EXPERIENCE-2027](docs/EXPERIENCE-2027.md) et [VISUAL-DIRECTION-2027](docs/VISUAL-DIRECTION-2027.md). L’aperçu de BOUNDARIES suffit pour la reprise ; son inventaire sert à l’audit du lot concerné. Vérifier le code réel avant modification.
 
 Hiérarchie : instruction utilisateur récente → lois de garanties ci-présentes → frontières canoniques → doctrine Experience et direction visuelle → décisions actives → état opérationnel. Les anciennes directives, ADR, spécifications et recettes sont des sources de contrats/preuves, pas une seconde gouvernance. Une contradiction doit être explicitée et résolue avec cette hiérarchie, sans demander au propriétaire un arbitrage de layout. Une véritable décision réservée au propriétaire suit les neuf cas ci-dessous.
+
+## Mandat propriétaire du 20 octobre 2026 — nouveautés 2027 adoptées
+
+N1 sélection/concours, N2 compétition/fantôme, N3 coach vocal, N4 Studio (dont F7), N7 école de natation et N8 combat sont adoptées et confiées directement à Codex, responsable technique et intégrateur général. N5 expédition, N6 terrain 3D et N9 carnet d’aventures sont confiées à GrokBot (PR #145) ; réception sélective, aucune modification de sa branche ni fusion prématurée. Claude conserve esthétique, UX finale et illustrations ; son indisponibilité ne bloque pas les interfaces Android fonctionnelles et transformables.
+
+N10–N17 et F9 sont réservées à VERSION 2028. F5 contribue à N2, F10 à N3, F8/F11 à N9/N5. Les anciennes mentions « F1–F11 non adoptées » sont remplacées uniquement pour ces éléments. Pas de nouveau catalogue de propositions. Codex choisit l’ordre, développe des parcours complets avec persistance et journal canoniques, poursuit sans microgestion et publie les travaux substantiels sur une branche cohérente issue de #112. Les limites de livraison et les garanties ci-dessous restent applicables.
+
+Les preuves A (techniques/données), B (parcours utilisateurs) et C (Android/matériel) restent distinctes. Ciblés pendant les modifications, gate consolidé sur SHA figé après lot substantiel ; aucun compteur de tests ne remplace un parcours utilisable. Étudier la réserve native du journal sur preuves, sans répétition indéfinie ni cause supposée. Le gel formel et la livraison restent réservés au propriétaire.
+
+## Directive propriétaire du 20 octobre 2026 — bêtas fantômes (complétée ci-dessus)
+
+Codex est responsable technique principal du développement, de la convergence, de la qualité et de la préparation des versions. Il termine les capacités approuvées, choisit les architectures et corrections nécessaires, explore les travaux historiques et propose des nouveautés. Une nouveauté indépendante reste soumise à adoption propriétaire ; un prototype isolé ne vaut pas adoption. Claude conserve la direction Experience ; ses décisions existantes guident les raccords. Les autres branches restent en lecture/réception sélective.
+
+Calendrier : exploration → choix du périmètre → bêtas fantômes successives → gel explicite par le propriétaire → dernière qualification consolidée → Bêta Révélation autorisée → Bêta Correction → application officielle. Aucun nombre de cycles imposé, aucun gel implicite. Une bêta fantôme est un produit exécutable soumis à qualification, sans APK utilisateur. APK debug/androidTest éphémères autorisés seulement pour instrumentation isolée, jamais publiés comme livraison.
+
+Cette directive **remplace** l'interdiction d'explorer/proposer des nouveautés du rectificatif du 19 octobre et l'obligation de passer directement à une bêta physique après le cycle courant. Elle remplace l'exclusivité technique Work des mandats antérieurs. Leurs preuves datées sont conservées, pas réécrites.
+
+Refactorings, migrations non destructives, performances, accessibilité, tests et CI sont autonomes ; aucune baisse des garanties, aucun fournisseur/permission sensible implicite. Restent réservés : adoption de nouvelles capacités indépendantes, gel/réouverture du périmètre, dépenses, secrets/signatures, suppression irréversible, transferts sensibles, engagement juridique et livraison utilisateur. Aucun force-push, fusion Samsung/main, changement de version utilisateur, Preview ou Release sans autorisation appropriée.
+
+Chaque cycle a un périmètre et un SHA exécuté, des preuves séparées hôte / Android natif / Samsung officiel / matériel et un verdict indépendant. Ni compilation, ni modèle téléchargé, ni émulateur vert ne prouvent Galaxy ou inférence réelle. Ciblés pendant le développement, gate consolidé après lot cohérent ; pas de relances sans nouvel élément. Suivi : [PHANTOM-01](docs/phantom/PHANTOM-01.md), [inventaire et propositions](docs/phantom/PERIMETRE-20261020.md).
+
+## Rectificatif propriétaire — 19 octobre 2026 (historique, amendé le 20)
+
+Codex est l'intégrateur technique principal ; Work n'est plus utilisé. Achever, intégrer et qualifier les capacités déjà développées ou commencées, y compris laboratoires et branches spécialisées, composants Experience Claude et raccords partiels. Pour cette bêta, cette instruction remplace la nouvelle idéation imposée par l'issue #2 ; aucun nouveau chantier fonctionnel indépendant. Le périmètre ne se limite pas aux fonctions déjà portées dans Android. Builds internes de qualification autorisés, garanties de données/sécurité et validation Galaxy inchangées. Aucune APK utilisateur, signature, Release ni fusion Samsung/main sans autorisation de livraison.
 
 ## Répartition Experience 2027 — mandat actuel
 

@@ -32,6 +32,16 @@ open class SportApplication : Application() {
         roadbooks=OutdoorRoadbookStore(EncryptedOutingPersistence(java.io.File(noBackupFilesDir,"outdoor-roadbooks"))))
     val outdoorGuidance by lazy { createOutdoorGuidanceRuntime().also { it.purgeExpired(); it.output=AndroidGuidanceOutput(this) } }
     val outdoorRecording by lazy { createOutdoorRecordingRuntime().also { it.guidance=outdoorGuidance } }
+    /** Expéditions, relief et carnet. Même clé de journal Outdoor, dossier distinct des traces GPS. */
+    val outdoorUniverse by lazy {
+        com.programmesport.experience.outdoor.OutdoorUniverseStore(
+            EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "outdoor-universe")))
+    }
+    /** Grille d'altitude du corridor. Même clé, dossier distinct du paquet de carte et du carnet. */
+    val offlineAltitude by lazy {
+        com.programmesport.experience.outdoor.OfflineAltitudeStore(
+            EncryptedOutingPersistence(java.io.File(noBackupFilesDir, "offline-altitude")))
+    }
     val sessionPack by lazy { ContentPack.load() }
     private val healthGate = kotlinx.coroutines.sync.Mutex()
 
@@ -286,7 +296,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private val sessionOwner = activeSession.runtime.attach()
     internal val offlineMaps by lazy {
         val http=MapHttp(java.io.File(app.cacheDir,"map-responses"),minimumIntervalMillis=200)
-        OfflineRouteController(viewModelScope,OfflineMapFiles.open(app),OfflineMapService(get={ http.text(it,ttlSeconds=0,cacheResponse=false) })) { route->
+        val altitude=RouteService { url -> http.text(url, ttlSeconds=86400, cacheResponse=true) }
+        val relief=WorldRelief(altitude::sourcedElevations) { url, range ->
+            http.binary(url, MapChannel.RELIEF, range, if (range == null) "image/png" else "image/tiff", 3_000_000)
+        }
+        val grids=(app as SportApplication).offlineAltitude
+        OfflineRouteController(viewModelScope,OfflineMapFiles.open(app),OfflineMapService(get={ http.text(it,ttlSeconds=0,cacheResponse=false) }),
+            prepareAltitude={ route ->
+                val fetchedOn = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()
+                com.programmesport.experience.outdoor.AltitudeCorridor2027.prepareWorld(route, { points -> relief.cells(points, fetchedOn) }, grids, System.currentTimeMillis())
+            }) { route->
             repo.put("route",route.id,Codec.json.encodeToString(route),route.computedAt)
         }
     }
@@ -814,6 +833,39 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value="Proposition écartée pour aujourd’hui ; aucune séance à rattraper."
     }
 
+    internal fun persistWorkoutDraft(draft: WorkoutDraft, onError: (String) -> Unit, onSaved: () -> Unit) =
+        run(onError) {
+            require(WorkoutStudio.valid(draft)) { "Vérifiez les champs du brouillon." }
+            val payload = Codec.json.encodeToString(draft)
+            val old = repo.currentKinds(setOf(WorkoutStudio.DRAFT)).firstOrNull { it.entity == WorkoutStudio.CURRENT }
+            if (old?.payload != payload) repo.put(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT, payload)
+            onSaved()
+        }
+
+    internal fun saveWorkoutTemplate(draft: WorkoutDraft, onError: (String) -> Unit, onSaved: (WorkoutDraft) -> Unit) =
+        run(onError) { onSaved(repo.saveWorkoutTemplate(draft)) }
+
+    internal fun deleteWorkoutTemplate(id: String, revision: String, onError: (String) -> Unit, onDeleted: (String) -> Unit) =
+        run(onError) { onDeleted(repo.deleteWorkoutTemplate(id, revision)) }
+
+    internal fun restoreWorkoutTemplate(template: WorkoutTemplate, revision: String, onError: (String) -> Unit, onRestored: () -> Unit) =
+        run(onError) { repo.restoreWorkoutTemplate(template, revision); onRestored() }
+
+    private var studioPreparation: Pair<WorkoutTemplate, WorkoutStudio.Confirmation>? = null
+
+    internal fun prepareWorkout(draft: WorkoutDraft, confirmation: WorkoutStudio.Confirmation,
+        onError: (String) -> Unit, onReady: (Plan) -> Unit) =
+        run(onError) {
+            studioPreparation = null
+            require(WorkoutStudio.valid(draft)) { "Vérifiez les champs du brouillon." }
+            val snapshot = Snapshot(repo.current(), true)
+            val template = WorkoutStudio.template(draft, draft.templateId ?: UUID.randomUUID().toString())
+            val plan = WorkoutStudio.prepare(template, pack, snapshot.input(pack), System.currentTimeMillis(), snapshot.tests, confirmation)
+            repo.put(WorkoutStudio.DRAFT, WorkoutStudio.CURRENT, Codec.json.encodeToString(draft))
+            studioPreparation = template to confirmation
+            onReady(plan)
+        }
+
     fun start(plan: Plan, onError: (String) -> Unit = {}, onSaved: () -> Unit = {}) =
         run(onError) {
             val snapshot = Snapshot(repo.current(), true)
@@ -833,7 +885,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             val approved = planned ?:
                 coachCandidates.firstOrNull { it.id==plan.id && it.steps==plan.steps && it.calibration==plan.calibration }
                     ?: compatible
-                    ?: if (plan.id.startsWith("custom-running-")) {
+                    ?: if (plan.id.startsWith("custom-studio-")) {
+                        val (template, proof) = requireNotNull(studioPreparation?.takeIf { "custom-studio-${it.first.id}" == plan.id }) {
+                            "Rouvrez le Studio et vérifiez la séance : les confirmations ne sont pas conservées après fermeture."
+                        }
+                        WorkoutStudio.prepare(template, pack, input, System.currentTimeMillis(), snapshot.tests, proof)
+                    } else if (plan.id.startsWith("custom-running-")) {
                         input.goals.asSequence().mapNotNull { goal ->
                             RunningGoals.protocol(pack, goal)?.let {
                                 RunningPrograms.build(
@@ -898,6 +955,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     applied = true,
                 )
             repo.start(session, decision, snapshot.entries.map { it.id }.toSet())
+            if (plan.id.startsWith("custom-studio-")) studioPreparation = null
             if (!activeSession.startFromVisibleUi(session.id)) message.value = "Séance enregistrée ; service de fond indisponible."
             onSaved()
         }
@@ -962,7 +1020,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     UUID.randomUUID().toString(),
                     session.started,
                     session.plan.id,
-                    listOf("Séance à la demande commencée par une action explicite."),
+                    listOf("Séance à la demande commencée par une action explicite.") + view.confirmationNotes(),
                     applied = true,
                 )
                 repo.start(session, decision, snapshot.entries.map { it.id }.toSet())

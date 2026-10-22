@@ -124,7 +124,15 @@ internal fun Today2027(
     openGoal: (String?) -> Unit = { navigate("coach") },
     /** La séance ouverte reprend le premier plan (barre de reprise). */
     resumeLive: () -> Unit = {},
+    onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
 ) {
+    val batterySnapshot by vm.sportState.collectAsState()
+    val batteryLine = computed(batterySnapshot?.revision, System.currentTimeMillis() / 60_000) {
+        val current = batterySnapshot
+        com.programmesport.experience.programs.Batteries.todayLineFr(current?.batteries.orEmpty().mapNotNull { b ->
+            current?.let { com.programmesport.experience.programs.BatteryJournalBinding.read(vm.pack, it, b.id, System.currentTimeMillis()) }
+        })
+    }.value
     val context = LocalContext.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -303,9 +311,12 @@ internal fun Today2027(
             DayTabs(scene.pages, pagerState.currentPage, selectPage)
             HorizontalPager(pagerState, Modifier.fillMaxWidth().testTag("today-days"), pageSpacing = 24.dp, verticalAlignment = Alignment.Top) { index ->
                 when (val page = scene.pages[index]) {
-                    is DayPage.Today -> TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, ::dispatch) {
+                    is DayPage.Today -> Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                        batteryLine?.let { Text(it, Modifier.testTag("today-battery-line"), style = MaterialTheme.typography.bodyMedium) }
+                        TodayPageContent(page, scene.actions, ui, favorites, anatomy, busy, motion, live, resumeLive, ::dispatch) {
                         demandGear = withoutEquipment
                         sessionChangeOpen = true
+                        }
                     }
                     is DayPage.Past -> PastPageContent(page, favorites, ::dispatch)
                     is DayPage.Next -> NextPageContent(page, ::dispatch)
@@ -332,7 +343,13 @@ internal fun Today2027(
         EditorialLibraryDialog(e, favorites, toggleFavorite = { id -> perform(TodayEffect.ToggleFavorite(id)) }) { libraryOpen = false }
     }
     if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
-        SessionChangeSheetContent(
+        SessionSwitchSheetContent(
+            navigate = onSessionSwitchAction, openOutdoor = { navigate("routes") }, openExercise = openExercise,
+            plannedFr = when (val hero = (scene.pages.getOrNull(scene.todayPage) as? DayPage.Today)?.hero) {
+                is Hero.Session -> hero.nameFr
+                is Hero.Rest -> hero.next?.nameFr
+                else -> null
+            },
             pack = vm.pack,
             // Une séance explicitement demandée n'est pas bloquée par « Pas aujourd'hui ».
             facts = onDemandFacts(state, declinedToday = false),
@@ -343,20 +360,18 @@ internal fun Today2027(
             onClose = { sessionChangeOpen = false },
             onStart = { session, view, done ->
                 vm.startOnDemand(
-                    session, vm.pack, onDemandFacts(state, declinedToday = false), view, demandGear,
+                    session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,
                     onError = { done(false, it) },
-                    onSaved = { done(true, null); sessionChangeOpen = false },
+                    onSaved = { done(true, null); sessionChangeOpen = false; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) },
                 )
             },
         )
     }
-    if (quickMenu) ModalBottomSheet(onDismissRequest = { dispatch(TodayEvent.DismissQuickActions) }) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Changer ma séance", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
+    if (quickMenu) ModalBottomSheet(onDismissRequest = { dispatch(TodayEvent.DismissQuickActions) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(DayActions.SETTINGS_FR, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.semantics { heading() }.padding(bottom = 4.dp))
-            Text("Réglages d'aujourd'hui. Une autre séance se demande avec le bouton « Changer ma séance ».",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp).testTag("today-change-session-limit"))
             scene.actions.filter { it.id != QuickAction.Id.PERSONALIZE }.forEach { action ->
                 ListRow("", action.labelFr, null, Modifier.testTag("today-quick-${action.id.name.lowercase()}"), icon = when (action.id) {
                     QuickAction.Id.OTHER_SPORT -> SportIcons.Routes
@@ -464,14 +479,32 @@ private fun EpigraphView(epigraph: Epigraph, favorite: Boolean, dispatch: (Today
 
 @Composable
 private fun TodayPageContent(page: DayPage.Today, actions: List<QuickAction>, ui: TodayUi, favorites: Set<String>, anatomy: TodayAnatomy?,
-    busy: Boolean, motion: Boolean, dispatch: (TodayEvent) -> Unit, openSessionChange: () -> Unit) {
+    busy: Boolean, motion: Boolean, live: LiveNote?, resumeLive: () -> Unit,
+    dispatch: (TodayEvent) -> Unit, openSessionChange: () -> Unit) {
+    val planned = when (val hero = page.hero) {
+        is Hero.Session -> hero.nameFr
+        is Hero.Rest -> hero.next?.nameFr
+        else -> null
+    }
+    val entry = DayActions.available(planned, live != null, page.hero is Hero.Computing)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         page.epigraph?.let { EpigraphView(it, it.line.entryId in favorites, dispatch) }
-        HeroObject(page.hero, ui, anatomy, busy, motion, dispatch)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            FilledTonalButton(openSessionChange, Modifier.heightIn(min = 48.dp).testTag("today-change-session")) {
-                Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Changer ma séance")
+        if (live != null) SignatureSurface(SignatureTone.CALM) {
+            Overline("Séance en cours")
+            Text(live.nameFr, style = MaterialTheme.typography.headlineSmall)
+            Text(live.nowFr, style = MaterialTheme.typography.bodyMedium)
+            Button(resumeLive, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("today-open-session")) {
+                Text(DayActions.RESUME_FR)
             }
+        } else HeroObject(page.hero, ui, anatomy, busy, motion, dispatch)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            entry?.let {
+                FilledTonalButton(openSessionChange, Modifier.heightIn(min = 48.dp).testTag("today-change-session")) {
+                    Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(it.labelFr)
+                }
+            }
+            TextButton({ dispatch(TodayEvent.LongPressHero) },
+                Modifier.heightIn(min = 48.dp).testTag("today-day-settings")) { Text(DayActions.SETTINGS_FR) }
             actions.filter { it.active && it.id in setOf(QuickAction.Id.EQUIPMENT, QuickAction.Id.REST) }.forEach { action ->
                 FilterChip(selected = true, onClick = { dispatch(TodayEvent.Quick(action.id)) }, label = { Text(action.labelFr) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("today-chip-${action.id.name.lowercase()}"))

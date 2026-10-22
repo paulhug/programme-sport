@@ -124,7 +124,10 @@ def check_resources(apk, root=None):
     full_ids = [json.loads(p.read_bytes())["exerciseId"] for p in full]
     if len(full_ids) != len(set(full_ids)) or set(full_ids) & set(index):
         raise ValueError("Full guide duplicated or overwritten by an essential sheet")
-    if set(ids) != set(index) | set(full_ids):
+    catalogue_only = {"swim_freestyle"}
+    if catalogue_only & (set(index) | set(full_ids)):
+        raise ValueError("Catalogue-only sheet has competing pedagogy")
+    if set(ids) != set(index) | set(full_ids) | catalogue_only:
         raise ValueError("Pedagogy coverage differs from the real catalogue")
     for exercise in index:
         data = json.loads((sheets / (exercise + ".json")).read_bytes())
@@ -140,7 +143,9 @@ def check_resources(apk, root=None):
                     if s.strip() and not s.lstrip().startswith(("//", "#"))]
     if len({e["id"] for e in entries}) != len(entries):
         raise ValueError("Duplicate editorial entry ID")
-    files = [("pedagogy/index.txt", sheets / "index.txt")]
+    files = [("pedagogy/index.txt", sheets / "index.txt"),
+             ("base-fr.json", root / "content/src/main/resources/base-fr.json"),
+             ("base-fr.sha256", root / "content/src/main/resources/base-fr.sha256")]
     files += [("pedagogy/" + s + ".json", sheets / (s + ".json")) for s in index]
     files += [("guides/" + p.name, p) for p in full]
     files += [("editorial/shards.txt", editorial / "shards.txt")]
@@ -153,7 +158,7 @@ def check_resources(apk, root=None):
                 raise ValueError("Missing, duplicated or changed APK resource: " + name)
             hashes[name] = hashlib.sha256(archive.read(name)).hexdigest()
         actual = {n for n in names if n.startswith(("pedagogy/", "guides/", "editorial/")) and not n.endswith("/")}
-        if actual != {n for n, _ in files}:
+        if actual != {n for n, _ in files if n.startswith(("pedagogy/", "guides/", "editorial/"))}:
             raise ValueError("APK contains unexpected pedagogy/guide/editorial resources")
     return {"catalogueIds": len(ids), "essentialSheets": len(index), "fullGuides": len(full),
             "coachedTrue": sum(json.loads((sheets / (s + ".json")).read_bytes()).get("coached", False) for s in index),

@@ -1,0 +1,11 @@
+OK sept jours inconnus, jamais zéro
+OK intention carte entière, brouillon séparé et confirmation
+OK bornes et effacement du dernier jour
+OK budget du vrai dimanche civil aux deux transitions Paris
+OK validation atomique et conservation des autres réglages
+OK succès seulement après commit puis relecture
+OK panne écriture sans faux succès
+OK panne relecture sans reçu confirmé
+OK concurrence après commit détectée
+OK annulation coroutine propagée
+10 contre-épreuves Kotlin autonomes réussies. Ni Gradle, ni JUnit, ni Room, ni Compose exécutés.

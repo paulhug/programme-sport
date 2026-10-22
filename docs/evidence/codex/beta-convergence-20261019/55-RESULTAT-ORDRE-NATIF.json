@@ -1,0 +1,156 @@
+{
+  "sha": "60aef0acc4fa83e96d9572d297e4433a1cf82662",
+  "run": 39347270838,
+  "job": 118382787847,
+  "classification": "DIAGNOSTIC_ONLY_NOT_HEAD_QUALIFICATION",
+  "overlay": "tools/native-durability/probes/position-checks.json au SHA indiqué",
+  "sequences": [
+    {
+      "sequence": "raster puis position",
+      "observations": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation",
+          "status": "passed",
+          "failure_category": null,
+          "last_phase": "RASTER_PIXELS_VISIBLE",
+          "duration_ms": 31826.454904
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+          "status": "failed",
+          "failure_category": "IllegalStateException",
+          "last_phase": "MAP_FIRST_FIX",
+          "duration_ms": 131511.795007
+        },
+        {
+          "failed_test_source_locations": [
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest$nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle$1.invokeSuspend$await",
+              "file": "NativePlatformDurabilityTest.kt",
+              "line": 201
+            },
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest$nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle$1.invokeSuspend",
+              "file": "NativePlatformDurabilityTest.kt",
+              "line": 263
+            },
+            {
+              "method": "com.programmesport.adaptive.NativePlatformDurabilityTest.nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+              "file": "NativePlatformDurabilityTest.kt",
+              "line": 156
+            }
+          ]
+        },
+        {
+          "native_position_checks": [
+            {
+              "camera_matches": true,
+              "projection_matches": true,
+              "marker_matches": false,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sequence": "position seule",
+      "observations": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+          "status": "passed",
+          "failure_category": null,
+          "last_phase": "MAP_RESUMED_POSITION",
+          "duration_ms": 23854.691904
+        },
+        {
+          "native_position_checks": [
+            {
+              "camera_matches": true,
+              "projection_matches": true,
+              "marker_matches": true,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true
+            },
+            {
+              "camera_matches": false,
+              "projection_matches": true,
+              "marker_matches": false,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true
+            },
+            {
+              "camera_matches": false,
+              "projection_matches": true,
+              "marker_matches": true,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sequence": "Santé dense puis position",
+      "observations": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeCipherHealthSummaryPagesDenseYearsAndDrillsToOriginal",
+          "status": "passed",
+          "failure_category": null,
+          "last_phase": null,
+          "duration_ms": 121995.797281
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeMapRendersLatestInjectedAndroidFixAfterInterruptedCameraAndLifecycle",
+          "status": "passed",
+          "failure_category": null,
+          "last_phase": "MAP_RESUMED_POSITION",
+          "duration_ms": 23566.831959
+        },
+        {
+          "native_position_checks": [
+            {
+              "camera_matches": true,
+              "projection_matches": true,
+              "marker_matches": true,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true
+            },
+            {
+              "camera_matches": false,
+              "projection_matches": true,
+              "marker_matches": false,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true
+            },
+            {
+              "camera_matches": false,
+              "projection_matches": true,
+              "marker_matches": true,
+              "style_present": true,
+              "source_present": true,
+              "layer_present": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "execution_count": 5,
+  "passed": 4,
+  "failed": 1,
+  "ignored": 0,
+  "conclusion": "Dépendance d’ordre raster→position reproduite ; caméra et projection correctes, marqueur rendu absent. Cause fixture ou production non établie."
+}

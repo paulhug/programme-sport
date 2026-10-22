@@ -9,7 +9,7 @@ import org.junit.Test
 class IllustrationCoverage2027Test {
     private val catalogueIds get() = ContentPack.load().exercises.map { it.id }.toSet()
 
-    @Test fun currentCatalogueHasExactlyOneExplicitUnillustratedAdditionToTheFrozenSnapshot() {
+    @Test fun currentCatalogueHasExplicitUnillustratedAdditionsToTheFrozenSnapshot() {
         assertEquals(201, IllustrationReview2027.register.entries.size)
         assertEquals(catalogueIds - IllustrationReview2027.register.entries.keys, IllustrationCoverage2027.unillustrated.entries.keys)
         assertTrue("swim_freestyle" in IllustrationCoverage2027.unillustrated.entries)
@@ -20,6 +20,9 @@ class IllustrationCoverage2027Test {
         assertTrue(coverage.reasonFr.contains("Aucune illustration admise"))
         assertNull(IllustrationReview2027.entry("swim_freestyle"))
         assertNull(IllustrationReview2027.authored("swim_freestyle"))
+        assertEquals(IllustrationCoverageOrigin.DECLARED_WITHOUT_IMAGE, IllustrationCoverage2027.resolve("combat_shadow").origin)
+        assertEquals(IllustrationShow.NONE, IllustrationCoverage2027.resolve("combat_shadow").show)
+        assertNull(IllustrationReview2027.entry("combat_shadow"))
     }
 
     @Test fun aNewUndeclaredExerciseStillFailsAuditAndCanNeverAcquireAnImage() {

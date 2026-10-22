@@ -25,6 +25,9 @@ class AndroidSessionClock(context: Context) : SessionClock {
 /** No Activity, ViewModel or UI callback is retained here. */
 enum class SessionBackgroundState { STOPPED, STARTING, RUNNING, PAUSED_NOTIFICATION, BLOCKED }
 class AndroidSessionRuntime(private val app: SportApplication) {
+    internal val voiceCoach = SessionVoiceCoach(app)
+    internal fun updateVoice(session: Session, now: BenchmarkClock) =
+        voiceCoach.update(session, now, names = { id -> app.sessionPack.exercises.firstOrNull { it.id == id }?.fr ?: id })
     private val background = MutableStateFlow(SessionBackgroundState.STOPPED)
     val backgroundState = background.asStateFlow()
     internal fun background(value: SessionBackgroundState) { background.value = value }
@@ -35,6 +38,7 @@ class AndroidSessionRuntime(private val app: SportApplication) {
             SessionActionSafety.check(s, a, pain, app.sessionPack)
         }
     }, AndroidSessionClock(app), scope, onInactive = {
+        voiceCoach.disable()
         app.getSystemService(NotificationManager::class.java).cancel(ActiveSessionNotification.ID)
         app.stopService(Intent(app, ActiveSessionService::class.java))
         background(SessionBackgroundState.STOPPED)
@@ -233,6 +237,7 @@ class ActiveSessionService : Service() {
         lastSession = s
         deadline?.cancel(); deadline = null
         val now = runtime.clock.now()
+        platform.updateVoice(s, now)
         getSystemService(NotificationManager::class.java).notify(ActiveSessionNotification.ID,
             ActiveSessionNotification.build(this, s, now))
         runtime.diagnostics.count("notification_updated")
@@ -276,6 +281,7 @@ class ActiveSessionService : Service() {
     override fun onTimeout(startId: Int, fgsType: Int) { stop() }
     override fun onDestroy() {
         destroyed = true
+        platform.voiceCoach.silence()
         scope.cancel()
         unregisterReceiver(timeChanged)
         if (foreground) stopForeground(STOP_FOREGROUND_REMOVE)

@@ -269,7 +269,15 @@ object LongGpx {
                     maxNew = if (continues) capacity - 1 else capacity
                 }
                 if (maxNew < 1) break
-                val take = minOf(maxNew, seg.size - index)
+                var take = minOf(maxNew, seg.size - index)
+                // Un dernier pas plus court qu'un mètre ne forme pas une partie que GpxImport peut relire.
+                // On laisse davantage de points réels pour la suite : rien n'est inventé, rien n'est retiré.
+                val minimum = if (continues) 1 else 2
+                while (take > minimum && index + take < seg.size &&
+                    length(seg.subList(index + take - 1, seg.size)) < 1.0
+                ) {
+                    take--
+                }
                 val start = if (continues) index - 1 else index
                 val slice = seg.subList(start, index + take).toList()
                 require(slice.size in 2..MAX_POINTS)

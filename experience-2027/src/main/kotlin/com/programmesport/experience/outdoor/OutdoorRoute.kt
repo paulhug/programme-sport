@@ -44,6 +44,7 @@ data class OutdoorInputs(
     val progress: OutdoorRouteProgress? = null,
     val zone: ZoneId = ZoneId.systemDefault(),
     val planReading: com.programmesport.outing.OutdoorUse.Plan? = null,
+    val geographicReading: com.programmesport.GeoFidelity.RouteReading? = null,
 )
 
 enum class StatusTone { INFO, WARNING, DONE }
@@ -104,12 +105,22 @@ object OutdoorScenes {
         if (r == null) return OutdoorRouteScene("Choisissez votre horizon.", "Une boucle près de vous, une traversée ou un trek par étapes.",
             emptyList(), statuses, legs, null, live(i), null, CAUTION)
         val reading = i.planReading
+        val presented=RouteFigures.fromEngine(reading,i.geographicReading)
+        val duration=RouteFigures.planDuration(r,presented)
+        val distance=RouteFigures.planDistanceFr(r,presented)
+        val time=RouteFigures.durationFr(duration.kind,duration.seconds,duration.cause,duration.basisFr)
         val facts = buildList {
-            add(RouteFact("Distance", km(r.distanceM), r.requestedDistanceM?.takeIf { abs(it - r.distanceM) > it * 0.05 }?.let { "demandée : ${km(it)}" }))
-            add(reading?.ascent?.value?.let { RouteFact("Dénivelé +", "${it.roundToInt()} m", reading.ascent.textFr) } ?: ascentFact(r, profile))
-            val seconds = if (reading != null) reading.duration.value else r.durationEstimateSeconds?.toDouble()
-            add(RouteFact("Durée", seconds?.let { HumanDuration.seconds(it.toLong()) } ?: "non estimée",
-                reading?.duration?.textFr ?: "Estimation enregistrée ; voir les limites du calcul."))
+            add(RouteFact("Distance", distance.valueFr, listOfNotNull(distance.noteFr,
+                r.requestedDistanceM?.takeIf { abs(it-r.distanceM)>it*.05 }?.let { "demandée : ${km(it)}" }).joinToString(" · ").takeIf { it.isNotEmpty() }))
+            add(reading?.ascent?.value?.let { up ->
+                val uncertain=reading.ascent.kind==com.programmesport.OutingFigures.Kind.UNCERTAIN
+                RouteFact("Dénivelé +", "${if(uncertain) "≈ " else ""}${up.roundToInt()} m",
+                    if(uncertain) "relief incomplet ou peu détaillé ; total approximatif" else "estimation sur les altitudes reçues")
+            } ?: ascentFact(r,profile))
+            add(RouteFact("Durée", time.valueFr,
+                if(reading==null && duration.seconds!=null) "Estimation enregistrée ; méthode non documentée."
+                else time.noteFr ?: duration.engineFr?.let(RouteFigures::engineSaysFr)
+                    ?: if(duration.seconds==null) "Durée indisponible : cause non documentée." else null))
 
             r.trailShare?.let { add(RouteFact("Chemins", "${(it * 100).roundToInt()} %", "part connue de la source")) }
             r.repeatedDistanceM?.takeIf { it > 0 }?.let { add(RouteFact("Parcouru deux fois", km(it), "aller et retour sur le même tracé")) }

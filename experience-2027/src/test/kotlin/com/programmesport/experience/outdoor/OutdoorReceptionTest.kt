@@ -35,9 +35,12 @@ class OutdoorReceptionTest {
         val reading = GeoFidelity.route(route, request, tilesRead = false)
         assertFalse(reading.deadlineAllowed)
         assertTrue(reading.duration.causes.contains(GeoCause.RELIEF_EXCLUDED))
-        val scene = scene(route, OfflineCoverage.CURRENT)
-        assertTrue(scene.items.single { it.key == "daylight" }.detailFr.contains("partez avant"))
+        val scene = scene(route, OfflineCoverage.CURRENT,reading)
+        assertFalse(scene.items.single { it.key == "daylight" }.detailFr.contains("partez avant"))
         assertEquals(PrepState.READY, scene.items.single { it.key == "offline" }.state)
+        val legacy=scene.copy(items=scene.items.map { if(it.key=="daylight") it.copy(state=PrepState.READY,
+            detailFr="Durée estimée 30 min ; coucher du soleil à 20:00 — partez avant 19:30 pour finir de jour.") else it })
+        assertFalse(OutdoorReception.present(legacy,reading).items.single {it.key=="daylight"}.detailFr.contains("partez avant"))
         val shown = OutdoorReception.present(scene, reading)
         val daylight = shown.items.single { it.key == "daylight" }
         assertFalse(daylight.detailFr.contains("partez avant"))
@@ -64,17 +67,17 @@ class OutdoorReceptionTest {
         )
         val reading = GeoFidelity.route(route, request, tilesRead = null)
         assertTrue(reading.deadlineAllowed)
-        val scene = scene(route, OfflineCoverage.CURRENT)
+        val scene = scene(route, OfflineCoverage.CURRENT,reading)
         val shown = OutdoorReception.present(scene, reading)
         assertEquals(scene, shown)
         assertTrue(shown.items.single { it.key == "daylight" }.detailFr.contains("partez avant"))
         assertEquals(PrepState.READY, shown.items.single { it.key == "offline" }.state)
     }
 
-    private fun scene(route: RunningRoute, offline: OfflineCoverage): PreparationScene {
+    private fun scene(route: RunningRoute, offline: OfflineCoverage,reading:GeoFidelity.RouteReading): PreparationScene {
         val profile = OutdoorScenes.profile(route)
         return OutdoorPreparation.scene(PrepInputs(
-            OutdoorInputs(route, offline = offline, zone = paris),
+            OutdoorInputs(route, offline = offline, zone = paris,planReading=com.programmesport.outing.OutdoorUse.plan(route),geographicReading=reading),
             profile,
             profile?.let(OutdoorRelief::scene),
             OutdoorConfidence.scene(route, profile?.totalM ?: route.distanceM),

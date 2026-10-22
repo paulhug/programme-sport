@@ -48,7 +48,7 @@ class OutdoorRecordingJourneyTest {
         compose.setContent {MaterialTheme {Column(Modifier.verticalScroll(rememberScrollState())) {if(shown) OutdoorRecordingPanel(app.outdoorRecording,route,{})}}}
         compose.onNodeWithTag("recording-start").performScrollTo().performClick()
         assertTrue(app.outdoorRecording.store.ids().isEmpty())
-        compose.onNodeWithTag("recording-confirm").performClick()
+        compose.onNodeWithTag("outing-start-record").performScrollTo().performClick()
         fun nextIntent():Intent {return requireNotNull(shadowOf(app).nextStartedService)}
         val started=nextIntent();assertEquals(OutdoorRecordingService.START,started.action)
         val ctrl=Robolectric.buildService(OutdoorRecordingService::class.java).create();val service=ctrl.get()
@@ -65,7 +65,8 @@ class OutdoorRecordingJourneyTest {
             compose.onNodeWithTag("recording-stop").performScrollTo().performClick();compose.onNodeWithTag("recording-confirm").performClick()
             service.onStartCommand(nextIntent(),0,4);waitFor {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.FINISHED}
             compose.onNodeWithTag("recording-trace-expand").performScrollTo().performClick()
-            compose.onNodeWithTag("recording-export").performScrollTo().assertExists()
+            compose.waitUntil(20_000) {compose.onAllNodesWithTag("recording-export-refused").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("recording-export").assertDoesNotExist()
             assertEquals(0,app.outdoorRecording.state.value.samples)
             assertEquals(15000.0,app.outdoorRecording.state.value.metadata!!.plannedM!!,.001)
         } finally {ctrl.destroy()}
@@ -75,6 +76,6 @@ class OutdoorRecordingJourneyTest {
         compose.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{})}}
         openOutdoorPlannerForTest(compose)
         compose.onNodeWithTag("outdoor-recording-panel").assertExists()
-        compose.onNodeWithTag("recording-start").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("recording-start").assertIsDisplayed()
     }
 }

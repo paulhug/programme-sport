@@ -1,0 +1,5 @@
+Compilation finale du banc autonome : code de sortie 0, aucune sortie du compilateur.
+K2JVMCompiler Kotlin 2.3.21, JDK 17 ; bibliothèques stdlib 2.3.21 et coroutines 1.10.2.
+Sources : six fichiers planning réels, WeeklyBudgets domaine, helper UI de reçu, Settings extrait sans annotation et types opaques déclarés dans prepare.py ; deux fichiers de tests et leur fixture, adaptateur publié.
+Ce résultat ne compile ni Compose, ni Room, ni le produit Android.
+Reproduction : run.sh dans ce même répertoire ; KOTLIN_LIB et JAVA_BIN explicites dans la preuve 17.

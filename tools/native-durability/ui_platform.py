@@ -14,6 +14,60 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 PACKAGE='com.programmesport.adaptive.debug'
 RUNNER=PACKAGE+'.test/androidx.test.runner.AndroidJUnitRunner'
 
+def case_diagnostics(result, log):
+    """Only technical identities/locations; never exception messages or archive values."""
+    rows=[]
+    for test in result.get('tests',[]):
+        row={key:test.get(key) for key in ('class','test','status','failure_category','last_phase','duration_ms')}
+        rows.append(row)
+    failed=any(row['status'] not in ('passed',) for row in rows)
+    if failed:
+        # Kotlin source locations of disposable platform tests only; no arbitrary stack/payload output.
+        pattern=r'\bat (com\.programmesport\.adaptive\.Native(?:PlatformDurability|FunctionalConvergence)Test(?:\$[A-Za-z0-9_$]+)?\.[A-Za-z0-9_$]+)\((Native(?:PlatformDurability|FunctionalConvergence)Test\.kt):([0-9]+)\)'
+        locations=[]
+        for method,file,line in re.findall(pattern,log):
+            frame=dict(method=method,file=file,line=int(line))
+            if frame not in locations:locations.append(frame)
+        rows.append(dict(failed_test_source_locations=locations[:20]))
+    flags=re.findall(r'^INSTRUMENTATION_STATUS: native_position_checks=([01]{8})\r?$',log,re.MULTILINE)
+    if flags:
+        names=('camera_matches','projection_matches','marker_matches','style_present','source_present','layer_present','source_matches','controller_matches')
+        rows.append(dict(native_position_checks=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(flags)]))
+    precision=re.findall(r'^INSTRUMENTATION_STATUS: native_marker_precision=([01]{3})\r?$',log,re.MULTILINE)
+    if precision:
+        names=('rendered_hit','exact_1e7_degree_match','within_25cm')
+        rows.append(dict(native_marker_precision=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(precision)]))
+    return rows
+
+
+def functional_body_error(raw):
+    """The existing watcher writes fixed test/tag identities; never emit arbitrary payloads."""
+    try:data=json.loads(raw)
+    except (ValueError,TypeError):return None
+    if not isinstance(data,dict):return None
+    if data.get('test') not in {'aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate', 'sessionNavigationNotificationActivityRecreationAndActualFinish',
+            'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation'}:return None
+    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|waiting for [a-z0-9_-]{1,80}|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise)',data['phase']):return None
+    if not isinstance(data.get('category'),str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_$]{0,99}',data['category']):return None
+    result = {key:data[key] for key in ('test','phase','category')}
+    if type(data.get('scenario_intent_matches')) is bool:
+        result['scenario_intent_matches'] = data['scenario_intent_matches']
+    if isinstance(data.get('lifecycle_before_recreation'), str) and data['lifecycle_before_recreation'] in {'DESTROYED', 'INITIALIZED', 'CREATED', 'STARTED', 'RESUMED'}:
+        result['lifecycle_before_recreation'] = data['lifecycle_before_recreation']
+    frames = data.get('source_frames')
+    if isinstance(frames, list):
+        safe = []
+        for frame in frames[:20]:
+            if not isinstance(frame, dict): continue
+            method, file, line = frame.get('method'), frame.get('file'), frame.get('line')
+            if (isinstance(method, str) and re.fullmatch(r'(?:com\.programmesport|androidx\.test|androidx\.compose\.ui\.test|androidx\.lifecycle)\.[A-Za-z0-9_.$]+', method)
+                    and isinstance(file, str) and re.fullmatch(r'[A-Za-z0-9_]+\.(?:kt|java)', file)
+                    and type(line) is int and 0 < line <= 100000):
+                safe.append(dict(method=method, file=file, line=line))
+        if safe: result['source_frames'] = safe
+    return result
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--serial',required=True);p.add_argument('--adb',default='adb');p.add_argument('--server-port',type=int,default=5037)
@@ -54,6 +108,7 @@ def main():
     extra=['-e','nativePlatformFixture','true']
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json')
+    call('shell','run-as',PACKAGE,'rm','-f','files/native-functional-body-error.json')
     command=['shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER]
     try:
         log=module.instrument(call,a.output,PACKAGE,command,a.timeout)
@@ -61,10 +116,17 @@ def main():
         collect_platform_progress(call,a.output,a.classes.split(','))
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
+        if 'NativeFunctionalConvergenceTest' in a.classes:
+            body=functional_body_error(call('shell','run-as',PACKAGE,'cat','files/native-functional-body-error.json',check=False))
+            if body is not None:
+                (a.output/'functional-body-error.json').write_text(json.dumps(body,ensure_ascii=False,indent=2)+'\n')
+                print('NATIVE_FUNCTIONAL_BODY '+json.dumps(body,ensure_ascii=False),flush=True)
     (a.output/'instrumentation.txt').write_text(log)
     result=json.loads(call('shell','run-as',PACKAGE,'cat','files/native-platform-results.json'))
     result.update({'application_apk_sha256':hashlib.sha256(a.apk.read_bytes()).hexdigest(),'test_apk_sha256':hashlib.sha256(a.test_apk.read_bytes()).hexdigest()})
-    (a.output/'results.json').write_text(json.dumps(result,indent=2)+'\n');module.classify(result)
+    (a.output/'results.json').write_text(json.dumps(result,indent=2)+'\n')
+    print('NATIVE_PLATFORM_CASES '+json.dumps(case_diagnostics(result,log),ensure_ascii=False),flush=True)
+    module.classify(result)
     module.validate_selection(result,a.classes.split(','))
     if a.force_stop:
         module.force_stop(adb,call,a.output,a.timeout,package=PACKAGE,runner=RUNNER,

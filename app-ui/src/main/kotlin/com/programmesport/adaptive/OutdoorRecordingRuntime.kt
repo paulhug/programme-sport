@@ -6,6 +6,7 @@ import com.programmesport.OutdoorLocationStatus
 import com.programmesport.OutdoorLocationFix
 import com.programmesport.OutdoorLocationPermission
 import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,7 @@ data class OutdoorRecordedView(
     val rejected: Int = 0,
     val incomplete: Boolean = false,
     val message: String? = null,
+    val lastMeasureAt: Long? = null,
 )
 
 /** Application-owned runtime; the foreground service owns acquisition, the UI only issues explicit actions. */
@@ -48,6 +50,15 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     }
     private val historyMutable=MutableStateFlow<List<OutingMetadata>>(emptyList())
     val history=historyMutable.asStateFlow()
+    private val restoredMutable=MutableStateFlow<OutdoorTraceRestoreResult?>(null)
+    val restoredTrace=restoredMutable.asStateFlow()
+    private val noticeMutable=MutableStateFlow<OutingNotification.Card?>(null)
+    /** État pour la barre de Claude. Pas une seconde barre, pas un second GPS. */
+    val notice=noticeMutable.asStateFlow()
+    /** Fuseau relevé au départ, dans ce processus seulement. Une restauration ne le réinvente pas. */
+    @Volatile var departureZone: ZoneId?=null
+        private set
+    @Volatile private var lastSampleUse: SampleUse?=null
     /** Guidage actif (G52–G55) ouvert par la personne sur le tracé suivi ; reçoit la même position, sans second GPS. */
     @Volatile var guidance: OutdoorGuidanceRuntime?=null
     @Volatile var serviceAttached=false
@@ -68,6 +79,8 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         metadata=meta;marks=store.readMarks(id).toMutableList()
         incomplete=marks.any {it.kind==OutingMarkKind.INTERRUPT} || saved.phase!=RecorderPhase.STOPPED
         session=null
+        departureZone=null
+        lastSampleUse=saved.samples.lastOrNull()?.use
         mutable.value=view(saved,if(saved.phase==RecorderPhase.STOPPED) OutdoorRecordingPhase.FINISHED else OutdoorRecordingPhase.INTERRUPTED)
     }
     suspend fun inspect(id: String) = io { load(id) }
@@ -76,6 +89,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         check(mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) { "Terminez d’abord la sortie ouverte." }
         val at=now(); val meta=OutingMetadata(UUID.randomUUID().toString(),kind,title.take(300),at.toEpochMilli(),plannedM,routeId,java.time.ZoneId.systemDefault().id.takeIf {it in java.time.ZoneId.getAvailableZoneIds()})
         store.create(meta);metadata=meta;incomplete=false;marks=mutableListOf(OutingMark(OutingMarkKind.START,at.toEpochMilli(),0))
+        departureZone=ZoneId.systemDefault();lastSampleUse=null
         val created=OutdoorUse.Session(meta.id,kind,plannedM,store);created.start(at);session=created
         mutable.value=view(created.summary(),OutdoorRecordingPhase.RECORDING)
         historyMutable.value=listOf(meta)+historyMutable.value
@@ -83,7 +97,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     suspend fun accept(lat: Double,lon: Double,at: Instant,accuracy: Double?,elevation: Double?) = io {
         val current=session ?: return@io
         if(current.phase!=RecorderPhase.RECORDING) return@io
-        current.accept(lat,lon,at,accuracy,elevation)
+        current.accept(lat,lon,at,accuracy,elevation).also { lastSampleUse=it.use }
         // Le guidage ne doit jamais interrompre l'enregistrement : une erreur de guidage reste dans le guidage.
         guidance?.let {g-> runCatching {g.onFix(lat,lon,at.toEpochMilli(),accuracy)}.onFailure {g.failed(it)}}
         mutable.value=view(current.summary(),OutdoorRecordingPhase.RECORDING)
@@ -126,6 +140,7 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         }
         val current=session ?: OutdoorUse.Session.restore(requireNotNull(store.loadRecording(meta.id)).copy(phase=RecorderPhase.PAUSED),store.readMarks(meta.id),meta.plannedM,store)
         current.stop(at);marks=store.readMarks(meta.id).toMutableList();session=null;guidance?.close()
+        departureZone=null;lastSampleUse=null;noticeMutable.value=null
         mutable.value=view(requireNotNull(store.loadRecording(meta.id)),OutdoorRecordingPhase.FINISHED)
     }
     suspend fun publication(id: String): com.programmesport.OutdoorPublication = io {
@@ -135,24 +150,73 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     suspend fun backupTrace(id:String,password:CharArray):ByteArray = io {
         OutdoorTraceBackup.export(store,id,password)
     }
-    suspend fun restoreTrace(encrypted:ByteArray,password:CharArray,repository:com.programmesport.Repository):Boolean = withContext(Dispatchers.IO) {
+    suspend fun restoreTrace(encrypted:ByteArray,password:CharArray,repository:com.programmesport.Repository):Boolean =
+        restoreTraceResult(encrypted,password,repository).inserted
+
+    suspend fun restoreTraceResult(encrypted:ByteArray,password:CharArray,repository:com.programmesport.Repository):OutdoorTraceRestoreResult = withContext(Dispatchers.IO) {
         lock.withLock {
+            restoredMutable.value=null
             val trace=OutdoorTraceBackup.inspect(encrypted,password)
-            val restored=repository.installOutdoorTrace(trace.recordingId,trace.fingerprint) {trace.restoreTo(store)}
+            val restored=repository.installOutdoorTraceResult(trace.recordingId,trace.fingerprint) {trace.restoreTo(store)}
+            restoredMutable.value=restored
             historyMutable.value=store.ids().mapNotNull {store.metadata(it)}.sortedByDescending {it.consentedAt}
+            // Restaurer n'autorise ni un deuxième GPS, ni le remplacement d'une sortie ouverte.
+            if(!serviceAttached && mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED))
+                load(trace.recordingId)
             restored
         }
     }
     suspend fun hasTrace(id:String):Boolean = io {store.metadata(id)!=null}
-    suspend fun export(id: String): String = io {
-        check(store.loadRecording(id)?.phase==RecorderPhase.STOPPED) { "Terminez la sortie avant l’export." }
-        RecordedGpx.write(store.readJournal(id),store.readMarks(id))
+    suspend fun canExport(id: String): Boolean = io {
+        val saved = store.loadRecording(id) ?: return@io false
+        saved.phase == RecorderPhase.STOPPED && RecordedTraceExport.exportable(saved.samples, store.readMarks(id))
+    }
+    /** Nom proposé, après le même refus qu'à l'écriture. À appeler avant le sélecteur. */
+    suspend fun exportName(id: String): String = io { preparedExport(id).name }
+    suspend fun export(id: String): String = io { preparedExport(id).xml }
+    private fun preparedExport(id: String): RecordedTraceExport.File {
+        val saved = store.loadRecording(id) ?: throw RecordedTraceExport.Refused("Export refusé : trace absente. Aucun octet écrit.")
+        if (saved.phase != RecorderPhase.STOPPED) throw RecordedTraceExport.Refused(RecordedTraceExport.NOT_FINISHED)
+        val meta = requireNotNull(store.metadata(id))
+        return RecordedTraceExport.prepare(meta.id, meta.consentedAt, saved.samples, store.readMarks(id), null)
+    }
+    /**
+     * Lecture pour la carte. Pendant l'enregistrement, les échantillons déjà tenus par la session
+     * suffisent : le journal chiffré n'est pas relu à chaque point. Sinon une lecture du journal.
+     */
+    suspend fun measuredReading(id: String): MeasuredTrace.Reading {
+        val snap = io {
+            val live = session
+            if (live != null && live.id == id) live.summary().samples to marks.toList() else null
+        }
+        return if (snap != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            MeasuredTrace.fromSamples(id, snap.first, snap.second)
+        } else io { MeasuredTrace.read(store, id) }
     }
     suspend fun delete(id: String) = io {
         check(!serviceAttached || metadata?.id!=id) { "Terminez le suivi avant sa suppression." }
         store.deleteRecording(id)
-        if(metadata?.id==id) {metadata=null;session=null;mutable.value=OutdoorRecordedView()}
+        if(metadata?.id==id) {metadata=null;session=null;departureZone=null;lastSampleUse=null;noticeMutable.value=null;mutable.value=OutdoorRecordedView()}
         historyMutable.value=historyMutable.value.filterNot {it.id==id}
+    }
+    fun showNotice(card: OutingNotification.Card) { noticeMutable.value=card }
+    fun clearNotice() { noticeMutable.value=null }
+    /** Faits déjà en mémoire. Ne relit pas le journal chiffré. */
+    fun notificationFacts(silentForMs: Long?): OutingNotification.Facts {
+        val view=state.value
+        return OutingNotification.Facts(
+            outingId=view.metadata?.id,
+            retainedSamples=view.samples,
+            movingMs=view.report?.movingMs ?: 0L,
+            distanceM=view.report?.distanceM ?: 0.0,
+            plannedM=view.metadata?.plannedM,
+            placeTitle=view.metadata?.title,
+            departureEpochMs=view.metadata?.consentedAt,
+            departureZone=if(view.phase==OutdoorRecordingPhase.RECORDING || view.phase==OutdoorRecordingPhase.PAUSED) departureZone else null,
+            silentForMs=silentForMs,
+            lastUse=lastSampleUse,
+            paused=view.phase==OutdoorRecordingPhase.PAUSED,
+        )
     }
     fun failure(message: String) { mutable.value=mutable.value.copy(message=message) }
     suspend fun failClosed(message:String) = io {
@@ -186,6 +250,6 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
             }
         }
         val traceIncomplete=incomplete || good==0 || missingTail || saved.samples.any {it.use==SampleUse.GAP}
-        return OutdoorRecordedView(metadata,phase,report,good,saved.samples.size-good,traceIncomplete)
+        return OutdoorRecordedView(metadata,phase,report,good,saved.samples.size-good,traceIncomplete, lastMeasureAt = saved.samples.lastOrNull { it.use in setOf(SampleUse.ACCEPTED, SampleUse.STILL) }?.timeMs)
     }
 }

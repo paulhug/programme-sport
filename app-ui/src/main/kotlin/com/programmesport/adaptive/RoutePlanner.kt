@@ -55,6 +55,10 @@ internal fun RoutePlannerScreen(
     onOpenActivity: (Activity) -> Unit = {},
     consultedTraceId: String? = null,
     onConsultTrace: (String) -> Unit = {},
+    /** Identifiant porté par la notification « Ouvrir ». N'ouvre pas le GPS. */
+    openRecordingId: String? = null,
+    openRecordingRequest: Long = 0L,
+    openTraceRestore: Boolean = false,
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
     val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
@@ -62,11 +66,48 @@ internal fun RoutePlannerScreen(
     }
 
     val planReading = selectedPlanReading?.takeIf { it.first == state.selected }?.second
+    val planRequest=controller.plannedRequest()?.takeIf { state.selected?.travel==it.travel }
+    val selectedGeoReading by produceState<Pair<RunningRoute,GeoFidelity.RouteReading>?>(null,state.selected,planRequest) {
+        val selected=state.selected
+        value=selected?.let { route -> withContext(Dispatchers.Default) { route to GeoFidelity.route(route,planRequest) } }
+    }
+    val geographicReading=selectedGeoReading?.takeIf { it.first==state.selected }?.second
     val offline by offlineController.state.collectAsStateWithLifecycle()
     val location = rememberOutdoorLocationSession()
     val recordingRuntime=(androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording
     val recordingState by recordingRuntime.state.collectAsStateWithLifecycle()
+    val recordingExperience = recordingInput(recordingRuntime)
+    val recordingBadge = com.programmesport.experience.outdoor.OutingRecording.badge(recordingExperience, System.currentTimeMillis(), java.time.ZoneId.systemDefault())
+
     val recordingPosition by recordingRuntime.position.collectAsStateWithLifecycle()
+    var recordingOpenError by remember(openRecordingId, openRecordingRequest) { mutableStateOf<String?>(null) }
+    LaunchedEffect(openRecordingId, openRecordingRequest) {
+        val id = openRecordingId ?: return@LaunchedEffect
+        recordingOpenError = null
+        val held = recordingRuntime.state.value
+        if (held.metadata?.id == id && held.phase != OutdoorRecordingPhase.EMPTY) return@LaunchedEffect
+        if (recordingRuntime.serviceAttached || held.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)) {
+            recordingOpenError = if (held.metadata == null) "Un enregistrement est en cours d'ouverture. Réessayez lorsque ses commandes sont disponibles ; aucune autre sortie n'a été ouverte."
+                else "Une autre sortie est ouverte. Ses commandes restent ci-dessous ; terminez-la avant d'ouvrir cette ancienne notification."
+            return@LaunchedEffect
+        }
+        try {
+            recordingRuntime.refresh()
+            val current = recordingRuntime.state.value
+            if (current.metadata?.id != id) {
+                if (recordingRuntime.serviceAttached || current.phase in setOf(OutdoorRecordingPhase.RECORDING, OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)) {
+                    recordingOpenError = if (current.metadata == null) "Un enregistrement est en cours d'ouverture. Réessayez lorsque ses commandes sont disponibles ; aucune autre sortie n'a été ouverte."
+                else "Une autre sortie est ouverte. Ses commandes restent ci-dessous ; terminez-la avant d'ouvrir cette ancienne notification."
+                    return@LaunchedEffect
+                }
+                recordingRuntime.inspect(id)
+            }
+        } catch (c: kotlinx.coroutines.CancellationException) { throw c }
+          catch (t: Throwable) {
+              if (com.programmesport.ScreenFailures.fatal(t)) throw t
+              recordingOpenError = "Cette sortie n'a pas pu être ouverte. Aucune trace n'a été remplacée ; ouvrez l'historique pour la retrouver."
+          }
+    }
     val visiblePosition=if(recordingState.phase==OutdoorRecordingPhase.RECORDING) recordingPosition else location.state
     val mapControls = remember { OutdoorMapControls() }
     var plannerOpen by rememberSaveable { mutableStateOf(false) }
@@ -77,7 +118,13 @@ internal fun RoutePlannerScreen(
     }
     var trackingRoute by remember(state.selected?.id) { mutableStateOf(false) }
     var showingOuting by remember(state.selected?.id) { mutableStateOf(false) }
-    val outingVisible = trackingRoute && showingOuting
+    val recordingOpen=recordingState.metadata!=null && recordingState.phase!=OutdoorRecordingPhase.EMPTY
+    val outingVisible = (trackingRoute || recordingOpen) && showingOuting
+    var startRecordingRequest by remember {mutableLongStateOf(0L)}
+    LaunchedEffect(openRecordingId,openRecordingRequest,recordingState.metadata?.id,recordingState.phase,consultedTraceId) {
+        if(consultedTraceId==null && openRecordingId!=null && recordingState.metadata?.id==openRecordingId && recordingState.phase!=OutdoorRecordingPhase.EMPTY)
+            showingOuting=true
+    }
     val notifyOuting by rememberUpdatedState(onOutingVisibilityChanged)
     LaunchedEffect(outingVisible) { notifyOuting(outingVisible) }
     DisposableEffect(Unit) { onDispose { notifyOuting(false) } }
@@ -98,13 +145,29 @@ internal fun RoutePlannerScreen(
     LaunchedEffect(Unit) { offlineController.refresh() }
     LaunchedEffect(state.selected) { offlineController.select(state.selected) }
     val pageScroll = rememberScrollState()
+    LaunchedEffect(openRecordingId, openRecordingRequest,openTraceRestore) {
+        if (openRecordingId != null || openTraceRestore) {
+            plannerOpen = true; outdoorSheet = OutdoorSheet.FULL
+            pageScroll.scrollTo(0)
+        }
+    }
     // Ancres de défilement (Outdoor 2027) : la planification et les cartes hors ligne sont sous la carte et le parcours.
     var planY by remember { mutableIntStateOf(0) }
     var offlineY by remember { mutableIntStateOf(0) }
     // Un parcours choisi, calculé ou rouvert s'affiche sur la carte, en haut : on y remonte.
     LaunchedEffect(state.selected?.id) { if (state.selected != null) pageScroll.animateScrollTo(0) }
     val uiScope = rememberCoroutineScope()
+    val outingCommand=rememberOutingCommand(recordingRuntime,
+        onPrivate={privateViewport=true;liveTilesConsent=false;location.stop()},
+        onFailure={recordingOpenError=it})
+    val outingActive=recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)
+    val startEntry=com.programmesport.experience.outdoor.OutdoorStart.entry(state.selected!=null,outingActive || trackingRoute)
+    fun enterOuting() {
+        if(!startEntry.opensSheet) showingOuting=true
+        else {plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++}
+    }
     var savedOffset by rememberSaveable {mutableIntStateOf(0)}
+    var universeOpen by rememberSaveable { mutableStateOf(false) }
     val savedRoutes by remember(vm.repo,savedOffset) {vm.repo.routeSummaries(savedOffset)}.collectAsStateWithLifecycle(initialValue=emptyList())
     var inspectedRoutePoint by remember { mutableStateOf<GeoPoint?>(null) }
     LaunchedEffect(state.selected?.id) { inspectedRoutePoint=null }
@@ -346,7 +409,7 @@ internal fun RoutePlannerScreen(
     var consultedTraceIdLocal by remember { mutableStateOf(consultedTraceId) }
     LaunchedEffect(consultedTraceId) {
         consultedTraceIdLocal = consultedTraceId
-        if (consultedTraceId != null) { privateViewport = true; liveTilesConsent = false }
+        if (consultedTraceId != null) { privateViewport = true; liveTilesConsent = false;showingOuting=false;plannerOpen=false }
     }
     var measuredReading by remember { mutableStateOf<MeasuredTrace.Reading?>(null) }
     val liveTraceId = recordingState.metadata?.id?.takeIf {
@@ -355,14 +418,15 @@ internal fun RoutePlannerScreen(
     val shownTraceId = consultedTraceIdLocal ?: liveTraceId
     LaunchedEffect(shownTraceId, recordingState.samples) {
         val id = shownTraceId
-        measuredReading = if (id == null) null else withContext(Dispatchers.IO) {
-            runCatching { MeasuredTrace.read(recordingRuntime.store, id) }.getOrElse { MeasuredTrace.unreadable(id) }
+        measuredReading = if (id == null) null else withContext(Dispatchers.Default) {
+            runCatching { recordingRuntime.measuredReading(id) }.getOrElse { MeasuredTrace.unreadable(id) }
         }
     }
     val openMeasured: (String) -> Unit = { id ->
         privateViewport = true
         liveTilesConsent = false
         consultedTraceIdLocal = id
+        showingOuting=false;plannerOpen=false
         onConsultTrace(id)
     }
     // Une lecture précédente ne doit jamais être présentée comme la nouvelle trace pendant l’IO.
@@ -401,6 +465,7 @@ internal fun RoutePlannerScreen(
                     measuredAnchors = visibleMeasuredReading?.anchors.orEmpty(),
                     frameMeasured = consultedTraceIdLocal != null,
                     optionsExtra = {
+                        recordingBadge?.let { badge -> OutdoorNotice2027(badge.noticeFr, badge.openFr, onAction = { showingOuting = true }) }
                         if(recordingState.phase==OutdoorRecordingPhase.RECORDING) Text("Position de l’enregistrement actif · commandes dans Enregistrement de la sortie.")
                         else OutdoorLocationControls(location.state,location.requested,
                             onActivate={privateViewport=true;liveTilesConsent=false;location.activate()},
@@ -416,19 +481,24 @@ internal fun RoutePlannerScreen(
                 )
     }
     if (outingVisible) {
-        val scene = remember(outdoorInputs, profileCalc.value) {
-            com.programmesport.experience.outdoor.OutdoorOuting.scene(outdoorInputs, profileCalc.value)
+        val line=com.programmesport.experience.outdoor.OutingRecording.line(recordingExperience,System.currentTimeMillis(),java.time.ZoneId.systemDefault())
+        val scene = remember(outdoorInputs, profileCalc.value,recordingState.metadata,line,recordingExperience.measuredM) {
+            outdoorRecordedScene(outdoorInputs,profileCalc.value,recordingState.metadata,line,recordingExperience.measuredM)
         }
         OutdoorOuting2027(scene,
             onStop = { showingOuting = false; trackingRoute = false; liveTilesConsent = false; location.stop() },
             onShowRoute = { showingOuting = false },
             confidence = outdoorReadings.value?.second,
-            recordingControls = if(recordingState.phase in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) ({
+            recording=line,recordingId=recordingState.metadata?.id,onCommand=outingCommand,
+            hasPlannedRoute=state.selected!=null && (line==null || recordingState.metadata?.routeId==state.selected?.id),
+            onRecord={showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++},
+            recordingControls = if(recordingOpen) ({
+                recordingOpenError?.let { Text(it,Modifier.testTag("recording-command-error"),color=MaterialTheme.colorScheme.error) }
                 OutdoorRecordingPanel(recordingRuntime,state.selected,{privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
                         onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) },
-                    onOpenMeasuredTrace=openMeasured)
+                    onOpenMeasuredTrace=openMeasured,compactOuting=true)
             }) else null,
             map = { m ->
                 val guidance = recordingRuntime.guidance
@@ -450,12 +520,22 @@ internal fun RoutePlannerScreen(
         }
         @Composable fun PlannerBody() {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
+                recordingOpenError?.let { Text(it, Modifier.testTag("recording-open-error"), color = MaterialTheme.colorScheme.error) }
+                OutlinedButton({ universeOpen = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("outdoor-universe-open")) { Text("Expéditions et carnet") }
                 OutdoorRecordingPanel((androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication).outdoorRecording, state.selected,
                     onPrivateLocation={privateViewport=true;liveTilesConsent=false;location.stop()},onOpenActivity=onOpenActivity,
                     guidanceVibration=snapshot.settings.guidanceVibration,onGuidanceVibration={ on -> vm.run { vm.repo.updateGuidanceSettings(vibration=on) } },
                     guidanceHost={ guidance, route, kind, fix -> OutdoorGuidanceControls2027(guidance,route,kind,fix,vm,snapshot.settings,recordingState.phase==OutdoorRecordingPhase.PAUSED,
                         onShowMap={trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false}) },
-                    onOpenMeasuredTrace=openMeasured)
+                    onOpenMeasuredTrace=openMeasured,
+                    following=trackingRoute,showEntry=false,
+                    startRequest=startRecordingRequest,onStartRequestConsumed={startRecordingRequest=0L},
+                    onRecordStarted={showingOuting=true;trackingRoute=recordingRuntime.state.value.metadata?.routeId?.let {it==state.selected?.id}==true},
+                    onReturnToOuting={showingOuting=true},
+                    onFollowOnly={
+                        trackingRoute=true;showingOuting=true;privateViewport=true;liveTilesConsent=false
+                        if(!location.requested && recordingState.phase!=OutdoorRecordingPhase.RECORDING) location.activate()
+                    })
                 visibleMeasuredReading?.takeIf { consultedTraceIdLocal != null }?.let { reading ->
                     Text(reading.noticeFr, Modifier.testTag("measured-trace-notice"))
                     if (reading.status == MeasuredTrace.Status.DRAWN && state.selected != null)
@@ -591,24 +671,13 @@ internal fun RoutePlannerScreen(
                         Text("Effacer les propositions")
                     }
                 }
-                if(state.selected!=null) {
-                    OutlinedButton(onClick={
-                        if (trackingRoute) showingOuting = true
-                        else { trackingRoute = true; showingOuting = true }
-                        if(trackingRoute && !location.requested && recordingState.phase!=OutdoorRecordingPhase.RECORDING) {privateViewport=true;liveTilesConsent=false;location.activate()}
-                    },modifier=Modifier.fillMaxWidth().testTag("outdoor-track-route")) {
-                        Text(if(trackingRoute) "Revenir à la sortie" else "Suivre ce parcours")
-                    }
-                    if(trackingRoute)Text("Progression locale sur le tracé sélectionné · profil synchronisé lorsque la position est fiable. Aucun recalcul ou enregistrement GPS automatique.",style=MaterialTheme.typography.bodySmall)
-                    if(trackingRoute && progress?.reliable!=true)Text("Profil en consultation : synchronisation de la position suspendue.",style=MaterialTheme.typography.bodySmall)
-                }
 
             // Outdoor 2027 (OUTDOOR-2027) : le parcours choisi comme objet — faits vrais, tronçons, hors ligne,
             // suivi, profil-instrument dont le curseur est partagé avec la carte (inspectedRoutePoint).
             if (state.selected != null || state.segments.isNotEmpty()) {
                 val readings = outdoorReadings
-                val outdoorScene = remember(planReading, state.selected, state.segments, state.loading, coverage, trackingRoute, progress, location.state, profileCalc.value) {
-                    com.programmesport.experience.outdoor.OutdoorScenes.route(outdoorInputs.copy(planReading = planReading), profileCalc.value)
+                val outdoorScene = remember(planReading, geographicReading, state.selected, state.segments, state.loading, coverage, trackingRoute, progress, location.state, profileCalc.value) {
+                    com.programmesport.experience.outdoor.OutdoorScenes.route(outdoorInputs.copy(planReading = planReading, geographicReading=geographicReading), profileCalc.value)
                 }
                 val cursor = remember(outdoorScene.profile, inspectedRoutePoint) {
                     outdoorScene.profile?.let { p -> inspectedRoutePoint?.let { com.programmesport.experience.outdoor.OutdoorScenes.nearest(p, it) } }
@@ -622,9 +691,9 @@ internal fun RoutePlannerScreen(
                     integrityFailure = offline.integrityFailure,
                 )
                 val planned = controller.plannedRequest()?.takeIf { state.selected?.travel == it.travel }
-                val preparation = remember(outdoorScene, relief, confidence, profileCalc.value, tilesRead, planned, state.selected) {
+                val preparation = remember(outdoorScene, planReading, geographicReading, relief, confidence, profileCalc.value, tilesRead, planned, state.selected) {
                     val scene = com.programmesport.experience.outdoor.OutdoorPreparation.scene(com.programmesport.experience.outdoor.PrepInputs(
-                        com.programmesport.experience.outdoor.OutdoorInputs(state.selected, state.segments, offline = coverage),
+                        com.programmesport.experience.outdoor.OutdoorInputs(state.selected, state.segments, offline = coverage, planReading=planReading, geographicReading=geographicReading),
                         profileCalc.value, relief, confidence, java.time.Instant.now()))
                     val route = state.selected
                     if (scene == null || route == null) scene
@@ -649,7 +718,10 @@ internal fun RoutePlannerScreen(
                     },
                     extras = {
                         state.selected?.let { r ->
-                            r.notes.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                            recordingRuntime.guidance?.let { OutdoorPreparedStages2027(it,r) }
+                            r.notes.filterNot { note -> com.programmesport.experience.outdoor.RouteFigures.isDurationNote(note) ||
+                                com.programmesport.experience.outdoor.RouteFigures.LAB_WORDS.any { note.contains(it,ignoreCase=true) } }
+                                .forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                             if (r.travel == TravelMode.BIKE && !r.imported)
                                 TextButton({ uriHandler.openUri("https://www.openstreetmap.org/copyright") }) { Text("Crédits OpenStreetMap ↗") }
                         }
@@ -660,6 +732,10 @@ internal fun RoutePlannerScreen(
                             com.programmesport.experience.outdoor.PrepAction.DOWNLOAD_OFFLINE -> uiScope.launch { pageScroll.animateScrollTo(offlineY) }
                             com.programmesport.experience.outdoor.PrepAction.RECALCULATE, com.programmesport.experience.outdoor.PrepAction.SET_PACE ->
                                 uiScope.launch { pageScroll.animateScrollTo(planY) }
+                            com.programmesport.experience.outdoor.PrepAction.ESTIMATE_AS_WALK -> {
+                                travel=TravelMode.WALK.name;mode=RunMode.TRAIL.name;invalidate()
+                                uiScope.launch { pageScroll.animateScrollTo(planY) }
+                            }
                             com.programmesport.experience.outdoor.PrepAction.EXPORT_GPX -> state.selected?.let { r -> startExport(r) }
                             else -> {}
                         }
@@ -726,7 +802,7 @@ internal fun RoutePlannerScreen(
                     "Ex. : Lac Sainte-Anne, Ceillac",
                 )
                 Empty(
-                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied, à BRouter à vélo (données OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement n’est envoyée."
+                    "Recherche et calcul en ligne : l’adresse recherchée et les points du trajet sont envoyés à l’IGN à pied en France, à BRouter à vélo et à pied hors de France (OpenStreetMap). Le relief hors de France, ou en repli d’un trou IGN, interroge Copernicus GLO-30 sur AWS, puis les tuiles terrain AWS si la tuile manque. La recherche de lieux utiles, seulement si vous la lancez, interroge Overpass (OpenStreetMap). Le fond choisi est fourni par l’IGN ou OpenStreetMap. Aucune donnée d’entraînement, note, photo ou trace enregistrée n’est envoyée."
                 )
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
                     Text("Suggestions en ligne pendant la saisie",Modifier.weight(1f))
@@ -1114,8 +1190,10 @@ internal fun RoutePlannerScreen(
                 bearing=mapControls.bearing, onResetNorth={mapControls.resetNorth()},
                 onZoomIn={mapControls.zoomIn()}, onZoomOut={mapControls.zoomOut()},
                 tracking=mapControls.following,
-                onPrimary={plannerOpen=true;outdoorSheet=OutdoorSheet.HALF},
-                primaryFr=if(pickOnMap) null else "Tracer un parcours",
+                onPrimary={if(state.selected!=null || outingActive || trackingRoute) enterOuting() else {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF}},
+                primaryFr=if(pickOnMap) null else if(state.selected!=null || outingActive || trackingRoute) startEntry.labelFr else "Tracer un parcours",
+                secondaryFr=if(pickOnMap) null else if(state.selected!=null || outingActive || trackingRoute) "Tracer un parcours" else startEntry.labelFr,
+                onSecondary={if(state.selected!=null || outingActive || trackingRoute) {plannerOpen=true;outdoorSheet=OutdoorSheet.HALF} else enterOuting()},
                 notice=if(pickOnMap || !online || privateViewport && !liveTilesConsent) ({
                     if(pickOnMap) OutdoorNotice2027("Touchez la carte pour placer le point", "Annuler", {pickOnMap=false;pendingIndex=-1;searchingStop=null;editingStopId=null;searchingVenue=false;placeLookup=false;query="";plannerOpen=true})
                     else if(privateViewport && !liveTilesConsent) OutdoorNotice2027("Fonds en ligne suspendus", "Pourquoi ?", {mapControls.options=true})
@@ -1123,7 +1201,12 @@ internal fun RoutePlannerScreen(
                 }) else null,
                 panel=if(plannerOpen) OutdoorPanel2027(outdoorSheet, {outdoorSheet=it},
                     header={OutdoorPanelTitle2027(state.selected?.name ?: "Tracer un parcours", {plannerOpen=false})},
-                    body={PlannerBody()}, onDismiss={plannerOpen=false}, scrollState=pageScroll) else null,
+                    body={PlannerBody()},
+                    actions={Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        state.selected?.let { OutlinedButton({outdoorSheet=OutdoorSheet.FULL;uiScope.launch {pageScroll.animateScrollTo(offlineY)}},Modifier.weight(1f).heightIn(min=48.dp)) {Text("Carte sans réseau")} }
+                        Button({enterOuting()},Modifier.weight(1f).heightIn(min=48.dp).testTag("recording-start")) {Text(startEntry.labelFr)}
+                    }},
+                    onDismiss={plannerOpen=false}, scrollState=pageScroll,actionsWhenPeek=true) else null,
             )
             if(searchOpen) OutdoorSearchOverlay2027(query, {query=it;pendingIndex=-1},
                 state.places.mapIndexed { i,p -> PlaceResult2027(i.toString(),p.label,null,null) },
@@ -1131,6 +1214,111 @@ internal fun RoutePlannerScreen(
                 onClose={searchOpen=false},
                 statusFr=if(state.loading) "Recherche…" else state.error,
             )
+            if (universeOpen) {
+                var routeOffset by rememberSaveable { mutableIntStateOf(0) }
+                var pinnedRouteIds by remember { mutableStateOf(emptySet<String>()) }
+                var routeRetry by remember { mutableIntStateOf(0) }
+                val routePage by remember(vm.repo, routeOffset) { vm.repo.routeSummaries(routeOffset) }
+                    .collectAsStateWithLifecycle(initialValue = emptyList())
+                val routeRevisions by remember(vm.repo) { vm.repo.objectSearchRevisions(setOf("route")) }
+                    .collectAsStateWithLifecycle(initialValue = emptyList())
+                val routeReading by produceState<Result<List<RunningRoute>>?>(null, routePage, pinnedRouteIds, routeRevisions, routeRetry) {
+                    value = null
+                    value = withContext(Dispatchers.IO) {
+                        try { Result.success(readOutdoorRoutes(vm.repo, routePage.take(10).map { it.id }, pinnedRouteIds)) }
+                        catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+                        catch (failure: Exception) { Result.failure(failure) }
+                    }
+                }
+                val loadedTraces by androidx.compose.runtime.produceState(emptyList<TraceChoice>(), universeOpen) {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        runCatching { traceChoices(recordingRuntime.store) }.getOrDefault(emptyList())
+                    }
+                }
+                val outdoorApp = androidx.compose.ui.platform.LocalContext.current.applicationContext as SportApplication
+                val osmHttp = remember(outdoorApp) {
+                    MapHttp(java.io.File(outdoorApp.cacheDir, "osm-gate"), minimumIntervalMillis = 2000)
+                }
+                OutdoorUniverseHost(
+                    routes = routeReading?.getOrNull().orEmpty(),
+                    onRoutesNeeded = { pinnedRouteIds = it },
+                    routeChoicesControls = {
+                        Text("Parcours enregistrés · page ${routeOffset / 10 + 1}")
+                        if (routeReading == null) Text("Lecture des parcours…")
+                        if (routeReading?.isFailure == true) {
+                            Text("Lecture impossible. Les parcours conservés n’ont pas été modifiés.")
+                            OutlinedButton({ routeRetry++ }) { Text("Relire les parcours") }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton({ routeOffset = (routeOffset - 10).coerceAtLeast(0) }, enabled = routeOffset > 0) { Text("Précédents") }
+                            OutlinedButton({ routeOffset += 10 }, enabled = routePage.size > 10) { Text("Suivants") }
+                        }
+                    },
+                    activities = snapshot.activities,
+                    traces = loadedTraces,
+                    offline = { id ->
+                        val summary = offline.summaries.any { it.routeId == id }
+                        val manifest = offline.manifest?.takeIf { it.route.id == id }
+                        when {
+                            manifest != null && offline.coverage2027() == com.programmesport.experience.outdoor.OfflineCoverage.CURRENT -> com.programmesport.experience.outdoor.OfflineHint.CURRENT
+                            manifest != null && offline.coverage2027() == com.programmesport.experience.outdoor.OfflineCoverage.OUTDATED -> com.programmesport.experience.outdoor.OfflineHint.OUTDATED
+                            manifest != null && offline.coverage2027() == com.programmesport.experience.outdoor.OfflineCoverage.FAILED -> com.programmesport.experience.outdoor.OfflineHint.FAILED
+                            summary -> com.programmesport.experience.outdoor.OfflineHint.PRESENT
+                            else -> com.programmesport.experience.outdoor.OfflineHint.ABSENT
+                        }
+                    },
+                    contours = contoursFrom(offline.viewport?.features.orEmpty()),
+                    store = outdoorApp.outdoorUniverse,
+                    onClose = { universeOpen = false },
+                    onPrepareOffline = { route ->
+                        universeOpen = false
+                        offlineController.select(route)
+                        plannerOpen = true
+                        outdoorSheet = OutdoorSheet.FULL
+                        uiScope.launch { pageScroll.animateScrollTo(offlineY) }
+                    },
+                    onShowOnMap = { id ->
+                        universeOpen = false
+                        showSavedRoute(id)
+                    },
+                    loadTraceLines = { id -> traceLines(recordingRuntime.store, id) },
+                    coverageAreas = { id ->
+                        offline.manifest?.takeIf { it.route.id == id }?.coverageAreas?.size
+                    },
+                    altitude = { id -> runCatching { outdoorApp.offlineAltitude.read(id) }.getOrNull() },
+                    outingSignal = { id ->
+                        runCatching {
+                            when (recordingRuntime.store.readMarks(id).lastOrNull()?.kind) {
+                                com.programmesport.outing.OutingMarkKind.STOP -> com.programmesport.experience.outdoor.OutingSignal.TERMINAL
+                                com.programmesport.outing.OutingMarkKind.INTERRUPT -> com.programmesport.experience.outdoor.OutingSignal.INTERRUPTED
+                                com.programmesport.outing.OutingMarkKind.PAUSE -> com.programmesport.experience.outdoor.OutingSignal.PAUSED
+                                com.programmesport.outing.OutingMarkKind.START, com.programmesport.outing.OutingMarkKind.RESUME -> com.programmesport.experience.outdoor.OutingSignal.RECORDING
+                                null -> com.programmesport.experience.outdoor.OutingSignal.ABSENT
+                            }
+                        }.getOrDefault(com.programmesport.experience.outdoor.OutingSignal.ABSENT)
+                    },
+                    onBindOffline = { route -> offlineController.select(route) },
+                    places = offline.viewport?.features.orEmpty().filter { it.layer in offlinePoiLayers }.take(24),
+                    onShowTrace = { id ->
+                        universeOpen = false
+                        openMeasured(id)
+                    },
+                    onShowPlace = { lat, lon ->
+                        universeOpen = false
+                        plannerOpen = false
+                        val point = com.programmesport.GeoPoint(lat, lon)
+                        if (point.valid()) inspectedRoutePoint = point
+                    },
+                    onSearchOsm = { box ->
+                        val search = OsmSearch { url ->
+                            osmHttp.text(url, ttlSeconds = 0, cacheResponse = false, retryTransient = false, channel = MapChannel.PLACES)
+                        }
+                        withContext(Dispatchers.IO) {
+                            search.lookup(box, java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString())
+                        }
+                    },
+                )
+            }
         }
     }
 }
@@ -1271,3 +1459,7 @@ fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> 
 /** Online map consent predating GPS cannot silently authorize revealing a live viewport. */
 internal fun outdoorOnlineAllowed(online:Boolean,privateViewport:Boolean,liveTilesConsent:Boolean):Boolean =
     online && (!privateViewport || liveTilesConsent)
+
+/** The dashboard deliberately excludes route geometry. Read only this page and the open expedition. */
+internal suspend fun readOutdoorRoutes(repo: Repository, pageIds: List<String>, referencedIds: Set<String>): List<RunningRoute> =
+    (pageIds + referencedIds).distinct().mapNotNull { repo.route(it) }

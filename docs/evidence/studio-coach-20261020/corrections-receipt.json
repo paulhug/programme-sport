@@ -1,0 +1,182 @@
+{
+  "source_sha": "5f1fcaf82cbd59798cafc23b2ab140909ee6717b",
+  "run_id": 39457612447,
+  "artifact_id": 12282755163,
+  "artifact_zip_sha256": "a2659f039fd05e92fe9fa89ad9e1b031e5e62d2ddefcd7e5da5723bd8cfb4ecc",
+  "conclusion": "success",
+  "scope": "Studio/persistence/voice/runtime/freshness targeted tests and complete connectors module; all host sources compiled",
+  "modules": {
+    "app-ui": {
+      "tests": 50,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "connectors": {
+      "tests": 157,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "engine-core": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "totals": {
+    "tests": 216,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+      "tests": 46
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.WorkoutStudioJourneyTest",
+      "tests": 1
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "tests": 3
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.HealthAggregateTest",
+      "tests": 2
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.HealthAuditRegressionTest",
+      "tests": 2
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.HealthAutoReaderTest",
+      "tests": 9
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.HealthImporterTest",
+      "tests": 7
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.HealthSynchronizerTest",
+      "tests": 9
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.MapHttpTest",
+      "tests": 12
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.MapResourceAuditTest",
+      "tests": 13
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.NearbyVenuesTest",
+      "tests": 3
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.NetworkSecurityTest",
+      "tests": 3
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.OfflineMapServiceTest",
+      "tests": 5
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.OsmTopologyEvidenceTest",
+      "tests": 3
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.PreferredHealthAggregateTest",
+      "tests": 7
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.RouteControllerG49Test",
+      "tests": 1
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.RouteControllerTest",
+      "tests": 16
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.RouteImportOwnershipTest",
+      "tests": 3
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.RouteOrderedServiceTest",
+      "tests": 6
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.RoutePublicTrekTest",
+      "tests": 1
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.RouteReliefDurationRecipeTest",
+      "tests": 2
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.RouteVariantTransportTest",
+      "tests": 6
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.TcxActivityImportTest",
+      "tests": 7
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.SavedRouteLoadingTest",
+      "tests": 2
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.healtharchive.ArchiveAnalysisTest",
+      "tests": 10
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.healtharchive.ArchiveIngestionTest",
+      "tests": 18
+    },
+    {
+      "module": "connectors",
+      "name": "com.programmesport.healtharchive.ArchiveMappingTest",
+      "tests": 10
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.RouteFreshnessTest",
+      "tests": 5
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.SessionVoicePolicyTest",
+      "tests": 4
+    }
+  ],
+  "limit": "Not a rerun of the whole consolidated suite; the bbef6619 failure receipt is retained. No physical-device voice or full ART/Galaxy qualification."
+}

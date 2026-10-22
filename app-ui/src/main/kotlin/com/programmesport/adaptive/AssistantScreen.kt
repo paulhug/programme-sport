@@ -65,13 +65,27 @@ internal fun decodeAssistantContext(json: String?): AssistantContextSelection? =
  * La conversation du modèle est préparée dès l'ouverture, pendant que la personne écrit.
  */
 @Composable
-fun AssistantScreen(
+fun AssistantScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialPrompt: String = "",
+    initialContext: AssistantContextSelection? = null, contextRequestId: Long = 0,
+    navigate: (AssistantNavigation) -> Unit = {}) =
+    AssistantScreenWithSwitch(vm, state, dismiss, initialPrompt, initialContext, contextRequestId, {}, navigate)
+
+@Composable
+internal fun AssistantScreenConnected(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialPrompt: String = "",
+    initialContext: AssistantContextSelection? = null, contextRequestId: Long = 0,
+    onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit,
+    navigate: (AssistantNavigation) -> Unit = {}) =
+    AssistantScreenWithSwitch(vm, state, dismiss, initialPrompt, initialContext, contextRequestId, onSessionSwitchAction, navigate)
+
+@Composable
+private fun AssistantScreenWithSwitch(
     vm: AppModel,
     state: Snapshot,
     dismiss: () -> Unit,
     initialPrompt: String = "",
     initialContext:AssistantContextSelection?=null,
     contextRequestId:Long=0,
+    onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
     navigate: (AssistantNavigation) -> Unit = {},
 ) {
     // Ordinary conversations remain shareable. A deliberately attached metric or a health
@@ -337,14 +351,15 @@ fun AssistantScreen(
     }
     onDemandState?.let { demand ->
         ModalBottomSheet(onDismissRequest = { onDemandState = null }) {
-            SessionChangeSheetContent(
+            SessionSwitchSheetContent(
+                navigate = onSessionSwitchAction, openOutdoor = { navigate(AssistantNavigation("routes")) },
                 pack = vm.pack, facts = onDemandFacts(state, false), bodyweightOnly = demand.fullEquipment == false,
                 initialState = demand,
                 onClose = { onDemandState = null },
                 onStart = { session, view, done ->
                     vm.startOnDemand(session, vm.pack, onDemandFacts(state, false), view,
                         view.consultation.proposal.request.bodyweightOnly,
-                        onError = { done(false, it) }, onSaved = { done(true, null); navigate(AssistantNavigation("coach")) })
+                        onError = { done(false, it) }, onSaved = { done(true, null); onDemandState = null; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) })
                 },
             )
         }

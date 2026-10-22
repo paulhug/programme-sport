@@ -7,6 +7,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import com.programmesport.WeeklyBudgets as DomainWeeklyBudgets
+import com.programmesport.experience.planning.WeeklyBudgets as BudgetWords
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import com.programmesport.*
@@ -17,7 +27,12 @@ import java.util.UUID
 
 /** Hôte persistant des composants Claude : les reçus suivent la transaction, jamais une copie optimiste. */
 @Composable
-internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan) -> Unit, nowMillis: () -> Long = System::currentTimeMillis) {
+internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan) -> Unit, nowMillis: () -> Long = System::currentTimeMillis,
+    openGoal: (String) -> Unit = {},
+    chooseGoals: () -> Unit = {},
+    initialDraft: EngagementDraft? = null,
+    commitBudget: suspend (DomainWeeklyBudgets.State, Map<Int, Int>?) -> DomainWeeklyBudgets.Write = { expected, minutes -> vm.repo.replaceWeeklyBudgets(expected, minutes) },
+) {
     val snapshot by vm.sportState.collectAsState()
     val busy by vm.busy.collectAsState()
     var now by remember { mutableLongStateOf(nowMillis()) }
@@ -26,10 +41,12 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     // journal ; `computed` repart alors de zéro et l'écran repasse un instant par « Calcul du planning… ». Des remember
     // placés après ce retour sortaient de la composition : le reçu et « Annuler la modification » étaient perdus.
     // Leurs valeurs initiales sont constantes et ne dépendent ni de l'instantané ni du calcul : les déplacer est sûr.
+    var openUnplacedRequest by rememberSaveable { mutableLongStateOf(0L) }
+    var goalKey by rememberSaveable { mutableStateOf<String?>(null) }
     var rowKey by remember { mutableStateOf<String?>(null) }
-    var form by remember { mutableStateOf(false) }
+    var form by remember { mutableStateOf(initialDraft != null) }
     var editing by remember { mutableStateOf<Engagement2027?>(null) }
-    var draft by remember { mutableStateOf(EngagementDraft()) }
+    var draft by remember { mutableStateOf(initialDraft ?: EngagementDraft()) }
     var attempted by remember { mutableStateOf(false) }
     var move by remember { mutableStateOf<PlannedRow?>(null) }
     var moveDraft by remember { mutableStateOf(MoveDraft("", "")) }
@@ -39,6 +56,53 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     var receipt by remember { mutableStateOf<String?>(null) }
     var undoBefore by remember { mutableStateOf<List<SportEngagement>?>(null) }
     var undoAfter by remember { mutableStateOf<List<SportEngagement>?>(null) }
+    val budgetScope = rememberCoroutineScope()
+    val budgetStateSaver = remember { listSaver<DomainWeeklyBudgets.State?, String>(
+        save = { state -> if (state == null) emptyList() else listOf(state.revision.orEmpty()) + state.minutes.orEmpty().toSortedMap().map { (day, minutes) -> "$day:$minutes" } },
+        restore = { if (it.isEmpty()) null else DomainWeeklyBudgets.State(it.first().ifEmpty { null },
+            it.drop(1).associate { pair -> pair.substringBefore(':').toInt() to pair.substringAfter(':').toInt() }.takeIf { map -> map.isNotEmpty() }) }) }
+    var budgetEdit by rememberSaveable(stateSaver = budgetStateSaver) { mutableStateOf<DomainWeeklyBudgets.State?>(null) }
+    var budgetUndo by remember { mutableStateOf<DomainWeeklyBudgets.Write?>(null) }
+    var budgetReceipt by remember { mutableStateOf<String?>(null) }
+    var budgetError by remember { mutableStateOf<String?>(null) }
+    var budgetSaving by remember { mutableStateOf(false) }
+    fun saveBudget(expected: DomainWeeklyBudgets.State, target: Map<Int, Int>?, undo: Boolean = false) {
+        if (busy || budgetSaving) return
+        budgetSaving = true
+        budgetError = null
+        budgetReceipt = null
+        budgetScope.launch {
+            try {
+                when (val result = WeeklyBudgetPersistence.confirm(expected, target, commitBudget, vm.repo::weeklyBudgetState)) {
+                    is WeeklyBudgetPersistence.Outcome.Refused -> {
+                        budgetError = result.reason
+                        if (undo) budgetUndo = null
+                    }
+                    is WeeklyBudgetPersistence.Outcome.Saved -> {
+                        val change = result.write
+                        budgetEdit = null
+                        budgetUndo = change.takeIf { it.changed && !undo }
+                        budgetReceipt = when {
+                            undo -> "Modification du temps disponible annulée"
+                            !change.changed -> BudgetWords.NOTHING_CHANGED_FR
+                            else -> BudgetWords.receipt(WeeklyBudget2027(change.before.minutes.orEmpty()),
+                                WeeklyBudget2027(change.after.minutes.orEmpty()), snapshot?.input?.settings?.timeZoneId ?: ZoneId.systemDefault().id).first
+                        }
+                    }
+                }
+            } finally { budgetSaving = false }
+        }
+    }
+    fun editBudget() {
+        if (busy || budgetSaving) return
+        budgetSaving = true; budgetError = null; budgetReceipt = null; budgetUndo = null
+        budgetScope.launch {
+            try { budgetEdit = vm.repo.weeklyBudgetState() }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { budgetError = "Lecture des temps disponibles impossible. Réessayez." }
+            finally { budgetSaving = false }
+        }
+    }
     val current = snapshot
     if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
     val zone = current.input.settings.timeZoneId ?: ZoneId.systemDefault().id
@@ -50,7 +114,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     val rows = scene.days.flatMap { it.rows }
     val today = Instant.ofEpochMilli(now).atZone(ZoneId.of(zone)).toLocalDate()
     fun write(intent: PlanningIntent) {
-        if (busy) return
+        if (busy || budgetSaving) return
         val expected = current.engagements
         val updated = PlanningWrites.apply(input.engagements, intent).map(SportPlanningBinding::domain)
         // Une déclaration civile ne vaut pas choix d'un instant ambigu. Pas d'écriture de remplacement.
@@ -89,12 +153,45 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             }
         }
         temporalError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("planning-time-error")) }
+        PlanningGoals.band(input)?.let { GoalsBand2027(it, { goal -> goalKey = goal.goalId }, chooseGoals) }
+        goalKey?.let { id -> PlanningGoals.sheet(id, scene, input)?.let { sheet ->
+            ModalBottomSheet(onDismissRequest = { goalKey = null }) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+                    GoalSheet2027(sheet, { row -> goalKey = null; rowKey = row.key }, { goalKey = null; openUnplacedRequest++ },
+                        { goalKey = null; openGoal(id) }, { goalKey = null; chooseGoals() })
+                }
+            }
+        } }
         Planning2027(scene,
             onAdd = { editing = null; draft = EngagementDraft(); attempted = false; form = true },
             onRow = { rowKey = it.key },
             onRestore = { write(PlanningIntent.RestoreOn(it.engagementId, it.occurrenceDay)) },
             onResume = { write(PlanningIntent.Resume(it.engagementId)) },
-            modifier = Modifier.testTag("sport-planning-live"))
+            modifier = Modifier.testTag("sport-planning-live"),
+            budget = BudgetWords.section(input.weeklyBudget ?: WeeklyBudget2027()), onEditBudget = ::editBudget, openUnplacedRequest = openUnplacedRequest)
+        if (budgetSaving) Text("Enregistrement ou lecture du temps disponible…", Modifier.testTag("budget-pending"))
+        budgetError?.takeIf { budgetEdit == null }?.let { Text(it, Modifier.testTag("budget-error").semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error) }
+        budgetReceipt?.let { text ->
+            Column(Modifier.testTag("budget-receipt").semantics { liveRegion = LiveRegionMode.Polite }) {
+                Text(text)
+                val saved = budgetUndo
+                val revision = current.entries.firstOrNull { it.kind == "settings" && it.entity == "preferences" }?.id
+                if (saved != null && revision == saved.after.revision && DomainWeeklyBudgets.declared(current.input.settings.weeklyMinutes) == saved.after.minutes)
+                    TextButton({ saveBudget(saved.after, saved.before.minutes, undo = true) }, enabled = !busy && !budgetSaving,
+                        modifier = Modifier.testTag("budget-undo")) { Text("Annuler") }
+            }
+        }
+        // Sans instant exact, une contradiction ne reçoit pas une heure inventée dans l'agenda.
+        input.contradictions.filter { it.originStartAt == null }.forEach { conflict ->
+            SignatureSurface(SignatureTone.CALM) {
+                Text(conflict.label)
+                Text(conflict.reason)
+                TextButton({ write(PlanningIntent.RestoreOn(conflict.engagementId,
+                    conflict.localDate.atStartOfDay(ZoneId.of(conflict.zoneId)).toInstant().toEpochMilli())) }, enabled = !busy && !budgetSaving) {
+                    Text("Rétablir la date")
+                }
+            }
+        }
         receipt?.let { Text(it, Modifier.testTag("planning-receipt")) }
         // L'annulation ne vaut que pour l'état exact écrit par cet écran : si le journal a changé ailleurs, elle disparaît.
         val undoable = undoBefore != null && undoAfter?.associateBy { it.id } == current.engagements.associateBy { it.id }
@@ -123,6 +220,14 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                 if (intent != null) write(intent)
             }, onClose = { form = false }, editing = editing != null)
     } }
+    budgetEdit?.let { expected ->
+        ModalBottomSheet(onDismissRequest = { if (!budgetSaving) budgetEdit = null },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+            WeeklyBudgetSheet2027(WeeklyBudget2027(expected.minutes.orEmpty()),
+                onSave = { saveBudget(expected, it.budget.minutesByDay) }, onCancel = { if (!budgetSaving) budgetEdit = null },
+                modifier = Modifier.verticalScroll(rememberScrollState()), busy = budgetSaving, errorText = budgetError)
+        }
+    }
     val selected = rows.firstOrNull { it.key == rowKey }
     if (selected is PlannedRow && move == null && !form) ModalBottomSheet(onDismissRequest = { rowKey = null }) {
         CourseSheet2027(PlanningAgenda.courseSheet(selected, input), onAction = { action ->

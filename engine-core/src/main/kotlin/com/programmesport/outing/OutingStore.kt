@@ -22,7 +22,8 @@ interface OutingPersistence {
     fun lines(id: String): List<String>
     fun boundedLines(id: String, maxBytes: Int, maxFrames: Int): List<String> {
         val result=lines(id)
-        require(result.size<=maxFrames && result.sumOf {it.toByteArray(Charsets.UTF_8).size.toLong()}<=maxBytes)
+        if(result.size>maxFrames || result.sumOf {it.toByteArray(Charsets.UTF_8).size.toLong()}>maxBytes)
+            throw OutdoorTraceFailure(OutdoorTraceProblem.TOO_LARGE)
         return result
     }
     /** Must publish atomically, refuse an existing identity, and encrypt with the destination device key. */
@@ -71,7 +72,7 @@ class OutingStore(private val storage: OutingPersistence) {
     fun restorePortable(id: String, lines: List<String>): Boolean {
         validatePortable(id,lines)
         if(id in storage.ids()) {
-            require(portableFrames(id)==lines) {"Identité Outdoor déjà présente avec un contenu différent. Aucune trace remplacée."}
+            if(portableFrames(id)!=lines) throw OutdoorTraceFailure(OutdoorTraceProblem.IDENTITY_CONFLICT)
             return false
         }
         storage.importAbsent(id,lines)

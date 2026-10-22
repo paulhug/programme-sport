@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.ExtendedRunningJourneyTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-20T14:36:55.652Z" hostname="cursor" time="3.873">
+  <properties/>
+  <testcase name="ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.513"/>
+  <testcase name="FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.272"/>
+  <testcase name="ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup[34]" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.321"/>
+  <testcase name="ShuttleScoreRequiresObservedStageAndShuttleThenKeepsALateAudioFaultAcrossRestore" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="1.348"/>
+  <testcase name="FortyTwoKmAcceptsClockNotationAndRestoresOneExactActivity" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.795"/>
+  <testcase name="ShuttlePreparationDemandsAudioConfirmationAndAddsDirectionalWarmup" classname="com.programmesport.adaptive.ExtendedRunningJourneyTest" time="0.615"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+System.logW: A resource failed to call SQLiteConnection.close. 
+System.logW: A resource failed to call SQLiteConnectionPool.close. 
+]]></system-err>
+</testsuite>

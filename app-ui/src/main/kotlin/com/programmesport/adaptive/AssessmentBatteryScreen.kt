@@ -2,112 +2,197 @@ package com.programmesport.adaptive
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.programmesport.*
+import com.programmesport.experience.programs.*
+import com.programmesport.experience.progress.*
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
+import kotlinx.coroutines.delay
 
-/** Regroupement des vrais protocoles Benchmark ; aucun score de substitution. */
+/** Signature historique conservée ; le véritable hub fournit en plus le contexte d'épreuve. */
 @Composable
 internal fun AssessmentBatteryScreen(vm: AppModel, back: () -> Unit, protocol: (String, Boolean) -> Unit) {
+    AssessmentBatteriesHost(vm, back, prepare = { _, id -> protocol(id, false) },
+        consult = { protocol(it, true) }, navigate = { vm.message.value = "Ouvrez cette rubrique depuis le menu de l'application." })
+}
+
+private data class BatteryUndo(val id: String, val revision: String, val restore: AssessmentBattery?)
+
+/** Scènes Claude ; écritures exclusivement dans le dépôt canonique, reçus après relecture. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AssessmentBatteriesHost(
+    vm: AppModel,
+    back: () -> Unit,
+    prepare: (BenchmarkBatteryContext, String) -> Unit,
+    consult: (String) -> Unit,
+    navigate: (BatteryPlace) -> Unit,
+    initialId: String? = null,
+    initiallyCompose: Boolean = false,
+    programs: () -> Unit = back,
+) {
     val snapshot by vm.sportState.collectAsState()
     val busy by vm.busy.collectAsState()
-    var creating by rememberSaveable { mutableStateOf(false) }
-    var title by rememberSaveable { mutableStateOf("Mes repères") }
-    var selected by rememberSaveable { mutableStateOf<String?>(null) }
-    var removing by rememberSaveable { mutableStateOf<String?>(null) }
+    var selected by rememberSaveable(initialId) { mutableStateOf(initialId) }
+    var composing by rememberSaveable { mutableStateOf(initiallyCompose) }
+    var progress by rememberSaveable { mutableStateOf<String?>(null) }
+    var draft by rememberJsonDraft(BatteryDraft())
+    var check by remember { mutableStateOf<BatteryCheck?>(null) }
+    var receipt by remember { mutableStateOf<String?>(null) }
+    var undo by remember { mutableStateOf<BatteryUndo?>(null) }
     val current = snapshot
-    BackHandler(onBack = back)
-    Page("Batteries d’évaluation", "Chaque résultat conserve son protocole et ses conditions. Les épreuves manquantes restent manquantes.") {
-        Secondary("Retour aux tests", back)
-        ExplainedAction("Créer une batterie Luc Léger, tractions et gainage", buildList {
-            if (current == null) add("Lecture du journal en cours")
-            if (busy) add("Une opération est en cours")
-            if (listOf("leger_20m", "pullup_max", "plank_120").any { id -> vm.pack.tests.none { it.id == id && it.guided != null } }) add("Un protocole de cette batterie manque au catalogue.")
-        }, Modifier.testTag("battery-create")) { creating = true }
-        if (current != null) {
-            if (current.batteries.isEmpty()) Empty("Aucune batterie enregistrée. Créer une batterie ne réalise aucune épreuve.")
-            current.batteries.forEach { battery ->
-                Secondary(battery.name) { selected = battery.id }
-            }
-            val battery = current.batteries.firstOrNull { it.id == selected }
-            if (battery != null) {
-                val results = current.resultsFor(battery.id)
-                val calculated = computed(current.revision, battery.id) {
-                    AssessmentBatteryEngine.build(vm.pack, current.input, current.tests, battery, results, System.currentTimeMillis())
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) { delay(1_000); now = System.currentTimeMillis() }
+    }
+    val calculation = computed(current?.revision, now / 60_000) {
+        current?.batteries.orEmpty().mapNotNull { b -> current?.let { BatteryJournalBinding.read(vm.pack, it, b.id, now) } }
+    }
+    val inputs = calculation.value
+    BackHandler { if (progress != null) progress = null else if (selected != null) selected = null else back() }
+    fun write(intent: BatteryIntent) {
+        if (busy) return
+        vm.run {
+            val before = vm.repo.sportSnapshot(vm.pack)
+            var old: AssessmentBattery? = null
+            var id: String? = null
+            var reversible = false
+            var confirmedReceipt: String? = null
+            when (intent) {
+                is BatteryIntent.Create -> {
+                    val b = BatteryJournalBinding.canonical(intent.battery)
+                    require(before.batteries.none { it.id == b.id })
+                    vm.repo.saveAssessmentBattery(vm.pack, b); id = b.id; selected = b.id; composing = false
+                    reversible = true; confirmedReceipt = "Batterie créée"
                 }
-                val report = calculated.value
-                SectionHeader(battery.name)
-                Text(when (battery.status) {
-                    AssessmentBattery.Status.PLANNED -> "Prévue"
-                    AssessmentBattery.Status.IN_PROGRESS -> "En cours"
-                    AssessmentBattery.Status.PARTIAL -> "Interrompue · résultats conservés"
-                    AssessmentBattery.Status.COMPLETED -> "Terminée"
-                    AssessmentBattery.Status.ABANDONED -> "Abandonnée · résultats conservés"
-                }, Modifier.testTag("battery-status"))
-                report?.let { Text(it.overall, Modifier.testTag("battery-review")) }
-                calculated.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                battery.items.sortedBy { it.order }.forEach { item ->
-                    val p = vm.pack.tests.firstOrNull { it.id == item.protocolId }
-                    val attached = results.singleOrNull { it.itemId == item.id }
-                    SignatureSurface(SignatureTone.CALM) {
-                        Text("${item.order}. ${p?.name ?: "Protocole indisponible"}", style = MaterialTheme.typography.titleMedium)
-                        Text(attached?.let { "Résultat : ${number(it.result.value)} ${p?.unit.orEmpty()} · ${date(it.result.at)}" }
-                            ?: "Épreuve non réalisée · aucun zéro ni échec", Modifier.testTag("battery-result-${item.id}"))
-                        report?.stages?.firstOrNull { it.item.id == item.id }?.let { stage ->
-                            Text(stage.briefing)
-                            stage.preparation.forEach { Text(it) }
-                            stage.blockers.forEach { Text(it, color = MaterialTheme.colorScheme.error) }
-                        }
-                        if (attached != null) {
-                            Secondary("Consulter ou corriger ce résultat") { protocol(item.protocolId, true) }
-                        } else if (battery.status != AssessmentBattery.Status.ABANDONED) {
-                            ExplainedAction("Passer l’épreuve : ${p?.name.orEmpty()}", buildList {
-                                addAll(report?.stages?.firstOrNull { it.item.id == item.id }?.blockers.orEmpty())
-                                if (report == null) add("Préparation de la batterie en cours.")
-                                if (p?.guided == null) add("Ce protocole n’est pas disponible en test guidé.")
-                                if (current.input.live) add("Terminez la séance ou le test en cours.")
-                                if (busy) add("Une opération est en cours")
-                            }) { protocol(item.protocolId, false) }
-                            // Association volontaire, y compris après fermeture du processus : la mesure existe déjà.
-                            current.tests.filter { it.protocol == item.protocolId }.sortedByDescending { it.at }.take(5).forEach { result ->
-                                TextButton({ vm.run { vm.repo.recordBatteryResult(vm.pack, battery.id, item.id, result) } }, enabled = !busy) {
-                                    Text("Associer le relevé du ${date(result.at)} : ${number(result.value)} ${p?.unit.orEmpty()}")
+                is BatteryIntent.Interrupt -> {
+                    old = before.batteries.single { it.id == intent.batteryId }
+                    require(old.status in setOf(AssessmentBattery.Status.PLANNED, AssessmentBattery.Status.IN_PROGRESS))
+                    vm.repo.setAssessmentBatteryStatus(old.id, AssessmentBattery.Status.PARTIAL)
+                    id = old.id; reversible = true; confirmedReceipt = "Batterie interrompue"
+                }
+                is BatteryIntent.Resume -> {
+                    old = before.batteries.single { it.id == intent.batteryId }
+                    require(old.status == AssessmentBattery.Status.PARTIAL)
+                    vm.repo.setAssessmentBatteryStatus(old.id, AssessmentBattery.Status.IN_PROGRESS)
+                    id = old.id; reversible = true; confirmedReceipt = "Batterie reprise"
+                }
+                is BatteryIntent.Stop -> {
+                    vm.repo.setAssessmentBatteryStatus(intent.batteryId, AssessmentBattery.Status.ABANDONED)
+                    confirmedReceipt = "Batterie arrêtée"
+                }
+                is BatteryIntent.RemoveTrial -> {
+                    val b = before.batteries.single { it.id == intent.batteryId }
+                    require(before.resultsFor(b.id).none { it.itemId == intent.itemId })
+                    require(b.items.single { it.id == intent.itemId }.protocolId !in vm.pack.tests.map { it.id })
+                    val items = b.items.filterNot { it.id == intent.itemId }.mapIndexed { index, item -> item.copy(order = index + 1) }
+                    require(items.isNotEmpty()) { "Une batterie conserve au moins une épreuve." }
+                    vm.repo.saveAssessmentBattery(vm.pack, b.copy(items = items)); confirmedReceipt = "Épreuve retirée de la batterie"
+                }
+                else -> return@run
+            }
+            val after = vm.repo.sportSnapshot(vm.pack)
+            receipt = confirmedReceipt
+            undo = if (reversible && id != null) BatteryUndo(id!!,
+                after.entries.single { it.kind == "assessment_battery" && it.entity == id }.id, old) else null
+        }
+    }
+    val dispatch: (BatteryIntent) -> Unit = { intent ->
+        when (intent) {
+            is BatteryIntent.Prepare -> if (!busy) prepare(BenchmarkBatteryContext(intent.batteryId, intent.itemId), intent.protocolId)
+            is BatteryIntent.OpenProgress -> progress = intent.protocolId
+            is BatteryIntent.FirstMarkers -> {
+                val b = current?.batteries?.firstOrNull { it.id == selected }
+                val item = b?.items?.firstOrNull { it.protocolId == intent.protocolId }
+                if (b != null && item != null) prepare(BenchmarkBatteryContext(b.id, item.id), intent.protocolId)
+            }
+            is BatteryIntent.Open -> navigate(intent.place)
+            else -> write(intent)
+        }
+    }
+    val progressId = progress
+    if (progressId != null && current != null) {
+        val detail = computed(current.revision, progressId) {
+            ProgressUniverse.testDetail(ProgressInputs(current.input.activities, current.tests, vm.pack.tests,
+                current.input.goals, emptyMap(), vm.pack.exercises.associateBy { it.id }, ProgressPeriod.MONTHS3,
+                Instant.ofEpochMilli(now), runCatching { ZoneId.of(current.input.settings.timeZoneId ?: ZoneId.systemDefault().id) }.getOrDefault(ZoneId.systemDefault())), progressId)
+        }
+        val progressDetail = detail.value
+        if (progressDetail != null) ProgressDetail2027(progressDetail,
+            contextFr = selected?.let { id -> current.batteries.firstOrNull { it.id == id }?.let { "Fait dans la batterie « ${it.name} »" } },
+            back = { progress = null })
+        else Page("Progrès du test") {
+            Reading2027("Lecture des résultats…", tag = "battery-progress-reading")
+            detail.error?.let { Text(it) }
+        }
+        return
+    }
+    Page("Batteries d'évaluation", "Chaque épreuve garde son protocole, sa préparation et ses résultats du journal.") {
+        if (inputs == null) {
+            Reading2027("Lecture des batteries…", tag = "batteries-reading")
+            calculation.error?.let { Text(it) }
+        } else {
+            val input = inputs.firstOrNull { it.report.battery.id == selected }
+            if (input == null) {
+                Secondary("Retour à Programmes", programs)
+                BatteriesSection2027(Batteries.section(inputs), { selected = it }, { draft = BatteryDraft(); check = null; composing = true })
+            } else {
+                Battery2027(Batteries.scene(input), dispatch, programs)
+                if (current != null) current.benchmarks.filter { run ->
+                    run.conditions.battery?.batteryId == selected && run.result != null &&
+                        current.tests.any { it.id == run.result!!.id } && current.links.none { it.batteryId == selected && it.testId == run.result!!.id }
+                }.forEach { run ->
+                    Text("Un résultat de ce test est conservé dans Progrès, sans association à cette batterie. Consultez les relevés avant de modifier un lien.")
+                    Secondary("Consulter ce résultat : ${run.protocol.name}") { consult(run.protocol.id) }
+                }
+                // Association volontaire d'un relevé réellement existant ; aucune mesure présélectionnée.
+                if (current != null) current.batteries.firstOrNull { it.id == selected }?.items?.forEach { item ->
+                    if (current.resultsFor(selected!!).any { it.itemId == item.id }) Secondary("Consulter ou corriger : ${vm.pack.tests.firstOrNull { it.id == item.protocolId }?.name.orEmpty()}") { consult(item.protocolId) }
+                    if (current.resultsFor(selected!!).none { it.itemId == item.id } && input.report.battery.status != com.programmesport.experience.programs.Battery2027.Status.ABANDONED) {
+                        current.tests.filter { it.protocol == item.protocolId && BenchmarkReducer.validResult(it) }.sortedByDescending { it.at }.take(5).forEach { result ->
+                            Secondary("Associer le relevé du ${date(result.at)} : ${number(result.value)} ${vm.pack.tests.firstOrNull { it.id == result.protocol }?.unit.orEmpty()}") {
+                                if (!busy) vm.run {
+                                    vm.repo.recordBatteryResult(vm.pack, selected!!, item.id, result)
+                                    vm.repo.sportSnapshot(vm.pack)
+                                    undo = null; receipt = "Épreuve ${item.order} notée : ${number(result.value)} ${vm.pack.tests.firstOrNull { it.id == result.protocol }?.unit.orEmpty()}"
                                 }
                             }
-                            if (current.missingResultLinks.any { it.batteryId == battery.id && it.itemId == item.id })
-                                Text("Le résultat associé a été retiré du journal. Il reste manquant.")
                         }
                     }
                 }
-                if (battery.status != AssessmentBattery.Status.ABANDONED) {
-                    if (battery.status == AssessmentBattery.Status.PARTIAL) Secondary("Reprendre la batterie") {
-                        vm.run { vm.repo.setAssessmentBatteryStatus(battery.id, AssessmentBattery.Status.IN_PROGRESS) }
-                    } else Secondary("Interrompre · conserver les résultats") {
-                        vm.run { vm.repo.setAssessmentBatteryStatus(battery.id, AssessmentBattery.Status.PARTIAL) }
-                    }
-                    ExplainedAction("Terminer la batterie", buildList {
-                        if (results.size != battery.items.size) add("Des épreuves restent manquantes.")
-                        if (busy) add("Une opération est en cours")
-                    }) { vm.run { vm.repo.setAssessmentBatteryStatus(battery.id, AssessmentBattery.Status.COMPLETED) } }
-                }
-                TextButton({ removing = battery.id }, enabled = !busy) { Text("Retirer ce regroupement") }
             }
         }
-    }
-    if (creating) FormDialog("Nouvelle batterie", { creating = false }) {
-        Field("Nom de la batterie", title, { title = it })
-        Text("Luc Léger, tractions, gainage. Les tests conservent leurs préparations, conditions et gardes de récupération.")
-        ExplainedAction("Créer", if (title.isBlank() || title.length > 200) listOf("Indiquez un nom de 1 à 200 caractères.") else if (busy) listOf("Une opération est en cours") else emptyList()) {
-            val battery = AssessmentBattery(UUID.randomUUID().toString(), title.trim(), listOf(
-                BatteryItem("leger", "leger_20m", 1), BatteryItem("pullup", "pullup_max", 2), BatteryItem("plank", "plank_120", 3)), createdAt = System.currentTimeMillis())
-            vm.run { vm.repo.saveAssessmentBattery(vm.pack, battery); selected = battery.id; creating = false }
+        receipt?.let { text ->
+            Text(text, Modifier.testTag("battery-receipt").semantics { liveRegion = LiveRegionMode.Polite })
+            undo?.let { token -> Secondary("Annuler") {
+                if (!busy) vm.run {
+                    vm.repo.undoAssessmentBattery(token.id, token.revision, token.restore)
+                    vm.repo.sportSnapshot(vm.pack); undo = null; receipt = "Modification annulée"
+                    if (token.restore == null) selected = null
+                }
+            } }
         }
     }
-    removing?.let { id -> Confirm("Retirer cette batterie ?", "Les résultats de tests sont conservés. Seul leur regroupement est retiré.", "Retirer", { removing = null }) {
-        vm.run { vm.repo.delete("assessment_battery", id); removing = null; selected = null }
-    } }
+    if (composing) ModalBottomSheet(onDismissRequest = { composing = false }) {
+        Box(Modifier.fillMaxWidth().heightIn(max = 640.dp).verticalScroll(rememberScrollState())) {
+            BatteryForm2027(draft, { draft = it; check = null }, check, vm.pack.tests,
+                onSubmit = {
+                    check = BatteryForm.check(draft, vm.pack.tests)
+                    if (check?.ok == true && !busy) dispatch(BatteryIntent.Create(BatteryForm.build(draft, vm.pack.tests,
+                        UUID.randomUUID().toString(), { UUID.randomUUID().toString() }, System.currentTimeMillis())))
+                }, onClose = { composing = false })
+        }
+    }
 }

@@ -68,3 +68,15 @@ Source f11af17c2359e1236df4f71a76e3c728212b954e (livraison fonctionnelle 4a091c2
 ## Réception supplémentaire #118 — trace mesurée
 
 Livrée pendant ce cycle par Grok1, d39430b734a3a3f92f8eeca42c00b92168e95116, empilée sur le lot D. Delta de onze fichiers reçu ; carte existante (MapLibre et secours) alimentée par OutingStore, sans nouveau GPS/journal. Dates civiles #109 et confirmations Claude conservées. Trois méthodes géométriques + comparaison de GPX historique exécutées via banc autonome ; stockage, Compose/GPU et Galaxy non exécutés. Preuve 16 et commandes Oki. La fiche canonique Claude pour tous les univers reste partielle, pas confondue avec le retour à la fiche Work existante.
+
+## Budgets hebdomadaires — réception #120 / L-CL-27
+
+Planning1 : code `f057e2888699319cdfe483b3c40cb3e28f5df7a5`, reçu ajouté au HEAD `d22c283a104a4799ccd3563b0298bf189bec04c3` (aucun nouveau code). Claude : lot `4c20c4b8c707c770eb54247c8539389f7a3d067f`, HEAD relu `f8ffce658cd8e9d283d9a83f771c6176640d1b83`.
+
+Dans le vrai `SportPlanningScreen`, les sept jours sont visibles même sans budget. La carte confirmée passe à `Repository.replaceWeeklyBudgets` : validation entière, CAS du journal, transaction unique, zéro révision en cas identique, relecture avant reçu. Undo ne remplace que la révision attendue et préserve les autres Settings. Le binding transmet le budget facultatif au moteur déjà reçu, et affiche la borne de la proposition depuis ses faits. Aucun prototype, moteur supplémentaire, cours ou activité fictive. Compilation produit/Robolectric et recette physique restent ouvertes : preuve `17-BUDGETS-HEBDOMADAIRES.md` et commandes ciblées associées.
+
+Batteries Sport 54 : réception préparée dans `18-PREPARATION-BATTERIES.md`, pas un port achevé. #119 non reçu dans ce lot, correction de provenance piscine/vélo attendue.
+
+## Réceptions du 19 octobre — #123/#124/#127/#122/#121/#126/#129
+
+Inventaire exact et SHA : `docs/evidence/codex/beta-convergence-20261019/27-CONVERGENCE-LIVRAISONS.md`, preuves 19–26. Aucun réimport #120/#118. SessionSwitch réel aux trois entrées, confirmations ponctuelles et matériel distincts, pont typé corrigé #122, aperçu commun et départ revalidé ; journal unique et notes de confirmation sur la Decision seulement. Export mesuré et notification reçus depuis leurs bases comparées ; Ouvrir ne démarre aucun GPS. Anatomie crawl reçue, 201 anciennes entrées inchangées, aucune illustration admise en plus. Qualification Android ouverte ; test de coût notification en échec local conservé. Scènes Planning avancées et formulaires d'action spécialisés restent partiels. L-CL-28 Santé signalée, pas reçue dans ce mandat. Aucun verdict de bêta prête.

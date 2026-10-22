@@ -56,20 +56,32 @@ class OfflineMapJourneyTest {
                     OfflineMapPanel(state,c) {c.select(it)}
                 } } }
             }
-            compose.waitUntil(15000) {!controller.state.value.busy && controller.state.value.route!=null}
+            // Une condition StateFlow seule ne synchronise pas les continuations Android Main
+            // sous Robolectric ; même frontière que les autres phases du parcours.
+            compose.awaitOrDump("Initialisation locale du contrôleur hors ligne",15000) {!controller.state.value.busy && controller.state.value.route!=null}
             compose.onNodeWithTag("offline-estimate").performScrollTo().performClick()
             compose.awaitOrDump("Estimation ou erreur hors ligne",15000) {controller.state.value.estimate!=null || controller.state.value.error!=null}
             assertNull(controller.state.value.error)
-            compose.onNodeWithTag("offline-estimate-size").performScrollTo().assertTextContains("2 objets",substring=true)
+            compose.onNodeWithTag("offline-estimate-size").performScrollTo().assertTextContains("À télécharger : environ",substring=true)
+            compose.onNodeWithTag("offline-estimate-size").assertTextContains("1 zone(s) le long du parcours",substring=true)
             compose.onNodeWithTag("offline-download").performScrollTo().performClick()
             compose.awaitOrDump("Paquet prêt ou erreur hors ligne",15000) {!controller.state.value.busy && (controller.state.value.manifest!=null || controller.state.value.error!=null)}
             assertNull(controller.state.value.error)
             assertEquals(1,saves);assertEquals(24,calls)
             compose.onNodeWithTag("offline-ready").performScrollTo().assertIsDisplayed()
             // Destroy controller/store and composition; all new HTTP calls now throw.
-            compose.runOnIdle {scope.cancel();scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate);controller=create(false)}
+            val previousController=controller
+            val previousScope=scope
+            compose.repositoryFixture {
+                withContext(Dispatchers.Main.immediate) {
+                    previousController.stopAndJoin()
+                    previousScope.cancel()
+                    previousScope.coroutineContext[Job]!!.join()
+                }
+            }
+            compose.runOnIdle {scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate);controller=create(false)}
             restore.emulateSavedInstanceStateRestore()
-            compose.waitUntil(15000) {controller.state.value.manifest!=null && controller.state.value.summaries.size==1}
+            compose.awaitOrDump("Paquet chiffré relu sans réseau après réouverture",15000) {controller.state.value.manifest!=null && controller.state.value.summaries.size==1}
             compose.onNodeWithTag("offline-open-SYNTHETIC-route").performScrollTo().performClick()
             compose.onNodeWithTag("offline-map-active").performScrollTo().assertIsDisplayed()
             val oldView=controller.state.value.viewport
@@ -79,9 +91,37 @@ class OfflineMapJourneyTest {
             compose.onNodeWithText("SYNTHETIC source").performScrollTo().assertIsDisplayed()
             assertEquals(24,calls);assertEquals(1,saves)
             assertNull(controller.state.value.error)
+            // Modifier le tracé invalide sa couverture, sans télécharger ni effacer la carte précédente.
+            val changed = route.copy(points = listOf(a, RouteMath.destination(a, 2500.0, 90.0)))
+            compose.runOnIdle { controller.select(changed) }
+            compose.awaitOrDump("Ancienne carte reconnue après modification",15000) { !controller.state.value.busy && controller.state.value.outdated }
+            compose.onNodeWithTag("offline-update").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("offline-open-original").performScrollTo().performClick()
+            compose.awaitOrDump("Retour volontaire au tracé réellement conservé",15000) { !controller.state.value.busy && controller.state.value.route == route && !controller.state.value.outdated }
+            assertEquals(route, controller.state.value.manifest!!.route)
+            assertEquals(24,calls);assertEquals(1,saves)
+            // La confirmation vise les cartes seulement, jamais une sortie mesurée ou le parcours prévu.
+            compose.onNodeWithText("Supprimer la zone SYNTHETIC Ceillac").performScrollTo().performClick()
+            compose.onNodeWithText("Le parcours prévu conservé dans Mes parcours reste disponible. La carte devra être téléchargée à nouveau.").assertIsDisplayed()
+            compose.onNodeWithText("Conserver").performClick()
+            assertEquals(route, controller.state.value.route)
+            assertEquals(route, controller.state.value.manifest!!.route)
+            assertEquals(24,calls);assertEquals(1,saves)
             compose.onNodeWithTag("route-map").performScrollTo()
             val out=File("/tmp/ps-run51-offline-map.png")
             out.outputStream().use {compose.onNodeWithTag("route-map").captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
-        } finally {scope.cancel();dir.deleteRecursively()}
+        } finally {
+            val closingController=controller
+            val closingScope=scope
+            try {
+                compose.repositoryFixture {
+                    withContext(Dispatchers.Main.immediate) {
+                        closingController.stopAndJoin()
+                        closingScope.cancel()
+                        closingScope.coroutineContext[Job]!!.join()
+                    }
+                }
+            } finally {dir.deleteRecursively()}
+        }
     }
 }

@@ -31,9 +31,34 @@ class OutdoorRouteTest {
         fun note(r: RunningRoute) = OutdoorScenes.route(OutdoorInputs(r)).facts.first { it.labelFr == "Durée" }.noteFr!!
         assertTrue(note(old).contains("méthode non documentée"))
         val current = com.programmesport.RouteDuration.apply(old, com.programmesport.RouteRequest(p, travel = TravelMode.WALK))
-        assertTrue(note(current).contains("montée"))
+        // L'hôte fournit la lecture calculée hors du thread UI. Les anciennes notes
+        // françaises ne sont pas des métadonnées typées de la méthode de calcul.
+        assertTrue(note(current).contains("méthode non documentée"))
+        val reading = com.programmesport.outing.OutdoorUse.plan(current)
+        val fact = OutdoorScenes.route(OutdoorInputs(current, planReading = reading))
+            .facts.single { it.labelFr == "Durée" }
+        assertTrue(fact.valueFr.startsWith("≈ "))
+        assertEquals("une portion est tracée en ligne droite",fact.noteFr)
+        assertTrue(note(old.copy(notes = listOf("Durée indicative : montée"))).contains("méthode non documentée"))
         assertTrue(note(old.copy(durationEstimateSeconds = null)).contains("indisponible"))
     }
+    @Test fun durationReadingKeepsTheJustifiedClimbAndNeverFallsBackOverAnExplicitAbsence() {
+        val points = line(0.0, 10, 1000.0, 10.0)
+        val r = RunningRoute("SYNTHETIC", "Marche", points.first(), points, 1000.0,
+            null, null, ascentM = 90.0, mode = RunMode.TRAIL, computedAt = 0, travel = TravelMode.WALK)
+        val current = com.programmesport.RouteDuration.apply(r,
+            com.programmesport.RouteRequest(points.first(), travel = TravelMode.WALK))
+        val reading = com.programmesport.outing.OutdoorUse.plan(current)
+        fun fact(value: com.programmesport.outing.OutdoorUse.Plan) = OutdoorScenes.route(
+            OutdoorInputs(current, planReading = value)).facts.single { it.labelFr == "Durée" }
+        assertEquals(com.programmesport.OutingFigures.Kind.JUSTIFIED_ESTIMATE, reading.duration.kind)
+        assertTrue(fact(reading).noteFr!!.contains("montée"))
+        val absent = reading.copy(duration = com.programmesport.OutingFigures.Figure(
+            com.programmesport.OutingFigures.Kind.NOT_CALCULABLE, null, "Durée non calculée."))
+        assertEquals("non estimée", fact(absent).valueFr)
+        assertEquals("Durée indisponible : cause non documentée.", fact(absent).noteFr)
+    }
+
     /** DÉMONSTRATION : une ligne nord-sud, 0,001° ≈ 111 m. */
     private fun line(from: Double, n: Int, z0: Double?, dz: Double) = (0 until n).map { k -> GeoPoint(45.0 + (from + k) * 0.001, 6.0, z0?.let { it + k * dz }) }
     private fun route(legs: List<List<GeoPoint>>, relief: List<List<GeoPoint>>, ascent: Double? = null) = RunningRoute(

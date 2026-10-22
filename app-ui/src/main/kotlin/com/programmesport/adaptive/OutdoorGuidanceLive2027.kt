@@ -82,6 +82,6 @@ internal fun OutdoorGuidanceControls2027(runtime: OutdoorGuidanceRuntime, route:
             turns = settings.guidanceTurns, waypoints = settings.guidanceWaypoints), ::prefs, { announcements = false })
     }
     if (roadbook) ModalBottomSheet(onDismissRequest = { roadbook = false }) {
-        Column(Modifier.fillMaxWidth().padding(16.dp)) { RoadbookSection(runtime, view, here, route, kind) }
+        Column(Modifier.fillMaxWidth().padding(16.dp)) { OutdoorStagesHost2027(runtime, view, here, route, kind, paused || view.pausedByUser) }
     }
 }

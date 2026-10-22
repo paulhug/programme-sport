@@ -1,0 +1,130 @@
+name: Codex — qualification native de la convergence bêta
+# Convergence : stockage, parcours aquatique et séance, migrations et Outdoor sur Android installé.
+# Les recettes historiques beta/journal restent disponibles, sans être répétées par ce ciblé.
+on:
+  push:
+    branches: ['codex/beta-convergence-20261019', 'codex/studio-coach-20261020']
+    paths:
+      - '.github/workflows/codex-beta-native-qualification.yml'
+      - 'tools/native-durability/**'
+      - 'app-ui/src/androidTest/**'
+env:
+  CODEX_NATIVE_CAMPAIGN: multisport-convergence
+permissions:
+  contents: read
+concurrency:
+  group: codex-beta-native-qualification-${{ github.ref }}
+  # Préserver les preuves, sauf remplacement explicite d'une recette sans APK bibliothèque.
+  cancel-in-progress: ${{ contains(github.event.head_commit.message, '[native-fixtures]') }}
+jobs:
+  native:
+    if: github.ref == 'refs/heads/codex/beta-convergence-20261019' || github.ref == 'refs/heads/codex/studio-coach-20261020'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Contrôler les sources et la chaîne CI
+        run: |
+          set -euo pipefail
+          case "$CODEX_NATIVE_CAMPAIGN" in
+            beta|journal-order|pedagogy-resources|multisport-convergence) ;;
+            *) echo 'Unknown native campaign'; exit 2 ;;
+          esac
+          mkdir -p build/reports/codex-beta-native
+          python3 tools/check_ci_supply_chain.py
+          python3 tools/check_workflow_refs.py
+          python3 tools/check_workflow_self_trigger.py
+          python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/reports/codex-beta-native/checkout.json
+          python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Préparer uniquement le SDK et l’émulateur officiels existants
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64'
+      - name: Garantir la marge disque sur le runner jetable avant le premier boot
+        run: sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/codex-beta-native/runner-space.json
+      - name: Vérifier un boot KVM avant toute compilation de fixture
+        timeout-minutes: 6
+        run: python3 tools/native-durability/accelerated.py --preflight-only --output build/reports/codex-beta-native/preflight
+      - name: Construire les fixtures debug internes, sans Preview ni Release
+        timeout-minutes: 21
+        run: |
+          set -euo pipefail
+          ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+      - name: Vérifier les trois APK internes requis avant adb
+        run: python3 tools/native-durability/verify_fixtures.py --output build/reports/codex-beta-native/fixtures.json
+      - name: Préparer le disque et revérifier KVM
+        run: |
+          set -euo pipefail
+          python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" --output build/reports/codex-beta-native/disk-space.json
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Recevoir les deux parcours Activity avant la campagne large
+        if: env.CODEX_NATIVE_CAMPAIGN == 'beta'
+        timeout-minutes: 15
+        run: python3 tools/native-durability/accelerated.py --campaign functional --output build/reports/codex-beta-native/functional-targeted
+      - name: Revérifier l’accès KVM entre les deux campagnes
+        if: env.CODEX_NATIVE_CAMPAIGN == 'beta'
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+      - name: Qualifier bibliothèque, plateforme, parcours Activity et Outdoor au SHA exact
+        if: env.CODEX_NATIVE_CAMPAIGN == 'beta'
+        timeout-minutes: 45
+        run: python3 tools/native-durability/accelerated.py --campaign beta --output build/reports/codex-beta-native
+      - name: Localiser le verrou du journal, seul puis après les classes précédentes
+        if: env.CODEX_NATIVE_CAMPAIGN == 'journal-order'
+        timeout-minutes: 20
+        run: python3 tools/native-durability/accelerated.py --campaign journal-order --output build/reports/codex-beta-native
+      - name: Recevoir le catalogue et les fiches depuis l’application installée
+        if: env.CODEX_NATIVE_CAMPAIGN == 'pedagogy-resources'
+        timeout-minutes: 8
+        run: python3 tools/native-durability/accelerated.py --campaign pedagogy-resources --output build/reports/codex-beta-native
+      - name: Recevoir stockage, natation, séance, migrations et Outdoor intégrés
+        if: env.CODEX_NATIVE_CAMPAIGN == 'multisport-convergence'
+        timeout-minutes: 45
+        run: python3 tools/native-durability/accelerated.py --campaign multisport-convergence --output build/reports/codex-beta-native
+      - name: Résumer les preuves terminales et les limites
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for name in ('fixtures.json', 'runner-space.json', 'position-probe.json', 'preflight/accelerated.json', 'accelerated.json', 'outdoor/outdoor-strict-receipt.json'):
+              p=Path('build/reports/codex-beta-native')/name
+              if p.is_file():
+                  print(name, json.dumps(json.loads(p.read_text()), ensure_ascii=False))
+          for p in sorted(Path('build/reports/codex-beta-native').glob('**/*results.json')):
+              r=json.loads(p.read_text())
+              print(p.name, json.dumps({k:r.get(k) for k in ('level','complete','run_count','failure_count','ignored_count','source_sha')}, ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: codex-beta-native-evidence
+          retention-days: 3
+          if-no-files-found: error
+          # Aucun APK, keystore, base ou image de disque : preuves du banc uniquement.
+          path: build/reports/codex-beta-native/**/*.json

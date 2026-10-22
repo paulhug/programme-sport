@@ -1,89 +1,27 @@
-# Reprise — réceptions #112, 19 octobre 2026
+# Reprise — convergence 2027 reçue sur hôte et Android KVM
 
-Les nouveaux lots et SHA sont au checkpoint `docs/evidence/codex/beta-convergence-20261019/CHECKPOINT.md`, preuves 12–16. Objectifs libres #117, moteur Planning #116, GPX long Outdoor, confirmations Claude et trace mesurée #118 reçus par deltas distincts. L-CL-26 reste partiel ; budgets chez Planning1 et adaptateur typé chez Grokmistral1. Qualification indépendante requise sur le nouveau HEAD annoncé dans #112, sans attribuer les résultats Oki de 57461b2c au nouvel arbre. Aucun APK/fusion/signature. Les 72 décisions restent au registre, sans verdict physique.
+Branche `codex/studio-coach-20261020`, [PR brouillon #146](https://github.com/paulhug/programme-sport/pull/146) vers #112. Code courant `09ac93b9b156994ff4b33ddc2d8957119fbf2430`. Socle #112 `3011d900face23e233b144ac6d8334563cd377b4` ; Outdoor #145 `770bc03b1a3a936e3271c2e7b5ab6171d984361f` incorporé sélectivement. [Réception active et preuves](docs/evidence/convergence-2027-20261020/RECEPTION.md).
 
----
+## Produit reçu dans les sources
 
-# Convergence bêta Codex — 19 octobre 2026
+- N1/N2/N3/N4 : batteries, adversaire sur trace canonique, voix commune et Studio multisport conservés. Un seul moteur, journal, GPS et ensemble cartographique.
+- N5/N6/N9 : 121 fichiers du lot Outdoor incorporés ; 115 identiques, six raccordés/corrigés. Réparation de la publication successive après panne, erreurs UI visibles, brouillons conservés, copies d’images et archives bornées. Parcours lus depuis le dépôt canonique paginé, avec les références de l’expédition ouverte ; aucune géométrie attendue dans l’instantané d’accueil léger.
+- N7 : aisance aquatique, respiration, flottaison dorsale, récupération, orientation, crawl, endurance et objectifs avancés encadrés. Préparations et bilans corrigibles dans le journal, association à une activité réellement effectuée, saisie manuelle canonique après piscine. Déclaration, pratique, avis d’enseignant rapporté et mesure fournisseur séparés. Recherche/pagination, protection fenêtre Santé, compteur de séances distinctes. Aucune maîtrise technique déduite d’une durée/distance et aucune progression automatique de charge.
+- Samsung Galaxy Watch Ultra 2 : matériel déclaré ; lecteurs Samsung/Health Connect existants inspectés et archive locale confirmée réutilisée. Durée/distance/longueurs/cardio dépendent des champs et unités effectivement fournis. Aucun compagnon Wear OS ni dépendance montre nouvelle.
+- N8 : nouveaux développements suspendus ; option sans contact limitée aux gestes déjà appris, après recherche explicite. N10–N17 restent réservés à 2028.
 
-Branche indépendante `codex/beta-convergence-20261019`, PR [#112](https://github.com/paulhug/programme-sport/pull/112), sans fusion. Code commun au checkpoint **60fba80a898b1572ebd15c2ac5a9ee3a5df297d2** : #107 sur #106 + correctifs Oki #110/#111 + Santé #108 + fuseaux #109 + SportNames Claude + réception des titres/arrêt de séance Claude f8e3f1aa. Le HEAD courant et le SHA exact de livraison sont indiqués dans la PR.
+## Qualification
 
-Reprise : [checkpoint et limites](docs/evidence/codex/beta-convergence-20261019/CHECKPOINT.md), [72 décisions CV](docs/contracts/CONVERGENCE-BETA-COUVERTURE-20261019.md), [file des ports](docs/contracts/CONVERGENCE-BETA-RECEPTIONS-20261019.md), [réception ciblée Oki](docs/evidence/codex/beta-convergence-20261019/RECEPTION-CIBLEE.md). Qualification Gradle Android du nouvel arbre ouverte ; essai hors ligne arrêté avant compilation par l'environnement (adresse locale indisponible). Les succès des donneurs Oki restent attachés à leurs SHA. Les bancs autonomes ne sont ni JUnit/Robolectric ni une recette Galaxy.
+Code `09ac93b9` : compilation, ciblés et [consolidé neuf modules](https://github.com/paulhug/programme-sport/actions/runs/39508018550) réussis : **3 879 tests / 623 classes, zéro échec, erreur ou ignoré**, [reçu XML vérifié](docs/evidence/convergence-2027-20261020/consolidated-4-receipt.json). [Campagne Android au même SHA](https://github.com/paulhug/programme-sport/actions/runs/39508018267) réussie : **28 exécutions / 27 méthodes distinctes, zéro échec/ignoré**, deux arrêts réels de processus Outdoor, [reçu strict vérifié](docs/evidence/convergence-2027-20261020/native-4-receipt.json). Fin le 20 octobre à 23:07:14 UTC. Sources, sélection des méthodes et empreintes des APK installés vérifiées ; API34 x86_64 KVM. Les commits suivants ne portent que sur la documentation et les reçus.
 
-Périmètre prévu intégral conservé. Recevoir les ports Planning/Grokmistral/Grok dès SHA/contrat/preuve, sans développer leurs mêmes raccords. Claude dirige Experience, illustrations gelées. Aucune APK utilisateur, signature, permission, dépendance, CI, Release ou fusion Samsung/main. Les branches sources restent intactes.
+Source intégrée précédente `1761457d` : [Android KVM](https://github.com/paulhug/programme-sport/actions/runs/39506304695) reçu avec **28 exécutions / 27 méthodes distinctes, zéro échec/ignoré**. Deux tests stockage/ressources, deux parcours Activity (natation et séance), neuf migrations/journal, quinze exécutions Outdoor avec deux arrêts réels de processus. [Reçu strict vérifié](docs/evidence/convergence-2027-20261020/native-2-receipt.json), sources et APK installés concordants. Ce premier reçu reste distinct ; la campagne finale ci-dessus confirme le nouveau SHA.
 
----
+Échecs conservés : première source `4158aecd`, compilation arrêtée sur deux smart casts intermodules ; source `1761457d`, hôte 264 tests/1 échec du préparateur Robolectric accédant à l’Activity depuis son worker. Corrections explicites, assertions conservées. Les anciens 3 822 tests Studio restent historiques ; pas de verdict automatiquement transféré.
 
-État Work antérieur conservé ci-dessous comme contexte du socle, sans modification de sa branche :
+Local : contrôles journal/navigation/CI réussis, 83 tests Python du banc. 2 587 fichiers locaux identiques à l’arbre publié ; six grandes tuiles de test présentes dans l’arbre distant par SHA d’origine, absentes du checkout local partiel. Ces contrôles ne sont pas une preuve Android.
 
-# Work — état courant du 18 octobre 2026 : cartographie longue et Après la sortie
+## Réserves et périmètre
 
-Branche `work/substantial-convergence-20261017`, PR [#95](https://github.com/paulhug/programme-sport/pull/95).
-Socle réel `1e126ae860140425baacab6d27b05bee7e13ea1e`. Checkpoints publiés :
-cartographie **cab0c6019aa0f3e99238bd63f38593a8d4a35a08**, Experience
-**f53ddb0a2b972a75f3f00d121ba336479e801918**, formulaire borné
-**10c0afc79cb25b0325274146eca1c4554330ac09**. Le présent checkpoint ajoute le repli
-au changement de source et les preuves finales ; les 19 blobs source qualifiés sont identifiés
-exactement dans le [reçu](docs/evidence/work/outdoor-experience-20261018/qualification.json).
+PHANTOM-02 reste ouvert : verrou SQLite historique non reproduit, cause inconnue. Aucune preuve physique sur Galaxy, piscine, GPS de terrain, audibilité, Bluetooth, appels, gants ou verrouillage réel. Les fixtures utilisent la variante sans SDK Samsung officiel. L’observation d’enseignant est rapportée par la personne, pas une certification authentifiée. Les tests photos portent sur les octets privés/restauration ; le sélecteur natif et l’usage physique ne sont pas qualifiés par ces assertions.
 
-**Aucune APK Preview/installable, signature, Release, version ou fusion Samsung.** Aucun dispatch
-Actions ; Samsung reste au jalon interne `ac7ff70f`. 0.48.0/58 inchangée. Claude dirige
-Experience, Work le raccord Android/données/sécurité/qualification. Aucune acceptation utilisateur
-ou validation Galaxy déduite de ces tests.
-
-Le code annoncé du lot hors ligne antérieur n'était pas récupérable dans les éléments accessibles :
-aucun autre SHA trouvé. Les copies locales anciennes ont été préservées et le socle distant restauré
-par empreintes. Le raccord manquant a été complété puis publié à `cab0c601` : sections IGN suivant
-les longs tracés, ruptures GPX et antiméridien, couverture réelle sans trous masqués par l'enveloppe,
-paquets v2 et lecture des v1, stockage chiffré et publication atomique inchangés.
-[Reprise, limites et 33 tests JVM ciblés](docs/evidence/work/OFFLINE-CORRIDOR-20261018.md).
-
-**CW-OUTDOOR-005 appliqué** depuis les décisions Claude `549616e3` : « Après la sortie », ajout
-principal et reçu persistant, commandes GPS repliées, lien canonique, sources/dates/unités lisibles,
-rapprochements Santé explicites et formulaire défilant borné. Retrait du journal avec confirmation,
-trace conservée ; suppression GPS indépendante. La fiche dit quand les points ont disparu et ne
-prend pas une erreur de lecture pour une suppression. Les formulations de conservation n'inventent
-pas une activité ou une trace présente. À relire explicite, durées distinctes, sauvegardes séparées.
-Aucune transaction, identité, règle métier, donnée source, illustration ou garantie cryptographique
-modifiée. [Parcours assemblé, captures et relais de finition](docs/evidence/work/OUTDOOR-EXPERIENCE-20261018.md).
-
-**47 cas distincts du présent chantier verts : 42 JVM et 5 Robolectric API34**, aucun échec/ignoré
-dans les reçus retenus. 33 JVM cartographiques, puis 9 JVM de style/couverture/formatage et 5 parcours
-Compose. Les reprises ciblées ne sont pas additionnées comme de nouveaux cas. Les essais initiaux
-en échec sont conservés avec leur résolution ; aucun test ni garde neutralisé. Compilation Android
-avec l'AAR Samsung officiel et vérification stricte des dépendances. Cinq captures Skia synthétiques
-360 dp / police système 200 %, inspectées ; reçu et en-tête candidat sans débordement sur deux lignes.
-Les 47 tests du précédent lot journal ci-dessous sont historiques, distincts et non recomptés.
-
-Claude revérifié avant checkpoint : ec68cde441db6eb767b2d253a92381a8c33b531d. Les nouveautés depuis `f12493bf` concernent
-L-CL-24, dont CW-PEDAGOGY-006 reçu pour un lot séparé ; aucune nouvelle décision Outdoor contradictoire.
-Aucun import ni verrou d'illustration régénéré. Le relais de finition est concret, sans demande de
-reprise des décisions depuis zéro.
-
-Limites : pas d'instrumentation, GPS/GPU/MapLibre réels, téléchargement IGN de 200 km, mode avion,
-SAF physique, restrictions énergétiques, TalkBack ou Galaxy. Les captures prouvent un rendu hôte,
-pas l'expérience physique. Suite : revue de finition Claude sur ces cinq états ; validation physique
-lors d'une vraie bêta expressément autorisée. Ne pas relancer les anciennes campagnes ni signer.
-
-## État acquis avant ce checkpoint — journal Outdoor (historique conservé)
-
-
-Branche autorisée `work/substantial-convergence-20261017`, PR [#95](https://github.com/paulhug/programme-sport/pull/95). Nouveau lot journal Outdoor : source **a08c02cf23732cf47ae63329cd8add5ad47b5f49**, arbre **355c578b96d7af1c65c5dbcb47e4d58255a81b99**, après `cac45dacab3399cde5149264abe6527623ea741d` puis `c269ab4d3608a890c4f6b63f31a2d69f8e3c6462`, depuis `f77ba49b50f34ccf6626e7417ac8a3fbd5cd8f7a`.
-
-**Aucune nouvelle APK, signature, Release, version ou fusion Samsung autorisée.** 0.48.0/58 inchangée. Samsung `ac7ff70f8324823bb68102bea11d1cde6ddaf027` / Run92 reste un jalon interne historique. Aucun workflow Actions lancé. Claude dirige Experience ; Work Android/données/sécurité/qualification. Aucun succès Galaxy ou acceptation utilisateur déduit du code.
-
-**Fonctionnel : sortie Outdoor terminée → confirmation → observation mesurée et activité canonique du journal existant → Progrès pertinent → entrée du Coach lorsque admissible.** Identité stable, association typée et empreinte source ; trois écritures dans une transaction, idempotence et tombstones, revue explicite des correspondances Santé, correction manuelle prioritaire (y compris ancienne provenance et champ vidé). Le reçu observe corrections/suppressions sans conserver une fiche périmée. Le retrait de projection ne détruit pas les points. Le lien inverse ouvre la trace disponible depuis la fiche centrale. [Parcours, architecture, preuves et limites](docs/evidence/work/OUTDOOR-JOURNAL-20261018.md).
-
-Les données absentes restent nulles. Aucune distance prévue, altitude, charge, RPE, VMA ou série continue inventée. Source interrompue/non qualifiée consultable, sans record ni référence automatique. Le temps de pause n’est pas pris pour une dose d’entraînement : une sortie avec pause reste lisible mais hors références automatiques tant que le contrat métier n’intègre pas cette distinction.
-
-**Sauvegarde portable volontaire d’une trace** raccordée dans Outdoor : confirmation des coordonnées, mot de passe, chiffrement `EncryptedBackup` inchangé avant écriture ; restauration authentifiée sans remplacement, conflit d’identité refusé, doublon ignoré, rechiffrement avec la clé privée de destination. Limites 4 Mio source / 20 000 événements / 8 Mio d’enveloppe, refus intégral au-delà. Aucun secret Keystore exporté. Sauvegarde sportive générale distincte, sans points Outdoor ; l’interface le dit. Les ruptures GPX et le lecteur sécurisé existants sont conservés.
-
-**47 cas distincts ciblés verts : 19 JVM et 28 Android/Robolectric API34, aucun échec/ignoré.** Trois vérifications ciblées : 45, puis 16 et 21 exécutions après les corrections de compatibilité/restauration ; 47 cas distincts, pas 82 tests différents. Réouverture Room sur fichier, panne d’écriture transactionnelle, revue Santé dans les deux sens, corrections anciennes/nouvelles, suppression, Compose et chiffrement/restauration locaux. Compilation Samsung officielle, dépendances strictes. [Reçus et empreintes exactes](docs/evidence/work/outdoor-journal-20261018/qualification.json). Pas de nouvelle campagne complète ni de nouveaux contrôles de manifeste revendiqués.
-
-Acquis non recommencés : Sport48/Santé91 (202 cas historiques), guides L-CL-23/position Outdoor (77 JVM/57 hôte historiques), Sport49B/diagnostics G49/ancrage guides (93 historiques), enregistrement Outdoor f77/ce45 (33 tests et 25 contrôles du manifeste historiques). Les sept cas runtime touchés réexécutés ici sont identifiés dans les reçus ; aucun autre total historique n’est ajouté. [Lot GPS acquis](docs/evidence/work/OUTDOOR-RECORDING-20261018.md), [Sport49B/G49](docs/evidence/work/SPORT49B-G49-20261017.md).
-
-Claude : `0da9c8c0e27543b28a4148b0e387e65eff39107f` au début, puis `6608ddca72bd9163ae9f3da3a083372d66180514` au contrôle final. Ce nouveau commit concerne l’atelier d’illustrations L-CL-24 (10 fichiers, aucun nouveau relais Outdoor) ; L-CL-24 et correction du développé couché restent indépendants/non importés. Aucun dessin admis modifié. [Relais concret Claude/Mistral](docs/contracts/OUTDOOR-JOURNAL-WORK-20261018.md) : états/actions du parcours et sauvegarde, finition candidate, contrat durée active/pauses et projections multisport à examiner par Mistral. Aucune réponse attendue pour bloquer les fonctions déjà raccordées.
-
-Limites : pas d’instrumentation ni de Galaxy dans ce lot. Room natif et clés synthétiques hôte ne prouvent pas SQLCipher JNI, Keystore matériel, GPS/GPU/MapLibre réels, arrière-plan, arrêt OS, SAF ou publication par lien physique sur Android. Une restauration échoue sans écrasement si le système ne supporte pas cette publication. Les sauvegardes de traces sont sélectionnées une à une et bornées, pas une archive illimitée présentée comme complète. La prochaine bêta et les essais physiques nécessitent l’autorisation explicite du propriétaire.
-
-Suite utile limitée : revue/finition Claude du parcours assemblé ; validation physique stockage/SAF et suivi lors de la prochaine vraie bêta autorisée ; éventuel contrat Mistral pour pauses/durée active et nouvelles projections multisport. Ne pas rejouer les lots acquis, produire une APK ou fusionner Samsung maintenant.
+Branche existante seulement ; branches Claude, GrokBot et Samsung préservées. Aucune fusion main/Samsung, Release, clé de distribution ni APK utilisateur. Cartographie mondiale détaillée de Grok1 non bloquante ; aucun second moteur créé. Code reçu : garder les sources stables sauf besoin nouveau ou défaut démontré. [HEAD des branches vérifiés](docs/evidence/convergence-2027-20261020/branches-receipt.json).

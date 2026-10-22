@@ -644,9 +644,9 @@ object AuthoredPose2027 {
     /** L'inclinaison retenue pour chaque image (après ajustement éventuel) : pour le rapport et la relecture. */
     fun solvedTrunks(spec: AuthoredSpec): List<Float> = build(spec).solved.map { it.trunk }.ifEmpty { spec.frames.map { it.trunk } }
 
-    /** Écarts d'angle entre deux images : sert à vérifier que Départ et Geste diffèrent vraiment. */
+    /** Écarts d'angle entre deux images : sert à vérifier que Départ et Geste diffèrent vraiment (poignet compris : un curl du poignet est un vrai geste). */
     fun change(a: FrameSpec, b: FrameSpec): Float {
-        fun d(x: LimbSpec, y: LimbSpec) = listOf(abs(x.hip - y.hip), abs(x.knee - y.knee), abs(x.shoulder - y.shoulder), abs(x.elbow - y.elbow), abs(x.ankle - y.ankle)).max()
+        fun d(x: LimbSpec, y: LimbSpec) = listOf(abs(x.hip - y.hip), abs(x.knee - y.knee), abs(x.shoulder - y.shoulder), abs(x.elbow - y.elbow), abs(x.ankle - y.ankle), abs(x.wrist - y.wrist)).max()
         return maxOf(abs(a.trunk - b.trunk), abs(a.neck - b.neck), d(a.near, b.near), d(a.far ?: a.near, b.far ?: b.near))
     }
 

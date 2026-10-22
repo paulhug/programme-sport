@@ -1,0 +1,256 @@
+{
+  "sha": "3e7e0bb1543a1fddc6262925422ddb1095b183df",
+  "run": 39338034864,
+  "job": 118355822848,
+  "resultat_global": "success",
+  "bibliotheque": {
+    "tests": 33,
+    "echecs": 0,
+    "ignores": 0,
+    "lecteur_apres_force_stop": 1
+  },
+  "plateforme": {
+    "tests": 9,
+    "echecs": 0,
+    "ignores": 0,
+    "lecteur_apres_force_stop": 1
+  },
+  "outdoor": {
+    "source_sha": "3e7e0bb1543a1fddc6262925422ddb1095b183df",
+    "level": "Android instrumentation Outdoor",
+    "complete": true,
+    "execution_count": 15,
+    "distinct_method_count": 14,
+    "failure_count": 0,
+    "ignored_count": 0,
+    "process_death_events": 2,
+    "writer_terminal_success_claimed": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "apk_sha256": {
+      "app-ui-debug.apk": "c417ee755043c990b43ebd30b165c8217859eadf141bb1585f2b8060887fef89",
+      "app-ui-debug-androidTest.apk": "952d38f71598350a9fa270c7e41875264aa083b285569472fbd061443a48ab83"
+    }
+  },
+  "phases_outdoor": [
+    {
+      "phase": "journal",
+      "cases": [
+        {
+          "class": "com.programmesport.adaptive.OutdoorJournalDeviceTest",
+          "test": "restoreNeverReplacesAnExistingDifferentIdentityOnDevice",
+          "status": "PASSED"
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorJournalDeviceTest",
+          "test": "corruptedCiphertextFailsClosedAndNeverRewritesTheFile",
+          "status": "PASSED"
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorJournalDeviceTest",
+          "test": "lostKeystoreKeyFailsClosedWithoutOverwritingOrInventingFrames",
+          "status": "PASSED"
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorJournalDeviceTest",
+          "test": "framesSurviveNewInstancesWithTheRealAndroidKeystoreAndStayCiphered",
+          "status": "PASSED"
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorJournalDeviceTest",
+          "test": "portableBackupRestoresIntoAppPrivateStorageUnderAppSelinux",
+          "status": "PASSED"
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorJournalDeviceTest",
+          "test": "tornFinalFrameOnDeviceStorageIsDroppedThenOverwrittenWithoutLosingCommittedFrames",
+          "status": "PASSED"
+        }
+      ],
+      "instrumentation_complete": true,
+      "process_crashed": false,
+      "timed_out": false,
+      "wall_seconds": 45.1
+    },
+    {
+      "phase": "denied",
+      "cases": [
+        {
+          "class": "com.programmesport.adaptive.OutdoorLocationDeniedDeviceTest",
+          "test": "startWithoutLocationPermissionNeverRecordsNeverShowsLocationServiceAndDoesNotCrash",
+          "status": "PASSED"
+        }
+      ],
+      "instrumentation_complete": true,
+      "process_crashed": false,
+      "timed_out": false,
+      "wall_seconds": 30.1
+    },
+    {
+      "phase": "service",
+      "cases": [
+        {
+          "class": "com.programmesport.adaptive.OutdoorLocationServiceDeviceTest",
+          "test": "duplicateStartWhileRecordingCreatesNoSecondRecording",
+          "status": "PASSED"
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorLocationServiceDeviceTest",
+          "test": "recordingContinuesInBackgroundAndScreenOffThenPauseStopReleaseLocation",
+          "status": "PASSED"
+        }
+      ],
+      "instrumentation_complete": true,
+      "process_crashed": false,
+      "timed_out": false,
+      "wall_seconds": 75.2
+    },
+    {
+      "phase": "death-kill",
+      "writer_pid": "7929",
+      "how": "kill",
+      "writer_pid_alive_after": false,
+      "service_after": false,
+      "writer_crash_reported": true
+    },
+    {
+      "phase": "death-kill-reader",
+      "cases": [
+        {
+          "class": "com.programmesport.adaptive.OutdoorProcessDeathDeviceTest",
+          "test": "reader",
+          "status": "PASSED"
+        }
+      ],
+      "instrumentation_complete": true,
+      "process_crashed": false,
+      "timed_out": false,
+      "wall_seconds": 15
+    },
+    {
+      "phase": "death-revoke",
+      "writer_pid": "8201",
+      "how": "revoke",
+      "writer_pid_alive_after": false,
+      "service_after": false,
+      "writer_crash_reported": true
+    },
+    {
+      "phase": "death-revoke-reader",
+      "cases": [
+        {
+          "class": "com.programmesport.adaptive.OutdoorProcessDeathDeviceTest",
+          "test": "reader",
+          "status": "PASSED"
+        }
+      ],
+      "instrumentation_complete": true,
+      "process_crashed": false,
+      "timed_out": false,
+      "wall_seconds": 15.1
+    },
+    {
+      "phase": "guidance",
+      "cases": [
+        {
+          "class": "com.programmesport.adaptive.OutdoorGuidanceDeviceTest",
+          "test": "declaredStagesAreSealedByTheDeviceKeystoreAndSurviveANewRuntime",
+          "status": "PASSED"
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorGuidanceDeviceTest",
+          "test": "vibratePermissionIsGrantedAndTheScreenOffPathNeverThrows",
+          "status": "PASSED"
+        },
+        {
+          "class": "com.programmesport.adaptive.OutdoorGuidanceDeviceTest",
+          "test": "frenchVoiceIsEitherReadyOrDeclaredUnavailable",
+          "status": "PASSED"
+        }
+      ],
+      "instrumentation_complete": true,
+      "process_crashed": false,
+      "timed_out": false,
+      "wall_seconds": 15.1
+    },
+    {
+      "phase": "guidance-service",
+      "cases": [
+        {
+          "class": "com.programmesport.adaptive.OutdoorGuidanceServiceDeviceTest",
+          "test": "guidanceFollowsTheServiceFixesWithScreenOffAndStopsWithTheOuting",
+          "status": "PASSED"
+        }
+      ],
+      "instrumentation_complete": true,
+      "process_crashed": false,
+      "timed_out": false,
+      "wall_seconds": 105.3
+    }
+  ],
+  "orchestrateur": {
+    "source_sha": "3e7e0bb1543a1fddc6262925422ddb1095b183df",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": false,
+    "campaign": "beta",
+    "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+    "phase": "INSTRUMENTATION",
+    "emulatorVersion": "37.2.12",
+    "storage": {
+      "freeBeforeAvdBytes": 8084013056,
+      "requiredFreeBytes": 6442450944,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 1916887040,
+        "logicalBytes": 1980800403,
+        "files": 35
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 8085159936
+    },
+    "bootSeconds": 57.126,
+    "launchDiagnostics": {
+      "exitCode": null,
+      "signals": []
+    },
+    "suites": [
+      {
+        "suite": "beta-library",
+        "timeoutSeconds": 900,
+        "status": "VALIDÉ INSTRUMENTATION"
+      },
+      {
+        "suite": "platform",
+        "timeoutSeconds": 600,
+        "status": "VALIDÉ INSTRUMENTATION"
+      },
+      {
+        "suite": "outdoor",
+        "timeoutSeconds": 1200,
+        "status": "VALIDÉ INSTRUMENTATION"
+      }
+    ],
+    "failures": []
+  },
+  "artefact": {
+    "id": 12229063767,
+    "taille_octets": 22567,
+    "sha256": "2b76ddc319f69bce19f5bd9b18911556926378fdd669365d523893949124288e",
+    "url": "https://github.com/paulhug/programme-sport/actions/runs/39338034864/artifacts/12229063767"
+  },
+  "limites": [
+    "Émulateur KVM API34, pas Galaxy",
+    "AAR Samsung officiel absent",
+    "JNI et refus sans poids, aucune inférence Gemma réelle",
+    "Échec plateforme antérieur au SHA786a45a4 non reproduit ; cause non attribuée"
+  ]
+}

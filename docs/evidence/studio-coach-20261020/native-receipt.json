@@ -1,0 +1,233 @@
+{
+  "run_id": 39449064535,
+  "artifact_id": 12280496115,
+  "artifact_zip_sha256": "3ed83d9d85cbffcdeb065dc9c529d15da23dbe4c1a5ec4f9bba57f3d593c203d",
+  "source_sha": "2c49c900dca741e0a7286ace60f9fc39de0bc97a",
+  "source_tree": "ef3db630d0473491fce2f685c821fc69000a55ae",
+  "campaign": "journal-order",
+  "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+  "fixtures": [
+    {
+      "role": "library",
+      "octets": 22083175,
+      "sha256": "b71874dd148d8412f1d5ed2615b3f39bce47a577959c62b1bc48a5d5c66995d7"
+    },
+    {
+      "role": "application",
+      "octets": 175055376,
+      "sha256": "1ac5168e6c48881738c9d4fe3c776dafef01b08cfc7ff900edeb8b7841139d94"
+    },
+    {
+      "role": "application_tests",
+      "octets": 2991925,
+      "sha256": "ec8798215d03146987dea48243c92bcba72fcaa396cc1eab659ae9e7cb379ac3"
+    }
+  ],
+  "suites": {
+    "journal-alone": {
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 3040,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 23474.450125
+        }
+      ],
+      "metrics": [
+        {
+          "operation": "session_runtime_restore",
+          "samples_ms": [
+            363.579623
+          ],
+          "median_ms": 363.579623
+        }
+      ],
+      "apk_sha256": "b71874dd148d8412f1d5ed2615b3f39bce47a577959c62b1bc48a5d5c66995d7"
+    },
+    "journal-after-database": {
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 4758,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 17,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "unsupportedSchemaPreservesCiphertextAndNeverDestructivelyMigrates",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 4622.517083
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "missingTruncatedAndTamperedEnvelopeNeverGeneratesReplacement",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 7421.935197
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "absentDeletedInvalidOrCryptoIncompatibleKeystoreEntryPreservesDatabase",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 3242.915577
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "independentConnectionsSeeCommittedTransactionsAndNeverHalfAWrite",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 8169.731473
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "rollbackAndCancelledTransactionLeaveNoEventHeadOrMetadata",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 3519.425251
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "wrongTruncatedAndEmptySecretsFailWithoutReplacingCiphertext",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 6151.238102
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "zeroHeaderPageTruncationAndForeignDatabaseFailClosed",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 9623.666229
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "simultaneousFirstOpensReuseOneKeystoreEnvelope",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 9342.765166
+        },
+        {
+          "class": "com.programmesport.NativeDatabaseDurabilityTest",
+          "test": "productionFactoryUsesCipherKeystoreWalAndReopensExactly",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 10824.978177
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "encryptedBackupRestoreRejectsTamperWrongPasswordAndCollisionsAtomically",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 55888.064622
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "concurrentPurgeAcrossDatabaseHandlesAlwaysWinsAfterBothComplete",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 2643.763846
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "independentDatabaseHandlesCannotResurrectAPurgedConversation",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 5854.385699
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "olderAndNewerSnapshotsReplaceExactlyWithoutAnImplicitMerge",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 2410.448655
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "failedRestoreAfterRealInsertsRollsBackJournalHeadsAndIndexes",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 1711.836926
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "editorialCommittedSelectionFavoritesAndRetiredReferencesAreStable",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 2227.905304
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 2495.647285
+        },
+        {
+          "class": "com.programmesport.NativeJournalRecoveryTest",
+          "test": "assistantPagesMetadataAndPurgeSurviveFreshRepositories",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 2746.654187
+        }
+      ],
+      "metrics": [
+        {
+          "operation": "journal_cold_open",
+          "samples_ms": [
+            5492.226558
+          ],
+          "median_ms": 5492.226558
+        },
+        {
+          "operation": "journal_simple_transaction",
+          "samples_ms": [
+            204.858304
+          ],
+          "median_ms": 204.858304
+        },
+        {
+          "operation": "journal_warm_reopen",
+          "samples_ms": [
+            1154.708408,
+            1895.058544,
+            1973.173685
+          ],
+          "median_ms": 1895.058544
+        },
+        {
+          "operation": "journal_encrypted_restore",
+          "samples_ms": [
+            741.951365
+          ],
+          "median_ms": 741.951365
+        },
+        {
+          "operation": "session_runtime_restore",
+          "samples_ms": [
+            17.756312
+          ],
+          "median_ms": 17.756312
+        }
+      ],
+      "apk_sha256": "b71874dd148d8412f1d5ed2615b3f39bce47a577959c62b1bc48a5d5c66995d7"
+    }
+  },
+  "limit": "Cas du journal non reproduit seul puis après NativeDatabaseDurabilityTest ; cause historique inconnue, aucune campagne ART complète ou preuve Galaxy déduite."
+}

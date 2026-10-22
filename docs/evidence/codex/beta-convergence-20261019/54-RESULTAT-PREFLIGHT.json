@@ -1,0 +1,53 @@
+{
+  "sha": "988923e77438c3734f5088e7bd7c98cd47cc2b23",
+  "run": 39346433040,
+  "job": 118380046605,
+  "conclusion": "failure",
+  "etape": "préflight avant application de la surcouche et avant compilation",
+  "instrumentations_executees": 0,
+  "preflight": {
+    "source_sha": "988923e77438c3734f5088e7bd7c98cd47cc2b23",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": true,
+    "campaign": "full",
+    "diagnosticOnly": false,
+    "status": "NOT_COMPLETED",
+    "phase": "EMULATOR_BOOT",
+    "emulatorVersion": "37.2.12",
+    "storage": {
+      "freeBeforeAvdBytes": 7730401280,
+      "requiredFreeBytes": 6442450944,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 1064960,
+        "logicalBytes": 1052847,
+        "files": 6
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 7730421760
+    },
+    "launchDiagnostics": {
+      "exitCode": 1,
+      "signals": [
+        "DISK_SPACE_LOW",
+        "PANIC_OR_FATAL"
+      ]
+    },
+    "failureCategory": "RuntimeError"
+  },
+  "artefact": {
+    "id": 12230459691,
+    "sha256": "e85dbc20212ac85e9f8210191949b92a1753da2da60637a6d029c3f5440d2639"
+  },
+  "interpretation": "Refus d'espace de l'émulateur malgré le seuil hôte de6Gio franchi ; aucune preuve de position de ce run."
+}

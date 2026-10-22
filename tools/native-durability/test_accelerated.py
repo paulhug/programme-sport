@@ -15,6 +15,93 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
+    def test_multisport_convergence_covers_new_storage_journeys_migrations_and_real_outdoor(self):
+        rows = module.suite_plan("multisport-convergence")
+        self.assertEqual(["converged-storage", "converged-journeys", "converged-migrations", "converged-outdoor"], [row[0] for row in rows])
+        self.assertIn("aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts", " ".join(rows[0][1]))
+        self.assertIn("aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate", " ".join(rows[1][1]))
+        self.assertIn("NativeMigrationDurabilityTest", " ".join(rows[2][1]))
+        self.assertIn("tools/native-durability/outdoor_receipt.py", rows[3][1])
+        self.assertNotIn("NativeJournalRecoveryTest", " ".join(arg for row in rows for arg in row[1]))
+
+    def test_pedagogy_resources_uses_installed_application_without_repeating_journal_campaign(self):
+        rows=module.suite_plan("pedagogy-resources")
+        self.assertEqual(1,len(rows))
+        name,args,budget,fine=rows[0]
+        self.assertEqual("pedagogy-resources",name)
+        self.assertEqual("tools/native-durability/ui_platform.py",args[1])
+        self.assertEqual("com.programmesport.adaptive.NativePlatformDurabilityTest#all201ExerciseSheetsLoadFromTheInstalledApplicationResources",
+            args[args.index("--classes")+1])
+        self.assertIn("--disposable-install",args)
+        self.assertNotIn("--force-stop",args)
+        self.assertEqual(180,budget)
+        self.assertFalse(fine)
+
+    def test_journal_order_keeps_real_library_case_and_preceding_integrity_classes(self):
+        rows=module.suite_plan("journal-order")
+        self.assertEqual(["journal-alone","journal-after-database"],[r[0] for r in rows])
+        selections=[r[1][r[1].index("--classes")+1] for r in rows]
+        self.assertEqual("com.programmesport.NativeJournalRecoveryTest#sessionJournalRestoresResultsTimersPauseReplaysAndUncertainBootWithoutAutoValidation",selections[0])
+        self.assertEqual("com.programmesport.NativeDatabaseDurabilityTest,com.programmesport.NativeJournalRecoveryTest",selections[1])
+        for _,args,budget,fine in rows:
+            self.assertEqual("tools/native-durability/run.py",args[1])
+            self.assertNotIn("--force-stop",args);self.assertFalse(fine);self.assertLessEqual(budget,600)
+
+    def test_emulator_space_numbers_are_reported_without_the_volatile_path(self):
+        result=module.launch_diagnostics('PANIC: not enough disk space at /private/owner/device token=SECRET. Available: 7372.25 MB, need 7420.80 MB',1)
+        self.assertEqual({'available':{'amount':7372.25,'unit':'MB'},'required':{'amount':7420.8,'unit':'MB'}},result['diskCapacity'])
+        self.assertNotIn('private',str(result));self.assertNotIn('SECRET',str(result))
+
+    def test_position_order_compares_raster_archive_and_an_isolated_case_without_the_million_point_fixture(self):
+        plan=module.suite_plan("position-order")
+        self.assertEqual(["position-after-raster","position-alone","position-after-health"],[p[0] for p in plan])
+        selections=[p[1][p[1].index("--classes")+1].split(",") for p in plan]
+        self.assertEqual([2,1,2],[len(x) for x in selections])
+        self.assertEqual(selections[1][0],selections[0][1]);self.assertEqual(selections[1][0],selections[2][1])
+        self.assertIn("nativeCipherHealthSummary",selections[2][0])
+        for name,args,timeout,fine in plan:
+            self.assertNotIn("--force-stop",args);self.assertFalse(fine);self.assertLessEqual(timeout,360)
+            self.assertNotIn("nativeCipherMillion",repr(args));self.assertNotIn("run.py",args)
+
+    def test_platform_diagnostic_keeps_all_ten_cases_fine_history_and_process_reader(self):
+        plan=module.suite_plan("platform")
+        self.assertEqual(module.suite_plan("full")[1:],plan)
+        self.assertEqual(1,len(plan))
+        name,args,timeout,fine=plan[0]
+        self.assertEqual("platform",name)
+        self.assertTrue(fine)
+        self.assertIn("--force-stop",args)
+        self.assertEqual(10,len(args[args.index("--classes")+1].split(",")))
+        self.assertEqual(600,timeout)
+
+    def test_beta_uses_the_existing_library_harness_and_all_required_integrity_classes(self):
+        row = module.suite_plan("beta")[0]
+        self.assertEqual("beta-library", row[0])
+        args = row[1]
+        self.assertEqual("tools/native-durability/run.py", args[1])
+        self.assertIn("--force-stop", args)
+        classes = args[args.index("--classes") + 1].split(",")
+        self.assertEqual({"com.programmesport." + name for name in (
+            "NativeDatabaseDurabilityTest", "NativeJournalRecoveryTest", "NativeHealthDurabilityTest",
+            "NativeMigrationDurabilityTest", "NativeProcessDeathTest", "NativeSportJournalTest")}, set(classes))
+        self.assertEqual(len(classes), len(set(classes)))
+        self.assertEqual(900, row[2])
+
+    def test_beta_preserves_the_full_platform_suite_and_its_fine_point_receipt(self):
+        self.assertEqual(module.suite_plan("full")[1:], module.suite_plan("beta")[1:2])
+        self.assertEqual(("outdoor",[sys.executable,"tools/native-durability/outdoor_receipt.py"],1200,False),module.suite_plan("beta")[3])
+        self.assertTrue(module.suite_plan("beta")[1][3])
+
+    def test_beta_receives_existing_activity_journeys_in_a_separate_instrumentation(self):
+        name,args,budget,fine=module.suite_plan("beta")[2]
+        self.assertEqual("functional",name)
+        selection=args[args.index("--classes")+1].split(",")
+        self.assertEqual(["com.programmesport.adaptive.NativeFunctionalConvergenceTest#"+name for name in module.FUNCTIONAL_METHODS],selection)
+        self.assertEqual(2,len(selection))
+        self.assertEqual(module.suite_plan("beta")[2:3],module.suite_plan("functional"))
+        self.assertIn("--disposable-install",args);self.assertNotIn("--force-stop",args)
+        self.assertEqual(600,budget);self.assertFalse(fine)
+
     def test_data_partition_is_explicit_and_preserves_unrelated_sdk_properties(self):
         with tempfile.TemporaryDirectory() as directory:
             avd=Path(directory)/"avd/fixture.avd";avd.mkdir(parents=True)
@@ -159,7 +246,10 @@ class LaunchDiagnosticsTest(unittest.TestCase):
             self.assertEqual("NOT_COMPLETED",report["status"])
             self.assertNotIn("failures",report)
 
-    def _directory_lifetime(self, *, preflight, boot_fails):
+    def test_successful_diagnostic_overlay_never_qualifies_the_head(self):
+        self._directory_lifetime(preflight=False,boot_fails=False,diagnostic=True)
+
+    def _directory_lifetime(self, *, preflight, boot_fails, diagnostic=False):
         with tempfile.TemporaryDirectory() as directory:
             sdk = Path(directory) / "sdk"
             (sdk / "emulator").mkdir(parents=True)
@@ -187,13 +277,14 @@ class LaunchDiagnosticsTest(unittest.TestCase):
                     avd = Path(args[args.index("--path") + 1]); avd.mkdir(parents=True)
                     (avd / "config.ini").write_text("disk.dataPartition.size=6G\nhw.lcd.width=1080\n")
                 return "synthetic-source\n"
-            argv = ["accelerated.py", "--output", str(output)] + (["--preflight-only"] if preflight else [])
+            argv = ["accelerated.py", "--output", str(output)] + (["--preflight-only"] if preflight else []) + (["--diagnostic-only"] if diagnostic else [])
             with patch.dict(os.environ, {"ANDROID_HOME": str(sdk)}), patch.object(sys, "argv", argv), \
                  patch.object(module, "command", side_effect=fixture_command), \
                  patch.object(module.os, "access", return_value=True), \
                  patch.object(module.shutil,"disk_usage",return_value=type("Usage",(),{"free":8*1024**3})()), \
                  patch.object(module.subprocess, "Popen", side_effect=launch), \
                  patch.object(module.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "1\n")), \
+                 patch.object(module, "run_suites", return_value=[]), \
                  patch.object(module, "stop_owned_emulator", side_effect=stop):
                 if boot_fails:
                     with self.assertRaises(RuntimeError): module.main()
@@ -202,8 +293,13 @@ class LaunchDiagnosticsTest(unittest.TestCase):
             self.assertTrue(state["stopped"])
             self.assertFalse(state["avd"].exists())
             report = json.loads((output / "accelerated.json").read_text())
-            self.assertEqual("NOT_COMPLETED" if boot_fails else "ENVIRONMENT_READY, NO INSTRUMENTATION", report["status"])
-            self.assertNotIn("failures", report)  # No instrumentation was called.
+            if diagnostic:
+                self.assertTrue(report["diagnosticOnly"])
+                self.assertEqual("DIAGNOSTIC TERMINÉ, PAS QUALIFICATION DU HEAD",report["status"])
+                self.assertEqual([],report["failures"])
+            else:
+                self.assertEqual("NOT_COMPLETED" if boot_fails else "ENVIRONMENT_READY, NO INSTRUMENTATION", report["status"])
+                self.assertNotIn("failures", report)  # No instrumentation was called.
 
     def test_stop_terminates_a_real_launcher_and_its_uncooperative_child(self):
         # Host subprocess lifecycle only; this is deliberately not an Android proof.

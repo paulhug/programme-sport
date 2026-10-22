@@ -1,0 +1,296 @@
+{
+  "source": "b2b00a453523ce939f5eef6e1c0dfc8953afd3ce",
+  "run_id": 39484585062,
+  "run_url": "https://github.com/paulhug/programme-sport/actions/runs/39484585062",
+  "artifact_id": 12293573391,
+  "artifact_sha256": "5d577134daaaf00d7f84e1fad6ed616b9e121a6966ebc0154ee80c1a62942dac",
+  "evidence": "Downloaded artifact XML and source-sha, host tests only",
+  "totals": {
+    "classes": 30,
+    "tests": 217,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": {
+    "anatomy-v2": {
+      "classes": 5,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app-ui": {
+      "classes": 15,
+      "tests": 96,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "engine-core": {
+      "classes": 8,
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "experience-2027": {
+      "classes": 2,
+      "tests": 15,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "classes": [
+    {
+      "module": "anatomy-v2",
+      "name": "com.programmesport.anatomy.AnatomyAtlas2027Test",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "anatomy-v2",
+      "name": "com.programmesport.anatomy.AnatomyGeometryTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "anatomy-v2",
+      "name": "com.programmesport.anatomy.AnatomySelectionAndBridgeTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "anatomy-v2",
+      "name": "com.programmesport.anatomy.AnatomyTaxonomyTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "anatomy-v2",
+      "name": "com.programmesport.anatomy.ExerciseAnatomyTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+      "tests": 46,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.AndroidGuidanceOutputTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.BatteryCanonicalJourneyTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.BatteryRealHostJourneyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.ExperienceConvergencePerformanceTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.LocalSpeechOutputTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.OutdoorRecordingJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.OutdoorStartHostJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.PedagogyInventoryPlatformTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.PedagogyResources2027Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.RunningOpponentJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.WorkoutStudioAdvancedJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.WorkoutStudioJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.WorkoutStudioPersistenceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "name": "com.programmesport.adaptive.WorkoutStudioSportJourneysTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.CombatTrainingTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.EngineTest",
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.LocalSpeechArbiterTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.RunningOpponentTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.SessionVoicePolicyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.SwimSchoolTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.TeachingTimerTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "name": "com.programmesport.WorkoutStudioBlocksTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "experience-2027",
+      "name": "com.programmesport.experience.pedagogy.Family12Test",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "experience-2027",
+      "name": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "tests": 5,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "failures": [
+    {
+      "module": "experience-2027",
+      "classname": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "test": "aGuideNeverPrescribesNorPromisesNorAttributes",
+      "type": "java.lang.AssertionError",
+      "message": "java.lang.AssertionError: combat_shadow attribue : « Épaules, bras, tronc et jambes participent selon les gestes choisis ; ces repères ne mesurent ni la technique ni la fatigue. »"
+    }
+  ]
+}

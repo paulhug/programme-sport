@@ -1,0 +1,41 @@
+--- a/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt
++++ b/app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt
+@@ -200,8 +200,10 @@
+             val end=android.os.SystemClock.elapsedRealtime()+120_000
+             while(!condition()) {check(android.os.SystemClock.elapsedRealtime()<end) {"NATIVE_POSITION_TIMEOUT"};Thread.sleep(100)}
+         }
++        var previousNativePositionChecks:String?=null
+         fun at(p:GeoPoint):Boolean {
+             var matches=false
++            var nativePositionChecks:String?=null
+             scenario.onActivity {
+                 val m=map.get() ?: return@onActivity
+                 val target=m.cameraPosition.target ?: return@onActivity
+@@ -213,6 +215,27 @@
+                 }
+                 matches=kotlin.math.abs(target.latitude-p.lat)<1e-7 && kotlin.math.abs(target.longitude-p.lon)<1e-7 &&
+                     RouteMath.distance(p,GeoPoint(back.latitude,back.longitude))<1 && marker
++                // Booléens uniquement : aucune coordonnée, valeur d'archive ou URL n'est publiée.
++                nativePositionChecks=listOf(
++                    kotlin.math.abs(target.latitude-p.lat)<1e-7 && kotlin.math.abs(target.longitude-p.lon)<1e-7,
++                    RouteMath.distance(p,GeoPoint(back.latitude,back.longitude))<1,
++                    marker,m.style!=null,m.style?.getSource("live-position")!=null,
++                    m.style?.getLayer("live-position-dot")!=null,
++                    m.style?.getSourceAs<org.maplibre.android.style.sources.GeoJsonSource>("live-position")
++                        ?.querySourceFeatures(null)?.any {feature ->
++                            val geometry=feature.geometry() as? org.maplibre.geojson.Point
++                            geometry!=null && kotlin.math.abs(geometry.latitude()-p.lat)<1e-7 && kotlin.math.abs(geometry.longitude()-p.lon)<1e-7
++                        }==true,
++                    controller.state.value.fix?.point==p,
++                ).joinToString("") {if(it) "1" else "0"}
++            }
++            nativePositionChecks?.let { checks ->
++                if(checks!=previousNativePositionChecks) {
++                    previousNativePositionChecks=checks
++                    InstrumentationRegistry.getInstrumentation().sendStatus(0,android.os.Bundle().apply {
++                        putString("native_position_checks",checks)
++                    })
++                }
+             }
+             return matches
+         }

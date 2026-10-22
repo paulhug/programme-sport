@@ -25,23 +25,47 @@ fun BenchmarkHub(
     request: String? = null,
     consumed: () -> Unit = {},
     assessmentStarted: (() -> Unit)? = null,
+    openBatteryPlace: (com.programmesport.experience.programs.BatteryPlace) -> Unit = {},
+    returnToPrograms: () -> Unit = back,
     started: () -> Unit,
 ) {
     var batteriesOpen by rememberSaveable { mutableStateOf(false) }
+    var batteryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var batteryItemId by rememberSaveable { mutableStateOf<String?>(null) }
+    var batteryCompose by rememberSaveable { mutableStateOf(false) }
+    var batteryAwaitingReturn by rememberSaveable { mutableStateOf(false) }
+    val batteryContext = batteryId?.let { id -> batteryItemId?.let { BenchmarkBatteryContext(id, it) } }
     var goalsOpen by rememberSaveable { mutableStateOf(false) }
     var requestedOrigin by rememberSaveable { mutableStateOf<String?>(null) }
     var assessmentOpen by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var view by rememberSaveable { mutableStateOf("prepare") }
+    LaunchedEffect(state.entries) {
+        // Retour après la vraie tentative, y compris après recréation : le contexte vient du run persisté.
+        val finished = state.benchmarks.filter { it.conditions.battery?.batteryId == batteryId && it.finished != null }
+            .maxByOrNull { it.created }
+        if (batteryAwaitingReturn && batteryId != null && batteryItemId != null && state.liveBenchmark == null && selected != null && finished != null &&
+            finished.conditions.battery?.itemId == batteryItemId && finished.protocol.id == selected) {
+            batteriesOpen = true; selected = null; batteryAwaitingReturn = false
+        }
+    }
+
     LaunchedEffect(request) {
         val id = request ?: return@LaunchedEffect
-        if (vm.pack.tests.any { it.id == id && it.guided != null }) { requestedOrigin = id; assessmentOpen = false; goalsOpen = false; selected = id; view = "prepare" }
+        if (id.startsWith("battery:")) { batteryId = id.removePrefix("battery:"); batteryItemId = null; batteryAwaitingReturn = false; batteriesOpen = true; selected = null }
+        else if (id == "batteries") { batteriesOpen = true; selected = null }
+        else if (id == "compose-battery") { batteryCompose = true; batteriesOpen = true; selected = null }
+        else if (vm.pack.tests.any { it.id == id && it.guided != null }) { requestedOrigin = id; assessmentOpen = false; goalsOpen = false; selected = id; view = "prepare" }
         consumed()
     }
     if (batteriesOpen) {
-        AssessmentBatteryScreen(vm, { batteriesOpen = false }) { id, results ->
-            selected = id; view = if (results) "results" else "prepare"; batteriesOpen = false
-        }
+        AssessmentBatteriesHost(vm, { batteriesOpen = false; batteryId = null; batteryItemId = null; batteryCompose = false },
+            prepare = { context, id ->
+                batteryId = context.batteryId; batteryItemId = context.itemId
+                selected = id; view = "prepare"; batteriesOpen = false
+            },
+            consult = { id -> selected = id; view = "results"; batteriesOpen = false },
+            navigate = openBatteryPlace, initialId = batteryId, initiallyCompose = batteryCompose, programs = returnToPrograms)
         return
     }
     var correcting by rememberSaveable { mutableStateOf<String?>(null) }
@@ -64,6 +88,7 @@ fun BenchmarkHub(
         Secondary(if (requestedOrigin != null) "Retour à Programmes" else if (selected == null) "Retour" else "Tous les tests") {
             if (requestedOrigin != null || selected == null) back() else selected = null
         }
+        if (batteryId != null) Secondary("Retour à la batterie") { batteriesOpen = true; selected = null }
         if (protocol == null) {
             SignatureSurface(SignatureTone.WARM) {
                 Text("Vos repères, dans le temps", style = MaterialTheme.typography.headlineMedium)
@@ -153,7 +178,7 @@ fun BenchmarkHub(
                 FilterChip(view == "results", { view = "results" }, label = { Text("Résultats") })
             }
             if (view == "prepare" && protocol.guided!!.mode.isRun) {
-                RunningBenchmarkSetup(vm, state, protocol, started)
+                RunningBenchmarkSetup(vm, state, protocol, { batteryAwaitingReturn = batteryContext != null; started() }, batteryContext)
             } else if (view == "prepare" && planning.reference(protocol, state.input(vm.pack)) == null) {
                 SignatureSurface(SignatureTone.CALM) {
                     Text("D'abord, un repère facile", style = MaterialTheme.typography.titleLarge)
@@ -251,8 +276,9 @@ fun BenchmarkHub(
                                     },
                                     d,
                                     sound = sound,
+                                    battery = batteryContext,
                                 ),
-                                started,
+                                { batteryAwaitingReturn = batteryContext != null; started() },
                             )
                         }
                     }

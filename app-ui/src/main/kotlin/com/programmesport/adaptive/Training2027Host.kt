@@ -54,7 +54,11 @@ internal fun TrainingLiveHost(
     var clock by remember { mutableStateOf(runtime.clock.now()) }
     LaunchedEffect(lifecycle, runtime) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) { clock = runtime.clock.now(); kotlinx.coroutines.delay(250) }
+            while (true) {
+                clock = runtime.clock.now()
+                runtime.state.value.session?.let { vm.activeSession.updateVoice(it, clock) }
+                kotlinx.coroutines.delay(250)
+            }
         }
     }
     val restrictions = remember(s, state.pain) { trainingRestrictions(s, state.pain, vm.pack, System.currentTimeMillis()) }
@@ -83,17 +87,20 @@ internal fun TrainingLiveHost(
     }
     val timers = remember(runtime) { TimerReader { t -> SessionTime.remaining(t, runtime.clock.now()).millis } }
     fun send(c: TrainingCommand) {
-        if (c is TrainingCommand.UndoEdit) { vm.undoLiveEdit(s); return }
+        // Header actions can retain a stable callback while only the work panel changes.
+        // Read the latest rendered revision through State; never substitute an unseen store revision.
+        val rendered = latestSession
+        if (c is TrainingCommand.UndoEdit) { vm.undoLiveEdit(rendered); return }
         val command = when (c) {
-            is TrainingCommand.Act -> runtime.action(s, c.kind, target = c.target)
-            is TrainingCommand.Validate -> runtime.action(s, ActionKind.VALIDATE, c.result)
-            is TrainingCommand.Correct -> runtime.action(s, ActionKind.EDIT_RESULT, c.result, c.result.id)
+            is TrainingCommand.Act -> runtime.action(rendered, c.kind, target = c.target)
+            is TrainingCommand.Validate -> runtime.action(rendered, ActionKind.VALIDATE, c.result)
+            is TrainingCommand.Correct -> runtime.action(rendered, ActionKind.EDIT_RESULT, c.result, c.result.id)
             is TrainingCommand.UndoEdit -> return
         }
-        sent[command.action.id] = s
+        sent[command.action.id] = rendered
         if (sent.size > 128) sent.remove(sent.keys.first())
-        vm.sessionCommand(s, command, owner) {
-            if (command.action.kind in setOf(ActionKind.FINISH, ActionKind.ABORT)) finished(s.id)
+        vm.sessionCommand(rendered, command, owner) {
+            if (command.action.kind in setOf(ActionKind.FINISH, ActionKind.ABORT)) finished(rendered.id)
         }
     }
     val duration = SessionTime.reading(s, clock)
@@ -110,7 +117,7 @@ internal fun TrainingLiveHost(
                 route = if (s.plan.sport == "run") routes else null,
                 timeline = { TrainingReports.timeline(s, exercises, zone) },
                 // Note d'interruption et chronologie avec les mesures de santé de la séance : capacités existantes conservées.
-                more = { SessionContextControls(vm, s, busy) },
+                more = { SessionVoiceControls(vm, s); SessionContextControls(vm, s, busy) },
             ),
             inventory = vm.pack.equipment.map { gear -> state.equipment.find { it.id == gear.id } ?: gear },
             elapsedFr = elapsed,
@@ -240,6 +247,7 @@ internal fun TrainingHomeHost(
     calibration: () -> Unit,
     resumeLive: () -> Unit,
     openRecap: (String) -> Unit,
+    onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
 ) {
     var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
@@ -273,7 +281,9 @@ internal fun TrainingHomeHost(
         retry = { tick = System.currentTimeMillis() + 60_000 },
         chooseSession = { demandGear = false; sessionChangeOpen = true })
     if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
-        SessionChangeSheetContent(
+        SessionSwitchSheetContent(
+            navigate = onSessionSwitchAction, openOutdoor = { navigate("routes") },
+            plannedFr = sessions.firstOrNull()?.plan?.name,
             pack = vm.pack,
             facts = onDemandFacts(state, declinedToday = false),
             bodyweightOnly = false,
@@ -283,9 +293,9 @@ internal fun TrainingHomeHost(
             onClose = { sessionChangeOpen = false },
             onStart = { session, view, done ->
                 vm.startOnDemand(
-                    session, vm.pack, onDemandFacts(state, declinedToday = false), view, demandGear,
+                    session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,
                     onError = { done(false, it) },
-                    onSaved = { done(true, null); sessionChangeOpen = false },
+                    onSaved = { done(true, null); sessionChangeOpen = false; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) },
                 )
             },
         )

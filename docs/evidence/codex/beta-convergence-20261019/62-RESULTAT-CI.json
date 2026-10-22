@@ -1,0 +1,16 @@
+{
+  "sha_execute": "1fbee60b19cf2ddea897a5eec235c9978361ac27",
+  "run": 39392907395,
+  "job": 118528493424,
+  "status": "completed",
+  "conclusion": "failure",
+  "runner_id": 0,
+  "runner_name": "",
+  "steps": [],
+  "started_at": "2026-10-20T08:22:19Z",
+  "completed_at": "2026-10-20T08:22:21Z",
+  "compilation_executee": false,
+  "tests_executes": 0,
+  "cause": "aucune allocation de runner observée ; cause administrative non établie",
+  "relance": false
+}

@@ -1,0 +1,140 @@
+{
+  "sha": "16b369c9295174e49b24d44d413f1120e6551194",
+  "run": 39416923244,
+  "job": 118608087296,
+  "classes": 18,
+  "tests": 86,
+  "echecs": 2,
+  "erreurs": 0,
+  "ignores": 0,
+  "compilation": "principale, tests hôtes et sources instrumentées réussies",
+  "resultats": [
+    {
+      "classe": "com.programmesport.adaptive.EquipmentPedagogyReceptionTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.LiveSessionNavigationStateTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OfflineCoveragePresentationTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OfflineMapJourneyTest",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.OutdoorOfflineCoverage2027Test",
+      "tests": 1,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.PhantomSessionJourneyTest",
+      "tests": 1,
+      "echecs": 1,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionChangeGuardTest",
+      "tests": 15,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionChangeTest",
+      "tests": 6,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionPresentationContinuityTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionSwitchHostFindingsTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionSwitchTypedHostTest",
+      "tests": 4,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.SessionSwitchTypedJourneyTest",
+      "tests": 2,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.TodayFunctionalConvergenceTest",
+      "tests": 3,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.adaptive.Training2027JourneyTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.OnDemandWordsTest",
+      "tests": 9,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.PrescriptionTruthReceptionTest",
+      "tests": 5,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.SessionSwitchJourneyTest",
+      "tests": 10,
+      "echecs": 0,
+      "erreurs": 0,
+      "ignores": 0
+    },
+    {
+      "classe": "com.programmesport.experience.training.TrainingEngineTest",
+      "tests": 10,
+      "echecs": 1,
+      "erreurs": 0,
+      "ignores": 0
+    }
+  ],
+  "limite": "Aucun ART/Samsung/Galaxy. Deux échecs conservés, aucune attribution au futur SHA."
+}
