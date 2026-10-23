@@ -75,8 +75,11 @@ class RegionalMapNativeTest {
             val bytes=RegionalAtlas.build(card,lines,places)
             requireNotNull(context.contentResolver.openOutputStream(uri,"w")).use {it.write(bytes)}
             instrumentation.runOnMainSync {controller.importDocument(uri)}
-            await {!controller.state.value.busy && controller.state.value.regions.any {it.slug==slug}}
-            assertEquals(null,controller.state.value.error)
+            await {!controller.state.value.busy}
+            val state=controller.state.value
+            Log.i("REGIONAL_MAP","stage=document-import slug=$slug ready=${state.regions.map {it.slug}} error=${state.error}")
+            assertEquals("Import $slug: ${state.error}; ${state.message}",null,state.error)
+            assertTrue("Import $slug did not publish its region: ${state.message}",state.regions.any {it.slug==slug})
         }
         importDocument("it-courmayeur");importDocument("nz-aoraki")
         val courmayeur=requireNotNull(store.open("it-courmayeur"))
