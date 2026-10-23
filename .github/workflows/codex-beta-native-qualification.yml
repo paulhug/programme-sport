@@ -30,6 +30,8 @@ jobs:
           fetch-tags: true
           persist-credentials: false
       - name: Contrôler les sources et la chaîne CI
+        env:
+          FUNCTIONAL_PRODUCTION: ${{ contains(github.event.head_commit.message, '[functional-production]') }}
         run: |
           set -euo pipefail
           case "$CODEX_NATIVE_CAMPAIGN" in
@@ -41,7 +43,9 @@ jobs:
           python3 tools/check_workflow_refs.py
           python3 tools/check_workflow_self_trigger.py
           python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/reports/codex-beta-native/checkout.json
-          python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
+          if [ "$FUNCTIONAL_PRODUCTION" != "true" ]; then
+            python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
+          fi
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin

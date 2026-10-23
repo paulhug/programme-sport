@@ -11,6 +11,7 @@ internal data class HealthHistoryReadingBinding(
     val notes: Map<String,String> = emptyMap(),
     val labels: Map<String,String> = emptyMap(),
     val failureFr: String? = null,
+    val pending: Boolean = false,
 ) {
     override fun toString()="HealthHistoryReadingBinding(REDACTED)"
 }

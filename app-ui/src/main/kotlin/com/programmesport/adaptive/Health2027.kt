@@ -169,17 +169,33 @@ internal fun Health2027(
 
     var historyKeyText by rememberSaveable { mutableStateOf<String?>(null) }
     var historyVisible by rememberSaveable { mutableStateOf(false) }
-    var historyReturnDepth by rememberSaveable { mutableStateOf<Int?>(null) }
+    var historyReturnStack by rememberSaveable { mutableStateOf<String?>(null) }
+    var historyReturnPage by rememberSaveable { mutableStateOf<String?>(null) }
     var navText by rememberSaveable { mutableStateOf(HealthNav.encode(listOf(HealthNav.Place.Home))) }
     val stack = remember(navText) { HealthNav.decode(navText) }
     val holder = rememberSaveableStateHolder()
     fun go(place: HealthNav.Place) { navText = HealthNav.encode(HealthNav.open(HealthNav.decode(navText), place)) }
-    fun swap(place: HealthNav.Place) { navText = HealthNav.encode(HealthNav.replace(HealthNav.decode(navText), place)) }
+    fun swap(place: HealthNav.Place) {
+        val current = HealthNav.decode(navText)
+        if (HealthNav.encode(listOf(current.last())) == historyReturnPage) historyReturnPage = HealthNav.encode(listOf(place))
+        navText = HealthNav.encode(HealthNav.replace(current, place))
+    }
     fun back() {
         val current = HealthNav.decode(navText)
+        val returnStack = historyReturnStack
+        // Le jour peut déjà être ouvert, ou la pile avoir atteint sa limite : sa profondeur n'est pas un point de retour.
+        if (returnStack != null && HealthNav.encode(listOf(current.last())) == historyReturnPage) {
+            val retained = HealthNav.decode(returnStack).mapIndexed { i, place -> santePageKey(i, place) }
+            val pageKey = santePageKey(current.lastIndex, current.last())
+            if (pageKey !in retained) holder.removeState(pageKey)
+            navText = returnStack
+            historyVisible = true
+            historyReturnStack = null
+            historyReturnPage = null
+            return
+        }
         if (current.size > 1) holder.removeState(santePageKey(current.lastIndex, current.last()))
         navText = HealthNav.encode(HealthNav.back(current))
-        if (historyReturnDepth == HealthNav.decode(navText).size) { historyVisible = true; historyReturnDepth = null }
     }
 
     // Métrique ouverte depuis Aujourd'hui : chaque demande est appliquée une fois, puis la navigation appartient à l'utilisateur.
@@ -188,7 +204,7 @@ internal fun Health2027(
         val request = "$metricRequest|$initialMetricKey"
         if (initialMetricKey == null || request == consumedRequest) return@LaunchedEffect
         consumedRequest = request
-        historyVisible = false; historyKeyText = null; historyReturnDepth = null
+        historyVisible = false; historyKeyText = null; historyReturnStack = null; historyReturnPage = null
         val key = HealthReading2027.parseKey(initialMetricKey) ?: return@LaunchedEffect
         val samples = HealthCatalog.spec(key.metric).nature == MetricNature.SAMPLES
         navText = HealthNav.encode(listOf(HealthNav.Place.Home, HealthNav.Place.Metric(key, if (samples) HealthPeriod.DAY else HealthPeriod.MONTH, null)))
@@ -217,9 +233,11 @@ internal fun Health2027(
         holder.SaveableStateProvider("history:${HealthReading2027.keyText(historyKey)}") {
             HealthHistoryHost2027(d, historyKey, bounds!!, zone, now.toLocalDate(), refresh,
                 onDay = { dayKey, day ->
-                    historyReturnDepth = HealthNav.decode(navText).size
+                    val dayPage = HealthNav.Place.Metric(dayKey, HealthPeriod.DAY, day)
+                    historyReturnStack = navText
+                    historyReturnPage = HealthNav.encode(listOf(dayPage))
                     historyVisible = false
-                    go(HealthNav.Place.Metric(dayKey, HealthPeriod.DAY, day))
+                    go(dayPage)
                 }, onBack = { historyVisible = false }, onCatchUp = openHistoryCatchUp, clock = clock)
         }
         return
@@ -246,7 +264,8 @@ internal fun Health2027(
     val index = stack.indexOfLast { it !is HealthNav.Place.Source }.coerceAtLeast(0)
     val previous = stack.take(index).lastOrNull()
     val env = SanteEnv(d, reads, zone, now, refresh, bounds, boundsKnown, favorites, notice,
-        backLabel = previous?.let { santePlaceLabel(it) },
+        backLabel = if (historyReturnStack != null && HealthNav.encode(listOf(place)) == historyReturnPage) "Historique"
+            else previous?.let { santePlaceLabel(it) },
         go = ::go, swap = ::swap, back = ::back,
         episode = { episodeId = it }, coverage = { coverage = true }, archive = archive, sources = sources,
         assistant = assistant, pin = ::pin, retry = { reads.clear(); refresh++ }, dismissNotice = { notice = null }, history = ::history,

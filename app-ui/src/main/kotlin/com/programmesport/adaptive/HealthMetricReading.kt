@@ -84,7 +84,7 @@ internal suspend fun readHealthExclusions(data:HealthDataStore,range:HealthMetri
 
 internal data class HealthMetricAggregationRead(val days: List<HealthMetricDayAggregate>, val limited: Boolean,
     val exclusions: HealthExclusionCounts = HealthExclusionCounts(emptyList(),false),
-    val sources: List<String> = emptyList()) {
+    val sources: List<String> = emptyList(), val retryRequired: Boolean = false) {
     override fun toString() = "HealthMetricAggregationRead(REDACTED)"
 }
 
@@ -113,19 +113,12 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     progress: (LocalDate) -> Unit = {}): HealthMetricAggregationRead = withContext(Dispatchers.Default) {
     if (Duration.between(range.from, range.until) > Duration.ofDays(36600))
         return@withContext HealthMetricAggregationRead(emptyList(), true)
-    class SeriesBuild {
-        val days = ArrayList<HealthMetricDayAggregate>()
-        val counts = linkedMapOf<HealthSeriesId, Pair<Int, Int>>()
-        var observations = 0L
-    }
-    val built = linkedMapOf<String, SeriesBuild>()
-    fun series(key: String) = built.getOrPut(key) { SeriesBuild() }
     val types = metricRecordTypes(metric)
     val readingContext = currentCoroutineContext()
     suspend fun stamp() = withContext(Dispatchers.IO) {
         data.streamingProjectionStamp(range.from, range.until, types) { readingContext.ensureActive() }
     }
-    val receipt = stamp() ?: return@withContext HealthMetricAggregationRead(emptyList(), true)
+    val receipt = stamp() ?: return@withContext HealthMetricAggregationRead(emptyList(), true, retryRequired = true)
     // One bounded entry owns every source calculated by this pass. Source switches must
     // not evict each other and restart a million-point fold when there are >3 producers.
     val cacheKey = "fine-sources:${HealthMetricPersistentCache.ruleVersion}:$metric:$unit:$range:$zone:$receipt"
@@ -136,28 +129,53 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
         return@withContext if (receipt == stamp()) {
             onSources?.invoke(cachedSources)
             cached
-        } else HealthMetricAggregationRead(emptyList(),true)
+        } else HealthMetricAggregationRead(emptyList(), true, retryRequired = true)
     }
-    if (metric !in HealthIntervalTotals.metrics && Duration.between(range.from,range.until)>=Duration.ofDays(180)) {
-        val monthly=HealthMetricPersistentCache.readOrBuild(data,metric,unit,range,zone,types) {part->
-            var sources:Map<String,HealthMetricAggregationRead>?=null
-            val read=readHealthMetricAggregation(data,metric,unit,sourceKey,part,zone,onSources={sources=it},progress=progress)
-            if(read.limited)null else sources
-        } ?: return@withContext HealthMetricAggregationRead(emptyList(),true)
-        ensureActive()
-        if(receipt!=stamp())return@withContext HealthMetricAggregationRead(emptyList(),true)
-        if(monthly.size<=256 && monthly.values.sumOf {it.days.size}<=16_384)HealthReadCache.put(data,cacheKey,monthly)
-        onSources?.invoke(monthly)
-        return@withContext monthly[sourceKey] ?: HealthMetricAggregationRead(emptyList(),false,
-            HealthExclusionCounts(emptyList(),true),monthly.values.flatMap {it.sources}.distinct().sorted())
+    // Reuse month projections during year -> month navigation too. Fine day windows
+    // remain direct. A single bounded session can reuse source pages spanning months.
+    var invalidated = false
+    val fineSession = data.fineReadSession()
+    val retained = try {
+        if (metric !in HealthIntervalTotals.metrics && Duration.between(range.from,range.until) > Duration.ofHours(25)) {
+            HealthMetricPersistentCache.readOrBuild(data,metric,unit,range,zone,types,onInvalidated={invalidated=true}) { part ->
+                foldHealthMetricSources(data,metric,unit,sourceKey,part,zone,types,fineSession,progress)
+            }
+        } else foldHealthMetricSources(data,metric,unit,sourceKey,range,zone,types,fineSession,progress)
+    } finally { fineSession.close() }
+    // The monthly cache checks each part. This envelope alone owns the whole-window
+    // receipt; no nested full receipt or partial source publication is needed.
+    ensureActive()
+    if (receipt != stamp() || invalidated)
+        return@withContext HealthMetricAggregationRead(emptyList(), true, retryRequired = true)
+    if (retained == null) return@withContext HealthMetricAggregationRead(emptyList(), true)
+    // Only day statistics are retained; decoded source pages were released above.
+    if (retained.size <= 256 && retained.values.sumOf {it.days.size} <= 16_384 &&
+        retained.values.sumOf {it.exclusions.series.size} <= 256)
+        HealthReadCache.put(data,cacheKey,retained)
+    onSources?.invoke(retained)
+    retained[sourceKey] ?: HealthMetricAggregationRead(emptyList(), false,
+        HealthExclusionCounts(emptyList(),true),retained.values.flatMap {it.sources}.distinct().sorted())
+}
+
+/** Fold source records only; the caller owns receipts, publication and the bounded page session. */
+private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: String, unit: String,
+    sourceKey: String, range: HealthMetricRange, zone: ZoneId, types: Set<String>,
+    fineSession: HealthFineReadSession, progress: (LocalDate) -> Unit): Map<String,HealthMetricAggregationRead>? =
+    withContext(Dispatchers.Default) {
+    class SeriesBuild {
+        val days = ArrayList<HealthMetricDayAggregate>()
+        val counts = linkedMapOf<HealthSeriesId, Pair<Int, Int>>()
+        var observations = 0L
     }
+    val built = linkedMapOf<String, SeriesBuild>()
+    fun series(key: String) = built.getOrPut(key) { SeriesBuild() }
+    val readingContext = currentCoroutineContext()
     val first = range.from.atZone(zone).toLocalDate()
     val last = range.until.minusNanos(1).atZone(zone).toLocalDate()
     val corrections = withContext(Dispatchers.IO) { data.corrections() }
     val occupied = withContext(Dispatchers.IO) {
         data.observationDays(range.from, range.until, zone, types) { readingContext.ensureActive() }
     }
-    val fineSession = data.fineReadSession()
     val accumulators = linkedMapOf<Pair<String, LocalDate>, HealthMetricDayAccumulator>()
     val intervalDays = linkedMapOf<Pair<String, LocalDate>, LinkedHashMap<String, HealthDashboardValue>>()
     val dayBounds = hashMapOf<LocalDate,Pair<Instant,Instant>>()
@@ -285,11 +303,9 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     } catch (failure: IllegalStateException) {
         if (failure.message !in setOf("HEALTH_AGGREGATION_POINT_LIMIT", "HEALTH_AGGREGATION_READ_LIMIT", "HEALTH_AGGREGATION_INTERVAL_LIMIT")) throw failure
         false
-    } finally { fineSession.close() }
-    if (!complete) return@withContext HealthMetricAggregationRead(emptyList(), true)
-    // A revision during the pass invalidates every source built above. Nothing is cached.
+    }
+    if (!complete) return@withContext null
     ensureActive()
-    if (receipt != stamp()) return@withContext HealthMetricAggregationRead(emptyList(), true)
     val names = built.keys.sorted()
     fun publish(source: String): HealthMetricAggregationRead {
         val target = built[source]
@@ -297,12 +313,5 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
             HealthExclusionCounts((target?.counts ?: emptyMap()).map { (s, c) -> HealthSeriesExclusions(s, c.first, c.second) }, true),
             names)
     }
-    // Only day statistics are retained; never decoded source pages.
-    // The other sources of this pass are cached so a second history row does not rescan.
-    val retained = (built.keys + sourceKey).associateWith(::publish)
-    if (retained.values.sumOf {it.days.size} <= 16_384 && retained.size <= 256 &&
-        built.values.sumOf {it.counts.size} <= 256)
-        HealthReadCache.put(data, cacheKey, retained)
-    onSources?.invoke(retained)
-    publish(sourceKey)
+    (built.keys + sourceKey).associateWith(::publish)
 }

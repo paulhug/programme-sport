@@ -101,4 +101,38 @@ class HealthHistoryCatchUpJourneyTest {
             assertEquals(1,db.data.current(first.atStartOfDay(zone).toInstant(),last.plusDays(1).atStartOfDay(zone).toInstant()).records.size)
         }
     }
+    @Test fun reopeningTheSameDayReturnsThroughItsOriginalRecordToTheSavedHistory() {
+        HealthFactDatabase().use {db ->
+            val key=seed(db.data)
+            val before=db.data.runs()
+            val restoration=StateRestorationTester(compose)
+            restoration.setContent {MaterialTheme {
+                Health2027({}, {}, {_,_->}, dataOverride=db.data,initialMetricKey=HealthReading2027.keyText(key),clock={now})
+            }}
+            compose.awaitOrDump("mesure de poids reçue",30000) {compose.onAllNodesWithTag("health-find-min").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("health-find-min").performScrollTo().performClick()
+            compose.onNodeWithTag("health-period-DAY").performScrollTo().performClick()
+            compose.onNodeWithTag("health-metric-history").performScrollTo().performClick()
+            compose.awaitOrDump("jour reçu dans l'historique",30000) {compose.onAllNodesWithTag("health-history-open").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("health-history-open").performScrollTo().performClick()
+            // Ce jour est déjà au sommet : HealthNav.open le déduplique, sans ajouter de profondeur.
+            compose.awaitOrDump("journée ouverte depuis l'historique") {compose.onAllNodesWithTag("health-find-min").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("health-find-min").performScrollTo().performClick()
+            compose.onNodeWithTag("health-point-evidence").performScrollTo().performClick()
+            compose.awaitOrDump("enregistrement original") {compose.onAllNodesWithText("Données techniques brutes").fetchSemanticsNodes().isNotEmpty()}
+            restoration.emulateSavedInstanceStateRestore()
+            compose.awaitOrDump("enregistrement restauré") {compose.onAllNodesWithText("Données techniques brutes").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithText("Fermer").performClick()
+            compose.onNodeWithTag("health-period-DAY").assertIsSelected()
+            compose.onNodeWithTag("health-history-chart").assertDoesNotExist()
+            // Changer de période conserve le point de retour ; fermer l'original n'a pas sauté le jour.
+            compose.onNodeWithTag("health-period-MONTH").performScrollTo().performClick()
+            compose.onNodeWithTag("health-back").assertTextContains("Historique",substring=true).performScrollTo().performClick()
+            compose.awaitOrDump("historique retrouvé après retour",30000) {compose.onAllNodesWithTag("health-history-chart").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("health-history-res-day").assertIsSelected()
+            compose.onNodeWithTag("health-history-back").performScrollTo().performClick()
+            compose.onNodeWithTag("health-period-DAY").assertIsSelected()
+            assertEquals(before,db.data.runs())
+        }
+    }
 }

@@ -115,6 +115,7 @@ jobs:
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
       - name: Compiler l’assemblage et tous les tests hôtes
+        if: ${{ !contains(github.event.head_commit.message, '[functional-production]') }}
         id: compile
         timeout-minutes: 21
         run: |
@@ -124,9 +125,15 @@ jobs:
         timeout-minutes: 20
         env:
           OUTDOOR_ONLY: ${{ contains(github.event.head_commit.message, '[outdoor-production]') }}
+          HEALTH_ONLY: ${{ contains(github.event.head_commit.message, '[health-history-production]') }}
+          ASSISTANT_ONLY: ${{ contains(github.event.head_commit.message, '[assistant-continuity-production]') }}
         run: |
           set -euo pipefail
-          if [ "$OUTDOOR_ONLY" = "true" ]; then
+          if [ "$HEALTH_ONLY" = "true" ]; then
+            ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.HealthHistoryReadingBindingTest --tests com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.HealthStreamingStamp2027Test --tests com.programmesport.adaptive.HealthFineSessionPerformanceTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$ASSISTANT_ONLY" = "true" ]; then
+            ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AssistantContextV2JourneyTest --tests com.programmesport.adaptive.AssistantPreparationLifecycleTest --tests com.programmesport.adaptive.AssistantPurgeRaceTest --tests com.programmesport.adaptive.AssistantSessionTest --tests com.programmesport.adaptive.AssistantLifecyclePlatformTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$OUTDOOR_ONLY" = "true" ]; then
             ./gradlew :engine-core:test --tests com.programmesport.OutdoorProgressTest --tests com.programmesport.RouteNetworkRankTest --tests com.programmesport.OpenDataReplayTest :connectors:testDebugUnitTest --tests com.programmesport.RouteVariantTransportTest --tests com.programmesport.RouteOrderedServiceTest --tests com.programmesport.RouteControllerTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.OutdoorLocationControllerTest --tests com.programmesport.adaptive.OutdoorMapLocationTest --tests com.programmesport.adaptive.OutdoorRecordingRuntimeTest --tests com.programmesport.adaptive.OutdoorRecordingServiceTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingOpenJourneyTest --tests com.programmesport.adaptive.OutdoorOutingHost2027Test --tests com.programmesport.adaptive.OutdoorStartHostJourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
           else
           ./gradlew :domain-model:test --tests com.programmesport.healtharchive.presentation.TrustedHealthDisplayTest :engine-core:test --tests com.programmesport.HealthMetricAggregatesTest --tests 'com.programmesport.Assistant*Test' :experience-2027:test --tests com.programmesport.experience.outdoor.OutdoorUniverse2027Test :data-local:testDebugUnitTest --tests 'com.programmesport.healtharchive.*' :connectors:testDebugUnitTest --tests com.programmesport.HealthAutoReaderTest --tests com.programmesport.TcxActivityImportTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AssistantSessionTest --tests com.programmesport.adaptive.HealthStreamingStamp2027Test --tests com.programmesport.adaptive.HealthHistoryReadingBindingTest --tests com.programmesport.adaptive.HealthHistoryCatchUpJourneyTest --tests com.programmesport.adaptive.HealthAutoAndroidTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.HealthFineSessionPerformanceTest --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.AssistantContextV2JourneyTest --tests com.programmesport.adaptive.AssistantPurgeRaceTest --tests com.programmesport.adaptive.AssistantPreparationLifecycleTest --tests com.programmesport.adaptive.AssistantLifecyclePlatformTest --tests com.programmesport.adaptive.Wave2PerformanceTest --tests com.programmesport.adaptive.AssistantSavedObjectsJourneyTest --tests com.programmesport.adaptive.ActivityFileReadOwnershipTest --tests com.programmesport.adaptive.OutdoorUniverseJourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log

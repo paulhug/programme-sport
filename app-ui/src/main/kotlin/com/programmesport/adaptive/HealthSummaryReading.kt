@@ -18,7 +18,7 @@ internal data class HealthSummaryRead(val buckets:List<HealthSummaryBucket>,val 
     val limited:Boolean,val range:HealthMetricRange,val resolution:HealthSummaryResolution,
     val recordsScanned:Long=0,val episodes:List<HealthEpisode> = emptyList(),val exclusions:HealthExclusionCounts=HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS),
     val readingScopes:Map<HealthSeriesId,Set<HealthImportReadingScope>> = emptyMap(),
-    val unknownReadingScopes:Set<HealthSeriesId> = emptySet()) {
+    val unknownReadingScopes:Set<HealthSeriesId> = emptySet(),val retryRequired:Boolean=false) {
     override fun toString()="HealthSummaryRead(REDACTED)"
 }
 
@@ -33,16 +33,16 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
 internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRange,zone:ZoneId,
     resolution:HealthSummaryResolution,query:String?=null,progress:(Long)->Unit={},
     includeReadingScopes:Boolean):HealthSummaryRead=withContext(Dispatchers.Default) {
-    fun refused()=HealthSummaryRead(emptyList(),emptyList(),true,range,resolution)
+    fun refused(retryRequired:Boolean=false)=HealthSummaryRead(emptyList(),emptyList(),true,range,resolution,retryRequired=retryRequired)
     if(Duration.between(range.from,range.until)>Duration.ofDays(36600))return@withContext refused()
     val reader=currentCoroutineContext()
     suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(range.from,range.until,HealthBrowseProjection.dashboardTypes,progress) {reader.ensureActive()}}
-    val receipt=stamp() ?: return@withContext refused()
+    val receipt=stamp() ?: return@withContext refused(retryRequired=true)
     val search=query?.take(200)
     val cacheKey="summary:$range:$zone:$resolution:$search:$receipt" + if(includeReadingScopes) ":reading-scopes-v1" else ""
     (HealthReadCache.get(data,cacheKey) as? HealthSummaryRead)?.let { cached ->
         ensureActive()
-        return@withContext if(receipt==stamp()) cached else refused()
+        return@withContext if(receipt==stamp()) cached else refused(retryRequired=true)
     }
     withContext(Dispatchers.IO) {
         data.prepareDashboardIndex()
@@ -124,7 +124,7 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
     } catch(c:CancellationException) {throw c}
     catch(t:Throwable) {if(healthViewLimit(t))return@withContext refused() else throw t}
     ensureActive()
-    if(receipt!=stamp())return@withContext refused()
+    if(receipt!=stamp())return@withContext refused(retryRequired=true)
     val first=range.from.atZone(zone).toLocalDate();val last=range.until.minusNanos(1).atZone(zone).toLocalDate()
     val result=HealthSummaryRead(buckets.map { (k,s) ->
         val end=when(resolution) {HealthSummaryResolution.DAY->k.day;HealthSummaryResolution.MONTH->k.day.plusMonths(1).minusDays(1);HealthSummaryResolution.YEAR->k.day.plusYears(1).minusDays(1)}

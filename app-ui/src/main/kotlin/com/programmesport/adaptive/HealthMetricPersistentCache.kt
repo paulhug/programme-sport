@@ -74,7 +74,8 @@ internal object HealthMetricPersistentCache {
     /** Exact local months are independent after a daily append, provider revision or correction.
      * The caller also holds/checks a whole-window receipt, so no mixed snapshot is published. */
     suspend fun readOrBuild(data:HealthDataStore,metric:String,unit:String,range:HealthMetricRange,zone:ZoneId,
-        types:Set<String>,build:suspend (HealthMetricRange)->Map<String,HealthMetricAggregationRead>?):Map<String,HealthMetricAggregationRead>? {
+        types:Set<String>,onInvalidated:()->Unit = {},
+        build:suspend (HealthMetricRange)->Map<String,HealthMetricAggregationRead>?):Map<String,HealthMetricAggregationRead>? {
         val prefix="2|$metric|$unit|${zone.id}|"
         val stored=optional {withContext(Dispatchers.IO) {data.settingsSnapshot(names.toSet())}}.orEmpty()
         var saved:Saved?=null
@@ -105,17 +106,25 @@ internal object HealthMetricPersistentCache {
             val month=from.atZone(zone).toLocalDate().withDayOfMonth(1)
             val until=minOf(range.until,month.plusMonths(1).atStartOfDay(zone).toInstant())
             val part=HealthMetricRange(from,until)
-            val proof=stamp(part) ?: return null
+            val proof=stamp(part) ?: run {onInvalidated();return null}
             val old=frames[month.toString()]
             var reads=if(old!=null && old.from==from.toString() && old.until==until.toString() && old.receipt==proof)
                 optional {old.restore(metric,unit,part)} else null
             if(reads==null) {
                 reads=build(part) ?: return null
                 if(reads.values.any {it.limited || !it.exclusions.complete})return null
-                if(proof!=stamp(part))return null
-                frames[month.toString()]=Month(from.toString(),until.toString(),proof,
-                    reads.values.flatMap {it.sources}.distinct().sorted(),reads.mapValues {(_,r)->Read(r.days.map(::Day),r.exclusions.series.map(::Counts))})
-                changed=true
+                if(proof!=stamp(part)) {onInvalidated();return null}
+                // A short preview must not evict a wider month already used by the
+                // multi-year history. Its receipt is still checked on the next reuse.
+                val keepsWiderFrame=old!=null && optional {
+                    val oldFrom=Instant.parse(old.from);val oldUntil=Instant.parse(old.until)
+                    oldFrom<=from && oldUntil>=until && (oldFrom<from || oldUntil>until)
+                }==true
+                if(!keepsWiderFrame) {
+                    frames[month.toString()]=Month(from.toString(),until.toString(),proof,
+                        reads.values.flatMap {it.sources}.distinct().sorted(),reads.mapValues {(_,r)->Read(r.days.map(::Day),r.exclusions.series.map(::Counts))})
+                    changed=true
+                }
             }
             for((source,r) in reads) {
                 bySource.getOrPut(source) {arrayListOf()}.addAll(r.days)

@@ -95,6 +95,24 @@ class HealthHistoryPlatform2027Test {
                 assertFalse(read.limited);assertEquals(1L,read.days.sumOf {it.count})
                 assertEquals(0,repeated)
             }
+            // Reopening a month must reuse the persisted projection, including all
+            // sources, even though this window never existed in the in-memory cache.
+            val month=HealthMetricRange(range.from,day.plusMonths(1).atStartOfDay(zone).toInstant())
+            var repeated=0
+            val monthRead=readHealthMetricAggregation(HealthDataStore(db.writableDatabase),"heart_rate","bpm",
+                key(raws.last()).sourceKey,month,zone) {repeated++}
+            assertFalse(monthRead.limited);assertEquals(1L,monthRead.days.sumOf {it.count})
+            assertEquals(4,monthRead.sources.size);assertEquals(0,repeated)
+            // An exact partial-month preview may require a fold, but cannot replace
+            // the wider frame used by the next complete history read.
+            val preview=HealthMetricRange(range.from,day.plusDays(15).atStartOfDay(zone).toInstant())
+            val previewRead=readHealthMetricAggregation(HealthDataStore(db.writableDatabase),"heart_rate","bpm",
+                key(raws.first()).sourceKey,preview,zone)
+            assertFalse(previewRead.limited);assertEquals(1L,previewRead.days.sumOf {it.count})
+            repeated=0
+            val returned=readHealthMetricAggregation(HealthDataStore(db.writableDatabase),"heart_rate","bpm",
+                key(raws.first()).sourceKey,range,zone) {repeated++}
+            assertEquals(first,returned);assertEquals(0,repeated)
         } finally {db.close()}
     }
 
@@ -115,11 +133,22 @@ class HealthHistoryPlatform2027Test {
             val appended=read()
             assertFalse(appended.limited);assertEquals(4L,appended.days.sumOf {it.count});assertEquals(1,folded)
             val december=HealthMetricRange(last.withDayOfMonth(1).atStartOfDay(zone).toInstant(),next.atStartOfDay(zone).toInstant())
+            suspend fun checkDecember(expected:String) {
+                var repeated=0
+                val read=readHealthMetricAggregation(HealthDataStore(db.writableDatabase),"heart_rate","bpm",
+                    selected.sourceKey,december,zone) {repeated++}
+                assertFalse(read.limited);assertFalse(read.retryRequired)
+                assertEquals(BigDecimal(expected),read.days.single().sum)
+                assertEquals(0,read.exclusions.excluded);assertTrue(read.exclusions.complete)
+                assertEquals(0,repeated)
+            }
+            checkDecember("60")
             fun stamp(scoped:Boolean)=data.streamingProjectionStamp(december.from,december.until,setOf("HeartRateRecord"),scopedCorrections=scoped) {}
             val beforeGlobal=stamp(false);val beforeScoped=stamp(true)
             val excluded=HealthEpisodes.points(VersionedHealthRecord("synthetic",a)).single {it.evidence.normalizedValue==BigDecimal("120")}
             data.correct(HealthCorrection.exclude(excluded))
             assertNotEquals(beforeGlobal,stamp(false));assertEquals(beforeScoped,stamp(true))
+            checkDecember("60") // a correction in January cannot force a December source reread
             folded=0;val corrected=read()
             assertEquals(3L,corrected.days.sumOf {it.count});assertEquals(BigDecimal("204"),corrected.days.fold(BigDecimal.ZERO) {sum,d->sum+d.sum})
             assertEquals(1,corrected.exclusions.excluded);assertEquals(1,folded)
@@ -128,6 +157,7 @@ class HealthHistoryPlatform2027Test {
             folded=0;val revised=read()
             assertEquals(BigDecimal("205"),revised.days.fold(BigDecimal.ZERO) {sum,d->sum+d.sum})
             assertEquals(1,revised.exclusions.excluded);assertEquals(1,folded)
+            checkDecember("61")
             assertEquals(a,data.current(first.atStartOfDay(zone).toInstant(),first.plusDays(1).atStartOfDay(zone).toInstant()).records.single().raw)
         } finally {db.close()}
     }
@@ -257,7 +287,7 @@ class HealthHistoryPlatform2027Test {
                     data.correct(HealthCorrection.exclude(HealthEpisodes.points(VersionedHealthRecord("synthetic",raw)).first()))
                 }
             }
-            assertTrue(changed);assertTrue(refused.limited)
+            assertTrue(changed);assertTrue(refused.limited);assertTrue(refused.retryRequired)
             val after=readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone)
             assertFalse(after.limited)
             assertEquals(2L,after.days.sumOf {it.count})
