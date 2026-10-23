@@ -1,3 +1,13 @@
+# Réception du 24 octobre 2026 — Outdoor natif et Santé
+
+Les correctifs de production `767f7c7`, `162b213`, `5a13e0a` et `f8808b8` sont publiés ; chaîne native corrigée et reçue `4ebfe01`. Propriété raster par vue, reprise visible, callbacks GPS retirés et recentrage à cible inchangée corrigés. Deux lots de présentation Santé Claude intégrés sélectivement, lecteurs/caches acquis conservés. Réceptions : [45 hôtes](https://github.com/paulhug/programme-sport/actions/runs/40038244888), [31 hôtes](https://github.com/paulhug/programme-sport/actions/runs/40038917295) et [2 scénarios MapLibre Android](https://github.com/paulhug/programme-sport/actions/runs/40039065535), zéro échec/erreur/ignoré dans ces trois sélections.
+
+Échecs délimités : le premier hôte `767f7c7` a 118/120 réussites ; deux variantes attendaient un ancien libellé pour une précision inconnue. Assertion remise en cohérence, cas sans suffixe repris dans les 31 ciblés ; aucune réception verte de l'ensemble des 120 revendiquée. Premier natif 40037567871 : compilation acquise, mais sélection Assistant codée en dur, sans preuve Outdoor. Appel corrigé `4ebfe01`, puis deux parcours Outdoor reçus avec pixels raster synthétiques et marqueur interrogé après reprise. Ce défaut CI n'est pas une cause Galaxy.
+
+Limites maintenues : émulateur API 34 et GPU logiciel, aucune réparation physique Galaxy revendiquée ; poids Gemma et SDK Samsung officiel non reçus. PHANTOM-02 ouvert sans cause démontrée, SEC-O2 réservé. Coût initial Santé encore ouvert ; mesures et réceptions précédentes ci-dessous conservées. Aucune APK utilisateur, Release, nouvelle permission, clé, secret, sauvegarde ou politique réseau modifiés.
+
+## États antérieurs conservés
+
 # Réserves courantes — première construction Santé regroupée
 
 Production `c2c42730ee5b840e04cae2bb9bc3ff3fdf0cc8b1` : pliage commun des mois manquants, douze mois maximum, exactitude et caches mensuels indépendants conservés. [67 hôtes](https://github.com/paulhug/programme-sport/actions/runs/40030562438) et [scénario million de points Android existant](https://github.com/paulhug/programme-sport/actions/runs/40030562619) réussis, zéro échec/erreur/ignoré ; aucun nouveau banc ni test supplémentaire compté.
