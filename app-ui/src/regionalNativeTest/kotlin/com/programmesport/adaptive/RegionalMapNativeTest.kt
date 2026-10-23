@@ -104,7 +104,7 @@ class RegionalMapNativeTest {
             render(controller,"it-courmayeur", GeoPoint(45.81, 6.97), 13.0, "Courmayeur", "courmayeur.png")
             render(controller,"nz-aoraki", GeoPoint(-43.73, 170.10), 13.0, "Aoraki", "aoraki.png")
             assertEquals(0, http.get())
-            val published = File(root, "it-courmayeur/published.pmtiles")
+            val published = requireNotNull(RegionalMapStore(root).open("it-courmayeur")).file
             val flipped = published.readBytes()
             flipped[flipped.size / 2] = (flipped[flipped.size / 2] + 1).toByte()
             published.writeBytes(flipped)

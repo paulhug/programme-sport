@@ -102,12 +102,15 @@ class RegionalMapTest {
         assertEquals("it-courmayeur", imported.card.slug)
         val importedRoot=imported.file.parentFile!!.parentFile!!
         val allocated=RegionalMapStore.storageBytes(importedRoot)
-        val alias=File(imported.file.parentFile,".render-${imported.card.sha256}.pmtiles")
-        java.nio.file.Files.createLink(alias.toPath(),imported.file.toPath())
-        assertEquals("A render hard link must not consume a second payload budget",allocated,RegionalMapStore.storageBytes(importedRoot))
-        java.nio.file.Files.delete(imported.file.toPath())
-        assertEquals("A stale alias still occupies its payload",allocated,RegionalMapStore.storageBytes(importedRoot))
-        java.nio.file.Files.createLink(imported.file.toPath(),alias.toPath())
+        val immutable=File(imported.file.parentFile,".render-${imported.card.sha256}.pmtiles")
+        java.nio.file.Files.move(imported.file.toPath(),immutable.toPath())
+        val reopenedImport=RegionalMapStore(importedRoot)
+        assertEquals("Render publication keeps one payload",allocated,RegionalMapStore.storageBytes(importedRoot))
+        assertEquals(immutable,reopenedImport.open("it-courmayeur")!!.file)
+        val replacement=reopenedImport.importFile(courmayeur.file)
+        assertEquals(RegionalMapStore.Presence.READY,reopenedImport.presence("it-courmayeur"))
+        assertEquals(imported.card.sha256,replacement.card.sha256)
+        assertFalse("Replacement retires the previous immutable payload",immutable.exists())
         assertTrue(imported.card.attribution.contains("OpenStreetMap"))
         val taps = features(closedCourmayeur, courmayeur.card, 14).filter { it.kind == "drinking_water" }
         assertTrue(taps.isNotEmpty())
@@ -150,6 +153,9 @@ class RegionalMapTest {
         assertTrue(bad.exceptionOrNull() is IllegalArgumentException)
         val kept = requireNotNull(openStore.open(card.slug))
         assertEquals(hash, kept.card.sha256)
+        val renderFile=File(kept.file.parentFile,".render-${kept.card.sha256}.pmtiles")
+        Files.move(kept.file.toPath(),renderFile.toPath())
+        assertEquals(renderFile,openStore.open(card.slug)!!.file)
         MoveGate.remaining = 2
         val replacement = RegionalAtlas.build(card, listOf(RegionalAtlas.Line(
             "roads", "residential", "Via Coupure", listOf(GeoPoint(45.800, 6.970), GeoPoint(45.803, 6.976)),

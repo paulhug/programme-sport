@@ -19,15 +19,20 @@ internal object RegionalMapFiles {
     fun bytes(root:File):Long = RegionalMapStore.storageBytes(root)
     fun count(root:File)=root.listFiles().orEmpty().count {it.isDirectory}
     fun renderCopy(context:Context,opened:RegionalMapStore.Open):RegionalMapStore.Open {
-        // Android cache and durable app data can have different quota/encryption policies.
-        // Keep hard links in the archive directory, under the same filesystem policy.
         val directory=requireNotNull(opened.file.parentFile)
         val target=File(directory,".render-${opened.card.sha256}.pmtiles")
         synchronized(budgetGate) {
             require(!Files.isSymbolicLink(target.toPath()))
-            // A content-addressed hard link is immutable for MapLibre, even when published.pmtiles
-            // is atomically replaced. No second archive allocation or new storage allowance.
-            if(!target.exists())Files.createLink(target.toPath(),opened.file.toPath())
+            // Android SELinux refuses hard links even within app data. Rename the sole
+            // verified payload; the store resolves its digest through the existing manifest.
+            if(opened.file!=target) {
+                require(RegionalMapStore.sha256(opened.file)==opened.card.sha256) {"L’archive a changé pendant son ouverture. Réessayez."}
+                try {
+                    Files.move(opened.file.toPath(),target.toPath(),java.nio.file.StandardCopyOption.ATOMIC_MOVE)
+                } catch(_:java.nio.file.AtomicMoveNotSupportedException) {
+                    check(opened.file.renameTo(target)) {"La région n’a pas pu être ouverte ; son archive est conservée."}
+                }
+            }
             require(RegionalMapStore.sha256(target)==opened.card.sha256) {"L’archive a changé pendant son ouverture. Réessayez."}
             directory.listFiles().orEmpty().filter {it.name.startsWith(".render-") && it!=target}.forEach {it.delete()}
             File(context.cacheDir,"regional-render").deleteRecursively()

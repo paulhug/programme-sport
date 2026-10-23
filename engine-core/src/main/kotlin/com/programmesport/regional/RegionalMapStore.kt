@@ -122,7 +122,7 @@ class RegionalMapStore(
         if (!dir.exists()) return Presence.ABSENT
         if (Files.isSymbolicLink(dir.toPath()) || !dir.isDirectory) return Presence.CORRUPT
         recover(dir)
-        val published = File(dir, PUBLISHED)
+        val published = publishedFile(dir)
         val manifest = File(dir, MANIFEST)
         if (!realFile(published) || !realFile(manifest)) {
             val incoming = File(dir, INCOMING)
@@ -143,7 +143,7 @@ class RegionalMapStore(
 
     private fun openLocked(slug: String): Open? {
         if (presenceLocked(slug) != Presence.READY) return null
-        val file = File(root, "$slug/$PUBLISHED")
+        val file = publishedFile(File(root,slug))
         val card = readManifest(File(root, "$slug/$MANIFEST"))
         return Open(card, file, PmTiles.Archive(file))
     }
@@ -195,7 +195,7 @@ class RegionalMapStore(
     private fun usedBytesLocked(except: String? = null): Long {
         if (!root.isDirectory || Files.isSymbolicLink(root.toPath())) return 0L
         return root.listFiles().orEmpty().filter { it.isDirectory && it.name != except && !Files.isSymbolicLink(it.toPath()) }.sumOf { dir ->
-            val published = File(dir, PUBLISHED)
+            val published = publishedFile(dir)
             if (!realFile(published) || !realFile(File(dir, MANIFEST))) 0L else published.length()
         }
     }
@@ -209,7 +209,7 @@ class RegionalMapStore(
 
     /** Dernière paire dont le hash correspond. Un lien symbolique n'est jamais suivi. */
     private fun recover(dir: File) {
-        val published = File(dir, PUBLISHED)
+        val published = publishedFile(dir)
         val manifest = File(dir, MANIFEST)
         val incoming = File(dir, INCOMING)
         val incomingManifest = File(dir, INCOMING_MANIFEST)
@@ -233,7 +233,7 @@ class RegionalMapStore(
             incomingCard != null -> {
                 if (published.exists()) published.delete()
                 if (manifest.exists()) manifest.delete()
-                relocate(incoming, published)
+                relocate(incoming, File(dir,PUBLISHED))
                 relocate(incomingManifest, manifest)
                 previous.delete()
                 previousManifest.delete()
@@ -245,11 +245,11 @@ class RegionalMapStore(
                 previousManifest.delete()
                 dir.listFiles()?.filter { it.name.endsWith(".partial") }?.forEach { it.delete() }
             }
-            previousWithManifest != null && !realFile(published) -> relocate(previous, published)
+            previousWithManifest != null && !realFile(published) -> relocate(previous, File(dir,PUBLISHED))
             previousCard != null -> {
                 if (published.exists()) published.delete()
                 if (manifest.exists()) manifest.delete()
-                relocate(previous, published)
+                relocate(previous, File(dir,PUBLISHED))
                 relocate(previousManifest, manifest)
                 incoming.delete()
                 incomingManifest.delete()
@@ -272,7 +272,7 @@ class RegionalMapStore(
     }
 
     private fun commit(dir: File) {
-        val published = File(dir, PUBLISHED)
+        val published = publishedFile(dir)
         val manifest = File(dir, MANIFEST)
         val previous = File(dir, PREVIOUS)
         val previousManifest = File(dir, PREVIOUS_MANIFEST)
@@ -284,11 +284,23 @@ class RegionalMapStore(
         MoveGate.haltIf(MoveGate.CrashPoint.AFTER_PUBLISHED_ASIDE)
         if (realFile(manifest)) move(manifest, previousManifest)
         MoveGate.haltIf(MoveGate.CrashPoint.AFTER_BOTH_ASIDE)
-        move(incoming, published)
+        move(incoming, File(dir,PUBLISHED))
         MoveGate.haltIf(MoveGate.CrashPoint.AFTER_NEW_FILE)
         move(incomingManifest, manifest)
         previous.delete()
         previousManifest.delete()
+    }
+
+    /** Manifest format is unchanged. Render publication may rename the single archive
+     * to its verified digest, so a replacement gets a new MapLibre resource identity. */
+    private fun publishedFile(dir:File):File {
+        val fixed=File(dir,PUBLISHED)
+        if(fixed.exists())return fixed
+        return try {
+            val card=readManifest(File(dir,MANIFEST))
+            require(card.sha256.matches(Regex("[a-f0-9]{64}")))
+            File(dir,".render-${card.sha256}.pmtiles").takeIf {realFile(it)} ?: fixed
+        } catch(_:Exception) {fixed}
     }
 
     private fun readManifest(file: File): RegionalAtlas.Card {
@@ -377,20 +389,12 @@ class RegionalMapStore(
         private const val PREVIOUS_MANIFEST = "previous.json"
         private val SLUG = Regex("[a-z0-9][a-z0-9-]{1,40}")
 
-        /** Render aliases share the current archive's inode, so they allocate no second payload.
-         * Stale aliases retaining a replaced archive still count until renderer cleanup. */
         fun storageBytes(root:File):Long {
             if(!root.exists())return 0L
             require(!Files.isSymbolicLink(root.toPath()))
             return root.walkTopDown().maxDepth(2).sumOf {file->
                 require(!Files.isSymbolicLink(file.toPath()))
-                if(!file.isFile)0L else {
-                    val published=File(file.parentFile,PUBLISHED)
-                    val currentAlias=file.name.matches(Regex("\\.render-[a-f0-9]{64}\\.pmtiles")) &&
-                        published.isFile && !Files.isSymbolicLink(published.toPath()) &&
-                        Files.isSameFile(file.toPath(),published.toPath())
-                    if(currentAlias)0L else file.length()
-                }
+                if(file.isFile)file.length() else 0L
             }
         }
 
