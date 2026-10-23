@@ -2,7 +2,9 @@ package com.programmesport.adaptive
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
 import kotlin.math.max
 
 /**
@@ -21,7 +23,14 @@ internal object OutdoorPhotoIntake {
         if (!com.programmesport.experience.outdoor.ImageBounds2027.readable(bounds.outWidth, bounds.outHeight)) return null
         var sample = 1
         while (bounds.outWidth / sample > MAX_EDGE * 2 || bounds.outHeight / sample > MAX_EDGE * 2) sample *= 2
-        val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
+        // ImageDecoder applies EXIF orientation to the pixels before JPEG drops the metadata.
+        // Software allocation keeps the bitmap compressible and outside the hardware cache.
+        val decoded = try {
+            ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { decoder, _, _ ->
+                decoder.setTargetSampleSize(sample)
+                decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            }
+        } catch (_: java.io.IOException) { return null }
         var image = decoded
         try {
             val longest = max(decoded.width, decoded.height).coerceAtLeast(1)

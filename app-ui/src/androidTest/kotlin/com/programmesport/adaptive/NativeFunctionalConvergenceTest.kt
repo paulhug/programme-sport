@@ -117,6 +117,24 @@ class NativeFunctionalConvergenceTest {
         click("Confirmer l’import")
         waitFor("explicit TCX commit") { !vm.busy.value && vm.activityImportPreview.value.isEmpty() }
         assertEquals(before.count {it.kind=="raw_activity"}+1,activityFacts().count {it.kind=="raw_activity"})
+        phase="portrait photo orientation before EXIF removal"
+        val photo=File(compose.activity.cacheDir,"SYNTHETIC-oriented-photo.jpg")
+        try {
+            val bitmap=android.graphics.Bitmap.createBitmap(12,6,android.graphics.Bitmap.Config.ARGB_8888)
+            try {photo.outputStream().use {assertTrue(bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,90,it))}}
+            finally {bitmap.recycle()}
+            android.media.ExifInterface(photo.absolutePath).apply {
+                setAttribute(android.media.ExifInterface.TAG_ORIENTATION,android.media.ExifInterface.ORIENTATION_ROTATE_90.toString())
+                setAttribute(android.media.ExifInterface.TAG_GPS_LATITUDE,"48/1,51/1,0/1")
+                saveAttributes()
+            }
+            val copy=checkNotNull(OutdoorPhotoIntake.privateCopy(photo.readBytes()))
+            val dimensions=android.graphics.BitmapFactory.Options().apply {inJustDecodeBounds=true}
+            android.graphics.BitmapFactory.decodeByteArray(copy,0,copy.size,dimensions)
+            assertEquals(6,dimensions.outWidth);assertEquals(12,dimensions.outHeight)
+            copy.inputStream().use {input -> assertNull(android.media.ExifInterface(input).getAttribute(android.media.ExifInterface.TAG_GPS_LATITUDE))}
+            copy.fill(0)
+        } finally {photo.delete()}
         compose.runOnIdle {
             vm.outdoorBackupBytes.value?.fill(0);vm.outdoorBackupBytes.value=null
             vm.outdoorBackupPassword.value.fill('\u0000');vm.outdoorBackupPassword.value=CharArray(0)

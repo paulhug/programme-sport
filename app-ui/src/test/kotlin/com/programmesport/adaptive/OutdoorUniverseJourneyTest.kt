@@ -301,6 +301,23 @@ class OutdoorUniverseJourneyTest {
         compose.onNodeWithTag("ou-osm-search").assertDoesNotExist()
     }
 
+    @Test fun portraitPixelsAreOrientedBeforeTheExifOrientationIsRemoved() {
+        val file=Files.createTempFile("synthetic-portrait-", ".jpg").toFile()
+        try {
+            val bitmap=Bitmap.createBitmap(12,6,Bitmap.Config.ARGB_8888)
+            try {file.outputStream().use {assertTrue(bitmap.compress(Bitmap.CompressFormat.JPEG,90,it))}}
+            finally {bitmap.recycle()}
+            android.media.ExifInterface(file.absolutePath).apply {
+                setAttribute(android.media.ExifInterface.TAG_ORIENTATION,android.media.ExifInterface.ORIENTATION_ROTATE_90.toString())
+                saveAttributes()
+            }
+            val copy=checkNotNull(OutdoorPhotoIntake.privateCopy(file.readBytes()))
+            val bounds=android.graphics.BitmapFactory.Options().apply {inJustDecodeBounds=true}
+            android.graphics.BitmapFactory.decodeByteArray(copy,0,copy.size,bounds)
+            assertEquals(6,bounds.outWidth);assertEquals(12,bounds.outHeight)
+        } finally {file.delete()}
+    }
+
     @Test fun aChosenImageDoesNotKeepALocationMarker() {
         val bitmap = Bitmap.createBitmap(12, 6, Bitmap.Config.ARGB_8888)
         val base = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
