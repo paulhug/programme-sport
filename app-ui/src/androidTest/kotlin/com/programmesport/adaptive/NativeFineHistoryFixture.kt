@@ -74,8 +74,19 @@ internal object NativeFineHistoryFixture {
             val oneYear=LocalDate.of(2023,1,1)
             read("reopenNarrowYear",oneYear,oneYear.withDayOfYear(oneYear.lengthOfYear()),HistoryResolution.MONTH,365*600L)
             read("reopenDay",through,through,HistoryResolution.DAY,600)
+            val next=through.plusDays(1)
+            var extra=data.begin(spec,listOf(HealthImportTask("daily",spec)))
+            val cursor=extra.tasks.single().cursor ?: ArchiveCursor("daily",extra.id,null)
+            extra=data.append(extra.id,"daily",ArchiveBatch(cursor,cursor.copy(page=1,complete=true),listOf(record(days*2),record(days*2+1)),requestContext=spec))
+            data.confirm(extra.id,true)
+            read("afterAppendYears",from,next,HistoryResolution.YEAR,expected+600)
+            val source=data.current(range.from,range.until).records.single {it.raw.key==original.key}
+            val excluded=HealthEpisodes.points(source).first {it.metric=="heart_rate" && !it.isSummary}
+            data.correct(HealthCorrection.exclude(excluded))
+            read("afterCorrectionYears",from,next,HistoryResolution.YEAR,expected+599)
             assertEquals(original,data.current(range.from,range.until).records.single {it.raw.key==original.key}.raw)
             metrics.put("records",days*2).put("finePoints",expected).put("sources",2).put("originalExact",true)
+                .put("dailyAppendRecords",2).put("dailyAppendFinePoints",600).put("personalExcludedPoints",1)
                 .put("pssKbNotPeak",InferenceProcessProbes.memoryInfo()?.totalPss ?: org.json.JSONObject.NULL)
         } finally { HealthDataFiles.open(app).clear(true) }
         metrics.put("complete",true)

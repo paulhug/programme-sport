@@ -5,6 +5,7 @@ import com.programmesport.outing.OutingPersistence
 import java.util.Base64
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.encodeToStream
 
 /**
  * Persistance de l'univers Outdoor dans le journal chiffré déjà utilisé par les roadbooks,
@@ -64,19 +65,30 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
 
     @Synchronized fun deletePhoto(id: String): Boolean = delete(PHOTO + id)
 
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @Synchronized fun exportEncrypted(password: CharArray): ByteArray {
         AtomicOutdoorDocuments.recover(persistence)
         val documents = persistence.ids().filter { it.startsWith("xu-") && !it.startsWith(UNDO) && !it.startsWith("xu-s-") }.map { id ->
             PortableDoc(id, persistence.lines(id))
         }
-        val plain = json.encodeToString(PortableUniverse.serializer(), PortableUniverse(documents = documents)).toByteArray(Charsets.UTF_8)
-        try {
-            if (plain.size > com.programmesport.InputLimits.BACKUP_BYTES) {
-                error("La copie ferait ${plain.size} octets, au-delà de 50 Mio. Rien n'a été écrit. Retirez des photos avant une nouvelle copie.")
+        val output = object : java.io.ByteArrayOutputStream() {
+            private fun room(length: Int) {
+                check(length >= 0 && size() <= com.programmesport.InputLimits.BACKUP_BYTES - length) {
+                    "La copie dépasserait 50 Mio. Rien n'a été écrit. Retirez des photos avant une nouvelle copie."
+                }
             }
-            return EncryptedBackup.encrypt(plain, password)
+            override fun write(value: Int) { room(1); super.write(value) }
+            override fun write(bytes: ByteArray, offset: Int, length: Int) { room(length); super.write(bytes, offset, length) }
+            fun wipe() { buf.fill(0); reset() }
+        }
+        try {
+            // Bound the actual UTF-8 JSON, including escaping, before a giant String or
+            // ciphertext is allocated. Existing portable format and password policy stay intact.
+            json.encodeToStream(PortableUniverse.serializer(), PortableUniverse(documents = documents), output)
+            val plain = output.toByteArray()
+            try { return EncryptedBackup.encrypt(plain, password) } finally { plain.fill(0) }
         } finally {
-            plain.fill(0)
+            output.wipe()
         }
     }
 

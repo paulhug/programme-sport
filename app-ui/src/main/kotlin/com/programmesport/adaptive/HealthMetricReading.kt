@@ -138,15 +138,18 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
             cached
         } else HealthMetricAggregationRead(emptyList(),true)
     }
-    if (metric !in HealthIntervalTotals.metrics) {
-        val persisted = HealthMetricPersistentCache.read(data,cacheKey,metric,unit,range,zone,types)
-        persisted?.get(sourceKey)?.let { cached ->
-            ensureActive()
-            if (receipt != stamp()) return@withContext HealthMetricAggregationRead(emptyList(),true)
-            HealthReadCache.put(data,cacheKey,persisted)
-            onSources?.invoke(persisted)
-            return@withContext cached
-        }
+    if (metric !in HealthIntervalTotals.metrics && Duration.between(range.from,range.until)>=Duration.ofDays(180)) {
+        val monthly=HealthMetricPersistentCache.readOrBuild(data,metric,unit,range,zone,types) {part->
+            var sources:Map<String,HealthMetricAggregationRead>?=null
+            val read=readHealthMetricAggregation(data,metric,unit,sourceKey,part,zone,onSources={sources=it},progress=progress)
+            if(read.limited)null else sources
+        } ?: return@withContext HealthMetricAggregationRead(emptyList(),true)
+        ensureActive()
+        if(receipt!=stamp())return@withContext HealthMetricAggregationRead(emptyList(),true)
+        if(monthly.size<=256 && monthly.values.sumOf {it.days.size}<=16_384)HealthReadCache.put(data,cacheKey,monthly)
+        onSources?.invoke(monthly)
+        return@withContext monthly[sourceKey] ?: HealthMetricAggregationRead(emptyList(),false,
+            HealthExclusionCounts(emptyList(),true),monthly.values.flatMap {it.sources}.distinct().sorted())
     }
     val first = range.from.atZone(zone).toLocalDate()
     val last = range.until.minusNanos(1).atZone(zone).toLocalDate()
@@ -178,7 +181,7 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     var recentDay: LocalDate? = null
     var recentBounds: Pair<Instant,Instant>? = null
     fun consider(seen: MutableSet<String>, value: HealthDashboardValue, interval: Boolean) {
-        if (value.metric != metric || value.unit != unit) return
+        if (value.metric != metric || value.unit != unit || !interval && !range.contains(value.at)) return
         val identity = value.observationKey ?: value.id
         if (!seen.add(identity)) return
         val source = value.sourceKey
@@ -300,8 +303,6 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     if (retained.values.sumOf {it.days.size} <= 16_384 && retained.size <= 256 &&
         built.values.sumOf {it.counts.size} <= 256)
         HealthReadCache.put(data, cacheKey, retained)
-    if (metric !in HealthIntervalTotals.metrics)
-        HealthMetricPersistentCache.write(data,cacheKey,metric,unit,range,zone,receipt,retained)
     onSources?.invoke(retained)
     publish(sourceKey)
 }

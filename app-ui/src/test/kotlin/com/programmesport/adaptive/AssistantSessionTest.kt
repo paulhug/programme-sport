@@ -56,8 +56,12 @@ class AssistantSessionTest {
         assertEquals(5, denied.observations.size)
         assertEquals(5, repo.current().count { it.kind == "observation" })
         repo.put("settings", "preferences", Codec.json.encodeToString(Settings(assistantHealthAccess = true)))
-        val allowed = assistantConversation(repo, Snapshot(repo.current(), true), pack, "synthetic-thread", now)
-        assertTrue(allowed.preface, allowed.preface.contains("synthetic-unit"))
+        val allowedState = Snapshot(repo.current(), true)
+        val allowed = assistantConversation(repo, allowedState, pack, "synthetic-thread", now)
+        assertFalse(allowed.preface, allowed.preface.contains("synthetic-unit"))
+        interpretAssistant(repo, allowedState, pack, backend, "Analyse ma récupération et mon sommeil", "synthetic-thread")
+        assertTrue(backend.seenMessage!!, backend.seenMessage!!.contains("synthetic-unit"))
+        assertTrue(backend.seenMessage!!, backend.seenMessage!!.contains("SYNTHETIC_PRIVATE_SOURCE"))
         assertNotEquals(warmed.key, allowed.key)
     }
 

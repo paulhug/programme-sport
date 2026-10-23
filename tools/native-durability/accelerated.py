@@ -49,7 +49,10 @@ PENDING_K = (
 
 def suite_plan(campaign):
     if campaign == "reliability-consolidated":
-        return suite_plan("multisport-convergence") + suite_plan("health-history-baseline")
+        converged = suite_plan("multisport-convergence")
+        # Outdoor's terminal process-death receipt clears its disposable application data.
+        # Run the other app suites while the fixture marker still exists; keep the guard intact.
+        return converged[:-1] + suite_plan("health-history-baseline") + converged[-1:]
     if campaign == "health-history-baseline":
         return [("health-history", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
             "--classes", "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherMillionFinePointsRevisitAndReopenExactly"], 1200, True),

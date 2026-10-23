@@ -69,6 +69,10 @@ object ArchiveCodec {
         return sha256(canonical(JsonObject(fields)).toString().toByteArray())
     }
     private const val InstantSentinel = "1970-01-01T00:00:00Z"
-    internal fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
-        .digest(bytes).joinToString("") { "%02x".format(it) }
+    internal fun sha256(bytes: ByteArray): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+        return CharArray(digest.size * 2) { i ->
+            "0123456789abcdef"[if (i % 2 == 0) (digest[i / 2].toInt() ushr 4) and 15 else digest[i / 2].toInt() and 15]
+        }.concatToString()
+    }
 }

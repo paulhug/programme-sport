@@ -12,10 +12,11 @@ import kotlinx.serialization.json.*
 class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private var dashboardPrepared = false
     private var windowIndexPrepared = false
+    private var correctionStampCache: Pair<String,Map<String,ByteArray>>? = null
     private val fineSessions=java.util.WeakHashMap<HealthFineReadSession,Unit>()
     /** Platform teardown shares the transaction/read gate; it never clears durable facts. */
     internal fun closeResources(closeDatabase: () -> Unit) = synchronized(gate) {
-        fineSessions.keys.toList().forEach { it.close() }; fineSessions.clear()
+        fineSessions.keys.toList().forEach { it.close() }; fineSessions.clear(); correctionStampCache=null
         closeDatabase()
     }
     companion object {
@@ -585,35 +586,62 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
      * The store gate is released between index pages. Cancellation is checked on each page
      * and every 512 identifiers. Past [ceiling], or if a write lands during the scan, the
      * receipt is withheld: a partial stamp is not published. */
-    fun streamingProjectionStamp(from:Instant,until:Instant,types:Set<String>,progress:(Long)->Unit={},ceiling:Int=STREAMING_STAMP_CEILING,checkActive:()->Unit):String? {
+    fun streamingProjectionStamp(from:Instant,until:Instant,types:Set<String>,progress:(Long)->Unit={},
+        ceiling:Int=STREAMING_STAMP_CEILING,scopedCorrections:Boolean=false,checkActive:()->Unit):String? {
         require(from<until && types.isNotEmpty() && types.size<=80 && ceiling in 1..STREAMING_STAMP_CEILING)
         val digest=java.security.MessageDigest.getInstance("SHA-256")
-        var after=""
-        var count=0
-        var baseline:Long?=null
+        var after="";var count=0;var baseline:Long?=null
+        // A monthly projection depends only on corrections anchored to its source records.
+        // At most MAX_COMMANDS histories are retained; streamed record IDs remain one page at a time.
+        val correctionHashes=if(scopedCorrections) synchronized(gate) {
+            prepareWindowIndex()
+            baseline=sql("SELECT total_changes()").use {it.moveToFirst();it.getLong(0)}
+            val encoded=setting("personal_corrections") ?: "[]"
+            correctionStampCache?.takeIf {it.first==encoded}?.second ?: run {
+                val commands=corrections().history
+                val bySource=linkedMapOf<String,java.security.MessageDigest>()
+                for(command in commands) {
+                    val hash=ArchiveCodec.sha256(json.encodeToString(HealthCorrection.serializer(),command).toByteArray()).toByteArray()
+                    command.anchors.forEach {anchor->
+                        bySource.getOrPut(anchor) {java.security.MessageDigest.getInstance("SHA-256")}.update(hash)
+                    }
+                }
+                bySource.mapValues {it.value.digest()}.also {correctionStampCache=encoded to it}
+            }
+        } else emptyMap()
         while(true) {
             checkActive()
             val page=synchronized(gate) {
                 prepareWindowIndex()
-                val changes=sql("SELECT total_changes()").use { it.moveToFirst();it.getLong(0) }
+                val changes=sql("SELECT total_changes()").use {it.moveToFirst();it.getLong(0)}
                 if(baseline==null)baseline=changes else if(changes!=baseline)return@synchronized null
                 val room=ceiling-count
                 val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.toList()+listOf(after,minOf(STREAMING_STAMP_CHUNK,room)+1)
-                sql("SELECT r.id,${revisionEvidence("r")} FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") { "?" }}) AND r.id>? ORDER BY r.id LIMIT ?",*args.toTypedArray()).use { c ->
+                val anchorColumn=if(scopedCorrections && correctionHashes.isNotEmpty()) ",r.recordKey" else ""
+                sql("SELECT r.id,${revisionEvidence("r")}$anchorColumn FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") {"?"}}) AND r.id>? ORDER BY r.id LIMIT ?",*args.toTypedArray()).use {c->
                     val rows=ArrayList<Pair<String,Byte>>(minOf(STREAMING_STAMP_CHUNK,room))
+                    val scopes=ArrayList<ByteArray?>(minOf(STREAMING_STAMP_CHUNK,room))
                     var overflow=false
                     while(c.moveToNext()) {
-                        if(count+rows.size>=ceiling) { overflow=true;break }
+                        if(count+rows.size>=ceiling) {overflow=true;break}
                         if((count+rows.size+1)%512==1)checkActive()
                         rows.add(c.getString(0) to if(c.isNull(1))2.toByte() else c.getInt(1).toByte())
+                        if(scopedCorrections)scopes.add(if(correctionHashes.isEmpty())null else
+                            correctionHashes[ArchiveCodec.sha256(c.getString(2).toByteArray())])
                         if(rows.size==STREAMING_STAMP_CHUNK)break
                     }
-                    StampChunk(rows,overflow,!overflow && c.moveToNext())
+                    StampChunk(rows,overflow,!overflow && c.moveToNext(),scopes)
                 }
             } ?: return null
             if(page.overflow)return null
-            for((id,evidence) in page.rows) {
+            for(i in page.rows.indices) {
+                val (id,evidence)=page.rows[i]
                 digest.update(id.toByteArray());digest.update(0.toByte());digest.update(evidence)
+                if(scopedCorrections) {
+                    val correction=page.scopes[i]
+                    digest.update(if(correction==null)0.toByte() else 1.toByte())
+                    correction?.let(digest::update)
+                }
             }
             count+=page.rows.size
             if(count>0)progress(count.toLong())
@@ -622,14 +650,14 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
             after=page.rows.last().first
         }
         val corrections=synchronized(gate) {
-            val changes=sql("SELECT total_changes()").use { it.moveToFirst();it.getLong(0) }
-            if(changes!=baseline)null else setting("personal_corrections") ?: "[]"
+            val changes=sql("SELECT total_changes()").use {it.moveToFirst();it.getLong(0)}
+            if(changes!=baseline)null else if(scopedCorrections)"scoped-corrections-v1" else setting("personal_corrections") ?: "[]"
         } ?: return null
-        digest.update(corrections.toByteArray())
-        checkActive()
-        return digest.digest().joinToString("") { "%02x".format(it) }
+        digest.update(corrections.toByteArray());checkActive()
+        val bytes=digest.digest()
+        return CharArray(bytes.size*2) {i->"0123456789abcdef"[if(i%2==0)(bytes[i/2].toInt() ushr 4) and 15 else bytes[i/2].toInt() and 15]}.concatToString()
     }
-    private class StampChunk(val rows:List<Pair<String,Byte>>,val overflow:Boolean,val more:Boolean)
+    private class StampChunk(val rows:List<Pair<String,Byte>>,val overflow:Boolean,val more:Boolean,val scopes:List<ByteArray?>)
     private fun projectionIndexStamp(from:Instant,until:Instant,types:Set<String>,limit:Int,checkActive:()->Unit):String? {
         prepareWindowIndex()
         val digest=java.security.MessageDigest.getInstance("SHA-256")
@@ -946,5 +974,6 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         (listOfNotNull(if(hasCoverageIndex)"coverage_producers" else null) + listOf("browse_records","browse_pages","browse_pending","heads","revisions","links","chunks","pages","imports","pending_keys","derivations","settings")).forEach { db.execSQL("DELETE FROM $it") }
         setting("raw_bytes","0")
         fineSessions.keys.toList().forEach {it.close()};fineSessions.clear()
+        correctionStampCache=null
     }
 }

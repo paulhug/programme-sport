@@ -62,10 +62,16 @@ def collect_fine_history(call, output):
         prefixes = ('coldYear', 'warmMonth', 'reopenDay')
         if 'reopenYearsMs' in data or 'reopenNarrowYearMs' in data:
             prefixes += ('reopenYears', 'reopenNarrowYear')
+        if 'afterAppendYearsMs' in data or 'afterCorrectionYearsMs' in data:
+            prefixes += ('afterAppendYears', 'afterCorrectionYears')
         timing = {prefix+suffix for prefix in prefixes
                   for suffix in ('Ms', 'FirstUsefulMs', 'FirstIndexProgressMs')}
         expected = timing | {'synthetic', 'complete', 'openKeyAuthSchemaMs', 'ingestAndConfirmMs',
                              'records', 'finePoints', 'sources', 'originalExact', 'pssKbNotPeak'}
+        if 'afterAppendYearsMs' in data:
+            expected |= {'dailyAppendRecords', 'dailyAppendFinePoints', 'personalExcludedPoints'}
+            if (data.get('dailyAppendRecords'), data.get('dailyAppendFinePoints'), data.get('personalExcludedPoints')) != (2, 600, 1):
+                raise ValueError('Unexpected incremental archive size')
         if set(data) != expected or data['synthetic'] is not True or data['complete'] is not True or data['originalExact'] is not True:
             raise ValueError('Incomplete or unexpected fine fixture metadata')
         if (data['records'],data['finePoints'],data['sources']) != (3652,1095600,2):

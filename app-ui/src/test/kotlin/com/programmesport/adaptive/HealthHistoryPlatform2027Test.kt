@@ -98,6 +98,39 @@ class HealthHistoryPlatform2027Test {
         } finally {db.close()}
     }
 
+    @Test fun dailyAppendCorrectionAndProviderRevisionOnlyRebuildTheirOwnMonths()=runBlocking {
+        val db=database();try {
+            val data=HealthDataStore(db.writableDatabase)
+            val first=LocalDate.of(2021,1,1);val last=LocalDate.of(2025,12,31)
+            val a=heart("SYNTHETIC-incremental-a",first,listOf(80,120))
+            val b=heart("SYNTHETIC-incremental-b",last,listOf(60))
+            put(data,listOf(a,b));val selected=key(a)
+            fun range(end:LocalDate)=HealthMetricRange(first.atStartOfDay(zone).toInstant(),end.plusDays(1).atStartOfDay(zone).toInstant())
+            readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range(last),zone)
+            val next=last.plusDays(1)
+            put(data,listOf(heart("SYNTHETIC-incremental-next",next,listOf(64))))
+            val reopened=HealthDataStore(db.writableDatabase)
+            var folded=0
+            suspend fun read()=readHealthMetricAggregation(reopened,"heart_rate","bpm",selected.sourceKey,range(next),zone) {folded++}
+            val appended=read()
+            assertFalse(appended.limited);assertEquals(4L,appended.days.sumOf {it.count});assertEquals(1,folded)
+            val december=HealthMetricRange(last.withDayOfMonth(1).atStartOfDay(zone).toInstant(),next.atStartOfDay(zone).toInstant())
+            fun stamp(scoped:Boolean)=data.streamingProjectionStamp(december.from,december.until,setOf("HeartRateRecord"),scopedCorrections=scoped) {}
+            val beforeGlobal=stamp(false);val beforeScoped=stamp(true)
+            val excluded=HealthEpisodes.points(VersionedHealthRecord("synthetic",a)).single {it.evidence.normalizedValue==BigDecimal("120")}
+            data.correct(HealthCorrection.exclude(excluded))
+            assertNotEquals(beforeGlobal,stamp(false));assertEquals(beforeScoped,stamp(true))
+            folded=0;val corrected=read()
+            assertEquals(3L,corrected.days.sumOf {it.count});assertEquals(BigDecimal("204"),corrected.days.fold(BigDecimal.ZERO) {sum,d->sum+d.sum})
+            assertEquals(1,corrected.exclusions.excluded);assertEquals(1,folded)
+            put(data,listOf(heart("SYNTHETIC-incremental-b",last,listOf(61)).copy(sourceChangedAt="2026-10-12T00:00:00Z")))
+            folded=0;val revised=read()
+            assertEquals(BigDecimal("205"),revised.days.fold(BigDecimal.ZERO) {sum,d->sum+d.sum})
+            assertEquals(1,revised.exclusions.excluded);assertEquals(1,folded)
+            assertEquals(a,data.current(first.atStartOfDay(zone).toInstant(),first.plusDays(1).atStartOfDay(zone).toInstant()).records.single().raw)
+        } finally {db.close()}
+    }
+
     @Test fun intervalHistoryOnlyUsesCoveredNonOverlappingSourceDaysIncludingDst()=runBlocking {
         val db=database();try {
             val data=HealthDataStore(db.writableDatabase);val day=LocalDate.of(2025,10,26)
