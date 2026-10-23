@@ -1,8 +1,8 @@
 # Cartes régionales — raccord Android
 
 Branche : `grok/regional-map-android-20261023`, fille de `grok/offline-regional-maps-20261023` @ `64e7ec3c`.
-Référence Codex observée avant la publication : `codex/studio-coach-20261020` @ `345763238c91c780d2d1c679d0b2217f7b602d99`.
-Depuis `ab48cf4c`, aucun commit de cette branche ne touche `MapLibreRouteRenderer.kt` ni `NativeMap.kt`. Les commits `19ee501a` et `34576323` ne modifient que `NativeFunctionalConvergenceTest.kt`.
+Référence Codex observée : `codex/studio-coach-20261020` @ `92c9a91af6aaa931003db35f1d37094aef547d61`.
+Depuis `ab48cf4c`, aucun commit de cette branche ne touche `MapLibreRouteRenderer.kt`, `NativeMap.kt` ni le paquet `regional`. Le banc qui démarre est le sien : run `39873870270`, 33 exécutions natives.
 Ce fichier de rendu est modifié ici, de façon ciblée. Les branches Codex, Claude, Samsung et `main` ne sont pas modifiées. Les plafonds `.omap` non plus.
 
 Le lot JVM précédent n'est pas recommencé. Il est relu par le moteur déjà dans l'application.
@@ -23,7 +23,7 @@ Quand la puce est active et qu'une archive prête couvre le centre :
 
 Quand la puce est active et qu'aucune archive ne couvre le point, le style n'a ni raster ni PMTiles. Le texte affiché est : « Région non téléchargée. Aucune route n'est inventée. »
 
-`GuardedMapResources.setOnline` reste faux dans ce mode. `nativeTileRequestAllowed` refuse `pmtiles://` et `file://`. Le protocole fichier de MapLibre 13.6.1 ne passe pas par ce transport : la documentation et maplibre-native#4360 décrivent `LocalFileSource` en C++, avec `seek`, pour `pmtiles://file://`. `asset://` reste interdit. Le test instrumenté compte les requêtes HTTP et échoue si l'une part. Il n'a pas encore été exécuté ici.
+`GuardedMapResources.setOnline` reste faux dans ce mode. `nativeTileRequestAllowed` refuse `pmtiles://` et `file://`. Le protocole fichier de MapLibre 13.6.1 ne passe pas par ce transport : `LocalFileSource` en C++ fait les lectures par plage. Le compteur HTTP est branché dans `GuardedTileRequest.executeRequest`, le transport installé avant `MapLibre.getInstance`. Le remplacer après l'initialisation ne compte pas : ce n'est plus le chemin utilisé. Le test instrumenté prouve d'abord que ce transport incrémente le compteur, le remet à zéro, puis échoue si le rendu en ajoute un. Aucune URL n'est journalisée.
 
 ## Noms
 
@@ -31,7 +31,7 @@ Pas de glyphes distants, pas de police empaquetée. Les noms utiles (au plus 24)
 
 ## Stockage
 
-`presence` ne charge plus le fichier d'un bloc. Le SHA-256 est calculé par tampons de 1 Mio et mis en cache sur taille et date. Un fichier de 16 Mio a été hashé en 64 ms sur cette JVM (`2026-10-22T23:18:05Z`). Ce n'est pas une mesure téléphone. Un hash de 128 Mio resterait un coût d'ouverture, hors du fil UI : l'écran le lance sur `Dispatchers.IO`.
+`presence` ne charge plus le fichier d'un bloc. Le SHA-256 reste en flux. Le cache ne s'appuie plus sur le couple taille + `lastModified()` : un fichier réécrit à longueur égale, puis redatté, change `unix:ctime` et doit être relu. Sans cet attribut, le hash n'est pas mis en cache. Ce n'est pas une mesure téléphone.
 
 La reprise après mort du processus est testée par un second JVM arrêté avec `Runtime.halt` entre les renommages. Le processus suivant publie la dernière paire fichier/manifeste dont le hash avait été vérifié. Un lien symbolique n'est pas suivi. Un slug `../` est refusé. Une décompression au-delà de la limite est refusée.
 
@@ -45,21 +45,20 @@ Le pipeline Geofabrik est décrit dans `tools/regional-map/from_geofabrik.sh`. `
 
 Exécuté sur cette machine :
 
-- `:engine-core:test --tests com.programmesport.regional.RegionalMapTest` : 7 tests, 0 échec, `2026-10-22T23:18:05Z`. Inclut la mort de processus (`halt` 77) pour deux points de coupure, le hash 16 Mio, le lien symbolique et l'import.
+- `:engine-core:test --tests com.programmesport.regional.RegionalMapTest` : 8 tests, 0 échec, `2026-10-23T01:14:37Z`. Le huitième refuse un fichier réécrit puis redatté. Les `halt` 77 précédents restent verts.
 - `:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.MapLibreStyleTest` : vert, y compris le style PMTiles sans URL http. Robolectric, pas un GPU.
+- `:app-ui:testDebugUnitTest --tests com.programmesport.adaptive.MapLibreTransportTest` : 3 tests, 0 échec, `2026-10-23T01:17:18Z`. Le transport installé compte une tentative avant le consentement, sans conserver l'URL.
 - `:app-ui:assembleDebug` et `:app-ui:assembleDebugAndroidTest -PregionalNativeTest=true` : `BUILD SUCCESSFUL` en 2 min 42 s. APK debug de test seulement. Rien n'est publié.
 
-Tentative d'émulateur, non concluante :
+Cause vérifiée du run [39873094616](https://github.com/paulhug/programme-sport/actions/runs/39873094616), job `native`, SHA `ad6621a3` :
 
-- KVM est utilisable par root (`emulator -accel-check` : KVM version 12). Émulateur 37.2.12.0. Image `system-images;android-34;google_apis;x86_64`.
-- `avdmanager` 12.0 répond `Error: AVD not created. null` (avertissement SDK XML version 4). Un `config.ini` écrit à la main a bien lancé l'émulateur.
-- L'émulateur a relevé la RAM invitée à 2560 Mio malgré `-memory 2048`. L'hôte a 4024496 kio et aucun swap. `MemAvailable` est tombé à 0 et le processus est mort avant `sys.boot_completed`. Aucun APK installé, aucun `queryRenderedFeatures`, aucune capture.
-- Donc : pas de pixel MapLibre, pas de mode avion, fonctionnalité non terminée.
-
-Non exécuté :
-
-- Le test `RegionalMapNativeTest` est compilé dans l'APK de test seulement si `-PregionalNativeTest=true`. Le banc Codex ne l'embarque pas par défaut.
-- Le workflow `.github/workflows/grok-regional-map-native.yml` ne part que sur cette branche, sur un runner qui a assez de RAM (le script refuse de lancer l'émulateur si `MemAvailable` est inférieur à la RAM invitée plus 1400 Mio). Il doit produire deux PNG et `build/reports/regional-map/native.json` avec `complete: true`. Tant que ce fichier ne le dit pas, la fonctionnalité n'est pas terminée.
+- `compile` et les assemblages Gradle sont verts. Aucune assertion de `RegionalMapNativeTest`. Aucun pixel.
+- `native.json` : `hostAvailableMb` 6960. Ce n'est pas un manque de RAM.
+- Arrêt avant le boot : `Not enough space to create userdata partition. Available: 6010.96 MB, need 7372.80 MB.`
+- `avdmanager` a été refusé parce que `ANDROID_SDK_HOME` pointait vers le dossier temporaire, contrairement à `accelerated.py`. Le `config.ini` de repli écrivait `disk.dataPartition.size=2048M`. Cette forme a été ignorée. L'émulateur a demandé la taille par défaut de l'image, environ 7,2 Gio.
+- Correction : même isolation d'AVD que le banc Codex, sans masquer le SDK, puis `configure_owned_data_partition` (2 Gio exprimés en octets, chemin de userdata explicite). Le workflow libère le disque avec `prepare_runner_space.py` et `prepare_disk.py` avant le boot.
+- La tentative locale précédente (émulateur tué à 2560 Mio sur un hôte de 4 Gio) reste vraie et ne qualifie rien.
+- Tant que le nouveau `native.json` ne contient pas `complete: true`, la fonctionnalité n'est pas terminée. Pas de mode avion.
 
 ## Pour Codex
 

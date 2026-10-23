@@ -314,9 +314,19 @@ class RegionalMapStore(
     }
 
     private fun sha256File(file: File): String {
-        val key = "${file.absolutePath}:${file.length()}:${file.lastModified()}"
-        hashed[key]?.let { return it }
-        return sha256(file).also { hashed[key] = it }
+        // Taille et date ne suffisent pas : un remplacement de même longueur peut
+        // restaurer lastModified(). unix:ctime bouge alors. Sans cette identité, on relit.
+        val stamp = contentStamp(file)
+        if (stamp != null) hashed[stamp]?.let { return it }
+        return sha256(file).also { if (stamp != null) hashed[stamp] = it }
+    }
+
+    private fun contentStamp(file: File): String? {
+        val path = file.toPath()
+        val changed = runCatching { Files.getAttribute(path, "unix:ctime") }.getOrNull() ?: return null
+        val modified = Files.getLastModifiedTime(path)
+        val inode = runCatching { Files.readAttributes(path, java.nio.file.attribute.BasicFileAttributes::class.java).fileKey() }.getOrNull()
+        return "${path.toAbsolutePath()}:${file.length()}:$modified:$changed:$inode"
     }
 
     /** Compte uniquement les déplacements du commit, pas la copie d'entrée. */

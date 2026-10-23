@@ -33,6 +33,32 @@ class MapLibreTransportTest {
         denied(true,true)
     }
 
+    @Test fun theInstalledTransportCountsBeforeConsentAndDoesNotKeepTheUrl() {
+        val seen = AtomicInteger()
+        GuardedMapResources.httpAttempt = { seen.incrementAndGet() }
+        GuardedMapResources.setOnline(false)
+        val done = CountDownLatch(1)
+        var error: String? = null
+        val responder = object : HttpResponder {
+            override fun onResponse(code: Int, etag: String, lastModified: String, cacheControl: String, expires: String,
+                retryAfter: String, rateLimit: String, body: ByteArray) { done.countDown() }
+            override fun handleFailure(type: Int, message: String) { error = message; done.countDown() }
+        }
+        val request = GuardedTileRequest()
+        try {
+            request.executeRequest(responder, 0, "pmtiles://file:///probe", "", "", "", false)
+            assertTrue(done.await(5, TimeUnit.SECONDS))
+            assertEquals(1, seen.get())
+            assertNotNull(error)
+            assertFalse(error!!.contains("pmtiles"))
+            assertFalse(error!!.contains("probe"))
+        } finally {
+            request.cancelRequest()
+            GuardedMapResources.httpAttempt = null
+            GuardedMapResources.setOnline(false)
+        }
+    }
+
     @Test fun consentDoesNotAllowARemoteStyleOrAnotherHost() {
         GuardedMapResources.setOnline(true)
         val done=CountDownLatch(1)

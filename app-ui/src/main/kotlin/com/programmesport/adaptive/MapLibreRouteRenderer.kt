@@ -56,6 +56,8 @@ internal object GuardedMapResources {
     val online = AtomicBoolean(false)
     val failures=MutableStateFlow(0)
     private val requests=ConcurrentHashMap.newKeySet<GuardedTileRequest>()
+    /** Compte une tentative du transport réellement installé avant getInstance. N'enregistre pas l'URL. */
+    internal var httpAttempt: (() -> Unit)? = null
     fun register(request:GuardedTileRequest) {requests.add(request)}
     fun unregister(request:GuardedTileRequest) {requests.remove(request)}
     internal val activeRequests get()=requests.size
@@ -89,6 +91,7 @@ internal class GuardedTileRequest(
     private var completion: HttpResponder? = null
     override fun executeRequest(responder: HttpResponder, nativePtr: Long, resourceUrl: String,
         dataRange: String, etag: String, modified: String, offlineUsage: Boolean) {
+        GuardedMapResources.httpAttempt?.invoke()
         synchronized(gate) {
             job?.cancel()
             completion = responder

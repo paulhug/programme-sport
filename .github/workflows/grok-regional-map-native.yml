@@ -37,7 +37,7 @@ jobs:
   native:
     needs: compile
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -56,8 +56,23 @@ jobs:
           if ! test -r /dev/kvm || ! test -w /dev/kvm; then
             sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           fi
+          test -r /dev/kvm && test -w /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64' 'platform-tools'
-          ./gradlew :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest -PregionalNativeTest=true --no-daemon --console=plain
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/regional-map/runner-space.json
+          ./gradlew :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest -PregionalNativeTest=true --max-workers=2 --no-daemon --console=plain
+          python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" --output build/reports/regional-map/disk-space.json || true
+          python3 - << 'PY'
+          import json, sys
+          from pathlib import Path
+          receipt = Path("build/reports/regional-map/disk-space.json")
+          if not receipt.is_file():
+              sys.exit("prepare_disk n'a pas écrit de reçu")
+          report = json.loads(receipt.read_text())
+          # La campagne Codex exige 8 Gio. Ici la userdata est fixée à 2 Gio :
+          # le run 39873094616 n'avait que 6010 Mio et demandait 7372 Mio.
+          if report["freeAfterBytes"] < 4 * 1024**3:
+              sys.exit(f"Disque encore insuffisant : {report['freeAfterBytes']} octets")
+          PY
           python3 tools/regional-map/native_render.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()

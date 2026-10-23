@@ -17,15 +17,16 @@ import com.programmesport.GeoPoint
 import com.programmesport.regional.RegionalAtlas
 import com.programmesport.regional.RegionalMapStore
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.maplibre.android.MapLibre
-import org.maplibre.android.ModuleProvider
+import org.maplibre.android.http.HttpResponder
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 
@@ -42,15 +43,22 @@ class RegionalMapNativeTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         assertTrue(context.packageName.endsWith(".debug"))
+        GuardedMapResources.httpAttempt = {
+            http.incrementAndGet()
+            Log.w("REGIONAL_MAP", "unexpected-http")
+        }
         instrumentation.runOnMainSync { check(nativeMapSupported(context)) }
-        val standard = MapLibre.getModuleProvider()
-        MapLibre.setModuleProvider(object : ModuleProvider by standard {
-            override fun createHttpRequest() = GuardedTileRequest(fetch = { _, _, _ ->
-                http.incrementAndGet()
-                Log.w("REGIONAL_MAP", "unexpected-http")
-                error("unexpected-http")
-            })
-        })
+        val installed = MapLibre.getModuleProvider().createHttpRequest()
+        assertTrue(installed is GuardedTileRequest)
+        val probe = CountDownLatch(1)
+        installed.executeRequest(object : HttpResponder {
+            override fun onResponse(code: Int, etag: String, lastModified: String, cacheControl: String, expires: String,
+                retryAfter: String, rateLimit: String, body: ByteArray) { probe.countDown() }
+            override fun handleFailure(type: Int, message: String) { probe.countDown() }
+        }, 0L, "pmtiles://file:///probe", "", "", "", false)
+        assertTrue(probe.await(5, TimeUnit.SECONDS))
+        assertTrue(http.get() > 0)
+        http.set(0)
         val root = File(context.filesDir, "regional-maps-fixture")
         root.deleteRecursively()
         val store = RegionalMapStore(root)
@@ -71,8 +79,8 @@ class RegionalMapNativeTest {
             assertEquals(RegionalMapStore.Presence.CORRUPT, RegionalMapStore(root).presence("it-courmayeur"))
             assertEquals(null, RegionalMapStore(root).open("it-courmayeur"))
         } finally {
+            GuardedMapResources.httpAttempt = null
             GuardedMapResources.setOnline(false)
-            MapLibre.setModuleProvider(standard)
             root.deleteRecursively()
         }
     }

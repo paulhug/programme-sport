@@ -8,7 +8,10 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import signal
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -43,45 +46,19 @@ def host_available_mb() -> int:
     return 0
 
 
-def write_avd(home: Path, avd: str) -> None:
-    """avdmanager 12 refuse parfois une image dont le package.xml est en SDK XML 4."""
-    folder = home / "avd" / (avd + ".avd")
-    folder.mkdir(parents=True, exist_ok=True)
-    (home / "avd" / (avd + ".ini")).write_text(
-        "avd.ini.encoding=UTF-8\n"
-        f"path={folder}\n"
-        f"path.rel={avd}.avd\n"
-        "target=android-34\n"
-    )
-    (folder / "config.ini").write_text(
-        "AvdId=regional-map\n"
-        "PlayStore.enabled=false\n"
-        "abi.type=x86_64\n"
-        "avd.ini.encoding=UTF-8\n"
-        "disk.dataPartition.size=2048M\n"
-        "fastboot.forceColdBoot=yes\n"
-        "hw.audioInput=no\n"
-        "hw.camera.back=none\n"
-        "hw.camera.front=none\n"
-        "hw.cpu.arch=x86_64\n"
-        "hw.cpu.ncore=1\n"
-        "hw.device.manufacturer=Google\n"
-        "hw.device.name=pixel_2\n"
-        "hw.gpu.enabled=yes\n"
-        "hw.gpu.mode=software\n"
-        "hw.keyboard=yes\n"
-        "hw.lcd.density=420\n"
-        "hw.lcd.height=1920\n"
-        "hw.lcd.width=1080\n"
-        "hw.mainKeys=no\n"
-        "hw.ramSize=2048\n"
-        "hw.sdCard=no\n"
-        "image.sysdir.1=system-images/android-34/google_apis/x86_64/\n"
-        "showDeviceFrame=no\n"
-        "tag.display=Google APIs\n"
-        "tag.id=google_apis\n"
-        "vm.heapSize=256\n"
-    )
+def owned_partition(home: Path, avd: str) -> dict:
+    """Même userdata que le banc Codex : taille en octets et chemin explicite.
+    Un suffixe « 2048M » a été ignoré au run 39873094616, qui a alors demandé 7372 Mio.
+    """
+    sys.path.insert(0, str(ROOT / "tools" / "native-durability"))
+    from accelerated import configure_owned_data_partition
+    return configure_owned_data_partition(home, avd)
+
+
+def publish_log() -> None:
+    log = OUT / "emulator.log"
+    if log.is_file():
+        (OUT / "emulator-log.txt").write_text(log.read_text(errors="replace")[-20000:])
 
 
 def main() -> None:
@@ -107,7 +84,6 @@ def main() -> None:
     env = os.environ.copy()
     home = Path(temporary.name)
     env.update({
-        "ANDROID_SDK_HOME": str(home),
         "ANDROID_USER_HOME": str(home),
         "ANDROID_EMULATOR_HOME": str(home / "emulator"),
         "ANDROID_AVD_HOME": str(home / "avd"),
@@ -123,14 +99,24 @@ def main() -> None:
              "--package", "system-images;android-34;google_apis;x86_64", "--device", "pixel_2"],
             env=env, input_text="no\n", timeout=120, check=False)
         if created.returncode != 0:
-            write_avd(home, avd)
-            report["avd"] = "config.ini, avdmanager a refusé"
-        else:
-            report["avd"] = "avdmanager"
+            report["avd"] = "avdmanager a refusé"
+            report["blocker"] = (created.stdout + "\n" + created.stderr)[-2000:]
+            (OUT / "native.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+            raise SystemExit(1)
+        report["avd"] = "avdmanager"
+        report["partition"] = owned_partition(home, avd)
+        free = shutil.disk_usage(home).free
+        report["freeBytes"] = free
+        if free < 3 * 1024**3:
+            report["blocker"] = (
+                f"Disque insuffisant : {free} octets libres pour une userdata de 2 Gio. "
+                "Le run 39873094616 demandait 7372 Mio parce que la taille n'était pas en octets. "
+                "La RAM hôte n'était pas en cause (6960 Mio disponibles)."
+            )
+            (OUT / "native.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+            raise SystemExit(2)
         available = host_available_mb()
         report["hostAvailableMb"] = available
-        # L'émulateur 37 relève la RAM invitée (2560 Mio observés malgré -memory 2048).
-        # Le rendu logiciel a tué le processus sur un hôte de 4 Gio sans swap.
         if available and available < int(guest_memory) + 1400:
             report["blocker"] = (
                 f"Mémoire hôte insuffisante : {available} Mio disponibles, "
@@ -194,13 +180,22 @@ def main() -> None:
         raise
     finally:
         if emulator_log is not None:
+            emulator_log.flush()
+        publish_log()
+        if emulator_log is not None:
             emulator_log.close()
         if process is not None and process.poll() is None:
-            process.terminate()
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                process.terminate()
             try:
                 process.wait(timeout=20)
             except subprocess.TimeoutExpired:
-                process.kill()
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    process.kill()
         temporary.cleanup()
 
 

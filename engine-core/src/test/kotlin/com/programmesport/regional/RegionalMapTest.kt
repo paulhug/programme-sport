@@ -234,6 +234,27 @@ class RegionalMapTest {
         assertTrue(inflated.exceptionOrNull() is IllegalArgumentException)
     }
 
+    @Test fun restoredMtimeDoesNotReuseAStaleHash() {
+        val root = folder()
+        val store = RegionalMapStore(root)
+        val card = sampleCard()
+        val bytes = RegionalAtlas.build(card, listOf(RegionalAtlas.Line(
+            "roads", "residential", "Via Test", listOf(GeoPoint(45.800, 6.970), GeoPoint(45.801, 6.972)),
+        )), emptyList())
+        val opened = store.publish(bytes, card)
+        assertEquals(RegionalMapStore.Presence.READY, store.presence(card.slug))
+        val file = opened.file
+        val stamp = file.lastModified()
+        val flipped = file.readBytes()
+        flipped[flipped.size / 2] = (flipped[flipped.size / 2] + 1).toByte()
+        file.writeBytes(flipped)
+        assertTrue(file.setLastModified(stamp))
+        assertEquals(stamp, file.lastModified())
+        assertEquals(flipped.size.toLong(), file.length())
+        assertEquals(RegionalMapStore.Presence.CORRUPT, store.presence(card.slug))
+        assertNull(store.open(card.slug))
+    }
+
     @Test fun offlineStyleHasNoRemoteTileUrlAndKeepsAGapInTheTrace() {
         val path = "/tmp/programme-sport-regional/it-courmayeur/published.pmtiles"
         val style = RegionalMapStyle.json(path, listOf(
