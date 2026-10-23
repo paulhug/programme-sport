@@ -48,6 +48,9 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "outdoor-fidelity":
+        # Existing raster cancellation and injected-position/lifecycle journeys, once each.
+        return suite_plan("position-order")[:1]
     if campaign == "reliability-consolidated":
         converged = suite_plan("multisport-convergence")
         # Outdoor's terminal process-death receipt clears its disposable application data.
@@ -283,7 +286,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()

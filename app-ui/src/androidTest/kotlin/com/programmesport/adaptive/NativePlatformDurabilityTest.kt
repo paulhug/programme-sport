@@ -117,6 +117,7 @@ class NativePlatformDurabilityTest {
         val map=java.util.concurrent.atomic.AtomicReference<org.maplibre.android.maps.MapLibreMap>()
         var center by mutableStateOf(GeoPoint(45.0,6.0))
         var online by mutableStateOf(true)
+        var sibling by mutableStateOf(false)
         fun find(view:android.view.View):org.maplibre.android.maps.MapView? {
             if(view is org.maplibre.android.maps.MapView)return view
             if(view is android.view.ViewGroup)for(i in 0 until view.childCount)find(view.getChildAt(i))?.let {return it}
@@ -128,11 +129,26 @@ class NativePlatformDurabilityTest {
         }
         try {
             scenario.onActivity {activity->activity.setContent {MaterialTheme {
-                MapLibreRouteRenderer(center,14.0,listOf(MapLayer.IGN),online,null,emptyList(),false,
-                    null,null,false,null,null,null,{_,_->},{},null,{},Modifier.fillMaxSize())
+                Box(Modifier.fillMaxSize()) {
+                    key("active-raster") {MapLibreRouteRenderer(center,14.0,listOf(MapLayer.IGN),online,null,emptyList(),false,
+                        null,null,false,null,null,null,{_,_->},{},null,{},Modifier.fillMaxSize())}
+                    if(sibling)key("retiring-raster") {
+                        MapLibreRouteRenderer(center,14.0,listOf(MapLayer.IGN),true,null,emptyList(),false,
+                            null,null,false,null,null,null,{_,_->},{},null,{},Modifier.size(96.dp))
+                    }
+                }
             }}}
             await {scenario.onActivity {a->find(a.window.decorView)?.getMapAsync {map.set(it)}};map.get()!=null && requested.get()>0}
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_FIRST_REQUEST)
+            val created=NativeMapDiagnostics.created.get()
+            val destroyed=NativeMapDiagnostics.destroyed.get()
+            val beforeSibling=requested.get()
+            scenario.onActivity {sibling=true}
+            await {NativeMapDiagnostics.created.get()>created && GuardedMapResources.activeViews==2 && requested.get()>beforeSibling}
+            scenario.onActivity {sibling=false}
+            await {NativeMapDiagnostics.destroyed.get()>destroyed && GuardedMapResources.activeViews==1}
+            assertTrue("Active view retains its own consent",GuardedMapResources.online.get())
+            assertTrue("Active view keeps its pending raster resources",GuardedMapResources.activeRequests>0)
             val moved=GeoPoint(45.01,6.01)
             scenario.onActivity {center=moved}
             await {
@@ -142,6 +158,11 @@ class NativePlatformDurabilityTest {
             }
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_CAMERA_MOVED)
             assertFalse(held.isCompleted) // camera advanced while actual SDK resource requests were held
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+            await {GuardedMapResources.activeRequests==0 && !GuardedMapResources.online.get()}
+            val beforeResume=requested.get()
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            await {requested.get()>beforeResume && GuardedMapResources.activeViews==1}
             scenario.onActivity {online=false}
             await {GuardedMapResources.activeRequests==0 && !GuardedMapResources.online.get()}
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_NETWORK_REVOKED)
@@ -167,7 +188,7 @@ class NativePlatformDurabilityTest {
             }
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_PIXELS_VISIBLE)
         } finally {
-            scenario.close();GuardedMapResources.setOnline(false)
+            scenario.close();GuardedMapResources.revokeAll()
             org.maplibre.android.MapLibre.setModuleProvider(standard)
         }
         // Synthetic responses through production GuardedTileRequest and real SDK/JNI rendering.

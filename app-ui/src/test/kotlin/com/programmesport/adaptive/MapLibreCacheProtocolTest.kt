@@ -9,18 +9,19 @@ import org.maplibre.android.http.HttpResponder
 
 class MapLibreCacheProtocolTest {
     private fun request(response:MapTileResponse,etag:String="",modified:String=""):MapTileResponse? {
-        GuardedMapResources.setOnline(true)
+        val owner=GuardedMapResources.openView()
+        owner.setOnline(true)
         val completed=CountDownLatch(1);var received:MapTileResponse?=null
-        val request=GuardedTileRequest(fetch={_,e,m->assertEquals(etag,e);assertEquals(modified,m);response})
+        val request=GuardedTileRequest(fetch={url,e,m->assertEquals(MapLayer.IGN.url(8505,5831,14),url);assertEquals(etag,e);assertEquals(modified,m);response})
         try {
             request.executeRequest(object:HttpResponder {
                 override fun onResponse(code:Int,e:String,m:String,c:String,x:String,r:String,rate:String,body:ByteArray) {
                     received=MapTileResponse(code,body,e,m,c,x,r,rate);completed.countDown()
                 }
                 override fun handleFailure(type:Int,message:String) {assertFalse(message.contains("https://"));completed.countDown()}
-            },0,MapLayer.IGN.url(8505,5831,14),"",etag,modified,false)
+            },0,owner.tileUrl(MapLayer.IGN.url(8505,5831,14)),"",etag,modified,false)
             assertTrue(completed.await(5,TimeUnit.SECONDS));return received
-        } finally {request.cancelRequest();GuardedMapResources.setOnline(false)}
+        } finally {request.cancelRequest();owner.close()}
     }
     @Test fun revalidationKeepsServerPolicyAndDoesNotRequireAnImageBody() {
         val response=MapTileResponse(304,ByteArray(0),etag="current",cacheControl="max-age=60, must-revalidate")

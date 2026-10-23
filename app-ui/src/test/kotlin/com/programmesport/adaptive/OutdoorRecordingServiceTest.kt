@@ -61,6 +61,18 @@ class OutdoorRecordingServiceTest {
             emit(45.0);pump {app.outdoorRecording.state.value.samples==1}
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
             emit(45.0001);pump {app.outdoorRecording.state.value.samples==2}
+            val precise=gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
+            shadowOf(app).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+            val retired=Location("gps").apply {latitude=46.0;longitude=7.0;accuracy=3f;time=app.recordingNow().toEpochMilli();elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()}
+            precise.onLocationChanged(retired)
+            assertEquals(2,app.outdoorRecording.state.value.samples)
+            val approximate=gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
+            assertNotSame(precise,approximate)
+            shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+            approximate.onLocationChanged(retired)
+            assertEquals(2,app.outdoorRecording.state.value.samples)
+            assertEquals(1,gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size)
+            precise.onProviderDisabled(LocationManager.GPS_PROVIDER) // retired callbacks cannot replace current notice
             service.onStartCommand(Intent(app,OutdoorRecordingService::class.java).setAction(OutdoorRecordingService.PAUSE),0,2)
             pump {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.PAUSED}
             assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())

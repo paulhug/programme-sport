@@ -251,6 +251,7 @@ class OutdoorLocationController internal constructor(
         // Ask each registered provider: an unresponsive fused provider must not hold up GPS
         // or a network observation. Continuous updates remain the fallback on OEM rejection.
         for (provider in registeredProviders) {
+            if(!isCurrent(ticket) || listener!==callback)return
             val signal = CancellationSignal()
             currentRequests += signal
             val reply: (Location?) -> Unit = { fix ->

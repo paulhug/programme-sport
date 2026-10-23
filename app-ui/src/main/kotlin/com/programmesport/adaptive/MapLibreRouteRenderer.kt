@@ -44,7 +44,6 @@ import java.io.File
 import java.net.URI
 import java.net.URLDecoder
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.*
 
@@ -53,15 +52,57 @@ import kotlin.math.*
  * Native offline packs are deliberately disabled: our encrypted, licensed IGN packs remain
  * authoritative. Prefetch and journals are off, and HTTP cancellation reaches the connection. */
 internal object GuardedMapResources {
+    /** Aggregate for local diagnostics only; it never authorises a request. */
     val online = AtomicBoolean(false)
     val failures=MutableStateFlow(0)
-    private val requests=ConcurrentHashMap.newKeySet<GuardedTileRequest>()
-    /** Compte une tentative du transport réellement installé avant getInstance. N'enregistre pas l'URL. */
+    private val gate=Any()
+    private val views=mutableMapOf<String,Boolean>()
+    internal class Permit(val view:String) {val active=AtomicBoolean(true)}
+    private val requests=mutableMapOf<GuardedTileRequest,Permit>()
+    /** Opaque routing metadata, removed before allowlist validation and every network call. */
+    private const val OWNER="__ps_map_view="
     internal var httpAttempt: (() -> Unit)? = null
-    fun register(request:GuardedTileRequest) {requests.add(request)}
-    fun unregister(request:GuardedTileRequest) {requests.remove(request)}
-    internal val activeRequests get()=requests.size
-    fun setOnline(enabled:Boolean) {online.set(enabled);if(!enabled)requests.toList().forEach {it.revokeConsent()} }
+    class View internal constructor(internal val key:String):AutoCloseable {
+        fun setOnline(enabled:Boolean)=update(key,enabled,false)
+        fun tileUrl(url:String)=url+(if('?' in url) "&" else "?")+OWNER+key
+        override fun close()=update(key,false,true)
+    }
+    fun openView():View = synchronized(gate) {
+        val key=java.util.UUID.randomUUID().toString().replace("-","")
+        views[key]=false;View(key)
+    }
+    private fun update(key:String,enabled:Boolean,remove:Boolean) {
+        val retired=synchronized(gate) {
+            if(key !in views)return
+            if(remove)views.remove(key) else views[key]=enabled
+            online.set(views.values.any {it})
+            if(!enabled)requests.filterValues {it.view==key}.map { (request,permit)->
+                permit.active.set(false);request to permit
+            } else emptyList()
+        }
+        // Never enter a responder/JNI lock while holding the resource registry lock.
+        retired.forEach {(request,permit)->request.revokeConsent(permit)}
+    }
+    fun permitted(permit:Permit?):Boolean=synchronized(gate) {
+        permit!=null && permit.active.get() && views[permit.view]==true
+    }
+    fun register(request:GuardedTileRequest,key:String?):Permit?=synchronized(gate) {
+        if(key==null || views[key]!=true)null else Permit(key).also {requests[request]=it}
+    }
+    fun unregister(request:GuardedTileRequest) {
+        synchronized(gate) {requests.remove(request)?.active?.set(false)}
+    }
+    internal val activeRequests get()=synchronized(gate) {requests.size}
+    internal val activeViews get()=synchronized(gate) {views.values.count {it}}
+    internal fun resource(value:String):Pair<String,String>? {
+        val match=Regex("([?&])"+OWNER+"([0-9a-f]{32})$").find(value) ?: return null
+        return match.groupValues[2] to value.substring(0,match.range.first)
+    }
+    /** Isolated fixture cleanup only; normal disposal retires exactly its own view. */
+    internal fun revokeAll() {
+        val retired=synchronized(gate) {views.keys.toList()}
+        retired.forEach {update(it,false,true)}
+    }
     private var installed = false
     @Synchronized fun initialize(context: Context): Boolean {
         if (Build.FINGERPRINT.contains("robolectric", ignoreCase = true)) return false
@@ -89,21 +130,27 @@ internal class GuardedTileRequest(
     private val gate = Any()
     private var job: Job? = null
     private var completion: HttpResponder? = null
+    private var permit:GuardedMapResources.Permit?=null
     override fun executeRequest(responder: HttpResponder, nativePtr: Long, resourceUrl: String,
         dataRange: String, etag: String, modified: String, offlineUsage: Boolean) {
         GuardedMapResources.httpAttempt?.invoke()
         synchronized(gate) {
             job?.cancel()
+            GuardedMapResources.unregister(this)
             completion = responder
-            GuardedMapResources.register(this)
+            val resource=GuardedMapResources.resource(resourceUrl)
+            val owner=resource?.first
+            val admitted=GuardedMapResources.register(this,owner)
+            permit=admitted
             job = CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    if (!GuardedMapResources.online.get() || offlineUsage)
+                    if (!GuardedMapResources.permitted(admitted) || offlineUsage)
                         throw IllegalStateException("Fond distant désactivé")
                     // Reject style/fonts/sprites, redirects and unapproved hosts before I/O.
-                    require(nativeTileRequestAllowed(resourceUrl)) { "Ressource cartographique non autorisée" }
+                    val url=requireNotNull(resource).second
+                    require(nativeTileRequestAllowed(url)) { "Ressource cartographique non autorisée" }
                     require(dataRange.isEmpty()) {"Ressource raster partielle non prise en charge"}
-                    val response=if(load!=null)MapTileResponse(200,requireNotNull(load.invoke(resourceUrl))) else fetch(resourceUrl,etag,modified)
+                    val response=if(load!=null)MapTileResponse(200,requireNotNull(load.invoke(url))) else fetch(url,etag,modified)
                     if(response.status==200) {
                         val checked=requireNotNull(SafeTileImages.decode(response.body)) {"Tuile illisible"}
                         checked.recycle() // native MapLibre decodes its own image; do not retain this validator bitmap.
@@ -114,7 +161,7 @@ internal class GuardedTileRequest(
                     if(response.status>=400)GuardedMapResources.failures.update {it+1}
                     currentCoroutineContext().ensureActive()
                     synchronized(gate) {
-                        if (isActive && GuardedMapResources.online.get() && completion === responder) {
+                        if (isActive && GuardedMapResources.permitted(admitted) && completion === responder) {
                             completion = null
                             responder.onResponse(response.status,response.etag,response.lastModified,response.cacheControl,
                                 response.expires,response.retryAfter,response.rateLimitReset,response.body)
@@ -123,7 +170,7 @@ internal class GuardedTileRequest(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    if(GuardedMapResources.online.get()) {GuardedMapResources.failures.update {it+1};NativeTileDiagnostics.failure()}
+                    if(GuardedMapResources.permitted(admitted)) {GuardedMapResources.failures.update {it+1};NativeTileDiagnostics.failure()}
                     synchronized(gate) {
                         if (isActive && completion === responder) {
                             completion = null
@@ -142,15 +189,17 @@ internal class GuardedTileRequest(
     }
     // SDK cancellation owns native request destruction: never answer that callback.
     override fun cancelRequest() = synchronized(gate) {
-        job?.cancel(); job = null; completion = null; GuardedMapResources.unregister(this)
+        job?.cancel(); job = null; completion = null; permit=null; GuardedMapResources.unregister(this)
     }
     // Product revocation is different: the SDK still owns a pending resource. Finish it
     // with a generic denial before returning; cancelling only IO can leave that resource
     // pending across an identical style reload, preventing its authorized retry.
-    internal fun revokeConsent() {
+    internal fun revokeConsent(expected:GuardedMapResources.Permit?=null) {
         val pending = synchronized(gate) {
+            if(expected!=null && permit!==expected)return
             val owned = completion
             completion = null
+            permit=null
             job?.cancel(); job = null; GuardedMapResources.unregister(this)
             owned
         }
@@ -218,6 +267,10 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val gesture = rememberUpdatedState(onUserGesture)
     val styleEpoch=remember(context,owner) {NativeMapStyleEpoch()}
     val lifetime=remember(context,owner) {NativeMapLifecycle()}
+    val resources=remember(lifetime) {GuardedMapResources.openView()}
+    val rasterOnline=online && !local && !regionalMode
+    val currentRasterOnline=rememberUpdatedState(rasterOnline)
+    var rasterResume by remember(lifetime) {mutableIntStateOf(0)}
     var map by remember(lifetime) { mutableStateOf<MapLibreMap?>(null) }
     var loaded by remember(lifetime) { mutableStateOf(false) }
     var renderedPosition by remember(lifetime) {mutableStateOf<GeoPoint?>(null)}
@@ -287,11 +340,19 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                     pixel.x.toDouble(),pixel.y.toDouble(),GeoPoint(back.latitude,back.longitude),camera.bearing,camera.zoom)
             }
         }
-        GuardedMapResources.setOnline(online && !local && !regionalMode)
+        resources.setOnline(rasterOnline && lifetime.alive && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
         map?.uiSettings?.setAllVelocityAnimationsEnabled(motion)
     }
     DisposableEffect(view, owner) {
-        val observer = LifecycleEventObserver { _, event -> lifetime.event(event) }
+        val observer = LifecycleEventObserver { _, event ->
+            val allowed=lifetime.alive && currentRasterOnline.value && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            // Set this view's gate before onResume can synchronously request a tile.
+            resources.setOnline(allowed)
+            lifetime.event(event)
+            // A paused raster request was explicitly retired. Retry it on visible resume;
+            // local/regional styles do not need to be reinstalled on every lifecycle event.
+            if(event==Lifecycle.Event.ON_RESUME && allowed)rasterResume++
+        }
         val memory=object:ComponentCallbacks2 {
             override fun onConfigurationChanged(configuration:Configuration) = Unit
             override fun onLowMemory() {lifetime.lowMemory()}
@@ -301,7 +362,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         // LifecycleRegistry replays the current lifecycle to a newly added observer.
         owner.lifecycle.addObserver(observer)
         onDispose {
-            GuardedMapResources.setOnline(false)
+            resources.close()
             owner.lifecycle.removeObserver(observer)
             context.applicationContext.unregisterComponentCallbacks(memory)
             positionProbe?.capture=null
@@ -311,18 +372,18 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     // The kit measured 20k-point JSON preparation at 124 ms on the JVM. Keep it off Main.
     val rasterTile = rasterStyleTileSize(density)
-    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile, regionalMode, regionalFile?.path, regionalAttribution) {
+    val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile, regionalMode, regionalFile?.path, regionalAttribution, resources) {
         routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
             emptyList(),
             if (local) offlineManifest?.bounds else null, local, rasterTile, if(local)offlineManifest?.let(OfflineMapGeometry::coverage).orEmpty() else emptyList(),
             measured, measuredAnchors, if (regionalMode) regionalFile?.absolutePath else null, if (regionalMode) regionalAttribution else null,
-            emptyList(),regionalMode)
+            emptyList(),regionalMode,resources::tileUrl)
     }
     val styleJson = styleCalc.value
     val latestStyle by rememberUpdatedState(styleJson)
     // Turning the authorized background on must retry visible tiles immediately. Without
     // reinstalling the style the SDK may keep the earlier denial until its retry backoff.
-    LaunchedEffect(map, styleJson, online && !local && !regionalMode) {
+    LaunchedEffect(map, styleJson, rasterOnline, rasterResume) {
         GuardedMapResources.failures.value=0
         loaded = false
         renderedPosition=null
@@ -416,7 +477,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         contentDescription = "Carte Outdoor. ${route?.name ?: "Choisissez un point de départ"}. ${if(showAll && alternatives.isNotEmpty()) alternatives.size else if(route!=null)1 else 0} parcours affichés." +
             if (measured.any { it.size >= 2 }) " Trace mesurée." else ""
         stateDescription = "Zoom %.2f".format(java.util.Locale.ROOT, zoom) +
-            if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else "Position live"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
+            if (locationEnabled) " · ${if(liveFix==null) "Position indisponible" else if(loaded && renderedPosition==liveFix.point) "Position transmise à la carte" else "Position reçue · repère en attente"} · ${if(following) "Caméra en suivi" else "Carte libre"}" else " · Localisation inactive"
     })}
 }
 
@@ -520,7 +581,8 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
     tileSize: Int = 256, coverageAreas: List<MapBounds> = emptyList(),
     measured: List<List<GeoPoint>> = emptyList(), measuredAnchors: List<GeoPoint> = emptyList(),
     regionalPath: String? = null, regionalAttribution: String? = null,
-    regionalLabelPoints: List<Pair<GeoPoint, String>> = emptyList(),regionalMode:Boolean=false): String {
+    regionalLabelPoints: List<Pair<GeoPoint, String>> = emptyList(),regionalMode:Boolean=false,
+    tileResource:(String)->String={it}): String {
     val sources = linkedMapOf<String, JsonElement>()
     val rendered = mutableListOf<JsonElement>()
     fun layer(id:String,type:String,source:String?=null,paint:JsonObject,filter:JsonElement?=null,minzoom:Int?=null,sourceLayer:String?=null) {
@@ -541,7 +603,7 @@ internal fun routeMapStyle(layers: List<MapLayer>, route: RunningRoute?, alterna
         val id="tiles-${choice.name}"
         val template=if(choice==MapLayer.OSM)"https://tile.openstreetmap.org/{z}/{x}/{y}.png" else
             choice.url(17001,17002,17).replace("TILEMATRIX=17","TILEMATRIX={z}").replace("TILEROW=17002","TILEROW={y}").replace("TILECOL=17001","TILECOL={x}")
-        sources[id]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(template))),
+        sources[id]=JsonObject(mapOf("type" to literal("raster"),"tiles" to JsonArray(listOf(literal(tileResource(template)))),
             "tileSize" to JsonPrimitive(tileSize.coerceIn(64, 512)),"minzoom" to JsonPrimitive(choice.minZoom),"maxzoom" to JsonPrimitive(choice.maxZoom)))
         layer(id,"raster",id,paint("raster-opacity" to JsonPrimitive(if(choice==MapLayer.RELIEF).32f else 1f),
             "raster-saturation" to JsonPrimitive(if(choice==MapLayer.IGN)-.12f else 0f),
