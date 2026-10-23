@@ -1,0 +1,48 @@
+{
+  "sourceAttempted": "827f31552d395ca88a27f2847ec9bab18867a93e",
+  "finalCode": "fe639219ee8a7b5306437ff9526c77f0410e13ec",
+  "run": 39923304606,
+  "status": "NOT_EXECUTED_RUNNER_STARTUP_FAILURE",
+  "jobs": [
+    {
+      "id": 120313495213,
+      "name": "qualification",
+      "status": "completed",
+      "conclusion": "failure",
+      "runner": "",
+      "steps": []
+    },
+    {
+      "id": 120313497384,
+      "name": "samsung-reception",
+      "status": "completed",
+      "conclusion": "skipped",
+      "runner": null,
+      "steps": []
+    }
+  ],
+  "checks": [
+    {
+      "id": 120313497384,
+      "name": "samsung-reception",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-10-23T08:14:52Z",
+      "completed_at": "2026-10-23T08:14:52Z",
+      "annotations_count": 0
+    },
+    {
+      "id": 120313495213,
+      "name": "qualification",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-10-23T08:14:52Z",
+      "completed_at": "2026-10-23T08:14:54Z",
+      "annotations_count": 1
+    }
+  ],
+  "artifacts": [],
+  "cause": "Not accessible; no billing/quota/code cause inferred",
+  "finalGuardCI": "Explicit [skip ci] to avoid another attempt under unchanged infrastructure failure",
+  "qualification": "NO_KOTLIN_OR_ANDROID_EXECUTION_RECEIVED"
+}

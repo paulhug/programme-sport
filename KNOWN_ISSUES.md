@@ -1,3 +1,7 @@
+# Outdoor — code publié, validation encore ouverte
+
+[Livraison Outdoor](docs/evidence/outdoor-production-20261023/RECEPTION.md), code `fe639219`. Acquisition, fraîcheur/sélection des fix, recentrage pendant enregistrement, variantes/attributs et continuité corrigés dans le code ; compilation et exécution restent indisponibles. Run 39923304606 refusé avant toute étape sans runner ni artefact, aucune relance identique. Délais/décalage/carte figée Galaxy restent non validés physiquement. Aucun changement du rendu régional Grok. PHANTOM-02 reste ouvert.
+
 # Défauts et validations ouvertes — cycle de fiabilité du 23 octobre 2026
 
 [Livraison publiée, réception bloquée et limites](docs/evidence/reliability-20261023/RECEPTION.md). Les anciens 3918 tests/33 exécutions ne qualifient pas automatiquement les modifications présentes.

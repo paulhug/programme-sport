@@ -1,3 +1,15 @@
+# Reprise courante — Outdoor 2027
+
+Code Outdoor publié **`fe639219ee8a7b5306437ff9526c77f0410e13ec`**, après `827f3155`, PR brouillon #146 sur la même branche. [Fonctions, sources exactes et limites](docs/evidence/outdoor-production-20261023/RECEPTION.md).
+
+Huit fichiers de production : acquisition multi-fournisseurs annulable et relance bornée, sélection des fix tenant compte de la précision et de leur âge réel ; carte branchée sur le GPS d'enregistrement sans second suivi ; variantes de trajet conservées en mémoire et classement chemin appliqué ; restrictions de nœuds OSM et cotations techniques conservées ; callbacks retirés refusés avant écriture, changement de précision réinscrit et sortie interrompue protégée contre l'ouverture d'une autre trace. NativeMap.kt/MapLibreRouteRenderer.kt et périmètre PMTiles Grok non modifiés.
+
+**Qualification indisponible** : unique tentative hôte 39923304606 échouée en deux secondes avant toute étape, sans runner ni artefact. Dernière garde de précision publiée avec `[skip ci]` afin de ne pas répéter la campagne dans la même panne. Aucun résultat Kotlin/Android revendiqué. Dépendances locales incomplètes et réseau Corretto seulement. Reprendre compilation/ciblés Outdoor existants lorsque l'exécution est rétablie, puis natif pertinent. Pas de nouveau banc. Symptômes physiques Galaxy non déclarés résolus.
+
+Directive propriétaire 21/23 octobre prioritaire : finaliser N1–N9, aucune nouvelle idéation obligatoire ; PR documentaire #147 distincte et non fusionnée. Grok régional observé `20056e15`, Claude `d90aa42d`, aucune écriture sur leurs branches. Aucune APK utilisateur, Release, fusion, permission, clé, signature ou politique de sauvegarde modifiée. PHANTOM-02 et SEC-O2 ouverts. Le cycle précédent ci-dessous reste acquis, ne pas le reconstruire.
+
+## Passation précédente conservée — Santé, Assistant et fichiers
+
 # Reprise — fonctions Santé, Assistant et fichiers publiées, réception bloquée
 
 Branche `codex/studio-coach-20261020`, [PR brouillon #146](https://github.com/paulhug/programme-sport/pull/146), base #112. **Code courant : `4697263a19f889ffb74abab09100bae93d856d8e`**. [Bilan des fonctions, code exact et réserves](docs/evidence/reliability-20261023/RECEPTION.md), [22 fichiers de production et empreintes](docs/evidence/reliability-20261023/production-files.json). Les développements des cycles précédents sont acquis ; ne pas les reconstruire.
