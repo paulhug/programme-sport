@@ -71,7 +71,7 @@ internal class RegionalMapController(context:Context,private val scope:Coroutine
             val (rows,opened)=withContext(Dispatchers.IO) {store.summaries() to selected?.let(store::open)?.let {RegionalMapFiles.renderCopy(context,it)}}
             if(mutable.value.selected==selected)mutable.value=mutable.value.copy(regions=rows,opened=opened,revision=mutable.value.revision+1)
         } catch(c:CancellationException) {throw c}
-          catch(t:Throwable) {if(ScreenFailures.fatal(t))throw t;mutable.value=mutable.value.copy(error="Les archives n’ont pas pu être vérifiées. Réessayez ; aucune région n’est déclarée prête.",opened=null)}
+          catch(t:Throwable) {if(ScreenFailures.fatal(t))throw t;mutable.value=mutable.value.copy(error="Les archives n’ont pas pu être vérifiées. Réessayez ; aucune région n’est déclarée prête.",message=null,opened=null)}
     }
     fun cancel() {if(!mutable.value.publishing)task?.cancel()}
     suspend fun stopAndJoin() {task?.cancelAndJoin()}
@@ -104,8 +104,10 @@ internal class RegionalMapController(context:Context,private val scope:Coroutine
                 val opened=withContext(NonCancellable+Dispatchers.IO) {store.importFile(requireNotNull(temp))}
                 preference(true,opened.card.slug)
                 mutable.value=mutable.value.copy(enabled=true,selected=opened.card.slug,opened=opened,
-                    message="${opened.card.titleFr} prête et conservée sur cet appareil.")
+                    message="Ouverture de la région vérifiée…")
                 withContext(NonCancellable) {load()}
+                if(mutable.value.error==null && mutable.value.opened?.card?.sha256==opened.card.sha256)
+                    mutable.value=mutable.value.copy(message="${opened.card.titleFr} prête et conservée sur cet appareil.")
             } catch(c:CancellationException) {
                 mutable.value=mutable.value.copy(message="Lecture annulée ; les archives précédentes sont conservées.");throw c
             } catch(t:Throwable) {
