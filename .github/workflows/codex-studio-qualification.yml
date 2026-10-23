@@ -124,6 +124,7 @@ jobs:
       - name: Recevoir les corrections de production
         timeout-minutes: 20
         env:
+          TECHNICAL_ASSEMBLY: ${{ contains(github.event.head_commit.message, '[technical-assembly]') }}
           MEASURES_RECENTER: ${{ contains(github.event.head_commit.message, '[measures-recenter-production]') }}
           SOURCES_RECEPTION: ${{ contains(github.event.head_commit.message, '[sources-production]') }}
           CAMERA_RECENTER: ${{ contains(github.event.head_commit.message, '[camera-recenter-production]') }}
@@ -138,7 +139,10 @@ jobs:
           ASSISTANT_RESUME: ${{ contains(github.event.head_commit.message, '[assistant-resume-production]') }}
         run: |
           set -euo pipefail
-          if [ "$MEASURES_RECENTER" = "true" ]; then
+          if [ "$TECHNICAL_ASSEMBLY" = "true" ]; then
+            ./gradlew :app-ui:assembleDebug :engine-core:test --tests com.programmesport.RouteNetworkRankTest --tests com.programmesport.RouteVariantSearchTest --tests com.programmesport.RouteMathTest :connectors:testDebugUnitTest --tests com.programmesport.RouteVariantTransportTest --tests com.programmesport.RouteOrderedServiceTest --tests com.programmesport.RouteControllerTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.NavigationRoutesTest --tests com.programmesport.adaptive.StartupNavigationJourneyTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest --tests com.programmesport.adaptive.AquaticLearningJourneyTest --tests com.programmesport.adaptive.OutdoorRoute2027JourneyTest --tests com.programmesport.adaptive.FeatureFinderRecipeTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+            sha256sum app-ui/build/outputs/apk/debug/app-ui-debug.apk > build/reports/codex-beta/internal-assembly-sha256.txt
+          elif [ "$MEASURES_RECENTER" = "true" ]; then
             ./gradlew :experience-2027:test --tests com.programmesport.experience.health.HealthMeasureNatureTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthMeasuresCaptureTest --tests com.programmesport.adaptive.PrivacySurfaceLifecycleTest --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.OutdoorCameraTargetTest --tests com.programmesport.adaptive.OutdoorMapLocationTest --tests com.programmesport.adaptive.OutdoorLocationUiTest.missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
           elif [ "$CAMERA_RECENTER" = "true" ]; then
             ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.OutdoorCameraTargetTest --tests com.programmesport.adaptive.OutdoorMapLocationTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log

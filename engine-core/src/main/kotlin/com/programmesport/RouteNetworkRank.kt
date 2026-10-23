@@ -12,6 +12,11 @@ import kotlin.math.max
  * 2. [Case.FOOT_SHARE_UNKNOWN] ou [Case.FOOT_RESTRICTED] — les données ne prouvent pas qu'un passage à pied est utilisable.
  * 3. [Case.DETOUR_TOO_LONG] ou [Case.ROAD_MODE_KEEPS_CARRIAGEWAY] — le plus court, ou la voirie, reste devant pour une contrainte réelle du mode (détour, course ou vélo sur route).
  * 4. [Case.CHEMIN_NOT_SENTIER] ou [Case.NOT_A_MOUNTAIN_TRAIL] — une autre variante est moins routière, mais ce n'est pas un sentier. Ne pas l'intituler sentier de montagne.
+ * 5. Les côtes ne sont pas réordonnées : un dénivelé n'est pas une demande de sentier.
+ *
+ * Une route carrossable majoritaire ne reste pas devant une variante déjà reçue qui, dans le plafond de détour,
+ * fait passer la voie à pied devant cette voirie sans allonger la voirie, même si l'écart de part reste sous [MIN_FOOT_GAIN].
+ * Ce n'est pas une substitution : les deux géométries restent. Au-delà du plafond, aucune n'est mise à la place de l'autre.
  *
  * [Ground] sépare sentier, chemin, voie piétonne non distinguée, route carrossable, route empierrée, escalier, autre et inconnu.
  * [WayClass.FOOT] reste sentier + chemin + voie non distinguée : [RunningRoute.trailShare] ne change pas de définition.
@@ -19,7 +24,7 @@ import kotlin.math.max
  * La difficulté technique n'est pas évaluée. La distance n'est ni un dénivelé ni une durée.
  */
 object RouteNetworkRank {
-    enum class Practice { HIKE, TRAIL_RUN, ROAD_RUN, ROAD_BIKE, OTHER_BIKE, OTHER_FOOT }
+    enum class Practice { HIKE, TRAIL_RUN, HILL, ROAD_RUN, ROAD_BIKE, OTHER_BIKE, OTHER_FOOT }
 
     enum class WayClass { FOOT, CARRIAGE, GRAVEL, STEPS, OTHER, UNKNOWN }
 
@@ -44,6 +49,8 @@ object RouteNetworkRank {
         CHEMIN_LEADING,
         UNSPECIFIED_FOOT_LEADING,
         CARRIAGE_LEADING,
+        /** Sentier + chemin + voie non distinguée dépassent la voirie, sans qu'une seule de ces natures soit la plus longue. */
+        PATHS_BEFORE_CARRIAGE,
         GRAVEL_LEADING,
         STEPS_LEADING,
         OTHER_LEADING,
@@ -88,10 +95,14 @@ object RouteNetworkRank {
         travel == TravelMode.BIKE && mode == RunMode.ROAD -> Practice.ROAD_BIKE
         travel == TravelMode.BIKE -> Practice.OTHER_BIKE
         mode == RunMode.ROAD -> Practice.ROAD_RUN
+        mode == RunMode.HILLS -> Practice.HILL
         travel == TravelMode.WALK -> Practice.HIKE
         mode == RunMode.TRAIL -> Practice.TRAIL_RUN
         else -> Practice.OTHER_FOOT
     }
+
+    private fun ranksFoot(practice: Practice) =
+        practice == Practice.HIKE || practice == Practice.TRAIL_RUN
 
     /** Clé normalisée : espaces, casse, accents. N'ajoute aucune nature absente de [raw]. */
     fun ground(raw: String): Ground {
@@ -192,7 +203,22 @@ object RouteNetworkRank {
     fun read(route: RunningRoute, travel: TravelMode = route.travel, mode: RunMode = route.mode): Reading {
         val practice = practice(travel, mode)
         val s = shares(route)
-        if (practice != Practice.HIKE && practice != Practice.TRAIL_RUN) {
+        if (practice == Practice.HILL) {
+            val known = s.footM + s.carriageM + s.gravelM + s.stepsM + s.otherM
+            val lines = mutableListOf(
+                "Mode côtes : le classement ne privilégie pas le sentier. Une route peut rester devant ; ce n'est pas un parcours de trail, ni un avis de sécurité. Distance ${m(s.distanceM)}.",
+            )
+            if (s.footShare == null) {
+                lines += "Nature de voie renseignée sur ${m(known)} pour ${m(s.distanceM)}. Sentier et route ne sont pas établis."
+            } else {
+                lines += "Sentier ${m(s.sentierM)}, chemin ${m(s.cheminM)}, voirie ${m(s.carriageM)}, route empierrée ${m(s.gravelM)}."
+                if (leadingRelevance(s) == Relevance.CARRIAGE_LEADING)
+                    lines += "La nature la plus longue est une route carrossable. Le mode côtes ne la retire pas : il ne demande pas un sentier."
+            }
+            lines += "Difficulté technique non vérifiée. Cette lecture ne calcule ni durée ni dénivelé."
+            return Reading(practice, Relevance.NOT_THIS_QUESTION, false, s, lines)
+        }
+        if (!ranksFoot(practice)) {
             return Reading(practice, Relevance.NOT_THIS_QUESTION, false, s, listOf(
                 "Ce mode ne demande pas si le tracé est un sentier de montagne. Distance ${m(s.distanceM)}.",
             ))
@@ -204,18 +230,7 @@ object RouteNetworkRank {
                 "Difficulté technique non vérifiée. Cette lecture ne calcule ni durée ni dénivelé.",
             ))
         }
-        val buckets = listOf(
-            Relevance.SENTIER_LEADING to s.sentierM,
-            Relevance.CHEMIN_LEADING to s.cheminM,
-            Relevance.UNSPECIFIED_FOOT_LEADING to s.unspecifiedFootM,
-            Relevance.CARRIAGE_LEADING to s.carriageM,
-            Relevance.GRAVEL_LEADING to s.gravelM,
-            Relevance.STEPS_LEADING to s.stepsM,
-            Relevance.OTHER_LEADING to s.otherM,
-        )
-        val top = buckets.maxOf { it.second }
-        val leaders = buckets.filter { it.second == top && top > 0.0 }
-        val relevance = if (leaders.size == 1) leaders.single().first else Relevance.TIED
+        val relevance = leadingRelevance(s)
         val sentierLeads = relevance == Relevance.SENTIER_LEADING && s.restrictedM == 0.0
         val lines = mutableListOf(when (relevance) {
             Relevance.SENTIER_LEADING ->
@@ -224,6 +239,8 @@ object RouteNetworkRank {
                 "Le chemin est la nature la plus longue (${m(s.cheminM)}). Un chemin n'est pas un sentier. Ne pas présenter ce tracé comme un sentier de montagne."
             Relevance.CARRIAGE_LEADING ->
                 "La nature la plus longue est une route carrossable (${m(s.carriageM)} sur ${m(known)} renseignés). Ne pas présenter ce tracé comme un sentier de montagne."
+            Relevance.PATHS_BEFORE_CARRIAGE ->
+                "Sentier, chemin et voie non distinguée réunis (${m(s.sentierM + s.cheminM + s.unspecifiedFootM)}) dépassent la voirie carrossable (${m(s.carriageM)}). Aucune de ces natures n'est seule la plus longue : ne pas appeler ce tracé un sentier de montagne."
             Relevance.GRAVEL_LEADING ->
                 "La nature la plus longue est une route empierrée ou une piste (${m(s.gravelM)}). Ni sentier ni chemin."
             Relevance.STEPS_LEADING ->
@@ -297,49 +314,103 @@ object RouteNetworkRank {
             lines += "Mode route : la présentation met d'abord la variante la moins engagée sur sentier ou chemin. Les routes ne sont pas déclarées sûres ; les sentiers ne sont pas interdits après coup s'ils ont déjà été reçus."
             return emit(Case.ROAD_MODE_KEEPS_CARRIAGEWAY, order)
         }
-        if (practice != Practice.HIKE && practice != Practice.TRAIL_RUN) {
+        if (!ranksFoot(practice)) {
             val order = facts.sortedBy { it.second.distanceM }.map { it.first.label }
             lines += "Ce mode ne réordonne pas les variantes selon la nature de voie. Les longueurs ci-dessus sont seulement décrites."
             return emit(Case.SHARES_ONLY, order)
         }
         val reference = facts.minBy { it.second.distanceM }
         val eligible = facts.filter { it.second.footShare != null && it.second.restrictedM == 0.0 }
-        if (reference.second.footShare == null) {
-            lines += "La variante la plus courte n'a pas une nature de voie assez renseignée pour la comparer à un sentier. Aucun ordre de préférence n'est appliqué."
-            return emit(Case.FOOT_SHARE_UNKNOWN, facts.sortedBy { it.second.distanceM }.map { it.first.label })
-        }
         if (eligible.none { it.first.label != reference.first.label }) {
             val others = facts.filter { it.first.label != reference.first.label }
             val kase = if (others.any { it.second.restrictedM > 0.0 }) Case.FOOT_RESTRICTED else Case.FOOT_SHARE_UNKNOWN
             lines += if (kase == Case.FOOT_RESTRICTED)
                 "Aucune autre variante n'est à la fois renseignée et sans accès restreint indiqué. Un passage privé ou interdit n'est pas mis devant."
+            else if (reference.second.footShare == null)
+                "La variante la plus courte n'a pas une nature de voie assez renseignée, et aucune autre n'est qualifiée. Aucun ordre de préférence n'est appliqué."
             else
                 "Aucune autre variante n'a une nature de voie assez renseignée pour prouver un sentier ou un chemin. Elle n'est pas présentée comme praticable."
             return emit(kase, facts.sortedBy { it.second.distanceM }.map { it.first.label })
         }
         val limit = max(MAX_DETOUR_FLOOR_M, MAX_DETOUR_RATIO * reference.second.distanceM)
-        val bySentier = eligible.maxBy { sentierFraction(it.second) ?: -1.0 }
-        val sentierGain = (sentierFraction(bySentier.second) ?: 0.0) - (sentierFraction(reference.second) ?: 0.0)
-        val sentierExtra = bySentier.second.distanceM - reference.second.distanceM
-        if (bySentier.first.label != reference.first.label && sentierGain >= MIN_FOOT_GAIN) {
-            if (sentierExtra > limit) {
-                lines += "« ${bySentier.first.label} » a plus de sentier démontré (${pct(sentierGain)} de plus) mais le détour est ${m(sentierExtra)}, au-delà de ${m(limit)}. Il n'est pas mis devant. Le plus court peut être nécessaire ; ce n'est pas une préférence de sécurité."
-                return emit(Case.DETOUR_TOO_LONG, facts.sortedBy { it.second.distanceM }.map { it.first.label })
+        fun extraOf(s: Shares) = s.distanceM - reference.second.distanceM
+        val inCap = eligible.filter { extraOf(it.second) <= limit }
+        val outCap = eligible.filter { it.first.label != reference.first.label && extraOf(it.second) > limit }
+        fun sentierGain(candidate: Pair<Named, Shares>) =
+            (sentierFraction(candidate.second) ?: 0.0) - (sentierFraction(reference.second) ?: 0.0)
+        fun betterSentier(pool: List<Pair<Named, Shares>>): Pair<Named, Shares>? {
+            if (pool.isEmpty()) return null
+            val best = pool.maxBy { sentierFraction(it.second) ?: -1.0 }
+            if (best.first.label == reference.first.label || sentierGain(best) < MIN_FOOT_GAIN) return null
+            return best
+        }
+        fun betterFoot(pool: List<Pair<Named, Shares>>): Pair<Named, Shares>? {
+            if (pool.isEmpty()) return null
+            val best = pool.maxBy { it.second.footShare ?: -1.0 }
+            val share = best.second.footShare ?: return null
+            val baseline = reference.second.footShare ?: 0.0
+            if (best.first.label == reference.first.label || share - baseline < MIN_FOOT_GAIN) return null
+            return best
+        }
+        // La part peut bouger de moins de 10 % alors que la route cesse d'être la nature la plus longue.
+        // On ne retient ce basculement que s'il est net, sans voirie supplémentaire, et dans le plafond.
+        fun clearlyPathLed(s: Shares): Boolean {
+            if (s.footShare == null) return false
+            val margin = max(100.0, 0.05 * s.distanceM)
+            val paths = s.sentierM + s.cheminM + s.unspecifiedFootM
+            return when (leadingRelevance(s)) {
+                Relevance.SENTIER_LEADING -> s.sentierM >= s.carriageM + margin
+                Relevance.CHEMIN_LEADING -> s.cheminM >= s.carriageM + margin
+                Relevance.UNSPECIFIED_FOOT_LEADING -> s.unspecifiedFootM >= s.carriageM + margin
+                Relevance.PATHS_BEFORE_CARRIAGE -> paths >= s.carriageM + margin
+                else -> false
             }
-            return promote(bySentier, reference, facts, sentierExtra, limit, lines, ::emit, sentier = true)
         }
-        val richest = eligible.maxBy { it.second.footShare!! }
-        val gain = richest.second.footShare!! - reference.second.footShare!!
-        val extra = richest.second.distanceM - reference.second.distanceM
-        if (richest.first.label == reference.first.label || gain < MIN_FOOT_GAIN) {
-            lines += "L'écart de sentier ou de chemin (${pct(maxOf(sentierGain, gain).coerceAtLeast(0.0))}) reste sous ${pct(MIN_FOOT_GAIN)}, ou la plus courte est déjà devant. Ordre : la plus courte d'abord."
-            return emit(Case.FOOT_GAIN_TOO_SMALL, facts.sortedBy { it.second.distanceM }.map { it.first.label })
+        fun leavesCarriage(candidate: Pair<Named, Shares>): Boolean {
+            if (candidate.first.label == reference.first.label) return false
+            if (reference.second.footShare == null) return false
+            if (leadingRelevance(reference.second) != Relevance.CARRIAGE_LEADING) return false
+            if (candidate.second.restrictedM > 0.0) return false
+            if (!clearlyPathLed(candidate.second)) return false
+            if (candidate.second.carriageM > reference.second.carriageM + 1.0) return false
+            return candidate.second.footM > reference.second.footM + 1.0
         }
-        if (extra > limit) {
-            lines += "« ${richest.first.label} » a plus de chemin ou de voie à pied (${pct(gain)} de plus) mais le détour est ${m(extra)}, au-delà de ${m(limit)}. Il n'est pas mis devant."
+        fun bestLeaving(pool: List<Pair<Named, Shares>>): Pair<Named, Shares>? {
+            val matches = pool.filter(::leavesCarriage)
+            if (matches.isEmpty()) return null
+            return matches.maxWith(
+                compareBy<Pair<Named, Shares>> { sentierFraction(it.second) ?: -1.0 }
+                    .thenBy { it.second.footShare ?: -1.0 },
+            )
+        }
+        betterSentier(inCap)?.let { chosen ->
+            if (reference.second.footShare == null)
+                lines += "La plus courte n'a pas une nature assez renseignée pour être comparée. Elle n'est pas présentée comme une route sûre."
+            return promote(chosen, reference, facts, extraOf(chosen.second), limit, lines, ::emit, sentier = true)
+        }
+        betterFoot(inCap)?.let { chosen ->
+            if (reference.second.footShare == null)
+                lines += "La plus courte n'a pas une nature assez renseignée pour être comparée. Elle n'est pas présentée comme une route sûre."
+            return promote(chosen, reference, facts, extraOf(chosen.second), limit, lines, ::emit, sentier = false)
+        }
+        bestLeaving(inCap)?.let { chosen ->
+            lines += "« ${reference.first.label} » a pour nature la plus longue une route carrossable. « ${chosen.first.label} » reste dans le plafond : la voie à pied y dépasse cette voirie, sans voirie supplémentaire. Ce n'est pas une preuve de sécurité."
+            val asSentier = leadingRelevance(chosen.second) == Relevance.SENTIER_LEADING
+            return promote(chosen, reference, facts, extraOf(chosen.second), limit, lines, ::emit, sentier = asSentier)
+        }
+        val declinedSentier = betterSentier(outCap)
+        val declinedFoot = if (declinedSentier == null) betterFoot(outCap) else null
+        val declinedRoad = if (declinedSentier == null && declinedFoot == null) bestLeaving(outCap) else null
+        val declined = declinedSentier ?: declinedFoot ?: declinedRoad
+        if (declined != null) {
+            lines += if (declinedRoad != null && declinedSentier == null && declinedFoot == null)
+                "« ${declined.first.label} » quitte la voirie majoritaire sans l'allonger, mais le détour est ${m(extraOf(declined.second))}, au-delà de ${m(limit)}. Il n'est pas mis devant. Aucune variante dans le plafond n'apporte ce gain."
+            else
+                "« ${declined.first.label} » a plus de sentier ou de voie à pied (${pct(maxOf(sentierGain(declined), (declined.second.footShare ?: 0.0) - (reference.second.footShare ?: 0.0)))} de plus) mais le détour est ${m(extraOf(declined.second))}, au-delà de ${m(limit)}. Il n'est pas mis devant. Aucune variante dans le plafond n'apporte ce gain."
             return emit(Case.DETOUR_TOO_LONG, facts.sortedBy { it.second.distanceM }.map { it.first.label })
         }
-        return promote(richest, reference, facts, extra, limit, lines, ::emit, sentier = false)
+        lines += "L'écart de sentier ou de chemin reste sous ${pct(MIN_FOOT_GAIN)}, ou la plus courte est déjà devant. Ordre : la plus courte d'abord."
+        return emit(Case.FOOT_GAIN_TOO_SMALL, facts.sortedBy { it.second.distanceM }.map { it.first.label })
     }
 
     private fun promote(
@@ -376,7 +447,10 @@ object RouteNetworkRank {
         return emit(kase, order)
     }
 
-    private fun relevanceOf(s: Shares): Relevance {
+    private fun relevanceOf(s: Shares) = leadingRelevance(s)
+
+    /** Classe la plus longue. Si la voirie gagne seule mais que les voies à pied réunies la dépassent, ce n'est pas une route. */
+    private fun leadingRelevance(s: Shares): Relevance {
         if (s.footShare == null) return Relevance.NATURE_UNKNOWN
         val buckets = listOf(
             Relevance.SENTIER_LEADING to s.sentierM,
@@ -389,7 +463,10 @@ object RouteNetworkRank {
         )
         val top = buckets.maxOf { it.second }
         val leaders = buckets.filter { it.second == top && top > 0.0 }
-        return if (leaders.size == 1) leaders.single().first else Relevance.TIED
+        val single = if (leaders.size == 1) leaders.single().first else Relevance.TIED
+        val paths = s.sentierM + s.cheminM + s.unspecifiedFootM
+        if (single == Relevance.CARRIAGE_LEADING && paths > s.carriageM) return Relevance.PATHS_BEFORE_CARRIAGE
+        return single
     }
 
     private fun ends(route: RunningRoute): Pair<GeoPoint, GeoPoint> {
@@ -405,3 +482,4 @@ object RouteNetworkRank {
     private fun m(v: Double) = "${number(v)} m"
     private fun pct(v: Double) = "${number(v * 100)} %"
 }
+
