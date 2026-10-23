@@ -56,7 +56,8 @@ class OutdoorLocationController internal constructor(
     private var closed = false
     private var generation = 0L
     private var listener: LocationListener? = null
-    private var currentRequest: CancellationSignal? = null
+    private val currentRequests = mutableListOf<CancellationSignal>()
+    private var lastCurrentRequestAtNanos = 0L
     private var receiverRegistered = false
     // Snapshot includes an OEM-rejected provider so ordinary recomposition does not repeatedly
     // tear down a working fallback. A settings/permission change or explicit retry retries it.
@@ -88,6 +89,10 @@ class OutdoorLocationController internal constructor(
                 now - startedAtNanos > OutdoorProgress.MAX_FIX_AGE_MILLIS * 1_000_000L
             ) {
                 mutableState.value = current.copy(status = OutdoorLocationStatus.UNAVAILABLE)
+            }
+            if (mutableState.value.status in setOf(OutdoorLocationStatus.WAITING, OutdoorLocationStatus.UNAVAILABLE,
+                    OutdoorLocationStatus.STALE) && now - lastCurrentRequestAtNanos >= 15_000_000_000L) {
+                listener?.let { requestFreshLocations(it, generation) }
             }
             handler.postDelayed(this, 1_000L)
         }
@@ -223,25 +228,7 @@ class OutdoorLocationController internal constructor(
                 // A cancellable foreground one-shot requests a current observation at activation,
                 // rather than waiting only for subsequent provider updates. No last-known read.
                 // Keep continuous provider updates as fallback when an OEM rejects this API.
-                val signal = CancellationSignal()
-                currentRequest = signal
-                val first = registered.firstOrNull { it == LocationManager.FUSED_PROVIDER }
-                    ?: registered.firstOrNull { it == LocationManager.GPS_PROVIDER }
-                    ?: registered.first()
-                try {
-                    if (requestCurrent != null) requestCurrent.invoke(first, signal) { fix ->
-                        if (fix != null) callback.onLocationChanged(fix)
-                        else if (isCurrent(sessionGeneration)) acquisitionProbe.emptyCurrentResponse()
-                    } else if (requestProvider == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        locationManager.getCurrentLocation(first, signal, context.mainExecutor) { fix ->
-                            if (fix != null) callback.onLocationChanged(fix)
-                            else if (isCurrent(sessionGeneration)) acquisitionProbe.emptyCurrentResponse()
-                        }
-                    }
-                } catch (_: IllegalArgumentException) { /* Continuous fallback remains registered. */ }
-                catch (_: SecurityException) {
-                    if (permission() == OutdoorLocationPermission.NONE) throw SecurityException("Location permission revoked")
-                }
+                requestFreshLocations(callback, sessionGeneration)
                 handler.postDelayed(freshnessCheck, 1_000L)
             }
         } catch (_: SecurityException) {
@@ -254,6 +241,30 @@ class OutdoorLocationController internal constructor(
         } catch (_: IllegalArgumentException) {
             stopCallbacks()
             mutableState.value = OutdoorLocationState(OutdoorLocationStatus.UNAVAILABLE, permission)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun requestFreshLocations(callback: LocationListener, ticket: Long) {
+        currentRequests.forEach { it.cancel() }; currentRequests.clear()
+        lastCurrentRequestAtNanos = nowNanos()
+        // Ask each registered provider: an unresponsive fused provider must not hold up GPS
+        // or a network observation. Continuous updates remain the fallback on OEM rejection.
+        for (provider in registeredProviders) {
+            val signal = CancellationSignal()
+            currentRequests += signal
+            val reply: (Location?) -> Unit = { fix ->
+                if (isCurrent(ticket) && !signal.isCanceled) {
+                    if (fix != null) callback.onLocationChanged(fix) else acquisitionProbe.emptyCurrentResponse()
+                }
+            }
+            try {
+                if (requestCurrent != null) requestCurrent.invoke(provider, signal, reply)
+                else if (requestProvider == null) manager?.getCurrentLocation(provider,
+                    android.location.LocationRequest.Builder(0L)
+                        .setDurationMillis(15_000L).build(), signal, context.mainExecutor, reply)
+            } catch (_: IllegalArgumentException) { /* Continuous fallback remains registered. */ }
+              catch (_: SecurityException) { if (permission() == OutdoorLocationPermission.NONE) { refresh(); return } }
         }
     }
 
@@ -271,8 +282,8 @@ class OutdoorLocationController internal constructor(
     private fun stopLocationListener() {
         generation++
         acquisitionProbe.end()
-        currentRequest?.cancel()
-        currentRequest = null
+        currentRequests.forEach { it.cancel() }
+        currentRequests.clear()
         handler.removeCallbacks(freshnessCheck)
         listener?.let { callback ->
             try { manager?.removeUpdates(callback) } catch (_: SecurityException) { /* Revocation must still clear local state. */ }

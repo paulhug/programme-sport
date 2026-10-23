@@ -90,6 +90,11 @@ class OutdoorProgressTest {
             assertEquals(old, OutdoorProgress.acceptedFix(old, incoming, now))
         val latest = fix(point(400.0))
         assertEquals(latest, OutdoorProgress.acceptedFix(old, latest, now))
+        val poor = fix(point(900.0), accuracy = 1000.0)
+        assertEquals(old, OutdoorProgress.acceptedFix(old, poor, now))
+        assertEquals(poor, OutdoorProgress.acceptedFix(old.copy(elapsedRealtimeNanos=now-11_000_000_000L), poor, now))
+        val sharper = old.copy(accuracyM=1.0)
+        assertEquals(sharper, OutdoorProgress.acceptedFix(old, sharper, now))
         assertNull(OutdoorProgress.acceptedFix(old.copy(elapsedRealtimeNanos = 0), older.copy(elapsedRealtimeNanos = 0), now))
     }
 

@@ -179,12 +179,13 @@ internal fun OutdoorLocationControls(
     }
     val fix = state.fix
     val poorPrecision = state.permission == OutdoorLocationPermission.PRECISE &&
-        fix?.accuracyM?.let { it > OutdoorProgress.MAX_PROGRESS_ACCURACY_M } == true
+        (fix?.accuracyM?.let { it > OutdoorProgress.MAX_PROGRESS_ACCURACY_M } ?: true)
     val title = when (state.status) {
         OutdoorLocationStatus.INACTIVE -> if (requested) "Localisation en pause" else "Localisation inactive"
         OutdoorLocationStatus.WAITING -> "Recherche de votre position…"
         OutdoorLocationStatus.ACTIVE -> when {
             state.permission == OutdoorLocationPermission.APPROXIMATE -> "Position approximative"
+            fix?.accuracyM == null -> "Précision de position inconnue"
             poorPrecision -> "Position imprécise"
             else -> "Position en direct"
         }
@@ -202,6 +203,7 @@ internal fun OutdoorLocationControls(
             state.permission == OutdoorLocationPermission.APPROXIMATE ->
                 "Android fournit une zone approximative et peut espacer les mises à jour. " +
                     "La mesure peut devenir temporairement trop ancienne ; progression précise et étape suivante restent indisponibles."
+            fix?.accuracyM == null -> "Android n’a pas fourni de précision ; le suivi d’une étape reste indisponible."
             poorPrecision ->
                 "La mesure actuelle est trop imprécise pour suivre une étape. En attente d’une meilleure précision."
             else -> "La position est actualisée tant que ce mode est actif dans Outdoor."

@@ -34,7 +34,10 @@ object OutdoorProgress {
     const val MAX_FIX_AGE_MILLIS = 30_000L
     const val MAX_PROGRESS_ACCURACY_M = 50.0
 
-    /** Keep only the newest valid, fresh fix; late callbacks cannot rewind the marker. */
+    /** Keep actual Android coordinates. A short-lived precise observation should not be
+     * replaced by a much poorer provider callback merely because it arrived one second later.
+     * After ten seconds without comparable precision, a newer coarse observation wins again;
+     * its real age and uncertainty remain visible. No interpolation or route snapping. */
     fun acceptedFix(
         previous: OutdoorLocationFix?,
         incoming: OutdoorLocationFix,
@@ -42,7 +45,15 @@ object OutdoorProgress {
     ): OutdoorLocationFix? {
         val old = previous?.takeIf { it.fresh(nowElapsedRealtimeNanos, MAX_FIX_AGE_MILLIS) }
         if (!incoming.fresh(nowElapsedRealtimeNanos, MAX_FIX_AGE_MILLIS)) return old
-        return if (old == null || incoming.elapsedRealtimeNanos > old.elapsedRealtimeNanos) incoming else old
+        if (old == null) return incoming
+        if (incoming.elapsedRealtimeNanos < old.elapsedRealtimeNanos) return old
+        val oldAccuracy = old.accuracyM
+        val newAccuracy = incoming.accuracyM
+        if (incoming.elapsedRealtimeNanos == old.elapsedRealtimeNanos)
+            return if (newAccuracy != null && (oldAccuracy == null || newAccuracy < oldAccuracy)) incoming else old
+        val recentPrecise = oldAccuracy != null && old.ageMillis(nowElapsedRealtimeNanos)!! <= 10_000L
+        val muchWorse = newAccuracy == null || oldAccuracy != null && newAccuracy > max(50.0, oldAccuracy * 2)
+        return if (recentPrecise && muchWorse) old else incoming
     }
 
     fun calculate(

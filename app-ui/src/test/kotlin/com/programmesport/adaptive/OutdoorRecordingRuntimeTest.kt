@@ -55,6 +55,12 @@ class OutdoorRecordingRuntimeTest {
         val id=first.state.value.metadata!!.id
         val restored=runtime();restored.refresh();assertEquals(OutdoorRecordingPhase.INTERRUPTED,restored.state.value.phase)
         assertTrue(restored.state.value.incomplete);assertEquals(before,restored.state.value.report!!.distanceM,.001)
+        val archived=OutingMetadata("SYNTHETIC-older",OutdoorKind.WALK,"Ancienne sortie",time.minusSeconds(7200).toEpochMilli(),null,null)
+        restored.store.create(archived)
+        val older=OutdoorUse.Session(archived.id,archived.kind,null,restored.store)
+        older.start(time.minusSeconds(7200));older.stop(time.minusSeconds(7100))
+        assertTrue(runCatching {restored.inspect(archived.id)}.isFailure)
+        assertEquals(id,restored.state.value.metadata!!.id)
         next(3600);restored.resume(true,true)
         next(1);restored.accept(46.0,6.0,time,4.0,null);next(10);restored.accept(46.0001,6.0,time,4.0,null)
         restored.finish();val last=runtime();last.refresh()

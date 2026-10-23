@@ -38,9 +38,11 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
     val state=mutable.asStateFlow()
     private val positionMutable=MutableStateFlow(OutdoorLocationState())
     val position=positionMutable.asStateFlow()
-    fun position(fix:OutdoorLocationFix?, precise:Boolean) {
-        positionMutable.value=if(fix==null || !fix.valid()) OutdoorLocationState() else OutdoorLocationState(OutdoorLocationStatus.ACTIVE,
-            if(precise) OutdoorLocationPermission.PRECISE else OutdoorLocationPermission.APPROXIMATE,fix)
+    fun position(fix:OutdoorLocationFix?, precise:Boolean, status:OutdoorLocationStatus=OutdoorLocationStatus.INACTIVE) {
+        val permission=if(precise) OutdoorLocationPermission.PRECISE else OutdoorLocationPermission.APPROXIMATE
+        positionMutable.value=if(fix==null || !fix.valid()) OutdoorLocationState(status,
+            if(status==OutdoorLocationStatus.INACTIVE) OutdoorLocationPermission.NONE else permission)
+        else OutdoorLocationState(OutdoorLocationStatus.ACTIVE,permission,fix)
     }
     fun elapsedNow():Long? {
         val view=state.value
@@ -74,6 +76,10 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         }
     }
     private fun load(id: String) {
+        check(metadata?.id == id || mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,
+            OutdoorRecordingPhase.PAUSED, OutdoorRecordingPhase.INTERRUPTED)) {
+            "Terminez la sortie ouverte avant de consulter une autre trace."
+        }
         check(session==null || !serviceAttached) { "Un enregistrement est déjà actif." }
         val meta=requireNotNull(store.metadata(id));val saved=requireNotNull(store.loadRecording(id))
         metadata=meta;marks=store.readMarks(id).toMutableList()

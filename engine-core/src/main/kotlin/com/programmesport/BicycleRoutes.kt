@@ -232,15 +232,21 @@ object BicycleRoutes {
             }.toMap()
             val tags = bag(tagsIndex)
             val nodes = bag(nodeIndex)
-            val foot = tags["foot"] ?: nodes["foot"]
-            val access = tags["access"] ?: nodes["access"]
-            val allowed = foot in setOf("yes", "designated", "official", "permissive")
-            require(foot !in setOf("no", "private") && tags["highway"] !in setOf("motorway", "motorway_link") && tags["route"] != "ferry" && (allowed || access !in setOf("no", "private"))) {
+            fun allowed(attributes: Map<String, String>): Boolean {
+                val foot = attributes["foot"]
+                return foot !in setOf("no", "private") &&
+                    (foot in setOf("yes", "designated", "official", "permissive") || attributes["access"] !in setOf("no", "private"))
+            }
+            // A public way does not override a separately forbidden gate/node.
+            require(allowed(tags) && allowed(nodes) && tags["highway"] !in setOf("motorway", "motorway_link") && tags["route"] != "ferry") {
                 "Un tronçon n'est pas annoncé accessible à pied"
             }
             val length = cells.getOrNull(distanceIndex)?.jsonPrimitive?.content?.toDoubleOrNull()
             if (length != null && length.isFinite() && length in 0.0..metres) {
-                terrain += RouteTerrain(tags["highway"]?.take(160) ?: "Nature non renseignée", length, foot?.take(120), tags["surface"]?.take(120))
+                fun tag(key: String) = (tags[key] ?: nodes[key])?.take(120)
+                terrain += RouteTerrain(tags["highway"]?.take(160) ?: "Nature non renseignée", length,
+                    tag("foot") ?: tag("access"), tag("surface"), tag("smoothness"), tag("sac_scale"),
+                    tag("mtb:scale"), tag("bridge"), tag("ford"), tag("barrier"))
             }
         }
         val terrainComplete = terrain.isNotEmpty() && kotlin.math.abs(terrain.sumOf { it.distanceM } - metres) <= maxOf(30.0, metres * .03)

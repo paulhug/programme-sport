@@ -98,7 +98,8 @@ class OutdoorLocationControllerTest {
         val replies=mutableListOf<(Location?)->Unit>()
         controller=OutdoorLocationController(context,{now},requestCurrent={_,_,reply->replies+=reply},requestProvider=null)
         grantPrecise();active();controller.acquisitionProbe.begin()
-        replies.single()(null)
+        assertEquals(2,replies.size) // GPS and network are both asked, neither blocks the other.
+        replies.first()(null)
         assertEquals(1L,controller.acquisitionProbe.snapshot()!!.emptyCurrent)
         controller.setSession(true,false)
         assertNull(controller.acquisitionProbe.snapshot())
@@ -383,26 +384,27 @@ class OutdoorLocationControllerTest {
         assertNull(controller.state.value.fix)
     }
 
-    @Test fun currentRequestUsesFusedWhenAvailableAndCancelsWithoutAcceptingLateOrStaleResult() {
+    @Test fun currentRequestsRaceProvidersAndCancelWithoutAcceptingLateOrStaleResult() {
         grantPrecise(); controller.close()
         providers.setProviderEnabled(LocationManager.FUSED_PROVIDER, true)
-        var selected: String? = null
-        var signal: CancellationSignal? = null
-        var reply: ((Location?) -> Unit)? = null
+        val requests=linkedMapOf<String,Pair<CancellationSignal,(Location?)->Unit>>()
         controller = OutdoorLocationController(context, { now }, requestCurrent = { provider, cancellation, callback ->
-            selected = provider; signal = cancellation; reply = callback
+            requests[provider] = cancellation to callback
         }, requestProvider = { manager, provider, callback ->
             manager.requestLocationUpdates(provider, 2_000L, 0f, callback, Looper.getMainLooper())
         })
         active()
-        assertEquals(LocationManager.FUSED_PROVIDER, selected)
-        reply!!(location(provider = selected!!, at = now - 31_000_000_000L))
+        assertEquals(setOf(LocationManager.FUSED_PROVIDER,LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER),requests.keys)
+        val gps=requests.getValue(LocationManager.GPS_PROVIDER).second
+        gps(location(at = now - 31_000_000_000L))
         assertNull(controller.state.value.fix)
-        reply!!(location(provider = selected!!))
+        // Fused can remain silent; the independent GPS current response is usable immediately.
+        gps(location())
         assertEquals(OutdoorLocationStatus.ACTIVE, controller.state.value.status)
+        assertEquals(LocationManager.GPS_PROVIDER,controller.state.value.fix!!.provider)
         controller.setSession(enabled = false, foreground = true)
-        assertTrue(signal!!.isCanceled)
-        reply!!(location(provider = selected!!))
+        assertTrue(requests.values.all {it.first.isCanceled})
+        gps(location())
         assertStopped()
         assertEquals(OutdoorLocationStatus.INACTIVE, controller.state.value.status)
     }

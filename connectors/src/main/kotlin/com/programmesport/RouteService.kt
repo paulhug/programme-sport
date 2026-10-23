@@ -261,7 +261,8 @@ class RouteService(private val get: suspend (String) -> String) {
         this.variantGet = variantGet
     }
     // Session-only validated legs. Editing a neighbour never destroys unrelated good geometry.
-    private val legs = linkedMapOf<RouteRequest, RunningRoute>()
+    private data class CachedLeg(val route: RunningRoute, val alternatives: List<RunningRoute>)
+    private val legs = linkedMapOf<RouteRequest, CachedLeg>()
 
     suspend fun search(query: String, placesOnly: Boolean = false,around:GeoPoint?=null,autocomplete:Boolean=false): List<PlaceResult> {
         require(query.trim().length in 3..200) { "Précisez une adresse ou un lieu et sa commune" }
@@ -522,7 +523,8 @@ class RouteService(private val get: suspend (String) -> String) {
             return base
         val named = base.map { RouteNetworkRank.Named(it.id, it) }
         val report = RouteNetworkRank.rank(named, request.travel, request.mode)
-        if (report.case != RouteNetworkRank.Case.FOOT_VARIANT_RANKED_FIRST || report.substitutes) return base
+        if (report.case !in setOf(RouteNetworkRank.Case.FOOT_VARIANT_RANKED_FIRST,
+                RouteNetworkRank.Case.CHEMIN_NOT_SENTIER) || report.substitutes) return base
         val byId = base.associateBy { it.id }
         val ordered = report.order.mapNotNull { byId[it] }
         return if (ordered.size == base.size) ordered else base
@@ -574,8 +576,10 @@ class RouteService(private val get: suspend (String) -> String) {
                 distanceM=null, durationSeconds=null)
             try {
                 val now = System.currentTimeMillis()
-                var route = legs[legRequest]?.takeIf { now-it.computedAt in 0..3_600_000L }
+                val cached = legs[legRequest]?.takeIf { now-it.route.computedAt in 0..3_600_000L }
+                var route = cached?.route
                 val reused = route != null
+                if (results.size == 1) alternatives = cached?.alternatives.orEmpty()
                 if (route == null) {
                     val outcome = variants(legRequest, listOf(points[i], points[i+1]), results.size, now)
                     route = outcome.display?.route?.let { it.copy(notes = (it.notes + outcome.linesFr).distinct()) }
@@ -590,8 +594,10 @@ class RouteService(private val get: suspend (String) -> String) {
                         route=route.copy(notes=route.notes+"Profil altimétrique indisponible ; le tracé calculé est conservé.")
                     }
                     currentCoroutineContext().ensureActive()
-                    legs[legRequest] = route
-                    while (legs.size>32 || legs.values.sumOf { it.points.size }>40000) legs.remove(legs.keys.first())
+                    legs[legRequest] = CachedLeg(route, if (results.size == 1) alternatives else emptyList())
+                    while (legs.size>32 || legs.values.sumOf { saved ->
+                        (saved.alternatives + saved.route).distinctBy { it.id }.sumOf { it.points.size }
+                    }>40000) legs.remove(legs.keys.first())
                 }
                 results[i] = results[i].copy(status=RouteSegmentStatus.READY, reused=reused,
                     route=route.copy(name="Tronçon ${i+1} · ${labels[i]} → ${labels[i+1]}",

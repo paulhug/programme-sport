@@ -1168,10 +1168,10 @@ internal fun RoutePlannerScreen(
         }
         }
         val gps = when {
-            !location.requested -> OutdoorGps2027(OutdoorGps2027.Kind.OFF)
-            location.state.status == OutdoorLocationStatus.ACTIVE -> OutdoorGps2027(OutdoorGps2027.Kind.FIX, location.state.fix?.accuracyM?.roundToInt())
-            location.state.status == OutdoorLocationStatus.STALE -> OutdoorGps2027(OutdoorGps2027.Kind.STALE)
-            location.state.status == OutdoorLocationStatus.WAITING -> OutdoorGps2027(OutdoorGps2027.Kind.SEARCHING)
+            !location.requested && recordingState.phase != OutdoorRecordingPhase.RECORDING -> OutdoorGps2027(OutdoorGps2027.Kind.OFF)
+            visiblePosition.status == OutdoorLocationStatus.ACTIVE -> OutdoorGps2027(OutdoorGps2027.Kind.FIX, visiblePosition.fix?.accuracyM?.roundToInt())
+            visiblePosition.status == OutdoorLocationStatus.STALE -> OutdoorGps2027(OutdoorGps2027.Kind.STALE)
+            visiblePosition.status == OutdoorLocationStatus.WAITING -> OutdoorGps2027(OutdoorGps2027.Kind.SEARCHING)
             else -> OutdoorGps2027(OutdoorGps2027.Kind.UNAVAILABLE)
         }
         Box(Modifier.fillMaxSize()) {
@@ -1182,7 +1182,8 @@ internal fun RoutePlannerScreen(
                 onLayers={mapControls.options=true},
                 gps=gps,
                 onLocate={
-                    if (!location.requested) {privateViewport=true;liveTilesConsent=false;location.activate()}
+                    if (recordingState.phase == OutdoorRecordingPhase.RECORDING) mapControls.locate()
+                    else if (!location.requested) {privateViewport=true;liveTilesConsent=false;location.activate()}
                     else mapControls.locate()
                 },
                 attributionFr=mapControls.attribution,

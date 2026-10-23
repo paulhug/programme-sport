@@ -287,6 +287,12 @@ class OpenDataReplayTest {
         val aoraki = hike("brouter-hiking-aoraki-short.json")
         assertEquals(1740.0, courmayeur.distanceM, 0.1)
         assertEquals(1581.0, aoraki.distanceM, 0.1)
+        val enrichedBody=wrapper("brouter-hiking-courmayeur.json")["body"]!!.jsonPrimitive.content
+            .replace("surface=asphalt", "surface=asphalt foot=yes sac_scale=mountain_hiking smoothness=bad")
+        val enriched=BicycleRoutes.parseHiking(enrichedBody,request(courmayeur.points),1_762_000_000_000)
+        assertTrue(enriched.terrain.any {it.hikingGrade=="mountain_hiking" && it.smoothness=="bad"})
+        val forbiddenGate=enrichedBody.replace("estimated_crossing_class=3", "estimated_crossing_class=3 foot=no barrier=gate")
+        assertTrue(runCatching {BicycleRoutes.parseHiking(forbiddenGate,request(courmayeur.points),1_762_000_000_000)}.isFailure)
         listOf(courmayeur, aoraki).forEach { route ->
             assertNull(route.ascentM)
             assertTrue(route.elevationProfile.isEmpty())

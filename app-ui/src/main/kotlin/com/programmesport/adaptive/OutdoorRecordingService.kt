@@ -9,6 +9,10 @@ import android.location.*
 import android.media.AudioManager
 import android.os.*
 import androidx.core.app.NotificationCompat
+import com.programmesport.OutdoorLocationStatus
+import com.programmesport.OutdoorLocationFix
+import com.programmesport.GeoPoint
+import com.programmesport.OutdoorProgress
 import com.programmesport.outing.OutingNotification
 import com.programmesport.outing.OutdoorKind
 import java.time.Instant
@@ -50,7 +54,10 @@ class OutdoorRecordingService : Service() {
     private var generation=0L
     private var cleanStop=false
     private var lastFixNanos=0L
-    private var lastAcceptedNanos=0L
+    private var acceptedFix:OutdoorLocationFix?=null
+    private var providerSnapshot=emptyList<String>()
+    private val currentRequests=mutableListOf<CancellationSignal>()
+    private var lastCurrentRequestNanos=0L
     private var staleAnnounced=false
     private var toldNotificationsOff=false
     private var lastCard:OutingNotification.Card?=null
@@ -62,13 +69,23 @@ class OutdoorRecordingService : Service() {
     private val manager get()=getSystemService(LocationManager::class.java)
     private val watch=object:Runnable {
         override fun run() {
+            if(listener==null || runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING) return
             if(!permitted(this@OutdoorRecordingService)) { fail(OutingNotification.TEXT_PERMISSION, OutingNotification.Stop.PERMISSION);return }
+            val available=try { availableProviders() } catch(_:SecurityException) {
+                fail(OutingNotification.TEXT_PERMISSION, OutingNotification.Stop.PERMISSION);return
+            }
+            if(available!=providerSnapshot) {
+                try { subscribe() } catch(_:Exception) {fail("Reconnexion des fournisseurs interrompue ; trace conservée, reprise volontaire nécessaire.")}
+                return
+            }
             val silent=silentMs()
             if(silent!=null && silent>30_000L && !staleAnnounced) {
-                runtime.position(null,false)
+                runtime.position(null,checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED,OutdoorLocationStatus.STALE)
                 runtime.failure("Signal absent ou trop ancien ; aucun déplacement ajouté sans mesure admissible.")
                 staleAnnounced=true
             }
+            if(silent!=null && silent>15_000L && SystemClock.elapsedRealtimeNanos()-lastCurrentRequestNanos>=15_000_000_000L)
+                listener?.let { requestCurrentPositions(it,generation) }
             publish(silent)
             handler.postDelayed(this,1000)
         }
@@ -123,23 +140,29 @@ class OutdoorRecordingService : Service() {
     private fun subscribe() {
         unsubscribe();check(permitted(this));val lm=requireNotNull(manager)
         val ticket=generation
-        lastFixNanos=SystemClock.elapsedRealtimeNanos();lastAcceptedNanos=0;staleAnnounced=false
+        lastFixNanos=SystemClock.elapsedRealtimeNanos();acceptedFix=null;staleAnnounced=false
         val callback=object:LocationListener {
             override fun onLocationChanged(location:Location) {
                 if(ticket!=generation || !permitted(this@OutdoorRecordingService)) return
                 val now=SystemClock.elapsedRealtimeNanos();val age=now-location.elapsedRealtimeNanos
-                if(age !in 0..30_000_000_000L || location.elapsedRealtimeNanos<=lastAcceptedNanos || location.time<=0) return
-                if(!location.latitude.isFinite() || !location.longitude.isFinite()) return
-                lastAcceptedNanos=location.elapsedRealtimeNanos;lastFixNanos=now;staleAnnounced=false
+                if(age !in 0..30_000_000_000L || location.time<=0) return
+                val accuracy=if(location.hasAccuracy()) location.accuracy.toDouble() else null
+                val incoming=OutdoorLocationFix(GeoPoint(location.latitude,location.longitude),accuracy,location.elapsedRealtimeNanos,location.provider)
+                val retained=OutdoorProgress.acceptedFix(acceptedFix,incoming,now)
+                if(retained==null || retained!=incoming || retained==acceptedFix) return
+                acceptedFix=retained;lastFixNanos=retained.elapsedRealtimeNanos;staleAnnounced=false
                 val lat=location.latitude;val lon=location.longitude;val at=Instant.ofEpochMilli(location.time)
                 val nanos=location.elapsedRealtimeNanos;val provider=location.provider
-                val accuracy=if(location.hasAccuracy()) location.accuracy.toDouble().takeIf {it.isFinite()} else null
                 val elevation=if(location.hasAltitude()) location.altitude.takeIf {it.isFinite()} else null
                 commands.trySend {
+                    // Pause/resume or a provider restart may have retired this callback while
+                    // encrypted writes were queued. Never append it to the resumed outing.
+                    if(ticket!=generation || runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING ||
+                        !permitted(this@OutdoorRecordingService) || !incoming.fresh(SystemClock.elapsedRealtimeNanos())) return@trySend
                     runtime.accept(lat,lon,at,accuracy,elevation)
                     if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && ticket==generation && SystemClock.elapsedRealtimeNanos()-nanos <= 30_000_000_000L)
                         runtime.position(com.programmesport.OutdoorLocationFix(com.programmesport.GeoPoint(lat,lon),accuracy,nanos,provider),checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED)
-                    publish(0L)
+                    publish(silentMs())
                 }
             }
             override fun onProviderDisabled(provider:String) {runtime.failure("Fournisseur de positions désactivé ; aucune mesure de remplacement.")}
@@ -147,19 +170,44 @@ class OutdoorRecordingService : Service() {
         }
         listener=callback
         var registered=0
-        for(provider in listOf(LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER)) {
+        providerSnapshot=availableProviders()
+        for(provider in providerSnapshot) {
             try {if(lm.isProviderEnabled(provider)) {lm.requestLocationUpdates(provider,2000,0f,callback,Looper.getMainLooper());registered++}}
             catch(_:IllegalArgumentException) {} catch(_:SecurityException) {if(!permitted(this)) throw SecurityException()}
         }
-        check(registered>0) {"Aucun fournisseur disponible."}
+        runtime.position(null,checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED,
+            if(registered==0) OutdoorLocationStatus.UNAVAILABLE else OutdoorLocationStatus.WAITING)
+        if(registered==0) runtime.failure("Localisation Android indisponible ; en attente d’un fournisseur, sans ajouter de déplacement.")
+        else requestCurrentPositions(callback,ticket)
         if(!toldNotificationsOff && getSystemService(NotificationManager::class.java)?.areNotificationsEnabled()==false) {
             toldNotificationsOff=true
             runtime.failure(OutingNotification.TEXT_NOTIFICATIONS_OFF)
         }
         publish(0L);handler.post(watch)
     }
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun availableProviders():List<String> = manager?.takeIf {it.isLocationEnabled}
+        ?.getProviders(true)?.filter {it in setOf(LocationManager.FUSED_PROVIDER,LocationManager.GPS_PROVIDER,LocationManager.NETWORK_PROVIDER)}
+        ?.sorted().orEmpty()
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun requestCurrentPositions(callback:LocationListener,ticket:Long) {
+        currentRequests.forEach {it.cancel()};currentRequests.clear()
+        lastCurrentRequestNanos=SystemClock.elapsedRealtimeNanos()
+        for(provider in providerSnapshot) {
+            val signal=CancellationSignal();currentRequests+=signal
+            try { manager?.getCurrentLocation(provider,
+                LocationRequest.Builder(0L).setDurationMillis(15_000L).build(),signal,mainExecutor) {fix ->
+                    if(fix!=null && ticket==generation && !signal.isCanceled) callback.onLocationChanged(fix)
+                }
+            } catch(_:IllegalArgumentException) {} catch(_:SecurityException) {
+                if(!permitted(this)) {fail(OutingNotification.TEXT_PERMISSION,OutingNotification.Stop.PERMISSION);return}
+            }
+        }
+    }
     private fun unsubscribe() {
         generation++;runtime.position(null,false);handler.removeCallbacks(watch)
+        currentRequests.forEach {it.cancel()};currentRequests.clear();providerSnapshot=emptyList();acceptedFix=null
         listener?.let {try {manager?.removeUpdates(it)} catch(_:SecurityException) {}}
         listener=null
     }

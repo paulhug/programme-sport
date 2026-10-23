@@ -60,6 +60,9 @@ class RouteVariantTransportTest {
         assertEquals(setOf(middle, GeoPoint(44.666,6.655)), result.map { it.points[1] }.toSet())
         assertTrue(result.all { it.ascentM == null && it.elevationProfile.isEmpty() })
         assertTrue(result.all { it.notes.any { note -> note.contains("sonde") || note.contains("géométr") } })
+        val reopened = service.compute(request())
+        assertEquals("cached single leg keeps both actual alternatives", result, reopened)
+        assertEquals("no repeated route or relief request", 2, probes)
     }
 
     @Test fun manyLegsUseOnlyOneProbeAndAnInvalidPlanSendsNothing() = runBlocking {
