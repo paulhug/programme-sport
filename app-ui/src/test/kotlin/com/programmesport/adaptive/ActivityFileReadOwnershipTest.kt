@@ -95,7 +95,7 @@ class ActivityFileReadOwnershipTest {
         }
         try {
             runBlocking { withTimeout(10_000) {entered.await()} }
-            compose.onNodeWithText("Confirmer l’import").performScrollTo().performClick()
+            compose.onNodeWithText("Confirmer l’import").assertIsDisplayed().performClick()
             compose.runOnIdle { assertTrue(vm.busy.value) }
             compose.onNodeWithText("Fermer").performClick()
             compose.onNodeWithText("Choisir un fichier TCX").assertIsNotEnabled()

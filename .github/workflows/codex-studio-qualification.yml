@@ -131,7 +131,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$ASSISTANT_RESUME" = "true" ]; then
-            ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AssistantContextV2JourneyTest --tests com.programmesport.adaptive.AssistantPurgeRaceTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+            ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AssistantContextV2JourneyTest --tests com.programmesport.adaptive.AssistantPurgeRaceTest --tests com.programmesport.adaptive.ActivityFileReadOwnershipTest --tests com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
           elif [ "$FUNCTIONAL_FOLLOWUP" = "true" ]; then
             ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthHistoryFailureJourneyTest --tests com.programmesport.adaptive.AssistantContextV2JourneyTest --tests com.programmesport.adaptive.AssistantPreparationLifecycleTest --tests com.programmesport.adaptive.AssistantPurgeRaceTest --tests com.programmesport.adaptive.AssistantSessionTest --tests com.programmesport.adaptive.AssistantLifecyclePlatformTest --tests com.programmesport.adaptive.ActivityFileReadOwnershipTest --tests com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest --tests com.programmesport.adaptive.OutdoorRecordingJourneyTest --tests com.programmesport.adaptive.OutdoorStartHostJourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
           elif [ "$HEALTH_ONLY" = "true" ]; then

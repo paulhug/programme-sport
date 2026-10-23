@@ -112,7 +112,10 @@ class OutdoorTraceRestoreJourneyTest {
             source.finish()
             source.state.value.metadata!!.id.also {app.outdoorRecording.inspect(it)}
         }
-        val before=compose.repositoryFixture {model.repo.current()}
+        // Home records its displayed editorial cards on creation/recreation; those receipts
+        // are unrelated to importing a trace. Every other journal fact must stay identical.
+        fun facts()=compose.repositoryFixture {model.repo.current().filterNot {it.kind=="editorial_shown"}}
+        val before=facts()
         compose.awaitOrDump("accueil disponible") {model.state.value.loaded && compose.todaySurfaceNodes().fetchSemanticsNodes().isNotEmpty()}
         compose.openProductDestination("profile")
         compose.onNodeWithTag("profile-restore-trace").performScrollTo().performClick()
@@ -145,7 +148,7 @@ class OutdoorTraceRestoreJourneyTest {
         compose.awaitOrDump("annulation réelle du sélecteur") {model.outdoorTraceBackupBytes.value==null}
         compose.onNodeWithTag("recording-message").assertTextContains("Sauvegarde annulée",substring=true)
         assertTrue(encrypted.all {it==0.toByte()})
-        assertEquals(before,compose.repositoryFixture {model.repo.current()})
+        assertEquals(before,facts())
         assertNotNull(app.outdoorRecording.store.metadata(id))
     }
 
