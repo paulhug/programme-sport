@@ -16,6 +16,13 @@ Réception Assistant/fichiers : [49 tests sur `acad7e7`](https://github.com/paul
 
 PHANTOM-02 reste ouvert, cause non démontrée. Gemma avec poids réels, SDK Samsung officiel et Galaxy restent non reçus ; SEC-O2 inchangé. Aucune APK utilisateur, Release, fusion générale, clé, secret, permission ou politique de sauvegarde modifiée. Les passations suivantes conservent l'historique ; leurs anciennes indisponibilités de réception ne remplacent pas les reçus ci-dessus.
 
+## Lots Claude à recevoir — Santé, sources et pédagogie (branche `claude/sante-sources-2027`)
+
+Partie de Codex `c71725e2`. Lot A « Données et sources » (P1-2) publié : état en tête avec une seule action, trois
+sources distinctes, diagnostic replié ; aucune écriture, permission ni appel de source nouveau. Lots B (cartes de
+mesures Santé) et C (illustrations) suivent sur la même branche. Réception :
+[EXPERIENCE-SANTE-PEDAGOGIE-2027-RECEPTION](docs/contracts/EXPERIENCE-SANTE-PEDAGOGIE-2027-RECEPTION.md).
+
 ## Passations antérieures conservées
 
 # Reprise courante — trois cartes régionales réelles 12–17

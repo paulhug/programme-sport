@@ -33,7 +33,12 @@ internal fun importDisplayZone(request:JsonObject):ZoneId = runCatching {
 
 /** Shared cards use the existing design system. Loading this overview reads local metadata;
  * it neither requests permission nor initializes a provider SDK or starts an import. */
-@Composable internal fun HealthArchiveOverview(openSamsung:(()->Unit)?,openHc:(()->Unit)?,dataOverride:HealthDataStore?=null) {
+/** Les bilans locaux des deux canaux, relus à chaque reprise de l'écran ; [retry] relit sur demande. */
+internal class HealthArchiveChannels(val channels:List<HealthArchiveChannel>?,val error:Boolean,val retry:()->Unit)
+
+/** Lecture des seules métadonnées locales (jalons et imports en attente), fenêtre protégée tant qu'elle est montrée.
+ * Ni permission demandée, ni SDK initialisé, ni import lancé. */
+@Composable internal fun rememberHealthArchiveChannels(dataOverride:HealthDataStore?=null):HealthArchiveChannels {
     val context=LocalContext.current
     val window=context.healthActivity()?.window
     val lifecycle=LocalLifecycleOwner.current.lifecycle
@@ -57,6 +62,31 @@ internal fun importDisplayZone(request:JsonObject):ZoneId = runCatching {
         } } catch(c:CancellationException) { throw c }
         catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;error=true }
     }
+    return HealthArchiveChannels(channels,error) { refresh++ }
+}
+
+/** Ce que la page « Données et sources » dit d'un canal : les mêmes cas que [HealthArchiveChannelCard]. */
+internal fun HealthArchiveChannel.sourcesFacts():com.programmesport.experience.health.ArchiveChannelFacts {
+    fun instant(v:String?)=v?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    fun HealthImportRun.attempt()=com.programmesport.experience.health.ArchiveAttempt(instant(startedAt),instant(finishedAt),status,partial,records)
+    val latest=attempts.firstOrNull()
+    val confirmed=attempts.firstOrNull { it.status==HealthImportStatus.CONFIRMED }
+    val first=pending.firstOrNull()
+    val kind=when {
+        first==null->null
+        first.problem!=null->com.programmesport.experience.health.ArchivePending.PROBLEM
+        first.run?.partial==true->com.programmesport.experience.health.ArchivePending.PARTIAL
+        first.run?.status==HealthImportStatus.REVIEW->com.programmesport.experience.health.ArchivePending.REVIEW
+        else->com.programmesport.experience.health.ArchivePending.INTERRUPTED
+    }
+    return com.programmesport.experience.health.ArchiveChannelFacts(latest?.attempt(),
+        if(confirmed===latest)latest?.attempt() else confirmed?.attempt(),kind,pending.size)
+}
+
+@Composable internal fun HealthArchiveOverview(openSamsung:(()->Unit)?,openHc:(()->Unit)?,dataOverride:HealthDataStore?=null) {
+    val read=rememberHealthArchiveChannels(dataOverride)
+    val channels=read.channels
+    val error=read.error
     SignatureSurface(SignatureTone.AURORA) {
         Text("Archives santé",style=MaterialTheme.typography.labelLarge)
         Text("Vos sources, en clair.",style=MaterialTheme.typography.headlineLarge)
@@ -69,11 +99,11 @@ internal fun importDisplayZone(request:JsonObject):ZoneId = runCatching {
     openHc?.let { WideButton("Health Connect · archive multi-sources",onClick=it) }
     if(error) {
         HealthSourceState("État local indisponible","Aucune absence de données déduite. Les sources n’ont pas été relues.",failure=true)
-        TextButton(onClick={refresh++}) { Text("Relire l’état local") }
+        TextButton(onClick=read.retry) { Text("Relire l’état local") }
     } else if(channels==null) {
         HealthSourceState("Lecture des derniers bilans locaux…",busy=true)
     }
-    else channels!!.forEach { channel->
+    else channels.forEach { channel->
         HealthArchiveChannelCard(channel)
     }
     Text("Une permission accordée ne prouve pas un import. Les autorisations actuelles, familles et fenêtres sont vérifiées dans chaque source. Les fiches réunissent ensuite les observations confirmées des deux canaux.",style=MaterialTheme.typography.bodySmall)

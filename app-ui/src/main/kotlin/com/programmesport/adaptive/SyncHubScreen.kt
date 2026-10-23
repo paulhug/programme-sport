@@ -1,54 +1,56 @@
 package com.programmesport.adaptive
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.programmesport.*
+import com.programmesport.experience.health.ArchiveRead
+import com.programmesport.experience.health.HealthSources2027
+import com.programmesport.experience.health.HubAction
+import com.programmesport.experience.health.SourceKey
+import com.programmesport.experience.health.SourceRow
+import com.programmesport.experience.health.SourcesFacts
+import com.programmesport.experience.health.SourcesHub
+import com.programmesport.experience.health.SyncTone
+import com.programmesport.healtharchive.HealthImportSource
 
 /**
- * Centre de synchronisation : d'où viennent les données, et ce que la dernière tentative a
- * réellement produit.
+ * « Données et sources » : d'où viennent les données, ce qui a réellement été lu et quand, ce qui attend, et le geste
+ * utile maintenant.
  *
- * ## Les deux défauts corrigés au cycle 0.38
+ * ## Bêta 0.46, P1-2 (B28 à B30)
  *
- * **Une affirmation non mesurée.** « Dernière synchro » venait d'une variable locale de
- * l'écran, posée à l'heure courante dès la pression du bouton, et le message annonçait
- * « Synchronisation terminée avec succès » quel que soit le résultat — y compris quand rien
- * n'avait été lu faute d'autorisation, et y compris quand Health Connect était absent de
- * l'appareil. L'information disparaissait de surcroît à la fermeture de l'écran : rouvrir le
- * centre affichait « Prêt à synchroniser » une minute après. Ce que la tentative a produit
- * vient désormais de [SyncRuns.outcomeOf] — donc de ce qui a été observé — et vit dans le
- * journal, sous `sync_run`.
+ * La page ouvrait sur un « Retour » pleine largeur, puis deux boutons primaires de même poids (« Samsung Health
+ * direct », « Health Connect · archive multi-sources ») sous la synchronisation complète, et cinq blocs empilés. Elle
+ * dit maintenant, dans l'ordre : l'état ([HealthSources2027] — dernière lecture réussie, tentative plus récente, une
+ * seule action selon l'état), les sources en rangées distinctes avec leur disponibilité réelle (Samsung direct, Health
+ * Connect, fichiers TCX/GPX), où consulter et corriger, puis, replié, le diagnostic : les lectures automatiques et
+ * leurs trois arrêts, les bilans d'archive, la vérification et ses tentatives, l'origine du journal, le registre.
  *
- * Une actualisation ne peut pas produire [SyncRunOutcome.COMPLETED] : elle regarde, elle
- * n'importe pas. « Terminée » est réservé au moment où des éléments entrent réellement au
- * journal, après relecture, dans l'écran Health Connect.
+ * ## Ce qui ne change pas (cycle 0.38)
  *
- * **Le poids visuel.** L'écran empilait des rectangles arrondis teintés de poids identique,
- * chacun avec son fond, son coin et son alpha : exactement ce que la recette appelait « une
- * succession de gros rectangles Material ». Il utilise maintenant les primitives communes
- * ([Panel], [Overline], [Metric], [GroupDivider]) et hiérarchise : ce qui est actif se lit
- * d'abord, la traçabilité chiffrée ensuite, l'inventaire des sources en dernier.
+ * Ce que la vérification a produit vient de [SyncRuns.outcomeOf] — donc de ce qui a été observé — et vit dans le
+ * journal, sous `sync_run`. Une actualisation ne peut pas produire [SyncRunOutcome.COMPLETED] : elle regarde, elle
+ * n'importe pas. Les écritures, les permissions et le SDK Samsung ne sont pas touchés par cette page : elle lit des
+ * faits déjà tenus par l'hôte et ouvre les écrans existants.
  */
 @Composable
 fun SyncHubScreen(
@@ -66,16 +68,20 @@ fun SyncHubScreen(
     onOpenRoutes: () -> Unit,
     onOpenSamsungHealth: (() -> Unit)? = null,
     onOpenHealthArchive: (() -> Unit)? = null,
+    /** La bibliothèque Santé en consultation : une mesure, sa source, son original. */
+    onOpenHealthLibrary: (() -> Unit)? = null,
+    samsungInBuild: Boolean = BuildConfig.SAMSUNG_HEALTH_SDK,
+    archiveOverride: com.programmesport.healtharchive.HealthDataStore? = null,
 ) {
     val scope = rememberCoroutineScope()
     var isSyncing by remember { mutableStateOf(false) }
     var coverage by rememberSaveable { mutableStateOf(false) }
-    var diagnostics by rememberSaveable { mutableStateOf(false) }
+    val diagnostics = rememberSaveable { mutableStateOf(false) }
     if (coverage) {
         HealthDataCoverageScreen(
             dismiss = { coverage = false },
             archive = onOpenHealthArchive ?: onOpenHealthConnect,
-            sources = { coverage = false; diagnostics = true },
+            sources = { coverage = false; diagnostics.value = true },
         )
         return
     }
@@ -95,174 +101,342 @@ fun SyncHubScreen(
     val autoAccess by vm.healthAuto.access.collectAsState()
     val autoError by vm.healthAuto.error.collectAsState()
     LaunchedEffect(Unit) { runGuarded(vm, "l'état des lectures automatiques") { vm.healthAuto.refresh() } }
-    val syncScene = remember(importState, autoState, autoAccess, autoError, now) {
-        com.programmesport.experience.health.HealthSync.scene(
-            healthSyncFacts(autoAccess ?: importState.access, autoState, importState.review != null, importState.busy, autoError, now))
+    val syncFacts = remember(importState, autoState, autoAccess, autoError, now) {
+        healthSyncFacts(autoAccess ?: importState.access, autoState, importState.review != null, importState.busy, autoError, now)
+    }
+    val syncScene = remember(syncFacts) { com.programmesport.experience.health.HealthSync.scene(syncFacts) }
+    // Les bilans locaux des deux canaux d'archive : métadonnées seulement, aucune source appelée.
+    val archive = rememberHealthArchiveChannels(archiveOverride)
+    val fileActivities = remember(state.activities) {
+        state.activities.count { a -> a.sources.any { it.dataDomain == SourceDataDomain.USER_FILE } }
+    }
+    val hub = remember(syncFacts, syncScene, archive.channels, archive.error, samsungInBuild, fileActivities) {
+        HealthSources2027.of(SourcesFacts(
+            sync = syncFacts,
+            scene = syncScene,
+            archive = when { archive.error -> ArchiveRead.FAILED; archive.channels == null -> ArchiveRead.LOADING; else -> ArchiveRead.READY },
+            samsung = archive.channels?.firstOrNull { it.source == HealthImportSource.SAMSUNG_DIRECT }?.sourcesFacts(),
+            healthConnect = archive.channels?.firstOrNull { it.source == HealthImportSource.HEALTH_CONNECT }?.sourcesFacts(),
+            samsungInBuild = samsungInBuild,
+            fileActivities = fileActivities,
+        ))
+    }
+    val openHealthConnectArchive = onOpenHealthArchive ?: onOpenHealthConnect
+    val runSync: (com.programmesport.experience.health.SyncAction) -> Unit = { action ->
+        when (action) {
+            com.programmesport.experience.health.SyncAction.READ_NOW -> { vm.healthAuto.onVisible(); vm.healthAuto.readNow() }
+            com.programmesport.experience.health.SyncAction.RESUME ->
+                if (autoState.config.categories.isNotEmpty()) scope.launchGuarded(vm, "la reprise des lectures") {
+                    vm.healthAuto.configure(autoState.config.copy(enabled = true))
+                } else onOpenHealthConnect()
+            else -> onOpenHealthConnect()
+        }
     }
 
-    Page(
-        title = "Données et sources",
-        subtitle = "Votre historique, relié à ses origines.",
-    ) {
-        Secondary("Retour", dismiss)
-        HealthSyncOverview2027(syncScene,
-            onPrimary = { action ->
+    Page(title = "") {
+        // Un retour en lien, comme les autres pages 2027 : le système « Retour » fait la même chose (MainActivity).
+        TextButton(dismiss, Modifier.heightIn(min = 48.dp).testTag("sync-back"), contentPadding = PaddingValues(horizontal = 0.dp),
+            shape = RoundedCornerShape(8.dp)) {
+            Icon(SportIcons.Back, null, Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Retour")
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.unit)) {
+            FitText("Données et sources", MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() })
+            Text("Votre historique, relié à ses origines.", style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        SourcesOverview2027(hub,
+            onAction = { action ->
                 when (action) {
-                    com.programmesport.experience.health.SyncAction.READ_NOW -> { vm.healthAuto.onVisible(); vm.healthAuto.readNow() }
-                    com.programmesport.experience.health.SyncAction.RESUME ->
-                        if (autoState.config.categories.isNotEmpty()) scope.launchGuarded(vm, "la reprise des lectures") {
-                            vm.healthAuto.configure(autoState.config.copy(enabled = true))
-                        } else onOpenHealthConnect()
-                    else -> onOpenHealthConnect()
+                    HubAction.SYNC -> hub.syncAction?.let(runSync)
+                    HubAction.OPEN_SAMSUNG -> onOpenSamsungHealth?.invoke()
+                    HubAction.OPEN_HEALTH_CONNECT_ARCHIVE -> openHealthConnectArchive()
                 }
             },
-            onStop = { kind ->
-                when (kind) {
-                    com.programmesport.experience.health.StopKind.PAUSE -> scope.launchGuarded(vm, "la mise en pause") { vm.healthAuto.disable() }
-                    com.programmesport.experience.health.StopKind.DISCONNECT -> scope.launchGuarded(vm, "le retrait de l'accès") {
-                        vm.healthAuto.disable(); vm.health.disconnect()
-                    }
-                    // Effacer se fait dans Réglages, avec sa confirmation protégée : la scène le dit, aucun bouton ici.
-                    com.programmesport.experience.health.StopKind.ERASE -> Unit
-                }
-            })
-        GroupDivider()
-        onOpenSamsungHealth?.let { WideButton("Samsung Health direct", onClick = it) }
-        onOpenHealthArchive?.let { WideButton("Health Connect · archive multi-sources", onClick = it) }
-        HealthDataCoverageEntry({ coverage = true })
-        SignatureSurface(SignatureTone.CALM) {
-            Overline("VOTRE JOURNAL SPORTIF")
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Metric("${state.activities.size}", label = "Activités")
-                Metric("${state.observations.size}", label = "Relevés")
-                Metric("${state.tests.size}", label = "Tests")
-            }
-            Text("Le journal sportif et l’archive Santé se complètent. Le calendrier montre séparément les enregistrements reçus par chaque canal.", style = MaterialTheme.typography.bodyMedium)
-        }
-        SectionHeader("Faire entrer votre historique")
-        ListRow("", "Importer une activité", "Un fichier TCX de votre montre ou de Strava", icon = SportIcons.Archive, onClick = onOpenFileImport)
-        ListRow("", "Importer une trace GPX", "Un parcours à explorer avec Outdoor", icon = SportIcons.Routes, onClick = onOpenRoutes)
-        TextButton(onClick = { diagnostics = !diagnostics }) { Text(if (diagnostics) "Masquer les outils de sources" else "Sources et diagnostic") }
-        if (diagnostics) {
-        if(onOpenSamsungHealth!=null || onOpenHealthArchive!=null)
-            HealthArchiveOverview(null,null)
+            onOpenSamsung = onOpenSamsungHealth, onOpenHealthConnect = openHealthConnectArchive,
+            onOpenFileImport = onOpenFileImport, onOpenRoutes = onOpenRoutes)
 
-        Panel(elevated = true) {
-            Overline("Health Connect · ancien import simplifié vers le journal")
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    SyncRuns.sentence(healthRun, now),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.testTag("sync-last-run"),
-                )
-                if (isSyncing) CircularProgressIndicator(Modifier.size(22.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            SectionHeader("Consulter et corriger")
+            ListRow("", "État de mes données", "Ce qui est présent, jour par jour, par source et par catégorie", icon = OutdoorIcons2027.Calendar,
+                modifier = Modifier.testTag("health-coverage-entry")) { coverage = true }
+            onOpenHealthLibrary?.let {
+                ListRow("", "Bibliothèque Santé", "Une mesure, sa source et son original ; corriger ou masquer une valeur", icon = SportIcons.Library,
+                    modifier = Modifier.testTag("sources-library"), onClick = it)
             }
-            WideButton(
-                if (isSyncing) "Vérification en cours…" else "Vérifier maintenant",
-                enabled = !isSyncing,
-            ) {
-                // `launchGuarded` plutôt que `scope.launch` : c'est ici que la bêta 0.38
-                // fermait l'application. Voir [ScreenAction].
-                scope.launchGuarded(vm, "la vérification") {
-                    isSyncing = true
-                    try {
-                        // `null` = la lecture n'a pas eu lieu, une autre la tenait. Rien n'est
-                        // consigné dans ce cas : un compte rendu écrit sans avoir regardé est
-                        // une affirmation non mesurée, et « source indisponible » serait un
-                        // diagnostic faux. On le dit, et on n'écrit rien.
-                        val run = checkHealthConnect(vm)
-                        // L'ancien compte rendu n'est pas écrasé, il descend d'un cran :
-                        // une source qui échoue une fois sur deux doit rester lisible.
-                        if (run != null) vm.recordSyncRun(SyncRuns.record(healthRun, run))
-                        else vm.message.value =
-                            "Une lecture est déjà en cours. Réessayez dans un instant ; " +
-                                "le dernier compte rendu est conservé."
-                    } finally {
-                        isSyncing = false
-                    }
-                }
-            }
-            if (healthRun?.outcome == SyncRunOutcome.NEEDS_REVIEW)
-                Secondary("Relire les ${healthRun.itemsSeen} changement(s)", onOpenHealthConnect)
-            else Secondary("Ouvrir Health Connect", onOpenHealthConnect)
-            Empty(
-                "Vérifier lit ce que la source expose ; rien n'entre au journal avant votre relecture."
+            QuietNote("Votre journal sportif : ${plural(state.activities.size, "activité", "activités")} · " +
+                "${plural(state.observations.size, "relevé", "relevés")} · ${plural(state.tests.size, "test", "tests")}. " +
+                "Il complète l’archive Santé ; le calendrier montre séparément ce que chaque canal a reçu.",
+                Modifier.padding(horizontal = 12.dp).testTag("sources-journal"))
+        }
+
+        Disclosure("Sources et diagnostic", tag = "sync-diagnostics",
+            detailFr = "Lectures automatiques et arrêts, bilans d’archive, tentatives, registre des sources",
+            icon = SportIcons.Settings, openState = diagnostics) {
+            Diagnostics(
+                vm = vm, state = state, now = now, healthRun = healthRun, isSyncing = isSyncing,
+                onSyncing = { isSyncing = it }, scene = syncScene, showScenePrimary = hub.action != HubAction.SYNC,
+                runSync = runSync, archive = archive, samsungInBuild = samsungInBuild, onOpenHealthConnect = onOpenHealthConnect,
             )
-            // « Un historique de synchro compréhensible », demandé par la recette. Une source
-            // ne gardait que sa dernière tentative : une intégration qui échoue une fois sur
-            // deux était donc indiscernable d'une intégration qui marche.
-            val timeline = SyncRuns.timeline(healthRun, now)
-            if (timeline.size > 1) {
-                GroupDivider()
-                Overline("Tentatives précédentes")
-                timeline.drop(1).take(5).forEach {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("sync-history"),
-                    )
-                }
-                if (timeline.size > 6) Empty("${timeline.size - 6} tentative(s) plus ancienne(s) conservée(s).")
-            }
-        }
-
-        Panel("Ce que contient votre journal") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                Metric("${state.activities.size}", label = "Activités")
-                Metric("${state.observations.size}", label = "Relevés")
-                Metric("${state.tests.size}", label = "Tests")
-            }
-            GroupDivider()
-            Overline("Origine")
-            val manual = state.activities.count { a -> a.sources.any { it.origin == Origin.MANUAL } } +
-                state.observations.count { it.source.origin == Origin.MANUAL }
-            val imported = state.activities.count { a -> a.sources.any { it.origin == Origin.IMPORTED } } +
-                state.observations.count { it.source.origin == Origin.IMPORTED }
-            val fromHealth = state.activities.count { a ->
-                a.sources.any { it.name.contains("health", ignoreCase = true) }
-            } + state.observations.count { it.source.name.contains("health", ignoreCase = true) }
-            Provenance("Health Connect", fromHealth)
-            Provenance("Fichiers importés", imported)
-            Provenance("Saisie manuelle", manual)
-            Empty(
-                "L'origine de chaque entrée est conservée. Une donnée inconnue n'est jamais transformée en mesure connue."
-            )
-        }
-
-        Panel("Ajouter des données") {
-            // TCX seulement, et le dire : l'écran d'import ne lit que ce format, et
-            // l'ancienne carte annonçait « GPX / FIT » — les traces GPX sont des parcours,
-            // traités par le planificateur, pas des activités réalisées.
-            ListRow("", "Importer un fichier d'activité", "Fichier TCX exporté par une montre ou par Strava", icon = SportIcons.Archive, onClick = onOpenFileImport)
-            ListRow("", "Health Connect", "Pas, sommeil, fréquence cardiaque et séances, par catégories", icon = SportIcons.Sync, onClick = onOpenHealthConnect)
-            ListRow("", "Importer une trace GPX", "Un parcours à suivre, pas une activité réalisée · ouvre la carte", icon = SportIcons.Routes, onClick = onOpenRoutes)
-        }
-
-        // Cycle 0.37, point 4. « Non configuré » était vrai et inutile : une source bloquée par
-        // un tiers et une source qui attend un geste de l'utilisateur ne sont pas la même
-        // situation, et les confondre fait passer une intégration bloquée pour une intégration
-        // inachevée. Le registre nomme le blocage exact et qui peut le lever.
-        Panel("Toutes les sources") {
-            Overline("Utilisables")
-            ConnectorRegistry.usable().forEach { ConnectorLine(it, usable = true) }
-            GroupDivider()
-            Overline("En attente d'un élément extérieur")
-            ConnectorRegistry.blockedExternally().forEach { ConnectorLine(it, usable = false) }
-            // Listées, pas supprimées : quelqu'un qui cherche Strava doit trouver la décision
-            // et sa raison, au lieu de conclure à un oubli et de la redemander au cycle suivant.
-            if (ConnectorRegistry.retired().isNotEmpty()) {
-                GroupDivider()
-                Overline("Écartées par décision")
-                ConnectorRegistry.retired().forEach { ConnectorLine(it, usable = false) }
-            }
-        }
         }
     }
+}
+
+/** L'état puis les sources, en présentation pure de [SourcesHub] : l'hôte fournit les gestes existants. */
+@Composable
+internal fun SourcesOverview2027(
+    hub: SourcesHub,
+    onAction: (HubAction) -> Unit,
+    onOpenSamsung: (() -> Unit)?,
+    onOpenHealthConnect: () -> Unit,
+    onOpenFileImport: () -> Unit,
+    onOpenRoutes: () -> Unit,
+) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.pageGap)) {
+        SourcesState(hub, onAction)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionHeader("Vos sources")
+            hub.sources.forEach { row ->
+                when (row.key) {
+                    SourceKey.SAMSUNG_DIRECT -> SourceCard(row, onOpenSamsung)
+                    SourceKey.HEALTH_CONNECT -> SourceCard(row, onOpenHealthConnect)
+                    SourceKey.FILES -> SourceCard(row, null) {
+                        ListRow("", "Importer une activité", "Un fichier TCX de votre montre ou de Strava", icon = SportIcons.Archive, onClick = onOpenFileImport)
+                        ListRow("", "Importer une trace GPX", "Un parcours à suivre, pas une activité réalisée · ouvre la carte", icon = SportIcons.Routes, onClick = onOpenRoutes)
+                    }
+                }
+            }
+            QuietNote(HealthSources2027.RULES_FR, Modifier.testTag("sources-rules"))
+        }
+    }
+}
+
+private fun plural(n: Int, one: String, many: String) = "$n ${if (n > 1) many else one}"
+
+@Composable
+private fun SyncTone.dot(): Color = when (this) {
+    SyncTone.OK -> MaterialTheme.colorScheme.secondary
+    SyncTone.BUSY, SyncTone.ACTION -> MaterialTheme.colorScheme.primary
+    SyncTone.PROBLEM -> MaterialTheme.colorScheme.error
+    SyncTone.OFF -> MaterialTheme.colorScheme.outline
+}
+
+/** L'état en tête : un titre, la dernière lecture réussie, la tentative plus récente s'il y en a une, une action. */
+@Composable
+private fun SourcesState(hub: SourcesHub, onAction: (HubAction) -> Unit) {
+    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth().testTag("sources-state")) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.padding(top = 8.dp).size(10.dp).background(hub.tone.dot(), CircleShape))
+                Text(hub.headlineFr, Modifier.weight(1f).semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("sources-headline"),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            }
+            StateFact("Dernière lecture réussie", hub.lastSuccessFr ?: "Aucune sur cet appareil", "sources-success", alert = false)
+            hub.lastAttemptFr?.let { StateFact("Tentative plus récente", it, "sources-attempt", alert = hub.attemptAlert) }
+            if (hub.action != null && hub.actionFr != null)
+                Button({ onAction(hub.action!!) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("sources-primary")) { Text(hub.actionFr!!) }
+        }
+    }
+}
+
+@Composable
+private fun StateFact(label: String, value: String, tag: String, alert: Boolean) {
+    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.testTag(tag), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
+            color = if (alert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/**
+ * Une source : son nom, son état en mots (pastille et couleur ne font que le confirmer), ses faits. Toucher la carte
+ * ouvre la source ; les fichiers portent leurs deux imports à la place.
+ */
+@Composable
+private fun SourceCard(row: SourceRow, onOpen: (() -> Unit)?, extra: (@Composable ColumnScope.() -> Unit)? = null) {
+    val shape = RoundedCornerShape(20.dp)
+    var m = Modifier.fillMaxWidth().clip(shape)
+    // Une carte qui s'ouvre est un seul bouton lu en entier ; la carte des fichiers garde ses deux imports atteignables.
+    if (onOpen != null) m = m.semantics(mergeDescendants = true) { contentDescription = row.spokenFr }
+        .clickable(onClickLabel = "Ouvrir ${row.titleFr}", role = Role.Button, onClick = onOpen)
+    Surface(m.testTag("source-${row.key.name.lowercase()}"), shape = shape, color = MaterialTheme.colorScheme.surface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().then(if (onOpen == null) Modifier.semantics(mergeDescendants = true) { contentDescription = row.spokenFr } else Modifier),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LabelAndTrailing(Modifier.fillMaxWidth(),
+                    label = { Text(row.titleFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) },
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(Modifier.size(8.dp).background(row.tone.dot(), CircleShape))
+                            Text(row.stateFr, Modifier.testTag("source-state-${row.key.name.lowercase()}"), style = MaterialTheme.typography.labelLarge,
+                                color = if (row.tone == SyncTone.PROBLEM) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+                            if (onOpen != null) Icon(SportIcons.ChevronForward, null, Modifier.size(18.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    })
+                row.lines.forEach { line ->
+                    Text(line.textFr, style = MaterialTheme.typography.bodySmall,
+                        color = if (line.alert) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            extra?.invoke(this)
+        }
+    }
+}
+
+/**
+ * Replié par défaut, entier pour TalkBack une fois ouvert : les lectures automatiques (étapes, garanties, trois arrêts),
+ * les bilans d'archive de chaque canal avec leur diagnostic, la vérification et ses tentatives, l'origine du journal et
+ * le registre des sources. Rien n'y est retiré de l'ancienne page ; seul l'ordre change.
+ */
+@Composable
+private fun ColumnScope.Diagnostics(
+    vm: AppModel,
+    state: Snapshot,
+    now: Long,
+    healthRun: SyncRun?,
+    isSyncing: Boolean,
+    onSyncing: (Boolean) -> Unit,
+    scene: com.programmesport.experience.health.SyncScene,
+    showScenePrimary: Boolean,
+    runSync: (com.programmesport.experience.health.SyncAction) -> Unit,
+    archive: HealthArchiveChannels,
+    samsungInBuild: Boolean,
+    onOpenHealthConnect: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    HealthSyncOverview2027(scene, onPrimary = runSync, showPrimary = showScenePrimary,
+        onStop = { kind ->
+            when (kind) {
+                com.programmesport.experience.health.StopKind.PAUSE -> scope.launchGuarded(vm, "la mise en pause") { vm.healthAuto.disable() }
+                com.programmesport.experience.health.StopKind.DISCONNECT -> scope.launchGuarded(vm, "le retrait de l'accès") {
+                    vm.healthAuto.disable(); vm.health.disconnect()
+                }
+                // Effacer se fait dans Réglages, avec sa confirmation protégée : la scène le dit, aucun bouton ici.
+                com.programmesport.experience.health.StopKind.ERASE -> Unit
+            }
+        })
+    GroupDivider()
+    Overline("Bilans d’archive")
+    when {
+        archive.error -> {
+            HealthSourceState("État local indisponible", "Aucune absence de données déduite. Les sources n’ont pas été relues.", failure = true)
+            TextButton(onClick = archive.retry) { Text("Relire l’état local") }
+        }
+        archive.channels == null -> HealthSourceState("Lecture des derniers bilans locaux…", busy = true)
+        else -> archive.channels.filter { samsungInBuild || it.source != HealthImportSource.SAMSUNG_DIRECT }.forEach { HealthArchiveChannelCard(it) }
+    }
+    GroupDivider()
+    Panel(elevated = true) {
+        Overline("Health Connect · ancien import simplifié vers le journal")
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                SyncRuns.sentence(healthRun, now),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f).testTag("sync-last-run"),
+            )
+            if (isSyncing) CircularProgressIndicator(Modifier.size(22.dp))
+        }
+        WideButton(
+            if (isSyncing) "Vérification en cours…" else "Vérifier maintenant",
+            enabled = !isSyncing,
+        ) {
+            // `launchGuarded` plutôt que `scope.launch` : c'est ici que la bêta 0.38
+            // fermait l'application. Voir [ScreenAction].
+            scope.launchGuarded(vm, "la vérification") {
+                onSyncing(true)
+                try {
+                    // `null` = la lecture n'a pas eu lieu, une autre la tenait. Rien n'est
+                    // consigné dans ce cas : un compte rendu écrit sans avoir regardé est
+                    // une affirmation non mesurée, et « source indisponible » serait un
+                    // diagnostic faux. On le dit, et on n'écrit rien.
+                    val run = checkHealthConnect(vm)
+                    // L'ancien compte rendu n'est pas écrasé, il descend d'un cran :
+                    // une source qui échoue une fois sur deux doit rester lisible.
+                    if (run != null) vm.recordSyncRun(SyncRuns.record(healthRun, run))
+                    else vm.message.value =
+                        "Une lecture est déjà en cours. Réessayez dans un instant ; " +
+                            "le dernier compte rendu est conservé."
+                } finally {
+                    onSyncing(false)
+                }
+            }
+        }
+        if (healthRun?.outcome == SyncRunOutcome.NEEDS_REVIEW)
+            Secondary("Relire les ${healthRun.itemsSeen} changement(s)", onOpenHealthConnect)
+        else Secondary("Ouvrir Health Connect", onOpenHealthConnect)
+        Empty(
+            "Vérifier lit ce que la source expose ; rien n'entre au journal avant votre relecture."
+        )
+        // « Un historique de synchro compréhensible », demandé par la recette. Une source
+        // ne gardait que sa dernière tentative : une intégration qui échoue une fois sur
+        // deux était donc indiscernable d'une intégration qui marche.
+        val timeline = SyncRuns.timeline(healthRun, now)
+        if (timeline.size > 1) {
+            GroupDivider()
+            Overline("Tentatives précédentes")
+            timeline.drop(1).take(5).forEach {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("sync-history"),
+                )
+            }
+            if (timeline.size > 6) Empty("${timeline.size - 6} tentative(s) plus ancienne(s) conservée(s).")
+        }
+    }
+
+    Panel("Ce que contient votre journal") {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            Metric("${state.activities.size}", label = "Activités")
+            Metric("${state.observations.size}", label = "Relevés")
+            Metric("${state.tests.size}", label = "Tests")
+        }
+        GroupDivider()
+        Overline("Origine")
+        val manual = state.activities.count { a -> a.sources.any { it.origin == Origin.MANUAL } } +
+            state.observations.count { it.source.origin == Origin.MANUAL }
+        val files = state.activities.count { a -> a.sources.any { it.dataDomain == SourceDataDomain.USER_FILE } }
+        val fromHealth = state.activities.count { a ->
+            a.sources.any { it.name.contains("health", ignoreCase = true) }
+        } + state.observations.count { it.source.name.contains("health", ignoreCase = true) }
+        Provenance("Health Connect", fromHealth)
+        Provenance("Fichiers TCX importés", files)
+        Provenance("Saisie manuelle", manual)
+        Empty(
+            "L'origine de chaque entrée est conservée. Une donnée inconnue n'est jamais transformée en mesure connue."
+        )
+    }
+
+    // Cycle 0.37, point 4. « Non configuré » était vrai et inutile : une source bloquée par
+    // un tiers et une source qui attend un geste de l'utilisateur ne sont pas la même
+    // situation, et les confondre fait passer une intégration bloquée pour une intégration
+    // inachevée. Le registre nomme le blocage exact et qui peut le lever.
+    Panel("Toutes les sources") {
+        Overline("Utilisables")
+        ConnectorRegistry.usable().forEach { ConnectorLine(it, usable = true) }
+        GroupDivider()
+        Overline("En attente d'un élément extérieur")
+        ConnectorRegistry.blockedExternally().forEach { ConnectorLine(it, usable = false) }
+        // Listées, pas supprimées : quelqu'un qui cherche Strava doit trouver la décision
+        // et sa raison, au lieu de conclure à un oubli et de la redemander au cycle suivant.
+        if (ConnectorRegistry.retired().isNotEmpty()) {
+            GroupDivider()
+            Overline("Écartées par décision")
+            ConnectorRegistry.retired().forEach { ConnectorLine(it, usable = false) }
+        }
+    }
+    var version by rememberSaveable { mutableStateOf(false) }
+    TextButton({ version = !version }) { Text(if (version) "Masquer les informations de version" else "Informations de cette version") }
+    if (version) Text(RecipeIdentity.label, style = MaterialTheme.typography.bodySmall)
 }
 
 /**

@@ -42,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -302,9 +303,12 @@ internal fun Disclosure(
     initiallyOpen: Boolean = false,
     detailFr: String? = null,
     icon: ImageVector? = null,
+    /** Ouverture tenue par l'hôte (une autre page peut demander de l'ouvrir) ; null : l'état est propre au bloc. */
+    openState: MutableState<Boolean>? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    var open by rememberSaveable(tag) { mutableStateOf(initiallyOpen) }
+    val own = rememberSaveable(tag) { mutableStateOf(initiallyOpen) }
+    var open by (openState ?: own)
     val motion = rememberForegroundMotion()
     Column(Modifier.fillMaxWidth()) {
         Row(
