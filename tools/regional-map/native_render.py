@@ -232,7 +232,7 @@ def main() -> None:
         report["complete"] = bool(report["instrumentOk"] and expected_shots.issubset(report["screenshots"]))
         report["limits"] = [
             "Émulateur API 34, GPU logiciel, pas un Galaxy.",
-            "Zéro appel du transport pendant le zoom et le rendu régional vérifiés ; demandes raster refusées pendant le changement de fond comptées séparément. Ce n'est pas le mode avion du système.",
+            "Zéro appel du transport pendant le premier zoom et rendu régional nommé ; après changement de fond, les demandes raster refusées restent comptées et le transport reste désactivé. Ce n'est pas le mode avion du système.",
             "Réception ciblée des trois archives réelles 12–17 et de leurs noms locaux au zoom 17.",
         ]
         (OUT / "native.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")

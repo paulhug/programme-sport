@@ -44,8 +44,9 @@ import org.maplibre.android.maps.MapView
 /**
  * Rendu du SDK MapLibre, pas une lecture JVM. Dossier de fixture distinct du stockage IGN.
  * Ne prouve pas un téléphone physique ni un mode avion du système : le réseau du processus
- * est refusé par le transport existant. Les phases régionales établies exigent zéro demande HTTP ;
- * les demandes refusées pendant la transition depuis le raster sont comptées séparément.
+ * est refusé par le transport existant. Le premier rendu régional exige zéro demande SDK ;
+ * après le passage au raster, ses demandes asynchrones refusées restent comptées sans
+ * être confondues avec une sortie réseau, et le transport doit rester hors ligne.
  */
 @RunWith(AndroidJUnit4::class)
 class RegionalMapNativeTest {
@@ -164,7 +165,7 @@ class RegionalMapNativeTest {
                 val label = labels.first()
                 render(controller,slug,label.point,17.0,label.text,shot)
             }
-            assertEquals(0, http.get())
+            assertTrue("The transport must remain offline after all regional scenes", !GuardedMapResources.online.get())
             val published = requireNotNull(RegionalMapStore(root).open("it-courmayeur-vallees")).file
             val flipped = published.readBytes()
             flipped[flipped.size / 2] = (flipped[flipped.size / 2] + 1).toByte()
@@ -297,9 +298,10 @@ class RegionalMapNativeTest {
                         val view = boundView.get() ?: return@onActivity
                         val camera = current.cameraPosition
                         val regionalSource = current.style?.getSource("regional") != null
+                        val rasterSource = MapLayer.entries.any { current.style?.getSource("tiles-${it.name}") != null }
                         queryDiagnostic.set("zoom=${camera.zoom} target=${camera.target?.latitude},${camera.target?.longitude}" +
-                            " source=$regionalSource style=${current.style?.isFullyLoaded} frames=${frames.get()}")
-                        if (frames.get() == 0 || current.style?.isFullyLoaded != true) return@onActivity
+                            " source=$regionalSource raster=$rasterSource style=${current.style?.isFullyLoaded} frames=${frames.get()}")
+                        if (!regionalSource || rasterSource || frames.get() == 0 || current.style?.isFullyLoaded != true) return@onActivity
                         val width = view.width
                         val height = view.height
                         if (width <= 0 || height <= 0) return@onActivity
@@ -348,12 +350,10 @@ class RegionalMapNativeTest {
             assertTrue("Raster requests must remain refused before network I/O", !GuardedMapResources.online.get())
             scenario.onActivity { controller.enable() }
             awaitFeatures("restored-regional")
-            await { GuardedMapResources.activeRequests == 0 }
             assertTrue("The transport must remain offline throughout the background transition", !GuardedMapResources.online.get())
-            // The old raster source can finish scheduling refused requests while the
-            // regional style replaces it. End this phase only once the names, symbols
-            // and overlays are restored, and no guarded request remains active.
-            Log.i("REGIONAL_MAP", "stage=transport phase=raster-transition refused=${http.getAndSet(0)}")
+            // Refused SDK callbacks from the old raster can arrive even after a regional
+            // frame. Preserve their count through the snapshot instead of resetting it.
+            Log.i("REGIONAL_MAP", "stage=transport phase=raster-transition refused=${http.get()}")
             val bitmap = AtomicReference<Bitmap>()
             await {
                 if (bitmap.get() == null) scenario.onActivity { map.get()?.snapshot { bitmap.set(it) } }
@@ -367,10 +367,11 @@ class RegionalMapNativeTest {
             Log.i("REGIONAL_MAP", "stage=snapshot $label pixels=$different bytes=${out.length()}")
             assertTrue(different > 30)
             assertTrue(out.isFile && out.length() > 1000)
-            assertEquals("A restored regional snapshot must not request HTTP", 0, http.get())
-            Log.i("REGIONAL_MAP", "stage=transport phase=restored-regional requests=${http.get()}")
+            assertTrue("A restored regional snapshot must keep network I/O disabled", !GuardedMapResources.online.get())
+            Log.i("REGIONAL_MAP", "stage=transport phase=restored-regional refused=${http.get()} online=${GuardedMapResources.online.get()}")
         } finally {
             scenario.close()
+            Log.i("REGIONAL_MAP", "stage=transport phase=scene-closed refused=${http.get()} online=${GuardedMapResources.online.get()}")
         }
     }
 
