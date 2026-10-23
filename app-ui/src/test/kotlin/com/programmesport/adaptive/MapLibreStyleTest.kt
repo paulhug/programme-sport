@@ -63,6 +63,23 @@ class MapLibreStyleTest {
         assertTrue(raw.getValue("layers").jsonArray.any {it.jsonObject["id"]?.jsonPrimitive?.content=="route-glow"})
     }
 
+    @Test fun regionalPmtilesStayOffTheHttpGateAndDoNotJoinARouteGap() {
+        val path = "/data/user/0/com.programmesport.adaptive/files/regional-maps/it-courmayeur/published.pmtiles"
+        val style = routeMapStyle(listOf(MapLayer.OSM), route, emptyList(), a, null, emptyList(), null, false,
+            regionalPath = path, regionalAttribution = "© contributeurs OpenStreetMap",
+            regionalLabelPoints = listOf(GeoPoint(45.80, 6.97) to "Courmayeur"))
+        assertTrue(style.contains("pmtiles://file://$path"))
+        assertTrue(style.contains("\"source-layer\":\"roads\"") || style.contains("\"source-layer\": \"roads\""))
+        assertFalse(style.contains("https://"))
+        assertFalse(style.contains("tile.openstreetmap.org"))
+        assertFalse(style.contains("glyphs"))
+        assertFalse(nativeTileRequestAllowed("pmtiles://file://$path"))
+        assertFalse(nativeTileRequestAllowed("file://$path"))
+        assertTrue(style.indexOf("regional-paths") < style.indexOf("route-line"))
+        assertEquals(2, Regex("\"LineString\"").findAll(style).count())
+        assertTrue(style.contains("OpenStreetMap"))
+    }
+
     @Test fun onlyExactPublishedTilesCanCrossTheNativeTransport() {
         MapLayer.entries.forEach { layer->
             val z=14

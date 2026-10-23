@@ -13,7 +13,8 @@ internal object OfflineMapFiles {
     private const val ALIAS="programme-sport-offline-maps-v1"
     fun open(context:Context):OfflineMapStore {
         val root=File(context.applicationContext.noBackupFilesDir,"outdoor-offline-v1")
-        return OfflineMapStore(root) { key(root) }
+        return OfflineMapStore(root,externalBytes={RegionalMapFiles.bytes(RegionalMapFiles.root(context.applicationContext))},
+            externalPackages={RegionalMapFiles.count(RegionalMapFiles.root(context.applicationContext))},gate=RegionalMapFiles.budgetGate) { key(root) }
     }
     @Synchronized private fun key(root:File):SecretKey {
         val ks=KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -26,7 +27,12 @@ internal object OfflineMapFiles {
         }
     }
     fun purge(context:Context) {
-        open(context).deleteAll()
+        synchronized(RegionalMapFiles.budgetGate) {
+            open(context).deleteAll()
+            RegionalMapFiles.root(context).deleteRecursively()
+            File(context.cacheDir,"regional-render").deleteRecursively()
+            context.getSharedPreferences("regional-map-selection",Context.MODE_PRIVATE).edit().clear().apply()
+        }
         KeyStore.getInstance("AndroidKeyStore").apply { load(null);deleteEntry(ALIAS) }
     }
 }

@@ -360,6 +360,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val objectSearch by lazy { AppObjectSearch(pack, repo) }
     val activeSession = (app as SportApplication).activeSession
     private val sessionOwner = activeSession.runtime.attach()
+    internal val regionalMaps by lazy {RegionalMapController(app,viewModelScope)}
     internal val offlineMaps by lazy {
         val http=MapHttp(java.io.File(app.cacheDir,"map-responses"),minimumIntervalMillis=200)
         val altitude=RouteService { url -> http.text(url, ttlSeconds=86400, cacheResponse=true) }
@@ -1555,6 +1556,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun reset() = run {
         EditorialInterimMigration.eraseSource(getApplication<Application>())
         offlineMaps.stopAndJoin()
+        regionalMaps.stopAndJoin()
         withContext(Dispatchers.IO) { OfflineMapFiles.purge(getApplication<Application>()) }
         withContext(Dispatchers.IO) { SamsungArchiveFiles.purge(getApplication<Application>()) }
         cancelBackupImport()

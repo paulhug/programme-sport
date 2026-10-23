@@ -13,8 +13,9 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.decodeFromString
 
 /** Encrypted pages with a manifest committed last. Existing packages survive failed replacement. */
-class OfflineMapStore(private val root:File,private val key:()->SecretKey) {
-    companion object { private val gate=Any() }
+class OfflineMapStore(private val root:File,private val externalBytes:()->Long={0L},
+    private val externalPackages:()->Int={0},private val gate:Any=defaultGate,private val key:()->SecretKey) {
+    companion object { private val defaultGate=Any() }
     private fun hash(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
     private fun folder(routeId:String):File {
         require(routeId.length in 1..200)
@@ -54,8 +55,8 @@ class OfflineMapStore(private val root:File,private val key:()->SecretKey) {
     }
     private fun write(routeId:String,name:String,encrypted:ByteArray) {
         val dir=folder(routeId)
-        require(usedBytes()+encrypted.size<=OfflineMapLimits.TOTAL_BYTES) { "Stockage hors ligne plein (256 Mio) ; retirez une ancienne zone" }
-        require(dir.exists() || (root.listFiles()?.size ?: 0)<20) { "Vingt paquets maximum ; retirez une ancienne zone" }
+        require(usedBytes()+externalBytes()+encrypted.size<=OfflineMapLimits.TOTAL_BYTES) { "Stockage hors ligne plein (256 Mio) ; retirez une ancienne zone" }
+        require(dir.exists() || (root.listFiles()?.size ?: 0)+externalPackages()<20) { "Vingt paquets maximum ; retirez une ancienne zone" }
         Files.createDirectories(dir.toPath())
         val temp=Files.createTempFile(dir.toPath(),"pending-",".tmp")
         try {

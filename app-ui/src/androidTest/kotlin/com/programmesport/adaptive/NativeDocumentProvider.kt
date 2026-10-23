@@ -17,6 +17,18 @@ class NativeDocumentProvider:ContentProvider() {
     override fun update(uri:Uri,values:ContentValues?,selection:String?,args:Array<out String>?)=0
     override fun openFile(uri:Uri,mode:String):ParcelFileDescriptor {
         require(mode=="r")
+        val asset=when(uri.lastPathSegment) {
+            "it-courmayeur.pmtiles"->"it-courmayeur.json"
+            "nz-aoraki.pmtiles"->"nz-aoraki.json"
+            else->null
+        }
+        if(asset!=null) {
+            val text=context!!.assets.open(asset).bufferedReader().use {it.readText()}
+            val (card,lines,places)=com.programmesport.regional.RegionalAtlas.parseCompact(text)
+            val file=File(context!!.cacheDir,"native-synthetic-region.pmtiles")
+            file.writeBytes(com.programmesport.regional.RegionalAtlas.build(card,lines,places))
+            return ParcelFileDescriptor.open(file,ParcelFileDescriptor.MODE_READ_ONLY)
+        }
         if(uri.lastPathSegment=="failed.tcx") {
             val pipe=ParcelFileDescriptor.createReliablePipe()
             pipe[1].closeWithError("Synthetic provider disconnected")

@@ -1,0 +1,295 @@
+package com.programmesport.regional
+
+import java.io.ByteArrayOutputStream
+import kotlin.math.PI
+import kotlin.math.atan
+import kotlin.math.cos
+import kotlin.math.ln
+import kotlin.math.sinh
+import kotlin.math.tan
+
+/** Tuile vectorielle Mapbox 2, sans dépendance Protocol Buffers. */
+object VectorTile {
+    const val EXTENT = 4096
+
+    data class Line(val layer: String, val kind: String, val name: String?, val points: List<Pair<Double, Double>>)
+    data class Place(val kind: String, val name: String?, val lat: Double, val lon: Double, val drinking: String?)
+    data class Decoded(val layer: String, val kind: String, val name: String?, val drinking: String?, val lonLat: List<Pair<Double, Double>>)
+
+    fun encode(z: Int, x: Int, y: Int, lines: List<Line>, places: List<Place>): ByteArray {
+        val layers = linkedMapOf<String, MutableList<Geom>>()
+        lines.forEach { line ->
+            val local = line.points.map { (lat, lon) -> pixel(z, x, y, lon, lat) }
+            if (local.size >= 2) layers.getOrPut(line.layer) { mutableListOf() }
+                .add(Geom(2, line.kind, line.name, null, local))
+        }
+        places.forEach { place ->
+            layers.getOrPut("places") { mutableListOf() }
+                .add(Geom(1, place.kind, place.name, place.drinking, listOf(pixel(z, x, y, place.lon, place.lat))))
+        }
+        val out = ByteArrayOutputStream()
+        layers.forEach { (name, geoms) -> out.write(protoBytes(3, layer(name, geoms))) }
+        return out.toByteArray()
+    }
+
+    fun decode(tile: ByteArray, z: Int, x: Int, y: Int): List<Decoded> {
+        val result = mutableListOf<Decoded>()
+        for (field in message(tile)) {
+            if (field.number != 3 || field.bytes == null) continue
+            val layerBytes = field.bytes
+            var name = ""
+            val keys = mutableListOf<String>()
+            val values = mutableListOf<String?>()
+            var extent = EXTENT
+            val features = mutableListOf<ByteArray>()
+            for (part in message(layerBytes)) {
+                when (part.number) {
+                    1 -> name = part.bytes?.decodeToString() ?: name
+                    2 -> part.bytes?.let { features += it }
+                    3 -> keys += part.bytes?.decodeToString().orEmpty()
+                    4 -> values += stringValue(part.bytes)
+                    5 -> extent = part.varint?.toInt() ?: extent
+                }
+            }
+            features.forEach { feature ->
+                var geomType = 0
+                var tags = IntArray(0)
+                var geometry = IntArray(0)
+                for (part in message(feature)) {
+                    when (part.number) {
+                        2 -> tags = packed(part.bytes)
+                        3 -> geomType = part.varint?.toInt() ?: 0
+                        4 -> geometry = packed(part.bytes)
+                    }
+                }
+                val props = mutableMapOf<String, String>()
+                var i = 0
+                while (i + 1 < tags.size) {
+                    val key = keys.getOrNull(tags[i])
+                    val value = values.getOrNull(tags[i + 1])
+                    if (key != null && value != null) props[key] = value
+                    i += 2
+                }
+                result += Decoded(name, props["kind"].orEmpty(), props["name"], props["drinking"], lonLat(z, x, y, extent, geomType, geometry))
+            }
+        }
+        return result
+    }
+
+    fun tileIndex(z: Int, lon: Double, lat: Double): Pair<Int, Int> {
+        val (wx, wy) = world(z, lon, lat)
+        val n = (1 shl z) - 1
+        return wx.toInt().coerceIn(0, n) to wy.toInt().coerceIn(0, n)
+    }
+
+    private data class Geom(val type: Int, val kind: String, val name: String?, val drinking: String?, val pixels: List<Pair<Int, Int>>)
+
+    private fun layer(name: String, geoms: List<Geom>): ByteArray {
+        val keys = mutableListOf<String>()
+        val values = mutableListOf<String>()
+        fun key(text: String): Int = keys.indexOf(text).takeIf { it >= 0 } ?: keys.size.also { keys += text }
+        fun value(text: String): Int = values.indexOf(text).takeIf { it >= 0 } ?: values.size.also { values += text }
+        val features = geoms.map { geom ->
+            val tags = mutableListOf(key("kind"), value(geom.kind))
+            geom.name?.let { tags += key("name"); tags += value(it) }
+            geom.drinking?.let { tags += key("drinking"); tags += value(it) }
+            feature(geom.type, tags, commands(geom.type, geom.pixels))
+        }
+        val out = ByteArrayOutputStream()
+        out.write(protoString(1, name))
+        features.forEach { out.write(protoBytes(2, it)) }
+        keys.forEach { out.write(protoString(3, it)) }
+        values.forEach { out.write(protoBytes(4, protoString(1, it))) }
+        out.write(protoVarint(5, EXTENT.toLong()))
+        out.write(protoVarint(15, 2))
+        return out.toByteArray()
+    }
+
+    private fun feature(type: Int, tags: List<Int>, geometry: List<Int>): ByteArray {
+        val out = ByteArrayOutputStream()
+        out.write(protoBytes(2, pack(tags)))
+        out.write(protoVarint(3, type.toLong()))
+        out.write(protoBytes(4, pack(geometry)))
+        return out.toByteArray()
+    }
+
+    private fun commands(type: Int, pixels: List<Pair<Int, Int>>): List<Int> {
+        val distinct = pixels.fold(mutableListOf<Pair<Int, Int>>()) { acc, point ->
+            if (acc.lastOrNull() != point) acc += point
+            acc
+        }
+        if (distinct.isEmpty()) return emptyList()
+        val out = mutableListOf<Int>()
+        var cx = 0
+        var cy = 0
+        fun move(point: Pair<Int, Int>) {
+            out += command(1, 1)
+            out += zigzag(point.first - cx)
+            out += zigzag(point.second - cy)
+            cx = point.first
+            cy = point.second
+        }
+        if (type == 1) {
+            move(distinct.first())
+            return out
+        }
+        move(distinct.first())
+        val rest = distinct.drop(1)
+        if (rest.isEmpty()) return out
+        out += command(2, rest.size)
+        rest.forEach { point ->
+            out += zigzag(point.first - cx)
+            out += zigzag(point.second - cy)
+            cx = point.first
+            cy = point.second
+        }
+        return out
+    }
+
+    private fun lonLat(z: Int, x: Int, y: Int, extent: Int, type: Int, geometry: IntArray): List<Pair<Double, Double>> {
+        val points = mutableListOf<Pair<Double, Double>>()
+        var i = 0
+        var cx = 0
+        var cy = 0
+        while (i < geometry.size) {
+            val cmd = geometry[i++]
+            val id = cmd and 7
+            val count = cmd ushr 3
+            if (id == 7) continue
+            repeat(count) {
+                if (i + 1 >= geometry.size) return points.map { (lon, lat) -> lon to lat }
+                cx += unzigzag(geometry[i++])
+                cy += unzigzag(geometry[i++])
+                if (id == 1 || id == 2) points += unpixel(z, x, y, extent, cx, cy)
+            }
+            if (type == 1) break
+        }
+        return points
+    }
+
+    private fun pixel(z: Int, x: Int, y: Int, lon: Double, lat: Double): Pair<Int, Int> {
+        val (wx, wy) = world(z, lon, lat)
+        val px = Math.round((wx - x) * EXTENT).toInt()
+        val py = Math.round((wy - y) * EXTENT).toInt()
+        return px to py
+    }
+
+    private fun unpixel(z: Int, x: Int, y: Int, extent: Int, px: Int, py: Int): Pair<Double, Double> {
+        val n = (1 shl z).toDouble()
+        val gx = (x + px.toDouble() / extent) / n
+        val gy = (y + py.toDouble() / extent) / n
+        val lon = gx * 360.0 - 180.0
+        val lat = atan(sinh(PI * (1 - 2 * gy))) * 180.0 / PI
+        return lon to lat
+    }
+
+    private fun world(z: Int, lon: Double, lat: Double): Pair<Double, Double> {
+        val n = (1 shl z).toDouble()
+        val clamped = lat.coerceIn(-85.05112878, 85.05112878)
+        val rad = Math.toRadians(clamped)
+        val x = (lon + 180.0) / 360.0 * n
+        val y = (1.0 - ln(tan(rad) + 1.0 / cos(rad)) / PI) / 2.0 * n
+        return x to y
+    }
+
+    private fun command(id: Int, count: Int) = (id and 7) or (count shl 3)
+    private fun zigzag(value: Int) = (value shl 1) xor (value shr 31)
+    private fun unzigzag(value: Int) = (value ushr 1) xor -(value and 1)
+
+    private class Field(val number: Int, val varint: Long?, val bytes: ByteArray?)
+
+    private fun message(bytes: ByteArray): List<Field> {
+        val fields = mutableListOf<Field>()
+        var i = 0
+        while (i < bytes.size) {
+            val key = readVarint(bytes, i)
+            i = key.second
+            val number = (key.first ushr 3).toInt()
+            when ((key.first and 7).toInt()) {
+                0 -> {
+                    val value = readVarint(bytes, i)
+                    i = value.second
+                    fields += Field(number, value.first, null)
+                }
+                2 -> {
+                    val length = readVarint(bytes, i)
+                    i = length.second
+                    val size = length.first.toInt()
+                    require(size >= 0 && i + size <= bytes.size)
+                    fields += Field(number, null, bytes.copyOfRange(i, i + size))
+                    i += size
+                }
+                else -> error("champ protobuf non utilisé")
+            }
+        }
+        return fields
+    }
+
+    private fun stringValue(bytes: ByteArray?): String? {
+        if (bytes == null) return null
+        return message(bytes).firstOrNull { it.number == 1 }?.bytes?.decodeToString()
+    }
+
+    private fun packed(bytes: ByteArray?): IntArray {
+        if (bytes == null) return IntArray(0)
+        val values = mutableListOf<Int>()
+        var i = 0
+        while (i < bytes.size) {
+            val value = readVarint(bytes, i)
+            values += value.first.toInt()
+            i = value.second
+        }
+        return values.toIntArray()
+    }
+
+    private fun pack(values: List<Int>): ByteArray {
+        val out = ByteArrayOutputStream()
+        values.forEach { writeVarint(out, it.toLong() and 0xFFFFFFFFL) }
+        return out.toByteArray()
+    }
+
+    private fun protoVarint(field: Int, value: Long) = byteArrayOf(*writeKey(field, 0)) + run {
+        val out = ByteArrayOutputStream()
+        writeVarint(out, value)
+        out.toByteArray()
+    }
+
+    private fun protoBytes(field: Int, payload: ByteArray): ByteArray {
+        val out = ByteArrayOutputStream()
+        out.write(writeKey(field, 2))
+        writeVarint(out, payload.size.toLong())
+        out.write(payload)
+        return out.toByteArray()
+    }
+
+    private fun protoString(field: Int, text: String) = protoBytes(field, text.toByteArray(Charsets.UTF_8))
+
+    private fun writeKey(field: Int, wire: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        writeVarint(out, (field.toLong() shl 3) or wire.toLong())
+        return out.toByteArray()
+    }
+
+    private fun writeVarint(out: ByteArrayOutputStream, value: Long) {
+        var rest = value
+        while (rest >= 0x80) {
+            out.write(((rest and 0x7F) or 0x80).toInt())
+            rest = rest ushr 7
+        }
+        out.write(rest.toInt())
+    }
+
+    private fun readVarint(bytes: ByteArray, start: Int): Pair<Long, Int> {
+        var result = 0L
+        var shift = 0
+        var i = start
+        while (i < bytes.size && shift <= 63) {
+            val byte = bytes[i].toInt() and 0xFF
+            result = result or ((byte.toLong() and 0x7F) shl shift)
+            i++
+            if (byte and 0x80 == 0) return result to i
+            shift += 7
+        }
+        error("varint")
+    }
+}

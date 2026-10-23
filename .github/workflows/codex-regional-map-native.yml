@@ -1,0 +1,109 @@
+name: Codex — intégration régionale MapLibre
+# Réception du code convergé, campagne régionale existante réutilisée. Aucune APK publiée.
+on:
+  push:
+    branches: ['codex/studio-coach-20261020']
+    paths:
+      - '.github/workflows/codex-regional-map-native.yml'
+      - 'app-ui/**'
+      - 'engine-core/**'
+      - 'tools/regional-map/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: codex-regional-map-native-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  compile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Java des contrôles Android hôtes
+        run: echo "SPORT_TEST_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: Compiler l'application et le test régional interne
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+          ./gradlew :engine-core:test --tests com.programmesport.regional.RegionalMapTest --tests com.programmesport.OutdoorProgressTest --tests com.programmesport.RouteNetworkRankTest --tests com.programmesport.OpenDataReplayTest :connectors:testDebugUnitTest --tests com.programmesport.RouteVariantTransportTest --tests com.programmesport.RouteOrderedServiceTest :data-local:testDebugUnitTest --tests com.programmesport.OfflineMapStoreTest :experience-2027:test --tests com.programmesport.experience.outdoor.OutdoorUniverse2027Test :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.MapLibreStyleTest --tests com.programmesport.adaptive.MapLibreTransportTest --tests com.programmesport.adaptive.OutdoorLocationControllerTest --tests com.programmesport.adaptive.OutdoorRecordingRuntimeTest --tests com.programmesport.adaptive.OutdoorRecordingServiceTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.AssistantSessionTest :app-ui:compileDebugAndroidTestKotlin -PregionalNativeTest=true --continue --dependency-verification=strict --no-daemon --console=plain
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: codex-regional-host-evidence
+          retention-days: 3
+          path: |
+            **/build/test-results/**/TEST-*.xml
+  native:
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Java des contrôles Android hôtes
+        run: echo "SPORT_TEST_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+        with:
+          cache-disabled: true
+      - name: SDK, émulateur, rendu MapLibre
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          test -r /dev/kvm && test -w /dev/kvm
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64' 'platform-tools'
+          mkdir -p build/reports/regional-map
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/regional-map/runner-space.json
+          df -B1 . /tmp > build/reports/regional-map/disk-before.txt
+          ./gradlew :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest -PregionalNativeTest=true --max-workers=2 --dependency-verification=strict --no-daemon --no-problems-report --console=plain
+          df -B1 . /tmp > build/reports/regional-map/disk-after-gradle.txt
+          python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" --output build/reports/regional-map/disk-space.json || true
+          python3 - << 'PY'
+          import json, sys
+          from pathlib import Path
+          receipt = Path("build/reports/regional-map/disk-space.json")
+          if not receipt.is_file():
+              sys.exit("prepare_disk n'a pas écrit de reçu")
+          report = json.loads(receipt.read_text())
+          # La campagne Codex exige 8 Gio. Ici la userdata est fixée à 2 Gio :
+          # le run 39873094616 n'avait que 6010 Mio et demandait 7372 Mio.
+          if report["freeAfterBytes"] < 4 * 1024**3:
+              sys.exit(f"Disque encore insuffisant : {report['freeAfterBytes']} octets")
+          PY
+          python3 -u tools/regional-map/native_render.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: codex-regional-map-evidence
+          retention-days: 3
+          if-no-files-found: warn
+          path: |
+            build/reports/regional-map/**/*.json
+            build/reports/regional-map/**/*.png
+            build/reports/regional-map/**/*.txt

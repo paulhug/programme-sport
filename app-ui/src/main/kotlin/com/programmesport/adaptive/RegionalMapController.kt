@@ -1,0 +1,143 @@
+package com.programmesport.adaptive
+
+import android.content.Context
+import android.net.Uri
+import com.programmesport.OfflineMapLimits
+import com.programmesport.ScreenFailures
+import com.programmesport.regional.RegionalMapStore
+import java.io.File
+import java.nio.file.Files
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Same capacity envelope as the existing IGN packages; includes uncommitted files. */
+internal object RegionalMapFiles {
+    val budgetGate=Any()
+    fun root(context:Context)=File(context.noBackupFilesDir,"regional-maps")
+    fun ignRoot(context:Context)=File(context.noBackupFilesDir,"outdoor-offline-v1")
+    fun bytes(root:File):Long {
+        if(!root.exists())return 0
+        require(!Files.isSymbolicLink(root.toPath()))
+        return root.walkTopDown().maxDepth(2).sumOf {file->
+            require(!Files.isSymbolicLink(file.toPath()))
+            if(file.isFile)file.length() else 0L
+        }
+    }
+    fun count(root:File)=root.listFiles().orEmpty().count {it.isDirectory}
+    fun renderCopy(context:Context,opened:RegionalMapStore.Open):RegionalMapStore.Open {
+        val cache=File(context.cacheDir,"regional-render").also {it.mkdirs()}
+        val target=File(cache,"${opened.card.slug}-${opened.card.sha256}.pmtiles")
+        synchronized(budgetGate) {
+            require(!Files.isSymbolicLink(target.toPath()))
+            // A content-addressed hard link is immutable for MapLibre, even when published.pmtiles
+            // is atomically replaced. No second archive allocation or new storage allowance.
+            if(!target.exists())Files.createLink(target.toPath(),opened.file.toPath())
+            require(RegionalMapStore.sha256(target)==opened.card.sha256) {"L’archive a changé pendant son ouverture. Réessayez."}
+            cache.listFiles().orEmpty().filter {it!=target}.forEach {it.delete()}
+        }
+        return RegionalMapStore.Open(opened.card,target,com.programmesport.regional.PmTiles.Archive(target))
+    }
+    fun open(context:Context)=RegionalMapStore(root(context),OfflineMapLimits.PACKAGE_BYTES,OfflineMapLimits.TOTAL_BYTES,
+        externalBytes={bytes(ignRoot(context))},externalPackages={count(ignRoot(context))},lock=budgetGate)
+}
+
+internal data class RegionalMapState(val enabled:Boolean=false,val selected:String?=null,
+    val regions:List<RegionalMapStore.Summary> = emptyList(),val opened:RegionalMapStore.Open?=null,
+    val busy:Boolean=false,val publishing:Boolean=false,val message:String?=null,val error:String?=null,val revision:Int=0)
+
+/** AppModel owns document I/O across Activity recreation. Only completed publication is ready. */
+internal class RegionalMapController(context:Context,private val scope:CoroutineScope,
+    private val store:RegionalMapStore=RegionalMapFiles.open(context.applicationContext)) {
+    private val context=context.applicationContext
+    private val prefs=this.context.getSharedPreferences("regional-map-selection",Context.MODE_PRIVATE)
+    private val mutable=MutableStateFlow(RegionalMapState(enabled=prefs.getBoolean("enabled",false),selected=prefs.getString("selected",null)))
+    val state=mutable.asStateFlow()
+    private var task:Job?=null
+    init {refresh()}
+    private fun preference(enabled:Boolean,slug:String?) {
+        prefs.edit().putBoolean("enabled",enabled).putString("selected",slug).apply()
+    }
+    fun disable() {preference(false,mutable.value.selected);mutable.value=mutable.value.copy(enabled=false)}
+    fun enable() {preference(true,mutable.value.selected);mutable.value=mutable.value.copy(enabled=true)}
+    fun select(slug:String) {
+        if(mutable.value.busy)return
+        preference(true,slug);mutable.value=mutable.value.copy(enabled=true,selected=slug,opened=null)
+        task?.cancel();task=scope.launch {load()}
+    }
+    fun refresh() {
+        if(task?.isActive==true)return
+        task=scope.launch {load()}
+    }
+    private suspend fun load() {
+        val selected=mutable.value.selected
+        try {
+            val (rows,opened)=withContext(Dispatchers.IO) {store.summaries() to selected?.let(store::open)?.let {RegionalMapFiles.renderCopy(context,it)}}
+            if(mutable.value.selected==selected)mutable.value=mutable.value.copy(regions=rows,opened=opened,revision=mutable.value.revision+1)
+        } catch(c:CancellationException) {throw c}
+          catch(t:Throwable) {if(ScreenFailures.fatal(t))throw t;mutable.value=mutable.value.copy(error="Les archives n’ont pas pu être vérifiées. Réessayez ; aucune région n’est déclarée prête.",opened=null)}
+    }
+    fun cancel() {if(!mutable.value.publishing)task?.cancel()}
+    suspend fun stopAndJoin() {task?.cancelAndJoin()}
+    fun importDocument(uri:Uri) {
+        if(mutable.value.busy)return
+        task?.cancel()
+        mutable.value=mutable.value.copy(busy=true,error=null,message="Lecture de l’archive…")
+        task=scope.launch {
+            var temp:File?=null
+            try {
+                withContext(Dispatchers.IO) {
+                    val owner=currentCoroutineContext()
+                    temp=File.createTempFile("regional-import-",".pmtiles",context.cacheDir)
+                    requireNotNull(context.contentResolver.openInputStream(uri)).use {input->
+                        temp!!.outputStream().use {output->
+                            val buffer=ByteArray(64*1024)
+                            try {var total=0L
+                                while(true) {
+                                    owner.ensureActive();val n=input.read(buffer);if(n<0)break
+                                    total+=n;require(total<=OfflineMapLimits.PACKAGE_BYTES) {"Archive trop volumineuse : 64 Mio maximum."}
+                                    output.write(buffer,0,n)
+                                }
+                            } finally {buffer.fill(0)}
+                        }
+                    }
+                }
+                ensureActive()
+                mutable.value=mutable.value.copy(publishing=true,message="Vérification et installation de la région…")
+                // The atomic store owns publication/recovery. Do not cancel between its renames.
+                val opened=withContext(NonCancellable+Dispatchers.IO) {store.importFile(requireNotNull(temp))}
+                preference(true,opened.card.slug)
+                mutable.value=mutable.value.copy(enabled=true,selected=opened.card.slug,opened=opened,
+                    message="${opened.card.titleFr} prête et conservée sur cet appareil.")
+                withContext(NonCancellable) {load()}
+            } catch(c:CancellationException) {
+                mutable.value=mutable.value.copy(message="Lecture annulée ; les archives précédentes sont conservées.");throw c
+            } catch(t:Throwable) {
+                if(ScreenFailures.fatal(t))throw t
+                val message=when(t) {
+                    is SecurityException->"Accès au document refusé. Choisissez-le à nouveau."
+                    is java.io.IOException->"Lecture interrompue ; l’ancienne archive reste disponible."
+                    else->t.message?.take(220) ?: "Archive refusée ; l’ancienne archive reste disponible."
+                }
+                mutable.value=mutable.value.copy(error=message,message=null)
+            } finally {
+                withContext(NonCancellable+Dispatchers.IO) {temp?.delete()}
+                mutable.value=mutable.value.copy(busy=false,publishing=false)
+            }
+        }
+    }
+    fun delete(slug:String) {
+        if(mutable.value.busy)return
+        task?.cancel()
+        task=scope.launch {
+            try {
+                withContext(Dispatchers.IO) {store.delete(slug)}
+                if(mutable.value.selected==slug) {
+                    preference(false,null);mutable.value=mutable.value.copy(enabled=false,selected=null,opened=null)
+                }
+                load()
+            } catch(c:CancellationException) {throw c}
+              catch(t:Throwable) {if(ScreenFailures.fatal(t))throw t;mutable.value=mutable.value.copy(error="La région n’a pas pu être retirée.")}
+        }
+    }
+}

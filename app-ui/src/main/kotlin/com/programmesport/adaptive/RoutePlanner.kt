@@ -454,7 +454,7 @@ internal fun RoutePlannerScreen(
                     inspectedPoint = inspectedRoutePoint,
                     onInspectPoint = { inspectedRoutePoint=it },
                     location=visiblePosition,locationEnabled=location.requested || recordingState.phase==OutdoorRecordingPhase.RECORDING,diagnosticsEnabled=snapshot.settings.developerDiagnosticsEnabled,privateViewport=privateViewport,modifier=mapModifier,compact=compact,
-                    acquisitionProbe=location.acquisitionProbe,
+                    acquisitionProbe=location.acquisitionProbe,regionalMaps=vm.regionalMaps,
                     onAllowLiveTiles=if (privateViewport && !liveTilesConsent) {
                         { liveTilesConsent = true; online = true }
                     } else null,

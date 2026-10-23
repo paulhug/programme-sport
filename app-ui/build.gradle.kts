@@ -92,6 +92,11 @@ android {
  sourceSets.getByName("main").kotlin.directories += if (samsungAar != null) "src/samsung/kotlin" else "src/withoutSamsung/kotlin"
  // Metadata-only profiler shared by host counter-tests and the disposable native fixture.
  listOf("test", "androidTest").forEach { sourceSets.getByName(it).kotlin.directories += "../tools/native-durability/shared" }
+ if (providers.gradleProperty("regionalNativeTest").orNull == "true") {
+  // Qualification interne : absente du banc Codex tant que la propriété n'est pas posée.
+  sourceSets.getByName("androidTest").kotlin.directories += "src/regionalNativeTest/kotlin"
+  sourceSets.getByName("androidTest").assets.srcDir("src/regionalNativeTest/assets")
+ }
  if (samsungAar != null) {
   sourceSets.getByName("main").kotlin.directories += "../connectors/src/samsungHealth/kotlin"
   sourceSets.getByName("test").kotlin.directories += "src/samsungTest/kotlin"

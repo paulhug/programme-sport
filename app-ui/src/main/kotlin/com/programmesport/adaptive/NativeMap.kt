@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -33,6 +35,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.*
 import com.programmesport.*
+import com.programmesport.regional.RegionalAtlas
+import com.programmesport.regional.RegionalLabels
+import com.programmesport.regional.RegionalMapStore
 import java.io.File
 import kotlin.math.*
 import kotlinx.coroutines.*
@@ -208,6 +213,7 @@ internal fun NativeRouteMap(
     measuredAnchors: List<GeoPoint> = emptyList(),
     frameMeasured: Boolean = false,
     optionsExtra: @Composable ColumnScope.() -> Unit = {},
+    regionalMaps: RegionalMapController? = null,
 ) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -304,7 +310,27 @@ internal fun NativeRouteMap(
     }
     var showAll by rememberSaveable { mutableStateOf(true) }
     var offlineSelected by rememberSaveable(route?.id) { mutableStateOf(offlineManifest!=null) }
-    val local=offlineSelected && offlineManifest!=null
+    val local=offlineSelected && offlineManifest!=null && regionalMaps?.state?.value?.enabled!=true
+    val atlas=regionalMaps?.state?.collectAsState()?.value ?: RegionalMapState()
+    val regionalOn=atlas.enabled
+    val regional=atlas.opened?.takeIf {regionalOn && it.card.covers(GeoPoint(lat,lon))}
+    val regionalPath=regional?.file?.absolutePath
+    val regionalAttribution=regional?.card?.attribution
+    var regionalLabels by remember {mutableStateOf<List<Pair<GeoPoint,String>>>(emptyList())}
+    val importRegional=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri->
+        if(uri!=null)regionalMaps?.importDocument(uri)
+    }
+    LaunchedEffect(regionalPath,zoom.toInt(),lat,lon,atlas.revision) {
+        regionalLabels=emptyList()
+        val opened=regional ?: return@LaunchedEffect
+        delay(180)
+        val owner=currentCoroutineContext()
+        regionalLabels=try {withContext(Dispatchers.IO) {
+            RegionalLabels.visible(opened.archive,opened.card,zoom.toInt(),center=GeoPoint(lat,lon)) {owner.ensureActive()}.map {it.point to it.text}
+        }} catch(c:CancellationException) {throw c} catch(t:Throwable) {
+            if(ScreenFailures.fatal(t))throw t;emptyList()
+        }
+    }
     LaunchedEffect(offlineManifest?.downloadedAt) { if(offlineManifest!=null)offlineSelected=true }
     val layer = MapLayer.valueOf(layerName)
     val layers =
@@ -439,9 +465,9 @@ internal fun NativeRouteMap(
             if(box.valid())onOfflineViewport(box)
         }
     }
-    LaunchedEffect(visible, online, local, native) {
+    LaunchedEffect(visible, online, local, native,regionalOn) {
         if(native) { images.clear(); return@LaunchedEffect }
-        if(local) { images.clear();return@LaunchedEffect }
+        if(local || regionalOn) { images.clear();return@LaunchedEffect }
         delay(250) // settle gestures before fetching only the actual viewport
         failed = false
         loadVisibleTiles(visible.filter { images[it] == null },
@@ -460,14 +486,47 @@ internal fun NativeRouteMap(
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf(MapLayer.IGN, MapLayer.PHOTO, MapLayer.OSM).forEach { choice ->
                 FilterChip(
-                    !local && layer == choice,
-                    { layerName = choice.name;offlineSelected=false },
+                    !local && !regionalOn && layer == choice,
+                    { layerName = choice.name;offlineSelected=false;regionalMaps?.disable() },
                     label = { Text(if (choice == MapLayer.OSM) "OSM" else choice.title) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 )
             }
         }
-        if(offlineManifest!=null)FilterChip(local,{offlineSelected=true},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
+        if(offlineManifest!=null)FilterChip(local,{offlineSelected=true;regionalMaps?.disable()},label={Text("Zone téléchargée · sans réseau")},modifier=Modifier.testTag("offline-map-choice"))
+        if(regionalMaps!=null) {
+            FilterChip(regionalOn,{if(regionalOn)regionalMaps.disable() else regionalMaps.enable()},
+                label={Text("Région hors ligne · ${atlas.regions.count {it.presence==RegionalMapStore.Presence.READY}} prête(s)")},modifier=Modifier.testTag("regional-map-choice"))
+            TextButton({importRegional.launch(arrayOf("*/*"))},enabled=!atlas.busy,modifier=Modifier.testTag("regional-map-import")) {Text("Importer une archive régionale")}
+            if(atlas.busy) {
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+                if(!atlas.publishing)TextButton(regionalMaps::cancel) {Text("Annuler la lecture")}
+            }
+            atlas.regions.forEach {item->
+                Column(Modifier.fillMaxWidth()) {
+                    Text(item.card?.titleFr ?: item.slug,style=MaterialTheme.typography.titleSmall)
+                    Text(when(item.presence) {
+                        RegionalMapStore.Presence.READY->"Prête · ${(item.card!!.bytes/1024)} Kio · zooms ${item.minZoom} à ${item.maxZoom}"
+                        RegionalMapStore.Presence.PARTIAL->"Import incomplet · indisponible"
+                        RegionalMapStore.Presence.CORRUPT->"Archive corrompue · indisponible"
+                        RegionalMapStore.Presence.ABSENT->"Archive absente"
+                    })
+                    item.card?.let {card->Text("Couverture : ${card.west}, ${card.south} → ${card.east}, ${card.north} · données ${card.dataDate}")}
+                    if(item.presence==RegionalMapStore.Presence.READY) {
+                        TextButton({regionalMaps.select(item.slug)},enabled=!atlas.busy) {Text(if(atlas.selected==item.slug)"Région sélectionnée" else "Afficher cette région")}
+                        TextButton({
+                            regionalMaps.select(item.slug);freeCamera()
+                            val card=item.card!!;lat=(card.north+card.south)/2;lon=(card.west+card.east)/2
+                            zoom=(item.minZoom ?: 12).toDouble()+1
+                        },enabled=!atlas.busy) {Text("Centrer sur la région")}
+                    }
+                    TextButton({regionalMaps.delete(item.slug)},enabled=!atlas.busy) {Text("Retirer cette archive")}
+                }
+            }
+            Text("64 Mio par archive · 256 Mio et 20 zones partagés avec les cartes IGN. Une carte n’est pas un itinéraire hors ligne.",style=MaterialTheme.typography.bodySmall)
+            atlas.message?.let {Text(it,Modifier.testTag("regional-map-message"))}
+            atlas.error?.let {Text(it,color=MaterialTheme.colorScheme.error)}
+        }
         TextButton(
             {
                 if(locationEnabled || privateViewport)confirmExternalMap=true
@@ -477,9 +536,9 @@ internal fun NativeRouteMap(
         ) {
             Text("Topo 25 · ouvrir chez IGN ↗")
         }
-        TextButton({uri.openUri(if (!local && layer == MapLayer.OSM) "https://www.openstreetmap.org/copyright" else "https://cartes.gouv.fr")},
+        TextButton({uri.openUri(if (regionalOn || !local && layer == MapLayer.OSM) "https://www.openstreetmap.org/copyright" else "https://cartes.gouv.fr")},
             Modifier.heightIn(min=48.dp).testTag("map-provider-credits")) {
-            Text(if (!local && layer == MapLayer.OSM) "Crédits OpenStreetMap ↗" else "Crédits IGN · Géoplateforme ↗")
+            Text(if (regionalOn || !local && layer == MapLayer.OSM) "Crédits OpenStreetMap ↗" else "Crédits IGN · Géoplateforme ↗")
         }
         if (alternatives.size > 1) {
             FilterChip(
@@ -539,7 +598,7 @@ internal fun NativeRouteMap(
             "Glissez, pincez pour zoomer. Touchez le tracé pour retrouver un point dans son profil.",
             style = MaterialTheme.typography.labelSmall,
         )
-        if(!local) {
+        if(!local && !regionalOn) {
         Text("Couches facultatives", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
@@ -582,6 +641,18 @@ internal fun NativeRouteMap(
             Empty(
                 "Trait continu épais : parcours sélectionné. Pointillés : autres propositions. Sélectionnez un parcours dans la liste pour la mettre en avant."
             )
+        if(regionalOn) {
+            if(!native)Text("Le rendu régional MapLibre n’est pas disponible dans cet environnement. L’archive reste conservée.")
+            if(regionalPath==null) Text(if(atlas.opened==null) "Aucune région prête sélectionnée. Importez ou choisissez une archive."
+                else "Zone non téléchargée dans la région sélectionnée. Aucun chemin n’est inventé.",Modifier.testTag("regional-map-absent"))
+            else {
+                Text("${regional?.card?.titleFr} · hors ligne",Modifier.testTag("regional-map-active"))
+                regionalAttribution?.let {Text(it,Modifier.testTag("regional-map-attribution"))}
+                val info=atlas.regions.firstOrNull {it.slug==atlas.selected}
+                Text("Zooms préparés ${info?.minZoom} à ${info?.maxZoom} ; agrandir au-delà n’ajoute aucun détail.")
+                Text(RegionalAtlas.LIMITS_FR.first())
+            }
+        }
         if(local) {
             Text("Carte locale détaillée · zoom jusqu’à 18 · aucune requête réseau",Modifier.testTag("offline-map-active"))
             if(offlineView==null)Text("Chargement des détails locaux…")
@@ -613,8 +684,8 @@ internal fun NativeRouteMap(
     SideEffect {
         controls?.let { c ->
             c.following = following
-            c.layer = if (local) "Zone téléchargée" else layer.title
-            c.attribution = if (local) "IGN · Licence Ouverte 2.0"
+            c.layer = if(regionalOn) "Région hors ligne" else if (local) "Zone téléchargée" else layer.title
+            c.attribution = if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL") else if (local) "IGN · Licence Ouverte 2.0"
                 else if (layer == MapLayer.OSM) "© contributeurs OpenStreetMap" + (if (relief || contours || slopes || winter) " · IGN" else "") + (if (winter) " · Petzl" else "")
                 else "© IGN · Géoplateforme" + (if (winter) " · Petzl" else "")
             c.zoomIn = { freeCamera(); zoom=(zoom+1).coerceAtMost(18.0) }
@@ -654,7 +725,9 @@ internal fun NativeRouteMap(
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
                 liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it },
-                measured=measured, measuredAnchors=measuredAnchors)
+                measured=measured, measuredAnchors=measuredAnchors,
+                regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
+                regionalLabels=regionalLabels)
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()
@@ -847,7 +920,7 @@ internal fun NativeRouteMap(
                     Text("−")
                 }
             }
-            if (privateViewport && !online && !local) {
+            if (privateViewport && !online && !local && !regionalOn) {
                 Surface(
                     Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 52.dp).fillMaxWidth(),
                     shape = RoundedCornerShape(18.dp),
@@ -873,12 +946,13 @@ internal fun NativeRouteMap(
             ) {
                 TextButton({
                     uri.openUri(
-                        if (!local && layer == MapLayer.OSM) "https://www.openstreetmap.org/copyright"
+                        if (regionalOn || !local && layer == MapLayer.OSM) "https://www.openstreetmap.org/copyright"
                         else "https://cartes.gouv.fr"
                     )
                 }) {
                     Text(
-                        if(local) "IGN · Licence Ouverte 2.0"
+                        if(regionalOn) (regionalAttribution ?: "© contributeurs OpenStreetMap · ODbL")
+                        else if(local) "IGN · Licence Ouverte 2.0"
                         else if (layer == MapLayer.OSM)
                             "© OpenStreetMap contributors" +
                                 (if (relief || contours || slopes || winter) " · IGN" else "") +
