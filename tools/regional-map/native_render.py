@@ -84,6 +84,13 @@ def capture_device_logs(serial: str) -> str:
         chunks.append(f"===== {label} exit={completed.returncode} =====")
         chunks.append(completed.stdout or "")
         chunks.append(completed.stderr or "")
+    # Select this bounded fixture tag before reading: a noisy system can push the
+    # useful import/render stages outside the last 2,500 unfiltered main lines.
+    stages = run([ADB, "-s", serial, "logcat", "-d", "-b", "main", "-v", "threadtime",
+                  "REGIONAL_MAP:I", "*:S"], check=False, timeout=40)
+    chunks.append(f"===== regional stages exit={stages.returncode} =====")
+    chunks.append(stages.stdout or "")
+    chunks.append(stages.stderr or "")
     kept: list[str] = []
     markers = (
         "===== ", "FATAL", "Fatal signal", "AndroidRuntime", "Abort message",

@@ -4,9 +4,11 @@ Trois extraits OpenStreetMap réels préparés par Grok (`35f8ad3b38317419916d58
 
 | Fichier à télécharger | Couverture préparée (ouest, sud → est, nord) | Octets |
 | --- | --- | ---: |
-| [fr-queyras.pmtiles](fr-queyras.pmtiles) — Guillestre, Ceillac, haut Queyras | 6.60, 44.52 → 7.10, 44.92 | 6 455 497 |
+| [fr-queyras.pmtiles](fr-queyras.pmtiles) — Guillestre, Ceillac, haut Queyras | 6.60, 44.52 → 7.10, 44.92 | 6 456 437 |
 | [it-courmayeur-vallees.pmtiles](it-courmayeur-vallees.pmtiles) — Courmayeur, Val Vény, Val Ferret | 6.78, 45.73 → 7.08, 45.90 | 1 610 586 |
 | [nz-aoraki-hooker.pmtiles](nz-aoraki-hooker.pmtiles) — village Mount Cook, Hooker, Tasman | 170.02, −43.78 → 170.25, −43.55 | 631 380 |
+
+Une ancienne version de Queyras doit être remplacée en important à nouveau le fichier ci-dessus (empreinte actualisée ci-dessous).
 
 Sur GitHub, ouvrir le fichier puis **Download raw file**. L’accès au dépôt privé est nécessaire. Conserver l’extension `.pmtiles` et transférer le fichier sur le téléphone si le téléchargement a été effectué sur ordinateur.
 
@@ -18,7 +20,9 @@ Le changement de fond et la réouverture conservent le parcours prévu et la tra
 
 Sources déclarées à la livraison : extraits Geofabrik `provence-alpes-cote-d-azur-261022.osm.pbf`, `nord-ovest-261022.osm.pbf`, `new-zealand-261022.osm.pbf`. Données **© contributeurs [OpenStreetMap](https://www.openstreetmap.org/copyright)**, sous [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), distribution source par [Geofabrik](https://download.geofabrik.de/).
 
-**Les trois binaires sont ceux reçus de Grok, sans régénération ni changement d’empreinte.** Leur champ `dataDate` a été calculé avant filtrage régional : il peut désigner la dernière modification d’un objet ailleurs dans l’extrait Geofabrik. Il ne prouve ni la dernière modification de la région ni la date du snapshot source. L’application affiche donc cette valeur comme **date déclarée, portée non vérifiée** (Queyras : `2026-10-22T20:21:10Z` ; Courmayeur : `2026-10-22T20:18:35Z` ; Aoraki : `2026-10-22T20:17:14Z`).
+**Aucune géométrie ni métadonnée n’a été régénérée.** Courmayeur et Aoraki sont inchangés. Queyras a été réindexé : sa racine de 39 732 octets dépassait la limite PMTiles v3 de 16 257 octets ; elle mesure maintenant 60 octets et pointe vers six feuilles bornées. Ses 24 139 entrées, ses tuiles gzip et ses métadonnées sont conservées à l’identique. Seule son organisation binaire et son empreinte changent. Leur champ `dataDate` a été calculé avant filtrage régional : il peut désigner la dernière modification d’un objet ailleurs dans l’extrait Geofabrik. Il ne prouve ni la dernière modification de la région ni la date du snapshot source. L’application affiche donc cette valeur comme **date déclarée, portée non vérifiée** (Queyras : `2026-10-22T20:21:10Z` ; Courmayeur : `2026-10-22T20:18:35Z` ; Aoraki : `2026-10-22T20:17:14Z`).
+
+Le lecteur et le générateur prennent en charge un niveau de feuilles borné ; l’index racine respecte les premiers 16 Kio. La consultation des noms ne charge que les feuilles nécessaires à sa fenêtre, sans parcourir toutes les tuiles.
 
 Le pipeline corrigé enregistre désormais la date du snapshot attestée par l’en-tête PBF (`osmosis_replication_timestamp`, `dataDateKind=source-extract`) et refuse une source sans date. La dernière modification des lieux/voies sélectionnés reste une statistique séparée, avant simplification et filtrage par zoom ; elle n’est pas présentée comme la date des objets affichés. Les sources PBF n’étant pas disponibles dans l’environnement d’intégration, cette correction n’a pas été appliquée rétroactivement aux trois archives.
 
@@ -33,7 +37,7 @@ La sortie est dans `build/regional/`, zoom 17 par défaut. Un cache non vide est
 ## Empreintes SHA-256
 
 ```text
-f440288ddc7af0baa60443f12549749a22309f754cbea5974a60d6fdf742e18d  fr-queyras.pmtiles
+5d661f83e7e15bea46cbc70f56bba3c8e97e7972803d30f9b86971022d295807  fr-queyras.pmtiles
 41ec73296894246e12e82d088d400976cb2db800ac2ac224676d6f5e3001a3e8  it-courmayeur-vallees.pmtiles
 5bcca087e5471c3e0e2898ab56d850bd8fd62fdb4a72274d8bdaacf2f4afde7d  nz-aoraki-hooker.pmtiles
 ```

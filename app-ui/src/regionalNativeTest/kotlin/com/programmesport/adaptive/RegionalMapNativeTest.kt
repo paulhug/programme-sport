@@ -79,7 +79,7 @@ class RegionalMapNativeTest {
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
         val controller=RegionalMapController(context,scope,store)
         val archives = listOf(
-            Triple("fr-queyras", 6_455_497L, "f440288ddc7af0baa60443f12549749a22309f754cbea5974a60d6fdf742e18d"),
+            Triple("fr-queyras", 6_456_437L, "5d661f83e7e15bea46cbc70f56bba3c8e97e7972803d30f9b86971022d295807"),
             Triple("it-courmayeur-vallees", 1_610_586L, "41ec73296894246e12e82d088d400976cb2db800ac2ac224676d6f5e3001a3e8"),
             Triple("nz-aoraki-hooker", 631_380L, "5bcca087e5471c3e0e2898ab56d850bd8fd62fdb4a72274d8bdaacf2f4afde7d"),
         )
@@ -194,6 +194,8 @@ class RegionalMapNativeTest {
             emptyList(),
             listOf(GeoPoint(center.lat + 0.01, center.lon + 0.01), GeoPoint(center.lat + 0.012, center.lon + 0.012)),
         )
+        val location = OutdoorLocationState(OutdoorLocationStatus.ACTIVE, OutdoorLocationPermission.PRECISE,
+            OutdoorLocationFix(center, 5.0, android.os.SystemClock.elapsedRealtimeNanos()))
         fun find(view: android.view.View): MapView? {
             if (view is MapView) return view
             if (view is android.view.ViewGroup) {
@@ -209,15 +211,22 @@ class RegionalMapNativeTest {
                         NativeRouteMap(origin=center,route=planned,venue=null,online=false,
                             modifier=Modifier.fillMaxSize(),bare=true,controls=controls,
                             regionalMaps=controller,measured=gap,
-                            location=OutdoorLocationState(OutdoorLocationStatus.ACTIVE,OutdoorLocationPermission.PRECISE,
-                                OutdoorLocationFix(center,5.0,android.os.SystemClock.elapsedRealtimeNanos())),locationEnabled=true)
+                            location=location,locationEnabled=true)
                     }
                 }
             }
             // queryRenderedFeatures SIGSEGV si le renderer n'a pas encore d'actor (maplibre #4686).
             // Un seul getMapAsync par MapView, après une frame complète, jamais sur une vue détruite.
             val frameReady = AtomicInteger()
-            await {
+            await(timeoutMessage = {
+                var detail = "REGIONAL_MAP_TIMEOUT stage=first-frame slug=$slug"
+                scenario.onActivity {
+                    val current = map.get()
+                    detail += " view=${boundView.get() != null} map=${current != null}" +
+                        " style=${current?.style?.isFullyLoaded} frames=${frames.get()}"
+                }
+                detail
+            }) {
                 scenario.onActivity { activity ->
                     val view = find(activity.window.decorView) ?: return@onActivity
                     if (boundView.get() !== view) {
@@ -338,10 +347,12 @@ class RegionalMapNativeTest {
         return different
     }
 
-    private fun await(condition: () -> Boolean) {
+    private fun await(timeoutMessage: () -> String = { "REGIONAL_MAP_TIMEOUT" }, condition: () -> Boolean) {
         val end = android.os.SystemClock.elapsedRealtime() + 90_000
-        while (!condition()) {
-            check(android.os.SystemClock.elapsedRealtime() < end) { "REGIONAL_MAP_TIMEOUT" }
+        while (true) {
+            compose.waitForIdle()
+            if (condition()) return
+            check(android.os.SystemClock.elapsedRealtime() < end) { timeoutMessage() }
             Thread.sleep(150)
         }
     }

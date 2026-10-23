@@ -9,7 +9,7 @@ import java.security.MessageDigest
 /**
  * Écrit une archive déjà réduite en JSON compact.
  * Refuse un fichier que le lecteur intégré ne publierait pas : plus de 64 Mio,
- * plus de 200 000 entrées, ou un index à feuilles.
+ * plus de 200 000 entrées, ou un index dépassant le niveau de feuilles pris en charge.
  */
 fun main(args: Array<String>) {
     require(args.size >= 2) { "usage: RegionalArchiveCli entrée.json sortie.pmtiles [zoomMin zoomMax]" }
@@ -27,13 +27,12 @@ fun main(args: Array<String>) {
         val archive = PmTiles.Archive(candidate)
         archive.validate()
         val header = archive.header()
-        val index = archive.rootIndex()
+        val index = archive.tileIndex()
         val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
         val limit = 64L * 1024 * 1024
         val problems = mutableListOf<String>()
         if (bytes.size.toLong() > limit) problems += "taille ${bytes.size} > $limit"
         if (index.size > 200_000) problems += "index ${index.size} > 200000"
-        if (index.any { it.runLength <= 0 }) problems += "index à feuilles"
         if (header.tileType != PmTiles.TILE_MVT || header.tileCompression != PmTiles.GZIP) problems += "tuile non gzip/MVT"
         if (header.minZoom != minZoom || header.maxZoom != maxZoom) problems += "zooms ${header.minZoom}-${header.maxZoom}"
         var named = 0

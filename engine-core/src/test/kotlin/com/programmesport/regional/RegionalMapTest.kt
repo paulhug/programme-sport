@@ -80,16 +80,27 @@ class RegionalMapTest {
             }))
         }
         val detailedFile = File(root, "detailed-labels.pmtiles")
+        // Sparse tile addresses make the root exceed 16 KiB without a large payload.
+        // They are outside the label window; querying it must not load every leaf.
+        val random = java.util.Random(291)
+        val tinyMvt = namedTile(17, focus, listOf("Hors fenêtre")).mvt
+        val scattered = List(12_000) { x -> PmTiles.BuiltTile(17, x, random.nextInt(1 shl 17), tinyMvt) }
         detailedFile.writeBytes(PmTiles.build(
             listOf(
                 namedTile(12, focus, listOf("Vue générale")),
                 namedTile(17, focus, listOf("Refuge détaillé") + List(30) { "Lieu $it" }),
                 namedTile(17, GeoPoint(45.818, 6.988), listOf("Nom éloigné")),
-            ),
+            ) + scattered,
             RegionalAtlas.metadata(card), card.west, card.south, card.east, card.north,
             17, focus.lon, focus.lat,
         ))
         val detailedArchive = PmTiles.Archive(detailedFile)
+        val detailedBytes = detailedFile.readBytes()
+        val rawHeader = java.nio.ByteBuffer.wrap(detailedBytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        assertTrue(rawHeader.getLong(8) + rawHeader.getLong(16) <= 16_384)
+        assertTrue(detailedArchive.rootIndex().all { it.runLength == 0 })
+        assertEquals(12_003, detailedArchive.tileIndex().size)
+        detailedArchive.validate()
         var visitedTiles = 0
         val detailedLabels = RegionalLabels.visible(detailedArchive, card, 17, center = focus) { visitedTiles++ }
         assertEquals(24, detailedLabels.size)
@@ -102,6 +113,24 @@ class RegionalMapTest {
         assertTrue(runCatching {
             RegionalLabels.visible(detailedArchive, card, 17, center = focus) { throw cancelled }
         }.exceptionOrNull() === cancelled)
+
+        val (focusX, focusY) = VectorTile.tileIndex(17, focus.lon, focus.lat)
+        val windowIds = (focusX - 2..focusX + 2).flatMap { x ->
+            (focusY - 2..focusY + 2).map { y -> PmTiles.zxyToTileId(17, x, y) }
+        }
+        val rootEntries = detailedArchive.rootIndex()
+        val distantLeaf = rootEntries.withIndex().first { (index, entry) ->
+            val next = rootEntries.getOrNull(index + 1)?.tileId ?: Long.MAX_VALUE
+            windowIds.none { it >= entry.tileId && it < next }
+        }.value
+        val corrupt = detailedBytes.copyOf()
+        val damagedAt = (rawHeader.getLong(40) + distantLeaf.offset + distantLeaf.length / 2).toInt()
+        corrupt[damagedAt] = (corrupt[damagedAt].toInt() xor 1).toByte()
+        detailedFile.writeBytes(corrupt)
+        assertEquals("A camera query never scans an unrelated leaf", detailedLabels,
+            RegionalLabels.visible(detailedArchive, card, 17, center = focus))
+        assertTrue("Import still checks every compressed leaf", runCatching { detailedArchive.validate() }.isFailure)
+        detailedFile.writeBytes(detailedBytes)
     }
 
     @Test fun courmayeurAndAorakiReopenFromDiskAndDoNotFillTheGap() {

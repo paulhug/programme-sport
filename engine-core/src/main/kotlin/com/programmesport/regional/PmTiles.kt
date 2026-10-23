@@ -106,7 +106,7 @@ object PmTiles {
         centerLon: Double,
         centerLat: Double,
     ): ByteArray {
-        require(tiles.isNotEmpty())
+        require(tiles.isNotEmpty() && tiles.size <= MAX_ENTRIES)
         val blobs = tiles.map { tile ->
             Triple(zxyToTileId(tile.z, tile.x, tile.y), gzip(tile.mvt), tile)
         }.sortedBy { it.first }
@@ -118,17 +118,34 @@ object PmTiles {
             tileBytes.write(gz)
             entries += Entry(id, offset, gz.size, runLength = 1)
         }
-        val root = gzip(directory(entries))
+        var root = gzip(directory(entries))
+        val leaves = ByteArrayOutputStream()
+        if (root.size > MAX_ROOT_DIRECTORY) {
+            // One level is sufficient for the bounded regional index. Each pointer is
+            // relative to the leaf section, while tile offsets remain relative to data.
+            val pointers = entries.chunked(4096).map { chunk ->
+                val compressed = gzip(directory(chunk))
+                require(compressed.size <= MAX_DIRECTORY)
+                Entry(chunk.first().tileId, leaves.size().toLong(), compressed.size, 0).also {
+                    leaves.write(compressed)
+                }
+            }
+            root = gzip(directory(pointers))
+        }
+        require(root.size <= MAX_ROOT_DIRECTORY) { "Index racine régional supérieur à 16 Kio." }
         val metadata = gzip(metadataJson.toByteArray(Charsets.UTF_8))
         val rootOffset = HEADER_BYTES.toLong()
         val metadataOffset = rootOffset + root.size
-        val tileOffset = metadataOffset + metadata.size
+        val leafOffset = metadataOffset + metadata.size
+        val tileOffset = leafOffset + leaves.size()
         val zooms = tiles.map { it.z }
         val header = headerBytes(
             rootOffset = rootOffset,
             rootLength = root.size.toLong(),
             metadataOffset = metadataOffset,
             metadataLength = metadata.size.toLong(),
+            leafOffset = if (leaves.size() == 0) 0L else leafOffset,
+            leafLength = leaves.size().toLong(),
             tileOffset = tileOffset,
             tileLength = tileBytes.size().toLong(),
             addressed = entries.size.toLong(),
@@ -144,10 +161,11 @@ object PmTiles {
             centerLon = centerLon,
             centerLat = centerLat,
         )
-        val out = ByteArrayOutputStream(header.size + root.size + metadata.size + tileBytes.size())
+        val out = ByteArrayOutputStream(header.size + root.size + metadata.size + leaves.size() + tileBytes.size())
         out.write(header)
         out.write(root)
         out.write(metadata)
+        leaves.writeTo(out)
         tileBytes.writeTo(out)
         return out.toByteArray()
     }
@@ -188,11 +206,30 @@ object PmTiles {
             return ungzip(bytes, PmTiles.MAX_INFLATE_METADATA).decodeToString()
         }
 
-        /** Index racine borné, utile à la préparation sans parcourir les tuiles. */
-        fun rootIndex(): List<Entry> {
+        /** Index racine borné, sans parcourir les répertoires feuilles. */
+        fun rootIndex(): List<Entry> = rootIndex(rawHeader())
+
+        private fun rootIndex(head: Raw): List<Entry> =
+            directory(ungzip(range(head.rootOffset, head.rootLength.toInt()), MAX_INFLATE_DIRECTORY))
+                .also { require(it.isNotEmpty()) }
+
+        /** Index complet borné pour validation/préparation ; jamais appelé à chaque caméra. */
+        fun tileIndex(): List<Entry> {
             val head = rawHeader()
-            require(head.rootLength in 1..MAX_DIRECTORY)
-            return directory(ungzip(range(head.rootOffset, head.rootLength.toInt()), MAX_INFLATE_DIRECTORY))
+            return tileIndex(head, rootIndex(head))
+        }
+
+        private fun tileIndex(head: Raw, root: List<Entry>): List<Entry> {
+            val entries = ArrayList<Entry>()
+            root.forEachIndexed { index, entry ->
+                val batch = if (entry.runLength > 0) listOf(entry) else
+                    leafIndex(head, entry, root.getOrNull(index + 1)?.tileId ?: MAX_TILE_ID_EXCLUSIVE)
+                require(entries.size + batch.size <= MAX_ENTRIES) { "Index régional trop volumineux." }
+                batch.forEach { tileRange(head, it) }
+                entries.addAll(batch)
+            }
+            require(entries.isNotEmpty())
+            return entries
         }
 
         /** Tuile décompressée, ou null si cette dalle n'a pas été préparée. */
@@ -201,49 +238,83 @@ object PmTiles {
             val n = 1 shl z
             if (x !in 0 until n || y !in 0 until n) return null
             val head = rawHeader()
-            return tile(z, x, y, head, rootIndex())
+            return tile(z, x, y, head, rootIndex(head), mutableMapOf())
         }
 
-        /** Read the directory once for a label window, consuming one tile at a time.
-         * The index lives only for this query; a replacement cannot leave a cached index stale. */
+        /** Root read once; only leaves needed by the five-by-five window are read.
+         * This query owns its bounded leaf cache, so replacement cannot leave a stale index. */
         internal fun forEachTile(z: Int, xs: IntRange, ys: IntRange, checkActive: () -> Unit,
             consume: (Int, Int, ByteArray) -> Unit) {
             require(z in 0..26)
+            require(xs.isEmpty() || xs.last.toLong() - xs.first < 5)
+            require(ys.isEmpty() || ys.last.toLong() - ys.first < 5)
             val head = rawHeader()
-            val index = rootIndex()
+            val index = rootIndex(head)
+            val leaves = mutableMapOf<Entry, List<Entry>>()
+            val n = 1 shl z
             for (x in xs) for (y in ys) {
                 checkActive()
-                val bytes = tile(z, x, y, head, index) ?: continue
+                if (x !in 0 until n || y !in 0 until n) continue
+                val bytes = tile(z, x, y, head, index, leaves) ?: continue
                 consume(x, y, bytes)
             }
         }
 
-        private fun tile(z: Int, x: Int, y: Int, head: Raw, directory: List<Entry>): ByteArray? {
+        private fun tile(z: Int, x: Int, y: Int, head: Raw, root: List<Entry>,
+            leaves: MutableMap<Entry, List<Entry>>): ByteArray? {
             val id = zxyToTileId(z, x, y)
-            val entry = find(directory, id) ?: return null
-            if (entry.runLength <= 0 || id >= entry.tileId + entry.runLength) return null
-            require(entry.length in 1..PmTiles.MAX_TILE)
-            val compressed = range(head.tileOffset + entry.offset, entry.length)
-            return if (head.tileCompression == GZIP) ungzip(compressed, PmTiles.MAX_INFLATE_TILE) else compressed
+            val rootEntry = find(root, id) ?: return null
+            val entry = if (rootEntry.runLength > 0) rootEntry else {
+                val leaf = leaves.getOrPut(rootEntry) {
+                    val next = root.getOrNull(root.binarySearchBy(rootEntry.tileId) { it.tileId } + 1)?.tileId
+                        ?: MAX_TILE_ID_EXCLUSIVE
+                    leafIndex(head, rootEntry, next).also { loaded ->
+                        require(root.count { it.runLength > 0 } + leaves.values.sumOf { it.size } + loaded.size <= MAX_ENTRIES) {
+                            "Index régional trop volumineux."
+                        }
+                    }
+                }
+                find(leaf, id) ?: return null
+            }
+            val offset = tileRange(head, entry)
+            val compressed = range(offset, entry.length)
+            return if (head.tileCompression == GZIP) ungzip(compressed, MAX_INFLATE_TILE) else compressed
         }
 
-        /** Verify the complete supported directory/tile payload before publishing an import.
-         * Larger archives using leaf directories remain a specialised preparation task. */
+        private fun leafIndex(head: Raw, pointer: Entry, nextTileId: Long): List<Entry> {
+            require(pointer.runLength == 0 && pointer.length in 1..MAX_DIRECTORY)
+            require(pointer.offset <= head.leafLength && pointer.length <= head.leafLength - pointer.offset) {
+                "Répertoire régional hors de la section feuilles."
+            }
+            val entries = directory(ungzip(range(Math.addExact(head.leafOffset, pointer.offset), pointer.length), MAX_INFLATE_DIRECTORY))
+            require(entries.isNotEmpty() && entries.first().tileId == pointer.tileId)
+            require(entries.all { it.runLength > 0 }) { "Index régional à plus d’un niveau de feuilles refusé." }
+            require(entries.last().tileId + entries.last().runLength <= nextTileId) { "Répertoires régionaux chevauchants." }
+            return entries
+        }
+
+        private fun tileRange(head: Raw, entry: Entry): Long {
+            require(entry.runLength > 0 && entry.length in 1..MAX_TILE)
+            require(entry.offset <= head.tileLength && entry.length <= head.tileLength - entry.offset) {
+                "Tuile régionale hors de la section de données."
+            }
+            return Math.addExact(head.tileOffset, entry.offset)
+        }
+
+        /** Validate every tile and bounded directory before publishing an import. */
         fun validate() {
-            val header=header()
+            val header = header()
             require(header.minZoom in 0..26 && header.maxZoom in header.minZoom..26 &&
-                com.programmesport.MapBounds(header.minLon,header.minLat,header.maxLon,header.maxLat).valid()) {"Emprise ou zooms régionaux invalides."}
-            require(header.tileType==TILE_MVT && header.tileCompression in setOf(1,GZIP)) {"Compression régionale non prise en charge."}
+                com.programmesport.MapBounds(header.minLon, header.minLat, header.maxLon, header.maxLat).valid()) {
+                "Emprise ou zooms régionaux invalides."
+            }
+            require(header.tileType == TILE_MVT && header.tileCompression in setOf(1, GZIP)) { "Compression régionale non prise en charge." }
             metadataJson()
-            val raw=rawHeader()
-            require(raw.rootLength in 1..MAX_DIRECTORY)
-            val entries=directory(ungzip(range(raw.rootOffset,raw.rootLength.toInt()),MAX_INFLATE_DIRECTORY))
-            require(entries.isNotEmpty() && entries.size<=200_000)
-            for(entry in entries) {
-                require(entry.runLength>0) {"Index régional à feuilles non pris en charge par cette préparation. L’archive précédente est conservée."}
-                require(entry.length in 1..MAX_TILE)
-                val tile=range(Math.addExact(raw.tileOffset,entry.offset),entry.length)
-                if(raw.tileCompression==GZIP)ungzip(tile,MAX_INFLATE_TILE)
+            val head = rawHeader()
+            val entries = tileIndex(head, rootIndex(head))
+            for (entry in entries) {
+                val tile = range(tileRange(head, entry), entry.length)
+                if (head.tileCompression == GZIP) ungzip(tile, MAX_INFLATE_TILE)
             }
         }
 
@@ -252,7 +323,10 @@ object PmTiles {
             val rootLength: Long,
             val metadataOffset: Long,
             val metadataLength: Long,
+            val leafOffset: Long,
+            val leafLength: Long,
             val tileOffset: Long,
+            val tileLength: Long,
             val tileCompression: Int,
         )
 
@@ -260,18 +334,35 @@ object PmTiles {
             val bytes = range(0, HEADER_BYTES)
             require(bytes.copyOfRange(0, 7).decodeToString() == "PMTiles" && bytes[7].toInt() == 3)
             val buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-            return Raw(
+            require(bytes[97].toInt() == GZIP) { "Compression interne régionale non prise en charge." }
+            val head = Raw(
                 rootOffset = buf.getLong(8),
                 rootLength = buf.getLong(16),
                 metadataOffset = buf.getLong(24),
                 metadataLength = buf.getLong(32),
+                leafOffset = buf.getLong(40),
+                leafLength = buf.getLong(48),
                 tileOffset = buf.getLong(56),
+                tileLength = buf.getLong(64),
                 tileCompression = bytes[98].toInt() and 0xFF,
             )
+            require(head.rootOffset >= HEADER_BYTES && head.rootLength in 1..MAX_ROOT_DIRECTORY &&
+                head.rootOffset <= 16_384 - head.rootLength) { "Index racine régional hors des premiers 16 Kio." }
+            require(head.metadataLength in 1..MAX_METADATA && head.leafLength >= 0 && head.tileLength > 0)
+            val sections = listOf(head.rootOffset to head.rootLength, head.metadataOffset to head.metadataLength,
+                head.leafOffset to head.leafLength, head.tileOffset to head.tileLength).filter { it.second > 0 }.sortedBy { it.first }
+            var previousEnd = HEADER_BYTES.toLong()
+            for ((offset, length) in sections) {
+                require(offset >= previousEnd && offset <= file.length() && length <= file.length() - offset) {
+                    "Sections régionales hors archive ou chevauchantes."
+                }
+                previousEnd = offset + length
+            }
+            return head
         }
 
         private fun range(offset: Long, length: Int): ByteArray {
-            require(offset >= 0 && length >= 0 && offset + length <= file.length())
+            require(offset >= 0 && length >= 0 && offset <= file.length() && length <= file.length() - offset)
             RandomAccessFile(file, "r").use { raf ->
                 raf.seek(offset)
                 val buf = ByteArray(length)
@@ -301,27 +392,33 @@ object PmTiles {
 
     internal fun directory(bytes: ByteArray): List<Entry> {
         val input = bytes.inputStream()
-        val count = varint(input).toInt()
-        require(count in 0..1_000_000)
+        val count = varint(input).also { require(it in 1..MAX_ENTRIES.toLong()) }.toInt()
         val ids = LongArray(count)
         var last = 0L
         for (i in 0 until count) {
-            last += varint(input)
+            val delta = varint(input)
+            require(delta >= 0 && (i == 0 || delta > 0))
+            last = Math.addExact(last, delta)
+            require(last in 0 until MAX_TILE_ID_EXCLUSIVE)
             ids[i] = last
         }
-        val runs = IntArray(count) { varint(input).toInt() }
-        val lengths = IntArray(count) { varint(input).toInt() }
+        val runs = IntArray(count) { varint(input).also { require(it in 0..Int.MAX_VALUE.toLong()) }.toInt() }
+        val lengths = IntArray(count) { varint(input).also { require(it in 1..MAX_DIRECTORY.toLong()) }.toInt() }
         val entries = ArrayList<Entry>(count)
         var previousOffset = 0L
         var previousLength = 0
         for (i in 0 until count) {
             val raw = varint(input)
-            val offset = if (raw == 0L && i > 0) previousOffset + previousLength else raw - 1L
+            require(raw >= 0)
+            val offset = if (raw == 0L && i > 0) Math.addExact(previousOffset, previousLength.toLong()) else raw - 1L
             require(lengths[i] > 0 && offset >= 0)
+            val nextId = ids.getOrNull(i + 1) ?: MAX_TILE_ID_EXCLUSIVE
+            require(ids[i] + runs[i] <= nextId) { "Identifiants régionaux chevauchants." }
             previousOffset = offset
             previousLength = lengths[i]
             entries += Entry(ids[i], offset, lengths[i], runs[i])
         }
+        require(input.available() == 0) { "Octets inattendus après l’index régional." }
         return entries
     }
 
@@ -347,6 +444,8 @@ object PmTiles {
         rootLength: Long,
         metadataOffset: Long,
         metadataLength: Long,
+        leafOffset: Long,
+        leafLength: Long,
         tileOffset: Long,
         tileLength: Long,
         addressed: Long,
@@ -369,8 +468,8 @@ object PmTiles {
         buf.putLong(rootLength)
         buf.putLong(metadataOffset)
         buf.putLong(metadataLength)
-        buf.putLong(0L)
-        buf.putLong(0L)
+        buf.putLong(leafOffset)
+        buf.putLong(leafLength)
         buf.putLong(tileOffset)
         buf.putLong(tileLength)
         buf.putLong(addressed)
@@ -414,6 +513,7 @@ object PmTiles {
         while (shift <= 63) {
             val byte = input.read()
             require(byte >= 0)
+            require(shift < 63 || byte == 0) { "Entier régional hors limite." }
             result = result or ((byte.toLong() and 0x7F) shl shift)
             if (byte and 0x80 == 0) return result
             shift += 7
@@ -422,6 +522,9 @@ object PmTiles {
     }
 
     const val MAX_DIRECTORY = 4 * 1024 * 1024
+    const val MAX_ROOT_DIRECTORY = 16_384 - HEADER_BYTES
+    const val MAX_ENTRIES = 200_000
+    private const val MAX_TILE_ID_EXCLUSIVE = ((1L shl 54) - 1) / 3
     const val MAX_METADATA = 256 * 1024
     const val MAX_TILE = 2 * 1024 * 1024
     const val MAX_INFLATE_DIRECTORY = 8 * 1024 * 1024
