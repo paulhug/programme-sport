@@ -59,7 +59,10 @@ def collect_fine_history(call, output):
         if not raw.strip():
             return
         data = json.loads(raw)
-        timing = {prefix+suffix for prefix in ('coldYear', 'warmMonth', 'reopenDay')
+        prefixes = ('coldYear', 'warmMonth', 'reopenDay')
+        if 'reopenYearsMs' in data or 'reopenNarrowYearMs' in data:
+            prefixes += ('reopenYears', 'reopenNarrowYear')
+        timing = {prefix+suffix for prefix in prefixes
                   for suffix in ('Ms', 'FirstUsefulMs', 'FirstIndexProgressMs')}
         expected = timing | {'synthetic', 'complete', 'openKeyAuthSchemaMs', 'ingestAndConfirmMs',
                              'records', 'finePoints', 'sources', 'originalExact', 'pssKbNotPeak'}
