@@ -1,3 +1,13 @@
+# Réserves courantes — finalisation Santé, Assistant et fichiers
+
+Code reçu **`723714ae6c4932e0fdc92ded0300bf95fa33deb6`**, [PR #146](https://github.com/paulhug/programme-sport/pull/146), branche `codex/studio-coach-20261020`. [51 contrôles Santé/unités/explorateur réussis](https://github.com/paulhug/programme-sport/actions/runs/40016113297), [deux scénarios Android Santé/TCX réussis](https://github.com/paulhug/programme-sport/actions/runs/40016113451). Les reprises Assistant et fichiers sont reçues séparément par [24 contrôles sur `46aa0f7`](https://github.com/paulhug/programme-sport/actions/runs/40015034315). Les deux échecs de scénario sur `acad7e7` ont été rectifiés sans modification du produit ; aucune requalification générale déduite.
+
+- **Premier calcul Santé encore coûteux** : 38,814 s sur 1 095 600 points synthétiques. Réouverture de cinq ans 1,108 s, mois 260 ms, jour 26 ms ; après ajout 1,255 s, après correction 2,046 s. Original exact. Ces mesures d'émulateur ne garantissent ni instantanéité initiale ni performances Galaxy ; aucun pourcentage causal tiré de runners distincts.
+- **Frontières non reçues** : Galaxy, sélecteurs OEM, Gemma avec poids réels et SDK Samsung officiel. Les scénarios de recréation d'Activity ne qualifient pas la perte complète du processus. Les demandes documentaires non confirmées restent en mémoire privée ; après perte du processus, reprise explicite, sans réussite supposée. Les tours Assistant enregistrés restent datés dans le journal.
+- **PHANTOM-02 reste ouvert** : cause du verrou SQLite historique non démontrée. SEC-O2 inchangé. Cartographie acquise, aucune APK utilisateur, Release, fusion générale, clé, secret, permission ou format de sauvegarde modifié.
+
+## Réserves et réceptions antérieures conservées
+
 # Réserves courantes — trois régions réelles 12–17
 
 [Archives et notice](regional-archives/README.md), production `da43c624a917d3e631fcf367b35384079addb048`. Réception réussie sur `da43c624a917d3e631fcf367b35384079addb048` : [40004486150](https://github.com/paulhug/programme-sport/actions/runs/40004486150), huit tests régionaux existants et un scénario Android existant couvrant les trois archives. Import/empreintes, réouverture du magasin, échec d’import préservant l’existant et refus de corruption, commandes de zoom 15→16→17, noms et libellés locaux au zoom 17, changement de fond et conservation du parcours prévu et de la trace mesurée sont reçus. Les trois captures natives ont été inspectées. Zéro demande SDK pendant le zoom et premier rendu régional nommé ; après passage au raster, demandes refusées comptées et transport toujours désactivé.
