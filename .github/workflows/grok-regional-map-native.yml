@@ -59,7 +59,10 @@ jobs:
           test -r /dev/kvm && test -w /dev/kvm
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0' 'emulator' 'system-images;android-34;google_apis;x86_64' 'platform-tools'
           sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/regional-map/runner-space.json
-          ./gradlew :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest -PregionalNativeTest=true --max-workers=2 --no-daemon --console=plain
+          mkdir -p build/reports/regional-map
+          df -B1 . /tmp > build/reports/regional-map/disk-before.txt
+          ./gradlew :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest -PregionalNativeTest=true --max-workers=2 --no-daemon --no-problems-report --console=plain
+          df -B1 . /tmp > build/reports/regional-map/disk-after-gradle.txt
           python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" --output build/reports/regional-map/disk-space.json || true
           python3 - << 'PY'
           import json, sys
