@@ -40,7 +40,7 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
                     Text("16 Mo maximum",Modifier.padding(horizontal=12.dp,vertical=8.dp),style=MaterialTheme.typography.labelMedium)
                 }
             }
-            if(!reading) WideButton("Choisir un fichier TCX") {picker.launch(arrayOf("application/xml","text/xml","application/octet-stream","*/*"))}
+            if(!reading) WideButton("Choisir un fichier TCX",enabled=!busy) {picker.launch(arrayOf("application/xml","text/xml","application/octet-stream","*/*"))}
             if(reading) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text("Lecture et analyse du fichier…",style=MaterialTheme.typography.bodyMedium)
@@ -65,11 +65,13 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
         importFailure?.let {Text(it,color=MaterialTheme.colorScheme.error,style=MaterialTheme.typography.bodyMedium)}
         if(busy) {LinearProgressIndicator(Modifier.fillMaxWidth());Text("Opération en cours…",style=MaterialTheme.typography.bodySmall)}
         if(selected.isNotEmpty()) WideButton("Confirmer l’import",enabled=!busy) {
-            val chosen=preview.filter {it.id in selected}
+            val reviewed=preview
+            val chosen=reviewed.filter {it.id in selected}
             importFailure=null
-            vm.run(onError={importFailure=it}) {
+            vm.run(onError={ if(preview === reviewed) importFailure=it }) {
                 val count=vm.repo.importActivityFile(chosen)
-                preview=emptyList();selected=emptySet()
+                // A late provider result or a new review must not be cleared by this older commit.
+                if(preview === reviewed) {preview=emptyList();selected=emptySet()}
                 vm.message.value="$count activité(s) importée(s) ; les données existantes sont conservées."
             }
         }

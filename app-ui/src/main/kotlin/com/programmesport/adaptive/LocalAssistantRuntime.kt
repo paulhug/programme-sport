@@ -792,6 +792,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             prepareJob?.cancel()
             prepareJob = null
             preparing.value = false
+            // MSG_FORGET closes the native engine as well as its conversation.
+            // Closing a thread cannot clear an observed failure such as a refused file digest.
+            runtimeEvidence.update { it.unloaded(it.failure) }
+            activeBackend.value = ""
         }
         remoteClient.forget()
     }

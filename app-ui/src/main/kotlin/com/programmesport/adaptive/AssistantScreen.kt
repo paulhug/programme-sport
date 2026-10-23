@@ -669,7 +669,12 @@ internal fun ChatThread(
         }
         if (pendingUserText != null) item(key = "pending-user") { UserBubble(pendingUserText) }
         if (generating) item(key = "generating") { StreamingBubble(streamed) }
-        if (failedText != null) item(key = "failed") { ErrorBubble(onRetry) }
+        if (failedText != null) item(key = "failed") {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                UserBubble(failedText)
+                ErrorBubble(onRetry)
+            }
+        }
     }
 
     }

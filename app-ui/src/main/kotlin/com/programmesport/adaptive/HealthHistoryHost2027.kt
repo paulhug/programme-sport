@@ -88,7 +88,11 @@ internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds
     // the person is reading all history; a deliberately opened year/month remains selected.
     val from = if(wholeHistory) bounds.first else LocalDate.parse(fromText)
     val through = if(wholeHistory) bounds.second else LocalDate.parse(throughText)
-    val resolution = HistoryResolution.valueOf(resolutionText)
+    val requestedResolution = HistoryResolution.valueOf(resolutionText)
+    // Backfill may turn a short history into years. Keep a chosen scale while it fits;
+    // otherwise show the entire new range rather than only its first 120 columns.
+    val resolution = if (HealthHistory.periods(from,through,requestedResolution) > HealthHistory.MAX_COLUMNS)
+        HealthHistory.recommended(from,through) else requestedResolution
     var read by remember(data, key, from, through, resolution, zone, refresh, retry) { mutableStateOf<HistoryRead>(HistoryRead.Reading(0)) }
     val progress=remember(data,key) { MutableStateFlow(0L) }
     val scanned by progress.collectAsState()

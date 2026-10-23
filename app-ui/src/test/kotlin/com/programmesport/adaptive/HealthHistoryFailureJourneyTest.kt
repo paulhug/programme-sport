@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import android.content.Context
 import android.database.Cursor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.sqlite.db.*
@@ -73,10 +74,11 @@ class HealthHistoryFailureJourneyTest {
             val store = HealthDataStore(slowMetadata)
             val from = LocalDate.parse("2026-10-09")
             val through = from.plusDays(1)
+            val bounds = mutableStateOf(from to through)
             val pending = "Provenance en cours de vérification"
             try {
                 compose.setContent { MaterialTheme { HealthHistoryHost2027(store,
-                    SeriesKey("weight", "kg", HealthMetricExplorer.sourceKey(first)), from to through,
+                    SeriesKey("weight", "kg", HealthMetricExplorer.sourceKey(first)), bounds.value,
                     ZoneId.of("UTC"), through.plusDays(1), 0, { _, _ -> }, {}) } }
                 compose.awaitOrDump("lecture secondaire suspendue", 10000) { entered.count == 0L }
                 compose.onNodeWithTag("health-history-chart").performScrollTo().assertIsDisplayed()
@@ -94,6 +96,31 @@ class HealthHistoryFailureJourneyTest {
                 compose.onAllNodesWithText(pending, substring = true).fetchSemanticsNodes().isEmpty()
             }
             compose.onNode(hasAnyAncestor(hasTestTag("health-history-detail")) and hasText("9 octobre", substring = true)).assertExists()
+            compose.onNodeWithTag("health-history-res-day").assertIsSelected()
+            // A completed backfill extends the same screen from two days to five
+            // calendar years. Recent measurements must still occupy visible columns.
+            compose.runOnIdle { bounds.value = from.minusYears(4).withDayOfYear(1) to through }
+            compose.awaitOrDump("historique étendu intégralement lisible", 10000) {
+                compose.onAllNodesWithText("Mesures sur 1 année des 5 de la période", substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("health-history-res-year").assertIsSelected().assertIsEnabled()
+            compose.onNodeWithTag("health-history-res-day").assertIsNotSelected().assertIsNotEnabled()
+            compose.onNodeWithTag("health-history-coverage").assertTextContains("2 mesures", substring = true)
+            compose.onNodeWithTag("health-history-chart").performScrollTo().performTouchInput { click(percentOffset(.9f, .5f)) }
+            compose.mainClock.advanceTimeBy(400)
+            compose.onNode(hasAnyAncestor(hasTestTag("health-history-detail")) and hasText("2026", substring = true)).assertExists()
+            compose.onNodeWithTag("health-history-open").assertExists()
+            // A manually chosen month scale still fits the extended archive; another
+            // bounds update must preserve it instead of imposing the recommended year.
+            compose.onNodeWithTag("health-history-res-month").performScrollTo().performClick()
+            compose.awaitOrDump("échelle mensuelle choisie", 10000) {
+                compose.onAllNodesWithText("Mesures sur 1 mois des 58 de la période", substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.runOnIdle { bounds.value = bounds.value.first.minusMonths(1) to through }
+            compose.awaitOrDump("échelle mensuelle conservée", 10000) {
+                compose.onAllNodesWithText("Mesures sur 1 mois des 59 de la période", substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithTag("health-history-res-month").assertIsSelected().assertIsEnabled()
         }
     }
 }

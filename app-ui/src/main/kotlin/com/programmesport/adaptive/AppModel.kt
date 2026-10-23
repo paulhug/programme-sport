@@ -156,6 +156,16 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val outdoorDocumentError = androidx.compose.runtime.mutableStateOf<String?>(null)
     internal val outdoorDocumentRevision = androidx.compose.runtime.mutableIntStateOf(0)
 
+    // Trace document requests survive Activity recreation in private memory, never a Bundle.
+    internal val outdoorTraceExportId = androidx.compose.runtime.mutableStateOf<String?>(null)
+    internal val outdoorTraceBackupId = androidx.compose.runtime.mutableStateOf<String?>(null)
+    internal val outdoorTraceBackupMode = androidx.compose.runtime.mutableStateOf<String?>(null)
+    internal val outdoorTraceBackupBytes = androidx.compose.runtime.mutableStateOf<ByteArray?>(null)
+    internal val outdoorTraceBackupBusy = androidx.compose.runtime.mutableStateOf(false)
+    internal val outdoorTraceBackupPicker = androidx.compose.runtime.mutableStateOf(false)
+    internal val outdoorTraceReturnToOuting = androidx.compose.runtime.mutableStateOf<String?>(null)
+    internal val outdoorTraceMessage = androidx.compose.runtime.mutableStateOf<String?>(null)
+
     // Private import preview stays in memory across Activity recreation, never in Bundle/backup.
     internal val activityImportPreview = androidx.compose.runtime.mutableStateOf<List<RawActivityObservation>>(emptyList())
     internal val activityImportSelected = androidx.compose.runtime.mutableStateOf<Set<String>>(emptySet())
@@ -286,6 +296,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     if (owner != null && generation == assistantGeneration) assistantAccepted.value = accepted to owner
                 }
             } catch (e: CancellationException) {
+                // A forced Stop can leave no committed answer. Keep the submitted message
+                // available for an explicit retry, but never revive a retired thread or consent.
+                if (generation == assistantGeneration && conversation == assistantConversation.value) {
+                    assistantFailed.value = prompt
+                    assistantFailedContext.value = selectedContext
+                }
                 throw e
             } catch (_: Throwable) {
                 if (generation == assistantGeneration) {
@@ -336,7 +352,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantTurns.update { it + 1 }
     }
 
-    /** « Arrêter » : la réponse déjà écrite est gardée ; si le moteur ne rend pas la main, l'attente est abandonnée. */
+    /** « Arrêter » : une réponse rendue est conservée ; sinon le message reste disponible pour réessayer. */
     internal fun stopAssistant() {
         localAssistant.stop()
         val job = assistantJob
@@ -750,6 +766,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         closeShuttleAudio()
         localAssistant.releaseEngine()
         outdoorBackupBytes.value?.fill(0)
+        outdoorTraceBackupBytes.value?.fill(0)
         outdoorBackupPassword.value.fill('\u0000')
         super.onCleared()
     }

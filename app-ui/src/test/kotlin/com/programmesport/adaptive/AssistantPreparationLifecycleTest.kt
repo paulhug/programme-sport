@@ -46,9 +46,29 @@ class AssistantPreparationLifecycleTest {
     private val conversation=ChatConversation("SYNTHETIC", "", emptyList(),0)
     @Test fun forgettingAThreadRetiresItsQueuedPreparationAndAllowsTheNextThread()=fixture {runtime,dispatcher,context->
         runtime.prepare(conversation)
+        runtime.runtimeEvidence.value=runtime.runtimeEvidence.value.answered() // fixture state, not actual inference
+        runtime.activeBackend.value="SYNTHETIC"
+        val evidence=runtime.runtimeEvidence.value
+        val generation=LocalAssistantRuntime::class.java.getDeclaredField("engineGeneration").apply {isAccessible=true}
+            .get(runtime) as java.util.concurrent.atomic.AtomicLong
+        val retiredGeneration=generation.get()
         runtime.forget()
         assertFalse(runtime.preparing.value)
+        assertEquals(evidence.unloaded(),runtime.runtimeEvidence.value)
+        assertEquals("",runtime.activeBackend.value)
+        val success=LocalAssistantRuntime::class.java.getDeclaredMethod("recordSuccess",java.lang.Long.TYPE,
+            String::class.java,String::class.java,java.lang.Boolean.TYPE).apply {isAccessible=true}
+        // Late prepare and reply acknowledgements both belong to the retired conversation.
+        for (answered in listOf(false,true)) {
+            assertEquals(false,success.invoke(runtime,retiredGeneration,"SYNTHETIC late backend","",answered))
+            assertEquals(evidence.unloaded(),runtime.runtimeEvidence.value)
+            assertEquals("",runtime.activeBackend.value)
+        }
+        runtime.runtimeEvidence.value=evidence.unloaded(AssistantFallbackReason.MODEL_FILE_ALTERED)
+        runtime.forget()
         runtime.prepare(conversation.copy(key="SYNTHETIC-next-thread"))
+        assertFalse(runtime.runtimeEvidence.value.installationVerified)
+        assertEquals(AssistantFallbackReason.MODEL_FILE_ALTERED,runtime.runtimeEvidence.value.failure)
         dispatcher.next()
         assertTrue(runtime.preparing.value)
         assertTrue(context.attempts.isEmpty())

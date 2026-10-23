@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import com.programmesport.*
 import com.programmesport.experience.outdoor.*
 import com.programmesport.experience.journal.TraceDeletion
@@ -46,6 +47,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
 ) {
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
+    val documents:AppModel=androidx.lifecycle.viewmodel.compose.viewModel()
     val repository=(context.applicationContext as SportApplication).repo
     var journalReview by remember {mutableStateOf<OutdoorJournalReview?>(null)}
     var journalBusy by remember {mutableStateOf(false)}
@@ -76,7 +78,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     var kind by rememberSaveable(route?.id) {mutableStateOf<String?>(null)}
     // La commande autorisée retient exactement le type et le parcours confirmés.
     var confirmedStart by remember { mutableStateOf<Pair<OutdoorKind, RunningRoute?>?>(null) }
-    var hint by remember {mutableStateOf<String?>(null)}
+    var hint by documents.outdoorTraceMessage
     var pending by remember {mutableStateOf(false)}
     var awaitingStart by remember { mutableStateOf(false) }
     var startBaselineId by remember { mutableStateOf<String?>(null) }
@@ -130,7 +132,8 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         else {permissionAction=action;permission.launch(wanted.toTypedArray())}
     }
     val protected=rememberProtectedAction {hint=it}
-    var exportId by remember {mutableStateOf<String?>(null)}
+    var exportId by documents.outdoorTraceExportId
+    var backupBusy by documents.outdoorTraceBackupBusy
     var exportable by remember(view.metadata?.id, view.phase) {mutableStateOf<Boolean?>(null)}
     LaunchedEffect(view.metadata?.id, view.phase, view.samples) {
         val id = view.metadata?.id
@@ -139,52 +142,78 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
     }
     val export=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gpx+xml")) {uri ->
         val id=exportId;exportId=null
-        if(uri==null || id==null) {hint=RecordedTraceExport.CANCELLED;return@rememberLauncherForActivityResult}
+        if(uri==null) {hint=RecordedTraceExport.CANCELLED;return@rememberLauncherForActivityResult}
+        if(id==null) {hint="Export interrompu après la fermeture de l’application. Choisissez à nouveau la trace.";return@rememberLauncherForActivityResult}
         protected.request("Exporter la trace GPS réellement enregistrée") {
-            scope.launch {
-                val prepared=runCatching {runtime.export(id)}
-                val xml=prepared.getOrNull()
-                if(xml==null) {
-                    hint=RecordedTraceExport.REFUSED_AFTER_PICKER
-                    return@launch
-                }
-                val write=runCatching {withContext(Dispatchers.IO) {
-                    requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use {
-                        it.write(xml.toByteArray(Charsets.UTF_8))
-                        it.flush()
+            documents.viewModelScope.launch(start=CoroutineStart.UNDISPATCHED) {
+                backupBusy=true
+                try {
+                    val xml=try {runtime.export(id)} catch(c:CancellationException) {throw c}
+                        catch(_:Exception) {hint=RecordedTraceExport.REFUSED_AFTER_PICKER;return@launch}
+                    withContext(Dispatchers.IO) {
+                        requireNotNull(context.applicationContext.contentResolver.openOutputStream(uri,"wt")).use {
+                            it.write(xml.toByteArray(Charsets.UTF_8));it.flush()
+                        }
                     }
-                }}
-                hint=if(write.isSuccess) RecordedTraceExport.WRITTEN else RecordedTraceExport.INTERRUPTED
+                    hint=RecordedTraceExport.WRITTEN
+                } catch(c:CancellationException) {throw c}
+                catch(_:Exception) {hint=RecordedTraceExport.INTERRUPTED}
+                finally {backupBusy=false}
             }
         }
     }
-    var backupId by remember {mutableStateOf<String?>(null)}
-    var backupMode by remember {mutableStateOf<String?>(null)}
-    var portable by remember {mutableStateOf<ByteArray?>(null)}
-    var backupBusy by remember {mutableStateOf(false)}
-    DisposableEffect(runtime) {onDispose {portable?.fill(0)}}
+    var backupId by documents.outdoorTraceBackupId
+    var backupMode by documents.outdoorTraceBackupMode
+    var portable by documents.outdoorTraceBackupBytes
+    var backupPicker by documents.outdoorTraceBackupPicker
+    var returnToOuting by documents.outdoorTraceReturnToOuting
     val backupFile=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) {uri ->
-        val encrypted=portable;portable=null
-        if(uri==null || encrypted==null) {encrypted?.fill(0);if(uri!=null)hint="Sauvegarde non écrite ; recommencez depuis la trace."}
-        else protected.request("Écrire la sauvegarde chiffrée de cette trace GPS") {
-            scope.launch(start=CoroutineStart.UNDISPATCHED) {
+        val encrypted=portable
+        if(uri==null) {
+            encrypted?.fill(0);portable=null;hint="Sauvegarde annulée. Rien n’a été écrit."
+        } else if(encrypted==null) {
+            hint="Sauvegarde interrompue après la fermeture de l’application. Préparez une nouvelle copie."
+        } else protected.request("Écrire la sauvegarde chiffrée de cette trace GPS") {
+            if(portable !== encrypted) {hint="Cette copie n’est plus disponible. Préparez une nouvelle sauvegarde.";return@request}
+            portable=null
+            documents.viewModelScope.launch(start=CoroutineStart.UNDISPATCHED) {
                 backupBusy=true
                 try {
-                    withContext(Dispatchers.IO) {requireNotNull(context.contentResolver.openOutputStream(uri,"wt")).use {it.write(encrypted)}}
+                    withContext(Dispatchers.IO) {requireNotNull(context.applicationContext.contentResolver.openOutputStream(uri,"wt")).use {it.write(encrypted);it.flush()}}
                     hint="Cette trace seule a été sauvegardée, chiffrée avec votre mot de passe. Le journal sportif se sauvegarde séparément."
-                } catch(_:Exception) {hint="Écriture non confirmée : ne considérez pas le fichier comme une sauvegarde complète."}
+                } catch(c:CancellationException) {throw c}
+                catch(_:Exception) {hint="Écriture non confirmée : ne considérez pas le fichier comme une sauvegarde complète."}
                 finally {encrypted.fill(0);backupBusy=false}
             }
         }
     }
+    LaunchedEffect(backupPicker) {
+        if(backupPicker) {
+            backupPicker=false
+            try {backupFile.launch("programme-sport-trace.psoutdoor")}
+            catch(_:RuntimeException) {portable?.fill(0);portable=null;hint="Sélection de destination interrompue. Préparez une nouvelle copie."}
+        }
+    }
+    LaunchedEffect(returnToOuting,onReturnToOuting) {
+        val id=returnToOuting
+        if(id!=null) {
+            returnToOuting=null
+            if(runtime.state.value.metadata?.id==id) onReturnToOuting?.invoke()
+        }
+    }
     val restoreFile=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri ->
-        if(uri!=null) protected.request("Ouvrir une sauvegarde chiffrée de trace Outdoor") {
-            scope.launch {
+        if(uri==null) hint="Lecture annulée. Aucune trace n’a été modifiée."
+        else protected.request("Ouvrir une sauvegarde chiffrée de trace Outdoor") {
+            documents.viewModelScope.launch(start=CoroutineStart.UNDISPATCHED) {
                 backupBusy=true
-                runCatching {withContext(Dispatchers.IO) {requireNotNull(context.contentResolver.openInputStream(uri)).use {
-                    InputLimits.read(it,com.programmesport.outing.OutdoorTraceBackup.MAX_FILE_BYTES) {ensureActive()}
-                }}}.onSuccess {portable=it;backupMode="restore"}.onFailure {hint="Lecture refusée ou trop volumineuse ; aucune trace modifiée."}
-                backupBusy=false
+                try {
+                    val bytes=withContext(Dispatchers.IO) {requireNotNull(context.applicationContext.contentResolver.openInputStream(uri)).use {
+                        InputLimits.read(it,com.programmesport.outing.OutdoorTraceBackup.MAX_FILE_BYTES) {ensureActive()}
+                    }}
+                    portable?.fill(0);portable=bytes;backupMode="restore"
+                } catch(c:CancellationException) {throw c}
+                catch(_:Exception) {hint="Lecture refusée ou trop volumineuse ; aucune trace modifiée."}
+                finally {backupBusy=false}
             }
         }
     }
@@ -281,11 +310,11 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                                     exportId=id
                                     export.launch(name)
                                 }
-                            },modifier=Modifier.testTag("recording-export")) {Text("Exporter la trace GPX")}
+                            },enabled=!backupBusy && !backupPicker,modifier=Modifier.testTag("recording-export")) {Text("Exporter la trace GPX")}
                             false -> Text(RecordedTraceExport.NOT_A_LINE,Modifier.testTag("recording-export-refused"))
                             null -> Text("Vérification de la trace avant export…",Modifier.testTag("recording-export-check"))
                         }
-                        OutlinedButton({backupId=view.metadata!!.id;dialog="backup"},enabled=!backupBusy,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
+                        OutlinedButton({backupId=view.metadata!!.id;dialog="backup"},enabled=!backupBusy && !backupPicker,modifier=Modifier.testTag("recording-trace-backup")) {Text("Sauvegarder cette trace (chiffrée)")}
                         TextButton({deletionTarget=view.metadata?.id;deletionChoice=deletion;dialog="delete"},
                             enabled=deletion!=null,modifier=Modifier.testTag("recording-trace-delete")) {Text(deletion?.buttonFr ?: "Lecture du journal sportif…")}
                         deletion?.noteFr?.let {Text(it,style=MaterialTheme.typography.bodySmall)}
@@ -301,7 +330,7 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
                 Text("Journal sportif — sauvegardé avec vos données ; ne contient pas les points GPS.",style=MaterialTheme.typography.bodySmall)
                 Text("Traces GPS — une par une, chiffrées par mot de passe, depuis chaque trace.",style=MaterialTheme.typography.bodySmall)
                 if(!active) TextButton({hint=null;restoreFile.launch(arrayOf("application/octet-stream","*/*"))},
-                    enabled=!backupBusy,modifier=Modifier.testTag("recording-trace-restore")) {Text("Restaurer une trace GPS")}
+                    enabled=!backupBusy && !backupPicker,modifier=Modifier.testTag("recording-trace-restore")) {Text("Restaurer une trace GPS")}
                 else Text("Terminez la sortie ouverte pour restaurer une trace GPS.")
             }
             restoredTrace?.takeIf {receiptReady && it.recordingId==view.metadata?.id}?.let {restored ->
@@ -328,17 +357,18 @@ internal fun OutdoorRecordingPanel(runtime:OutdoorRecordingRuntime,route:Running
         restoreExplanation="Cette trace sera vérifiée puis ajoutée sans remplacer les traces ni le journal sportif existants. Une identité identique sera ignorée ; un contenu contradictoire sera refusé. Aucun ajout automatique au journal sportif.",
         submit={password ->
             val mode=backupMode;backupMode=null
+            val id=backupId
             val encrypted=if(mode=="restore") portable.also {portable=null} else null
-            scope.launch(start=CoroutineStart.UNDISPATCHED) {
+            documents.viewModelScope.launch(start=CoroutineStart.UNDISPATCHED) {
                 backupBusy=true
                 try {
                     if(mode=="export") {
-                        portable=runtime.backupTrace(requireNotNull(backupId),password)
-                        backupFile.launch("programme-sport-trace.psoutdoor")
+                        val bytes=runtime.backupTrace(requireNotNull(id),password)
+                        portable?.fill(0);portable=bytes;backupPicker=true
                     } else {
                         val result=runtime.restoreTraceResult(requireNotNull(encrypted),password,repository)
                         hint=null
-                        if(runtime.state.value.metadata?.id==result.recordingId) onReturnToOuting?.invoke()
+                        if(runtime.state.value.metadata?.id==result.recordingId) returnToOuting=result.recordingId
                         else hint=TraceBackupWords.restored(result)+" La sortie en cours reste ouverte."
                     }
                 } catch(c:CancellationException) {throw c}

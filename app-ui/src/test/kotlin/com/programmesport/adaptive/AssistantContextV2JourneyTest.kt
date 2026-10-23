@@ -14,7 +14,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
 import java.time.*
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
@@ -40,7 +42,7 @@ class AssistantContextV2JourneyTest {
         val vm=AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
         val old=vm.assistantConversation.value
         compose.runOnIdle {
-            vm.sendToAssistant("Bonjour", disabledState(), old)
+            vm.sendToAssistant("Bonjour", disabledState(), old, selection())
             assertEquals("Bonjour", vm.assistantPending.value)
             vm.openAssistantConversation("SYNTHETIC-next-thread")
             assertNull(vm.assistantPending.value)
@@ -50,6 +52,10 @@ class AssistantContextV2JourneyTest {
             assertNull(vm.assistantPending.value)
         }
         compose.waitForIdle()
+        compose.runOnIdle {
+            assertNull(vm.assistantFailed.value)
+            assertNull(vm.assistantFailedContext.value)
+        }
         runBlocking { assertTrue(vm.repo.conversation(old).isEmpty()) }
     }
 
@@ -132,14 +138,29 @@ class AssistantContextV2JourneyTest {
             MaterialTheme { AssistantScreen(vm,state,{}) }
         }
         compose.waitForIdle()
-        compose.runOnIdle {
-            vm.assistantFailedContext.value=selected
-            vm.assistantFailed.value="Explique ces données."
-        }
+        val repositoryMutex=Repository::class.java.getDeclaredField("mutex").apply { isAccessible=true }.get(vm.repo) as Mutex
+        compose.waitUntil(15000) { repositoryMutex.tryLock() }
+        try {
+            compose.runOnIdle {
+                vm.sendToAssistant("Explique ces données.",state,vm.assistantConversation.value,selected)
+                val pending=AppModel::class.java.getDeclaredField("assistantJob").apply { isAccessible=true }.get(vm) as Job
+                assertTrue(pending.isActive)
+                // Same cancellation as Stop's grace deadline, while the real send awaits storage.
+                // No model reply or journal success is manufactured for the interrupted request.
+                pending.cancel()
+            }
+        } finally { repositoryMutex.unlock() }
         compose.waitUntil(15000) { compose.onAllNodesWithTag("assistant-retry").fetchSemanticsNodes().isNotEmpty() }
-        compose.runOnIdle { assertTrue(secure(window)) }
+        compose.onNodeWithText("Explique ces données.").assertIsDisplayed()
+        runBlocking { assertTrue(vm.repo.conversation(vm.assistantConversation.value).isEmpty()) }
+        compose.runOnIdle {
+            assertNull(vm.assistantPending.value)
+            assertEquals(selected,vm.assistantFailedContext.value)
+            assertTrue(secure(window))
+        }
+        val completed=vm.assistantTurns.value
         compose.onNodeWithTag("assistant-retry").performClick()
-        compose.waitUntil(20000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.assistantPending.value==null && vm.assistantTurns.value>0 }
+        compose.waitUntil(20000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.assistantPending.value==null && vm.assistantTurns.value>completed }
         val turn=runBlocking { vm.repo.conversation(vm.assistantConversation.value) }.single()
         assertEquals(selected,turn.selectedContext);assertTrue(turn.answer.contains("désactivé"))
         compose.onAllNodesWithTag("assistant-selected-context").assertCountEquals(0)
