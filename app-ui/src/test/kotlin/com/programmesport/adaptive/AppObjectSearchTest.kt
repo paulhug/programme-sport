@@ -3,6 +3,10 @@ package com.programmesport.adaptive
 import androidx.test.core.app.ApplicationProvider
 import com.programmesport.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
+import com.programmesport.experience.search.SearchItem
+import com.programmesport.experience.search.SearchHit
+import com.programmesport.experience.search.SearchKind
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Test
@@ -22,8 +26,19 @@ class AppObjectSearchTest {
         repo.put("goal",goal.id,Codec.json.encodeToString(goal))
         val hit=search.find("alpha",access).hits.single {it.kind==ObjectKind.GOAL}
         assertTrue(search.find("alpha").hits.none {it.kind==ObjectKind.GOAL})
+        val revisions=search.globalRevisions(true).first()
+        val material=search.searchMaterial(true,revisions)
+        val global=SearchHit(material.single {it.kind==SearchKind.GOAL && it.id==goal.id},0,null,null)
         val renamed=goal.copy(name="Cap synthétique beta",modified=1)
         repo.put("goal",goal.id,Codec.json.encodeToString(renamed))
+        // Typing only reuses the projection; opening still reads the current identity.
+        assertEquals(material,search.searchMaterial(true,revisions))
+        assertEquals(renamed,(search.resolveGlobal(ContentPack.load(),global,true) as ObjectSearchTarget.GoalItem).value)
+        assertNull(search.resolveGlobal(ContentPack.load(),global,false))
+        search.revokePersonal()
+        val refreshed=search.searchMaterial(true,revisions).single {it.kind==SearchKind.GOAL && it.id==goal.id}
+        assertEquals(renamed.name,refreshed.titleFr)
+        assertTrue(search.searchMaterial(false,emptyList()).none {it.kind.personal})
         assertTrue(search.find("alpha",access).hits.none {it.kind==ObjectKind.GOAL})
         assertEquals(renamed,(search.resolve(hit,access) as ObjectSearchTarget.GoalItem).value)
         assertNull(search.resolve(hit,ObjectSearchAccess()))
@@ -34,6 +49,7 @@ class AppObjectSearchTest {
         repo.delete("goal",goal.id)
         assertTrue(search.find("beta",access).hits.none {it.kind==ObjectKind.GOAL});assertNull(search.resolve(hit,access))
         assertTrue(repo.currentKinds(setOf("goal")).isEmpty())
+        assertNull(search.resolveGlobal(ContentPack.load(),global,true))
     }
     @Test fun healthActivityDoesNotReachDefaultScopeOrGeneralHistoryScope()=runBlocking {
         val repo=ApplicationProvider.getApplicationContext<SportApplication>().repo
@@ -47,5 +63,8 @@ class AppObjectSearchTest {
         val consent=history.copy(healthActivitiesAllowed=true)
         assertEquals(a,(search.resolve(search.find("run",consent).hits.single {it.kind==ObjectKind.ACTIVITY},consent) as ObjectSearchTarget.ActivityItem).value)
         assertTrue(search.find("PRIVATE_SENTINEL",history).hits.isEmpty())
+        assertTrue(search.searchMaterial(true,search.globalRevisions(true).first()).none {it.kind==SearchKind.ACTIVITY})
+        val global=SearchHit(SearchItem(SearchKind.ACTIVITY,a.id,"synthetic",""),0,null,null)
+        assertNull(search.resolveGlobal(ContentPack.load(),global,true))
     }
 }

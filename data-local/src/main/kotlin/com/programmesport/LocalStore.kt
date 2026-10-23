@@ -463,6 +463,13 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         Codec.json.decodeFromString<RunningRoute>(it.payload)
     }
 
+    /** Tête courante d'une identité, sans tombstone ni historique. Jamais Santé ni conversations. */
+    suspend fun currentHead(kind: String, entity: String): Entry? {
+        require(kind in setOf("goal", "goal_program", "session", "activity", "route", "equipment"))
+        require(entity.isNotBlank())
+        return dao.head("$kind:$entity")?.takeUnless { it.deleted }?.entry()
+    }
+
     /** Bounded retrieval with no retention cutoff; SQL/FTS operators cannot come from a prompt. */
     suspend fun retrieveMemory(query: MemoryQuery): List<Entry> {
         val match = MemoryQuery.match(query.text)

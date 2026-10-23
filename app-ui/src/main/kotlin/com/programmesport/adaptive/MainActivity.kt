@@ -377,18 +377,6 @@ fun SportApp(
         routeOpen = true
         tab = 3
     }
-    val returnFromRoutes = {
-        val backToActivity = measuredReturnActivityId
-        routeOpen = false
-        routeOpenSavedId = null
-        measuredTraceId = null
-        tab = routeOriginTab
-        measuredReturnActivityId = null
-        openTraceRestore=false;openedOutingId=null
-        pendingTraceActivity = backToActivity
-        if (backToActivity == null) restoreSearch()
-    }
-    BackHandler(enabled = routeOpen) { returnFromRoutes() }
     // Séance active (recette 0.46, WC-G46-TRAINING-01) : une surface qu'on ouvre et qu'on réduit, jamais
     // un remplacement d'Aujourd'hui. Une séance nouvelle et récente s'ouvre d'elle-même ; une séance restée
     // ouverte attend dans la barre de reprise ; un « réduire » est respecté jusqu'à la séance suivante.
@@ -429,12 +417,6 @@ fun SportApp(
         detailId = it.id
         tab = 2
     }
-    val returnFromDetail = {
-        detailId = null
-        tab = originTab
-        if (chosenPlanJson == null) restoreSearch()
-    }
-    BackHandler(enabled = detailId != null) { returnFromDetail() }
     var activity by rememberJsonDraft<Activity?>(null)
     LaunchedEffect(pendingTraceActivity, state.activities, state.loaded) {
         if (!state.loaded) return@LaunchedEffect
@@ -490,26 +472,68 @@ fun SportApp(
     var coachRoadmapId by rememberSaveable { mutableStateOf<String?>(null) }
     var coachOpen by rememberSaveable { mutableStateOf(false) }
     var coachReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var assistantSettingsOpen by rememberSaveable { mutableStateOf(false) }
+    // Recherche → destination : on ne rouvre la requête que lorsque plus aucune surface
+    // ouverte par ce parcours ne reste. Un écran intermédiaire (test depuis Programmes,
+    // page de synchro) se ferme d'abord sur son parent.
+    val leaveSearchIfClear = {
+        val covered = modal != null || routeOpen || detailId != null || chosenPlanJson != null ||
+            testsOpen || programsOpen || programsHubOpen || goalProgramsOpen || assistantOpen ||
+            syncHubOpen || syncPage != null || settingsOpen || coachOpen ||
+            (liveOpen && state.live != null) || trainingRecapId != null
+        if (!covered) restoreSearch()
+    }
+    val returnFromRoutes = {
+        val backToActivity = measuredReturnActivityId
+        routeOpen = false
+        routeOpenSavedId = null
+        measuredTraceId = null
+        tab = routeOriginTab
+        measuredReturnActivityId = null
+        openTraceRestore=false;openedOutingId=null
+        pendingTraceActivity = backToActivity
+        if (backToActivity == null) leaveSearchIfClear()
+    }
+    val returnFromDetail = {
+        detailId = null
+        tab = originTab
+        if (chosenPlanJson == null) leaveSearchIfClear()
+    }
     val closeCoach = {
         coachOpen = false; coachRoadmapId = null
         coachReturnTab?.let {tab=it}; coachReturnTab=null
-        restoreSearch()
+        leaveSearchIfClear()
     }
-    var settingsOpen by rememberSaveable { mutableStateOf(false) }
-    var assistantSettingsOpen by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = coachOpen && detailId == null && chosenPlan == null) { closeCoach() }
-    BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false; restoreSearch() }
+    BackHandler(enabled = goalProgramsOpen && detailId == null) { goalProgramsOpen = false; leaveSearchIfClear() }
     BackHandler(enabled = assistantOpen && detailId == null) {
         assistantOpen = false; assistantInitialPrompt = ""; assistantInitialContextJson = null
+        leaveSearchIfClear()
     }
-    BackHandler(enabled = syncHubOpen && syncPage == null && detailId == null) { syncHubOpen = false }
-    BackHandler(enabled = syncPage != null) { syncPage = null }
-    BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false }
-    BackHandler(enabled = programsHubOpen && detailId == null && !programsOpen && !testsOpen && !coachOpen && !goalProgramsOpen) { programsHubOpen = false }
-    BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false }
-    BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false }
+    BackHandler(enabled = syncHubOpen && syncPage == null && detailId == null) { syncHubOpen = false; leaveSearchIfClear() }
+    BackHandler(enabled = syncPage != null) { syncPage = null; leaveSearchIfClear() }
+    BackHandler(enabled = programsOpen && detailId == null) { programsOpen = false; leaveSearchIfClear() }
+    BackHandler(enabled = programsHubOpen && detailId == null && !programsOpen && !testsOpen && !coachOpen && !goalProgramsOpen) {
+        programsHubOpen = false; leaveSearchIfClear()
+    }
+    BackHandler(enabled = testsOpen && detailId == null && !programsOpen) { testsOpen = false; leaveSearchIfClear() }
+    BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false; leaveSearchIfClear() }
     BackHandler(enabled = liveVisible && detailId == null && !routeOpen && chosenPlan == null) { minimizeLive() }
     var history by rememberSaveable { mutableStateOf(false) }
+    // Dernier retour d'un onglet atteint depuis la recherche (Exercices, Santé, Entraînement,
+    // Progrès, Profil, Matériel). Posé avant le contenu : un retour interne de cet onglet,
+    // enregistré plus tard, passe devant. Le journal ouvert depuis Progrès se referme d'abord.
+    BackHandler(enabled = searchReturn && history && modal == null && detailId == null && !routeOpen &&
+        chosenPlanJson == null && !testsOpen && !programsOpen && !programsHubOpen && !goalProgramsOpen &&
+        !assistantOpen && !syncHubOpen && syncPage == null && !settingsOpen && !coachOpen &&
+        trainingRecapId == null) { history = false }
+    BackHandler(enabled = searchReturn && !history && modal == null && detailId == null && !routeOpen &&
+        chosenPlanJson == null && !testsOpen && !programsOpen && !programsHubOpen && !goalProgramsOpen &&
+        !assistantOpen && !syncHubOpen && syncPage == null && !settingsOpen && !coachOpen &&
+        !(liveOpen && state.live != null) && trainingRecapId == null) { restoreSearch() }
+    BackHandler(enabled = routeOpen) { returnFromRoutes() }
+    BackHandler(enabled = detailId != null) { returnFromDetail() }
     var healthMetricKey by rememberSaveable { mutableStateOf<String?>(null) }
     var healthMetricRequest by rememberSaveable { mutableLongStateOf(0L) }
     // Exactly the behaviour the bottom bar had inline before it was reduced to five items:
@@ -761,6 +785,7 @@ fun SportApp(
                         if (chosenPlan != null) "Retour à l’aperçu"
                         else if (modal == "calibration") "Retour aux repères"
                         else if (liveOpen) "Retour à la séance"
+                        else if (searchReturn) "Retour à la recherche"
                         else if (routeOriginTab == 2) "Retour aux exercices"
                         else if (routeOriginTab == 4) "Retour au profil"
                         else if (routeOriginTab == 1) "Retour aux progrès"
@@ -786,6 +811,7 @@ fun SportApp(
                                 else if (state.liveBenchmark != null && originTab == 0)
                                     "Retour au test"
                                 else if (liveOpen) "Retour à la séance"
+                                else if (searchReturn) "Retour à la recherche"
                                 else if (originTab == 0) "Retour à Aujourd’hui"
                                 else if (originTab == 1) "Retour aux progrès"
                                 else "Retour aux exercices",
@@ -827,7 +853,7 @@ fun SportApp(
                 }
             } else if (assistantOpen) {
                 screenStates.SaveableStateProvider("assistant") {
-                    AssistantScreenConnected(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null}, assistantInitialPrompt,
+                    AssistantScreenConnected(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null; leaveSearchIfClear()}, assistantInitialPrompt,
                         // Relais Work C01 : un contexte sauvegardé illisible est abandonné, jamais un plantage à la reprise.
                         initialContext = decodeAssistantContext(assistantInitialContextJson),
                         contextRequestId = assistantContextRequestId, onSessionSwitchAction = dispatchSessionSwitch) { destination ->
@@ -857,13 +883,13 @@ fun SportApp(
                 ) {
                     when (syncPage) {
                         SyncPage.SAMSUNG -> SamsungHealthEntry(historyCatchUpOnly = historyCatchUpChannel == "SAMSUNG_DIRECT") {
-                            syncPage = null; historyCatchUpChannel = null
+                            syncPage = null; historyCatchUpChannel = null; leaveSearchIfClear()
                         }
-                        SyncPage.HEALTH_LIBRARY -> HealthConnectDataEntry(browseOnly=true,onSources={selectFeature("sync")},onAssistant={selectFeature("assistant")}) {syncPage=null}
+                        SyncPage.HEALTH_LIBRARY -> HealthConnectDataEntry(browseOnly=true,onSources={selectFeature("sync")},onAssistant={selectFeature("assistant")}) {syncPage=null;leaveSearchIfClear()}
                         SyncPage.HEALTH_CONNECT -> HealthConnectDataEntry(legacy={syncPage=null;modal="health-connect"},
-                            historyCatchUpOnly=historyCatchUpChannel == "HEALTH_CONNECT") { syncPage=null;historyCatchUpChannel=null }
-                        SyncPage.FILE_IMPORT -> ActivityFileImportScreen(vm) { syncPage = null }
-                        SyncPage.HEALTH_BACKUP -> HealthBackupScreen { syncPage = null }
+                            historyCatchUpOnly=historyCatchUpChannel == "HEALTH_CONNECT") { syncPage=null;historyCatchUpChannel=null;leaveSearchIfClear() }
+                        SyncPage.FILE_IMPORT -> ActivityFileImportScreen(vm) { syncPage = null; leaveSearchIfClear() }
+                        SyncPage.HEALTH_BACKUP -> HealthBackupScreen { syncPage = null; leaveSearchIfClear() }
                         null -> Unit
                     }
                 }
@@ -872,7 +898,7 @@ fun SportApp(
                     SyncHubScreen(
                         vm = vm,
                         state = state,
-                        dismiss = { syncHubOpen = false },
+                        dismiss = { syncHubOpen = false; leaveSearchIfClear() },
                         onOpenHealthConnect = { syncHubOpen = false; modal = "health-connect" },
                         onOpenSamsungHealth = { syncPage = SyncPage.SAMSUNG },
                         onOpenHealthArchive = { syncPage = SyncPage.HEALTH_CONNECT },
@@ -882,7 +908,7 @@ fun SportApp(
                 }
             } else if (goalProgramsOpen) {
                 screenStates.SaveableStateProvider("goal-programs") {
-                    GoalProgramsScreen(vm,state,{goalProgramsOpen=false;restoreSearch()},assistantProgramId)
+                    GoalProgramsScreen(vm,state,{goalProgramsOpen=false;leaveSearchIfClear()},assistantProgramId)
                 }
             } else if (settingsOpen) {
                 screenStates.SaveableStateProvider("settings") {
@@ -915,7 +941,7 @@ fun SportApp(
                         SettingsScreen(
                             vm = vm,
                             state = state,
-                            dismiss = { settingsOpen = false },
+                            dismiss = { settingsOpen = false; leaveSearchIfClear() },
                             openAssistantSettings = { assistantSettingsOpen = true },
                             openRawModelSmokeTest = { rawSmokeTestOpen = true },
                             openGoals = { selectFeature("coach") },
@@ -935,12 +961,12 @@ fun SportApp(
                 }
             } else if (programsOpen) {
                 screenStates.SaveableStateProvider("running-programs") {
-                    RunningProgramsScreen(vm, state, { programsOpen = false }, { programsOpen = false; testsOpen = true }, showPlan)
+                    RunningProgramsScreen(vm, state, { programsOpen = false; leaveSearchIfClear() }, { programsOpen = false; testsOpen = true }, showPlan)
                 }
             } else if (programsHubOpen && !testsOpen) {
                 screenStates.SaveableStateProvider("programs-hub") {
                     // Programmes 2027 (PROGRAMS-2027) : en cours avec jauges réelles, catalogue de référence toujours visible.
-                    ProgramsHost(vm, state, { programsHubOpen = false },
+                    ProgramsHost(vm, state, { programsHubOpen = false; leaveSearchIfClear() },
                         openTests = { id -> testRequest = id; testsOpen = true },
                         createGoal = { coachRoadmapId = null; coachOpen = true }) { entry ->
                         when (entry.destination) {
@@ -964,7 +990,7 @@ fun SportApp(
                 }
             } else if (testsOpen) {
                 screenStates.SaveableStateProvider("benchmarks") {
-                    BenchmarkHub(vm, state, { testsOpen = false }, showExercise, { programsOpen = true }, testRequest, { testRequest = null }, assessmentStarted = {
+                    BenchmarkHub(vm, state, { testsOpen = false; leaveSearchIfClear() }, showExercise, { programsOpen = true }, testRequest, { testRequest = null }, assessmentStarted = {
                         testsOpen = false
                         liveOpen = true
                     }, openBatteryPlace = { place ->
@@ -1152,7 +1178,7 @@ fun SportApp(
                     p,
                     busy,
                     error = startError,
-                    onDismiss = { chosenPlanJson = null; restoreSearch() },
+                    onDismiss = { chosenPlanJson = null; leaveSearchIfClear() },
                     onStart = {
                         startError = null
                         vm.start(p, onError = { startError = it }) {
@@ -1173,7 +1199,7 @@ fun SportApp(
         }
     trainingRecapId?.let { id ->
         state.sessions.firstOrNull { it.id == id && it.finished != null }?.let { session ->
-            TrainingRecapHost(vm, state, session, busy, { trainingRecapId = null; restoreSearch() }, showExercise,
+            TrainingRecapHost(vm, state, session, busy, { trainingRecapId = null; leaveSearchIfClear() }, showExercise,
                 returnToTest = {
                     trainingRecapId = null; liveOpen = false; programsHubOpen = true
                     testRequest = "pullup_max"; testsOpen = true
@@ -1212,7 +1238,7 @@ fun SportApp(
         "activity-details" -> activity?.let { saved ->
             ActivityRecordDetails(saved, vm.pack,
                 onCorrect={fresh -> recordNavigation.correct(fresh)},
-                onRemove={vm.deleteWorkout(saved.id) {modal=null;restoreSearch()}},
+                onRemove={vm.deleteWorkout(saved.id) {modal=null;leaveSearchIfClear()}},
                 onOpenTrace={id -> vm.run {
                     openedOutingId=null
                     requireOutdoorTracePresent((vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording,id)
@@ -1223,10 +1249,10 @@ fun SportApp(
                     measuredReturnActivityId=saved.id;measuredTraceId=null;openTraceRestore=true;modal=null
                     if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
                 },
-                dismiss={modal=null;restoreSearch()})
+                dismiss={modal=null;leaveSearchIfClear()})
         }
         "activity" ->
-            ActivityForm(activity, state.activities, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;restoreSearch()}}}, openTrace={id ->
+            ActivityForm(activity, state.activities, remove=activity?.let {a->{vm.deleteWorkout(a.id) {modal=null;leaveSearchIfClear()}}}, openTrace={id ->
                 vm.run {
                     openedOutingId=null
                     requireOutdoorTracePresent((vm.getApplication<android.app.Application>() as SportApplication).outdoorRecording,id)
@@ -1239,8 +1265,8 @@ fun SportApp(
                         tab = 3
                     }
                 }
-            }, dismiss={ modal = null; restoreSearch() }) { a ->
-                vm.saveActivity(a) { modal = null; restoreSearch() }
+            }, dismiss={ modal = null; leaveSearchIfClear() }) { a ->
+                vm.saveActivity(a) { modal = null; leaveSearchIfClear() }
             }
         "observation" ->
             ObservationForm(observation, state.observations, { modal = null }) { o ->
@@ -1261,7 +1287,7 @@ fun SportApp(
                 { managingProgressGoal = null; modal = null }) { goal = current; modal = "goal" }
             else LaunchedEffect(managingProgressGoal) { managingProgressGoal = null; modal = null }
         }
-        "navigate" -> GlobalSearchHost(vm, state, { modal = null }, selectFeature) { target ->
+        "navigate" -> GlobalSearchHost(vm, state, { modal = null }, { id -> selectFeature(id); searchReturn = true }) { target ->
             modal = null
             liveOpen = false
             when (target) {
@@ -1279,8 +1305,8 @@ fun SportApp(
         }
         // Health Connect owns a FormDialog. Samsung and TCX own Pages and are routed
         // exclusively inside Scaffold above, never superimposed on the current tab.
-        "health-connect" -> HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }, vm::reportScreenFailure) { modal = null }
-        "body" -> BodyOverview(state, { modal = null }, { spot ->
+        "health-connect" -> HealthConnectScreen(vm.health, { run -> vm.recordSyncRun(run) }, vm::reportScreenFailure) { modal = null; leaveSearchIfClear() }
+        "body" -> BodyOverview(state, { modal = null; leaveSearchIfClear() }, { spot ->
             pain = null
             painSpotId = spot?.id
             modal = "pain"
@@ -1290,7 +1316,7 @@ fun SportApp(
                 val returnFromEquipment = {
                     modal = if (equipmentFromCalibration) "calibration" else null
                     equipmentFromCalibration = false
-                    restoreSearch()
+                    leaveSearchIfClear()
                 }
                 EquipmentForm(e, returnFromEquipment) { v ->
                     vm.save("equipment", v.id, Codec.json.encodeToString(v)) {
@@ -1313,7 +1339,7 @@ fun SportApp(
                 }
             }
         "builder" ->
-            Builder(vm, state, { modal = null }, course = { modal = null; testsOpen = true },
+            Builder(vm, state, { modal = null; searchReturn = false }, course = { modal = null; testsOpen = true },
                 planning = { modal = "studio-planning" }) { p ->
                 modal = null
                 chosenPlanJson = Codec.json.encodeToString(p)

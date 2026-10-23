@@ -4,14 +4,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.programmesport.*
 import com.programmesport.experience.search.GlobalSearch
-import com.programmesport.experience.search.SearchHit
 import com.programmesport.experience.search.SearchItem
 import com.programmesport.experience.search.SearchKind
 import com.programmesport.experience.search.SearchScope
@@ -30,25 +28,32 @@ import kotlin.coroutines.coroutineContext
  * local. Jamais : mesures de santé, archive Health Connect / Samsung, conversations, notes libres.
  * Rien ne quitte le téléphone.
  *
- * À la convergence, Work peut alimenter [searchItems] par son adaptateur `AppObjectSearch` (lecture
- * fraîche du journal, périmètres explicites) : le classement et la présentation restent ceux-ci.
+ * Le catalogue est préparé une fois. Le journal n'est relu que lorsque le consentement vient d'être
+ * donné ou que les têtes autorisées ont changé. Une frappe reclasse ce matériau, elle ne relance
+ * pas la lecture. L'ouverture revérifie l'identité courante, sans reconstruire le catalogue.
  */
-internal fun searchItems(pack: Pack, state: Snapshot): List<SearchItem> {
+internal fun catalogSearchItems(pack: Pack): List<SearchItem> {
     val equipmentNames = pack.equipment.associate { it.id to it.name }
-    val owned = state.equipment.filter { it.confirmed }.associateBy { it.id }
     val type = mapOf("strength" to "Force", "core" to "Gainage", "mobility" to "Mobilité", "cardio" to "Cardio", "carry" to "Portés",
         "walk" to "Marche", "run" to "Course", "recovery" to "Récupération", "hold" to "Maintien")
-    val library = pack.exercises.map { e ->
+    return pack.exercises.map { e ->
         SearchItem(SearchKind.EXERCISE, e.id, e.fr, listOfNotNull(type[e.type], e.equipment.mapNotNull(equipmentNames::get).take(2).joinToString(", ").ifBlank { null }).joinToString(" · "),
             aliases = (listOf(e.en) + e.aliases).distinct())
-    } + (pack.equipment.map { it.id to it } + owned.map { it.key to it.value }).toMap().values.map { q ->
-        SearchItem(SearchKind.EQUIPMENT, q.id, q.name, if (q.id in owned) "Dans votre matériel, confirmé" else "Matériel du catalogue")
+    } + pack.equipment.map { it ->
+        SearchItem(SearchKind.EQUIPMENT, it.id, it.name, "Matériel du catalogue")
     } + pack.templates.map { p ->
         SearchItem(SearchKind.TEMPLATE, p.id, p.name, "Séance type · ${p.steps.size} étapes", body = p.steps.mapNotNull { s -> pack.exercises.firstOrNull { it.id == s.exercise }?.fr })
     } + pack.glossary.map { g ->
         SearchItem(SearchKind.DEFINITION, g.id, g.term, g.definition, aliases = g.aliases, body = listOf(g.definition, g.example))
     } + AppDestinations.all.map { d ->
         SearchItem(SearchKind.FEATURE, d.id, d.title, d.description, aliases = d.keywords.split(' ').filter { it.length > 2 }, body = listOf(d.description))
+    }
+}
+
+/** Projection personnelle déjà filtrée : séances terminées, activités observées hors santé, matériel confirmé. */
+internal fun personalSearchItems(state: Snapshot): List<SearchItem> {
+    val equipment = state.equipment.filter { it.confirmed }.map { q ->
+        SearchItem(SearchKind.EQUIPMENT, q.id, q.name, "Dans votre matériel, confirmé")
     }
     val goals = state.goals.map { g ->
         SearchItem(SearchKind.GOAL, g.id, g.name, "Objectif · " + when (g.status) {
@@ -60,17 +65,26 @@ internal fun searchItems(pack: Pack, state: Snapshot): List<SearchItem> {
         SearchItem(SearchKind.PROGRAM, p.id, p.title, p.description?.take(120) ?: "Programme d'objectifs", at = p.modified)
     }
     val sessions = state.sessions.filter { it.finished != null }.map { s ->
-        SearchItem(SearchKind.SESSION, s.id, Readable.planFr(s.plan.name), "${date(s.started)} · ${s.actual.size} série${if (s.actual.size > 1) "s" else ""}", at = s.started)
+        val whenFr = date(s.started)
+        val volumeFr = "${s.actual.size} série${if (s.actual.size > 1) "s" else ""}"
+        val monthFr = java.time.Instant.ofEpochMilli(s.started).atZone(java.time.ZoneId.systemDefault()).month
+            .getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.FRENCH)
+        SearchItem(SearchKind.SESSION, s.id, Readable.planFr(s.plan.name), "$whenFr · $volumeFr",
+            body = listOf(whenFr, volumeFr, monthFr), at = s.started)
     }
     val activities = state.activities.filter { ActivityFacts.isObserved(it) && !AssistantModelPrivacy.containsHealth(it) }.map { a ->
         val sport = sportName(a.sport)
-        SearchItem(SearchKind.ACTIVITY, a.id, sport, listOfNotNull(activityDateLabel(a), a.duration?.let { HumanDuration.seconds(it) },
-            a.distanceM?.let { "${number(it / 1000)} km" }).joinToString(" · "), at = a.at)
+        val facts = listOfNotNull(activityDateLabel(a), a.duration?.let { HumanDuration.seconds(it) },
+            a.distanceM?.let { "${number(it / 1000)} km" })
+        val monthFr = java.time.Instant.ofEpochMilli(a.at).atZone(com.programmesport.ActivityCivilTime.zone(a)).month
+            .getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.FRENCH)
+        SearchItem(SearchKind.ACTIVITY, a.id, sport, facts.joinToString(" · "), body = facts + monthFr, at = a.at)
     }
     val routes = state.routes.map { r ->
-        SearchItem(SearchKind.ROUTE, r.id, r.name, "${number(r.distanceM / 1000)} km" + (r.ascentM?.let { " · D+ ${it.toInt()} m" } ?: ""), at = null)
+        val facts = "${number(r.distanceM / 1000)} km" + (r.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "")
+        SearchItem(SearchKind.ROUTE, r.id, r.name, facts, body = listOf(facts), at = null)
     }
-    return library + goals + programs + sessions + activities + routes
+    return equipment + goals + programs + sessions + activities + routes
 }
 
 /** Volatile ViewModel context: survives returning/recreation, never puts personal queries or grants in a Bundle. */
@@ -78,44 +92,79 @@ internal data class GlobalSearchContext(val query:String="",val personal:Boolean
     override fun toString()="GlobalSearchContext(REDACTED)"
 }
 
-/** Resolve an ID against freshly read authorised objects; no name-based substitute, no free notes/health source. */
-internal suspend fun AppObjectSearch.resolveGlobal(pack:Pack,hit:SearchHit,personal:Boolean):ObjectSearchTarget? = withContext(Dispatchers.Default) {
-    val current=globalSnapshot(personal)
-    if(searchItems(pack,current).none {it.kind==hit.item.kind && it.id==hit.item.id})return@withContext null
-    val id=hit.item.id
-    when(hit.item.kind) {
-        SearchKind.EQUIPMENT -> (current.equipment.firstOrNull {it.id==id && it.confirmed} ?: pack.equipment.firstOrNull {it.id==id})?.let(ObjectSearchTarget::EquipmentItem)
-        else -> ObjectSearch.resolve(ObjectHit(if(hit.item.kind==SearchKind.FEATURE)ObjectKind.DESTINATION else ObjectKind.valueOf(hit.item.kind.name),id,""),
-            ObjectSearchInputs(pack,current.goalPrograms,current.goals,current.sessions,current.activities,current.routes),
-            if(personal)ObjectSearch.privateKinds else emptySet())
-    }
-}
+private data class SearchCorpus(val personal:Boolean,val revisions:List<String>,val items:List<SearchItem>?,val failed:Boolean)
+private data class RankedSearch(val personal:Boolean,val revisions:List<String>,val failed:Boolean,val query:String,val expanded:List<String>,val scene:com.programmesport.experience.search.SearchScene)
 
-/** Accepted Claude screen, supplied by Work’s fresh-journal adapter on background dispatchers. */
+/** Accepted Claude screen. The journal key is consent + revision ids; the query only re-ranks. */
 @Composable
 internal fun GlobalSearchHost(vm:AppModel,state:Snapshot,dismiss:()->Unit,selectFeature:(String)->Unit,open:(ObjectSearchTarget)->Unit) {
     val context=vm.globalSearchContext
     val query=context.query
     val personal=context.personal
+    val expanded=context.expanded
     val scope=SearchScope(personal=personal)
-    val revisions by remember(vm,personal) {vm.objectSearch.globalRevisions(personal)}.collectAsState(emptyList())
+    // Null until the first personal emission: the collectAsState initial value would otherwise
+    // look like an empty journal and read the database twice.
+    var revisions by remember(vm,personal) { mutableStateOf<List<String>?>(if(personal) null else emptyList()) }
+    LaunchedEffect(vm,personal) { vm.objectSearch.globalRevisions(personal).collect { revisions=it } }
     val latestContext by rememberUpdatedState(context)
     val coroutine=rememberCoroutineScope()
-    data class Result(val context:GlobalSearchContext,val revisions:List<String>,val scene:com.programmesport.experience.search.SearchScene)
-    val result by produceState<Result?>(null,vm,revisions,context) {
-        value=try {
-            val current=vm.objectSearch.globalSnapshot(personal)
-            withContext(Dispatchers.Default) {Result(context,revisions,GlobalSearch.scene(query,searchItems(vm.pack,current),scope,
-                expanded=context.expanded.mapNotNull {k->SearchKind.entries.firstOrNull {it.name==k}}.toSet(),
-                checkActive=coroutineContext.let { jobContext -> { jobContext.ensureActive() } }))}
+    val corpus by produceState<SearchCorpus?>(null,vm,personal,revisions) {
+        val ticket=vm.objectSearch.corpusGate.claim()
+        val revision=revisions
+        try {
+            if(revision==null) {
+                if(vm.objectSearch.corpusGate.current(ticket)) value=null
+                return@produceState
+            }
+            val items=vm.objectSearch.searchMaterial(personal,revision)
+            coroutineContext.ensureActive()
+            if(!vm.objectSearch.corpusGate.current(ticket)) return@produceState
+            value=SearchCorpus(personal,revision,items,failed=false)
         } catch(cancelled:CancellationException) {throw cancelled} catch(failure:Throwable) {
             if(ScreenFailures.fatal(failure))throw failure
-            Result(context,revisions,GlobalSearch.scene(query,emptyList(),scope).copy(summaryFr="Recherche indisponible ; données conservées."))
+            val kept=revision ?: return@produceState
+            if(!vm.objectSearch.corpusGate.current(ticket)) return@produceState
+            coroutineContext.ensureActive()
+            value=SearchCorpus(personal,kept,null,failed=true)
         }
     }
-    // Revoke old groups immediately while the new read is in flight, including scope and tombstones.
-    val scene=result?.takeIf {it.context==context && it.revisions==revisions}?.scene
-        ?: GlobalSearch.scene(query,emptyList(),scope).copy(summaryFr="Recherche en cours…")
+    val ranked by produceState<RankedSearch?>(null,corpus,query,expanded) {
+        val incoming=corpus
+        val ticket=vm.objectSearch.rankGate.claim()
+        if(incoming==null) {
+            if(vm.objectSearch.rankGate.current(ticket)) value=null
+            return@produceState
+        }
+        val source=incoming
+        val scene=try {
+            withContext(Dispatchers.Default) {
+                val job=coroutineContext
+                job.ensureActive()
+                val expandedKinds=expanded.mapNotNull { name -> SearchKind.entries.firstOrNull { it.name==name } }.toSet()
+                val items=source.items
+                if(source.failed || items==null) GlobalSearch.scene(query,emptyList(),SearchScope(personal=source.personal))
+                    .copy(summaryFr="Recherche indisponible ; données conservées.")
+                else GlobalSearch.scene(query,items,SearchScope(personal=source.personal),expanded=expandedKinds,
+                    checkActive={ job.ensureActive() })
+            }
+        } catch(cancelled:CancellationException) {throw cancelled} catch(failure:Throwable) {
+            if(ScreenFailures.fatal(failure))throw failure
+            GlobalSearch.scene(query,emptyList(),SearchScope(personal=source.personal)).copy(summaryFr="Recherche indisponible ; données conservées.")
+        }
+        coroutineContext.ensureActive()
+        if(!vm.objectSearch.rankGate.current(ticket)) return@produceState
+        value=RankedSearch(source.personal,source.revisions,source.failed,query,expanded,scene)
+    }
+    val ready=corpus?.takeIf { it.personal==personal && it.revisions==revisions }
+    val aligned=ready?.let { current -> ranked?.takeIf { it.personal==current.personal && it.revisions==current.revisions && it.failed==current.failed } }
+    // A new query keeps the previous scene of the same corpus. Consent or revision changes do not.
+    val scene=when {
+        ready==null -> GlobalSearch.scene(query,emptyList(),scope).copy(summaryFr="Recherche en cours…")
+        aligned!=null -> aligned.scene
+        ready.failed -> GlobalSearch.scene(query,emptyList(),scope).copy(summaryFr="Recherche indisponible ; données conservées.")
+        else -> GlobalSearch.scene(query,emptyList(),scope).copy(summaryFr="Recherche en cours…")
+    }
     Dialog(dismiss,DialogProperties(usePlatformDefaultWidth=false)) {
         Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
             Box(Modifier.fillMaxSize().systemBarsPadding()) {

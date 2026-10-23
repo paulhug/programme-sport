@@ -38,6 +38,31 @@ class GlobalSearchIntegrationJourneyTest {
         assertEquals("tractions",vm.globalSearchContext.query)
         type("développée coucher")
         compose.awaitOrDump("faute proche") {compose.onAllNodesWithTag("global-search-hit-exercise-bench").fetchSemanticsNodes().isNotEmpty()}
+        type("programmes")
+        compose.awaitOrDump("destination programmes") {compose.onAllNodesWithTag("global-search-hit-feature-programs").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search-hit-feature-programs").performScrollTo().performClick()
+        compose.awaitOrDump("hub programmes") {compose.onAllNodesWithTag("program-catalog-open-pullup_max").fetchSemanticsNodes().isNotEmpty()}
+        compose.openCatalogEntry("pullup_max")
+        compose.onNodeWithTag("program-test-pullup_max").performScrollTo().performClick()
+        compose.awaitOrDump("test depuis programmes") {compose.onAllNodesWithText("Retour à Programmes").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Voir l’exercice en détail").performScrollTo().performClick()
+        compose.awaitOrDump("détail depuis le test") {compose.onAllNodesWithTag("exercise-sheet").fetchSemanticsNodes().isNotEmpty()}
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        compose.awaitOrDump("retour au test avant le hub") {compose.onAllNodesWithText("Retour à Programmes").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search").assertDoesNotExist()
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        compose.awaitOrDump("retour au hub avant recherche") {compose.onAllNodesWithTag("programs-back").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search").assertDoesNotExist()
+        compose.onNodeWithTag("programs-back").performScrollTo().performClick()
+        compose.awaitOrDump("requête programmes conservée") {compose.onAllNodesWithTag("global-search-hit-feature-programs").fetchSemanticsNodes().isNotEmpty()}
+        assertEquals("programmes",vm.globalSearchContext.query)
+        type("centre synchronisation")
+        compose.awaitOrDump("destination synchronisation") {compose.onAllNodesWithTag("global-search-hit-feature-sync").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("global-search-hit-feature-sync").performScrollTo().performClick()
+        compose.awaitOrDump("centre ouvert") {compose.onAllNodesWithTag("global-search").fetchSemanticsNodes().isEmpty()}
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        compose.awaitOrDump("retour de synchronisation") {compose.onAllNodesWithTag("global-search-hit-feature-sync").fetchSemanticsNodes().isNotEmpty()}
+        assertEquals("centre synchronisation",vm.globalSearchContext.query)
     }
     @Test fun explicitScopeFreshTombstonesAndSavedRouteOpenTheExactObject() {
         val vm=ready()
