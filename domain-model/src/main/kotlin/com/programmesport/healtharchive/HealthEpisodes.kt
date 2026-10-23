@@ -124,9 +124,10 @@ object HealthEpisodes {
                     element.forEach { (field,value) ->
                         val m=metric(field,raw.key.type) ?: if(field=="value" && text(element,"operation")=="DataType.StepsType.TOTAL")"steps" else null
                         if(m!=null && value is JsonObject && (!hasSeries || path!="fields" || series)) {
-                            val e=TrustedHealthDisplay.quantity(raw,"$path.$field",value,at.toString(),renderText)
+                            val pointPath="$path.$field"
+                            val e=TrustedHealthDisplay.quantity(raw,pointPath,value,at.toString(),renderText)
                             if(e?.interpreted==true && e.normalizedValue!=null && knownUnit(m,e.normalizedUnit) && to>=at)
-                                each(EpisodeMetricPoint(source.revision,raw.key,"$path.$field",m,at,to,e,field.startsWith("mean") || !series && (hasSeries || raw.key.type in setOf("ExerciseType","ProviderAggregate"))))
+                                each(EpisodeMetricPoint(source.revision,raw.key,pointPath,m,at,to,e,field.startsWith("mean") || !series && (hasSeries || raw.key.type in setOf("ExerciseType","ProviderAggregate"))))
                         }
                         if(value is JsonArray || value is JsonObject && !value.containsKey("unit"))
                             walk(value,"$path.$field",at,to,series || field in setOf("SERIES_DATA","samples","log","route","deltas"))

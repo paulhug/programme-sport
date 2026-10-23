@@ -200,10 +200,14 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
     var recentBounds: Pair<Instant,Instant>? = null
     var recentAccumulator: HealthMetricDayAccumulator? = null
     var recentAccumulatorSource: String? = null
-    fun consider(seen: MutableSet<String>, value: HealthDashboardValue, interval: Boolean) {
+    fun consider(seenPaths: MutableSet<String>, seenCorrections: MutableSet<String>,
+        value: HealthDashboardValue, interval: Boolean) {
         if (value.metric != metric || value.unit != unit || !interval && !range.contains(value.at)) return
-        val identity = value.observationKey ?: value.id
-        if (!seen.add(identity)) return
+        // Both sets belong to one source revision. The public id is revision:path;
+        // its constant prefix adds no identity here, but allocates/hashes a long string
+        // for every point. Correction fingerprints retain their separate namespace.
+        val correction = value.observationKey
+        if (if (correction == null) !seenPaths.add(value.path) else !seenCorrections.add(correction)) return
         val source = value.sourceKey
         val target = series(source)
         if (value.personalDecision == HealthPointDecision.EXCLUDED || value.personalDecision == HealthPointDecision.RESTORED) {
@@ -244,13 +248,14 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             (raw.fields["samples"] as? JsonArray)?.isNotEmpty() == true
         val scalarOnly = setOf("skin_temperature_min_source", "skin_temperature_max_source")
         val seen = HashSet<String>()
+        val seenCorrections = HashSet<String>()
         val sourceLabel = HealthMetricExplorer.sourceLabel(raw)
         val sourceIdentity = HealthMetricExplorer.sourceKey(raw)
         val correctionAnchor = if (corrections.history.isEmpty()) null else HealthEpisodes.stableId(raw.key)
         HealthDashboard.values(record, corrections, includeExcluded = true).forEach { header ->
             val keep = !hasSeries || header.metric in scalarOnly
             val interval = header.metric in HealthIntervalTotals.metrics
-            if (keep || interval) consider(seen, header, interval)
+            if (keep || interval) consider(seen, seenCorrections, header, interval)
         }
         var walked = 0
         HealthEpisodes.visitPoints(record,renderText=false) { rawPoint ->
@@ -259,7 +264,7 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             val point = if (decision == HealthPointDecision.EXCLUDED) rawPoint.copy(excludedByUser = true) else rawPoint
             val value = HealthMetricExplorer.value(point, raw, record.revisionInfo, decision, includeExcluded = true,
                 sourceLabel = sourceLabel, sourceKey = sourceIdentity) ?: return@visitPoints
-            consider(seen, value, value.metric in HealthIntervalTotals.metrics)
+            consider(seen, seenCorrections, value, value.metric in HealthIntervalTotals.metrics)
         }
     }
     suspend fun stream(): Boolean {
