@@ -56,6 +56,7 @@ class OutdoorRecordingService : Service() {
     private var lastFixNanos=0L
     private var acceptedFix:OutdoorLocationFix?=null
     private var providerSnapshot=emptyList<String>()
+    private var precisePermission=false
     private val currentRequests=mutableListOf<CancellationSignal>()
     private var lastCurrentRequestNanos=0L
     private var staleAnnounced=false
@@ -74,7 +75,8 @@ class OutdoorRecordingService : Service() {
             val available=try { availableProviders() } catch(_:SecurityException) {
                 fail(OutingNotification.TEXT_PERMISSION, OutingNotification.Stop.PERMISSION);return
             }
-            if(available!=providerSnapshot) {
+            val precise=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
+            if(available!=providerSnapshot || precise!=precisePermission) {
                 try { subscribe() } catch(_:Exception) {fail("Reconnexion des fournisseurs interrompue ; trace conservée, reprise volontaire nécessaire.")}
                 return
             }
@@ -141,6 +143,7 @@ class OutdoorRecordingService : Service() {
         unsubscribe();check(permitted(this));val lm=requireNotNull(manager)
         val ticket=generation
         lastFixNanos=SystemClock.elapsedRealtimeNanos();acceptedFix=null;staleAnnounced=false
+        precisePermission=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
         val callback=object:LocationListener {
             override fun onLocationChanged(location:Location) {
                 if(ticket!=generation || !permitted(this@OutdoorRecordingService)) return
