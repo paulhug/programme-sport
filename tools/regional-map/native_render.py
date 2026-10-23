@@ -221,11 +221,12 @@ def main() -> None:
         run([ADB, "-s", serial, "pull", remote, str(OUT / "device-files")], check=False, timeout=120)
         shots = list((OUT / "device-files").rglob("*.png")) if (OUT / "device-files").exists() else []
         report["screenshots"] = [p.name for p in shots]
-        report["complete"] = bool(report["instrumentOk"] and len(shots) >= 2)
+        expected_shots = {"queyras.png", "courmayeur-vallees.png", "aoraki-hooker.png"}
+        report["complete"] = bool(report["instrumentOk"] and expected_shots.issubset(report["screenshots"]))
         report["limits"] = [
             "Émulateur API 34, GPU logiciel, pas un Galaxy.",
             "Le transport HTTP est compté à zéro ; ce n'est pas le mode avion du système.",
-            "Zooms préparés 12 à 14.",
+            "Réception ciblée des trois archives réelles 12–17 et de leurs noms locaux au zoom 17.",
         ]
         (OUT / "native.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
         if not report["complete"]:

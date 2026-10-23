@@ -512,7 +512,7 @@ internal fun NativeRouteMap(
                         RegionalMapStore.Presence.ABSENT->"Archive absente"
                     })
                     item.card?.let {card->
-                        Text("Couverture : ${card.west}, ${card.south} → ${card.east}, ${card.north} · données ${card.dataDate}")
+                        Text("Couverture : ${card.west}, ${card.south} → ${card.east}, ${card.north} · ${card.dateDescriptionFr()}")
                         Text("${card.attribution} · ${card.license} · ${card.methodFr}",style=MaterialTheme.typography.bodySmall)
                     }
                     if(item.presence==RegionalMapStore.Presence.READY) {

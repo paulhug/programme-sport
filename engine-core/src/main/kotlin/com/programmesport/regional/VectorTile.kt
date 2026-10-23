@@ -1,9 +1,12 @@
 package com.programmesport.regional
 
 import java.io.ByteArrayOutputStream
+import java.util.LinkedHashSet
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.sinh
 import kotlin.math.tan
@@ -80,6 +83,53 @@ object VectorTile {
         val (wx, wy) = world(z, lon, lat)
         val n = (1 shl z) - 1
         return wx.toInt().coerceIn(0, n) to wy.toInt().coerceIn(0, n)
+    }
+
+    /**
+     * Dalles réellement traversées par le trait, pas le rectangle de son emprise.
+     * Un segment diagonal inclut aussi la case de coin, pour ne pas ouvrir un trou.
+     */
+    internal fun tilesCovered(z: Int, latLon: List<Pair<Double, Double>>): List<Pair<Int, Int>> {
+        if (latLon.size < 2) return emptyList()
+        val tiles = LinkedHashSet<Pair<Int, Int>>()
+        for (i in 0 until latLon.lastIndex) coverSegment(z, latLon[i], latLon[i + 1], tiles)
+        return tiles.toList()
+    }
+
+    /**
+     * Coupe le trait sur la dalle, avec un ourlet au-delà du bord.
+     * Une sortie puis une rentrée donnent deux traits : ils ne sont pas reliés.
+     */
+    internal fun clipLine(z: Int, x: Int, y: Int, latLon: List<Pair<Double, Double>>, buffer: Int = 48): List<List<Pair<Double, Double>>> {
+        if (latLon.size < 2) return emptyList()
+        val min = -buffer.toDouble()
+        val max = (EXTENT + buffer).toDouble()
+        val pixels = latLon.map { (lat, lon) ->
+            val (wx, wy) = world(z, lon, lat)
+            (wx - x) * EXTENT to (wy - y) * EXTENT
+        }
+        val pieces = mutableListOf<MutableList<Pair<Double, Double>>>()
+        var current: MutableList<Pair<Double, Double>>? = null
+        for (i in 0 until pixels.lastIndex) {
+            val clipped = clipSegment(pixels[i], pixels[i + 1], min, max)
+            if (clipped == null) {
+                current = null
+                continue
+            }
+            val (start, end) = clipped
+            if (current == null || !samePixel(current.last(), start)) {
+                current = mutableListOf(start)
+                pieces += current
+            }
+            current.add(end)
+        }
+        return pieces.mapNotNull { piece ->
+            if (piece.size < 2) return@mapNotNull null
+            piece.map { (px, py) ->
+                val (lon, lat) = unpixelDouble(z, x, y, px, py)
+                lat to lon
+            }
+        }
     }
 
     private data class Geom(val type: Int, val kind: String, val name: String?, val drinking: String?, val pixels: List<Pair<Int, Int>>)
@@ -190,6 +240,130 @@ object VectorTile {
         val x = (lon + 180.0) / 360.0 * n
         val y = (1.0 - ln(tan(rad) + 1.0 / cos(rad)) / PI) / 2.0 * n
         return x to y
+    }
+
+    private fun coverSegment(z: Int, a: Pair<Double, Double>, b: Pair<Double, Double>, out: MutableSet<Pair<Int, Int>>) {
+        val (ax, ay) = world(z, a.second, a.first)
+        val (bx, by) = world(z, b.second, b.first)
+        var x = floor(ax).toInt()
+        var y = floor(ay).toInt()
+        val xEnd = floor(bx).toInt()
+        val yEnd = floor(by).toInt()
+        val dx = bx - ax
+        val dy = by - ay
+        val stepX = if (dx > 0) 1 else if (dx < 0) -1 else 0
+        val stepY = if (dy > 0) 1 else if (dy < 0) -1 else 0
+        val tDeltaX = if (stepX == 0) Double.POSITIVE_INFINITY else abs(1.0 / dx)
+        val tDeltaY = if (stepY == 0) Double.POSITIVE_INFINITY else abs(1.0 / dy)
+        var tMaxX = if (stepX == 0) Double.POSITIVE_INFINITY else {
+            val edge = if (stepX > 0) floor(ax) + 1.0 else floor(ax)
+            abs((edge - ax) / dx)
+        }
+        var tMaxY = if (stepY == 0) Double.POSITIVE_INFINITY else {
+            val edge = if (stepY > 0) floor(ay) + 1.0 else floor(ay)
+            abs((edge - ay) / dy)
+        }
+        val limit = (1 shl z) - 1
+        val maxSteps = abs(xEnd - x) + abs(yEnd - y) + 4
+        var steps = 0
+        while (steps++ <= maxSteps) {
+            if (x in 0..limit && y in 0..limit) out += x to y
+            if (x == xEnd && y == yEnd) return
+            when {
+                tMaxX < tMaxY -> {
+                    tMaxX += tDeltaX
+                    x += stepX
+                }
+                tMaxY < tMaxX -> {
+                    tMaxY += tDeltaY
+                    y += stepY
+                }
+                else -> {
+                    tMaxX += tDeltaX
+                    tMaxY += tDeltaY
+                    val sideX = x + stepX
+                    val sideY = y + stepY
+                    if (x in 0..limit && sideY in 0..limit) out += x to sideY
+                    if (sideX in 0..limit && y in 0..limit) out += sideX to y
+                    x = sideX
+                    y = sideY
+                }
+            }
+        }
+        tileIndex(z, b.second, b.first).let { out += it }
+    }
+
+    private fun unpixelDouble(z: Int, x: Int, y: Int, px: Double, py: Double): Pair<Double, Double> {
+        val n = (1 shl z).toDouble()
+        val gx = (x + px / EXTENT) / n
+        val gy = (y + py / EXTENT) / n
+        val lon = gx * 360.0 - 180.0
+        val lat = atan(sinh(PI * (1 - 2 * gy))) * 180.0 / PI
+        return lon to lat
+    }
+
+    private fun samePixel(a: Pair<Double, Double>, b: Pair<Double, Double>) =
+        abs(a.first - b.first) < 1e-4 && abs(a.second - b.second) < 1e-4
+
+    private fun clipSegment(
+        a: Pair<Double, Double>,
+        b: Pair<Double, Double>,
+        min: Double,
+        max: Double,
+    ): Pair<Pair<Double, Double>, Pair<Double, Double>>? {
+        var x0 = a.first
+        var y0 = a.second
+        var x1 = b.first
+        var y1 = b.second
+        var c0 = outside(x0, y0, min, max)
+        var c1 = outside(x1, y1, min, max)
+        repeat(8) {
+            if (c0 or c1 == 0) return (x0 to y0) to (x1 to y1)
+            if (c0 and c1 != 0) return null
+            val code = if (c0 != 0) c0 else c1
+            val dx = x1 - x0
+            val dy = y1 - y0
+            val x: Double
+            val y: Double
+            when {
+                code and 8 != 0 && dy != 0.0 -> {
+                    x = x0 + dx * (max - y0) / dy
+                    y = max
+                }
+                code and 4 != 0 && dy != 0.0 -> {
+                    x = x0 + dx * (min - y0) / dy
+                    y = min
+                }
+                code and 2 != 0 && dx != 0.0 -> {
+                    y = y0 + dy * (max - x0) / dx
+                    x = max
+                }
+                code and 1 != 0 && dx != 0.0 -> {
+                    y = y0 + dy * (min - x0) / dx
+                    x = min
+                }
+                else -> return null
+            }
+            if (code == c0) {
+                x0 = x
+                y0 = y
+                c0 = outside(x0, y0, min, max)
+            } else {
+                x1 = x
+                y1 = y
+                c1 = outside(x1, y1, min, max)
+            }
+        }
+        return null
+    }
+
+    private fun outside(x: Double, y: Double, min: Double, max: Double): Int {
+        var code = 0
+        if (x < min) code = code or 1
+        else if (x > max) code = code or 2
+        if (y < min) code = code or 4
+        else if (y > max) code = code or 8
+        return code
     }
 
     private fun command(id: Int, count: Int) = (id and 7) or (count shl 3)

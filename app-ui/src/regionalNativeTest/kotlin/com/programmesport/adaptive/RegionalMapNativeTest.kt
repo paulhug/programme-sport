@@ -2,6 +2,10 @@ package com.programmesport.adaptive
 
 import android.graphics.Bitmap
 import android.graphics.RectF
+import android.app.Activity
+import android.app.Instrumentation.ActivityResult
+import android.content.Intent
+import android.content.IntentFilter
 import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,13 +14,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.programmesport.*
 import android.net.Uri
 import kotlinx.coroutines.*
-import com.programmesport.regional.RegionalAtlas
+import com.programmesport.regional.RegionalLabels
 import com.programmesport.regional.RegionalMapStore
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -26,6 +34,7 @@ import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.Rule
 import org.junit.runner.RunWith
 import org.maplibre.android.MapLibre
 import org.maplibre.android.http.HttpResponder
@@ -39,9 +48,10 @@ import org.maplibre.android.maps.MapView
  */
 @RunWith(AndroidJUnit4::class)
 class RegionalMapNativeTest {
+    @get:Rule val compose = createEmptyComposeRule()
     private val http = AtomicInteger()
 
-    @Test fun courmayeurThenAorakiRenderOfflineAndACorruptArchiveIsNotReady() {
+    @Test fun threeRealRegionsRenderOfflineAndACorruptArchiveIsNotReady() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         assertTrue(context.packageName.endsWith(".debug"))
@@ -68,14 +78,42 @@ class RegionalMapNativeTest {
         val store = RegionalMapStore(root)
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
         val controller=RegionalMapController(context,scope,store)
-        fun importDocument(slug:String) {
+        val archives = listOf(
+            Triple("fr-queyras", 6_455_497L, "f440288ddc7af0baa60443f12549749a22309f754cbea5974a60d6fdf742e18d"),
+            Triple("it-courmayeur-vallees", 1_610_586L, "41ec73296894246e12e82d088d400976cb2db800ac2ac224676d6f5e3001a3e8"),
+            Triple("nz-aoraki-hooker", 631_380L, "5bcca087e5471c3e0e2898ab56d850bd8fd62fdb4a72274d8bdaacf2f4afde7d"),
+        )
+        val importScenario = ActivityScenario.launch(MainActivity::class.java)
+        val importControls = OutdoorMapControls()
+        importScenario.onActivity { activity ->
+            activity.setContent {
+                MaterialTheme {
+                    NativeRouteMap(origin=GeoPoint(44.6596,6.6494),route=null,venue=null,online=false,
+                        modifier=Modifier.fillMaxSize(),bare=true,controls=importControls,regionalMaps=controller)
+                }
+            }
+            importControls.options = true
+        }
+        fun importDocument(slug:String, expectedBytes:Long, expectedSha:String) {
             val uri=Uri.parse("content://com.programmesport.adaptive.native-test-documents/$slug.pmtiles")
-            val compact=instrumentation.context.assets.open("$slug.json").bufferedReader().use {it.readText()}
-            val (card,lines,places)=RegionalAtlas.parseCompact(compact)
-            val bytes=RegionalAtlas.build(card,lines,places)
-            requireNotNull(context.contentResolver.openOutputStream(uri,"w")).use {it.write(bytes)}
-            instrumentation.runOnMainSync {controller.importDocument(uri)}
-            await {!controller.state.value.busy}
+            instrumentation.context.assets.open("$slug.pmtiles").use { input ->
+                requireNotNull(context.contentResolver.openOutputStream(uri,"w")).use { input.copyTo(it) }
+            }
+            // Exercise the existing OpenDocument launcher and its result callback. The
+            // platform chooser is intercepted; bytes still cross the Android provider.
+            val documentFilter = IntentFilter(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                addDataType("*/*")
+            }
+            val monitor = instrumentation.addMonitor(documentFilter,
+                ActivityResult(Activity.RESULT_OK, Intent().setData(uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)), true)
+            try {
+                compose.onNodeWithTag("regional-map-import").performScrollTo().performClick()
+                await {monitor.hits == 1}
+                await {!controller.state.value.busy && (controller.state.value.selected == slug || controller.state.value.error != null)}
+            } finally {
+                instrumentation.removeMonitor(monitor)
+            }
             val state=controller.state.value
             Log.i("REGIONAL_MAP","stage=document-import slug=$slug ready=${state.regions.map {it.slug}} error=${state.error}")
             if(state.error!=null) {
@@ -85,42 +123,58 @@ class RegionalMapNativeTest {
             }
             assertEquals("Import $slug: ${state.error}; ${state.message}",null,state.error)
             assertTrue("Import $slug did not publish its region: ${state.message}",state.regions.any {it.slug==slug})
+            val opened = requireNotNull(store.open(slug))
+            val header = opened.archive.header()
+            assertEquals(expectedBytes, opened.file.length())
+            assertEquals(expectedSha, opened.card.sha256)
+            assertEquals(12, header.minZoom)
+            assertEquals(17, header.maxZoom)
+            assertTrue(opened.card.attribution.contains("OpenStreetMap"))
+            Log.i("REGIONAL_MAP", "stage=archive-verified slug=$slug bytes=${opened.file.length()} sha256=${opened.card.sha256} zooms=${header.minZoom}-${header.maxZoom}")
         }
-        importDocument("it-courmayeur");importDocument("nz-aoraki")
-        val courmayeur=requireNotNull(store.open("it-courmayeur"))
-        val aoraki=requireNotNull(store.open("nz-aoraki"))
-        assertTrue(courmayeur.card.attribution.contains("OpenStreetMap"));assertTrue(aoraki.card.attribution.contains("OpenStreetMap"))
+        try {
+            archives.forEach { (slug, bytes, sha) -> importDocument(slug, bytes, sha) }
+        } finally {
+            importScenario.close()
+        }
         // A failed document read keeps the previously usable archive and selection.
         instrumentation.runOnMainSync {controller.importDocument(Uri.parse("content://com.programmesport.adaptive.native-test-documents/failed.tcx"))}
         await {!controller.state.value.busy}
-        assertEquals("nz-aoraki",controller.state.value.selected)
+        assertEquals("nz-aoraki-hooker",controller.state.value.selected)
         assertTrue(controller.state.value.opened!=null)
+        assertTrue(controller.state.value.error!=null)
+        assertEquals(archives.last().third, controller.state.value.opened!!.card.sha256)
         val reopened = RegionalMapStore(root)
-        assertEquals(RegionalMapStore.Presence.READY, reopened.presence("it-courmayeur"))
+        archives.forEach { (slug, _, _) -> assertEquals(RegionalMapStore.Presence.READY, reopened.presence(slug)) }
         assertTrue(reopened.readyCovering(GeoPoint(45.9237, 6.8694)).isEmpty())
-        assertEquals(listOf("it-courmayeur"), reopened.readyCovering(GeoPoint(45.796, 6.968)))
+        assertEquals(listOf("it-courmayeur-vallees"), reopened.readyCovering(GeoPoint(45.796, 6.968)))
         Log.i("REGIONAL_MAP", "stage=archives-ready")
         try {
-            render(controller,"it-courmayeur", GeoPoint(45.81, 6.97), 13.0, "Courmayeur", "courmayeur.png")
-            render(controller,"nz-aoraki", GeoPoint(-43.73, 170.10), 13.0, "Aoraki", "aoraki.png")
+            listOf(
+                Triple("fr-queyras", GeoPoint(44.6596,6.6494), "queyras.png"),
+                Triple("it-courmayeur-vallees", GeoPoint(45.7929,6.9673), "courmayeur-vallees.png"),
+                Triple("nz-aoraki-hooker", GeoPoint(-43.7345,170.099), "aoraki-hooker.png"),
+            ).forEach { (slug, near, shot) ->
+                val opened = requireNotNull(reopened.open(slug))
+                val labels = RegionalLabels.visible(opened.archive, opened.card, 17, center=near)
+                assertTrue("No detailed name near $slug", labels.isNotEmpty())
+                // A bounded five-tile window chooses an actual feature, never a search
+                // across the whole region or a synthetic name over a blank background.
+                val label = labels.first()
+                render(controller,slug,label.point,17.0,label.text,shot)
+            }
             assertEquals(0, http.get())
-            val published = requireNotNull(RegionalMapStore(root).open("it-courmayeur")).file
+            val published = requireNotNull(RegionalMapStore(root).open("it-courmayeur-vallees")).file
             val flipped = published.readBytes()
             flipped[flipped.size / 2] = (flipped[flipped.size / 2] + 1).toByte()
             published.writeBytes(flipped)
-            assertEquals(RegionalMapStore.Presence.CORRUPT, RegionalMapStore(root).presence("it-courmayeur"))
-            assertEquals(null, RegionalMapStore(root).open("it-courmayeur"))
+            assertEquals(RegionalMapStore.Presence.CORRUPT, RegionalMapStore(root).presence("it-courmayeur-vallees"))
+            assertEquals(null, RegionalMapStore(root).open("it-courmayeur-vallees"))
         } finally {
             GuardedMapResources.httpAttempt = null
             GuardedMapResources.setOnline(false)
             root.deleteRecursively();scope.cancel()
         }
-    }
-
-    private fun publishAsset(store: RegionalMapStore, name: String): RegionalMapStore.Open {
-        val text = InstrumentationRegistry.getInstrumentation().context.assets.open(name).use { it.readBytes().decodeToString() }
-        val (card, lines, places) = RegionalAtlas.parseCompact(text)
-        return store.publish(RegionalAtlas.build(card, lines, places), card)
     }
 
     private fun render(controller:RegionalMapController,slug:String, center: GeoPoint, zoom: Double, label: String, shot: String) {
@@ -187,6 +241,37 @@ class RegionalMapNativeTest {
                 frameReady.get() == 1
             }
             Log.i("REGIONAL_MAP", "stage=style-loaded $label frames=${frames.get()}")
+            // The production map starts at the live-fix zoom. Drive its real controls;
+            // passing a target zoom into this helper alone does not move the camera.
+            await {
+                var positioned = false
+                scenario.onActivity { positioned = kotlin.math.abs(map.get()!!.cameraPosition.zoom - 15.0) < 0.1 }
+                positioned
+            }
+            for (nextZoom in 16..zoom.toInt()) {
+                scenario.onActivity { controls.zoomIn() }
+                await {
+                    var moved = false
+                    scenario.onActivity { moved = kotlin.math.abs(map.get()!!.cameraPosition.zoom - nextZoom) < 0.1 }
+                    moved
+                }
+            }
+            scenario.onActivity { assertEquals(zoom, map.get()!!.cameraPosition.zoom, 0.1) }
+            scenario.onActivity { controller.disable() }
+            await {
+                var overlaysRetained = false
+                scenario.onActivity {
+                    val current = map.get() ?: return@onActivity
+                    val view = boundView.get() ?: return@onActivity
+                    val style = current.style ?: return@onActivity
+                    if (!style.isFullyLoaded || style.getSource("regional") != null) return@onActivity
+                    val bounds = RectF(0f, 0f, view.width.toFloat(), view.height.toFloat())
+                    overlaysRetained = current.queryRenderedFeatures(bounds, "route-line").isNotEmpty() &&
+                        current.queryRenderedFeatures(bounds, "measured-line").isNotEmpty()
+                }
+                overlaysRetained
+            }
+            scenario.onActivity { controller.enable() }
             val hits = AtomicReference<List<String>>()
             val tokenAtQuery = generation.get()
             await {
@@ -203,27 +288,26 @@ class RegionalMapNativeTest {
                         RectF(0f, 0f, width.toFloat(), height.toFloat()),
                         "regional-roads",
                         "regional-paths",
+                        "regional-places",
                     )
                     val names = features.mapNotNull { feature ->
-                        feature.getStringProperty("name")?.takeIf { it.isNotBlank() }
+                        feature.getStringProperty("name")?.trim()?.takeIf { it.isNotBlank() }?.take(48)
                     }.distinct()
-                    if (names.isNotEmpty()) {
+                    val bounds = RectF(0f, 0f, width.toFloat(), height.toFloat())
+                    val labels = current.queryRenderedFeatures(bounds, "place-labels")
+                    val planned = current.queryRenderedFeatures(bounds, "route-line")
+                    val measured = current.queryRenderedFeatures(bounds, "measured-line")
+                    // This route has no waypoints or IGN POIs: symbol hits here are the
+                    // region's local bitmap names, not a synthetic route annotation.
+                    if (label in names && labels.isNotEmpty() && planned.isNotEmpty() && measured.isNotEmpty()) {
                         hits.set(names)
                         ready = true
                     }
                 }
                 ready
             }
-            Log.i("REGIONAL_MAP", "stage=features $label count=${hits.get().size} names=${hits.get()}")
-            assertTrue(hits.get().toString(), hits.get().isNotEmpty())
-            var beforeZoom=0.0
-            scenario.onActivity {beforeZoom=map.get()!!.cameraPosition.zoom;controls.zoomIn()}
-            await {
-                var moved = false
-                scenario.onActivity { map.get()?.cameraPosition?.zoom?.let { moved = it > beforeZoom + 0.4 } }
-                moved
-            }
-            Log.i("REGIONAL_MAP", "stage=zoom-moved $label")
+            Log.i("REGIONAL_MAP", "stage=features slug=$slug zoom=$zoom local-labels=true planned=true measured=true names=${hits.get()}")
+            assertTrue(hits.get().toString(), label in hits.get())
             val bitmap = AtomicReference<Bitmap>()
             await {
                 if (bitmap.get() == null) scenario.onActivity { map.get()?.snapshot { bitmap.set(it) } }

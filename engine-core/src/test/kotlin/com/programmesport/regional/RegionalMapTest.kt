@@ -48,13 +48,14 @@ class RegionalMapTest {
         val bytes = RegionalAtlas.build(card, listOf(
             RegionalAtlas.Line("roads", "residential", "Via Test", left),
             RegionalAtlas.Line("paths", "path", "Sentier Test", right),
-        ), listOf(RegionalAtlas.Place("alpine_hut", "Rifugio Test", GeoPoint(45.802, 6.974), drinking = "maybe")))
+        ), listOf(RegionalAtlas.Place("alpine_hut", "Rifugio Test", GeoPoint(45.802, 6.974), drinking = "maybe")), RegionalAtlas.PREPARED_ZOOMS)
         val root = folder()
         val store = RegionalMapStore(root)
         val opened = store.publish(bytes, card)
         val again = PmTiles.Archive(File(opened.file.path))
         assertEquals(RegionalMapStore.Presence.READY, store.presence(card.slug))
-        listOf(12, 14).forEach { zoom ->
+        assertEquals(17, again.header().maxZoom)
+        listOf(12, 14, 17).forEach { zoom ->
             val names = namesAt(again, card, zoom)
             assertTrue(names.toString(), "Via Test" in names)
             assertTrue("Sentier Test" in names)
@@ -69,6 +70,38 @@ class RegionalMapTest {
             RouteMath.distance(GeoPoint(a.second, a.first), GeoPoint(b.second, b.first))
         }
         assertTrue("route $drawn gap $gap", drawn < gap)
+
+        // Names that exist only in detailed tiles must follow the archive's zoom range.
+        val focus = GeoPoint(45.800, 6.970)
+        fun namedTile(zoom: Int, point: GeoPoint, names: List<String>): PmTiles.BuiltTile {
+            val (x, y) = VectorTile.tileIndex(zoom, point.lon, point.lat)
+            return PmTiles.BuiltTile(zoom, x, y, VectorTile.encode(zoom, x, y, emptyList(), names.map {
+                VectorTile.Place("alpine_hut", it, point.lat, point.lon, null)
+            }))
+        }
+        val detailedFile = File(root, "detailed-labels.pmtiles")
+        detailedFile.writeBytes(PmTiles.build(
+            listOf(
+                namedTile(12, focus, listOf("Vue générale")),
+                namedTile(17, focus, listOf("Refuge détaillé") + List(30) { "Lieu $it" }),
+                namedTile(17, GeoPoint(45.818, 6.988), listOf("Nom éloigné")),
+            ),
+            RegionalAtlas.metadata(card), card.west, card.south, card.east, card.north,
+            17, focus.lon, focus.lat,
+        ))
+        val detailedArchive = PmTiles.Archive(detailedFile)
+        var visitedTiles = 0
+        val detailedLabels = RegionalLabels.visible(detailedArchive, card, 17, center = focus) { visitedTiles++ }
+        assertEquals(24, detailedLabels.size)
+        assertTrue(detailedLabels.any { it.text == "Refuge détaillé" })
+        assertFalse(detailedLabels.any { it.text == "Vue générale" || it.text == "Nom éloigné" })
+        assertEquals("Only the five-by-five window around the centre is visited", 25, visitedTiles)
+        assertEquals(detailedLabels, RegionalLabels.visible(detailedArchive, card, 20, center = focus))
+        assertEquals(listOf("Vue générale"), RegionalLabels.visible(detailedArchive, card, 0, center = focus).map { it.text })
+        val cancelled = java.util.concurrent.CancellationException("Labels cancelled")
+        assertTrue(runCatching {
+            RegionalLabels.visible(detailedArchive, card, 17, center = focus) { throw cancelled }
+        }.exceptionOrNull() === cancelled)
     }
 
     @Test fun courmayeurAndAorakiReopenFromDiskAndDoNotFillTheGap() {
@@ -98,6 +131,7 @@ class RegionalMapTest {
         assertTrue(labels.map { it.text }.toString(), labels.any { it.text == "Rifugio Pavillon" })
         assertTrue(labels.size <= 24)
         assertFalse(labels.any { it.text.contains("Hooker") })
+        assertEquals(labels, RegionalLabels.visible(closedCourmayeur, courmayeur.card, 17))
         val imported = RegionalMapStore(folder()).importFile(courmayeur.file)
         assertEquals("it-courmayeur", imported.card.slug)
         val importedRoot=imported.file.parentFile!!.parentFile!!
@@ -112,6 +146,12 @@ class RegionalMapTest {
         assertEquals(imported.card.sha256,replacement.card.sha256)
         assertFalse("Replacement retires the previous immutable payload",immutable.exists())
         assertTrue(imported.card.attribution.contains("OpenStreetMap"))
+        assertEquals("unspecified", imported.card.dataDateKind)
+        assertTrue(imported.card.dateDescriptionFr().contains("portée non vérifiée"))
+        val sourceDated = imported.card.copy(dataDateKind = "source-extract")
+        val receivedDate = RegionalAtlas.fromArchive(closedCourmayeur.header(), RegionalAtlas.metadata(sourceDated))
+        assertEquals("source-extract", receivedDate.dataDateKind)
+        assertEquals("Date de l’extrait source : ${sourceDated.dataDate}", receivedDate.dateDescriptionFr())
         val taps = features(closedCourmayeur, courmayeur.card, 14).filter { it.kind == "drinking_water" }
         assertTrue(taps.isNotEmpty())
         assertTrue(taps.all { it.drinking == null })

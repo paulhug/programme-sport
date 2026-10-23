@@ -188,14 +188,37 @@ object PmTiles {
             return ungzip(bytes, PmTiles.MAX_INFLATE_METADATA).decodeToString()
         }
 
+        /** Index racine borné, utile à la préparation sans parcourir les tuiles. */
+        fun rootIndex(): List<Entry> {
+            val head = rawHeader()
+            require(head.rootLength in 1..MAX_DIRECTORY)
+            return directory(ungzip(range(head.rootOffset, head.rootLength.toInt()), MAX_INFLATE_DIRECTORY))
+        }
+
         /** Tuile décompressée, ou null si cette dalle n'a pas été préparée. */
         fun tile(z: Int, x: Int, y: Int): ByteArray? {
             if (z !in 0..26) return null
             val n = 1 shl z
             if (x !in 0 until n || y !in 0 until n) return null
             val head = rawHeader()
-            require(head.rootLength in 1..PmTiles.MAX_DIRECTORY)
-            val directory = directory(ungzip(range(head.rootOffset, head.rootLength.toInt()), PmTiles.MAX_INFLATE_DIRECTORY))
+            return tile(z, x, y, head, rootIndex())
+        }
+
+        /** Read the directory once for a label window, consuming one tile at a time.
+         * The index lives only for this query; a replacement cannot leave a cached index stale. */
+        internal fun forEachTile(z: Int, xs: IntRange, ys: IntRange, checkActive: () -> Unit,
+            consume: (Int, Int, ByteArray) -> Unit) {
+            require(z in 0..26)
+            val head = rawHeader()
+            val index = rootIndex()
+            for (x in xs) for (y in ys) {
+                checkActive()
+                val bytes = tile(z, x, y, head, index) ?: continue
+                consume(x, y, bytes)
+            }
+        }
+
+        private fun tile(z: Int, x: Int, y: Int, head: Raw, directory: List<Entry>): ByteArray? {
             val id = zxyToTileId(z, x, y)
             val entry = find(directory, id) ?: return null
             if (entry.runLength <= 0 || id >= entry.tileId + entry.runLength) return null

@@ -11,7 +11,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/** Fixed synthetic documents in the test APK's separate process: Android/JDK classes only.
+/** Fixed synthetic documents and public map archives in the test APK's separate process: Android/JDK classes only.
  * App dependencies (including Kotlin) are deliberately absent from this process. */
 public final class NativeDocumentProvider extends ContentProvider {
     @Override public boolean onCreate() { return true; }
@@ -23,7 +23,9 @@ public final class NativeDocumentProvider extends ContentProvider {
 
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         String name = uri.getLastPathSegment();
-        boolean regional = "it-courmayeur.pmtiles".equals(name) || "nz-aoraki.pmtiles".equals(name);
+        boolean regional = "it-courmayeur.pmtiles".equals(name) || "nz-aoraki.pmtiles".equals(name)
+            || "fr-queyras.pmtiles".equals(name) || "it-courmayeur-vallees.pmtiles".equals(name)
+            || "nz-aoraki-hooker.pmtiles".equals(name);
         if (getContext() == null) throw new FileNotFoundException("Synthetic provider unavailable");
         if (regional) {
             File file = new File(getContext().getCacheDir(), name);

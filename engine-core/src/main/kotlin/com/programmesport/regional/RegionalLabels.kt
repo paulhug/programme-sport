@@ -12,23 +12,23 @@ object RegionalLabels {
 
     fun visible(archive: PmTiles.Archive, card: RegionalAtlas.Card, zoom: Int, limit: Int = 24,
         center:GeoPoint?=null,checkActive:()->Unit={}): List<Label> {
-        val z = zoom.coerceIn(RegionalAtlas.ZOOMS.first, RegionalAtlas.ZOOMS.last)
+        val header = archive.header()
+        require(header.minZoom in 0..26 && header.maxZoom in header.minZoom..26)
+        val z = zoom.coerceIn(header.minZoom, header.maxZoom)
         val (x0, yNorth) = VectorTile.tileIndex(z, card.west, card.north)
         val (x1, ySouth) = VectorTile.tileIndex(z, card.east, card.south)
         val focus=center ?: GeoPoint((card.north+card.south)/2,(card.west+card.east)/2)
         val (cx,cy)=VectorTile.tileIndex(z,focus.lon,focus.lat)
         val found = mutableListOf<Label>()
-        for (x in maxOf(minOf(x0,x1),cx-2)..minOf(maxOf(x0,x1),cx+2)) {
-            for (y in maxOf(minOf(yNorth,ySouth),cy-2)..minOf(maxOf(yNorth,ySouth),cy+2)) {
-                checkActive()
-                val tile = archive.tile(z, x, y) ?: continue
-                VectorTile.decode(tile, z, x, y).forEach { feature ->
-                    val text = feature.name?.trim()?.takeIf { it.isNotEmpty() } ?: return@forEach
-                    val at = feature.lonLat.firstOrNull() ?: return@forEach
-                    val point = GeoPoint(at.second, at.first)
-                    if (!card.covers(point)) return@forEach
-                    if(found.size<512)found += Label(point, text.take(48), feature.kind.ifBlank { feature.layer })
-                }
+        val xs = maxOf(minOf(x0,x1),cx-2)..minOf(maxOf(x0,x1),cx+2)
+        val ys = maxOf(minOf(yNorth,ySouth),cy-2)..minOf(maxOf(yNorth,ySouth),cy+2)
+        archive.forEachTile(z, xs, ys, checkActive) { x, y, tile ->
+            VectorTile.decode(tile, z, x, y).forEach { feature ->
+                val text = feature.name?.trim()?.takeIf { it.isNotEmpty() } ?: return@forEach
+                val at = feature.lonLat.firstOrNull() ?: return@forEach
+                val point = GeoPoint(at.second, at.first)
+                if (!card.covers(point)) return@forEach
+                if(found.size<512)found += Label(point, text.take(48), feature.kind.ifBlank { feature.layer })
             }
         }
         val rank = listOf("village", "town", "alpine_hut", "peak", "path", "track", "footway", "residential", "primary", "secondary", "tertiary")

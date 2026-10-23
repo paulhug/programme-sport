@@ -8,6 +8,7 @@ on:
       - 'app-ui/**'
       - 'engine-core/**'
       - 'tools/regional-map/**'
+      - 'regional-archives/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -113,3 +114,4 @@ jobs:
             build/reports/regional-map/**/*.json
             build/reports/regional-map/**/*.png
             build/reports/regional-map/**/*.txt
+            regional-archives/*.pmtiles

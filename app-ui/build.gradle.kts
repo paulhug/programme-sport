@@ -95,7 +95,7 @@ android {
  if (providers.gradleProperty("regionalNativeTest").orNull == "true") {
   // Qualification interne : absente du banc Codex tant que la propriété n'est pas posée.
   sourceSets.getByName("androidTest").kotlin.directories += "src/regionalNativeTest/kotlin"
-  sourceSets.getByName("androidTest").assets.srcDir("src/regionalNativeTest/assets")
+  sourceSets.getByName("androidTest").assets.srcDir("../regional-archives")
  }
  if (samsungAar != null) {
   sourceSets.getByName("main").kotlin.directories += "../connectors/src/samsungHealth/kotlin"
