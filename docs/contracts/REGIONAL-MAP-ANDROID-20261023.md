@@ -56,7 +56,8 @@ Cause vérifiée du run [39873094616](https://github.com/paulhug/programme-sport
 - `native.json` : `hostAvailableMb` 6960. Ce n'est pas un manque de RAM.
 - Arrêt avant le boot : `Not enough space to create userdata partition. Available: 6010.96 MB, need 7372.80 MB.`
 - `avdmanager` a été refusé parce que `ANDROID_SDK_HOME` pointait vers le dossier temporaire, contrairement à `accelerated.py`. Le `config.ini` de repli écrivait `disk.dataPartition.size=2048M`. Cette forme a été ignorée. L'émulateur a demandé la taille par défaut de l'image, environ 7,2 Gio.
-- Run [39883196287](https://github.com/paulhug/programme-sport/actions/runs/39883196287) : `compile` vert. Après suppression de .NET, 14,6 Gio libres. L'assemblage des deux APK se termine, puis Gradle échoue uniquement en créant `build/reports/problems`. L'émulateur n'est pas lancé. Hypothèse suivante : le rapport HTML n'est pas le rendu ; `--no-problems-report`, puis `prepare_disk.py` libère les intermédiaires avant le boot.
+- Run [39883196287](https://github.com/paulhug/programme-sport/actions/runs/39883196287) : assemblage des APK terminé, puis Gradle s'arrête en créant `build/reports/problems`. `--no-problems-report` évite cet arrêt. `prepare_disk.py` retire les intermédiaires avant le boot.
+- Run [39885743637](https://github.com/paulhug/programme-sport/actions/runs/39885743637) : `prepare_runner_space.py` sous `sudo` a créé `build/reports/regional-map` en root. L'écriture suivante a répondu `Permission denied`. Le dossier est maintenant créé avant `sudo`, comme le fait la campagne Codex.
 - La tentative locale précédente (émulateur tué à 2560 Mio sur un hôte de 4 Gio) reste vraie et ne qualifie rien.
 - Tant que le nouveau `native.json` ne contient pas `complete: true`, la fonctionnalité n'est pas terminée. Pas de mode avion.
 
