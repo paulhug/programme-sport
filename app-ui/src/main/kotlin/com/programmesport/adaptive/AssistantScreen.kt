@@ -105,7 +105,10 @@ private fun AssistantScreenWithSwitch(
         }
     }
     var activeResumePlan by remember(conversation) { mutableStateOf(resumePlan) }
-    LaunchedEffect(conversation, resumePlan) { vm.assistantResumeNote = resumePlan?.contextNoteFr }
+    LaunchedEffect(conversation, resumePlan) {
+        // A recent viewport does not consume the temporal note of an interrupted send.
+        resumePlan?.contextNoteFr?.let { vm.assistantResumeNote = it }
+    }
     val resumeViewport = remember(conversation) {
         AssistantViewportPolicy.restore(savedViewport, System.currentTimeMillis())
             ?.takeIf { resumePlan == null || resumePlan.kind != AssistantResume.Kind.BOTTOM_NEW_DAY }

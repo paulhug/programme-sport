@@ -42,6 +42,7 @@ class AssistantContextV2JourneyTest {
         val vm=AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
         val old=vm.assistantConversation.value
         compose.runOnIdle {
+            vm.assistantResumeNote="SYNTHETIC old thread resume"
             vm.sendToAssistant("Bonjour", disabledState(), old, selection())
             assertEquals("Bonjour", vm.assistantPending.value)
             vm.openAssistantConversation("SYNTHETIC-next-thread")
@@ -55,6 +56,7 @@ class AssistantContextV2JourneyTest {
         compose.runOnIdle {
             assertNull(vm.assistantFailed.value)
             assertNull(vm.assistantFailedContext.value)
+            assertNull(vm.assistantResumeNote)
         }
         runBlocking { assertTrue(vm.repo.conversation(old).isEmpty()) }
     }
@@ -132,17 +134,25 @@ class AssistantContextV2JourneyTest {
         val vm=AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
         val state=disabledState();val selected=selection();var window:Window?=null
         compose.repositoryFixture { vm.repo.reset() }
+        vm.assistantViewports.save(vm.assistantConversation.value,
+            AssistantViewport(null,0,0,true,System.currentTimeMillis()-Duration.ofDays(3).toMillis()))
+        var screenGeneration by mutableIntStateOf(0)
         compose.setContent {
             val context=LocalContext.current
             SideEffect { window=context.healthActivity()?.window }
-            MaterialTheme { AssistantScreen(vm,state,{}) }
+            MaterialTheme { key(screenGeneration) { AssistantScreen(vm,state,{}) } }
         }
         compose.waitForIdle()
+        val resumeNote=requireNotNull(vm.assistantResumeNote)
         val repositoryMutex=Repository::class.java.getDeclaredField("mutex").apply { isAccessible=true }.get(vm.repo) as Mutex
         compose.waitUntil(15000) { repositoryMutex.tryLock() }
         try {
             compose.runOnIdle {
                 vm.sendToAssistant("Explique ces données.",state,vm.assistantConversation.value,selected)
+                assertNull(vm.assistantResumeNote)
+                // Reading checkpoints become recent while a send is still pending.
+                vm.assistantViewports.save(vm.assistantConversation.value,
+                    AssistantViewport(null,0,0,true,System.currentTimeMillis()))
                 val pending=AppModel::class.java.getDeclaredField("assistantJob").apply { isAccessible=true }.get(vm) as Job
                 assertTrue(pending.isActive)
                 // Same cancellation as Stop's grace deadline, while the real send awaits storage.
@@ -156,14 +166,21 @@ class AssistantContextV2JourneyTest {
         compose.runOnIdle {
             assertNull(vm.assistantPending.value)
             assertEquals(selected,vm.assistantFailedContext.value)
+            assertEquals(resumeNote,vm.assistantResumeNote)
             assertTrue(secure(window))
+            screenGeneration++
         }
+        compose.waitForIdle()
+        compose.runOnIdle { assertEquals(resumeNote,vm.assistantResumeNote) }
         val completed=vm.assistantTurns.value
         compose.onNodeWithTag("assistant-retry").performClick()
         compose.waitUntil(20000) { compose.onAllNodes(isRoot()).fetchSemanticsNodes();vm.assistantPending.value==null && vm.assistantTurns.value>completed }
         val turn=runBlocking { vm.repo.conversation(vm.assistantConversation.value) }.single()
         assertEquals(selected,turn.selectedContext);assertTrue(turn.answer.contains("désactivé"))
         compose.onAllNodesWithTag("assistant-selected-context").assertCountEquals(0)
-        compose.runOnIdle { assertTrue(secure(window)) }
+        compose.runOnIdle {
+            assertTrue(secure(window))
+            assertNull(vm.assistantResumeNote)
+        }
     }
 }

@@ -301,12 +301,14 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 if (generation == assistantGeneration && conversation == assistantConversation.value) {
                     assistantFailed.value = prompt
                     assistantFailedContext.value = selectedContext
+                    assistantResumeNote = assistantResumeNote ?: resumeNote
                 }
                 throw e
             } catch (_: Throwable) {
-                if (generation == assistantGeneration) {
+                if (generation == assistantGeneration && conversation == assistantConversation.value) {
                     assistantFailed.value = prompt
                     assistantFailedContext.value = selectedContext
+                    assistantResumeNote = assistantResumeNote ?: resumeNote
                 }
             } finally {
                 repo.closeAssistantCommit(lease)
