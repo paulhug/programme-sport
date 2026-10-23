@@ -15,6 +15,7 @@ import com.programmesport.AssistantFallbackReason
 import com.programmesport.ChatConversation
 import com.programmesport.Codec
 import com.programmesport.InferenceBudget
+import com.programmesport.InferenceBudgets
 import com.programmesport.LocalInferenceUnavailable
 import com.programmesport.RawInferenceMetrics
 import java.util.UUID
@@ -231,7 +232,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                 putInt(InferenceProtocol.KEY_MAX_OUTPUT, maxOutput)
                 identity?.let { putString(InferenceProtocol.KEY_MODEL_IDENTITY, Codec.json.encodeToString(it)) }
             }
-            val json = withTimeout(budget.turnTimeoutMs + 20_000L) { result.await() }
+            val json = withTimeout(InferenceBudgets.requestTimeoutMs(budget)) { result.await() }
             return Codec.json.decodeFromString<ChatReplyWire>(json).also {
                 identity?.let { expected -> requireInferenceIdentity(expected, it.modelIdentity) }
             }
@@ -268,7 +269,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                 putInt(InferenceProtocol.KEY_MAX_OUTPUT, maxOutput)
                 identity?.let { putString(InferenceProtocol.KEY_MODEL_IDENTITY, Codec.json.encodeToString(it)) }
             }
-            val json = withTimeout(budget.turnTimeoutMs + 20_000L) { result.await() }
+            val json = withTimeout(InferenceBudgets.requestTimeoutMs(budget)) { result.await() }
             return Codec.json.decodeFromString<PrepareWire>(json).also {
                 identity?.let { expected -> requireInferenceIdentity(expected, it.modelIdentity) }
             }
@@ -281,7 +282,9 @@ internal class RemoteInferenceClient(private val context: Context, private val b
     }
 
     /** Arrête la génération en cours : le tour se termine par une réponse marquée interrompue. */
-    fun cancelChat() = signal(InferenceProtocol.MSG_CANCEL)
+    fun cancelChat() {
+        pendingChats.keys.toList().forEach { signal(InferenceProtocol.MSG_CANCEL, it) }
+    }
 
     /** La conversation du moteur sera reconstruite au prochain tour. */
     fun forget() = signal(InferenceProtocol.MSG_FORGET)

@@ -27,9 +27,13 @@ internal class NativeTaskWorker(
         val call = Call()
         val deferred = CompletableDeferred<Result<T>>()
         synchronized(gate) {
-            if (closed || active != null || releases > 0) throw LocalInferenceUnavailable(
+            if (closed) throw LocalInferenceUnavailable(
                 AssistantFallbackReason.ENGINE_START_FAILED,
-                "L'appel natif précédent n'est pas encore terminé ; moteur temporairement indisponible.",
+                "Le moteur local a été arrêté.",
+            )
+            if (active != null || releases > 0) throw LocalInferenceUnavailable(
+                AssistantFallbackReason.TIMEOUT,
+                "Le chargement ou la réponse précédente occupe encore le moteur. Attendez la fin de cet appel, puis réessayez.",
             )
             active = call
             try {

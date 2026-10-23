@@ -207,4 +207,14 @@ class SessionSwitchJourneyTest {
         assertEquals(35, c.minutes)
         assertNotNull(SessionSwitch.scene(sports, c, null, null).tiles.firstOrNull { it.id == SessionSwitch.NO_EQUIPMENT_ID })
     }
+
+    @Test fun aReviewedProposalStaysWhileTheCatalogueReloads() {
+        assertTrue(SessionSwitch.keepReviewedProposal(false, false, false, false, false, false))
+        assertTrue(SessionSwitch.keepReviewedProposal(true, true, true, true, true, true))
+        assertFalse(SessionSwitch.keepReviewedProposal(true, true, false, true, true, true))
+        assertFalse(SessionSwitch.keepReviewedProposal(true, true, true, false, true, true))
+        assertFalse(SessionSwitch.keepReviewedProposal(true, true, true, true, false, true))
+        assertFalse(SessionSwitch.keepReviewedProposal(true, true, true, true, true, false))
+        assertFalse(SessionSwitch.keepReviewedProposal(true, false, true, true, true, true))
+    }
 }

@@ -2,6 +2,13 @@ package com.programmesport.adaptive
 
 import java.io.File
 import java.security.MessageDigest
+import java.nio.channels.FileChannel
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -11,6 +18,7 @@ import kotlin.coroutines.coroutineContext
 internal suspend fun verifyModelFile(file:File,expectedBytes:Long,expectedSha256:String):Boolean = withContext(Dispatchers.IO) {
     require(expectedBytes>0 && expectedSha256.matches(Regex("[0-9a-f]{64}")))
     if(!file.isFile || file.length()!=expectedBytes) return@withContext false
+    val modified = file.lastModified()
     val digest=MessageDigest.getInstance("SHA-256")
     var count=0L
     file.inputStream().use {input ->
@@ -24,7 +32,34 @@ internal suspend fun verifyModelFile(file:File,expectedBytes:Long,expectedSha256
             digest.update(buffer,0,n)
         }
     }
-    count==expectedBytes && digest.digest().joinToString("") {"%02x".format(it)}==expectedSha256
+    count==expectedBytes && file.isFile && file.length()==expectedBytes && file.lastModified()==modified &&
+        digest.digest().joinToString("") {"%02x".format(it)}==expectedSha256
+}
+
+// The JVM mutex also avoids overlapping FileLocks in one process. The file lock
+// serializes publication and receipt renewal with the separate inference process.
+private val modelPublicationMutex = Mutex()
+internal suspend fun <T> withModelPublicationLock(file: File, block: suspend () -> T): T =
+    withContext(Dispatchers.IO) {
+        modelPublicationMutex.withLock {
+            FileChannel.open(File(file.parentFile, ".integrity.lock").toPath(),
+                StandardOpenOption.CREATE, StandardOpenOption.WRITE).use { channel ->
+                channel.lock().use { coroutineContext.ensureActive(); block() }
+            }
+        }
+    }
+
+// Legacy receipts remain readable for identity/recovery, but are hashed once before
+// becoming a fast-path receipt. Neither size nor manual confirmation creates this proof.
+internal fun verifiedModelReceipt(digest: String, bytes: Long, file: File) =
+    "$digest:$bytes:${file.lastModified()}:sha256-v2"
+
+internal fun writeModelRecordAtomically(file: File, text: String) {
+    val temporary = File(file.parentFile, "${file.name}.tmp")
+    try {
+        temporary.outputStream().use { output -> output.write(text.toByteArray()); output.fd.sync() }
+        Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+    } finally { temporary.delete() }
 }
 
 /** Persistent receipt prevents stream-hashing 3.66 GB on every conversational turn while guaranteeing integrity. */
@@ -33,15 +68,15 @@ internal suspend fun verifyModelWithReceipt(
     expectedBytes: Long,
     expectedSha256: String,
     receiptFile: File
-): Boolean = withContext(Dispatchers.IO) {
-    if (!file.isFile || file.length() != expectedBytes) return@withContext false
-    val expectedReceipt = "$expectedSha256:$expectedBytes:${file.lastModified()}"
+): Boolean = withModelPublicationLock(file) {
+    if (!file.isFile || file.length() != expectedBytes) return@withModelPublicationLock false
+    val expectedReceipt = verifiedModelReceipt(expectedSha256, expectedBytes, file)
     if (receiptFile.isFile && runCatching { receiptFile.readText().trim() }.getOrNull() == expectedReceipt) {
-        return@withContext true
+        return@withModelPublicationLock true
     }
     val valid = verifyModelFile(file, expectedBytes, expectedSha256)
     if (valid) {
-        runCatching { receiptFile.writeText(expectedReceipt) }
+        withContext(NonCancellable) { writeModelRecordAtomically(receiptFile, expectedReceipt) }
     }
     valid
 }

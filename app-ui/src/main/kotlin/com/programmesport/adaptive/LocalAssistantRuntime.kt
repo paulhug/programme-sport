@@ -159,7 +159,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
         val same=old.modelId==model.id && old.fileToken==token
         if(!same) {engineGeneration.incrementAndGet();activeBackend.value=""}
         runtimeEvidence.value=(if(same)old else AssistantRuntimeEvidence(model.id,token)).copy(
-            filePresent=token!=null,installationVerified=assistantReceiptCurrent(context,model) &&
+            filePresent=assistantModelFile(context,model)?.isFile == true,installationVerified=assistantReceiptCurrent(context,model) &&
                 !(same && old.failure==AssistantFallbackReason.MODEL_FILE_ALTERED))
     }
 
@@ -381,18 +381,24 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      * Confirme l'empreinte constatée. C'est **vous** qui l'avez comparée à celle publiée par le
      * dépôt ; l'application se contente de l'épingler et de la revérifier ensuite.
      */
-    fun confirmPendingDigest(): Boolean {
+    suspend fun confirmPendingDigest(): Boolean {
         val current = card
-        val record = pendingRecord(current).takeIf { it.isFile }?.readText()?.trim() ?: return false
-        val digest = record.substringBefore(':')
-        val bytes = record.substringAfter(':', "").toLongOrNull() ?: return false
-        if (!digest.matches(Regex("[0-9a-f]{64}"))) return false
-        val file = File(directory, "$digest.${extension(current)}")
-        if (!file.isFile || file.length() != bytes) return false
-        assistantReceiptFile(context, current).writeText("$digest:$bytes:${file.lastModified()}")
-        pendingRecord(current).delete()
+        val accepted = withModelPublicationLock(pendingRecord(current)) {
+            val record = pendingRecord(current).takeIf { it.isFile }?.readText()?.trim()
+                ?: return@withModelPublicationLock false
+            val digest = record.substringBefore(':')
+            val bytes = record.substringAfter(':', "").toLongOrNull() ?: return@withModelPublicationLock false
+            if (!digest.matches(Regex("[0-9a-f]{64}"))) return@withModelPublicationLock false
+            val file = File(directory, "$digest.${extension(current)}")
+            if (!verifyModelFile(file, bytes, digest)) return@withModelPublicationLock false
+            withContext(kotlinx.coroutines.NonCancellable) {
+                writeModelRecordAtomically(assistantReceiptFile(context, current), verifiedModelReceipt(digest, bytes, file))
+                pendingRecord(current).delete()
+            }
+            true
+        }
         refreshStage()
-        return true
+        return accepted
     }
 
     /** Refuse l'empreinte constatée : le fichier est supprimé, rien n'est activé. */
@@ -425,7 +431,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      *    qu'une comparaison à l'œil, et ce n'est pas présenté comme plus que cela.
      * 3. **Aucune empreinte publiée.** Repli sur la confirmation manuelle, comme avant.
      */
-    private fun placeCompletedFile(
+    private suspend fun placeCompletedFile(
         model: LocalModelCard,
         source: File,
         digest: String,
@@ -443,18 +449,18 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     "chemin. Reprenez-le."
             }
         }
-        val target = File(directory, "$digest.${extension(model)}")
-        check(source.renameTo(target)) { "Installation du modèle interrompue." }
+        val trusted = model.sha256 != null || published != null
+        adoptModelPayload(File(directory, "$digest.${extension(model)}"), source, size, digest,
+            receipt = assistantReceiptFile(context, model).takeIf { trusted },
+            pending = pendingRecord(model).takeUnless { trusted })
         if (model.sha256 != null || published != null) {
             // Vérifié : le reçu est écrit et le modèle est utilisable tout de suite. Demander
             // une confirmation après avoir vérifié soi-même serait du théâtre.
-            assistantReceiptFile(context, model).writeText("$digest:$size:${target.lastModified()}")
             pendingRecord(model).delete()
             pendingDigest.value = null
             downloadStage.value = "installed"
         } else {
             // Aucune empreinte publiée : rien n'est activé, le modèle attend la comparaison.
-            pendingRecord(model).writeText("$digest:$size")
             pendingDigest.value = digest
             downloadStage.value = "awaiting-confirmation"
         }
@@ -571,6 +577,17 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     suspend fun downloadModel() = mutex.withLock {
         withContext(Dispatchers.IO) {
             val model = card
+            val existing = assistantModelFile(context, model)
+            val expectedBytes = assistantExpectedBytes(context, model)
+            val expectedDigest = assistantExpectedDigest(context, model)
+            if (existing != null && expectedBytes != null && expectedDigest != null) {
+                downloadStage.value = "verifying"
+                if (verifyModelWithReceipt(existing, expectedBytes, expectedDigest, assistantReceiptFile(context, model))) {
+                    partialFile(model).delete()
+                    downloadStage.value = "installed"
+                    return@withContext
+                }
+            }
             require(model.installable) {
                 "« ${model.title} » n'est pas installable dans cette version : ${model.blocker}"
             }
@@ -747,9 +764,14 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             AssistantFallbackReason.MODEL_NOT_INSTALLED,
             "Le moteur « ${model.runtime.label} » n'est pas embarqué dans cette version.",
         )
-        if (!installed()) throw LocalInferenceUnavailable(
-            AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
-        )
+        if (!installed()) {
+            val file = assistantModelFile(context, model)
+            val reason = if (file?.isFile == true) AssistantFallbackReason.MODEL_FILE_ALTERED
+                else AssistantFallbackReason.MODEL_NOT_INSTALLED
+            throw LocalInferenceUnavailable(reason, if (file?.isFile == true)
+                "Le fichier du modèle est présent mais sa taille a changé. Vérifiez ou réparez son installation."
+                else "Modèle local absent.")
+        }
         (memoryVerdict() as? MemoryVerdict.Refuse)?.let {
             throw LocalInferenceUnavailable(it.reason, it.message)
         }
@@ -768,7 +790,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             try {
                 checkUsable()
                 val expected = identity ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED,"Modèle local absent.")
-                val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, MAX_OUTPUT_TOKENS, expected) {
+                val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, contextBudget.maxOutputToken, expected) {
                     if (engineGeneration.get() == generation) onChunk(it)
                 }
                 currentCoroutineContext().ensureActive()
@@ -825,7 +847,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     if (engineGeneration.get() != generation) throw CancellationException("Preparation retired")
                 }
                 checkUsable()
-                val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, MAX_OUTPUT_TOKENS,identity)
+                val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, contextBudget.maxOutputToken, identity)
                 recordSuccess(generation,ready.backend,ready.backendNote,false)
             } catch (e: CancellationException) {
                 throw e
@@ -868,13 +890,4 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
 
     /** Le catalogue, tel que l'interface doit le présenter. Une donnée, pas une décision. */
     fun catalogue(): List<LocalModelCard> = LocalModels.all
-
-    companion object {
-        /**
-         * Plafond d'une réponse. 256 jetons suffisaient pour « une à trois phrases » ; depuis la
-         * 0.43 (loi XI), l'Assistant explique vraiment — un ou deux paragraphes — et 512 jetons
-         * évitent de couper une explication. Le garde-fou retire une phrase coupée quand même.
-         */
-        const val MAX_OUTPUT_TOKENS = 512
-    }
 }

@@ -166,6 +166,31 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val outdoorTraceReturnToOuting = androidx.compose.runtime.mutableStateOf<String?>(null)
     internal val outdoorTraceMessage = androidx.compose.runtime.mutableStateOf<String?>(null)
 
+    /** « Changer ma séance » : choix et proposition revue, au-delà d'une recréation d'Activity. */
+    internal val sessionSwitchRetention = SessionSwitchRetention()
+
+    /**
+     * La même feuille ouverte depuis l'Assistant. Instance séparée : fermer l'une
+     * ne jette pas la proposition déjà revue sur Aujourd'hui ou Entraînement.
+     * Le fil propriétaire est en mémoire de processus, jamais dans un Bundle.
+     */
+    internal val assistantSessionSwitchRetention = SessionSwitchRetention()
+    internal val assistantOnDemandOwner = androidx.compose.runtime.mutableStateOf<String?>(null)
+    internal val assistantOnDemand = androidx.compose.runtime.mutableStateOf<OnDemandConversationState?>(null)
+
+    internal fun openAssistantOnDemand(conversation: String, demand: OnDemandConversationState) {
+        if (assistantOnDemandOwner.value != conversation || assistantOnDemand.value != demand)
+            assistantSessionSwitchRetention.clear()
+        assistantOnDemandOwner.value = conversation
+        assistantOnDemand.value = demand
+    }
+
+    internal fun closeAssistantOnDemand() {
+        assistantOnDemandOwner.value = null
+        assistantOnDemand.value = null
+        assistantSessionSwitchRetention.clear()
+    }
+
     // Private import preview stays in memory across Activity recreation, never in Bundle/backup.
     internal val activityImportPreview = androidx.compose.runtime.mutableStateOf<List<RawActivityObservation>>(emptyList())
     internal val activityImportSelected = androidx.compose.runtime.mutableStateOf<Set<String>>(emptySet())
@@ -234,6 +259,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             invalidateAssistantPresentation()
             assistantDraft = ""
             assistantResumeNote = null
+            closeAssistantOnDemand()
         }
         assistantConversation.value=id
     }
@@ -333,6 +359,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         if (conversation == null || conversation == assistantConversation.value) {
             invalidateAssistantPresentation()
             assistantDraft = ""
+            closeAssistantOnDemand()
         }
         if (conversation == null) newAssistantConversation()
     }

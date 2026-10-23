@@ -114,7 +114,7 @@ internal fun assistantFileToken(context: Context, card: LocalModelCard): String?
 
 internal fun assistantReceiptCurrent(context: Context, card: LocalModelCard): Boolean {
     val token = assistantFileToken(context, card) ?: return false
-    return runCatching { assistantReceiptFile(context, card).readText().trim() == token }.getOrDefault(false)
+    return runCatching { assistantReceiptFile(context, card).readText().trim() == "$token:sha256-v2" }.getOrDefault(false)
 }
 
 /**
@@ -139,4 +139,30 @@ internal fun assistantInstalledModel(context: Context): InstalledModel? {
     val file = File(assistantModelDirectory(context), card.storageName(digest) ?: return null)
     val bytes = assistantExpectedBytes(context, card) ?: return null
     return InstalledModel(card, file, bytes, digest, assistantReceiptFile(context, card))
+}
+
+/** Publish only verified bytes, preserving an existing payload until atomic replacement.
+ * A target is rehashed before reuse: its name and size never authorize a new receipt. */
+internal suspend fun adoptModelPayload(target: File, source: File, size: Long, digest: String,
+    receipt: File? = null, pending: File? = null): File = withModelPublicationLock(target) {
+    require(size > 0L) { "Le dépôt n'a envoyé aucun octet." }
+    val keep = verifyModelFile(target, size, digest)
+    if (!keep) require(verifyModelFile(source, size, digest)) {
+        "Empreinte du modèle incorrecte : le fichier existant est conservé. Reprenez l'installation."
+    }
+    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+        if (!keep) java.nio.file.Files.move(source.toPath(), target.toPath(),
+            java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        if (receipt != null) writeModelRecordAtomically(receipt, verifiedModelReceipt(digest, size, target))
+        else if (pending != null) writeModelRecordAtomically(pending, "$digest:$size")
+        if (source.absolutePath != target.absolutePath) source.delete()
+    }
+    target
+}
+
+/** Present-but-wrong is not the same fact as absent. Callers still verify the receipt before load. */
+internal fun modelPresenceRefusal(present: Boolean, length: Long, expectedBytes: Long): com.programmesport.AssistantFallbackReason? = when {
+    !present -> com.programmesport.AssistantFallbackReason.MODEL_NOT_INSTALLED
+    length != expectedBytes -> com.programmesport.AssistantFallbackReason.MODEL_FILE_ALTERED
+    else -> null
 }

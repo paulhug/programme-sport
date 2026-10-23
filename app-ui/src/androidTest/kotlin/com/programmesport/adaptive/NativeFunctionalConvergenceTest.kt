@@ -311,6 +311,32 @@ class NativeFunctionalConvergenceTest {
     @Test fun sessionNavigationNotificationActivityRecreationAndActualFinish() {
         waitTag("today-2027")
         val vm=model();val now=System.currentTimeMillis()-86_400_000L
+        // The reviewed proposal belongs to this conversation and survives a real Activity recreation.
+        val demand=OnDemandConversationState(kind=SessionKind.WALK,minutes=45,startedAt=System.currentTimeMillis())
+        val owner=vm.assistantConversation.value
+        val otherChoice=vm.sessionSwitchRetention.choiceState.value.copy(minutes=35)
+        compose.runOnIdle {
+            vm.sessionSwitchRetention.choiceState.value=otherChoice
+            vm.openAssistantOnDemand(owner,demand)
+        }
+        compose.onNodeWithTag("nav-assistant").performClick()
+        waitTag("switch-proposal")
+        val reviewed=vm.assistantSessionSwitchRetention.controller.displayed!!
+        assertNull(reviewed.consultation.started)
+        assertNull(current(vm))
+        phase="recreating_reviewed_assistant_proposal"
+        compose.activityRule.scenario.recreate()
+        waitTag("switch-proposal")
+        assertSame(vm,model())
+        assertSame(reviewed,model().assistantSessionSwitchRetention.controller.displayed)
+        assertEquals(owner,model().assistantOnDemandOwner.value)
+        assertNull(current(model()))
+        compose.runOnIdle {model().newAssistantConversation()}
+        compose.waitUntil(15_000) {compose.onAllNodesWithTag("switch-proposal").fetchSemanticsNodes().isEmpty()}
+        assertNull(model().assistantOnDemand.value)
+        assertEquals(otherChoice,model().sessionSwitchRetention.choiceState.value)
+        compose.onNodeWithTag("assistant-back").performClick()
+        waitTag("today-2027")
         val step=Step("SYNTHETIC_NATIVE_STEP","pushup",Block.MAIN,1,reps=8,rest=0,
             instruction="Consigne synthétique",purpose="Fixture native")
         val plan=Plan("SYNTHETIC_NATIVE_PLAN","Séance synthétique native","strength",listOf(step))

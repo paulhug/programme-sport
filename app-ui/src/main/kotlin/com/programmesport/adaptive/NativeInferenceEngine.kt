@@ -111,9 +111,14 @@ internal class NativeInferenceEngine(private val context: Context) {
         )
         val modelFile = installed.file
         expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context, installed.card)) }
-        if (!modelFile.isFile || modelFile.length() != installed.expectedBytes) throw LocalInferenceUnavailable(
-            AssistantFallbackReason.MODEL_NOT_INSTALLED, "Modèle local absent.",
-        )
+        if (!modelFile.isFile || modelFile.length() != installed.expectedBytes) {
+            val reason = modelPresenceRefusal(modelFile.isFile, modelFile.length(), installed.expectedBytes)
+                ?: AssistantFallbackReason.MODEL_NOT_INSTALLED
+            val message = if (reason == AssistantFallbackReason.MODEL_FILE_ALTERED)
+                "Le fichier du modèle est présent, mais sa taille ne correspond pas au reçu. Il n'est pas absent."
+            else "Modèle local absent."
+            throw LocalInferenceUnavailable(reason, message)
+        }
         if (!verifyModelWithReceipt(modelFile, installed.expectedBytes, installed.digest, installed.receipt)) {
             releaseEngine()
             // Preserve weights and receipt for local diagnosis. An invalid file cannot run,
@@ -213,20 +218,27 @@ internal class NativeInferenceEngine(private val context: Context) {
      * Rend le processeur retenu. Une préparation déjà faite ne coûte rien.
      */
     suspend fun prepare(conversation: ChatConversation, budget: InferenceBudget, preference: String, maxOutput: Int,
-        expected: InferenceModelIdentity? = null): String {
+        expected: InferenceModelIdentity? = null, onEntered: () -> Unit = {}): String {
         // A concurrent raw/chat request is not a preparation proof for this conversation.
         // Wait cancellably, then verify the selected file and perform this preparation.
         mutex.lock()
         try {
+            onEntered()
             guard()
             val modelFile = installedModelFile(expected)
-            val opened = runNative(budget.turnTimeoutMs) {
+            val opened = runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) {
                 expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
                 openChat(modelFile, budget, preference, maxOutput).first
             }
-                ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas fini de se charger à temps.")
-            runNative(budget.turnTimeoutMs) { opened.prepare(conversation) }
-                ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "La préparation de la conversation n'a pas abouti à temps.")
+                ?: throw LocalInferenceUnavailable(
+                    AssistantFallbackReason.TIMEOUT,
+                    "Le fichier du modèle est présent, mais son chargement a dépassé le délai prévu. Ce n'est pas une absence de modèle.",
+                )
+            runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) { opened.prepare(conversation) }
+                ?: throw LocalInferenceUnavailable(
+                    AssistantFallbackReason.TIMEOUT,
+                    "Le fichier du modèle est chargé, mais la préparation de la conversation a dépassé le délai prévu. Ce n'est pas une absence de modèle.",
+                )
             expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
             return opened.backend
         } finally {
@@ -242,6 +254,7 @@ internal class NativeInferenceEngine(private val context: Context) {
         preference: String,
         maxOutput: Int,
         expected: InferenceModelIdentity? = null,
+        onEntered: () -> Unit = {},
         onChunk: (String) -> Unit,
     ): ChatReply {
         // Preparation may still hold the gate while the first message arrives. Wait
@@ -249,23 +262,30 @@ internal class NativeInferenceEngine(private val context: Context) {
         // unavailable model. Unlock only after this request actually acquired the gate.
         mutex.lock()
         try {
+            onEntered()
             guard()
             require(conversation.preface.length <= 12_000 && message.length <= 16_000)
             val modelFile = installedModelFile(expected)
-            val deadline = System.nanoTime() + budget.turnTimeoutMs * 1_000_000L
-            fun remaining(): Long = ((deadline - System.nanoTime()) / 1_000_000L).coerceAtLeast(1_000L)
-            val (opened, startMs) = runNative(remaining()) {
+            // Cold open has its own budget. Generation then receives the whole turn, not the
+            // remainder of a clock already spent mapping the file.
+            val (opened, startMs) = runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) {
                 expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
                 openChat(modelFile, budget, preference, maxOutput)
             }
-                ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas fini de se charger à temps.")
+                ?: throw LocalInferenceUnavailable(
+                    AssistantFallbackReason.TIMEOUT,
+                    "Le fichier du modèle est présent, mais son chargement a dépassé le délai prévu. Ce n'est pas une absence de modèle.",
+                )
             val modelKey = "${modelFile.name}:${modelFile.length()}"
             val onGpu = opened.backend == "GPU"
             if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", true).commit()
             val reply = try {
-                runNative(remaining() + LiteRtChat.CANCEL_GRACE_MS) {
-                    opened.send(conversation, message, remaining(), onChunk)
-                } ?: throw LocalInferenceUnavailable(AssistantFallbackReason.TIMEOUT, "Le modèle local n'a pas répondu dans le délai imparti.")
+                runNative(budget.turnTimeoutMs + LiteRtChat.CANCEL_GRACE_MS) {
+                    opened.send(conversation, message, budget.turnTimeoutMs, onChunk)
+                } ?: throw LocalInferenceUnavailable(
+                    AssistantFallbackReason.TIMEOUT,
+                    "Le modèle local n'a pas répondu dans le délai imparti. Le fichier est toujours installé.",
+                )
             } finally {
                 if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", false).commit()
             }
@@ -375,9 +395,12 @@ internal class NativeInferenceEngine(private val context: Context) {
         var timedOut = false
         val warm = chat != null
 
-        if (installed == null || !modelFile!!.isFile || modelFile.length() != installed.expectedBytes) {
+        if (installed == null || !modelFile!!.isFile) {
             terminationReason = "MODEL_NOT_INSTALLED"
             errorMessage = "Modèle local absent."
+        } else if (modelFile.length() != installed.expectedBytes) {
+            terminationReason = "MODEL_FILE_ALTERED"
+            errorMessage = "Le fichier du modèle est présent, mais sa taille ne correspond pas au reçu. Il n'est pas absent."
         } else if (!verifyModelWithReceipt(modelFile, installed.expectedBytes, installed.digest, installed.receipt)) {
             releaseEngine()
             // Retain the mismatching file/receipt as diagnostic evidence.

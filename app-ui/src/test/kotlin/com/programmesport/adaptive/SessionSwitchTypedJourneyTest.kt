@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.*
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
@@ -38,16 +39,26 @@ class SessionSwitchTypedJourneyTest {
     @Test fun walkingProposalAndFullPreviewShareTheRealPlanAndStartOnlyOnExplicitGesture() {
         var commits = 0
         var started: Session? = null
-        compose.setContent { MaterialTheme { SessionSwitchSheetContent(pack, facts, false, {}, { s, view, done ->
+        val retention=SessionSwitchRetention()
+        var mounted by mutableStateOf(true)
+        compose.setContent { MaterialTheme { if (mounted) SessionSwitchSheetContent(pack, facts, false, {}, { s, view, done ->
             assertNull(SessionChange.startRefusal(pack, facts, view, s, false))
             started = s; commits++; done(true, null)
-        }) } }
+        }, retention=retention) } }
         awaitTag("switch-tile-walk")
         compose.onNodeWithTag("switch-tile-walk").performScrollTo().performClick()
         compose.onNodeWithTag("switch-tile-WALK:ENDURANCE").performScrollTo().performClick()
         compose.onNodeWithTag("switch-tile-45").performScrollTo().performClick()
         awaitTag("switch-proposal")
         assertEquals(0, commits)
+        val reviewed=retention.controller.displayed!!
+        assertNull(reviewed.consultation.started)
+        compose.runOnIdle {mounted=false}
+        compose.waitForIdle()
+        compose.runOnIdle {mounted=true}
+        awaitTag("switch-proposal")
+        assertSame(reviewed,retention.controller.displayed)
+        assertEquals(0,commits)
         compose.onNodeWithTag("switch-detail").performScrollTo().performClick()
         awaitTag("training-preview")
         assertEquals(0, commits)

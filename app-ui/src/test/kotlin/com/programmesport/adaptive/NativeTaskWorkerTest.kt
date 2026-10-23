@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import com.programmesport.AssistantFallbackReason
 import com.programmesport.LocalInferenceUnavailable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -20,7 +21,10 @@ class NativeTaskWorkerTest {
             assertNull(worker.run(100) { owner = Thread.currentThread(); loads.incrementAndGet(); started.countDown(); finish.await(); "late" })
             assertTrue(started.await(2, TimeUnit.SECONDS))
             try { worker.run(100) { loads.incrementAndGet() }; fail("Must not overlap the abandoned call") }
-            catch (_: LocalInferenceUnavailable) { }
+            catch (busy: LocalInferenceUnavailable) {
+                assertEquals(AssistantFallbackReason.TIMEOUT, busy.reason)
+                assertFalse(busy.message.orEmpty().contains("absent"))
+            }
             assertEquals(1, loads.get()); assertEquals(1L, closed.count)
             finish.countDown(); assertTrue(closed.await(2, TimeUnit.SECONDS))
             assertSame(owner, closeOwner)

@@ -2,9 +2,12 @@ package com.programmesport.adaptive
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.programmesport.AssistantFallbackReason
 import com.programmesport.LocalModels
 import com.programmesport.ModelTrust
 import java.io.File
+import kotlinx.coroutines.runBlocking
+import com.programmesport.AssistantGateway
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -94,7 +97,7 @@ class LocalModelProviderTest {
         val candidate = LocalModels.GEMMA_E2B
         val runtime = LocalAssistantRuntime(context)
         runtime.select(candidate)
-        val digest = "c".repeat(64)
+        val digest = AssistantGateway.digest(ByteArray(2048))
         val weights = File(directory, "$digest.litertlm").apply { writeBytes(ByteArray(2048)) }
         File(directory, "${candidate.id}.pending").writeText("$digest:${weights.length()}")
         runtime.refreshStage()
@@ -103,7 +106,7 @@ class LocalModelProviderTest {
         assertEquals(digest, runtime.pendingDigest.value)
         assertFalse("rien n'est activé avant la confirmation", runtime.installed())
 
-        assertTrue(runtime.confirmPendingDigest())
+        assertTrue(runBlocking { runtime.confirmPendingDigest() })
         assertEquals(digest, assistantExpectedDigest(context, candidate))
         assertEquals(weights.length(), assistantExpectedBytes(context, candidate))
         assertTrue(runtime.installed())
@@ -132,7 +135,7 @@ class LocalModelProviderTest {
         val runtime = LocalAssistantRuntime(context)
         runtime.select(candidate)
         File(directory, "${candidate.id}.pending").writeText("${"e".repeat(64)}:4096")
-        assertFalse(runtime.confirmPendingDigest())
+        assertFalse(runBlocking { runtime.confirmPendingDigest() })
         assertFalse(runtime.installed())
     }
 
@@ -143,7 +146,7 @@ class LocalModelProviderTest {
         File(directory, "${candidate.id}.pending").writeText("pas-une-empreinte:10")
         runtime.refreshStage()
         assertNull(runtime.pendingDigest.value)
-        assertFalse(runtime.confirmPendingDigest())
+        assertFalse(runBlocking { runtime.confirmPendingDigest() })
     }
 
     @Test fun `the model identifier the pipeline sees follows the selection`() {
@@ -289,5 +292,30 @@ class LocalModelProviderTest {
             runtime.select(LocalModels.GEMMA_3_1B)
         }
         assertEquals("un refus ne doit pas déplacer la sélection", avant, runtime.selected.value.id)
+    }
+
+    @Test fun `un fichier deja valable n est pas retelecharge et un doublon ne le remplace pas`() = runBlocking {
+        val candidate = LocalModels.GEMMA_E2B
+        val runtime = LocalAssistantRuntime(context)
+        runtime.select(candidate)
+        val payload = ByteArray(32) { 7 }
+        val digest = AssistantGateway.digest(payload)
+        val weights = File(directory, "$digest.litertlm").apply { writeBytes(payload) }
+        File(directory, "${candidate.id}.pending").writeText("$digest:${weights.length()}")
+        assertTrue(runtime.confirmPendingDigest())
+        File(directory, "${candidate.id}.part").writeBytes(ByteArray(8))
+        runtime.downloadModel()
+        assertEquals("installed", runtime.downloadStage.value)
+        assertFalse(File(directory, "${candidate.id}.part").exists())
+        val duplicate = File(directory, "again.part").apply { writeBytes(ByteArray(32) { 9 }) }
+        val kept = adoptModelPayload(weights, duplicate, payload.size.toLong(), digest,
+            receipt = assistantReceiptFile(context, candidate))
+        assertEquals(weights.absolutePath, kept.absolutePath)
+        assertFalse(duplicate.exists())
+        assertTrue(kept.readBytes().contentEquals(payload))
+        assertTrue(assistantReceiptCurrent(context, candidate))
+        assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED, modelPresenceRefusal(false, 0, 32))
+        assertEquals(AssistantFallbackReason.MODEL_FILE_ALTERED, modelPresenceRefusal(true, 31, 32))
+        assertNull(modelPresenceRefusal(true, 32, 32))
     }
 }

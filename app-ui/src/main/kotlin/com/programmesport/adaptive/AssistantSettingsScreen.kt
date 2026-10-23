@@ -172,6 +172,9 @@ fun ModelManagerCard(
     onImportRequest: () -> Unit
 ) {
     val runtime = vm.localAssistant
+    val scope = rememberCoroutineScope()
+    var confirming by remember { mutableStateOf(false) }
+    var confirmationJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val downloaded by runtime.downloadBytes.collectAsState()
     val downloadStage by runtime.downloadStage.collectAsState()
     val pendingDigest by runtime.pendingDigest.collectAsState()
@@ -302,15 +305,23 @@ fun ModelManagerCard(
                         modifier = Modifier.testTag("model-pending-digest"),
                     )
                 }
-                WideButton("L'empreinte correspond : activer ce modèle") {
-                    if (runtime.confirmPendingDigest()) {
-                        onInstallChange(runtime.installed())
-                        vm.message.value = "${model.title} activé."
-                    } else {
-                        vm.message.value = "Le fichier en attente n'est plus lisible. Relancez le téléchargement."
+                if (confirming) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Text("Vérification du fichier avant activation…")
+                    Secondary("Annuler la vérification") { confirmationJob?.cancel() }
+                }
+                WideButton("L'empreinte correspond : activer ce modèle", enabled = !confirming && !busy) {
+                    confirmationJob = scope.launchGuarded(vm, "l'activation du modèle") {
+                        confirming = true
+                        try {
+                            if (runtime.confirmPendingDigest()) {
+                                onInstallChange(runtime.installed())
+                                vm.message.value = "${model.title} activé."
+                            } else vm.message.value = "Le fichier en attente est absent ou altéré. Vérifiez ou reprenez son installation."
+                        } finally { confirming = false }
                     }
                 }
-                Secondary("Elle ne correspond pas : supprimer le fichier") {
+                if (!confirming && !busy) Secondary("Elle ne correspond pas : supprimer le fichier") {
                     runtime.rejectPendingDigest()
                     onInstallChange(false)
                     vm.message.value = "Fichier supprimé. Aucun modèle n'a été activé."
@@ -347,6 +358,11 @@ fun ModelManagerCard(
                 }
                 Text(evidence.statusFr(), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("model-runtime-evidence"))
                 Empty("Inférence 100 % sur l'appareil. Vos messages et journaux ne quittent jamais ce téléphone.")
+                if (busy) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    Text(if (downloadStage == "verifying") "Vérification du fichier…" else "Réparation de l'installation…")
+                    Secondary("Annuler la vérification ou la réparation", runtime::pauseInstall)
+                } else Secondary("Vérifier ou réparer ce modèle", runtime::startInstall)
                 Secondary("Supprimer ce modèle (libérer ${humanBytes(requiredSpace)})") {
                     if (runtime.deleteModel()) {
                         onInstallChange(false)

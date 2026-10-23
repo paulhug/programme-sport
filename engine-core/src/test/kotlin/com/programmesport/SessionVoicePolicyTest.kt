@@ -56,6 +56,17 @@ class SessionVoicePolicyTest {
         assertEquals(SessionVoicePolicy.Update(true), p.update(corrected, clock, names))
     }
 
+    @Test fun explicitReplayDuringPauseSaysTheSessionIsPausedAndDoesNotReadTheExercise() {
+        val p = SessionVoicePolicy()
+        p.update(session, clock, names, explicit = true)
+        val paused = session.copy(stage = Stage.PAUSED)
+        assertNull("la pause elle-même n'est pas annoncée toute seule", p.update(paused, clock, names).text)
+        val spoken = p.update(paused, clock, names, explicit = true).text!!
+        assertTrue(spoken.contains("pause"))
+        assertFalse(spoken.contains("Squat"))
+        assertFalse(spoken.contains("répétition"))
+    }
+
     @Test fun transitionNamesTheNextEligibleExerciseAndNeverRepeatsACompletedPrescription() {
         val next = step.copy(id = "next", exercise = "other", reps = 6, dependsOn = setOf(step.id))
         val transition = session.copy(plan = session.plan.copy(steps = listOf(step, next)),

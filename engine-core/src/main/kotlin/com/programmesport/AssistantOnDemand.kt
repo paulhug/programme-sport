@@ -10,6 +10,13 @@ object AssistantOnDemand {
         runCatching { Codec.json.decodeFromString<OnDemandConversationState>(it) }.getOrNull()
     }
 
+    /**
+     * La feuille « préparer cette séance » appartient au fil qui l'a ouverte.
+     * Elle reste après une recréation de l'écran. Un autre fil ne la reprend pas.
+     */
+    fun sheetOwnedBy(ownerConversation: String?, currentConversation: String): Boolean =
+        !ownerConversation.isNullOrBlank() && ownerConversation == currentConversation
+
     fun plan(text: String, world: AssistantWorld, previous: List<AssistantTurn>): AssistantTurnPlan? {
         if (previous.lastOrNull()?.recalibration?.done == false || AssistantHealthRequests.safetyQuestion(text)) return null
         val flat = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")

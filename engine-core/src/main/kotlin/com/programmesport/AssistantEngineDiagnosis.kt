@@ -67,11 +67,11 @@ object AssistantEngineDiagnosis {
         AssistantFallbackReason.MODEL_FILE_ALTERED ->
             "L'empreinte du fichier de modèle ne correspond plus : réinstalle-le depuis Paramètres → Assistant / IA."
         AssistantFallbackReason.ENGINE_START_FAILED ->
-            "Le moteur local n'a pas pu démarrer. Réessayez ; si cela persiste, réinstallez le modèle."
+            "Le moteur local n'a pas pu démarrer. Si un chargement est encore en cours, attendez-le : ce n'est pas un fichier absent. Sinon, réessayez."
         AssistantFallbackReason.ENGINE_PROCESS_LOST ->
             "Le moteur local s'est arrêté pendant la génération (mémoire ou système). L'application n'a pas été affectée."
         AssistantFallbackReason.TIMEOUT ->
-            "Le modèle local a dépassé le délai imparti pour ce message."
+            "Le modèle local n'a pas répondu dans le délai de ce message. Le fichier, s'il est installé, n'a pas été retiré : un chargement lent n'est pas une absence."
         AssistantFallbackReason.MODEL_OUTPUT_REJECTED ->
             "La réponse du modèle n'a pas passé les contrôles de sécurité : elle n'a pas été appliquée."
         AssistantFallbackReason.GREETING_FAST_PATH ->

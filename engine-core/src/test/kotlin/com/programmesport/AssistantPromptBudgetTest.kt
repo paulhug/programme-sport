@@ -137,6 +137,18 @@ class LocalModelWindowTest {
         )
     }
 
+    @Test fun `un chargement lent n est pas le delai d un tour`() {
+        InferenceBudgets.all.forEach { budget ->
+            val load = InferenceBudgets.coldLoadTimeoutMs(budget)
+            assertTrue("$load doit couvrir un tour de ${budget.turnTimeoutMs}", load > budget.turnTimeoutMs)
+            assertTrue(load in 120_000..240_000)
+            val wait = InferenceBudgets.requestTimeoutMs(budget)
+            assertTrue(wait > load * 2 + budget.turnTimeoutMs)
+        }
+        assertEquals(1024, InferenceBudgets.FULL.maxOutputToken)
+        assertTrue(InferenceBudgets.FULL.maxOutputToken > InferenceBudgets.BALANCED.maxOutputToken)
+    }
+
     /** Le recommandé se propose ; le défaut ne bouge pas. Une installation existante en dépend. */
     @Test fun `le defaut reste le modele a empreinte epinglee`() {
         assertEquals(ModelTrust.PINNED, LocalModels.default.trust)

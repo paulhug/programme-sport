@@ -130,4 +130,20 @@ object InferenceBudgets {
         val index = all.indexOfFirst { it.id == budget.id }
         return if (index <= 0) null else all[index - 1]
     }
+
+    /**
+     * First open of a LiteRT-LM file (graph, and a real GPU probe when that backend is tried).
+     * This is not a chat turn: folding it into [InferenceBudget.turnTimeoutMs] makes a slow but
+     * present model look unavailable, then the timed-out native call is closed and the next
+     * message starts from zero.
+     *
+     * The allowance stays bounded. It does not claim a phone will finish inside it.
+     */
+    fun coldLoadTimeoutMs(budget: InferenceBudget): Long =
+        (budget.turnTimeoutMs * 3).coerceIn(120_000L, 240_000L)
+
+    /** What the UI may wait: cold open, preface prefill, then a full generation, plus a mute-process margin.
+     *  A message sent while preparation still holds the native gate has to survive that whole sequence. */
+    fun requestTimeoutMs(budget: InferenceBudget): Long =
+        coldLoadTimeoutMs(budget) * 2 + budget.turnTimeoutMs + 20_000L
 }
