@@ -140,7 +140,7 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
             HealthMetricPersistentCache.readOrBuild(data,metric,unit,range,zone,types,onInvalidated={invalidated=true}) { part ->
                 foldHealthMetricSources(data,metric,unit,sourceKey,part,zone,types,fineSession,progress)
             }
-        } else foldHealthMetricSources(data,metric,unit,sourceKey,range,zone,types,fineSession,progress)
+        } else foldHealthMetricSources(data,metric,unit,sourceKey,listOf(range),zone,types,fineSession,progress)?.single()
     } finally { fineSession.close() }
     // The monthly cache checks each part. This envelope alone owns the whole-window
     // receipt; no nested full receipt or partial source publication is needed.
@@ -159,16 +159,28 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
 
 /** Fold source records only; the caller owns receipts, publication and the bounded page session. */
 private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: String, unit: String,
-    sourceKey: String, range: HealthMetricRange, zone: ZoneId, types: Set<String>,
-    fineSession: HealthFineReadSession, progress: (LocalDate) -> Unit): Map<String,HealthMetricAggregationRead>? =
+    sourceKey: String, parts: List<HealthMetricRange>, zone: ZoneId, types: Set<String>,
+    fineSession: HealthFineReadSession, progress: (LocalDate) -> Unit): List<Map<String,HealthMetricAggregationRead>>? =
     withContext(Dispatchers.Default) {
+    require(parts.isNotEmpty() && parts.size <= 12)
+    require(parts.zipWithNext().all { (a,b) -> a.until == b.from })
+    val range = HealthMetricRange(parts.first().from,parts.last().until)
+    // Only compact day accumulators span the batch. No sample arrays are retained.
+    var recentPart=0
+    fun partIndex(at: Instant): Int {
+        if(parts[recentPart].contains(at))return recentPart
+        var low=0;var high=parts.lastIndex
+        while(low<high) {val mid=(low+high)/2;if(at<parts[mid].until)high=mid else low=mid+1}
+        recentPart=low
+        return low
+    }
     class SeriesBuild {
         val days = ArrayList<HealthMetricDayAggregate>()
         val counts = linkedMapOf<HealthSeriesId, Pair<Int, Int>>()
         var observations = 0L
     }
-    val built = linkedMapOf<String, SeriesBuild>()
-    fun series(key: String) = built.getOrPut(key) { SeriesBuild() }
+    val built = parts.map { linkedMapOf<String, SeriesBuild>() }
+    fun series(key: String, part: Int) = built[part].getOrPut(key) { SeriesBuild() }
     val readingContext = currentCoroutineContext()
     val first = range.from.atZone(zone).toLocalDate()
     val last = range.until.minusNanos(1).atZone(zone).toLocalDate()
@@ -209,7 +221,7 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
         val correction = value.observationKey
         if (if (correction == null) !seenPaths.add(value.path) else !seenCorrections.add(correction)) return
         val source = value.sourceKey
-        val target = series(source)
+        val target = series(source,partIndex(value.at))
         if (value.personalDecision == HealthPointDecision.EXCLUDED || value.personalDecision == HealthPointDecision.RESTORED) {
             val seriesId = HealthSeriesId(metric, unit, source)
             val old = target.counts[seriesId] ?: (0 to 0)
@@ -237,7 +249,10 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
             previousAccumulator.day == day && previousAccumulator.from == window.first && previousAccumulator.until == window.second)
             previousAccumulator else accumulators.getOrPut(source to day) {
                 HealthMetricDayAccumulator(day, window.first, window.second)
-            }.also { recentAccumulator = it; recentAccumulatorSource = source }
+            }.also {
+                check(parts.size == 1 || accumulators.size <= 16_384) { "HEALTH_AGGREGATION_BATCH_LIMIT" }
+                recentAccumulator = it; recentAccumulatorSource = source
+            }
         target.observations = Math.addExact(target.observations, 1)
         check(target.observations <= 400_000_000L) { "HEALTH_AGGREGATION_POINT_LIMIT" }
         accumulator.addObservation(value)
@@ -301,11 +316,11 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
         for ((key, accumulator) in accumulators) {
             val window = bounds(key.second) ?: continue
             accumulator.build()?.let { aggregate ->
-                series(key.first).days.add(aggregate.copy(quantity = HealthIntervalTotals.inspect(
+                series(key.first,partIndex(window.first)).days.add(aggregate.copy(quantity = HealthIntervalTotals.inspect(
                     intervalDays[key]?.values?.toList().orEmpty(), window.first, window.second).singleOrNull()))
             }
         }
-        for (target in built.values) target.days.sortBy { it.day }
+        for (part in built) for (target in part.values) target.days.sortBy { it.day }
         return true
     }
     val hooks = if (occupied.isNullOrEmpty()) listOf(first) else occupied
@@ -313,17 +328,19 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
         hooks.forEach { ensureActive(); progress(it) }
         stream()
     } catch (failure: IllegalStateException) {
-        if (failure.message !in setOf("HEALTH_AGGREGATION_POINT_LIMIT", "HEALTH_AGGREGATION_READ_LIMIT", "HEALTH_AGGREGATION_INTERVAL_LIMIT")) throw failure
+        if (failure.message !in setOf("HEALTH_AGGREGATION_POINT_LIMIT", "HEALTH_AGGREGATION_READ_LIMIT", "HEALTH_AGGREGATION_INTERVAL_LIMIT", "HEALTH_AGGREGATION_BATCH_LIMIT")) throw failure
         false
     }
     if (!complete) return@withContext null
     ensureActive()
-    val names = built.keys.sorted()
-    fun publish(source: String): HealthMetricAggregationRead {
-        val target = built[source]
-        return HealthMetricAggregationRead(target?.days ?: emptyList(), false,
-            HealthExclusionCounts((target?.counts ?: emptyMap()).map { (s, c) -> HealthSeriesExclusions(s, c.first, c.second) }, true),
-            names)
+    built.map { part ->
+        val names = part.keys.sorted()
+        fun publish(source: String): HealthMetricAggregationRead {
+            val target = part[source]
+            return HealthMetricAggregationRead(target?.days ?: emptyList(), false,
+                HealthExclusionCounts((target?.counts ?: emptyMap()).map { (s, c) -> HealthSeriesExclusions(s, c.first, c.second) }, true),
+                names)
+        }
+        (part.keys + sourceKey).associateWith(::publish)
     }
-    (built.keys + sourceKey).associateWith(::publish)
 }

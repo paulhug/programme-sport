@@ -1,3 +1,14 @@
+# Réserves courantes — intégrité des modèles et propositions conservées
+
+Code `c71725e2634a4dae46dabb47ddcfe9db9487a3d3`. Intégration Grok corrigée avant réception : aucune confiance fondée sur la taille avant reçu, remplacement sûr, diagnostic de troncature, annulation propriétaire, proposition conservée dans son fil et relecture explicite en pause. Les reçus locaux existants sont compatibles ; nouvelle preuve SHA-256 après relecture unique, puis réutilisation du cache.
+
+- Réception : 100 ciblés et deux scénarios Android réussis sur `b63c21b` ; 67 contrôles Santé réussis sur `a5309ff`. Dernier code `c71725e` : [39 hôtes](https://github.com/paulhug/programme-sport/actions/runs/40025030541) et [deux scénarios Android](https://github.com/paulhug/programme-sport/actions/runs/40025030547) réussis, zéro échec/erreur/ignoré. Pas de consolidation générale déduite.
+- **Premier calcul Santé non résolu** : 54,319 s sur le runner de `c71725e` pour 1 095 600 points. Aucune accélération démontrée par cette campagne ; la précédente mesure de 38,814 s vient d'un autre runner. Réouverture cinq ans 1,526 s, mois 691 ms, jour 28 ms, après ajout 1,637 s et correction 2,717 s ; original exact. Réduction des allocations sans changement d'agrégation, mais aucune instantanéité initiale ni causalité entre runners revendiquées.
+- Gemma avec poids réels, mémoire/GPU sur Galaxy, sélecteurs OEM et SDK Samsung officiel non reçus. La mort du processus d'inférence est reçue séparément d'une vraie inférence ; les propositions non confirmées restent en mémoire du processus applicatif.
+- PHANTOM-02 ouvert, cause non démontrée. SEC-O2 et limites de livraison conservés ; cartes, TCX et branches Claude/Grok/Samsung préservés.
+
+## Réserves et réceptions antérieures conservées
+
 # Réserves courantes — finalisation Santé, Assistant et fichiers
 
 Code reçu **`723714ae6c4932e0fdc92ded0300bf95fa33deb6`**, [PR #146](https://github.com/paulhug/programme-sport/pull/146), branche `codex/studio-coach-20261020`. [51 contrôles Santé/unités/explorateur réussis](https://github.com/paulhug/programme-sport/actions/runs/40016113297), [deux scénarios Android Santé/TCX réussis](https://github.com/paulhug/programme-sport/actions/runs/40016113451). Les reprises Assistant et fichiers sont reçues séparément par [24 contrôles sur `46aa0f7`](https://github.com/paulhug/programme-sport/actions/runs/40015034315). Les deux échecs de scénario sur `acad7e7` ont été rectifiés sans modification du produit ; aucune requalification générale déduite.

@@ -77,12 +77,20 @@ fun BenchmarkHub(
     val planning = remember(state.entries, now / 60000) { BenchmarkPlanning(vm.pack, now) }
     val busy by vm.busy.collectAsState()
     if (goalsOpen) {
+        androidx.activity.compose.BackHandler { goalsOpen = false }
         RunningGoalsScreen(vm, state, { goalsOpen = false }) {
             selected = it
             view = "prepare"
             goalsOpen = false
         }
         return
+    }
+    // Un protocole ouvert depuis la liste (pas depuis Programmes, qui a déjà son retour direct)
+    // se referme d'abord sur la liste. Le retour système ne saute pas l'écran d'où l'on vient.
+    if (selected != null && requestedOrigin == null) {
+        androidx.activity.compose.BackHandler {
+            if (assessmentOpen) assessmentOpen = false else selected = null
+        }
     }
     Page("Tests physiques", "Protocoles internes · repères datés, sans échéance obligatoire") {
         Secondary(if (requestedOrigin != null) "Retour à Programmes" else if (selected == null) "Retour" else "Tous les tests") {

@@ -68,7 +68,9 @@ fun ProgressScreen(
     }
 }
 
-/** Le rythme des jours enregistrés, sans série à tenir ni séance à rattraper (repris de l'ancien accueil). */
+/** Répartition des sports et activités par semaine, pour la période déjà choisie.
+ *  Le calendrier des jours est [com.programmesport.adaptive.ProgressRhythm2027] : celui-ci ne le redessine pas.
+ *  Une semaine sans activité compte zéro ; elle n'est pas une donnée manquante. */
 @Composable
 private fun ProgressRhythm(state: Snapshot, period: com.programmesport.experience.progress.ProgressPeriod) {
     val zone = java.time.ZoneId.systemDefault()
@@ -79,10 +81,6 @@ private fun ProgressRhythm(state: Snapshot, period: com.programmesport.experienc
     val start = period.days?.let { today.minusDays(it - 1) } ?: first
     val completed = all.filter { it.at >= start.atStartOfDay(zone).toInstant().toEpochMilli() }
     if (completed.isEmpty()) return
-    SectionHeader("Votre rythme")
-    Text("Les jours enregistrés, sans objectif de série ni séance à rattraper.", style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant)
-    ProductActivityCalendar(completed, start, today)
     SectionHeader("Vos sports sur la période")
     ProductSportDistribution(completed)
     SectionHeader("Activités par semaine")

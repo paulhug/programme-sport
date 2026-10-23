@@ -435,7 +435,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     private var pendingRouteExport: RunningRoute? = null
     private var longExport: LongGpx.Session? = null
     internal val routeUiIdentity = java.util.UUID.randomUUID().toString() // Volatile controller owner, never a route identity.
-    internal var globalSearchContext by androidx.compose.runtime.mutableStateOf(GlobalSearchContext())
+    private var searchContext by androidx.compose.runtime.mutableStateOf(GlobalSearchContext())
+    internal var globalSearchContext: GlobalSearchContext
+        get() = searchContext
+        set(value) {
+            if(searchContext.personal && !value.personal)objectSearch.revokePersonal()
+            searchContext=value
+        }
     val dataEpoch = MutableStateFlow(0L)
     val rawActivityCount=repo.rawActivityCount.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),0)
     val state =

@@ -124,6 +124,7 @@ jobs:
       - name: Recevoir les corrections de production
         timeout-minutes: 20
         env:
+          SEARCH_RECEPTION: ${{ contains(github.event.head_commit.message, '[search-reception-production]') }}
           OUTDOOR_ONLY: ${{ contains(github.event.head_commit.message, '[outdoor-production]') }}
           HEALTH_ONLY: ${{ contains(github.event.head_commit.message, '[health-history-production]') }}
           FUNCTIONAL_FOLLOWUP: ${{ contains(github.event.head_commit.message, '[functional-followup]') }}
@@ -132,7 +133,9 @@ jobs:
           ASSISTANT_RESUME: ${{ contains(github.event.head_commit.message, '[assistant-resume-production]') }}
         run: |
           set -euo pipefail
-          if [ "$ASSISTANT_REPAIR" = "true" ]; then
+          if [ "$SEARCH_RECEPTION" = "true" ]; then
+            ./gradlew :engine-core:test --tests com.programmesport.experience.search.SearchMaterialTest :experience-2027:test --tests com.programmesport.experience.search.GlobalSearchTest --tests com.programmesport.experience.progress.ProgressRhythmTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AppObjectSearchTest --tests com.programmesport.adaptive.GlobalSearchIntegrationJourneyTest --tests com.programmesport.adaptive.GlobalSearch2027JourneyTest --tests com.programmesport.adaptive.FeatureFinderRecipeTest --tests com.programmesport.adaptive.Programs2027PlatformJourneyTest --tests com.programmesport.adaptive.FirstPullupProgramJourneyTest --tests com.programmesport.adaptive.ProgressRhythm2027JourneyTest --tests com.programmesport.adaptive.Progress2027JourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$ASSISTANT_REPAIR" = "true" ]; then
             ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ModelFileIntegrityTest --tests com.programmesport.adaptive.LocalModelProviderTest --tests com.programmesport.adaptive.AssistantContextV2JourneyTest --tests com.programmesport.adaptive.AssistantPurgeRaceTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
           elif [ "$ASSISTANT_INTEGRATION" = "true" ]; then
             ./gradlew :engine-core:test --tests com.programmesport.AssistantOnDemandIntegrationTest --tests com.programmesport.AssistantPromptBudgetTest --tests com.programmesport.LocalModelWindowTest --tests com.programmesport.SessionVoicePolicyTest :experience-2027:test --tests com.programmesport.experience.training.SessionSwitchJourneyTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ModelFileIntegrityTest --tests com.programmesport.adaptive.LocalModelProviderTest --tests com.programmesport.adaptive.NativeTaskWorkerTest --tests com.programmesport.adaptive.RemoteInferenceBindingTest --tests com.programmesport.adaptive.SessionSwitchTypedHostTest --tests com.programmesport.adaptive.SessionSwitchTypedJourneyTest --tests com.programmesport.adaptive.SessionSwitchHostFindingsTest --tests com.programmesport.adaptive.AssistantPreparationLifecycleTest --tests com.programmesport.adaptive.AssistantContextV2JourneyTest --tests com.programmesport.adaptive.AssistantPurgeRaceTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
