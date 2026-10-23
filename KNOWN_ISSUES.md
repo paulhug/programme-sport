@@ -1,3 +1,16 @@
+# Défauts et validations ouvertes — réception du 23 octobre 2026
+
+[Réception active et preuves](docs/evidence/experience-reception-20261023/RECEPTION.md). Les registres ci-dessous restent historiques.
+
+- **PHANTOM-02 ouvert** : cause du verrou SQLite non établie ; la campagne migrations/journal actuelle ne ferme pas le diagnostic historique.
+- **SDK Samsung indisponible** : tentative officielle reçue sur `0da4eec5`, aucune compilation SDK. Connexion Watch Ultra 2, permissions et synchronisation réelle à éprouver.
+- **Gemma réel** : JNI et absence de poids/reconnexion éprouvées, aucune inférence avec poids confirmés. Diagnostic brut/Assistant borné dans DIAGNOSTICS.
+- **Galaxy physique** : GPS/GPU, piscine, audibilité, Bluetooth/appels, veille prolongée, gants, photo picker et TalkBack non qualifiés par l’émulateur.
+- **Grok régional `64e7ec3c` non admis** : reprise après mort du processus absente dans la publication de deux fichiers, allocations intégrales au plafond proposé et rendu Android non vérifié. [Revue](docs/evidence/experience-reception-20261023/GROK-REVIEW.md).
+- **SEC-O2** : décision propriétaire toujours ouverte, aucune modification des garanties de purge/restauration.
+
+## Registres antérieurs conservés
+
 # Défauts et validations ouvertes — convergence du 20 octobre 2026
 
 ## Réserves de la convergence N1–N9

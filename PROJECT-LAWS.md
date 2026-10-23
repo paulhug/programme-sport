@@ -1,3 +1,7 @@
+## Mandat propriétaire reçu le 23 octobre 2026 — convergence finale
+
+Codex réceptionne sélectivement les trois lots Experience achevés de Claude sur la branche et PR de convergence existantes, conserve les moteurs et données, puis qualifie le code réuni. Stabilisation autorisée : PHANTOM-02 selon cause démontrée, Samsung/Health Connect officiel si accessible, Gemma local et session/audio ; diagnostics bornés quand les preuves physiques manquent. Grok conserve le prototype cartographique international, reçu seulement après livraison exploitable et examen technique/juridique. SEC-O2 reste réservé au propriétaire. Aucun nouveau développement de boxe, illustration, Wear OS, N10–N17 ni projet Road Trip ; aucune APK utilisateur, Bêta Révélation, Release publique ou modification de clé/signature/secret. Les résultats historiques ne qualifient jamais le nouveau code. [Réception et réserves](docs/evidence/experience-reception-20261023/RECEPTION.md).
+
 ## Convergence finale 2027 — directive propriétaire du 20 octobre 2026
 
 Codex réceptionne et intègre N1–N9 sur la branche existante Studio, à partir de #112 et des HEAD vérifiés #145/#146. N8 est en pause : conserver les fonctions compatibles, sans nouveau développement spécifique ni proposition par défaut à une personne inexpérimentée. N7 accompagne un nageur autonome mais peu expérimenté : aisance, respiration, flottaison, stabilisation, orientation, crawl et endurance ; objectifs avancés uniquement avec enseignement adapté. Compétence déclarée, pratique, avis d’enseignant rapporté et mesure d’appareil restent distincts. Téléphone au sec ; préparation avant, bilan après piscine. Aucun défi d’apnée ou hyperventilation.
@@ -17,6 +21,7 @@ Normatif, révisé le 8 octobre 2026 sur instruction du propriétaire. Cette ré
 Vérifier le HEAD distant, puis lire AGENTS → ce fichier → HANDOFF → DECISIONS → KNOWN_ISSUES. Le cadre de conception est [BOUNDARIES-2027](docs/BOUNDARIES-2027.md), puis [EXPERIENCE-2027](docs/EXPERIENCE-2027.md) et [VISUAL-DIRECTION-2027](docs/VISUAL-DIRECTION-2027.md). L’aperçu de BOUNDARIES suffit pour la reprise ; son inventaire sert à l’audit du lot concerné. Vérifier le code réel avant modification.
 
 Hiérarchie : instruction utilisateur récente → lois de garanties ci-présentes → frontières canoniques → doctrine Experience et direction visuelle → décisions actives → état opérationnel. Les anciennes directives, ADR, spécifications et recettes sont des sources de contrats/preuves, pas une seconde gouvernance. Une contradiction doit être explicitée et résolue avec cette hiérarchie, sans demander au propriétaire un arbitrage de layout. Une véritable décision réservée au propriétaire suit les neuf cas ci-dessous.
+
 
 ## Mandat propriétaire du 20 octobre 2026 — nouveautés 2027 adoptées
 

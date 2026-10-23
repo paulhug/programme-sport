@@ -1,0 +1,34 @@
+{
+  "checked_at": "2026-10-23 00:12:36 UTC",
+  "heads": [
+    {
+      "branch": "main",
+      "sha": "b468ff3edd1947f2838dcbdac5544bd78143cb71"
+    },
+    {
+      "branch": "claude/bold-bardeen-dq1fup",
+      "sha": "d90aa42db77d3e93c40a30ff0f74140e7b735ace"
+    },
+    {
+      "branch": "grok/offline-regional-maps-20261023",
+      "sha": "64e7ec3c4c3a6c4b1e2836395944096fc258ede4"
+    },
+    {
+      "branch": "grokbot/outdoor-n5-n6-n9-2027",
+      "sha": "770bc03b1a3a936e3271c2e7b5ab6171d984361f"
+    },
+    {
+      "branch": "chatgpt/samsung-health-android-043",
+      "sha": "ac7ff70f8324823bb68102bea11d1cde6ddaf027"
+    },
+    {
+      "branch": "codex/beta-convergence-20261019",
+      "sha": "3011d900face23e233b144ac6d8334563cd377b4"
+    },
+    {
+      "branch": "codex/studio-coach-20261020",
+      "sha": "ad7d34bc20ad6255a8da59532f635f8e1ceb1a03"
+    }
+  ],
+  "scope": "Read-only head check; only the authorized Studio branch was written by this integration."
+}

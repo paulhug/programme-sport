@@ -1,0 +1,88 @@
+[
+  {
+    "source": "acb0375db74b57a7b5b73a3c9d13abf5990e3b8a",
+    "host_run": 39865124738,
+    "status": "TARGETED_PASSED",
+    "tests": 280,
+    "classes": 42,
+    "failures": 0,
+    "scope": "First two Claude lots"
+  },
+  {
+    "source": "cd028c2775fc94646f50057a6d465c98708699bc",
+    "host_run": 39866744071,
+    "native_run": 39866744281,
+    "status": "TARGETED_FAILED_BEFORE_CANCELLATION",
+    "tests": 313,
+    "classes": 47,
+    "failures": 1,
+    "cause": "GPS fixture appended pause/resume marks after all positions; corrected journal chronology without weakening assertions. Native interrupted during compilation."
+  },
+  {
+    "source": "554b6ae2248b29d1eee151a7225d8e03bd90bab4",
+    "host_run": 39867956193,
+    "native_run": 39867956179,
+    "status": "SUPERSEDED",
+    "scope": "Completed third Claude lot; replaced after receipt of GPS fixture failure."
+  },
+  {
+    "source": "0da4eec5580af3a30d18091b4e826767cddddd5d",
+    "host_run": 39868193479,
+    "native_run": 39868193682,
+    "status": "HOST_TARGETED_PASSED_NATIVE_COMPILE_FAILED",
+    "cause": "Android fixture referenced JVM-only helper; replaced by explicit canonical snapshot preconditions. Host consolidated cancelled for new same-SHA qualification."
+  },
+  {
+    "source": "19ee501a58dac34a013a080c3c84175d33585152",
+    "host_run": 39869824812,
+    "native_run": 39869824849,
+    "status": "NATIVE_ONE_FAILURE",
+    "native_executions": 33,
+    "native_failures": 1,
+    "cause": "Direct Activity Back dispatcher bypassed ModalBottomSheet window; terminal failure at NativeFunctionalConvergenceTest.kt300. Other three journeys passed. See native-5-failed-receipt.json.",
+    "host_status": "CONSOLIDATED_FAILED",
+    "host_tests": 3918,
+    "host_classes": 632,
+    "host_failures": 4,
+    "host_receipt": "consolidated-5-failed-receipt.json"
+  },
+  {
+    "source": "345763238c91c780d2d1c679d0b2217f7b602d99",
+    "host_run": 39872912687,
+    "native_run": 39872912713,
+    "status": "SUPERSEDED_AFTER_HOST5_FAILURE_RECEIVED",
+    "change": "Actual Back key to focused window; original assertions retained plus canonical snapshot equality.",
+    "terminal_runs": [
+      {
+        "run_id": 39872912687,
+        "source": "345763238c91c780d2d1c679d0b2217f7b602d99",
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      {
+        "run_id": 39872912713,
+        "source": "345763238c91c780d2d1c679d0b2217f7b602d99",
+        "status": "completed",
+        "conclusion": "cancelled"
+      }
+    ]
+  },
+  {
+    "source": "ad7d34bc20ad6255a8da59532f635f8e1ceb1a03",
+    "status": "PASSED_HOST_AND_NATIVE_SAME_SHA",
+    "change": "Explicit chooseSession callbacks; actual exercise catalogue awaited after semantics click; review fixture built through canonical reducer and published once, keeping real late audio-fault restoration assertions. Three failing classes and audio focus included in targeted gate.",
+    "host_run": 39873870311,
+    "host_job": 120154794626,
+    "native_run": 39873870270,
+    "native_job": 120155095261,
+    "native_status": "PASSED_ANDROID_INSTRUMENTATION",
+    "native_executions": 33,
+    "native_failures": 0,
+    "native_receipt": "native-7-receipt.json",
+    "host_status": "PASSED_HOST_CONSOLIDATED",
+    "host_tests": 3918,
+    "host_classes": 632,
+    "host_failures": 0,
+    "host_receipt": "consolidated-7-receipt.json"
+  }
+]

@@ -1,0 +1,485 @@
+{
+  "base": "ab48cf4c083193466b75ccb57a2724f32827a1d8",
+  "candidate_code": "ad7d34bc20ad6255a8da59532f635f8e1ceb1a03",
+  "candidate_tree": "110b29be59fd68f1efc8a7696f1d8aae5672e152",
+  "donors": [
+    "66d06f53da898dbf8a544c1fb95d2b398098cc46",
+    "4c16db88b1ae92eea27f4e922419e0eab14dffd7",
+    "3b39f099cecbcea50d8a3d9fa183337d21f9c507",
+    "d90aa42db77d3e93c40a30ff0f74140e7b735ace"
+  ],
+  "selection": "Tree diffs only; donor history and HANDOFF not merged. First two lots:31 files; third:10 files, including a further TrainingHome2027 revision;40 distinct donor paths.",
+  "delivered_files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AquaticLearningScreen.kt",
+      "donor_blob": "b6799128dd5cf6e6af6dcad39470f64e07803f36",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt",
+      "donor_blob": "c9946286297bfa1ea3b984c19ad78ea37a600f36",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt",
+      "donor_blob": "696b136ecdcf9529a5920a26ad1ce20b5e71810a",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverseKit2027.kt",
+      "donor_blob": "f02f63631471a867b0188b01b5e1b0b6db35919b",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverseViews2027.kt",
+      "donor_blob": "a389089dcf761ab004f7669d90e80ba7ea826aa6",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningOpponentPanel.kt",
+      "donor_blob": "fbd3aa2a3e622580da02a994ed7e711b750246b2",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+      "donor_blob": "118c47416f15ab038201dfa245d83fef83fadc43",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionVoiceCoach.kt",
+      "donor_blob": "0613e78b648d01e3e6b5a5eb67b2ef43b87ab789",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Studio2027.kt",
+      "donor_blob": "a0c85496d3b3f22e20366391481df7205e994d3e",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+      "donor_blob": "b2f4964e6c1577ee36b0485fc54b0d97649fc1d2",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
+      "donor_blob": "d9d3a1c435171f5ab4b6b035f73c31cb8fe5b9d1",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/WorkoutStudioGuided.kt",
+      "donor_blob": "b58aab2fd2fb7bfc46dcc06246b40f9b5c8bd568",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/WorkoutStudioLibrary.kt",
+      "donor_blob": "88d934b8bc7e353975dc65c1fb073eb7f1350129",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AquaticCaptureTest.kt",
+      "donor_blob": "137ae5d4049dc0e77153832f7507db0b4a9552ce",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTerrainInteractionTest.kt",
+      "donor_blob": "c6b1b766e97c7922b62cb47f157c0fb768b80911",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUniverseCaptureTest.kt",
+      "donor_blob": "650e3fe1e83c36ded9007303a0972038ec7521e8",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUniverseJourneyTest.kt",
+      "donor_blob": "c86884c22505c5ea23f0ae1a156666746f526904",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningOpponentJourneyTest.kt",
+      "donor_blob": "c5d7cd0df934926ef3880c72102d8c9092de9f07",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/StudioCaptureTest.kt",
+      "donor_blob": "e3f8d53836af781d61f188a13514a219739d6e88",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioAdvancedJourneyTest.kt",
+      "donor_blob": "de47fc362fff7a7b46be2995508c1b429cb7c7af",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioJourneyTest.kt",
+      "donor_blob": "a01d9751b3f40883109b07dd7169237585f5b7e5",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "docs/contracts/EXPERIENCE-N5-N9-RECEPTION.md",
+      "donor_blob": "7650ca342a295a6d142e2f6ff439f37e361dfdd8",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "docs/contracts/EXPERIENCE-STUDIO-2027-RECEPTION.md",
+      "donor_blob": "8c474fca378402ee4eb59b88e619107e83f62d5c",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "docs/outdoor-2027/FINITIONS-CLAUDE.md",
+      "donor_blob": "6534cae2c9e8ff3659fbe1ed40173ff6b195bc22",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/aquatic/AquaticJourney2027.kt",
+      "donor_blob": "f387ade5e07001a595bba9a1e1bebb9e6dfce67c",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/Expedition2027.kt",
+      "donor_blob": "a6e6fc73bffd8352f4c1905f4c1f56b81d918065",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseScenes2027.kt",
+      "donor_blob": "405149d399cedc2020321a0dbf051ea791af2af1",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/studio/StudioScene2027.kt",
+      "donor_blob": "765aa7afc087c14d43ae4f225f618bb028de70a5",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/aquatic/AquaticJourney2027Test.kt",
+      "donor_blob": "09421543d692830ce17fc789e38539d08fc1d005",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseScenes2027Test.kt",
+      "donor_blob": "daa15614e5e1a9c4e2a6eeaf3b0a683c65afb2b1",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/studio/StudioScene2027Test.kt",
+      "donor_blob": "0b2b0888db7f14ebaeb589ac8bce0fb154890971",
+      "delivery": "4c16db88"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027.kt",
+      "donor_blob": "c2bd57dd1f6a3f2d1bbd4ed84d019031dbf889e2",
+      "delivery": "d90aa42d"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+      "donor_blob": "cb165cdbce99916d7194d0343b8123f0fc52b809",
+      "delivery": "d90aa42d"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
+      "donor_blob": "b7979159a62c0b0fa1e76b8150c4fd4f4f9ce9c0",
+      "delivery": "d90aa42d"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FinishingPassCaptureTest.kt",
+      "donor_blob": "712008189c832ddb18fef2cc9e13ba49cd7749c1",
+      "delivery": "d90aa42d"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
+      "donor_blob": "bbae4b19b7250666c30a780b36f85c769eee142b",
+      "delivery": "d90aa42d"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgramCatalogNavigation.kt",
+      "donor_blob": "b6ca47c2dc73574b90a725e8551df5aab193d2d5",
+      "delivery": "d90aa42d"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Programs2027PlatformJourneyTest.kt",
+      "donor_blob": "23c514b904b5530bc7339e5b7d4b288b59b1fe45",
+      "delivery": "d90aa42d"
+    },
+    {
+      "path": "docs/contracts/EXPERIENCE-FINITION-2027-RECEPTION.md",
+      "donor_blob": "9c8238054b10d95258bcce9a96430063deed6a02",
+      "delivery": "d90aa42d"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/MuscleFocusView.kt",
+      "donor_blob": "d92bf2c615c30d08c24838922545b6d6c4fe8187",
+      "delivery": "d90aa42d"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/today/MuscleFocusViewTest.kt",
+      "donor_blob": "623307acfda3f06a2d6698d5823a1e7ad20424ef",
+      "delivery": "d90aa42d"
+    }
+  ],
+  "published_changes": [
+    {
+      "path": ".github/workflows/codex-beta-native-qualification.yml",
+      "sha": "bf614e108c00b7f6c54e319c2105bffb53198e4d",
+      "status": "modified"
+    },
+    {
+      "path": ".github/workflows/codex-studio-qualification.yml",
+      "sha": "74ed4c02f2665693863053cef40417e8bef6118c",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+      "sha": "590a2ab6ff0966fe18c7b39f9042035cb0e72e15",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AquaticLearningScreen.kt",
+      "sha": "b6799128dd5cf6e6af6dcad39470f64e07803f36",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssessmentBatteryScreen.kt",
+      "sha": "c9946286297bfa1ea3b984c19ad78ea37a600f36",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt",
+      "sha": "f383fe65dfd813896616f15127919f49ff9f6e8d",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverseKit2027.kt",
+      "sha": "f02f63631471a867b0188b01b5e1b0b6db35919b",
+      "status": "added"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverseViews2027.kt",
+      "sha": "a389089dcf761ab004f7669d90e80ba7ea826aa6",
+      "status": "added"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027.kt",
+      "sha": "c2bd57dd1f6a3f2d1bbd4ed84d019031dbf889e2",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/RunningOpponentPanel.kt",
+      "sha": "fbd3aa2a3e622580da02a994ed7e711b750246b2",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+      "sha": "118c47416f15ab038201dfa245d83fef83fadc43",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionVoiceCoach.kt",
+      "sha": "0613e78b648d01e3e6b5a5eb67b2ef43b87ab789",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Studio2027.kt",
+      "sha": "a0c85496d3b3f22e20366391481df7205e994d3e",
+      "status": "added"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+      "sha": "cb165cdbce99916d7194d0343b8123f0fc52b809",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Training2027Host.kt",
+      "sha": "b2f4964e6c1577ee36b0485fc54b0d97649fc1d2",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/TrainingHome2027.kt",
+      "sha": "b7979159a62c0b0fa1e76b8150c4fd4f4f9ce9c0",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/WorkoutStudioGuided.kt",
+      "sha": "b58aab2fd2fb7bfc46dcc06246b40f9b5c8bd568",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/WorkoutStudioLibrary.kt",
+      "sha": "88d934b8bc7e353975dc65c1fb073eb7f1350129",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AquaticCaptureTest.kt",
+      "sha": "137ae5d4049dc0e77153832f7507db0b4a9552ce",
+      "status": "added"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ExtendedRunningJourneyTest.kt",
+      "sha": "a6741e2528a9c9cbaffde9cf360efb0b3322266c",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FinishingPassCaptureTest.kt",
+      "sha": "712008189c832ddb18fef2cc9e13ba49cd7749c1",
+      "status": "added"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/FirstPullupProgramJourneyTest.kt",
+      "sha": "bbae4b19b7250666c30a780b36f85c769eee142b",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTerrainInteractionTest.kt",
+      "sha": "c6b1b766e97c7922b62cb47f157c0fb768b80911",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceContinuityTest.kt",
+      "sha": "245a3455e093f9237aab31af058946913cf12e56",
+      "status": "added"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUniverseCaptureTest.kt",
+      "sha": "650e3fe1e83c36ded9007303a0972038ec7521e8",
+      "status": "added"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorUniverseJourneyTest.kt",
+      "sha": "c86884c22505c5ea23f0ae1a156666746f526904",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ProductNavigation.kt",
+      "sha": "2735f18f910b1fa8420f755f994c7457b3fd430b",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/ProgramCatalogNavigation.kt",
+      "sha": "b6ca47c2dc73574b90a725e8551df5aab193d2d5",
+      "status": "added"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Programs2027PlatformJourneyTest.kt",
+      "sha": "23c514b904b5530bc7339e5b7d4b288b59b1fe45",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/RunningOpponentJourneyTest.kt",
+      "sha": "c5d7cd0df934926ef3880c72102d8c9092de9f07",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/StudioCaptureTest.kt",
+      "sha": "e3f8d53836af781d61f188a13514a219739d6e88",
+      "status": "added"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/UsabilityControlSheetTest.kt",
+      "sha": "cba89429575db7aa529f41e401a1200e4e214009",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioAdvancedJourneyTest.kt",
+      "sha": "de47fc362fff7a7b46be2995508c1b429cb7c7af",
+      "status": "modified"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioJourneyTest.kt",
+      "sha": "a01d9751b3f40883109b07dd7169237585f5b7e5",
+      "status": "modified"
+    },
+    {
+      "path": "docs/contracts/EXPERIENCE-FINITION-2027-RECEPTION.md",
+      "sha": "9c8238054b10d95258bcce9a96430063deed6a02",
+      "status": "added"
+    },
+    {
+      "path": "docs/contracts/EXPERIENCE-N5-N9-RECEPTION.md",
+      "sha": "7650ca342a295a6d142e2f6ff439f37e361dfdd8",
+      "status": "added"
+    },
+    {
+      "path": "docs/contracts/EXPERIENCE-STUDIO-2027-RECEPTION.md",
+      "sha": "8c474fca378402ee4eb59b88e619107e83f62d5c",
+      "status": "added"
+    },
+    {
+      "path": "docs/evidence/experience-reception-20261023/DIAGNOSTICS.md",
+      "sha": "9b73992b2b865813092b8a49ae44e86902cb11c0",
+      "status": "added"
+    },
+    {
+      "path": "docs/outdoor-2027/FINITIONS-CLAUDE.md",
+      "sha": "6534cae2c9e8ff3659fbe1ed40173ff6b195bc22",
+      "status": "modified"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/aquatic/AquaticJourney2027.kt",
+      "sha": "f387ade5e07001a595bba9a1e1bebb9e6dfce67c",
+      "status": "added"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/Expedition2027.kt",
+      "sha": "a6e6fc73bffd8352f4c1905f4c1f56b81d918065",
+      "status": "modified"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseScenes2027.kt",
+      "sha": "405149d399cedc2020321a0dbf051ea791af2af1",
+      "status": "added"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/studio/StudioScene2027.kt",
+      "sha": "765aa7afc087c14d43ae4f225f618bb028de70a5",
+      "status": "added"
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/today/MuscleFocusView.kt",
+      "sha": "d92bf2c615c30d08c24838922545b6d6c4fe8187",
+      "status": "added"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/aquatic/AquaticJourney2027Test.kt",
+      "sha": "09421543d692830ce17fc789e38539d08fc1d005",
+      "status": "added"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseScenes2027Test.kt",
+      "sha": "daa15614e5e1a9c4e2a6eeaf3b0a683c65afb2b1",
+      "status": "added"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/studio/StudioScene2027Test.kt",
+      "sha": "0b2b0888db7f14ebaeb589ac8bce0fb154890971",
+      "status": "added"
+    },
+    {
+      "path": "experience-2027/src/test/kotlin/com/programmesport/experience/today/MuscleFocusViewTest.kt",
+      "sha": "623307acfda3f06a2d6698d5823a1e7ad20424ef",
+      "status": "added"
+    },
+    {
+      "path": "tools/native-durability/accelerated.py",
+      "sha": "3420b817d45e408a3ce66849115dff8ab5e52631",
+      "status": "modified"
+    },
+    {
+      "path": "tools/native-durability/ui_platform.py",
+      "sha": "8b47498a2c90782232cfefa1b1369e5a179e17da",
+      "status": "modified"
+    }
+  ],
+  "third_lot": "Completed receipt verified and received; no unfinished checkpoint used.",
+  "grok": {
+    "reviewed_sha": "64e7ec3c4c3a6c4b1e2836395944096fc258ede4",
+    "status": "REVIEWED_NOT_ADMITTED",
+    "reason": "Process-death recovery gap in two-file publication; whole-file reads at proposed128MiB budget; no Android rendering qualification. Existing engines untouched. See GROK-REVIEW.md."
+  },
+  "qualification": {
+    "source": "ad7d34bc20ad6255a8da59532f635f8e1ceb1a03",
+    "host_run": 39873870311,
+    "native_run": 39873870270,
+    "host_receipt": "consolidated-7-receipt.json",
+    "native_receipt": "native-7-receipt.json",
+    "status": "PASSED_HOST_AND_NATIVE_SAME_SHA"
+  }
+}

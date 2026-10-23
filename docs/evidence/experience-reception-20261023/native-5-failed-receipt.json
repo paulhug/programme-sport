@@ -1,0 +1,237 @@
+{
+  "source": "19ee501a58dac34a013a080c3c84175d33585152",
+  "run_id": 39869824849,
+  "job_id": 120141156047,
+  "artifact_id": 12467092228,
+  "artifact_sha256": "9a18f0ae32d04f10747bcfd42bc5fa3c2f21bd32cfdb8e388c56dbc3020dd42f",
+  "status": "FAILED_ANDROID_INSTRUMENTATION",
+  "execution_count": 33,
+  "distinct_method_count": 32,
+  "failure_count": 1,
+  "ignored_count": 0,
+  "fixtures": {
+    "library": "e8ab562247687536ef4a13db28483e5549fab41c32975e78519bdae624e2c8a6",
+    "application": "ddf16793caa99f87687892b09fe65db56e7ae225469de2f64f03d0e3797be0f4",
+    "application_tests": "fd0f992523de30ef84e5fd24135e3e2a6f5e7393e18aa3477596089356f7ea8e"
+  },
+  "suites": {
+    "converged-storage": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 4245,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 5,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "realForegroundServiceRejectsOldNotificationAndStopsAfterDurableFinish",
+          "status": "passed",
+          "last_phase": "SERVICE_STOPPED",
+          "duration_ms": 21731.506695
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "all201ExerciseSheetsLoadFromTheInstalledApplicationResources",
+          "status": "passed",
+          "duration_ms": 906.174319
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath",
+          "status": "passed",
+          "duration_ms": 1621.95475
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts",
+          "status": "passed",
+          "duration_ms": 13944.985224
+        },
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "embeddedLiteRtJniIsCallableWithoutAWeightOrAnInferenceClaim",
+          "status": "passed",
+          "duration_ms": 18.798823
+        }
+      ],
+      "application_apk_sha256": "ddf16793caa99f87687892b09fe65db56e7ae225469de2f64f03d0e3797be0f4",
+      "test_apk_sha256": "fd0f992523de30ef84e5fd24135e3e2a6f5e7393e18aa3477596089356f7ea8e"
+    },
+    "converged-journeys": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 5096,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 4,
+      "failure_count": 1,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+          "status": "failed",
+          "failure_category": "ComposeTimeoutException",
+          "duration_ms": 160714.852755
+        },
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol",
+          "status": "passed",
+          "duration_ms": 29008.388205
+        },
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate",
+          "status": "passed",
+          "duration_ms": 21709.13468
+        },
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "studioModelCorrectionRecreationAndPerformedWorkRemainCanonical",
+          "status": "passed",
+          "duration_ms": 41202.587983
+        }
+      ],
+      "application_apk_sha256": "ddf16793caa99f87687892b09fe65db56e7ae225469de2f64f03d0e3797be0f4",
+      "test_apk_sha256": "fd0f992523de30ef84e5fd24135e3e2a6f5e7393e18aa3477596089356f7ea8e"
+    },
+    "converged-migrations": {
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 6216,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 9,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.NativeMigrationDurabilityTest",
+          "test": "committedPlaintextWalIsIncludedInTheNativePromotion",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 1110.949729
+        },
+        {
+          "class": "com.programmesport.NativeMigrationDurabilityTest",
+          "test": "plaintextPromotionSurvivesFailureBeforeValidatedRoomOpenAndCleansOnlyOnSuccess",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 1703.624497
+        },
+        {
+          "class": "com.programmesport.NativeMigrationDurabilityTest",
+          "test": "everyPublishedRoomSchemaMigratesThroughTheProductionCipherFactory",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 10161.170872
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "selectiveErasureDeclaresAndRemovesTheNewSportDataWithoutErasingOtherKinds",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 1476.888438
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "invalidAssociationAndFailedWriteLeaveTheExistingJournalIntact",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 456.788264
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "batteryInterruptionCorrectionMissingResultAndRestoreKeepOneCanonicalMeasure",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 1465.885296
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "guidanceAndPlanningPreferencesMergeAndRestoreWithoutLosingExistingSettings",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 1053.734703
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "repeatedImportLateCorrectionAndDeletionNeverDoubleTheContribution",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 1055.267573
+        },
+        {
+          "class": "com.programmesport.NativeSportJournalTest",
+          "test": "engagementsExceptionsZoneAndEncryptedRestoreSurviveReopenWithoutCreatingActivities",
+          "status": "passed",
+          "failures": [],
+          "duration_ms": 7183.683631
+        }
+      ],
+      "metrics": [],
+      "apk_sha256": "e8ab562247687536ef4a13db28483e5549fab41c32975e78519bdae624e2c8a6"
+    }
+  },
+  "outdoor": {
+    "source_sha": "19ee501a58dac34a013a080c3c84175d33585152",
+    "level": "Android instrumentation Outdoor",
+    "complete": true,
+    "execution_count": 15,
+    "distinct_method_count": 14,
+    "failure_count": 0,
+    "ignored_count": 0,
+    "process_death_events": 2,
+    "writer_terminal_success_claimed": false,
+    "Galaxy_physique": "NON TESTÉ"
+  },
+  "body_error": {
+    "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+    "phase": "waiting for training-live",
+    "category": "ComposeTimeoutException",
+    "source_frames": [
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitTag",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 76
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.sessionNavigationNotificationActivityRecreationAndActualFinish",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 300
+      },
+      {
+        "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+        "file": "AndroidJUnit4.java",
+        "line": 162
+      },
+      {
+        "method": "androidx.test.internal.runner.TestExecutor.execute",
+        "file": "TestExecutor.java",
+        "line": 68
+      },
+      {
+        "method": "androidx.test.internal.runner.TestExecutor.execute",
+        "file": "TestExecutor.java",
+        "line": 59
+      },
+      {
+        "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+        "file": "AndroidJUnitRunner.java",
+        "line": 467
+      }
+    ]
+  },
+  "evidence": "Downloaded archive, SHA-256 and checkout/event/workflow SHA verified; Outdoor strict receipt revalidated. One session UI fixture failure retained; no global success claim.",
+  "correction": "Source34576323 sends actual Back key to focused modal window instead of directly invoking the Activity dispatcher; assertions retained."
+}
