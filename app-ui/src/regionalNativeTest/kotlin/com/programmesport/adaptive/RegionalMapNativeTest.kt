@@ -47,6 +47,7 @@ class RegionalMapNativeTest {
             http.incrementAndGet()
             Log.w("REGIONAL_MAP", "unexpected-http")
         }
+        Log.i("REGIONAL_MAP", "stage=http-probe-start")
         instrumentation.runOnMainSync { check(nativeMapSupported(context)) }
         val installed = MapLibre.getModuleProvider().createHttpRequest()
         assertTrue(installed is GuardedTileRequest)
@@ -58,6 +59,7 @@ class RegionalMapNativeTest {
         }, 0L, "pmtiles://file:///probe", "", "", "", false)
         assertTrue(probe.await(5, TimeUnit.SECONDS))
         assertTrue(http.get() > 0)
+        Log.i("REGIONAL_MAP", "stage=http-probe-ok")
         http.set(0)
         val root = File(context.filesDir, "regional-maps-fixture")
         root.deleteRecursively()
@@ -68,6 +70,7 @@ class RegionalMapNativeTest {
         assertEquals(RegionalMapStore.Presence.READY, reopened.presence("it-courmayeur"))
         assertTrue(reopened.readyCovering(GeoPoint(45.9237, 6.8694)).isEmpty())
         assertEquals(listOf("it-courmayeur"), reopened.readyCovering(GeoPoint(45.796, 6.968)))
+        Log.i("REGIONAL_MAP", "stage=archives-ready")
         try {
             render(courmayeur.file, GeoPoint(45.81, 6.97), 13.0, "Courmayeur", "courmayeur.png")
             render(aoraki.file, GeoPoint(-43.73, 170.10), 13.0, "Aoraki", "aoraki.png")
@@ -109,6 +112,7 @@ class RegionalMapNativeTest {
             return null
         }
         try {
+            Log.i("REGIONAL_MAP", "stage=render-begin $label")
             scenario.onActivity { activity ->
                 activity.setContent {
                     MaterialTheme {
@@ -126,6 +130,7 @@ class RegionalMapNativeTest {
                 scenario.onActivity { activity -> find(activity.window.decorView)?.getMapAsync { map.set(it) } }
                 map.get()?.style?.isFullyLoaded == true
             }
+            Log.i("REGIONAL_MAP", "stage=style-loaded $label")
             val hits = AtomicReference<List<String>>()
             await {
                 var ready = false
@@ -143,7 +148,7 @@ class RegionalMapNativeTest {
                 }
                 ready
             }
-            Log.i("REGIONAL_MAP", "$label features=${hits.get().take(8)}")
+            Log.i("REGIONAL_MAP", "stage=features $label count=${hits.get().size}")
             assertTrue(hits.get().toString(), hits.get().isNotEmpty())
             scenario.onActivity { level = zoom + 1.0 }
             await {
@@ -151,6 +156,7 @@ class RegionalMapNativeTest {
                 scenario.onActivity { map.get()?.cameraPosition?.zoom?.let { moved = it > zoom + 0.4 } }
                 moved
             }
+            Log.i("REGIONAL_MAP", "stage=zoom-moved $label")
             val bitmap = AtomicReference<Bitmap>()
             await {
                 if (bitmap.get() == null) scenario.onActivity { map.get()?.snapshot { bitmap.set(it) } }
@@ -161,7 +167,7 @@ class RegionalMapNativeTest {
             val out = File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), shot)
             out.outputStream().use { stream -> image.compress(Bitmap.CompressFormat.PNG, 100, stream) }
             image.recycle()
-            Log.i("REGIONAL_MAP", "$label pixels=$different file=${out.name} bytes=${out.length()}")
+            Log.i("REGIONAL_MAP", "stage=snapshot $label pixels=$different bytes=${out.length()}")
             assertTrue(different > 30)
             assertTrue(out.isFile && out.length() > 1000)
         } finally {

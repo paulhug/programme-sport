@@ -76,7 +76,7 @@ jobs:
           if report["freeAfterBytes"] < 4 * 1024**3:
               sys.exit(f"Disque encore insuffisant : {report['freeAfterBytes']} octets")
           PY
-          python3 tools/regional-map/native_render.py
+          python3 -u tools/regional-map/native_render.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

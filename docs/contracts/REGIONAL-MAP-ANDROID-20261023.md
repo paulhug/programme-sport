@@ -1,8 +1,7 @@
 # Cartes régionales — raccord Android
 
 Branche : `grok/regional-map-android-20261023`, fille de `grok/offline-regional-maps-20261023` @ `64e7ec3c`.
-Référence Codex observée : `codex/studio-coach-20261020` @ `92c9a91af6aaa931003db35f1d37094aef547d61`.
-Depuis `ab48cf4c`, aucun commit de cette branche ne touche `MapLibreRouteRenderer.kt`, `NativeMap.kt` ni le paquet `regional`. Le banc qui démarre est le sien : run `39873870270`, 33 exécutions natives.
+Référence Codex observée au moment de ce journal : `codex/studio-coach-20261020` @ `4697263a19f889ffb74abab09100bae93d856d8e`. Non fusionnée, non rebasée. Le moteur régional n'a pas été recopié depuis cette branche.
 Ce fichier de rendu est modifié ici, de façon ciblée. Les branches Codex, Claude, Samsung et `main` ne sont pas modifiées. Les plafonds `.omap` non plus.
 
 Le lot JVM précédent n'est pas recommencé. Il est relu par le moteur déjà dans l'application.
@@ -58,8 +57,9 @@ Cause vérifiée du run [39873094616](https://github.com/paulhug/programme-sport
 - `avdmanager` a été refusé parce que `ANDROID_SDK_HOME` pointait vers le dossier temporaire, contrairement à `accelerated.py`. Le `config.ini` de repli écrivait `disk.dataPartition.size=2048M`. Cette forme a été ignorée. L'émulateur a demandé la taille par défaut de l'image, environ 7,2 Gio.
 - Run [39883196287](https://github.com/paulhug/programme-sport/actions/runs/39883196287) : assemblage des APK terminé, puis Gradle s'arrête en créant `build/reports/problems`. `--no-problems-report` évite cet arrêt. `prepare_disk.py` retire les intermédiaires avant le boot.
 - Run [39885743637](https://github.com/paulhug/programme-sport/actions/runs/39885743637) : `prepare_runner_space.py` sous `sudo` a créé `build/reports/regional-map` en root. L'écriture suivante a répondu `Permission denied`. Le dossier est maintenant créé avant `sudo`, comme le fait la campagne Codex.
+- Run [39887587354](https://github.com/paulhug/programme-sport/actions/runs/39887587354), SHA `baddb374`, artefact `12474451006`. Le boot n'est plus en cause. `native.json` : `avd` = `avdmanager`, userdata configurée `2147483648` octets (la valeur précédente lue était `838860800`), `freeBytes` `14270730240`, `hostAvailableMb` `6993`, `instrumentExit` `0`, `instrumentOk` faux, `screenshots` vide. `instrumentation.txt` nomme `RegionalMapNativeTest` puis `shortMsg=Process crashed.` Le journal d'émulateur (7 299 octets, non tronqué) dit `Boot completed in 55904 ms`, puis une création et une destruction de `VkInstance` pour `maplibre-native`. Le stdout de `native_render.py` est vide dans le journal du job : `SystemExit(1)` sans message. Aucun logcat n'était archivé. La pile n'est donc pas encore connue. Ce n'est pas un nouveau programme AVD.
 - La tentative locale précédente (émulateur tué à 2560 Mio sur un hôte de 4 Gio) reste vraie et ne qualifie rien.
-- Tant que le nouveau `native.json` ne contient pas `complete: true`, la fonctionnalité n'est pas terminée. Pas de mode avion.
+- Tant que le nouveau `native.json` ne contient pas `complete: true`, la fonctionnalité n'est pas terminée. Pas de mode avion. Le prochain passage archive `logcat.txt` (URLs retirées) et des étapes `REGIONAL_MAP` sans coordonnées.
 
 ## Pour Codex
 

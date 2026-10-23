@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -61,6 +62,55 @@ def publish_log() -> None:
         (OUT / "emulator-log.txt").write_text(log.read_text(errors="replace")[-20000:])
 
 
+def redact(text: str) -> str:
+    """Le journal ne doit pas conserver d'URL de tuile : elles contiennent des coordonnées."""
+    text = re.sub(r"https?://\S+", "[url]", text)
+    text = re.sub(r"pmtiles://\S+", "pmtiles://[archive]", text)
+    text = re.sub(r"\bfile://\S+", "file://[path]", text)
+    text = re.sub(r"/data/user/\d+/\S+", "[app-path]", text)
+    text = re.sub(r"/sdcard/\S+", "[sdcard]", text)
+    return text
+
+
+def capture_device_logs(serial: str) -> str:
+    """Journal encore présent après la mort du processus. Pas un nouveau boot."""
+    chunks: list[str] = []
+    for label, extra in (
+        ("crash", ["-b", "crash", "-t", "800"]),
+        ("main", ["-b", "main", "-t", "2500"]),
+        ("system", ["-b", "system", "-t", "800"]),
+    ):
+        completed = run([ADB, "-s", serial, "logcat", "-d", "-v", "threadtime", *extra], check=False, timeout=40)
+        chunks.append(f"===== {label} exit={completed.returncode} =====")
+        chunks.append(completed.stdout or "")
+        chunks.append(completed.stderr or "")
+    kept: list[str] = []
+    markers = (
+        "===== ", "FATAL", "Fatal signal", "AndroidRuntime", "Abort message",
+        "terminating due", "SIGSEGV", "SIGABRT", "tombstone", "libc++",
+        "REGIONAL_MAP", "MapLibre", "mbgl", "PMTiles", "lowmemorykiller",
+        "am_crash", "am_proc_died", "has died", "Force finishing", " F DEBUG",
+    )
+    for line in "\n".join(chunks).splitlines():
+        if any(token in line for token in markers):
+            kept.append(line)
+    text = redact("\n".join(kept))
+    if len(text) > 180_000:
+        text = text[-180_000:]
+    (OUT / "logcat.txt").write_text(text + "\n")
+    return text
+
+
+def fatal_excerpt(text: str) -> str:
+    lines = text.splitlines()
+    start = next((i for i, line in enumerate(lines) if any(
+        token in line for token in ("FATAL EXCEPTION", "Fatal signal", "Abort message", "terminating due", "SIGSEGV", "SIGABRT")
+    )), None)
+    if start is None:
+        return "aucune ligne fatale dans le journal filtré"
+    return "\n".join(lines[start:start + 35])[-1200:]
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     report = {"level": "Android emulator instrumentation", "complete": False, "airplaneModeClaimed": False}
@@ -92,6 +142,7 @@ def main() -> None:
     (home / "tmp").mkdir(parents=True, exist_ok=True)
     (home / "avd").mkdir(parents=True, exist_ok=True)
     avd = "regional-map"
+    serial = None
     process = None
     emulator_log = None
     try:
@@ -145,16 +196,26 @@ def main() -> None:
             time.sleep(2)
         else:
             raise RuntimeError("Boot émulateur dépassé")
+        print("boot terminé", flush=True)
         run([ADB, "-s", serial, "install", "-r", str(app)], timeout=600)
         run([ADB, "-s", serial, "install", "-r", str(test)], timeout=300)
+        print("apk installés", flush=True)
+        run([ADB, "-s", serial, "logcat", "-c"], check=False, timeout=30)
+        print("instrumentation démarrée", flush=True)
         instrument = run([
             ADB, "-s", serial, "shell", "am", "instrument", "-w", "-r",
             "-e", "class", "com.programmesport.adaptive.RegionalMapNativeTest",
             RUNNER,
         ], timeout=720, check=False)
+        print(f"instrumentation exit {instrument.returncode}", flush=True)
         (OUT / "instrumentation.txt").write_text(instrument.stdout + "\n" + instrument.stderr)
         report["instrumentExit"] = instrument.returncode
         report["instrumentOk"] = "OK (" in instrument.stdout and "FAILURES" not in instrument.stdout
+        try:
+            report["crashExcerpt"] = fatal_excerpt(capture_device_logs(serial))
+        except Exception as error:
+            (OUT / "logcat.txt").write_text("capture impossible: " + type(error).__name__ + "\n")
+            report["crashExcerpt"] = "capture logcat impossible"
         remote = f"/sdcard/Android/data/{PACKAGE}/files"
         run([ADB, "-s", serial, "pull", remote, str(OUT / "device-files")], check=False, timeout=120)
         shots = list((OUT / "device-files").rglob("*.png")) if (OUT / "device-files").exists() else []
