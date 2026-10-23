@@ -1,6 +1,7 @@
 package com.programmesport.regional
 
 import com.programmesport.GeoPoint
+import com.programmesport.RouteMath
 
 /**
  * Inscriptions lues dans les tuiles déjà ouvertes.
@@ -24,17 +25,25 @@ object RegionalLabels {
         val ys = maxOf(minOf(yNorth,ySouth),cy-2)..minOf(maxOf(yNorth,ySouth),cy+2)
         archive.forEachTile(z, xs, ys, checkActive) { x, y, tile ->
             VectorTile.decode(tile, z, x, y).forEach { feature ->
+                if (found.size >= 512) return@forEach
                 val text = feature.name?.trim()?.takeIf { it.isNotEmpty() } ?: return@forEach
-                val at = feature.lonLat.firstOrNull() ?: return@forEach
+                // A line can occur in several clipped tiles. Its first vertex may be
+                // outside the screen even when the line crosses the camera centre.
+                val at = feature.lonLat.minByOrNull {
+                    RouteMath.distance(focus, GeoPoint(it.second, it.first))
+                } ?: return@forEach
                 val point = GeoPoint(at.second, at.first)
                 if (!card.covers(point)) return@forEach
-                if(found.size<512)found += Label(point, text.take(48), feature.kind.ifBlank { feature.layer })
+                found += Label(point, text.take(48), feature.kind.ifBlank { feature.layer })
             }
         }
         val rank = listOf("village", "town", "alpine_hut", "peak", "path", "track", "footway", "residential", "primary", "secondary", "tertiary")
         return found
+            // Keep the closest occurrence of each name before applying type priority.
+            .sortedBy { RouteMath.distance(focus, it.point) }
             .distinctBy { it.text }
-            .sortedBy { label -> rank.indexOf(label.kind).let { if (it < 0) rank.size else it } }
+            .sortedWith(compareBy<Label> { label -> rank.indexOf(label.kind).let { if (it < 0) rank.size else it } }
+                .thenBy { RouteMath.distance(focus, it.point) })
             .take(limit)
     }
 }

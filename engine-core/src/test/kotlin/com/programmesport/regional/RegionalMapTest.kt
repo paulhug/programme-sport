@@ -131,6 +131,24 @@ class RegionalMapTest {
             RegionalLabels.visible(detailedArchive, card, 17, center = focus))
         assertTrue("Import still checks every compressed leaf", runCatching { detailedArchive.validate() }.isFailure)
         detailedFile.writeBytes(detailedBytes)
+
+        // Panning along a tiled path must not move its name to the first outer tile.
+        val pathPoints = listOf(
+            GeoPoint(45.800, 6.968), GeoPoint(45.801, 6.970), GeoPoint(45.800, 6.973),
+            GeoPoint(45.801, 6.976), GeoPoint(45.800, 6.979),
+        )
+        val pathFile = File(root, "panning-labels.pmtiles")
+        pathFile.writeBytes(RegionalAtlas.build(card,
+            listOf(RegionalAtlas.Line("paths", "path", "Chemin continu", pathPoints)), emptyList(), 17..17))
+        val pathArchive = PmTiles.Archive(pathFile)
+        assertTrue(pathArchive.tileIndex().size > 1)
+        val beforePan = RegionalLabels.visible(pathArchive, card, 17, center=pathPoints[1]).single()
+        val afterPan = RegionalLabels.visible(pathArchive, card, 17, center=pathPoints[3]).single()
+        assertEquals("Chemin continu", beforePan.text)
+        assertEquals(beforePan.text, afterPan.text)
+        assertTrue("The initial name anchors to nearby real geometry", RouteMath.distance(pathPoints[1], beforePan.point) < 1.0)
+        assertTrue("After panning the nearest copy wins", RouteMath.distance(pathPoints[3], afterPan.point) < 1.0)
+        assertNotEquals(beforePan.point, afterPan.point)
     }
 
     @Test fun courmayeurAndAorakiReopenFromDiskAndDoNotFillTheGap() {
