@@ -94,7 +94,8 @@ private fun AssistantScreenWithSwitch(
     val runtime = vm.localAssistant
     val settings = state.settings
     val conversation by vm.assistantConversation.collectAsState()
-    var onDemandState by remember(conversation) { mutableStateOf<OnDemandConversationState?>(null) }
+    val onDemandOwner = vm.assistantOnDemandOwner.value
+    val onDemandState = vm.assistantOnDemand.value?.takeIf { AssistantOnDemand.sheetOwnedBy(onDemandOwner, conversation) }
     var history by remember(conversation) { mutableStateOf<List<AssistantTurn>>(emptyList()) }
     val savedViewport = remember(conversation) { vm.assistantViewports.load(conversation) }
     // Reprise (règle Claude, AssistantResume) : moins de 30 min ou même journée → la lecture en cours ;
@@ -254,7 +255,11 @@ private fun AssistantScreenWithSwitch(
             AssistantActions.OPEN_ON_DEMAND -> {
                 val latest = history.lastOrNull { item -> item.actions.any { it.kind == AssistantActions.OPEN_ON_DEMAND } }
                 if (latest?.id != turn.id) vm.message.value = "Cette demande a été remplacée. Ouvrez la proposition la plus récente."
-                else onDemandState = AssistantOnDemand.decode(action.target)
+                else {
+                    val decoded = AssistantOnDemand.decode(action.target)
+                    if (decoded == null) vm.closeAssistantOnDemand()
+                    else vm.openAssistantOnDemand(conversation, decoded)
+                }
             }
             AssistantActions.OPEN_COACH -> navigate(AssistantNavigation("coach"))
             AssistantActions.OPEN_GOAL -> navigate(AssistantNavigation("goal", action.target))
@@ -361,16 +366,17 @@ private fun AssistantScreenWithSwitch(
         }
     }
     onDemandState?.let { demand ->
-        ModalBottomSheet(onDismissRequest = { onDemandState = null }) {
+        ModalBottomSheet(onDismissRequest = { vm.closeAssistantOnDemand() }) {
             SessionSwitchSheetContent(
                 navigate = onSessionSwitchAction, openOutdoor = { navigate(AssistantNavigation("routes")) },
                 pack = vm.pack, facts = onDemandFacts(state, false), bodyweightOnly = demand.fullEquipment == false,
                 initialState = demand,
-                onClose = { onDemandState = null },
+                retention = vm.assistantSessionSwitchRetention,
+                onClose = { vm.closeAssistantOnDemand() },
                 onStart = { session, view, done ->
                     vm.startOnDemand(session, vm.pack, onDemandFacts(state, false), view,
                         view.consultation.proposal.request.bodyweightOnly,
-                        onError = { done(false, it) }, onSaved = { done(true, null); onDemandState = null; onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) })
+                        onError = { done(false, it) }, onSaved = { done(true, null); vm.closeAssistantOnDemand(); onSessionSwitchAction(com.programmesport.experience.training.OnDemandAction2027.RESUME_SESSION) })
                 },
             )
         }

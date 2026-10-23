@@ -79,4 +79,11 @@ class AssistantOnDemandIntegrationTest {
         assertNull(AssistantOnDemand.plan("Explique les différences entre tempo et fractionné", world, emptyList()))
     }
 
+    @Test fun theSessionSheetStaysWithTheConversationThatOpenedIt() {
+        assertFalse(AssistantOnDemand.sheetOwnedBy(null, "fil-a"))
+        assertFalse(AssistantOnDemand.sheetOwnedBy("", "fil-a"))
+        assertTrue(AssistantOnDemand.sheetOwnedBy("fil-a", "fil-a"))
+        assertFalse("un autre fil ne reprend pas la feuille", AssistantOnDemand.sheetOwnedBy("fil-a", "fil-b"))
+    }
+
 }
