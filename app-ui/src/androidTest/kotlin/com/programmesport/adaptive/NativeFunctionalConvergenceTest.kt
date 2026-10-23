@@ -82,7 +82,8 @@ class NativeFunctionalConvergenceTest {
 
     @Test fun contentResolverTcxPreviewSurvivesActivityRecreationAndFailedReplacementWithoutImplicitImport() {
         val vm=model()
-        val before=current(vm).filter {it.kind in setOf("activity","raw_activity")}
+        fun activityFacts()=runBlocking {vm.repo.current().filter {it.kind in setOf("activity","raw_activity")}}
+        val before=activityFacts()
         val root="content://com.programmesport.adaptive.native-test-documents/"
         compose.runOnIdle { vm.readActivityFile(android.net.Uri.parse(root+"valid.disguised")) }
         waitFor("TCX provider read") { !vm.activityImportReading.value }
@@ -108,14 +109,14 @@ class NativeFunctionalConvergenceTest {
             assertTrue(vm.activityImportSelected.value.isEmpty())
             assertNotNull(vm.activityImportError.value)
         }
-        assertEquals(before,current(vm).filter {it.kind in setOf("activity","raw_activity")})
+        assertEquals(before,activityFacts())
         compose.activityRule.scenario.onActivity { activity -> activity.setContent { MaterialTheme {
             ActivityFileImportScreen(vm) {}
         } } }
         compose.onAllNodes(isToggleable()).onLast().performClick()
         click("Confirmer l’import")
         waitFor("explicit TCX commit") { !vm.busy.value && vm.activityImportPreview.value.isEmpty() }
-        assertEquals(before.count {it.kind=="raw_activity"}+1,current(vm).count {it.kind=="raw_activity"})
+        assertEquals(before.count {it.kind=="raw_activity"}+1,activityFacts().count {it.kind=="raw_activity"})
         compose.runOnIdle {
             vm.outdoorBackupBytes.value?.fill(0);vm.outdoorBackupBytes.value=null
             vm.outdoorBackupPassword.value.fill('\u0000');vm.outdoorBackupPassword.value=CharArray(0)
