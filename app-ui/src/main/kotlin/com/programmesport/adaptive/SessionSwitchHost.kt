@@ -5,8 +5,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -18,12 +16,41 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 
-private val ChoiceSaver = listSaver<SwitchChoice, String>(
-    save = { listOf(it.sport.orEmpty(), it.type.orEmpty(), it.minutes?.toString().orEmpty(), it.practice.orEmpty(),
-        it.confirmed?.toString().orEmpty(), it.equipment?.name.orEmpty(), it.onSiteDone.toString(), it.refusedOption.orEmpty(), it.otherDuration.toString()) + it.onSite.sorted() },
-    restore = { SwitchChoice(it[0].ifEmpty { null }, it[1].ifEmpty { null }, it[2].toIntOrNull(), it[3].ifEmpty { null },
-        it[4].toBooleanStrictOrNull(), it[5].takeIf(String::isNotEmpty)?.let(SwitchEquipmentChoice::valueOf),
-        it.drop(9).toSet(), it[6].toBoolean(), it[7].ifEmpty { null }, it[8].toBoolean()) })
+/**
+ * Choix et proposition de « Changer ma séance ». Mémoire du processus seulement :
+ * un Bundle survivrait à la recréation, mais il copierait le matériel et la durée
+ * hors du téléphone dans l'état sauvegardé. L'hôte de test n'en passe pas : son
+ * cycle de vie local reste celui d'avant.
+ */
+internal class SessionSwitchRetention {
+    val choiceState = mutableStateOf(SwitchChoice())
+    val checkedState = mutableStateOf(false)
+    var checkedKey by mutableStateOf<Pair<String?, String?>?>(null)
+    val detailState = mutableStateOf(false)
+    val startingState = mutableStateOf(false)
+    val startedIdState = mutableStateOf<String?>(null)
+    val startErrorState = mutableStateOf<String?>(null)
+    val controller = SessionChangeController()
+    val capturedFactsState = mutableStateOf<OnDemandLocalFacts?>(null)
+    val typedState = mutableStateOf<OnDemandTypedAdapter.OnDemandBridge?>(null)
+    var sawInitial by mutableStateOf(false)
+    var initialToken by mutableStateOf<OnDemandConversationState?>(null)
+
+    fun clear() {
+        choiceState.value = SwitchChoice()
+        checkedState.value = false
+        checkedKey = null
+        detailState.value = false
+        startingState.value = false
+        startedIdState.value = null
+        startErrorState.value = null
+        controller.invalidate()
+        capturedFactsState.value = null
+        typedState.value = null
+        sawInitial = false
+        initialToken = null
+    }
+}
 
 /** Hôte réel du composant Claude : même contrôleur, même revalidation et même écriture canonique. */
 @Composable
@@ -34,17 +61,23 @@ internal fun SessionSwitchSheetContent(
     initialState: OnDemandConversationState? = null, plannedFr: String? = null,
     navigate: (OnDemandAction2027) -> Unit = {}, openOutdoor: () -> Unit = {}, openExercise: (String) -> Unit = {},
     now: () -> Long = System::currentTimeMillis,
+    retention: SessionSwitchRetention? = null,
 ) {
-    var choice by rememberSaveable(stateSaver = ChoiceSaver) { mutableStateOf(SwitchChoice()) }
-    var checked by remember(choice.sport, choice.type) { mutableStateOf(choice.sport == "bike" && facts.storedEquipment.any { it.id == "bike" && it.confirmed }) }
-    var detail by remember { mutableStateOf(false) }
-    var starting by remember { mutableStateOf(false) }
-    var startedId by remember { mutableStateOf<String?>(null) }
-    // Un départ refusé ne remplace pas la proposition : elle reste lisible, non lançable, avec le refus dessous.
-    var startError by remember { mutableStateOf<String?>(null) }
-    val controller = remember { SessionChangeController() }
-    var capturedFacts by remember { mutableStateOf<OnDemandLocalFacts?>(null) }
-    var typed by remember { mutableStateOf<OnDemandTypedAdapter.OnDemandBridge?>(null) }
+    val holder = retention ?: remember { SessionSwitchRetention() }
+    var choice by holder.choiceState
+    var checked by holder.checkedState
+    var detail by holder.detailState
+    var starting by holder.startingState
+    var startedId by holder.startedIdState
+    var startError by holder.startErrorState
+    val controller = holder.controller
+    var capturedFacts by holder.capturedFactsState
+    var typed by holder.typedState
+    val gearKey = choice.sport to choice.type
+    if (holder.checkedKey != gearKey) {
+        holder.checkedKey = gearKey
+        checked = choice.sport == "bike" && facts.storedEquipment.any { it.id == "bike" && it.confirmed }
+    }
     val zone = ZoneId.of(facts.settings.timeZoneId ?: ZoneId.systemDefault().id)
     val context = sessionContextFingerprint(facts, bodyweightOnly)
     val catalog = computed(facts, context) { SessionSwitchBinding.catalog(pack, facts, now()) }
@@ -53,6 +86,9 @@ internal fun SessionSwitchSheetContent(
     val flavor = SessionSwitchBinding.flavors.firstOrNull { it.id == choice.type }
     val proof = flavor?.let { SessionSwitchBinding.proof(choice, it.kind) } ?: OnDemandTypedAdapter.SessionProof()
     LaunchedEffect(initialState) {
+        if (holder.sawInitial && holder.initialToken == initialState) return@LaunchedEffect
+        holder.sawInitial = true
+        holder.initialToken = initialState
         val initial = initialState ?: return@LaunchedEffect
         val kind = initial.kind ?: return@LaunchedEffect
         val type = SessionSwitchBinding.flavors.firstOrNull { it.kind == kind && (initial.runKind == null || it.run == initial.runKind) && (initial.multisportKind == null || it.multi == initial.multisportKind) && (initial.focus == null || it.focus == initial.focus) }
@@ -72,9 +108,19 @@ internal fun SessionSwitchSheetContent(
             onSiteDone = equipment == SwitchEquipmentChoice.ON_SITE)
     }
     LaunchedEffect(choice, context, facts, sports) {
+        val available = sports
+        val d = demand
+        val keep = retention != null && SessionSwitch.keepReviewedProposal(
+            catalogReady = available != null,
+            atProposal = available != null && d != null && SessionSwitch.step(available, choice) == SwitchStep.PROPOSAL,
+            demandMatches = d != null && controller.displayed?.matchesDemand(d) == true,
+            proofMatches = controller.displayed?.confirmationProof == proof,
+            factsUnchanged = capturedFacts == facts,
+            bridgeReady = typed != null,
+        )
+        if (keep) return@LaunchedEffect
         controller.invalidate(); typed = null; capturedFacts = null; detail = false; startError = null
-        val d = demand ?: return@LaunchedEffect
-        val available = sports ?: return@LaunchedEffect
+        if (d == null || available == null) return@LaunchedEffect
         if (SessionSwitch.step(available, choice) != SwitchStep.PROPOSAL) return@LaunchedEffect
         val token = controller.begin(d)
         try {
@@ -89,7 +135,7 @@ internal fun SessionSwitchSheetContent(
         } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
         catch (_: Exception) { controller.receive(token, d, Result.failure(IllegalStateException("Le calcul n'a pas abouti. Réessayez."))) }
     }
-    DisposableEffect(Unit) { onDispose { controller.invalidate() } }
+    DisposableEffect(retention) { onDispose { if (retention == null) controller.invalidate() } }
     val view = controller.displayed?.takeIf { demand != null && it.matchesDemand(demand) && it.confirmationProof == proof && capturedFacts == facts }
     val bridge = typed.takeIf { view != null }
     val preview = if (view != null && bridge != null) SessionSwitchBinding.preview(pack, view, bridge, zone, now()) else null

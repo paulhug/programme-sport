@@ -344,7 +344,10 @@ internal fun Today2027(
     if (libraryOpen) editorial?.let { e ->
         EditorialLibraryDialog(e, favorites, toggleFavorite = { id -> perform(TodayEffect.ToggleFavorite(id)) }) { libraryOpen = false }
     }
-    if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
+    if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = {
+        vm.sessionSwitchRetention.clear()
+        sessionChangeOpen = false
+    }) {
         SessionSwitchSheetContent(
             navigate = onSessionSwitchAction, openOutdoor = { navigate("routes") }, openExercise = openExercise,
             plannedFr = when (val hero = (scene.pages.getOrNull(scene.todayPage) as? DayPage.Today)?.hero) {
@@ -359,7 +362,8 @@ internal fun Today2027(
             onEquipmentChoice = { demandGear = it },
             resting = declined,
             onRestToday = { vm.declineToday(it) },
-            onClose = { sessionChangeOpen = false },
+            onClose = { vm.sessionSwitchRetention.clear(); sessionChangeOpen = false },
+            retention = vm.sessionSwitchRetention,
             onStart = { session, view, done ->
                 vm.startOnDemand(
                     session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,

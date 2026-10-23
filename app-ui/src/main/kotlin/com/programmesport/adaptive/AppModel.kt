@@ -166,6 +166,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val outdoorTraceReturnToOuting = androidx.compose.runtime.mutableStateOf<String?>(null)
     internal val outdoorTraceMessage = androidx.compose.runtime.mutableStateOf<String?>(null)
 
+    /** « Changer ma séance » : choix et proposition revue, au-delà d'une recréation d'Activity. */
+    internal val sessionSwitchRetention = SessionSwitchRetention()
+
     // Private import preview stays in memory across Activity recreation, never in Bundle/backup.
     internal val activityImportPreview = androidx.compose.runtime.mutableStateOf<List<RawActivityObservation>>(emptyList())
     internal val activityImportSelected = androidx.compose.runtime.mutableStateOf<Set<String>>(emptySet())

@@ -283,7 +283,10 @@ internal fun TrainingHomeHost(
         retry = { tick = System.currentTimeMillis() + 60_000 },
         chooseSession = { demandGear = false; sessionChangeOpen = true }, aquatic = { aquaticOpen = true })
     if (aquaticOpen) AquaticLearningScreen(vm, state) { aquaticOpen = false }
-    if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = { sessionChangeOpen = false }) {
+    if (sessionChangeOpen) ModalBottomSheet(onDismissRequest = {
+        vm.sessionSwitchRetention.clear()
+        sessionChangeOpen = false
+    }) {
         SessionSwitchSheetContent(
             navigate = onSessionSwitchAction, openOutdoor = { navigate("routes") },
             plannedFr = sessions.firstOrNull()?.plan?.name,
@@ -293,7 +296,8 @@ internal fun TrainingHomeHost(
             onEquipmentChoice = { demandGear = it },
             resting = declined,
             onRestToday = { vm.declineToday(it) },
-            onClose = { sessionChangeOpen = false },
+            onClose = { vm.sessionSwitchRetention.clear(); sessionChangeOpen = false },
+            retention = vm.sessionSwitchRetention,
             onStart = { session, view, done ->
                 vm.startOnDemand(
                     session, vm.pack, onDemandFacts(state, declinedToday = false), view, view.consultation.proposal.request.bodyweightOnly,

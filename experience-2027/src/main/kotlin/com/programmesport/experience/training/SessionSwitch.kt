@@ -355,6 +355,20 @@ object SessionSwitch {
         }
     }
 
+    /**
+     * Une proposition déjà revue reste affichée pendant le rechargement du catalogue,
+     * et tant que l'étape, la demande, la preuve, les faits et le pont n'ont pas changé.
+     * Une recréation ne doit pas la jeter pour en calculer une autre à une heure nouvelle.
+     */
+    fun keepReviewedProposal(
+        catalogReady: Boolean,
+        atProposal: Boolean,
+        demandMatches: Boolean,
+        proofMatches: Boolean,
+        factsUnchanged: Boolean,
+        bridgeReady: Boolean,
+    ): Boolean = !catalogReady || (atProposal && demandMatches && proofMatches && factsUnchanged && bridgeReady)
+
     /** Forme d'avant CV-SEANCE-7, gardée pour les hôtes qui n'ont pas d'étapes nouvelles. */
     fun step(c: SwitchChoice): SwitchStep = when {
         c.sport == null -> SwitchStep.SPORT
