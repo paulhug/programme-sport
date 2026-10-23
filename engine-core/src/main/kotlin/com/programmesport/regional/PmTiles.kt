@@ -204,6 +204,13 @@ object PmTiles {
             return if (head.tileCompression == GZIP) ungzip(compressed, PmTiles.MAX_INFLATE_TILE) else compressed
         }
 
+        /** Index racine seulement. Une entrée de longueur nulle serait une feuille, refusée par le lecteur intégré. */
+        fun rootIndex(): List<Entry> {
+            val head = rawHeader()
+            require(head.rootLength in 1..MAX_DIRECTORY)
+            return directory(ungzip(range(head.rootOffset, head.rootLength.toInt()), MAX_INFLATE_DIRECTORY))
+        }
+
         private data class Raw(
             val rootOffset: Long,
             val rootLength: Long,

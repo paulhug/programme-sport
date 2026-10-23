@@ -1,25 +1,15 @@
 #!/bin/sh
-# Prépare une archive depuis un extrait Geofabrik déjà téléchargé.
+# Produit une archive PMTiles depuis un extrait Geofabrik.
 # Ne pas appeler tile.openstreetmap.org ni vector.openstreetmap.org.
-# Licence des extraits : ODbL 1.0, © contributeurs OpenStreetMap.
+# Licence des données : ODbL 1.0, © contributeurs OpenStreetMap.
 #
-# Exemples de sources, sans les télécharger ici (nord-ouest Italie ~593 Mio,
-# Nouvelle-Zélande ~405 Mio, octobre 2026) :
-#   https://download.geofabrik.de/europe/italy/nord-ovest-latest.osm.pbf
-#   https://download.geofabrik.de/australia-oceania/new-zealand-latest.osm.pbf
+#   tools/regional-map/from_geofabrik.sh fr-queyras
+#   tools/regional-map/from_geofabrik.sh it-courmayeur-vallees
+#   tools/regional-map/from_geofabrik.sh nz-aoraki-hooker
+#   tools/regional-map/from_geofabrik.sh all
 #
-# Découpe, si osmium est installé :
-#   osmium extract -b 6.93,45.79,7.04,45.85 nord-ovest-latest.osm.pbf -o courmayeur.osm.pbf
-#   osmium export courmayeur.osm.pbf -o courmayeur.osm
-# Puis :
-#   python3 tools/regional-map/compact_osm.py courmayeur.osm it-courmayeur \
-#     --title "Courmayeur" --bbox 6.93,45.79,7.04,45.85 -o it-courmayeur.json
-#
-# Cet environnement n'a pas exécuté osmium : les archives de test viennent de
-# l'API /api/0.6/map, bornée, documentée dans REGIONAL-MAP-20261023.md.
-if ! command -v osmium >/dev/null 2>&1; then
-  echo "osmium absent : la découpe PBF n'est pas lancée. Aucune tuile n'est téléchargée." >&2
-  exit 2
-fi
-echo "osmium présent. Passez l'extrait et la boîte en arguments du bloc ci-dessus." >&2
-exit 2
+# Le PBF reste dans REGIONAL_SRC (défaut /tmp/regional-src).
+# L'archive sort dans REGIONAL_OUT (défaut build/regional), hors historique Git.
+set -eu
+cd "$(dirname "$0")/../.."
+exec python3 tools/regional-map/build_region.py "$@"

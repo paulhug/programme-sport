@@ -19,7 +19,10 @@ import kotlinx.serialization.json.put
  * Les phrases de limite sont des faits du produit, pas une réécriture des géométries.
  */
 object RegionalAtlas {
+    /** Fenêtre des étiquettes locales déjà lue par l'application. Le détail des traits va au-delà. */
     val ZOOMS = 12..14
+    /** Zooms écrits dans une archive de randonnée, tant que les 64 Mio et l'index racine tiennent. */
+    val PREPARED_ZOOMS = 12..17
     val LAYERS = setOf("roads", "paths", "water")
     val LIMITS_FR = listOf(
         "Une carte présente n'est pas un calcul d'itinéraire hors ligne.",
@@ -54,8 +57,9 @@ object RegionalAtlas {
     data class Line(val layer: String, val kind: String, val name: String?, val points: List<GeoPoint>)
     data class Place(val kind: String, val name: String?, val point: GeoPoint, val drinking: String?)
 
-    fun build(card: Card, lines: List<Line>, places: List<Place>): ByteArray {
+    fun build(card: Card, lines: List<Line>, places: List<Place>, zooms: IntRange = ZOOMS): ByteArray {
         require(card.slug.matches(Regex("[a-z0-9][a-z0-9-]{1,40}"))) { "Identifiant d'archive illisible" }
+        require(zooms.first in 0..17 && zooms.last in zooms.first..17) { "Zooms illisibles" }
         val box = card.bounds()
         require(box.valid()) { "Emprise illisible" }
         val keptLines = lines.mapNotNull { line ->
@@ -71,16 +75,24 @@ object RegionalAtlas {
         }
         require(keptLines.isNotEmpty() || keptPlaces.isNotEmpty()) { "Aucune géométrie reçue dans l'emprise : rien n'est inventé." }
         val tiles = mutableListOf<PmTiles.BuiltTile>()
-        for (z in ZOOMS) {
+        for (z in zooms) {
             val buckets = linkedMapOf<Pair<Int, Int>, Bucket>()
+            val tolerance = toleranceMeters(z)
             keptLines.forEach { line ->
-                tilesOf(z, line.points).forEach { index ->
-                    buckets.getOrPut(index) { Bucket() }.lines += VectorTile.Line(
-                        line.layer, line.kind, line.name, line.points.map { it.lat to it.lon },
-                    )
+                if (!visible(line, z)) return@forEach
+                val simplified = simplify(line.points, tolerance).map { it.lat to it.lon }
+                if (simplified.size < 2) return@forEach
+                VectorTile.tilesCovered(z, simplified).forEach { index ->
+                    VectorTile.clipLine(z, index.first, index.second, simplified).forEach { piece ->
+                        if (piece.size < 2) return@forEach
+                        buckets.getOrPut(index) { Bucket() }.lines += VectorTile.Line(
+                            line.layer, line.kind, line.name, piece,
+                        )
+                    }
                 }
             }
             keptPlaces.forEach { place ->
+                if (!visible(place, z)) return@forEach
                 val index = VectorTile.tileIndex(z, place.point.lon, place.point.lat)
                 buckets.getOrPut(index) { Bucket() }.places += VectorTile.Place(
                     place.kind, place.name, place.point.lat, place.point.lon, place.drinking,
@@ -99,7 +111,7 @@ object RegionalAtlas {
             minLat = box.south,
             maxLon = box.east,
             maxLat = box.north,
-            centerZoom = 13,
+            centerZoom = 13.coerceIn(zooms.first, zooms.last),
             centerLon = (box.west + box.east) / 2.0,
             centerLat = (box.south + box.north) / 2.0,
         )
@@ -194,17 +206,72 @@ object RegionalAtlas {
         val places = mutableListOf<VectorTile.Place>()
     }
 
-    private fun tilesOf(z: Int, points: List<GeoPoint>): List<Pair<Int, Int>> {
-        val west = points.minOf { it.lon }
-        val east = points.maxOf { it.lon }
-        val south = points.minOf { it.lat }
-        val north = points.maxOf { it.lat }
-        val (x0, yNorth) = VectorTile.tileIndex(z, west, north)
-        val (x1, ySouth) = VectorTile.tileIndex(z, east, south)
-        val tiles = mutableListOf<Pair<Int, Int>>()
-        for (x in minOf(x0, x1)..maxOf(x0, x1)) {
-            for (y in minOf(yNorth, ySouth)..maxOf(yNorth, ySouth)) tiles += x to y
+    private fun visible(line: Line, z: Int): Boolean = when (line.layer) {
+        "roads" -> line.kind != "service" || z >= 15
+        "paths" -> when (line.kind) {
+            "steps", "via_ferrata" -> z >= 15
+            "path", "footway", "bridleway", "cycleway", "pedestrian" -> z >= 15 || !line.name.isNullOrBlank()
+            else -> true
         }
-        return tiles
+        "water" -> line.kind == "river" || z >= 14
+        else -> false
+    }
+
+    private fun visible(place: Place, z: Int): Boolean = place.kind != "drinking_water" || z >= 14
+
+    /** Mètres conservés à ce zoom. Le trait d'origine n'est pas recopié tel quel dans chaque dalle. */
+    private fun toleranceMeters(z: Int) = when {
+        z <= 12 -> 28.0
+        z == 13 -> 14.0
+        z == 14 -> 7.0
+        z == 15 -> 3.5
+        z == 16 -> 1.6
+        else -> 0.8
+    }
+
+    private fun simplify(points: List<GeoPoint>, toleranceM: Double): List<GeoPoint> {
+        if (points.size < 3 || toleranceM <= 0.0) return points
+        val keep = BooleanArray(points.size)
+        keep[0] = true
+        keep[points.lastIndex] = true
+        val stack = ArrayDeque<Pair<Int, Int>>()
+        stack.add(0 to points.lastIndex)
+        while (stack.isNotEmpty()) {
+            val (i, j) = stack.removeLast()
+            var max = 0.0
+            var at = -1
+            var k = i + 1
+            while (k < j) {
+                val distance = distanceToSegmentMeters(points[k], points[i], points[j])
+                if (distance > max) {
+                    max = distance
+                    at = k
+                }
+                k++
+            }
+            if (at >= 0 && max > toleranceM) {
+                keep[at] = true
+                stack.add(i to at)
+                stack.add(at to j)
+            }
+        }
+        val kept = ArrayList<GeoPoint>(points.size)
+        points.forEachIndexed { index, point ->
+            if (keep[index] && kept.lastOrNull()?.let { it.lat == point.lat && it.lon == point.lon } != true) kept += point
+        }
+        return kept
+    }
+
+    private fun distanceToSegmentMeters(p: GeoPoint, a: GeoPoint, b: GeoPoint): Double {
+        val scaleX = 111_320.0 * kotlin.math.cos(Math.toRadians(p.lat))
+        val scaleY = 111_320.0
+        val bx = (b.lon - a.lon) * scaleX
+        val by = (b.lat - a.lat) * scaleY
+        val px = (p.lon - a.lon) * scaleX
+        val py = (p.lat - a.lat) * scaleY
+        val len2 = bx * bx + by * by
+        if (len2 <= 1e-4) return Math.hypot(px, py)
+        val t = ((px * bx + py * by) / len2).coerceIn(0.0, 1.0)
+        return Math.hypot(px - t * bx, py - t * by)
     }
 }

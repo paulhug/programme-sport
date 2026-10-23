@@ -74,19 +74,25 @@ def main() -> None:
             else:
                 layer = kind = None
             if layer:
+                segments = []
                 points = []
-                inside = False
                 for node in el.findall("nd"):
                     point = nodes.get(node.get("ref"))
                     if not point:
+                        if len(points) >= 2:
+                            segments.append(points)
+                        points = []
                         continue
                     points.append([round(point[0], 6), round(point[1], 6)])
-                    if south <= point[0] <= north and west <= point[1] <= east:
-                        inside = True
-                # Garder la géométrie entière : retirer les points hors boîte
-                # joindrait les bouts qui restent par une droite.
-                if inside and len(points) >= 2:
-                    lines.append({"layer": layer, "kind": kind, "name": tags.get("name"), "pts": points})
+                if len(points) >= 2:
+                    segments.append(points)
+                # Un nœud manquant coupe le trait. Les morceaux ne sont pas reliés.
+                name = tags.get("name") or tags.get("name:fr") or tags.get("ref")
+                for segment in segments:
+                    if len(segment) < 2:
+                        continue
+                    if any(south <= p[0] <= north and west <= p[1] <= east for p in segment):
+                        lines.append({"layer": layer, "kind": kind, "name": name, "pts": segment})
         el.clear()
     document = {
         "slug": args.slug,
