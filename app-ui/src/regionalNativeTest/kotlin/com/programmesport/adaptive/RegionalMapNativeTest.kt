@@ -97,6 +97,9 @@ class RegionalMapNativeTest {
     private fun render(archive: File, center: GeoPoint, zoom: Double, label: String, shot: String) {
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         val map = AtomicReference<MapLibreMap>()
+        val boundView = AtomicReference<MapView>()
+        val generation = AtomicInteger()
+        val frames = AtomicInteger()
         var camera by mutableStateOf(center)
         var level by mutableStateOf(zoom)
         val gap = listOf(
@@ -126,18 +129,50 @@ class RegionalMapNativeTest {
                     }
                 }
             }
+            // queryRenderedFeatures SIGSEGV si le renderer n'a pas encore d'actor (maplibre #4686).
+            // Un seul getMapAsync par MapView, après une frame complète, jamais sur une vue détruite.
+            val frameReady = AtomicInteger()
             await {
-                scenario.onActivity { activity -> find(activity.window.decorView)?.getMapAsync { map.set(it) } }
-                map.get()?.style?.isFullyLoaded == true
+                scenario.onActivity { activity ->
+                    val view = find(activity.window.decorView) ?: return@onActivity
+                    if (boundView.get() !== view) {
+                        val token = generation.incrementAndGet()
+                        boundView.set(view)
+                        map.set(null)
+                        frames.set(0)
+                        frameReady.set(0)
+                        view.addOnDidFinishRenderingFrameListener { complete, _, _ ->
+                            if (complete && generation.get() == token) frames.incrementAndGet()
+                        }
+                        view.getMapAsync { ready ->
+                            if (generation.get() == token) map.set(ready)
+                        }
+                    }
+                    val current = map.get()
+                    if (current != null && current.style?.isFullyLoaded == true && frames.get() > 0) {
+                        frameReady.set(1)
+                    }
+                }
+                frameReady.get() == 1
             }
-            Log.i("REGIONAL_MAP", "stage=style-loaded $label")
+            Log.i("REGIONAL_MAP", "stage=style-loaded $label frames=${frames.get()}")
             val hits = AtomicReference<List<String>>()
+            val tokenAtQuery = generation.get()
             await {
                 var ready = false
                 scenario.onActivity {
+                    if (generation.get() != tokenAtQuery) return@onActivity
                     val current = map.get() ?: return@onActivity
-                    val box = RectF(0f, 0f, 1080f, 1800f)
-                    val features = current.queryRenderedFeatures(box, "regional-roads", "regional-paths")
+                    val view = boundView.get() ?: return@onActivity
+                    if (frames.get() == 0 || current.style?.isFullyLoaded != true) return@onActivity
+                    val width = view.width
+                    val height = view.height
+                    if (width <= 0 || height <= 0) return@onActivity
+                    val features = current.queryRenderedFeatures(
+                        RectF(0f, 0f, width.toFloat(), height.toFloat()),
+                        "regional-roads",
+                        "regional-paths",
+                    )
                     val names = features.mapNotNull { feature ->
                         feature.getStringProperty("name")?.takeIf { it.isNotBlank() }
                     }.distinct()
@@ -148,7 +183,7 @@ class RegionalMapNativeTest {
                 }
                 ready
             }
-            Log.i("REGIONAL_MAP", "stage=features $label count=${hits.get().size}")
+            Log.i("REGIONAL_MAP", "stage=features $label count=${hits.get().size} names=${hits.get()}")
             assertTrue(hits.get().toString(), hits.get().isNotEmpty())
             scenario.onActivity { level = zoom + 1.0 }
             await {
