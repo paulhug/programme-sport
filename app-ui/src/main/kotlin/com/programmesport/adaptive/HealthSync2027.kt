@@ -48,7 +48,9 @@ import com.programmesport.experience.health.wordFr
  * Présentation pure de la scène `HealthSync` ; l'hôte exécute les actions existantes.
  */
 @Composable
-internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) -> Unit, onStop: (StopKind) -> Unit) {
+internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) -> Unit, onStop: (StopKind) -> Unit,
+    /** Faux quand la page hôte porte déjà la même action en tête (« Données et sources ») : jamais deux boutons pour un geste. */
+    showPrimary: Boolean = true) {
     Column(Modifier.fillMaxWidth().testTag("health-sync"), verticalArrangement = Arrangement.spacedBy(18.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Overline("Health Connect · synchronisation")
@@ -62,7 +64,7 @@ internal fun HealthSyncOverview2027(scene: SyncScene, onPrimary: (SyncAction) ->
                 StepRow(step.titleFr, step.factFr, step.state, first = i == 0, last = i == scene.steps.lastIndex, tag = "health-sync-step-${step.key}")
             }
         }
-        if (scene.primary != null && scene.primaryFr != null)
+        if (showPrimary && scene.primary != null && scene.primaryFr != null)
             Button({ onPrimary(scene.primary!!) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("health-sync-primary")) { Text(scene.primaryFr!!) }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             scene.facts.forEach { (label, value) ->

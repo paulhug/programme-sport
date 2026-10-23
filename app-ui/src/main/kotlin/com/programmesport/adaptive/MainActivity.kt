@@ -902,6 +902,7 @@ fun SportApp(
                         onOpenHealthConnect = { syncHubOpen = false; modal = "health-connect" },
                         onOpenSamsungHealth = { syncPage = SyncPage.SAMSUNG },
                         onOpenHealthArchive = { syncPage = SyncPage.HEALTH_CONNECT },
+                        onOpenHealthLibrary = { syncPage = SyncPage.HEALTH_LIBRARY },
                         onOpenFileImport = { syncPage = SyncPage.FILE_IMPORT },
                         onOpenRoutes = { selectFeature("routes") },
                     )
