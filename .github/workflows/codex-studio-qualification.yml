@@ -125,6 +125,7 @@ jobs:
         timeout-minutes: 20
         env:
           SOURCES_RECEPTION: ${{ contains(github.event.head_commit.message, '[sources-production]') }}
+          CAMERA_RECENTER: ${{ contains(github.event.head_commit.message, '[camera-recenter-production]') }}
           NATIVE_OUTDOOR: ${{ contains(github.event.head_commit.message, '[native-outdoor-production]') }}
           SEARCH_OPENING: ${{ contains(github.event.head_commit.message, '[search-opening-production]') }}
           SEARCH_RECEPTION: ${{ contains(github.event.head_commit.message, '[search-reception-production]') }}
@@ -136,7 +137,9 @@ jobs:
           ASSISTANT_RESUME: ${{ contains(github.event.head_commit.message, '[assistant-resume-production]') }}
         run: |
           set -euo pipefail
-          if [ "$SOURCES_RECEPTION" = "true" ]; then
+          if [ "$CAMERA_RECENTER" = "true" ]; then
+            ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.OutdoorCameraTargetTest --tests com.programmesport.adaptive.OutdoorMapLocationTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$SOURCES_RECEPTION" = "true" ]; then
             ./gradlew :experience-2027:test --tests com.programmesport.experience.health.HealthSources2027Test :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.SourcesCaptureTest --tests com.programmesport.adaptive.HealthSync2027JourneyTest --tests com.programmesport.adaptive.SyncCrashRegressionTest --tests com.programmesport.adaptive.NavigationRoutesTest --tests com.programmesport.adaptive.PrivacySurfaceLifecycleTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
           elif [ "$NATIVE_OUTDOOR" = "true" ]; then
             ./gradlew :engine-core:test --tests com.programmesport.OutdoorProgressTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.MapLibreTransportTest --tests com.programmesport.adaptive.MapLibreCacheProtocolTest --tests com.programmesport.adaptive.MapLibreCancellationBoundaryTest --tests com.programmesport.adaptive.MapNativeLifetimeTest --tests com.programmesport.adaptive.NativeMapStyleEpochTest --tests com.programmesport.adaptive.MapLibreStyleTest --tests com.programmesport.adaptive.OutdoorLocationControllerTest --tests com.programmesport.adaptive.OutdoorRecordingServiceTest --tests com.programmesport.adaptive.OutdoorPositionHonesty2027Test --tests com.programmesport.adaptive.OutdoorLocationUiTest --tests com.programmesport.adaptive.OutdoorCameraTargetTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log

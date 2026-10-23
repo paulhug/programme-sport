@@ -116,6 +116,7 @@ class NativePlatformDurabilityTest {
         val scenario=ActivityScenario.launch(MainActivity::class.java)
         val map=java.util.concurrent.atomic.AtomicReference<org.maplibre.android.maps.MapLibreMap>()
         var center by mutableStateOf(GeoPoint(45.0,6.0))
+        var cameraRequest by mutableLongStateOf(0L)
         var online by mutableStateOf(true)
         var sibling by mutableStateOf(false)
         fun find(view:android.view.View):org.maplibre.android.maps.MapView? {
@@ -131,7 +132,7 @@ class NativePlatformDurabilityTest {
             scenario.onActivity {activity->activity.setContent {MaterialTheme {
                 Box(Modifier.fillMaxSize()) {
                     key("active-raster") {MapLibreRouteRenderer(center,14.0,listOf(MapLayer.IGN),online,null,emptyList(),false,
-                        null,null,false,null,null,null,{_,_->},{},null,{},Modifier.fillMaxSize())}
+                        null,null,false,null,null,null,{_,_->},{},null,{},Modifier.fillMaxSize(),cameraRequest=cameraRequest)}
                     if(sibling)key("retiring-raster") {
                         MapLibreRouteRenderer(center,14.0,listOf(MapLayer.IGN),true,null,emptyList(),false,
                             null,null,false,null,null,null,{_,_->},{},null,{},Modifier.size(96.dp))
@@ -157,6 +158,21 @@ class NativePlatformDurabilityTest {
                 matched
             }
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.RASTER_CAMERA_MOVED)
+            // The UI target stays identical while the native camera is moved away.
+            // An explicit recenter must interrupt that animation without a new GPS fix.
+            scenario.onActivity {map.get().easeCamera(org.maplibre.android.camera.CameraUpdateFactory.newLatLng(
+                org.maplibre.android.geometry.LatLng(45.03,6.03)),3_000)}
+            await {
+                var away=false
+                scenario.onActivity {map.get().cameraPosition.target?.let {away=RouteMath.distance(moved,GeoPoint(it.latitude,it.longitude))>100}}
+                away
+            }
+            scenario.onActivity {cameraRequest++}
+            await {
+                var recentered=false
+                scenario.onActivity {map.get().cameraPosition.target?.let {recentered=RouteMath.distance(moved,GeoPoint(it.latitude,it.longitude))<1}}
+                recentered
+            }
             assertFalse(held.isCompleted) // camera advanced while actual SDK resource requests were held
             scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
             await {GuardedMapResources.activeRequests==0 && !GuardedMapResources.online.get()}

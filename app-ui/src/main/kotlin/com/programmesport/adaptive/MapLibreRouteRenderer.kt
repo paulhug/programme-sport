@@ -253,6 +253,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     regionalFile: File? = null,
     regionalAttribution: String? = null,
     regionalLabels: List<Pair<GeoPoint, String>> = emptyList(),
+    cameraRequest: Long = 0L,
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -430,8 +431,11 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             if (motion) current.easeCamera(update, 280) else current.moveCamera(update)
         }
     }
-    LaunchedEffect(map, center, zoom, motion) {
+    LaunchedEffect(map, center, zoom, motion, cameraRequest) {
         val current = map ?: return@LaunchedEffect
+        // A repeated recenter is a command even if Compose already holds the same
+        // target. Stop native inertia/animation before deciding that it is at rest.
+        if (cameraRequest > 0L) current.cancelTransitions()
         val at = current.cameraPosition
         val target = at.target
         if (target != null && abs(target.latitude-center.lat)<1e-7 &&

@@ -265,10 +265,10 @@ internal fun NativeRouteMap(
     val liveFix = location.fix.takeIf { locationEnabled && location.status == OutdoorLocationStatus.ACTIVE &&
         location.permission != OutdoorLocationPermission.NONE && it?.valid()==true }
     fun feedback() { if(haptics)haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-    fun freeCamera() { following=false;firstCenter=false }
+    fun freeCamera() { following=false;firstCenter=false;cameraTarget.freeCamera() }
     fun recenter() {
         liveFix?.let { fix ->
-            lat=fix.point.lat;lon=fix.point.lon
+            cameraTarget.recenter(fix.point)
             zoom=zoom.coerceAtLeast(if(location.permission==OutdoorLocationPermission.PRECISE)15.0 else 11.0)
             firstCenter=false
             feedback()
@@ -727,7 +727,7 @@ internal fun NativeRouteMap(
                 onViewport=onOfflineViewport,onPick=onPick,onInspect=::inspect,
                 modifier=Modifier.fillMaxSize().onSizeChanged {pixels=it},
                 liveFix=liveFix,locationEnabled=locationEnabled,following=following,onUserGesture=::freeCamera,positionProbe=positionProbe,
-                cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it },
+                cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
                 regionalLabels=regionalLabels)
