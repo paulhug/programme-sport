@@ -94,3 +94,60 @@ d'échec ; les états remplis sont rendus par `SourcesOverview2027` sur des fait
   le raccord, à fournir par Codex si souhaité ; la rangée l'afficherait comme une ligne de plus.
 - Les tests natifs Android qui cliqueraient « Samsung Health direct » dans le centre trouvent la carte de la source
   (même texte) ; « Sources et diagnostic » est désormais un bloc dépliable (`sync-diagnostics`).
+
+---
+
+## Lot B — cartes et détails des mesures Santé
+
+Base : la branche intègre Codex `739c25aa` (fusion `0e71f736`, sans conflit). **Aucun lecteur, cache ni agrégat
+touché** : `HealthReading2027`, `HealthMetricReading`, `HealthMetricPersistentCache`, `MetricDetailComposer`,
+`DailyComposer` et les moteurs de graphes restent tels quels. Seule la présentation de `Health2027.kt` change, plus un
+petit modèle pur.
+
+### B.1 Écarts corrigés
+
+| Avant | Maintenant |
+| --- | --- |
+| Accueil : « Pas · hier à 22:00 · 4403 pas » — une valeur d'intervalle lue comme un total du jour | « Dernier intervalle reçu · hier à 22:00 » pour une quantité, « Dernière mesure · … » sinon |
+| Détail : aucune valeur avant un toucher ; la lecture était sous le graphe | La valeur d'abord, au-dessus du graphe. Sans sélection : la dernière mesure de la période (« Dernière mesure de la période · date »), ou la moyenne des jours avec valeur pour des jours (« Calcul »), ou le dernier jour reçu quand aucune moyenne n'est possible |
+| Rien ne disait si un nombre était observé, calculé, partiel ou absent | Une pastille en mots devant chaque valeur : **Mesure observée**, **Calcul**, **Somme reçue, non vérifiée**, **Partielle**, **Sans mesure** (`health-nature-*`) |
+| Couverture d'une période de jours seulement dans les notes | « 14 jours sur 30 avec une mesure » sous le graphe (`health-coverage-line`) ; une période vide dit « Aucune mesure dans cette période — ce n'est pas une valeur nulle » |
+| « Même mesure, autres sources » tout en bas de la page | Choix de source sous le titre : la source montrée, puis les autres en puces (`health-other-source`), « montrée séparément, jamais additionnée » |
+| Retour « ‹ Santé » en texte | Lien avec flèche, cible de 48 dp, lieu précédent nommé (`health-back`, texte conservé : « Historique », « Santé »…) |
+| Titre et source vides pendant la lecture d'une autre période | Titre et source déjà lus restent affichés ; le reste de l'en-tête n'apparaît qu'avec la période qu'il décrit |
+| Actions en vrac en pied de page | « Aller plus loin » : épingler, Assistant, toutes mes données, sources et couverture ; « Tout l'historique » reste dans l'en-tête, atteignable même pendant une lecture ou devant une période trop dense |
+
+Défaut trouvé et corrigé pendant le lot : une période de pas reçus mais non vérifiés n'a pas de moyenne (les jours
+partiels en sont exclus par `DailyComposer`). La première version disait alors « Aucune mesure » ; elle montre
+désormais le dernier jour reçu, marqué « Partielle ». Le banc l'interdit (`health-nature-uncovered` absent).
+
+### B.2 Préservé
+
+- Sélection, zoom par tranche, extrêmes, preuve (« Mesure originale »), « Voir cette journée », épisodes, contexte
+  cardiaque, répartition, comparaison, exclusions, épingles, Assistant : mêmes appels, mêmes tags.
+- La sélection et la période sont gardées comme avant (clé de page par mesure ; `rememberSaveable`). Changer de source
+  reste un `swap` : la période est gardée, la sélection non (une mesure d'une autre source n'est pas la même).
+- TalkBack : la lecture reste une région annoncée (`health-readout`) ; pastille, valeur et date sont lues d'un trait ;
+  la consigne « suivante / précédente » est conservée. Mouvement réduit : rien de nouveau n'est animé.
+
+### B.3 Fichiers
+
+| Fichier | Nature |
+| --- | --- |
+| `experience-2027/.../health/HealthMeasureNature.kt` | nouveau, pur : nature d'une valeur, légende de ligne, couverture |
+| `app-ui/.../Health2027.kt` | `SanteTop`, `SanteLineRow`, en-tête de `SanteMetric`, ordre de `SanteMetricContent`, `SanteNature`, `SanteSourceSwitch` |
+| Tests | `HealthMeasureNatureTest` (JVM, 3) ; `HealthMeasuresCaptureTest` (archive de banc réelle, lecteurs réels : accueil → poids → point → année → retour → FC jour → pas → jour), clair, sombre, 360 dp à 200 % |
+
+### B.4 Preuves
+
+| Nature | Résultat |
+| --- | --- |
+| JVM `experience-2027` | 398/398 |
+| Robolectric ciblés (`*HealthMeasuresCapture*`, `*HealthHistory*`, `*PrivacySurface*`, `*StatesAndHealthCharts*`, `*HealthJourney*`, `*HealthIntegration*`, `*ObservationProgress*`, `*HealthDenseHistory*`, `*HealthLongArchive*`, `*HealthSync*`, `*SourcesCapture*`, `*HealthCatchUp*`) | 93/93 ; un échec intermédiaire (lien d'historique déplacé hors de l'en-tête, introuvable pendant une lecture) corrigé en le remettant en tête |
+| Galaxy, TalkBack réel | non exécutés |
+
+### B.5 Raccords pour Codex
+
+- Aucun contrat moteur demandé. Si Codex souhaite une valeur de tête plus riche pour les quantités non vérifiées
+  (par exemple un total vérifié de la veille), elle viendrait de `DailyComposer` ; la lecture l'afficherait à la place
+  du « dernier jour reçu ».
