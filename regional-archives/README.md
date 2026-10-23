@@ -43,3 +43,9 @@ La sortie est dans `build/regional/`, zoom 17 par défaut. Un cache non vide est
 ```
 
 Les traits sont simplifiés selon le zoom et coupés aux limites des tuiles ; les interruptions ne sont pas reliées artificiellement. Aucune altitude, courbe de niveau ou difficulté n’est ajoutée. La couverture de la boîte n’atteste pas l’exhaustivité des chemins. Une carte présente ne fournit pas un calcul d’itinéraire hors ligne, un point d’eau n’atteste pas sa potabilité et un refuge n’atteste pas son ouverture.
+
+## Réception ciblée
+
+Réception réussie sur `da43c624a917d3e631fcf367b35384079addb048` : [40004486150](https://github.com/paulhug/programme-sport/actions/runs/40004486150), huit tests régionaux existants et un scénario Android existant couvrant les trois archives. Import/empreintes, réouverture du magasin, échec d’import préservant l’existant et refus de corruption, commandes de zoom 15→16→17, noms et libellés locaux au zoom 17, changement de fond et conservation du parcours prévu et de la trace mesurée sont reçus. Les trois captures natives ont été inspectées. Zéro demande SDK pendant le zoom et premier rendu régional nommé ; après passage au raster, demandes refusées comptées et transport toujours désactivé.
+
+Le résultat du sélecteur Android est intercepté dans ce scénario ; le bouton, le callback, la lecture du fournisseur et la publication sont exécutés. L’interface du sélecteur système/OEM, le redémarrage complet du processus et un Galaxy physique restent à vérifier. Les limites de provenance ci-dessus restent applicables.

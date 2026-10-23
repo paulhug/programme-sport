@@ -1,3 +1,25 @@
+# Reprise courante — trois cartes régionales réelles 12–17
+
+Production **`da43c624a917d3e631fcf367b35384079addb048`**, branche `codex/studio-coach-20261020`, [PR brouillon #146](https://github.com/paulhug/programme-sport/pull/146) vers #112. [Fichiers PMTiles et notice d’import](regional-archives/README.md) : Queyras, Courmayeur/Val Vény/Val Ferret, Aoraki/Hooker/Tasman. Réception sélective de Grok `35f8ad3b`, dont le run 39974881526 est réussi ; pas de fusion de son historique.
+
+Queyras réindexé en six feuilles pour respecter la limite racine PMTiles v3 : 60 octets au lieu de 39 732, sans changement des tuiles ni métadonnées. Empreinte actualisée dans la notice ; une ancienne copie doit être réimportée. Un niveau de feuilles et 200 000 entrées maximum ; contrôles complets avant publication, lecture limitée aux feuilles utiles à la caméra.
+
+Les chemins détaillés et noms locaux utilisent la plage de l’en-tête jusqu’à 17. Lecture des libellés bornée : fenêtre 5×5, 512 candidats, 24 noms, annulation et une seule lecture de la racine par fenêtre, puis des seules feuilles utiles. Générateur : découpage/simplification par zoom, cache PBF réutilisé sans réseau, sortie remplacée après validation seulement. Futures dates = snapshot attesté dans l’en-tête PBF. **Les trois archives reçues n’ont pas été régénérées** : sources absentes ; date historique calculée avant filtrage, affichée « portée non vérifiée ». Ne pas assimiler ce champ à la dernière modification locale.
+
+Les noms de voies restent ancrés sur un sommet réel proche du centre. Parmi les candidats de la fenêtre, le lecteur choisit l’occurrence la plus proche avant dédoublonnage, puis conserve la priorité des catégories et départage par distance. Cela corrige le déplacement d’un nom hors écran après recentrage sur une autre tuile du même chemin, reproduit sur Balconata Chetif à Courmayeur.
+
+La publication native des images de noms et du GeoJSON local passe explicitement par `Dispatchers.Main.immediate` après le calcul CPU, avec annulation et gardes de style/vie de la vue. Corrige `CalledFromWorkerThreadException` reçue dans le scénario ; aucun calcul lourd déplacé sur Main.
+
+Le contrôleur, le magasin, le renommage par SHA et les sept fichiers GPS/enregistrement/itinéraires sont inchangés depuis 8d2dc98d. Même parcours Android et budget partagé IGN/régions : 64 Mio, 256 Mio et vingt zones. Le champ régional optionnel `dataDateKind` explicite la provenance ; anciens manifestes lisibles, sauvegarde/SEC-O2 inchangées.
+
+Réception réussie le 23 octobre 2026 sur `da43c624a917d3e631fcf367b35384079addb048`, campagne [40004486150](https://github.com/paulhug/programme-sport/actions/runs/40004486150) : **huit tests régionaux existants**, puis **un scénario Android existant parcourant les trois régions**, sans échec. Import documentaire et empreintes, réouverture du magasin, échec de lecture documentaire préservant l’archive précédente, zoom 15→16→17, noms vectoriels et libellés locaux au zoom 17, changement de fond/restauration, parcours prévu et trace mesurée, trois captures et archive corrompue refusée. Rapport `complete=true` / `instrumentOk=true`, captures des trois régions reçues et inspectées ; émulateur API 34, GPU logiciel.
+
+Le premier zoom et rendu régional nommé de chaque région produit zéro demande SDK. Après le passage au raster, les demandes refusées restent comptées et le transport demeure désactivé ; ce résultat ne revendique pas le mode avion système. Le scénario a été synchronisé avec l’horloge Compose et le style réellement actif, sans affaiblir ses exigences de contenu.
+
+Réserves : sélecteur système/OEM et Galaxy non qualifiés ; le scénario intercepte le résultat OpenDocument, pas la lecture du document. Pas de routage hors ligne, altitudes/cotations ajoutées ni couverture mondiale. PHANTOM-02, Gemma réel/poids, SDK Samsung officiel et autres réserves du grand cycle restent ouverts. Aucune APK utilisateur, Release, fusion main, clé, permission ou secret modifié. Claude vérifié `d90aa42d`, Grok `35f8ad3b`, PR147 distincte. Ne pas recommencer les cycles acquis ci-dessous.
+
+## Réception précédente acquise — état historique
+
 # Reprise courante — cartes régionales intégrées dans Outdoor
 
 Code de production reçu **`6ed0b11e230b162392104da63f3d869c769d17fa`**, branche `codex/studio-coach-20261020`, [PR brouillon #146](https://github.com/paulhug/programme-sport/pull/146), base #112. [Parcours, code et preuves](docs/evidence/regional-integration-20261023/RECEPTION.md). Les états « runner indisponible » conservés ci-dessous sont historiques : le propriétaire a relevé le plafond Actions et les runners exécutent désormais les campagnes.
