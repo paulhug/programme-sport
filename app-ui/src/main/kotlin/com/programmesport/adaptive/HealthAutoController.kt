@@ -119,8 +119,9 @@ class HealthAutoController(
             refresh()
         }
         if (visible && config.enabled) {
-            onVisible()
+            // Own the forced read before refresh/network callbacks can enqueue a throttled one.
             readNow()
+            onVisible()
         }
     }
 
