@@ -1,3 +1,19 @@
+# Reprise courante — cartes régionales intégrées dans Outdoor
+
+Code de production reçu **`6ed0b11e230b162392104da63f3d869c769d17fa`**, branche `codex/studio-coach-20261020`, [PR brouillon #146](https://github.com/paulhug/programme-sport/pull/146), base #112. [Parcours, code et preuves](docs/evidence/regional-integration-20261023/RECEPTION.md). Les états « runner indisponible » conservés ci-dessous sont historiques : le propriétaire a relevé le plafond Actions et les runners exécutent désormais les campagnes.
+
+Réception sélective de Grok `ef76107d`, sans fusion d’historique ni écriture sur sa branche. Outdoor importe une archive PMTiles via le sélecteur documentaire, affiche nom/couverture/état/date/licence, sélectionne et centre une région, conserve archive et choix, et revient aux fonds IGN/OSM. Même carte MapLibre ; parcours, alternatives, position et segments mesurés conservés. Les sept fichiers du cœur GPS/enregistrement/itinéraires sont identiques au HEAD Codex `dc4e0313`. Aucun chantier Santé/Assistant/fichiers recommencé.
+
+Correction Android démontrée : `Files.createLink` refusé (`AccessDeniedException`). Le fichier vérifié est désormais renommé selon son hash, sans seconde copie ; le manifeste garde son format et le magasin accepte aussi l’ancien nom fixe. Remplacement/récupération préservés. Le message « prête » attend la réouverture réussie. Fournisseur documentaire synthétique du test passé en Java Android/JDK car son processus séparé ne contient pas Kotlin.
+
+Qualification : 183 contrôles hôtes ciblés verts sur `1275dd63` (39930581743). Seuls RegionalMapController et RegionalMapStore changent ensuite en production ; huit tests régionaux et scénario Android MapLibre **verts sur `6ed0b11`** (39943379100). Import Binder, réouverture magasin, noms vectoriels, zoom, deux PNG, HTTP0 après sonde et corruption refusée. Archives reçues et empreintes vérifiées. Pas de consolidation générale neuf modules revendiquée ; pas de qualification OEM/process restart complet ou Galaxy déduite.
+
+Capacité conservée : 64 Mio par archive, 256 Mio et vingt zones partagés IGN/régions ; spool transitoire en cache <=64 Mio, nettoyé en fin d’opération (un arrêt de processus peut le laisser à la purge OS). Extraits reçus Courmayeur/Aoraki, zooms12–14. Index à feuilles refusés explicitement, grands volumes/zooms supplémentaires restent spécialisés. Pas de carte mondiale détaillée ni routage hors ligne. La capture Courmayeur est serrée après zoom ; les noms vectoriels ont été vérifiés séparément avant zoom.
+
+PHANTOM-02 et SEC-O2 restent ouverts. Galaxy, sélecteurs OEM, Gemma réel/poids et SDK Samsung officiel non validés. PR147 distincte non fusionnée. Aucune APK utilisateur, Release, fusion main, permission, clé, signature, secret ou politique de sauvegarde modifiée. Ne pas reconstruire ce lot ni relancer les mêmes campagnes sans nouvel élément.
+
+## Checkpoints antérieurs conservés — statuts datés remplacés ci-dessus
+
 # Reprise courante — Outdoor 2027
 
 Code Outdoor publié **`fe639219ee8a7b5306437ff9526c77f0410e13ec`**, après `827f3155`, PR brouillon #146 sur la même branche. [Fonctions, sources exactes et limites](docs/evidence/outdoor-production-20261023/RECEPTION.md).

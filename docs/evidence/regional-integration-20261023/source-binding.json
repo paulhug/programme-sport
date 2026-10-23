@@ -1,0 +1,53 @@
+{
+  "baseline": "dc4e03133ee72591d16650de600765ee22182d3f",
+  "production": "6ed0b11e230b162392104da63f3d869c769d17fa",
+  "preserved": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationController.kt",
+      "before": "0718c068660c5944b12abfea07d8de7cf861073b",
+      "after": "0718c068660c5944b12abfea07d8de7cf861073b",
+      "identical": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorLocationControls.kt",
+      "before": "7bb8d85da0724902116aa41324dd8c4c5f1c3915",
+      "after": "7bb8d85da0724902116aa41324dd8c4c5f1c3915",
+      "identical": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingRuntime.kt",
+      "before": "9c7e9c22b2d304e8f8e3ca461dbbe957031da622",
+      "after": "9c7e9c22b2d304e8f8e3ca461dbbe957031da622",
+      "identical": true
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorRecordingService.kt",
+      "before": "a8560679525bc88323aebe8639c95cb947c8d028",
+      "after": "a8560679525bc88323aebe8639c95cb947c8d028",
+      "identical": true
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/OutdoorProgress.kt",
+      "before": "4be82bbeff9a53856b2a8747ae73c3a21cd25828",
+      "after": "4be82bbeff9a53856b2a8747ae73c3a21cd25828",
+      "identical": true
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/BicycleRoutes.kt",
+      "before": "269902819c0413a47fe33c5e21ea6a5e81b32156",
+      "after": "269902819c0413a47fe33c5e21ea6a5e81b32156",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/RouteService.kt",
+      "before": "c0ca866e301bc2c1e3b7b8a484991a9cee5853ad",
+      "after": "c0ca866e301bc2c1e3b7b8a484991a9cee5853ad",
+      "identical": true
+    }
+  ],
+  "hostSource": "1275dd639091eeb6b10da64b7d6561122a7cfdf5",
+  "productionChangesAfterHost": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapController.kt",
+    "engine-core/src/main/kotlin/com/programmesport/regional/RegionalMapStore.kt"
+  ]
+}

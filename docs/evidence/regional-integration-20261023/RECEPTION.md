@@ -1,0 +1,55 @@
+# Cartes régionales dans Outdoor convergé — 23 octobre 2026
+
+Code intégré : **`6ed0b11e230b162392104da63f3d869c769d17fa`**, branche `codex/studio-coach-20261020`, PR brouillon #146. Réception sélective de Grok **`ef76107d177477705f706cbca8daf0248c869f10`**, sur le HEAD Codex `dc4e0313`, sans fusion de son historique ni écriture sur sa branche.
+
+État courant : **réception Android intégrée réussie sur `6ed0b11`**, huit tests régionaux réussis sur cette même source. Les 183 contrôles hôtes ciblés ont réussi sur `1275dd63` ; seuls les deux fichiers de réouverture régionale ont changé en production depuis, reçus par les ciblés et le natif finaux. Aucun succès natif déduit de Grok.
+
+## Parcours livré
+
+Dans Outdoor, les options de carte proposent **Importer une archive régionale**, puis la liste des régions avec leur nom, couverture, date, zooms préparés, provenance, licence et état. La lecture passe par le sélecteur documentaire Android puis ContentResolver ; AppModel conserve l'opération, son avancement et ses erreurs pendant la recréation de l'Activity. Seule une archive vérifiée et publiée est déclarée prête. Une lecture annulée, une erreur ou un remplacement refusé conserve la précédente archive utilisable.
+
+Chaque région peut être sélectionnée ou centrée explicitement. La sélection est conservée sur l'appareil. Les régions absentes, partielles ou corrompues ne sont pas des fonds prêts. Une zone non téléchargée reste explicitement signalée, sans fond réseau implicite ni chemin inventé. Le retrait d'une archive retire aussi sa référence de rendu.
+
+Le mode régional utilise la **même carte MapLibre** : sources vectorielles locales PMTiles, noms dessinés avec les polices du téléphone, sans glyphes distants. Parcours prévu, alternatives, position, trace mesurée et coupures restent des sources indépendantes. Changer de fond ne relance pas le GPS et ne libère ni ne réactive son consentement. La caméra libre reste libre ; seul le centrage choisi par la personne la déplace. IGN, OSM, paquets locaux et réglages des couches restent disponibles au retour, selon les consentements réseau existants.
+
+## Code reçu et adaptations
+
+Les six composants Grok intégrés sont `PmTiles.kt`, `RegionalAtlas.kt`, `RegionalMapStore.kt`, `RegionalMapStyle.kt`, `RegionalLabels.kt` et `VectorTile.kt`, avec leurs raccords `NativeMap.kt` / `MapLibreRouteRenderer.kt`. Tests, ressources synthétiques, scénario natif et script de rendu Grok existants sont réutilisés, sans nouveau banc général.
+
+Les adaptations Codex sont dans [RegionalMapController](https://github.com/paulhug/programme-sport/blob/6ed0b11e230b162392104da63f3d869c769d17fa/app-ui/src/main/kotlin/com/programmesport/adaptive/RegionalMapController.kt), AppModel, OfflineMapFiles, OfflineMapStore et les deux fichiers de rendu :
+
+- import en flux borné, propriétaire ViewModel, états et sélection explicites ; publication atomique récupérable conservée ; vérification des index et charges de tuiles supportés avant import ;
+- identité de fichier de rendu fondée sur le SHA-256, par renommage du fichier vérifié, sans lien physique ni seconde allocation d'archive : le cache MapLibre ne réutilise pas l'ancienne version sous le même chemin ;
+- aucune source raster en mode régional, y compris sans région prête ; lecture bornée des noms près du centre, publication des libellés en place sans recharger tout le style lors d'un déplacement ;
+- affichage des crédits/licences/provenance ; purge générale arrête l'import avant de retirer ces cartes, avec la même politique locale que les paquets IGN.
+
+Les sept fichiers du cœur GPS, acquisition, enregistrement et itinéraires du cycle Outdoor précédent restent **strictement identiques** à `dc4e0313` (empreintes de blobs comparées). RoutePlanner ne reçoit que le contrôleur régional ; AppModel ajoute son propriétaire et son arrêt lors de la purge. Santé, Assistant et fichiers du grand cycle sont conservés.
+
+## Capacité et données réellement disponibles
+
+Le budget proposé par Grok de 128 Mio par archive et 512 Mio supplémentaires n'est **pas adopté**. L'intégration reste à **64 Mio par archive, 256 Mio et vingt zones partagés entre IGN et régions**, avec contrôle et publication sous une même garde. Les fichiers en cours de publication comptent aussi ; un remplacement peut être refusé faute de place tout en gardant l'ancien fichier. L'entrée documentaire utilise en plus un fichier temporaire en cache, borné à 64 Mio, nettoyé en fin d'opération ; ce coût transitoire n'est pas une capacité permanente supplémentaire. Les plafonds supérieurs nécessitent une décision de capacité distincte.
+
+Les données préparées et reçues sont les **extraits Courmayeur et Aoraki, zooms 12 à 14**. Les ressources de démonstration ne constituent ni un téléchargement automatique ni un catalogue mondial. L'application importe les archives PMTiles correspondantes ; agrandir au-delà n'ajoute pas de détails. Les archives vectorielles v3 prises en charge par cette préparation utilisent les index racines supportés ; les grands index à feuilles sont refusés explicitement, sans remplacer l'ancienne archive. Leur préparation et des zooms supplémentaires restent un lot spécialisé Grok.
+
+Une carte présente ne calcule pas d'itinéraire hors ligne et ne prouve ni praticabilité, ni ouverture des refuges, ni potabilité, ni sécurité en montagne. OSM/ODbL, dates et limites de la source restent visibles.
+
+## Qualification
+
+[Campagne Codex 39930581743](https://github.com/paulhug/programme-sport/actions/runs/39930581743), source `1275dd63` : [183 tests ciblés / quinze classes / cinq modules](host.json), aucun échec, erreur ou ignoré. Compilation de l'application et de son instrumentation régionale réussie, dépendances vérifiées strictement. Pas de consolidation générale des neuf modules revendiquée.
+
+Réception Android : **RÉUSSIE**, source `6ed0b11e230b162392104da63f3d869c769d17fa`, [campagne 39943379100](https://github.com/paulhug/programme-sport/actions/runs/39943379100). Le scénario régional existant passe par l'import documentaire réel du fournisseur synthétique, le contrôleur de production, puis NativeRouteMap. [Reçu et empreinte de l’archive téléchargée](native.json) : `OK (1 test)`, deux régions importées, archive et métadonnées rouvertes par un nouveau magasin, échec de lecture préservant la région précédente, noms réellement lus dans les couches vectorielles, zoom, captures, HTTP nul après la sonde initiale et archive altérée refusée. Le journal contient « Strada Statale 26 dir della Valle d’Aosta » pour Courmayeur et six noms pour Aoraki dont « Hooker Valley Road ». Les deux PNG ont été inspectés : la vue serrée de Courmayeur après zoom montre surtout le parcours et la position ; elle ne constitue pas à elle seule une preuve de détails régionaux. La présence des chemins vient de la requête de tuiles avant ce zoom, indépendamment du comptage des pixels des surcouches. Aoraki montre également les lignes du fond. Les superpositions utilisent un parcours prévu, une position et des segments mesurés synthétiques. Ce n’est ni un sélecteur OEM ni une réouverture complète après mort du processus de l’application ; les métadonnées et la récupération de publication sont reçues séparément.
+
+Les [huit tests régionaux existants](regional-host.json) ont réussi sur `6ed0b11`, aucun échec/erreur/ignoré. Ils vérifient la réouverture après renommage, le remplacement et la récupération après interruption ; aucun nouveau cas compté. Leur précédent passage sur `d24235f` était vert mais concernait la stratégie de liens physiques désormais retirée. Les 183 contrôles ne sont pas répétés : seuls RegionalMapController et RegionalMapStore ont changé en production depuis `1275dd63`, pour la réouverture Android, la confirmation de disponibilité et le nom de rendu immuable. Les autres fichiers de production et les quatorze autres classes du ciblage hôte sont identiques.
+
+Le premier passage natif intégré (39930581743) a échoué avant le rendu : le fournisseur documentaire du test APK, exécuté dans son processus séparé, ne disposait pas de Kotlin (`NoClassDefFoundError: kotlin.jvm.internal.Intrinsics`). Le fournisseur est remplacé par du Java Android/JDK ; les archives synthétiques sont préparées dans le processus instrumenté puis transférées par de véritables descripteurs Binder. La compilation Java/Kotlin et les APK internes de `f81324a` ont réussi.
+
+Les passages 39934983243 / 39938048892 ont montré un défaut du raccord intégré : l'archive est effectivement publiée mais sa réouverture pour le rendu échoue. Le contrôleur masquait l'exception par son état d'erreur tandis qu'un message « prête » persistait. Le passage natif `d24235f` / 39940590356 a ensuite fourni l'exception exacte : `java.nio.file.AccessDeniedException` dans `Files.createLink`, même dans le même dossier. L'explication par la seule frontière de cache était insuffisante. Les liens physiques sont retirés. Le contrôleur renomme l'unique fichier vérifié en `.render-SHA.pmtiles` : identité nouvelle pour MapLibre, sans copie. Le magasin retrouve ce nom depuis le manifeste **inchangé**, et accepte toujours `published.pmtiles`. Remplacement et récupération conservent leur destination fixe puis la prochaine ouverture applique l'identité de rendu. Tous les fichiers réels restent comptés dans le même budget. La confirmation « prête » vient uniquement après l'ouverture réussie, et disparaît sur échec. Le test remonte l'état de fin d'import sans attendre inutilement un résultat absent ; aucun contrôle de disponibilité/rendu n'est retiré. La campagne intermédiaire 39940458709 est annulée lors de son remplacement par cette révision, sans verdict produit.
+
+
+La première campagne intégrée `9ab7cc69` / 39929000428 a compilé le code mais échoué sur sept exécutions de fixtures : trois anciens contrôles Outdoor à deux API supposaient un seul abonnement malgré l'ajout des demandes courantes ; le cas Santé ne fournissait pas une date de modification fournisseur plus récente. Les fixtures ont été corrigées, avec conservation des assertions de distance, de retrait des abonnements, de révision et d'invalidation ; aucun correctif spéculatif aux moteurs.
+
+La [campagne indépendante Grok 39924362017, tentative 2](grok.json), source `ef76107d`, a réussi : un scénario natif, deux captures, HTTP nul après la sonde initiale, archive altérée refusée. Son archive a été téléchargée et son SHA-256 vérifié. Cela qualifie son arbre, pas automatiquement le présent arbre.
+
+## Limites préservées
+
+Émulateur KVM API34 et GPU logiciel ne valent pas Galaxy. Aucune résolution du décalage GPS physique, aucun mode avion système ni performance de terrain annoncés. Sélecteur OEM, grands volumes régionaux, mémoire et détails en montagne restent à éprouver dans leurs conditions réelles. PHANTOM-02 reste ouvert. Aucune nouvelle permission, clé, signature, dépendance payante, politique de sauvegarde ou schéma ; aucune APK utilisateur, Release ou fusion main. PR #147 documentaire distincte et non fusionnée.

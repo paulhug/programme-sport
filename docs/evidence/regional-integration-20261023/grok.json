@@ -1,0 +1,35 @@
+{
+  "source": "ef76107d177477705f706cbca8daf0248c869f10",
+  "run": 39924362017,
+  "attempt": 2,
+  "artifact": 12491000642,
+  "artifact_sha256": "cfe6728efdc5a48feef3d6413d422f043174687e8b30ad9a6195502078da9d73",
+  "status": "DONOR_ONLY_PASSED_ANDROID_EMULATOR",
+  "receipt": {
+    "level": "Android emulator instrumentation",
+    "complete": true,
+    "airplaneModeClaimed": false,
+    "emulatorMemoryMb": 3072,
+    "emulatorCores": 2,
+    "hostAvailableMb": 6994,
+    "avd": "avdmanager",
+    "partition": {
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true
+    },
+    "freeBytes": 14270722048,
+    "instrumentExit": 0,
+    "instrumentOk": true,
+    "crashExcerpt": "aucune ligne fatale dans le journal filtr\u00e9",
+    "screenshots": [
+      "courmayeur.png",
+      "aoraki.png"
+    ],
+    "limits": [
+      "\u00c9mulateur API 34, GPU logiciel, pas un Galaxy.",
+      "Le transport HTTP est compt\u00e9 \u00e0 z\u00e9ro ; ce n'est pas le mode avion du syst\u00e8me.",
+      "Zooms pr\u00e9par\u00e9s 12 \u00e0 14."
+    ]
+  }
+}

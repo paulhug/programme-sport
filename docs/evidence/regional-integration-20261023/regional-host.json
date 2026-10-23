@@ -1,0 +1,25 @@
+{
+  "source": "6ed0b11e230b162392104da63f3d869c769d17fa",
+  "run": 39943379100,
+  "job": 120379996877,
+  "artifact": 12497840295,
+  "artifact_sha256": "69adec07496636c120c20ba0fefd84dd7392e6b6f0fe6ee5c14eb2750842e05c",
+  "status": "PASSED_TARGETED_REGIONAL",
+  "suites": [
+    {
+      "name": "com.programmesport.regional.RegionalMapTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-23T11:08:07.446Z",
+      "hostname": "runnervm8k3b6",
+      "time": "3.184"
+    }
+  ],
+  "scope": "Eight existing regional tests, with immutable-name reopen/replacement/interruption assertions. No added test methods.",
+  "limits": [
+    "Not a repeat of the 183 targeted host checks on 1275dd63.",
+    "Android rendering is received separately."
+  ]
+}

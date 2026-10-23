@@ -1,0 +1,57 @@
+{
+  "source": "1275dd639091eeb6b10da64b7d6561122a7cfdf5",
+  "run": 39930581743,
+  "job": 120337540623,
+  "artifact": 12491394247,
+  "artifact_sha256": "0bc4386a69e9079f45fc8aed994901d236fff6e53737a8c3dfd3b79777a2a0eb",
+  "status": "PASSED_TARGETED_HOST",
+  "totals": {
+    "classes": 15,
+    "tests": 183,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": {
+    "app-ui": {
+      "classes": 7,
+      "tests": 89,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "connectors": {
+      "classes": 2,
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "data-local": {
+      "classes": 1,
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "engine-core": {
+      "classes": 4,
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "experience-2027": {
+      "classes": 1,
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "source_binding": "Artifact workflow_run head SHA and successful checkout/compile job; downloaded XML and archive digest verified.",
+  "limits": [
+    "Targeted host tests, not a nine-module full consolidation.",
+    "Native instrumentation compilation is not native execution."
+  ]
+}

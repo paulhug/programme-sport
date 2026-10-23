@@ -1,3 +1,14 @@
+# Réserves courantes — réception régionale du 23 octobre 2026
+
+[Livraison régionale](docs/evidence/regional-integration-20261023/RECEPTION.md), production `6ed0b11`. Compilation, huit tests régionaux et parcours MapLibre Android verts sur39943379100 ; 183 ciblés verts sur1275dd63, deux fichiers régionaux de production corrigés ensuite et reçus séparément. Les anciennes mentions « aucun runner » ci-dessous sont historiques : plafond Actions relevé par le propriétaire, exécution rétablie. La correction des liens physiques refusés par Android est démontrée ; rendu via renommage vérifié, sans seconde copie.
+
+- Régions reçues : extraits Courmayeur/Aoraki, zooms12–14. Pas de monde détaillé, de grands index à feuilles ni de calcul d’itinéraire hors ligne. Capacité inchangée64Mio/256Mio/20 zones partagée avec IGN ; cache d’entrée transitoire<=64Mio.
+- Émulateur API34/GPU logiciel et documents Binder synthétiques ; sélecteur OEM, redémarrage complet du processus avec choix conservé et Galaxy physique non qualifiés par ce scénario. La capture serrée Courmayeur après zoom est dominée par les surcouches ; la présence du fond est prouvée séparément par les noms issus des tuiles avant zoom.
+- Santé/Assistant/fichiers du grand cycle préservés. Les ciblés Santé/Assistant reçus ne constituent pas une réception native globale du cache pluriannuel ou une inférence Gemma réelle. Les réserves million de points, Gemma/poids, Samsung officiel et Galaxy restent explicites.
+- PHANTOM-02 reste ouvert : aucune cause démontrée pour le verrou SQLite historique. SEC-O2 inchangé, aucune décision de sauvegarde ou sécurité remplacée par ce lot.
+
+## Registres antérieurs conservés — statuts historiques
+
 # Outdoor — code publié, validation encore ouverte
 
 [Livraison Outdoor](docs/evidence/outdoor-production-20261023/RECEPTION.md), code `fe639219`. Acquisition, fraîcheur/sélection des fix, recentrage pendant enregistrement, variantes/attributs et continuité corrigés dans le code ; compilation et exécution restent indisponibles. Run 39923304606 refusé avant toute étape sans runner ni artefact, aucune relance identique. Délais/décalage/carte figée Galaxy restent non validés physiquement. Aucun changement du rendu régional Grok. PHANTOM-02 reste ouvert.

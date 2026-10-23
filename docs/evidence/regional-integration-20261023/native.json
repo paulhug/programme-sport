@@ -1,0 +1,63 @@
+{
+  "source": "6ed0b11e230b162392104da63f3d869c769d17fa",
+  "run": 39943379100,
+  "job": 120381971249,
+  "artifact": 12497997013,
+  "artifact_sha256": "44301aea5ba9ebb871d685a852c68d3c80aad792c5ee856994af937ede351599",
+  "status": "PASSED_CONVERGED_ANDROID_EMULATOR",
+  "receipt": {
+    "level": "Android emulator instrumentation",
+    "complete": true,
+    "airplaneModeClaimed": false,
+    "source_sha": "6ed0b11e230b162392104da63f3d869c769d17fa",
+    "emulatorMemoryMb": 3072,
+    "emulatorCores": 2,
+    "hostAvailableMb": 6952,
+    "avd": "avdmanager",
+    "partition": {
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true
+    },
+    "freeBytes": 14268235776,
+    "instrumentExit": 0,
+    "instrumentOk": true,
+    "crashExcerpt": "aucune ligne fatale dans le journal filtr\u00e9",
+    "screenshots": [
+      "courmayeur.png",
+      "aoraki.png"
+    ],
+    "limits": [
+      "\u00c9mulateur API 34, GPU logiciel, pas un Galaxy.",
+      "Le transport HTTP est compt\u00e9 \u00e0 z\u00e9ro ; ce n'est pas le mode avion du syst\u00e8me.",
+      "Zooms pr\u00e9par\u00e9s 12 \u00e0 14."
+    ]
+  },
+  "scope": [
+    "Binder ContentResolver imports of both synthetic PMTiles archives through production controller",
+    "Interrupted provider read preserves previous archive and selection",
+    "Fresh store reopens renamed archive and metadata, coverage does not fill absent zones",
+    "Actual NativeRouteMap renders regional vector names with planned route, synthetic fix and measured gap segments",
+    "Existing zoom controls, non-background pixels and two PNGs",
+    "HTTP attempt counter zero after explicit preflight probe",
+    "Modified archive hash refused as corrupt"
+  ],
+  "limits": [
+    "Synthetic document provider, not OEM picker UI or a remote provider.",
+    "Store reopen, not a separate process restart of the whole application.",
+    "Emulator API34 software GPU, not Galaxy or system airplane mode.",
+    "Courmayeur screenshot after zoom is dominated by synthetic overlays; regional vector names were queried before zoom. Pixel counting alone is not proof of basemap details."
+  ],
+  "screenshots": [
+    {
+      "name": "device-files/courmayeur.png",
+      "bytes": 52339,
+      "sha256": "c7d8e8590bdfa22848969352734f00a2eb7d32e1c1c3a1ae9895e3cf42185472"
+    },
+    {
+      "name": "device-files/aoraki.png",
+      "bytes": 107643,
+      "sha256": "b3270ac1ff6625890d143562bb584d372d45f44eaec6a807440bf8bf8b16bf05"
+    }
+  ]
+}
