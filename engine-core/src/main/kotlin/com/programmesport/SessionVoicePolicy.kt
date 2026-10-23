@@ -12,7 +12,14 @@ class SessionVoicePolicy {
         val old = previous
         previous = s
         val changed = old != s
-        if (s.finished != null || s.stage == Stage.PAUSED) return Update(changed || explicit)
+        if (s.finished != null) return Update(changed || explicit)
+        // Une relecture demandée pendant la pause doit dire l'état. Sinon le bouton
+        // « Relire » coupe la voix et ne dit rien. L'annonce automatique de la pause
+        // reste silencieuse : la personne vient de la demander à l'écran.
+        if (s.stage == Stage.PAUSED) {
+            return if (explicit) Update(true, "Séance en pause. Reprenez quand vous êtes prêt.")
+            else Update(changed)
+        }
         val timer = s.timer ?: s.workTimer
         if (explicit) {
             // Explicit replay may read today's state, but must not replay an expired deadline later.
