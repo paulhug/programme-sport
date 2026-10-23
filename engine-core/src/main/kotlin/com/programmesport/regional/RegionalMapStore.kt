@@ -47,14 +47,7 @@ class RegionalMapStore(
             Summary(dir.name,status,opened?.card,header?.minZoom,header?.maxZoom)
         }.sortedBy {it.card?.titleFr ?: it.slug}
     }
-    private fun storageBytesLocked():Long {
-        if(!root.exists())return 0L
-        require(!Files.isSymbolicLink(root.toPath()))
-        return root.walkTopDown().maxDepth(2).sumOf {file->
-            require(!Files.isSymbolicLink(file.toPath()))
-            if(file.isFile)file.length() else 0L
-        }
-    }
+    private fun storageBytesLocked():Long = storageBytes(root)
 
     fun presence(slug: String): Presence = synchronized(lock) { presenceLocked(slug) }
 
@@ -383,6 +376,23 @@ class RegionalMapStore(
         private const val PREVIOUS = "previous.pmtiles"
         private const val PREVIOUS_MANIFEST = "previous.json"
         private val SLUG = Regex("[a-z0-9][a-z0-9-]{1,40}")
+
+        /** Render aliases share the current archive's inode, so they allocate no second payload.
+         * Stale aliases retaining a replaced archive still count until renderer cleanup. */
+        fun storageBytes(root:File):Long {
+            if(!root.exists())return 0L
+            require(!Files.isSymbolicLink(root.toPath()))
+            return root.walkTopDown().maxDepth(2).sumOf {file->
+                require(!Files.isSymbolicLink(file.toPath()))
+                if(!file.isFile)0L else {
+                    val published=File(file.parentFile,PUBLISHED)
+                    val currentAlias=file.name.matches(Regex("\\.render-[a-f0-9]{64}\\.pmtiles")) &&
+                        published.isFile && !Files.isSymbolicLink(published.toPath()) &&
+                        Files.isSameFile(file.toPath(),published.toPath())
+                    if(currentAlias)0L else file.length()
+                }
+            }
+        }
 
         fun sha256(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

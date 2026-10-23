@@ -78,6 +78,11 @@ class RegionalMapNativeTest {
             await {!controller.state.value.busy}
             val state=controller.state.value
             Log.i("REGIONAL_MAP","stage=document-import slug=$slug ready=${state.regions.map {it.slug}} error=${state.error}")
+            if(state.error!=null) {
+                // Re-run the read-only reopen outside the UI's error boundary to preserve its stack.
+                store.summaries()
+                store.open(slug)?.let {RegionalMapFiles.renderCopy(context,it)}
+            }
             assertEquals("Import $slug: ${state.error}; ${state.message}",null,state.error)
             assertTrue("Import $slug did not publish its region: ${state.message}",state.regions.any {it.slug==slug})
         }

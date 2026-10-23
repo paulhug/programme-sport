@@ -100,6 +100,14 @@ class RegionalMapTest {
         assertFalse(labels.any { it.text.contains("Hooker") })
         val imported = RegionalMapStore(folder()).importFile(courmayeur.file)
         assertEquals("it-courmayeur", imported.card.slug)
+        val importedRoot=imported.file.parentFile!!.parentFile!!
+        val allocated=RegionalMapStore.storageBytes(importedRoot)
+        val alias=File(imported.file.parentFile,".render-${imported.card.sha256}.pmtiles")
+        java.nio.file.Files.createLink(alias.toPath(),imported.file.toPath())
+        assertEquals("A render hard link must not consume a second payload budget",allocated,RegionalMapStore.storageBytes(importedRoot))
+        java.nio.file.Files.delete(imported.file.toPath())
+        assertEquals("A stale alias still occupies its payload",allocated,RegionalMapStore.storageBytes(importedRoot))
+        java.nio.file.Files.createLink(imported.file.toPath(),alias.toPath())
         assertTrue(imported.card.attribution.contains("OpenStreetMap"))
         val taps = features(closedCourmayeur, courmayeur.card, 14).filter { it.kind == "drinking_water" }
         assertTrue(taps.isNotEmpty())

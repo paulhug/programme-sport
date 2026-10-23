@@ -16,25 +16,21 @@ internal object RegionalMapFiles {
     val budgetGate=Any()
     fun root(context:Context)=File(context.noBackupFilesDir,"regional-maps")
     fun ignRoot(context:Context)=File(context.noBackupFilesDir,"outdoor-offline-v1")
-    fun bytes(root:File):Long {
-        if(!root.exists())return 0
-        require(!Files.isSymbolicLink(root.toPath()))
-        return root.walkTopDown().maxDepth(2).sumOf {file->
-            require(!Files.isSymbolicLink(file.toPath()))
-            if(file.isFile)file.length() else 0L
-        }
-    }
+    fun bytes(root:File):Long = RegionalMapStore.storageBytes(root)
     fun count(root:File)=root.listFiles().orEmpty().count {it.isDirectory}
     fun renderCopy(context:Context,opened:RegionalMapStore.Open):RegionalMapStore.Open {
-        val cache=File(context.cacheDir,"regional-render").also {it.mkdirs()}
-        val target=File(cache,"${opened.card.slug}-${opened.card.sha256}.pmtiles")
+        // Android cache and durable app data can have different quota/encryption policies.
+        // Keep hard links in the archive directory, under the same filesystem policy.
+        val directory=requireNotNull(opened.file.parentFile)
+        val target=File(directory,".render-${opened.card.sha256}.pmtiles")
         synchronized(budgetGate) {
             require(!Files.isSymbolicLink(target.toPath()))
             // A content-addressed hard link is immutable for MapLibre, even when published.pmtiles
             // is atomically replaced. No second archive allocation or new storage allowance.
             if(!target.exists())Files.createLink(target.toPath(),opened.file.toPath())
             require(RegionalMapStore.sha256(target)==opened.card.sha256) {"L’archive a changé pendant son ouverture. Réessayez."}
-            cache.listFiles().orEmpty().filter {it!=target}.forEach {it.delete()}
+            directory.listFiles().orEmpty().filter {it.name.startsWith(".render-") && it!=target}.forEach {it.delete()}
+            File(context.cacheDir,"regional-render").deleteRecursively()
         }
         return RegionalMapStore.Open(opened.card,target,com.programmesport.regional.PmTiles.Archive(target))
     }
