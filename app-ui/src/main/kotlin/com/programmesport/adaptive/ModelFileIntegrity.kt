@@ -71,7 +71,12 @@ internal suspend fun verifyModelWithReceipt(
 ): Boolean = withModelPublicationLock(file) {
     if (!file.isFile || file.length() != expectedBytes) return@withModelPublicationLock false
     val expectedReceipt = verifiedModelReceipt(expectedSha256, expectedBytes, file)
-    if (receiptFile.isFile && runCatching { receiptFile.readText().trim() }.getOrNull() == expectedReceipt) {
+    val currentReceipt = runCatching { receiptFile.takeIf { it.isFile }?.readText()?.trim() }.getOrNull()
+    val currentDigest = currentReceipt?.substringBefore(':')?.takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+    // A concurrent install may have changed this model's published identity while the
+    // inference request was resolving its old file. A verifier must not switch it back.
+    if (currentDigest != null && currentDigest != expectedSha256) return@withModelPublicationLock false
+    if (currentReceipt == expectedReceipt) {
         return@withModelPublicationLock true
     }
     val valid = verifyModelFile(file, expectedBytes, expectedSha256)

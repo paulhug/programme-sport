@@ -62,6 +62,12 @@ class NativePlatformDurabilityTest {
             receipt.delete() // durable payload, missing receipt after interruption
             assertTrue(verifyModelWithReceipt(target,bytes.size.toLong(),digest,receipt))
             assertEquals(verifiedModelReceipt(digest,bytes.size.toLong(),target),receipt.readText())
+            val currentReceipt=receipt.readText()
+            receipt.writeText("${"a".repeat(64)}:${bytes.size}:0:sha256-v2")
+            val newerIdentity=receipt.readText()
+            assertFalse(verifyModelWithReceipt(target,bytes.size.toLong(),digest,receipt))
+            assertEquals(newerIdentity,receipt.readText())
+            receipt.writeText(currentReceipt)
         } finally {integrity.deleteRecursively()}
         val lost=java.util.concurrent.atomic.AtomicBoolean(false)
         val client=RemoteInferenceClient(app,bindTimeoutMs=60_000) { if(it==AssistantFallbackReason.ENGINE_PROCESS_LOST)lost.set(true) }

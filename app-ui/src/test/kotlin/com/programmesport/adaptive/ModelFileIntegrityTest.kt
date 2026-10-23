@@ -41,6 +41,17 @@ class ModelFileIntegrityTest {
             receipt.delete() // payload is durable, receipt publication was interrupted
             assertTrue(verifyModelWithReceipt(target,payload.size.toLong(),digest,receipt))
             val token=receipt.readText()
+            val nextBytes=payload.copyOf().also {it[0]=(it[0].toInt() xor 2).toByte()}
+            val nextDigest=AssistantGateway.digest(nextBytes)
+            val next=java.io.File(dir,"$nextDigest.litertlm")
+            source.writeBytes(nextBytes)
+            adoptModelPayload(next,source,nextBytes.size.toLong(),nextDigest,receipt)
+            val publishedNext=receipt.readText()
+            assertFalse("an old verifier must not republish a retired identity",
+                verifyModelWithReceipt(target,payload.size.toLong(),digest,receipt))
+            assertEquals(publishedNext,receipt.readText())
+            adoptModelPayload(target,target,payload.size.toLong(),digest,receipt) // explicit verified publication
+            assertEquals(token,receipt.readText())
             source.writeBytes(corrupt)
             // A valid existing target is reused; an invalid duplicate cannot replace it.
             adoptModelPayload(target,source,payload.size.toLong(),digest,receipt)

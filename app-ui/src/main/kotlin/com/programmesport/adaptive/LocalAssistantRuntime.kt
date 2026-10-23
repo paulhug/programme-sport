@@ -607,13 +607,19 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                 val recoveredSize = if (model.sha256 != null) model.approximateBytes
                     else resolved?.sizeBytes?.takeIf { it > 0 } ?: recovered.length()
                 downloadStage.value = "verifying"
-                if (recoveredSize in 1..unpinnedCeilingBytes &&
-                    verifyModelWithReceipt(recovered, recoveredSize, publishedDigest, assistantReceiptFile(context, model))) {
-                    partialFile(model).delete()
-                    pendingRecord(model).delete()
-                    pendingDigest.value = null
-                    downloadStage.value = "installed"
-                    return@withContext
+                if (recoveredSize in 1..unpinnedCeilingBytes && recovered.isFile) {
+                    val reused = try {
+                        adoptModelPayload(recovered, recovered, recoveredSize, publishedDigest,
+                            receipt = assistantReceiptFile(context, model))
+                        true
+                    } catch (_: IllegalArgumentException) { false }
+                    if (reused) {
+                        partialFile(model).delete()
+                        pendingRecord(model).delete()
+                        pendingDigest.value = null
+                        downloadStage.value = "installed"
+                        return@withContext
+                    }
                 }
             }
             val address = requireNotNull(

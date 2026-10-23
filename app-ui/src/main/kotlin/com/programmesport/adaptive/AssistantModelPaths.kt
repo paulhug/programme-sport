@@ -147,7 +147,7 @@ internal suspend fun adoptModelPayload(target: File, source: File, size: Long, d
     receipt: File? = null, pending: File? = null): File = withModelPublicationLock(target) {
     require(size > 0L) { "Le dépôt n'a envoyé aucun octet." }
     val keep = verifyModelFile(target, size, digest)
-    if (!keep) require(verifyModelFile(source, size, digest)) {
+    if (!keep) require(source.absolutePath != target.absolutePath && verifyModelFile(source, size, digest)) {
         "Empreinte du modèle incorrecte : le fichier existant est conservé. Reprenez l'installation."
     }
     kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
