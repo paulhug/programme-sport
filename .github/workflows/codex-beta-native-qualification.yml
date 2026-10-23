@@ -10,7 +10,7 @@ on:
       - 'tools/native-durability/**'
       - 'app-ui/src/androidTest/**'
 env:
-  CODEX_NATIVE_CAMPAIGN: ${{ (contains(github.event.head_commit.message, '[health-history-baseline]') || contains(github.event.head_commit.message, '[reliability-production]')) && 'health-history-baseline' || 'multisport-convergence' }}
+  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[reliability-consolidated]') && 'reliability-consolidated' || (contains(github.event.head_commit.message, '[health-history-baseline]') || contains(github.event.head_commit.message, '[reliability-production]')) && 'health-history-baseline' || 'multisport-convergence' }}
 permissions:
   contents: read
 concurrency:
@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CODEX_NATIVE_CAMPAIGN" in
-            beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline) ;;
+            beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated) ;;
             *) echo 'Unknown native campaign'; exit 2 ;;
           esac
           mkdir -p build/reports/codex-beta-native
@@ -105,9 +105,9 @@ jobs:
         timeout-minutes: 8
         run: python3 tools/native-durability/accelerated.py --campaign pedagogy-resources --output build/reports/codex-beta-native
       - name: Recevoir stockage, natation, séance, migrations et Outdoor intégrés
-        if: env.CODEX_NATIVE_CAMPAIGN == 'multisport-convergence'
+        if: env.CODEX_NATIVE_CAMPAIGN == 'multisport-convergence' || env.CODEX_NATIVE_CAMPAIGN == 'reliability-consolidated'
         timeout-minutes: 45
-        run: python3 tools/native-durability/accelerated.py --campaign multisport-convergence --output build/reports/codex-beta-native
+        run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
       - name: Mesurer l’historique fin et recevoir la reprise des fichiers
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-history-baseline'
         timeout-minutes: 30

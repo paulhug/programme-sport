@@ -87,21 +87,21 @@ object HealthEpisodes {
         "meanCadence" -> "cadence"
         else -> null
     }
-    private fun knownUnit(metric: String,unit: String?)=unit in when(metric) {
-        "heart_rate","resting_heart_rate"->setOf("bpm")
-        "hrv_rmssd"->setOf("ms")
-        "spo2"->setOf("%")
-        "skin_temperature","body_temperature"->setOf("degC")
-        "skin_temperature_delta"->setOf("degC_delta")
-        "respiratory_rate"->setOf("breaths/min")
-        "speed"->setOf("m/s","km/h")
-        "cadence"->setOf("steps/min","movement/min","rev/min")
-        "power"->setOf("W")
-        "distance","altitude"->setOf("m")
-        "calories"->setOf("kcal")
-        "steps"->setOf("count","step")
-        "elevation"->setOf("m","floor")
-        else->emptySet()
+    private fun knownUnit(metric: String,unit: String?)=when(metric) {
+        "heart_rate","resting_heart_rate" -> unit=="bpm"
+        "hrv_rmssd" -> unit=="ms"
+        "spo2" -> unit=="%"
+        "skin_temperature","body_temperature" -> unit=="degC"
+        "skin_temperature_delta" -> unit=="degC_delta"
+        "respiratory_rate" -> unit=="breaths/min"
+        "speed" -> unit=="m/s" || unit=="km/h"
+        "cadence" -> unit=="steps/min" || unit=="movement/min" || unit=="rev/min"
+        "power" -> unit=="W"
+        "distance","altitude" -> unit=="m"
+        "calories" -> unit=="kcal"
+        "steps" -> unit=="count" || unit=="step"
+        "elevation" -> unit=="m" || unit=="floor"
+        else -> false
     }
     fun points(source: VersionedHealthRecord): List<EpisodeMetricPoint> {
         val result=ArrayList<EpisodeMetricPoint>()
@@ -112,7 +112,7 @@ object HealthEpisodes {
         return result
     }
     /** One point at a time. Callers that only need a fold must not retain the series. */
-    fun visitPoints(source: VersionedHealthRecord, each: (EpisodeMetricPoint) -> Unit) {
+    fun visitPoints(source: VersionedHealthRecord, renderText: Boolean = true, each: (EpisodeMetricPoint) -> Unit) {
         val raw=source.raw
         val hasSeries=(raw.fields["SERIES_DATA"] as? JsonArray)?.isNotEmpty()==true || (raw.fields["samples"] as? JsonArray)?.isNotEmpty()==true
         fun walk(element: JsonElement, path: String, start: Instant, end: Instant, series: Boolean) {
@@ -124,7 +124,7 @@ object HealthEpisodes {
                     element.forEach { (field,value) ->
                         val m=metric(field,raw.key.type) ?: if(field=="value" && text(element,"operation")=="DataType.StepsType.TOTAL")"steps" else null
                         if(m!=null && value is JsonObject && (!hasSeries || path!="fields" || series)) {
-                            val e=TrustedHealthDisplay.quantity(raw,"$path.$field",value,at.toString())
+                            val e=TrustedHealthDisplay.quantity(raw,"$path.$field",value,at.toString(),renderText)
                             if(e?.interpreted==true && e.normalizedValue!=null && knownUnit(m,e.normalizedUnit) && to>=at)
                                 each(EpisodeMetricPoint(source.revision,raw.key,"$path.$field",m,at,to,e,field.startsWith("mean") || !series && (hasSeries || raw.key.type in setOf("ExerciseType","ProviderAggregate"))))
                         }

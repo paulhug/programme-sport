@@ -103,6 +103,14 @@ class Wave2PerformanceTest {
             compose.waitUntil(20_000) { compose.onAllNodesWithText("Question ordinaire 999").fetchSemanticsNodes().isNotEmpty() }
             println("WAVE2_TIMING path=assistant_long_resume turns=1000 ready_ms=${(System.nanoTime() - opened) / 1_000_000}")
             compose.onNodeWithTag("assistant-return-to-reading").assertExists()
+            repeat(2) { page ->
+                compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText("Messages plus anciens"))
+                compose.onNodeWithText("Messages plus anciens").performClick()
+                val older="Question ordinaire ${940-page*20}"
+                compose.waitUntil(20_000) { compose.onAllNodesWithText(older).fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithTag("assistant-thread").performScrollToNode(hasText(older))
+                compose.onNodeWithText(older).assertIsDisplayed()
+            }
         } finally { store.clear() }
     }
 }

@@ -120,10 +120,16 @@ private fun AssistantScreenWithSwitch(
     var visibleTurns by remember(conversation) { mutableStateOf<Set<String>?>(null) }
     var moreOlderAvailable by remember(conversation) { mutableStateOf(false) }
     var reload by remember { mutableIntStateOf(0) }
+    var historyVersion by remember(conversation) { mutableStateOf<Pair<Int,Int>?>(null) }
     val turnsVersion by vm.assistantTurns.collectAsState()
     LaunchedEffect(conversation, loadedCount, reload, turnsVersion) {
-        val rows = ArrayList<AssistantTurn>()
-        var offset = 0
+        val version = reload to turnsVersion
+        // Opening an older page only fetches that page. A new/erased/edited turn still
+        // reloads the visible history so removed content cannot survive in the UI cache.
+        val rows = ArrayList<AssistantTurn>().apply {
+            if (historyVersion == version && history.size <= loadedCount) addAll(history)
+        }
+        var offset = rows.size
         while (offset < loadedCount) {
             val count = minOf(100, loadedCount - offset)
             val page = vm.repo.conversation(conversation, count, offset)
@@ -131,14 +137,16 @@ private fun AssistantScreenWithSwitch(
             if (page.size < count) break
         }
         history = rows
+        historyVersion = version
         moreOlderAvailable = rows.size >= loadedCount
     }
 
     // L'état du modèle est une donnée vivante : une installation qui se termine pendant qu'on
     // discute rend l'Assistant conversant au message suivant.
     val modelStage by runtime.downloadStage.collectAsState()
+    val selectedModel by runtime.selected.collectAsState()
     var installed by remember { mutableStateOf(runtime.installed()) }
-    LaunchedEffect(modelStage) { installed = runtime.installed() }
+    LaunchedEffect(modelStage, selectedModel.id) { installed = runtime.installed() }
     val usable = installed && settings.localAssistantEnabled
 
     // SEC-O1 (AssistantDraftPolicy) : le brouillon vit dans le modèle de vue, jamais dans l'état sauvegardé.
@@ -202,7 +210,7 @@ private fun AssistantScreenWithSwitch(
 
     // Préparer la conversation du modèle pendant que la personne écrit : la préface et les
     // derniers échanges sont préremplis avant le premier message.
-    LaunchedEffect(conversation, usable, settings.assistantBackend, settings.inferenceBudgetId, settings.assistantHealthAccess) {
+    LaunchedEffect(conversation, selectedModel.id, usable, settings.assistantBackend, settings.inferenceBudgetId, settings.assistantHealthAccess) {
         if (!usable) return@LaunchedEffect
         applyRuntimeSettings()
         runCatching { assistantConversation(vm.repo, state, vm.pack, conversation, System.currentTimeMillis()) }

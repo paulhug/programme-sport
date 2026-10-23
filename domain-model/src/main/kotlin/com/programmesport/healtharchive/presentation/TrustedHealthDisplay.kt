@@ -64,7 +64,8 @@ object TrustedHealthDisplay {
     fun originalNumber(normalized: BigDecimal, originalUnit: String): BigDecimal =
         normalized.divide(requireNotNull(rule(originalUnit)).factor)
 
-    fun quantity(record: RawHealthRecord, path: String, raw: JsonObject, timestamp: String = record.time.start): DisplayEvidence? {
+    fun quantity(record: RawHealthRecord, path: String, raw: JsonObject, timestamp: String = record.time.start,
+        renderText: Boolean = true): DisplayEvidence? {
         if (raw["value"] == JsonNull && raw["sourceNonFinite"] == null) return null
         val unit = (raw["unit"] as? JsonPrimitive)?.contentOrNull
         val value = (raw["value"] as? JsonPrimitive)?.contentOrNull
@@ -77,13 +78,13 @@ object TrustedHealthDisplay {
             val d = try { Duration.parse(iso.take(120)) } catch (_: RuntimeException) { return unknown() }
             if (iso.length > 120 || d.isNegative) return unknown()
             val n = BigDecimal.valueOf(d.seconds).add(BigDecimal.valueOf(d.nano.toLong(), 9))
-            return result(n, "s", "iso8601-duration-to-seconds-exact", duration(n))
+            return result(n, "s", "iso8601-duration-to-seconds-exact", if(renderText) duration(n) else "")
         }
         val r = unit?.let(::rule) ?: return unknown()
         val n = value?.let(::number) ?: return unknown()
         val normalized = n.multiply(r.factor)
         if (r.canonical == "s" && n.signum() < 0) return unknown()
-        val display = when {
+        val display = if(!renderText) "" else when {
             r.canonical == "s" -> duration(normalized)
             unit == "m" || unit == "km" -> if (normalized.abs() >= BigDecimal("1000")) "${decimal(normalized.movePointLeft(3))} km" else "${decimal(normalized)} m"
             unit == "m/s" -> "${decimal(n.multiply(BigDecimal("3.6")))} km/h"

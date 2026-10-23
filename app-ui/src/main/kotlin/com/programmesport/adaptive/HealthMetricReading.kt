@@ -128,7 +128,7 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     val receipt = stamp() ?: return@withContext HealthMetricAggregationRead(emptyList(), true)
     // One bounded entry owns every source calculated by this pass. Source switches must
     // not evict each other and restart a million-point fold when there are >3 producers.
-    val cacheKey = "fine-sources:$metric:$unit:$range:$zone:$receipt"
+    val cacheKey = "fine-sources:${HealthMetricPersistentCache.ruleVersion}:$metric:$unit:$range:$zone:$receipt"
     @Suppress("UNCHECKED_CAST")
     val cachedSources = HealthReadCache.get(data,cacheKey) as? Map<String,HealthMetricAggregationRead>
     cachedSources?.get(sourceKey)?.let { cached ->
@@ -225,7 +225,7 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
             if (keep || interval) consider(seen, header, interval)
         }
         var walked = 0
-        HealthEpisodes.visitPoints(record) { rawPoint ->
+        HealthEpisodes.visitPoints(record,renderText=false) { rawPoint ->
             if (++walked % 256 == 0) readingContext.ensureActive()
             val decision = corrections.pointDecision(rawPoint, correctionAnchor)
             val point = if (decision == HealthPointDecision.EXCLUDED) rawPoint.copy(excludedByUser = true) else rawPoint

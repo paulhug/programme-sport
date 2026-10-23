@@ -33,11 +33,11 @@ class ActivityFileReadOwnershipTest {
             override fun read():Int=throw IOException("synthetic interrupted provider")
         })
         compose.runOnIdle { vm.readActivityFile(good) }
-        compose.waitUntil(20_000) { !vm.activityImportReading.value }
+        compose.waitUntil(20_000) { pumpDueMainTask(); !vm.activityImportReading.value }
         val reviewed=vm.activityImportPreview.value
         assertEquals(1,reviewed.size)
         compose.runOnIdle { vm.activityImportSelected.value=emptySet();vm.readActivityFile(broken) }
-        compose.waitUntil(20_000) { !vm.activityImportReading.value }
+        compose.waitUntil(20_000) { pumpDueMainTask(); !vm.activityImportReading.value }
         assertEquals(reviewed,vm.activityImportPreview.value)
         assertTrue(vm.activityImportSelected.value.isEmpty())
         assertTrue(vm.activityImportError.value.orEmpty().contains("Lecture interrompue"))
@@ -61,7 +61,7 @@ class ActivityFileReadOwnershipTest {
             compose.runOnIdle { vm.readActivityFile(slow) }
             assertTrue(entered.await(10,TimeUnit.SECONDS))
             compose.runOnIdle { vm.cancelActivityFileRead();vm.readActivityFile(next) }
-            compose.waitUntil(20_000) { !vm.activityImportReading.value }
+            compose.waitUntil(20_000) { pumpDueMainTask(); !vm.activityImportReading.value }
             release.countDown()
             compose.waitForIdle()
             assertEquals(3000.0,vm.activityImportPreview.value.single().activity.distanceM!!,0.0)

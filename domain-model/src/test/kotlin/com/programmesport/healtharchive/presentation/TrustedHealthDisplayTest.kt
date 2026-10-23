@@ -25,6 +25,17 @@ class TrustedHealthDisplayTest {
         assertEquals(record.provenance, e.provenance)
         assertTrue(e.rule.startsWith("${TrustedHealthDisplay.VERSION}/"))
     }
+    @Test fun aggregationCanSkipTextWithoutChangingExactEvidenceOrItsInterpretation() {
+        val quantities=listOf(q("105.123456789","bpm"),q("0.100000001","m/s"),q("-2.125","degC"),
+            q("0","%"),q("-1","s"),q("22","unknown"),
+            Json.parseToJsonElement("""{"iso8601":"PT10M11.123456789S","unit":"duration"}""").jsonObject)
+        for(raw in quantities) {
+            val shown=read(raw)
+            val folded=TrustedHealthDisplay.quantity(record,"fields.TEST",raw,renderText=false)!!
+            assertEquals(shown.copy(text=folded.text),folded)
+            if(shown.interpreted)assertEquals("",folded.text)
+        }
+    }
     @Test fun sampleEvidenceKeepsItsOwnInstantRatherThanTheRecordStart() {
         val pointTime="2025-09-27T10:50:00.123456789Z"
         val e=TrustedHealthDisplay.quantity(record,"fields.SESSIONS[0].log[42].heartRate",q("105","bpm"),pointTime)!!

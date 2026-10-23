@@ -44,6 +44,18 @@ class AssistantPreparationLifecycleTest {
         } finally {runtime?.releaseEngine();scope.cancel();dispatcher.drain();file.delete();receipt.delete();assistantSelectCard(context,original)}
     }
     private val conversation=ChatConversation("SYNTHETIC", "", emptyList(),0)
+    @Test fun forgettingAThreadRetiresItsQueuedPreparationAndAllowsTheNextThread()=fixture {runtime,dispatcher,context->
+        runtime.prepare(conversation)
+        runtime.forget()
+        assertFalse(runtime.preparing.value)
+        runtime.prepare(conversation.copy(key="SYNTHETIC-next-thread"))
+        dispatcher.next()
+        assertTrue(runtime.preparing.value)
+        assertTrue(context.attempts.isEmpty())
+        runtime.forget();dispatcher.drain()
+        assertFalse(runtime.preparing.value)
+        assertTrue(context.attempts.isEmpty())
+    }
     @Test fun releaseRetiresQueuedPreparationBeforeItCanRebind()=fixture {runtime,dispatcher,context->
         runtime.prepare(conversation);assertTrue(runtime.preparing.value)
         runtime.releaseEngine()

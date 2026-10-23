@@ -18,6 +18,8 @@ import kotlinx.serialization.encodeToString
 /** Three disposable projections in the existing encrypted settings table. No source copy,
  * schema/backup change, or work on opening Home. A missing/old/broken cache falls back to sources. */
 internal object HealthMetricPersistentCache {
+    val ruleVersion = "fine-history-1/${HealthBrowseProjection.VERSION}/${HealthDashboard.VERSION}/" +
+        com.programmesport.healtharchive.presentation.TrustedHealthDisplay.VERSION
     private val names = listOf("health_fine_cache_a", "health_fine_cache_b", "health_fine_cache_c")
     private const val MAX_PLAIN = 12 * 1024 * 1024
     private const val MAX_ENCODED = 768 * 1024
@@ -43,7 +45,7 @@ internal object HealthMetricPersistentCache {
         fun restore()=HealthSeriesExclusions(HealthSeriesId(metric,unit,sourceKey),excluded,restored)
     }
     @Serializable private data class Read(val days:List<Day>,val counts:List<Counts>)
-    @Serializable private data class Saved(val version:Int=1,val key:String,val metric:String,val unit:String,val zone:String,
+    @Serializable private data class Saved(val version:Int=1,val rule:String="",val key:String,val metric:String,val unit:String,val zone:String,
         val from:String,val until:String,val receipt:String,val sources:List<String>,val reads:Map<String,Read>)
 
     private inline fun <T> optional(block:()->T):T? = try {block()} catch(c:CancellationException) {throw c}
@@ -62,7 +64,7 @@ internal object HealthMetricPersistentCache {
                 val plain=GZIPInputStream(bytes.inputStream()).use {InputLimits.read(it,MAX_PLAIN)}
                 try {Codec.json.decodeFromString<Saved>(plain.decodeToString(throwOnInvalidSequence=true))} finally {plain.fill(0)}
             } ?: continue
-            if(saved.version!=1 || saved.metric!=metric || saved.unit!=unit || saved.zone!=zone.id)continue
+            if(saved.version!=1 || saved.rule!=ruleVersion || saved.metric!=metric || saved.unit!=unit || saved.zone!=zone.id)continue
             val hit=optional {
                 require(saved.reads.size<=256 && saved.sources.size<=256 && saved.reads.values.sumOf {it.days.size}<=16_384)
                 val exact=saved.key==key
@@ -103,7 +105,7 @@ internal object HealthMetricPersistentCache {
         if(Duration.between(range.from,range.until)<Duration.ofDays(180) || reads.size>256 ||
             reads.values.sumOf {it.days.size}>16_384 || reads.values.any {it.limited || it.days.any {d->d.quantity!=null}})return
         optional {
-            val saved=Saved(key=key,metric=metric,unit=unit,zone=zone.id,from=range.from.toString(),until=range.until.toString(),
+            val saved=Saved(rule=ruleVersion,key=key,metric=metric,unit=unit,zone=zone.id,from=range.from.toString(),until=range.until.toString(),
                 receipt=receipt,sources=reads.values.firstOrNull()?.sources.orEmpty(),reads=reads.mapValues {(_,r)->Read(r.days.map(::Day),r.exclusions.series.map(::Counts))})
             val plain=Codec.json.encodeToString(saved).toByteArray()
             val compressed=try {
