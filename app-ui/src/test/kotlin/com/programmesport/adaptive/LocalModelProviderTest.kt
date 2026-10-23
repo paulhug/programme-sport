@@ -317,5 +317,16 @@ class LocalModelProviderTest {
         assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED, modelPresenceRefusal(false, 0, 32))
         assertEquals(AssistantFallbackReason.MODEL_FILE_ALTERED, modelPresenceRefusal(true, 31, 32))
         assertNull(modelPresenceRefusal(true, 32, 32))
+        weights.writeBytes(payload.copyOf(31))
+        runtime.refreshStage()
+        assertTrue(runtime.filePresent())
+        assertFalse(runtime.installed())
+        assertTrue(runtime.runtimeEvidence.value.filePresent)
+        try {
+            runtime.chat(com.programmesport.ChatConversation("SYNTHETIC", "", emptyList(), 0), "SYNTHETIC") { }
+            org.junit.Assert.fail("a truncated file must not reach JNI")
+        } catch (failure: com.programmesport.LocalInferenceUnavailable) {
+            assertEquals(AssistantFallbackReason.MODEL_FILE_ALTERED, failure.reason)
+        }
     }
 }

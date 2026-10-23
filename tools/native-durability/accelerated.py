@@ -53,6 +53,9 @@ def suite_plan(campaign):
         # Outdoor's terminal process-death receipt clears its disposable application data.
         # Run the other app suites while the fixture marker still exists; keep the guard intact.
         return converged[:-1] + suite_plan("health-history-baseline") + converged[-1:]
+    if campaign == "assistant-repair":
+        return [("assistant-repair", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
+            "com.programmesport.adaptive.NativePlatformDurabilityTest#isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath"], 300, False)] + suite_plan("health-initial-read")
     if campaign == "health-initial-read":
         return suite_plan("health-history-baseline")[:1]
     if campaign == "assistant-integration":
@@ -280,7 +283,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()

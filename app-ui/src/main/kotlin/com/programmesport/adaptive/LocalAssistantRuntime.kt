@@ -299,6 +299,9 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
 
     fun installed(): Boolean = assistantModelInstalled(context, card)
 
+    /** A damaged activated payload is present, even when it cannot be loaded. */
+    fun filePresent(): Boolean = assistantModelFile(context, card)?.isFile == true
+
     /**
      * Ce candidat-là est-il installé ?
      *
@@ -388,7 +391,9 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                 ?: return@withModelPublicationLock false
             val digest = record.substringBefore(':')
             val bytes = record.substringAfter(':', "").toLongOrNull() ?: return@withModelPublicationLock false
-            if (!digest.matches(Regex("[0-9a-f]{64}"))) return@withModelPublicationLock false
+            if (!digest.matches(Regex("[0-9a-f]{64}")) || bytes <= 0) return@withModelPublicationLock false
+            if (current.sha256 != null && (digest != current.sha256 || bytes != current.approximateBytes))
+                return@withModelPublicationLock false
             val file = File(directory, "$digest.${extension(current)}")
             if (!verifyModelFile(file, bytes, digest)) return@withModelPublicationLock false
             withContext(kotlinx.coroutines.NonCancellable) {
@@ -594,6 +599,23 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             resolved = resolveRemoteFile(model) ?: resolved
             val remoteName = resolved?.path ?: model.filename
             val announced = resolved?.sizeBytes?.takeIf { it > 0 } ?: model.approximateBytes
+            // A process can stop after the payload rename but before its receipt. The
+            // repository's published identity can recover that file before any download.
+            val publishedDigest = model.sha256 ?: resolved?.sha256
+            if (publishedDigest != null) {
+                val recovered = File(directory, "$publishedDigest.${extension(model)}")
+                val recoveredSize = if (model.sha256 != null) model.approximateBytes
+                    else resolved?.sizeBytes?.takeIf { it > 0 } ?: recovered.length()
+                downloadStage.value = "verifying"
+                if (recoveredSize in 1..unpinnedCeilingBytes &&
+                    verifyModelWithReceipt(recovered, recoveredSize, publishedDigest, assistantReceiptFile(context, model))) {
+                    partialFile(model).delete()
+                    pendingRecord(model).delete()
+                    pendingDigest.value = null
+                    downloadStage.value = "installed"
+                    return@withContext
+                }
+            }
             val address = requireNotNull(
                 model.downloadUrl()?.let { declared ->
                     if (remoteName == model.filename) declared

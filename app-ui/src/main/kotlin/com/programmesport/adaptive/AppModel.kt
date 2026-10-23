@@ -179,6 +179,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val assistantOnDemand = androidx.compose.runtime.mutableStateOf<OnDemandConversationState?>(null)
 
     internal fun openAssistantOnDemand(conversation: String, demand: OnDemandConversationState) {
+        if (conversation != assistantConversation.value) return
         if (assistantOnDemandOwner.value != conversation || assistantOnDemand.value != demand)
             assistantSessionSwitchRetention.clear()
         assistantOnDemandOwner.value = conversation
@@ -307,9 +308,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 localAssistant.budget = InferenceBudgets.byId(state.settings.inferenceBudgetId)
                 localAssistant.backendPreference = state.settings.assistantBackend
                 val before = repo.conversation(conversation, 2)
-                val installed = localAssistant.installed()
+                val present = localAssistant.filePresent()
                 if (generation != assistantGeneration) return@launch
-                val result = interpretAssistant(repo, state, pack, if (installed) localAssistant else null, prompt, conversation,
+                val result = interpretAssistant(repo, state, pack, if (present) localAssistant else null, prompt, conversation,
                     health=AssistantHealthArchive.forApplication(getApplication()) { this@AppModel.state.value.settings.assistantHealthAccess },selectedContext=selectedContext, lease=lease,
                     resumeNote = resumeNote ?: assistantViewports.load(conversation)?.let { viewport ->
                         com.programmesport.experience.assistant.AssistantResume.plan(java.time.Instant.ofEpochMilli(viewport.lastSeen),

@@ -38,6 +38,8 @@ class ModelFileIntegrityTest {
             adoptModelPayload(target,source,payload.size.toLong(),digest,receipt)
             assertArrayEquals(payload,target.readBytes())
             assertTrue(verifyModelWithReceipt(target,payload.size.toLong(),digest,receipt))
+            receipt.delete() // payload is durable, receipt publication was interrupted
+            assertTrue(verifyModelWithReceipt(target,payload.size.toLong(),digest,receipt))
             val token=receipt.readText()
             source.writeBytes(corrupt)
             // A valid existing target is reused; an invalid duplicate cannot replace it.

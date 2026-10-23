@@ -51,6 +51,9 @@ class AssistantContextV2JourneyTest {
             assertNull(vm.assistantAccepted.value)
             vm.sendToAssistant("Stale callback", disabledState(), old)
             assertNull(vm.assistantPending.value)
+            vm.openAssistantOnDemand(old, OnDemandConversationState(kind=SessionKind.WALK,minutes=45,startedAt=0))
+            assertNull(vm.assistantOnDemand.value)
+            assertNull(vm.assistantOnDemandOwner.value)
         }
         compose.waitForIdle()
         compose.runOnIdle {

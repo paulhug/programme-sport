@@ -48,6 +48,21 @@ class NativePlatformDurabilityTest {
 
     @Test fun isolatedInferenceServiceReportsMissingWeightsAndRebindsAfterRealProcessDeath()=runBlocking {
         check(!assistantModelInstalled(app,assistantSelectedCard(app))) {"MODEL_FIXTURE_MUST_BE_EMPTY"}
+        val integrity=File(app.cacheDir,"SYNTHETIC_NATIVE_MODEL_INTEGRITY").apply {mkdirs()}
+        try {
+            val bytes="SYNTHETIC non-model payload".toByteArray()
+            val digest=AssistantGateway.digest(bytes)
+            val target=File(integrity,"$digest.bin").apply {writeBytes(ByteArray(bytes.size))}
+            val source=File(integrity,"candidate.part").apply {writeBytes(bytes)}
+            val receipt=File(integrity,"candidate.receipt").apply {writeText("$digest:${bytes.size}:${target.lastModified()}")}
+            assertFalse(verifyModelWithReceipt(target,bytes.size.toLong(),digest,receipt))
+            adoptModelPayload(target,source,bytes.size.toLong(),digest,receipt)
+            assertArrayEquals(bytes,target.readBytes())
+            assertFalse(source.exists())
+            receipt.delete() // durable payload, missing receipt after interruption
+            assertTrue(verifyModelWithReceipt(target,bytes.size.toLong(),digest,receipt))
+            assertEquals(verifiedModelReceipt(digest,bytes.size.toLong(),target),receipt.readText())
+        } finally {integrity.deleteRecursively()}
         val lost=java.util.concurrent.atomic.AtomicBoolean(false)
         val client=RemoteInferenceClient(app,bindTimeoutMs=60_000) { if(it==AssistantFallbackReason.ENGINE_PROCESS_LOST)lost.set(true) }
         suspend fun absent() {
