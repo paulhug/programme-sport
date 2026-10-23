@@ -351,10 +351,15 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 }
                 (if(local)offlineFeatureJson(features).toString() else null) to mapLabelJson(labels).toString()
             }
-            if(map?.style !== style) return@withMapLabelImages
-            prepared.first?.let { style.getSourceAs<GeoJsonSource>("offline")?.setGeoJson(it) }
-            images.forEachIndexed {index,bitmap->style.addImage("local-label-$index",bitmap)}
-            style.getSourceAs<GeoJsonSource>("labels")?.setGeoJson(prepared.second)
+            // The host's continuation interceptor need not dispatch back to Android Main.
+            // Own the native thread explicitly after the CPU preparation has suspended.
+            withContext(Dispatchers.Main.immediate) {
+                ensureActive()
+                if(!lifetime.alive || map?.style !== style) return@withContext
+                prepared.first?.let { style.getSourceAs<GeoJsonSource>("offline")?.setGeoJson(it) }
+                images.forEachIndexed {index,bitmap->style.addImage("local-label-$index",bitmap)}
+                style.getSourceAs<GeoJsonSource>("labels")?.setGeoJson(prepared.second)
+            }
         }
     }
     LaunchedEffect(map, externalChrome) { map?.uiSettings?.isCompassEnabled = !externalChrome }
