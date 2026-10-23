@@ -124,6 +124,7 @@ jobs:
       - name: Recevoir les corrections de production
         timeout-minutes: 20
         env:
+          MEASURES_RECENTER: ${{ contains(github.event.head_commit.message, '[measures-recenter-production]') }}
           SOURCES_RECEPTION: ${{ contains(github.event.head_commit.message, '[sources-production]') }}
           CAMERA_RECENTER: ${{ contains(github.event.head_commit.message, '[camera-recenter-production]') }}
           NATIVE_OUTDOOR: ${{ contains(github.event.head_commit.message, '[native-outdoor-production]') }}
@@ -137,7 +138,9 @@ jobs:
           ASSISTANT_RESUME: ${{ contains(github.event.head_commit.message, '[assistant-resume-production]') }}
         run: |
           set -euo pipefail
-          if [ "$CAMERA_RECENTER" = "true" ]; then
+          if [ "$MEASURES_RECENTER" = "true" ]; then
+            ./gradlew :experience-2027:test --tests com.programmesport.experience.health.HealthMeasureNatureTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthMeasuresCaptureTest --tests com.programmesport.adaptive.PrivacySurfaceLifecycleTest --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.OutdoorCameraTargetTest --tests com.programmesport.adaptive.OutdoorMapLocationTest --tests com.programmesport.adaptive.OutdoorLocationUiTest.missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$CAMERA_RECENTER" = "true" ]; then
             ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.OutdoorCameraTargetTest --tests com.programmesport.adaptive.OutdoorMapLocationTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
           elif [ "$SOURCES_RECEPTION" = "true" ]; then
             ./gradlew :experience-2027:test --tests com.programmesport.experience.health.HealthSources2027Test :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.SourcesCaptureTest --tests com.programmesport.adaptive.HealthSync2027JourneyTest --tests com.programmesport.adaptive.SyncCrashRegressionTest --tests com.programmesport.adaptive.NavigationRoutesTest --tests com.programmesport.adaptive.PrivacySurfaceLifecycleTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
@@ -187,4 +190,6 @@ jobs:
           retention-days: 3
           path: |
             build/reports/codex-beta/
+            app-ui/build/screenshots/sources/
+            app-ui/build/screenshots/sante-mesures/
             */build/test-results/**/TEST-*.xml
