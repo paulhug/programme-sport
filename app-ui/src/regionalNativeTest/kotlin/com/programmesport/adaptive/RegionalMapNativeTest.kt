@@ -44,7 +44,8 @@ import org.maplibre.android.maps.MapView
 /**
  * Rendu du SDK MapLibre, pas une lecture JVM. Dossier de fixture distinct du stockage IGN.
  * Ne prouve pas un téléphone physique ni un mode avion du système : le réseau du processus
- * est refusé par le transport existant, et toute requête HTTP fait échouer le test.
+ * est refusé par le transport existant. Les phases régionales exigent zéro demande HTTP ;
+ * les demandes raster refusées hors région sont comptées séparément.
  */
 @RunWith(AndroidJUnit4::class)
 class RegionalMapNativeTest {
@@ -57,7 +58,7 @@ class RegionalMapNativeTest {
         assertTrue(context.packageName.endsWith(".debug"))
         GuardedMapResources.httpAttempt = {
             http.incrementAndGet()
-            Log.w("REGIONAL_MAP", "unexpected-http")
+            Log.i("REGIONAL_MAP", "transport-request")
         }
         Log.i("REGIONAL_MAP", "stage=http-probe-start")
         instrumentation.runOnMainSync { check(nativeMapSupported(context)) }
@@ -250,6 +251,8 @@ class RegionalMapNativeTest {
                 frameReady.get() == 1
             }
             Log.i("REGIONAL_MAP", "stage=style-loaded $label frames=${frames.get()}")
+            assertTrue("The fixture must keep the transport offline", !GuardedMapResources.online.get())
+            Log.i("REGIONAL_MAP", "stage=transport phase=before-regional-frame refused=${http.getAndSet(0)}")
             // The production map starts at the live-fix zoom. Drive its real controls;
             // passing a target zoom into this helper alone does not move the camera.
             await {
@@ -266,6 +269,7 @@ class RegionalMapNativeTest {
                 }
             }
             scenario.onActivity { assertEquals(zoom, map.get()!!.cameraPosition.zoom, 0.1) }
+            assertEquals("A loaded regional background must not request HTTP while zooming", 0, http.get())
             scenario.onActivity { controller.disable() }
             await {
                 var overlaysRetained = false
@@ -280,32 +284,60 @@ class RegionalMapNativeTest {
                 }
                 overlaysRetained
             }
-            scenario.onActivity { controller.enable() }
+            await { GuardedMapResources.activeRequests == 0 }
+            assertTrue("Raster requests must remain refused before network I/O", !GuardedMapResources.online.get())
+            scenario.onActivity {
+                Log.i("REGIONAL_MAP", "stage=transport phase=non-regional-raster refused=${http.getAndSet(0)}")
+                // Reset before enabling: requests made while the regional style loads
+                // belong to its strict zero-request assertion, not the excluded raster phase.
+                controller.enable()
+            }
             val hits = AtomicReference<List<String>>()
             val tokenAtQuery = generation.get()
-            await {
+            val queryDiagnostic = AtomicReference("query-not-started")
+            await(timeoutMessage = {
+                val captured = CountDownLatch(1)
+                val failedBitmap = AtomicReference<Bitmap>()
+                scenario.onActivity {
+                    map.get()?.snapshot { failedBitmap.set(it); captured.countDown() }
+                }
+                if (captured.await(5, TimeUnit.SECONDS)) {
+                    val image = failedBitmap.get()
+                    val out = File(InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null), "failed-$shot")
+                    try {
+                        out.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    } finally {
+                        image.recycle()
+                    }
+                }
+                "REGIONAL_MAP_TIMEOUT stage=features slug=$slug expected=$label ${queryDiagnostic.get()} http=${http.get()}"
+            }) {
                 var ready = false
                 scenario.onActivity {
                     if (generation.get() != tokenAtQuery) return@onActivity
                     val current = map.get() ?: return@onActivity
                     val view = boundView.get() ?: return@onActivity
+                    val camera = current.cameraPosition
+                    val regionalSource = current.style?.getSource("regional") != null
+                    queryDiagnostic.set("zoom=${camera.zoom} target=${camera.target?.latitude},${camera.target?.longitude}" +
+                        " source=$regionalSource style=${current.style?.isFullyLoaded} frames=${frames.get()}")
                     if (frames.get() == 0 || current.style?.isFullyLoaded != true) return@onActivity
                     val width = view.width
                     val height = view.height
                     if (width <= 0 || height <= 0) return@onActivity
-                    val features = current.queryRenderedFeatures(
-                        RectF(0f, 0f, width.toFloat(), height.toFloat()),
-                        "regional-roads",
-                        "regional-paths",
-                        "regional-places",
-                    )
+                    val bounds = RectF(0f, 0f, width.toFloat(), height.toFloat())
+                    val byLayer = listOf("regional-roads", "regional-paths", "regional-places").associateWith {
+                        current.queryRenderedFeatures(bounds, it)
+                    }
+                    val features = byLayer.values.flatten()
                     val names = features.mapNotNull { feature ->
                         feature.getStringProperty("name")?.trim()?.takeIf { it.isNotBlank() }?.take(48)
                     }.distinct()
-                    val bounds = RectF(0f, 0f, width.toFloat(), height.toFloat())
                     val labels = current.queryRenderedFeatures(bounds, "place-labels")
                     val planned = current.queryRenderedFeatures(bounds, "route-line")
                     val measured = current.queryRenderedFeatures(bounds, "measured-line")
+                    queryDiagnostic.set(queryDiagnostic.get() + " features=${byLayer.mapValues { it.value.size }} names=${names.take(24)}" +
+                        " symbols=${labels.size} planned=${planned.size} measured=${measured.size}")
                     // This route has no waypoints or IGN POIs: symbol hits here are the
                     // region's local bitmap names, not a synthetic route annotation.
                     if (label in names && labels.isNotEmpty() && planned.isNotEmpty() && measured.isNotEmpty()) {
@@ -330,6 +362,7 @@ class RegionalMapNativeTest {
             Log.i("REGIONAL_MAP", "stage=snapshot $label pixels=$different bytes=${out.length()}")
             assertTrue(different > 30)
             assertTrue(out.isFile && out.length() > 1000)
+            assertEquals("Regional style loading, names and snapshots must not request HTTP", 0, http.get())
         } finally {
             scenario.close()
         }
@@ -350,6 +383,9 @@ class RegionalMapNativeTest {
     private fun await(timeoutMessage: () -> String = { "REGIONAL_MAP_TIMEOUT" }, condition: () -> Boolean) {
         val end = android.os.SystemClock.elapsedRealtime() + 90_000
         while (true) {
+            // waitForIdle alone can stop while the label debounce is suspended: sleeping
+            // in this test thread does not advance a LaunchedEffect's virtual clock.
+            compose.mainClock.advanceTimeBy(200)
             compose.waitForIdle()
             if (condition()) return
             check(android.os.SystemClock.elapsedRealtime() < end) { timeoutMessage() }
