@@ -1,6 +1,12 @@
 # Calendrier propriétaire — issue #2
 
-Directive prioritaire relue dans [l’issue #2](https://github.com/paulhug/programme-sport/issues/2),
+> **RECTIFICATIF PLUS RÉCENT : 21 OCTOBRE 2026 (réaffirmé le 23).** La phase de grandes nouveautés N1–N9 est **déjà réalisée au stade développement**. Il ne reste **aucune étape obligatoire d'idéation ou de nouvelle vague fonctionnelle 2027**. Terminer, raccorder, améliorer et fiabiliser l'existant, puis qualifier et préparer la Bêta Révélation **uniquement lorsque le propriétaire l'autorise**. Les fonctionnalités 2028, notamment Wear OS, ne doivent pas être avancées pour prolonger 2027. Les bêtas fantômes sont des itérations internes sans APK utilisateur ; elles ne sont pas de nouvelles vagues de fonctionnalités. [Décision active](../DECISIONS.md) et [lois actualisées](../PROJECT-LAWS.md) priment sur le calendrier ci-dessous.
+>
+> **Attention :** les points 3 et 4 de la séquence du **10 octobre** ci-dessous sont conservés pour historique. La condition « faire une nouvelle vague d'innovations AVANT stabilisation » est remplacée et ne doit plus être invoquée.
+
+## Chronologie conservée — plan du 10 octobre (remplacé quant à l'étape d'idéation)
+
+Directive historique relue dans [l’issue #2](https://github.com/paulhug/programme-sport/issues/2),
 mise à jour le 10 octobre 2026 à 18:03:17 UTC. Elle s’applique aux checkpoints Work suivants.
 Le propriétaire ne souhaite pas installer de nouvelle bêta avant longtemps.
 
