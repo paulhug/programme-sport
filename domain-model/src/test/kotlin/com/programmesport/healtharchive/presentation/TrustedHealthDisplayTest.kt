@@ -51,10 +51,27 @@ class TrustedHealthDisplayTest {
         assertEquals("40 L", read(q("40", "L")).text)
     }
     @Test fun everyRecognizedLinearUnitRoundTripsWithoutFloatingPoint() {
-        val units = listOf("s", "min", "h", "ms", "m", "km", "cm", "g", "mg", "ug", "kg", "mL", "L", "m/s", "km/h", "min/km", "bpm", "mmol/L", "mg/dL", "mmHg", "W", "kcal", "%", "degC", "°C", "movement/min", "rev/min", "deg WGS84", "step", "steps/min", "breaths/min", "degC_delta")
+        val units = listOf("s", "min", "h", "ms", "m", "km", "cm", "g", "mg", "ug", "kg", "mL", "L", "m/s", "km/h", "min/km", "bpm", "mmol/L", "mg/dL", "mmHg", "W", "kcal", "%", "degC", "°C", "movement/min", "rev/min", "deg WGS84", "step", "steps/min", "breaths/min", "degC_delta",
+            "count", "floor", "kcal/day", "score Samsung", "score Samsung 0..100", "kg/m2 (derive Samsung)")
+        val conversions = mapOf("min" to ("s" to "60"), "h" to ("s" to "3600"), "km" to ("m" to "1000"),
+            "cm" to ("m" to "0.01"), "g" to ("kg" to "0.001"), "mg" to ("kg" to "0.000001"),
+            "ug" to ("kg" to "0.000000001"), "mL" to ("L" to "0.001"), "°C" to ("degC" to "1"))
         units.forEach { unit -> listOf("0", "0.001", "40", "611.640000001", "123456789.0123").forEach { source ->
-            val e = read(q(source, unit)); assertTrue(unit, e.interpreted)
+            val raw = q(source, unit)
+            val e = read(raw); assertTrue(unit, e.interpreted)
+            val (canonical, factor) = conversions[unit] ?: (unit to "1")
+            val displayRule = when (unit) {
+                "s", "min", "h" -> "seconds-to-h-min-s-exact"
+                "m/s" -> "mps-to-kmph-x3.6-exact"
+                "m", "km" -> "meters-or-kilometers-threshold1000-exact"
+                else -> "source-unit-french-decimal-exact"
+            }
+            assertEquals(unit, canonical, e.normalizedUnit)
+            assertEquals(unit, BigDecimal(source).multiply(BigDecimal(factor)), e.normalizedValue) // includes decimal scale
+            assertEquals(unit, "${TrustedHealthDisplay.VERSION}/unit-$unit-factor-$factor/$displayRule", e.rule)
             assertEquals(unit, 0, BigDecimal(source).compareTo(TrustedHealthDisplay.originalNumber(e.normalizedValue!!, unit)))
+            val folded = TrustedHealthDisplay.quantity(record,"fields.TEST",raw,renderText=false)!!
+            assertEquals(unit, e.copy(text=""), folded)
         } }
     }
     @Test fun displayHasIndependentSemanticChecks() {

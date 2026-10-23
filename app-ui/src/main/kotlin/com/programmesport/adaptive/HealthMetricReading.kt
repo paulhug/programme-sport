@@ -198,14 +198,16 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
     }
     var recentDay: LocalDate? = null
     var recentBounds: Pair<Instant,Instant>? = null
+    var recentAccumulator: HealthMetricDayAccumulator? = null
+    var recentAccumulatorSource: String? = null
     fun consider(seen: MutableSet<String>, value: HealthDashboardValue, interval: Boolean) {
         if (value.metric != metric || value.unit != unit || !interval && !range.contains(value.at)) return
         val identity = value.observationKey ?: value.id
         if (!seen.add(identity)) return
         val source = value.sourceKey
         val target = series(source)
-        val seriesId = HealthSeriesId(metric, unit, source)
         if (value.personalDecision == HealthPointDecision.EXCLUDED || value.personalDecision == HealthPointDecision.RESTORED) {
+            val seriesId = HealthSeriesId(metric, unit, source)
             val old = target.counts[seriesId] ?: (0 to 0)
             target.counts[seriesId] = if (value.personalDecision == HealthPointDecision.EXCLUDED)
                 Math.addExact(old.first, 1) to old.second else old.first to Math.addExact(old.second, 1)
@@ -226,7 +228,12 @@ private suspend fun foldHealthMetricSources(data: HealthDataStore, metric: Strin
         val window = bounds(day) ?: return
         recentDay = day; recentBounds = window
         if (value.at < window.first || value.at >= window.second) return
-        val accumulator = accumulators.getOrPut(source to day) { HealthMetricDayAccumulator(day, window.first, window.second) }
+        val previousAccumulator = recentAccumulator
+        val accumulator = if (recentAccumulatorSource == source && previousAccumulator != null &&
+            previousAccumulator.day == day && previousAccumulator.from == window.first && previousAccumulator.until == window.second)
+            previousAccumulator else accumulators.getOrPut(source to day) {
+                HealthMetricDayAccumulator(day, window.first, window.second)
+            }.also { recentAccumulator = it; recentAccumulatorSource = source }
         target.observations = Math.addExact(target.observations, 1)
         check(target.observations <= 400_000_000L) { "HEALTH_AGGREGATION_POINT_LIMIT" }
         accumulator.addObservation(value)

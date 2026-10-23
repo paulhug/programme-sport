@@ -22,39 +22,52 @@ data class DisplayEvidence(
  * v1 intentionally does not convert medical concentrations between analytes/units. */
 object TrustedHealthDisplay {
     const val VERSION = "health-display-2"
-    private data class UnitRule(val canonical: String, val factor: BigDecimal, val display: String)
-    private fun rule(unit: String): UnitRule? = when (unit) {
-        "s" -> UnitRule("s", BigDecimal.ONE, "s")
-        "min" -> UnitRule("s", BigDecimal("60"), "s")
-        "h" -> UnitRule("s", BigDecimal("3600"), "s")
-        "ms" -> UnitRule("ms", BigDecimal.ONE, "ms") // HRV milliseconds never become seconds implicitly.
-        "m" -> UnitRule("m", BigDecimal.ONE, "m")
-        "km" -> UnitRule("m", BigDecimal("1000"), "m")
-        "cm" -> UnitRule("m", BigDecimal("0.01"), "cm")
-        "g" -> UnitRule("kg", BigDecimal("0.001"), "g")
-        "mg" -> UnitRule("kg", BigDecimal("0.000001"), "mg")
-        "ug" -> UnitRule("kg", BigDecimal("0.000000001"), "µg")
-        "kg" -> UnitRule("kg", BigDecimal.ONE, "kg")
-        "mL" -> UnitRule("L", BigDecimal("0.001"), "mL")
-        "L" -> UnitRule("L", BigDecimal.ONE, "L")
-        "m/s" -> UnitRule("m/s", BigDecimal.ONE, "km/h")
+    private data class UnitRule(val canonical: String, val factor: BigDecimal, val display: String, val evidenceRule: String)
+    // Unit metadata never depends on a measurement. Construct it once, including the
+    // exact evidence rule, instead of allocating it for every point in a long history.
+    private val rules = buildMap<String,UnitRule> {
+        fun add(unit: String, canonical: String = unit, factor: BigDecimal = BigDecimal.ONE, display: String = unit) {
+            val displayRule = when {
+                canonical == "s" -> "seconds-to-h-min-s-exact"
+                unit == "m/s" -> "mps-to-kmph-x3.6-exact"
+                unit == "m" || unit == "km" -> "meters-or-kilometers-threshold1000-exact"
+                else -> "source-unit-french-decimal-exact"
+            }
+            put(unit,UnitRule(canonical,factor,display,"$VERSION/unit-$unit-factor-${factor.toPlainString()}/$displayRule"))
+        }
+        add("s")
+        add("min","s",BigDecimal("60"),"s")
+        add("h","s",BigDecimal("3600"),"s")
+        add("ms") // HRV milliseconds never become seconds implicitly.
+        add("m")
+        add("km","m",BigDecimal("1000"),"m")
+        add("cm","m",BigDecimal("0.01"),"cm")
+        add("g","kg",BigDecimal("0.001"),"g")
+        add("mg","kg",BigDecimal("0.000001"),"mg")
+        add("ug","kg",BigDecimal("0.000000001"),"µg")
+        add("kg")
+        add("mL","L",BigDecimal("0.001"),"mL")
+        add("L")
+        add("m/s",display="km/h")
         // Preserve km/h as its own exact basis: dividing by 3.6 may be a repeating decimal.
-        "km/h", "min/km", "bpm", "mmol/L", "mg/dL", "mmHg", "W", "kcal", "%" -> UnitRule(unit, BigDecimal.ONE, unit)
-        "degC", "°C" -> UnitRule("degC", BigDecimal.ONE, "°C")
-        "movement/min" -> UnitRule(unit, BigDecimal.ONE, "mouv./min")
-        "rev/min" -> UnitRule(unit, BigDecimal.ONE, "tr/min")
-        "count" -> UnitRule(unit, BigDecimal.ONE, "")
-        "step" -> UnitRule(unit, BigDecimal.ONE, "pas")
-        "steps/min" -> UnitRule(unit, BigDecimal.ONE, "pas/min")
-        "breaths/min" -> UnitRule(unit, BigDecimal.ONE, "resp./min")
-        "degC_delta" -> UnitRule(unit, BigDecimal.ONE, "°C d’écart")
-        "floor" -> UnitRule(unit, BigDecimal.ONE, "étages")
-        "deg WGS84" -> UnitRule(unit, BigDecimal.ONE, "° WGS84")
-        "kcal/day" -> UnitRule(unit, BigDecimal.ONE, "kcal/j")
-        "score Samsung", "score Samsung 0..100" -> UnitRule(unit, BigDecimal.ONE, "points Samsung")
-        "kg/m2 (derive Samsung)" -> UnitRule(unit, BigDecimal.ONE, "kg/m² (calcul Samsung)")
-        else -> null
+        listOf("km/h","min/km","bpm","mmol/L","mg/dL","mmHg","W","kcal","%").forEach {add(it)}
+        add("degC","degC",display="°C")
+        add("°C","degC",display="°C")
+        add("movement/min",display="mouv./min")
+        add("rev/min",display="tr/min")
+        add("count",display="")
+        add("step",display="pas")
+        add("steps/min",display="pas/min")
+        add("breaths/min",display="resp./min")
+        add("degC_delta",display="°C d’écart")
+        add("floor",display="étages")
+        add("deg WGS84",display="° WGS84")
+        add("kcal/day",display="kcal/j")
+        add("score Samsung",display="points Samsung")
+        add("score Samsung 0..100",display="points Samsung")
+        add("kg/m2 (derive Samsung)",display="kg/m² (calcul Samsung)")
     }
+    private fun rule(unit: String): UnitRule? = rules[unit]
     private fun number(value: String): BigDecimal? = try {
         if (value.length > 100) null else BigDecimal(value).takeIf { it.precision() <= 40 && it.scale() in -40..40 }
     } catch (_: NumberFormatException) { null }
@@ -70,15 +83,15 @@ object TrustedHealthDisplay {
         val unit = (raw["unit"] as? JsonPrimitive)?.contentOrNull
         val value = (raw["value"] as? JsonPrimitive)?.contentOrNull
         val iso = (raw["iso8601"] as? JsonPrimitive)?.contentOrNull
-        fun result(n: BigDecimal?, u: String?, method: String, text: String, ok: Boolean = true) = DisplayEvidence(
+        fun result(n: BigDecimal?, u: String?, evidenceRule: String, text: String, ok: Boolean = true) = DisplayEvidence(
             raw, path, record.key, record.provenance, timestamp, record.time.startOffsetSeconds,
-            record.mapperVersion, n, u, "$VERSION/$method", ok, text)
-        fun unknown() = result(null, null, "uninterpreted", "Non interprétée — ${iso ?: value ?: raw["sourceNonFinite"] ?: "format inconnu"}${unit?.let { " [$it]" } ?: ""}", false)
+            record.mapperVersion, n, u, evidenceRule, ok, text)
+        fun unknown() = result(null, null, "$VERSION/uninterpreted", "Non interprétée — ${iso ?: value ?: raw["sourceNonFinite"] ?: "format inconnu"}${unit?.let { " [$it]" } ?: ""}", false)
         if (unit == "duration" && iso != null) {
             val d = try { Duration.parse(iso.take(120)) } catch (_: RuntimeException) { return unknown() }
             if (iso.length > 120 || d.isNegative) return unknown()
             val n = BigDecimal.valueOf(d.seconds).add(BigDecimal.valueOf(d.nano.toLong(), 9))
-            return result(n, "s", "iso8601-duration-to-seconds-exact", if(renderText) duration(n) else "")
+            return result(n, "s", "$VERSION/iso8601-duration-to-seconds-exact", if(renderText) duration(n) else "")
         }
         val r = unit?.let(::rule) ?: return unknown()
         val n = value?.let(::number) ?: return unknown()
@@ -90,13 +103,7 @@ object TrustedHealthDisplay {
             unit == "m/s" -> "${decimal(n.multiply(BigDecimal("3.6")))} km/h"
             else -> "${decimal(n)} ${r.display}".trim()
         }
-        val displayRule = when {
-            r.canonical == "s" -> "seconds-to-h-min-s-exact"
-            unit == "m/s" -> "mps-to-kmph-x3.6-exact"
-            unit == "m" || unit == "km" -> "meters-or-kilometers-threshold1000-exact"
-            else -> "source-unit-french-decimal-exact"
-        }
-        return result(normalized, r.canonical, "unit-$unit-factor-${r.factor.toPlainString()}/$displayRule", display)
+        return result(normalized, r.canonical, r.evidenceRule, display)
     }
     /** Reciprocal is a labelled derived estimate; never masquerades as a provider pace or exact inverse. */
     fun pace(raw: JsonObject): String? {

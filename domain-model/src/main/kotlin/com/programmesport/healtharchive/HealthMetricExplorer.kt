@@ -76,21 +76,21 @@ object HealthMetricExplorer {
         "spo2" -> "oxygen"; "body_temperature" -> "temperature"; "respiratory_rate" -> "respiration"
         else -> metric
     }
-    private fun details(metric: String): Pair<String, String>? = when (metric) {
-        "heart_rate" -> "Cardio" to "Fréquence cardiaque"
-        "resting_heart_rate" -> "Cardio" to "Fréquence cardiaque au repos"
-        "oxygen" -> "Cardio" to "Saturation en oxygène"
-        "hrv_rmssd" -> "Récupération" to "Variabilité cardiaque RMSSD"
-        "temperature" -> "Récupération" to "Température corporelle"
-        "skin_temperature" -> "Récupération" to "Température cutanée"
-        "skin_temperature_delta" -> "Récupération" to "Écart de température cutanée"
-        "respiration" -> "Récupération" to "Fréquence respiratoire"
-        "speed" -> "Activité" to "Vitesse"
-        "cadence" -> "Activité" to "Cadence"
-        "power" -> "Activité" to "Puissance"
-        "altitude" -> "Activité" to "Altitude"
-        else -> null
-    }
+    private val metricDetails = mapOf(
+        "heart_rate" to ("Cardio" to "Fréquence cardiaque"),
+        "resting_heart_rate" to ("Cardio" to "Fréquence cardiaque au repos"),
+        "oxygen" to ("Cardio" to "Saturation en oxygène"),
+        "hrv_rmssd" to ("Récupération" to "Variabilité cardiaque RMSSD"),
+        "temperature" to ("Récupération" to "Température corporelle"),
+        "skin_temperature" to ("Récupération" to "Température cutanée"),
+        "skin_temperature_delta" to ("Récupération" to "Écart de température cutanée"),
+        "respiration" to ("Récupération" to "Fréquence respiratoire"),
+        "speed" to ("Activité" to "Vitesse"),
+        "cadence" to ("Activité" to "Cadence"),
+        "power" to ("Activité" to "Puissance"),
+        "altitude" to ("Activité" to "Altitude"),
+    )
+    private fun details(metric: String): Pair<String, String>? = metricDetails[metric]
     private fun validSign(metric: String, value: BigDecimal) = value.signum() >= 0 || metric in
         setOf("temperature", "skin_temperature", "skin_temperature_delta", "altitude")
 
