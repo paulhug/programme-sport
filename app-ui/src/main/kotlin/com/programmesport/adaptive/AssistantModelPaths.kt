@@ -140,3 +140,30 @@ internal fun assistantInstalledModel(context: Context): InstalledModel? {
     val bytes = assistantExpectedBytes(context, card) ?: return null
     return InstalledModel(card, file, bytes, digest, assistantReceiptFile(context, card))
 }
+
+/**
+ * A digest-named file of the expected size is already the payload. Keep it.
+ * A different length is not this payload and must not be kept under that name.
+ */
+internal fun adoptModelPayload(target: File, source: File, size: Long): File {
+    require(size > 0L) { "Le dépôt n'a envoyé aucun octet." }
+    if (target.isFile && target.length() == size) {
+        if (source.absolutePath != target.absolutePath) source.delete()
+        return target
+    }
+    if (target.exists() && target.absolutePath != source.absolutePath) {
+        check(target.delete()) { "Installation du modèle interrompue." }
+    }
+    if (source.absolutePath != target.absolutePath) {
+        check(source.renameTo(target)) { "Installation du modèle interrompue." }
+    }
+    check(target.isFile && target.length() == size) { "Installation du modèle interrompue." }
+    return target
+}
+
+/** Present-but-wrong is not the same fact as absent. Callers still verify the receipt before load. */
+internal fun modelPresenceRefusal(present: Boolean, length: Long, expectedBytes: Long): com.programmesport.AssistantFallbackReason? = when {
+    !present -> com.programmesport.AssistantFallbackReason.MODEL_NOT_INSTALLED
+    length != expectedBytes -> com.programmesport.AssistantFallbackReason.MODEL_FILE_ALTERED
+    else -> null
+}

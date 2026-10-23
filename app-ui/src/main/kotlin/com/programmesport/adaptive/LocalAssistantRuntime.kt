@@ -244,6 +244,16 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
      */
     fun startInstall() {
         if (installJob?.isActive == true) return
+        // A file of the expected size is already the payload. Starting a download here would
+        // fetch gigabytes again and, on a digest collision, fail the rename of a file that is
+        // already present. The inference process still checks the receipt before it loads.
+        if (installed()) {
+            partialFile(card).delete()
+            installError.value = null
+            downloadStage.value = "installed"
+            downloadBytes.value = 0L
+            return
+        }
         installError.value = null
         installJob = installScope.launch {
             try {
@@ -443,8 +453,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     "chemin. Reprenez-le."
             }
         }
-        val target = File(directory, "$digest.${extension(model)}")
-        check(source.renameTo(target)) { "Installation du modèle interrompue." }
+        val target = adoptModelPayload(File(directory, "$digest.${extension(model)}"), source, size)
         if (model.sha256 != null || published != null) {
             // Vérifié : le reçu est écrit et le modèle est utilisable tout de suite. Demander
             // une confirmation après avoir vérifié soi-même serait du théâtre.
@@ -571,6 +580,10 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
     suspend fun downloadModel() = mutex.withLock {
         withContext(Dispatchers.IO) {
             val model = card
+            if (assistantModelInstalled(context, model)) {
+                downloadStage.value = "installed"
+                return@withContext
+            }
             require(model.installable) {
                 "« ${model.title} » n'est pas installable dans cette version : ${model.blocker}"
             }
@@ -768,7 +781,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             try {
                 checkUsable()
                 val expected = identity ?: throw LocalInferenceUnavailable(AssistantFallbackReason.MODEL_NOT_INSTALLED,"Modèle local absent.")
-                val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, MAX_OUTPUT_TOKENS, expected) {
+                val wire = remoteClient.chat(conversation, message, contextBudget, backendPreference, contextBudget.maxOutputToken, expected) {
                     if (engineGeneration.get() == generation) onChunk(it)
                 }
                 currentCoroutineContext().ensureActive()
@@ -825,7 +838,7 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
                     if (engineGeneration.get() != generation) throw CancellationException("Preparation retired")
                 }
                 checkUsable()
-                val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, MAX_OUTPUT_TOKENS,identity)
+                val ready = remoteClient.prepare(conversation, contextBudget, backendPreference, contextBudget.maxOutputToken, identity)
                 recordSuccess(generation,ready.backend,ready.backendNote,false)
             } catch (e: CancellationException) {
                 throw e
@@ -868,13 +881,4 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
 
     /** Le catalogue, tel que l'interface doit le présenter. Une donnée, pas une décision. */
     fun catalogue(): List<LocalModelCard> = LocalModels.all
-
-    companion object {
-        /**
-         * Plafond d'une réponse. 256 jetons suffisaient pour « une à trois phrases » ; depuis la
-         * 0.43 (loi XI), l'Assistant explique vraiment — un ou deux paragraphes — et 512 jetons
-         * évitent de couper une explication. Le garde-fou retire une phrase coupée quand même.
-         */
-        const val MAX_OUTPUT_TOKENS = 512
-    }
 }

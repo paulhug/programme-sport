@@ -88,6 +88,13 @@ class InferenceService : Service() {
         job.start()
     }
     private val engine by lazy { NativeInferenceEngine(applicationContext) }
+    private val nativeGate = Any()
+    @Volatile private var nativeRequestId: String? = null
+
+    private fun enterNative(requestId: String) = synchronized(nativeGate) { nativeRequestId = requestId }
+    private fun leaveNative(requestId: String) = synchronized(nativeGate) {
+        if (nativeRequestId == requestId) nativeRequestId = null
+    }
 
     private val handler = Handler(Looper.getMainLooper()) { message ->
         if (message.what == InferenceProtocol.MSG_RAW_INFER) {
@@ -126,12 +133,14 @@ class InferenceService : Service() {
                     val identity = Codec.json.decodeFromString<InferenceModelIdentity>(data?.getString(InferenceProtocol.KEY_MODEL_IDENTITY).orEmpty())
                     val backend = engine.prepare(conversation, budget,
                         data?.getString(InferenceProtocol.KEY_BACKEND) ?: NativeInferenceEngine.BACKEND_AUTO,
-                        data?.getInt(InferenceProtocol.KEY_MAX_OUTPUT, 256) ?: 256, identity)
+                        data?.getInt(InferenceProtocol.KEY_MAX_OUTPUT, 256) ?: 256, identity, { enterNative(requestId) })
                     reply(replyTo, InferenceProtocol.MSG_PREPARED, requestId) {
                         putString(InferenceProtocol.KEY_REPLY, Codec.json.encodeToString(PrepareWire(backend, engine.lastBackendNote, identity)))
                     }
                 } catch (t: Throwable) {
                     replyError(replyTo, requestId, t)
+                } finally {
+                    leaveNative(requestId)
                 }
             }
             true
@@ -152,6 +161,7 @@ class InferenceService : Service() {
                         data?.getString(InferenceProtocol.KEY_BACKEND) ?: NativeInferenceEngine.BACKEND_AUTO,
                         data?.getInt(InferenceProtocol.KEY_MAX_OUTPUT, 256) ?: 256,
                         identity,
+                        { enterNative(requestId) },
                     ) { chunk ->
                         // Fil natif : Messenger.send est sûr depuis n'importe quel fil.
                         reply(replyTo, InferenceProtocol.MSG_CHUNK, requestId) {
@@ -164,12 +174,19 @@ class InferenceService : Service() {
                     }
                 } catch (t: Throwable) {
                     replyError(replyTo, requestId, t)
+                } finally {
+                    leaveNative(requestId)
                 }
             }
             true
         } else if (message.what == InferenceProtocol.MSG_CANCEL) {
             val requestId = message.data?.getString(InferenceProtocol.KEY_REQUEST_ID)
-            if (requestId == null) engine.cancel() else requests[requestId]?.cancel()
+            val ownsNative = synchronized(nativeGate) { requestId == null || requestId == nativeRequestId }
+            // The request inside JNI must not be cancelled as a coroutine: that abandons the
+            // call and closes a model that may just have finished loading. Stop the generation
+            // instead. A request still queued behind the mutex is cancelled before it enters.
+            if (ownsNative) engine.cancel()
+            if (requestId != null && !ownsNative) requests[requestId]?.cancel()
             true
         } else if (message.what == InferenceProtocol.MSG_FORGET) {
             engine.forget()

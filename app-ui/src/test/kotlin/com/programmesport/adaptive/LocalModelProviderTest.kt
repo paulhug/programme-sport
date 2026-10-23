@@ -2,6 +2,7 @@ package com.programmesport.adaptive
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.programmesport.AssistantFallbackReason
 import com.programmesport.LocalModels
 import com.programmesport.ModelTrust
 import java.io.File
@@ -289,5 +290,31 @@ class LocalModelProviderTest {
             runtime.select(LocalModels.GEMMA_3_1B)
         }
         assertEquals("un refus ne doit pas déplacer la sélection", avant, runtime.selected.value.id)
+    }
+
+    @Test fun `un fichier deja valable n est pas retélécharge et un doublon ne le remplace pas`() {
+        val candidate = LocalModels.GEMMA_E2B
+        val runtime = LocalAssistantRuntime(context)
+        runtime.select(candidate)
+        val digest = "a".repeat(64)
+        val payload = ByteArray(32) { 7 }
+        val weights = File(directory, "$digest.litertlm").apply { writeBytes(payload) }
+        File(directory, "${candidate.id}.pending").writeText("$digest:${weights.length()}")
+        assertTrue(runtime.confirmPendingDigest())
+        File(directory, "${candidate.id}.part").writeBytes(ByteArray(8))
+        runtime.startInstall()
+        assertEquals("installed", runtime.downloadStage.value)
+        assertNull(runtime.installError.value)
+        assertFalse("le partiel ne doit pas relancer un téléchargement", File(directory, "${candidate.id}.part").exists())
+        assertTrue(weights.readBytes().contentEquals(payload))
+
+        val duplicate = File(directory, "again.part").apply { writeBytes(ByteArray(32) { 9 }) }
+        val kept = adoptModelPayload(weights, duplicate, payload.size.toLong())
+        assertEquals(weights.absolutePath, kept.absolutePath)
+        assertFalse(duplicate.exists())
+        assertTrue("le fichier déjà posé est conservé", kept.readBytes().contentEquals(payload))
+        assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED, modelPresenceRefusal(false, 0, 32))
+        assertEquals(AssistantFallbackReason.MODEL_FILE_ALTERED, modelPresenceRefusal(true, 31, 32))
+        assertNull(modelPresenceRefusal(true, 32, 32))
     }
 }
