@@ -14,8 +14,10 @@ import kotlinx.serialization.json.jsonPrimitive
  * aucune ligne n'est tracée entre les étapes, aucun paramètre IGN hors GetCapabilities du 12/10/2026
  * n'est envoyé, et [RouteNetworkRank] décide ensuite de l'ordre.
  *
- * Pour la marche hors route et le trail en France, deux sondes au plus : la demande ordinaire (plus court, sans contrainte),
- * puis `prefer importance=6`. Hors de France, une seule demande BRouter hiking-beta. Ailleurs, une seule demande, celle que [RouteMath.routeUrl] envoie déjà.
+ * Pour la marche et le trail en France : deux sondes au plus, la demande ordinaire (plus court, sans contrainte),
+ * puis `prefer importance=6`. Les côtes restent sur une seule demande ordinaire : ce mode cherche un dénivelé,
+ * pas un sentier, et l'importance 6 n'est pas envoyée aux courses urbaines. Les boucles générées non plus.
+ * Hors de France, une seule demande BRouter hiking-beta. Ailleurs, une seule demande, celle que [RouteMath.routeUrl] envoie déjà.
  * L'accès réseau, le délai réel et MapLibre restent à Work.
  */
 object RouteVariantSearch {
@@ -116,6 +118,7 @@ object RouteVariantSearch {
         val importance = documentedImportance()
         val own = RouteMath.footConstraints(request.mode, request.travel)
         val abroad = request.travel != TravelMode.BIKE && points.any { !FranceCoverage.contains(it.lat, it.lon) }
+        // Côtes : footConstraints est vide. Ne pas ouvrir l'importance 6 : ce n'est pas une demande de sentier.
         val pair = !abroad && importance != null &&
             request.venue == null &&
             request.shape != RouteShape.GENERATED_LOOP &&

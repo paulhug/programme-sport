@@ -42,10 +42,15 @@ class RouteNetworkRankTest {
         println("CEILLAC aller simple : part à pied ${"%.3f".format(route.trailShare)} (avant, avec route empierrée ${"%.3f".format(old)}), voirie ${s.carriageM} m")
         val one = RouteNetworkRank.rank(listOf(RouteNetworkRank.Named("aller simple", route)), TravelMode.WALK, RunMode.TRAIL)
         assertEquals(RouteNetworkRank.Case.ONLY_ONE, one.case)
-        assertEquals(RouteNetworkRank.Relevance.CARRIAGE_LEADING, one.relevance)
+        assertEquals(RouteNetworkRank.Relevance.PATHS_BEFORE_CARRIAGE, one.relevance)
         assertFalse(one.sentierLeads)
         assertFalse(one.substitutes)
-        assertTrue(one.linesFr.any { it.contains("route carrossable") })
+        assertTrue(one.linesFr.any { it.contains("dépassent la voirie") })
+        assertFalse(RouteVariantSearch.carriageTrailRefused(
+            RouteRequest(a, mode = RunMode.TRAIL, travel = TravelMode.WALK, shape = RouteShape.POINT_TO_POINT,
+                waypoints = listOf(RouteWaypoint("end", "arrivée", b))),
+            route,
+        ))
     }
 
     @Test fun publicLoopTrailShareStaysTheShortSentierOnly() {
@@ -182,5 +187,127 @@ class RouteNetworkRankTest {
         assertFalse(osm.sentierLeads)
         val blank = RouteNetworkRank.read(route("vide", 1000.0, listOf(RouteTerrain("Nature non renseignée", 1000.0))), TravelMode.WALK, RunMode.TRAIL)
         assertEquals(RouteNetworkRank.Relevance.NATURE_UNKNOWN, blank.relevance)
+    }
+
+    /** Un sentier trop long ne doit pas cacher un sentier qui tient dans le plafond. */
+    @Test fun anOutOfCapSentierDoesNotHideAnInCapPath() {
+        val road = route("route", 2000.0, listOf(RouteTerrain("route_à_1_chaussée", 2000.0)))
+        val near = route("sentier proche", 2500.0, listOf(RouteTerrain("sentier", 2500.0)), listOf(a, GeoPoint(44.664, 6.64), b))
+        val far = route("sentier loin", 6000.0, listOf(RouteTerrain("sentier", 6000.0)), listOf(a, GeoPoint(44.68, 6.72), b))
+        val ranked = RouteNetworkRank.rank(
+            listOf(
+                RouteNetworkRank.Named("route", road),
+                RouteNetworkRank.Named("sentier loin", far),
+                RouteNetworkRank.Named("sentier proche", near),
+            ),
+            TravelMode.WALK, RunMode.TRAIL,
+        )
+        assertEquals(RouteNetworkRank.Case.FOOT_VARIANT_RANKED_FIRST, ranked.case)
+        assertEquals("sentier proche", ranked.order.first())
+        assertFalse(ranked.order.first() == "route")
+        assertFalse(ranked.substitutes)
+    }
+
+    /** La plus courte sans nature ne bloque pas un sentier reçu et qualifié, dans le plafond. */
+    @Test fun anUnknownShortestDoesNotHideAQualifiedSentierInsideTheCap() {
+        val hidden = route("inconnue", 2000.0, listOf(RouteTerrain("Nature non renseignée", 2000.0)))
+        val sentier = route("sentier", 2400.0, listOf(RouteTerrain("sentier", 2400.0)), listOf(a, GeoPoint(44.664, 6.64), b))
+        val ranked = RouteNetworkRank.rank(
+            listOf(RouteNetworkRank.Named("inconnue", hidden), RouteNetworkRank.Named("sentier", sentier)),
+            TravelMode.WALK, RunMode.TRAIL,
+        )
+        assertEquals(RouteNetworkRank.Case.FOOT_VARIANT_RANKED_FIRST, ranked.case)
+        assertEquals("sentier", ranked.order.first())
+        assertTrue(ranked.linesFr.any { it.contains("n'est pas présentée comme une route sûre") })
+        val far = route("sentier loin", 5000.0, listOf(RouteTerrain("sentier", 5000.0)), listOf(a, GeoPoint(44.68, 6.72), b))
+        val tooLong = RouteNetworkRank.rank(
+            listOf(RouteNetworkRank.Named("inconnue", hidden), RouteNetworkRank.Named("sentier loin", far)),
+            TravelMode.RUN, RunMode.TRAIL,
+        )
+        assertEquals(RouteNetworkRank.Case.DETOUR_TOO_LONG, tooLong.case)
+        assertEquals("inconnue", tooLong.order.first())
+    }
+
+    /**
+     * Jeu synthétique. Les deux parts bougent de moins de 10 %, mais la route cesse d'être la nature la plus longue
+     * et la voirie ne s'allonge pas. La variante à pied déjà reçue passe devant.
+     */
+    @Test fun aCarriageLeadYieldsWhenTheReceivedVariantLeavesTheRoadInsideTheCap() {
+        val road = route(
+            "route",
+            10_000.0,
+            listOf(RouteTerrain("route_à_1_chaussée", 5_200.0), RouteTerrain("sentier", 4_800.0)),
+        )
+        val foot = route(
+            "sentier",
+            10_900.0,
+            listOf(RouteTerrain("sentier", 5_800.0), RouteTerrain("route_à_1_chaussée", 5_100.0)),
+            listOf(a, GeoPoint(44.664, 6.64), b),
+        )
+        val ranked = RouteNetworkRank.rank(
+            listOf(RouteNetworkRank.Named("route", road), RouteNetworkRank.Named("sentier", foot)),
+            TravelMode.WALK, RunMode.TRAIL,
+        )
+        assertEquals(RouteNetworkRank.Case.FOOT_VARIANT_RANKED_FIRST, ranked.case)
+        assertEquals("sentier", ranked.order.first())
+        assertTrue(ranked.sentierLeads)
+        assertFalse(ranked.substitutes)
+        assertTrue(ranked.linesFr.any { it.contains("sans voirie supplémentaire") })
+
+        val withMoreRoad = route(
+            "route allongée",
+            12_000.0,
+            listOf(RouteTerrain("sentier", 6_500.0), RouteTerrain("route_à_1_chaussée", 5_500.0)),
+            listOf(a, GeoPoint(44.665, 6.645), b),
+        )
+        val kept = RouteNetworkRank.rank(
+            listOf(RouteNetworkRank.Named("route", road), RouteNetworkRank.Named("route allongée", withMoreRoad)),
+            TravelMode.WALK, RunMode.EASY,
+        )
+        assertEquals(RouteNetworkRank.Case.FOOT_GAIN_TOO_SMALL, kept.case)
+        assertEquals("route", kept.order.first())
+
+        val far = route(
+            "sentier loin",
+            15_000.0,
+            listOf(
+                RouteTerrain("sentier", 7_000.0),
+                RouteTerrain("route_à_1_chaussée", 5_100.0),
+                RouteTerrain("piste cyclable", 2_900.0),
+            ),
+            listOf(a, GeoPoint(44.68, 6.72), b),
+        )
+        val detour = RouteNetworkRank.rank(
+            listOf(RouteNetworkRank.Named("route", road), RouteNetworkRank.Named("sentier loin", far)),
+            TravelMode.RUN, RunMode.TRAIL,
+        )
+        assertEquals(RouteNetworkRank.Case.DETOUR_TOO_LONG, detour.case)
+        assertEquals("route", detour.order.first())
+        assertTrue(detour.linesFr.any { it.contains("quitte la voirie") })
+    }
+
+    /** Les côtes décrivent la voirie reçue et ne réordonnent pas pour fabriquer un sentier. */
+    @Test fun hillsDoNotPromoteASentierAheadOfTheShorterRoad() {
+        assertEquals(RouteNetworkRank.Practice.HILL, RouteNetworkRank.practice(TravelMode.RUN, RunMode.HILLS))
+        val road = route("route", 2_000.0, listOf(RouteTerrain("route_à_1_chaussée", 2_000.0)), mode = RunMode.HILLS)
+        val sentier = route(
+            "sentier",
+            2_400.0,
+            listOf(RouteTerrain("sentier", 2_400.0)),
+            listOf(a, GeoPoint(44.664, 6.64), b),
+            mode = RunMode.HILLS,
+        )
+        val ranked = RouteNetworkRank.rank(
+            listOf(RouteNetworkRank.Named("route", road), RouteNetworkRank.Named("sentier", sentier)),
+            TravelMode.RUN, RunMode.HILLS,
+        )
+        assertEquals(RouteNetworkRank.Case.SHARES_ONLY, ranked.case)
+        assertEquals("route", ranked.order.first())
+        assertFalse(ranked.sentierLeads)
+        val reading = RouteNetworkRank.read(road, TravelMode.RUN, RunMode.HILLS)
+        assertEquals(RouteNetworkRank.Relevance.NOT_THIS_QUESTION, reading.relevance)
+        assertFalse(reading.sentierLeads)
+        assertTrue(reading.linesFr.any { it.contains("Mode côtes") })
+        assertTrue(reading.linesFr.any { it.contains("ne la retire pas") })
     }
 }

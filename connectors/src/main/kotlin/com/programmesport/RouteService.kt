@@ -524,7 +524,7 @@ class RouteService(private val get: suspend (String) -> String) {
         val named = base.map { RouteNetworkRank.Named(it.id, it) }
         val report = RouteNetworkRank.rank(named, request.travel, request.mode)
         if (report.case !in setOf(RouteNetworkRank.Case.FOOT_VARIANT_RANKED_FIRST,
-                RouteNetworkRank.Case.CHEMIN_NOT_SENTIER) || report.substitutes) return base
+                RouteNetworkRank.Case.CHEMIN_NOT_SENTIER, RouteNetworkRank.Case.NOT_A_MOUNTAIN_TRAIL) || report.substitutes) return base
         val byId = base.associateBy { it.id }
         val ordered = report.order.mapNotNull { byId[it] }
         return if (ordered.size == base.size) ordered else base
