@@ -53,9 +53,8 @@ class OutdoorRecordingServiceTest {
             assertEquals(android.app.Service.START_NOT_STICKY,service.onStartCommand(startIntent(),0,1))
             pump {gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isNotEmpty()}
             assertNotNull(shadowOf(service).lastForegroundNotification)
-            val listener=gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
             fun emit(lat:Double,age:Long=0,accuracy:Float=4f) {
-                listener.onLocationChanged(Location("gps").apply {latitude=lat;longitude=6.0;this.accuracy=accuracy;time=app.recordingNow().toEpochMilli()-age;elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()-age*1_000_000})
+                gps.simulateLocation(LocationManager.GPS_PROVIDER,Location("gps").apply {latitude=lat;longitude=6.0;this.accuracy=accuracy;time=app.recordingNow().toEpochMilli()-age;elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()-age*1_000_000})
             }
             // A real provider's cached observation is ignored, not promoted to live.
             emit(45.0,120_000);shadowOf(Looper.getMainLooper()).idle();assertEquals(0,app.outdoorRecording.state.value.samples)
@@ -79,7 +78,7 @@ class OutdoorRecordingServiceTest {
         try {
             ctrl.get().onStartCommand(startIntent(),0,1);pump {gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isNotEmpty()}
             app.rejectWrites=true
-            gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single().onLocationChanged(Location("gps").apply {
+            gps.simulateLocation(LocationManager.GPS_PROVIDER,Location("gps").apply {
                 latitude=45.0;longitude=6.0;accuracy=4f;time=app.recordingNow().toEpochMilli();elapsedRealtimeNanos=SystemClock.elapsedRealtimeNanos()
             })
             pump {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.INTERRUPTED}
@@ -97,11 +96,12 @@ class OutdoorRecordingServiceTest {
         ctrl.get().onStartCommand(startIntent(),0,1)
         pump {gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isNotEmpty()}
         val id=app.outdoorRecording.state.value.metadata!!.id
+        val subscriptions=gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).toList()
         activity.pause().stop().destroy()
         val recreated=Robolectric.buildActivity(android.app.Activity::class.java).create().start().resume()
         assertEquals(OutdoorRecordingPhase.RECORDING,app.outdoorRecording.state.value.phase)
         assertEquals(id,app.outdoorRecording.state.value.metadata!!.id)
-        assertEquals(1,gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).size)
+        assertEquals(subscriptions,gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER))
         ctrl.destroy()
         pump {app.outdoorRecording.state.value.phase==OutdoorRecordingPhase.INTERRUPTED}
         assertTrue(gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isEmpty())

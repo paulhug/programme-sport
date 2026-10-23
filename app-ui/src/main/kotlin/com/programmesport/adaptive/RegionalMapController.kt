@@ -131,7 +131,13 @@ internal class RegionalMapController(context:Context,private val scope:Coroutine
         task?.cancel()
         task=scope.launch {
             try {
-                withContext(Dispatchers.IO) {store.delete(slug)}
+                withContext(Dispatchers.IO) {
+                    synchronized(RegionalMapFiles.budgetGate) {
+                        store.delete(slug)
+                        File(context.cacheDir,"regional-render").listFiles().orEmpty()
+                            .filter {it.name.startsWith("$slug-")}.forEach {it.delete()}
+                    }
+                }
                 if(mutable.value.selected==slug) {
                     preference(false,null);mutable.value=mutable.value.copy(enabled=false,selected=null,opened=null)
                 }

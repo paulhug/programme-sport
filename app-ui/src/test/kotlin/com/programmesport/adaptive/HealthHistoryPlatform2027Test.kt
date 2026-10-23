@@ -123,7 +123,8 @@ class HealthHistoryPlatform2027Test {
             folded=0;val corrected=read()
             assertEquals(3L,corrected.days.sumOf {it.count});assertEquals(BigDecimal("204"),corrected.days.fold(BigDecimal.ZERO) {sum,d->sum+d.sum})
             assertEquals(1,corrected.exclusions.excluded);assertEquals(1,folded)
-            put(data,listOf(heart("SYNTHETIC-incremental-b",last,listOf(61)).copy(sourceChangedAt="2026-10-12T00:00:00Z")))
+            put(data,listOf(heart("SYNTHETIC-incremental-b",last,listOf(61)).copy(
+                provenance=b.provenance.copy(modifiedAt="2026-10-12T00:00:00Z"),sourceChangedAt="2026-10-12T00:00:00Z")))
             folded=0;val revised=read()
             assertEquals(BigDecimal("205"),revised.days.fold(BigDecimal.ZERO) {sum,d->sum+d.sum})
             assertEquals(1,revised.exclusions.excluded);assertEquals(1,folded)
