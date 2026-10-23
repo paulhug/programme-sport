@@ -49,10 +49,8 @@ PENDING_K = (
 
 def suite_plan(campaign):
     if campaign == "outdoor-fidelity":
-        # Receive the changed recenter in the existing raster journey. The injected
-        # position/lifecycle journey was selected with the preceding ownership change.
-        return [("raster-camera", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
-            "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation"], 240, False)]
+        # Receive ownership, recenter and injected position/lifecycle, once each.
+        return suite_plan("position-order")[:1]
     if campaign == "reliability-consolidated":
         converged = suite_plan("multisport-convergence")
         # Outdoor's terminal process-death receipt clears its disposable application data.

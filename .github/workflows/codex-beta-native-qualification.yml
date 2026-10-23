@@ -117,10 +117,10 @@ jobs:
         if: env.CODEX_NATIVE_CAMPAIGN == 'assistant-integration'
         timeout-minutes: 15
         run: python3 tools/native-durability/accelerated.py --campaign assistant-integration --output build/reports/codex-beta-native
-      - name: Recevoir la publication des fichiers modèles sur Android
+      - name: Recevoir le lot natif ciblé
         if: env.CODEX_NATIVE_CAMPAIGN == 'assistant-repair' || env.CODEX_NATIVE_CAMPAIGN == 'outdoor-fidelity'
         timeout-minutes: 10
-        run: python3 tools/native-durability/accelerated.py --campaign assistant-repair --output build/reports/codex-beta-native
+        run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
       - name: Mesurer l’historique fin
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-history-baseline' || env.CODEX_NATIVE_CAMPAIGN == 'health-initial-read'
         timeout-minutes: 30
