@@ -69,7 +69,12 @@ class RegionalMapNativeTest {
         val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
         val controller=RegionalMapController(context,scope,store)
         fun importDocument(slug:String) {
-            instrumentation.runOnMainSync {controller.importDocument(Uri.parse("content://com.programmesport.adaptive.native-test-documents/$slug.pmtiles"))}
+            val uri=Uri.parse("content://com.programmesport.adaptive.native-test-documents/$slug.pmtiles")
+            val compact=instrumentation.context.assets.open("$slug.json").bufferedReader().use {it.readText()}
+            val (card,lines,places)=RegionalAtlas.parseCompact(compact)
+            val bytes=RegionalAtlas.build(card,lines,places)
+            requireNotNull(context.contentResolver.openOutputStream(uri,"w")).use {it.write(bytes)}
+            instrumentation.runOnMainSync {controller.importDocument(uri)}
             await {!controller.state.value.busy && controller.state.value.regions.any {it.slug==slug}}
             assertEquals(null,controller.state.value.error)
         }

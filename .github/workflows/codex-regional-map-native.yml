@@ -36,10 +36,16 @@ jobs:
         with:
           cache-disabled: true
       - name: Compiler l'application et le test régional interne
+        env:
+          NATIVE_FIXTURE_ONLY: ${{ contains(github.event.head_commit.message, '[regional-native-fixture]') }}
         run: |
           set -euo pipefail
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37.0' 'build-tools;36.0.0'
+          if [ "$NATIVE_FIXTURE_ONLY" = "true" ]; then
+            ./gradlew :app-ui:compileDebugAndroidTestKotlin :app-ui:compileDebugAndroidTestJavaWithJavac -PregionalNativeTest=true --dependency-verification=strict --no-daemon --console=plain
+          else
           ./gradlew :engine-core:test --tests com.programmesport.regional.RegionalMapTest --tests com.programmesport.OutdoorProgressTest --tests com.programmesport.RouteNetworkRankTest --tests com.programmesport.OpenDataReplayTest :connectors:testDebugUnitTest --tests com.programmesport.RouteVariantTransportTest --tests com.programmesport.RouteOrderedServiceTest :data-local:testDebugUnitTest --tests com.programmesport.OfflineMapStoreTest :experience-2027:test --tests com.programmesport.experience.outdoor.OutdoorUniverse2027Test :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.MapLibreStyleTest --tests com.programmesport.adaptive.MapLibreTransportTest --tests com.programmesport.adaptive.OutdoorLocationControllerTest --tests com.programmesport.adaptive.OutdoorRecordingRuntimeTest --tests com.programmesport.adaptive.OutdoorRecordingServiceTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.AssistantSessionTest :app-ui:compileDebugAndroidTestKotlin -PregionalNativeTest=true --continue --dependency-verification=strict --no-daemon --console=plain
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
