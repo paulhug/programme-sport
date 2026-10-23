@@ -1,6 +1,8 @@
 package com.programmesport.adaptive
 
 import android.content.Intent
+import androidx.activity.compose.setContent
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -77,6 +79,48 @@ class NativeFunctionalConvergenceTest {
     }
     private fun model()=ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun current(vm:AppModel)=runBlocking {Snapshot(vm.repo.current(),true).live}
+
+    @Test fun contentResolverTcxPreviewSurvivesActivityRecreationAndFailedReplacementWithoutImplicitImport() {
+        val vm=model()
+        val before=current(vm).filter {it.kind in setOf("activity","raw_activity")}
+        val root="content://com.programmesport.adaptive.native-test-documents/"
+        compose.runOnIdle { vm.readActivityFile(android.net.Uri.parse(root+"valid.disguised")) }
+        waitFor("TCX provider read") { !vm.activityImportReading.value }
+        val reviewed=vm.activityImportPreview.value
+        assertEquals(1,reviewed.size)
+        assertEquals(2000.0,reviewed.single().activity.distanceM!!,0.0)
+        compose.runOnIdle {
+            vm.activityImportSelected.value=emptySet()
+            vm.outdoorBackupBytes.value=byteArrayOf(7,8,9)
+            vm.outdoorBackupPassword.value="SYNTHETIC-private-password".toCharArray()
+        }
+        phase="recreate TCX review and pending document picker"
+        compose.activityRule.scenario.recreate()
+        assertSame(vm,model())
+        assertEquals(reviewed,model().activityImportPreview.value)
+        assertTrue(model().activityImportSelected.value.isEmpty())
+        assertArrayEquals(byteArrayOf(7,8,9),model().outdoorBackupBytes.value)
+        assertEquals("SYNTHETIC-private-password",String(model().outdoorBackupPassword.value))
+        for(name in listOf("empty.tcx","failed.tcx")) {
+            compose.runOnIdle { vm.readActivityFile(android.net.Uri.parse(root+name)) }
+            waitFor("failed TCX replacement $name") { !vm.activityImportReading.value }
+            assertEquals(reviewed,vm.activityImportPreview.value)
+            assertTrue(vm.activityImportSelected.value.isEmpty())
+            assertNotNull(vm.activityImportError.value)
+        }
+        assertEquals(before,current(vm).filter {it.kind in setOf("activity","raw_activity")})
+        compose.activityRule.scenario.onActivity { activity -> activity.setContent { MaterialTheme {
+            ActivityFileImportScreen(vm) {}
+        } } }
+        compose.onAllNodes(isToggleable()).onLast().performClick()
+        click("Confirmer l’import")
+        waitFor("explicit TCX commit") { !vm.busy.value && vm.activityImportPreview.value.isEmpty() }
+        assertEquals(before.count {it.kind=="raw_activity"}+1,current(vm).count {it.kind=="raw_activity"})
+        compose.runOnIdle {
+            vm.outdoorBackupBytes.value?.fill(0);vm.outdoorBackupBytes.value=null
+            vm.outdoorBackupPassword.value.fill('\u0000');vm.outdoorBackupPassword.value=CharArray(0)
+        }
+    }
 
     private fun waitFor(label: String, condition: () -> Boolean) {
         phase = label

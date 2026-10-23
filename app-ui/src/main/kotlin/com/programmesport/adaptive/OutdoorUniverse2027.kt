@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import android.net.Uri
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ensureActive
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -143,26 +144,27 @@ internal fun OutdoorUniverseHost(
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    var revision by remember { mutableIntStateOf(0) }
+    val documents: AppModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val context = LocalContext.current.applicationContext
+    var revision by documents.outdoorDocumentRevision
     val loadedIndex = remember(revision) { runCatching { store.index() } }
     val index = loadedIndex.getOrNull() ?: OutdoorUniverseStore.Index(emptyList(), emptyList(), 0)
-    var page by remember { mutableStateOf(UniversePage.HOME) }
-    var expeditionId by remember { mutableStateOf<String?>(null) }
+    var page by rememberSaveable { mutableStateOf(UniversePage.HOME) }
+    var expeditionId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingCreation by remember { mutableStateOf<Expedition?>(null) }
-    var dayId by remember { mutableStateOf<String?>(null) }
-    var adventureKey by remember { mutableStateOf<String?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var dayId by rememberSaveable { mutableStateOf<String?>(null) }
+    var adventureKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var error by documents.outdoorDocumentError
     var statement by remember { mutableStateOf<String?>(null) }
     var relief by remember { mutableStateOf(false) }
     var camera by remember { mutableStateOf(TerrainCamera()) }
     var selectedPart by remember { mutableStateOf<String?>(null) }
     var selectedDistance by remember { mutableStateOf<Double?>(null) }
     var terrainFromDay by remember { mutableStateOf(false) }
-    var pendingPhotoAdventure by remember { mutableStateOf<String?>(null) }
-    var backupMessage by remember { mutableStateOf<String?>(null) }
-    var backupBytes by remember { mutableStateOf<ByteArray?>(null) }
-    var pendingBackupPassword by remember { mutableStateOf(CharArray(0)) }
+    var pendingPhotoAdventure by rememberSaveable { mutableStateOf<String?>(null) }
+    var backupMessage by documents.outdoorBackupMessage
+    var backupBytes by documents.outdoorBackupBytes
+    var pendingBackupPassword by documents.outdoorBackupPassword
     val expedition = index.expeditions.firstOrNull { it.id == expeditionId }
     val neededRoutes = expedition?.days.orEmpty().mapNotNull { it.routeId }.toSet()
     LaunchedEffect(neededRoutes) { onRoutesNeeded(neededRoutes) }
@@ -193,7 +195,7 @@ internal fun OutdoorUniverseHost(
         val adventureId = pendingPhotoAdventure
         pendingPhotoAdventure = null
         if (uri == null || adventureId == null) return@rememberLauncherForActivityResult
-        scope.launch {
+        documents.viewModelScope.launch {
             val copy = withContext(Dispatchers.IO) {
                 try {
                     val owner = kotlinx.coroutines.currentCoroutineContext()
@@ -203,19 +205,20 @@ internal fun OutdoorUniverseHost(
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (_: Exception) { null }
             }
-            val current = runCatching { store.index() }.getOrNull()?.adventures?.firstOrNull { it.id == adventureId }
-            if (copy == null || current == null) {
-                error = "Cette image n'a pas pu être recopiée. Rien n'a été ajouté."
-            } else {
-                val added = AdventureBook2027.addPhoto(current, "", now())
-                if (added is AdventureResult.Ok) {
-                    writeDocument {
-                        store.savePhoto(added.adventure.photos.last().id, copy)
-                        store.saveAdventure(added.adventure)
-                    }
-                    copy.fill(0)
-                } else error = (added as AdventureResult.Rejected).messageFr
-            }
+            try {
+                val current = runCatching { store.index() }.getOrNull()?.adventures?.firstOrNull { it.id == adventureId }
+                if (copy == null || current == null) {
+                    error = "Cette image n'a pas pu être recopiée. Rien n'a été ajouté."
+                } else {
+                    val added = AdventureBook2027.addPhoto(current, "", now())
+                    if (added is AdventureResult.Ok) {
+                        writeDocument {
+                            store.savePhoto(added.adventure.photos.last().id, copy)
+                            store.saveAdventure(added.adventure)
+                        }
+                    } else error = (added as AdventureResult.Rejected).messageFr
+                }
+            } finally { copy?.fill(0) }
         }
     }
     val exportDoc = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
@@ -223,38 +226,42 @@ internal fun OutdoorUniverseHost(
         backupBytes = null
         if (uri == null || bytes == null) {
             bytes?.fill(0)
-            if (uri == null) backupMessage = "Copie annulée. Rien n'a été écrit."
+            backupMessage = if (uri == null) "Copie annulée. Rien n'a été écrit."
+                else "Copie interrompue après la fermeture de l’application. Préparez une nouvelle copie."
             return@rememberLauncherForActivityResult
         }
-        scope.launch {
-            val written = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes); it.flush() } != null }.getOrDefault(false)
-            }
-            bytes.fill(0)
+        documents.viewModelScope.launch {
+            val written = try {
+                withContext(Dispatchers.IO) {
+                    runCatching { context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes); it.flush() } != null }.getOrDefault(false)
+                }
+            } finally { bytes.fill(0) }
             backupMessage = if (written) "Copie chiffrée écrite à l'endroit choisi. Le mot de passe n'est pas conservé." else "Écriture interrompue : la destination peut contenir une copie incomplète. Réessayez avant de l’utiliser."
         }
     }
     val importDoc = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         val password = pendingBackupPassword
         pendingBackupPassword = CharArray(0)
-        if (uri == null) {
+        if (uri == null || password.isEmpty()) {
             password.fill('\u0000')
-            backupMessage = "Restauration annulée. Rien n'a été écrit."
+            backupMessage = if (uri == null) "Restauration annulée. Rien n'a été écrit."
+                else "Restauration interrompue après la fermeture de l’application. Saisissez à nouveau le mot de passe."
             return@rememberLauncherForActivityResult
         }
-        scope.launch {
-            val message = withContext(Dispatchers.IO) {
-                runCatching {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { com.programmesport.InputLimits.read(it, com.programmesport.EncryptedBackup.MAX_BYTES) } ?: return@runCatching "Lecture impossible. Rien n'a été écrit."
-                    try {
-                        val report = store.restoreEncrypted(bytes, password)
-                        "Restauration : ${report.added} ajouté(s), ${report.unchanged} inchangé(s), ${report.conflicts.size} conflit(s). Un contenu différent déjà présent est conservé."
-                    } finally {
-                        bytes.fill(0)
-                    }
-                }.getOrElse { "Restauration refusée. Rien n'a été écrasé." }
-            }
-            password.fill('\u0000')
+        documents.viewModelScope.launch {
+            val message = try {
+                withContext(Dispatchers.IO) {
+                    runCatching {
+                        val bytes = context.contentResolver.openInputStream(uri)?.use { com.programmesport.InputLimits.read(it, com.programmesport.EncryptedBackup.MAX_BYTES) } ?: return@runCatching "Lecture impossible. Rien n'a été écrit."
+                        try {
+                            val report = store.restoreEncrypted(bytes, password)
+                            "Restauration : ${report.added} ajouté(s), ${report.unchanged} inchangé(s), ${report.conflicts.size} conflit(s). Un contenu différent déjà présent est conservé."
+                        } finally {
+                            bytes.fill(0)
+                        }
+                    }.getOrElse { "Restauration refusée. Rien n'a été écrasé." }
+                }
+            } finally { password.fill('\u0000') }
             backupMessage = message
             refresh()
         }
@@ -267,8 +274,9 @@ internal fun OutdoorUniverseHost(
             return
         }
         scope.launch {
-            val outcome = withContext(Dispatchers.IO) { runCatching { store.exportEncrypted(chars) } }
-            chars.fill('\u0000')
+            val outcome = try {
+                withContext(Dispatchers.IO) { runCatching { store.exportEncrypted(chars) } }
+            } finally { chars.fill('\u0000') }
             val bytes = outcome.getOrElse {
                 backupMessage = it.message ?: "Copie impossible. Rien n'a été écrit."
                 return@launch

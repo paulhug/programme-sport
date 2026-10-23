@@ -65,6 +65,7 @@ class HealthAutoAndroidTest {
                     status = HealthAutoStatus.NEEDS_REVIEW,
                     pendingCount = 3,
                     lastSuccess = now - 1000,
+                    lastAttempt = now - 500,
                 )
         controller.preferences.save("initial", before)
         try {
@@ -76,6 +77,10 @@ class HealthAutoAndroidTest {
             assertEquals(1, loads)
             assertEquals(0, controller.preferences.load().pendingCount)
             assertEquals(before.lastSuccess, controller.preferences.load().lastSuccess)
+            controller.disable()
+            assertEquals(before.lastAttempt, controller.preferences.load().lastAttempt)
+            assertEquals(before.lastSuccess, controller.preferences.load().lastSuccess)
+            assertEquals(HealthAutoStatus.DISABLED, controller.preferences.load().status)
         } finally {
             if (gate.isLocked) gate.unlock()
             db.close()

@@ -69,6 +69,10 @@ internal object NativeFineHistoryFixture {
             val original=data.current(range.from,range.until).records.first().raw
             assertTrue(selectedPoint.at.toString().endsWith(".123456789Z"))
             HealthDataFiles.close();data=HealthDataFiles.open(app)
+            val reopened=read("reopenYears",from,through,HistoryResolution.YEAR,expected)
+            assertEquals(year,reopened)
+            val oneYear=LocalDate.of(2023,1,1)
+            read("reopenNarrowYear",oneYear,oneYear.withDayOfYear(oneYear.lengthOfYear()),HistoryResolution.MONTH,365*600L)
             read("reopenDay",through,through,HistoryResolution.DAY,600)
             assertEquals(original,data.current(range.from,range.until).records.single {it.raw.key==original.key}.raw)
             metrics.put("records",days*2).put("finePoints",expected).put("sources",2).put("originalExact",true)

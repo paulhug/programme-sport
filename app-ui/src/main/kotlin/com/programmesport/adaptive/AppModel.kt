@@ -149,6 +149,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
 
+    // Document picker payloads/passwords remain private process memory across Activity recreation.
+    internal val outdoorBackupBytes = androidx.compose.runtime.mutableStateOf<ByteArray?>(null)
+    internal val outdoorBackupPassword = androidx.compose.runtime.mutableStateOf(CharArray(0))
+    internal val outdoorBackupMessage = androidx.compose.runtime.mutableStateOf<String?>(null)
+    internal val outdoorDocumentError = androidx.compose.runtime.mutableStateOf<String?>(null)
+    internal val outdoorDocumentRevision = androidx.compose.runtime.mutableIntStateOf(0)
+
     // Private import preview stays in memory across Activity recreation, never in Bundle/backup.
     internal val activityImportPreview = androidx.compose.runtime.mutableStateOf<List<RawActivityObservation>>(emptyList())
     internal val activityImportSelected = androidx.compose.runtime.mutableStateOf<Set<String>>(emptySet())
@@ -179,7 +186,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                         InputLimits.read(it, TcxActivityImport.MAX_BYTES) { owner.ensureActive() }
                     }
                 }
-                val parsed = withContext(Dispatchers.Default) { TcxActivityImport.parse(bytes, System.currentTimeMillis()) }
+                val parsed = try {
+                    withContext(Dispatchers.Default) { TcxActivityImport.parse(bytes, System.currentTimeMillis()) }
+                } finally { bytes.fill(0) }
                 if (generation == activityImportGeneration) {
                     activityImportPreview.value = parsed
                     activityImportSelected.value = parsed.map { it.id }.toSet()
@@ -192,7 +201,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                     else -> "Fichier non importé : vérifiez le format TCX, ses dates et sa taille (16 Mo maximum)."
                 }
             } finally {
-                if (generation == activityImportGeneration) activityImportReading.value = false
+                if (generation == activityImportGeneration) {
+                    activityImportReading.value = false
+                    activityImportJob = null
+                }
             }
         }
     }
@@ -736,6 +748,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         longExport = null
         closeShuttleAudio()
         localAssistant.releaseEngine()
+        outdoorBackupBytes.value?.fill(0)
+        outdoorBackupPassword.value.fill('\u0000')
         super.onCleared()
     }
 

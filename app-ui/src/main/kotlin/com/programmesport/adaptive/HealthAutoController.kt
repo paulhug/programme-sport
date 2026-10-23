@@ -107,7 +107,6 @@ class HealthAutoController(
                 previous.copy(
                     generation = UUID.randomUUID().toString(),
                     config = config,
-                    lastAttempt = null,
                     status =
                         if (config.enabled) HealthAutoStatus.READY else HealthAutoStatus.DISABLED,
                 ),

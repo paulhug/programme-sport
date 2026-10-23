@@ -64,6 +64,7 @@ class HealthHistoryPlatform2027Test {
             val selected=key(raw)
             suspend fun read()=(readHealthHistory2027(data,selected,a,b,HistoryResolution.YEAR,zone) as HistoryRead.Ready).buckets
             val before=read();val mine=before.filter {it.series==selected}
+            assertEquals(before,(readHealthHistory2027(HealthDataStore(db.writableDatabase),selected,a,b,HistoryResolution.YEAR,zone) as HistoryRead.Ready).buckets)
             assertEquals(2,before.map {it.series.sourceKey}.distinct().size)
             assertEquals(3L,mine.sumOf {it.count});assertEquals(BigDecimal("260"),mine.fold(BigDecimal.ZERO) {s,v->s+v.sum})
             assertEquals(123456789,mine.first {it.from.year==2021}.latestAt.nano)
@@ -78,6 +79,25 @@ class HealthHistoryPlatform2027Test {
             assertEquals(raw,data.current(a.atStartOfDay(zone).toInstant(),a.plusDays(1).atStartOfDay(zone).toInstant()).records.single {it.raw.key==raw.key}.raw)
         } finally {db.close()}
     }
+    @Test fun fourSourcesReuseOneFinePassWithoutEvictingEachOther()=runBlocking {
+        val db=database();try {
+            val data=HealthDataStore(db.writableDatabase);val day=LocalDate.of(2022,5,1)
+            val raws=(0 until 4).map { heart("SYNTHETIC-source-$it",day,listOf(60+it),"SOURCE-$it") }
+            put(data,raws)
+            val range=HealthMetricRange(day.atStartOfDay(zone).toInstant(),day.plusYears(5).atStartOfDay(zone).toInstant())
+            var visited=0
+            val first=readHealthMetricAggregation(data,"heart_rate","bpm",key(raws.first()).sourceKey,range,zone) {visited++}
+            assertFalse(first.limited);assertTrue(visited>0);assertEquals(4,first.sources.size)
+            val reopened=HealthDataStore(db.writableDatabase)
+            for (raw in raws) {
+                var repeated=0
+                val read=readHealthMetricAggregation(reopened,"heart_rate","bpm",key(raw).sourceKey,range,zone) {repeated++}
+                assertFalse(read.limited);assertEquals(1L,read.days.sumOf {it.count})
+                assertEquals(0,repeated)
+            }
+        } finally {db.close()}
+    }
+
     @Test fun intervalHistoryOnlyUsesCoveredNonOverlappingSourceDaysIncludingDst()=runBlocking {
         val db=database();try {
             val data=HealthDataStore(db.writableDatabase);val day=LocalDate.of(2025,10,26)

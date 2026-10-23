@@ -37,7 +37,9 @@ internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey
         }
     } else buildList {
         var seen = 0L
-        val first = readHealthMetricAggregation(data, key.metric, key.unit, key.sourceKey, range, zone) {
+        var sourceReads = emptyMap<String, HealthMetricAggregationRead>()
+        val first = readHealthMetricAggregation(data, key.metric, key.unit, key.sourceKey, range, zone,
+            onSources = { sourceReads = it }) {
             progress(++seen)
         }
         if (receipt != stamp()) return@withContext HistoryRead.Refused
@@ -45,8 +47,7 @@ internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey
         val sources = (first.sources + key.sourceKey).distinct()
         for (source in sources) {
             ensureActive()
-            val read = if (source == key.sourceKey) first else readHealthMetricAggregation(data, key.metric, key.unit, source, range, zone)
-            if (receipt != stamp()) return@withContext HistoryRead.Refused
+            val read = sourceReads[source] ?: if (source == key.sourceKey) first else return@withContext HistoryRead.Refused
             if (read.limited) return@withContext HistoryRead.TooDense
             for ((period, days) in read.days.groupBy { start(it.day) }) {
                 val end = when (resolution) {

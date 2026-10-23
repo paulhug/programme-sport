@@ -784,7 +784,17 @@ internal class LocalAssistantRuntime(private val context: Context) : LocalChatBa
             }
         }
 
-    override fun forget() = remoteClient.forget()
+    override fun forget() {
+        synchronized(evidenceGate) {
+            // A preparation belongs to its conversation too. A late acknowledgement must
+            // not repopulate the new thread's runtime state after a switch or consent change.
+            engineGeneration.incrementAndGet()
+            prepareJob?.cancel()
+            prepareJob = null
+            preparing.value = false
+        }
+        remoteClient.forget()
+    }
 
     /** Arrête la génération en cours : la réponse déjà écrite est gardée, marquée interrompue. */
     fun stop() = remoteClient.cancelChat()

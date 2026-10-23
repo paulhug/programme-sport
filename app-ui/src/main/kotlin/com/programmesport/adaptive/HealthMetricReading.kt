@@ -109,6 +109,7 @@ private fun metricRecordTypes(metric: String): Set<String> = when (metric) {
  * archive or its corrections move. A partial mix is not published. */
 internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: String, unit: String,
     sourceKey: String, range: HealthMetricRange, zone: ZoneId,
+    onSources: ((Map<String, HealthMetricAggregationRead>) -> Unit)? = null,
     progress: (LocalDate) -> Unit = {}): HealthMetricAggregationRead = withContext(Dispatchers.Default) {
     if (Duration.between(range.from, range.until) > Duration.ofDays(36600))
         return@withContext HealthMetricAggregationRead(emptyList(), true)
@@ -132,7 +133,20 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     val cachedSources = HealthReadCache.get(data,cacheKey) as? Map<String,HealthMetricAggregationRead>
     cachedSources?.get(sourceKey)?.let { cached ->
         ensureActive()
-        return@withContext if (receipt == stamp()) cached else HealthMetricAggregationRead(emptyList(),true)
+        return@withContext if (receipt == stamp()) {
+            onSources?.invoke(cachedSources)
+            cached
+        } else HealthMetricAggregationRead(emptyList(),true)
+    }
+    if (metric !in HealthIntervalTotals.metrics) {
+        val persisted = HealthMetricPersistentCache.read(data,cacheKey,metric,unit,range,zone,types)
+        persisted?.get(sourceKey)?.let { cached ->
+            ensureActive()
+            if (receipt != stamp()) return@withContext HealthMetricAggregationRead(emptyList(),true)
+            HealthReadCache.put(data,cacheKey,persisted)
+            onSources?.invoke(persisted)
+            return@withContext cached
+        }
     }
     val first = range.from.atZone(zone).toLocalDate()
     val last = range.until.minusNanos(1).atZone(zone).toLocalDate()
@@ -286,5 +300,8 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     if (retained.values.sumOf {it.days.size} <= 16_384 && retained.size <= 256 &&
         built.values.sumOf {it.counts.size} <= 256)
         HealthReadCache.put(data, cacheKey, retained)
+    if (metric !in HealthIntervalTotals.metrics)
+        HealthMetricPersistentCache.write(data,cacheKey,metric,unit,range,zone,receipt,retained)
+    onSources?.invoke(retained)
     publish(sourceKey)
 }

@@ -48,7 +48,8 @@ object AssistantConversationPrompt {
                 AssistantTopic.ADAPT_SESSION, AssistantTopic.PAIN, AssistantTopic.PLAN_REQUEST,
                 AssistantTopic.GOAL_FOLLOW_UP, AssistantTopic.RUNNING_GOAL, AssistantTopic.COMEBACK)) return plan
         val profile = AthleteContext.compose(text, AssistantModelPrivacy.sources(world.sources), PROFILE_CHARACTERS, world.now, world.zone)
-        return if (profile.isBlank()) plan else plan.copy(facts = plan.facts + profile)
+        val date = java.time.Instant.ofEpochMilli(world.now).atZone(world.zone).toLocalDate()
+        return if (profile.isBlank()) plan else plan.copy(facts = plan.facts + "Contexte personnel au $date (${world.zone}) :\n$profile")
     }
 
     /** Le message d'un tour : la phrase de la personne, puis les notes du moteur s'il y en a. */
@@ -82,7 +83,8 @@ object AssistantConversationPrompt {
         var used = 0
         for (turn in previous.takeLast(REPLAYED_TURNS).asReversed()) {
             if (turn.answer.isBlank()) continue
-            val pair = (turn.userText + notes(turn.engineFacts, turn.actions)) to shorten(turn.answer)
+            val datedFacts = listOf("Échange du ${java.time.Instant.ofEpochMilli(turn.at)} : ces faits décrivent cette date.") + turn.engineFacts
+            val pair = (turn.userText + notes(datedFacts, turn.actions)) to shorten(turn.answer)
             val size = pair.first.length + pair.second.length
             if (kept.isNotEmpty() && used + size > REPLAY_CHARACTERS) break
             kept.addFirst(pair)

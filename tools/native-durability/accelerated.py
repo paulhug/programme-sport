@@ -50,7 +50,9 @@ PENDING_K = (
 def suite_plan(campaign):
     if campaign == "health-history-baseline":
         return [("health-history", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
-            "--classes", "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherMillionFinePointsRevisitAndReopenExactly"], 1200, True)]
+            "--classes", "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherMillionFinePointsRevisitAndReopenExactly"], 1200, True),
+            ("files-resume", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
+                "com.programmesport.adaptive.NativeFunctionalConvergenceTest#contentResolverTcxPreviewSurvivesActivityRecreationAndFailedReplacementWithoutImplicitImport"], 300, False)]
     if campaign == "multisport-convergence":
         platform = "com.programmesport.adaptive.NativePlatformDurabilityTest#"
         functional = "com.programmesport.adaptive.NativeFunctionalConvergenceTest#"

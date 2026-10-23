@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Disposable synthetic documents only; this provider is packaged in the test APK. -->
+        <provider android:name="com.programmesport.adaptive.NativeDocumentProvider"
+            android:authorities="com.programmesport.adaptive.native-test-documents"
+            android:exported="true" />
+    </application>
+</manifest>

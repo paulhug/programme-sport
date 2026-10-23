@@ -108,9 +108,9 @@ jobs:
         if: env.CODEX_NATIVE_CAMPAIGN == 'multisport-convergence'
         timeout-minutes: 45
         run: python3 tools/native-durability/accelerated.py --campaign multisport-convergence --output build/reports/codex-beta-native
-      - name: Mesurer l’historique fin pluriannuel sur le code de référence
+      - name: Mesurer l’historique fin et recevoir la reprise des fichiers
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-history-baseline'
-        timeout-minutes: 23
+        timeout-minutes: 30
         run: python3 tools/native-durability/accelerated.py --campaign health-history-baseline --output build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()

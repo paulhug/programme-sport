@@ -104,7 +104,8 @@ class AssistantConversationPromptTest {
         }
         val replay = AssistantConversationPrompt.replay(turns)
         assertEquals(AssistantConversationPrompt.REPLAYED_TURNS, replay.size)
-        assertEquals("message 3", replay.first().first)
+        assertTrue(replay.first().first.startsWith("message 3\n"))
+        assertTrue(replay.first().first.contains("Échange du"))
         assertTrue(replay.last().first.contains("NOTES DU COACH"))
     }
 
