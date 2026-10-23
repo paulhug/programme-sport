@@ -60,15 +60,24 @@ internal fun searchItems(pack: Pack, state: Snapshot): List<SearchItem> {
         SearchItem(SearchKind.PROGRAM, p.id, p.title, p.description?.take(120) ?: "Programme d'objectifs", at = p.modified)
     }
     val sessions = state.sessions.filter { it.finished != null }.map { s ->
-        SearchItem(SearchKind.SESSION, s.id, Readable.planFr(s.plan.name), "${date(s.started)} · ${s.actual.size} série${if (s.actual.size > 1) "s" else ""}", at = s.started)
+        val whenFr = date(s.started)
+        val volumeFr = "${s.actual.size} série${if (s.actual.size > 1) "s" else ""}"
+        val monthFr = java.time.Instant.ofEpochMilli(s.started).atZone(java.time.ZoneId.systemDefault()).month
+            .getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.FRENCH)
+        SearchItem(SearchKind.SESSION, s.id, Readable.planFr(s.plan.name), "$whenFr · $volumeFr",
+            body = listOf(whenFr, volumeFr, monthFr), at = s.started)
     }
     val activities = state.activities.filter { ActivityFacts.isObserved(it) && !AssistantModelPrivacy.containsHealth(it) }.map { a ->
         val sport = sportName(a.sport)
-        SearchItem(SearchKind.ACTIVITY, a.id, sport, listOfNotNull(activityDateLabel(a), a.duration?.let { HumanDuration.seconds(it) },
-            a.distanceM?.let { "${number(it / 1000)} km" }).joinToString(" · "), at = a.at)
+        val facts = listOfNotNull(activityDateLabel(a), a.duration?.let { HumanDuration.seconds(it) },
+            a.distanceM?.let { "${number(it / 1000)} km" })
+        val monthFr = java.time.Instant.ofEpochMilli(a.at).atZone(com.programmesport.ActivityCivilTime.zone(a)).month
+            .getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.FRENCH)
+        SearchItem(SearchKind.ACTIVITY, a.id, sport, facts.joinToString(" · "), body = facts + monthFr, at = a.at)
     }
     val routes = state.routes.map { r ->
-        SearchItem(SearchKind.ROUTE, r.id, r.name, "${number(r.distanceM / 1000)} km" + (r.ascentM?.let { " · D+ ${it.toInt()} m" } ?: ""), at = null)
+        val facts = "${number(r.distanceM / 1000)} km" + (r.ascentM?.let { " · D+ ${it.toInt()} m" } ?: "")
+        SearchItem(SearchKind.ROUTE, r.id, r.name, facts, body = listOf(facts), at = null)
     }
     return library + goals + programs + sessions + activities + routes
 }

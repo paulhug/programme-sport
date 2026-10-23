@@ -59,6 +59,20 @@ class GlobalSearchTest {
         assertEquals("dans la description", hit.whyFr)
     }
 
+    @Test fun recordedActivitiesAreSeparatedByVisibleDateAndDistanceNotByHiddenNotes() {
+        val october = SearchItem(SearchKind.ACTIVITY, "a-oct", "Course à pied", "12 oct. 2026 · 42 min · 10 km",
+            body = listOf("12 oct. 2026 · 42 min · 10 km", "octobre"), at = 5)
+        val march = SearchItem(SearchKind.ACTIVITY, "a-mar", "Course à pied", "3 mars 2026 · 20 min · 5 km",
+            body = listOf("3 mars 2026 · 20 min · 5 km", "mars"), at = 4)
+        val personal = SearchScope(personal = true)
+        assertEquals(listOf("a-oct"), GlobalSearch.scene("octobre", listOf(october, march), personal).groups.single().hits.map { it.item.id })
+        assertEquals("a-oct", GlobalSearch.scene("10 km", listOf(october, march), personal).groups.single().hits.single().item.id)
+        assertEquals("a-mar", GlobalSearch.scene("mars", listOf(october, march), personal).groups.single().hits.single().item.id)
+        // Une note libre n'est pas un champ cherchable : elle n'entre ni dans le titre, ni dans le corps visible.
+        assertEquals(0, GlobalSearch.scene("note secrète", listOf(october), personal).total)
+        assertTrue(GlobalSearch.scene("octobre", listOf(october), SearchScope(personal = false)).groups.isEmpty())
+    }
+
     @Test fun personalDataIsSearchedOnlyInItsScopeAndNothingIsInvented() {
         val libraryOnly = GlobalSearch.scene("traction", all, SearchScope(personal = false))
         assertFalse(libraryOnly.groups.any { it.kind.personal })
