@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.core.app.ApplicationProvider
@@ -81,13 +82,22 @@ class HealthHistoryPlatform2027Test {
     }
     @Test fun fourSourcesReuseOneFinePassWithoutEvictingEachOther()=runBlocking {
         val db=database();try {
-            val data=HealthDataStore(db.writableDatabase);val day=LocalDate.of(2022,5,1)
+            var occupiedScans=0
+            val backing=db.writableDatabase
+            val traced=object:SupportSQLiteDatabase by backing {
+                override fun query(query:SupportSQLiteQuery):android.database.Cursor {
+                    if(query.sql.startsWith("SELECT DISTINCT r.startSecond,r.endSecond"))occupiedScans++
+                    return backing.query(query)
+                }
+            }
+            val data=HealthDataStore(traced);val day=LocalDate.of(2022,5,1)
             val raws=(0 until 4).map { heart("SYNTHETIC-source-$it",day,listOf(60+it),"SOURCE-$it") }
             put(data,raws)
             val range=HealthMetricRange(day.atStartOfDay(zone).toInstant(),day.plusYears(5).atStartOfDay(zone).toInstant())
             var visited=0
             val first=readHealthMetricAggregation(data,"heart_rate","bpm",key(raws.first()).sourceKey,range,zone) {visited++}
             assertFalse(first.limited);assertTrue(visited>0);assertEquals(4,first.sources.size)
+            assertEquals("five bounded year passes, rather than sixty month scans",5,occupiedScans)
             val reopened=HealthDataStore(db.writableDatabase)
             for (raw in raws) {
                 var repeated=0
@@ -251,15 +261,21 @@ class HealthHistoryPlatform2027Test {
     @Test fun aggregationSpansKeepEachSourceAndDoNotFillAMissingDay()=runBlocking {
         val db=database();try {
             val data=HealthDataStore(db.writableDatabase)
-            val first=LocalDate.of(2024,1,1);val missing=LocalDate.of(2024,1,2);val third=LocalDate.of(2024,1,3)
-            val raw=heart("SYNTHETIC-a",first,listOf(80,90));val later=heart("SYNTHETIC-c",third,listOf(70))
+            val first=LocalDate.of(2024,1,31);val secondDay=first.plusDays(1)
+            val missing=LocalDate.of(2024,2,2);val third=LocalDate.of(2024,3,31)
+            val original=heart("SYNTHETIC-a",first,listOf(80,90))
+            val samples=original.fields.getValue("samples").jsonArray
+            val secondAt=secondDay.atTime(10,0).atZone(zone).toInstant().plusNanos(123456789)
+            val raw=original.copy(time=original.time.copy(end=secondAt.plusSeconds(1).toString()),fields=JsonObject(
+                original.fields+("samples" to JsonArray(listOf(samples[0],JsonObject(samples[1].jsonObject+("time" to JsonPrimitive(secondAt.toString()))))))))
+            val later=heart("SYNTHETIC-c",third,listOf(70))
             val other=heart("SYNTHETIC-b",first,listOf(200),"OTHER")
             put(data,listOf(raw,later,other))
             val selected=key(raw);val otherKey=key(other)
             val range=HealthMetricRange(first.atStartOfDay(zone).toInstant(),third.plusDays(1).atStartOfDay(zone).toInstant())
             val mine=readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone)
             assertFalse(mine.limited)
-            assertEquals(listOf(first,third),mine.days.map {it.day})
+            assertEquals(listOf(first,secondDay,third),mine.days.map {it.day})
             assertEquals(3L,mine.days.sumOf {it.count})
             val second=readHealthMetricAggregation(data,"heart_rate","bpm",otherKey.sourceKey,range,zone)
             assertFalse(second.limited)
@@ -270,6 +286,23 @@ class HealthHistoryPlatform2027Test {
             assertTrue(history.none {it.from==missing})
             assertEquals(3L,history.filter {it.series==selected}.sumOf {it.count})
             assertEquals(1L,history.filter {it.series==otherKey}.sumOf {it.count})
+            val point=HealthEpisodes.points(VersionedHealthRecord("synthetic",raw)).single {it.start==secondAt}
+            data.correct(HealthCorrection.exclude(point))
+            // Rebuild the same crossing record in a cold batch with a correction already
+            // present, then prove its exclusion belongs to February alone after reopening.
+            listOf("health_fine_cache_a","health_fine_cache_b","health_fine_cache_c").forEach {data.setting(it,"")}
+            val corrected=readHealthMetricAggregation(HealthDataStore(db.writableDatabase),"heart_rate","bpm",selected.sourceKey,range,zone)
+            assertFalse(corrected.limited);assertEquals(2L,corrected.days.sumOf {it.count})
+            assertEquals(1,corrected.exclusions.excluded)
+            for((day,count,excluded) in listOf(Triple(first,1L,0),Triple(secondDay,0L,1),Triple(third,1L,0))) {
+                val month=day.withDayOfMonth(1)
+                val part=HealthMetricRange(month.atStartOfDay(zone).toInstant(),month.plusMonths(1).atStartOfDay(zone).toInstant())
+                val result=readHealthMetricAggregation(HealthDataStore(db.writableDatabase),"heart_rate","bpm",selected.sourceKey,part,zone)
+                assertFalse(result.limited);assertTrue(result.exclusions.complete)
+                assertEquals(count,result.days.sumOf {it.count});assertEquals(excluded,result.exclusions.excluded)
+                if(day==third)assertEquals(23*3600,Duration.between(result.days.single().from,result.days.single().until).seconds.toInt())
+            }
+            assertEquals(raw,data.current(range.from,range.until).records.single {it.raw.key==raw.key}.raw)
         } finally {db.close()}
     }
     @Test fun correctionDuringAggregationRefusesTheWholePassAndLeavesTheOriginal()=runBlocking {
@@ -279,7 +312,7 @@ class HealthHistoryPlatform2027Test {
             val raw=heart("SYNTHETIC-change",day,listOf(60,61));val later=heart("SYNTHETIC-next",next,listOf(62))
             put(data,listOf(raw,later))
             val selected=key(raw)
-            val range=HealthMetricRange(day.atStartOfDay(zone).toInstant(),next.plusDays(1).atStartOfDay(zone).toInstant())
+            val range=HealthMetricRange(day.atStartOfDay(zone).toInstant(),day.plusMonths(3).atStartOfDay(zone).toInstant())
             var changed=false
             val refused=readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone) {
                 if(!changed) {
@@ -301,7 +334,7 @@ class HealthHistoryPlatform2027Test {
             val raw=heart("SYNTHETIC-cancel",day,listOf(60,61));val later=heart("SYNTHETIC-cancel-next",next,listOf(62))
             put(data,listOf(raw,later))
             val selected=key(raw)
-            val range=HealthMetricRange(day.atStartOfDay(zone).toInstant(),next.plusDays(1).atStartOfDay(zone).toInstant())
+            val range=HealthMetricRange(day.atStartOfDay(zone).toInstant(),day.plusMonths(3).atStartOfDay(zone).toInstant())
             try {
                 readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone) {throw CancellationException("SYNTHETIC-agg-cancel")}
                 fail("a cancelled aggregation cannot publish")

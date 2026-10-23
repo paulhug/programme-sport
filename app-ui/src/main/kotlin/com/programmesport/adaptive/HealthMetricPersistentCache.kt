@@ -75,7 +75,7 @@ internal object HealthMetricPersistentCache {
      * The caller also holds/checks a whole-window receipt, so no mixed snapshot is published. */
     suspend fun readOrBuild(data:HealthDataStore,metric:String,unit:String,range:HealthMetricRange,zone:ZoneId,
         types:Set<String>,onInvalidated:()->Unit = {},
-        build:suspend (HealthMetricRange)->Map<String,HealthMetricAggregationRead>?):Map<String,HealthMetricAggregationRead>? {
+        build:suspend (List<HealthMetricRange>)->List<Map<String,HealthMetricAggregationRead>>?):Map<String,HealthMetricAggregationRead>? {
         val prefix="2|$metric|$unit|${zone.id}|"
         val stored=optional {withContext(Dispatchers.IO) {data.settingsSnapshot(names.toSet())}}.orEmpty()
         var saved:Saved?=null
@@ -99,8 +99,10 @@ internal object HealthMetricPersistentCache {
         suspend fun stamp(part:HealthMetricRange)=withContext(Dispatchers.IO) {
             data.streamingProjectionStamp(part.from,part.until,types,scopedCorrections=true) {owner.ensureActive()}
         }
+        data class Part(val month:String,val range:HealthMetricRange,val receipt:String,
+            val old:Month?,var reads:Map<String,HealthMetricAggregationRead>?)
+        val parts=ArrayList<Part>()
         var from=range.from
-        var changed=false
         while(from<range.until) {
             owner.ensureActive()
             val month=from.atZone(zone).toLocalDate().withDayOfMonth(1)
@@ -108,25 +110,53 @@ internal object HealthMetricPersistentCache {
             val part=HealthMetricRange(from,until)
             val proof=stamp(part) ?: run {onInvalidated();return null}
             val old=frames[month.toString()]
-            var reads=if(old!=null && old.from==from.toString() && old.until==until.toString() && old.receipt==proof)
+            val reads=if(old!=null && old.from==from.toString() && old.until==until.toString() && old.receipt==proof)
                 optional {old.restore(metric,unit,part)} else null
-            if(reads==null) {
-                reads=build(part) ?: return null
+            parts.add(Part(month.toString(),part,proof,old,reads))
+            from=until
+        }
+        var changed=false
+        var next=0
+        while(next<parts.size) {
+            owner.ensureActive()
+            if(parts[next].reads!=null) {next++;continue}
+            // At most one civil year of missing months per pass. A valid month breaks
+            // the run: its source pages are never decoded just to rebuild its neighbours.
+            var end=next+1
+            while(end<parts.size && end-next<12 && parts[end].reads==null)end++
+            val missing=parts.subList(next,end)
+            var rebuilt=build(missing.map {it.range})
+            // Many producers can exceed the compact accumulator budget of a batch.
+            // Keep the former one-month capability rather than rejecting that archive.
+            if(rebuilt==null && missing.size>1) {
+                val individual=ArrayList<Map<String,HealthMetricAggregationRead>>()
+                for(part in missing)individual.add(build(listOf(part.range))?.singleOrNull() ?: return null)
+                rebuilt=individual
+            }
+            if(rebuilt==null || rebuilt.size!=missing.size)return null
+            for((index,part) in missing.withIndex()) {
+                val reads=rebuilt[index]
                 if(reads.values.any {it.limited || !it.exclusions.complete})return null
-                if(proof!=stamp(part)) {onInvalidated();return null}
-                // A short preview must not evict a wider month already used by the
-                // multi-year history. Its receipt is still checked on the next reuse.
+                if(part.receipt!=stamp(part.range)) {onInvalidated();return null}
+                part.reads=reads
+                // A short preview must not evict a wider month used by the history.
+                val old=part.old
                 val keepsWiderFrame=old!=null && optional {
                     val oldFrom=Instant.parse(old.from);val oldUntil=Instant.parse(old.until)
-                    oldFrom<=from && oldUntil>=until && (oldFrom<from || oldUntil>until)
+                    oldFrom<=part.range.from && oldUntil>=part.range.until &&
+                        (oldFrom<part.range.from || oldUntil>part.range.until)
                 }==true
                 if(!keepsWiderFrame) {
-                    frames[month.toString()]=Month(from.toString(),until.toString(),proof,
+                    frames[part.month]=Month(part.range.from.toString(),part.range.until.toString(),part.receipt,
                         reads.values.flatMap {it.sources}.distinct().sorted(),reads.mapValues {(_,r)->Read(r.days.map(::Day),r.exclusions.series.map(::Counts))})
                     changed=true
                 }
             }
-            for((source,r) in reads) {
+            next=end
+        }
+        for(part in parts) {
+            owner.ensureActive()
+            for((source,r) in part.reads ?: return null) {
                 bySource.getOrPut(source) {arrayListOf()}.addAll(r.days)
                 sources.addAll(r.sources)
                 r.exclusions.series.forEach {c->
@@ -134,7 +164,6 @@ internal object HealthMetricPersistentCache {
                     counts[c.series]=Math.addExact(oldCount.first,c.excluded) to Math.addExact(oldCount.second,c.restored)
                 }
             }
-            from=until
         }
         val names=sources.sorted()
         val result=bySource.mapValues { (source,days)->
