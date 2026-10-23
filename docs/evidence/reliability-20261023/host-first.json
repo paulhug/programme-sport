@@ -1,0 +1,95 @@
+{
+  "source": "ee22a153ca35c2f38fa495d3ee5ca875df5e9215",
+  "run_id": 39889041538,
+  "run_url": "https://github.com/paulhug/programme-sport/actions/runs/39889041538",
+  "artifact_id": 12475103075,
+  "artifact_sha256": "e211aca1e05ff6181595d92ac6399721f0e9133ded960b3425b274a9f0f0335b",
+  "evidence": "Downloaded artifact XML and source-sha, host tests only",
+  "totals": {
+    "classes": 633,
+    "tests": 3928,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0
+  },
+  "modules": {
+    "anatomy-v2": {
+      "classes": 5,
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "app-ui": {
+      "classes": 315,
+      "tests": 1451,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "connectors": {
+      "classes": 25,
+      "tests": 163,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "content": {
+      "classes": 2,
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "data-local": {
+      "classes": 3,
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "domain-model": {
+      "classes": 10,
+      "tests": 104,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "engine-core": {
+      "classes": 197,
+      "tests": 1675,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "exercise-visual-2027": {
+      "classes": 13,
+      "tests": 71,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "experience-2027": {
+      "classes": 63,
+      "tests": 385,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [
+    {
+      "module": "app-ui",
+      "classname": "com.programmesport.adaptive.AssistantSessionTest",
+      "test": "disabledHealthConsentWithholdsJournalMeasurementsFromPrewarmAndActualModelTurn",
+      "type": "java.lang.AssertionError"
+    },
+    {
+      "module": "experience-2027",
+      "classname": "com.programmesport.experience.outdoor.OutdoorUniverse2027Test",
+      "test": "aChangedMiddlePointRetiresTheGridAndALongTripStaysOrganisable",
+      "type": "java.lang.AssertionError"
+    }
+  ],
+  "status": "FAILED_TWO_IDENTIFIED_CASES"
+}

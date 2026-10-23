@@ -1,0 +1,68 @@
+{
+  "artifactSha256": "d404c54abdbf9402fcebcb7a4e1fd2e157f7312834b479329330b94dc92f742d",
+  "source": {
+    "source_sha": "485337f787582aac267d5ef4b86f0612b0f191f7",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TEST\u00c9",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": false,
+    "campaign": "health-history-baseline",
+    "diagnosticOnly": false,
+    "status": "VALID\u00c9 INSTRUMENTATION, PAS GALAXY",
+    "phase": "INSTRUMENTATION",
+    "emulatorVersion": "37.2.12",
+    "storage": {
+      "freeBeforeAvdBytes": 14208282624,
+      "requiredFreeBytes": 8589934592,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 1690042368,
+        "logicalBytes": 1753960040,
+        "files": 32
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 14209847296
+    },
+    "bootSeconds": 50.956,
+    "launchDiagnostics": {
+      "exitCode": null,
+      "signals": []
+    },
+    "suites": [
+      {
+        "suite": "health-history",
+        "timeoutSeconds": 1200,
+        "status": "VALID\u00c9 INSTRUMENTATION"
+      }
+    ],
+    "failures": []
+  },
+  "fineHistory": {
+    "synthetic": true,
+    "complete": true,
+    "openKeyAuthSchemaMs": 1313,
+    "ingestAndConfirmMs": 105757,
+    "coldYearMs": 78779,
+    "coldYearFirstUsefulMs": 78779,
+    "coldYearFirstIndexProgressMs": 98,
+    "warmMonthMs": 1086,
+    "warmMonthFirstUsefulMs": 1086,
+    "warmMonthFirstIndexProgressMs": 32,
+    "reopenDayMs": 52,
+    "reopenDayFirstUsefulMs": 52,
+    "reopenDayFirstIndexProgressMs": 1,
+    "records": 3652,
+    "finePoints": 1095600,
+    "sources": 2,
+    "originalExact": true,
+    "pssKbNotPeak": 134171
+  }
+}

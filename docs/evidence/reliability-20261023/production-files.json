@@ -1,0 +1,185 @@
+{
+  "baselineCode": "ad7d34bc20ad6255a8da59532f635f8e1ceb1a03",
+  "baselineDocumentationHead": "92c9a91af6aaa931003db35f1d37094aef547d61",
+  "productionCode": "4697263a19f889ffb74abab09100bae93d856d8e",
+  "nativeReceiptHead": null,
+  "files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/ActivityFileImportScreen.kt",
+      "beforeSha256": "95f97a7a96fc562c30e7adf0bcdcfc89501fe4b70c32a058950d13dfdde2f623",
+      "afterSha256": "cf57ff479d95f95625f97b97b784e9a7c559061e87205d32708e4c497935d74c",
+      "gitBlob": "15f0278d64b04c5644f617a7be857135899f61d9",
+      "beforeLines": 113,
+      "afterLines": 100
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt",
+      "beforeSha256": "df4debfbeb1dca53af24ac688308d0d48558e6fe2e0d95858aa38673b910007a",
+      "afterSha256": "69b61ba8f7dedef6849107f2dcf61eb3ef3b105da7ca8c86ec4d9a47fcf9bbc7",
+      "gitBlob": "b67c9f0442a3db24197b96514e087cea3235bc23",
+      "beforeLines": 1515,
+      "afterLines": 1583
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "beforeSha256": "e4d9d7af339d4590d559763ca37984d1c2bba216975bc2566a97a8c8ee3c2340",
+      "afterSha256": "5f55d7a92935e0a16705bf1ed4e548bc675230756eedc6515b3f09040aa1c002",
+      "gitBlob": "94ae7a81228f4ec474aec50235cc1a6e89fa10a6",
+      "beforeLines": 1038,
+      "afterLines": 1046
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthAutoController.kt",
+      "beforeSha256": "ce422d6a282a8387fcb54afee1e8457fde72ecfd8cab0eb89708335b6159f92c",
+      "afterSha256": "ba8e5cf026b45cd5f756efa8b4ac1abf5782c06ed825b6a307d87efc43d07746",
+      "gitBlob": "11a24ac2aeb1ad652e4c152b45916d918459ab30",
+      "beforeLines": 198,
+      "afterLines": 198
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt",
+      "beforeSha256": "461403d82f9959cfeea715220e16b0fdd721b67c9993b69e2b0ae27677761f14",
+      "afterSha256": "84d8bdd6b62c878fb46320be0d46493298d780fe921afadf714ce88ac7772b38",
+      "gitBlob": "2bae7d4976864b9512015b0538e21d0bff5f6e52",
+      "beforeLines": 127,
+      "afterLines": 128
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt",
+      "beforeSha256": null,
+      "afterSha256": "a137895eb306d8dbd2f5ac9057e1bbe273d266dbe99cd891945d787e9126cc06",
+      "gitBlob": "ded878947f2fd635b5b1720faebbda21ef9adf85",
+      "beforeLines": 0,
+      "afterLines": 155
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt",
+      "beforeSha256": "a00be8b4a9c9d3498adf7e2dd9a0f2a64089f17455dcb5b5fa49fe744cd63310",
+      "afterSha256": "3f56b7339a49f459326f94f975af9213c59125a4ee12c6a76ef8703cd26ef9f2",
+      "gitBlob": "7c1ce9791e2bab248e46f3d59b2691f7ca94feb3",
+      "beforeLines": 275,
+      "afterLines": 308
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/LocalAssistantRuntime.kt",
+      "beforeSha256": "d995685e52082f733bc7f06bf0d39de8c7b44f221bd3fe19cb641ee8dab7e385",
+      "afterSha256": "99443828ce681cac63cd72da69e46084fa55019c7ab3f64bce337f76c15bcde6",
+      "gitBlob": "5efe24741eee2c138b200baee7e98889127c6b17",
+      "beforeLines": 866,
+      "afterLines": 876
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorPhotoIntake.kt",
+      "beforeSha256": "2373e3fcda99ec2ff35195af47ea41fc11657d8d23e9616c1dedaaaeb45a8a3a",
+      "afterSha256": "168336ca0ff338dc3e6d8f44e0c5e2f3dcb916d6b386636565645bde6e16b382",
+      "gitBlob": "fd0f37fbb802fdc80da189c92dbedc3901a8fbbb",
+      "beforeLines": 53,
+      "afterLines": 70
+    },
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/OutdoorUniverse2027.kt",
+      "beforeSha256": "c3a215ef98fb74840f1da7f38fb4c9848618f0dda37bd7204517c559737bd51a",
+      "afterSha256": "a2e2442e75aa16bf33599d80daee01a87175f2cf4e43e9c903490835df9bcdd8",
+      "gitBlob": "1129210d9d1ae72b750e374e7f75dcd6a6ce4474",
+      "beforeLines": 1043,
+      "afterLines": 1056
+    },
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/HealthAutoReader.kt",
+      "beforeSha256": "17c10f2d38cad040ea018e7b70b5d545f155fad6be2af9751ab70c4141869c42",
+      "afterSha256": "1a6a5c53e02f25a9570f500825ffb1bcef48bea69ddae627483d033e61a549bf",
+      "gitBlob": "7ef0440d2ad2031cabec2c6ce7f4cd9a1313b255",
+      "beforeLines": 191,
+      "afterLines": 193
+    },
+    {
+      "path": "content/src/main/resources/assistant-chat-fr.txt",
+      "beforeSha256": "bf01d3f991231311063e3a7463443b0a11601929cef2347de31b0629343ae604",
+      "afterSha256": "1999ca01c6a1c5a70f64ad4df302c7bed8d0de22ea6d1c32e0f457c2baf58223",
+      "gitBlob": "053853ba31fa1a176d704fa1c65cafa5cba8156e",
+      "beforeLines": 8,
+      "afterLines": 8
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/ArchiveCodec.kt",
+      "beforeSha256": "539d7dde9c88e09111a33b5a326db412ebe3cd8c75d2807d8762b00a8cdd44b3",
+      "afterSha256": "652e46334b34e4bb1fd20252e77b6bba0a23289ad6a40357affe62670a413bed",
+      "gitBlob": "7ae4e2eaef914304021e8bbbd72eeed68dc05af4",
+      "beforeLines": 74,
+      "afterLines": 78
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+      "beforeSha256": "1b743aaa5d285829bfe8d9a0ffd60bfebfdbe2f86248b215897657e61d505ea0",
+      "afterSha256": "3d8a84751583891ef8a59480aff5612ecec88f7ed6928868f4faea1761279533",
+      "gitBlob": "793919ed52d122e815b73d3629466db27b9e1764",
+      "beforeLines": 950,
+      "afterLines": 979
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthEpisodes.kt",
+      "beforeSha256": "3918b0318269f88b76e5f272559a9b47e82523b1a80ba3564020c9f32af07f6f",
+      "afterSha256": "05ce81b7b6d64f7ee091bc0b443ebd4cce44b8d8824312471b3c5ab51effc77a",
+      "gitBlob": "a9db7d90c0ed958851c4a962884b79d03ee65d71",
+      "beforeLines": 339,
+      "afterLines": 339
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricAggregates.kt",
+      "beforeSha256": "4ad5542cfc6a3ba97b230d43a4cefdccd77faca377b978b610dc38cddca1e01d",
+      "afterSha256": "baaf38fc60d30e83a7e220568f3ed05b3f2c70036162e16195096a2341fceb15",
+      "gitBlob": "a8076fc6d6fcd4c9949231884aafb639995aa69e",
+      "beforeLines": 64,
+      "afterLines": 67
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/HealthMetricExplorer.kt",
+      "beforeSha256": "416c0aa565912022a8a758491973d970a1c9fa03d4ea265a12a40882b786ee6d",
+      "afterSha256": "87782d5ef3cedeb2193e8c62d8b9a1061ecda1b1a1b8c1c1a752b129deb41b06",
+      "gitBlob": "eb6c3a84791df5c845a33288ed47c66c0d2bfbec",
+      "beforeLines": 184,
+      "afterLines": 184
+    },
+    {
+      "path": "domain-model/src/main/kotlin/com/programmesport/healtharchive/presentation/TrustedHealthDisplay.kt",
+      "beforeSha256": "ac4b56fe7fa08ce0aab206beeb4c4672b3cb48a1843ee505d6beb34e4a944dab",
+      "afterSha256": "aa292fefd842e9c1da1892ef51a493f2242ad076a42b2bc5867b5f0bcfed179b",
+      "gitBlob": "3dba4ec2bba568c30fb3abe61e9072faccc1be59",
+      "beforeLines": 114,
+      "afterLines": 115
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantConversationPrompt.kt",
+      "beforeSha256": "bed76b5ec1472f086db98cb91d2cb1f6ff86c556f8d34736613c8ea5f9f6d03f",
+      "afterSha256": "68c7747a2e841110ccd0f8ca706a953277c08f9816d9d6b9eeba527b18ecebf3",
+      "gitBlob": "4e169fbcaf28ecbb8b4eddc024e113366faa8a0f",
+      "beforeLines": 157,
+      "afterLines": 159
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt",
+      "beforeSha256": "6ee49952b572416e784930f8ac9393b8b0caf3a3b486bc74298f0cd2c23a4bb3",
+      "afterSha256": "ad610b7a1227914cfd72e81f910f2e98c06b055e365f33b4c18a007f25c534f2",
+      "gitBlob": "49a651036e9fc33400edabb56c4341fb50b9cdfb",
+      "beforeLines": 831,
+      "afterLines": 831
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt",
+      "beforeSha256": "dd57f0ba59ad8bfae2d956948af1f9a6393e96b0363bc2e8111047a6b2b8249c",
+      "afterSha256": "f8edfec3337b0f66181daf9852947ab1761504443c97d1eb9911508049ac0f89",
+      "gitBlob": "52a49b4a2a639997ed219f47e93dfce8969a7ac3",
+      "beforeLines": 239,
+      "afterLines": 240
+    },
+    {
+      "path": "experience-2027/src/main/kotlin/com/programmesport/experience/outdoor/OutdoorUniverseStore.kt",
+      "beforeSha256": "4b3925716f73a5a9c02fe4058ae1434a3561ef0bd405cefc07dfac1a31772c92",
+      "afterSha256": "f8bc01d8a75210e8aecb335e752a0c4cea199d60a86ec7e7b5deb3e7aef93366",
+      "gitBlob": "42e6723b8ffd99b1b86b0b83f701a047ef1217c6",
+      "beforeLines": 176,
+      "afterLines": 188
+    }
+  ],
+  "status": "AWAITING_EXECUTABLE_RECEPTION"
+}

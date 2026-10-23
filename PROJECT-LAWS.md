@@ -1,5 +1,7 @@
 ## Cycle majeur Santé, Assistant et fichiers Android — mandat du 23 octobre 2026
 
+Complément prioritaire du propriétaire : faire progresser le code exécuté par l’utilisateur, dans l’ordre Santé → Assistant → fichiers/Outdoor → défaillances de robustesse établies. Les tests prouvent une correction utile ; pas de nouveau cycle d’audits, de tests des tests ou de documentation, ni de nouvel outil ou abstraction sans nécessité concrète. La qualification consolidée suit les changements significatifs ; une ancienne panne non reproductible ne doit pas bloquer les domaines indépendants.
+
 Priorité propriétaire : améliorer réellement la consultation Santé pluriannuelle, la synchronisation durable, les conversations et contextes de l’Assistant, les imports/photos/exports Android, puis leur résilience commune. Mesures avant/après sur archives représentatives ; pas de fenêtre artificielle de trois mois, données anciennes et provenance conservées. Un seul journal, magasin Santé et Assistant existants ; Gemma/LiteRT-LM local, aucune génération fictive ou fournisseur cloud implicite.
 
 Corrections de production, refactorings locaux, projections reconstruisibles, pagination, invalidation, caches et qualification interne sont autorisés. Aucun changement non approuvé de schéma ou de politique de sauvegarde ; SEC-O2 reste propriétaire. PHANTOM-02 ne se ferme que sur une cause et une contre-épreuve. Ciblés selon les risques pendant le cycle, consolidé final sur un SHA stabilisé ; les 3918 tests et 33 exécutions de la réception précédente sont historiques.

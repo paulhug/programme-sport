@@ -1,0 +1,35 @@
+{
+  "source": "c59beb38b1b61cfb31f900cf08ff8776299d085d",
+  "run_id": 39889345765,
+  "artifact_id": 12475058342,
+  "artifact_sha256": "9ebc4348e8ec258252205dcb235c038949e14b9f9cdbd9057a246db9996e8704",
+  "status": "NOT_COMPLETED",
+  "passed_prior_suites": {
+    "converged-storage": {
+      "run_count": 5,
+      "complete": true,
+      "failure_count": 0
+    },
+    "converged-journeys": {
+      "run_count": 4,
+      "complete": true,
+      "failure_count": 0
+    },
+    "converged-migrations": {
+      "run_count": 9,
+      "complete": true,
+      "failure_count": 0
+    },
+    "converged-outdoor": {
+      "status": "VALIDÉ INSTRUMENTATION"
+    }
+  },
+  "passed_execution_count": 33,
+  "passed_distinct_method_count": 32,
+  "not_executed": [
+    "health-history",
+    "files-resume"
+  ],
+  "reason": "Fixture marker absent after terminal Outdoor cleanup; guard preserved. New suites moved before cleanup.",
+  "not_a_green_consolidation": true
+}

@@ -1,0 +1,44 @@
+{
+  "source": "4697263a19f889ffb74abab09100bae93d856d8e",
+  "status": "NOT_EXECUTED_CI_STARTUP_FAILURE",
+  "runs": [
+    39917446742,
+    39917446781
+  ],
+  "checks": [
+    {
+      "id": 120294255551,
+      "name": "samsung-reception",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-10-23T07:24:24Z",
+      "completed_at": "2026-10-23T07:23:58Z",
+      "annotations_count": 0,
+      "url": "https://github.com/paulhug/programme-sport/actions/runs/39917446742/job/120294255551"
+    },
+    {
+      "id": 120294053929,
+      "name": "native",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-10-23T07:23:58Z",
+      "completed_at": "2026-10-23T07:24:00Z",
+      "annotations_count": 1,
+      "url": "https://github.com/paulhug/programme-sport/actions/runs/39917446781/job/120294053929"
+    },
+    {
+      "id": 120294053393,
+      "name": "qualification",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-10-23T07:23:58Z",
+      "completed_at": "2026-10-23T07:24:00Z",
+      "annotations_count": 1,
+      "url": "https://github.com/paulhug/programme-sport/actions/runs/39917446742/job/120294053393"
+    }
+  ],
+  "artifacts": [],
+  "logs": "Host job log returned BlobNotFound; no job steps or runner assigned in jobs endpoint.",
+  "cause": "Unavailable: annotation endpoint refused by connector. No billing/quota or code cause inferred.",
+  "local_compilation": "Required dependency artifacts absent from local caches; enforced egress only corretto.aws/www.corretto.aws. No build or native claim."
+}

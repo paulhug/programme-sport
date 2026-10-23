@@ -1,13 +1,15 @@
-# Défauts et validations ouvertes — réception du 23 octobre 2026
+# Défauts et validations ouvertes — cycle de fiabilité du 23 octobre 2026
 
-[Réception active et preuves](docs/evidence/experience-reception-20261023/RECEPTION.md). Les registres ci-dessous restent historiques.
+[Livraison publiée, réception bloquée et limites](docs/evidence/reliability-20261023/RECEPTION.md). Les anciens 3918 tests/33 exécutions ne qualifient pas automatiquement les modifications présentes.
 
-- **PHANTOM-02 ouvert** : cause du verrou SQLite non établie ; la campagne migrations/journal actuelle ne ferme pas le diagnostic historique.
-- **SDK Samsung indisponible** : tentative officielle reçue sur `0da4eec5`, aucune compilation SDK. Connexion Watch Ultra 2, permissions et synchronisation réelle à éprouver.
-- **Gemma réel** : JNI et absence de poids/reconnexion éprouvées, aucune inférence avec poids confirmés. Diagnostic brut/Assistant borné dans DIAGNOSTICS.
-- **Galaxy physique** : GPS/GPU, piscine, audibilité, Bluetooth/appels, veille prolongée, gants, photo picker et TalkBack non qualifiés par l’émulateur.
-- **Grok régional `64e7ec3c` non admis** : reprise après mort du processus absente dans la publication de deux fichiers, allocations intégrales au plafond proposé et rendu Android non vérifié. [Revue](docs/evidence/experience-reception-20261023/GROK-REVIEW.md).
-- **SEC-O2** : décision propriétaire toujours ouverte, aucune modification des garanties de purge/restauration.
+- **Réception du code 4697263a bloquée** : hôte 39917446742 et Android 39917446781 échouent avant toute étape, sans runner ni artefact ; cause précise inaccessible. Dépendances locales insuffisantes, réseau Corretto seulement. Dernières corrections/cache mensuel non compilés et non qualifiés. Aucun nouveau succès déduit des reçus précédents.
+- **Santé, premier calcul** : lecture initiale de cinq ans/1 095 600 points mesurée à 78 779 ms, puis 44 475 ms après la première optimisation. Coûts finaux du cache mensuel, ajout quotidien, correction et réouverture persistante à recevoir ; aucune instantanéité générale annoncée. Au-delà du budget d’une projection, les sources restent lisibles intégralement et le calcul complet est repris.
+- **PHANTOM-02 ouvert** : cause du verrou SQLite historique non établie ; une consolidation verte ne démontrerait pas sa cause et ne fermerait pas le diagnostic.
+- **Gemma réel** : propriétés de contexte, tickets, pagination et préparation vérifiées séparément de la qualité d’une conversation. Aucun poids confirmé disponible ; protocole physique borné dans le reçu précédent, sans nouvelles tentatives identiques d’absence de poids.
+- **SDK Samsung officiel indisponible** : aucun accès concret nouveau à 1.1.0 ; aucune compilation officielle, permission réelle ni liaison Watch Ultra 2 déduite.
+- **Galaxy physique** : sélecteurs document/photo OEM et fournisseur distant réel, GPU/GPS, piscine, Bluetooth/appels, arrière-plan et TalkBack restent à éprouver. Provider Binder synthétique, Activity recréée et JPEG orienté ne prouvent pas ces frontières OEM.
+- **Grok régional** : travail séparé sur `grok/regional-map-android-20261023`, HEAD observé `9ef0f2aa` ; aucune réception ou revue de cette nouvelle livraison dans ce cycle. La revue du précédent prototype `64e7ec3c` reste [historique](docs/evidence/experience-reception-20261023/GROK-REVIEW.md).
+- **SEC-O2** : décision propriétaire ouverte ; schéma, sauvegarde, purge, tombstones, conflits et chiffrement inchangés.
 
 ## Registres antérieurs conservés
 
