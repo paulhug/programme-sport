@@ -48,6 +48,9 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "health-history-baseline":
+        return [("health-history", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install",
+            "--classes", "com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherMillionFinePointsRevisitAndReopenExactly"], 1200, True)]
     if campaign == "multisport-convergence":
         platform = "com.programmesport.adaptive.NativePlatformDurabilityTest#"
         functional = "com.programmesport.adaptive.NativeFunctionalConvergenceTest#"
@@ -264,7 +267,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence"), default="full")
+    parser.add_argument("--campaign", choices=("full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()
