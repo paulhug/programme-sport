@@ -1,6 +1,6 @@
 name: Codex — qualification native de la convergence bêta
-# Réception du même arbre que les parcours hôtes corrigés après consolidation Experience.
-# Convergence : Studio, Programmes, natation, séance, IPC/JNI, stockage et Outdoor sur le même SHA.
+# Réception du code stabilisé : Santé pluriannuelle, Assistant, fichiers et parcours Experience.
+# Le reçu nomme le SHA compilé ; tout écart documentaire/workflow avec le reçu hôte est explicité.
 # Les recettes historiques beta/journal restent disponibles, sans être répétées par ce ciblé.
 on:
   push:
