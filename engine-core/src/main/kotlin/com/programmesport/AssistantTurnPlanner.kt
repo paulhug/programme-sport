@@ -162,7 +162,7 @@ object AssistantTurnPlanner {
         val short = text.trim().split(Regex("\\s+")).size <= 8
         return planned.copy(
             recalibration = ongoing,
-            facts = if (short) planned.facts + "Recalibrage en cours — série ${ongoing.set} à ${CapabilityStates.kg(ongoing.load)} kg × ${ongoing.reps} : " +
+            facts = if (short && AssistantSignals.aboutSport(text)) planned.facts + "Recalibrage en cours — série ${ongoing.set} à ${CapabilityStates.kg(ongoing.load)} kg × ${ongoing.reps} : " +
                 "l'effort ressenti n'a pas été compris. Redemande-le (sur 10, ou combien de répétitions il restait en réserve)." else planned.facts,
         )
     }

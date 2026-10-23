@@ -218,7 +218,8 @@ class AssistantTurnPlannerTest {
     @Test
     fun `le profil envoye au modele est lisible`() {
         val w = profile.world()
-        val preface = AssistantConversationPrompt.preface(ContentPack.assistantChatInstructions(), w.sources, w.now, w.zone)
+        val question = "Analyse ma récupération, mon sommeil et mon objectif de course"
+        val preface = AssistantConversationPrompt.contextualize(question, plan(question), w).facts.joinToString("\n")
         assertTrue(preface, preface.contains("fréquence cardiaque au repos"))
         assertTrue(preface, preface.contains("sommeil :"))
         assertTrue(preface, preface.contains("Course · 10 km : 41 min 20 s"))

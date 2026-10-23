@@ -22,16 +22,20 @@ internal object OutdoorPhotoIntake {
         var sample = 1
         while (bounds.outWidth / sample > MAX_EDGE * 2 || bounds.outHeight / sample > MAX_EDGE * 2) sample *= 2
         val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
-        val longest = max(decoded.width, decoded.height).coerceAtLeast(1)
-        val scale = if (longest > MAX_EDGE) MAX_EDGE.toFloat() / longest else 1f
-        val image = if (scale < 1f) Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt().coerceAtLeast(1), (decoded.height * scale).toInt().coerceAtLeast(1), true) else decoded
-        if (image !== decoded) decoded.recycle()
-        val out = ByteArrayOutputStream()
-        val ok = image.compress(Bitmap.CompressFormat.JPEG, 82, out)
-        image.recycle()
-        if (!ok) return null
-        val copy = out.toByteArray()
-        return copy.takeIf { it.isNotEmpty() && it.size <= MAX_STORED }
+        var image = decoded
+        try {
+            val longest = max(decoded.width, decoded.height).coerceAtLeast(1)
+            val scale = if (longest > MAX_EDGE) MAX_EDGE.toFloat() / longest else 1f
+            image = if (scale < 1f) Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt().coerceAtLeast(1), (decoded.height * scale).toInt().coerceAtLeast(1), true) else decoded
+            val out = ByteArrayOutputStream()
+            val ok = image.compress(Bitmap.CompressFormat.JPEG, 82, out)
+            if (!ok) return null
+            val copy = out.toByteArray()
+            return copy.takeIf { it.isNotEmpty() && it.size <= MAX_STORED }
+        } finally {
+            if (image !== decoded) image.recycle()
+            decoded.recycle()
+        }
     }
 
     /** Miniature bornée. Ne décode pas l'image entière si les dimensions déclarées dépassent la garde. */
@@ -46,8 +50,12 @@ internal object OutdoorPhotoIntake {
         val longest = max(decoded.width, decoded.height).coerceAtLeast(1)
         if (longest <= edge) return decoded
         val scale = edge.toFloat() / longest
-        val image = Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt().coerceAtLeast(1), (decoded.height * scale).toInt().coerceAtLeast(1), true)
-        if (image !== decoded) decoded.recycle()
-        return image
+        var image: Bitmap? = null
+        try {
+            image = Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt().coerceAtLeast(1), (decoded.height * scale).toInt().coerceAtLeast(1), true)
+            return image
+        } finally {
+            if (image !== decoded) decoded.recycle()
+        }
     }
 }

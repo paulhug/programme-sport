@@ -12,7 +12,7 @@ package com.programmesport
  *
  * Désormais :
  *
- *  · la **préface** — instructions stables et profil sportif — est préremplie UNE fois, à
+ *  · la **préface** — instructions stables et date locale — est préremplie UNE fois, à
  *    l'ouverture de l'Assistant, pendant que la personne écrit ;
  *  · chaque **tour** n'envoie que le message et, quand le moteur a calculé quelque chose, un
  *    bloc « NOTES DU COACH » de quelques lignes ;
@@ -35,20 +35,20 @@ object AssistantConversationPrompt {
      */
     const val NOTES = "NOTES DU COACH"
 
-    /** La question qui fait entrer toutes les familles du profil dans la préface. */
-    private const val BROAD_QUESTION =
-        "séance aujourd'hui objectifs course allure force charge douleur récupération sommeil mesures poids"
-
-    /**
-     * [instructions] vient de `ContentPack.assistantChatInstructions()` : le moteur ne dépend pas
-     * du module de contenu, l'appelant les lui passe.
-     */
+    /** Stable for one local day; current personal facts belong to the requesting turn. */
     fun preface(instructions: String, sources: AthleteSources, now: Long, zone: java.time.ZoneId): String {
-        val profile = runCatching { AthleteContext.compose(BROAD_QUESTION, AssistantModelPrivacy.sources(sources), PROFILE_CHARACTERS, now, zone) }
-            .getOrDefault("")
+        val day = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val consent = if (sources.settings.assistantHealthAccess) "Données santé locales : accès activé." else "Données santé locales : accès désactivé, aucune mesure locale transmise."
-        return if (profile.isBlank()) "$instructions\n$consent\n\nPROFIL SPORTIF : aucune donnée enregistrée pour l'instant."
-        else "$instructions\n$consent\n\n$profile"
+        return "$instructions\n$consent\nDate actuelle : $day ($zone). Les faits des échanges anciens décrivent leur date, pas nécessairement la situation actuelle."
+    }
+
+    /** Refresh only relevant personal context, without putting it in the persistent prefix. */
+    fun contextualize(text: String, plan: AssistantTurnPlan, world: AssistantWorld): AssistantTurnPlan {
+        if (!AssistantSignals.aboutSport(text) && plan.topic !in setOf(AssistantTopic.TODAY_ADVICE,
+                AssistantTopic.ADAPT_SESSION, AssistantTopic.PAIN, AssistantTopic.PLAN_REQUEST,
+                AssistantTopic.GOAL_FOLLOW_UP, AssistantTopic.RUNNING_GOAL, AssistantTopic.COMEBACK)) return plan
+        val profile = AthleteContext.compose(text, AssistantModelPrivacy.sources(world.sources), PROFILE_CHARACTERS, world.now, world.zone)
+        return if (profile.isBlank()) plan else plan.copy(facts = plan.facts + profile)
     }
 
     /** Le message d'un tour : la phrase de la personne, puis les notes du moteur s'il y en a. */

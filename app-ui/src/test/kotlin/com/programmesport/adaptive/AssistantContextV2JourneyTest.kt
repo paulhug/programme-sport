@@ -36,6 +36,23 @@ class AssistantContextV2JourneyTest {
     private fun disabledState()=Snapshot(listOf(entry("settings",Codec.json.encodeToString(Settings(assistantHealthAccess=false)))),true)
     private fun secure(window:Window?)=(window?.attributes?.flags ?: 0) and WindowManager.LayoutParams.FLAG_SECURE!=0
 
+    @Test fun switchingThreadsClearsTheOldPendingPresentationAndRejectsItsStaleSend() {
+        val vm=AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
+        val old=vm.assistantConversation.value
+        compose.runOnIdle {
+            vm.sendToAssistant("Bonjour", disabledState(), old)
+            assertEquals("Bonjour", vm.assistantPending.value)
+            vm.openAssistantConversation("SYNTHETIC-next-thread")
+            assertNull(vm.assistantPending.value)
+            assertEquals("", vm.assistantStreamed.value)
+            assertNull(vm.assistantAccepted.value)
+            vm.sendToAssistant("Stale callback", disabledState(), old)
+            assertNull(vm.assistantPending.value)
+        }
+        compose.waitForIdle()
+        runBlocking { assertTrue(vm.repo.conversation(old).isEmpty()) }
+    }
+
     @Test fun futureOnlyJournalCanAttachAllWithoutInvertingTheWindowOrInventingCompletedWork() {
         val zone=ZoneId.systemDefault();val today=LocalDate.now(zone)
         val planned=Activity("SYNTHETIC-FUTURE","run",today.plusDays(2).atTime(10,0).atZone(zone).toInstant().toEpochMilli(),

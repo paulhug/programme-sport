@@ -10,7 +10,7 @@ on:
       - 'tools/native-durability/**'
       - 'app-ui/src/androidTest/**'
 env:
-  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[health-history-baseline]') && 'health-history-baseline' || 'multisport-convergence' }}
+  CODEX_NATIVE_CAMPAIGN: ${{ (contains(github.event.head_commit.message, '[health-history-baseline]') || contains(github.event.head_commit.message, '[reliability-production]')) && 'health-history-baseline' || 'multisport-convergence' }}
 permissions:
   contents: read
 concurrency:

@@ -23,14 +23,17 @@ class HealthMetricDayAccumulator(val day: LocalDate, val from: Instant, val unti
     private var maximum: HealthDashboardValue? = null
     private var latest: HealthDashboardValue? = null
     fun add(values: List<HealthDashboardValue>) {
-        values.distinctBy { it.id }.forEach { value ->
-            require(value.at >= from && value.at < until)
-            minimum?.let { require(Triple(it.metric, it.unit, it.sourceKey) == Triple(value.metric, value.unit, value.sourceKey)) }
-            count = Math.addExact(count, 1); sum = sum.add(value.value)
-            if (minimum == null || value.value < minimum!!.value) minimum = value
-            if (maximum == null || value.value > maximum!!.value) maximum = value
-            if (latest == null || value.at > latest!!.at) latest = value
-        }
+        values.distinctBy { it.id }.forEach(::addObservation)
+    }
+    /** The streaming reader already deduplicates each source record. Avoid constructing
+     * a singleton list, hash set and two series triples for every archived sample. */
+    fun addObservation(value: HealthDashboardValue) {
+        require(value.at >= from && value.at < until)
+        minimum?.let { require(it.metric == value.metric && it.unit == value.unit && it.sourceKey == value.sourceKey) }
+        count = Math.addExact(count, 1); sum = sum.add(value.value)
+        if (minimum == null || value.value < minimum!!.value) minimum = value
+        if (maximum == null || value.value > maximum!!.value) maximum = value
+        if (latest == null || value.at > latest!!.at) latest = value
     }
     fun build(): HealthMetricDayAggregate? = minimum?.let {
         HealthMetricDayAggregate(day, from, until, count, sum, it, maximum!!, latest!!)

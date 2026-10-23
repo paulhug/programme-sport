@@ -123,7 +123,8 @@ object AssistantTurnRunner {
             AssistantProposal(text,emptyList(),emptyList()),answer.facts,
             answer.choices.map { (label,question)->AssistantActions.ask(label,question) },answer.text) }
             ?: AssistantTurnPlanner.plan(text, permittedWorld, permittedPrevious)
-        val plan = AssistantSelectedContext.attach(basePlan,selectedContext,permittedWorld)
+        val plan = AssistantConversationPrompt.contextualize(text,
+            AssistantSelectedContext.attach(basePlan,selectedContext,permittedWorld), permittedWorld)
         val intent = plan.topic.label
 
         if (plan.actions.any { it.kind == AssistantActions.OPEN_ON_DEMAND }) {

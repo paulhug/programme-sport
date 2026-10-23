@@ -16,28 +16,14 @@ import kotlinx.coroutines.*
 
 @Composable
 fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
-    val context=LocalContext.current
-    val scope=rememberCoroutineScope()
-    var preview by remember {mutableStateOf<List<RawActivityObservation>>(emptyList())}
-    var selected by remember {mutableStateOf<Set<String>>(emptySet())}
-    var reading by remember {mutableStateOf(false)}
-    var error by remember {mutableStateOf<String?>(null)}
-    var importFailure by remember {mutableStateOf<String?>(null)}
+    var preview by vm.activityImportPreview
+    var selected by vm.activityImportSelected
+    val reading by vm.activityImportReading
+    val error by vm.activityImportError
+    var importFailure by vm.activityImportFailure
     val busy by vm.busy.collectAsState()
     val picker=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {uri ->
-        if(uri!=null) scope.launch {
-            reading=true;error=null;importFailure=null
-            preview=emptyList();selected=emptySet()
-            try {
-                val bytes=withContext(Dispatchers.IO) {
-                    requireNotNull(context.contentResolver.openInputStream(uri)).use {it.readNBytes(TcxActivityImport.MAX_BYTES+1)}
-                }
-                preview=withContext(Dispatchers.Default) {TcxActivityImport.parse(bytes,System.currentTimeMillis())}
-                selected=preview.map {it.id}.toSet()
-            } catch(e:CancellationException) {throw e}
-            catch(_:Exception) {error="Fichier non importé : vérifiez le format TCX, ses dates et sa taille (16 Mo maximum)."}
-            finally {reading=false}
-        }
+        if(uri!=null) vm.readActivityFile(uri)
     }
     Page("Importer des activités", "Fichiers TCX, dont les exports Strava · analyse locale, enregistrement après confirmation") {
         Secondary("Retour",dismiss)
@@ -58,6 +44,7 @@ fun ActivityFileImportScreen(vm: AppModel, dismiss:()->Unit) {
             if(reading) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text("Lecture et analyse du fichier…",style=MaterialTheme.typography.bodyMedium)
+                Secondary("Annuler la lecture", vm::cancelActivityFileRead)
             }
         }
         error?.let {message ->

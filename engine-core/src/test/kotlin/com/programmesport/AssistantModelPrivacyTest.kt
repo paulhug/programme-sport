@@ -68,7 +68,8 @@ class AssistantModelPrivacyTest {
 
     @Test fun explicitEnabledConsentStillSuppliesReceivedMeasurements() {
         val allowed = world(true)
-        val preface = AssistantConversationPrompt.preface("Synthetic instructions", allowed.sources, allowed.now, allowed.zone)
+        val text = "Analyse ma récupération, mon sommeil et mes mesures"
+        val preface = AssistantConversationPrompt.contextualize(text, AssistantTurnPlanner.plan(text, allowed), allowed).facts.joinToString("\n")
         assertTrue(preface, preface.contains("Récupération disponible"))
         assertTrue(preface, preface.contains("SYNTHETIC_PRIVATE_SOURCE"))
         assertTrue(preface, preface.contains("synthetic-unit"))

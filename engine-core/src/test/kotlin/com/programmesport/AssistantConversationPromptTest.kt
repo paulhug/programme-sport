@@ -29,11 +29,23 @@ class AssistantConversationPromptTest {
     }
 
     @Test
-    fun `la preface porte le profil, une seule fois`() {
+    fun `la preface ne fige pas les faits personnels et change au jour local`() {
         val p = preface()
-        assertTrue(p, p.contains("hanche"))
-        assertTrue(p, p.contains("10 km"))
+        assertFalse(p, p.contains("hanche"))
+        assertFalse(p, p.contains("10 km"))
+        assertNotEquals(AssistantConversationPrompt.key("c", p), AssistantConversationPrompt.key("c",
+            AssistantConversationPrompt.preface(instructions, profile.world().sources, profile.NOW + 86_400_000, profile.zone)))
         assertTrue("la préface reste bornée : ${p.length}", p.length <= instructions.length + AssistantConversationPrompt.PROFILE_CHARACTERS + 4)
+    }
+
+    @Test
+    fun `le contexte personnel est frais et reserve au sujet sportif`() {
+        val world = profile.world()
+        val ordinary = AssistantTurnPlanner.plan("Explique le DNS", world)
+        assertEquals(ordinary, AssistantConversationPrompt.contextualize("Explique le DNS", ordinary, world))
+        val sports = AssistantTurnPlanner.plan("Que faire avec ma douleur à la hanche ?", world)
+        val enriched = AssistantConversationPrompt.contextualize("Que faire avec ma douleur à la hanche ?", sports, world)
+        assertTrue(enriched.facts.joinToString("\n").contains("hanche"))
     }
 
     @Test

@@ -202,6 +202,18 @@ class AssistantIntelligenceTest {
     }
 
     @Test
+    fun `un sujet general ne reclame pas l effort du recalibrage en pause`() {
+        val w = gymWorld()
+        val start = plan("Je retourne à la salle aujourd'hui.", w)
+        val previous = listOf(turnOf("Je retourne à la salle aujourd'hui.", start))
+        for (text in listOf("Explique DNS", "Rédige une lettre administrative", "Parle-moi de Rome")) {
+            val answer = plan(text, w, previous)
+            assertEquals(start.recalibration, answer.recalibration)
+            assertFalse(answer.facts.toString(), answer.facts.any { it.contains("Redemande-le") })
+        }
+    }
+
+    @Test
     fun `une gene pendant le recalibrage l arrete sans hausse`() {
         val w = gymWorld()
         val start = plan("Je retourne à la salle aujourd'hui.", w)

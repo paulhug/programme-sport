@@ -130,14 +130,14 @@ object HealthMetricExplorer {
     }
     fun value(point: EpisodeMetricPoint, raw: RawHealthRecord, revisionInfo: HealthRevisionInfo? = null,
         personalDecision: HealthPointDecision = if(point.excludedByUser) HealthPointDecision.EXCLUDED else HealthPointDecision.INCLUDED,
-        includeExcluded: Boolean = false): HealthDashboardValue? {
+        includeExcluded: Boolean = false, sourceLabel: String = HealthMetricExplorer.sourceLabel(raw), sourceKey: String = HealthMetricExplorer.sourceKey(raw)): HealthDashboardValue? {
         if (point.excludedByUser && !includeExcluded || point.isSummary) return null
         val metric = metricName(point.metric)
         val labels = details(metric) ?: return null
         val number = point.evidence.normalizedValue ?: return null
         if (!validSign(metric, number)) return null
         return HealthDashboardValue(metric, labels.first, labels.second, number,
-            point.evidence.normalizedUnit ?: return null, point.start, point.revision, sourceLabel(raw), point.path, sourceKey(raw),
+            point.evidence.normalizedUnit ?: return null, point.start, point.revision, sourceLabel, point.path, sourceKey,
             point.key, point.end, revisionInfo, personalDecision,
             if(personalDecision==HealthPointDecision.INCLUDED)null else HealthCorrection.pointId(point))
     }

@@ -149,6 +149,54 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
 
+    // Private import preview stays in memory across Activity recreation, never in Bundle/backup.
+    internal val activityImportPreview = androidx.compose.runtime.mutableStateOf<List<RawActivityObservation>>(emptyList())
+    internal val activityImportSelected = androidx.compose.runtime.mutableStateOf<Set<String>>(emptySet())
+    internal val activityImportReading = androidx.compose.runtime.mutableStateOf(false)
+    internal val activityImportError = androidx.compose.runtime.mutableStateOf<String?>(null)
+    internal val activityImportFailure = androidx.compose.runtime.mutableStateOf<String?>(null)
+    private var activityImportJob: Job? = null
+    private var activityImportGeneration = 0L
+
+    internal fun cancelActivityFileRead() {
+        activityImportGeneration++
+        activityImportJob?.cancel()
+        activityImportJob = null
+        activityImportReading.value = false
+    }
+
+    internal fun readActivityFile(uri: Uri) {
+        cancelActivityFileRead()
+        val generation = activityImportGeneration
+        activityImportReading.value = true
+        activityImportError.value = null
+        activityImportFailure.value = null
+        activityImportJob = viewModelScope.launch {
+            try {
+                val bytes = withContext(Dispatchers.IO) {
+                    val owner = currentCoroutineContext()
+                    requireNotNull(getApplication<Application>().contentResolver.openInputStream(uri)).use {
+                        InputLimits.read(it, TcxActivityImport.MAX_BYTES) { owner.ensureActive() }
+                    }
+                }
+                val parsed = withContext(Dispatchers.Default) { TcxActivityImport.parse(bytes, System.currentTimeMillis()) }
+                if (generation == activityImportGeneration) {
+                    activityImportPreview.value = parsed
+                    activityImportSelected.value = parsed.map { it.id }.toSet()
+                }
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) {
+                if (generation == activityImportGeneration) activityImportError.value = when (e) {
+                    is SecurityException -> "Accès au fichier refusé. Choisissez-le à nouveau depuis son fournisseur."
+                    is java.io.IOException -> "Lecture interrompue. Vérifiez que le fichier est disponible, puis réessayez."
+                    else -> "Fichier non importé : vérifiez le format TCX, ses dates et sa taille (16 Mo maximum)."
+                }
+            } finally {
+                if (generation == activityImportGeneration) activityImportReading.value = false
+            }
+        }
+    }
+
     internal val cloudBudget = CloudBudgetLedger(EncryptedCloudBudgetStore(app))
     private val conversationPreferences=app.getSharedPreferences("assistant-conversation",0)
     internal val assistantConversation=MutableStateFlow(conversationPreferences.getString("current",null) ?: java.util.UUID.randomUUID().toString().also {
@@ -161,6 +209,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         require(id.length in 1..200)
         conversationPreferences.edit().putString("current",id).apply()
         if (assistantConversation.value != id) {
+            invalidateAssistantPresentation()
             assistantDraft = ""
             assistantResumeNote = null
         }
@@ -190,10 +239,11 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     /** L'action qu'un « oui » vient d'accepter, et le tour qui la portait : l'écran l'exécute. */
     internal val assistantAccepted = MutableStateFlow<Pair<AssistantAction, AssistantTurn>?>(null)
     private var assistantJob: Job? = null
+    private var assistantLease: AssistantCommitLease? = null
     private var assistantGeneration = 0L
 
     internal fun sendToAssistant(prompt: String, state: Snapshot, conversation: String, selectedContext:AssistantContextSelection?=null) {
-        if (prompt.isBlank() || assistantPending.value != null) return
+        if (prompt.isBlank() || conversation != assistantConversation.value || assistantPending.value != null) return
         assistantFailed.value = null
         assistantFailedContext.value = null
         assistantStreamed.value = ""
@@ -201,6 +251,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantPending.value = prompt
         val generation = assistantGeneration
         val lease = repo.beginAssistantCommit(conversation)
+        assistantLease = lease
         val resumeNote = assistantResumeNote
         assistantResumeNote = null
         assistantJob = viewModelScope.launch {
@@ -231,6 +282,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 }
             } finally {
                 repo.closeAssistantCommit(lease)
+                if (assistantLease === lease) assistantLease = null
                 if (generation == assistantGeneration) {
                     assistantPending.value = null
                     assistantPendingContext.value = null
@@ -257,6 +309,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private fun invalidateAssistantPresentation() {
         assistantGeneration++
+        assistantLease?.let(repo::closeAssistantCommit)
+        assistantLease = null
         assistantJob?.cancel()
         assistantJob = null
         localAssistant.stop()

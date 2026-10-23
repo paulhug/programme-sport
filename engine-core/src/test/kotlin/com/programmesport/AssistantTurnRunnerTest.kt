@@ -95,7 +95,7 @@ class AssistantTurnRunnerTest {
         assertEquals(AssistantEngine.LOCAL_MODEL, o.report.engine)
         assertEquals("Il te faudra 1 h 08 min 15 s pour 15 km à 4:33/km. Bonne sortie !", o.answer)
         assertTrue(fake.seenMessage!!, fake.seenMessage!!.contains("NOTES DU COACH :"))
-        assertTrue("la préface porte le profil", fake.seenConversation!!.preface.contains("hanche"))
+        assertFalse("le profil personnel ne reste pas figé dans la préface", fake.seenConversation!!.preface.contains("hanche"))
         assertTrue("la réponse arrive en plusieurs fragments", chunks.size > 3)
         assertEquals("GPU", o.report.backend)
         assertEquals(400, o.report.firstTokenMs)

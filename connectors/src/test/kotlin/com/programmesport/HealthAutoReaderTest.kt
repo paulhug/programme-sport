@@ -45,6 +45,20 @@ class HealthAutoReaderTest {
         )
     }
 
+    @Test fun returningToPendingReviewDoesNotInventANewProviderAttempt() = runBlocking {
+        val g = Gateway(); val a = AutoStore(config()); val p = Pending()
+        val reader = reader(g, a, p)
+        assertEquals(HealthAutoResult.DONE, reader.run("enabled-1", false, now, "UTC"))
+        val completed = a.value
+        assertEquals(1, g.reads)
+        assertEquals(HealthAutoResult.DONE, reader.run("enabled-1", false, now + 3 * 86_400_000, "UTC", force = true))
+        assertEquals(1, g.reads)
+        assertEquals(completed.lastAttempt, a.value.lastAttempt)
+        assertEquals(completed.lastSuccess, a.value.lastSuccess)
+        assertEquals(HealthAutoStatus.NEEDS_REVIEW, a.value.status)
+        assertEquals(completed.pendingCount, a.value.pendingCount)
+    }
+
     private val now = Instant.parse("2026-09-16T12:00:00Z").toEpochMilli()
     private val category = HealthCategory.WEIGHT
     private val record =

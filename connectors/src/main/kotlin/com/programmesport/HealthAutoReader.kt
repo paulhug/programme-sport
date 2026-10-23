@@ -52,6 +52,7 @@ class HealthAutoReader(
                 status: HealthAutoStatus,
                 success: Boolean = false,
                 count: Int = initial.pendingCount,
+                recordAttempt: Boolean = true,
             ) {
                 val current = store.load()
                 if (current.generation == generation)
@@ -59,7 +60,7 @@ class HealthAutoReader(
                         generation,
                         current.copy(
                             status = status,
-                            lastAttempt = now,
+                            lastAttempt = if (recordAttempt) now else current.lastAttempt,
                             lastSuccess = if (success) now else current.lastSuccess,
                             pendingCount = count,
                         ),
@@ -94,6 +95,7 @@ class HealthAutoReader(
                         update(
                             HealthAutoStatus.NEEDS_REVIEW,
                             count = state.visiblePendingCount,
+                            recordAttempt = false,
                         )
                         return@withTimeout HealthAutoResult.DONE
                     }

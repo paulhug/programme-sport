@@ -125,8 +125,12 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
         data.streamingProjectionStamp(range.from, range.until, types) { readingContext.ensureActive() }
     }
     val receipt = stamp() ?: return@withContext HealthMetricAggregationRead(emptyList(), true)
-    val cacheKey = "fine:$metric:$unit:$sourceKey:$range:$zone:$receipt"
-    (HealthReadCache.get(data,cacheKey) as? HealthMetricAggregationRead)?.let { cached ->
+    // One bounded entry owns every source calculated by this pass. Source switches must
+    // not evict each other and restart a million-point fold when there are >3 producers.
+    val cacheKey = "fine-sources:$metric:$unit:$range:$zone:$receipt"
+    @Suppress("UNCHECKED_CAST")
+    val cachedSources = HealthReadCache.get(data,cacheKey) as? Map<String,HealthMetricAggregationRead>
+    cachedSources?.get(sourceKey)?.let { cached ->
         ensureActive()
         return@withContext if (receipt == stamp()) cached else HealthMetricAggregationRead(emptyList(),true)
     }
@@ -139,10 +143,12 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     val fineSession = data.fineReadSession()
     val accumulators = linkedMapOf<Pair<String, LocalDate>, HealthMetricDayAccumulator>()
     val intervalDays = linkedMapOf<Pair<String, LocalDate>, LinkedHashMap<String, HealthDashboardValue>>()
+    val dayBounds = hashMapOf<LocalDate,Pair<Instant,Instant>>()
     fun bounds(day: LocalDate): Pair<Instant, Instant>? {
+        dayBounds[day]?.let {return it}
         val start = maxOf(range.from, day.atStartOfDay(zone).toInstant())
         val end = minOf(range.until, day.plusDays(1).atStartOfDay(zone).toInstant())
-        return if (start.isBefore(end)) start to end else null
+        return if (start.isBefore(end)) (start to end).also {dayBounds[day]=it} else null
     }
     fun overlappedDays(value: HealthDashboardValue): List<LocalDate> {
         val startDay = value.at.atZone(zone).toLocalDate()
@@ -155,6 +161,8 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
             intervalHits(value, window.first, window.second)
         }.toList()
     }
+    var recentDay: LocalDate? = null
+    var recentBounds: Pair<Instant,Instant>? = null
     fun consider(seen: MutableSet<String>, value: HealthDashboardValue, interval: Boolean) {
         if (value.metric != metric || value.unit != unit) return
         val identity = value.observationKey ?: value.id
@@ -175,13 +183,18 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
             }
         }
         if (value.personalDecision == HealthPointDecision.EXCLUDED || !range.contains(value.at)) return
-        val day = value.at.atZone(zone).toLocalDate()
+        // Series commonly contain thousands of adjacent points in the same local day.
+        // Bounds still use the real zone/DST; disorder simply falls back to conversion.
+        val previousWindow = recentBounds
+        val day = if (previousWindow != null && value.at >= previousWindow.first && value.at < previousWindow.second)
+            recentDay!! else value.at.atZone(zone).toLocalDate()
         val window = bounds(day) ?: return
+        recentDay = day; recentBounds = window
         if (value.at < window.first || value.at >= window.second) return
         val accumulator = accumulators.getOrPut(source to day) { HealthMetricDayAccumulator(day, window.first, window.second) }
         target.observations = Math.addExact(target.observations, 1)
         check(target.observations <= 400_000_000L) { "HEALTH_AGGREGATION_POINT_LIMIT" }
-        accumulator.add(listOf(value))
+        accumulator.addObservation(value)
     }
     fun fold(record: VersionedHealthRecord) {
         val raw = record.raw
@@ -189,6 +202,9 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
             (raw.fields["samples"] as? JsonArray)?.isNotEmpty() == true
         val scalarOnly = setOf("skin_temperature_min_source", "skin_temperature_max_source")
         val seen = HashSet<String>()
+        val sourceLabel = HealthMetricExplorer.sourceLabel(raw)
+        val sourceIdentity = HealthMetricExplorer.sourceKey(raw)
+        val correctionAnchor = if (corrections.history.isEmpty()) null else HealthEpisodes.stableId(raw.key)
         HealthDashboard.values(record, corrections, includeExcluded = true).forEach { header ->
             val keep = !hasSeries || header.metric in scalarOnly
             val interval = header.metric in HealthIntervalTotals.metrics
@@ -197,9 +213,10 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
         var walked = 0
         HealthEpisodes.visitPoints(record) { rawPoint ->
             if (++walked % 256 == 0) readingContext.ensureActive()
-            val decision = corrections.pointDecision(rawPoint)
+            val decision = corrections.pointDecision(rawPoint, correctionAnchor)
             val point = if (decision == HealthPointDecision.EXCLUDED) rawPoint.copy(excludedByUser = true) else rawPoint
-            val value = HealthMetricExplorer.value(point, raw, record.revisionInfo, decision, includeExcluded = true) ?: return@visitPoints
+            val value = HealthMetricExplorer.value(point, raw, record.revisionInfo, decision, includeExcluded = true,
+                sourceLabel = sourceLabel, sourceKey = sourceIdentity) ?: return@visitPoints
             consider(seen, value, value.metric in HealthIntervalTotals.metrics)
         }
     }
@@ -265,11 +282,9 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     }
     // Only day statistics are retained; never decoded source pages.
     // The other sources of this pass are cached so a second history row does not rescan.
-    for (source in built.keys + sourceKey) {
-        val result = publish(source)
-        val countKinds = built[source]?.counts?.size ?: 0
-        if (result.days.size <= 4096 && countKinds <= 256)
-            HealthReadCache.put(data, "fine:$metric:$unit:$source:$range:$zone:$receipt", result)
-    }
+    val retained = (built.keys + sourceKey).associateWith(::publish)
+    if (retained.values.sumOf {it.days.size} <= 16_384 && retained.size <= 256 &&
+        built.values.sumOf {it.counts.size} <= 256)
+        HealthReadCache.put(data, cacheKey, retained)
     publish(sourceKey)
 }

@@ -1,6 +1,7 @@
 package com.programmesport.adaptive
 
 import android.net.Uri
+import kotlinx.coroutines.ensureActive
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -194,9 +195,13 @@ internal fun OutdoorUniverseHost(
         if (uri == null || adventureId == null) return@rememberLauncherForActivityResult
         scope.launch {
             val copy = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openInputStream(uri)?.use { com.programmesport.InputLimits.read(it, OutdoorPhotoIntake.MAX_SOURCE_BYTES) }
-                }.getOrNull()?.let { original -> try { OutdoorPhotoIntake.privateCopy(original) } finally { original.fill(0) } }
+                try {
+                    val owner = kotlinx.coroutines.currentCoroutineContext()
+                    context.contentResolver.openInputStream(uri)?.use {
+                        com.programmesport.InputLimits.read(it, OutdoorPhotoIntake.MAX_SOURCE_BYTES) { owner.ensureActive() }
+                    }?.let { original -> try { OutdoorPhotoIntake.privateCopy(original) } finally { original.fill(0) } }
+                } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (_: Exception) { null }
             }
             val current = runCatching { store.index() }.getOrNull()?.adventures?.firstOrNull { it.id == adventureId }
             if (copy == null || current == null) {
@@ -223,10 +228,10 @@ internal fun OutdoorUniverseHost(
         }
         scope.launch {
             val written = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } != null }.getOrDefault(false)
+                runCatching { context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes); it.flush() } != null }.getOrDefault(false)
             }
             bytes.fill(0)
-            backupMessage = if (written) "Copie chiffrée écrite à l'endroit choisi. Le mot de passe n'est pas conservé." else "Écriture impossible. Rien n'a été ajouté ailleurs."
+            backupMessage = if (written) "Copie chiffrée écrite à l'endroit choisi. Le mot de passe n'est pas conservé." else "Écriture interrompue : la destination peut contenir une copie incomplète. Réessayez avant de l’utiliser."
         }
     }
     val importDoc = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
