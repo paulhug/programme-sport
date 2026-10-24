@@ -133,3 +133,18 @@ audible, Health Connect et Samsung réels, Assistant avec poids Gemma.
 **Fidélité Experience satisfaisante avec réserves.** Aucun écart critique. Mise à jour : R1 à R4 corrigés et vérifiés ; restent les réserves et le test physique Galaxy. R1 et R2 sont à corriger avant la Bêta
 Révélation (lisibilité et accessibilité d'éléments permanents), R3 et R4 sont de petites corrections de hiérarchie
 à faire dans le même passage ; aucune n'appelle de refonte.
+
+## Visa final Experience pour la Bêta Révélation (24 octobre 2026)
+
+**Visa Experience : FAVORABLE**, sur la candidate Codex `c6b9a253` complétée des deux fichiers Claude encore non
+reçus de `claude/sante-sources-2027` (`d38804e4`) :
+- `app-ui/…/Today2027.kt` — titre de la semaine entier en grand texte (`9d00646c`) ;
+- `app-ui/…/Run52ProductShellTest.kt` — test aligné sur la régularité dessinée (`d38804e4`).
+
+Ce visa couvre : la fidélité de l'intégration aux décisions Experience (écrans, hiérarchies, textes, thèmes clair et
+sombre, grand texte), les quatre écarts R1–R4 corrigés et vérifiés, les illustrations closes (174 postures, 5 guides,
+7 anciennes planches, 15 absences motivées). Il ne couvre pas, et ne remplace pas, la recette physique Galaxy :
+transitions et fluidité, cartes réelles et OLED, TalkBack, voix, Health Connect et Samsung réels, Assistant avec poids
+Gemma ; ni les réserves techniques tenues par Codex (PHANTOM-02, SEC-O2, coût initial Santé dense). Une régression
+visible sur Galaxy dans les domaines visés suspend ce visa jusqu'à sa revue. Les retours visuels de la bêta reviennent
+à Claude ; les nouvelles citations sont traitées après leur correction, avant la publication officielle.
