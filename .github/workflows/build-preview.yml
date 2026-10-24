@@ -127,7 +127,7 @@ jobs:
         if: inputs.validation_only == false
         run: |
           python3 - <<'PYREVIEW'
-          import json, re, subprocess
+          import hashlib, json, re, subprocess
           from pathlib import Path
           review = json.loads(Path('docs/evidence/beta-revelation-20261024/claude-review.json').read_text())
           assert review['status'] == 'APPROVED', 'Visa Experience Claude absent : signature interdite'
@@ -139,7 +139,26 @@ jobs:
           subprocess.run(['git', 'merge-base', '--is-ancestor', sha, 'HEAD'], check=True)
           changed = subprocess.check_output(['git', 'diff', '--name-only', sha, 'HEAD'], text=True).splitlines()
           # The review may be followed only by its own receipt/documentation and delivery wiring.
-          permitted = {'tools/check_preview_pipeline.py'}
+          permitted = set()
+          fixture = review.get('delivery_fixture_allowlist')
+          if fixture is not None:
+              assert fixture['path'] == 'tools/secret-test-fixtures.json'
+              assert hashlib.sha256(Path(fixture['path']).read_bytes()).hexdigest() == fixture['sha256'], 'Liste de fixtures différente du reçu technique'
+              permitted.add(fixture['path'])
+          # Technical parser repairs only: exact paths AND bytes, never tools/.
+          technical = {'tools/check_compose_imports.py': 'e1501e5df37d41ffb05738805d41088b3324acea22698ac488b572bd77ff0952', 'tools/check_sealed_when.py': '9df0dc6cee2d466167c40205597e05bd601e683e3386b7943b9946a9a2e17e12', 'tools/v2/quality/gate.py': '7e2aa073a11732b63fa56c9f8d488d1d12ca8be12218beaa599bb67824fc73a7', 'tools/v2/quality/registry.json': '202caa7ae6758aba8b0e3da00a4e168a2a52adccea2aba8eec3165b441607589'}
+          assert review.get('delivery_static_checkers', {}).get('files') == technical, 'Reçu des vérificateurs différent'
+          for path, digest in technical.items():
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, 'Vérificateur différent du correctif technique reçu'
+              permitted.add(path)
+          # One legacy unit fixture only; the reviewed blob and exact replacement are pinned.
+          assertion_repairs = {'app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantFileIdentityRecipeTest.kt': {'reviewed_blob': '32ba4ac508c4d9edc31371b351dcf8e915b92c0e', 'sha256': '2f2e8d5fdaed55ccffaf68ba838e0812480bf09e17382fbd7731571eeea164a8'}}
+          assert review.get('delivery_assertion_repair', {}).get('files') == assertion_repairs, 'Reçu de correction de test différent'
+          for path, proof in assertion_repairs.items():
+              original = subprocess.check_output(['git', 'rev-parse', sha + ':' + path], text=True).strip()
+              assert original == proof['reviewed_blob'], 'Fixture de la revue différente'
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == proof['sha256'], 'Correction de test différente des octets reçus'
+              permitted.add(path)
           assert all(p.endswith('.md') or p.startswith(('docs/', '.github/workflows/')) or p in permitted for p in changed), 'Code modifié depuis la revue Claude'
           print('Réception Claude consignée ; source examinée : ' + sha)
           PYREVIEW

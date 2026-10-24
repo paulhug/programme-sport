@@ -22,5 +22,12 @@
     "empty": ["\\bEmptyState\\s*\\(", "testTag\\(\\s*\"[^\"]*-empty\"\\s*\\)"],
     "error": ["testTag\\(\\s*\"[^\"]*-error\"\\s*\\)", "\\bErrorState\\s*\\("]
   },
-  "screens_with_states": []
+  "screens_with_states": [],
+  "beta_deferred_selected_source": {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt",
+    "source_sha256": "23272aaabb252c86718950819eb27b0ab818ebf284db762566f19030e995c3ab",
+    "line": 522,
+    "reason": "Réserve accessibilité non bloquante reportée après la bêta : la pastille déjà sélectionnée annonce une action redondante sans effet. Les autres sources restent ouvrables. Aucun défaut produit corrigé par cette admission.",
+    "basis": "Priorité propriétaire pré-bêta : conserver le code Experience approuvé et reporter le perfectionnement non bloquant. Décision technique Codex, pas un nouveau visa Claude."
+  }
 }

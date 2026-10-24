@@ -45,9 +45,9 @@ class AssistantFileIdentityRecipeTest {
         val file=assistantModelFile(context,model)!!
         try {
             file.writeBytes(ByteArray(12))
-            receipt.writeText("${"0".repeat(64)}:12:${file.lastModified()}")
+            receipt.writeText(verifiedModelReceipt("0".repeat(64),12L,file))
             val runtime=LocalAssistantRuntime(context)
-            assertTrue(runtime.runtimeEvidence.value.installationVerified) // metadata receipt before hash check
+            assertTrue(runtime.runtimeEvidence.value.installationVerified) // SYNTHETIC v2 receipt before the deliberately forced hash check
             receipt.writeText("${"0".repeat(64)}:12:0") // require hashing, never reach JNI with the fake file
             val engine=NativeInferenceEngine(context)
             try {engine.chat(ChatConversation("fixture", "", emptyList(),0),"Comment tu vas ?",InferenceBudgets.PRUDENT,"cpu",32) {};fail("wrong digest must be rejected")}
@@ -57,7 +57,7 @@ class AssistantFileIdentityRecipeTest {
                 val failure=LocalAssistantRuntime::class.java.getDeclaredMethod("recordFailure",java.lang.Long.TYPE,AssistantFallbackReason::class.java).apply {isAccessible=true}
                 failure.invoke(runtime,generation.get(),t.reason)
                 // Synthetic matching metadata cannot erase a hash refusal for the same file.
-                receipt.writeText("${"0".repeat(64)}:12:${file.lastModified()}")
+                receipt.writeText(verifiedModelReceipt("0".repeat(64),12L,file))
                 runtime.refreshStage()
                 assertFalse(runtime.runtimeEvidence.value.installationVerified)
                 assertEquals(AssistantFallbackReason.MODEL_FILE_ALTERED,runtime.runtimeEvidence.value.failure)

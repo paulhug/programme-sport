@@ -1,3 +1,61 @@
+# Run Preview 95 — réception terminée, signature bloquée
+
+Préflight vert sur e590de31 ; tests partiels : 2640 réussites, un échec de fixture de reçu legacy, un ignoré. Fixture alignée sur sha256-v2 sans changer les assertions ni le runtime ; admission exacte par blob revu/SHA256. Android Lint bloque sur deux lectures StateFlow en composition (NativeMap.kt et Screens.kt) : patch minimal proposé, non appliqué, autorisation et réception Experience nécessaires. Aucune APK signée ; aucun nouveau lancement à demander avant levée de ces deux blocages. [Preuves et suite précise](docs/evidence/beta-revelation-20261024/RUN-95.md).
+
+## État antérieur conservé
+
+# Préflight Preview consolidé — réception locale avant nouveau lancement
+
+Les 18 commandes statiques du workflow réussissent ; imports et étiquettes when corrigés sans Kotlin modifié. Quatre fichiers techniques admis uniquement à leurs empreintes exactes ; visa Claude 733c0eb inchangé. La pastille de source Santé courante reste une réserve d'accessibilité non bloquante, visible INFO et bornée aux seuls octets/site admis. Quatre contrôles visuels historiques ignorés localement, aucune signature ou APK revendiquée. [Détails et limites](docs/evidence/beta-revelation-20261024/PREFLIGHT-94.md), [sorties réelles](docs/evidence/beta-revelation-20261024/preflight-94.json).
+
+## État antérieur conservé
+
+# Correctif borné du préflight Preview — valeurs de fixture synthétiques
+
+Autorisation propriétaire explicite reçue : les cinq exceptions exactes et la reconnaissance de cette seule liste épinglée par SHA-256 dans le workflow sont approuvées. Aucun changement supplémentaire du scanner ou de l’application.
+
+Le run [40096855647](https://github.com/paulhug/programme-sport/actions/runs/40096855647) a correctement arrêté la livraison avant SDK, compilation et signature : huit signalements `credential-literal` historiques, correspondant à cinq couples exacts chemin/empreinte de valeurs `SYNTHETIC…` dans les fixtures Outdoor. Aucun secret réel identifié. Les cinq entrées sont ajoutées au mécanisme existant `tools/secret-test-fixtures.json` ; aucun motif du scanner, aucune analyse historique ni détection de vraie clé n'est supprimé. Les copies historiques de TraceRestore ont la même empreinte revue.
+
+Le visa Experience reste sur `733c0eb` (= `c6b9a253` + les deux seuls fichiers Claude admis). Aucun code d'application ni test Kotlin n'est modifié par ce correctif. La seule nouvelle donnée de livraison hors documents/workflow est la liste de fixtures ; le garde de correspondance ne l'accepte qu'à l'empreinte SHA256 exacte consignée dans le reçu technique. Pas d'exclusion générale des tests, pas de réécriture d'historique, pas de clé/secret modifié.
+
+Contrôles locaux : structure de chaîne valide, empreintes des cinq fichiers actuels et des trois versions historiques de TraceRestore reçues. Quatorze contrôles existants du scanner réussissent ; un contrôle local ne s'exécute pas faute de l'ancien blob ZIP dans cet instantané partiel. Ce cas n'est pas déclaré vert localement ; la chaîne Actions dispose du checkout historique complet et garde ce contrôle obligatoire. Aucun nouveau banc. La compilation, les tests et la signature restent à exécuter sur le nouveau SHA de livraison, sans réutiliser le run rouge.
+
+## État précédent conservé
+
+# Visa final Claude reçu — livraison Preview autorisée
+
+Le [visa favorable de Claude](https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473), commit `ce2dadaa31de07de8509709b0f514f15e4b8313d`, couvre explicitement `c6b9a253` complété des deux fichiers désignés. Cette condition est satisfaite dans **`733c0eb507aff00b165edb1a2a7e0db15001f4df`** : `Today2027.kt` et `Run52ProductShellTest.kt` repris par leurs blobs exacts `ca06aa597a27949cf48806799dec44968d968c95` et `874cce79394399bebf06e8b84a1f7846075ba484`. La comparaison GitHub depuis `c6b9a253` contient exactement ces deux chemins, rien d'autre. Aucun historique Claude fusionné, R1–R4 inchangés.
+
+`claude-review.json` est **APPROVED** sur cette source construite exactement selon le périmètre conditionnel du visa ; il cite le verdict, le commit Claude, la base et les deux blobs. Les changements suivants de ce lot ne concernent que le reçu et cette passation, aucun code supplémentaire. Cela ne transforme pas le visa Experience en recette physique Galaxy.
+
+Livraison confiée directement à Codex, autorisation #148 déjà acquise. Exécuter uniquement le workflow historique `build-preview.yml`, branche Codex, `source_ref` égal au SHA final exact du run, `samsung_sdk_blob_sha=cc5663cca21cae8b2acf1f0558b98d3bb574bbb8`, `diagnostic=none`, `validation_only=false`, `publish_release=false`. Conserver 0.48.0/code58, package Preview et certificat historique. Les contrôles de la chaîne restent obligatoires ; aucun rejeu autonome des campagnes historiques. Les commits de réception portent `[skip ci]` pour éviter un deuxième lancement automatique des tests ; le déclenchement manuel Preview garde ses propres gardes inchangées.
+
+Aucune signature ou APK livrée revendiquée avant le reçu terminal du workflow. Les réserves physiques et techniques existantes, l'observation non bloquante de l'accès Outdoor et les citations reportées après bêta restent inchangées.
+
+## Réception précédente conservée — état antérieur au visa favorable
+
+# Bêta Révélation — convergence R1–R4 du 24 octobre 2026
+
+Source candidate `5ed4e0fc548c53828cfb251c7bbf325978e98710`, branche Codex / PR #146. [Autorisation et relais #148](https://github.com/paulhug/programme-sport/issues/148#issuecomment-6383998486). Aucun APK signé ou livré ; **visa Claude PENDING**.
+
+R1 : commandes Outdoor opaques et contrastées dans les deux thèmes. R2 : cinq destinations sur une seule rangée de 64 dp, noms TalkBack complets et seuls les libellés plafonnés à 130 %. R3/R4 : trois fichiers de production et le contrôle Progrès repris par les quatre blobs exacts de Claude `98781ac` ; leurs bases correspondent à la candidate. Bouton de changement de séance tonal, état vide en phrase, nombre de jours actifs issu des faits. Aucun historique Claude fusionné ni illustration reprise. [Code, critères et périmètre précis](docs/evidence/beta-revelation-20261024/RELAIS-CLAUDE.md).
+
+SDK officiel retrouvé par le propriétaire : blob `cc5663cca21cae8b2acf1f0558b98d3bb574bbb8`, 501608 octets et SHA256 `f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654` vérifiés avant compilation sur les deux runners. Secret inchangé. Le constat d'indisponibilité sur `9adf4af`, sans ce paramètre, reste historique ; il n'est plus un blocage actuel. La Preview utilisera l'input existant `samsung_sdk_blob_sha` avec ce SHA.
+
+Réception ciblée **réussie** sur `5ed4e0f` : [hôte40092425823](https://github.com/paulhug/programme-sport/actions/runs/40092425823), **21 cas / cinq suites**, zéro échec/erreur/ignoré ; archive [12559364021](https://github.com/paulhug/programme-sport/actions/runs/40092425823/artifacts/12559364021), SHA256 `22928d4340f4a792d26ac083b0f94ae4fdd702f9704569bb8679f590dcfac4d2`, source et XML téléchargés/vérifiés. [Android40092425884](https://github.com/paulhug/programme-sport/actions/runs/40092425884) : assemblage debug officiel et **un parcours réel**, sept captures, zéro échec/ignoré ; archive [12559303818](https://github.com/paulhug/programme-sport/actions/runs/40092425884/artifacts/12559303818), SHA256 `ae7c7884aa162ebc8cf7b437b241d0d6b771a824a96207e58e44b7b2a1ffbeed` vérifiée avec SHA source/workflow/événement et chaque PNG. APK debug effectivement installé SHA256 `81fcd0061c2b647493b8c2a1cee4605764837a0db73f299f596f2198886d5283`, non publié. SDK officiel présent vérifié par le code instrumenté. Aucune campagne historique rejouée, aucun audit complet de l'historique revendiqué par ce ciblé.
+
+[25 captures de la vraie MainActivity sur l'ancienne source 9adf4af](https://github.com/paulhug/programme-sport/actions/runs/40090366600/artifacts/12559735225) : archive SHA256 `a95f5b3c973bf7084e811f2598b7db6feaefd4b2c84a0eb7386f869e513856d5` et chaque PNG vérifiés. APK debug effectivement installé SHA256 `c17c5c9e3f05953eab2f19c2e0d47d3854b57a1951f4cf3a7f46c65f40f10c10`, jamais publié. Certaines images montrent encore une préparation Santé/figure : pas de lecture terminée ni de dessin attesté. Elles ne qualifient pas R1–R4. Aucun `setContent` de substitution, données synthétiques en installation jetable gardée, protection de fenêtre restaurée après chaque capture.
+
+Captures finales inspectées : `30` héros tonal ; `31` Progrès vide ; `33` Progrès avec un jour actif et navigation 360 dp/200 % ; `34` dernière entrée accessible au-dessus de la barre ; `35`/`36` Outdoor clair/sombre, fond désactivé. `32` montre encore le chargement après ajout, pas le résultat ; la vue avec donnée est `33`. Le test vérifie une seule rangée, hauteur ≤88 dp (surface réelle 64 dp), textes sur une ligne non tronquée, descriptions accessibles et contraste des couleurs texte/surface opaque ≥4,5:1. Aucune capture IGN réel/Galaxy inventée.
+
+Observation propriétaire [6384192355](https://github.com/paulhug/programme-sport/issues/148#issuecomment-6384192355) : visibilité de l'accès Outdoor et pertinence des cinq destinations à observer pendant la bêta, **non bloquant**, aucun changement demandé avant la recette. Le nombre de cinq n'est pas normatif ; aucune réorganisation pré-bêta.
+
+La revue Claude `d6d24ca8`, complétée par son patch `98781ac`, ne vaut pas visa de `5ed4e0f`. [Relais directement utilisable](docs/evidence/beta-revelation-20261024/RELAIS-CLAUDE.md) ; `claude-review.json` reste `PENDING` jusqu'au véritable verdict. Workflow historique ciblé sur la branche Codex, garde de source/workflow/historique, SDK obligatoire, lint/tests du même run, certificat et provenance conservés ; le visa manque donc la signature est refusée. Pas de nouvelle chaîne de signature.
+
+Version 0.48.0/code58, package `com.programmesport.adaptive.preview`, certificat SHA256 `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`. Une fois les réceptions obtenues, APK et reçus uniquement en artefact Actions privé. Recette Galaxy : mise à jour sans désinstallation/effacement, historique conservé, séance/pause/reprise, Santé/détail/source/synchronisation consentie, Assistant/conversation/modèle, Outdoor/GPS/document/photo/import/annulation. Gemma réel, communication Samsung, GPS/GPU/voix, sélecteurs OEM et TalkBack physiques restent distincts de la compilation et de l'émulateur.
+
+Corpus actuel conservé, citations après bêta et correction des retours ; PHANTOM-02 et SEC-O2 inchangés. Aucune Release, fusion main/Samsung, clé, secret, permission sensible, schéma ou sauvegarde modifiés. Les réceptions antérieures ci-dessous gardent leur source et leur portée.
+
 # Candidate pré-bêta — lot essentiel figé
 
 Rectificatif propriétaire du 24 octobre 2026 : seuls les défauts avérés de stabilité, sécurité, intégrité ou parcours essentiels appartiennent à ce lot. Aucun élargissement, aucune nouvelle campagne d’améliorations ou investigation historique. Le corpus éditorial actuel reste inchangé ; phrases/citations reportées après la Bêta Révélation et après correction de ses retours, avant sortie officielle.

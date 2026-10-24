@@ -1,3 +1,38 @@
+# Blocages de livraison constatés dans le run 95
+
+Deux erreurs Android Lint réelles StateFlowValueCalledInComposition : NativeMap.kt:313 et Screens.kt:738. Corrections produit minimales proposées mais non appliquées hors mandat technique/visa courant. Une fixture de reçu Assistant legacy est remise au format sha256-v2 en gardant toutes ses assertions ; sa réexécution Robolectric reste à recevoir. Préflight CI vert, campagne hôte partielle et run rouge, aucune signature/APK. [Réception vérifiée](docs/evidence/beta-revelation-20261024/RUN-95.md).
+
+## État antérieur conservé
+
+# Préflight Preview — état après réception locale consolidée
+
+Les faux positifs d'import et d'exhaustivité sont corrigés ; 18 commandes statiques réussies, scanner historique inchangé. La fixture ZIP locale manquante est retrouvée et ses tests passent. Quatre scénarios V2 historiques restent ignorés faute de leurs commits ; ne pas les compter verts.
+
+Réserve UI non bloquante conservée pour la bêta : Health2027.kt:522, la pastille déjà sélectionnée annonce une action sans effet. Le gate la conserve INFO pour ses seuls octets/ligne/état ; les autres boutons restent contrôlés. Aucun défaut produit déclaré corrigé. [Réception et limites avant CI](docs/evidence/beta-revelation-20261024/PREFLIGHT-94.md). La compilation/signature de cette livraison reste à recevoir, aucun APK disponible revendiqué.
+
+## État antérieur conservé
+
+# Correctif borné du préflight Preview — valeurs de fixture synthétiques
+
+Autorisation propriétaire explicite reçue : les cinq exceptions exactes et la reconnaissance de cette seule liste épinglée par SHA-256 dans le workflow sont approuvées. Aucun changement supplémentaire du scanner ou de l’application.
+
+Le run [40096855647](https://github.com/paulhug/programme-sport/actions/runs/40096855647) a correctement arrêté la livraison avant SDK, compilation et signature : huit signalements `credential-literal` historiques, correspondant à cinq couples exacts chemin/empreinte de valeurs `SYNTHETIC…` dans les fixtures Outdoor. Aucun secret réel identifié. Les cinq entrées sont ajoutées au mécanisme existant `tools/secret-test-fixtures.json` ; aucun motif du scanner, aucune analyse historique ni détection de vraie clé n'est supprimé. Les copies historiques de TraceRestore ont la même empreinte revue.
+
+Le visa Experience reste sur `733c0eb` (= `c6b9a253` + les deux seuls fichiers Claude admis). Aucun code d'application ni test Kotlin n'est modifié par ce correctif. La seule nouvelle donnée de livraison hors documents/workflow est la liste de fixtures ; le garde de correspondance ne l'accepte qu'à l'empreinte SHA256 exacte consignée dans le reçu technique. Pas d'exclusion générale des tests, pas de réécriture d'historique, pas de clé/secret modifié.
+
+Contrôles locaux : structure de chaîne valide, empreintes des cinq fichiers actuels et des trois versions historiques de TraceRestore reçues. Quatorze contrôles existants du scanner réussissent ; un contrôle local ne s'exécute pas faute de l'ancien blob ZIP dans cet instantané partiel. Ce cas n'est pas déclaré vert localement ; la chaîne Actions dispose du checkout historique complet et garde ce contrôle obligatoire. Aucun nouveau banc. La compilation, les tests et la signature restent à exécuter sur le nouveau SHA de livraison, sans réutiliser le run rouge.
+
+## État précédent conservé
+
+# Bêta Révélation — prérequis et limites au 24 octobre 2026
+
+- **Convergence R1–R4 publiée** sur `5ed4e0f` ; 21 contrôles hôtes ciblés et un parcours natif/sept captures réussis avec SDK officiel au même SHA ; reçus et empreintes dans HANDOFF. Aucune preuve physique Galaxy déduite.
+- **SDK approvisionné et octets vérifiés avant compilation** via le blob retrouvé par le propriétaire `cc5663cca21cae8b2acf1f0558b98d3bb574bbb8` : 501608 octets, SHA256 officiel. Le constat d'indisponibilité `9adf4af` n'utilisait pas ce paramètre et reste historique, plus un blocage actuel. Aucune connexion Samsung physique déduite de la présence du SDK.
+- **Visa final Claude favorable reçu** : [verdict](https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473), commit `ce2dadaa`. La condition `c6b9a253` + les deux fichiers désignés est exactement satisfaite dans `733c0eb507aff00b165edb1a2a7e0db15001f4df` ; reçu APPROVED avec base/blobs vérifiés. La recette physique Galaxy demeure hors visa. Signature/livraison à exécuter par la chaîne Preview historique, sans nouveau chantier.
+- Les 25 captures de `9adf4af` sont natives et vérifiées, mais précèdent R1–R4 ; certaines montrent encore une préparation asynchrone Santé/figure. Pas de dessin ni de lecture complète déduits de ces images. Les captures ciblées de la nouvelle source sont distinctes. IGN/terrain, OLED, GPU, vrai Gemma, Samsung/Watch, voix et accessibilité physiques restent à recevoir sur Galaxy.
+- **Réserve UX non bloquante du propriétaire** : accès Outdoor et pertinence des cinq destinations à observer pendant la bêta ([note](https://github.com/paulhug/programme-sport/issues/148#issuecomment-6384192355)). Aucun nouveau chantier ou réorganisation avant la bêta.
+- **Aucune APK signée ou livraison exécutée** à ce stade. Certificat/package/version historiques préservés. Les réserves pré-bêta et décisions de données ci-dessous restent tracées avec leur portée ; aucune nouvelle campagne massive.
+
 # Candidate pré-bêta — réserves au 24 octobre 2026
 
 Lot essentiel figé sur `5a589b5a5a060037b592fcb60c7923ebe634af5b`, reçu par [135 contrôles ciblés hôtes](https://github.com/paulhug/programme-sport/actions/runs/40086662233) (22 JVM / 113 Android-Robolectric) et [trois parcours natifs](https://github.com/paulhug/programme-sport/actions/runs/40086662230), sans échec/erreur/ignoré. Compilation debug interne acquise, aucune APK utilisateur publiée. Défauts de relecture périmée, reprise après annulations, propriétaire d’installation Assistant, marquage de contexte privé et copies Outdoor corrigés ; détail et empreintes dans HANDOFF. Aucun test métier affaibli.

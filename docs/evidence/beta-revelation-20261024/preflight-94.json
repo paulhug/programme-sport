@@ -1,0 +1,245 @@
+{
+  "base_sha": "4824acb4ff72e6f56604320312555ee4b61ba671",
+  "reviewed_application_sha": "733c0eb507aff00b165edb1a2a7e0db15001f4df",
+  "failed_runs": [
+    40096855647,
+    40098870547
+  ],
+  "static_commands": [
+    {
+      "command": "python3 tools/check_compose_imports.py",
+      "exit_code": 0,
+      "seconds": 66.86,
+      "output": "check_compose_imports : OK — 656 fichiers, 373 symboles surveilles.\n"
+    },
+    {
+      "command": "python3 tools/check_sealed_when.py",
+      "exit_code": 0,
+      "seconds": 6.24,
+      "output": "check_sealed_when : OK — 1196 fichiers, 20 hierarchies scellees et 181 enumerations surveillees. Hors de portee, noms declares plusieurs fois : Action, Code, Kind, Relevance, Status, Stop, Voice.\n"
+    },
+    {
+      "command": "python3 tools/check_workflow_refs.py",
+      "exit_code": 0,
+      "seconds": 0.02,
+      "output": "check_workflow_refs : OK — 17 workflows, aucune reference par defaut.\n"
+    },
+    {
+      "command": "python3 tools/check_workflow_self_trigger.py",
+      "exit_code": 0,
+      "seconds": 0.03,
+      "output": "check_workflow_self_trigger : OK — 17 workflows, 14 declenches sur push, tous bornes.\n"
+    },
+    {
+      "command": "python3 tools/check_destinations.py",
+      "exit_code": 0,
+      "seconds": 0.03,
+      "output": "check_destinations : OK — 19 destinations declarees et routees.\n"
+    },
+    {
+      "command": "python3 tools/check_modal_routes.py",
+      "exit_code": 0,
+      "seconds": 0.04,
+      "output": "check_modal_routes : OK — 17 valeurs de `modal`, toutes traitees.\n"
+    },
+    {
+      "command": "python3 tools/check_gradle_scripts.py",
+      "exit_code": 0,
+      "seconds": 0.06,
+      "output": "check_gradle_scripts : OK — 19 scripts Gradle.\n"
+    },
+    {
+      "command": "python3 tools/check_internal_exposure.py",
+      "exit_code": 0,
+      "seconds": 0.16,
+      "output": "check_internal_exposure : OK — 287 fichiers, 149 types internes surveilles.\n"
+    },
+    {
+      "command": "python3 tools/check_duplicate_types.py",
+      "exit_code": 0,
+      "seconds": 0.18,
+      "output": "check_duplicate_types : OK — 1076 types de premier niveau, aucun en double entre modules.\n"
+    },
+    {
+      "command": "python3 tools/check_journal_kinds.py",
+      "exit_code": 0,
+      "seconds": 0.15,
+      "output": "check_journal_kinds : OK — 22 `kind` ecrits en clair, tous declares parmi les 27 du journal.\n"
+    },
+    {
+      "command": "python3 tools/check_cloud_activation.py",
+      "exit_code": 0,
+      "seconds": 0.14,
+      "output": "check_cloud_activation : OK — aucun appel de production n'active le relais cloud.\n"
+    },
+    {
+      "command": "python3 tools/check_field_keyboards.py",
+      "exit_code": 0,
+      "seconds": 0.06,
+      "output": "check_field_keyboards : OK — 47 fichiers portant des champs de saisie.\n"
+    },
+    {
+      "command": "python3 tools/v2/quality/gate.py --strict",
+      "exit_code": 0,
+      "seconds": 3.11,
+      "output": "INFO    buttons.fake           app-ui/src/main/kotlin/com/programmesport/adaptive/Health2027.kt:522  `FilterChip` sans action (`onClick` vide) : annonce comme activable, ne fait rien. Retirer le composant, le desactiver avec la raison, ou brancher l'action. REPORT BÊTA : Réserve accessibilité non bloquante reportée après la bêta : la pastille déjà sélectionnée annonce une action redondante sans effet. Les autres sources restent ouvrables. Aucun défaut produit corrigé par cette admission.\ngate V2 (arbre de travail) : 0 erreur(s), 0 avertissement(s), 154 fichiers d'interface inventories\n"
+    },
+    {
+      "command": "python3 tools/v2/quality/test_gate.py",
+      "exit_code": 0,
+      "seconds": 0.1,
+      "output": "................ssss........\n----------------------------------------------------------------------\nRan 28 tests in 0.016s\n\nOK (skipped=4)\n"
+    },
+    {
+      "command": "python3 -m unittest discover -s tools -p test_samsung_ci.py",
+      "exit_code": 0,
+      "seconds": 0.14,
+      "output": "................\n----------------------------------------------------------------------\nRan 16 tests in 0.014s\n\nOK\n"
+    },
+    {
+      "command": "python3 -m unittest discover -s tools -p test_recipe_resources.py",
+      "exit_code": 0,
+      "seconds": 0.46,
+      "output": "...\n----------------------------------------------------------------------\nRan 3 tests in 0.382s\n\nOK\n"
+    },
+    {
+      "command": "python3 -m unittest discover -s tools -p test_check_repository.py",
+      "exit_code": 0,
+      "seconds": 0.34,
+      "output": "...............\n----------------------------------------------------------------------\nRan 15 tests in 0.241s\n\nOK\n"
+    },
+    {
+      "command": "python3 -m unittest discover -s tools -p 'test_ci_*.py'",
+      "exit_code": 0,
+      "seconds": 2.23,
+      "output": ".............................................................\n----------------------------------------------------------------------\nRan 61 tests in 2.115s\n\nOK\n"
+    }
+  ],
+  "existing_parser_regressions": {
+    "compose_imports": {
+      "ran": 19,
+      "failed": 0
+    },
+    "sealed_when": {
+      "ran": 21,
+      "failed": 0
+    }
+  },
+  "technical_sha256": {
+    "tools/check_compose_imports.py": "e1501e5df37d41ffb05738805d41088b3324acea22698ac488b572bd77ff0952",
+    "tools/check_sealed_when.py": "9df0dc6cee2d466167c40205597e05bd601e683e3386b7943b9946a9a2e17e12",
+    "tools/v2/quality/gate.py": "7e2aa073a11732b63fa56c9f8d488d1d12ca8be12218beaa599bb67824fc73a7",
+    "tools/v2/quality/registry.json": "202caa7ae6758aba8b0e3da00a4e168a2a52adccea2aba8eec3165b441607589"
+  },
+  "source_lock": {
+    "local_draft_sha": "4f15e3340e746d256db894ce80438cbd90f489c3",
+    "base_sha": "4824acb4ff72e6f56604320312555ee4b61ba671",
+    "reviewed_sha": "733c0eb507aff00b165edb1a2a7e0db15001f4df",
+    "remote_commit_and_tree_objects_hash_verified": true,
+    "full_history_available": false,
+    "exit_code": 0,
+    "stdout": "Réception Claude consignée ; source examinée : 733c0eb507aff00b165edb1a2a7e0db15001f4df\n",
+    "stderr": ""
+  },
+  "bounded_admission_checks": [
+    {
+      "case": "Exact reviewed source plus four pinned technical files",
+      "accepted": true,
+      "as_expected": true
+    },
+    {
+      "case": "Reject unapproved change: tools/unapproved.py",
+      "accepted": false,
+      "as_expected": true
+    },
+    {
+      "case": "Reject unapproved change: app-ui/src/main/kotlin/com/programmesport/adaptive/Unapproved.kt",
+      "accepted": false,
+      "as_expected": true
+    },
+    {
+      "case": "Reject unapproved change: tools/check_preview_pipeline.py",
+      "accepted": false,
+      "as_expected": true
+    },
+    {
+      "case": "Reject altered bytes: tools/check_compose_imports.py",
+      "accepted": false,
+      "as_expected": true
+    },
+    {
+      "case": "Reject altered bytes: tools/check_sealed_when.py",
+      "accepted": false,
+      "as_expected": true
+    },
+    {
+      "case": "Reject altered bytes: tools/v2/quality/gate.py",
+      "accepted": false,
+      "as_expected": true
+    },
+    {
+      "case": "Reject altered bytes: tools/v2/quality/registry.json",
+      "accepted": false,
+      "as_expected": true
+    },
+    {
+      "case": "Reject altered bytes: tools/secret-test-fixtures.json",
+      "accepted": false,
+      "as_expected": true
+    },
+    {
+      "case": "Reject receipt changing approved parser hash",
+      "accepted": false,
+      "as_expected": true
+    },
+    {
+      "case": "Exact deferred current-source finding remains visible as INFO",
+      "as_expected": true
+    },
+    {
+      "case": "UI gate rejects changed source",
+      "as_expected": true
+    },
+    {
+      "case": "UI gate rejects different path",
+      "as_expected": true
+    },
+    {
+      "case": "UI gate rejects unselected current chip",
+      "as_expected": true
+    }
+  ],
+  "scope": {
+    "changed_non_docs": [
+      ".github/workflows/build-preview.yml",
+      "tools/check_compose_imports.py",
+      "tools/check_sealed_when.py",
+      "tools/v2/quality/gate.py",
+      "tools/v2/quality/registry.json"
+    ],
+    "checked_kotlin_files": 1678,
+    "missing_non_docs": [
+      "engine-core/src/test/resources/open-data/andorra.tile",
+      "engine-core/src/test/resources/open-data/aoraki.tile",
+      "engine-core/src/test/resources/open-data/courmayeur.tile",
+      "engine-core/src/test/resources/open-data/fuji.tile",
+      "engine-core/src/test/resources/open-data/torla.tile",
+      "engine-core/src/test/resources/open-data/zermatt.tile"
+    ]
+  },
+  "history_scan": {
+    "local_full_history": false,
+    "unchanged_scanner": true,
+    "previous_complete_ci_scan": 40098870547,
+    "new_changed_files_scan": {
+      "files": 10,
+      "findings": []
+    }
+  },
+  "known_limits": [
+    "Four historical visual-control scenarios skipped because their commits are absent locally; not counted as passing.",
+    "Full history checkout, Android compiler/Lint, required host suite, signing, certificate and APK audit remain mandatory in the next CI run.",
+    "Six open-data tile fixtures absent locally; not consumed by static preflight; no host or Android assembly claimed."
+  ],
+  "ui_reservation": "One exact selected-source FilterChip at Health2027.kt:522 retained as INFO, not a repaired product action. Existing bytes, site and selected=true all required; no general exception."
+}

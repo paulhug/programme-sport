@@ -1,7 +1,91 @@
 {
-  "status": "PENDING",
+  "status": "APPROVED",
   "reviewer": "Claude",
-  "reviewed_source_sha": null,
-  "review_url": null,
-  "critical_deviations_resolved": false
+  "reviewed_source_sha": "733c0eb507aff00b165edb1a2a7e0db15001f4df",
+  "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473",
+  "critical_deviations_resolved": true,
+  "review_commit": "ce2dadaa31de07de8509709b0f514f15e4b8313d",
+  "approval_basis": "Explicit conditional approval of c6b9a253 plus exactly the two admitted Claude files; Git tree correspondence verified",
+  "approved_base_sha": "c6b9a253b228d4bb5c9e2ebf27e5da6d52639848",
+  "admitted_files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+      "blob_sha": "ca06aa597a27949cf48806799dec44968d968c95"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Run52ProductShellTest.kt",
+      "blob_sha": "874cce79394399bebf06e8b84a1f7846075ba484"
+    }
+  ],
+  "physical_galaxy_validated": false,
+  "delivery_fixture_allowlist": {
+    "path": "tools/secret-test-fixtures.json",
+    "sha256": "7aec54f6b18064327bd444543b7e4ed8387f59d9477d1d24ca79131cee1c9c07",
+    "previous_sha256": "0fe89d1efe267fd79f9b007100e29e9642433a79b222af6382a4cf3cbb46b8e3",
+    "reviewed_by": "Codex technical delivery review",
+    "failed_run": 40096855647,
+    "classification": "Eight historical credential-literal findings are five exact path/match fingerprints of SYNTHETIC fixture values; no real credential, no scanner pattern change",
+    "added_entries": [
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorJournalJourneyTest.kt",
+        "rule": "credential-literal",
+        "match_sha256": "7eefcc671407c9b237d26c9c076dfcd928384c3a278eb55f64e6d16793c771c1",
+        "reason": "Reviewed SYNTHETIC password used only by an encrypted Outdoor test fixture; exact path and matched bytes. Historical copies retain this same synthetic spelling."
+      },
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorTraceRestoreJourneyTest.kt",
+        "rule": "credential-literal",
+        "match_sha256": "43c3753ce858fd3f04201a134a8aabd48c97c19dd6021aff13b25fd5713c9328",
+        "reason": "Reviewed SYNTHETIC password used only by an encrypted Outdoor test fixture; exact path and matched bytes. Historical copies retain this same synthetic spelling."
+      },
+      {
+        "path": "engine-core/src/test/kotlin/com/programmesport/OutdoorTimezoneTest.kt",
+        "rule": "credential-literal",
+        "match_sha256": "8547e36f1cdda293a3733212c8e92f802e6d365037ec5bffb5cc5fbf4a70103e",
+        "reason": "Reviewed SYNTHETIC password used only by an encrypted Outdoor test fixture; exact path and matched bytes. Historical copies retain this same synthetic spelling."
+      },
+      {
+        "path": "experience-2027/src/test/kotlin/com/programmesport/experience/outdoor/OutdoorUniverse2027Test.kt",
+        "rule": "credential-literal",
+        "match_sha256": "7b82ee236810fdd13cdd7411d2eae1d0d8baec1e3e64043da110198c1591f93e",
+        "reason": "Reviewed SYNTHETIC password used only by an encrypted Outdoor test fixture; exact path and matched bytes. Historical copies retain this same synthetic spelling."
+      },
+      {
+        "path": "tools/outdoor-timezone/PortableChecks.kt",
+        "rule": "credential-literal",
+        "match_sha256": "07b025e8d948c4b1d7059e8e04dd4f348b5a592a3841953757a217eb55d77c9a",
+        "reason": "Reviewed SYNTHETIC password used only by an encrypted Outdoor test fixture; exact path and matched bytes. Historical copies retain this same synthetic spelling."
+      }
+    ],
+    "application_code_unchanged": true,
+    "owner_authorized": true,
+    "owner_authorization_scope": "Explicit oui to the exact five fixture exceptions and SHA256-pinned workflow recognition presented for approval in this conversation."
+  },
+  "delivery_static_checkers": {
+    "files": {
+      "tools/check_compose_imports.py": "e1501e5df37d41ffb05738805d41088b3324acea22698ac488b572bd77ff0952",
+      "tools/check_sealed_when.py": "9df0dc6cee2d466167c40205597e05bd601e683e3386b7943b9946a9a2e17e12",
+      "tools/v2/quality/gate.py": "7e2aa073a11732b63fa56c9f8d488d1d12ca8be12218beaa599bb67824fc73a7",
+      "tools/v2/quality/registry.json": "202caa7ae6758aba8b0e3da00a4e168a2a52adccea2aba8eec3165b441607589"
+    },
+    "reviewed_by": "Codex technical preflight review",
+    "authorization_scope": "Owner request: consolidated static preflight corrections, exact path/SHA256 admission only; no production code change.",
+    "application_review_unchanged": true,
+    "failed_run": 40098870547,
+    "nonblocking_reservation": "One exact current-source indicator remains visible as INFO; no general empty-button exemption, no production change, no claim of UX repair or new Claude approval."
+  },
+  "delivery_assertion_repair": {
+    "files": {
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantFileIdentityRecipeTest.kt": {
+        "reviewed_blob": "32ba4ac508c4d9edc31371b351dcf8e915b92c0e",
+        "sha256": "2f2e8d5fdaed55ccffaf68ba838e0812480bf09e17382fbd7731571eeea164a8"
+      }
+    },
+    "failed_run": 40102709138,
+    "failed_test": "AssistantFileIdentityRecipeTest.rejectedDigestIsReportedBeforeJniAndRetainsEvidenceForDiagnosis",
+    "assertion_line": 50,
+    "classification": "Legacy fixture receipt no longer establishes the intended verified-installation precondition. Format the two synthetic matching receipts with verifiedModelReceipt (sha256-v2); retain every original assertion and the deliberately stale receipt that forces cryptographic rejection before JNI. The second v2 receipt still cannot erase a latched integrity failure. No runtime change, no new Claude visa.",
+    "runtime_code_unchanged": true,
+    "all_original_assertions_retained": true
+  }
 }

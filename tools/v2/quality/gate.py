@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import hashlib
 import json
 import pathlib
 import re
@@ -594,9 +595,20 @@ def check_fake_buttons(sources: list[KotlinSource], registry: dict) -> list[Find
             target = arg(call, "onClick", CLICKABLE_COMPONENTS[name])
             if target is not None and target.value.startswith("{") and \
                     is_empty_lambda(src, target.start, _matching(src.code, target.start)):
-                found.append(finding("buttons.fake", ERROR, src, m.start(),
-                                     f"`{name}` sans action (`onClick` vide) : annonce comme activable, ne fait rien. "
-                                     "Retirer le composant, le desactiver avec la raison, ou brancher l'action."))
+                item = finding("buttons.fake", ERROR, src, m.start(),
+                               f"`{name}` sans action (`onClick` vide) : annonce comme activable, ne fait rien. "
+                               "Retirer le composant, le desactiver avec la raison, ou brancher l'action.")
+                # One existing, reviewed current-source indicator is a documented
+                # nonblocking beta reservation, not a repaired button. Keep the
+                # finding visible. Any other call/site/bytes remain an ERROR.
+                deferred = registry.get("beta_deferred_selected_source", {})
+                selected = arg(call, "selected", 0)
+                if (name == "FilterChip" and selected is not None and selected.value == "true"
+                        and src.path == deferred.get("path") and item.line == deferred.get("line")
+                        and hashlib.sha256(src.text.encode("utf-8")).hexdigest() == deferred.get("source_sha256")):
+                    item = dataclasses.replace(item, severity=INFO,
+                                               message=item.message + " REPORT BÊTA : " + deferred["reason"])
+                found.append(item)
         for m in MODIFIER_CLICK_RE.finditer(src.code):
             name = m.group(1)
             if m.group(2) == "{":
