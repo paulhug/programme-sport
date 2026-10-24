@@ -1,0 +1,102 @@
+{
+  "id": "shoulder_machine",
+  "setting": "floor",
+  "ghost": "flat",
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "supports": [
+    {
+      "kind": "bench",
+      "fit": true,
+      "offset": 60
+    },
+    {
+      "kind": "incline_bench",
+      "angle": 78,
+      "offset": 0
+    },
+    {
+      "kind": "rail",
+      "to": "hands",
+      "angle": 86
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -4,
+      "neck": 0,
+      "near": {
+        "hip": 78,
+        "knee": 90,
+        "ankle": 0,
+        "shoulder": 47,
+        "elbow": 111.5,
+        "wrist": 0,
+        "upperArmOut": 65
+      },
+      "contacts": [
+        "seat@bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -4,
+      "neck": 0,
+      "near": {
+        "hip": 78,
+        "knee": 90,
+        "ankle": 0,
+        "shoulder": 156,
+        "elbow": 1,
+        "wrist": 0,
+        "upperArmOut": 25
+      },
+      "contacts": [
+        "seat@bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Dos au dossier : il ne se creuse pas en poussant.",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -14,
+      "max": -2
+    },
+    {
+      "cueFr": "Poignées près des épaules au départ.",
+      "kind": "above",
+      "subject": "near_hand",
+      "reference": "shoulder",
+      "frames": [
+        0
+      ],
+      "min": -10,
+      "max": 90
+    },
+    {
+      "cueFr": "Pousser les poignées vers le haut, bras presque allongés.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        1
+      ],
+      "max": 12
+    }
+  ],
+  "noteFr": "Assis, dos contre le dossier, poignées près des épaules ; Geste : poussée vers le haut sur la trajectoire guidée de la machine (glissière), bras presque allongés ; Retour avec contrôle. De profil, les coudes écartés paraissent plus courts ; la pile n'est pas dessinée."
+}

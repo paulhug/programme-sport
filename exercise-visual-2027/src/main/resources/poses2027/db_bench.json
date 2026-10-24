@@ -1,0 +1,126 @@
+{
+  "id": "db_bench",
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "pronated"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "bench",
+      "anchor": "center"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": -12,
+        "knee": 78,
+        "ankle": 0,
+        "shoulder": 90,
+        "elbow": 4,
+        "wrist": 0,
+        "upperArmOut": 10,
+        "forearmOut": 8
+      },
+      "contacts": [
+        "back@bench",
+        "head@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -90,
+      "neck": 0,
+      "near": {
+        "hip": -12,
+        "knee": 78,
+        "ankle": 0,
+        "shoulder": -14,
+        "elbow": 116,
+        "wrist": 0,
+        "upperArmOut": 45,
+        "forearmOut": 40
+      },
+      "contacts": [
+        "back@bench",
+        "head@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Haltères au-dessus de la poitrine, bras allongés.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 8
+    },
+    {
+      "cueFr": "Haltères au-dessus de la poitrine, bras allongés.",
+      "kind": "over",
+      "subject": "dumbbell",
+      "reference": "shoulder",
+      "frames": [
+        0
+      ],
+      "min": -10,
+      "max": 45
+    },
+    {
+      "cueFr": "Descendre lentement : haltères au bord de la poitrine.",
+      "kind": "gap",
+      "subject": "dumbbell",
+      "reference": "chest",
+      "frames": [
+        1
+      ],
+      "max": 60
+    },
+    {
+      "cueFr": "Poignets dans l'axe des avant-bras : avant-bras vertical sous l'haltère.",
+      "kind": "vertical",
+      "subject": "near_forearm",
+      "max": 12
+    },
+    {
+      "cueFr": "Coudes légèrement orientés vers les hanches.",
+      "kind": "angle",
+      "subject": "near.shoulder",
+      "frames": [
+        1
+      ],
+      "min": -30,
+      "max": -3
+    },
+    {
+      "cueFr": "Les fesses restent sur le banc : dos posé à plat.",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -91,
+      "max": -89
+    },
+    {
+      "cueFr": "Pieds à plat au sol, sous les genoux.",
+      "kind": "vertical",
+      "subject": "near_shank",
+      "max": 8
+    }
+  ],
+  "noteFr": "Allongé sur un banc plat, pieds au sol ; Départ haltères au-dessus de la poitrine, bras allongés ; Geste : descente lente, haltères au bord de la poitrine, avant-bras verticaux, coudes vers les hanches ; Retour bras allongés."
+}

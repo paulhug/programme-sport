@@ -1,0 +1,107 @@
+{
+  "id": "chest_press",
+  "setting": "floor",
+  "ghost": "flat",
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "supports": [
+    {
+      "kind": "bench",
+      "fit": true,
+      "offset": 60
+    },
+    {
+      "kind": "incline_bench",
+      "angle": 78,
+      "offset": 0
+    },
+    {
+      "kind": "rail",
+      "to": "hands",
+      "angle": 0
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -5,
+      "neck": 0,
+      "near": {
+        "hip": 78,
+        "knee": 90,
+        "ankle": 0,
+        "shoulder": 15,
+        "elbow": 105,
+        "wrist": 0,
+        "upperArmOut": 55
+      },
+      "contacts": [
+        "seat@bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -7,
+      "neck": 0,
+      "near": {
+        "hip": 78,
+        "knee": 90,
+        "ankle": 0,
+        "shoulder": 80,
+        "elbow": 6,
+        "wrist": 0,
+        "upperArmOut": 15
+      },
+      "contacts": [
+        "seat@bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Dos en appui contre le dossier.",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -14,
+      "max": -2
+    },
+    {
+      "cueFr": "Poignées autour de la poitrine au départ.",
+      "kind": "gap",
+      "subject": "near_hand",
+      "reference": "chest",
+      "frames": [
+        0
+      ],
+      "max": 80
+    },
+    {
+      "cueFr": "Poussez les poignées devant vous, bras presque allongés, sans projeter les épaules.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        1
+      ],
+      "max": 12
+    },
+    {
+      "cueFr": "Pieds posés au sol.",
+      "kind": "vertical",
+      "subject": "near_shank",
+      "max": 12
+    }
+  ],
+  "noteFr": "Assis, dos au dossier, poignées autour de la poitrine ; Geste : poignées poussées devant soi sur leur trajectoire guidée, bras presque allongés, épaules en arrière ; Retour avec contrôle. La pile n'est pas dessinée."
+}

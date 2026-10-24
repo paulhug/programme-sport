@@ -1,0 +1,129 @@
+{
+ "id": "preacher_curl",
+ "setting": "floor",
+ "ghost": "flat",
+ "ghosts": [
+  null,
+  null,
+  1
+ ],
+ "grip": "supinated",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "near_hand",
+   "grip": "supinated"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "bench",
+   "fit": true,
+   "offset": -20
+  },
+  {
+   "kind": "pad",
+   "id": "pupitre",
+   "at": "near_upper_arm",
+   "t": 0.55,
+   "side": "below",
+   "angle": 90,
+   "radius": 28
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 12,
+   "neck": -4,
+   "near": {
+    "hip": 88,
+    "knee": 85,
+    "ankle": 0,
+    "shoulder": 50,
+    "elbow": 12,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 88,
+    "knee": 85,
+    "ankle": 0,
+    "shoulder": 40,
+    "elbow": 60,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@bench",
+    "near_foot",
+    "far_foot",
+    "near_upper_arm@pupitre"
+   ]
+  },
+  {
+   "trunk": 12,
+   "neck": -4,
+   "near": {
+    "hip": 88,
+    "knee": 85,
+    "ankle": 0,
+    "shoulder": 50,
+    "elbow": 120,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 88,
+    "knee": 85,
+    "ankle": 0,
+    "shoulder": 40,
+    "elbow": 60,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@bench",
+    "near_foot",
+    "far_foot",
+    "near_upper_arm@pupitre"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Arrière du bras posé sur le pupitre : le bras ne bouge pas.",
+   "kind": "angle",
+   "subject": "near.shoulder",
+   "min": 45,
+   "max": 55
+  },
+  {
+   "cueFr": "Allonger le coude lentement, sans verrouillage brutal.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "min": 5,
+   "max": 20
+  },
+  {
+   "cueFr": "Fléchir le coude jusqu'en haut du mouvement.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    1
+   ],
+   "min": 105
+  },
+  {
+   "cueFr": "Le buste ne donne pas d'élan.",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": 8,
+   "max": 16
+  }
+ ],
+ "noteFr": "Assis, arrière du bras posé sur le pupitre (coussin dessiné rond), une haltère paume vers le haut (loupe sur la prise) ; Geste : coude fléchi, bras immobile ; Retour lent sans verrouiller le coude."
+}

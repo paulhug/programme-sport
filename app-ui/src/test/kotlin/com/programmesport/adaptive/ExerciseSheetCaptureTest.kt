@@ -70,6 +70,9 @@ class ExerciseSheetCaptureTest {
         show("slam_ball", "strength")
         phase(2)
         capture("$prefix-slam-ball-lancer")
+        show("leg_press", "strength")
+        phase(1)
+        capture("$prefix-presse-geste")
         show("front_plank", "core")
         // La planche n'a pas de contrôles rédigés : aucun point clé n'est inventé pour elle.
         compose.onNodeWithTag("sketch-phase-1").performClick()

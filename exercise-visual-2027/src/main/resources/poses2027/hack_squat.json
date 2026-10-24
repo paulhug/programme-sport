@@ -1,0 +1,86 @@
+{
+  "id": "hack_squat",
+  "setting": "floor",
+  "ghost": "flat",
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "supports": [
+    {
+      "kind": "rail",
+      "to": "shoulder",
+      "angle": 112
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -22,
+      "neck": 6,
+      "near": {
+        "hip": 2,
+        "knee": 8,
+        "ankle": -16,
+        "shoulder": 30,
+        "elbow": 120,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "back@rail"
+      ]
+    },
+    {
+      "trunk": -22,
+      "neck": 6,
+      "near": {
+        "hip": 43,
+        "knee": 102.5,
+        "ankle": 25,
+        "shoulder": 30,
+        "elbow": 120,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot",
+        "back@rail"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Dos au dossier : le tronc garde l'inclinaison de la machine.",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -24,
+      "max": -20
+    },
+    {
+      "cueFr": "Fléchissez les genoux, pieds à plat sur le plateau.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        1
+      ],
+      "min": 75
+    },
+    {
+      "cueFr": "Repoussez jusqu'aux jambes presque allongées, sans claquer.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        0
+      ],
+      "max": 15
+    }
+  ],
+  "noteFr": "Épaules sous les coussins, dos contre le dossier qui coulisse sur sa glissière, pieds à plat sur le plateau ; Geste : genoux fléchis, dos immobile sur le dossier ; Retour jambes presque allongées. La pile et les sécurités ne sont pas dessinées."
+}

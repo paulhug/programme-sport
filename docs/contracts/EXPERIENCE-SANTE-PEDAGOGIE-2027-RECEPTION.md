@@ -228,3 +228,70 @@ rotation ou omoplates : le gréement de profil ne les porte pas). Ils restent su
   dans une chaîne de contrôle.
 - Un mur placé à distance (wall ball) et une colonne de câble hors du plan (Pallof, woodchop) seraient les deux
   capacités qui débloqueraient le plus d'exercices restants ; ce sont des demandes d'outil, pas des décisions.
+
+---
+
+## Lot C2 — deuxième lot d'illustrations : machines guidées et haltères
+
+Base : branche à `fc8a4203` (lot C), Codex `f247d213` vérifié au départ et à la fin (fusion sans conflit). Registre :
+**150 postures rédigées**, 5 guides, 14 anciennes planches, 32 exercices sans démonstration (avant : 139 / 21 / 36).
+
+### C2.1 Onze postures
+
+| Exercice | Avant | Étapes | Ce qui est dessiné et vérifié | Limite dite (`issuesFr`) |
+| --- | --- | --- | --- | --- |
+| Développé couché avec haltères | ancienne planche | 3 | bras allongés au-dessus de la poitrine ; haltères au bord de la poitrine ; avant-bras verticaux ; coudes vers les hanches ; dos à plat, pieds au sol | — |
+| Presse à cuisses | aucune | 3 | dos et bassin au dossier ; genoux pliés jusqu'à la limite où le bassin reste posé ; plateau repoussé sans verrouiller | machine simplifiée, ni pile ni sécurités |
+| Squat guidé à la Smith | aucune | 3 | barre sur les trapèzes, glissière verticale ; cuisses proches de l'horizontale ; buste maîtrisé ; nuque neutre | butées non dessinées |
+| Squat à la machine hack | aucune | 3 | dos sur le dossier qui coulisse, épaules sous les coussins ; genoux fléchis pieds à plat | plateau horizontal : dossier dessiné à 22° |
+| Curl incliné avec haltères | ancienne planche | 3 | épaules au dossier ; bras verticaux qui n'avancent pas ; coudes fléchis ; loupe de supination | — |
+| Extension triceps buste incliné | ancienne planche | 3 | main libre au banc ; bras le long du tronc, immobile ; avant-bras allongé derrière | — |
+| Thruster avec deux haltères | ancienne planche | 5 | haltères sur l'avant des épaules ; squat buste redressé ; impulsion ; bras et jambes allongés ; équilibre au-dessus du pied | — |
+| Développé épaules à la machine | ancienne planche | 3 | dos au dossier ; poignées près des épaules ; poussée sur la trajectoire guidée | glissière devant le visage, coudes raccourcis |
+| Développé à la machine | ancienne planche | 3 | dos au dossier ; poignées autour de la poitrine ; poussée devant soi ; pieds au sol | pile non dessinée |
+| Curl au pupitre | aucune | 3 | arrière du bras posé, bras immobile ; coude allongé sans verrouiller, puis fléchi ; buste sans élan ; loupe de supination | pupitre dessiné comme un coussin rond |
+| Redressement du buste sur GHD | ancienne planche | 3 | assis, pieds calés ; buste abaissé jusqu'à l'horizontale au plus ; retour assis ; nuque neutre | cadre du GHD non dessiné |
+
+Écartés après essai : **tirage haltères poitrine sur banc** (le banc incliné de l'outil est un siège avec dossier, on
+ne peut pas s'y allonger ventre contre). Restent sur l'ancienne planche ou sans démonstration, pour les raisons du lot C
+(plan frontal, rotation, matériel absent : landmine, traîneau, corde, ergomètres, corde à sauter) : élévations
+latérales, fentes latérales et cosaques, développé Arnold, écartés, soulevé à la trap bar, rameur, etc.
+
+### C2.2 Outil : la glissière servie pour la première fois
+
+La glissière du kit machines (`rail`, atelier L-CL-24) n'était utilisée par aucune posture. Ce lot l'emploie pour
+cinq machines (plateau de presse, dossier de hack, barre de Smith, poignées de deux développés). Une seule retouche de
+dessin : le dossier guidé (`to: shoulder`) est désormais tracé **derrière** le dos (`BACK_SHIFT`), sinon le tronc le
+masquait et la figure semblait adossée au vide. Aucune posture admise auparavant n'utilise la glissière : le verrou
+historique et ceux de L-CL-25 et du lot C sont respectés à l'identique (`AuthoredRenderLock2027Test`). Un corps
+appuyé sur un dossier qui coulisse se déclare `back@rail` : l'outil ne lui demande alors pas de tenir en équilibre
+sur ses pieds, comme pour un coussin.
+
+### C2.3 Contrôle légende ↔ image
+
+Chaque planche suit l'ordre des légendes de sa fiche. Un écart a été trouvé sur la fiche réelle et corrigé avant
+publication : la presse commençait jambes allongées alors que sa légende d'étape 2 dit « Repousser le plateau » ; le
+départ est désormais genoux pliés. Les cinq planches du lot C ont été revérifiées sur le même critère.
+
+### C2.4 Admission, verrou, fichiers
+
+- `illustration-admissions-lcl31.json` : onze entrées, chaînée à l'admission du lot C par son empreinte, mêmes
+  contrôles au chargement ; `authored-render-lock-lcl31.json` : 11 postures, 46 images.
+- `exercise-visual-2027/.../MachineKit2027.kt` (dossier guidé derrière le dos), `IllustrationReview2027.kt` (chaîne),
+  `poses2027/*.json` (11, angles explicites), tests (`AuthoredRenderLock2027Test`, `ExerciseIllustration2027JourneyTest`
+  150 / 14 / 32, `ExerciseSheetCaptureTest` + fiche de la presse).
+
+### C2.5 Preuves
+
+| Nature | Résultat |
+| --- | --- |
+| JVM `exercise-visual-2027` | 74/74 (dont les trois verrous antérieurs inchangés) |
+| Robolectric (`*ExerciseSheetCapture*`, `*ExerciseIllustration2027*`, `*VisualComponents*`, `*AnatomyMediaV2*`, `*ExerciseDetail*`, `*ExerciseExplorer*`, `*Pedagogy*`, `*GuideThumbnail*`, `*IllustrationAudit*`, `*GlobalSearch*`) | 51/51, 16 classes ; chaque posture a le nombre d'étapes de sa fiche |
+| Planches | `AuthoredPreviews` sans écart bloquant ni contrôle manqué, relues image par image |
+| Galaxy, TalkBack réel, relecture professionnelle | non effectués ; revue visuelle par Claude seul |
+
+### C2.6 Raccords pour Codex
+
+- Le plus utile ensuite : un **plateau incliné** (hack squat, mollets), un **plan d'appui ventral** (tirage poitrine,
+  leg curl incliné), le **landmine** et le **traîneau** dans le monde des postures rédigées (ils existent déjà dans les
+  anciennes planches). Demandes d'outil, pas décisions.

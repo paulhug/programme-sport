@@ -63,7 +63,8 @@ sources distinctes, diagnostic replié ; aucune écriture, permission ni appel d
 détails des mesures Santé) publié : valeur et nature avant le graphe, source au titre, retour unifié ; lecteurs et
 caches intacts. Lot C publié : étapes nommées selon le rythme (répétition, tenue, porté,
 effort continu), points clés vérifiés de chaque position, schéma dit comme tel, cinq postures rédigées de plus
-(admission L-CL-30 chaînée, verrou séparé). Réception :
+(admission L-CL-30 chaînée, verrou séparé). Lot C2 : onze postures de plus (machines guidées
+par glissière, haltères), admission L-CL-31 chaînée ; 150 postures rédigées, 14 anciennes planches, 32 sans démonstration. Réception :
 [EXPERIENCE-SANTE-PEDAGOGIE-2027-RECEPTION](docs/contracts/EXPERIENCE-SANTE-PEDAGOGIE-2027-RECEPTION.md).
 
 ## Passations antérieures conservées

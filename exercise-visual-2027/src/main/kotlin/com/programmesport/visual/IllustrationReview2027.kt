@@ -81,7 +81,16 @@ object IllustrationReview2027 {
             value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
                 lcl25[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY)
         })
-        lcl25 + more.entries
+        val withLotC = lcl25 + more.entries
+        // Deuxième lot d'illustrations 2027 (machines guidées, haltères) : onze postures, chaînées au lot C par son empreinte.
+        val lot2 = requireNotNull(javaClass.getResourceAsStream("/illustration-admissions-lcl31.json")).use { it.readBytes() }
+        val second = json.decodeFromString(IllustrationAdmissions.serializer(), lot2.decodeToString())
+        val previousLotC = java.security.MessageDigest.getInstance("SHA-256").digest(lotC).joinToString("") { "%02x".format(it) }
+        require(second.historicalRegisterSha256 == previousLotC && second.entries.size == 11 && second.entries.all { (id, value) ->
+            value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
+                withLotC[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY)
+        })
+        withLotC + second.entries
     }
 
     fun entry(exerciseId: String): IllustrationEntry? = effectiveEntries[exerciseId]

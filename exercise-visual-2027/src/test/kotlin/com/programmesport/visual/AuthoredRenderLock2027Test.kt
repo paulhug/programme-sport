@@ -27,12 +27,15 @@ class AuthoredRenderLock2027Test {
         val historical = AuthoredRenderLock2027.read()
         val lcl25 = AuthoredRenderLock2027.read("authored-render-lock-lcl25.json")
         val lotC = AuthoredRenderLock2027.read("authored-render-lock-lcl30.json")
-        val additional = lcl25 + lotC
+        val lot2 = AuthoredRenderLock2027.read("authored-render-lock-lcl31.json")
+        val additional = lcl25 + lotC + lot2
         val now = AuthoredRenderLock2027.compute()
         assertEquals(80, historical.size)
         assertEquals(54, lcl25.size)
         assertEquals(5, lotC.size)
-        assertTrue(historical.keys.intersect(additional.keys).isEmpty() && lcl25.keys.intersect(lotC.keys).isEmpty())
+        assertEquals(11, lot2.size)
+        assertTrue(historical.keys.intersect(additional.keys).isEmpty() && lcl25.keys.intersect(lotC.keys).isEmpty() &&
+            (lcl25.keys + lotC.keys).intersect(lot2.keys).isEmpty())
         assertEquals(historical.keys + additional.keys, now.keys)
         assertEquals(now.keys, IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys)
         additional.forEach { (id, steps) ->
