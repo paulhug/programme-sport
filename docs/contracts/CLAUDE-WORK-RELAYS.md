@@ -542,6 +542,27 @@ Sources Claude c77522bf puis invite de recherche 85c1bd99 (HEAD a6a2326). Report
   `lintPreview` 0 erreur ; [contre-enquête](CONTRE-ENQUETE-RUN95.md).
 - **Ne pas figer** : rien d'autre n'est demandé ; signature et livraison suivent les règles du workflow existant.
 
+### CW-RUN97-001 — Relancer la Bêta Révélation après l'échec du run 97
+
+- **Date / HEAD** : 2026-10-24 · Claude `d689b5b5` · Codex `4d0e18f3`.
+- **Autorisation du propriétaire** (conversation du 24 octobre) : « Continue et transmets tout à Codex quand c'est prêt ».
+- **Échec du run 97** : `HealthCorrectionJourneyTest.activityChoiceCanBeConfirmedAt130PercentAndSurvivesReopen`
+  (ComposeTimeoutException, ligne 50). La correction est enregistrée, mais « Correction enregistrée » n'apparaît jamais.
+  Depuis `457e67a4`, `HealthEpisodeBrowser` relit la fiche entière après un choix : c'est voulu, aucune mesure périmée
+  n'est montrée comme actuelle. Le panneau de corrections était détruit pendant la relecture et perdait sa confirmation.
+  C'est un défaut produit : la personne confirmait sans aucun retour.
+- **Correction Experience** : l'hôte `HealthEpisodeBrowser` porte l'ouverture et la confirmation du panneau
+  (`HealthCorrectionPanel`, sauvegardé par épisode). La relecture cohérente est inchangée.
+- **Échec suivant, déjà corrigé** : le CI s'arrête au premier échec. `Health2027JourneyTest.theRealHomeDatesItsSilence…`
+  aurait échoué ensuite, car il lisait `health-metric-source` avant la fin de la lecture (lot B). Il attend désormais
+  l'étiquette.
+- **À recevoir** (écart exact `4d0e18f3` → `d689b5b5` dans `app-ui`, blobs Git) :
+  - `HealthArchiveNavigation.kt` `27a63a51`, `HealthEpisodeCorrections.kt` `a98cdaf6`, `HealthEpisodeViews.kt` `a847d601` ;
+  - `samsungTest` : `HealthCorrectionJourneyTest.kt` `a309336c`, `Health2027JourneyTest.kt` `27524552`.
+- **Preuves locales avec le SDK Samsung** (AAR privé, empreinte épinglée par `tools/prepare_samsung_ci_sdk.py`) :
+  campagne complète en cours ; ce relais n’est transmis qu’une fois les résultats consignés ici.
+- **Ne pas figer** : rien d'autre n'est demandé ; signature et livraison suivent les règles du workflow existant.
+
 ## 4. Arbitrages des préparations Work
 
 ### CW-TRAINING-001 — Runtime de séance active (`ed3ecde`)
