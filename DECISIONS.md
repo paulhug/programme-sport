@@ -1,3 +1,9 @@
+## Décision propriétaire prioritaire — 24 octobre 2026, préparation pré-bêta
+
+Le rectificatif pré-bêta de PROJECT-LAWS prime les anciens calendriers : lot unique de correctifs avérés essentiels, puis candidate qualifiée et Bêta Révélation uniquement sur autorisation explicite. Aucune nouvelle campagne de perfectionnement ou relance historique générale. Les observations physiques de la bêta alimenteront ensuite une correction consolidée.
+
+Phrases/citations : **après la bêta et après correction des retours**, avant sortie officielle. Corpus actuel et persistance éditoriale conservés ; aucun des 2 642 candidats importé. Poids Gemma, SDK Samsung, Galaxy et incident historique non reproduit ne déclenchent pas une attente technique indéfinie. Limites nommées, garanties inchangées. Les directives antérieures ci-dessous demeurent historiques dans les points remplacés.
+
 # Décisions actives — 8 octobre 2026
 
 ## Directive propriétaire du 20 octobre 2026 — bêtas fantômes (active)

@@ -1,3 +1,33 @@
+# Candidate pré-bêta — lot essentiel figé
+
+Rectificatif propriétaire du 24 octobre 2026 : seuls les défauts avérés de stabilité, sécurité, intégrité ou parcours essentiels appartiennent à ce lot. Aucun élargissement, aucune nouvelle campagne d’améliorations ou investigation historique. Le corpus éditorial actuel reste inchangé ; phrases/citations reportées après la Bêta Révélation et après correction de ses retours, avant sortie officielle.
+
+Branche exclusive `codex/studio-coach-20261020`, PR #146 vers #112. Code candidat `5a589b5a5a060037b592fcb60c7923ebe634af5b`, commits de production `b4396d3`, `457e67a`, `5a589b5`.
+
+Défauts corrigés :
+- Santé : détails et chronologie de séance vérifiés contre les révisions/corrections courantes ; aucun ancien événement rendu comme repli après disparition de la source. Chargement affiché comme tel, anciennes mesures retirées à la relecture. Reprise des lectures Health Connect au premier plan après nettoyage d’une opération annulée, y compris plusieurs interruptions rapprochées et arrière-plan désactivé.
+- Assistant : import de modèle indépendant de la navigation, identité capturée pour la bonne sélection, listing lu en entier dans sa limite, réponses HTTP partielles contrôlées avant publication. Un propriétaire d’installation et d’inférence par application plutôt qu’un écrivain par ViewModel. Conversation générale sans contexte personnel conservée à la révocation Santé ; contexte privé antérieur protégé dans les tours qui peuvent le réutiliser.
+- Documents Outdoor : export du carnet document par document pour ne pas déchiffrer toutes les photos avant la borne existante ; enveloppe portable v1 inchangée. Doublons d’identité refusés avant import, documents vides ou mal identifiés non annoncés comme restaurés ; interruption et reprise additive expliquées. Ancienne vue d’un paquet cartographique refusée après remplacement, ouverture de carte hors mise à jour atomique d’état.
+- Le premier commit conserve aussi une réduction locale des parsages ISO répétés des points Santé, déjà reçue par les contrôles ciblés ; aucune nouvelle vague de performances poursuivie après le rectificatif.
+
+Code exécuté concerné : `HealthDataWorkspace.detail/sessionObservations`, `HealthDataStore.projectionStamp`, `HealthArchiveNavigation`, `HealthTimelineViews`, `HealthAutoController.readNow` ; `SportApplication.assistantRuntime`, `LocalAssistantRuntime.startImport/downloadModel`, `AssistantSession` et `AssistantModelPrivacy.history` ; `OutdoorUniverseStore.exportEncrypted/restoreEncrypted`, `OfflineRouteController.viewport/openSaved`. Aucun second moteur ni magasin.
+
+Réception ciblée **réussie sur le code exact `5a589b5`** : [hôte 40086662233](https://github.com/paulhug/programme-sport/actions/runs/40086662233), 22 cas JVM et 113 cas Android/Robolectric (135 cas / 13 rapports), zéro échec/erreur/ignoré ; [natif 40086662230](https://github.com/paulhug/programme-sport/actions/runs/40086662230), trois parcours Android API 34/KVM réussis, zéro échec/ignoré. Assemblage debug interne et sources instrumentées compilés avec vérification stricte des dépendances. Variante 0.48.0 / 58 inchangée, sans SDK Samsung officiel ni poids Gemma. Aucun gate général ni nouvelle campagne historique.
+
+Le natif couvre le même historique SQLCipher de 1 095 600 points / deux sources, les réouvertures, ajout et correction, l'original exact ; ContentResolver TCX/recréation/échec de remplacement sans import implicite ; restauration chiffrée Outdoor et conservation du journal aquatique sans doublon. Ni fournisseur distant réel, ni sélecteur OEM, ni Galaxy déduits de ces fixtures. APK interne éphémère SHA-256 `72b873c566d561f347b18556b761a5c4f2fcc020ebe2e9cbc4c78d9126f84e93`, non publiée.
+
+Mesures du scénario existant : premier calcul cinq ans **24,974 s**, vue mensuelle **200 ms**, réouverture cinq ans **1,464 s**, année ciblée **631 ms**, jour **26 ms**, après ajout **1,922 s**, après exclusion personnelle **1,898 s**. La référence ancienne 36,895 s vient d'un autre runner ; aucun pourcentage causal ni garantie Galaxy. Le coût initial reste une limite visible, sans prolongation du lot par un nouveau chantier de performances.
+
+Artefacts téléchargés, empreintes, SHA source, classes exécutées et absence d'APK/AAR/clé vérifiés : hôte **12557567538**, SHA-256 `2cae2f5f53a18ccb48816910545f510d78f78aa4c4e4fb7737ad17a241336dbb` ; natif **12556854510**, SHA-256 `bf6d8cbbdf0d6ad889423a8e436252970be092c86618133bedc46f5fe3c26c16`. Arbre compilé `80e0680e84cf00d0046c833ae1f090f3ccffe33f`.
+
+Le premier lot seul avait 48 cas réussis sur `b4396d3` (40085303820), dont dates ISO et installation du modèle ; ils ne sont pas additionnés à la réception courante. Exécutions intermédiaires 40086496074/40086496135 sur `457e67a` remplacées avant réception, aucun résultat vert revendiqué.
+
+Réserves à maintenir : aucune vraie inférence Gemma sans poids compatibles, aucun SDK Samsung officiel reçu ici, aucun constat physique Galaxy/GPS/GPU/TalkBack/voix. PHANTOM-02 reste ouvert sans cause démontrée ; aucune relance générale pour le reproduire. SEC-O2 reste réservé au propriétaire. Ces réserves ne rouvrent pas le lot ni ne repoussent automatiquement la bêta. Illustrations reçues closes : 174 postures, 5 guides, 7 anciennes planches, 15 absences motivées ; 201 identifiants et chaîne L-CL-24→25→30→31→32→33 conservés. N8 en pause, 2028 hors périmètre.
+
+Aucune APK utilisateur, signature Preview, Release/Bêta Révélation, fusion main/Samsung, secret/clé, permission sensible, schéma ou politique de sauvegarde modifiés. La prochaine livraison utilisateur attend son autorisation explicite ; aucune sélection éditoriale attendue avant la bêta.
+
+## Historique des réceptions antérieures — instructions remplacées dans les points précisés ci-dessus
+
 # Illustrations 2027 closes — attente du seul corpus éditorial retenu
 
 Code reçu **`a5111af6159dd1461d9a980a66d5f0ddb02f7394`**, branche `codex/studio-coach-20261020`, PR brouillon #146 vers #112. Réception sélective des seuls commits Claude `65954a6`, `f3ab463`, `2d8464d`, sans fusion d'historique. Registre final : **174 postures rédigées, 5 guides, 7 anciennes planches, 15 absences**, exactement 201 identifiants conservés. Chaîne SHA-256 L-CL-24 → L-CL-25 → L-CL-30 → L-CL-31 → L-CL-32 → L-CL-33 chargée dans l'ordre ; aucun verrou historique régénéré. Les 22 raisons D3 (7 planches/15 absences) sont documentées ; raccord minimal ajouté à la fiche pour lire la raison spécifique, sans changer les consignes ni prescriptions.

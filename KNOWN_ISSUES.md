@@ -1,3 +1,16 @@
+# Candidate pré-bêta — réserves au 24 octobre 2026
+
+Lot essentiel figé sur `5a589b5a5a060037b592fcb60c7923ebe634af5b`, reçu par [135 contrôles ciblés hôtes](https://github.com/paulhug/programme-sport/actions/runs/40086662233) (22 JVM / 113 Android-Robolectric) et [trois parcours natifs](https://github.com/paulhug/programme-sport/actions/runs/40086662230), sans échec/erreur/ignoré. Compilation debug interne acquise, aucune APK utilisateur publiée. Défauts de relecture périmée, reprise après annulations, propriétaire d’installation Assistant, marquage de contexte privé et copies Outdoor corrigés ; détail et empreintes dans HANDOFF. Aucun test métier affaibli.
+
+- **Limite connue, sans nouveau chantier avant bêta** : première lecture de 1 095 600 points à 24,974 s sur cet émulateur, réouverture cinq ans 1,464 s, mois 200 ms. Référence 36,895 s sur un autre runner, aucune causalité iso-environnement ni garantie Galaxy. Originaux, sources, nanosecondes, ajouts et correction vérifiés.
+- **Non validable ici** : poids Gemma compatibles et vraie génération, SDK Samsung officiel et sa variante, observations physiques Galaxy/GPS/GPU/voix et sélecteurs OEM. Les fixtures ne prouvent pas une communication réelle Samsung/montre ou une praticabilité terrain. Ces réserves ne retardent pas automatiquement la bêta décidée par le propriétaire.
+- **PHANTOM-02 ouvert** : cause historique du verrou SQLite non démontrée ; aucun résultat vert ciblé ne le ferme, aucune nouvelle répétition générale. **SEC-O2** reste une décision propriétaire, politique inchangée.
+- **Contenu** : illustrations closes, 201 identifiants inchangés. Corpus actuel conservé ; phrases/citations reportées **après la bêta et correction de ses retours**, avant sortie officielle. Aucune attente éditoriale avant bêta. N8 en pause, 2028 exclu.
+
+Ne rouvrir le lot que pour un défaut essentiel établi. Préparer la décision de Bêta Révélation ; aucune livraison utilisateur, fusion main/Samsung, signature Preview, clé, secret, permission sensible ou sauvegarde modifiée sans autorisation correspondante.
+
+## Historique antérieur — limites et instructions remplacées dans les points précisés ci-dessus
+
 # Réception du 24 octobre 2026 — Outdoor natif et Santé
 
 Les correctifs de production `767f7c7`, `162b213`, `5a13e0a` et `f8808b8` sont publiés ; chaîne native corrigée et reçue `4ebfe01`. Propriété raster par vue, reprise visible, callbacks GPS retirés et recentrage à cible inchangée corrigés. Deux lots de présentation Santé Claude intégrés sélectivement, lecteurs/caches acquis conservés. Réceptions : [45 hôtes](https://github.com/paulhug/programme-sport/actions/runs/40038244888), [31 hôtes](https://github.com/paulhug/programme-sport/actions/runs/40038917295) et [2 scénarios MapLibre Android](https://github.com/paulhug/programme-sport/actions/runs/40039065535), zéro échec/erreur/ignoré dans ces trois sélections.

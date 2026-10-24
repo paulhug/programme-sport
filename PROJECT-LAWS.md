@@ -1,3 +1,9 @@
+## Rectificatif propriétaire prioritaire — pré-bêta, 24 octobre 2026
+
+Ce mandat remplace la portée excessive du cycle global ci-dessous. Avant la Bêta Révélation, terminer un seul lot cohérent de défauts **avérés** compromettant stabilité, sécurité, intégrité des données ou parcours essentiels. Vérifier les acquis avant toute réouverture ; aucune nouvelle vague d’améliorations, campagne massive ou investigation répétée d’un incident non reproductible. Préparer une candidate cohérente avec qualification proportionnée au code modifié. Les dépendances matérielles indisponibles et limites connues sont explicites, sans retarder automatiquement la bêta.
+
+**Phrases et citations intégralement reportées après la bêta ET après correction de ses retours**, lorsque l’application sera prête pour sa sortie officielle. Corpus actuel conservé ; aucun candidat documentaire importé. Les anciennes mentions « éditorial seul restant avant bêta » ne sont plus actives. Illustrations closes et périmètre fonctionnel 2027 conservés, N8 en pause, 2028 hors périmètre. Aucune APK utilisateur, publication de bêta/Release, fusion main/Samsung, clé/secret/signature, permission sensible, schéma ou politique de sauvegarde sans autorisation appropriée. Publication technique sur la branche Codex existante dans le mandat déjà autorisé ; aucune livraison utilisateur implicite.
+
 ## Cycle majeur Santé, Assistant et fichiers Android — mandat du 23 octobre 2026
 
 Complément prioritaire du propriétaire : faire progresser le code exécuté par l’utilisateur, dans l’ordre Santé → Assistant → fichiers/Outdoor → défaillances de robustesse établies. Les tests prouvent une correction utile ; pas de nouveau cycle d’audits, de tests des tests ou de documentation, ni de nouvel outil ou abstraction sans nécessité concrète. La qualification consolidée suit les changements significatifs ; une ancienne panne non reproductible ne doit pas bloquer les domaines indépendants.
