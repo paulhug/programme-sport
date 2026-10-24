@@ -1,0 +1,54 @@
+{
+ "sourceSha": "767f7c79f34223b86ff78bf25bb0968aab3b5740",
+ "historicalRegisterSha256": "0ee8c9fe13f4524beb08f885f3a5d4ad6a5b82493c458ee5b1ee7f4e4885590f",
+ "entries": {
+  "back_extension": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (lot C, Santé et pédagogie 2027), relue étape par étape contre le nom, les consignes écrites et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Seuls les deux appuis du banc à 45° sont dessinés, pas son cadre."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-23"
+  },
+  "face_pull": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (lot C, Santé et pédagogie 2027), relue étape par étape contre le nom, les consignes écrites et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Les coudes écartés paraissent courts de profil (écart hors du plan déclaré)."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-23"
+  },
+  "neutral_pullup": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (lot C, Santé et pédagogie 2027), relue étape par étape contre le nom, les consignes écrites et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "De profil, les poignées parallèles se confondent avec une barre : la fiche nomme la prise."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-23"
+  },
+  "slam_ball": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (lot C, Santé et pédagogie 2027), relue étape par étape contre le nom, les consignes écrites et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-23"
+  },
+  "sumo_squat": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (lot C, Santé et pédagogie 2027), relue étape par étape contre le nom, les consignes écrites et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "La largeur des pieds ne se voit pas de profil : elle est portée par la loupe d'appui vue de dessus."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-23"
+  }
+ }
+}

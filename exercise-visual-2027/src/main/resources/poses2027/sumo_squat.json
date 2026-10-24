@@ -1,0 +1,130 @@
+{
+ "setting": "floor",
+ "ghost": "flat",
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 1,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 46,
+    "elbow": 131,
+    "wrist": 0,
+    "thighOut": 22,
+    "shankOut": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 24,
+   "neck": -14,
+   "near": {
+    "hip": 108,
+    "knee": 118,
+    "ankle": 0,
+    "shoulder": 47,
+    "elbow": 148,
+    "wrist": 0,
+    "thighOut": 42,
+    "shankOut": 4
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "id": "sumo_squat",
+ "held": [
+  {
+   "kind": "kettlebell",
+   "at": "hands",
+   "pendulum": true
+  }
+ ],
+ "checks": [
+  {
+   "cueFr": "Charge tenue à deux mains contre la poitrine.",
+   "kind": "contact",
+   "subject": "kettlebell",
+   "reference": "tronc",
+   "frames": [
+    0,
+    1
+   ],
+   "min": -10,
+   "max": 12
+  },
+  {
+   "cueFr": "Charge tenue contre la poitrine : mains à hauteur du haut de la poitrine, sous le menton.",
+   "kind": "above",
+   "subject": "chin",
+   "reference": "near_hand",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 30,
+   "max": 110
+  },
+  {
+   "cueFr": "Coudes vers le bas : coudes sous les mains.",
+   "kind": "above",
+   "subject": "near_hand",
+   "reference": "near_elbow",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 80
+  },
+  {
+   "cueFr": "Descendre avec les pieds à plat jusqu'à une profondeur contrôlée : cuisses proches de l'horizontale.",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "frames": [
+    1
+   ],
+   "min": -20,
+   "max": 30
+  },
+  {
+   "cueFr": "Descendre sans perdre l'équilibre : poids au-dessus du milieu du pied.",
+   "kind": "over",
+   "subject": "com",
+   "reference": "midfoot",
+   "signed": true,
+   "frames": [
+    0,
+    1
+   ],
+   "min": -40,
+   "max": 40
+  },
+  {
+   "cueFr": "Buste plus redressé qu'au squat classique : la largeur des pieds laisse descendre les hanches entre les jambes.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    1
+   ],
+   "max": 32
+  }
+ ],
+ "stance": {
+  "feet": 70,
+  "toesOut": 35
+ },
+ "noteFr": "Pieds plus écartés que les épaules, pointes ouvertes (loupe d'appui) ; kettlebell tenue contre la poitrine ; Geste : hanches et genoux fléchis, genoux dans l'axe des pieds, buste redressé, pieds à plat ; Retour debout stable."
+}

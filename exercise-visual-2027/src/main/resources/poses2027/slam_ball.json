@@ -1,0 +1,142 @@
+{
+  "id": "slam_ball",
+  "setting": "floor",
+  "ghost": "flat",
+  "held": [
+    {
+      "kind": "medball",
+      "at": "hands",
+      "onFloor": [
+        2,
+        3
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 0,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 4,
+        "ankle": 0,
+        "shoulder": 40,
+        "elbow": 105,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -3,
+      "neck": 0,
+      "near": {
+        "hip": -3,
+        "knee": 4,
+        "ankle": 0,
+        "shoulder": 172,
+        "elbow": 10,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 98,
+      "neck": -22,
+      "near": {
+        "hip": 127,
+        "knee": 26,
+        "ankle": 8,
+        "shoulder": 96,
+        "elbow": 2,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ],
+      "dynamic": true
+    },
+    {
+      "trunk": 94,
+      "neck": -20,
+      "near": {
+        "hip": 126,
+        "knee": 53,
+        "ankle": 10,
+        "shoulder": 89,
+        "elbow": 2,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "thumb": 2,
+  "checks": [
+    {
+      "cueFr": "Monter le ballon au-dessus de la tête sans cambrer.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "min": -8,
+      "max": 4
+    },
+    {
+      "cueFr": "Bras allongés au-dessus de la tête.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        1
+      ],
+      "max": 15
+    },
+    {
+      "cueFr": "Lancer devant les pieds en s'inclinant depuis les hanches.",
+      "kind": "angle",
+      "subject": "near.hip",
+      "frames": [
+        2
+      ],
+      "min": 75
+    },
+    {
+      "cueFr": "Ramasser avec une flexion contrôlée des hanches et des genoux, dos stable.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        3
+      ],
+      "min": 30
+    },
+    {
+      "cueFr": "Ballon devant les pieds, pas sous eux.",
+      "kind": "over",
+      "subject": "medball",
+      "reference": "near_toe",
+      "signed": true,
+      "frames": [
+        2,
+        3
+      ],
+      "min": 20,
+      "max": 200
+    }
+  ],
+  "noteFr": "Départ debout, ballon contre le buste ; ballon monté au-dessus de la tête sans cambrer ; lancé au sol devant les pieds en s'inclinant depuis les hanches (le ballon est dessiné à l'impact) ; ramassé une fois immobile, en charnière de hanches, genoux souples."
+}

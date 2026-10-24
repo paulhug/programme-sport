@@ -1,0 +1,116 @@
+{
+ "id": "face_pull",
+ "setting": "floor",
+ "ghost": "flat",
+ "ghosts": [
+  null,
+  null,
+  1
+ ],
+ "supports": [
+  {
+   "kind": "pulley",
+   "to": "hands",
+   "height": 820,
+   "offset": 260,
+   "angle": 70
+  }
+ ],
+ "held": [
+  {
+   "kind": "rope",
+   "at": "hands"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -4,
+   "neck": 0,
+   "near": {
+    "hip": -4,
+    "knee": 6,
+    "ankle": 4,
+    "shoulder": 88,
+    "elbow": 6,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": -4,
+   "neck": 0,
+   "near": {
+    "hip": -4,
+    "knee": 6,
+    "ankle": 4,
+    "shoulder": 92,
+    "elbow": 118,
+    "wrist": 0,
+    "upperArmOut": 70,
+    "forearmOut": -10
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Corde tenue bras allongés devant, à hauteur du visage.",
+   "kind": "above",
+   "subject": "near_hand",
+   "reference": "shoulder",
+   "frames": [
+    0
+   ],
+   "min": -20,
+   "max": 60
+  },
+  {
+   "cueFr": "Tirer vers le haut du visage : mains à hauteur des yeux.",
+   "kind": "above",
+   "subject": "near_hand",
+   "reference": "chin",
+   "frames": [
+    1
+   ],
+   "min": -15,
+   "max": 60
+  },
+  {
+   "cueFr": "Coudes écartés à hauteur des épaules.",
+   "kind": "above",
+   "subject": "near_elbow",
+   "reference": "shoulder",
+   "frames": [
+    1
+   ],
+   "min": -40,
+   "max": 25
+  },
+  {
+   "cueFr": "Ne pas gagner l'amplitude en cambrant : tronc presque vertical.",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -10,
+   "max": 4
+  },
+  {
+   "cueFr": "Pas de coup de tête vers la corde : nuque neutre.",
+   "kind": "angle",
+   "subject": "neck",
+   "min": -8,
+   "max": 8
+  }
+ ],
+ "noteFr": "Poulie à hauteur du visage, corde tenue bras allongés ; Geste : mains séparées vers le haut du visage, coudes écartés à hauteur d'épaules (de profil, le bras écarté paraît plus court) ; Retour lent bras allongés, sans cambrer."
+}

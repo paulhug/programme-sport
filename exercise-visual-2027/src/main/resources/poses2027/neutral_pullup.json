@@ -1,0 +1,110 @@
+{
+ "id": "neutral_pullup",
+ "setting": "floor",
+ "supports": [
+  {
+   "kind": "pullbar"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -1.5,
+   "neck": 0,
+   "near": {
+    "hip": -4,
+    "knee": 75,
+    "ankle": -25,
+    "shoulder": 174,
+    "elbow": 2,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@pullbar"
+   ]
+  },
+  {
+   "trunk": -21,
+   "neck": 8,
+   "near": {
+    "hip": -4.5,
+    "knee": 75,
+    "ankle": -25,
+    "shoulder": 48.5,
+    "elbow": 140,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@pullbar"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Bras allongés confortablement en bas, sans chute ni relâchement.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 6
+  },
+  {
+   "cueFr": "Tirer vers les poignées : menton à leur hauteur.",
+   "kind": "above",
+   "subject": "chin",
+   "reference": "pullbar",
+   "frames": [
+    1
+   ],
+   "min": -12,
+   "max": 20
+  },
+  {
+   "cueFr": "Coudes tirés vers le bas, devant le tronc.",
+   "kind": "above",
+   "subject": "near_elbow",
+   "reference": "shoulder",
+   "frames": [
+    1
+   ],
+   "max": -15
+  },
+  {
+   "cueFr": "Ne pas tendre le cou vers les poignées.",
+   "kind": "angle",
+   "subject": "neck",
+   "frames": [
+    1
+   ],
+   "min": -5,
+   "max": 20
+  },
+  {
+   "cueFr": "Pas d'élan du dos : tronc presque vertical.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    1
+   ],
+   "min": -25,
+   "max": 0
+  },
+  {
+   "cueFr": "Jambes immobiles sous le corps, sans élan.",
+   "kind": "vertical",
+   "subject": "near_thigh",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 18
+  }
+ ],
+ "noteFr": "Suspendu aux poignées parallèles, bras allongés, genoux fléchis pieds derrière ; Geste : coudes tirés vers le bas devant le tronc, menton à hauteur des poignées, nuque neutre, sans élan ; Retour bras allongés sans chute. De profil, la prise neutre ne se distingue pas d'une barre : la fiche la nomme.",
+ "ghost": "flat"
+}

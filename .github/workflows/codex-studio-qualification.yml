@@ -124,6 +124,7 @@ jobs:
       - name: Recevoir les corrections de production
         timeout-minutes: 20
         env:
+          VISUAL_C_RECEPTION: ${{ contains(github.event.head_commit.message, '[visual-c-reception]') }}
           TECHNICAL_ASSEMBLY: ${{ contains(github.event.head_commit.message, '[technical-assembly]') }}
           MEASURES_RECENTER: ${{ contains(github.event.head_commit.message, '[measures-recenter-production]') }}
           SOURCES_RECEPTION: ${{ contains(github.event.head_commit.message, '[sources-production]') }}
@@ -139,7 +140,9 @@ jobs:
           ASSISTANT_RESUME: ${{ contains(github.event.head_commit.message, '[assistant-resume-production]') }}
         run: |
           set -euo pipefail
-          if [ "$TECHNICAL_ASSEMBLY" = "true" ]; then
+          if [ "$VISUAL_C_RECEPTION" = "true" ]; then
+            ./gradlew :exercise-visual-2027:test --tests com.programmesport.visual.MovementRhythm2027Test --tests com.programmesport.visual.AuthoredRenderLock2027Test.everyNewLcl25AdmissionHasItsOwnReviewedLockAndNoSpecEscapesEitherLock :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ExerciseSheetCaptureTest --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.swimmingRemainsReadableWithoutClaimingAVisualReview --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.atTwiceTheTextSizeNoStepLeavesTheScreenAndNoButtonCutsAWord --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$TECHNICAL_ASSEMBLY" = "true" ]; then
             ./gradlew :app-ui:assembleDebug :engine-core:test --tests com.programmesport.RouteNetworkRankTest --tests com.programmesport.RouteVariantSearchTest --tests com.programmesport.RouteMathTest :connectors:testDebugUnitTest --tests com.programmesport.RouteVariantTransportTest --tests com.programmesport.RouteOrderedServiceTest --tests com.programmesport.RouteControllerTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.NavigationRoutesTest --tests com.programmesport.adaptive.StartupNavigationJourneyTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest --tests com.programmesport.adaptive.AquaticLearningJourneyTest --tests com.programmesport.adaptive.OutdoorRoute2027JourneyTest --tests com.programmesport.adaptive.FeatureFinderRecipeTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
             sha256sum app-ui/build/outputs/apk/debug/app-ui-debug.apk > build/reports/codex-beta/internal-assembly-sha256.txt
           elif [ "$MEASURES_RECENTER" = "true" ]; then
@@ -196,4 +199,5 @@ jobs:
             build/reports/codex-beta/
             app-ui/build/screenshots/sources/
             app-ui/build/screenshots/sante-mesures/
+            app-ui/build/screenshots/fiches/
             */build/test-results/**/TEST-*.xml
