@@ -174,7 +174,7 @@ class RegionalMapNativeTest {
             assertEquals(null, RegionalMapStore(root).open("it-courmayeur-vallees"))
         } finally {
             GuardedMapResources.httpAttempt = null
-            GuardedMapResources.setOnline(false)
+            GuardedMapResources.revokeAll()
             root.deleteRecursively();scope.cancel()
         }
     }

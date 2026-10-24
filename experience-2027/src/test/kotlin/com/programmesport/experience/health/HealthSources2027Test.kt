@@ -96,6 +96,10 @@ class HealthSources2027Test {
         assertEquals("État local indisponible", row(h, SourceKey.SAMSUNG_DIRECT).stateFr)
         assertNull(h.lastSuccessFr)
         assertEquals("L’état local des archives n’a pas pu être relu.", h.headlineFr)
+        assertEquals(ArchiveRead.FAILED, h.archiveRead)
+        val loading = hub(read = ArchiveRead.LOADING)
+        assertEquals(ArchiveRead.LOADING, loading.archiveRead)
+        assertNull(loading.lastSuccessFr)
     }
 
     @Test fun healthConnectAbsentFromTheDevice() {

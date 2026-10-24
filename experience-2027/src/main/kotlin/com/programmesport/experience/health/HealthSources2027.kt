@@ -82,6 +82,8 @@ data class SourcesHub(
     /** Quand [action] vaut [HubAction.SYNC] : l'action de la scène Health Connect à exécuter. */
     val syncAction: SyncAction?,
     val sources: List<SourceRow>,
+    /** Une lecture locale inachevée ne prouve jamais l'absence de lecture réussie. */
+    val archiveRead: ArchiveRead = ArchiveRead.READY,
 )
 
 object HealthSources2027 {
@@ -173,6 +175,7 @@ object HealthSources2027 {
             actionFr = head.actionFr.takeIf { head.action != null },
             syncAction = head.sync,
             sources = rows,
+            archiveRead = f.archive,
         )
     }
 

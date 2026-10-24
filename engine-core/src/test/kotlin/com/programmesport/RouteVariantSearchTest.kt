@@ -47,6 +47,16 @@ class RouteVariantSearchTest {
         assertTrue(decode(road.probes.single().url).contains("\"constraintType\":\"banned\""))
         val easy = RouteVariantSearch.plan(request(mode = RunMode.EASY, travel = TravelMode.RUN), points)
         assertFalse(decode(easy.probes.single().url).contains("constraints="))
+        val hills = RouteVariantSearch.plan(request(mode = RunMode.HILLS, travel = TravelMode.RUN), points)
+        assertFalse(hills.pair)
+        assertEquals(1, hills.probes.size)
+        assertFalse(decode(hills.probes.single().url).contains("constraints="))
+        assertFalse(decode(hills.probes.single().url).contains("importance"))
+        val walkingHills = RouteVariantSearch.plan(request(mode = RunMode.HILLS, travel = TravelMode.WALK), points)
+        assertFalse(walkingHills.pair)
+        assertEquals(1, walkingHills.probes.size)
+        assertFalse(decode(walkingHills.probes.single().url).contains("constraints="))
+        assertFalse(decode(walkingHills.probes.single().url).contains("importance"))
         val bike = RouteVariantSearch.plan(request(mode = RunMode.ROAD, travel = TravelMode.BIKE), points)
         assertTrue(bike.probes.single().url.contains("brouter.de"))
         assertFalse(bike.probes.single().url.contains("importance"))
@@ -273,3 +283,4 @@ class RouteVariantSearchTest {
         return """{"profile":"pedestrian","distance":$length,"distanceUnit":"meter","geometry":{"type":"LineString","coordinates":[$coords]},"portions":[{"steps":[{"distance":$length,"attributes":{"nature":"$nature","acces_pieton":"$access","position_par_rapport_au_sol":"$position","nature_de_la_restriction":"$restriction"}}]}]}"""
     }
 }
+

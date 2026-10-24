@@ -144,9 +144,14 @@ class OutdoorRecordingService : Service() {
         val ticket=generation
         lastFixNanos=SystemClock.elapsedRealtimeNanos();acceptedFix=null;staleAnnounced=false
         precisePermission=checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
+        val sessionPrecise=precisePermission
         val callback=object:LocationListener {
             override fun onLocationChanged(location:Location) {
                 if(ticket!=generation || !permitted(this@OutdoorRecordingService)) return
+                if(sessionPrecise!=(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED)) {
+                    try {subscribe()} catch(_:Exception) {fail("Reconnexion de la localisation interrompue ; trace conservée.")}
+                    return
+                }
                 val now=SystemClock.elapsedRealtimeNanos();val age=now-location.elapsedRealtimeNanos
                 if(age !in 0..30_000_000_000L || location.time<=0) return
                 val accuracy=if(location.hasAccuracy()) location.accuracy.toDouble() else null
@@ -161,15 +166,16 @@ class OutdoorRecordingService : Service() {
                     // Pause/resume or a provider restart may have retired this callback while
                     // encrypted writes were queued. Never append it to the resumed outing.
                     if(ticket!=generation || runtime.state.value.phase!=OutdoorRecordingPhase.RECORDING ||
-                        !permitted(this@OutdoorRecordingService) || !incoming.fresh(SystemClock.elapsedRealtimeNanos())) return@trySend
+                        !permitted(this@OutdoorRecordingService) ||
+                        sessionPrecise!=(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED) || !incoming.fresh(SystemClock.elapsedRealtimeNanos())) return@trySend
                     runtime.accept(lat,lon,at,accuracy,elevation)
                     if(runtime.state.value.phase==OutdoorRecordingPhase.RECORDING && ticket==generation && SystemClock.elapsedRealtimeNanos()-nanos <= 30_000_000_000L)
                         runtime.position(com.programmesport.OutdoorLocationFix(com.programmesport.GeoPoint(lat,lon),accuracy,nanos,provider),checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED)
                     publish(silentMs())
                 }
             }
-            override fun onProviderDisabled(provider:String) {runtime.failure("Fournisseur de positions désactivé ; aucune mesure de remplacement.")}
-            override fun onProviderEnabled(provider:String) {runtime.failure("Recherche de positions réelles…")}
+            override fun onProviderDisabled(provider:String) {if(ticket!=generation)return;runtime.failure("Fournisseur de positions désactivé ; aucune mesure de remplacement.")}
+            override fun onProviderEnabled(provider:String) {if(ticket!=generation)return;runtime.failure("Recherche de positions réelles…")}
         }
         listener=callback
         var registered=0

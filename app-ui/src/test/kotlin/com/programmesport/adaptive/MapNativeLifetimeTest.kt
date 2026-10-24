@@ -58,23 +58,30 @@ class MapNativeLifetimeTest {
             override fun onResponse(code:Int,etag:String,lastModified:String,cacheControl:String,expires:String,retryAfter:String,rateLimit:String,body:ByteArray) {successes.incrementAndGet()}
             override fun handleFailure(type:Int,message:String) {denials.incrementAndGet()}
         }
+        val owner=GuardedMapResources.openView()
         try {
-            GuardedMapResources.setOnline(true)
-            request.executeRequest(responder,0,MapLayer.OSM.url(8505,5831,14),"","","",false)
+            owner.setOnline(true)
+            request.executeRequest(responder,0,owner.tileUrl(MapLayer.OSM.url(8505,5831,14)),"","","",false)
             withTimeout(5000){firstStarted.await()}
-            request.executeRequest(responder,0,MapLayer.OSM.url(8506,5831,14),"","","",false)
+            request.executeRequest(responder,0,owner.tileUrl(MapLayer.OSM.url(8506,5831,14)),"","","",false)
             withTimeout(5000){secondStarted.await()}
             letOldFinish.complete(Unit);withTimeout(5000){oldBodyFinished.await()}
             // Wait for the old finally, not a timer race; replacement must remain registered.
             withTimeout(5000) {oldJob.await().join()}
             assertEquals(1,GuardedMapResources.activeRequests)
-            GuardedMapResources.setOnline(false)
+            GuardedMapResources.openView().use { sibling ->
+                sibling.setOnline(true)
+                sibling.setOnline(false)
+            }
+            assertTrue(GuardedMapResources.online.get())
+            assertEquals(1,GuardedMapResources.activeRequests)
+            owner.setOnline(false)
             withTimeout(5000){secondCancelled.await()}
             // Revocation must find the replacement: the active set drops to zero.
             // The SDK still owns that resource, so the product denies it once. A tile must not arrive.
             assertEquals(0,GuardedMapResources.activeRequests)
             assertEquals(1,denials.get())
             assertEquals(0,successes.get())
-        } finally {letOldFinish.complete(Unit);request.cancelRequest();GuardedMapResources.setOnline(false)}
+        } finally {letOldFinish.complete(Unit);request.cancelRequest();owner.close()}
     }
 }

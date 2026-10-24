@@ -234,7 +234,11 @@ private fun SourcesState(hub: SourcesHub, onAction: (HubAction) -> Unit) {
                 Text(hub.headlineFr, Modifier.weight(1f).semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("sources-headline"),
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
-            StateFact("Dernière lecture réussie", hub.lastSuccessFr ?: "Aucune sur cet appareil", "sources-success", alert = false)
+            StateFact("Dernière lecture réussie", hub.lastSuccessFr ?: when (hub.archiveRead) {
+                ArchiveRead.LOADING -> "Vérification de l’état local…"
+                ArchiveRead.FAILED -> "État local indisponible : dernière réussite inconnue"
+                ArchiveRead.READY -> "Aucune sur cet appareil"
+            }, "sources-success", alert = false)
             hub.lastAttemptFr?.let { StateFact("Tentative plus récente", it, "sources-attempt", alert = hub.attemptAlert) }
             if (hub.action != null && hub.actionFr != null)
                 Button({ onAction(hub.action!!) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("sources-primary")) { Text(hub.actionFr!!) }

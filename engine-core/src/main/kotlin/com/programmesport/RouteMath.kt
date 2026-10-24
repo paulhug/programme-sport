@@ -153,6 +153,7 @@ object RouteMath {
             """{"constraintType":"banned","key":"nature","operator":"=","value":"$value"}"""
         val preferNonCarriage = """{"constraintType":"prefer","key":"importance","operator":"=","value":6}"""
         return when {
+            mode == RunMode.HILLS -> emptyList()
             mode == RunMode.ROAD -> listOf("sentier", "chemin", "escalier").map(::ban)
             mode == RunMode.TRAIL || travel == TravelMode.WALK -> listOf(preferNonCarriage)
             else -> emptyList()
@@ -274,7 +275,7 @@ object RouteMath {
                     val prefersFoot = when (ask) {
                         IgnFootAsk.NONE -> false
                         IgnFootAsk.IMPORTANCE_6 -> true
-                        IgnFootAsk.INFERRED -> request.mode == RunMode.TRAIL || (request.travel == TravelMode.WALK && request.mode != RunMode.ROAD)
+                        IgnFootAsk.INFERRED -> request.mode != RunMode.HILLS && (request.mode == RunMode.TRAIL || (request.travel == TravelMode.WALK && request.mode != RunMode.ROAD))
                     }
                     if (prefersFoot)
                         add("Préférence demandée : importance 6 (BD TOPO, tronçons non carrossables). Les routes ne sont pas exclues. Le service peut renvoyer la même route ; ce n'est pas une appréciation de sécurité.")

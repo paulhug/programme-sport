@@ -88,8 +88,11 @@ internal class AppObjectSearch(private val pack:Pack,private val repo:Repository
             SearchKind.ROUTE -> withContext(Dispatchers.IO) { repo.route(id) }?.takeIf {it.id==id}?.let(ObjectSearchTarget::Route)
         }
     }
-    private suspend inline fun <reified T> read(kind:String,id:String):T? =
+    private suspend inline fun <reified T> read(kind:String,id:String):T? = withContext(Dispatchers.Default) {
+        // A finished session or programme can carry a large payload. Returning from
+        // the DAO to a click handler must not decode it on Main.
         withContext(Dispatchers.IO) { repo.currentHead(kind,id) }?.let { Codec.json.decodeFromString<T>(it.payload) }
+    }
     private suspend fun inputs(access:ObjectSearchAccess):ObjectSearchInputs {
         val entries=withContext(Dispatchers.IO) {repo.currentKinds(access.privateScopes.mapNotNull {storageKinds[it]}.toSet())}
         val state=Snapshot(entries,true)

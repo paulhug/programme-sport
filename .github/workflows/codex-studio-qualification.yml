@@ -124,6 +124,12 @@ jobs:
       - name: Recevoir les corrections de production
         timeout-minutes: 20
         env:
+          TECHNICAL_ASSEMBLY: ${{ contains(github.event.head_commit.message, '[technical-assembly]') }}
+          MEASURES_RECENTER: ${{ contains(github.event.head_commit.message, '[measures-recenter-production]') }}
+          SOURCES_RECEPTION: ${{ contains(github.event.head_commit.message, '[sources-production]') }}
+          CAMERA_RECENTER: ${{ contains(github.event.head_commit.message, '[camera-recenter-production]') }}
+          NATIVE_OUTDOOR: ${{ contains(github.event.head_commit.message, '[native-outdoor-production]') }}
+          SEARCH_OPENING: ${{ contains(github.event.head_commit.message, '[search-opening-production]') }}
           SEARCH_RECEPTION: ${{ contains(github.event.head_commit.message, '[search-reception-production]') }}
           OUTDOOR_ONLY: ${{ contains(github.event.head_commit.message, '[outdoor-production]') }}
           HEALTH_ONLY: ${{ contains(github.event.head_commit.message, '[health-history-production]') }}
@@ -133,7 +139,20 @@ jobs:
           ASSISTANT_RESUME: ${{ contains(github.event.head_commit.message, '[assistant-resume-production]') }}
         run: |
           set -euo pipefail
-          if [ "$SEARCH_RECEPTION" = "true" ]; then
+          if [ "$TECHNICAL_ASSEMBLY" = "true" ]; then
+            ./gradlew :app-ui:assembleDebug :engine-core:test --tests com.programmesport.RouteNetworkRankTest --tests com.programmesport.RouteVariantSearchTest --tests com.programmesport.RouteMathTest :connectors:testDebugUnitTest --tests com.programmesport.RouteVariantTransportTest --tests com.programmesport.RouteOrderedServiceTest --tests com.programmesport.RouteControllerTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.NavigationRoutesTest --tests com.programmesport.adaptive.StartupNavigationJourneyTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest --tests com.programmesport.adaptive.AquaticLearningJourneyTest --tests com.programmesport.adaptive.OutdoorRoute2027JourneyTest --tests com.programmesport.adaptive.FeatureFinderRecipeTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+            sha256sum app-ui/build/outputs/apk/debug/app-ui-debug.apk > build/reports/codex-beta/internal-assembly-sha256.txt
+          elif [ "$MEASURES_RECENTER" = "true" ]; then
+            ./gradlew :experience-2027:test --tests com.programmesport.experience.health.HealthMeasureNatureTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthMeasuresCaptureTest --tests com.programmesport.adaptive.PrivacySurfaceLifecycleTest --tests com.programmesport.adaptive.HealthHistory2027JourneyTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.OutdoorCameraTargetTest --tests com.programmesport.adaptive.OutdoorMapLocationTest --tests com.programmesport.adaptive.OutdoorLocationUiTest.missingAccuracyIsUnknownAndCannotAdvertiseReliableProgress --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$CAMERA_RECENTER" = "true" ]; then
+            ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.OutdoorCameraTargetTest --tests com.programmesport.adaptive.OutdoorMapLocationTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$SOURCES_RECEPTION" = "true" ]; then
+            ./gradlew :experience-2027:test --tests com.programmesport.experience.health.HealthSources2027Test :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.SourcesCaptureTest --tests com.programmesport.adaptive.HealthSync2027JourneyTest --tests com.programmesport.adaptive.SyncCrashRegressionTest --tests com.programmesport.adaptive.NavigationRoutesTest --tests com.programmesport.adaptive.PrivacySurfaceLifecycleTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$NATIVE_OUTDOOR" = "true" ]; then
+            ./gradlew :engine-core:test --tests com.programmesport.OutdoorProgressTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.MapLibreTransportTest --tests com.programmesport.adaptive.MapLibreCacheProtocolTest --tests com.programmesport.adaptive.MapLibreCancellationBoundaryTest --tests com.programmesport.adaptive.MapNativeLifetimeTest --tests com.programmesport.adaptive.NativeMapStyleEpochTest --tests com.programmesport.adaptive.MapLibreStyleTest --tests com.programmesport.adaptive.OutdoorLocationControllerTest --tests com.programmesport.adaptive.OutdoorRecordingServiceTest --tests com.programmesport.adaptive.OutdoorPositionHonesty2027Test --tests com.programmesport.adaptive.OutdoorLocationUiTest --tests com.programmesport.adaptive.OutdoorCameraTargetTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$SEARCH_OPENING" = "true" ]; then
+            ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AppObjectSearchTest --tests com.programmesport.adaptive.GlobalSearchIntegrationJourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$SEARCH_RECEPTION" = "true" ]; then
             ./gradlew :engine-core:test --tests com.programmesport.experience.search.SearchMaterialTest :experience-2027:test --tests com.programmesport.experience.search.GlobalSearchTest --tests com.programmesport.experience.progress.ProgressRhythmTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.AppObjectSearchTest --tests com.programmesport.adaptive.GlobalSearchIntegrationJourneyTest --tests com.programmesport.adaptive.GlobalSearch2027JourneyTest --tests com.programmesport.adaptive.FeatureFinderRecipeTest --tests com.programmesport.adaptive.Programs2027PlatformJourneyTest --tests com.programmesport.adaptive.FirstPullupProgramJourneyTest --tests com.programmesport.adaptive.ProgressRhythm2027JourneyTest --tests com.programmesport.adaptive.Progress2027JourneyTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
           elif [ "$ASSISTANT_REPAIR" = "true" ]; then
             ./gradlew :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ModelFileIntegrityTest --tests com.programmesport.adaptive.LocalModelProviderTest --tests com.programmesport.adaptive.AssistantContextV2JourneyTest --tests com.programmesport.adaptive.AssistantPurgeRaceTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
@@ -175,4 +194,6 @@ jobs:
           retention-days: 3
           path: |
             build/reports/codex-beta/
+            app-ui/build/screenshots/sources/
+            app-ui/build/screenshots/sante-mesures/
             */build/test-results/**/TEST-*.xml

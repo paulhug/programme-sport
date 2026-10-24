@@ -1,3 +1,23 @@
+# Réception du 24 octobre 2026 — Outdoor natif et Santé
+
+Les correctifs de production `767f7c7`, `162b213`, `5a13e0a` et `f8808b8` sont publiés ; chaîne native corrigée et reçue `4ebfe01`. Propriété raster par vue, reprise visible, callbacks GPS retirés et recentrage à cible inchangée corrigés. Deux lots de présentation Santé Claude intégrés sélectivement, lecteurs/caches acquis conservés. Réceptions : [45 hôtes](https://github.com/paulhug/programme-sport/actions/runs/40038244888), [31 hôtes](https://github.com/paulhug/programme-sport/actions/runs/40038917295) et [2 scénarios MapLibre Android](https://github.com/paulhug/programme-sport/actions/runs/40039065535), zéro échec/erreur/ignoré dans ces trois sélections.
+
+Échecs délimités : le premier hôte `767f7c7` a 118/120 réussites ; deux variantes attendaient un ancien libellé pour une précision inconnue. Assertion remise en cohérence, cas sans suffixe repris dans les 31 ciblés ; aucune réception verte de l'ensemble des 120 revendiquée. Premier natif 40037567871 : compilation acquise, mais sélection Assistant codée en dur, sans preuve Outdoor. Appel corrigé `4ebfe01`, puis deux parcours Outdoor reçus avec pixels raster synthétiques et marqueur interrogé après reprise. Ce défaut CI n'est pas une cause Galaxy.
+
+Limites maintenues : émulateur API 34 et GPU logiciel, aucune réparation physique Galaxy revendiquée ; poids Gemma et SDK Samsung officiel non reçus. PHANTOM-02 ouvert sans cause démontrée, SEC-O2 réservé. Coût initial Santé encore ouvert ; mesures et réceptions précédentes ci-dessous conservées. Aucune APK utilisateur, Release, nouvelle permission, clé, secret, sauvegarde ou politique réseau modifiés.
+
+## États antérieurs conservés
+
+# Réserves courantes — première construction Santé regroupée
+
+Production `c2c42730ee5b840e04cae2bb9bc3ff3fdf0cc8b1` : pliage commun des mois manquants, douze mois maximum, exactitude et caches mensuels indépendants conservés. [67 hôtes](https://github.com/paulhug/programme-sport/actions/runs/40030562438) et [scénario million de points Android existant](https://github.com/paulhug/programme-sport/actions/runs/40030562619) réussis, zéro échec/erreur/ignoré ; aucun nouveau banc ni test supplémentaire compté.
+
+- **Coût initial encore ouvert** : 36,895 s sur 1 095 600 points. Réouverture cinq ans 984 ms, vue mensuelle 205 ms, jour 20 ms ; après ajout 1,183 s et correction 1,885 s, original exact. Cinq pliages bornés au lieu de soixante pliages mensuels démontrés par le test existant ; aucune attribution intégrale de la baisse depuis 54,319 s au code, car le runner accélère aussi l’import indépendant (161,207 → 112,429 s). PSS final 152 609 Kio, pas une mesure de pic ni une garantie Galaxy.
+- **Recherche/Progrès** : quatre commits Grok reçus sélectivement et complétés dans `739c25a`, 34 contrôles hôtes réussis (40033494347). Dernier correctif `e870f7a` : décodage hors Main à l’ouverture, cinq contrôles de résolution/navigation réussis (40034330889), zéro échec/erreur/ignoré. Claude ne dispose pas encore d’un nouveau lot publié à recevoir. Les anciens apports Assistant ne sont pas réappliqués.
+- PHANTOM-02 ouvert sans cause démontrée ; SEC-O2 inchangé. Galaxy, sélecteurs OEM, vraie inférence Gemma avec poids et SDK Samsung officiel restent non reçus. Aucune APK utilisateur, Release, fusion générale, clé, secret, permission ou format de sauvegarde modifié.
+
+## Réserves antérieures conservées
+
 # Réserves courantes — intégrité des modèles et propositions conservées
 
 Code `c71725e2634a4dae46dabb47ddcfe9db9487a3d3`. Intégration Grok corrigée avant réception : aucune confiance fondée sur la taille avant reçu, remplacement sûr, diagnostic de troncature, annulation propriétaire, proposition conservée dans son fil et relecture explicite en pause. Les reçus locaux existants sont compatibles ; nouvelle preuve SHA-256 après relecture unique, puis réutilisation du cache.

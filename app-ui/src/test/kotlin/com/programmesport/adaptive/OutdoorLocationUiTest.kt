@@ -233,7 +233,7 @@ class OutdoorLocationUiTest {
         show(OutdoorLocationState(OutdoorLocationStatus.ACTIVE,
             OutdoorLocationPermission.PRECISE, fix(accuracy = null)),
             progress = OutdoorRouteProgress(reason = OutdoorProgressReason.LOW_ACCURACY))
-        compose.onNodeWithText("Position en direct").assertExists()
+        compose.onNodeWithText("Précision de position inconnue").assertExists()
         compose.onNodeWithText("Précision non fournie par Android").assertExists()
         compose.onNodeWithText("Rayon estimé par Android : 0 m", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Progression indisponible : précision insuffisante ou inconnue.").assertExists()

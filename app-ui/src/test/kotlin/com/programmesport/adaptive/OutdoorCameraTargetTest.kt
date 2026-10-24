@@ -16,5 +16,18 @@ class OutdoorCameraTargetTest {
         assertEquals(explored.lat,target.latitude,0.0);assertEquals(explored.lon,target.longitude,0.0);assertEquals(14.2,zoom,0.0)
         target.rendererIdle(GeoPoint(Double.NaN,6.79),14.0,false) {zoom=it}
         assertEquals(14.2,zoom,0.0)
+        target.recenter(gps)
+        val firstRequest=target.request
+        target.recenter(gps)
+        assertEquals(firstRequest+1,target.request)
+        target.rendererIdle(explored,12.0,false) {zoom=it}
+        assertEquals(gps.lat,target.latitude,0.0);assertEquals(gps.lon,target.longitude,0.0)
+        assertEquals(14.2,zoom,0.0)
+        target.rendererIdle(gps,15.0,false) {zoom=it}
+        assertEquals(15.0,zoom,0.0)
+        target.recenter(gps)
+        target.freeCamera()
+        target.rendererIdle(explored,13.0,false) {zoom=it}
+        assertEquals(explored.lat,target.latitude,0.0);assertEquals(13.0,zoom,0.0)
     }
 }

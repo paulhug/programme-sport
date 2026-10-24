@@ -1796,4 +1796,3 @@ internal fun Health2027Connected(
     Health2027(sources, archive, assistant, initialMetricKey = initialMetricKey, metricRequest = metricRequest,
         training = training, openMobility = openMobility, syncFacts = facts, review = review, openHistoryCatchUp = openHistoryCatchUp)
 }
-
