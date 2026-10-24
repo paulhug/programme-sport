@@ -172,6 +172,141 @@ class NativeFunctionalConvergenceTest {
         waitTag("studio")
     }
 
+    /** Bounded relay to Claude: the installed application's real Activity, never setContent. */
+    @Test fun assembledExperienceCapturesForClaude() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val directory = File(compose.activity.filesDir, "experience-captures").apply { mkdirs() }
+        val views = org.json.JSONArray()
+        fun capture(name: String) {
+            phase = "waiting for $name"
+            compose.waitForIdle()
+            // This rule has already refused user databases and any non-debug package.
+            // Only the disposable synthetic fixture can temporarily expose its own window.
+            // No production screenshot/privacy setting is modified.
+            var flags = 0
+            compose.activityRule.scenario.onActivity {
+                flags = it.window.attributes.flags
+                it.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            }
+            try {
+                instrumentation.waitForIdleSync()
+                android.os.SystemClock.sleep(300)
+                val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                File(directory, "$name.png").outputStream().use {
+                    check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+                }
+                bitmap.recycle()
+                views.put(name)
+            } finally {
+                compose.activityRule.scenario.onActivity { it.window.setFlags(flags, android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+                File(directory, "index.json").writeText(org.json.JSONObject()
+                    .put("application", compose.activity.packageName)
+                    .put("entry", "MainActivity / production SportApp")
+                    .put("data", "SYNTHETIC disposable fixture; no Samsung connection or Gemma weights")
+                    .put("secure_window_restored_after_each_capture", true)
+                    .put("font_scale", compose.activity.resources.configuration.fontScale)
+                    .put("views", views).toString(2))
+            }
+        }
+        fun back() {
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            compose.waitForIdle()
+        }
+        fun closeReturnedSearch() {
+            if (compose.onAllNodesWithTag("global-search-close").fetchSemanticsNodes().isNotEmpty()) tap("global-search-close")
+        }
+        fun feature(id: String, query: String) {
+            tap("find-feature")
+            field("Que cherchez-vous ?", query)
+            tap("global-search-hit-feature-$id")
+            compose.waitForIdle()
+        }
+        fun scrollCapture(name: String) {
+            // Real touch scroll on the Activity; no replacement composable or injected UI.
+            val size = compose.activity.resources.displayMetrics
+            val now = android.os.SystemClock.uptimeMillis()
+            val x = size.widthPixels * .5f
+            for (step in 0..12) {
+                val action = when (step) { 0 -> android.view.MotionEvent.ACTION_DOWN; 12 -> android.view.MotionEvent.ACTION_UP; else -> android.view.MotionEvent.ACTION_MOVE }
+                instrumentation.sendPointerSync(android.view.MotionEvent.obtain(now, now + step * 24L, action,
+                    x, size.heightPixels * (.72f - step * .035f), 0).also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN })
+            }
+            capture(name)
+        }
+        waitTag("today-2027")
+        waitFor("Journal chargé") { model().state.value.loaded && !model().busy.value }
+        runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+            val data = com.programmesport.healtharchive.HealthDataFiles.open(compose.activity.applicationContext)
+            check(data.bounds() == null) { "NONEMPTY_HEALTH_FIXTURE_REFUSED" }
+            val spec = kotlinx.serialization.json.JsonObject(emptyMap())
+            val task = com.programmesport.healtharchive.HealthImportTask("synthetic-experience", spec)
+            val importRun = data.begin(spec, listOf(task))
+            val before = com.programmesport.healtharchive.ArchiveCursor(task.id, importRun.id, null)
+            val now = java.time.Instant.now()
+            val records = (0 until 180).map { index ->
+                val at = now.minusSeconds(index * 86400L * 7)
+                com.programmesport.healtharchive.RawHealthRecord(
+                    com.programmesport.healtharchive.RecordKey("samsung_direct", "HeartRateType", "SYNTHETIC-experience-$index"),
+                    com.programmesport.healtharchive.MeasureTime(at.toString()),
+                    com.programmesport.healtharchive.Provenance("test.synthetic", sdkVersion = "SYNTHETIC"), now.toString(),
+                    kotlinx.serialization.json.buildJsonObject {
+                        put("HEART_RATE", kotlinx.serialization.json.buildJsonObject {
+                            put("value", kotlinx.serialization.json.JsonPrimitive(65 + index % 26))
+                            put("unit", kotlinx.serialization.json.JsonPrimitive("bpm"))
+                        })
+                    })
+            }
+            data.append(importRun.id, task.id, com.programmesport.healtharchive.ArchiveBatch(before,
+                before.copy(page = 1, complete = true), records, requestContext = spec))
+            data.confirm(importRun.id, true)
+        }
+        capture("01-today")
+        scrollCapture("02-today-anatomy")
+        tap("nav-training"); capture("03-training")
+        tap("training-place-programmes")
+        val protocol = model().pack.tests.first { it.guided?.mode == BenchmarkMode.FIXED_REPS }
+        tap("program-catalog-open-${protocol.id}"); capture("04-programs-protocol")
+        back()
+        tap("nav-progress"); capture("05-progress")
+        tap("nav-health"); waitTag("health-2027-home"); capture("06-health")
+        scrollCapture("07-health-sources")
+        tap("nav-assistant"); capture("08-assistant")
+        back()
+        feature("assistant-settings", "gemma"); capture("09-model-preparation")
+        back(); closeReturnedSearch()
+        tap("nav-training")
+        openStudio(); capture("10-studio")
+        field("Nom de la séance", "SYNTHETIC — revue Experience")
+        click("Ajouter cet exercice"); capture("11-studio-prescription")
+        click("Vérifier la séance complète"); capture("12-session-preview")
+        tap("training-start")
+        waitFor("Séance active") { model().state.value.live != null }
+        capture("13-session-live")
+        tap("training-tools"); capture("14-session-controls")
+        tap("training-finish-tool"); tap("training-finish-confirm")
+        waitTag("training-recap"); capture("15-session-recap")
+        click("Fermer"); closeReturnedSearch()
+        feature("routes", "outdoor"); capture("16-outdoor")
+        scrollCapture("17-outdoor-controls")
+        back(); closeReturnedSearch()
+        for ((index, id) in listOf("leg_press", "wall_ball", "sled_push").withIndex()) {
+            val exercise = model().pack.exercises.single { it.id == id }
+            tap("find-feature")
+            field("Que cherchez-vous ?", exercise.fr)
+            tap("global-search-hit-exercise-$id"); waitTag("exercise-sheet")
+            capture("${18 + index * 2}-pedagogy-$id")
+            scrollCapture("${19 + index * 2}-pedagogy-cues-$id")
+            back(); tap("global-search-close")
+        }
+        val absent = model().pack.exercises.first {
+            com.programmesport.visual.IllustrationReview2027.show(it.id) == com.programmesport.visual.IllustrationShow.NONE
+        }
+        tap("find-feature"); field("Que cherchez-vous ?", absent.fr)
+        tap("global-search-hit-exercise-${absent.id}"); waitTag("exercise-sheet")
+        capture("24-pedagogy-declared-limit")
+        scrollCapture("25-pedagogy-written-cues")
+    }
+
     @Test fun programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol() {
         waitTag("today-2027")
         val protocol = model().pack.tests.first { it.guided?.mode == BenchmarkMode.FIXED_REPS }

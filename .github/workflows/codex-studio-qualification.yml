@@ -79,7 +79,7 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"
   qualification:
-    if: ${{ !contains(github.event.head_commit.message, '[regional-production]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[regional-production]') && !contains(github.event.head_commit.message, '[experience-captures]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 80
     steps:

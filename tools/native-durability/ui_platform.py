@@ -116,6 +116,23 @@ def main():
         collect_platform_progress(call,a.output,a.classes.split(','))
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
+        if a.classes == 'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude':
+            raw=call('shell','run-as',PACKAGE,'cat','files/experience-captures/index.json',check=False)
+            if raw.strip().startswith('{'):
+                captures=json.loads(raw)
+                destination=a.output/'captures';destination.mkdir(exist_ok=True)
+                captures['source_sha']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+                captures['application_apk_sha256']=hashlib.sha256(a.apk.read_bytes()).hexdigest()
+                captures['png_sha256']={}
+                for name in captures['views']:
+                    if not re.fullmatch(r'[0-9]{2}-[a-z0-9_-]{1,70}',name):
+                        raise ValueError('Unexpected capture identity')
+                    png=subprocess.check_output(adb+['exec-out','run-as',PACKAGE,'cat',f'files/experience-captures/{name}.png'],timeout=30)
+                    if len(png)>4*1024*1024 or not png.startswith(b'\x89PNG\r\n\x1a\n'):
+                        raise ValueError('Invalid or oversized capture')
+                    (destination/(name+'.png')).write_bytes(png)
+                    captures['png_sha256'][name]=hashlib.sha256(png).hexdigest()
+                (destination/'index.json').write_text(json.dumps(captures,ensure_ascii=False,indent=2)+'\n')
         if 'NativeFunctionalConvergenceTest' in a.classes:
             body=functional_body_error(call('shell','run-as',PACKAGE,'cat','files/native-functional-body-error.json',check=False))
             if body is not None:

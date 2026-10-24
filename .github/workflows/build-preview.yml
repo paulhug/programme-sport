@@ -1,4 +1,4 @@
-name: Construire la recette Samsung signée
+name: Construire la Bêta Révélation privée signée
 run-name: Samsung Galaxy — ${{ github.ref_name }} — ${{ github.sha }} — validation seule=${{ inputs.validation_only }} — diagnostic=${{ inputs.diagnostic }}
 
 on:
@@ -65,8 +65,8 @@ jobs:
               *) echo 'Branche non autorisée pour ce diagnostic.' >&2; exit 1 ;;
             esac
           else
-            test "$GITHUB_REF" = refs/heads/chatgpt/samsung-health-android-043 || {
-              echo 'Sélectionner la branche Samsung pour le gate complet.' >&2; exit 1; }
+            test "$GITHUB_REF" = refs/heads/codex/studio-coach-20261020 || {
+              echo 'Sélectionner la branche de convergence Codex pour le gate complet.' >&2; exit 1; }
           fi
           test -n "$SOURCE_REF" || { echo 'source_ref obligatoire.' >&2; exit 1; }
 
@@ -122,6 +122,27 @@ jobs:
           python3 tools/check_ci_supply_chain.py
           python3 tools/verify_ci_checkout.py --expected-sha "$GITHUB_SHA" --output build/beta/checkout.json
           python3 tools/check_repository.py --history --output build/beta/repository-history.json
+
+      - name: Exiger la réception réelle Claude avant toute livraison
+        if: inputs.validation_only == false
+        run: |
+          python3 - <<'PYREVIEW'
+          import json, re, subprocess
+          from pathlib import Path
+          review = json.loads(Path('docs/evidence/beta-revelation-20261024/claude-review.json').read_text())
+          assert review['status'] == 'APPROVED', 'Visa Experience Claude absent : signature interdite'
+          assert review['reviewer'] == 'Claude' and review['critical_deviations_resolved'] is True
+          sha = review['reviewed_source_sha']
+          assert isinstance(sha, str) and re.fullmatch(r'[0-9a-f]{40}', sha)
+          assert isinstance(review['review_url'], str) and re.fullmatch(
+              r'https://github\.com/paulhug/programme-sport/(?:issues/148|pull/146)#issuecomment-[0-9]+', review['review_url'])
+          subprocess.run(['git', 'merge-base', '--is-ancestor', sha, 'HEAD'], check=True)
+          changed = subprocess.check_output(['git', 'diff', '--name-only', sha, 'HEAD'], text=True).splitlines()
+          # The review may be followed only by its own receipt/documentation and delivery wiring.
+          permitted = {'tools/check_preview_pipeline.py'}
+          assert all(p.endswith('.md') or p.startswith(('docs/', '.github/workflows/')) or p in permitted for p in changed), 'Code modifié depuis la revue Claude'
+          print('Réception Claude consignée ; source examinée : ' + sha)
+          PYREVIEW
 
       - name: Préparer le SDK officiel privé avant tout build
         shell: bash
@@ -526,8 +547,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$PUBLISH_RELEASE" = false || { echo 'Release interdite pour la recette Samsung.' >&2; exit 1; }
-          test "$GITHUB_REF" = refs/heads/chatgpt/samsung-health-android-043 || {
-            echo 'Sélectionner la branche chatgpt/samsung-health-android-043 pour le workflow.' >&2; exit 1; }
+          test "$GITHUB_REF" = refs/heads/codex/studio-coach-20261020 || {
+            echo 'Sélectionner la branche codex/studio-coach-20261020 pour le workflow.' >&2; exit 1; }
           test -n "$SOURCE_REF" || { echo 'source_ref obligatoire.' >&2; exit 1; }
 
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -695,7 +716,7 @@ jobs:
           # entre des fichiers identiques — signalé par la recette 0.37. La version vient du
           # manifeste de l'APK signé, non d'une constante du workflow : celle-ci était restée à
           # 0.36.0 et aurait dû être modifiée à chaque cycle.
-          installer="build/beta/Programme-Sport-${version_name}-Samsung-recette.apk"
+          installer="build/beta/Programme-Sport-${version_name}-Beta-Revelation.apk"
           cp "$apk" "$installer"
           (cd build/beta && sha256sum "$(basename "$installer")" > SHA256SUMS.txt)
           python3 tools/ci_artifact_provenance.py record --apk "$installer" \
@@ -710,7 +731,7 @@ jobs:
         id: artefact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: programme-sport-samsung-recette-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: programme-sport-beta-revelation-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/beta/*.apk
             build/beta/SHA256SUMS.txt

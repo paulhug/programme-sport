@@ -71,7 +71,7 @@ def inspect(text):
     require('tools/preview_test_receipt.py import' in sign and sign.find('tools/preview_test_receipt.py import') < sign.find('secrets.SPORT_PREVIEW_KEYSTORE_BASE64'), 'receipt-before-key')
     require('continue-on-error:' not in sign, 'delivery-must-fail')
     for name in ('preflight', 'build-preview'):
-        require('test "$PUBLISH_RELEASE" = false' in j[name] and 'test "$GITHUB_REF" = refs/heads/chatgpt/samsung-health-android-043' in j[name], name + ':dispatch-guard')
+        require('test "$PUBLISH_RELEASE" = false' in j[name] and 'test "$GITHUB_REF" = refs/heads/codex/studio-coach-20261020' in j[name], name + ':dispatch-guard')
     for proof in ('tools/audit_apk_security.py', 'tools/check_samsung_recipe_apk.py',
                   'tools/ci_artifact_provenance.py record', 'tools/ci_artifact_provenance.py select',
                   'df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f'):
