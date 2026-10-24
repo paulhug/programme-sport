@@ -1,0 +1,139 @@
+{
+ "id": "tbar_row",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "tbar",
+   "kind": "line",
+   "from": {
+    "point": "near_hand",
+    "dx": -900,
+    "floor": true,
+    "fixed": true
+   },
+   "to": {
+    "point": "near_hand"
+   },
+   "beyond": 120,
+   "width": 11,
+   "tone": "chrome",
+   "rigid": true,
+   "labelFr": "barre ancrée (T-bar)"
+  },
+  {
+   "id": "pivot",
+   "kind": "handle",
+   "at": {
+    "point": "prop:tbar.start"
+   },
+   "radius": 14
+  },
+  {
+   "id": "plates",
+   "kind": "edge",
+   "from": {
+    "point": "prop:tbar.start"
+   },
+   "at": {
+    "point": "prop:tbar",
+    "along": 45
+   },
+   "w": 34,
+   "radius": 85,
+   "tone": "plate"
+  },
+  {
+   "id": "vgrip",
+   "kind": "handle",
+   "at": {
+    "point": "near_hand"
+   },
+   "radius": 12,
+   "front": true
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 48,
+   "neck": -16,
+   "near": {
+    "hip": 82,
+    "knee": 38,
+    "ankle": 12,
+    "shoulder": 48,
+    "elbow": 2,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.knee:-10..10",
+    "near.ankle:-8..8",
+    "near.hip:-8..8"
+   ]
+  },
+  {
+   "trunk": 48,
+   "neck": -16,
+   "near": {
+    "hip": 82,
+    "knee": 38,
+    "ankle": 12,
+    "shoulder": -10,
+    "elbow": 95,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.shoulder:-20..20",
+    "near.elbow:-20..20",
+    "near.knee:-10..10",
+    "near.ankle:-8..8",
+    "near.hip:-8..8"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Tirer sans redresser le buste.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 38,
+   "max": 58
+  },
+  {
+   "cueFr": "Bras allongés au départ.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 12
+  },
+  {
+   "cueFr": "Coudes tirés vers le bas des côtes.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    1
+   ],
+   "min": 75
+  }
+ ],
+ "noteFr": "Barre ancrée au sol derrière soi, passant entre les pieds ; poignée en V sous la poitrine, devant les disques vus par la tranche. Buste incliné et immobile ; la main suit l'arc de la barre (longueur constante)."
+}

@@ -1,0 +1,131 @@
+{
+ "id": "trap_deadlift",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "handle",
+   "kind": "line",
+   "from": {
+    "point": "near_hand",
+    "dy": -18
+   },
+   "to": {
+    "point": "near_hand",
+    "dy": 58
+   },
+   "width": 10,
+   "tone": "chrome"
+  },
+  {
+   "id": "trapbar",
+   "kind": "line",
+   "from": {
+    "point": "near_hand",
+    "dx": -190,
+    "dy": 58
+   },
+   "to": {
+    "point": "near_hand",
+    "dx": 190,
+    "dy": 58
+   },
+   "width": 14,
+   "tone": "frame",
+   "labelFr": "barre hexagonale (trap bar), poignées hautes"
+  },
+  {
+   "id": "plate",
+   "kind": "plate",
+   "at": {
+    "point": "near_hand",
+    "dy": 58
+   },
+   "radius": 117,
+   "onFloor": [
+    0
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 42,
+   "neck": -16,
+   "near": {
+    "hip": 95,
+    "knee": 80,
+    "ankle": 20,
+    "shoulder": 42,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "trunk:-10..10",
+    "near.hip:-15..15",
+    "near.knee:-15..15",
+    "near.ankle:-10..8",
+    "near.shoulder:-8..8"
+   ]
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 2,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Dos stable, buste incliné.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    0
+   ],
+   "min": 25,
+   "max": 50
+  },
+  {
+   "cueFr": "Bras allongés.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 8
+  },
+  {
+   "cueFr": "Les mains, donc la barre, restent au-dessus du milieu du pied.",
+   "kind": "over",
+   "subject": "near_hand",
+   "reference": "midfoot",
+   "frames": [
+    0,
+    1
+   ],
+   "min": -60,
+   "max": 60
+  }
+ ],
+ "noteFr": "Debout dans le cadre hexagonal, poignées hautes de chaque côté : de profil les mains sont sur le côté du corps, au-dessus du milieu du pied. Seul le disque du côté éloigné est dessiné, derrière le corps (le disque proche cacherait les jambes) ; il pose au sol au départ."
+}

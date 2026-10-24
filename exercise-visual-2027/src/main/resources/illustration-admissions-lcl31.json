@@ -1,0 +1,108 @@
+{
+ "sourceSha": "f247d213573b2c2b73308e59ac0c839c40fe6187",
+ "historicalRegisterSha256": "c62e59fc4bf8ff027e7ddf7d9f13fa48d56a5d495a03fbe4229410c3ec51b364",
+ "entries": {
+  "chest_press": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Pile de charges non dessinée ; la glissière des poignées est horizontale."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "db_bench": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "db_thruster": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "ghd_situp": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Seuls les appuis du GHD (coussin, rouleaux) sont dessinés, pas son cadre."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "hack_squat": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Plateau horizontal (l'outil n'incline pas le sol) : dossier dessiné assez droit, à 22°, pour que les talons restent à plat ; pile et sécurités non dessinées."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "incline_curl": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "leg_press": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Machine simplifiée : dossier, plateau et glissière ; ni pile, ni sécurités, ni cadre."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "preacher_curl": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Le pupitre est dessiné comme un coussin rond, pas comme un plan incliné."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "shoulder_machine": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Vue de profil : la glissière des poignées passe devant le visage, les coudes écartés paraissent courts."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "smith_squat": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Glissière verticale seule ; butées et crochets de verrouillage non dessinés."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "triceps_kickback": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires avec son matériel (deuxième lot d'illustrations 2027, machines guidées et haltères), relue étape par étape contre le nom, les étapes et les contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  }
+ }
+}

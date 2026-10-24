@@ -1,0 +1,111 @@
+{
+  "id": "incline_curl",
+  "setting": "floor",
+  "ghost": "flat",
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "grip": "supinated",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "supinated"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "incline_bench",
+      "angle": 45,
+      "offset": 15
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -45,
+      "neck": 8,
+      "near": {
+        "hip": 35,
+        "knee": 89.5,
+        "ankle": 0,
+        "shoulder": -45,
+        "elbow": 6,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ],
+      "solveTrunk": true
+    },
+    {
+      "trunk": -45,
+      "neck": 8,
+      "near": {
+        "hip": 35,
+        "knee": 89.5,
+        "ankle": 0,
+        "shoulder": -45,
+        "elbow": 125,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench",
+        "near_foot",
+        "far_foot"
+      ],
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Épaules contre le dossier incliné, le buste ne donne pas d'élan.",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -55,
+      "max": -35
+    },
+    {
+      "cueFr": "Bras le long du corps, à la verticale : ils n'avancent pas.",
+      "kind": "vertical",
+      "subject": "near_upper_arm",
+      "max": 8
+    },
+    {
+      "cueFr": "Départ bras allongés.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 10
+    },
+    {
+      "cueFr": "Fléchissez les coudes jusqu'en haut du mouvement.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        1
+      ],
+      "min": 110
+    },
+    {
+      "cueFr": "Poignets dans leur amplitude confortable.",
+      "kind": "angle",
+      "subject": "near.wrist",
+      "min": -8,
+      "max": 8
+    }
+  ],
+  "noteFr": "Assis sur un banc incliné, épaules contre le dossier, bras pendant à la verticale, paumes vers l'avant (loupe sur la prise) ; Geste : coudes fléchis sans avancer les bras ; Retour lent bras allongés."
+}

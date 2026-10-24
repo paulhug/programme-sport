@@ -84,6 +84,17 @@ data class FrameSpec(
      */
     val anchor: String? = null,
     /**
+     * Omoplates (lot D) : élévation (+, vers les oreilles ; −, abaissement) et protraction (+, épaules vers l'avant ; −,
+     * rapprochées) de l'épaule par rapport au tronc, en unités du gréement (≈ 1,9 mm). Bornes : −20..35 et −25..25.
+     */
+    val scapulaUp: Float = 0f,
+    val scapulaForward: Float = 0f,
+    /**
+     * Lot D : hauteur (unités) du point le plus bas du corps au-dessus du sol quand rien ne le porte au sol, sur un banc ou
+     * à une barre (saut à la corde, grimper de corde, ergomètre porté par un accessoire). Absente : la hauteur d'avant.
+     */
+    val lift: Float? = null,
+    /**
      * Angles libres (atelier L-CL-24) : « near.knee », « trunk », « far.hip:-10..20 »… L'outil les ajuste, au plus près
      * de la valeur rédigée et dans les limites humaines (± 20° par défaut), pour que les appuis touchent, que rien ne
      * s'enfonce, que l'équilibre tienne et que les consignes déclarées soient respectées. La revue juge le résultat.
@@ -108,6 +119,8 @@ data class AuthoredSpec(
     val supports: List<SupportSpec> = emptyList(),
     /** Consignes rendues vérifiables, image par image. */
     val checks: List<CheckSpec> = emptyList(),
+    /** Accessoires dessinés, sans modèle dans l'atelier (lot D, [Props2027]) ; appuis « partie@accessoire ». */
+    val props: List<PropSpec> = emptyList(),
     /** Famille dont la spec a été déclinée (provenance ; la spec livrée est développée, sans héritage). */
     val family: String? = null,
     /**
@@ -130,6 +143,8 @@ data class AuthoredSpec(
      * d'où il revient.
      */
     val ghosts: List<Int?>? = null,
+    /** Mur placé à distance (lot D) quand aucune partie du corps ne le touche : wall ball, et sa cible. */
+    val wall: WallSpec? = null,
     /**
      * Appui du départ montré en loupe, vu de dessus ([StanceInset2027]) : écart des pieds, ouverture des pointes, écart
      * des mains (cm). À déclarer quand l'appui fait l'exercice (soulevé sumo) : de profil, le pied lointain est caché.
@@ -137,11 +152,20 @@ data class AuthoredSpec(
     val stance: StanceSpec? = null,
 )
 
+/**
+ * Mur à distance (lot D) : [offset] depuis la hanche de la première image (+ devant la figure, − derrière), en unités ;
+ * [target] : hauteur d'une cible au mur au-dessus du sol (unités), dessinée comme un repère, jamais une norme.
+ */
+@Serializable
+data class WallSpec(val offset: Float, val target: Float? = null)
+
 /** Ce que la pose ne tient pas : un appui qui flotte, une partie dans le sol, une limite dépassée. */
 data class PoseIssue(val frame: Int, val code: String, val detailFr: String, val blocking: Boolean, val excess: Float = 0f)
 
 data class AuthoredFigure(val spec: AuthoredSpec, val poses: List<Pose>, val issues: List<PoseIssue>, val wallX: Float?,
-                          val world: AuthoredWorld = AuthoredWorld.EMPTY, val solved: List<FrameSpec> = emptyList()) {
+                          val world: AuthoredWorld = AuthoredWorld.EMPTY, val solved: List<FrameSpec> = emptyList(),
+                          /** Mur à gauche de la figure (poitrine au mur tête en bas) ; à droite sinon. */
+                          val wallLeft: Boolean = false) {
     val blocking get() = issues.filter { it.blocking }
     fun poseAt(step: Int): Pose = poses[(spec.sequence?.getOrNull(step) ?: step).coerceIn(poses.indices)]
 }
@@ -200,7 +224,8 @@ object AuthoredPose2027 {
                     .map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de 0..80", true) } +
                 listOf("forearmOut" to l.forearmOut, "shankOut" to l.shankOut).filter { (_, v) -> v !in -80f..80f }
                     .map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de −80..80", true) }
-        } + (if (f.neck !in NECK_LIMIT) listOf(PoseIssue(i, "LIMIT", "neck = ${f.neck}° hors de $NECK_LIMIT", true)) else emptyList())
+        } + (if (f.neck !in NECK_LIMIT) listOf(PoseIssue(i, "LIMIT", "neck = ${f.neck}° hors de $NECK_LIMIT", true)) else emptyList()) +
+            (if (f.scapulaUp !in -20f..35f || f.scapulaForward !in -25f..25f) listOf(PoseIssue(i, "LIMIT", "omoplates (${f.scapulaUp}, ${f.scapulaForward}) hors de −20..35 / −25..25", true)) else emptyList())
     }
 
     private fun rad(d: Float) = deg(d)
@@ -263,6 +288,7 @@ object AuthoredPose2027 {
             shankScale = mapOf(Near.NEAR to outScale(near.shankOut), Near.FAR to outScale(far.shankOut)),
             supinated = f.supinated,
             armsInside = f.armsInside,
+            scapula = Vec(f.scapulaForward, f.scapulaUp),
         )
     }
 
@@ -306,7 +332,7 @@ object AuthoredPose2027 {
 
     /** Ce que la spec déclare et que l'atelier ne connaît pas : refusé, jamais deviné. */
     fun declarationIssues(spec: AuthoredSpec): List<PoseIssue> = buildList {
-        val supports = spec.supports.map { MachineKit2027.id(it) }
+        val supports = spec.supports.map { MachineKit2027.id(it) } + spec.props.map { it.id }
         spec.supports.forEach { if (it.kind !in AuthoredWorld2027.SURFACES + AuthoredWorld2027.BARS + MachineKit2027.KINDS) add(PoseIssue(-1, "DECLARATION", "support inconnu : ${it.kind}", true)) }
         spec.held.forEach { h ->
             if (h.kind !in AuthoredWorld2027.HELD_KINDS) add(PoseIssue(-1, "DECLARATION", "objet inconnu : ${h.kind}", true))
@@ -323,6 +349,7 @@ object AuthoredPose2027 {
             }
         }
         spec.checks.forEach { ch -> if (ch.kind !in setOf("angle", "vertical", "over", "above", "gap", "contact")) add(PoseIssue(-1, "DECLARATION", "contrôle inconnu : ${ch.kind}", true)) }
+        addAll(Props2027.declarationIssues(spec))
         spec.grip?.let { if (it !in setOf("pronated", "supinated")) add(PoseIssue(-1, "DECLARATION", "prise inconnue : $it", true)) }
         spec.ghost?.let { if (it != "flat") add(PoseIssue(-1, "DECLARATION", "fantôme inconnu : $it", true)) }
         spec.ghosts?.let { g ->
@@ -397,7 +424,8 @@ object AuthoredPose2027 {
     private fun settle(spec: AuthoredSpec, f: FrameSpec, i: Int, prev: Pose?, prevSpec: FrameSpec?,
                        supports: Map<String, SupportPlacement>, hanging: Map<String, Float>): Settled {
         val machine = spec.supports.filter { it.kind in MachineKit2027.KINDS }.map { MachineKit2027.id(it) }.toSet()
-        val contacts = f.contacts.map { AuthoredWorld2027.parse(it) }.filter { it.target != "wall" && it.target !in machine }
+        val props = spec.props.map { it.id }.toSet()
+        val contacts = f.contacts.map { AuthoredWorld2027.parse(it) }.filter { it.target != "wall" && it.target !in machine && it.target !in props }
         val floor = contacts.filter { it.onFloor && !it.held }
         val bar = contacts.firstOrNull { it.target in AuthoredWorld2027.BARS }
         val surf = contacts.filter { it.target in AuthoredWorld2027.SURFACES }
@@ -423,7 +451,7 @@ object AuthoredPose2027 {
             // Vertical : la partie portante la plus basse touche le sol ; les autres appuis déclarés flottent de leur écart.
             val dy = floor.minOf { c -> FLOOR_Y - pts(pose, c).maxOf { it.y } }
             pose = shift(pose, Vec(0f, dy))
-        } else if (surf.isEmpty()) pose = shift(pose, Vec(0f, FLOOR_Y - 600f))
+        } else if (surf.isEmpty()) pose = shift(pose, Vec(0f, f.lift?.let { FLOOR_Y - it - outline(pose, "all").maxOf { p -> p.y } } ?: (FLOOR_Y - 600f)))
         if (!anchoredX) {
             // Horizontal : un appui commun avec l'image précédente ne glisse pas (pied planté, mains posées).
             val anchor = if (f.anchor == "none") null else prevSpec?.let { ps -> (f.anchor?.let { listOf(it) } ?: f.contacts).firstOrNull { c ->
@@ -523,7 +551,10 @@ object AuthoredPose2027 {
                     // Coussins et rouleaux de machine : placés par la première image, ils comptent aussi.
                     val machine = if (spec.supports.none { it.kind in MachineKit2027.KINDS }) emptyList() else
                         (placed + st.pose).let { ps -> MachineKit2027.issues(spec, ps, MachineKit2027.place(spec, ps)).filter { it.frame == i } }
-                    (st.issues + machine + AuthoredChecks2027.frameIssues(spec, i, c, st.pose, held, supports.values + st.fresh)).filter { it.blocking }
+                    val props = if (spec.props.isEmpty()) emptyList() else (placed + st.pose).let { ps ->
+                        val w = AuthoredWorld(supports.values + st.fresh, ps.mapIndexed { k, p -> AuthoredWorld2027.place(spec, p, k) })
+                        Props2027.issues(spec, ps, Props2027.resolve(spec, ps, w)).filter { it.frame == i } }
+                    (st.issues + machine + props + AuthoredChecks2027.frameIssues(spec, i, c, st.pose, held, supports.values + st.fresh)).filter { it.blocking }
                         .sumOf { (100f + it.excess * it.excess).toDouble() }.toFloat()
                 }
                 f0.solveTrunk && n >= 2 -> solveTrunk(f0) { c -> settle(spec, c, i, prev, prevSpec, supports, hanging).worst }
@@ -536,7 +567,28 @@ object AuthoredPose2027 {
         }
         // Mur : là où les mains déclarées au mur arrivent ; elles doivent y être toutes (± tolérance).
         var wallX: Float? = null
-        if (wall) {
+        var wallLeft = false
+        // Lot D : autres parties au mur (pieds, orteils, dos, poitrine) — le mur passe par la plus avancée, du côté où elles
+        // sont ; toutes doivent l'atteindre et rien ne doit le traverser. Ou un mur à distance ([AuthoredSpec.wall]).
+        val wallParts = spec.frames.indices.flatMap { i -> spec.frames[i].contacts.filter { it != "wall_hands" && it.endsWith("@wall") }.map { i to it.substringBefore('@') } }
+        if (wallParts.isNotEmpty()) {
+            val pts = wallParts.map { (i, part) -> Triple(i, part, outline(placed[i], part)) }
+            wallLeft = pts.sumOf { (i, _, q) -> (q.map { it.x }.average() - placed[i].hip.x) } < 0
+            wallX = if (wallLeft) pts.minOf { (_, _, q) -> q.minOf { it.x } } else pts.maxOf { (_, _, q) -> q.maxOf { it.x } }
+            pts.forEach { (i, part, q) ->
+                val gap = if (wallLeft) q.minOf { it.x } - wallX!! else wallX!! - q.maxOf { it.x }
+                if (gap > CONTACT_TOLERANCE) issues += PoseIssue(i, "CONTACT_GAP", "$part n'atteint pas le mur (${gap.toInt()} unités)", true, gap - CONTACT_TOLERANCE)
+            }
+        } else spec.wall?.let { w ->
+            wallLeft = w.offset < 0
+            wallX = placed.first().hip.x + w.offset
+        }
+        if (wallX != null && (wallParts.isNotEmpty() || spec.wall != null)) placed.forEachIndexed { i, p ->
+            val all = outline(p, "all")
+            val over = if (wallLeft) wallX!! - all.minOf { it.x } else all.maxOf { it.x } - wallX!!
+            if (over > PENETRATION_TOLERANCE) issues += PoseIssue(i, "PENETRATION", "le corps traverse le mur de ${over.toInt()} unités", true, over)
+        }
+        if (wall && wallParts.isEmpty() && spec.wall == null) {
             val handFrames = spec.frames.indices.filter { "wall_hands" in spec.frames[it].contacts }
             if (handFrames.isNotEmpty()) {
                 wallX = handFrames.maxOf { i -> (outline(placed[i], "near_hand") + outline(placed[i], "far_hand")).maxOf { it.x } }
@@ -552,11 +604,14 @@ object AuthoredPose2027 {
         val rings = placed.mapIndexed { i, p -> if (spec.frames[i].contacts.any { it.substringAfter('@', "") == "rings" }) AuthoredWorld2027.grip(p, Near.NEAR) else null }
         val machine = MachineKit2027.place(spec, placed)
         issues += MachineKit2027.issues(spec, placed, machine)
-        val world = AuthoredWorld(supports.values.toList(), placed.mapIndexed { i, p -> AuthoredWorld2027.place(spec, p, i) }, rings, spec.grip, spec.ghost, machine, spec.stance)
+        val base = AuthoredWorld(supports.values.toList(), placed.mapIndexed { i, p -> AuthoredWorld2027.place(spec, p, i) }, rings, spec.grip, spec.ghost, machine, spec.stance)
+        val shapes = Props2027.resolve(spec, placed, base)
+        issues += Props2027.issues(spec, placed, shapes)
+        val world = base.copy(props = shapes, propLabels = Props2027.labelsFr(spec))
         issues += AuthoredChecks2027.issues(spec, solved, placed, world)
         // Les angles ajustés restent dans les limites humaines (refusés sinon, jamais corrigés en silence).
         if (spec.frames.any { it.free.isNotEmpty() }) issues += limitViolations(spec.copy(frames = solved)).filter { v -> issues.none { it.detailFr == v.detailFr } }
-        return AuthoredFigure(spec, placed, issues, wallX, world, solved)
+        return AuthoredFigure(spec, placed, issues, wallX, world, solved, wallLeft)
     }
 
     /** Un angle libre : nom, bornes (degrés). */
@@ -574,6 +629,8 @@ object AuthoredPose2027 {
         }
         // Membre écarté du plan : le pli projeté est libre, la limite humaine est vérifiée sur le pli réel (limitViolations).
         val limit = when {
+            // Lot D : déplacement et hauteur libres (unités), bornés par les écarts rédigés.
+            name == "dx" -> -3000f..3000f; name == "lift" -> 0f..3000f
             name == "trunk" -> -180f..180f; name == "neck" -> NECK_LIMIT; outOfPlane -> -180f..360f
             else -> LIMITS.getValue(name.substringAfter('.'))
         }
@@ -582,6 +639,7 @@ object AuthoredPose2027 {
     }
 
     private fun withAngle(f: FrameSpec, name: String, v: Float): FrameSpec = when (name) {
+        "dx" -> f.copy(dx = v); "lift" -> f.copy(lift = v)
         "trunk" -> f.copy(trunk = v)
         "neck" -> f.copy(neck = v)
         else -> {
@@ -647,7 +705,9 @@ object AuthoredPose2027 {
     /** Écarts d'angle entre deux images : sert à vérifier que Départ et Geste diffèrent vraiment (poignet compris : un curl du poignet est un vrai geste). */
     fun change(a: FrameSpec, b: FrameSpec): Float {
         fun d(x: LimbSpec, y: LimbSpec) = listOf(abs(x.hip - y.hip), abs(x.knee - y.knee), abs(x.shoulder - y.shoulder), abs(x.elbow - y.elbow), abs(x.ankle - y.ankle), abs(x.wrist - y.wrist)).max()
-        return maxOf(abs(a.trunk - b.trunk), abs(a.neck - b.neck), d(a.near, b.near), d(a.far ?: a.near, b.far ?: b.near))
+        // Omoplates (lot D) : un haussement ou une traction scapulaire est un vrai geste sans angle articulaire changé.
+        return maxOf(abs(a.trunk - b.trunk), abs(a.neck - b.neck), d(a.near, b.near), d(a.far ?: a.near, b.far ?: b.near),
+            abs(a.scapulaUp - b.scapulaUp), abs(a.scapulaForward - b.scapulaForward))
     }
 
     /** La scène d'une étape de la fiche : l'image de cette étape pleine, le départ en fantôme. */
@@ -657,9 +717,10 @@ object AuthoredPose2027 {
         val shown = if (thumbnail) figure.spec.thumb ?: step else step
         val index = (figure.spec.sequence?.getOrNull(shown) ?: shown).coerceIn(figure.poses.indices)
         return FigureScene2027.scene(visual, painter, figure.spec.id, nameFr, figure.poses, setting, theme, index, thumbnail,
-            figure.wallX?.let { it + 4f }, " Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.",
+            figure.wallX?.let { if (figure.wallLeft) it - 4f else it + 4f }, " Illustration synthétique rédigée en angles articulaires et relue visuellement ; elle n'est pas validée par un professionnel.",
             figure.world, figure.spec.takeIf { figure.world.machine.isNotEmpty() },
-            ghost = figure.spec.ghosts?.getOrNull(shown)?.coerceIn(figure.poses.indices) ?: 0)
+            ghost = figure.spec.ghosts?.getOrNull(shown)?.coerceIn(figure.poses.indices) ?: 0,
+            wallLeft = figure.wallLeft, wallTarget = figure.spec.wall?.target)
     }
 }
 

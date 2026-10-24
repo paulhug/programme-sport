@@ -1,0 +1,99 @@
+{
+  "id": "leg_press",
+  "setting": "floor",
+  "ghost": "flat",
+  "ghosts": [
+    null,
+    null,
+    1
+  ],
+  "supports": [
+    {
+      "kind": "incline_bench",
+      "angle": 45,
+      "offset": 10
+    },
+    {
+      "kind": "rail",
+      "to": "near_sole",
+      "angle": 45
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -52,
+      "neck": 8,
+      "near": {
+        "hip": 116.5,
+        "knee": 98,
+        "ankle": 12,
+        "shoulder": -15,
+        "elbow": 25,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench"
+      ]
+    },
+    {
+      "trunk": -52,
+      "neck": 8,
+      "near": {
+        "hip": 80,
+        "knee": 12,
+        "ankle": -8,
+        "shoulder": -15,
+        "elbow": 25,
+        "wrist": 0
+      },
+      "contacts": [
+        "seat@incline_bench",
+        "back@incline_bench"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Dos et bassin posés contre le dossier.",
+      "kind": "angle",
+      "subject": "trunk",
+      "min": -52,
+      "max": -38
+    },
+    {
+      "cueFr": "Repoussez sans verrouillage brutal : genoux encore souples.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        1
+      ],
+      "min": 5,
+      "max": 20
+    },
+    {
+      "cueFr": "Pliez les genoux jusqu'à la limite où le bassin reste posé : il ne s'enroule pas.",
+      "kind": "angle",
+      "subject": "near.hip",
+      "frames": [
+        0
+      ],
+      "max": 135
+    },
+    {
+      "cueFr": "Pliez les genoux sous contrôle.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        0
+      ],
+      "min": 80
+    }
+  ],
+  "noteFr": "Presse à 45° : dos et bassin contre le dossier, pieds à plat sur le plateau qui glisse sur sa glissière ; Départ genoux pliés jusqu'à la limite où le bassin reste posé ; Geste : plateau repoussé, jambes presque allongées sans verrouiller ; Retour genoux pliés sous contrôle. Les sécurités et la pile ne sont pas dessinées."
+}

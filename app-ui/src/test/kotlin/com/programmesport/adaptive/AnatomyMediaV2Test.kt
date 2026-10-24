@@ -139,7 +139,7 @@ class AnatomyMediaV2Test {
                     capture("exercise-$id-phase-${index + 1}-light", "exercise-sketch")
                 } else {
                     compose.onNodeWithTag("exercise-sketch").assertDoesNotExist()
-                    compose.onNodeWithText(ExerciseIllustration2027.WITHDRAWN_FR).performScrollTo().assertExists()
+                    compose.onNodeWithText(ExerciseIllustration2027.unavailableReason(id)).performScrollTo().assertExists()
                 }
             }
             compose.runOnIdle { dark = true }

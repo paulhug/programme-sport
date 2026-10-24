@@ -1,0 +1,140 @@
+{
+ "id": "landmine_press",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "landmine",
+   "kind": "line",
+   "from": {
+    "point": "near_hand",
+    "dx": 880,
+    "floor": true,
+    "fixed": true
+   },
+   "to": {
+    "point": "near_hand"
+   },
+   "beyond": 22,
+   "width": 11,
+   "tone": "chrome",
+   "rigid": true,
+   "labelFr": "barre ancrée (landmine)"
+  },
+  {
+   "id": "pivot",
+   "kind": "handle",
+   "at": {
+    "point": "prop:landmine.start"
+   },
+   "radius": 14
+  },
+  {
+   "id": "plates",
+   "kind": "edge",
+   "from": {
+    "point": "prop:landmine.start"
+   },
+   "at": {
+    "point": "prop:landmine",
+    "along": 110
+   },
+   "w": 26,
+   "radius": 80,
+   "tone": "plate"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 6,
+   "neck": 0,
+   "near": {
+    "hip": 92,
+    "knee": 92,
+    "ankle": 0,
+    "shoulder": 35,
+    "elbow": 125,
+    "wrist": 0
+   },
+   "far": {
+    "hip": -4,
+    "knee": 92,
+    "ankle": 30,
+    "shoulder": 5,
+    "elbow": 20,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_knee",
+    "far_toes"
+   ],
+   "free": [
+    "far.ankle:-30..25",
+    "far.knee:-15..15",
+    "near.knee:-10..10",
+    "far.hip:-10..10"
+   ]
+  },
+  {
+   "trunk": 8,
+   "neck": 0,
+   "near": {
+    "hip": 92,
+    "knee": 92,
+    "ankle": 0,
+    "shoulder": 112,
+    "elbow": 6,
+    "wrist": 0
+   },
+   "far": {
+    "hip": -4,
+    "knee": 92,
+    "ankle": 30,
+    "shoulder": 5,
+    "elbow": 20,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_knee",
+    "far_toes"
+   ],
+   "free": [
+    "near.shoulder:-20..20",
+    "near.elbow:-6..15",
+    "trunk:-6..8",
+    "far.ankle:-30..25",
+    "far.knee:-15..15",
+    "near.knee:-10..10",
+    "far.hip:-10..10"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Extrémité de la barre près de l'épaule au départ.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "min": 100
+  },
+  {
+   "cueFr": "Pousser jusqu'au bras allongé, dans l'arc de la barre.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    1
+   ],
+   "max": 20
+  }
+ ],
+ "noteFr": "Demi-génuflexion, genou arrière au sol ; l'extrémité de la barre ancrée part devant l'épaule et monte en diagonale : la main décrit l'arc autour de l'ancrage (barre de longueur constante, contrôlée). Disque vu par la tranche."
+}

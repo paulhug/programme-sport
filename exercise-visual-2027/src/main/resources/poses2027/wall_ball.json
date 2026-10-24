@@ -1,0 +1,132 @@
+{
+  "id": "wall_ball",
+  "setting": "floor",
+  "ghost": "flat",
+  "held": [
+    {
+      "kind": "medball",
+      "at": "chest",
+      "atByFrame": {
+        "2": "hands"
+      }
+    }
+  ],
+  "wall": {
+    "offset": 500
+  },
+  "frames": [
+    {
+      "trunk": 30.5,
+      "neck": -16,
+      "near": {
+        "hip": 112,
+        "knee": 120,
+        "ankle": 0,
+        "shoulder": 30,
+        "elbow": 125,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 2,
+      "neck": 0,
+      "near": {
+        "hip": 2,
+        "knee": 4,
+        "ankle": 0,
+        "shoulder": 40,
+        "elbow": 120,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 2,
+      "neck": 8,
+      "near": {
+        "hip": 0,
+        "knee": 2,
+        "ankle": -25,
+        "shoulder": 165,
+        "elbow": 10,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_toes",
+        "far_toes"
+      ],
+      "dynamic": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    0
+  ],
+  "thumb": 2,
+  "checks": [
+    {
+      "cueFr": "Ballon tenu devant la poitrine.",
+      "kind": "contact",
+      "subject": "medball",
+      "reference": "tronc",
+      "frames": [
+        0,
+        1
+      ],
+      "min": -10,
+      "max": 14
+    },
+    {
+      "cueFr": "Descente en squat contrôlée : cuisses proches de l'horizontale.",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        0
+      ],
+      "min": -20,
+      "max": 35
+    },
+    {
+      "cueFr": "Redresser les jambes avant d'accompagner avec les bras.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        1
+      ],
+      "max": 8
+    },
+    {
+      "cueFr": "Lancer vers la cible choisie, bras qui accompagnent vers le haut.",
+      "kind": "angle",
+      "subject": "near.shoulder",
+      "frames": [
+        2
+      ],
+      "min": 150
+    },
+    {
+      "cueFr": "Réception stable : poids au-dessus du milieu du pied.",
+      "kind": "over",
+      "subject": "com",
+      "reference": "midfoot",
+      "signed": true,
+      "frames": [
+        0,
+        1
+      ],
+      "min": -40,
+      "max": 40
+    }
+  ],
+  "noteFr": "Face au mur à une distance de lancer, ballon devant la poitrine ; descente en squat ; jambes redressées ; bras qui accompagnent le lancer vers la cible ; réception en amortissant, dans le squat suivant. La hauteur de cible dépend de la séance : elle n'est pas dessinée."
+}

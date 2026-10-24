@@ -1,0 +1,76 @@
+{
+ "id": "handstand",
+ "setting": "floor",
+ "ghost": "flat",
+ "frames": [
+  {
+   "trunk": 135,
+   "neck": -15,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": -20,
+    "shoulder": 135,
+    "elbow": 0
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "near_toes@wall",
+    "far_toes@wall"
+   ],
+   "flatHands": true
+  },
+  {
+   "trunk": 178,
+   "neck": -12,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": -30,
+    "shoulder": 178,
+    "elbow": 0
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "near_toes@wall",
+    "far_toes@wall"
+   ],
+   "flatHands": true,
+   "anchor": "none",
+   "dx": -313
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Coudes allongés.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "max": 5
+  },
+  {
+   "cueFr": "Bassin au-dessus des épaules, côtes contrôlées.",
+   "kind": "over",
+   "subject": "hip",
+   "reference": "shoulder",
+   "frames": [
+    1
+   ],
+   "max": 35
+  },
+  {
+   "cueFr": "Corps aligné, sans casser les hanches.",
+   "kind": "angle",
+   "subject": "near.hip",
+   "min": -8,
+   "max": 10
+  }
+ ],
+ "noteFr": "Face au mur : depuis une planche pieds au mur, les pieds montent et les mains se rapprochent ; Geste : bras allongés, bassin au-dessus des épaules, ventre vers le mur ; Retour par petits pas. Sortie apprise et partenaire compétent pour débuter."
+}

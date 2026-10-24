@@ -55,8 +55,8 @@ class ExerciseIllustration2027JourneyTest {
             assertEquals(IllustrationKind.NONE, ExerciseIllustration2027.kind(e.id))
             assertTrue("${e.id} : la 3D ne doit pas contourner l'absence d'admission", !ExerciseIllustration2027.shows3D(e.id))
         }
-        assertEquals(mapOf(IllustrationShow.AUTHORED to 139, IllustrationShow.GUIDE to 5,
-            IllustrationShow.LEGACY to 21, IllustrationShow.NONE to 36),
+        assertEquals(mapOf(IllustrationShow.AUTHORED to 174, IllustrationShow.GUIDE to 5,
+            IllustrationShow.LEGACY to 7, IllustrationShow.NONE to 15),
             IllustrationReview2027.effectiveEntries.values.groupingBy { it.show }.eachCount())
         IllustrationReview2027.effectiveEntries.forEach { (id, entry) ->
             assertTrue("$id : raison", entry.reasonFr.isNotBlank())
@@ -189,7 +189,9 @@ class ExerciseIllustration2027JourneyTest {
         compose.setContent { MaterialTheme {ExerciseDetailScreen(e,"Catalogue",pack=pack,onBack={})} }
         compose.onAllNodesWithTag("m3d-entry").assertCountEquals(0)
         compose.onAllNodesWithTag("exercise-explorer").assertCountEquals(0)
-        compose.onNodeWithText(ExerciseIllustration2027.WITHDRAWN_FR).performScrollTo().assertExists()
+        compose.onNodeWithText(ExerciseIllustration2027.unavailableReason(e.id)).performScrollTo().assertExists()
+        assertTrue(IllustrationReview2027.declaredLimitFr(e.id)!! in ExerciseIllustration2027.unavailableReason(e.id) ||
+            IllustrationReview2027.declaredLimitFr(e.id)!!.removePrefix("NONE — ") in ExerciseIllustration2027.unavailableReason(e.id))
     }
     private fun admittedGuideIsAccessible(id: String) {
         val pack=ContentPack.load()

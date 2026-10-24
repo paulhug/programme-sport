@@ -1,0 +1,152 @@
+{
+ "id": "battle_rope",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "anchor",
+   "kind": "box",
+   "at": {
+    "point": "near_hand",
+    "dx": 1050,
+    "floor": true,
+    "fixed": true
+   },
+   "w": 50,
+   "h": 60,
+   "tone": "frame"
+  },
+  {
+   "id": "rope_far",
+   "kind": "wave",
+   "from": {
+    "point": "far_hand"
+   },
+   "to": {
+    "point": "near_hand",
+    "dx": 1040,
+    "floor": true,
+    "fixed": true,
+    "dy": -40
+   },
+   "amplitude": [
+    -70,
+    70
+   ],
+   "waves": 2.5,
+   "width": 12,
+   "tone": "rope",
+   "alpha": 0.75
+  },
+  {
+   "id": "rope_near",
+   "kind": "wave",
+   "from": {
+    "point": "near_hand"
+   },
+   "to": {
+    "point": "near_hand",
+    "dx": 1040,
+    "floor": true,
+    "fixed": true,
+    "dy": -40
+   },
+   "amplitude": [
+    70,
+    -70
+   ],
+   "waves": 2.5,
+   "width": 12,
+   "tone": "rope",
+   "front": true,
+   "labelFr": "cordes ondulatoires"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 22,
+   "neck": -16,
+   "near": {
+    "hip": 58,
+    "knee": 56,
+    "ankle": 24,
+    "shoulder": 70,
+    "elbow": 35,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 58,
+    "knee": 56,
+    "ankle": 24,
+    "shoulder": 20,
+    "elbow": 35,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "trunk:-6..6",
+    "near.hip:-8..8"
+   ]
+  },
+  {
+   "trunk": 22,
+   "neck": -16,
+   "near": {
+    "hip": 58,
+    "knee": 56,
+    "ankle": 24,
+    "shoulder": 20,
+    "elbow": 35,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 58,
+    "knee": 56,
+    "ankle": 24,
+    "shoulder": 70,
+    "elbow": 35,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "trunk:-6..6",
+    "near.hip:-8..8"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Genoux souples.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 30
+  },
+  {
+   "cueFr": "Tronc stable.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 10,
+   "max": 35
+  }
+ ],
+ "noteFr": "Une corde par main, ancrée au sol devant ; demi-flexion, tronc stable ; un bras monte quand l'autre descend : les vagues partent des mains et s'éteignent vers l'ancrage. Les ondes sont schématiques (amplitude non mesurée)."
+}

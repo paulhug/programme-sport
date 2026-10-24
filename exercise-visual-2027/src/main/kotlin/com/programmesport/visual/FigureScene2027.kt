@@ -32,7 +32,8 @@ object FigureScene2027 {
 
     fun scene(visual: ExerciseVisual2027, painter: FigurePainter, exerciseId: String, nameFr: String, poses: List<Pose>,
               setting: SketchSetting, theme: AnatomyTheme, focus: Int, thumbnail: Boolean, wallX: Float?, descriptionTail: String,
-              world: AuthoredWorld = AuthoredWorld.EMPTY, machineSpec: AuthoredSpec? = null, ghost: Int = 0): ExerciseScene {
+              world: AuthoredWorld = AuthoredWorld.EMPTY, machineSpec: AuthoredSpec? = null, ghost: Int = 0,
+              wallLeft: Boolean = false, wallTarget: Float? = null): ExerciseScene {
         val palette = AnatomyPalette2027.of(theme)
         val colors = Equipment2027.colors(theme)
         val roles = if (thumbnail) setOf(MuscleRole.PRIMARY) else MuscleRole.entries.toSet()
@@ -51,13 +52,14 @@ object FigureScene2027 {
             t = minOf(t, drawn.minOf { it.top } - 24f)
             l = minOf(l, drawn.minOf { it.left } - 24f); r = maxOf(r, drawn.maxOf { it.right } + 24f)
         }
-        wallX?.let { r = maxOf(r, it + 60f) }
+        wallX?.let { if (wallLeft) l = minOf(l, it - 60f) else r = maxOf(r, it + 60f) }
         // Cadre du corps seul, commun à toutes les étapes (placement de la loupe).
         val base = Triple(l, t, r)
         // Le matériel (atelier L-CL-24) entre dans le cadre : objets tenus de l'image montrée et du fantôme, supports.
         val shownHeld = listOfNotNull(world.held.getOrNull(focus.coerceIn(poses.indices)), world.held.getOrNull(ghost).takeIf { !thumbnail && focus != ghost }).flatten()
         val gear = shownHeld.flatMap { EquipmentKit2027.extent(it) } + world.supports.flatMap { EquipmentKit2027.extent(it) } +
-            (if (world.machine.isEmpty()) emptyList() else MachineKit2027.extent(world.machine, machineSpec!!))
+            (if (world.machine.isEmpty()) emptyList() else MachineKit2027.extent(world.machine, machineSpec!!)) +
+            listOfNotNull(world.props.getOrNull(focus.coerceIn(poses.indices)), world.props.getOrNull(ghost).takeIf { !thumbnail && focus != ghost }).flatten().flatMap { Props2027.extent(it) }
         if (gear.isNotEmpty()) {
             l = minOf(l, gear.minOf { it.x } - 24f); r = maxOf(r, gear.maxOf { it.x } + 24f); t = minOf(t, gear.minOf { it.y } - 24f)
         }
@@ -95,13 +97,18 @@ object FigureScene2027 {
         // Tapis : au sol seulement (un corps suspendu à l'horizontale, relevé de genoux, n'en a pas).
         val hanging = world.supports.any { it.kind in AuthoredWorld2027.HANGING }
         if (setting == SketchSetting.MAT || (!hanging && poses.any { abs(sin(it.trunk)) < 0.5f })) Equipment2027.mat(FLOOR_Y, l + 40f, (wallX ?: r) - 40f, colors, ops)
-        wallX?.let { Equipment2027.wall(it, t, FLOOR_Y, colors, ops) }
+        wallX?.let { Equipment2027.wall(it, t, FLOOR_Y, colors, ops, left = wallLeft, target = wallTarget) }
         // Haut du cadre final (après le recadrage 4:3 ou carré) : les sangles des anneaux y montent.
         val frameTop = (r - l).let { w -> (b - t).let { h -> if (thumbnail) b - maxOf(w, h) else if (w / h < 4f / 3f) t else b - w * 3f / 4f } }
         fun ringOf(i: Int) = world.rings.getOrNull(i)
         world.supports.forEach { EquipmentKit2027.support(it, front = false, frameTop = frameTop, c = colors, ops = ops, ring = ringOf(focus.coerceIn(poses.indices))) }
         val focusIndex = focus.coerceIn(poses.indices)
         machineSpec?.let { MachineKit2027.draw(world.machine, it, focusIndex, front = false, c = colors, ops = ops) }
+        // Accessoires dessinés (lot D) : ceux de l'image montrée ; ceux du fantôme seulement s'ils ont bougé.
+        val focusProps = world.props.getOrNull(focusIndex).orEmpty()
+        val ghostProps = if (thumbnail || focus == ghost) emptyList() else world.props.getOrNull(ghost).orEmpty().filter { g -> focusProps.none { it.id == g.id && it.pts == g.pts } }
+        Props2027.draw(ghostProps, front = false, c = colors, alpha = 0.3f, ops = ops)
+        Props2027.draw(focusProps, front = false, c = colors, alpha = 1f, ops = ops)
         fun heldOf(i: Int) = world.held.getOrElse(i) { emptyList() }
         // Un seul fantôme, la position de départ (comme les guides) : plusieurs superposés brouillaient le geste.
         // Fantôme : la position de départ, ou l'image que la spec désigne pour cette étape ([AuthoredSpec.ghosts]).
@@ -126,6 +133,8 @@ object FigureScene2027 {
         heldOf(focusIndex).forEach { EquipmentKit2027.over(it, colors, 1f, ops) }
         world.supports.forEach { EquipmentKit2027.support(it, front = true, frameTop = frameTop, c = colors, ops = ops, ring = ringOf(focusIndex)) }
         machineSpec?.let { MachineKit2027.draw(world.machine, it, focusIndex, front = true, c = colors, ops = ops) }
+        Props2027.draw(ghostProps, front = true, c = colors, alpha = 0.3f, ops = ops)
+        Props2027.draw(focusProps, front = true, c = colors, alpha = 1f, ops = ops)
         loupe?.let { GripInset2027.draw(focusPose, it, world.grip!!, palette, colors, ops) }
         stance?.let { StanceInset2027.draw(focusPose, it, world.stance!!, StanceInset2027.barForward(poses.first(), heldOf(0)), palette, colors, ops) }
         // Cadre 4:3 (fiche) ou carré (vignette), centré.
@@ -136,7 +145,7 @@ object FigureScene2027 {
         else { val nh = w * 3f / 4f; Bounds(l, b - nh, r, b) }
         val primary = runCatching { visual.primaryNamesFr(exerciseId) }.getOrDefault(emptyList())
         val gearFr = (world.held.flatten().map { it.kind }.distinct().map { GEAR_FR.getValue(it) } + world.supports.map { GEAR_FR.getValue(it.kind) } +
-            (machineSpec?.held.orEmpty().map { it.kind }.filter { it in AuthoredWorld2027.CABLE_HANDLES } + world.machine.map { it.kind }).map { GEAR_FR.getValue(it) }).distinct()
+            (machineSpec?.held.orEmpty().map { it.kind }.filter { it in AuthoredWorld2027.CABLE_HANDLES } + world.machine.map { it.kind }).map { GEAR_FR.getValue(it) } + world.propLabels).distinct()
         val description = "$nameFr, vue de profil." + (if (gearFr.isNotEmpty()) " Matériel : ${gearFr.joinToString(", ")}." else "") + (GRIP_FR[world.grip]?.let { " Loupe sur la main : $it." } ?: "") + (world.stance?.let { " ${StanceInset2027.describeFr(it)}" } ?: "") + (if (primary.isNotEmpty()) " Muscles principaux : ${primary.joinToString(", ")}." else "") + descriptionTail
         return ExerciseScene(exerciseId, vb, palette.background, ops, emptyList(), emptyList(), emptyList(), description)
     }

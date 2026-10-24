@@ -1,0 +1,79 @@
+{
+  "id": "scap_pushup",
+  "setting": "mat",
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": 82,
+      "neck": 0,
+      "near": {
+        "hip": 82,
+        "knee": 95,
+        "ankle": -70,
+        "shoulder": 82,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_hand",
+        "far_hand",
+        "near_knee",
+        "far_knee"
+      ],
+      "flatHands": true,
+      "solveTrunk": true,
+      "scapulaForward": -14
+    },
+    {
+      "trunk": 82,
+      "neck": 0,
+      "near": {
+        "hip": 82,
+        "knee": 95,
+        "ankle": -70,
+        "shoulder": 82,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_hand",
+        "far_hand",
+        "near_knee",
+        "far_knee"
+      ],
+      "flatHands": true,
+      "solveTrunk": true,
+      "scapulaForward": 14
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Coudes allongés pendant tout le mouvement.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "max": 5
+    },
+    {
+      "cueFr": "Laisser le thorax descendre très peu entre les épaules.",
+      "kind": "angle",
+      "subject": "scapulaForward",
+      "frames": [
+        0
+      ],
+      "max": -8
+    },
+    {
+      "cueFr": "Repousser le sol en écartant les omoplates.",
+      "kind": "angle",
+      "subject": "scapulaForward",
+      "frames": [
+        1
+      ],
+      "min": 8
+    }
+  ],
+  "noteFr": "À quatre pattes, mains à plat sous les épaules, coudes allongés ; Départ thorax descendu entre les épaules ; Geste : sol repoussé, omoplates écartées, le thorax remonte ; Retour lent. Les omoplates ne sont pas dessinées : leur effet se lit à la hauteur du thorax."
+}

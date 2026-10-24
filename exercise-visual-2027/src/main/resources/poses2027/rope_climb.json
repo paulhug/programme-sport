@@ -1,0 +1,152 @@
+{
+ "id": "rope_climb",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "rope",
+   "kind": "line",
+   "from": {
+    "point": "near_hand",
+    "fixed": true,
+    "dy": -560
+   },
+   "to": {
+    "point": "near_hand",
+    "fixed": true,
+    "floor": true
+   },
+   "width": 16,
+   "tone": "rope",
+   "labelFr": "corde lisse"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -4,
+   "neck": -8,
+   "near": {
+    "hip": 80,
+    "knee": 95,
+    "ankle": 10,
+    "shoulder": 168,
+    "elbow": 15,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 80,
+    "knee": 95,
+    "ankle": 10,
+    "shoulder": 150,
+    "elbow": 40,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@rope",
+    "near_heel@rope"
+   ],
+   "lift": 40,
+   "anchor": "none",
+   "free": [
+    "near.hip:-20..20",
+    "near.knee:-25..25",
+    "near.ankle:-30..30"
+   ]
+  },
+  {
+   "trunk": -2,
+   "neck": -8,
+   "near": {
+    "hip": 10,
+    "knee": 12,
+    "ankle": 5,
+    "shoulder": 150,
+    "elbow": 105,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 10,
+    "knee": 12,
+    "ankle": 5,
+    "shoulder": 140,
+    "elbow": 120,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@rope",
+    "near_heel@rope"
+   ],
+   "lift": 40,
+   "anchor": "none",
+   "free": [
+    "dx:-200..200",
+    "near.hip:-20..20",
+    "near.knee:-25..25",
+    "far.shoulder:-15..15",
+    "near.ankle:-30..30"
+   ]
+  },
+  {
+   "trunk": -4,
+   "neck": -8,
+   "near": {
+    "hip": 80,
+    "knee": 95,
+    "ankle": 10,
+    "shoulder": 175,
+    "elbow": 8,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 80,
+    "knee": 95,
+    "ankle": 10,
+    "shoulder": 160,
+    "elbow": 30,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@rope",
+    "near_heel@rope"
+   ],
+   "lift": 240,
+   "anchor": "none",
+   "free": [
+    "dx:-200..200",
+    "near.hip:-20..20",
+    "near.knee:-25..25",
+    "far.shoulder:-15..15",
+    "near.ankle:-30..30",
+    "lift:-60..60",
+    "near.shoulder:-10..10"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Jambes poussées avant de remonter les mains.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    1
+   ],
+   "max": 25
+  },
+  {
+   "cueFr": "Genoux remontés pour verrouiller plus haut.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    2
+   ],
+   "min": 60
+  }
+ ],
+ "noteFr": "Corde verticale tenue des deux mains, coincée entre les pieds (verrou) ; on pousse sur le verrou jambes tendues, mains fixes ; on remonte les mains, puis les genoux, et on reverrouille plus haut ; la descente reprend la position basse, mains et pieds contrôlés. Hauteurs schématiques."
+}

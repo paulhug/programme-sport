@@ -1,0 +1,316 @@
+{
+ "id": "rower",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "heelmark",
+   "kind": "disc",
+   "at": {
+    "point": "near_heel",
+    "fixed": true
+   },
+   "radius": 1,
+   "alpha": 0
+  },
+  {
+   "id": "toemark",
+   "kind": "disc",
+   "at": {
+    "point": "near_toe",
+    "fixed": true
+   },
+   "radius": 1,
+   "alpha": 0
+  },
+  {
+   "id": "rail",
+   "kind": "line",
+   "from": {
+    "point": "hip",
+    "fixed": true,
+    "dx": -650,
+    "floor": true,
+    "dy": -70
+   },
+   "to": {
+    "point": "near_toe",
+    "fixed": true,
+    "dx": 120,
+    "floor": true,
+    "dy": -70
+   },
+   "width": 16,
+   "tone": "frame",
+   "labelFr": "rameur"
+  },
+  {
+   "id": "leg_back",
+   "kind": "line",
+   "from": {
+    "point": "prop:rail.start",
+    "dx": 40
+   },
+   "to": {
+    "point": "prop:rail.start",
+    "dx": 40,
+    "floor": true
+   },
+   "width": 14,
+   "tone": "frame"
+  },
+  {
+   "id": "seat",
+   "kind": "box",
+   "at": {
+    "point": "hip",
+    "floor": true,
+    "dy": -90
+   },
+   "w": 150,
+   "h": 26,
+   "tone": "pad"
+  },
+  {
+   "id": "footplate",
+   "kind": "line",
+   "from": {
+    "point": "near_heel",
+    "fixed": true,
+    "dx": -8,
+    "dy": 14
+   },
+   "to": {
+    "point": "near_toe",
+    "fixed": true,
+    "dx": 8,
+    "dy": 4
+   },
+   "beyond": 30,
+   "width": 12,
+   "tone": "pad"
+  },
+  {
+   "id": "fly",
+   "kind": "disc",
+   "at": {
+    "point": "near_toe",
+    "fixed": true,
+    "dx": 210,
+    "floor": true,
+    "dy": -200
+   },
+   "radius": 125,
+   "tone": "frame",
+   "alpha": 0.7
+  },
+  {
+   "id": "chain",
+   "kind": "line",
+   "from": {
+    "point": "prop:fly",
+    "dx": -60,
+    "dy": -60
+   },
+   "to": {
+    "point": "near_hand"
+   },
+   "width": 4,
+   "tone": "rope"
+  },
+  {
+   "id": "handle",
+   "kind": "handle",
+   "at": {
+    "point": "near_hand"
+   },
+   "radius": 12,
+   "front": true
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 30,
+   "neck": -8,
+   "near": {
+    "hip": 140,
+    "knee": 110,
+    "ankle": 25,
+    "shoulder": 105,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@seat",
+    "near_heel@heelmark",
+    "near_toes@toemark",
+    "hands@chain"
+   ],
+   "lift": 110,
+   "anchor": "none",
+   "dynamic": true,
+   "free": [
+    "lift:-60..80",
+    "near.hip:-20..20",
+    "near.knee:-25..25",
+    "near.ankle:-25..25"
+   ]
+  },
+  {
+   "trunk": 25,
+   "neck": -8,
+   "near": {
+    "hip": 110,
+    "knee": 55,
+    "ankle": 10,
+    "shoulder": 100,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@seat",
+    "near_heel@heelmark",
+    "near_toes@toemark",
+    "hands@chain"
+   ],
+   "lift": 110,
+   "anchor": "none",
+   "dynamic": true,
+   "free": [
+    "lift:-60..80",
+    "near.hip:-20..20",
+    "near.knee:-25..25",
+    "near.ankle:-25..25",
+    "dx:-300..300"
+   ],
+   "dx": -150
+  },
+  {
+   "trunk": -20,
+   "neck": -8,
+   "near": {
+    "hip": 70,
+    "knee": 5,
+    "ankle": -10,
+    "shoulder": -50,
+    "elbow": 100,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@seat",
+    "near_heel@heelmark",
+    "near_toes@toemark",
+    "hands@chain"
+   ],
+   "lift": 110,
+   "anchor": "none",
+   "dynamic": true,
+   "free": [
+    "lift:-60..80",
+    "near.hip:-20..20",
+    "near.knee:-25..25",
+    "near.ankle:-25..25",
+    "dx:-300..300"
+   ],
+   "dx": -150
+  },
+  {
+   "trunk": 25,
+   "neck": -8,
+   "near": {
+    "hip": 115,
+    "knee": 5,
+    "ankle": -10,
+    "shoulder": 105,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@seat",
+    "near_heel@heelmark",
+    "near_toes@toemark",
+    "hands@chain"
+   ],
+   "lift": 110,
+   "anchor": "none",
+   "dynamic": true,
+   "free": [
+    "lift:-60..80",
+    "near.hip:-20..20",
+    "near.knee:-25..25",
+    "near.ankle:-25..25",
+    "dx:-300..300"
+   ],
+   "dx": 0
+  },
+  {
+   "trunk": 30,
+   "neck": -8,
+   "near": {
+    "hip": 128,
+    "knee": 60,
+    "ankle": 5,
+    "shoulder": 110,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@seat",
+    "near_heel@heelmark",
+    "near_toes@toemark",
+    "hands@chain"
+   ],
+   "lift": 110,
+   "anchor": "none",
+   "dynamic": true,
+   "free": [
+    "lift:-60..80",
+    "near.hip:-20..20",
+    "near.knee:-25..25",
+    "near.ankle:-25..25",
+    "dx:-300..300"
+   ],
+   "dx": 150
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "checks": [
+  {
+   "cueFr": "Attaque : bras allongés.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 12
+  },
+  {
+   "cueFr": "Fin : jambes tendues, buste légèrement en arrière.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    2
+   ],
+   "min": -30,
+   "max": -5
+  },
+  {
+   "cueFr": "Retour : bras allongés avant de replier les jambes.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    3,
+    4
+   ],
+   "max": 12
+  }
+ ],
+ "noteFr": "Pieds sanglés sur les cale-pieds, siège sur le rail : attaque tibias presque verticaux, bras allongés ; poussée des jambes, bras toujours allongés ; ouverture des hanches puis tirage vers le bas des côtes ; retour bras allongés, buste réincliné, puis les jambes se replient. Rameur schématique."
+}

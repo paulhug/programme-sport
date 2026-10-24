@@ -102,6 +102,11 @@ data class Pose(
     val supinated: Boolean = false,
     /** Mains entre les genoux (soulevé sumo) : la jambe proche, à l'extérieur de la main, passe devant le bras proche. */
     val armsInside: Boolean = false,
+    /**
+     * Omoplates (illustrations 2027, lot D) : déplacement de l'épaule par rapport au tronc, dans le repère du tronc
+     * (x : vers l'avant = protraction, y : vers la tête = élévation ; unités du gréement). Zéro : l'épaule d'origine.
+     */
+    val scapula: Vec = Vec(0f, 0f),
 ) {
     init {
         listOf(upperArmScale, forearmScale, thighScale, shankScale).forEach { m ->
@@ -115,7 +120,7 @@ data class Pose(
     val trunkFront get() = trunkAxis.rot(deg(90f) * facing)
 
     fun trunkPoint(p: Point) = hip + trunkAxis * p.y + trunkFront * p.x
-    val shoulder get() = trunkPoint(Bones.SHOULDER)
+    val shoulder get() = trunkPoint(Bones.SHOULDER) + trunkAxis * scapula.y + trunkFront * scapula.x
     val neckBase get() = trunkPoint(Bones.NECK_BASE)
     val headPivot get() = neckBase + Vec.dir(neck) * Bones.NECK
     fun thighLength(s: Near) = Bones.THIGH * thighScale.getValue(s)
@@ -155,7 +160,8 @@ data class Pose(
         return Pose(hip + (o.hip - hip) * t, la(trunk, o.trunk), la(neck, o.neck), la(head, o.head), lm(thigh, o.thigh), lm(shank, o.shank),
             lm(foot, o.foot), lm(upperArm, o.upperArm), lm(forearm, o.forearm), lm(hand, o.hand), facing, if (t < 0.5f) grip else o.grip, tucked,
             ls(upperArmScale, o.upperArmScale), ls(forearmScale, o.forearmScale), ls(thighScale, o.thighScale), ls(shankScale, o.shankScale),
-            farShift + (o.farShift - farShift) * t, if (t < 0.5f) supinated else o.supinated, if (t < 0.5f) armsInside else o.armsInside)
+            farShift + (o.farShift - farShift) * t, if (t < 0.5f) supinated else o.supinated, if (t < 0.5f) armsInside else o.armsInside,
+            scapula + (o.scapula - scapula) * t)
     }
 
     companion object {

@@ -55,6 +55,9 @@ internal object ExerciseIllustration2027 {
     fun shows3D(exerciseId: String) = kind(exerciseId) == IllustrationKind.GUIDE
 
     fun unavailableReason(exerciseId: String): String = runCatching {
+        IllustrationReview2027.declaredLimitFr(exerciseId)?.let {
+            return@runCatching "$WITHDRAWN_FR ${it.removePrefix("NONE — ")}" 
+        }
         val coverage = IllustrationCoverage2027.resolve(exerciseId)
         if (coverage.origin == IllustrationCoverageOrigin.HISTORICAL_REVIEW) WITHDRAWN_FR else coverage.reasonFr
     }.getOrDefault("Aucune illustration admise pour cet exercice. Les consignes écrites restent la référence.")

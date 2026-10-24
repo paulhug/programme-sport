@@ -1,0 +1,163 @@
+{
+ "id": "db_thruster",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "neutral"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 1,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 43,
+    "elbow": 152,
+    "wrist": -20
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 35,
+   "neck": -18,
+   "near": {
+    "hip": 119,
+    "knee": 122,
+    "ankle": 0,
+    "shoulder": 75,
+    "elbow": 153,
+    "wrist": -2
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 2,
+   "neck": 4,
+   "near": {
+    "hip": 4,
+    "knee": 8,
+    "ankle": 0,
+    "shoulder": 150,
+    "elbow": 60,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": 2,
+   "neck": 10,
+   "near": {
+    "hip": 0,
+    "knee": 2,
+    "ankle": 0,
+    "shoulder": 178,
+    "elbow": 2,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3,
+  0
+ ],
+ "thumb": 3,
+ "checks": [
+  {
+   "cueFr": "Deux haltères aux épaules, posés sur l'avant des épaules.",
+   "kind": "contact",
+   "subject": "dumbbell",
+   "reference": "tronc",
+   "frames": [
+    0,
+    1
+   ],
+   "min": -45,
+   "max": 0
+  },
+  {
+   "cueFr": "Descendre en squat : cuisses proches de l'horizontale.",
+   "kind": "above",
+   "subject": "hip",
+   "reference": "near_knee",
+   "frames": [
+    1
+   ],
+   "min": -20,
+   "max": 30
+  },
+  {
+   "cueFr": "Buste redressé pendant le squat.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    1
+   ],
+   "max": 45
+  },
+  {
+   "cueFr": "Pousser le sol puis prolonger l'impulsion vers le haut : jambes presque tendues.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    2
+   ],
+   "max": 12
+  },
+  {
+   "cueFr": "Finir bras allongés au-dessus des épaules, sans nouvelle flexion des jambes.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    3
+   ],
+   "max": 8
+  },
+  {
+   "cueFr": "Finir bras allongés au-dessus des épaules, sans nouvelle flexion des jambes.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    3
+   ],
+   "max": 5
+  },
+  {
+   "cueFr": "Réception stable : poids au-dessus du milieu du pied.",
+   "kind": "over",
+   "subject": "com",
+   "reference": "midfoot",
+   "signed": true,
+   "frames": [
+    0,
+    1,
+    3
+   ],
+   "min": -40,
+   "max": 40
+  }
+ ],
+ "noteFr": "Haltères sur l'avant des épaules ; squat avant buste redressé ; impulsion des jambes qui se prolonge dans les bras ; haltères au-dessus des épaules, bras et jambes allongés ; retour aux épaules avant le squat suivant."
+}

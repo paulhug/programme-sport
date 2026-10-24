@@ -1,0 +1,105 @@
+{
+ "id": "ghd_situp",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "pad",
+   "id": "hippad",
+   "at": "near_thigh",
+   "t": 0.25,
+   "side": "below",
+   "angle": 90,
+   "radius": 45
+  },
+  {
+   "kind": "pad",
+   "id": "ankle_hi",
+   "at": "near_shank",
+   "t": 0.86,
+   "side": "above",
+   "angle": 90,
+   "radius": 20
+  },
+  {
+   "kind": "pad",
+   "id": "ankle_lo",
+   "at": "near_shank",
+   "t": 0.86,
+   "side": "below",
+   "angle": 90,
+   "radius": 20
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -20,
+   "neck": 5,
+   "near": {
+    "hip": 72,
+    "knee": 20,
+    "ankle": 0,
+    "shoulder": 20,
+    "elbow": 140,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_thigh@hippad",
+    "near_shank@ankle_hi",
+    "near_shank@ankle_lo"
+   ]
+  },
+  {
+   "trunk": -88,
+   "neck": 5,
+   "near": {
+    "hip": 4,
+    "knee": 20,
+    "ankle": 0,
+    "shoulder": 20,
+    "elbow": 140,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_thigh@hippad",
+    "near_shank@ankle_hi",
+    "near_shank@ankle_lo"
+   ],
+   "anchor": "none"
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Abaisser le buste en arrière, petite amplitude d'abord : pas plus bas que l'horizontale.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    1
+   ],
+   "min": -92,
+   "max": -70
+  },
+  {
+   "cueFr": "Revenir vers la position assise par les hanches et les jambes.",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    0
+   ],
+   "min": 60
+  },
+  {
+   "cueFr": "Nuque dans le prolongement du tronc.",
+   "kind": "angle",
+   "subject": "neck",
+   "min": -8,
+   "max": 10
+  }
+ ],
+ "noteFr": "Assis sur le coussin du GHD, pieds calés sous les rouleaux ; Geste : buste abaissé en arrière jusqu'à l'horizontale au plus, sous contrôle ; Retour assis par l'action des hanches et des jambes. Le cadre du GHD n'est pas dessiné, seulement ses appuis."
+}

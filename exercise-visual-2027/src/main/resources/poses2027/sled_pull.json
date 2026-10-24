@@ -1,0 +1,199 @@
+{
+ "id": "sled_pull",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "sled",
+   "kind": "box",
+   "at": {
+    "point": "near_hand",
+    "dx": 760,
+    "floor": true,
+    "fixed": true
+   },
+   "w": 330,
+   "h": 46,
+   "tone": "frame",
+   "labelFr": "traîneau et corde"
+  },
+  {
+   "id": "load",
+   "kind": "box",
+   "at": {
+    "point": "near_hand",
+    "dx": 790,
+    "floor": true,
+    "fixed": true,
+    "dy": -46
+   },
+   "w": 150,
+   "h": 120,
+   "tone": "plate"
+  },
+  {
+   "id": "rope0",
+   "kind": "path",
+   "points": [
+    {
+     "point": "near_hand",
+     "dx": 600,
+     "floor": true,
+     "fixed": true,
+     "dy": -30
+    },
+    {
+     "point": "near_hand"
+    },
+    {
+     "point": "far_hand"
+    },
+    {
+     "point": "far_hand",
+     "dx": -40,
+     "dy": 170
+    },
+    {
+     "point": "near_heel",
+     "dx": -170,
+     "floor": true,
+     "dy": -6,
+     "fixed": true
+    },
+    {
+     "point": "near_heel",
+     "dx": -330,
+     "floor": true,
+     "dy": -6,
+     "fixed": true
+    }
+   ],
+   "width": 9,
+   "tone": "rope",
+   "frames": [
+    0
+   ]
+  },
+  {
+   "id": "rope1",
+   "kind": "path",
+   "points": [
+    {
+     "point": "near_hand",
+     "dx": 600,
+     "floor": true,
+     "fixed": true,
+     "dy": -30
+    },
+    {
+     "point": "far_hand"
+    },
+    {
+     "point": "near_hand"
+    },
+    {
+     "point": "near_hand",
+     "dx": -40,
+     "dy": 170
+    },
+    {
+     "point": "near_heel",
+     "dx": -170,
+     "floor": true,
+     "dy": -6,
+     "fixed": true
+    },
+    {
+     "point": "near_heel",
+     "dx": -330,
+     "floor": true,
+     "dy": -6,
+     "fixed": true
+    }
+   ],
+   "width": 9,
+   "tone": "rope",
+   "frames": [
+    1
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -6,
+   "neck": 4,
+   "near": {
+    "hip": 18,
+    "knee": 24,
+    "ankle": 8,
+    "shoulder": 80,
+    "elbow": 8,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 18,
+    "knee": 24,
+    "ankle": 8,
+    "shoulder": 15,
+    "elbow": 115,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot",
+    "hands@rope0"
+   ],
+   "free": [
+    "near.ankle:-10..10",
+    "near.knee:-8..8"
+   ]
+  },
+  {
+   "trunk": -6,
+   "neck": 4,
+   "near": {
+    "hip": 18,
+    "knee": 24,
+    "ankle": 8,
+    "shoulder": 15,
+    "elbow": 115,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 18,
+    "knee": 24,
+    "ankle": 8,
+    "shoulder": 80,
+    "elbow": 8,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot",
+    "hands@rope1"
+   ],
+   "free": [
+    "near.ankle:-10..10",
+    "near.knee:-8..8"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Genoux souples, appuis stables.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 10
+  }
+ ],
+ "noteFr": "Debout face au traîneau, la corde passe dans la main avant puis la main arrière ; on ramène une main après l'autre, le mou tombe au sol derrière soi, hors des pieds. Le traîneau est dessiné à courte distance (la corde réelle est plus longue)."
+}

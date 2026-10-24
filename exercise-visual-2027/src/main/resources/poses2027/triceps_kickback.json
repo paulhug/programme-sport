@@ -1,0 +1,117 @@
+{
+ "id": "triceps_kickback",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "near_hand",
+   "grip": "neutral"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "bench",
+   "across": true,
+   "anchor": "beyond"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 78,
+   "neck": -14,
+   "near": {
+    "hip": 102,
+    "knee": 28,
+    "ankle": 0,
+    "shoulder": -8,
+    "elbow": 95,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 102,
+    "knee": 28,
+    "ankle": 0,
+    "shoulder": 106,
+    "elbow": 4,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot",
+    "far_hand@bench"
+   ]
+  },
+  {
+   "trunk": 78,
+   "neck": -14,
+   "near": {
+    "hip": 102,
+    "knee": 28,
+    "ankle": 0,
+    "shoulder": -8,
+    "elbow": 4,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 102,
+    "knee": 28,
+    "ankle": 0,
+    "shoulder": 106,
+    "elbow": 4,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot",
+    "far_hand@bench"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Buste incliné, une main en appui : le buste ne donne pas d'élan.",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": 65,
+   "max": 88
+  },
+  {
+   "cueFr": "Bras chargé le long du tronc : il ne bouge pas.",
+   "kind": "angle",
+   "subject": "near.shoulder",
+   "min": -20,
+   "max": 0
+  },
+  {
+   "cueFr": "Départ coude fléchi, avant-bras vers le sol.",
+   "kind": "vertical",
+   "subject": "near_forearm",
+   "frames": [
+    0
+   ],
+   "max": 15
+  },
+  {
+   "cueFr": "Allongez l'avant-bras derrière, dans le prolongement du bras.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    1
+   ],
+   "max": 10
+  },
+  {
+   "cueFr": "La main libre stabilise sans lancer le tronc.",
+   "kind": "angle",
+   "subject": "far.elbow",
+   "max": 8
+  }
+ ],
+ "noteFr": "Une main et un genou ou les pieds en appui, buste incliné ; bras chargé le long du tronc, coude fléchi ; Geste : avant-bras allongé vers l'arrière sans déplacer le bras ; Retour coude fléchi."
+}

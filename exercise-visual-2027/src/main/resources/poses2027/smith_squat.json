@@ -1,0 +1,106 @@
+{
+  "id": "smith_squat",
+  "setting": "floor",
+  "held": [
+    {
+      "kind": "barbell",
+      "at": "back"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "rail",
+      "to": "hands",
+      "angle": 90
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 8,
+      "neck": 0,
+      "near": {
+        "hip": 4,
+        "knee": 4,
+        "ankle": 0,
+        "shoulder": -26,
+        "elbow": 204.5,
+        "wrist": 0,
+        "upperArmOut": 33,
+        "forearmOut": -6
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 42,
+      "neck": -8,
+      "near": {
+        "hip": 122.5,
+        "knee": 118,
+        "ankle": 0,
+        "shoulder": -26,
+        "elbow": 204.5,
+        "wrist": 0,
+        "upperArmOut": 33,
+        "forearmOut": -6
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Barre guidée sur les trapèzes, à l'aplomb du milieu du pied.",
+      "kind": "over",
+      "subject": "barbell",
+      "reference": "midfoot",
+      "max": 25
+    },
+    {
+      "cueFr": "Descendre avec les pieds à plat : cuisses proches de l'horizontale.",
+      "kind": "above",
+      "subject": "hip",
+      "reference": "near_knee",
+      "frames": [
+        1
+      ],
+      "min": -15,
+      "max": 40
+    },
+    {
+      "cueFr": "Buste maîtrisé, sans s'effondrer vers l'avant.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        1
+      ],
+      "max": 50
+    },
+    {
+      "cueFr": "Debout : jambes tendues avant de verrouiller la barre.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        0
+      ],
+      "max": 8
+    },
+    {
+      "cueFr": "Nuque dans le prolongement du tronc.",
+      "kind": "angle",
+      "subject": "neck",
+      "min": -12,
+      "max": 5
+    }
+  ],
+  "noteFr": "Barre de la Smith sur les trapèzes, mains de chaque côté ; la barre ne peut que monter et descendre sur sa glissière verticale ; Geste : descente pieds à plat, cuisses proches de l'horizontale ; Retour debout, jambes tendues. Butées et crochets de verrouillage non dessinés."
+}

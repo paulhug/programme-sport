@@ -1,0 +1,382 @@
+{
+ "id": "bike_easy",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "crank",
+   "kind": "disc",
+   "at": {
+    "point": "hip",
+    "fixed": true,
+    "dx": 130,
+    "dy": 370
+   },
+   "radius": 38,
+   "tone": "frame",
+   "labelFr": "vélo stationnaire"
+  },
+  {
+   "id": "hipmark",
+   "kind": "disc",
+   "at": {
+    "point": "hip",
+    "fixed": true
+   },
+   "radius": 1,
+   "alpha": 0
+  },
+  {
+   "id": "saddle",
+   "kind": "box",
+   "at": {
+    "point": "hip",
+    "fixed": true,
+    "dx": -10,
+    "dy": 62
+   },
+   "w": 120,
+   "h": 22,
+   "tone": "pad"
+  },
+  {
+   "id": "seatpost",
+   "kind": "line",
+   "from": {
+    "point": "prop:saddle"
+   },
+   "to": {
+    "point": "prop:crank"
+   },
+   "width": 18,
+   "tone": "frame"
+  },
+  {
+   "id": "base",
+   "kind": "line",
+   "from": {
+    "point": "prop:crank",
+    "dx": -330,
+    "floor": true,
+    "dy": -8
+   },
+   "to": {
+    "point": "prop:crank",
+    "dx": 330,
+    "floor": true,
+    "dy": -8
+   },
+   "width": 16,
+   "tone": "frame"
+  },
+  {
+   "id": "upright",
+   "kind": "line",
+   "from": {
+    "point": "prop:crank"
+   },
+   "to": {
+    "point": "prop:crank",
+    "floor": true,
+    "dy": -8
+   },
+   "width": 18,
+   "tone": "frame"
+  },
+  {
+   "id": "bars",
+   "kind": "handle",
+   "at": {
+    "point": "near_hand",
+    "fixed": true
+   },
+   "radius": 14,
+   "front": true
+  },
+  {
+   "id": "stem",
+   "kind": "line",
+   "from": {
+    "point": "prop:crank",
+    "dx": 160
+   },
+   "to": {
+    "point": "prop:bars"
+   },
+   "width": 18,
+   "tone": "frame"
+  },
+  {
+   "id": "pn0",
+   "kind": "handle",
+   "at": {
+    "point": "prop:crank",
+    "dx": 0,
+    "dy": 90
+   },
+   "radius": 12,
+   "frames": [
+    0
+   ],
+   "front": true
+  },
+  {
+   "id": "pf0",
+   "kind": "handle",
+   "at": {
+    "point": "prop:crank",
+    "dx": 0,
+    "dy": -90
+   },
+   "radius": 12,
+   "frames": [
+    0
+   ]
+  },
+  {
+   "id": "cn0",
+   "kind": "line",
+   "from": {
+    "point": "prop:crank"
+   },
+   "to": {
+    "point": "prop:crank",
+    "dx": 0,
+    "dy": 90
+   },
+   "width": 8,
+   "tone": "chrome",
+   "frames": [
+    0
+   ],
+   "front": true
+  },
+  {
+   "id": "pn1",
+   "kind": "handle",
+   "at": {
+    "point": "prop:crank",
+    "dx": 90,
+    "dy": 0
+   },
+   "radius": 12,
+   "frames": [
+    1
+   ],
+   "front": true
+  },
+  {
+   "id": "pf1",
+   "kind": "handle",
+   "at": {
+    "point": "prop:crank",
+    "dx": -90,
+    "dy": 0
+   },
+   "radius": 12,
+   "frames": [
+    1
+   ]
+  },
+  {
+   "id": "cn1",
+   "kind": "line",
+   "from": {
+    "point": "prop:crank"
+   },
+   "to": {
+    "point": "prop:crank",
+    "dx": 90,
+    "dy": 0
+   },
+   "width": 8,
+   "tone": "chrome",
+   "frames": [
+    1
+   ],
+   "front": true
+  },
+  {
+   "id": "pn2",
+   "kind": "handle",
+   "at": {
+    "point": "prop:crank",
+    "dx": 0,
+    "dy": -90
+   },
+   "radius": 12,
+   "frames": [
+    2
+   ],
+   "front": true
+  },
+  {
+   "id": "pf2",
+   "kind": "handle",
+   "at": {
+    "point": "prop:crank",
+    "dx": 0,
+    "dy": 90
+   },
+   "radius": 12,
+   "frames": [
+    2
+   ]
+  },
+  {
+   "id": "cn2",
+   "kind": "line",
+   "from": {
+    "point": "prop:crank"
+   },
+   "to": {
+    "point": "prop:crank",
+    "dx": 0,
+    "dy": -90
+   },
+   "width": 8,
+   "tone": "chrome",
+   "frames": [
+    2
+   ],
+   "front": true
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 35,
+   "neck": -20,
+   "near": {
+    "hip": 62,
+    "knee": 28,
+    "ankle": -15,
+    "shoulder": 60,
+    "elbow": 15,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 112,
+    "knee": 112,
+    "ankle": -15,
+    "shoulder": 60,
+    "elbow": 15,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@saddle",
+    "near_toes@pn0",
+    "far_toes@pf0",
+    "hands@bars"
+   ],
+   "lift": 60,
+   "anchor": "none",
+   "dynamic": true,
+   "free": [
+    "near.hip:-25..25",
+    "near.knee:-25..25",
+    "near.ankle:-25..25",
+    "far.hip:-25..25",
+    "far.knee:-30..30",
+    "far.ankle:-25..25"
+   ]
+  },
+  {
+   "trunk": 35,
+   "neck": -20,
+   "near": {
+    "hip": 95,
+    "knee": 85,
+    "ankle": -15,
+    "shoulder": 60,
+    "elbow": 25,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 80,
+    "knee": 95,
+    "ankle": -15,
+    "shoulder": 60,
+    "elbow": 25,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@saddle",
+    "near_toes@pn1",
+    "far_toes@pf1",
+    "hands@bars",
+    "pelvis@hipmark"
+   ],
+   "lift": 60,
+   "anchor": "none",
+   "dynamic": true,
+   "free": [
+    "near.hip:-25..25",
+    "near.knee:-30..30",
+    "near.ankle:-25..25",
+    "far.hip:-25..25",
+    "far.knee:-30..30",
+    "far.ankle:-25..25",
+    "dx:-60..60",
+    "lift:-60..160"
+   ]
+  },
+  {
+   "trunk": 35,
+   "neck": -20,
+   "near": {
+    "hip": 112,
+    "knee": 112,
+    "ankle": -15,
+    "shoulder": 60,
+    "elbow": 15,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 62,
+    "knee": 28,
+    "ankle": -15,
+    "shoulder": 60,
+    "elbow": 15,
+    "wrist": 0
+   },
+   "contacts": [
+    "seat@saddle",
+    "near_toes@pn2",
+    "far_toes@pf2",
+    "hands@bars",
+    "pelvis@hipmark"
+   ],
+   "lift": 60,
+   "anchor": "none",
+   "dynamic": true,
+   "free": [
+    "near.hip:-25..25",
+    "near.knee:-30..30",
+    "near.ankle:-25..25",
+    "far.hip:-25..25",
+    "far.knee:-30..30",
+    "far.ankle:-25..25",
+    "dx:-60..60",
+    "lift:-60..160"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2
+ ],
+ "checks": [
+  {
+   "cueFr": "En bas, le genou garde une légère flexion.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    0
+   ],
+   "min": 15,
+   "max": 45
+  }
+ ],
+ "noteFr": "Bassin sur la selle, mains au guidon ; trois positions de la pédale proche (bas, avant, haut) : en bas le genou garde une légère flexion, bassin stable. Vélo schématique."
+}

@@ -1,0 +1,119 @@
+{
+ "id": "single_under",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "rope",
+   "kind": "curve",
+   "from": {
+    "point": "near_hand"
+   },
+   "via": {
+    "point": "near_hand",
+    "dx": -330,
+    "dy": -330
+   },
+   "to": {
+    "point": "head_top",
+    "dx": 0,
+    "dy": -110
+   },
+   "width": 5,
+   "tone": "rope",
+   "frames": [
+    0
+   ],
+   "labelFr": "corde à sauter"
+  },
+  {
+   "id": "rope_under",
+   "kind": "curve",
+   "from": {
+    "point": "near_hand"
+   },
+   "via": {
+    "point": "near_hand",
+    "dx": 230,
+    "dy": 330
+   },
+   "to": {
+    "point": "between_feet",
+    "dx": 10,
+    "dy": 14
+   },
+   "width": 5,
+   "tone": "rope",
+   "frames": [
+    1
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 2,
+   "neck": 0,
+   "near": {
+    "hip": 4,
+    "knee": 10,
+    "ankle": -18,
+    "shoulder": 12,
+    "elbow": 72,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes"
+   ],
+   "free": [
+    "trunk:-4..4",
+    "near.ankle:-10..10",
+    "near.hip:-4..4"
+   ]
+  },
+  {
+   "trunk": 2,
+   "neck": 0,
+   "near": {
+    "hip": 4,
+    "knee": 8,
+    "ankle": -30,
+    "shoulder": 12,
+    "elbow": 72,
+    "wrist": 0
+   },
+   "contacts": [],
+   "lift": 28,
+   "dynamic": true,
+   "anchor": "none",
+   "dx": 0
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Coudes près du corps.",
+   "kind": "angle",
+   "subject": "near.shoulder",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 25
+  },
+  {
+   "cueFr": "Petit saut, sans replier les genoux devant.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    1
+   ],
+   "max": 15
+  }
+ ],
+ "noteFr": "Debout sur l'avant-pied, coudes près du corps, la corde tourne par les poignets (au-dessus de la tête au départ) ; petit saut vertical (≈ 5 cm) : la corde passe sous les pieds ; réception souple. Vue de profil : les deux brins de la corde se superposent."
+}

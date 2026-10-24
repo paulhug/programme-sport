@@ -27,6 +27,8 @@ object MachineKit2027 {
     private const val PIVOT_TOLERANCE = 14f
     private const val STACK_W = 70f
     private const val RAIL_TOLERANCE = 14f
+    /** Dossier guidé : décalage de la glissière derrière l'axe de l'épaule (≈ demi-épaisseur du tronc, unités). */
+    private const val BACK_SHIFT = 62f
 
     /** Une pièce placée : point fixe (centre du coussin, poulie, pivot) et, image par image, le point mobile. */
     data class Part(val id: String, val kind: String, val fixed: Vec, val moving: List<Vec?>, val radius: Float, val toward: Float)
@@ -196,7 +198,11 @@ object MachineKit2027 {
                     val s = spec.supports.first { it.kind == "rail" && id(it) == part.id }
                     val at = part.moving.getOrNull(frame)
                     val u = railDir(part)
-                    val (a, b) = railEnds(part)
+                    // Dossier guidé (hack squat) : la glissière passe par l'épaule, donc dans la silhouette du tronc ; dossier et
+                    // glissière sont dessinés derrière le dos (la figure regarde vers la droite), sinon le corps les cache.
+                    val behind = if ((s.to ?: "hands") == "shoulder") Vec(-u.y, u.x).let { n -> if (n.x > 0f) n * -BACK_SHIFT else n * BACK_SHIFT } else Vec(0f, 0f)
+                    val (a0, b0) = railEnds(part)
+                    val a = a0 + behind; val b = b0 + behind
                     if (!front) {
                         // Glissière et son pied jusqu'au sol, derrière le corps.
                         ops += DrawOp.StrokePath(line(a, b), c.frame, 12f, 0.9f)
@@ -211,8 +217,9 @@ object MachineKit2027 {
                             }
                             // Dossier mobile le long de la glissière, derrière le dos.
                             "shoulder" -> {
-                                val back = at - u * 300f
-                                ops += DrawOp.StrokePath(line(at + u * 20f, back), c.pad.second, 30f, 0.95f)
+                                val top = at + behind * 0.8f
+                                ops += DrawOp.StrokePath(line(top + u * 20f, top - u * 300f), c.pad.second, 30f, 0.95f)
+                                ops += DrawOp.StrokePath(line(top + u * 20f, top - u * 300f), c.rim, 1.2f, 0.8f)
                             }
                         }
                     } else if (at != null) when (s.to ?: "hands") {

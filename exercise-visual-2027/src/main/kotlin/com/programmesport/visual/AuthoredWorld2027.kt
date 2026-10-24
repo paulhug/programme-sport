@@ -145,7 +145,9 @@ data class SupportPlacement(val kind: String, val x0: Float, val x1: Float, val 
 
 /** Le monde d'une planche : supports placés, objets tenus par image, anneau tenu par image (sangles inclinées). */
 data class AuthoredWorld(val supports: List<SupportPlacement>, val held: List<List<HeldPlacement>>, val rings: List<Vec?> = emptyList(), val grip: String? = null, val ghost: String? = null,
-                         val machine: List<MachineKit2027.Part> = emptyList(), val stance: StanceSpec? = null) {
+                         val machine: List<MachineKit2027.Part> = emptyList(), val stance: StanceSpec? = null,
+                         /** Accessoires dessinés de chaque image ([Props2027]) et leurs noms pour la description. */
+                         val props: List<List<PropShape>> = emptyList(), val propLabels: List<String> = emptyList()) {
     fun support(kind: String) = supports.firstOrNull { it.kind == kind }
     companion object { val EMPTY = AuthoredWorld(emptyList(), emptyList()) }
 }
@@ -413,6 +415,8 @@ object AuthoredWorld2027 {
     /** Valeur d'un angle rédigé (après ajustement du tronc). */
     fun specAngle(name: String, f: FrameSpec): Float? = when (name) {
         "trunk" -> f.trunk; "neck" -> f.neck
+        "scapulaUp" -> f.scapulaUp; "scapulaForward" -> f.scapulaForward
+        "dx" -> f.dx; "lift" -> f.lift
         else -> {
             val l = if (name.startsWith("far.")) (f.far ?: f.near) else if (name.startsWith("near.")) f.near else null
             when (name.substringAfter('.')) {
