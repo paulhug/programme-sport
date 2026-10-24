@@ -1,3 +1,15 @@
+# Run96 reçu — Lint vert, correction du test Samsung de période Santé
+
+Source1cd518bd : préflight et Lint verts ; 2990 tests réussis, un échec de rapprochement de libellé de mois, un ignoré. Le helper Samsung attend désormais la majuscule déjà affichée, en gardant la comparaison stricte et toutes les garanties source/valeur/original/retour ; production inchangée. Ce source set était absent de la qualification Claude sans SDK officiel. Reçu technique épinglé ; signature non exécutée et aucune APK. [Preuves et limites](docs/evidence/beta-revelation-20261024/RUN-96.md).
+
+## État antérieur conservé
+
+# Réception CW-RUN95-001 — source et visa étendu reçus
+
+Intégration c0ddb44 : les cinq blobs exacts de Claude 632b3cb1, base c4b3a6b5, reçus sans fusion d'historique. Deux corrections de production StateFlow et trois tests périmés corrigés, fixture Codex conservée. Autorisation propriétaire et visa ce2dadaa explicitement étendu dans PR146#6386805766 ; reçu APPROVED sur cette intégration exacte. Contrôles statiques Codex verts ; Claude rapporte 1479/1479 et lint0erreur sans SDK officiel/signature. Chaîne Preview finale encore à recevoir, aucune APK revendiquée. [Détails et limites](docs/evidence/beta-revelation-20261024/RECEPTION-RUN95-CLAUDE.md).
+
+## État antérieur conservé
+
 # Run Preview 95 — réception terminée, signature bloquée
 
 Préflight vert sur e590de31 ; tests partiels : 2640 réussites, un échec de fixture de reçu legacy, un ignoré. Fixture alignée sur sha256-v2 sans changer les assertions ni le runtime ; admission exacte par blob revu/SHA256. Android Lint bloque sur deux lectures StateFlow en composition (NativeMap.kt et Screens.kt) : patch minimal proposé, non appliqué, autorisation et réception Experience nécessaires. Aucune APK signée ; aucun nouveau lancement à demander avant levée de ces deux blocages. [Preuves et suite précise](docs/evidence/beta-revelation-20261024/RUN-95.md).
