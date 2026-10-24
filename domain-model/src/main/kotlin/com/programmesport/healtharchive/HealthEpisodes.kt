@@ -64,6 +64,36 @@ object HealthEpisodes {
     fun stableId(k: RecordKey) = MessageDigest.getInstance("SHA-256").digest(Json.encodeToString(RecordKey.serializer(),k).toByteArray()).joinToString("") { "%02x".format(it) }
     private fun text(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
     private fun instant(s: String?) = s?.let { runCatching { Instant.parse(it) }.getOrNull() }
+    /** Fine series usually share a UTC minute. Validate that prefix once per record instead
+     * of running the full ISO calendar parser for every sample. Other ISO forms (offsets,
+     * extended years, leap seconds, etc.) retain Instant.parse's exact interpretation. */
+    private class PointTimes {
+        private var prefix: String? = null
+        private var minute: Instant? = null
+        fun read(text: String?): Instant? {
+            if (text == null) return null
+            if (text.length !in 20..30 || text[19] != 'Z' && text[19] != '.' || text.last() != 'Z' ||
+                text[4] != '-' || text[7] != '-' || text[10] != 'T' || text[13] != ':' || text[16] != ':' ||
+                text[11] == '2' && text[12] == '4') return instant(text)
+            val seconds = (text[17] - '0') * 10 + (text[18] - '0')
+            if (text[17] !in '0'..'9' || text[18] !in '0'..'9' || seconds > 59 ||
+                text.length != 20 && (text[19] != '.' || text.length < 22)) return instant(text)
+            var nanos = 0
+            if (text.length != 20) {
+                for (i in 20 until text.lastIndex) {
+                    if (text[i] !in '0'..'9') return instant(text)
+                    nanos = nanos * 10 + (text[i] - '0')
+                }
+                repeat(30 - text.length) { nanos *= 10 }
+            }
+            if (prefix == null || !text.regionMatches(0, prefix!!, 0, 17)) {
+                val candidate = text.substring(0, 17)
+                val parsed = instant(candidate + "00Z") ?: return instant(text)
+                prefix = candidate; minute = parsed
+            }
+            return minute!!.plusSeconds(seconds.toLong()).plusNanos(nanos.toLong())
+        }
+    }
     private fun metric(field: String, type: String): String? = when(field) {
         "heartRate","beatsPerMinute","HEART_RATE" -> if(type=="RestingHeartRateRecord") "resting_heart_rate" else "heart_rate"
         "oxygenSaturation","OXYGEN_SATURATION" -> "spo2"
@@ -114,13 +144,14 @@ object HealthEpisodes {
     /** One point at a time. Callers that only need a fold must not retain the series. */
     fun visitPoints(source: VersionedHealthRecord, renderText: Boolean = true, each: (EpisodeMetricPoint) -> Unit) {
         val raw=source.raw
+        val times=PointTimes()
         val hasSeries=(raw.fields["SERIES_DATA"] as? JsonArray)?.isNotEmpty()==true || (raw.fields["samples"] as? JsonArray)?.isNotEmpty()==true
         fun walk(element: JsonElement, path: String, start: Instant, end: Instant, series: Boolean) {
             when(element) {
                 is JsonObject -> {
-                    val explicitPoint=instant(text(element,"timestamp") ?: text(element,"time"))
-                    val at=explicitPoint ?: instant(text(element,"startTime")) ?: start
-                    val to=instant(text(element,"endTime")) ?: if(explicitPoint!=null)at else end
+                    val explicitPoint=times.read(text(element,"timestamp") ?: text(element,"time"))
+                    val at=explicitPoint ?: times.read(text(element,"startTime")) ?: start
+                    val to=times.read(text(element,"endTime")) ?: if(explicitPoint!=null)at else end
                     element.forEach { (field,value) ->
                         val m=metric(field,raw.key.type) ?: if(field=="value" && text(element,"operation")=="DataType.StepsType.TOTAL")"steps" else null
                         if(m!=null && value is JsonObject && (!hasSeries || path!="fields" || series)) {

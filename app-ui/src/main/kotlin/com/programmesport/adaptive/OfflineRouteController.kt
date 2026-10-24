@@ -100,16 +100,20 @@ internal class OfflineRouteController(private val scope:CoroutineScope,private v
                 delay(180)
                 val context=currentCoroutineContext()
                 val view=withContext(Dispatchers.IO) { store.viewport(m,box) { context.ensureActive() } }
-                if(token==viewGeneration)mutable.update { it.copy(viewport=view) }
+                if(token==viewGeneration)mutable.update { if(it.manifest==m) it.copy(viewport=view) else it }
             } catch(c:CancellationException) { throw c }
             catch(t:Throwable) {
                 if(ScreenFailures.fatal(t))throw t
-                if(token==viewGeneration)mutable.update { it.copy(viewport=OfflineMapViewport(emptyList(),message=error(t)),integrityFailure=true,error=error(t)) }
+                if(token==viewGeneration)mutable.update { if(it.manifest==m)
+                    it.copy(viewport=OfflineMapViewport(emptyList(),message=error(t)),integrityFailure=true,error=error(t)) else it }
             }
         }
     }
     fun openSaved(id:String,onOpen:(RunningRoute)->Unit) {
-        execute { token->val m=withContext(Dispatchers.IO) { requireNotNull(store.manifest(id)) { "Ce paquet n’est plus disponible" }.also { store.verify(it) } };update(token) { s->onOpen(m.route);s } }
+        execute { token->
+            val m=withContext(Dispatchers.IO) { requireNotNull(store.manifest(id)) { "Ce paquet n’est plus disponible" }.also { store.verify(it) } }
+            if(token==generation)onOpen(m.route)
+        }
     }
     fun delete(id:String) {
         viewGeneration++;viewTask?.cancel()

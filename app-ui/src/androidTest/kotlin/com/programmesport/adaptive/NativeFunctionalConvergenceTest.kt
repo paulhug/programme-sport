@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.*
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.test.ext.junit.rules.ActivityScenarioRule
@@ -170,6 +171,205 @@ class NativeFunctionalConvergenceTest {
         waitTag("global-search-hit-feature-builder")
         compose.onNodeWithTag("global-search-hit-feature-builder").performScrollTo().performClick()
         waitTag("studio")
+    }
+
+    /** Bounded relay to Claude: the installed application's real Activity, never setContent. */
+    @Test fun assembledExperienceCapturesForClaude() = captureExperience(false)
+    @Test fun assembledExperienceCriticalCorrectionsForClaude() = captureExperience(true)
+
+    private fun captureExperience(criticalOnly: Boolean) {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val directory = File(compose.activity.filesDir, "experience-captures").apply { mkdirs() }
+        val views = org.json.JSONArray()
+        fun capture(name: String) {
+            phase = "waiting for $name"
+            compose.waitForIdle()
+            // This rule has already refused user databases and any non-debug package.
+            // Only the disposable synthetic fixture can temporarily expose its own window.
+            // No production screenshot/privacy setting is modified.
+            var flags = 0
+            compose.activityRule.scenario.onActivity {
+                flags = it.window.attributes.flags
+                it.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            }
+            try {
+                instrumentation.waitForIdleSync()
+                android.os.SystemClock.sleep(300)
+                val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                File(directory, "$name.png").outputStream().use {
+                    check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+                }
+                bitmap.recycle()
+                views.put(name)
+            } finally {
+                compose.activityRule.scenario.onActivity { it.window.setFlags(flags, android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+                File(directory, "index.json").writeText(org.json.JSONObject()
+                    .put("application", compose.activity.packageName)
+                    .put("entry", "MainActivity / production SportApp")
+                    .put("samsung_sdk_build", BuildConfig.SAMSUNG_HEALTH_SDK)
+                    .put("critical_only", criticalOnly)
+                    .put("data", "SYNTHETIC disposable fixture; no Samsung connection or Gemma weights")
+                    .put("secure_window_restored_after_each_capture", true)
+                    .put("font_scale", compose.activity.resources.configuration.fontScale)
+                    .put("views", views).toString(2))
+            }
+        }
+        fun back() {
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            compose.waitForIdle()
+        }
+        fun closeReturnedSearch() {
+            if (compose.onAllNodesWithTag("global-search-close").fetchSemanticsNodes().isNotEmpty()) tap("global-search-close")
+        }
+        fun feature(id: String, query: String) {
+            tap("find-feature")
+            field("Que cherchez-vous ?", query)
+            tap("global-search-hit-feature-$id")
+            compose.waitForIdle()
+        }
+        fun scrollCapture(name: String) {
+            // Real touch scroll on the Activity; no replacement composable or injected UI.
+            val size = compose.activity.resources.displayMetrics
+            val now = android.os.SystemClock.uptimeMillis()
+            val x = size.widthPixels * .5f
+            for (step in 0..12) {
+                val action = when (step) { 0 -> android.view.MotionEvent.ACTION_DOWN; 12 -> android.view.MotionEvent.ACTION_UP; else -> android.view.MotionEvent.ACTION_MOVE }
+                instrumentation.sendPointerSync(android.view.MotionEvent.obtain(now, now + step * 24L, action,
+                    x, size.heightPixels * (.72f - step * .035f), 0).also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN })
+            }
+            capture(name)
+        }
+        waitTag("today-2027")
+        waitFor("Journal chargé") { model().state.value.loaded && !model().busy.value }
+        if (criticalOnly) {
+            check(BuildConfig.SAMSUNG_HEALTH_SDK) { "OFFICIAL_SDK_VARIANT_REQUIRED" }
+            fun shell(command: String) {
+                android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use { it.readBytes() }
+            }
+            tap("nav-training"); waitTag("training-home-choose-session"); capture("30-training-hero-r3")
+            tap("nav-progress"); waitTag("progress-no-active-day"); capture("31-progress-empty-r4")
+            val now = System.currentTimeMillis()
+            runBlocking { model().repo.saveActivity(Activity("SYNTHETIC-experience-walk", "walk", now,
+                java.time.ZoneId.systemDefault().id, duration=600,
+                sources=listOf(Source(Origin.MANUAL,"SYNTHETIC Experience fixture",at=now)),reviewState=ReviewState.VERIFIED)) }
+            waitFor("activité synthétique relue") { model().state.value.activities.any { it.id=="SYNTHETIC-experience-walk" } }
+            waitFor("régularité avec donnée") { compose.onAllNodesWithTag("progress-no-active-day").fetchSemanticsNodes().isEmpty() }
+            capture("32-progress-active-r4")
+            try {
+                shell("settings put system font_scale 2.0")
+                waitFor("waiting for navigation-large") { compose.activity.resources.configuration.fontScale >= 1.99f }
+                waitTag("primary-navigation")
+                val bar = compose.onNodeWithTag("primary-navigation").fetchSemanticsNode().boundsInRoot
+                assertTrue(bar.height / compose.activity.resources.displayMetrics.density <= 88f)
+                val tabs = listOf("today","training","assistant","health","progress")
+                val boxes = tabs.map { compose.onNodeWithTag("nav-$it").fetchSemanticsNode().boundsInRoot }
+                assertTrue(boxes.all { kotlin.math.abs(it.top-boxes.first().top)<1f })
+                for (tag in tabs) {
+                    val text = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                    compose.onNodeWithTag("nav-label-$tag",useUnmergedTree=true)
+                        .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(text) }
+                    assertEquals(1,text.single().lineCount)
+                    assertFalse(text.single().isLineEllipsized(0))
+                    val node = compose.onNodeWithTag("nav-$tag").fetchSemanticsNode()
+                    assertFalse(node.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].single().isBlank())
+                }
+                capture("33-navigation-360dp-200-r2")
+                assertEquals(360,compose.activity.resources.configuration.screenWidthDp)
+                compose.onAllNodes(hasScrollAction()).onFirst()
+                    .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f,100000f) }
+                capture("34-progress-footer-200-r2")
+                shell("settings put system font_scale 1.0")
+                waitFor("waiting for navigation-normal") { compose.activity.resources.configuration.fontScale <= 1.01f }
+                feature("routes","outdoor"); waitTag("outdoor-secondary")
+                for (night in listOf(false,true)) {
+                    shell(if(night)"cmd uimode night yes" else "cmd uimode night no")
+                    waitFor("waiting for outdoor-theme") {
+                        ((compose.activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                            android.content.res.Configuration.UI_MODE_NIGHT_YES) == night
+                    }
+                    waitTag("outdoor-secondary")
+                    val colors = sportColors(night)
+                    val a = colors.surface.luminance(); val b = colors.onSurface.luminance()
+                    assertEquals(1f,colors.surface.alpha,0f)
+                    assertTrue((maxOf(a,b)+.05f)/(minOf(a,b)+.05f)>=4.5f)
+                    capture(if(night)"36-outdoor-dark-r1" else "35-outdoor-light-r1")
+                }
+            } finally {
+                shell("settings put system font_scale 1.0")
+                shell("cmd uimode night no")
+            }
+            return
+        }
+        runBlocking(kotlinx.coroutines.Dispatchers.IO) {
+            val data = com.programmesport.healtharchive.HealthDataFiles.open(compose.activity.applicationContext)
+            check(data.bounds() == null) { "NONEMPTY_HEALTH_FIXTURE_REFUSED" }
+            val spec = kotlinx.serialization.json.JsonObject(emptyMap())
+            val task = com.programmesport.healtharchive.HealthImportTask("synthetic-experience", spec)
+            val importRun = data.begin(spec, listOf(task))
+            val before = com.programmesport.healtharchive.ArchiveCursor(task.id, importRun.id, null)
+            val now = java.time.Instant.now()
+            val records = (0 until 180).map { index ->
+                val at = now.minusSeconds(index * 86400L * 7)
+                com.programmesport.healtharchive.RawHealthRecord(
+                    com.programmesport.healtharchive.RecordKey("samsung_direct", "HeartRateType", "SYNTHETIC-experience-$index"),
+                    com.programmesport.healtharchive.MeasureTime(at.toString()),
+                    com.programmesport.healtharchive.Provenance("test.synthetic", sdkVersion = "SYNTHETIC"), now.toString(),
+                    kotlinx.serialization.json.buildJsonObject {
+                        put("HEART_RATE", kotlinx.serialization.json.buildJsonObject {
+                            put("value", kotlinx.serialization.json.JsonPrimitive(65 + index % 26))
+                            put("unit", kotlinx.serialization.json.JsonPrimitive("bpm"))
+                        })
+                    })
+            }
+            data.append(importRun.id, task.id, com.programmesport.healtharchive.ArchiveBatch(before,
+                before.copy(page = 1, complete = true), records, requestContext = spec))
+            data.confirm(importRun.id, true)
+        }
+        capture("01-today")
+        scrollCapture("02-today-anatomy")
+        tap("nav-training"); capture("03-training")
+        tap("training-place-programmes")
+        val protocol = model().pack.tests.first { it.guided?.mode == BenchmarkMode.FIXED_REPS }
+        tap("program-catalog-open-${protocol.id}"); capture("04-programs-protocol")
+        back()
+        tap("nav-progress"); capture("05-progress")
+        tap("nav-health"); waitTag("health-2027-home"); capture("06-health")
+        scrollCapture("07-health-sources")
+        tap("nav-assistant"); capture("08-assistant")
+        back()
+        feature("assistant-settings", "gemma"); capture("09-model-preparation")
+        back(); closeReturnedSearch()
+        tap("nav-training")
+        openStudio(); capture("10-studio")
+        field("Nom de la séance", "SYNTHETIC — revue Experience")
+        click("Ajouter cet exercice"); capture("11-studio-prescription")
+        click("Vérifier la séance complète"); capture("12-session-preview")
+        tap("training-start")
+        waitFor("Séance active") { model().state.value.live != null }
+        capture("13-session-live")
+        tap("training-tools"); capture("14-session-controls")
+        tap("training-finish-tool"); tap("training-finish-confirm")
+        waitTag("training-recap"); capture("15-session-recap")
+        click("Fermer"); closeReturnedSearch()
+        feature("routes", "outdoor"); capture("16-outdoor")
+        scrollCapture("17-outdoor-controls")
+        back(); closeReturnedSearch()
+        for ((index, id) in listOf("leg_press", "wall_ball", "sled_push").withIndex()) {
+            val exercise = model().pack.exercises.single { it.id == id }
+            tap("find-feature")
+            field("Que cherchez-vous ?", exercise.fr)
+            tap("global-search-hit-exercise-$id"); waitTag("exercise-sheet")
+            capture("${18 + index * 2}-pedagogy-$id")
+            scrollCapture("${19 + index * 2}-pedagogy-cues-$id")
+            back(); tap("global-search-close")
+        }
+        val absent = model().pack.exercises.first {
+            com.programmesport.visual.IllustrationReview2027.show(it.id) == com.programmesport.visual.IllustrationShow.NONE
+        }
+        tap("find-feature"); field("Que cherchez-vous ?", absent.fr)
+        tap("global-search-hit-exercise-${absent.id}"); waitTag("exercise-sheet")
+        capture("24-pedagogy-declared-limit")
+        scrollCapture("25-pedagogy-written-cues")
     }
 
     @Test fun programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol() {

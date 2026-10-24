@@ -60,11 +60,11 @@ class PreviewPipelineTests(unittest.TestCase):
     def test_dispatch_guard_rejects_wrong_branch_and_release(self):
         from check_ci_supply_chain import run_scripts
         script = next(s for s in run_scripts(self.text) if 'Release interdite' in s)
-        baseline = dict(os.environ, GITHUB_REF='refs/heads/chatgpt/samsung-health-android-043',
+        baseline = dict(os.environ, GITHUB_REF='refs/heads/codex/studio-coach-20261020',
                         SOURCE_REF='a'*40, PUBLISH_RELEASE='false',DIAGNOSTIC='none',VALIDATION_ONLY='true')
         for changes, expected in (({},0), ({'PUBLISH_RELEASE':'true'},1),
                                   ({'GITHUB_REF':'refs/heads/chatgpt/samsung-health-integration-043'},1),
-                                  ({'SOURCE_REF':''},1)):
+                                  ({'GITHUB_REF':'refs/heads/chatgpt/samsung-health-android-043'},1), ({'SOURCE_REF':''},1)):
             result = subprocess.run(['bash','-c',script], env={**baseline,**changes}, capture_output=True)
             self.assertEqual(expected,result.returncode)
 

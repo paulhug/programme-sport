@@ -11,6 +11,8 @@ import com.programmesport.*
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,6 +22,57 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34, 35, 36], application = TestSportApplication::class)
 class HealthAutoAndroidTest {
+    @Test fun aForegroundReturnWaitsForCancelledProviderCleanupEvenWhenBackgroundSyncIsDisabled() = runBlocking {
+        resetPreferences()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor(SynchronousExecutor()).build())
+        val db=androidx.room.Room.inMemoryDatabaseBuilder(context,LocalDatabase::class.java).build()
+        var checkpoint=HealthSyncCheckpoint("start",HealthSyncState());var revision=0
+        val pending=object:HealthSyncStore {
+            override suspend fun load()=checkpoint
+            override suspend fun save(expectedRevision:String,state:HealthSyncState):HealthSyncCheckpoint {
+                check(expectedRevision==checkpoint.revision)
+                return HealthSyncCheckpoint("revision-${++revision}",state).also {checkpoint=it}
+            }
+            override suspend fun clear()=Unit
+        }
+        val entered=CompletableDeferred<Unit>();val cleanup=CompletableDeferred<Unit>();val release=CompletableDeferred<Unit>()
+        val reads=java.util.concurrent.atomic.AtomicInteger()
+        val gateway=object:HealthGateway {
+            override suspend fun access()=this@HealthAutoAndroidTest.access()
+            override suspend fun changesToken(category:HealthCategory)="SYNTHETIC-token"
+            override suspend fun changes(category:HealthCategory,token:String,window:HealthWindow,knownSources:Set<String>)=
+                HealthChangesPage(emptyList(),"SYNTHETIC-next",false)
+            override suspend fun read(categories:Set<HealthCategory>,window:HealthWindow):HealthReadResult {
+                if(reads.incrementAndGet()==1) {
+                    entered.complete(Unit)
+                    try {awaitCancellation()} finally {withContext(NonCancellable) {cleanup.complete(Unit);release.await()}}
+                }
+                return HealthReadResult(emptyList())
+            }
+            override suspend fun disconnect()=Unit
+        }
+        val controller=HealthAutoController(context,gateway,Repository(db),pending,kotlinx.coroutines.sync.Mutex())
+        controller.preferences.save("initial",enabled().copy(config=HealthAutoConfig(true,false,setOf(HealthCategory.WEIGHT))))
+        try {
+            controller.onVisible()
+            withTimeout(10_000) {entered.await()}
+            controller.onHidden()
+            withTimeout(10_000) {cleanup.await()}
+            controller.onVisible();controller.readNow()
+            // Give the queued foreground attempt a chance to encounter the still-owned gate.
+            delay(200)
+            assertEquals(1,reads.get())
+            controller.onHidden();controller.onVisible();controller.readNow()
+            delay(200)
+            assertEquals(1,reads.get())
+            release.complete(Unit)
+            withTimeout(10_000) {controller.reader.completed.first {it>=2}}
+            assertEquals(2,reads.get())
+            assertEquals(HealthAutoStatus.NO_CHANGES,controller.preferences.load().status)
+            assertNull(controller.error.value)
+        } finally {release.complete(Unit);controller.onHidden();controller.disable();db.close();resetPreferences()}
+    }
+
     @Test
     fun statusRefreshWaitsForAConsistentCheckpointWithoutReplacingAnOngoingRead() = runBlocking {
         resetPreferences()

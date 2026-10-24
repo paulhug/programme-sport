@@ -537,6 +537,9 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
         // Un schéma de positions clés n'est ni une vidéo ni un mouvement modélisé (seuls les guides le sont) : dit d'emblée.
         if (pictured) Text(if (figure2027) "Vue de profil" else sketch.view, style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (kind == IllustrationKind.LEGACY) IllustrationReview2027.declaredLimitFr(exerciseId!!)?.let {
+            Text(it.removePrefix("LEGACY — "), style = MaterialTheme.typography.bodySmall)
+        }
         if (pictured) Text("Schéma de positions clés : pas un mouvement filmé ni modélisé.", style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("sketch-nature"))
         if (pictured) Crossfade(phase, animationSpec = if (motion) tween(220) else snap(), label = "illustrated-phase") { visiblePhase ->

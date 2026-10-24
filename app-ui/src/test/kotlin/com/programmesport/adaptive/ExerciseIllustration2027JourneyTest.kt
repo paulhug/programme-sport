@@ -189,7 +189,9 @@ class ExerciseIllustration2027JourneyTest {
         compose.setContent { MaterialTheme {ExerciseDetailScreen(e,"Catalogue",pack=pack,onBack={})} }
         compose.onAllNodesWithTag("m3d-entry").assertCountEquals(0)
         compose.onAllNodesWithTag("exercise-explorer").assertCountEquals(0)
-        compose.onNodeWithText(ExerciseIllustration2027.WITHDRAWN_FR).performScrollTo().assertExists()
+        compose.onNodeWithText(ExerciseIllustration2027.unavailableReason(e.id)).performScrollTo().assertExists()
+        assertTrue(IllustrationReview2027.declaredLimitFr(e.id)!! in ExerciseIllustration2027.unavailableReason(e.id) ||
+            IllustrationReview2027.declaredLimitFr(e.id)!!.removePrefix("NONE — ") in ExerciseIllustration2027.unavailableReason(e.id))
     }
     private fun admittedGuideIsAccessible(id: String) {
         val pack=ContentPack.load()

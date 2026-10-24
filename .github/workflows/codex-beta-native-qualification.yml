@@ -1,7 +1,7 @@
 name: Codex — qualification native de la convergence bêta
 # Réception du code stabilisé : Santé pluriannuelle, Assistant, fichiers et parcours Experience.
 # Le reçu nomme le SHA compilé ; tout écart documentaire/workflow avec le reçu hôte est explicité.
-# Même scénario million de points : mesurer le pliage groupé des mois manquants, sans changer la fixture.
+# Candidate figée après les correctifs essentiels : lectures Santé et documents, fixtures inchangées.
 # Les recettes historiques beta/journal restent disponibles, sans être répétées par ce ciblé.
 on:
   push:
@@ -11,7 +11,7 @@ on:
       - 'tools/native-durability/**'
       - 'app-ui/src/androidTest/**'
 env:
-  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[native-outdoor-production]') && 'outdoor-fidelity' || contains(github.event.head_commit.message, '[assistant-repair-production]') && 'assistant-repair' || contains(github.event.head_commit.message, '[health-initial-read]') && 'health-initial-read' || contains(github.event.head_commit.message, '[assistant-integration-production]') && 'assistant-integration' || contains(github.event.head_commit.message, '[reliability-consolidated]') && 'reliability-consolidated' || (contains(github.event.head_commit.message, '[health-history-baseline]') || contains(github.event.head_commit.message, '[reliability-production]')) && 'health-history-baseline' || 'multisport-convergence' }}
+  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[experience-final]') && 'experience-final' || contains(github.event.head_commit.message, '[experience-captures]') && 'experience-captures' || contains(github.event.head_commit.message, '[native-outdoor-production]') && 'outdoor-fidelity' || contains(github.event.head_commit.message, '[assistant-repair-production]') && 'assistant-repair' || contains(github.event.head_commit.message, '[health-initial-read]') && 'health-initial-read' || contains(github.event.head_commit.message, '[assistant-integration-production]') && 'assistant-integration' || contains(github.event.head_commit.message, '[reliability-consolidated]') && 'reliability-consolidated' || (contains(github.event.head_commit.message, '[health-history-baseline]') || contains(github.event.head_commit.message, '[reliability-production]')) && 'health-history-baseline' || 'multisport-convergence' }}
 permissions:
   contents: read
 concurrency:
@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CODEX_NATIVE_CAMPAIGN" in
-            beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
+            experience-final|experience-captures|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
             *) echo 'Unknown native campaign'; exit 2 ;;
           esac
           mkdir -p build/reports/codex-beta-native
@@ -47,6 +47,22 @@ jobs:
           if [ "$FUNCTIONAL_PRODUCTION" != "true" ]; then
             python3 -m unittest discover -s tools/native-durability -p 'test_*.py'
           fi
+      - name: Vérifier le SDK officiel retrouvé avant la compilation de convergence
+        if: env.CODEX_NATIVE_CAMPAIGN == 'experience-final'
+        env:
+          SAMSUNG_HEALTH_SDK_BLOB_SHA: cc5663cca21cae8b2acf1f0558b98d3bb574bbb8
+          SAMSUNG_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/prepare_samsung_ci_sdk.py
+          python3 - <<'PYSDK'
+          import json, os, hashlib
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'samsung-health-data-api-1.1.0.aar'
+          b=p.read_bytes()
+          assert len(b)==501608 and hashlib.sha256(b).hexdigest()=='f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654'
+          Path('build/reports/codex-beta-native/samsung-sdk.json').write_text(json.dumps(dict(status='OFFICIAL_BYTES_VERIFIED_BEFORE_COMPILATION',bytes=len(b),sha256=hashlib.sha256(b).hexdigest(),git_blob='cc5663cca21cae8b2acf1f0558b98d3bb574bbb8'))+'\n')
+          PYSDK
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -125,6 +141,10 @@ jobs:
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-history-baseline' || env.CODEX_NATIVE_CAMPAIGN == 'health-initial-read'
         timeout-minutes: 30
         run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
+      - name: Capturer les parcours réels pour le relais Claude, sans signature
+        if: env.CODEX_NATIVE_CAMPAIGN == 'experience-captures' || env.CODEX_NATIVE_CAMPAIGN == 'experience-final'
+        timeout-minutes: 20
+        run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()
         run: |
@@ -146,4 +166,9 @@ jobs:
           retention-days: 3
           if-no-files-found: error
           # Aucun APK, keystore, base ou image de disque : preuves du banc uniquement.
-          path: build/reports/codex-beta-native/**/*.json
+          path: |
+            build/reports/codex-beta-native/**/*.json
+            build/reports/codex-beta-native/experience-captures/captures/*.png
+      - name: Effacer le SDK éphémère
+        if: always()
+        run: rm -f "$RUNNER_TEMP/samsung-health-data-api-1.1.0.aar"

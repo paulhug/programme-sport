@@ -131,7 +131,17 @@ class HealthAutoController(
     @Synchronized
     fun readNow(force: Boolean = true) {
         if (!visible || foregroundRead?.isActive == true) return
+        val previous=foregroundRead
         foregroundRead = scope.launch {
+            // A quick pause/resume can reach this point while the cancelled provider still
+            // owns the shared import lock. Wait for its cleanup, then actually resume the
+            // foreground read; BUSY plus a disabled background worker would otherwise lose it.
+            // Keep the drain chain even through several rapid hide/show events: cancelling
+            // a waiter must not let its successor overtake the original provider cleanup.
+            withContext(NonCancellable) { previous?.join() }
+            ensureActive()
+            if (!visible) return@launch
+            error.value=null
             guarded {
                 val state = preferences.load()
                 val result =

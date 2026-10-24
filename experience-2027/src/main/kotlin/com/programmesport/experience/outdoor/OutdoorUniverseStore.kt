@@ -68,9 +68,7 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     @Synchronized fun exportEncrypted(password: CharArray): ByteArray {
         AtomicOutdoorDocuments.recover(persistence)
-        val documents = persistence.ids().filter { it.startsWith("xu-") && !it.startsWith(UNDO) && !it.startsWith("xu-s-") }.map { id ->
-            PortableDoc(id, persistence.lines(id))
-        }
+        val documents = persistence.ids().filter { it.startsWith("xu-") && !it.startsWith(UNDO) && !it.startsWith("xu-s-") }
         val output = object : java.io.ByteArrayOutputStream() {
             private fun room(length: Int) {
                 check(length >= 0 && size() <= com.programmesport.InputLimits.BACKUP_BYTES - length) {
@@ -84,7 +82,14 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
         try {
             // Bound the actual UTF-8 JSON, including escaping, before a giant String or
             // ciphertext is allocated. Existing portable format and password policy stay intact.
-            json.encodeToStream(PortableUniverse.serializer(), PortableUniverse(documents = documents), output)
+            // Same version-1 JSON envelope, one document at a time. A photo-heavy carnet must
+            // reach the existing byte limit without first decrypting every photo into memory.
+            output.write("{\"type\":\"$TYPE\",\"version\":1,\"documents\":[".toByteArray(Charsets.UTF_8))
+            documents.forEachIndexed { index, id ->
+                if (index != 0) output.write(','.code)
+                json.encodeToStream(PortableDoc.serializer(), PortableDoc(id, persistence.lines(id)), output)
+            }
+            output.write("]}".toByteArray(Charsets.UTF_8))
             val plain = output.toByteArray()
             try { return EncryptedBackup.encrypt(plain, password) } finally { plain.fill(0) }
         } finally {
@@ -100,12 +105,16 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
         AtomicOutdoorDocuments.recover(persistence)
         val plain = EncryptedBackup.decrypt(bytes, password)
         try {
-            val text = String(plain, Charsets.UTF_8)
+            val text = plain.decodeToString(throwOnInvalidSequence = true)
             val archive = json.decodeFromString(PortableUniverse.serializer(), text)
             if (archive.type != TYPE || archive.version != 1) error("Sauvegarde d'univers Outdoor non reconnue. Rien n'a été écrit.")
+            require(archive.documents.map { it.id }.distinct().size == archive.documents.size) {
+                "La sauvegarde répète une identité de document. Aucune restauration commencée."
+            }
             var added = 0
             var unchanged = 0
             val conflicts = ArrayList<String>()
+            val existingIds=persistence.ids().toMutableSet()
             archive.documents.forEach { doc ->
                 if (!(doc.id.startsWith(EXP) || doc.id.startsWith(ADV) || doc.id.startsWith(PHOTO)) || doc.id.startsWith(UNDO) || !doc.id.matches(FILE)) {
                     conflicts += doc.id
@@ -115,10 +124,17 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
                     conflicts += doc.id
                     return@forEach
                 }
-                val existing = if (doc.id in persistence.ids()) persistence.lines(doc.id) else null
+                // A successful copy must reopen as that exact document, rather than create
+                // an empty file or a payload with another identity and announce it as restored.
+                if (!readablePortableDocument(doc)) {
+                    conflicts += doc.id
+                    return@forEach
+                }
+                val existing = if (doc.id in existingIds) persistence.lines(doc.id) else null
                 when {
                     existing == null -> {
                         persistence.importAbsent(doc.id, doc.lines)
+                        existingIds += doc.id
                         added++
                     }
                     existing == doc.lines -> unchanged++
@@ -129,6 +145,23 @@ class OutdoorUniverseStore(private val persistence: OutingPersistence) {
         } finally {
             plain.fill(0)
         }
+    }
+
+    private fun readablePortableDocument(doc: PortableDoc): Boolean {
+        return try {
+            val kind=kindOf(doc.id)
+            val header=doc.lines.firstOrNull()?.split('|') ?: return false
+            if (header.size != 3 || header[0] != "1" || header[1] != kind ||
+                header[2].toIntOrNull() != doc.lines.size - 1 || doc.lines.size < 2) return false
+            val payload=doc.lines.drop(1).joinToString("")
+            when (kind) {
+                "expedition" -> json.decodeFromString(Expedition.serializer(),payload).id == doc.id.removePrefix(EXP)
+                "adventure" -> json.decodeFromString(Adventure.serializer(),payload).id == doc.id.removePrefix(ADV)
+                else -> Base64.getDecoder().decode(payload).let { bytes ->
+                    try { bytes.isNotEmpty() && bytes.size <= MAX_PHOTO } finally { bytes.fill(0) }
+                }
+            }
+        } catch (_: Exception) { false }
     }
 
     private fun write(id: String, kind: String, payload: String) {

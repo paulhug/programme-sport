@@ -38,25 +38,31 @@ private fun interruptionLabel(kind: SessionInterruptionKind)=when(kind) {
             onDispose { releasePrivacy() }
         }
         val context=remember(session) { SessionHealthContext.of(session,"session:${session.id}",vm.pack.exercises.associate { it.id to it.fr },vm.pack.exercises.associate { it.id to it.type }) }
-        var observed by remember { mutableStateOf<List<HealthEpisode>>(emptyList()) }
-        var error by remember { mutableStateOf<String?>(null) }
         val app=LocalContext.current
         val lifecycle=LocalLifecycleOwner.current.lifecycle
         var resume by remember { mutableIntStateOf(0) }
+        var observed by remember(context,resume) { mutableStateOf<List<HealthEpisode>>(emptyList()) }
+        var error by remember(context,resume) { mutableStateOf<String?>(null) }
+        var reading by remember(context,resume) { mutableStateOf(true) }
         DisposableEffect(lifecycle) {
             val observer=LifecycleEventObserver { _,event->if(event==Lifecycle.Event.ON_RESUME)resume++ }
             lifecycle.addObserver(observer)
             onDispose { lifecycle.removeObserver(observer) }
         }
-        LaunchedEffect(session.id,session.timelineActions.size,resume) {
-            error=null
+        LaunchedEffect(context,resume) {
             try {
                 val data=withContext(Dispatchers.IO) { HealthDataFiles.open(app) }
                 observed=HealthDataWorkspace.sessionObservations(data,context.start,(context.end ?: Instant.now()).plusNanos(1),ZoneId.systemDefault())
+                reading=false
             } catch(c: CancellationException) { throw c }
-            catch(t: Throwable) { if(ScreenFailures.fatal(t))throw t;error="Sources santé indisponibles ; le suivi de séance reste conservé dans le journal." }
+            catch(t: Throwable) {
+                if(ScreenFailures.fatal(t))throw t
+                ensureActive();reading=false
+                error="Sources santé indisponibles ou modifiées pendant la lecture ; le suivi de séance reste conservé dans le journal. Fermez puis rouvrez la chronologie pour réessayer."
+            }
         }
         FormDialog("Chronologie prévu / réalisé",{timeline=false}) {
+            if(reading) {LinearProgressIndicator(Modifier.fillMaxWidth());Text("Lecture des sources Santé de cette séance…")}
             error?.let { Text(it) }
             HealthTimelineContent(ActivityTimeline.build(context,observed,Instant.now()))
         }

@@ -7,6 +7,7 @@ import com.programmesport.LocalModels
 import com.programmesport.ModelTrust
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import com.programmesport.AssistantGateway
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -328,5 +329,37 @@ class LocalModelProviderTest {
         } catch (failure: com.programmesport.LocalInferenceUnavailable) {
             assertEquals(AssistantFallbackReason.MODEL_FILE_ALTERED, failure.reason)
         }
+    }
+
+    @Test fun `a model document belongs to its original selection and a cancelled import cannot publish over the next one`() = runBlocking {
+        val runtime=LocalAssistantRuntime(context)
+        runtime.select(LocalModels.GEMMA_E2B)
+        val entered=java.util.concurrent.CountDownLatch(1)
+        val release=java.util.concurrent.CountDownLatch(1)
+        val oldUri=android.net.Uri.parse("content://synthetic-model/old")
+        val nextUri=android.net.Uri.parse("content://synthetic-model/next")
+        val oldBytes=ByteArray(2048) { 3 };val nextBytes=ByteArray(2048) { 5 }
+        org.robolectric.Shadows.shadowOf(context.contentResolver).registerInputStream(oldUri,object:java.io.ByteArrayInputStream(oldBytes) {
+            override fun read(bytes:ByteArray,offset:Int,length:Int):Int {
+                entered.countDown();check(release.await(10,java.util.concurrent.TimeUnit.SECONDS))
+                return super.read(bytes,offset,length)
+            }
+        })
+        org.robolectric.Shadows.shadowOf(context.contentResolver).registerInputStream(nextUri,java.io.ByteArrayInputStream(nextBytes))
+        try {
+            runtime.startImport(oldUri)
+            assertTrue(entered.await(10,java.util.concurrent.TimeUnit.SECONDS))
+            runtime.select(LocalModels.MINISTRAL_3B)
+            runtime.startImport(nextUri)
+            release.countDown()
+            kotlinx.coroutines.withTimeout(15_000) {
+                runtime.pendingDigest.first { it == AssistantGateway.digest(nextBytes) }
+            }
+            assertEquals(LocalModels.MINISTRAL_3B.id,runtime.modelId)
+            assertFalse(assistantPendingFile(context,LocalModels.GEMMA_E2B).exists())
+            assertEquals(AssistantGateway.digest(nextBytes),runtime.pendingDigest.value)
+            assertFalse(runtime.installed())
+            assertNull(runtime.installError.value)
+        } finally {release.countDown();runtime.pauseInstall()}
     }
 }

@@ -22,12 +22,13 @@ object AssistantModelPrivacy {
     }
     private fun outsideHealth(activity: Activity) = !containsHealth(activity)
 
+    fun automaticallyContainsHealth(turn: AssistantTurn): Boolean = turn.healthContextUsed == true ||
+        turn.selectedContext?.kind == "health_metric" || turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it } ||
+        turn.healthContextUsed == null && turn.engineReport.engine == AssistantEngine.LOCAL_MODEL
+
     /** User text remains voluntary; only automatically supplied health replies/notes are withheld. */
     fun history(previous: List<AssistantTurn>, allowed: Boolean): List<AssistantTurn> = if (allowed) previous else previous.map { turn ->
-        val health = turn.healthContextUsed == true || turn.selectedContext?.kind == "health_metric" ||
-            turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it } ||
-            turn.healthContextUsed == null && turn.engineReport.engine == AssistantEngine.LOCAL_MODEL
-        if (health) turn.copy(answer = "Contexte Santé précédent non transmis : accès désactivé.",
+        if (automaticallyContainsHealth(turn)) turn.copy(answer = "Contexte Santé précédent non transmis : accès désactivé.",
             engineFacts = emptyList(), actions = emptyList(), recalibration = null, engineReport = AssistantEngineReport()) else turn
     }
 }

@@ -25,6 +25,27 @@ import org.robolectric.annotation.SQLiteMode
 @Config(sdk=[34],application=TestSportApplication::class)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 class HealthHistoryPlatform2027Test {
+    @Test fun anOpenedEpisodeCannotReturnItsOldOverviewAfterTheArchiveWasCleared()=runBlocking {
+        val db=database()
+        try {
+            val data=HealthDataStore(db.writableDatabase)
+            val day=LocalDate.of(2024,3,31)
+            val raw=record("SYNTHETIC-event",day,"ExerciseSessionRecord",buildJsonObject {
+                put("exerciseType",8);put("title","SYNTHETIC-run")
+            })
+            put(data,listOf(raw))
+            val start=Instant.parse(raw.time.start);val end=Instant.parse(raw.time.end)
+            val original=HealthEpisodes.build(data.current(start,end).records,zone=zone).single {it.seeds.isNotEmpty()}
+            assertTrue(HealthDataWorkspace.detail(data,original,zone).seeds.any {it.raw.key==raw.key})
+            val before=data.projectionStamp(start,end)
+            data.clear(true)
+            assertNotEquals(before,data.projectionStamp(start,end))
+            val failure=runCatching {HealthDataWorkspace.detail(data,original,zone)}.exceptionOrNull()
+            assertEquals("HEALTH_EVENT_CHANGED",failure?.message)
+            assertTrue(HealthDataWorkspace.sessionObservations(data,start,end,zone).isEmpty())
+        } finally {db.close()}
+    }
+
     private val zone=ZoneId.of("Europe/Paris")
     private fun database()=FrameworkSQLiteOpenHelperFactory().create(SupportSQLiteOpenHelper.Configuration
         .builder(ApplicationProvider.getApplicationContext()).name("SYNTHETIC-history-${UUID.randomUUID()}.db")

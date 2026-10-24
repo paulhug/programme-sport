@@ -216,6 +216,31 @@ class OutdoorUniverse2027Test {
         assertNotNull(store.index().expeditions.single())
     }
 
+    @Test fun aPortableRestoreNeverCountsEmptyOrMisidentifiedDocumentsAndRejectsDuplicatesBeforeWriting() {
+        val source=MemoryPersistence();val store=OutdoorUniverseStore(source)
+        val exp=(Expedition2027.create("Identité conservée",ExpeditionKind.TREK,1,10) as ExpeditionResult.Ok).expedition
+        store.saveExpedition(exp)
+        val password="SYNTHETIC-phrase".toCharArray()
+        val exported=store.exportEncrypted(password)
+        val parsed=Json.parseToJsonElement(EncryptedBackup.decrypt(exported,password).decodeToString()).jsonObject
+        val doc=parsed.getValue("documents").jsonArray.single()
+        fun archive(documents:List<kotlinx.serialization.json.JsonElement>):ByteArray = EncryptedBackup.encrypt(
+            kotlinx.serialization.json.JsonObject(parsed+("documents" to kotlinx.serialization.json.JsonArray(documents))).toString().toByteArray(),password)
+        val target=MemoryPersistence();val restored=OutdoorUniverseStore(target)
+        assertTrue(runCatching {restored.restoreEncrypted(archive(listOf(doc,doc)),password)}.isFailure)
+        assertTrue(target.ids().isEmpty())
+        val wrongId=kotlinx.serialization.json.JsonObject(doc.jsonObject+("id" to kotlinx.serialization.json.JsonPrimitive("xu-e-otheridentity")))
+        val empty=kotlinx.serialization.json.JsonObject(doc.jsonObject+("lines" to kotlinx.serialization.json.JsonArray(emptyList())))
+        for(invalid in listOf(wrongId,empty)) {
+            val result=restored.restoreEncrypted(archive(listOf(invalid)),password)
+            assertEquals(0,result.added);assertEquals(1,result.conflicts.size)
+            assertTrue(target.ids().isEmpty())
+        }
+        assertEquals(1,restored.restoreEncrypted(exported,password).added)
+        assertEquals(exp,restored.index().expeditions.single())
+        assertEquals(1,restored.restoreEncrypted(exported,password).unchanged)
+    }
+
     @Test fun aRecordedOutingMovesTheDayWithoutCreatingAnActivityOrRevivingASkip() {
         val created = (Expedition2027.create("États", ExpeditionKind.RANDONNEE, 2, 1) as ExpeditionResult.Ok).expedition
         val day = created.days[0].id

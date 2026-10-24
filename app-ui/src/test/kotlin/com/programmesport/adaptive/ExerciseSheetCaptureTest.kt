@@ -47,7 +47,10 @@ class ExerciseSheetCaptureTest {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     current.value?.let { (i, t) ->
                         androidx.compose.runtime.key(i) {
-                            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) { SketchCard(ExerciseSketches.getValue(i), i, names.getValue(i), exerciseType = t) }
+                            if (i in setOf("leg_press", "wall_ball", "sled_push")) {
+                                val pack = ContentPack.load()
+                                ExerciseDetailScreen(pack.exercises.single { it.id == i }, "Catalogue", pack = pack, onBack = {})
+                            } else Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) { SketchCard(ExerciseSketches.getValue(i), i, names.getValue(i), exerciseType = t) }
                         }
                     }
                 }
@@ -57,7 +60,7 @@ class ExerciseSheetCaptureTest {
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("exercise-sketch").fetchSemanticsNodes().isNotEmpty() }
     }
     private fun phase(i: Int) {
-        compose.onNodeWithTag("sketch-phase-$i").performClick()
+        compose.onNodeWithTag("sketch-phase-$i").performScrollTo().performClick()
         compose.waitUntil(20_000) { compose.onAllNodesWithTag("sketch-key-points", useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
     }
 
@@ -73,6 +76,12 @@ class ExerciseSheetCaptureTest {
         show("leg_press", "strength")
         phase(1)
         capture("$prefix-presse-geste")
+        show("wall_ball", "strength")
+        phase(1)
+        capture("$prefix-mur-geste")
+        show("sled_push", "carry")
+        phase(1)
+        capture("$prefix-accessoire-geste")
         show("front_plank", "core")
         // La planche n'a pas de contrôles rédigés : aucun point clé n'est inventé pour elle.
         compose.onNodeWithTag("sketch-phase-1").performClick()

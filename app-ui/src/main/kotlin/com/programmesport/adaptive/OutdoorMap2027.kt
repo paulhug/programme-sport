@@ -196,8 +196,12 @@ internal fun OutdoorMap2027(
                     IntRect(IntOffset(freeLeft, baseline - p.height), androidx.compose.ui.unit.IntSize(p.width, p.height)) }) {
                     Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
                         OutdoorPrimary2027(primaryFr,onPrimary)
-                        if(secondaryFr!=null && onSecondary!=null) OutlinedButton(onSecondary,
-                            Modifier.heightIn(min=48.dp).testTag("outdoor-secondary")) {Text(secondaryFr)}
+                        if(secondaryFr!=null && onSecondary!=null) Surface(
+                            shape=RoundedCornerShape(24.dp),color=MaterialTheme.colorScheme.surface,shadowElevation=4.dp) {
+                            OutlinedButton(onSecondary,Modifier.heightIn(min=48.dp).testTag("outdoor-secondary"),
+                                colors=ButtonDefaults.outlinedButtonColors(containerColor=MaterialTheme.colorScheme.surface,
+                                    contentColor=MaterialTheme.colorScheme.onSurface)) {Text(secondaryFr)}
+                        }
                     }
                 }?.let { leftBase = it.top - gap }
             }

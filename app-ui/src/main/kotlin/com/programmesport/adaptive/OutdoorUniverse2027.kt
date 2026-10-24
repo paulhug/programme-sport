@@ -259,7 +259,7 @@ internal fun OutdoorUniverseHost(
                         } finally {
                             bytes.fill(0)
                         }
-                    }.getOrElse { "Restauration refusée. Rien n'a été écrasé." }
+                    }.getOrElse { "Restauration interrompue ou refusée. L’existant est conservé ; certains ajouts ont pu être enregistrés. Réessayez avec le même fichier : ils ne seront pas ajoutés en double." }
                 }
             } finally { password.fill('\u0000') }
             backupMessage = message
