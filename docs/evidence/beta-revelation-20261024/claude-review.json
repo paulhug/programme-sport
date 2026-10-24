@@ -103,7 +103,7 @@
       },
       "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt": {
         "reviewed_blob": "64338a0c9e55fb9dc5678269c2f6214cd20bd7fe",
-        "sha256": "634539d8b5c38c06e08705d54077e66977260ca320e35fb108b4369b804c2d23"
+        "sha256": "163f7ce8964c153ca52ece6abab2ba5de1e92fafa5d7165141df28df09f032a8"
       }
     },
     "failed_run": 40102709138,
@@ -127,10 +127,21 @@
       "failed_run": 40132280566,
       "failed_test": "ExerciseIllustration2027JourneyTest.newlyAdmittedPullupGuideIsAccessible",
       "original_assertion_line": 210,
-      "classification": "Synchronize the existing admitted-guide helper with the actual opened/closed Compose canvas after each toggle. Add a bounded 15000ms wait per transition, using the existing guide-loading bound; no existing timeout changed. Every original assertion retained; no skip, retry, relaxed match, new test or production illustration change.",
+      "classification": "Receive the exact combined Claude blob: assert the button is clickable, invoke its semantics OnClick action, then await the opened/closed canvas with the existing bounded helper. All original guide state/return assertions retained. This validates the guide action and its resulting state; physical touch hit-testing remains a Galaxy check. No application or rendering change.",
       "all_original_assertions_retained": true,
       "runtime_code_unchanged": true,
-      "previous_run_same_case": "SUCCESS in run40127452417, same application source"
+      "previous_run_same_case": "SUCCESS in run40127452417, same application source",
+      "combined_receipt": {
+        "claude_commit": "a046007cfc4eba85a2975a7529673d0871d8f51f",
+        "blob_sha": "555a600b0ec5b60f0b2634195bddb7b482e272fa",
+        "sha256": "163f7ce8964c153ca52ece6abab2ba5de1e92fafa5d7165141df28df09f032a8",
+        "owner_authorization": "Owner forwarded Claude combined solution; receive one test file only.",
+        "claude_diagnosis_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6389975236",
+        "combined_local_sdk_tests": 11,
+        "validation_source": "Owner relay of Claude result for combined version; not independently run in this environment.",
+        "purpose": "Guide action via accessibility semantics plus bounded real-state waits; physical tap hit-testing is not validated by this helper.",
+        "runtime_code_unchanged": true
+      }
     }
   },
   "review_evidence_commit": "c35973ee6e69f2d731b5ef6579524b9a42146b0f",

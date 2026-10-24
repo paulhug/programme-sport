@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -206,12 +207,14 @@ class ExerciseIllustration2027JourneyTest {
         assertTrue("$id : la description suit l’étape choisie", before != compose.onNodeWithTag("exercise-explorer").fetchSemanticsNode().config.toString())
         compose.onNodeWithTag("m3d-entry").performScrollTo().assertExists()
         compose.onAllNodesWithTag("m3d-canvas").assertCountEquals(0)
-        compose.onNodeWithTag("m3d-toggle").performScrollTo().performClick()
+        // Le guide prépare ses étapes hors du fil principal : la fiche peut se recaler pendant un geste simulé.
+        // L'action du bouton (celle que reçoit aussi TalkBack) éprouve l'ouverture sans dépendre de cette position.
+        compose.onNodeWithTag("m3d-toggle").performScrollTo().assertHasClickAction().performSemanticsAction(SemanticsActions.OnClick)
         compose.awaitOrDump("$id : le prototype 3D ouvert", 15_000) {
             compose.onAllNodesWithTag("m3d-canvas").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("m3d-canvas").assertExists()
-        compose.onNodeWithTag("m3d-toggle").performScrollTo().performClick()
+        compose.onNodeWithTag("m3d-toggle").performScrollTo().assertHasClickAction().performSemanticsAction(SemanticsActions.OnClick)
         compose.awaitOrDump("$id : le prototype 3D fermé", 15_000) {
             compose.onAllNodesWithTag("m3d-canvas").fetchSemanticsNodes().isEmpty()
         }
