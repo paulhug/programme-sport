@@ -75,6 +75,29 @@ Preuves : JVM `experience-2027` 398/398 (dont l'assertion `activeDays` de `Progr
 `FinishingPassCaptureTest` 6 : zéro échec. Captures temporaires clair, sombre et 200 % (application réelle, journal
 vide) inspectées : un seul bouton plein, aucun « aucun » en chiffre. R1 et R2 restent à Codex.
 
+## R1 et R2 sur la branche Claude (24 octobre 2026)
+
+Codex a livré R1 et R2 dans `5ed4e0fc` pendant la revue. Plutôt que d'écrire une seconde version concurrente, la
+branche Claude reçoit ce commit par fusion (`f3c3b327`, conflit de test de captures résolu avec la version Codex) et
+le vérifie contre les critères :
+- **R1** : bouton secondaire sur surface opaque ; contraste mesuré **17,5:1** en sombre (2,0:1 avant), 14,4:1 en
+  clair, y compris à 200 %.
+- **R2** : barre d'une seule rangée, 64 dp en clair, sombre, 200 % et 200 % sombre ; chaque onglet porte son nom
+  complet (`contentDescription`) pour TalkBack ; étiquettes plafonnées à 130 %. Lecture TalkBack (pas de double
+  annonce) à confirmer sur Galaxy.
+
+**Défaut trouvé en vérifiant R2, corrigé par Claude** : à 200 %, le titre de la semaine d'Aujourd'hui se coupait au
+milieu des mots (« L'espri / t meut ») parce que la mention « titre de la semaine » restait à côté. En grand texte
+(`largeText()`), la mention passe sous le titre ; rien ne change en dessous de 130 %. Tag `today-week-title`
+conservé.
+
+Preuves : Robolectric `UiJourneyTest` 36, `LargeText2027IntegrationTest` 3, `NavigationLabels2027Test` 1,
+`TodayFunctionalConvergenceTest` 3, `TodayResponsiveRecipeTest` 1, `FirstUse2027JourneyTest` 1, `DesignSystemJourneyTest`
+1, journeys Outdoor (carte, tracé, enregistrement, univers, journal, étapes…) tous verts. **Un échec non lié** :
+`Run52ProductShellTest.populatedDarkPhone…` attend l'ancien calendrier `progress-calendar` ; il échoue à l'identique
+sur Codex `5ed4e0fc` et avant R1–R4 (`9adf4af7`) — test à mettre à jour côté Codex (la régularité dessinée remplace ce
+calendrier), aucun contrôle retiré ici.
+
 ## Conformes — à ne pas retoucher
 
 Aujourd'hui (hiérarchie date → titre → premier pas → citation → séance, muscles en deux temps), Données et sources
@@ -102,6 +125,6 @@ audible, Health Connect et Samsung réels, Assistant avec poids Gemma.
 
 ## Verdict
 
-**Fidélité Experience satisfaisante avec réserves.** Aucun écart critique. R1 et R2 sont à corriger avant la Bêta
+**Fidélité Experience satisfaisante avec réserves.** Aucun écart critique. Mise à jour : R1 à R4 corrigés et vérifiés ; restent les réserves et le test physique Galaxy. R1 et R2 sont à corriger avant la Bêta
 Révélation (lisibilité et accessibilité d'éléments permanents), R3 et R4 sont de petites corrections de hiérarchie
 à faire dans le même passage ; aucune n'appelle de refonte.
