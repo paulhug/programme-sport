@@ -735,7 +735,7 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                     if (guided.any { it.sport == WorkoutGuidedSport.SWIM && it.swimFocus != "ENDURANCE" }) {
                         FilterChip(autonomousSwimmer, { autonomousSwimmer = !autonomousSwimmer }, label = { Text("Je sais déjà nager seul et rejoindre le bord en sécurité") })
                         StudioPanel("École de natation", OutdoorIcons2027.Wave) {
-                            val progress = SwimSchool.progress(vm.state.value.activities)
+                            val progress = SwimSchool.progress(state.activities)
                             Text("${progress.sessions} séance(s) pédagogique(s) réellement notée(s), dont ${progress.confirmed} avec tous les passages déclarés techniquement corrects. Ce bilan déclaratif ne certifie aucun niveau.",
                                 style = MaterialTheme.typography.bodyMedium)
                             progress.lastFocus?.let { Text("Dernier travail : ${SwimSchool.focuses[it] ?: it}. Consolidez un point à la fois avant d’en choisir un autre.", style = MaterialTheme.typography.bodySmall) }

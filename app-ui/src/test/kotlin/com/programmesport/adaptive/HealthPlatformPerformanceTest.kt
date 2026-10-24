@@ -117,9 +117,15 @@ class HealthPlatformPerformanceTest {
             put(data,listOf(raw,later,heart("SYNTHETIC-other",a,listOf(200),"OTHER")))
             val range=HealthMetricRange(a.atStartOfDay(zone).toInstant(),b.plusDays(1).atStartOfDay(zone).toInstant())
             val selected=HealthMetricExplorer.value(HealthEpisodes.points(VersionedHealthRecord("synthetic",raw)).first(),raw)!!
-            var visits=0
-            val read=readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone) { visits++ }
-            assertFalse(read.limited);assertEquals(2,visits)
+            // Lecture éparse : seuls les jours mesurés sont visités, plus au plus un repère par tranche vide du cache
+            // persistant (découpage introduit avec la réutilisation des tranches, 4697263a) — jamais un parcours
+            // jour par jour des quatre années (≈ 1 460 jours).
+            val visits=mutableListOf<LocalDate>()
+            val read=readHealthMetricAggregation(data,"heart_rate","bpm",selected.sourceKey,range,zone) { visits+=it }
+            assertFalse(read.limited)
+            assertTrue("$visits",a in visits && b in visits)
+            assertTrue("$visits",visits.all { it==a || it==b || it.dayOfMonth==1 })
+            assertTrue("$visits",visits.size<=60)
             val stats=HealthMetricAggregates.statistics(read.days)!!
             assertEquals(3L,stats.observations);assertEquals(BigDecimal("86.666667"),stats.mean)
             assertEquals(BigDecimal("120"),stats.maximum.value);assertEquals(123456789,stats.maximum.at.nano)

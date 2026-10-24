@@ -310,8 +310,9 @@ internal fun NativeRouteMap(
     }
     var showAll by rememberSaveable { mutableStateOf(true) }
     var offlineSelected by rememberSaveable(route?.id) { mutableStateOf(offlineManifest!=null) }
-    val local=offlineSelected && offlineManifest!=null && regionalMaps?.state?.value?.enabled!=true
+    // L'état régional est observé une seule fois ; le choix hors ligne en dépend (lint StateFlowValueCalledInComposition).
     val atlas=regionalMaps?.state?.collectAsState()?.value ?: RegionalMapState()
+    val local=offlineSelected && offlineManifest!=null && !atlas.enabled
     val regionalOn=atlas.enabled
     val regional=atlas.opened?.takeIf {regionalOn && it.card.covers(GeoPoint(lat,lon))}
     val regionalPath=regional?.file?.absolutePath
