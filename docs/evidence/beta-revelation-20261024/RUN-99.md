@@ -1,3 +1,5 @@
+> Diagnostic précisé après réception Claude :le toucher simulé peut rater le bouton déplacé par le recalage de lecture ; l'attente seule ne corrige pas un clic manqué. La version combinée conserve les attentes et appelle l'action accessible du bouton. [Réception et limites](GUIDE-COMBINE.md). L'analyse initiale ci-dessous et ses preuves sont conservées comme historique.
+
 # Run99 — un contrôle de guide avant la composition attendue
 
 [Run 40132280566](https://github.com/paulhug/programme-sport/actions/runs/40132280566), source c6530d26bbc59a2bc0a8ef0ad645676001463efd. Préflight et Lint réussis. La campagne complète a fini normalement : 4248 tests, 4247 réussites, un échec, zéro erreur et zéro ignoré ; aucun test inachevé. Signature refusée, aucune APK.

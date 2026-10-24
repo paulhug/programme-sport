@@ -1,3 +1,9 @@
+# Test de guide combiné reçu — source du run100 préservée
+
+Fichier Claude a046007c repris par son blob555a600b :actions accessibles de bouton et attentes Codex conservées, onze tests, aucun code applicatif modifié. Les11 succès avec SDK sont rapportés par Claude via le propriétaire ; contrôles techniques Codex distincts. Le run100 reste lié à3f0ed741 et ne valide pas ce nouveau fichier. Pas de campagne supplémentaire lancée pendant sa réception ; son éventuelle APK gardera son vrai SHA. [Réception exacte, diagnostic précisé et limites](docs/evidence/beta-revelation-20261024/GUIDE-COMBINE.md).
+
+## État antérieur conservé
+
 # Run99 — synchronisation du test de guide corrigée, application inchangée
 
 Campagne complète :4248 exécutés,4247 réussites,un échec,aucun ignoré ;signature refusée. Le helper de guide attend désormais les états ouvert/fermé après les clics, avec le même plafond15s et toutes les assertions conservées. Un seul fichier de test admis par blob/SHA256, visa et code de production inchangés. Aucun travail graphique rouvert. [Preuves et limites](docs/evidence/beta-revelation-20261024/RUN-99.md).
