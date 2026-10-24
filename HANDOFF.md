@@ -1,3 +1,21 @@
+# Lot C visuel reçu — périmètre fonctionnel 2027 figé
+
+Branche exclusive `codex/studio-coach-20261020`, code visuel **`d8bdd176ccbec1a8afa28a9531d3fabdb76ecaad`**, PR brouillon #146 vers #112. Réception sélective du seul commit Claude `fc8a4203ee0e40ca1f1b0ed51a29c1c5f4cd87d0` : 14 fichiers code/ressources/contrôles identiques au donneur ; lots Santé A/B, dernier routage Grok et assemblage acquis conservés.
+
+Registre effectif : **139 postures rédigées, 5 guides complets, 21 anciennes planches, 36 fiches sans démonstration**, avec consignes écrites conservées. Nouveaux dessins : `neutral_pullup`, `sumo_squat`, `face_pull`, `back_extension`, `slam_ball`. Identifiants et catalogue inchangés. Admission L-CL-30 chaînée par SHA-256 à L-CL-25, elle-même liée au snapshot L-CL-24 ; registres et verrous historiques identiques entre branches. Verrou L-CL-30 séparé, cinq postures/21 images, références reçues dans `AuthoredRenderLock2027Test`. [Revue et limites Claude](https://github.com/paulhug/programme-sport/blob/fc8a4203ee0e40ca1f1b0ed51a29c1c5f4cd87d0/docs/contracts/EXPERIENCE-SANTE-PEDAGOGIE-2027-RECEPTION.md#lot-c--illustrations-pédagogiques-dexercices) conservées comme provenance, sans nouvelle revue biomécanique revendiquée.
+
+Fiche : étapes selon répétition (Départ/Geste/Retour), tenue (Installer/Tenir/Relâcher), porté (Saisir/Marcher/Poser), effort continu (Position). Points clés tirés des contrôles de la position montrée ; schéma de positions clés dit comme tel, aucune vidéo/mouvement complet inventé. Guides existants et mouvement réduit conservés.
+
+[Réception ciblée 40045715096](https://github.com/paulhug/programme-sport/actions/runs/40045715096) **réussie sur `d8bdd176`** : 11 cas dans quatre rapports JUnit, zéro échec/erreur/ignoré ; chaîne/verrous, compte effectif, libellés, fiche sans démonstration avec texte, rendu admis et grand texte. Neuf captures synthétiques clair/sombre/200 %, exemples face pull et tenue inspectés pour l'intégration ; aucune nouvelle revue biomécanique ni preuve Galaxy revendiquée. Artefact 12541955765, SHA-256 `aff91cb9b0f787bfdaf39714e9d969ef4c847432d3823f5e596da499f28efa71`, contenu et SHA source vérifiés, aucune APK/AAR/clé. Admission L-CL-30 conservée à l'identique : SHA-256 `c62e59fc4bf8ff027e7ddf7d9f13fa48d56a5d495a03fbe4229410c3ec51b364`.
+
+Assemblage Android interne **0.48.0/58 sur `37b4d4cb` acquis**, non répété : [assembleDebug et 100 ciblés](https://github.com/paulhug/programme-sport/actions/runs/40041737419), aucune APK publiée. La réception visuelle compile/teste son code propre ; elle n'est pas une nouvelle preuve d'assemblage ni une recette Galaxy.
+
+Seule livraison éditoriale restante : corpus **sélectionné**, avec identifiants canoniques stables, nature/attribution/provenance et usages jour/semaine renseignés. Raccord existant `EditorialEntry` / `EditorialCorpus.parseLines` / `validate`, ressources `editorial/shards.txt` et JSONL, bibliothèque, historiques et favoris dans le journal conservés ; aucun moteur ou adaptateur supplémentaire nécessaire en l'absence du corpus retenu. Aucun des 2 642 candidats non sélectionnés importé, corpus existant inchangé. Après réception éditoriale : validation finale de la candidate, puis Bêta Révélation uniquement sur autorisation explicite.
+
+Réserves maintenues : poids Gemma et génération réelle, SDK Samsung officiel, preuves physiques Galaxy ; coût initial Santé dense et PHANTOM-02 sans cause démontrée. SEC-O2 réservé, N8 en pause. Aucun nouvel exercice, module, fonctionnalité 2028, clé Preview, signature utilisateur, permission, sauvegarde, Release ou fusion main.
+
+## Acquis techniques et réceptions antérieures
+
 # Assemblage technique 2027 — réception interne
 
 Branche exclusive `codex/studio-coach-20261020`, code assemblé **`37b4d4cb1850beb0c6e9152207cc5c8861314888`**, PR brouillon #146 vers #112. Réception sélective du seul commit Grok `4e9ee4c` ; ancêtres Codex et lots Claude A/B conservés. Côtes précède désormais Marche dans `RouteNetworkRank.practice` et ne demande pas de préférence sentier dans `RouteMath`, y compris WALK + HILLS. Aucun nouveau moteur ou chantier d'optimisation.
