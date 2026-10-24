@@ -45,6 +45,10 @@ data class IllustrationEntry(
 @Serializable
 data class IllustrationRegister(val version: String, val methodFr: String, val entries: Map<String, IllustrationEntry>)
 
+/** Lot D3 : pourquoi un exercice n'a pas de posture rédigée (ancienne planche gardée, ou aucune démonstration). */
+@Serializable
+data class IllustrationDeclarations(val methodFr: String, val entries: Map<String, String>)
+
 @Serializable
 private data class IllustrationAdmissions(val sourceSha: String, val historicalRegisterSha256: String,
     val entries: Map<String, IllustrationEntry>)
@@ -87,14 +91,23 @@ object IllustrationReview2027 {
         }.second
     }
 
-    /** Lot C (5), deuxième lot (11), lot D1 (8) : dans l'ordre de la chaîne. */
+    /** Lot C (5), deuxième lot (11), lot D1 (8), lot D2 (16) : dans l'ordre de la chaîne. */
     private val CHAINED_ADMISSIONS = listOf(
         "illustration-admissions-lcl30.json" to 5,
         "illustration-admissions-lcl31.json" to 11,
         "illustration-admissions-lcl32.json" to 8,
+        "illustration-admissions-lcl33.json" to 16,
     )
 
     fun entry(exerciseId: String): IllustrationEntry? = effectiveEntries[exerciseId]
+
+    /** Raison déclarée de chaque exercice sans posture rédigée (LEGACY ou NONE), lot D3. */
+    val declarations: IllustrationDeclarations by lazy {
+        val text = requireNotNull(javaClass.getResourceAsStream("/illustration-declarations-2027.json")).use { it.readBytes().decodeToString() }
+        json.decodeFromString(IllustrationDeclarations.serializer(), text)
+    }
+
+    fun declaredLimitFr(exerciseId: String): String? = declarations.entries[exerciseId]
 
     private val figures = ConcurrentHashMap<String, Result<AuthoredFigure>>()
 

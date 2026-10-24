@@ -96,7 +96,10 @@ détails des mesures Santé) publié : valeur et nature avant le graphe, source 
 caches intacts. Lot C publié : étapes nommées selon le rythme (répétition, tenue, porté,
 effort continu), points clés vérifiés de chaque position, schéma dit comme tel, cinq postures rédigées de plus
 (admission L-CL-30 chaînée, verrou séparé). Lot C2 : onze postures de plus (machines guidées
-par glissière, haltères), admission L-CL-31 chaînée ; 150 postures rédigées, 14 anciennes planches, 32 sans démonstration. Réception :
+par glissière, haltères), admission L-CL-31 chaînée. Lot D (illustrations restantes) : D1 omoplate mobile et mur
+(8, L-CL-32), D2 accessoires dessinés — landmine, traîneau, cordes, ergomètres, banc ventral (16, L-CL-33), D3 une raison
+déclarée pour chaque exercice restant (`illustration-declarations-2027.json`) ; **174 postures rédigées, 5 guides,
+7 anciennes planches de face gardées, 15 sans démonstration**, toutes justifiées. Réception :
 [EXPERIENCE-SANTE-PEDAGOGIE-2027-RECEPTION](docs/contracts/EXPERIENCE-SANTE-PEDAGOGIE-2027-RECEPTION.md).
 
 ## Passations antérieures conservées

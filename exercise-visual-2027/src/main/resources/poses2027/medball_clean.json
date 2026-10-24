@@ -1,0 +1,131 @@
+{
+ "id": "medball_clean",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "medball",
+   "at": "hands",
+   "onFloor": [
+    0
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 45,
+   "neck": -14,
+   "near": {
+    "hip": 135,
+    "knee": 115,
+    "ankle": 30,
+    "shoulder": 60,
+    "elbow": 5,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.shoulder:-10..10",
+    "near.elbow:0..15",
+    "near.ankle:-15..8",
+    "near.knee:-10..10"
+   ]
+  },
+  {
+   "trunk": -3,
+   "neck": 0,
+   "near": {
+    "hip": -3,
+    "knee": 2,
+    "ankle": -25,
+    "shoulder": 45,
+    "elbow": 20,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes"
+   ],
+   "dynamic": true,
+   "free": [
+    "near.shoulder:-10..25",
+    "near.elbow:-15..20"
+   ]
+  },
+  {
+   "trunk": 15,
+   "neck": -8,
+   "near": {
+    "hip": 105,
+    "knee": 112,
+    "ankle": 28,
+    "shoulder": 45,
+    "elbow": 115,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "dynamic": true,
+   "free": [
+    "trunk:-8..8",
+    "near.hip:-10..10",
+    "near.knee:-10..10",
+    "near.ankle:-8..8",
+    "near.shoulder:-15..25",
+    "near.elbow:-25..15"
+   ]
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 1,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 20,
+    "elbow": 135,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.shoulder:-10..18",
+    "near.elbow:-20..10"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "checks": [
+  {
+   "cueFr": "Jambes et hanches étendues pour donner de la hauteur.",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    1
+   ],
+   "max": 10
+  },
+  {
+   "cueFr": "Recevoir en squat, ballon devant la poitrine.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    2
+   ],
+   "min": 80
+  }
+ ],
+ "noteFr": "Ballon au sol juste devant les pieds, mains de chaque côté ; extension des jambes et des hanches qui lance le ballon vers le haut ; on passe dessous et on le reçoit devant la poitrine en squat ; on se relève. Le ballon est dessiné dans les mains à chaque étape."
+}

@@ -1,0 +1,27 @@
+{
+  "methodFr": "Lot D3 des illustrations 2027 : chaque exercice qui n'a pas de posture rédigée dit pourquoi. LEGACY : l'ancienne planche de face, jugée juste, reste montrée. NONE : aucune démonstration n'est montrée, les consignes écrites restent. Aucune figure de face, ni 3D, ni vidéo n'est inventée.",
+  "entries": {
+    "arnold_press": "LEGACY — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas. La rotation des avant-bras reste lisible sur l'ancienne planche.",
+    "cable_fly": "LEGACY — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas.",
+    "cable_lateral": "LEGACY — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas.",
+    "lateral_raise": "LEGACY — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas.",
+    "cossack": "LEGACY — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas. Le bassin se déplace latéralement.",
+    "lateral_lunge": "LEGACY — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas. Le bassin se déplace latéralement.",
+    "wall_slide": "LEGACY — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas. Bras en W contre le mur, vus de face.",
+    "db_fly": "NONE — Bras écartés dans le plan frontal, vus du dessus sur l'ancienne planche ; de profil, les bras sortiraient du plan et ne se liraient plus.",
+    "pec_deck": "NONE — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas.",
+    "reverse_pec_deck": "NONE — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas. (vue de dos).",
+    "reverse_fly": "NONE — Bras ouverts sur les côtés buste incliné : de profil, l'ouverture se ferait vers le spectateur et ne se lirait plus.",
+    "hip_abduction": "NONE — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas. Cuisses écartées sur la machine.",
+    "hip_adduction": "NONE — Vue de face indispensable : le geste se fait dans le plan frontal (bras ou jambes sur les côtés), qu'une figure de profil ne montre pas. Cuisses rapprochées sur la machine.",
+    "side_plank": "NONE — Le corps est de côté par rapport au sol : la figure, dessinée dans le plan sagittal, ne peut pas se coucher sur le flanc.",
+    "arm_circle": "NONE — Cercles des bras dans le plan frontal ; un cercle continu ne se montre pas en positions clés de profil.",
+    "cable_crunch": "NONE — La consigne est l'enroulement de la colonne ; le tronc de la figure est rigide et montrerait une flexion de hanche, ce qui serait faux.",
+    "cat_cow": "NONE — Arrondir puis creuser la colonne : le tronc de la figure est rigide, il ne peut montrer ni l'un ni l'autre.",
+    "thoracic": "NONE — Rotation du thorax couché sur le côté, vue du dessus : hors du plan de la figure.",
+    "hip90": "NONE — Rotations des hanches assis (genoux basculés d'un côté à l'autre) : hors du plan de la figure.",
+    "pallof": "NONE — La poulie tire sur le côté et l'exercice consiste à résister à la rotation : de profil, la traction latérale est invisible.",
+    "woodchop": "NONE — Diagonale de haut en bas à travers le corps, avec pivot des pieds : geste en rotation, hors du plan de la figure.",
+    "turkish_getup": "NONE — Six étapes qui changent de plan (couché, sur le coude, sur la main, genou, demi-fente) avec rotation du bassin : la figure de profil ne peut pas montrer ces passages fidèlement."
+  }
+}

@@ -329,3 +329,56 @@ vidéo ni d'anatomie inventées.
 
 Admission `illustration-admissions-lcl32.json` (8), verrou `authored-render-lock-lcl32.json` (8 postures, 35 images).
 Preuves : JVM `exercise-visual-2027` 74/74 ; Robolectric illustration 51/51 (16 classes).
+
+### D2 — accessoires dessinés (16 postures)
+
+**Outil** : `Props2027` — le matériel sans modèle dans l'atelier est décrit par des formes simples (trait, courbe,
+corde ondulée, tracé, disque, disque vu par la tranche, bloc, polygone, poignée) accrochées à des points nommés du corps
+ou fixées au sol à la première image. Ce sont des **schémas** : seuls comptent les appuis déclarés `partie@accessoire`
+(écart mesuré comme pour un support), la **barre rigide** (landmine, T-bar : longueur constante, la main décrit l'arc),
+le **disque posé au sol** et le **bassin fixé sur la selle** (`pelvis@…`). Une image sans appui au sol peut déclarer sa
+**hauteur d'envol** (`lift`) ; `dx` et `lift` peuvent être laissés au résolveur. Aucune image déjà admise ne change :
+les cinq verrous antérieurs sont respectés à l'identique.
+
+| Exercice | Avant | Étapes | Limite dite |
+| --- | --- | --- | --- |
+| Développé landmine | aucune | 3 | disque vu par la tranche ; ancrage sans support |
+| Rowing T-bar | aucune | 3 | barre dessinée derrière les jambes (elle passe entre elles) |
+| Poussée de traîneau | aucune | 3 | deux appuis du pas ; troisième étape = première |
+| Tirage de traîneau à la corde | aucune | 3 | traîneau à courte distance ; images distinguées par la main avant |
+| Corde à sauter | ancienne planche | 3 | de profil les deux brins se superposent |
+| Double sous | ancienne planche | 3 | second passage suggéré en clair |
+| Cordes ondulatoires | aucune | 3 | ondes schématiques ; profil au lieu de face |
+| Montée de corde | aucune | 4 | hauteurs schématiques ; verrou réduit à l'appui du pied |
+| Rameur | ancienne planche | 5 | rameur schématique |
+| SkiErg | aucune | 4 | tour et poulie haute seulement |
+| Air bike | aucune | 3 | pédalier et bras mobiles schématiques |
+| Vélo facile | aucune | 3 | selle, guidon, pédalier (manivelle ≈ 17 cm) |
+| Rowing poitrine en appui | ancienne planche | 3 | banc ventral schématique |
+| Épaulé au médecine-ball | aucune | 4 | ballon juste devant les pieds plutôt qu'entre eux |
+| Burpee par-dessus la barre | ancienne planche | 4 | disques techniques ≈ 25 cm ; demi-tour non montré |
+| Soulevé à la trap bar | ancienne planche | 3 | seul le disque éloigné, derrière le corps ; poignées hautes |
+
+Admission `illustration-admissions-lcl33.json` (16, chaînée à L-CL-32), verrou `authored-render-lock-lcl33.json`
+(16 postures, 70 images).
+
+### D3 — gestes de face et déclarations finales
+
+Aucune figure de face n'est inventée : la figure est dessinée dans le plan sagittal, et un geste frontal ou en rotation
+montré de profil serait faux. Chaque exercice restant a désormais une raison déclarée, vérifiée par
+`IllustrationRegister2027Test` (une raison par exercice LEGACY ou NONE, aucune pour les autres), dans
+`illustration-declarations-2027.json`, lisible par `IllustrationReview2027.declaredLimitFr`.
+
+- **Ancienne planche de face gardée (7)** : élévations latérales (haltères, poulie), écarté à la poulie, développé
+  Arnold, fente latérale, fente cosaque, glissés au mur — le geste est dans le plan frontal, la planche est juste.
+- **Sans démonstration (15)** : écartés couché, pec deck, pec deck inversé, oiseau, abduction et adduction à la machine,
+  planche latérale, cercles de bras (plan frontal) ; crunch à la poulie, chat-vache (le tronc rigide de la figure
+  montrerait une flexion de hanche) ; ouverture thoracique, rotations 90/90, Pallof, bûcheron (rotation, traction
+  latérale) ; get-up turc (six passages qui changent de plan).
+
+Registre final : **174 postures rédigées, 5 guides, 7 anciennes planches, 15 sans démonstration** (201 exercices).
+Preuves D2/D3 : JVM `exercise-visual-2027` 75/75 (verrous antérieurs inchangés) ; Robolectric illustration 50/51 en
+passe groupée lancée en parallèle de la suite JVM — `VisualComponentsTest` en erreur de fil (`CalledFromWrongThread`),
+puis 2/2 relancée seule : échec de charge, sans lien avec les images. Captures synthétiques, pas une preuve Galaxy.
+
+Raccord possible pour plus tard, non fait ici : afficher la raison déclarée sous « démonstration retirée » dans la fiche.

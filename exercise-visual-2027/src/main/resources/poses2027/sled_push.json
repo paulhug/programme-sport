@@ -1,0 +1,142 @@
+{
+ "id": "sled_push",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "sled",
+   "kind": "box",
+   "at": {
+    "point": "near_hand",
+    "dx": 170,
+    "floor": true
+   },
+   "w": 380,
+   "h": 46,
+   "tone": "frame",
+   "labelFr": "traîneau"
+  },
+  {
+   "id": "load",
+   "kind": "box",
+   "at": {
+    "point": "near_hand",
+    "dx": 250,
+    "floor": true,
+    "dy": -46
+   },
+   "w": 150,
+   "h": 120,
+   "tone": "plate"
+  },
+  {
+   "id": "post",
+   "kind": "line",
+   "from": {
+    "point": "near_hand",
+    "dx": 0,
+    "floor": true,
+    "dy": -46
+   },
+   "to": {
+    "point": "near_hand"
+   },
+   "beyond": 45,
+   "width": 14,
+   "tone": "frame"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 48,
+   "neck": -28,
+   "near": {
+    "hip": 98,
+    "knee": 105,
+    "ankle": 10,
+    "shoulder": 82,
+    "elbow": 14,
+    "wrist": 0
+   },
+   "far": {
+    "hip": -6,
+    "knee": 12,
+    "ankle": 15,
+    "shoulder": 82,
+    "elbow": 14,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes",
+    "hands@post"
+   ],
+   "free": [
+    "near.ankle:-25..25",
+    "far.ankle:-25..25",
+    "near.knee:-12..12",
+    "far.hip:-10..10"
+   ]
+  },
+  {
+   "trunk": 48,
+   "neck": -28,
+   "near": {
+    "hip": -6,
+    "knee": 12,
+    "ankle": 15,
+    "shoulder": 82,
+    "elbow": 14,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 98,
+    "knee": 105,
+    "ankle": 10,
+    "shoulder": 82,
+    "elbow": 14,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes",
+    "hands@post"
+   ],
+   "free": [
+    "near.ankle:-25..25",
+    "far.ankle:-25..25",
+    "far.knee:-12..12",
+    "near.hip:-10..10"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Corps incliné d'un bloc, sans casser le dos.",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    0,
+    1
+   ],
+   "min": 35,
+   "max": 65
+  },
+  {
+   "cueFr": "Bras tendus vers les poignées.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0,
+    1
+   ],
+   "max": 30
+  }
+ ],
+ "noteFr": "Mains aux poignées hautes du traîneau, corps incliné d'un bloc ; petits pas alternés sur l'avant-pied (deux appuis montrés, jambe avant puis l'autre). Le traîneau avance avec le corps ; schéma, charge non mesurée."
+}

@@ -1,0 +1,166 @@
+{
+  "sourceSha": "a37f8b7ca53f4e6194931d1b3539b7e36bd87d98",
+  "historicalRegisterSha256": "d5d9eb21c0a83b5230bd7c93f401e292cc42ddc46e3de7fb3a614cff96c641ce",
+  "entries": {
+    "landmine_press": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Disque vu par la tranche ; l'ancrage est dessiné au sol sans son support."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "tbar_row": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Barre dessinée derrière les jambes alors qu'elle passe entre elles."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "sled_push": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Deux appuis du pas seulement ; la troisième étape reprend la première (légende du catalogue)."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "sled_pull": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Traîneau dessiné à courte distance ; les deux images se distinguent par la main avant."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "single_under": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Vue de profil : les deux brins de la corde se superposent ; la corde est une courbe schématique."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "double_under": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Le second passage de corde est suggéré en clair au-dessus de la tête ; il ne se voit vraiment qu'en mouvement."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "battle_rope": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Ondes schématiques (amplitude non mesurée) ; vue de profil au lieu de la vue de face de l'ancienne planche."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "rope_climb": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Hauteurs schématiques ; le verrou des pieds est réduit à un appui du pied sur la corde."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "rower": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Rameur schématique ; la chaîne part d'un point fixe du volant."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "skierg": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Machine réduite à une tour et une poulie haute ; un seul câble visible de profil."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "airbike": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Pédalier et bras mobiles schématiques ; la roue à air est dessinée en clair."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "bike_easy": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Vélo réduit à une selle, un guidon et un pédalier ; manivelle de ≈ 17 cm."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "chest_row": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Banc ventral schématique (coussin, montant, pied)."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "medball_clean": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Ballon posé juste devant les pieds plutôt qu'entre eux (de profil, il traverserait les jambes)."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "burpee_bar": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Barre vue en bout avec des disques techniques (≈ 25 cm) ; le demi-tour final n'est pas montré."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    },
+    "trap_deadlift": {
+      "show": "AUTHORED",
+      "reasonFr": "Posture rédigée en angles articulaires avec accessoire dessiné (lot D2 des illustrations 2027 : landmine, traîneau, cordes, ergomètres), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; appuis sur l'accessoire et consignes vérifiés par l'outil. L'accessoire est un schéma. Revue visuelle, pas une validation biomécanique professionnelle.",
+      "issuesFr": [
+        "Seul le disque éloigné est dessiné, derrière le corps ; poignées hautes."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-24"
+    }
+  }
+}

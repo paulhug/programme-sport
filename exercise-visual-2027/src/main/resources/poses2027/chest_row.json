@@ -1,0 +1,131 @@
+{
+ "id": "chest_row",
+ "setting": "floor",
+ "ghost": "flat",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "neutral"
+  }
+ ],
+ "props": [
+  {
+   "id": "pad",
+   "kind": "line",
+   "from": {
+    "point": "hip",
+    "fixed": true,
+    "dx": 95,
+    "dy": 60
+   },
+   "to": {
+    "point": "chest",
+    "fixed": true,
+    "dx": 75,
+    "dy": -70
+   },
+   "width": 64,
+   "tone": "pad",
+   "labelFr": "banc incliné (appui ventral)"
+  },
+  {
+   "id": "post",
+   "kind": "line",
+   "from": {
+    "point": "prop:pad.start",
+    "dx": 40
+   },
+   "to": {
+    "point": "prop:pad.start",
+    "dx": 40,
+    "floor": true
+   },
+   "width": 16,
+   "tone": "frame"
+  },
+  {
+   "id": "base",
+   "kind": "line",
+   "from": {
+    "point": "prop:pad.start",
+    "dx": -200,
+    "floor": true,
+    "dy": -8
+   },
+   "to": {
+    "point": "prop:pad.start",
+    "dx": 320,
+    "floor": true,
+    "dy": -8
+   },
+   "width": 16,
+   "tone": "frame"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 52,
+   "neck": -18,
+   "near": {
+    "hip": 40,
+    "knee": 18,
+    "ankle": 0,
+    "shoulder": 52,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes",
+    "chest@pad"
+   ]
+  },
+  {
+   "trunk": 52,
+   "neck": -18,
+   "near": {
+    "hip": 40,
+    "knee": 18,
+    "ankle": 0,
+    "shoulder": -15,
+    "elbow": 95,
+    "wrist": 0
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes",
+    "chest@pad"
+   ],
+   "free": [
+    "near.ankle:-10..10"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Bras allongés au départ.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    0
+   ],
+   "max": 10
+  },
+  {
+   "cueFr": "Tirer les coudes sans décoller la poitrine.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "frames": [
+    1
+   ],
+   "min": 75
+  }
+ ],
+ "noteFr": "Poitrine en appui sur un banc incliné, pointes de pieds au sol ; haltères sous les épaules, bras allongés ; on tire les coudes vers l'arrière, la poitrine reste sur l'appui. Banc schématique."
+}

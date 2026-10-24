@@ -46,4 +46,12 @@ class IllustrationRegister2027Test {
         admitted.forEach { id -> assertTrue("$id : posture admise absente ou bloquée", IllustrationReview2027.authored(id) != null) }
         assertEquals("postures embarquées = postures admises", admitted, specs)
     }
+
+    @Test fun everyExerciseWithoutAnAuthoredFigureSaysWhyAndNoOtherDoes() {
+        val without = IllustrationReview2027.effectiveEntries.filterValues { it.show in setOf(IllustrationShow.LEGACY, IllustrationShow.NONE) }
+        assertEquals("une raison par exercice sans posture rédigée", without.keys, IllustrationReview2027.declarations.entries.keys)
+        IllustrationReview2027.declarations.entries.forEach { (id, reason) ->
+            assertTrue("$id : la raison commence par son statut", reason.startsWith(without.getValue(id).show.name + " — "))
+        }
+    }
 }

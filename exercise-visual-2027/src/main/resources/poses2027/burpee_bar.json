@@ -1,0 +1,102 @@
+{
+ "id": "burpee_bar",
+ "setting": "floor",
+ "ghost": "flat",
+ "props": [
+  {
+   "id": "plate",
+   "kind": "plate",
+   "at": {
+    "point": "head",
+    "fixed": true,
+    "dx": 190,
+    "floor": true,
+    "dy": -66
+   },
+   "radius": 66,
+   "labelFr": "barre au sol (disques techniques)"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 90,
+   "neck": -10,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": 0,
+    "shoulder": -15,
+    "elbow": 125
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "chest",
+    "near_toes",
+    "far_toes"
+   ],
+   "flatHands": true,
+   "solveTrunk": true
+  },
+  {
+   "trunk": 60,
+   "neck": -15,
+   "near": {
+    "hip": 140,
+    "knee": 150,
+    "ankle": 30,
+    "shoulder": 75,
+    "elbow": 0
+   },
+   "contacts": [
+    "near_toes",
+    "far_toes",
+    "near_hand",
+    "far_hand"
+   ],
+   "flatHands": true,
+   "solveTrunk": true
+  },
+  {
+   "trunk": 20,
+   "neck": -10,
+   "near": {
+    "hip": 95,
+    "knee": 110,
+    "ankle": -20,
+    "shoulder": 60,
+    "elbow": 30
+   },
+   "contacts": [],
+   "lift": 170,
+   "dynamic": true,
+   "anchor": "none",
+   "dx": 720
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 2,
+    "knee": 5,
+    "ankle": 0,
+    "shoulder": 5,
+    "elbow": 10
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "anchor": "none",
+   "dx": 480
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "checks": [],
+ "noteFr": "Burpee face à une barre posée au sol devant la tête (disques techniques, ≈ 25 cm) ; pieds ramenés sous soi ; saut à deux pieds par-dessus la barre, genoux remontés, avec de la marge ; réception souple de l'autre côté, debout."
+}
