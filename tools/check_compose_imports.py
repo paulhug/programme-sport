@@ -51,6 +51,16 @@ from collections import defaultdict
 # coute un tour de CI de sept minutes. Les assertions JUnit s'importent une par une dans ce
 # depot, donc un nom absent est exactement le meme defaut que pour Compose.
 WATCHED_PREFIXES = ("androidx.", "kotlinx.", "kotlin.", "com.google.", "org.junit.")
+# Kotlin imports these packages implicitly, including Map.getValue.
+DEFAULT_STAR_PACKAGES = {"kotlin", "kotlin.annotation", "kotlin.collections", "kotlin.comparisons",
+                         "kotlin.io", "kotlin.ranges", "kotlin.sequences", "kotlin.text"}
+# Exact platform members, resolved through the receiver's class import (also
+# under an alias). This does not excuse an unqualified launch/cos, nor an
+# extension such as CoroutineScope.launch or Modifier.padding.
+PLATFORM_MEMBERS = {
+    "androidx.test.core.app.ActivityScenario": {"launch"},
+    "java.lang.Math": {"cos"},
+}
 
 # Paquets dont TOUS les symboles sont des fonctions d'extension ou de haut niveau, jamais des
 # membres d'un type du projet.
@@ -140,7 +150,7 @@ def strip_comments_and_strings(source: str) -> str:
     return "".join(out)
 
 
-def find_import_requiring_use(code: str, name: str, extension_only: bool = False) -> int | None:
+def find_import_requiring_use(code: str, name: str, extension_only: bool = False, known_members=frozenset()) -> int | None:
     """Position de la premiere utilisation de `name` qui exigerait un import.
 
     Trois formes seulement comptent, et le prefixe qualifie decide :
@@ -160,6 +170,8 @@ def find_import_requiring_use(code: str, name: str, extension_only: bool = False
     )
     for match in pattern.finditer(code):
         segments = [part.strip() for part in match.group(1).split(".") if part.strip()]
+        if len(segments) == 1 and (segments[0], name) in known_members:
+            continue  # Verified platform class member, not an extension import.
         if len(segments) >= 2:
             continue  # nom pleinement qualifie
         if len(segments) == 1 and not segments[0][0].isupper() and not extension_only:
@@ -200,7 +212,7 @@ def kotlin_files(root: str):
 def parse_file(path: str):
     with open(path, encoding="utf-8") as handle:
         raw = handle.read()
-    imports, aliases, star_packages = {}, set(), set()
+    imports, aliases, star_packages = {}, set(), set(DEFAULT_STAR_PACKAGES)
     package = ""
     for line in raw.splitlines():
         pkg = PACKAGE_RE.match(line)
@@ -228,7 +240,34 @@ def main() -> int:
         print(f"repertoire introuvable : {ui_root}", file=sys.stderr)
         return 2
 
-    parsed = {path: parse_file(path) for path in kotlin_files(ui_root)}
+    # Android Gradle's default source sets and the literal additional Kotlin
+    # roots declared by this project. Read their wiring, not a list of test
+    # filenames: samsungTest/regionalNativeTest are added to test/androidTest,
+    # and native-durability/shared belongs to both, never to main.
+    source_roots = defaultdict(set)
+    for scope in ("main", "test", "androidTest"):
+        source_roots[scope].add(os.path.join(ui_root, scope))
+    with open(os.path.join(root, "app-ui", "build.gradle.kts"), encoding="utf-8") as handle:
+        gradle = handle.read()
+    for line in gradle.splitlines():
+        wiring = re.search(r'sourceSets\.getByName\(("(?:main|test|androidTest)"|it)\)\.kotlin\.directories\s*\+=\s*(.*)', line)
+        if not wiring:
+            continue
+        scope, expression = wiring.groups()
+        scopes = re.findall(r'"(main|test|androidTest)"', line.split(".forEach", 1)[0]) if scope == "it" else [scope.strip('"')]
+        for directory in re.findall(r'"([^"\n]+)"', expression):
+            # Expressions here are literal paths (including both SDK branches).
+            if "/" in directory:
+                for target in scopes:
+                    source_roots[target].add(os.path.normpath(os.path.join(root, "app-ui", directory)))
+    file_scopes = defaultdict(set)
+    for scope, directories in source_roots.items():
+        for directory in directories:
+            for path in kotlin_files(directory):
+                file_scopes[path].add(scope)
+    # Retain the original scan of all app-ui variants as well. An unwired source
+    # directory must not acquire visibility of test-only declarations.
+    parsed = {path: parse_file(path) for path in sorted(set(kotlin_files(ui_root)) | set(file_scopes))}
 
     # Corpus verifie : chaque nom simple deja importe quelque part, avec les
     # imports complets observes pour ce nom (plusieurs si le nom est partage).
@@ -246,11 +285,13 @@ def main() -> int:
     # qui vise le bon nom dans le mauvais paquet ne se resout pas, et c'est exactement la forme
     # qu'a prise le defaut du cycle 0.37.
     top_level_packages: dict[str, set[str]] = defaultdict(set)
-    for module in ("app-ui", "engine-core", "domain-model", "content", "data-local", "connectors"):
-        module_src = os.path.normpath(os.path.join(root, module, "src", "main"))
-        if not os.path.isdir(module_src):
-            continue
-        for path in kotlin_files(module_src):
+    with open(os.path.join(root, "settings.gradle.kts"), encoding="utf-8") as handle:
+        modules = set(re.findall(r'":([A-Za-z0-9_-]+)"', handle.read()))
+    for module in sorted(modules):
+        module_sources = set(kotlin_files(os.path.join(root, module, "src", "main")))
+        if module == "app-ui":
+            module_sources.update(path for path, scopes in file_scopes.items() if "main" in scopes)
+        for path in sorted(module_sources):
             package = ""
             with open(path, encoding="utf-8") as handle:
                 for line in handle:
@@ -264,6 +305,16 @@ def main() -> int:
                         if not line[0].isspace():
                             top_level_packages[decl.group(1)].add(package)
 
+    # Test helpers are available to imports in their own source set only. They
+    # must not make a production import of an androidTest-only class look valid.
+    test_packages = {"test": defaultdict(set), "androidTest": defaultdict(set)}
+    for path, (raw, package, _imports, _aliases, _stars) in parsed.items():
+        for scope in file_scopes[path] - {"main"}:
+            for line in raw.splitlines():
+                decl = DECL_RE.match(line)
+                if decl and line and not line[0].isspace():
+                    test_packages[scope][decl.group(1)].add(package)
+
     watched = {name for name in corpus if name not in AMBIGUOUS and name not in project_declarations}
 
     findings = []
@@ -276,12 +327,24 @@ def main() -> int:
     # par ce releve, et le signaler produirait du bruit.
     for path, (_raw, _package, imports, _aliases, _stars) in sorted(parsed.items()):
         for _simple, target in imports.items():
-            resolved, known = internal_import_verdict(target, top_level_packages)
+            packages = top_level_packages
+            scopes = file_scopes[path] - {"main"}
+            if scopes:
+                simple = target.rsplit(".", 1)[-1]
+                packages = dict(top_level_packages)
+                packages[simple] = set(top_level_packages.get(simple, set()))
+                for scope in scopes:
+                    packages[simple].update(test_packages[scope].get(simple, set()))
+            resolved, known = internal_import_verdict(target, packages)
             if not resolved:
                 unresolved_imports.append((os.path.relpath(path, root), target, known))
 
     for path, (raw, _package, imports, aliases, stars) in sorted(parsed.items()):
         code = strip_comments_and_strings(raw)
+        # Do not confuse imported Java static members with Kotlin extensions.
+        class_imports = {"Math": "java.lang.Math", **imports}
+        known_members = {(receiver, member) for receiver, target in class_imports.items()
+                         for member in PLATFORM_MEMBERS.get(target, ())}
         local_declarations = {
             decl.group(1) for decl in (DECL_RE.match(line) for line in code.splitlines()) if decl
         }
@@ -293,7 +356,7 @@ def main() -> int:
             extension_only = bool(corpus[name]) and all(
                 target.startswith(EXTENSION_ONLY_PREFIXES) for target in corpus[name]
             )
-            hit = find_import_requiring_use(code, name, extension_only)
+            hit = find_import_requiring_use(code, name, extension_only, known_members)
             if hit is None:
                 continue
             line_no = code[:hit].count("\n") + 1

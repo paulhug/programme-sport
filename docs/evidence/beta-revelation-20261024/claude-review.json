@@ -60,5 +60,18 @@
     "application_code_unchanged": true,
     "owner_authorized": true,
     "owner_authorization_scope": "Explicit oui to the exact five fixture exceptions and SHA256-pinned workflow recognition presented for approval in this conversation."
+  },
+  "delivery_static_checkers": {
+    "files": {
+      "tools/check_compose_imports.py": "e1501e5df37d41ffb05738805d41088b3324acea22698ac488b572bd77ff0952",
+      "tools/check_sealed_when.py": "9df0dc6cee2d466167c40205597e05bd601e683e3386b7943b9946a9a2e17e12",
+      "tools/v2/quality/gate.py": "7e2aa073a11732b63fa56c9f8d488d1d12ca8be12218beaa599bb67824fc73a7",
+      "tools/v2/quality/registry.json": "202caa7ae6758aba8b0e3da00a4e168a2a52adccea2aba8eec3165b441607589"
+    },
+    "reviewed_by": "Codex technical preflight review",
+    "authorization_scope": "Owner request: consolidated static preflight corrections, exact path/SHA256 admission only; no production code change.",
+    "application_review_unchanged": true,
+    "failed_run": 40098870547,
+    "nonblocking_reservation": "One exact current-source indicator remains visible as INFO; no general empty-button exemption, no production change, no claim of UX repair or new Claude approval."
   }
 }

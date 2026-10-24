@@ -1,3 +1,11 @@
+# Préflight Preview — état après réception locale consolidée
+
+Les faux positifs d'import et d'exhaustivité sont corrigés ; 18 commandes statiques réussies, scanner historique inchangé. La fixture ZIP locale manquante est retrouvée et ses tests passent. Quatre scénarios V2 historiques restent ignorés faute de leurs commits ; ne pas les compter verts.
+
+Réserve UI non bloquante conservée pour la bêta : Health2027.kt:522, la pastille déjà sélectionnée annonce une action sans effet. Le gate la conserve INFO pour ses seuls octets/ligne/état ; les autres boutons restent contrôlés. Aucun défaut produit déclaré corrigé. [Réception et limites avant CI](docs/evidence/beta-revelation-20261024/PREFLIGHT-94.md). La compilation/signature de cette livraison reste à recevoir, aucun APK disponible revendiqué.
+
+## État antérieur conservé
+
 # Correctif borné du préflight Preview — valeurs de fixture synthétiques
 
 Autorisation propriétaire explicite reçue : les cinq exceptions exactes et la reconnaissance de cette seule liste épinglée par SHA-256 dans le workflow sont approuvées. Aucun changement supplémentaire du scanner ou de l’application.

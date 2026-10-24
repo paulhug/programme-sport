@@ -224,16 +224,16 @@ def enum_families(paths) -> dict[str, set[str]]:
     return collapse(families)
 
 
-BARE_LABEL_LINE_RE = re.compile(r"^\s*[A-Za-z_][A-Za-z0-9_.]*\s*,\s*$")
+BARE_LABEL_LINE_RE = re.compile(r"^\s*(?:[A-Za-z_][A-Za-z0-9_.]*\s*,\s*)+$")
 
 
 def label_lines(segment: str) -> str:
     """L'etiquette d'une branche, une ou plusieurs lignes.
 
     La derniere ligne porte l'etiquette qui precede le `->`. Kotlin accepte aussi plusieurs
-    etiquettes pour un meme corps, chacune sur sa ligne et terminee par une virgule :
+    etiquettes pour un meme corps, plusieurs pouvant partager une ligne :
 
-        PlanEditKind.ADD,
+        PlanEditKind.ADD, PlanEditKind.DELETE,
         PlanEditKind.REPLACE -> { ... }
 
     Ne lire que la derniere ligne faisait alors passer `ADD` pour manquante, et le controle

@@ -1,3 +1,9 @@
+# Préflight Preview consolidé — réception locale avant nouveau lancement
+
+Les 18 commandes statiques du workflow réussissent ; imports et étiquettes when corrigés sans Kotlin modifié. Quatre fichiers techniques admis uniquement à leurs empreintes exactes ; visa Claude 733c0eb inchangé. La pastille de source Santé courante reste une réserve d'accessibilité non bloquante, visible INFO et bornée aux seuls octets/site admis. Quatre contrôles visuels historiques ignorés localement, aucune signature ou APK revendiquée. [Détails et limites](docs/evidence/beta-revelation-20261024/PREFLIGHT-94.md), [sorties réelles](docs/evidence/beta-revelation-20261024/preflight-94.json).
+
+## État antérieur conservé
+
 # Correctif borné du préflight Preview — valeurs de fixture synthétiques
 
 Autorisation propriétaire explicite reçue : les cinq exceptions exactes et la reconnaissance de cette seule liste épinglée par SHA-256 dans le workflow sont approuvées. Aucun changement supplémentaire du scanner ou de l’application.
