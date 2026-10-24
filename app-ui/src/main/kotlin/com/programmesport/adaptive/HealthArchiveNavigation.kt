@@ -89,8 +89,10 @@ internal fun healthViewLimit(t:Throwable)=t.message in setOf("HEALTH_VIEW_LIMIT"
             TextButton(enabled=end<overview.end,onClick={offset=Duration.between(overview.start,end).seconds}) { Text("Détail suivant") }
         }
     }
+    // Un choix enregistré relit la fiche : le panneau de corrections garde son ouverture et sa confirmation.
+    val corrections=rememberHealthCorrectionPanel(overview.id)
     val loaded=detail
-    if(loaded!=null)SamsungEpisodeDetail(loaded,source,correct,navigation,dismiss)
+    if(loaded!=null)SamsungEpisodeDetail(loaded,source,correct,navigation,corrections,dismiss)
     else FormDialog(overview.title,dismiss) {
         navigation()
         if(failure!=null) {

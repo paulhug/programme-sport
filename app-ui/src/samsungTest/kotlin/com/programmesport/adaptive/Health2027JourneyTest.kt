@@ -566,6 +566,8 @@ class Health2027JourneyTest {
             tap("health-line-weight")
             waitTag("health-metric-title")
             compose.onNodeWithText("CORPS").assertExists()
+            // Lot B : le titre s'affiche dès l'ouverture, la source une fois la mesure lue.
+            waitTag("health-metric-source")
             val source = textOf("health-metric-source")
             assertTrue(source, source.isNotBlank() && source != "Source inconnue")
             tap("health-find-max"); readout().assertTextContains("80,5 kg", substring = true).assertTextContains(source, substring = true)

@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -15,12 +16,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 
-@Composable internal fun HealthEpisodeCorrections(episode: HealthEpisode,save: suspend (HealthCorrection)->Unit) {
-    var open by rememberSaveable { mutableStateOf(false) }
+/** Ouverture et dernier retour du panneau. L'hôte de la fiche les porte : un choix enregistré relit la fiche
+ *  entière, et la confirmation doit rester visible une fois la fiche reconstruite. */
+@Stable internal class HealthCorrectionPanel(open: Boolean=false,feedback: String?=null) {
+    var open by mutableStateOf(open)
+    var feedback by mutableStateOf(feedback)
+    companion object {
+        val Saver=listSaver<HealthCorrectionPanel,Any?>({ listOf(it.open,it.feedback) }) { HealthCorrectionPanel(it[0] as Boolean,it[1] as String?) }
+    }
+}
+
+@Composable internal fun rememberHealthCorrectionPanel(episodeId: String)=
+    rememberSaveable(episodeId,saver=HealthCorrectionPanel.Saver) { HealthCorrectionPanel() }
+
+@Composable internal fun HealthEpisodeCorrections(episode: HealthEpisode,save: suspend (HealthCorrection)->Unit,
+    panel: HealthCorrectionPanel=rememberHealthCorrectionPanel(episode.id)) {
+    var open by panel::open
     var page by rememberSaveable { mutableIntStateOf(0) }
     var pending by remember { mutableStateOf<Pair<HealthCorrection,String>?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var feedback by remember { mutableStateOf<String?>(null) }
+    var feedback by panel::feedback
     val scope=rememberCoroutineScope()
     val anchors=episode.seeds.map { HealthEpisodes.stableId(it.raw.key) }
     TextButton(onClick={open=!open},modifier=Modifier.testTag("health-corrections-open")) { Text("Mes corrections · ${episode.corrections.size} décisions enregistrées") }
