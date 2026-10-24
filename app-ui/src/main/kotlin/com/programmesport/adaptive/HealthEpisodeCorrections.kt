@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -11,17 +12,35 @@ import com.programmesport.healtharchive.*
 import com.programmesport.healtharchive.presentation.TrustedHealthDisplay
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 
-@Composable internal fun HealthEpisodeCorrections(episode: HealthEpisode,save: suspend (HealthCorrection)->Unit) {
-    var open by rememberSaveable { mutableStateOf(false) }
+/** Ouverture, dernier retour et enregistrement du panneau. L'hôte de la fiche les porte : un choix enregistré relit
+ *  la fiche entière, et l'enregistrement comme sa confirmation doivent survivre à la reconstruction du panneau. */
+@Stable internal class HealthCorrectionPanel(open: Boolean=false,feedback: String?=null) {
+    var open by mutableStateOf(open)
+    var feedback by mutableStateOf(feedback)
+    internal var scope: CoroutineScope?=null
+    companion object {
+        val Saver=listSaver<HealthCorrectionPanel,Any?>({ listOf(it.open,it.feedback) }) { HealthCorrectionPanel(it[0] as Boolean,it[1] as String?) }
+    }
+}
+
+@Composable internal fun rememberHealthCorrectionPanel(episodeId: String): HealthCorrectionPanel {
+    val scope=rememberCoroutineScope()
+    return rememberSaveable(episodeId,saver=HealthCorrectionPanel.Saver) { HealthCorrectionPanel() }.also { it.scope=scope }
+}
+
+@Composable internal fun HealthEpisodeCorrections(episode: HealthEpisode,save: suspend (HealthCorrection)->Unit,
+    panel: HealthCorrectionPanel=rememberHealthCorrectionPanel(episode.id)) {
+    var open by panel::open
     var page by rememberSaveable { mutableIntStateOf(0) }
     var pending by remember { mutableStateOf<Pair<HealthCorrection,String>?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var feedback by remember { mutableStateOf<String?>(null) }
-    val scope=rememberCoroutineScope()
+    var feedback by panel::feedback
+    val scope=requireNotNull(panel.scope)
     val anchors=episode.seeds.map { HealthEpisodes.stableId(it.raw.key) }
     TextButton(onClick={open=!open},modifier=Modifier.testTag("health-corrections-open")) { Text("Mes corrections · ${episode.corrections.size} décisions enregistrées") }
     if(!open)return

@@ -46,8 +46,9 @@ class HealthCorrectionJourneyTest {
             compose.onNodeWithTag("health-correction-confirm").performScrollTo().assertIsDisplayed()
             capture("correction-confirm-130")
             compose.onNodeWithTag("health-correction-confirm").performClick()
-            compose.waitUntil(20000) { db.data.corrections().history.size==2 }
-            compose.waitUntil(20000) { compose.onAllNodesWithText("Correction enregistrée",substring=true).fetchSemanticsNodes().isNotEmpty() }
+            // L'écriture se termine par une tâche du fil principal : awaitOrDump la fait avancer, waitUntil ne le fait pas sous Robolectric.
+            compose.awaitOrDump("la correction enregistrée",20000) { db.data.corrections().history.size==2 }
+            compose.awaitOrDump("le message de correction",20000) { compose.onAllNodesWithText("Correction enregistrée",substring=true).fetchSemanticsNodes().isNotEmpty() }
             db.reopen()
             val metric=runBlocking { CorrectionFixtures.view(db.data).canonicalMetrics.single { it.metric=="distance" } }
             assertEquals(MetricConfidence.PERSONAL_CHOICE,metric.confidence)

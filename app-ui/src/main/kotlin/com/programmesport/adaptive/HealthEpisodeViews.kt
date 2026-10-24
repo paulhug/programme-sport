@@ -54,7 +54,8 @@ private fun phaseColor(stage: String)=when(stage) {
 }
 
 @Composable internal fun SamsungEpisodeDetail(episode: HealthEpisode,
-    source: (String)->Unit, correct: (suspend (HealthCorrection)->Unit)? = null, navigation: @Composable ()->Unit = {}, dismiss: ()->Unit) {
+    source: (String)->Unit, correct: (suspend (HealthCorrection)->Unit)? = null, navigation: @Composable ()->Unit = {},
+    corrections: HealthCorrectionPanel? = null, dismiss: ()->Unit) {
     var sourcesPage by rememberSaveable(episode.id) { mutableIntStateOf(0) }
     var showSources by rememberSaveable(episode.id) { mutableStateOf(false) }
     var showAlternatives by rememberSaveable(episode.id) { mutableStateOf(false) }
@@ -104,7 +105,7 @@ private fun phaseColor(stage: String)=when(stage) {
             }
         }
         if(episode.identityCandidates.isNotEmpty())Text("Rapprochement encore ambigu avec une autre observation : aucun total global fiable n’est annoncé pour ces candidats.")
-        if(correct!=null && (episode.seeds.isNotEmpty() || episode.corrections.isNotEmpty()))HealthEpisodeCorrections(episode,correct)
+        if(correct!=null && (episode.seeds.isNotEmpty() || episode.corrections.isNotEmpty()))HealthEpisodeCorrections(episode,correct,corrections ?: rememberHealthCorrectionPanel(episode.id))
         prepared?.excluded?.takeIf { it.isNotEmpty() }?.let { excluded->
             var showExcluded by rememberSaveable(episode.id) { mutableStateOf(false) }
             var excludedPage by rememberSaveable(episode.id) { mutableIntStateOf(0) }
