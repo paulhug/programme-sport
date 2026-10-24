@@ -40,16 +40,10 @@ internal fun AssistantSettingsScreen(
     val stage by runtime.downloadStage.collectAsState()
     var installed by remember { mutableStateOf(runtime.installed()) }
     LaunchedEffect(stage) { installed = runtime.installed() }
-    var importing by remember { mutableStateOf(false) }
     val importModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch {
-            importing = true
-            try { runtime.importModel(uri) }
-            catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (_: Exception) { vm.message.value = "Modèle non installé : vérifiez le fichier et l’espace libre." }
-            finally { importing = false; installed = runtime.installed() }
-        }
+        if (uri != null) runtime.startImport(uri)
     }
+    val importing = stage in setOf("downloading", "verifying", "resolving")
     val activeBackend by runtime.activeBackend.collectAsState()
     val backendNote by runtime.backendNote.collectAsState()
     val selectedModel by runtime.selected.collectAsState()

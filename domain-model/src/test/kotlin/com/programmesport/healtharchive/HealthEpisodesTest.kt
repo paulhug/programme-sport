@@ -135,4 +135,26 @@ class HealthEpisodesTest {
         assertEquals(1000,HealthEpisodes.query(listOf(e),q).single().second.single().points.size)
         assertThrows(IllegalArgumentException::class.java) { EpisodeQuery(emptySet(),emptySet(),t,t.plusSeconds(400*86400L)) }
     }
+    @Test fun streamedPointDatesKeepIsoSemanticsAcrossMinuteCacheAndUnusualForms() {
+        val dates=listOf("2024-02-29T23:59:58Z", "2024-02-29T23:59:59.1Z",
+            "2024-02-29T23:59:59.123456789Z", "2024-03-01T00:00:00.000000001Z",
+            "2024-02-29T23:59:59.000001Z", "2026-10-25T02:00:00+02:00",
+            "2026-10-25T02:00:00+01:00", "2016-12-31T23:59:60Z",
+            "2024-02-29T24:00:00Z", "2024-02-29T24:00:01Z", "2024-02-30T10:00:00Z",
+            "2024-02-29T23:59:99Z", "2024-02-29T23:59:59.Z", "bad", "+10000-01-01T00:00:00Z")
+        val source=record("dates","HeartRateType",0,300,buildJsonObject {
+            putJsonArray("SERIES_DATA") { dates.forEach { at->add(buildJsonObject {
+                put("time",at);put("heartRate",q(72,"bpm"))
+            }) } }
+        })
+        val points=HealthEpisodes.points(source)
+        assertEquals(dates.size,points.size)
+        points.zip(dates).forEach { (point,raw)->
+            val expected=runCatching {Instant.parse(raw)}.getOrNull()
+            assertEquals(raw,expected ?: t,point.start)
+            assertEquals(raw,if(expected!=null)expected else t.plusSeconds(300),point.end)
+            assertEquals(point.start.toString(),point.evidence.timestamp)
+            assertEquals(HealthCorrection.pointId(point),HealthCorrection.pointId(point.copy(start=expected ?: t)))
+        }
+    }
 }

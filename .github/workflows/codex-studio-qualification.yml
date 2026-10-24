@@ -124,6 +124,7 @@ jobs:
       - name: Recevoir les corrections de production
         timeout-minutes: 20
         env:
+          GLOBAL_HEALTH_MODEL: ${{ contains(github.event.head_commit.message, '[global-health-model]') }}
           VISUAL_FINAL: ${{ contains(github.event.head_commit.message, '[visual-final-reception]') }}
           VISUAL_C_RECEPTION: ${{ contains(github.event.head_commit.message, '[visual-c-reception]') }}
           TECHNICAL_ASSEMBLY: ${{ contains(github.event.head_commit.message, '[technical-assembly]') }}
@@ -141,7 +142,9 @@ jobs:
           ASSISTANT_RESUME: ${{ contains(github.event.head_commit.message, '[assistant-resume-production]') }}
         run: |
           set -euo pipefail
-          if [ "$VISUAL_FINAL" = "true" ]; then
+          if [ "$GLOBAL_HEALTH_MODEL" = "true" ]; then
+            ./gradlew :domain-model:test --tests com.programmesport.healtharchive.HealthEpisodesTest :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.HealthHistoryPlatform2027Test --tests com.programmesport.adaptive.HealthDenseHistory2027Test.denseFiveYearsStayExactAcrossResolutionDetailSourceAndColdReopen --tests com.programmesport.adaptive.LocalModelProviderTest --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
+          elif [ "$VISUAL_FINAL" = "true" ]; then
             ./gradlew :exercise-visual-2027:test --tests com.programmesport.visual.AuthoredRenderLock2027Test --tests com.programmesport.visual.IllustrationRegister2027Test :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ExerciseSheetCaptureTest --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.aWithdrawnExerciseCannotReappearThroughTheFullDetailOrThePrototypeEntry --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
           elif [ "$VISUAL_C_RECEPTION" = "true" ]; then
             ./gradlew :exercise-visual-2027:test --tests com.programmesport.visual.MovementRhythm2027Test --tests com.programmesport.visual.AuthoredRenderLock2027Test.everyNewLcl25AdmissionHasItsOwnReviewedLockAndNoSpecEscapesEitherLock :app-ui:testDebugUnitTest --tests com.programmesport.adaptive.ExerciseSheetCaptureTest --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.swimmingRemainsReadableWithoutClaimingAVisualReview --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription --tests com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.atTwiceTheTextSizeNoStepLeavesTheScreenAndNoButtonCutsAWord --continue --dependency-verification=strict --no-daemon --console=plain 2>&1 | tee build/reports/codex-beta/studio-targeted.log
