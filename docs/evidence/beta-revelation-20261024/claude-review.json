@@ -150,5 +150,18 @@
     "official_samsung_sdk": false,
     "signature": false,
     "source": "docs/contracts/CONTRE-ENQUETE-RUN95.md"
+  },
+  "delivery_test_collection": {
+    "files": {
+      "tools/ci-test-observer.gradle": "2ce35d8e360cdfb4b78600f10c49b867f803d34330a9fa476486163f043a9e47",
+      "tools/ci_gradle_watch.py": "79f81f3feed583b56776bc0d7a8a13d30f7b57c01421733f3b3ab45de518f285",
+      "tools/test_ci_gradle_watch.py": "4d33ce436675d205f4a1d9443c3ec8003182e2ff64d6a1537e2a399819b15562",
+      "tools/check_preview_pipeline.py": "a721a8541dc0bf57b0c1f7ca1a5351fde9d5482b7d6e57fde93a5e06c46e2dd9",
+      "tools/test_ci_preview_pipeline.py": "5b92a1f1c167bf57fb93e2352702b7a4d1fc6e70b285f164c9c0d51561cb734c"
+    },
+    "authorization": "Owner instruction CODEX — COORDINATION DU CONTRE-AUDIT CLAUDE, 24 October 2026: examine failFast=true and collect deterministic failures while keeping every signing rejection. Technical delivery changes only; no new Experience approval.",
+    "scope": "Full Gradle tests do not stop after the first failed case; --continue executes independent tasks. Diagnostic remains fail-fast. Watchdog stall/task/command deadlines and nonzero gate remain. Zero skipped tests, complete nine-module evidence and same source/run/attempt are still required.",
+    "runtime_code_unchanged": true,
+    "preview_dispatched": false
   }
 }

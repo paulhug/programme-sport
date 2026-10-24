@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Bound a CI Gradle process and preserve partial evidence without inventing JUnit.
 
-No retries, no ignored exit status. Test failure gets a short report-writing grace;
-a stuck worker is then terminated with its process group. JSON class/method IDs only
+No retries, no ignored exit status. Full qualification continues after test failures;
+diagnostic gets a short report-writing grace. Stuck workers remain bounded in both modes. JSON class/method IDs only
 in the event journal; ordinary Gradle output is preserved separately.
 """
 import argparse
@@ -114,7 +114,7 @@ def monitor(command, directory, mode, *, budget, stall, failure_grace=30, term_g
                 if stop is None:
                     if interrupted:
                         stop = 'external-cancellation'
-                    elif evidence.failure_at is not None and now - evidence.failure_at >= failure_grace:
+                    elif mode == 'diagnostic' and evidence.failure_at is not None and now - evidence.failure_at >= failure_grace:
                         stop = 'failed-test-stop-deadline'
                     elif evidence.task_timeout_at is not None and now - evidence.task_timeout_at >= failure_grace:
                         stop = 'task-timeout-stop-deadline'
