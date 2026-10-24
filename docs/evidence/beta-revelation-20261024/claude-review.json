@@ -1,37 +1,37 @@
 {
   "status": "APPROVED",
   "reviewer": "Claude",
-  "reviewed_source_sha": "c0ddb44eb5e171dcd9edf5aad253e2bc87eccd58",
-  "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6386805766",
+  "reviewed_source_sha": "57110f14bd33f7eba238e118ea15882b41981639",
+  "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6388672085",
   "critical_deviations_resolved": true,
-  "review_commit": "632b3cb14460965d535e3d0dac7854839d3a5872",
-  "approval_basis": "Claude explicitly extends the genuine ce2dadaa Experience approval to exactly five admitted blobs on base c4b3a6b5 (CW-RUN95-001, PR146 comment6386805766); Git compare proves that integration c0ddb44 contains these five files only.",
-  "approved_base_sha": "c4b3a6b5639f2ac11d2b038cf994bf8574cf071d",
+  "review_commit": "798fffb356a87b86807437255f95c8bf15172f50",
+  "approval_basis": "CW-RUN97-001 explicitly extends the genuine ce2dadaa visa to exactly five final Claude blobs on Codex 1cc748b5. Git compare proves this integration contains those five files only; no Claude history merge and no further production change.",
+  "approved_base_sha": "1cc748b5aa5e6592f71729bb7a22c063ce23de98",
   "admitted_files": [
     {
-      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
-      "blob_sha": "36c13cfb49ffd3ec7c33b61eae971bffcffab5e3",
-      "sha256": "5180c2f6fb2216f5c62b1ccff1a016e4019e3d53671a3db14d5c2149b39be487"
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthArchiveNavigation.kt",
+      "blob_sha": "27a63a51ab7b3ee62ba6f6c7a3f7a03b502b452e",
+      "sha256": "fcc5d4f1713b65a174ed61337ae5440e5127b3b8ffddcb760d0317e5d7948b35"
     },
     {
-      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
-      "blob_sha": "8bac474a36b4c89f3818ea5a700388e94385c45f",
-      "sha256": "31dd1b99fd6399b0ba2b3500f541db0fa81adc8f4fafd88f878970230f700c55"
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthEpisodeCorrections.kt",
+      "blob_sha": "4bea875fe40d18b1c20a3630bd01804f90c29e2a",
+      "sha256": "5566c358959a644995cb9d548de9e6bb5af0d32111c47e4b366dca7dc3f6e897"
     },
     {
-      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantRuntimeEvidenceTest.kt",
-      "blob_sha": "4346a2f0b2b74a7529471034b48790ad16de83f0",
-      "sha256": "e12887c956e700712b766a0103b78e3eb34c50e003102fa06a168371383fa5f5"
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthEpisodeViews.kt",
+      "blob_sha": "a847d6018a200a366737a3bc971a02dc34b515fd",
+      "sha256": "dbdd09541c7db3f63b417eda3f2e244fde19d4eb6227f70dee06e4d65e245ca9"
     },
     {
-      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt",
-      "blob_sha": "bff666cf0a8a759457a2eaef9e0fc4dd678b2692",
-      "sha256": "9b4deaf9cc6ffb81d96c8af35d9faf367d40d2f752dcfd7e7816e84bff505939"
+      "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/HealthCorrectionJourneyTest.kt",
+      "blob_sha": "a309336c07bef226a0fafbdbca56a9e35c1885f1",
+      "sha256": "5696556c04f9c4b83755d85c155cbaa31c34632af7a3070616ef0e246344b7af"
     },
     {
-      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformPerformanceTest.kt",
-      "blob_sha": "da403db56f8fc37413c1a213834f5a1d53240fc7",
-      "sha256": "958f160b27d99b50badba7d99e3a46ccc2e004890ae912eb4c8220ccd87fc7f1"
+      "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt",
+      "blob_sha": "27524552bf0759a6876114bfb5da37e30e055e4d",
+      "sha256": "78b2e8e7221792adf7f6594491d91025f652e687f54dc8747166cf0d4174803c"
     }
   ],
   "physical_galaxy_validated": false,
@@ -98,8 +98,8 @@
         "sha256": "2f2e8d5fdaed55ccffaf68ba838e0812480bf09e17382fbd7731571eeea164a8"
       },
       "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt": {
-        "reviewed_blob": "080554bf2109eaf5864ed3164d22a960b0c0af89",
-        "sha256": "8a282fd1e95102d7485d953fea48b660b51f060033aeebc5b831a645b243ad0f"
+        "reviewed_blob": "27524552bf0759a6876114bfb5da37e30e055e4d",
+        "sha256": "78b2e8e7221792adf7f6594491d91025f652e687f54dc8747166cf0d4174803c"
       }
     },
     "failed_run": 40102709138,
@@ -109,7 +109,7 @@
     "runtime_code_unchanged": true,
     "all_original_assertions_retained": true,
     "original_failed_fixture_blob": "32ba4ac508c4d9edc31371b351dcf8e915b92c0e",
-    "baseline_note": "The extended Claude-reviewed source already contains the exact Codex v2 fixture repair. The original failed fixture blob remains separately recorded.",
+    "baseline_note": "The reviewed source now includes the Assistant fixture, the strict capitalized-month helper, and the final Claude Samsung source-label wait. Pin the actual reviewed blobs and current bytes; the original historical repairs remain documented in prior receipts.",
     "run96_followup": {
       "failed_run": 40114094675,
       "path": "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt",
@@ -122,21 +122,58 @@
   },
   "review_evidence_commit": "c35973ee6e69f2d731b5ef6579524b9a42146b0f",
   "prior_review": {
-    "reviewed_source_sha": "733c0eb507aff00b165edb1a2a7e0db15001f4df",
-    "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473",
-    "review_commit": "ce2dadaa31de07de8509709b0f514f15e4b8313d",
-    "approved_base_sha": "c6b9a253b228d4bb5c9e2ebf27e5da6d52639848",
-    "approval_basis": "Explicit conditional approval of c6b9a253 plus exactly the two admitted Claude files; Git tree correspondence verified",
+    "status": "APPROVED",
+    "reviewer": "Claude",
+    "reviewed_source_sha": "c0ddb44eb5e171dcd9edf5aad253e2bc87eccd58",
+    "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6386805766",
+    "review_commit": "632b3cb14460965d535e3d0dac7854839d3a5872",
+    "approved_base_sha": "c4b3a6b5639f2ac11d2b038cf994bf8574cf071d",
     "admitted_files": [
       {
-        "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
-        "blob_sha": "ca06aa597a27949cf48806799dec44968d968c95"
+        "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+        "blob_sha": "36c13cfb49ffd3ec7c33b61eae971bffcffab5e3",
+        "sha256": "5180c2f6fb2216f5c62b1ccff1a016e4019e3d53671a3db14d5c2149b39be487"
       },
       {
-        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Run52ProductShellTest.kt",
-        "blob_sha": "874cce79394399bebf06e8b84a1f7846075ba484"
+        "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+        "blob_sha": "8bac474a36b4c89f3818ea5a700388e94385c45f",
+        "sha256": "31dd1b99fd6399b0ba2b3500f541db0fa81adc8f4fafd88f878970230f700c55"
+      },
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantRuntimeEvidenceTest.kt",
+        "blob_sha": "4346a2f0b2b74a7529471034b48790ad16de83f0",
+        "sha256": "e12887c956e700712b766a0103b78e3eb34c50e003102fa06a168371383fa5f5"
+      },
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt",
+        "blob_sha": "bff666cf0a8a759457a2eaef9e0fc4dd678b2692",
+        "sha256": "9b4deaf9cc6ffb81d96c8af35d9faf367d40d2f752dcfd7e7816e84bff505939"
+      },
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformPerformanceTest.kt",
+        "blob_sha": "da403db56f8fc37413c1a213834f5a1d53240fc7",
+        "sha256": "958f160b27d99b50badba7d99e3a46ccc2e004890ae912eb4c8220ccd87fc7f1"
       }
-    ]
+    ],
+    "prior_review": {
+      "reviewed_source_sha": "733c0eb507aff00b165edb1a2a7e0db15001f4df",
+      "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473",
+      "review_commit": "ce2dadaa31de07de8509709b0f514f15e4b8313d",
+      "approved_base_sha": "c6b9a253b228d4bb5c9e2ebf27e5da6d52639848",
+      "approval_basis": "Explicit conditional approval of c6b9a253 plus exactly the two admitted Claude files; Git tree correspondence verified",
+      "admitted_files": [
+        {
+          "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+          "blob_sha": "ca06aa597a27949cf48806799dec44968d968c95"
+        },
+        {
+          "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Run52ProductShellTest.kt",
+          "blob_sha": "874cce79394399bebf06e8b84a1f7846075ba484"
+        }
+      ]
+    },
+    "receipt_source_sha": "1cc748b5aa5e6592f71729bb7a22c063ce23de98",
+    "receipt_sha256": "cdc75269e0c1d79f52749efc6fbdecd1199b2b37243378161be6c38a889bc313"
   },
   "owner_authorization": {
     "explicit_chat_approval": true,
@@ -163,5 +200,23 @@
     "scope": "Full Gradle tests do not stop after the first failed case; --continue executes independent tasks. Diagnostic remains fail-fast. Watchdog stall/task/command deadlines and nonzero gate remain. Zero skipped tests, complete nine-module evidence and same source/run/attempt are still required.",
     "runtime_code_unchanged": true,
     "preview_dispatched": false
+  },
+  "evidence_commit": "41d7715bc3cbdcd9145f49b7dcc891e591256c81",
+  "claude_validation": {
+    "source_commit": "798fffb356a87b86807437255f95c8bf15172f50",
+    "evidence_commit": "41d7715bc3cbdcd9145f49b7dcc891e591256c81",
+    "evidence_document": "docs/contracts/CONTRE-AUDIT-PRE-BETA.md",
+    "official_samsung_sdk_bytes": 501608,
+    "official_samsung_sdk_sha256": "f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654",
+    "tests": 4248,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "app_ui_tests": 1731,
+    "lint_errors": 0,
+    "preview_assembly": "passed with disposable local audit key; APK and key deleted",
+    "historical_preview_certificate_verified": false,
+    "physical_galaxy_validated": false,
+    "final_actions_qualification": "pending"
   }
 }
