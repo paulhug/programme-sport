@@ -1,3 +1,15 @@
+# Illustrations 2027 closes — attente du seul corpus éditorial retenu
+
+Code reçu **`a5111af6159dd1461d9a980a66d5f0ddb02f7394`**, branche `codex/studio-coach-20261020`, PR brouillon #146 vers #112. Réception sélective des seuls commits Claude `65954a6`, `f3ab463`, `2d8464d`, sans fusion d'historique. Registre final : **174 postures rédigées, 5 guides, 7 anciennes planches, 15 absences**, exactement 201 identifiants conservés. Chaîne SHA-256 L-CL-24 → L-CL-25 → L-CL-30 → L-CL-31 → L-CL-32 → L-CL-33 chargée dans l'ordre ; aucun verrou historique régénéré. Les 22 raisons D3 (7 planches/15 absences) sont documentées ; raccord minimal ajouté à la fiche pour lire la raison spécifique, sans changer les consignes ni prescriptions.
+
+[Réception ciblée 40073859754](https://github.com/paulhug/programme-sport/actions/runs/40073859754) réussie sur `a5111af` : **11 cas dans quatre rapports JUnit**, zéro échec/erreur/ignoré. Les deux méthodes de verrou ont vérifié les rendus historiques et les admissions suivantes ; ressources, déclarations et couverture des 201 statuts contrôlées. Dix-huit captures synthétiques clair/sombre/grand texte reçues ; fiches complètes presse/mur/accessoire inspectées. Artefact 12552089611, SHA-256 `62867cdfcf835efafa380e510eccb06331f19a16c72e4f4bc4a1c7a9a1c44553`, source et contenu vérifiés, aucune APK/AAR/clé. Aucune campagne générale ni nouvel assemblage complet.
+
+Les contrôles existants ouvrent les fiches complètes de `leg_press` (machine), `wall_ball` (mur), `sled_push` (accessoire). Les moteurs/consignes Santé, Sport, Outdoor, Coach et Assistant sont conservés. L'assemblage interne 0.48.0/58 de `37b4d4c` reste acquis et n'est pas répété ici. Revue visuelle Claude conservée comme provenance ; aucune nouvelle validation professionnelle ou recette Galaxy déduite. La passe Robolectric groupée rapportée par Claude n'est pas déclarée intégralement verte.
+
+Chantier graphique clos : aucune figure supplémentaire ni extension de moteur prévue. Périmètre fonctionnel 2027 figé. Seul contenu restant : corpus éditorial **final sélectionné et vérifié**, à recevoir via le moteur, les identifiants, le journal, les historiques/favoris existants. Aucun des 2 642 candidats documentaires importé ; corpus actuel inchangé. Après réception du corpus : qualification finale de la candidate et Bêta Révélation uniquement sur autorisation explicite. Poids Gemma, SDK Samsung officiel et preuves physiques Galaxy non reçus ; PHANTOM-02 et coût initial Santé dense restent réservés, SEC-O2 propriétaire. Aucune APK utilisateur, Release/main fusion, clé, secret, permission sensible ou sauvegarde modifiés.
+
+## Réceptions antérieures conservées
+
 # Lot C visuel reçu — périmètre fonctionnel 2027 figé
 
 Branche exclusive `codex/studio-coach-20261020`, code visuel **`d8bdd176ccbec1a8afa28a9531d3fabdb76ecaad`**, PR brouillon #146 vers #112. Réception sélective du seul commit Claude `fc8a4203ee0e40ca1f1b0ed51a29c1c5f4cd87d0` : 14 fichiers code/ressources/contrôles identiques au donneur ; lots Santé A/B, dernier routage Grok et assemblage acquis conservés.
