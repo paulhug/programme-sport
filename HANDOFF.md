@@ -1,3 +1,9 @@
+# Coordination contre-audit — chaîne de livraison prête, Claude en cours
+
+Gate complet : collecte de tous les échecs possibles dans les tâches exécutables, sans arrêt au premier cas ; diagnostic reste court. Tout échec, test ignoré ou preuve incomplète refuse toujours la signature. Cinq outils techniques reçus par empreintes exactes, aucun code Santé/Experience modifié et aucun nouveau visa Claude inventé. 61 contrôles CI existants verts ; aucune Preview déclenchée. Attendre le lot final et son visa, recevoir sélectivement, puis une seule qualification Actions sur la source destinée à la signature. [Modification et garanties](docs/evidence/beta-revelation-20261024/COLLECTE-GATE.md).
+
+## État antérieur conservé
+
 # Run96 reçu — Lint vert, correction du test Samsung de période Santé
 
 Source1cd518bd : préflight et Lint verts ; 2990 tests réussis, un échec de rapprochement de libellé de mois, un ignoré. Le helper Samsung attend désormais la majuscule déjà affichée, en gardant la comparaison stricte et toutes les garanties source/valeur/original/retour ; production inchangée. Ce source set était absent de la qualification Claude sans SDK officiel. Reçu technique épinglé ; signature non exécutée et aucune APK. [Preuves et limites](docs/evidence/beta-revelation-20261024/RUN-96.md).

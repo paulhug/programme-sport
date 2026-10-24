@@ -39,6 +39,7 @@ class PreviewPipelineTests(unittest.TestCase):
         for task in MODULE_TASKS:
             with self.subTest(task=task):
                 self.reject(task, ':placeholder:test')
+        self.reject('--continue ', '')
 
     def test_validation_cannot_receive_signing_secret(self):
         self.reject('  lint:\n', '  lint:\n    env:\n      KEY: ${{ secrets.SPORT_PREVIEW_STORE_PASSWORD }}\n')

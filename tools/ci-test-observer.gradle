@@ -11,7 +11,8 @@ gradle.projectsEvaluated {
     def eventDir = new File(gradle.rootProject.rootDir, 'build/reports/ci/events')
     gradle.rootProject.allprojects { project ->
         project.tasks.withType(Test).configureEach { task ->
-            failFast = true
+            // Full qualification collects all deterministic failures; diagnostic stays short.
+            failFast = (mode == 'diagnostic')
             ignoreFailures = false
             if (mode == 'diagnostic') {
                 timeout.set(Duration.ofMinutes(3))

@@ -18,9 +18,9 @@ def event(kind, **kwargs):
 
 
 class WatchTests(unittest.TestCase):
-    def run_process(self, lines, sleep=0, code=0, budget=2, stall=1, mode='diagnostic'):
+    def run_process(self, lines, sleep=0, code=0, budget=2, stall=1, mode='diagnostic', delay=0):
         with tempfile.TemporaryDirectory() as directory:
-            child='import time,sys\n' + ''.join('print('+repr(line)+',flush=True)\n' for line in lines)
+            child='import time,sys\n' + ''.join('print('+repr(line)+',flush=True)\n'+f'time.sleep({delay})\n' for line in lines)
             child+=f'time.sleep({sleep});sys.exit({code})\n'
             # Separate interpreter exercises actual process-group signals and pipe draining.
             driver=('import sys;sys.path.insert(0,'+repr(str(ROOT/'tools'))+');'
@@ -85,9 +85,19 @@ class WatchTests(unittest.TestCase):
         self.assertEqual('incomplete-test-evidence',report['cause'])
 
     def test_failure_event_cannot_be_hidden_by_zero_exit(self):
-        result,report,_,_=self.run_process([event('end',result='FAILURE',exceptions=['Exception'])])
+        # The full gate must reach a later failing case beyond diagnostic's grace,
+        # and still reject the process even if its exit code falsely claims success.
+        later=lambda line: line.replace('Synthetic#case','Synthetic#later')
+        result,report,journal,_=self.run_process([
+            event('start'),event('end',result='FAILURE',exceptions=['Exception']),
+            later(event('start')),later(event('end',result='FAILURE',exceptions=['Exception'])),
+        ],mode='full',delay=0.1)
         self.assertEqual(1,result.returncode)
         self.assertEqual('test-failure',report['cause'])
+        self.assertIsNone(report['interruption'])
+        self.assertEqual([],report['unfinishedTests'])
+        self.assertEqual(4,len(journal.splitlines()))
+        self.assertEqual(2,sum(json.loads(line).get('result')=='FAILURE' for line in journal.splitlines()))
 
 
 class DiagnosticPolicyTests(unittest.TestCase):
@@ -103,7 +113,7 @@ class DiagnosticPolicyTests(unittest.TestCase):
 
     def test_observer_policy_is_ci_only_and_keeps_assertions(self):
         script=(ROOT/'tools/ci-test-observer.gradle').read_text()
-        for required in ('failFast = true','ignoreFailures = false','Duration.ofMinutes(3)',
+        for required in ("failFast = (mode == 'diagnostic')",'ignoreFailures = false','Duration.ofMinutes(3)',
                          'beforeTest', 'afterTest', "'build/reports/ci/events'",'projectsEvaluated'):
             self.assertIn(required,script)
         for forbidden in ('exclude ', 'setIncludes', 'enableAssertions = false', 'dryRun = true'):

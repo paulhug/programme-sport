@@ -62,8 +62,9 @@ def inspect(text):
     require('fail-fast: false' in diagnostic and 'timeout-minutes: 20' in diagnostic, 'diagnostic-budget')
     require('CoachJourneyTest' in diagnostic and 'EditorialExportRelayTest' in diagnostic, 'diagnostic-classes')
     require('--tests' not in j['tests'], 'full-campaign-must-not-filter')
+    require('--continue ' in j['tests'], 'full-campaign-must-collect-independent-failures')
     for name in ('tests', 'diagnostic'):
-        require('-I tools/ci-test-observer.gradle' in j[name] and 'tools/ci_gradle_watch.py' in j[name], name + ':bounded-fail-fast')
+        require('-I tools/ci-test-observer.gradle' in j[name] and 'tools/ci_gradle_watch.py' in j[name], name + ':bounded-observation')
         require('build/reports/ci/**' in j[name] and 'if: always()' in j[name], name + ':partial-evidence')
     require('tools/ci_gradle_watch.py --mode full' in j['tests'], 'full-scope')
     require('tools/ci_gradle_watch.py --mode diagnostic' in diagnostic, 'diagnostic-scope')
