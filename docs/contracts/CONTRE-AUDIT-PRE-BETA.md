@@ -49,7 +49,18 @@ Les 9 modules du gate complet CI ont été exécutés avec `--continue` :
 - **Tests :** 4 248 tests, 0 échec, 0 erreur, 0 test ignoré. `app-ui` en compte 1 731, dont les 48 classes
   `samsungTest`.
 - **Lint :** `lintPreview` ne relève aucune erreur (54 avertissements et 7 indices).
-- **Assemblage :** `assemblePreview` avec le SDK réel et R8. Voir la section *Assemblage*.
+- **Assemblage :** `assemblePreview` réussit avec le SDK réel. L'APK fait 160 928 557 octets : `com.programmesport.adaptive.preview`,
+  versionCode 58, versionName 0.48.0, targetSdk 37, non débogable.
+  - **Signature :** effectuée par une clé locale jetable (`CN=local-audit`), puis l'APK et la clé ont été supprimés.
+    Le certificat Preview officiel n'est donc pas vérifié ici.
+  - **Classes conservées :** les classes du SDK (`HealthDataService`) et du correctif (`HealthCorrectionPanel`) sont
+    présentes dans les DEX.
+  - **Composants exportés du manifeste fusionné :** `MainActivity`, l'alias Health Connect
+    (`START_VIEW_PERMISSION_USAGE`), `SystemJobService` (`BIND_JOB_SERVICE`) et `ProfileInstallReceiver` (`DUMP`).
+    Tous sauf le lanceur sont protégés par une permission système.
+  - **Visibilité des paquets :** les `queries` Samsung Health sont fusionnées depuis le SDK.
+  - **Permissions ajoutées par les bibliothèques :** `ACCESS_NETWORK_STATE`, `WAKE_LOCK` et `RECEIVE_BOOT_COMPLETED`
+    (WorkManager). Ce sont des permissions normales, déjà présentes dans les versions précédentes.
 
 ## Sécurité et confidentialité (examen proportionné)
 
