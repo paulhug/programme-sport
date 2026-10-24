@@ -1,3 +1,15 @@
+# Run98 — budget de collecte corrigé, livraison encore à qualifier
+
+Aucun défaut de test observé avant l'arrêt imposé à48min ; la fin app-ui n'a pas de reçu complet. Nouvelle marge technique 60min/70min, sans changement applicatif ni assouplissement de signature. Ancien run rouge, aucune APK. [Réception](docs/evidence/beta-revelation-20261024/RUN-98.md).
+
+## État antérieur conservé
+
+# Run97 — correctif reçu, qualification et signature finales attendues
+
+Le défaut de confirmation Santé et la seconde attente Samsung sont corrigés par les cinq blobs finaux Claude approuvés. Le run97 demeure rouge historiquement ; seule la nouvelle candidate exacte peut être qualifiée. Aucun APK officiel revendiqué. Réserves Galaxy/Gemma, PHANTOM-02 et SEC-O2 inchangées. [Réception](docs/evidence/beta-revelation-20261024/RECEPTION-RUN97-CLAUDE.md).
+
+## État antérieur conservé
+
 # Run96 — livraison non qualifiée, un test Samsung corrigé
 
 Android Lint et préflight verts ; la campagne s'est arrêtée sur Health2027JourneyTest (samsungTest), mois attendu minuscule alors que l'action est capitalisée. Correction de l'attendu uniquement, sans affaiblir les assertions ni changer le produit. La variante complète avec SDK officiel doit encore terminer ; aucune APK/signature revendiquée. [Réception](docs/evidence/beta-revelation-20261024/RUN-96.md).

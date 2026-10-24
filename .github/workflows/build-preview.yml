@@ -152,13 +152,13 @@ jobs:
               assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, 'Vérificateur différent du correctif technique reçu'
               permitted.add(path)
           # Owner-authorized full-campaign collection only: exact paths and bytes.
-          collection = {'tools/ci-test-observer.gradle': '2ce35d8e360cdfb4b78600f10c49b867f803d34330a9fa476486163f043a9e47', 'tools/ci_gradle_watch.py': '79f81f3feed583b56776bc0d7a8a13d30f7b57c01421733f3b3ab45de518f285', 'tools/test_ci_gradle_watch.py': '4d33ce436675d205f4a1d9443c3ec8003182e2ff64d6a1537e2a399819b15562', 'tools/check_preview_pipeline.py': 'a721a8541dc0bf57b0c1f7ca1a5351fde9d5482b7d6e57fde93a5e06c46e2dd9', 'tools/test_ci_preview_pipeline.py': '5b92a1f1c167bf57fb93e2352702b7a4d1fc6e70b285f164c9c0d51561cb734c'}
+          collection = {'tools/ci-test-observer.gradle': '2ce35d8e360cdfb4b78600f10c49b867f803d34330a9fa476486163f043a9e47', 'tools/ci_gradle_watch.py': '9fb610c3b104ecc56c76aae91fda3839a335e4f7d78285a6c7159c8a2965d1f1', 'tools/test_ci_gradle_watch.py': '4d33ce436675d205f4a1d9443c3ec8003182e2ff64d6a1537e2a399819b15562', 'tools/check_preview_pipeline.py': 'a721a8541dc0bf57b0c1f7ca1a5351fde9d5482b7d6e57fde93a5e06c46e2dd9', 'tools/test_ci_preview_pipeline.py': '5b92a1f1c167bf57fb93e2352702b7a4d1fc6e70b285f164c9c0d51561cb734c'}
           assert review.get('delivery_test_collection', {}).get('files') == collection, 'Reçu de collecte complète différent'
           for path, digest in collection.items():
               assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, 'Collecte de tests différente des octets reçus'
               permitted.add(path)
           # Exact historical test repairs only, pinned against the extended reviewed source.
-          assertion_repairs = {'app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantFileIdentityRecipeTest.kt': {'reviewed_blob': '090d18addc2dbb746791e73daacc6ef5ec7511c3', 'sha256': '2f2e8d5fdaed55ccffaf68ba838e0812480bf09e17382fbd7731571eeea164a8'}, 'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt': {'reviewed_blob': '080554bf2109eaf5864ed3164d22a960b0c0af89', 'sha256': '8a282fd1e95102d7485d953fea48b660b51f060033aeebc5b831a645b243ad0f'}}
+          assertion_repairs = {'app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantFileIdentityRecipeTest.kt': {'reviewed_blob': '090d18addc2dbb746791e73daacc6ef5ec7511c3', 'sha256': '2f2e8d5fdaed55ccffaf68ba838e0812480bf09e17382fbd7731571eeea164a8'}, 'app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt': {'reviewed_blob': '27524552bf0759a6876114bfb5da37e30e055e4d', 'sha256': '78b2e8e7221792adf7f6594491d91025f652e687f54dc8747166cf0d4174803c'}}
           assert review.get('delivery_assertion_repair', {}).get('files') == assertion_repairs, 'Reçu de correction de test différent'
           for path, proof in assertion_repairs.items():
               original = subprocess.check_output(['git', 'rev-parse', sha + ':' + path], text=True).strip()
@@ -320,7 +320,7 @@ jobs:
     needs: preflight
     if: ${{ inputs.diagnostic == 'none' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 70
     outputs:
       report: ${{ steps.receipt.outputs.report }}
     steps:
