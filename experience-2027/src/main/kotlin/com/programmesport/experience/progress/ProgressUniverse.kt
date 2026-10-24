@@ -67,7 +67,7 @@ data class ProgressLine(
 data class LineGroup(val titleFr: String, val lines: List<ProgressLine>)
 
 data class ProgressFacts(val rangeFr: String, val activitiesFr: String, val activeDaysFr: String, val durationFr: String?, val notesFr: List<String>,
-    val empty: Boolean = false)
+    val empty: Boolean = false, val activeDays: Int = 0)
 
 data class ProgressHomeScene(val period: ProgressPeriod, val facts: ProgressFacts, val groups: List<LineGroup>, val emptyFr: String?,
     /** La régularité dessinée (semaines × jours) ; `null` sans activité réalisée. */
@@ -143,6 +143,7 @@ object ProgressUniverse {
                 review.takeIf { it > 0 }?.let { "$it activité${if (it > 1) "s" else ""} à relire · durées exclues du volume." },
             ),
             empty = inPeriod.isEmpty(),
+            activeDays = days,
         )
         val groups = ArrayList<LineGroup>()
         run(input)?.let { if (it.key.isNotEmpty()) groups += LineGroup("Course", listOf(it)) }

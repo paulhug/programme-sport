@@ -55,8 +55,12 @@ internal fun Progress2027(
             // Deux mesures qui passent à la ligne plutôt que de couper « 7 h 44 min » en deux.
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 scene.facts.durationFr?.let { Metric(it, label = "Durée enregistrée") }
-                Metric(scene.facts.activeDaysFr.substringBefore(' '), scene.facts.activeDaysFr.substringAfter(' '), label = "Régularité")
+                // Un état vide se dit en phrase : jamais « aucun » dans la taille des chiffres.
+                if (scene.facts.activeDays > 0)
+                    Metric(scene.facts.activeDaysFr.substringBefore(' '), scene.facts.activeDaysFr.substringAfter(' '), label = "Régularité")
             }
+            if (scene.facts.activeDays == 0) Text("Aucun jour actif sur cette période.", style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("progress-no-active-day"))
             scene.facts.notesFr.forEach { note ->
                 Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary,
                     modifier = if (note.contains("relire")) Modifier.testTag("progress-volume-review") else Modifier)

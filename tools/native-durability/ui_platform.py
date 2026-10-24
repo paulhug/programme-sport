@@ -105,6 +105,10 @@ def main():
     # MainActivity requests this permission for an active session. This suite tests service
     # durability, not that interactive permission flow; never grants Health/location access.
     call('shell','pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
+    if a.classes.endswith('#assembledExperienceCriticalCorrectionsForClaude'):
+        # Owned disposable emulator only: exactly 360 x 800 dp for the final accessibility receipt.
+        call('shell','wm','size','1080x2400')
+        call('shell','wm','density','480')
     extra=['-e','nativePlatformFixture','true']
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json')
@@ -116,7 +120,7 @@ def main():
         collect_platform_progress(call,a.output,a.classes.split(','))
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
-        if a.classes == 'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude':
+        if a.classes in {'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude', 'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude'}:
             raw=call('shell','run-as',PACKAGE,'cat','files/experience-captures/index.json',check=False)
             if raw.strip().startswith('{'):
                 captures=json.loads(raw)

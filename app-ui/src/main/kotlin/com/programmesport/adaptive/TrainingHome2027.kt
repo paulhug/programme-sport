@@ -108,7 +108,10 @@ internal fun TrainingHome2027(
         }
             DayActions.available((scene.hero as? TrainingHero.Next)?.nameFr, scene.live != null,
                 scene.hero is TrainingHero.Computing)?.let { entry ->
-                WideButton(entry.labelFr, modifier = Modifier.testTag("training-home-choose-session"), onClick = chooseSession)
+                // Un seul geste plein par héros (« Voir la séance complète ») ; changer de séance a la même forme qu'Aujourd'hui.
+                FilledTonalButton(chooseSession, Modifier.heightIn(min = 48.dp).testTag("training-home-choose-session")) {
+                    Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(entry.labelFr)
+                }
             }
         }
         if (scene.live == null && scene.trajectory.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
