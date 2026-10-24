@@ -58,11 +58,13 @@ open class SportApplication : Application() {
     private val healthGateway by lazy { createHealthGateway() }
     private val healthStore by lazy { EncryptedHealthSyncStore(repo) }
 
-    var onTrimMemoryListener: ((Int) -> Unit)? = null
+    private val assistantHolder=lazy { LocalAssistantRuntime(this) }
+    internal val assistantRuntime: LocalAssistantRuntime get()=assistantHolder.value
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        onTrimMemoryListener?.invoke(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && assistantHolder.isInitialized())
+            assistantHolder.value.onTrimMemory(level)
     }
 
     fun healthImporter() =
@@ -138,15 +140,9 @@ data class Snapshot(val entries: List<Entry> = emptyList(), val loaded: Boolean 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AppModel(app: Application) : AndroidViewModel(app) {
     internal val assistantViewports = AssistantViewportStore(app.applicationContext)
-    internal val localAssistant = LocalAssistantRuntime(app)
-
-    init {
-        (app as? SportApplication)?.onTrimMemoryListener = { level ->
-            if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
-                localAssistant.onTrimMemory(level)
-            }
-        }
-    }
+    // One installation mutex/native connection per application, including when Android replaces
+    // the Activity's ViewModel. A retired ViewModel must not race another writer on install.tmp.
+    internal val localAssistant = (app as SportApplication).assistantRuntime
 
 
     // Document picker payloads/passwords remain private process memory across Activity recreation.
@@ -800,7 +796,6 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         pendingRouteExport = null
         longExport = null
         closeShuttleAudio()
-        localAssistant.releaseEngine()
         outdoorBackupBytes.value?.fill(0)
         outdoorTraceBackupBytes.value?.fill(0)
         outdoorBackupPassword.value.fill('\u0000')

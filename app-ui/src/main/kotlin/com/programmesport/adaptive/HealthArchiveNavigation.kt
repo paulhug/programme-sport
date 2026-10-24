@@ -66,16 +66,22 @@ internal fun healthViewLimit(t:Throwable)=t.message in setOf("HEALTH_VIEW_LIMIT"
     var minutes by rememberSaveable(overview.id) { mutableIntStateOf(1440) }
     val start=overview.start.plusSeconds(offset).coerceAtMost(overview.end.minusNanos(1))
     val end=minOf(start.plusSeconds(minutes*60L),overview.end)
-    var detail by remember(overview.id,start,end) { mutableStateOf<HealthEpisode?>(null) }
-    var failed by remember(overview.id,start,end) { mutableStateOf(false) }
+    var detail by remember(data,overview,start,end) { mutableStateOf<HealthEpisode?>(null) }
+    var failure by remember(data,overview,start,end) { mutableStateOf<String?>(null) }
     LaunchedEffect(overview,start,end,data) {
         try { detail=HealthDataWorkspace.detail(data,overview,ZoneId.systemDefault(),start,end) }
         catch(c:CancellationException) { throw c }
-        catch(t:Throwable) { if(com.programmesport.ScreenFailures.fatal(t))throw t;detail=null;failed=true }
+        catch(t:Throwable) {
+            if(com.programmesport.ScreenFailures.fatal(t))throw t
+            detail=null
+            failure=if(t.message=="HEALTH_EVENT_CHANGED")
+                "Cet événement a changé ou n’est plus présent dans cette archive. Fermez le détail et rouvrez-le depuis l’historique actualisé. Aucune ancienne mesure n’est présentée comme actuelle."
+            else "Détail indisponible ou trop volumineux. Essayez une fenêtre de 15 min ou avancez dans l’épisode. Aucun point n’a été supprimé."
+        }
     }
     val navigation:@Composable ()->Unit = {
         val zone=ZoneId.systemDefault()
-        Text("Détail chargé : ${start.atZone(zone).toLocalDateTime()} → ${end.atZone(zone).toLocalDateTime()}",style=MaterialTheme.typography.bodySmall)
+        Text("${if(detail==null) "Fenêtre demandée" else "Détail chargé"} : ${start.atZone(zone).toLocalDateTime()} → ${end.atZone(zone).toLocalDateTime()}",style=MaterialTheme.typography.bodySmall)
         Text("Les résumés source portent sur l’épisode entier ; les courbes portent sur cette fenêtre.",style=MaterialTheme.typography.bodySmall)
         Row { listOf(15,60,360,1440).forEach { n->TextButton(onClick={minutes=n}) { Text((if(minutes==n)"• " else "")+(if(n<60)"$n min" else "${n/60} h")) } } }
         Row {
@@ -87,8 +93,8 @@ internal fun healthViewLimit(t:Throwable)=t.message in setOf("HEALTH_VIEW_LIMIT"
     if(loaded!=null)SamsungEpisodeDetail(loaded,source,correct,navigation,dismiss)
     else FormDialog(overview.title,dismiss) {
         navigation()
-        if(failed) {
-            Text("Détail indisponible ou trop volumineux. Essayez une fenêtre de 15 min ou avancez dans l’épisode. Aucun point n’a été supprimé.",color=MaterialTheme.colorScheme.error)
+        if(failure!=null) {
+            Text(failure!!,color=MaterialTheme.colorScheme.error)
             overview.seeds.forEach { seed->TextButton(onClick={source(seed.revision)}) { Text("Vérifier les dates et la source") } }
         } else { LinearProgressIndicator(Modifier.fillMaxWidth());Text("Chargement du détail…") }
     }

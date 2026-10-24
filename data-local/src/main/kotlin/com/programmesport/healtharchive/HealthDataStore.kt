@@ -577,8 +577,8 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     /** Bounded index projection; raw page bytes are never read by a warm overview. */
     /** Window receipt for multi-batch facts. Detect import/correction/restore/delete mid-read.
      * Bounded current IDs and accepted-version bits only, never all years/raw source payloads. */
-    fun projectionStamp(from:Instant,until:Instant,types:Set<String>,limit:Int=20_000):String?=synchronized(gate) {
-        require(from<until && types.isNotEmpty() && types.size<=80 && limit in 1..20_000)
+    fun projectionStamp(from:Instant,until:Instant,types:Set<String>?=null,limit:Int=20_000):String?=synchronized(gate) {
+        require(from<until && (types==null || types.isNotEmpty() && types.size<=80) && limit in 1..20_000)
         projectionIndexStamp(from,until,types,limit) {}
     }
     /** Receipt for a streamed multi-year metric, with constant memory and a separate work
@@ -658,12 +658,13 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         return CharArray(bytes.size*2) {i->"0123456789abcdef"[if(i%2==0)(bytes[i/2].toInt() ushr 4) and 15 else bytes[i/2].toInt() and 15]}.concatToString()
     }
     private class StampChunk(val rows:List<Pair<String,Byte>>,val overflow:Boolean,val more:Boolean,val scopes:List<ByteArray?>)
-    private fun projectionIndexStamp(from:Instant,until:Instant,types:Set<String>,limit:Int,checkActive:()->Unit):String? {
+    private fun projectionIndexStamp(from:Instant,until:Instant,types:Set<String>?,limit:Int,checkActive:()->Unit):String? {
         prepareWindowIndex()
         val digest=java.security.MessageDigest.getInstance("SHA-256")
         var count=0
-        val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.toList()+(limit+1)
-        sql("SELECT r.id,${revisionEvidence("r")} FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=? AND r.type IN (${types.joinToString(",") { "?" }}) ORDER BY r.id LIMIT ?",*args.toTypedArray()).use { c ->
+        val filter=types?.let { " AND r.type IN (${it.joinToString(",") { "?" }})" }.orEmpty()
+        val args=listOf<Any?>(until.epochSecond+1,from.epochSecond)+types.orEmpty().toList()+(limit+1)
+        sql("SELECT r.id,${revisionEvidence("r")} FROM heads h JOIN revisions r ON h.recordKey=r.recordKey AND h.revision=r.id WHERE h.deleted=0 AND r.startSecond<? AND r.endSecond>=?"+filter+" ORDER BY r.id LIMIT ?",*args.toTypedArray()).use { c ->
             while(c.moveToNext()) {
                 if(++count>limit)return null
                 if(count%512==1)checkActive()

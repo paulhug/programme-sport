@@ -28,23 +28,33 @@ object HealthDataWorkspace {
         episodes.sortedWith(compareByDescending<HealthEpisode> { it.start }.thenBy { it.id })
     }
     suspend fun detail(data: HealthDataStore,overview: HealthEpisode,zone: ZoneId,from:Instant=overview.start,until:Instant=overview.end): HealthEpisode = withContext(Dispatchers.Default) {
+        val receipt=withContext(Dispatchers.IO) {data.projectionStamp(from,until,limit=10_000)}
+        check(receipt!=null) { "HEALTH_VIEW_LIMIT" }
         val window=withContext(Dispatchers.IO) { data.current(from,until,detailWindow=true) }
         check(!window.limited) { "HEALTH_VIEW_LIMIT" }
         val rebuilt=HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone,
             withContext(Dispatchers.IO) { data.corrections() })
+        ensureActive()
+        check(receipt==withContext(Dispatchers.IO) {data.projectionStamp(from,until,limit=10_000)}) { "HEALTH_EVENT_CHANGED" }
         if(overview.id.startsWith("day:")) {
             // A day is a browsing scope, not one activity. No totals across its episodes.
             overview.copy(attachments=rebuilt.flatMap { it.attachments },sourceRevisions=window.records.map { it.revision },
                 corrections=rebuilt.flatMap { it.corrections }.distinctBy { it.id },
                 explanation="Mesures de cette journée, sources distinctes. Les activités et nuits restent des événements séparés ; aucun cumul de leurs séries.")
-        } else rebuilt.firstOrNull { it.id==overview.id || it.seeds.any { r->overview.seeds.any { s->s.raw.key==r.raw.key } } } ?: overview
+        } else rebuilt.firstOrNull { it.id==overview.id || it.seeds.any { r->overview.seeds.any { s->s.raw.key==r.raw.key } } }
+            ?: error("HEALTH_EVENT_CHANGED")
     }
     suspend fun sessionObservations(data: HealthDataStore,from: Instant,until: Instant,zone: ZoneId): List<HealthEpisode> = withContext(Dispatchers.Default) {
         require(from<until && Duration.between(from,until)<=Duration.ofDays(2)) { "HEALTH_SESSION_WINDOW_LIMIT" }
+        val receipt=withContext(Dispatchers.IO) {data.projectionStamp(from,until,limit=10_000)}
+        check(receipt!=null) { "HEALTH_VIEW_LIMIT" }
         val window=withContext(Dispatchers.IO) { data.current(from,until,detailWindow=true) }
         check(!window.limited) { "HEALTH_VIEW_LIMIT" }
-        HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone,
+        val result=HealthEpisodes.build(window.records,withContext(Dispatchers.IO) { data.links(window.records.map { it.raw.key }.toSet()) },zone,
             withContext(Dispatchers.IO) { data.corrections() })
+        ensureActive()
+        check(receipt==withContext(Dispatchers.IO) {data.projectionStamp(from,until,limit=10_000)}) { "HEALTH_EVENT_CHANGED" }
+        result
     }
     private fun audit(data: HealthDataStore,episodes: List<HealthEpisode>) {
         data.recordDerivations(episodes.map { e->e.id to buildJsonObject {

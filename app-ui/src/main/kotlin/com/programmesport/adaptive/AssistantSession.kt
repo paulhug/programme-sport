@@ -124,6 +124,16 @@ internal suspend fun interpretAssistant(
         resumeNote = resumeNote,
     )
     val model = if (outcome.report.engine == AssistantEngine.LOCAL_MODEL) outcome.report.modelId else "moteur"
+    // The stable preface contains no measurements. An unrelated conversation must not be
+    // marked private merely because the journal contains Health records. Conversely, carry
+    // forward an earlier private context: a reused native conversation can still contain it.
+    val generalWithoutPersonalContext = healthAnswer == null && selectedContext == null &&
+        outcome.plan.topic in setOf(AssistantTopic.KNOWLEDGE, AssistantTopic.OTHER, AssistantTopic.SMALL_TALK, AssistantTopic.THANKS) &&
+        outcome.plan.facts.isEmpty() && outcome.plan.actions.isEmpty() && !JournalLookup.OFFERED_TO_MODEL
+    val healthContextUsed = state.settings.assistantHealthAccess &&
+        (previous.any(AssistantModelPrivacy::automaticallyContainsHealth) || healthAnswer != null ||
+            !generalWithoutPersonalContext && (state.observations.isNotEmpty() ||
+                assistantActivities(state).any(AssistantModelPrivacy::containsHealth)))
     val turn = AssistantTurn(
         id = UUID.randomUUID().toString(),
         conversation = conversation,
@@ -136,8 +146,7 @@ internal suspend fun interpretAssistant(
         actions = outcome.plan.actions,
         recalibration = outcome.plan.recalibration,
         selectedContext = selectedContext,
-        healthContextUsed = state.settings.assistantHealthAccess && (state.observations.isNotEmpty() ||
-            assistantActivities(state).any(AssistantModelPrivacy::containsHealth) || healthAnswer != null),
+        healthContextUsed = healthContextUsed,
     )
     val written = withContext(NonCancellable) {
         try { repo.commitAssistantTurn(commitLease, turn); true }

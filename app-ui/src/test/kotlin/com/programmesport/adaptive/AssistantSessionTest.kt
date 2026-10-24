@@ -65,6 +65,32 @@ class AssistantSessionTest {
         assertNotEquals(warmed.key, allowed.key)
     }
 
+    @Test fun unrelatedConversationSurvivesHealthRevocationButAReusedPrivateContextStaysProtected() = withRepo { repo ->
+        val pack=ContentPack.load();val now=System.currentTimeMillis()
+        repo.put("settings","preferences",Codec.json.encodeToString(Settings(assistantHealthAccess=true)))
+        val observation=Observation("SYNTHETIC-private","sleep",7.125,"SYNTHETIC-unit",now-1000,"UTC",
+            Source(Origin.IMPORTED,"SYNTHETIC-health","SYNTHETIC-record",now))
+        repo.put("observation",observation.id,Codec.json.encodeToString(observation))
+        val allowed=Snapshot(repo.current(),true)
+        val backend=Fake { _,_->ChatReply("La lumière est diffusée par les molécules de l’air.") }
+        val general=interpretAssistant(repo,allowed,pack,backend,"Pourquoi le ciel est bleu ?","general")
+        assertEquals(false,general.turn.healthContextUsed)
+        assertFalse(backend.seenMessage!!.contains("SYNTHETIC-unit"))
+        val next=interpretAssistant(repo,allowed,pack,backend,"Merci !","general")
+        assertEquals(false,next.turn.healthContextUsed)
+        val denied=allowed.copy(entries=allowed.entries.filterNot {it.kind=="settings"} + repo.current().first {it.kind=="settings"}.copy(
+            payload=Codec.json.encodeToString(Settings(assistantHealthAccess=false))))
+        val replay=assistantConversation(repo,denied,pack,"general",now+3*86400000L)
+        assertTrue(replay.replay.any {it.second==general.turn.answer})
+        assertTrue(replay.replay.none {it.second.contains("Contexte Santé précédent non transmis")})
+        val health=interpretAssistant(repo,allowed,pack,backend,"Analyse ma récupération et mon sommeil","private")
+        assertEquals(true,health.turn.healthContextUsed)
+        val follow=interpretAssistant(repo,allowed,pack,backend,"Merci !","private")
+        assertEquals(true,follow.turn.healthContextUsed)
+        assertTrue(AssistantModelPrivacy.history(listOf(follow.turn),false).single().answer.contains("Contexte Santé précédent non transmis"))
+        assertEquals(observation,Snapshot(repo.current(),true).observations.single())
+    }
+
     @Test fun `confirmation is atomic, keeps the answer, and cannot replay the same turn`() = withRepo { repo ->
         val pack = ContentPack.load()
         val reply = interpretAssistant(repo, Snapshot(emptyList(), true), pack, null, "J’ai mal à l’épaule", "thread")

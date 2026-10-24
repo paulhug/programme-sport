@@ -1,7 +1,7 @@
 name: Codex — qualification native de la convergence bêta
 # Réception du code stabilisé : Santé pluriannuelle, Assistant, fichiers et parcours Experience.
 # Le reçu nomme le SHA compilé ; tout écart documentaire/workflow avec le reçu hôte est explicité.
-# Même scénario million de points : mesurer le pliage groupé des mois manquants, sans changer la fixture.
+# Même scénario million de points : mesurer la lecture corrigée, sans changer la fixture.
 # Les recettes historiques beta/journal restent disponibles, sans être répétées par ce ciblé.
 on:
   push:

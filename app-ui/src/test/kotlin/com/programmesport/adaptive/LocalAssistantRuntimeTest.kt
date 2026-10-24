@@ -15,6 +15,18 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = TestSportApplication::class)
 class LocalAssistantRuntimeTest {
+    @Test fun `replacement view models share the application installation and memory owner`() {
+        val app=ApplicationProvider.getApplicationContext<TestSportApplication>()
+        val first=AppModel(app);val next=AppModel(app)
+        assertSame(first.localAssistant,next.localAssistant)
+        assertSame(app.assistantRuntime,next.localAssistant)
+        first.localAssistant.select(com.programmesport.LocalModels.MINISTRAL_3B)
+        assertEquals(com.programmesport.LocalModels.MINISTRAL_3B.id,next.localAssistant.modelId)
+        app.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
+        assertFalse(next.localAssistant.runtimeEvidence.value.modelLoaded)
+        assertFalse(next.localAssistant.runtimeEvidence.value.inferenceOperational)
+    }
+
     @Test fun `chat fails cleanly without crashing when no model is installed`() = runBlocking {
         val runtime = LocalAssistantRuntime(ApplicationProvider.getApplicationContext<Context>())
         assertFalse(runtime.installed())
