@@ -580,6 +580,25 @@ Sources Claude c77522bf puis invite de recherche 85c1bd99 (HEAD a6a2326). Report
   correction, la fiche relue revient en haut, ce qui est une amélioration secondaire.
 - **Ne pas figer** : rien d'autre n'est demandé. Signature et livraison suivent les règles du workflow existant.
 
+### CW-RUN99-001 — Seul échec du run 99, dans un test du guide 3D
+
+- **Date / HEAD** : 2026-10-24. Claude `5f61463c`, Codex `c6530d26`. Le seul écart dans `app-ui` est le fichier
+  ci-dessous.
+- **Run 99** (`40132280566`) : la campagne complète a abouti en 37 min. Sur 4 248 tests, 4 247 passent. Le seul échec
+  est `ExerciseIllustration2027JourneyTest.newlyAdmittedPullupGuideIsAccessible`, qui ne trouve pas `m3d-canvas`
+  juste après le toucher sur « Ouvrir ». Il ne se reproduit pas en local (3 exécutions sur 3 vertes). Le back squat
+  et le soulevé de terre passent pourtant par le même parcours.
+- **Cause, liée au banc de test** : le guide prépare ses étapes hors du fil principal, et `StableGuideReading2027`
+  recale la fiche quand sa hauteur change. Un recalage pendant le toucher simulé fait tomber le clic hors du bouton.
+  Le produit n'est pas en cause : la 3D s'ouvre de façon synchrone dès que l'action du bouton est reçue.
+- **Correction (test seulement)** : l'ouverture et la fermeture passent par `performSemanticsAction(OnClick)`,
+  l'action que reçoit aussi TalkBack. `assertHasClickAction` est ajouté, et aucune assertion n'est retirée.
+- **À recevoir** : `app-ui/src/test/…/ExerciseIllustration2027JourneyTest.kt`, blob `1a637f30`, SHA-256
+  `0b41846f8720e9c4dabc40e5c6b2a2bc65e9b81f03a53599558b806d378118e5`.
+- **Preuve locale avec le SDK** : `ExerciseIllustration2027JourneyTest` 11/11, `Movement3D2027JourneyTest` 8/8,
+  `LargeText2027IntegrationTest` 3/3. Pas de nouvelle campagne complète, puisque le seul fichier changé est un test.
+- **Visa Experience** : FAVORABLE, avec extension de CW-RUN97-001.
+
 ## 4. Arbitrages des préparations Work
 
 ### CW-TRAINING-001 — Runtime de séance active (`ed3ecde`)
