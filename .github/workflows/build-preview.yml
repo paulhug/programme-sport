@@ -145,8 +145,8 @@ jobs:
               assert fixture['path'] == 'tools/secret-test-fixtures.json'
               assert hashlib.sha256(Path(fixture['path']).read_bytes()).hexdigest() == fixture['sha256'], 'Liste de fixtures différente du reçu technique'
               permitted.add(fixture['path'])
-          # Technical parser repairs only: exact paths AND bytes, never tools/.
-          technical = {'tools/check_compose_imports.py': 'e1501e5df37d41ffb05738805d41088b3324acea22698ac488b572bd77ff0952', 'tools/check_sealed_when.py': '9df0dc6cee2d466167c40205597e05bd601e683e3386b7943b9946a9a2e17e12', 'tools/v2/quality/gate.py': '7e2aa073a11732b63fa56c9f8d488d1d12ca8be12218beaa599bb67824fc73a7', 'tools/v2/quality/registry.json': '202caa7ae6758aba8b0e3da00a4e168a2a52adccea2aba8eec3165b441607589'}
+          # Technical delivery checker repairs only: exact paths AND bytes, never tools/.
+          technical = {'tools/check_compose_imports.py': 'e1501e5df37d41ffb05738805d41088b3324acea22698ac488b572bd77ff0952', 'tools/check_sealed_when.py': '9df0dc6cee2d466167c40205597e05bd601e683e3386b7943b9946a9a2e17e12', 'tools/v2/quality/gate.py': '7e2aa073a11732b63fa56c9f8d488d1d12ca8be12218beaa599bb67824fc73a7', 'tools/v2/quality/registry.json': '202caa7ae6758aba8b0e3da00a4e168a2a52adccea2aba8eec3165b441607589', 'tools/audit_apk_security.py': '04b65275e8af60a817e054808f89c10ddfd56b007d0f9c2bb585861309efdb9d'}
           assert review.get('delivery_static_checkers', {}).get('files') == technical, 'Reçu des vérificateurs différent'
           for path, digest in technical.items():
               assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, 'Vérificateur différent du correctif technique reçu'
@@ -198,6 +198,7 @@ jobs:
           python3 tools/v2/quality/test_gate.py
           python3 -m unittest discover -s tools -p test_samsung_ci.py
           python3 -m unittest discover -s tools -p test_recipe_resources.py
+          python3 -m unittest discover -s tools -p test_merged_manifest.py
           python3 -m unittest discover -s tools -p test_check_repository.py
           python3 -m unittest discover -s tools -p 'test_ci_*.py'
 

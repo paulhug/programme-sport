@@ -83,13 +83,25 @@
       "tools/check_compose_imports.py": "e1501e5df37d41ffb05738805d41088b3324acea22698ac488b572bd77ff0952",
       "tools/check_sealed_when.py": "9df0dc6cee2d466167c40205597e05bd601e683e3386b7943b9946a9a2e17e12",
       "tools/v2/quality/gate.py": "7e2aa073a11732b63fa56c9f8d488d1d12ca8be12218beaa599bb67824fc73a7",
-      "tools/v2/quality/registry.json": "202caa7ae6758aba8b0e3da00a4e168a2a52adccea2aba8eec3165b441607589"
+      "tools/v2/quality/registry.json": "202caa7ae6758aba8b0e3da00a4e168a2a52adccea2aba8eec3165b441607589",
+      "tools/audit_apk_security.py": "04b65275e8af60a817e054808f89c10ddfd56b007d0f9c2bb585861309efdb9d"
     },
     "reviewed_by": "Codex technical preflight review",
     "authorization_scope": "Owner request: consolidated static preflight corrections, exact path/SHA256 admission only; no production code change.",
     "application_review_unchanged": true,
     "failed_run": 40098870547,
-    "nonblocking_reservation": "One exact current-source indicator remains visible as INFO; no general empty-button exemption, no production change, no claim of UX repair or new Claude approval."
+    "nonblocking_reservation": "One exact current-source indicator remains visible as INFO; no general empty-button exemption, no production change, no claim of UX repair or new Claude approval.",
+    "run100_apk_policy_alignment": {
+      "failed_run": 40136319268,
+      "failure": "permissions_allowlist",
+      "reviewed_manifest_blob": "28eab362c71363cd3d532605e3498a247c849cba",
+      "built_manifest_blob": "28eab362c71363cd3d532605e3498a247c849cba",
+      "permission": "android.permission.VIBRATE",
+      "classification": "Normal installation permission already present in the genuine reviewed source; Outdoor active-guidance haptics, owner decision recorded in that manifest. No manifest or runtime permission changed.",
+      "policy": "Exact permission-set equality retained; every other permission and all APK security checks unchanged. Existing merged-manifest regression now runs in preflight. Failure observations are printed so they are not lost with an ephemeral runner.",
+      "application_review_unchanged": true,
+      "signed_apk_published": false
+    }
   },
   "delivery_assertion_repair": {
     "files": {
@@ -138,9 +150,12 @@
         "owner_authorization": "Owner forwarded Claude combined solution; receive one test file only.",
         "claude_diagnosis_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6389975236",
         "combined_local_sdk_tests": 11,
-        "validation_source": "Owner relay of Claude result for combined version; not independently run in this environment.",
+        "validation_source": "Exact combined file and favorable CW-RUN100-001 relay read directly on Claude branch; 11/11 SDK tests reported by Claude, not run locally by Codex.",
         "purpose": "Guide action via accessibility semantics plus bounded real-state waits; physical tap hit-testing is not validated by this helper.",
-        "runtime_code_unchanged": true
+        "runtime_code_unchanged": true,
+        "claude_favorable_relay_commit": "ababaaac7295365c3ffe9ea49c64f83d3e5ce43f",
+        "claude_favorable_relay_url": "https://github.com/paulhug/programme-sport/blob/ababaaac7295365c3ffe9ea49c64f83d3e5ce43f/docs/contracts/CLAUDE-WORK-RELAYS.md",
+        "claude_favorable_relay_id": "CW-RUN100-001"
       }
     }
   },
