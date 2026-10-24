@@ -1,3 +1,9 @@
+## Décision propriétaire — convergence et livraison privée conditionnée, 24 octobre 2026
+
+L'autorisation [#148](https://github.com/paulhug/programme-sport/issues/148) permet la Preview privée signée avec la clé historique sur la branche Codex. R1/R2 Codex et R3/R4 Claude convergent sur `5ed4e0f`, puis preuves ciblées et **visa Claude authentique sur la source convergée** avant signature. Son ancienne revue ne vaut pas approbation du nouveau code. Aucun perfectionnement parallèle, nouvelle illustration ou collecte éditoriale.
+
+SDK officiel retrouvé : blob `cc5663cca21cae8b2acf1f0558b98d3bb574bbb8`, taille et SHA256 officiels vérifiés avant compilation. Utiliser l'input existant `samsung_sdk_blob_sha` dans la chaîne Preview historique, sans secret modifié. Source/workflow, tests, signature et provenance restent fail-closed. Aucun APK final revendiqué avant les réceptions. [État et relais](docs/evidence/beta-revelation-20261024/RELAIS-CLAUDE.md).
+
 ## Décision propriétaire prioritaire — 24 octobre 2026, préparation pré-bêta
 
 Le rectificatif pré-bêta de PROJECT-LAWS prime les anciens calendriers : lot unique de correctifs avérés essentiels, puis candidate qualifiée et Bêta Révélation uniquement sur autorisation explicite. Aucune nouvelle campagne de perfectionnement ou relance historique générale. Les observations physiques de la bêta alimenteront ensuite une correction consolidée.

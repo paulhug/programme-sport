@@ -3,5 +3,8 @@
   "reviewer": "Claude",
   "reviewed_source_sha": null,
   "review_url": null,
-  "critical_deviations_resolved": false
+  "critical_deviations_resolved": false,
+  "candidate_source_sha": "5ed4e0fc548c53828cfb251c7bbf325978e98710",
+  "reference_review_commit": "d6d24ca8e20b21bd4401e77f99723fdb1d0e39df",
+  "claude_corrections_commit": "98781ac69cb9b540037968f5c8e2cb27a6290ad2"
 }

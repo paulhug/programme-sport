@@ -1,3 +1,11 @@
+## Autorisation et convergence propriétaire — Bêta Révélation privée, 24 octobre 2026
+
+[#148](https://github.com/paulhug/programme-sport/issues/148) et ses rectificatifs autorisent préparation, signature historique et livraison privée de la Bêta Révélation sur `codex/studio-coach-20261020`. Avant signature : réception des quatre corrections Experience et **véritable visa final Claude** sur la source convergée, puis qualification technique de l'état livré. R1/R2 relèvent de Codex ; R3/R4 sont reçus sélectivement de Claude, sans fusion de son historique. Aucun nouveau chantier. La revue sur l'ancienne source n'est pas un visa de la nouvelle.
+
+Chaîne historique `build-preview.yml`, source/workflow au même SHA, certificat et SDK officiel obligatoires, secrets inchangés. Le propriétaire a retrouvé le blob Samsung `cc5663cca21cae8b2acf1f0558b98d3bb574bbb8`, désormais récupéré et contrôlé avant compilation (501608 octets, empreinte officielle) ; le fournir à l'input existant `samsung_sdk_blob_sha` de la Preview. Aucun faux SDK ni affaiblissement du fail-closed. APK uniquement en artefact Actions privé ; aucune Release, fusion main/Samsung, nouvelle clé, permission sensible ou sauvegarde modifiée. [Source, preuves et relais Claude](docs/evidence/beta-revelation-20261024/RELAIS-CLAUDE.md).
+
+Cette autorisation remplace les interdictions de livraison antérieures dans ce seul périmètre. Illustrations closes, périmètre 2027 figé, citations après bêta et correction des retours. Aucun agent de substitution ni visa inventé.
+
 ## Rectificatif propriétaire prioritaire — pré-bêta, 24 octobre 2026
 
 Ce mandat remplace la portée excessive du cycle global ci-dessous. Avant la Bêta Révélation, terminer un seul lot cohérent de défauts **avérés** compromettant stabilité, sécurité, intégrité des données ou parcours essentiels. Vérifier les acquis avant toute réouverture ; aucune nouvelle vague d’améliorations, campagne massive ou investigation répétée d’un incident non reproductible. Préparer une candidate cohérente avec qualification proportionnée au code modifié. Les dépendances matérielles indisponibles et limites connues sont explicites, sans retarder automatiquement la bêta.

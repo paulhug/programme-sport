@@ -1,3 +1,12 @@
+# Bêta Révélation — prérequis et limites au 24 octobre 2026
+
+- **Convergence R1–R4 publiée** sur `5ed4e0f` ; 21 contrôles hôtes ciblés et un parcours natif/sept captures réussis avec SDK officiel au même SHA ; reçus et empreintes dans HANDOFF. Aucune preuve physique Galaxy déduite.
+- **SDK approvisionné et octets vérifiés avant compilation** via le blob retrouvé par le propriétaire `cc5663cca21cae8b2acf1f0558b98d3bb574bbb8` : 501608 octets, SHA256 officiel. Le constat d'indisponibilité `9adf4af` n'utilisait pas ce paramètre et reste historique, plus un blocage actuel. Aucune connexion Samsung physique déduite de la présence du SDK.
+- **Visa final Claude en attente** sur la source convergée. Sa revue `d6d24ca8` et son patch R3/R4 `98781ac` ne sont pas une approbation du nouveau SHA. Reçu `PENDING`, [relais #148](https://github.com/paulhug/programme-sport/issues/148#issuecomment-6383998486). Aucune session Claude substituée.
+- Les 25 captures de `9adf4af` sont natives et vérifiées, mais précèdent R1–R4 ; certaines montrent encore une préparation asynchrone Santé/figure. Pas de dessin ni de lecture complète déduits de ces images. Les captures ciblées de la nouvelle source sont distinctes. IGN/terrain, OLED, GPU, vrai Gemma, Samsung/Watch, voix et accessibilité physiques restent à recevoir sur Galaxy.
+- **Réserve UX non bloquante du propriétaire** : accès Outdoor et pertinence des cinq destinations à observer pendant la bêta ([note](https://github.com/paulhug/programme-sport/issues/148#issuecomment-6384192355)). Aucun nouveau chantier ou réorganisation avant la bêta.
+- **Aucune APK signée ou livraison exécutée** à ce stade. Certificat/package/version historiques préservés. Les réserves pré-bêta et décisions de données ci-dessous restent tracées avec leur portée ; aucune nouvelle campagne massive.
+
 # Candidate pré-bêta — réserves au 24 octobre 2026
 
 Lot essentiel figé sur `5a589b5a5a060037b592fcb60c7923ebe634af5b`, reçu par [135 contrôles ciblés hôtes](https://github.com/paulhug/programme-sport/actions/runs/40086662233) (22 JVM / 113 Android-Robolectric) et [trois parcours natifs](https://github.com/paulhug/programme-sport/actions/runs/40086662230), sans échec/erreur/ignoré. Compilation debug interne acquise, aucune APK utilisateur publiée. Défauts de relecture périmée, reprise après annulations, propriétaire d’installation Assistant, marquage de contexte privé et copies Outdoor corrigés ; détail et empreintes dans HANDOFF. Aucun test métier affaibli.
