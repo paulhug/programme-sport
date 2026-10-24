@@ -1,20 +1,37 @@
 {
   "status": "APPROVED",
   "reviewer": "Claude",
-  "reviewed_source_sha": "733c0eb507aff00b165edb1a2a7e0db15001f4df",
-  "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473",
+  "reviewed_source_sha": "c0ddb44eb5e171dcd9edf5aad253e2bc87eccd58",
+  "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6386805766",
   "critical_deviations_resolved": true,
-  "review_commit": "ce2dadaa31de07de8509709b0f514f15e4b8313d",
-  "approval_basis": "Explicit conditional approval of c6b9a253 plus exactly the two admitted Claude files; Git tree correspondence verified",
-  "approved_base_sha": "c6b9a253b228d4bb5c9e2ebf27e5da6d52639848",
+  "review_commit": "632b3cb14460965d535e3d0dac7854839d3a5872",
+  "approval_basis": "Claude explicitly extends the genuine ce2dadaa Experience approval to exactly five admitted blobs on base c4b3a6b5 (CW-RUN95-001, PR146 comment6386805766); Git compare proves that integration c0ddb44 contains these five files only.",
+  "approved_base_sha": "c4b3a6b5639f2ac11d2b038cf994bf8574cf071d",
   "admitted_files": [
     {
-      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
-      "blob_sha": "ca06aa597a27949cf48806799dec44968d968c95"
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt",
+      "blob_sha": "36c13cfb49ffd3ec7c33b61eae971bffcffab5e3",
+      "sha256": "5180c2f6fb2216f5c62b1ccff1a016e4019e3d53671a3db14d5c2149b39be487"
     },
     {
-      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Run52ProductShellTest.kt",
-      "blob_sha": "874cce79394399bebf06e8b84a1f7846075ba484"
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt",
+      "blob_sha": "8bac474a36b4c89f3818ea5a700388e94385c45f",
+      "sha256": "31dd1b99fd6399b0ba2b3500f541db0fa81adc8f4fafd88f878970230f700c55"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantRuntimeEvidenceTest.kt",
+      "blob_sha": "4346a2f0b2b74a7529471034b48790ad16de83f0",
+      "sha256": "e12887c956e700712b766a0103b78e3eb34c50e003102fa06a168371383fa5f5"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/OutdoorNotificationServiceTest.kt",
+      "blob_sha": "bff666cf0a8a759457a2eaef9e0fc4dd678b2692",
+      "sha256": "9b4deaf9cc6ffb81d96c8af35d9faf367d40d2f752dcfd7e7816e84bff505939"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPlatformPerformanceTest.kt",
+      "blob_sha": "da403db56f8fc37413c1a213834f5a1d53240fc7",
+      "sha256": "958f160b27d99b50badba7d99e3a46ccc2e004890ae912eb4c8220ccd87fc7f1"
     }
   ],
   "physical_galaxy_validated": false,
@@ -77,7 +94,7 @@
   "delivery_assertion_repair": {
     "files": {
       "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantFileIdentityRecipeTest.kt": {
-        "reviewed_blob": "32ba4ac508c4d9edc31371b351dcf8e915b92c0e",
+        "reviewed_blob": "090d18addc2dbb746791e73daacc6ef5ec7511c3",
         "sha256": "2f2e8d5fdaed55ccffaf68ba838e0812480bf09e17382fbd7731571eeea164a8"
       }
     },
@@ -86,6 +103,39 @@
     "assertion_line": 50,
     "classification": "Legacy fixture receipt no longer establishes the intended verified-installation precondition. Format the two synthetic matching receipts with verifiedModelReceipt (sha256-v2); retain every original assertion and the deliberately stale receipt that forces cryptographic rejection before JNI. The second v2 receipt still cannot erase a latched integrity failure. No runtime change, no new Claude visa.",
     "runtime_code_unchanged": true,
-    "all_original_assertions_retained": true
+    "all_original_assertions_retained": true,
+    "original_failed_fixture_blob": "32ba4ac508c4d9edc31371b351dcf8e915b92c0e",
+    "baseline_note": "The extended Claude-reviewed source already contains the exact Codex v2 fixture repair. The original failed fixture blob remains separately recorded."
+  },
+  "review_evidence_commit": "c35973ee6e69f2d731b5ef6579524b9a42146b0f",
+  "prior_review": {
+    "reviewed_source_sha": "733c0eb507aff00b165edb1a2a7e0db15001f4df",
+    "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473",
+    "review_commit": "ce2dadaa31de07de8509709b0f514f15e4b8313d",
+    "approved_base_sha": "c6b9a253b228d4bb5c9e2ebf27e5da6d52639848",
+    "approval_basis": "Explicit conditional approval of c6b9a253 plus exactly the two admitted Claude files; Git tree correspondence verified",
+    "admitted_files": [
+      {
+        "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+        "blob_sha": "ca06aa597a27949cf48806799dec44968d968c95"
+      },
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Run52ProductShellTest.kt",
+        "blob_sha": "874cce79394399bebf06e8b84a1f7846075ba484"
+      }
+    ]
+  },
+  "owner_authorization": {
+    "explicit_chat_approval": true,
+    "relay_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6386805766",
+    "scope": "Integrate the two production repairs and the three indispensable historical test repairs; relaunch existing private Preview delivery chain."
+  },
+  "claude_local_evidence": {
+    "app_ui_tests": 1479,
+    "failures": 0,
+    "lint_errors": 0,
+    "official_samsung_sdk": false,
+    "signature": false,
+    "source": "docs/contracts/CONTRE-ENQUETE-RUN95.md"
   }
 }

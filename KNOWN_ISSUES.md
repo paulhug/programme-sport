@@ -1,3 +1,9 @@
+# Blocages run95 — corrections reçues, qualification finale attendue
+
+NativeMap/Screens suivent désormais leurs états observés. Trois tests périmés masqués par l'arrêt anticipé sont repris par les blobs Claude exacts, avec son visa étendu et l'autorisation propriétaire ; fixture Codex précédente conservée. Résultats locaux Claude : app-ui1479/1479, lint0erreur, sans SDK officiel/signature. Le run95 reste un échec historique et ne prouve aucune livraison ; seul le prochain run final peut qualifier la signature/APK. [Réception](docs/evidence/beta-revelation-20261024/RECEPTION-RUN95-CLAUDE.md). Réserves physiques Galaxy, vrais poids Gemma, PHANTOM-02 et SEC-O2 inchangées.
+
+## État antérieur conservé
+
 # Blocages de livraison constatés dans le run 95
 
 Deux erreurs Android Lint réelles StateFlowValueCalledInComposition : NativeMap.kt:313 et Screens.kt:738. Corrections produit minimales proposées mais non appliquées hors mandat technique/visa courant. Une fixture de reçu Assistant legacy est remise au format sha256-v2 en gardant toutes ses assertions ; sa réexécution Robolectric reste à recevoir. Préflight CI vert, campagne hôte partielle et run rouge, aucune signature/APK. [Réception vérifiée](docs/evidence/beta-revelation-20261024/RUN-95.md).
