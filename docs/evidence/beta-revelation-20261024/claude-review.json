@@ -100,6 +100,10 @@
       "app-ui/src/samsungTest/kotlin/com/programmesport/adaptive/Health2027JourneyTest.kt": {
         "reviewed_blob": "27524552bf0759a6876114bfb5da37e30e055e4d",
         "sha256": "78b2e8e7221792adf7f6594491d91025f652e687f54dc8747166cf0d4174803c"
+      },
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt": {
+        "reviewed_blob": "64338a0c9e55fb9dc5678269c2f6214cd20bd7fe",
+        "sha256": "634539d8b5c38c06e08705d54077e66977260ca320e35fb108b4369b804c2d23"
       }
     },
     "failed_run": 40102709138,
@@ -118,6 +122,15 @@
       "source_set": "samsungTest, enabled only with official SDK; absent from Claude local no-SDK suite",
       "runtime_code_unchanged": true,
       "new_test_cases": 0
+    },
+    "run99_synchronization": {
+      "failed_run": 40132280566,
+      "failed_test": "ExerciseIllustration2027JourneyTest.newlyAdmittedPullupGuideIsAccessible",
+      "original_assertion_line": 210,
+      "classification": "Synchronize the existing admitted-guide helper with the actual opened/closed Compose canvas after each toggle. Add a bounded 15000ms wait per transition, using the existing guide-loading bound; no existing timeout changed. Every original assertion retained; no skip, retry, relaxed match, new test or production illustration change.",
+      "all_original_assertions_retained": true,
+      "runtime_code_unchanged": true,
+      "previous_run_same_case": "SUCCESS in run40127452417, same application source"
     }
   },
   "review_evidence_commit": "c35973ee6e69f2d731b5ef6579524b9a42146b0f",

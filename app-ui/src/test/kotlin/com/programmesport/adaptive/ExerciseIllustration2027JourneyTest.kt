@@ -207,8 +207,14 @@ class ExerciseIllustration2027JourneyTest {
         compose.onNodeWithTag("m3d-entry").performScrollTo().assertExists()
         compose.onAllNodesWithTag("m3d-canvas").assertCountEquals(0)
         compose.onNodeWithTag("m3d-toggle").performScrollTo().performClick()
+        compose.awaitOrDump("$id : le prototype 3D ouvert", 15_000) {
+            compose.onAllNodesWithTag("m3d-canvas").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("m3d-canvas").assertExists()
         compose.onNodeWithTag("m3d-toggle").performScrollTo().performClick()
+        compose.awaitOrDump("$id : le prototype 3D fermé", 15_000) {
+            compose.onAllNodesWithTag("m3d-canvas").fetchSemanticsNodes().isEmpty()
+        }
         compose.onAllNodesWithTag("m3d-canvas").assertCountEquals(0)
         compose.onAllNodesWithText(ExerciseIllustration2027.WITHDRAWN_FR).assertCountEquals(0)
         compose.onNodeWithTag("return-from-exercise").performClick()
