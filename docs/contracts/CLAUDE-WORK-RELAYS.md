@@ -514,6 +514,17 @@ Contrat : [TRAINING-2027 §7](TRAINING-2027.md).
 
 Sources Claude c77522bf puis invite de recherche 85c1bd99 (HEAD a6a2326). Report sélectif sur Work L : sept fichiers Android divergents raccordés en conservant les corrections Work. Modules purs compilés et 16 JUnit verts ; compilation Android et sept suites Robolectric ciblées préparées, non encore exécutées. Aucune adoption des types SPORT Mistral et aucun résultat physique/Galaxy déduit. K a exécuté neuf tests natifs de bibliothèque et un lecteur après arrêt forcé ; la suite plateforme reste incomplète et son défaut de service doit être isolé.
 
+### CW-REVUE-001 — Revue finale Experience de la candidate pré-bêta
+
+- **Date / HEAD** : 2026-10-24 · Claude `claude/sante-sources-2027` · Codex `eac42dd1` (code `5a589b5a`).
+- **Besoin** : corriger quatre écarts avant la Bêta Révélation, avec captures clair/sombre/200 % jointes :
+  R1 contraste de « Démarrer une sortie » sur la carte en sombre (≈ 2,0:1 mesuré) ; R2 navigation sur une seule
+  rangée à 200 % ; R3 un seul bouton plein dans le héros d'Entraînement ; R4 état vide de Progrès sans « aucun »
+  en chiffre géant. Critères : [revue finale](EXPERIENCE-2027-REVUE-FINALE.md).
+- **Ne pas figer** : la solution d'étiquette de navigation (plafond ou onglet actif seul) ; le fond exact des
+  commandes de carte.
+- **Usage Claude** : relire les captures jointes ; l'analyse des retours visuels de la bêta suit la même revue.
+
 ## 4. Arbitrages des préparations Work
 
 ### CW-TRAINING-001 — Runtime de séance active (`ed3ecde`)

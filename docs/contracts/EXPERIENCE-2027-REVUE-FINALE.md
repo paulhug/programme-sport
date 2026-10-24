@@ -1,0 +1,91 @@
+# Revue finale Experience 2027 — candidate pré-bêta
+
+Revue Claude du 24 octobre 2026 sur `codex/studio-coach-20261020` **`eac42dd1`** (code candidat `5a589b5a`), PR #146.
+Lus : `docs/evidence/experience-reception-20261023/RECEPTION.md`, HANDOFF de la branche Codex.
+
+## Ce qui a été regardé
+
+- Fournies par Codex : 18 captures de fiches (artefact 12552089611, SHA-256 `62867cdf…`, clair/sombre/200 %).
+  Les réceptions finales `5a589b5a` (40086662233, 40086662230) ne publient aucune capture d'écran.
+- Rendues par Claude depuis le code exact de `eac42dd1`, sans modification du produit : une visite de l'application
+  réelle (`MainActivity`, journal vide, 360 × 800 dp, clair et sombre) de Aujourd'hui, Santé, Entraînement, Progrès,
+  Assistant, Programmes, Outdoor, Bibliothèque et Données et sources (62 captures), plus les six suites de captures du
+  dépôt (Santé mesures, Sources, Studio, Outdoor, Natation, dernière passe) : 31 cas, zéro échec.
+- Code : les fichiers Experience de la candidate sont identiques aux livraisons Claude, à trois raccords près, tous
+  conformes : raison D3 affichée sur les anciennes planches et sur les fiches sans démonstration, message de
+  restauration Outdoor plus exact.
+
+Ce sont des rendus Robolectric : ils prouvent la composition, la hiérarchie, les textes et les thèmes. Ils ne
+prouvent ni les transitions, ni la fluidité, ni le rendu GPU, ni les données réelles.
+
+## Écarts qui nuisent à la Bêta Révélation
+
+### R1 — Outdoor sombre : « Démarrer une sortie » illisible sur la carte (P1)
+
+En thème sombre, le bouton secondaire flotte sur le fond clair de la carte avec un texte clair, sans fond :
+**contraste mesuré ≈ 2,0:1** (4,9:1 en clair). C'est l'entrée de la sortie enregistrée.
+- **Intention** : toute commande posée sur la carte porte sa propre surface, dans les deux thèmes.
+- **Critères** : texte et icônes des commandes flottantes ≥ 4,5:1 sur le fond de carte clair et sur un fond
+  sombre (vue satellite ou relief sombre) ; le bouton secondaire reçoit le fond `surface` (ou `surfaceContainerHigh`)
+  du thème avec une ombre, comme « Tracer un parcours » et le bouton de recentrage ; libellés, ordre et cibles
+  tactiles inchangés ; capture sombre, fond désactivé et fond IGN, jointe à la réception.
+
+### R2 — Grand texte : la barre de navigation passe sur deux lignes (P1 accessibilité)
+
+À 200 %, la barre des cinq destinations s'empile (trois puis deux) et occupe ≈ 20 % de l'écran sur chaque page ;
+elle masque la fin des listes et réduit la zone utile au moment où le texte agrandi en demande le plus.
+- **Intention** : la navigation reste une seule rangée, quelle que soit la taille du texte.
+- **Critères** : à `fontScale` 2 et 360 dp, une seule rangée de cinq destinations, hauteur ≤ 88 dp ; l'étiquette
+  ne dépasse pas une ligne (taille plafonnée à ≈ 1,3× ou étiquette réservée à l'onglet actif, au choix de Codex),
+  le nom complet reste annoncé par TalkBack ; aucune page ne perd son dernier élément derrière la barre (marge
+  basse égale à la hauteur réelle de la barre).
+
+### R3 — Entraînement : deux actions pleines dans le héros (P2 hiérarchie)
+
+Le héros d'Entraînement montre « Voir la séance complète » et « Changer ma séance » en deux boutons pleins de même
+poids ; Aujourd'hui, pour la même séance, hiérarchise correctement (action pleine, puis « Changer ma séance » en
+tonal). L'utilisateur lit deux décisions concurrentes et deux langages pour un même geste.
+- **Intention** : un seul geste principal par héros ; « Changer ma séance » a la même forme partout.
+- **Critères** : un seul bouton plein dans le héros d'Entraînement ; « Changer ma séance » rendu comme sur
+  Aujourd'hui (tonal, icône crayon) ; tags, ordre de lecture et destinations inchangés.
+
+### R4 — Progrès vide : « aucun » en chiffre géant (P2, premier écran de chaque testeur)
+
+Au premier lancement, la régularité affiche le mot « aucun » dans la taille réservée aux chiffres
+(« RÉGULARITÉ — aucun jour actif »). Tous les testeurs commencent avec un journal vide : c'est leur première image
+de Progrès.
+- **Intention** : un état vide se dit en phrase, pas en faux chiffre.
+- **Critères** : sans jour actif, pas de valeur en grand corps ; « Votre histoire commence ici. » reste le titre,
+  suivi d'une seule phrase (« Aucun jour actif sur cette période. ») ; dès un jour actif, le chiffre reprend sa
+  place ; rien d'autre ne change sur la page.
+
+## Conformes — à ne pas retoucher
+
+Aujourd'hui (hiérarchie date → titre → premier pas → citation → séance, muscles en deux temps), Données et sources
+(état non relu dit inconnu, sources distinctes, diagnostic replié), Santé mesures (valeur et nature avant le
+graphe, partiel et observé distingués, retour unifié), Studio (cadre, onglets, dose, erreurs dites), Programmes
+(fiche avant actions), Outdoor expéditions/journées/relief/carnet, Natation, Assistant (tutoiement voulu, bannière
+« aucun modèle » honnête) et fiches d'exercice (rythmes, schéma dit comme tel, 174 postures, raisons D3) : fidèles
+aux décisions Experience, en clair, sombre et 200 %.
+
+## Réserves sans correction demandée
+
+- **Fiches, sombre** : le matériel sombre (médecine-ball, disques) reste lisible mais peu contrasté sur la vignette ;
+  à regarder sur l'écran OLED du Galaxy avant d'y toucher.
+- **Santé indisponible** : si l'archive ne s'ouvre pas, la page Santé n'offre que « Réessayer ». Rendu ici parce que
+  le banc n'a pas la bibliothèque native ; à confirmer sur Galaxy que ce cas n'apparaît pas à l'ouverture normale.
+- **Aujourd'hui sans Health Connect** : « Réessayer la lecture de mes signaux » apparaît au premier lancement du banc ;
+  sur Galaxy, sans permission accordée, le lien doit inviter à connecter, pas à réessayer.
+
+## À tester physiquement sur Galaxy
+
+Transitions et animations (Crossfade des étapes, ouverture des fiches, feuilles modales), fluidité du défilement
+avec historique dense, rendu des cartes réelles (IGN, régions, relief) dans les deux thèmes, contraste OLED en
+plein soleil, police et taille d'affichage maximales, TalkBack sur Aujourd'hui, Santé et la séance, voix de séance
+audible, Health Connect et Samsung réels, Assistant avec poids Gemma.
+
+## Verdict
+
+**Fidélité Experience satisfaisante avec réserves.** Aucun écart critique. R1 et R2 sont à corriger avant la Bêta
+Révélation (lisibilité et accessibilité d'éléments permanents), R3 et R4 sont de petites corrections de hiérarchie
+à faire dans le même passage ; aucune n'appelle de refonte.
