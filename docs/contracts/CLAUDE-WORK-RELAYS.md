@@ -599,6 +599,19 @@ Sources Claude c77522bf puis invite de recherche 85c1bd99 (HEAD a6a2326). Report
   `LargeText2027IntegrationTest` 3/3. Pas de nouvelle campagne complète, puisque le seul fichier changé est un test.
 - **Visa Experience** : FAVORABLE, avec extension de CW-RUN97-001.
 
+### CW-RUN100-001 — Version combinée du test du guide 3D
+
+- **Date / HEAD** : 2026-10-24. Claude `a046007c`, Codex `3f0ed741` (run 100 en cours sur ce commit).
+- **Autorisation du propriétaire** (conversation du 24 octobre) : « Transmets la version combinée à Codex ».
+- **Objet** : `ExerciseIllustration2027JourneyTest.kt` combine les deux correctifs :
+  - l'action de clic sémantique de Claude, contre un toucher déplacé par le recalage asynchrone de la fiche ;
+  - les attentes `awaitOrDump` de Codex, ouvert puis fermé, avec vidage de l'écran en cas d'échec.
+  Toutes les assertions sont conservées.
+- **À recevoir** : blob `555a600b`, SHA-256 `163f7ce8964c153ca52ece6abab2ba5de1e92fafa5d7165141df28df09f032a8`.
+  C'est le seul écart `app-ui` avec `3f0ed741`.
+- **Preuve locale avec le SDK** : 11/11.
+- **Visa Experience** : FAVORABLE.
+
 ## 4. Arbitrages des préparations Work
 
 ### CW-TRAINING-001 — Runtime de séance active (`ed3ecde`)
