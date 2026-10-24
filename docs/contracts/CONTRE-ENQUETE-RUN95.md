@@ -62,3 +62,8 @@ par le visa Experience (`ce2dadaa`), qui s'étend à ces deux corrections telles
 Recevoir les fichiers (trois tests + deux corrections de production), puis relancer le run : la décision et le
 lancement appartiennent au propriétaire et à Codex. Le lint et la campagne CI tournent avec le SDK officiel ; ce
 point reste à confirmer par le run.
+
+## Autorisation (24 octobre 2026)
+
+Le propriétaire autorise l'intégration des deux corrections de production et la relance du run ; transmis à Codex
+(relais `CW-RUN95-001`, PR #146), avec les trois corrections de test indispensables au passage de la campagne.

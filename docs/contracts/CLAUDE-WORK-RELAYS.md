@@ -529,6 +529,19 @@ Sources Claude c77522bf puis invite de recherche 85c1bd99 (HEAD a6a2326). Report
   commandes de carte.
 - **Usage Claude** : relire les captures jointes ; l'analyse des retours visuels de la bêta suit la même revue.
 
+### CW-RUN95-001 — Relancer la Bêta Révélation après la contre-enquête du run 95
+
+- **Date / HEAD** : 2026-10-24 · Claude `632b3cb1` · Codex `c4b3a6b5`.
+- **Autorisation du propriétaire** (transmise par Claude, conversation du 24 octobre) : intégrer les deux corrections
+  de production du run 95 et relancer le run.
+- **À recevoir** (écart exact entre `c4b3a6b5` et `632b3cb1` dans `app-ui`, blobs Git) :
+  - `NativeMap.kt` `36c13cfb` et `Screens.kt` `8bac474a` — identiques à `run95-production-proposal.diff` ;
+  - `AssistantRuntimeEvidenceTest.kt` `4346a2f0`, `OutdoorNotificationServiceTest.kt` `bff666cf`,
+    `HealthPlatformPerformanceTest.kt` `da403db5`.
+- **Visa Experience** : `ce2dadaa` étendu à ces cinq fichiers. Preuves locales : `app-ui` 1 479/1 479,
+  `lintPreview` 0 erreur ; [contre-enquête](CONTRE-ENQUETE-RUN95.md).
+- **Ne pas figer** : rien d'autre n'est demandé ; signature et livraison suivent les règles du workflow existant.
+
 ## 4. Arbitrages des préparations Work
 
 ### CW-TRAINING-001 — Runtime de séance active (`ed3ecde`)
