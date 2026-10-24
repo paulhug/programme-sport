@@ -1,6 +1,18 @@
-# Décisions actives — 8 octobre 2026
+# Décisions actives — ordre chronologique des décisions propriétaire
 
-## Directive propriétaire du 20 octobre 2026 — bêtas fantômes (active)
+## Périmètre propriétaire du 21 octobre 2026, réaffirmé le 23 octobre — FINALISATION 2027 (PRIORITÉ ACTUELLE)
+
+**Cette décision plus récente remplace la phase obligatoire d'idéation/nouvelles grandes fonctionnalités du 10 octobre et la faculté d'en ouvrir une nouvelle vague 2027 comme objectif de cycle évoquée le 20 octobre.** N1–N9 constituent déjà la vague majeure de fonctionnalités 2027 : elles sont développées, mais leur raccord, leurs défauts, leur qualité d'usage et leur validation peuvent rester incomplets. **Ne pas ouvrir une nouvelle vague N10+ ni des chantiers 2028 (compagnon Wear OS notamment) dans le programme smartphone 2027.**
+
+**Ordre de travail :** achever les capacités N1–N9 et les fonctionnalités déjà décidées → réparer les défauts concrets (GPS/carte, Santé, Assistant/Gemma, Samsung, fichiers, sécurité, performance, persistance) → améliorer les parcours fonctionnels et intégrer le travail adopté de Claude/Grok → qualification adaptée sur un arbre cohérent → **Bêta Révélation seulement avec accord explicite du propriétaire**. Ne pas introduire de phase d'idéation obligatoire entre ces étapes. Une nouvelle capacité indépendante exigerait une nouvelle décision explicite du propriétaire ; elle ne figure pas automatiquement au backlog.
+
+**Pilotage des agents :** confier des chantiers substantiels qui font progresser le code exécuté et l'expérience réelle. Autonomie sur les solutions réversibles dans les périmètres autorisés. Les tests/diagnostics/CI sont des moyens de prouver un changement utile, pas des livrables d'occupation ni des « tests des tests ». Ne pas rouvrir un chantier déjà reçu sans régression ou manque concret. Les résultats hôte/émulateur ne prouvent ni GPU/GPS Galaxy, ni vraie inférence Gemma, ni SDK Samsung.
+
+**Bêtas fantômes du 20 octobre :** conserver uniquement le sens de cycles internes de développement et vérification, sans APK utilisateur. Elles n'autorisent ni nouveauté imposée ni prolongation indéfinie de la finalisation. Le gel et la livraison utilisateur restent des décisions explicites. Conserver toutes les anciennes directives comme témoignages datés, mais **ne plus les citer comme calendrier actif lorsqu'elles contredisent le présent périmètre**.
+
+## Directive propriétaire du 20 octobre 2026 — bêtas fantômes (cadre interne conservé ; exploration nouvelle vague remplacée)
+
+> **Portée historique partielle :** l'exploration et la création d'une nouvelle grande vague 2027 ne sont plus un objectif actif depuis le 21 octobre. Conserver ici uniquement la méthode de qualification interne et les garanties non contradictoires. La décision prioritaire du 21/23 octobre ci-dessus fait foi.
 
 Codex est responsable technique principal du développement, de la convergence, de la qualité et de la préparation des versions. Il termine les capacités approuvées, choisit les architectures et corrections nécessaires, explore les travaux historiques et propose des nouveautés. Une nouveauté indépendante reste soumise à adoption propriétaire ; un prototype isolé ne vaut pas adoption. Claude conserve la direction Experience ; ses décisions existantes guident les raccords. Les autres branches restent en lecture/réception sélective.
 

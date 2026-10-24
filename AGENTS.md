@@ -1,6 +1,6 @@
 # Point d’entrée — agents Programme Sport
 
-Priorité actuelle : directive propriétaire du 23 octobre 2026 dans PROJECT-LAWS. Codex porte développement et intégration ; bêtas fantômes sans APK utilisateur. Les anciens mandats Work ci-dessous sont historiques dans les points remplacés.
+**RÈGLE PRIORITAIRE 21/23 OCTOBRE 2026 : FINALISER 2027, PAS OUVRIR UNE NOUVELLE VAGUE DE FONCTIONS.** N1–N9 ont déjà été développées : achever leurs raccords, corriger les bugs et améliorer Santé, Assistant/Gemma, Outdoor, Samsung, fichiers, performance et fiabilité. Ne pas réactiver l'étape d'idéation obligatoire de l'issue #2 (10 octobre), ni promouvoir N10–N17/compagnon Wear OS 2028. Conserver les bêtas fantômes uniquement comme validation interne sans APK utilisateur. **Lire d'abord la décision 21/23 octobre en tête de [PROJECT-LAWS](PROJECT-LAWS.md) et [DECISIONS](DECISIONS.md).** Codex porte le développement/intégration ; Claude a livré ses refontes, Grok son chantier cartographique séparé ; tests ciblés au service de progrès de production. Les anciens mandats Work ci-dessous sont historiques dans les points remplacés.
 
 Vérifier le HEAD distant de la branche autorisée avant modification. Lire dans l’ordre [PROJECT-LAWS](PROJECT-LAWS.md) → [HANDOFF](HANDOFF.md) → [DECISIONS](DECISIONS.md) → [KNOWN_ISSUES](KNOWN_ISSUES.md), puis l’aperçu de [BOUNDARIES-2027](docs/BOUNDARIES-2027.md). Pour concevoir : [EXPERIENCE-2027](docs/EXPERIENCE-2027.md) et [VISUAL-DIRECTION-2027](docs/VISUAL-DIRECTION-2027.md). Vérifier le code réel du lot.
 
