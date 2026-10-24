@@ -1,0 +1,83 @@
+{
+  "id": "hspu",
+  "setting": "floor",
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": 184,
+      "neck": -10,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": -30,
+        "shoulder": 180,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_hand",
+        "far_hand",
+        "near_heel@wall",
+        "far_heel@wall"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": 187,
+      "neck": -18,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": -30,
+        "shoulder": 150,
+        "elbow": 96,
+        "upperArmOut": 35
+      },
+      "contacts": [
+        "near_hand",
+        "far_hand",
+        "near_heel@wall",
+        "far_heel@wall"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Bras allongés en haut, tronc contrôlé.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        0
+      ],
+      "max": 5
+    },
+    {
+      "cueFr": "Descendre la tête devant la ligne des mains.",
+      "kind": "over",
+      "subject": "head",
+      "reference": "near_hand",
+      "frames": [
+        1
+      ],
+      "signed": true,
+      "max": -10
+    },
+    {
+      "cueFr": "Effleurer le support sans charger la nuque : tête au-dessus du sol.",
+      "kind": "above",
+      "subject": "head_top",
+      "reference": "floor",
+      "frames": [
+        1
+      ],
+      "min": 5,
+      "max": 60
+    }
+  ],
+  "noteFr": "Dos au mur, talons contre le mur, équilibre maîtrisé ; Geste : coudes fléchis, tête descendue devant la ligne des mains jusqu'à effleurer un support (non dessiné) ; Retour bras allongés, tronc contrôlé."
+}

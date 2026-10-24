@@ -28,14 +28,16 @@ class AuthoredRenderLock2027Test {
         val lcl25 = AuthoredRenderLock2027.read("authored-render-lock-lcl25.json")
         val lotC = AuthoredRenderLock2027.read("authored-render-lock-lcl30.json")
         val lot2 = AuthoredRenderLock2027.read("authored-render-lock-lcl31.json")
-        val additional = lcl25 + lotC + lot2
+        val lotD1 = AuthoredRenderLock2027.read("authored-render-lock-lcl32.json")
+        val additional = lcl25 + lotC + lot2 + lotD1
         val now = AuthoredRenderLock2027.compute()
         assertEquals(80, historical.size)
         assertEquals(54, lcl25.size)
         assertEquals(5, lotC.size)
         assertEquals(11, lot2.size)
-        assertTrue(historical.keys.intersect(additional.keys).isEmpty() && lcl25.keys.intersect(lotC.keys).isEmpty() &&
-            (lcl25.keys + lotC.keys).intersect(lot2.keys).isEmpty())
+        assertEquals(8, lotD1.size)
+        val lots = listOf(historical.keys, lcl25.keys, lotC.keys, lot2.keys, lotD1.keys)
+        assertEquals("aucune posture dans deux verrous", lots.sumOf { it.size }, lots.flatten().toSet().size)
         assertEquals(historical.keys + additional.keys, now.keys)
         assertEquals(now.keys, IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys)
         additional.forEach { (id, steps) ->

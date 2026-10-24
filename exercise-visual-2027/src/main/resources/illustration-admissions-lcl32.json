@@ -1,0 +1,84 @@
+{
+ "sourceSha": "a37f8b7ca53f4e6194931d1b3539b7e36bd87d98",
+ "historicalRegisterSha256": "43eb73247ece04b407ebcbbeb63a8ba27eea4f901a8958b7f7984d05e05ec74e",
+ "entries": {
+  "butterfly_pullup": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot D1 des illustrations 2027 : omoplate mobile et mur généralisé), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Positions clés proches de celles du kipping : la trajectoire circulaire et le rythme ne se voient qu'en mouvement."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "handstand": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot D1 des illustrations 2027 : omoplate mobile et mur généralisé), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Partenaire et surface de sortie non dessinés."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "hspu": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot D1 des illustrations 2027 : omoplate mobile et mur généralisé), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Le support de tête n'est pas dessiné."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "scap_pull": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot D1 des illustrations 2027 : omoplate mobile et mur généralisé), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Le gréement déplace l'épaule par rapport au tronc ; les omoplates ne sont pas dessinées, leur effet se lit à la hauteur du corps."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "scap_pushup": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot D1 des illustrations 2027 : omoplate mobile et mur généralisé), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Les omoplates ne sont pas dessinées : leur effet se lit à la hauteur du thorax."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "shrug": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot D1 des illustrations 2027 : omoplate mobile et mur généralisé), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "L'élévation est un déplacement de l'épaule par rapport au tronc ; les omoplates ne sont pas dessinées."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "wall_ball": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot D1 des illustrations 2027 : omoplate mobile et mur généralisé), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "La cible n'est pas dessinée : sa hauteur dépend de la séance."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  },
+  "wall_walk": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot D1 des illustrations 2027 : omoplate mobile et mur généralisé), relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-24"
+  }
+ }
+}

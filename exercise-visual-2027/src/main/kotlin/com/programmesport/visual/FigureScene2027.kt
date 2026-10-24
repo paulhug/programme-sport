@@ -32,7 +32,8 @@ object FigureScene2027 {
 
     fun scene(visual: ExerciseVisual2027, painter: FigurePainter, exerciseId: String, nameFr: String, poses: List<Pose>,
               setting: SketchSetting, theme: AnatomyTheme, focus: Int, thumbnail: Boolean, wallX: Float?, descriptionTail: String,
-              world: AuthoredWorld = AuthoredWorld.EMPTY, machineSpec: AuthoredSpec? = null, ghost: Int = 0): ExerciseScene {
+              world: AuthoredWorld = AuthoredWorld.EMPTY, machineSpec: AuthoredSpec? = null, ghost: Int = 0,
+              wallLeft: Boolean = false, wallTarget: Float? = null): ExerciseScene {
         val palette = AnatomyPalette2027.of(theme)
         val colors = Equipment2027.colors(theme)
         val roles = if (thumbnail) setOf(MuscleRole.PRIMARY) else MuscleRole.entries.toSet()
@@ -51,7 +52,7 @@ object FigureScene2027 {
             t = minOf(t, drawn.minOf { it.top } - 24f)
             l = minOf(l, drawn.minOf { it.left } - 24f); r = maxOf(r, drawn.maxOf { it.right } + 24f)
         }
-        wallX?.let { r = maxOf(r, it + 60f) }
+        wallX?.let { if (wallLeft) l = minOf(l, it - 60f) else r = maxOf(r, it + 60f) }
         // Cadre du corps seul, commun à toutes les étapes (placement de la loupe).
         val base = Triple(l, t, r)
         // Le matériel (atelier L-CL-24) entre dans le cadre : objets tenus de l'image montrée et du fantôme, supports.
@@ -95,7 +96,7 @@ object FigureScene2027 {
         // Tapis : au sol seulement (un corps suspendu à l'horizontale, relevé de genoux, n'en a pas).
         val hanging = world.supports.any { it.kind in AuthoredWorld2027.HANGING }
         if (setting == SketchSetting.MAT || (!hanging && poses.any { abs(sin(it.trunk)) < 0.5f })) Equipment2027.mat(FLOOR_Y, l + 40f, (wallX ?: r) - 40f, colors, ops)
-        wallX?.let { Equipment2027.wall(it, t, FLOOR_Y, colors, ops) }
+        wallX?.let { Equipment2027.wall(it, t, FLOOR_Y, colors, ops, left = wallLeft, target = wallTarget) }
         // Haut du cadre final (après le recadrage 4:3 ou carré) : les sangles des anneaux y montent.
         val frameTop = (r - l).let { w -> (b - t).let { h -> if (thumbnail) b - maxOf(w, h) else if (w / h < 4f / 3f) t else b - w * 3f / 4f } }
         fun ringOf(i: Int) = world.rings.getOrNull(i)

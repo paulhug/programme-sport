@@ -295,3 +295,37 @@ départ est désormais genoux pliés. Les cinq planches du lot C ont été revé
 - Le plus utile ensuite : un **plateau incliné** (hack squat, mollets), un **plan d'appui ventral** (tirage poitrine,
   leg curl incliné), le **landmine** et le **traîneau** dans le monde des postures rédigées (ils existent déjà dans les
   anciennes planches). Demandes d'outil, pas décisions.
+
+---
+
+## Lot D — illustrations restantes (mandat : les terminer toutes)
+
+Point de départ (après C2) : 150 postures rédigées, 5 guides, 14 anciennes planches, 32 exercices sans démonstration.
+Règle tenue jusqu'au bout : une posture n'est admise que si la vue de profil la montre fidèlement ; sinon l'exercice
+garde son ancienne planche (si elle est juste) ou ses consignes écrites, avec une raison déclarée. Pas de 3D, de
+vidéo ni d'anatomie inventées.
+
+### D1 — omoplate mobile et mur généralisé (8 postures)
+
+**Outil** (aucune image déjà admise ne change : les quatre verrous antérieurs sont respectés à l'identique) :
+- **omoplate** : `scapulaUp` / `scapulaForward` par image, l'épaule se déplace par rapport au tronc (bornes −20..35 et
+  −25..25 unités) ; contrôles possibles sur ces valeurs ; le test « deux images différentes » en tient compte ;
+- **mur généralisé** : un mur à droite ou à gauche de la figure, placé par les parties qui s'y appuient
+  (`near_toes@wall`, `near_heel@wall`…), ou posé à distance (`wall.offset`) ; chaque appui doit l'atteindre et rien ne
+  doit le traverser ; un corps appuyé au mur n'a pas à tenir en équilibre sur ses seuls appuis au sol.
+- La chaîne d'admissions est désormais une liste vérifiée maillon par maillon (empreinte, taille, AUTHORED, ancien
+  statut NONE ou LEGACY).
+
+| Exercice | Avant | Étapes | Limite dite |
+| --- | --- | --- | --- |
+| Haussement d'épaules avec haltères | aucune | 3 | omoplates non dessinées : l'épaule monte par rapport au tronc |
+| Traction scapulaire | aucune | 3 | idem ; le corps remonte de quelques centimètres, coudes allongés |
+| Pompes scapulaires (à quatre pattes) | ancienne planche | 3 | effet lu à la hauteur du thorax |
+| Squat et lancer de ballon au mur | aucune | 4 | mur à distance de lancer ; cible non dessinée (hauteur selon la séance) |
+| Équilibre sur les mains face au mur | aucune | 3 | ventre vers le mur, orteils au mur ; partenaire non dessiné |
+| Marche au mur sur les mains | aucune | 4 | — |
+| Pompes en équilibre au mur strictes | aucune | 3 | dos au mur, talons au mur ; support de tête non dessiné |
+| Tractions en cycle butterfly | aucune | 4 | positions proches du kipping ; l'arc continu ne se voit qu'en mouvement |
+
+Admission `illustration-admissions-lcl32.json` (8), verrou `authored-render-lock-lcl32.json` (8 postures, 35 images).
+Preuves : JVM `exercise-visual-2027` 74/74 ; Robolectric illustration 51/51 (16 classes).

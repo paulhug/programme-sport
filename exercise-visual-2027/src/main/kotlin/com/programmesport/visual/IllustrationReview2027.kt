@@ -73,25 +73,26 @@ object IllustrationReview2027 {
                 register.entries[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY)
         })
         val lcl25 = register.entries + extra.entries
-        // Lot C (Santé, sources et pédagogie 2027) : cinq postures de plus, chaînées à l'admission L-CL-25 par son empreinte.
-        val lotC = requireNotNull(javaClass.getResourceAsStream("/illustration-admissions-lcl30.json")).use { it.readBytes() }
-        val more = json.decodeFromString(IllustrationAdmissions.serializer(), lotC.decodeToString())
-        val previous = java.security.MessageDigest.getInstance("SHA-256").digest(raw).joinToString("") { "%02x".format(it) }
-        require(more.historicalRegisterSha256 == previous && more.entries.size == 5 && more.entries.all { (id, value) ->
-            value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
-                lcl25[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY)
-        })
-        val withLotC = lcl25 + more.entries
-        // Deuxième lot d'illustrations 2027 (machines guidées, haltères) : onze postures, chaînées au lot C par son empreinte.
-        val lot2 = requireNotNull(javaClass.getResourceAsStream("/illustration-admissions-lcl31.json")).use { it.readBytes() }
-        val second = json.decodeFromString(IllustrationAdmissions.serializer(), lot2.decodeToString())
-        val previousLotC = java.security.MessageDigest.getInstance("SHA-256").digest(lotC).joinToString("") { "%02x".format(it) }
-        require(second.historicalRegisterSha256 == previousLotC && second.entries.size == 11 && second.entries.all { (id, value) ->
-            value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
-                withLotC[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY)
-        })
-        withLotC + second.entries
+        // Admissions suivantes (illustrations 2027) : chacune chaînée à la précédente par son empreinte SHA-256, de taille
+        // déclarée, AUTHORED seulement, et pour des exercices jusque-là sans posture rédigée (NONE ou LEGACY).
+        CHAINED_ADMISSIONS.fold(raw to lcl25) { (previousBytes, entries), (file, size) ->
+            val bytes = requireNotNull(javaClass.getResourceAsStream("/$file")) { "$file absent" }.use { it.readBytes() }
+            val next = json.decodeFromString(IllustrationAdmissions.serializer(), bytes.decodeToString())
+            val previous = java.security.MessageDigest.getInstance("SHA-256").digest(previousBytes).joinToString("") { "%02x".format(it) }
+            require(next.historicalRegisterSha256 == previous && next.entries.size == size && next.entries.all { (id, value) ->
+                value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
+                    entries[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY)
+            }) { "$file : chaîne d'admission rompue" }
+            bytes to (entries + next.entries)
+        }.second
     }
+
+    /** Lot C (5), deuxième lot (11), lot D1 (8) : dans l'ordre de la chaîne. */
+    private val CHAINED_ADMISSIONS = listOf(
+        "illustration-admissions-lcl30.json" to 5,
+        "illustration-admissions-lcl31.json" to 11,
+        "illustration-admissions-lcl32.json" to 8,
+    )
 
     fun entry(exerciseId: String): IllustrationEntry? = effectiveEntries[exerciseId]
 

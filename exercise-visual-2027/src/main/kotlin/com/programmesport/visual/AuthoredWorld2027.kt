@@ -413,6 +413,7 @@ object AuthoredWorld2027 {
     /** Valeur d'un angle rédigé (après ajustement du tronc). */
     fun specAngle(name: String, f: FrameSpec): Float? = when (name) {
         "trunk" -> f.trunk; "neck" -> f.neck
+        "scapulaUp" -> f.scapulaUp; "scapulaForward" -> f.scapulaForward
         else -> {
             val l = if (name.startsWith("far.")) (f.far ?: f.near) else if (name.startsWith("near.")) f.near else null
             when (name.substringAfter('.')) {

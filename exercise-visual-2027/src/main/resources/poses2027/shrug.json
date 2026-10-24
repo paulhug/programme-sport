@@ -1,0 +1,80 @@
+{
+ "id": "shrug",
+ "setting": "floor",
+ "ghost": "flat",
+ "ghosts": [
+  null,
+  null,
+  1
+ ],
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "neutral"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 2,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 0,
+    "elbow": 4
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 0,
+   "neck": 0,
+   "near": {
+    "hip": 2,
+    "knee": 3,
+    "ankle": 0,
+    "shoulder": 0,
+    "elbow": 4
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "scapulaUp": 32
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Haltères au bout des bras allongés.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "max": 8
+  },
+  {
+   "cueFr": "Monter les épaules verticalement, vers les oreilles.",
+   "kind": "angle",
+   "subject": "scapulaUp",
+   "frames": [
+    1
+   ],
+   "min": 18
+  },
+  {
+   "cueFr": "Sans cercle ni balancement du buste.",
+   "kind": "angle",
+   "subject": "trunk",
+   "min": -3,
+   "max": 3
+  }
+ ],
+ "noteFr": "Debout, haltères au bout des bras ; Geste : épaules montées verticalement vers les oreilles, bras allongés ; Retour en les abaissant, sans cercle."
+}

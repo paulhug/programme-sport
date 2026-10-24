@@ -1,0 +1,143 @@
+{
+ "id": "butterfly_pullup",
+ "setting": "floor",
+ "supports": [
+  {
+   "kind": "pullbar"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -8,
+   "neck": -4,
+   "near": {
+    "hip": -28,
+    "knee": 18,
+    "ankle": -35,
+    "shoulder": 184,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@pullbar"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": -3,
+   "neck": 8,
+   "near": {
+    "hip": 22,
+    "knee": 0,
+    "ankle": -35,
+    "shoulder": 165,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@pullbar"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": -10,
+   "neck": 0,
+   "near": {
+    "hip": 0,
+    "knee": 0,
+    "ankle": -35,
+    "shoulder": 24,
+    "elbow": 160,
+    "wrist": 0,
+    "upperArmOut": 55
+   },
+   "contacts": [
+    "hands@pullbar"
+   ],
+   "dynamic": true
+  },
+  {
+   "trunk": -6,
+   "neck": 6,
+   "near": {
+    "hip": 10,
+    "knee": 0,
+    "ankle": -35,
+    "shoulder": 135,
+    "elbow": 55,
+    "wrist": 0,
+    "upperArmOut": 30
+   },
+   "contacts": [
+    "hands@pullbar"
+   ],
+   "dynamic": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "noteFr": "Cycle continu : arc sous la barre, creux qui fait monter les hanches, menton au niveau de la barre, redescente en arc. Les positions clés ressemblent à celles du kipping ; la trajectoire circulaire et le rythme ne se voient qu'en mouvement.",
+ "ghost": "flat",
+ "checks": [
+  {
+   "cueFr": "Passer par une petite forme en arc.",
+   "kind": "over",
+   "subject": "shoulder",
+   "reference": "pullbar",
+   "signed": true,
+   "frames": [
+    0
+   ],
+   "min": 20,
+   "max": 120
+  },
+  {
+   "cueFr": "Passer par une petite forme en arc.",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    0
+   ],
+   "min": -35,
+   "max": -10
+  },
+  {
+   "cueFr": "Revenir en forme creuse et utiliser les hanches.",
+   "kind": "over",
+   "subject": "shoulder",
+   "reference": "pullbar",
+   "signed": true,
+   "frames": [
+    1
+   ],
+   "min": -120,
+   "max": -20
+  },
+  {
+   "cueFr": "Revenir en forme creuse et utiliser les hanches.",
+   "kind": "angle",
+   "subject": "near.hip",
+   "frames": [
+    1
+   ],
+   "min": 10,
+   "max": 40
+  },
+  {
+   "cueFr": "Tirer pour amener le menton au niveau de la barre.",
+   "kind": "above",
+   "subject": "chin",
+   "reference": "pullbar",
+   "frames": [
+    2
+   ],
+   "min": 0,
+   "max": 40
+  }
+ ],
+ "thumb": 0
+}

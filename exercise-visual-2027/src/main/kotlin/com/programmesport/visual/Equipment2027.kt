@@ -175,8 +175,13 @@ object Equipment2027 {
     }
 
     /** Mur vu de profil : un pan uni du sol au haut du cadre, arête nette côté corps (planches « au mur »). */
-    fun wall(x: Float, top: Float, floorY: Float, c: Colors, ops: MutableList<DrawOp>) {
-        ops += DrawOp.FillPath(rect(x, top, x + 42f, floorY + 3f), Fill.Solid(c.mat))
+    fun wall(x: Float, top: Float, floorY: Float, c: Colors, ops: MutableList<DrawOp>, left: Boolean = false, target: Float? = null) {
+        ops += DrawOp.FillPath(if (left) rect(x - 42f, top, x, floorY + 3f) else rect(x, top, x + 42f, floorY + 3f), Fill.Solid(c.mat))
         ops += DrawOp.StrokePath(com.programmesport.anatomy.VectorPath.of(listOf(com.programmesport.anatomy.PathCommand.MoveTo(x, top), com.programmesport.anatomy.PathCommand.LineTo(x, floorY))), c.frame, 2f, 0.8f)
+        // Cible (wall ball) : un repère de hauteur sur la face du mur, pas une norme.
+        target?.let { h ->
+            val y = floorY - h; val x0 = if (left) x else x - 6f
+            ops += DrawOp.FillPath(rect(x0, y - 22f, x0 + 6f, y + 22f), Fill.Solid(c.frame), 0.9f)
+        }
     }
 }

@@ -1,0 +1,92 @@
+{
+ "id": "scap_pull",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "pullbar"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 1,
+   "neck": 0,
+   "near": {
+    "hip": 8,
+    "knee": 80,
+    "ankle": -25,
+    "shoulder": 178,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@pullbar"
+   ],
+   "far": {
+    "hip": 4,
+    "knee": 86,
+    "ankle": -25,
+    "shoulder": 178,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "scapulaUp": 18
+  },
+  {
+   "trunk": 1,
+   "neck": 0,
+   "near": {
+    "hip": 8,
+    "knee": 80,
+    "ankle": -25,
+    "shoulder": 178,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [
+    "hands@pullbar"
+   ],
+   "far": {
+    "hip": 4,
+    "knee": 86,
+    "ankle": -25,
+    "shoulder": 178,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "scapulaUp": -10
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "checks": [
+  {
+   "cueFr": "Les coudes restent allongés : ce n'est pas une traction complète.",
+   "kind": "angle",
+   "subject": "near.elbow",
+   "max": 5
+  },
+  {
+   "cueFr": "Éloigner les épaules des oreilles : le corps remonte de quelques centimètres.",
+   "kind": "angle",
+   "subject": "scapulaUp",
+   "frames": [
+    1
+   ],
+   "max": -5
+  },
+  {
+   "cueFr": "Suspension confortable au départ, épaules relâchées.",
+   "kind": "angle",
+   "subject": "scapulaUp",
+   "frames": [
+    0
+   ],
+   "min": 10
+  }
+ ],
+ "noteFr": "Suspendu bras allongés, épaules montées vers les oreilles ; Geste : épaules abaissées, le corps remonte de quelques centimètres, coudes toujours allongés ; Retour lent. Le gréement déplace l'épaule par rapport au tronc ; les omoplates elles-mêmes ne sont pas dessinées."
+}
