@@ -1,3 +1,9 @@
+# Run99 — un test de guide synchronisé, livraison encore à recevoir
+
+Un assertExists immédiat sur m3d-canvas échoue parmi4248 tests ;le même cas passait au run98. Attente bornée de l'état réel ajoutée au seul helper, sans modifier les illustrations ni les assertions. Run99 rouge et aucune APK. [Réception](docs/evidence/beta-revelation-20261024/RUN-99.md).
+
+## État antérieur conservé
+
 # Run98 — budget de collecte corrigé, livraison encore à qualifier
 
 Aucun défaut de test observé avant l'arrêt imposé à48min ; la fin app-ui n'a pas de reçu complet. Nouvelle marge technique 60min/70min, sans changement applicatif ni assouplissement de signature. Ancien run rouge, aucune APK. [Réception](docs/evidence/beta-revelation-20261024/RUN-98.md).

@@ -210,8 +210,14 @@ class ExerciseIllustration2027JourneyTest {
         // Le guide prépare ses étapes hors du fil principal : la fiche peut se recaler pendant un geste simulé.
         // L'action du bouton (celle que reçoit aussi TalkBack) éprouve l'ouverture sans dépendre de cette position.
         compose.onNodeWithTag("m3d-toggle").performScrollTo().assertHasClickAction().performSemanticsAction(SemanticsActions.OnClick)
+        compose.awaitOrDump("$id : le prototype 3D ouvert", 15_000) {
+            compose.onAllNodesWithTag("m3d-canvas").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("m3d-canvas").assertExists()
         compose.onNodeWithTag("m3d-toggle").performScrollTo().assertHasClickAction().performSemanticsAction(SemanticsActions.OnClick)
+        compose.awaitOrDump("$id : le prototype 3D fermé", 15_000) {
+            compose.onAllNodesWithTag("m3d-canvas").fetchSemanticsNodes().isEmpty()
+        }
         compose.onAllNodesWithTag("m3d-canvas").assertCountEquals(0)
         compose.onAllNodesWithText(ExerciseIllustration2027.WITHDRAWN_FR).assertCountEquals(0)
         compose.onNodeWithTag("return-from-exercise").performClick()

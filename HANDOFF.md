@@ -1,3 +1,9 @@
+# Run99 — synchronisation du test de guide corrigée, application inchangée
+
+Campagne complète :4248 exécutés,4247 réussites,un échec,aucun ignoré ;signature refusée. Le helper de guide attend désormais les états ouvert/fermé après les clics, avec le même plafond15s et toutes les assertions conservées. Un seul fichier de test admis par blob/SHA256, visa et code de production inchangés. Aucun travail graphique rouvert. [Preuves et limites](docs/evidence/beta-revelation-20261024/RUN-99.md).
+
+## État antérieur conservé
+
 # Run98 — limite de temps corrigée, production inchangée
 
 4212 terminaisons SUCCESS et aucun échec observé avant le plafond global de 48 minutes ; JUnit app-ui non finalisés, signature refusée et aucune APK. Budget full porté à 60 minutes, job tests à 70 ; bornes app-ui40min, test bloqué300s et refus de qualification partielle inchangés. Visa Claude et cinq blobs reçus préservés. [Preuves et correctif](docs/evidence/beta-revelation-20261024/RUN-98.md).
