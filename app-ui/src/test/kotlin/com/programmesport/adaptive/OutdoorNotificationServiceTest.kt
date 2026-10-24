@@ -80,9 +80,13 @@ class OutdoorNotificationServiceTest {
         return found
     }
 
+    // Depuis 827f3155, le service demande aussi une position courante par fournisseur : Robolectric y ajoute un
+    // écouteur temporaire. La position est livrée comme par Android, à tous les écouteurs du fournisseur ; le service
+    // ignore une position déjà retenue (une seule mesure par position).
     private fun emit(lat: Double, accuracy: Float = 4f) {
-        val listener = shadowOf(app.getSystemService(LocationManager::class.java)).getLocationUpdateListeners(LocationManager.GPS_PROVIDER).single()
-        listener.onLocationChanged(Location("gps").apply {
+        val gps = shadowOf(app.getSystemService(LocationManager::class.java))
+        assertTrue("aucun écouteur GPS", gps.getLocationUpdateListeners(LocationManager.GPS_PROVIDER).isNotEmpty())
+        gps.simulateLocation(Location("gps").apply {
             latitude = lat
             longitude = 6.0
             this.accuracy = accuracy

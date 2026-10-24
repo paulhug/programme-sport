@@ -19,7 +19,7 @@ class AssistantRuntimeEvidenceTest {
         try {
             file.writeBytes(ByteArray(12))
             assertTrue(assistantModelInstalled(context, model)); assertFalse(assistantReceiptCurrent(context, model))
-            receipt.writeText("${model.sha256}:12:${file.lastModified()}")
+            receipt.writeText("${model.sha256}:12:${file.lastModified()}:sha256-v2") // format vérifié courant (b63c21be)
             assertTrue(assistantReceiptCurrent(context, model))
             val proof = AssistantRuntimeEvidence(model.id, assistantFileToken(context, model), true, true)
             assertFalse(proof.engineAvailable); assertFalse(proof.modelLoaded); assertFalse(proof.inferenceOperational)
