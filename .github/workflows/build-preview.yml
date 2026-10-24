@@ -151,6 +151,14 @@ jobs:
           for path, digest in technical.items():
               assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest, 'Vérificateur différent du correctif technique reçu'
               permitted.add(path)
+          # One legacy unit fixture only; the reviewed blob and exact replacement are pinned.
+          assertion_repairs = {'app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantFileIdentityRecipeTest.kt': {'reviewed_blob': '32ba4ac508c4d9edc31371b351dcf8e915b92c0e', 'sha256': '2f2e8d5fdaed55ccffaf68ba838e0812480bf09e17382fbd7731571eeea164a8'}}
+          assert review.get('delivery_assertion_repair', {}).get('files') == assertion_repairs, 'Reçu de correction de test différent'
+          for path, proof in assertion_repairs.items():
+              original = subprocess.check_output(['git', 'rev-parse', sha + ':' + path], text=True).strip()
+              assert original == proof['reviewed_blob'], 'Fixture de la revue différente'
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == proof['sha256'], 'Correction de test différente des octets reçus'
+              permitted.add(path)
           assert all(p.endswith('.md') or p.startswith(('docs/', '.github/workflows/')) or p in permitted for p in changed), 'Code modifié depuis la revue Claude'
           print('Réception Claude consignée ; source examinée : ' + sha)
           PYREVIEW

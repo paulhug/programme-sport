@@ -1,3 +1,9 @@
+# Blocages de livraison constatés dans le run 95
+
+Deux erreurs Android Lint réelles StateFlowValueCalledInComposition : NativeMap.kt:313 et Screens.kt:738. Corrections produit minimales proposées mais non appliquées hors mandat technique/visa courant. Une fixture de reçu Assistant legacy est remise au format sha256-v2 en gardant toutes ses assertions ; sa réexécution Robolectric reste à recevoir. Préflight CI vert, campagne hôte partielle et run rouge, aucune signature/APK. [Réception vérifiée](docs/evidence/beta-revelation-20261024/RUN-95.md).
+
+## État antérieur conservé
+
 # Préflight Preview — état après réception locale consolidée
 
 Les faux positifs d'import et d'exhaustivité sont corrigés ; 18 commandes statiques réussies, scanner historique inchangé. La fixture ZIP locale manquante est retrouvée et ses tests passent. Quatre scénarios V2 historiques restent ignorés faute de leurs commits ; ne pas les compter verts.

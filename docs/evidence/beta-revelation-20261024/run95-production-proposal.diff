@@ -1,0 +1,23 @@
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/NativeMap.kt
+@@ -310,8 +310,8 @@
+     }
+     var showAll by rememberSaveable { mutableStateOf(true) }
+     var offlineSelected by rememberSaveable(route?.id) { mutableStateOf(offlineManifest!=null) }
+-    val local=offlineSelected && offlineManifest!=null && regionalMaps?.state?.value?.enabled!=true
+     val atlas=regionalMaps?.state?.collectAsState()?.value ?: RegionalMapState()
++    val local=offlineSelected && offlineManifest!=null && !atlas.enabled
+     val regionalOn=atlas.enabled
+     val regional=atlas.opened?.takeIf {regionalOn && it.card.covers(GeoPoint(lat,lon))}
+     val regionalPath=regional?.file?.absolutePath
+--- a/app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt
++++ b/app-ui/src/main/kotlin/com/programmesport/adaptive/Screens.kt
+@@ -735,7 +735,7 @@
+                     if (guided.any { it.sport == WorkoutGuidedSport.SWIM && it.swimFocus != "ENDURANCE" }) {
+                         FilterChip(autonomousSwimmer, { autonomousSwimmer = !autonomousSwimmer }, label = { Text("Je sais déjà nager seul et rejoindre le bord en sécurité") })
+                         StudioPanel("École de natation", OutdoorIcons2027.Wave) {
+-                            val progress = SwimSchool.progress(vm.state.value.activities)
++                            val progress = SwimSchool.progress(state.activities)
+                             Text("${progress.sessions} séance(s) pédagogique(s) réellement notée(s), dont ${progress.confirmed} avec tous les passages déclarés techniquement corrects. Ce bilan déclaratif ne certifie aucun niveau.",
+                                 style = MaterialTheme.typography.bodyMedium)
+                             progress.lastFocus?.let { Text("Dernier travail : ${SwimSchool.focuses[it] ?: it}. Consolidez un point à la fois avant d’en choisir un autre.", style = MaterialTheme.typography.bodySmall) }

@@ -73,5 +73,19 @@
     "application_review_unchanged": true,
     "failed_run": 40098870547,
     "nonblocking_reservation": "One exact current-source indicator remains visible as INFO; no general empty-button exemption, no production change, no claim of UX repair or new Claude approval."
+  },
+  "delivery_assertion_repair": {
+    "files": {
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantFileIdentityRecipeTest.kt": {
+        "reviewed_blob": "32ba4ac508c4d9edc31371b351dcf8e915b92c0e",
+        "sha256": "2f2e8d5fdaed55ccffaf68ba838e0812480bf09e17382fbd7731571eeea164a8"
+      }
+    },
+    "failed_run": 40102709138,
+    "failed_test": "AssistantFileIdentityRecipeTest.rejectedDigestIsReportedBeforeJniAndRetainsEvidenceForDiagnosis",
+    "assertion_line": 50,
+    "classification": "Legacy fixture receipt no longer establishes the intended verified-installation precondition. Format the two synthetic matching receipts with verifiedModelReceipt (sha256-v2); retain every original assertion and the deliberately stale receipt that forces cryptographic rejection before JNI. The second v2 receipt still cannot erase a latched integrity failure. No runtime change, no new Claude visa.",
+    "runtime_code_unchanged": true,
+    "all_original_assertions_retained": true
   }
 }

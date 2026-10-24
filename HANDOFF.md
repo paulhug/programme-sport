@@ -1,3 +1,9 @@
+# Run Preview 95 — réception terminée, signature bloquée
+
+Préflight vert sur e590de31 ; tests partiels : 2640 réussites, un échec de fixture de reçu legacy, un ignoré. Fixture alignée sur sha256-v2 sans changer les assertions ni le runtime ; admission exacte par blob revu/SHA256. Android Lint bloque sur deux lectures StateFlow en composition (NativeMap.kt et Screens.kt) : patch minimal proposé, non appliqué, autorisation et réception Experience nécessaires. Aucune APK signée ; aucun nouveau lancement à demander avant levée de ces deux blocages. [Preuves et suite précise](docs/evidence/beta-revelation-20261024/RUN-95.md).
+
+## État antérieur conservé
+
 # Préflight Preview consolidé — réception locale avant nouveau lancement
 
 Les 18 commandes statiques du workflow réussissent ; imports et étiquettes when corrigés sans Kotlin modifié. Quatre fichiers techniques admis uniquement à leurs empreintes exactes ; visa Claude 733c0eb inchangé. La pastille de source Santé courante reste une réserve d'accessibilité non bloquante, visible INFO et bornée aux seuls octets/site admis. Quatre contrôles visuels historiques ignorés localement, aucune signature ou APK revendiquée. [Détails et limites](docs/evidence/beta-revelation-20261024/PREFLIGHT-94.md), [sorties réelles](docs/evidence/beta-revelation-20261024/preflight-94.json).
