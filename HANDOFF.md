@@ -1,3 +1,17 @@
+# Assemblage technique 2027 — réception interne
+
+Branche exclusive `codex/studio-coach-20261020`, code assemblé **`37b4d4cb1850beb0c6e9152207cc5c8861314888`**, PR brouillon #146 vers #112. Réception sélective du seul commit Grok `4e9ee4c` ; ancêtres Codex et lots Claude A/B conservés. Côtes précède désormais Marche dans `RouteNetworkRank.practice` et ne demande pas de préférence sentier dans `RouteMath`, y compris WALK + HILLS. Aucun nouveau moteur ou chantier d'optimisation.
+
+Assemblage `:app-ui:assembleDebug` **réussi**, variante interne debug 0.48.0/58, dépendances strictement vérifiées. [Réception 40041737419](https://github.com/paulhug/programme-sport/actions/runs/40041737419) : 100 contrôles existants/ciblés réussis, zéro échec/erreur/ignoré (moteur et transport de routage, navigation/démarrage, Studio, natation, Outdoor). Empreinte de l’APK interne `a366bf62df092212d6ac4d8ec4e82989c673f94175d1b2c7c208c1d08fbb00d0` ; APK éphémère, non publiée. Artefact de reçus uniquement 12539902551, SHA-256 `c37c0dc77334111ab239a036f673636842fe202bc73ce6ba63b99ed4e6ff27b0`, contenu et 100 XML vérifiés. Natif MapLibre déjà reçu sur `4ebfe01` : deux parcours réussis (40039065535), pas de répétition sur code natif inchangé, aucune preuve Galaxy déduite.
+
+Raccords présents dans l'assemblage : `app-ui` → moteurs/contenu/journal/connecteurs, `experience-2027`, `exercise-visual-2027` et `outdoor-follow` ; anatomie et éditorial acquis par dépendances transitives. Entrées Programmes/Tests/batteries, Studio et séance canonique/service/voix, école de natation, Santé/sources/historique, Assistant et processus d'inférence, imports/exports, carte/enregistrement/comparaison, expéditions/terrain/carnet. Contrôle existant des 19 destinations réussi. Le code n'a pas été modifié pour créer artificiellement un nouveau raccord.
+
+Dépendances non reçues : vrais poids Gemma et génération réelle, SDK Samsung officiel, preuves physiques Galaxy. Chemin Android sans SDK explicite conservé ; Health Connect et SDK Samsung ne sont pas confondus. Le premier calcul Santé dense reste coûteux (mesure acquise : 36,895 s sur le scénario million de points) ; réouvertures et caches déjà reçus, aucune nouvelle optimisation revendiquée. N8 demeure dans son périmètre en pause. PHANTOM-02 ouvert sans cause démontrée ; SEC-O2 réservé. Aucun changement de clé/secret/signature Preview, permission sensible ou sauvegarde. Aucune APK utilisateur ni Release/main fusion ; version utilisateur inchangée.
+
+Deux derniers lots distincts, non intégrés prématurément : illustrations Claude via `ExerciseIllustration2027` / `IllustrationReview2027` / ressources `poses2027`, avec correspondance aux identifiants d'exercices et admission des médias ; phrases/citations via `EditorialCorpus`, ressources `editorial/shards.txt` et JSONL, `EditorialLibrary2027` et stockage canonique des identifiants/historiques/favoris. Corpus et registres existants inchangés ici ; les nouvelles livraisons seront reçues sélectivement. Après intégration de ces contenus : validation finale de la candidate, puis Bêta Révélation uniquement sur autorisation explicite du propriétaire.
+
+## Réceptions antérieures conservées
+
 # Réception courante — Outdoor natif et lisibilité Santé
 
 Code de production **`f8808b894bf74e262c34504c0fcbf40a3548e9d0`**, chaîne CI corrigée et reçue sur **`4ebfe018151f9185c5b35675d5b69d37847e5daf`**, branche exclusive `codex/studio-coach-20261020`, PR brouillon #146 vers #112. Réception du 24 octobre 2026 (Europe/Paris).
