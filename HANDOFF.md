@@ -1,3 +1,15 @@
+# Visa final Claude reçu — livraison Preview autorisée
+
+Le [visa favorable de Claude](https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473), commit `ce2dadaa31de07de8509709b0f514f15e4b8313d`, couvre explicitement `c6b9a253` complété des deux fichiers désignés. Cette condition est satisfaite dans **`733c0eb507aff00b165edb1a2a7e0db15001f4df`** : `Today2027.kt` et `Run52ProductShellTest.kt` repris par leurs blobs exacts `ca06aa597a27949cf48806799dec44968d968c95` et `874cce79394399bebf06e8b84a1f7846075ba484`. La comparaison GitHub depuis `c6b9a253` contient exactement ces deux chemins, rien d'autre. Aucun historique Claude fusionné, R1–R4 inchangés.
+
+`claude-review.json` est **APPROVED** sur cette source construite exactement selon le périmètre conditionnel du visa ; il cite le verdict, le commit Claude, la base et les deux blobs. Les changements suivants de ce lot ne concernent que le reçu et cette passation, aucun code supplémentaire. Cela ne transforme pas le visa Experience en recette physique Galaxy.
+
+Livraison confiée directement à Codex, autorisation #148 déjà acquise. Exécuter uniquement le workflow historique `build-preview.yml`, branche Codex, `source_ref` égal au SHA final exact du run, `samsung_sdk_blob_sha=cc5663cca21cae8b2acf1f0558b98d3bb574bbb8`, `diagnostic=none`, `validation_only=false`, `publish_release=false`. Conserver 0.48.0/code58, package Preview et certificat historique. Les contrôles de la chaîne restent obligatoires ; aucun rejeu autonome des campagnes historiques. Les commits de réception portent `[skip ci]` pour éviter un deuxième lancement automatique des tests ; le déclenchement manuel Preview garde ses propres gardes inchangées.
+
+Aucune signature ou APK livrée revendiquée avant le reçu terminal du workflow. Les réserves physiques et techniques existantes, l'observation non bloquante de l'accès Outdoor et les citations reportées après bêta restent inchangées.
+
+## Réception précédente conservée — état antérieur au visa favorable
+
 # Bêta Révélation — convergence R1–R4 du 24 octobre 2026
 
 Source candidate `5ed4e0fc548c53828cfb251c7bbf325978e98710`, branche Codex / PR #146. [Autorisation et relais #148](https://github.com/paulhug/programme-sport/issues/148#issuecomment-6383998486). Aucun APK signé ou livré ; **visa Claude PENDING**.

@@ -39,7 +39,7 @@ Le SHA de blob **retrouvé par le propriétaire** `cc5663cca21cae8b2acf1f0558b98
 
 Livraison par le seul workflow historique `.github/workflows/build-preview.yml`, sur la branche Codex, checkout/source/workflow au même SHA. Fournir `samsung_sdk_blob_sha=cc5663cca21cae8b2acf1f0558b98d3bb574bbb8`, `source_ref=<SHA final exact>`, `diagnostic=none`, `publish_release=false`. La signature requiert le vrai visa Claude et les contrôles existants du même run. Version 0.48.0/code58 ; package `com.programmesport.adaptive.preview` ; certificat SHA256 `df0def04a5dc26aa71382b314f60616964ee7f9a99f2d58a799b13f6e0b4f74f`. Aucun APK signé ou livré à ce stade. APK et reçus uniquement en artefact Actions privé après réception.
 
-## Verdict réel encore attendu
+## État de la réception avant le visa final (historique)
 
 La revue Claude `d6d24ca8`, complétée par son patch `98781ac`, porte sur l'ancienne source et décrit les quatre écarts. Elle ne vaut pas visa du nouveau SHA. Après examen des preuves ciblées : appréciation globale, seuls éventuels écarts critiques avec intention/critères, observations non bloquantes Galaxy et verdict explicite sur la source convergée. Aucun agent de substitution ni visa inventé ; `claude-review.json` reste **PENDING**. Le verdict authentique sera lié dans #148 ou #146 avant activation du reçu.
 
@@ -48,3 +48,10 @@ La revue Claude `d6d24ca8`, complétée par son patch `98781ac`, porte sur l'anc
 Installer comme mise à jour du même package, **sans désinstallation ni effacement**. Vérifier historique, séances et réglages conservés ; Aujourd'hui → séance → pause/arrière-plan/reprise → bilan ; Santé → années/mois/jours → détail/source et synchronisation consentie ; Assistant → discussion/reprise/état réel du modèle ; Outdoor → carte, GPS, document/photo/import/annulation et reprise. Vérifier voix audible, verrouillage, grand texte, TalkBack et sélecteur OEM. Regrouper les retours : Claude pour Experience, Codex pour technique, mixte ensemble. Observation propriétaire [non bloquante](https://github.com/paulhug/programme-sport/issues/148#issuecomment-6384192355) : trouver Outdoor sans aide puis y revenir depuis plusieurs univers ; observer la pertinence de la répartition des cinq destinations, sans présumer une solution ni modifier la candidate avant bêta.
 
 Périmètre 2027 figé, 201 exercices et admissions inchangés. PHANTOM-02 et SEC-O2 ouverts avec leur portée. Corpus actuel conservé, citations après bêta et correction des retours. Aucun changement main/Samsung, clé, secret, permission sensible ou sauvegarde.
+
+
+## Visa favorable réellement reçu et condition satisfaite
+
+Le [verdict favorable Claude](https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473), commit `ce2dadaa31de07de8509709b0f514f15e4b8313d`, remplace l'attente décrite ci-dessus. Le visa couvre `c6b9a253` plus exactement `Today2027.kt` (`ca06aa597a27949cf48806799dec44968d968c95`) et `Run52ProductShellTest.kt` (`874cce79394399bebf06e8b84a1f7846075ba484`). Ces deux blobs seuls sont reçus dans `733c0eb507aff00b165edb1a2a7e0db15001f4df`, comparaison distante vérifiée. Le reçu APPROVED porte sur cette correspondance exacte, pas sur une autre version. Aucun changement à R1–R4, navigation, illustrations, corpus, secret ou certificat.
+
+La livraison complète est confiée directement à Codex. La chaîne Preview historique doit maintenant être lancée au SHA final exact, avec les paramètres autorisés ; ses contrôles propres restent obligatoires. Aucun APK signé ou run de livraison réussi n'est revendiqué avant preuve. Recette Galaxy et réserves précédentes conservées.

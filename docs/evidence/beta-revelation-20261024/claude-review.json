@@ -1,10 +1,21 @@
 {
-  "status": "PENDING",
+  "status": "APPROVED",
   "reviewer": "Claude",
-  "reviewed_source_sha": null,
-  "review_url": null,
-  "critical_deviations_resolved": false,
-  "candidate_source_sha": "5ed4e0fc548c53828cfb251c7bbf325978e98710",
-  "reference_review_commit": "d6d24ca8e20b21bd4401e77f99723fdb1d0e39df",
-  "claude_corrections_commit": "98781ac69cb9b540037968f5c8e2cb27a6290ad2"
+  "reviewed_source_sha": "733c0eb507aff00b165edb1a2a7e0db15001f4df",
+  "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473",
+  "critical_deviations_resolved": true,
+  "review_commit": "ce2dadaa31de07de8509709b0f514f15e4b8313d",
+  "approval_basis": "Explicit conditional approval of c6b9a253 plus exactly the two admitted Claude files; Git tree correspondence verified",
+  "approved_base_sha": "c6b9a253b228d4bb5c9e2ebf27e5da6d52639848",
+  "admitted_files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/Today2027.kt",
+      "blob_sha": "ca06aa597a27949cf48806799dec44968d968c95"
+    },
+    {
+      "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Run52ProductShellTest.kt",
+      "blob_sha": "874cce79394399bebf06e8b84a1f7846075ba484"
+    }
+  ],
+  "physical_galaxy_validated": false
 }
