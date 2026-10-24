@@ -98,6 +98,11 @@ Preuves : Robolectric `UiJourneyTest` 36, `LargeText2027IntegrationTest` 3, `Nav
 sur Codex `5ed4e0fc` et avant R1–R4 (`9adf4af7`) — test à mettre à jour côté Codex (la régularité dessinée remplace ce
 calendrier), aucun contrôle retiré ici.
 
+**Mis à jour ensuite par Claude** : `Run52ProductShellTest` vérifie désormais la régularité dessinée à la place de
+l'ancien calendrier — la grille est affichée, le résumé compte les jours actifs, le dernier jour actif s'ouvre lu
+avec son détail, le jour actif précédent en donne un autre, aucun n'est présenté comme vide. Le reste du test (thème
+sombre, rythme d'Aujourd'hui, Entraînement, étiquettes de navigation à 130 %) est inchangé. 4/4 verts.
+
 ## Conformes — à ne pas retoucher
 
 Aujourd'hui (hiérarchie date → titre → premier pas → citation → séance, muscles en deux temps), Données et sources
