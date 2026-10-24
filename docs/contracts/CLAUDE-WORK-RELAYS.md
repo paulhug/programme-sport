@@ -521,6 +521,8 @@ Sources Claude c77522bf puis invite de recherche 85c1bd99 (HEAD a6a2326). Report
   R1 contraste de « Démarrer une sortie » sur la carte en sombre (≈ 2,0:1 mesuré) ; R2 navigation sur une seule
   rangée à 200 % ; R3 un seul bouton plein dans le héros d'Entraînement ; R4 état vide de Progrès sans « aucun »
   en chiffre géant. Critères : [revue finale](EXPERIENCE-2027-REVUE-FINALE.md).
+- **Mise à jour** : R3 et R4 corrigés par Claude sur `claude/sante-sources-2027` (`TrainingHome2027`,
+  `Progress2027`, `ProgressUniverse`) ; il reste à Codex R1 et R2.
 - **Ne pas figer** : la solution d'étiquette de navigation (plafond ou onglet actif seul) ; le fond exact des
   commandes de carte.
 - **Usage Claude** : relire les captures jointes ; l'analyse des retours visuels de la bêta suit la même revue.

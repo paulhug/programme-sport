@@ -40,6 +40,10 @@ class ProgressUniverseTest {
         val home = ProgressUniverse.home(inputs(activities, listOf(TestResult("t1", "pullup_max", 7.0, now - 50 * day, true, true),
             TestResult("t2", "pullup_max", 9.0, now - 5 * day, true, true))))
         assertEquals("6 activités réalisées", home.facts.activitiesFr)
+        assertEquals(6, home.facts.activeDays)
+        // Journal vide : zéro jour actif, dit par une phrase dans l'écran (jamais « aucun » en chiffre).
+        val none = ProgressUniverse.home(inputs(emptyList()))
+        assertTrue(none.facts.empty); assertEquals(0, none.facts.activeDays)
         val partial = bench("partial", 1, listOf(6), 60.0).copy(state = ActivityState.PARTIAL)
         val abandoned = run("left", 1, 3.0, 900).copy(state = ActivityState.ABANDONED, sets = emptyList())
         val mixed = ProgressUniverse.home(inputs(activities + partial + abandoned))

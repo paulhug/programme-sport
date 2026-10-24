@@ -59,6 +59,22 @@ de Progrès.
   suivi d'une seule phrase (« Aucun jour actif sur cette période. ») ; dès un jour actif, le chiffre reprend sa
   place ; rien d'autre ne change sur la page.
 
+## Corrections Claude de R3 et R4 (24 octobre 2026)
+
+Faites sur `claude/sante-sources-2027`, sans changement de moteur, de tag ni de destination :
+- **R3** : `TrainingHome2027` — « Changer ma séance » rendu en `FilledTonalButton` avec l'icône crayon, comme sur
+  Aujourd'hui ; « Voir la séance complète » reste le seul bouton plein du héros (tag `training-home-choose-session`
+  conservé).
+- **R4** : `ProgressFacts.activeDays` (nombre de jours actifs, 0 par défaut) ; `Progress2027` n'affiche la mesure
+  « Régularité » qu'au-delà de zéro jour, sinon la phrase « Aucun jour actif sur cette période. »
+  (tag `progress-no-active-day`).
+
+Preuves : JVM `experience-2027` 398/398 (dont l'assertion `activeDays` de `ProgressUniverseTest`) ; Robolectric
+`Training2027JourneyTest` 9, `Progress2027JourneyTest` 5, `ProgressGoalLifecycleJourneyTest` 3,
+`ProgressRhythm2027JourneyTest` 2, `TodayFunctionalConvergenceTest` 3, `UsabilityControlSheetTest` 7,
+`FinishingPassCaptureTest` 6 : zéro échec. Captures temporaires clair, sombre et 200 % (application réelle, journal
+vide) inspectées : un seul bouton plein, aucun « aucun » en chiffre. R1 et R2 restent à Codex.
+
 ## Conformes — à ne pas retoucher
 
 Aujourd'hui (hiérarchie date → titre → premier pas → citation → séance, muscles en deux temps), Données et sources
