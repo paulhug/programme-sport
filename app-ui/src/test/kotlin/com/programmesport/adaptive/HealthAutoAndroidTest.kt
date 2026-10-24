@@ -62,6 +62,9 @@ class HealthAutoAndroidTest {
             // Give the queued foreground attempt a chance to encounter the still-owned gate.
             delay(200)
             assertEquals(1,reads.get())
+            controller.onHidden();controller.onVisible();controller.readNow()
+            delay(200)
+            assertEquals(1,reads.get())
             release.complete(Unit)
             withTimeout(10_000) {controller.reader.completed.first {it>=2}}
             assertEquals(2,reads.get())
