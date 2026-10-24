@@ -25,11 +25,14 @@ import kotlin.math.abs
 class AuthoredRenderLock2027Test {
     @Test fun everyNewLcl25AdmissionHasItsOwnReviewedLockAndNoSpecEscapesEitherLock() {
         val historical = AuthoredRenderLock2027.read()
-        val additional = AuthoredRenderLock2027.read("authored-render-lock-lcl25.json")
+        val lcl25 = AuthoredRenderLock2027.read("authored-render-lock-lcl25.json")
+        val lotC = AuthoredRenderLock2027.read("authored-render-lock-lcl30.json")
+        val additional = lcl25 + lotC
         val now = AuthoredRenderLock2027.compute()
         assertEquals(80, historical.size)
-        assertEquals(54, additional.size)
-        assertTrue(historical.keys.intersect(additional.keys).isEmpty())
+        assertEquals(54, lcl25.size)
+        assertEquals(5, lotC.size)
+        assertTrue(historical.keys.intersect(additional.keys).isEmpty() && lcl25.keys.intersect(lotC.keys).isEmpty())
         assertEquals(historical.keys + additional.keys, now.keys)
         assertEquals(now.keys, IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys)
         additional.forEach { (id, steps) ->
@@ -105,9 +108,10 @@ object AuthoredRenderLock2027 {
             .mapValues { (_, v) -> v.toMap() }
     }
 
+    /** Sans argument : le verrou historique. Avec `<fichier> <id…>` : un verrou séparé pour une admission nouvelle. */
     @JvmStatic fun main(args: Array<String>) {
-        val sigs = compute()
-        val out = lockFile()
+        val sigs = compute().let { all -> if (args.size > 1) all.filterKeys { it in args.drop(1) } else all }
+        val out = if (args.isNotEmpty()) File(dir("src", "test", "resources"), args[0]) else lockFile()
         out.writeText("# Verrou de rendu des postures rédigées admises (AuthoredRenderLock2027Test). Une ligne par image :\n" +
             "# id étape structure nombres somme carrés. Régénérer seulement après une relecture qui admet les images.\n" +
             sigs.flatMap { (id, steps) -> steps.map { (step, s) -> "$id $step ${s.skeleton} ${s.count} ${"%.4f".format(java.util.Locale.ROOT, s.sum)} ${"%.4f".format(java.util.Locale.ROOT, s.squares)}" } }.joinToString("\n") + "\n")

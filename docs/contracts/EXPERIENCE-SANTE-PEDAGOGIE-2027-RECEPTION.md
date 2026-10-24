@@ -151,3 +151,80 @@ désormais le dernier jour reçu, marqué « Partielle ». Le banc l'interdit (`
 - Aucun contrat moteur demandé. Si Codex souhaite une valeur de tête plus riche pour les quantités non vérifiées
   (par exemple un total vérifié de la veille), elle viendrait de `DailyComposer` ; la lecture l'afficherait à la place
   du « dernier jour reçu ».
+
+---
+
+## Lot C — illustrations pédagogiques d'exercices
+
+Les lots A et B ont été reçus par Codex (`162b213e`, `f8808b89`, avec une précision sur l'état d'une archive non lue) ; la
+branche les reprend tels que reçus (fusion `27b79c7e`, version Codex des trois fichiers du lot A). Le commit du lot C
+ne touche aucun de ces fichiers.
+
+État de départ (registre effectif, Codex `767f7c79`) : 134 postures rédigées, 5 guides, 21 anciennes planches, 41
+exercices sans démonstration. Aucun moteur de rendu, peintre, résolveur ni guide n'est modifié ; aucune 3D, vidéo ou
+anatomie nouvelle n'est revendiquée.
+
+### C.1 Ce que la fiche dit désormais du dessin
+
+| Avant | Maintenant |
+| --- | --- |
+| Trois images toujours libellées « Départ · Geste · Retour », y compris pour une planche, une suspension ou un porté | Libellés selon le rythme du mouvement (`MovementRhythm2027`, d'après le type du catalogue) : répétition **Départ · Geste · Retour** ; tenue **Installer · Tenir · Relâcher** ; porté **Saisir · Marcher · Poser** ; effort continu **Position** ; et une phrase qui le dit (« pas des répétitions ») |
+| Les consignes contrôlées de chaque planche (`checks`) restaient internes | **Points clés de cette position** sous la légende : les consignes vérifiées par l'outil pour l'image montrée, sans en inventer quand une planche n'en a pas (la planche de gainage n'en affiche donc aucun) |
+| Rien ne distinguait un schéma d'un mouvement modélisé | « Schéma de positions clés : pas un mouvement filmé ni modélisé. » sous la vue ; les guides modélisés (5) gardent leur explorateur et leur 3D dite prototype |
+| Mode statique / mouvement réduit | Inchangé : chaque position se choisit à la main ; rien n'est réservé à l'animation |
+
+### C.2 Cinq nouvelles postures rédigées (registre : 139 rédigées, 36 sans démonstration)
+
+| Exercice | Étapes | Ce qui est dessiné et vérifié | Limite dite |
+| --- | --- | --- | --- |
+| Tractions prise neutre | 3 | bras allongés en bas ; coudes tirés devant le tronc ; menton à hauteur des poignées ; nuque neutre ; sans élan | de profil, les poignées parallèles ressemblent à une barre |
+| Squat sumo (kettlebell) | 3 | kettlebell contre la poitrine ; cuisses proches de l'horizontale ; buste redressé ; équilibre au-dessus du pied ; loupe d'appui vue de dessus (pieds écartés, pointes ouvertes) | la largeur ne se voit qu'en loupe |
+| Tirage à la corde vers le visage | 3 | poulie à hauteur du visage, corde ; mains au niveau des yeux ; coudes écartés à hauteur d'épaules ; tronc vertical, nuque neutre | coudes écartés raccourcis par le profil |
+| Extension sur banc à 45° | 3 | coussin au pli des hanches, chevilles calées ; tronc incliné depuis les hanches ; retour à l'alignement sans cambrer ; nuque dans l'axe | cadre du banc non dessiné, seuls ses appuis |
+| Lancer de ballon au sol | 4 | ballon contre le buste ; monté au-dessus de la tête sans cambrer ; lancé devant les pieds en charnière ; ramassé ballon immobile, devant les pieds | ballon dessiné à l'impact |
+
+Écartés après essai, faute de pouvoir les montrer fidèlement de profil : **épaulé de médecine-ball** (ballon entre les
+pieds : il traverserait les jambes), **wall ball** et **pompe en équilibre au mur** (le mur n'est placé qu'à portée de
+main), **gainage latéral**, **woodchop**, **Pallof**, **haussement d'épaules**, **traction scapulaire** (plan frontal,
+rotation ou omoplates : le gréement de profil ne les porte pas). Ils restent sur leurs consignes écrites.
+
+### C.3 Admission et verrou
+
+- `illustration-admissions-lcl30.json` : cinq entrées, **chaînée** à l'admission L-CL-25 par son empreinte SHA-256,
+  contrôlée au chargement (`IllustrationReview2027.effectiveEntries`) comme L-CL-25 : AUTHORED seulement, raison et date,
+  et uniquement des exercices auparavant NONE ou LEGACY. Le snapshot L-CL-24 et l'admission L-CL-25 sont intacts.
+- `authored-render-lock-lcl30.json` : 5 postures, 21 images ; le verrou historique est inchangé (un essai
+  intermédiaire l'avait réécrit sur une compilation périmée ; il a été restauré depuis git avant toute publication).
+  Le générateur accepte désormais `<fichier> <id…>` pour verrouiller une admission séparée.
+- Revue : visuelle, par Claude, étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de
+  profil ; pas de contradicteur indépendant cette fois, pas de validation biomécanique professionnelle. Chaque entrée
+  porte ses limites dans `issuesFr`.
+
+### C.4 Fichiers
+
+| Fichier | Nature |
+| --- | --- |
+| `exercise-visual-2027/.../MovementRhythm2027.kt` | nouveau, pur : rythme, libellés, note, points clés |
+| `exercise-visual-2027/.../IllustrationReview2027.kt` | admission L-CL-30 chaînée |
+| `exercise-visual-2027/src/main/resources/poses2027/{neutral_pullup,sumo_squat,face_pull,back_extension,slam_ball}.json` | postures, angles explicites (aucune résolution dans l'app) |
+| `exercise-visual-2027/src/main/resources/illustration-admissions-lcl30.json` | admission |
+| `app-ui/.../ExerciseDetails.kt` | `SketchCard(exerciseType)` : libellés, note de rythme, nature du dessin, points clés |
+| Tests | `MovementRhythm2027Test` (3) ; `AuthoredRenderLock2027Test` (trois verrous) ; `ExerciseIllustration2027JourneyTest` (139 / 36) ; banc `ExerciseSheetCaptureTest` (face pull, slam ball, planche ; clair, sombre, 200 %) |
+
+### C.5 Preuves
+
+| Nature | Résultat |
+| --- | --- |
+| JVM `exercise-visual-2027` | 74/74 |
+| Robolectric (`*ExerciseSheetCapture*`, `*ExerciseIllustration2027*`, `*VisualComponents*`, `*AnatomyMediaV2*`, `*ExerciseDetail*`, `*ExerciseExplorer*`, `*Pedagogy*`, `*GuideThumbnail*`, `*IllustrationAudit*`, `*GlobalSearch*`) | 51/51, 16 classes |
+| Après fusion de Codex `37b4d4cb` | JVM `experience-2027` 398/398 ; `*ExerciseSheetCapture*`, `*ExerciseIllustration2027*`, `*SourcesCapture*`, `*HealthMeasuresCapture*` : 22/23, puis `ExerciseIllustration2027JourneyTest` relancé seul : vert. L'échec isolé (`newlyAdmittedDeadliftGuideIsAccessible`, vue 3D `m3d-canvas` pas encore montée) apparaît quand plusieurs bancs de rendu tournent ensemble ; ni ce lot ni Codex ne touchent la 3D |
+| Planches | rendues par `AuthoredPreviews` (rapport sans écart bloquant, contrôles tenus) puis relues image par image |
+| Galaxy, TalkBack réel, relecture professionnelle | non effectués |
+
+### C.6 Raccords pour Codex
+
+- `tools/check_lcl24_admission.py` décrit le snapshot L-CL-24 seul ; il était déjà en écart depuis L-CL-25 (134
+  postures embarquées pour 80 historiques) et n'est pas modifié. À réaligner sur le registre effectif si Codex le garde
+  dans une chaîne de contrôle.
+- Un mur placé à distance (wall ball) et une colonne de câble hors du plan (Pallof, woodchop) seraient les deux
+  capacités qui débloqueraient le plus d'exercices restants ; ce sont des demandes d'outil, pas des décisions.

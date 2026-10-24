@@ -61,7 +61,9 @@ PHANTOM-02 reste ouvert, cause non démontrée. Gemma avec poids réels, SDK Sam
 Partie de Codex `c71725e2`. Lot A « Données et sources » (P1-2) publié : état en tête avec une seule action, trois
 sources distinctes, diagnostic replié ; aucune écriture, permission ni appel de source nouveau. Lot B (cartes et
 détails des mesures Santé) publié : valeur et nature avant le graphe, source au titre, retour unifié ; lecteurs et
-caches intacts. Lot C (illustrations) suit sur la même branche. Réception :
+caches intacts. Lot C publié : étapes nommées selon le rythme (répétition, tenue, porté,
+effort continu), points clés vérifiés de chaque position, schéma dit comme tel, cinq postures rédigées de plus
+(admission L-CL-30 chaînée, verrou séparé). Réception :
 [EXPERIENCE-SANTE-PEDAGOGIE-2027-RECEPTION](docs/contracts/EXPERIENCE-SANTE-PEDAGOGIE-2027-RECEPTION.md).
 
 ## Passations antérieures conservées

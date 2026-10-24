@@ -72,7 +72,16 @@ object IllustrationReview2027 {
             value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
                 register.entries[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY)
         })
-        register.entries + extra.entries
+        val lcl25 = register.entries + extra.entries
+        // Lot C (Santé, sources et pédagogie 2027) : cinq postures de plus, chaînées à l'admission L-CL-25 par son empreinte.
+        val lotC = requireNotNull(javaClass.getResourceAsStream("/illustration-admissions-lcl30.json")).use { it.readBytes() }
+        val more = json.decodeFromString(IllustrationAdmissions.serializer(), lotC.decodeToString())
+        val previous = java.security.MessageDigest.getInstance("SHA-256").digest(raw).joinToString("") { "%02x".format(it) }
+        require(more.historicalRegisterSha256 == previous && more.entries.size == 5 && more.entries.all { (id, value) ->
+            value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
+                lcl25[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY)
+        })
+        lcl25 + more.entries
     }
 
     fun entry(exerciseId: String): IllustrationEntry? = effectiveEntries[exerciseId]
