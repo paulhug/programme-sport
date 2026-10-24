@@ -57,8 +57,18 @@ class Run52ProductShellTest {
         compose.awaitOrDump("Progress facts calculated",15000) { compose.onAllNodesWithText("8 activités réalisées").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("8 activités réalisées").assertExists()
         capture("progress-dark-360")
-        compose.onNodeWithTag("progress-calendar").performScrollTo().performTouchInput { click(center) }
-        compose.onNodeWithTag("calendar-exact-day").assertExists()
+        // Progrès 2027 : la régularité dessinée remplace l'ancien calendrier. Le dernier jour actif s'ouvre lu,
+        // et l'on passe au jour actif précédent ; chaque jour donne son détail exact, jamais un jour vide inventé.
+        fun day() = compose.onNodeWithTag("progress-rhythm-day").fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString(" | ")
+        compose.onNodeWithTag("progress-rhythm-grid").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("progress-rhythm-summary").assertTextContains("jours actifs", substring = true)
+        val last = day()
+        assertTrue(last, !last.contains("Aucune activité enregistrée"))
+        compose.onNodeWithTag("progress-rhythm-previous").performScrollTo().performClick()
+        compose.waitForIdle()
+        val previous = day()
+        assertTrue(previous, previous != last && !previous.contains("Aucune activité enregistrée"))
         capture("calendar-dark-360")
         compose.runOnIdle { RuntimeEnvironment.setFontScale(1.3f) }
         compose.openProductDestination("training")

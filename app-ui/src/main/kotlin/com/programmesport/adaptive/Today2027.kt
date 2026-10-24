@@ -442,10 +442,16 @@ private fun TodayHeader(header: Header, openWeekTitle: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Overline("${header.dateFr} · ${header.weekFr}")
         header.weekTitle?.let { title ->
-            Row(Modifier.clip(RoundedCornerShape(8.dp)).combinedClickable(onClickLabel = "Voir la fiche du titre", onClick = openWeekTitle)
-                .testTag("today-week-title").padding(vertical = 2.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val box = Modifier.clip(RoundedCornerShape(8.dp)).combinedClickable(onClickLabel = "Voir la fiche du titre", onClick = openWeekTitle)
+                .testTag("today-week-title").padding(vertical = 2.dp)
+            val label = @Composable { Text("titre de la semaine", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 3.dp)) }
+            // En grand texte, la mention passe sous le titre : côte à côte, le titre se coupait au milieu des mots.
+            if (largeText()) Column(box, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title.textFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif))
+                label()
+            } else Row(box, verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(title.textFr, style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Serif), modifier = Modifier.weight(1f, fill = false))
-                Text("titre de la semaine", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 3.dp))
+                label()
             }
         }
     }
