@@ -493,9 +493,10 @@ class Health2027JourneyTest {
         val key=com.programmesport.experience.health.SeriesKey("heart_rate","bpm",HealthMetricExplorer.sourceKey(current))
         val otherKey=HealthMetricExplorer.sourceKey(other)
         fun choosePeriod(label:String) {
+            val expectedLabel=label.replaceFirstChar { it.uppercase() }
             val actions=compose.onNodeWithTag("health-history-chart").performScrollTo()
                 .fetchSemanticsNode().config[SemanticsActions.CustomActions]
-            compose.runOnIdle {assertTrue(actions.first {it.label.startsWith(label)}.action())}
+            compose.runOnIdle {assertTrue(actions.first {it.label.startsWith(expectedLabel)}.action())}
             tap("health-history-open")
         }
         try {

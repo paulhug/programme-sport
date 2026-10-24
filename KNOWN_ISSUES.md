@@ -1,3 +1,9 @@
+# Run96 — livraison non qualifiée, un test Samsung corrigé
+
+Android Lint et préflight verts ; la campagne s'est arrêtée sur Health2027JourneyTest (samsungTest), mois attendu minuscule alors que l'action est capitalisée. Correction de l'attendu uniquement, sans affaiblir les assertions ni changer le produit. La variante complète avec SDK officiel doit encore terminer ; aucune APK/signature revendiquée. [Réception](docs/evidence/beta-revelation-20261024/RUN-96.md).
+
+## État antérieur conservé
+
 # Blocages run95 — corrections reçues, qualification finale attendue
 
 NativeMap/Screens suivent désormais leurs états observés. Trois tests périmés masqués par l'arrêt anticipé sont repris par les blobs Claude exacts, avec son visa étendu et l'autorisation propriétaire ; fixture Codex précédente conservée. Résultats locaux Claude : app-ui1479/1479, lint0erreur, sans SDK officiel/signature. Le run95 reste un échec historique et ne prouve aucune livraison ; seul le prochain run final peut qualifier la signature/APK. [Réception](docs/evidence/beta-revelation-20261024/RECEPTION-RUN95-CLAUDE.md). Réserves physiques Galaxy, vrais poids Gemma, PHANTOM-02 et SEC-O2 inchangées.
