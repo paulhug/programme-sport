@@ -127,7 +127,7 @@ jobs:
         if: inputs.validation_only == false
         run: |
           python3 - <<'PYREVIEW'
-          import json, re, subprocess
+          import hashlib, json, re, subprocess
           from pathlib import Path
           review = json.loads(Path('docs/evidence/beta-revelation-20261024/claude-review.json').read_text())
           assert review['status'] == 'APPROVED', 'Visa Experience Claude absent : signature interdite'
@@ -140,6 +140,11 @@ jobs:
           changed = subprocess.check_output(['git', 'diff', '--name-only', sha, 'HEAD'], text=True).splitlines()
           # The review may be followed only by its own receipt/documentation and delivery wiring.
           permitted = {'tools/check_preview_pipeline.py'}
+          fixture = review.get('delivery_fixture_allowlist')
+          if fixture is not None:
+              assert fixture['path'] == 'tools/secret-test-fixtures.json'
+              assert hashlib.sha256(Path(fixture['path']).read_bytes()).hexdigest() == fixture['sha256'], 'Liste de fixtures différente du reçu technique'
+              permitted.add(fixture['path'])
           assert all(p.endswith('.md') or p.startswith(('docs/', '.github/workflows/')) or p in permitted for p in changed), 'Code modifié depuis la revue Claude'
           print('Réception Claude consignée ; source examinée : ' + sha)
           PYREVIEW

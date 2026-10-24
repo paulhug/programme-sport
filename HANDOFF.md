@@ -1,3 +1,15 @@
+# Correctif borné du préflight Preview — valeurs de fixture synthétiques
+
+Autorisation propriétaire explicite reçue : les cinq exceptions exactes et la reconnaissance de cette seule liste épinglée par SHA-256 dans le workflow sont approuvées. Aucun changement supplémentaire du scanner ou de l’application.
+
+Le run [40096855647](https://github.com/paulhug/programme-sport/actions/runs/40096855647) a correctement arrêté la livraison avant SDK, compilation et signature : huit signalements `credential-literal` historiques, correspondant à cinq couples exacts chemin/empreinte de valeurs `SYNTHETIC…` dans les fixtures Outdoor. Aucun secret réel identifié. Les cinq entrées sont ajoutées au mécanisme existant `tools/secret-test-fixtures.json` ; aucun motif du scanner, aucune analyse historique ni détection de vraie clé n'est supprimé. Les copies historiques de TraceRestore ont la même empreinte revue.
+
+Le visa Experience reste sur `733c0eb` (= `c6b9a253` + les deux seuls fichiers Claude admis). Aucun code d'application ni test Kotlin n'est modifié par ce correctif. La seule nouvelle donnée de livraison hors documents/workflow est la liste de fixtures ; le garde de correspondance ne l'accepte qu'à l'empreinte SHA256 exacte consignée dans le reçu technique. Pas d'exclusion générale des tests, pas de réécriture d'historique, pas de clé/secret modifié.
+
+Contrôles locaux : structure de chaîne valide, empreintes des cinq fichiers actuels et des trois versions historiques de TraceRestore reçues. Quatorze contrôles existants du scanner réussissent ; un contrôle local ne s'exécute pas faute de l'ancien blob ZIP dans cet instantané partiel. Ce cas n'est pas déclaré vert localement ; la chaîne Actions dispose du checkout historique complet et garde ce contrôle obligatoire. Aucun nouveau banc. La compilation, les tests et la signature restent à exécuter sur le nouveau SHA de livraison, sans réutiliser le run rouge.
+
+## État précédent conservé
+
 # Visa final Claude reçu — livraison Preview autorisée
 
 Le [visa favorable de Claude](https://github.com/paulhug/programme-sport/pull/146#issuecomment-6384351473), commit `ce2dadaa31de07de8509709b0f514f15e4b8313d`, couvre explicitement `c6b9a253` complété des deux fichiers désignés. Cette condition est satisfaite dans **`733c0eb507aff00b165edb1a2a7e0db15001f4df`** : `Today2027.kt` et `Run52ProductShellTest.kt` repris par leurs blobs exacts `ca06aa597a27949cf48806799dec44968d968c95` et `874cce79394399bebf06e8b84a1f7846075ba484`. La comparaison GitHub depuis `c6b9a253` contient exactement ces deux chemins, rien d'autre. Aucun historique Claude fusionné, R1–R4 inchangés.
