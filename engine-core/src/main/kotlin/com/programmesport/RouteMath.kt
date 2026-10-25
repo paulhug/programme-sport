@@ -136,6 +136,12 @@ object RouteMath {
                 "waysAttributes" to "nature|acces_pieton|name|position_par_rapport_au_sol|nature_de_la_restriction|cleabs",
             )
         if (constraints.isNotEmpty()) params["constraints"] = constraints.joinToString("|")
+        // Sondage du 2026-10-25 : GetCapabilities nomme l'opération `route` sur `/route`,
+        // mais cet URL répond 404 `no Route matched with those values` (le routeur HTTP, pas un
+        // itinéraire). `/navigation/itineraire` répond aussi 404, y compris l'exemple documenté,
+        // sans clé : l'en-tête www-authenticate est celui de Kong, pas une clé d'application.
+        // Les fixtures et cet appel restent sur `/itineraire`. Le repli hiking-beta des boucles
+        // est dans RouteService, uniquement pour 403 ou 404. Aucune clé n'est ajoutée.
         return "https://data.geopf.fr/navigation/itineraire?" + query(params)
     }
 
