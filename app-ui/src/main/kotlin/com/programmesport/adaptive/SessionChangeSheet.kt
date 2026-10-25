@@ -93,7 +93,8 @@ internal fun SessionChangeSheetContent(
     fun launchDemand(selected: SessionDemand) {
         val token = controller.begin(selected)
         job?.cancel()
-        job = scope.launch {
+        // Publication sur le fil UI, y compris sous le banc Compose non confiné (même règle que computed).
+        job = scope.launch(Dispatchers.Main.immediate) {
             try {
                 val result = withContext(Dispatchers.Default) {
                     if (selected.sessionEquipmentIds != null || selected.excludedSports.isNotEmpty() || selected.focus != null || selected.runKind != null || selected.multisportKind != null) {

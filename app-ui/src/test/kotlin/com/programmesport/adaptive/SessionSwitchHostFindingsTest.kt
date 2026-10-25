@@ -7,7 +7,6 @@ import com.programmesport.*
 import com.programmesport.experience.training.OnDemandAction2027
 import org.junit.Assert.*
 import org.junit.Rule
-import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -16,9 +15,8 @@ import org.robolectric.annotation.Config
 /** L-CL-29 — trois constats sur l'hôte réel, vrai `ContentPack` et vrais moteurs. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = TestSportApplication::class, qualifiers = "w360dp-h740dp")
-@OptIn(ExperimentalTestApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class SessionSwitchHostFindingsTest {
-    @get:Rule val compose = createComposeRule(effectContext = StandardTestDispatcher())
+    @get:Rule val compose = createComposeRule()
     private val pack = ContentPack.load()
     private val facts = OnDemandLocalFacts(storedEquipment = pack.equipment.map { it.copy(confirmed = true) })
     private fun awaitTag(tag: String) = compose.awaitOrDump(tag, 45_000) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
