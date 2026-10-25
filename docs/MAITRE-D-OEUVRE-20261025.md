@@ -53,3 +53,17 @@ Au retour, Claude compare les nouveaux commits, conserve les modifications de Co
 ## 6. Limites connues
 
 CI du 23 octobre en échec avant toute étape (cause inconnue) ; aucune compilation locale possible dans l'environnement de Claude ; aucun essai physique Galaxy. Les résultats hôte/émulateur ne prouvent ni le GPS, ni le rendu GPU, ni Gemma réel. Aucune validation de ces refontes n'est revendiquée tant qu'elles ne sont pas testées sur appareil par le propriétaire.
+
+## 7. Décisions UX du maître d'œuvre (à exécuter par l'agent de build)
+
+Modifiables seulement si le code l'exige ; dans ce cas, noter pourquoi dans `CLAUDE-WORK-RELAYS.md`.
+
+1. **Carte** : destination de la barre du bas, accessible en 1 tap de partout (fini onglet puis sous-onglet). La barre garde 5 destinations sur une rangée : **Progrès devient une section en tête de Santé** (« Santé & Progrès »), sans perdre aucune fonction. Validé par le propriétaire le 25 octobre.
+2. **Aujourd'hui** : inchangé, c'est la référence visuelle du propriétaire.
+3. **Chargement de la carte** : afficher tout de suite un fond local ou le dernier état connu, puis les tuiles ; barre de progression ; si OSM est injoignable, message clair et bouton Réessayer. Jamais d'écran vide silencieux.
+4. **Itinéraire en boucle** : un seul parcours guidé (départ, distance cible, génération, aperçu, enregistrement). Un échec de génération dit pourquoi.
+5. **Santé** : écran d'état de synchro par période (chargé / en cours / manquant / erreur), dernière synchro, bouton Reprendre, indication que la synchro continue seule. Une plage de plus de 10 mois ne doit plus exiger plusieurs essais manuels.
+6. **Séances, programmes, plans** : suppression ou archivage depuis la liste et le détail, avec confirmation et annulation. Aucune migration destructive ni changement de schéma sans accord du propriétaire.
+7. **Assistant** : réponses courtes par défaut, détail seulement sur demande. Rechercher pourquoi il n'accède pas aux données de l'appli, dans le respect des lois de sécurité (aucune action sensible sur simple instruction conversationnelle).
+
+Ordre : Outdoor/carte → Santé → suppression → Assistant → UX générale. Un commit par lot, build et tests ciblés après chaque lot. L'agent de build a les outils de compilation ; le maître d'œuvre non. Un APK de test local pour le propriétaire est permis, signalé comme essai local ; aucune APK utilisateur, Release ou Bêta Révélation sans son accord.
