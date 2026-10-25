@@ -1,3 +1,20 @@
+# Refonte UX — Codex build — 25 octobre 2026
+
+Mandat actif : prompt du coordinateur (lots 1 à 5), sur `claude/ux-refonte-20261025`, base Code `cac04f18` et relais `d321689a` conservés. Codex écrit ce fichier et le registre des relais. Aucun merge ni force-push ; nouveaux commits auteur/committer Codex.
+
+- Lot 1 `03346c61` : Carte en cinquième destination, Progrès en tête de Santé, chargement/échec/reprise des tuiles, parcours boucle jalonné. Grok `b411cd17` repris en `ba5fd9cb`. Compilation et 18 tests ciblés réussis.
+- Lot 2 `49aad2d4` : état par période/famille, dernière synchro et reprise ; lecture au premier plan explicitement annoncée. Compilation et 3 tests ciblés réussis. AAR Samsung indisponible : fichier local vide, aucun transport privé configuré ; variante Samsung non compilée.
+- Revert `59d50638` : retrait de la reprise Assistant `20e2ac27`, conformément au nouveau mandat. L’Assistant appartient à Code.
+- Lot 3 : accès corrigé aux suppressions, confirmation et annulation temporaire avec contrôle des révisions. Limites : pas d’archivage existant pour séances/modèles, semaines calculées non persistantes. Détails et gestes de recette dans [le registre](docs/contracts/CLAUDE-WORK-RELAYS.md).
+
+Les APK d’essai locaux sont non signés, sans Samsung, et ne sont pas des livraisons ni directement installables. Aucun changement de clé, signature du dépôt, permission, schéma, sauvegarde ou SEC-O2. Aujourd’hui inchangé. Les anciens visas Preview ne valident pas ces nouvelles sources.
+
+Suite dans l’ordre demandé : recevoir le relais `CODE-RELAY-20261025.md` et les commits de `claude/assistant-figures-20261025` (lot 4), puis lot 5 avec les croquis Grokbot lorsqu’ils sont livrés. Branches de relais absentes au dernier contrôle ; ne pas inventer leur livraison.
+
+---
+
+## Historique — les consignes de livraison ci-dessous ne sont plus actives
+
 # Bêta Révélation — solution Claude reçue, dix tests ciblés réussis
 
 ## Reprise Codex n°2 — 25 octobre 2026

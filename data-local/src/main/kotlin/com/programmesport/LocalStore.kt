@@ -407,6 +407,9 @@ abstract class LocalDatabase : RoomDatabase() {
     }
 }
 
+/** Ephemeral receipt: not serialized, not a backup format, not a general restoration API. */
+class JournalUndo internal constructor(internal val before: List<EventRow>, internal val expected: Map<String,String>, internal val expiresAt: Long)
+
 class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) : ActiveSessionStore {
     private val mutex = Mutex()
     private val assistantCommitGate = AssistantCommitBoundary.forDatabase(db)
@@ -525,6 +528,19 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         return e
     }
 
+    private suspend fun undoReceipt(before: List<EventRow>): JournalUndo {
+        val changed=before.filter { dao.head("${it.kind}:${it.entity}")?.id != it.id }
+        return JournalUndo(changed,changed.associate { row -> "${row.kind}:${row.entity}" to requireNotNull(dao.head("${row.kind}:${row.entity}")).id },clock.millis()+8_000)
+    }
+
+    suspend fun undoJournalChange(receipt: JournalUndo) = mutex.withLock {
+        db.withTransaction {
+            require(clock.millis() <= receipt.expiresAt && receipt.before.isNotEmpty()) { "Le délai d’annulation est terminé." }
+            require(receipt.expected.all { (key,id) -> dao.head(key)?.id==id }) { "Un élément a changé depuis cette action. Aucune donnée n’a été remplacée." }
+            receipt.before.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=row.deleted,source=row.source,sourceId=row.sourceId) }
+        }
+    }
+
     /** A reviewed draft batch is all-or-nothing and can never replace an existing goal. */
     suspend fun createGoals(goals: List<Goal>) = mutex.withLock {
         require(goals.size in 1..10 && goals.map {it.id}.distinct().size==goals.size)
@@ -543,6 +559,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             check(current.id == id)
             val now = clock.millis()
             append("goal_program", id, Codec.json.encodeToString(current.copy(status = status, modified = now)), now)
+            undoReceipt(listOf(head))
         }
     }
 
@@ -1222,6 +1239,12 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     suspend fun deleteWorkout(id: String) = mutex.withLock {
         require(id.isNotBlank() && id.length <= 200)
         db.withTransaction {
+            val before=listOf("activity","session","benchmark","test").mapNotNull { dao.head("$it:$id")?.takeUnless { row -> row.deleted } }.toMutableList()
+            before.firstOrNull { it.kind=="activity" }?.let { row ->
+                Codec.json.decodeFromString<Activity>(row.payload).rawObservationIds.forEach { rawId ->
+                    dao.head("raw_activity:$rawId")?.takeUnless { it.deleted }?.let { before.add(it) }
+                }
+            }
             val now = clock.millis()
             val benchmark = dao.head("benchmark:$id")?.takeIf { !it.deleted }
             if (benchmark != null) {
@@ -1254,6 +1277,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     "Cet entraînement n’est plus dans l’historique."
                 }
             }
+            undoReceipt(before)
         }
     }
 
@@ -1292,6 +1316,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     suspend fun deleteGoalProgram(id: String) = mutex.withLock {
         require(id.isNotBlank() && id.length <= 200)
         db.withTransaction {
+            val before=dao.currentKinds(listOf("goal")).filter { Codec.json.decodeFromString<Goal>(it.payload).programId==id } + listOfNotNull(dao.head("goal_program:$id")?.takeUnless { it.deleted })
             val now = clock.millis()
             val goals = dao.currentKinds(listOf("goal"))
                 .mapNotNull { runCatching { Codec.json.decodeFromString<Goal>(it.payload) }.getOrNull() }
@@ -1299,6 +1324,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 append("goal", it.id, Codec.json.encodeToString(it), now)
             }
             append("goal_program", id, "null", now, deleted = true)
+            undoReceipt(before)
         }
     }
 

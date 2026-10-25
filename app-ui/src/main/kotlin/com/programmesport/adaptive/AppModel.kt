@@ -421,6 +421,19 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val health = (app as SportApplication).healthImporter()
     val healthAuto = (app as SportApplication).healthAuto
     val message = MutableStateFlow<String?>(null)
+    val journalUndo = MutableStateFlow<JournalUndo?>(null)
+    private fun offerUndo(receipt: JournalUndo) {
+        journalUndo.value=receipt
+        viewModelScope.launch { delay(8_000); if(journalUndo.value===receipt)journalUndo.value=null }
+    }
+    fun dismissJournalUndo(receipt: JournalUndo?) { if(journalUndo.value===receipt)journalUndo.value=null }
+    fun undoJournalChange(receipt: JournalUndo) = run {
+        require(journalUndo.value===receipt) { "Le délai d’annulation est terminé." }
+        repo.undoJournalChange(receipt)
+        journalUndo.value=null
+        message.value="Action annulée ; les éléments ont été restaurés."
+    }
+
     val busy = MutableStateFlow(false)
     val prepared = MutableStateFlow<Backup?>(null)
     val backupNeedsPassword = MutableStateFlow(false)
@@ -571,7 +584,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Retire un entraînement de l'historique affiché et des calculs, pas les objectifs. */
     fun deleteWorkout(id: String,done:()->Unit = {}) = run {
-        repo.deleteWorkout(id)
+        offerUndo(repo.deleteWorkout(id))
         done()
         message.value = "Entraînement retiré des calculs. Le journal garde la trace de la suppression. Les objectifs et les autres séances restent."
     }
@@ -609,7 +622,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     /** Supprime un programme et détache ses objectifs, qui redeviennent des objectifs libres. */
     fun deleteGoalProgram(id: String) = run {
-        repo.deleteGoalProgram(id)
+        offerUndo(repo.deleteGoalProgram(id))
         message.value = "Programme supprimé ; ses objectifs restent, désormais libres"
     }
 
@@ -694,7 +707,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setProgramStatus(program: GoalProgram, status: GoalProgramStatus) = run {
-        repo.setGoalProgramStatus(program.id, status)
+        offerUndo(repo.setGoalProgramStatus(program.id, status))
         message.value = when (status) {
             GoalProgramStatus.PAUSED -> "Programme mis en pause"
             GoalProgramStatus.ARCHIVED -> "Programme archivé"

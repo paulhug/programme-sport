@@ -212,7 +212,7 @@ internal fun TrainingRecapHost(vm: AppModel, state: Snapshot, s: Session, busy: 
                 correction = { id -> s.actual.find { it.id == id }?.let { r -> s.plan.steps.find { it.id == r.step }?.let { SetDraft.correcting(it, r) } } },
                 send = { c -> if (c is TrainingCommand.Correct) vm.action(ActionKind.EDIT_RESULT, c.result, c.result.id, s.id) },
                 busy = busy, inventory = vm.pack.equipment.map { gear -> state.equipment.find { it.id == gear.id } ?: gear }, editActivity = editActivity,
-                onDelete = { vm.deleteWorkout(s.id); close() },
+                onDelete = { vm.deleteWorkout(s.id, close) },
                 assessment = if (s.plan.id != "first-markers-pullup") null else ({
                     val reading = FirstPullupFeedback.read(vm.pack, state.input(vm.pack), s, System.currentTimeMillis())
                     SignatureSurface(SignatureTone.CALM) {

@@ -13,6 +13,30 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import com.programmesport.*
 
+/** Same revision-checked repository commands as the model list, available in its detail. */
+@Composable internal fun WorkoutTemplateRemoval(vm: AppModel,state: Snapshot,id: String?,busy: Boolean,deleted: (String)->Unit) {
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    var undo by remember { mutableStateOf<Pair<WorkoutTemplate,String>?>(null) }
+    LaunchedEffect(undo) { if (undo != null) { kotlinx.coroutines.delay(8_000); undo = null } }
+    var error by remember { mutableStateOf<String?>(null) }
+    val template=state.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE).firstOrNull { it.id==id }
+    val revision=state.entries.firstOrNull { it.kind==WorkoutStudio.TEMPLATE && it.entity==id }?.id
+    if(template!=null && revision!=null) {
+        TextButton({confirming=true},enabled=!busy,modifier=Modifier.testTag("studio-detail-delete")) {Text("Supprimer ce modèle enregistré")}
+        if(confirming)Confirm("Supprimer ce modèle ?","Le modèle est retiré. Les séances réalisées et votre brouillon restent conservés.",
+            "Supprimer le modèle",{confirming=false}) {
+            vm.deleteWorkoutTemplate(template.id,revision,{error=it;confirming=false}) { receipt ->
+                undo=template to receipt;confirming=false;deleted(template.id)
+            }
+        }
+    }
+    undo?.let { (removed,receipt) ->
+        Text("Modèle supprimé ; votre brouillon reste une copie indépendante.")
+        TextButton({vm.restoreWorkoutTemplate(removed,receipt,{error=it}) {undo=null;error=null}},enabled=!busy) {Text("Annuler la suppression du modèle")}
+    }
+    error?.let {Text(it,color=MaterialTheme.colorScheme.error)}
+}
+
 /**
  * Les modèles conservés, dans leur propre lieu du Studio : recherche, pages de dix, ouverture (qui remplace le brouillon
  * après confirmation), suppression confirmée et annulable. Le modèle ouvert dans l'atelier est marqué.
@@ -24,6 +48,7 @@ internal fun WorkoutStudioLibrary(vm: AppModel, state: Snapshot, busy: Boolean, 
     var page by rememberSaveable { mutableStateOf(0) }
     var removal by remember { mutableStateOf<Pair<WorkoutTemplate, String>?>(null) }
     var undo by remember { mutableStateOf<Pair<WorkoutTemplate, String>?>(null) }
+    LaunchedEffect(undo) { if (undo != null) { kotlinx.coroutines.delay(8_000); undo = null } }
     var error by remember { mutableStateOf<String?>(null) }
     val templates = remember(state.entries, query) {
         state.values<WorkoutTemplate>(WorkoutStudio.TEMPLATE)

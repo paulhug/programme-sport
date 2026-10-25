@@ -662,10 +662,15 @@ fun SportApp(
     val prepared by vm.prepared.collectAsStateWithLifecycle()
     val backupNeedsPassword by vm.backupNeedsPassword.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(message) {
-        message?.let {
-            snackbar.showSnackbar(it)
-            vm.message.value = null
+    val journalUndo by vm.journalUndo.collectAsStateWithLifecycle()
+    LaunchedEffect(message,journalUndo) {
+        message?.let { text ->
+            val receipt=journalUndo
+            val result=snackbar.showSnackbar(text,actionLabel=if(receipt!=null) "Annuler" else null,
+                duration=if(receipt!=null) SnackbarDuration.Long else SnackbarDuration.Short)
+            if(result==SnackbarResult.ActionPerformed && receipt!=null)vm.undoJournalChange(receipt)
+            else vm.dismissJournalUndo(receipt)
+            if(vm.message.value==text)vm.message.value=null
         }
     }
     val jsonExport =

@@ -197,6 +197,7 @@ fun GoalProgramActionsSheet(
     onEdit: () -> Unit,
 ) {
     var confirmingDeletion by rememberSaveable { mutableStateOf(false) }
+    var confirmingArchive by rememberSaveable { mutableStateOf(false) }
     val paused = program.status == GoalProgramStatus.PAUSED
     val archived = program.status == GoalProgramStatus.ARCHIVED
     EntityActionsSheet(
@@ -220,7 +221,7 @@ fun GoalProgramActionsSheet(
                 }
             else
                 LifecycleAction("Archiver", "Sort des listes courantes, reste consultable", SportIcons.Archive, "program-action-archive") {
-                    vm.setProgramStatus(program, GoalProgramStatus.ARCHIVED); dismiss()
+                    confirmingArchive = true
                 },
             LifecycleAction("Supprimer", "Définitif : le programme disparaît, ses objectifs restent", SportIcons.Delete, "program-action-delete", destructive = true) {
                 confirmingDeletion = true
@@ -228,6 +229,9 @@ fun GoalProgramActionsSheet(
         ),
         dismiss,
     )
+    if(confirmingArchive)Confirm("Archiver « ${program.title} » ?",
+        "Le programme quitte les propositions actives. Ses objectifs et vos séances restent conservés ; vous pourrez le désarchiver.",
+        "Archiver", {confirmingArchive=false}) { vm.setProgramStatus(program,GoalProgramStatus.ARCHIVED);confirmingArchive=false;dismiss() }
     if (confirmingDeletion) Confirm(
         "Supprimer « ${program.title} » ?",
         GoalLifecycle.deletionConsequences(program, goals),

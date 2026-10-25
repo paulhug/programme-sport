@@ -41,6 +41,10 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
     // sans quoi ils gardaient un `programId` orphelin et disparaissaient de la vue
     // d'entraînement tout en existant encore.
     var managing by rememberSaveable { mutableStateOf(false) }
+    var managingFromList by rememberSaveable { mutableStateOf<String?>(null) }
+    state.goalPrograms.find { it.id==managingFromList }?.let { program ->
+        GoalProgramActionsSheet(vm,program,state.goals,{managingFromList=null}) { editing=program }
+    }
     if (selected != null) {
         val closeDetail = { selectedId = null; if (initialId != null) dismiss() }
         BackHandler(onBack = closeDetail)
@@ -69,6 +73,7 @@ fun GoalProgramsScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initi
                         Text("→", style = MaterialTheme.typography.titleLarge)
                     }
                     Text(program.title, style = MaterialTheme.typography.headlineSmall)
+                    TextButton({managingFromList=program.id},Modifier.testTag("program-list-actions-${program.id}")) {Text("Modifier, archiver ou supprimer")}
                     program.description?.takeIf { it.isNotBlank() }?.let {
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -161,7 +166,7 @@ private fun GoalProgramDetail(vm:AppModel,state:Snapshot,program:GoalProgram,bac
             WideButton("Feuille de route adaptative du programme") { showingProgramRoadmap = true }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(manage, Modifier.weight(1f)) { Text("Gérer ce programme") }
+            TextButton(manage, Modifier.weight(1f)) { Text("Modifier, archiver ou supprimer") }
             TextButton({ vm.run { history = vm.repo.goalProgramHistory(program.id) } }, Modifier.weight(1f)) { Text("Historique des modifications") }
         }
         program.defaultPriority?.let { Text("Priorité commune : ${ProgrammingPriority.from(it).label}", style = MaterialTheme.typography.bodyMedium) }

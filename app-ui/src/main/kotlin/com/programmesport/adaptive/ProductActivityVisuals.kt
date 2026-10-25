@@ -166,6 +166,9 @@ internal fun activityNeedsReview(activity: Activity) =
             onRestoreTrace ?: navigation?.let { owner -> {dismiss();owner.restoreTrace(activity)} },dismiss)
         return
     }
+    val navigation=LocalActivityRecordNavigation.current
+    val remove=onRemove ?: navigation?.let { owner -> { owner.remove(activity,dismiss) } }
+    var confirmingRemove by rememberSaveable(activity.id) { mutableStateOf(false) }
     var seriesLimit by rememberSaveable(activity.id) { mutableIntStateOf(30) }
     var diagnostic by rememberSaveable(activity.id) { mutableStateOf(false) }
     val stamp = activityDateLabel(activity)
@@ -176,6 +179,9 @@ internal fun activityNeedsReview(activity: Activity) =
             Text(sportName(activity.sport), style=MaterialTheme.typography.headlineLarge)
             Text(stamp, Modifier.testTag("activity-record-time"), style=MaterialTheme.typography.titleMedium)
             Text(listOf(contextLabel(activity.context), ActivityCivilTime.context(activity)).filter { it.isNotBlank() }.joinToString(" · "), style=MaterialTheme.typography.bodyMedium)
+        }
+        remove?.let {
+            OutlinedButton({confirmingRemove=true},Modifier.fillMaxWidth().testTag("activity-record-delete")) {Text("Supprimer cette séance")}
         }
         val facts = listOf(
             (if (activity.activeDuration != null || activity.effortContinuity != EffortContinuity.PAR_DEFAULT) "Temps écoulé · pauses comprises" else "Durée") to (activity.duration?.let { "${HumanDuration.seconds(it.toLong())} · $it secondes" } ?: "Non renseignée"),
@@ -238,6 +244,9 @@ internal fun activityNeedsReview(activity: Activity) =
             activity.conflicts.forEach { (field,values) -> Empty("Valeurs en conflit pour $field : ${values.joinToString { number(it) }}") }
         }
     }
+    if(confirmingRemove && remove!=null)Confirm("Supprimer cette séance ?",
+        "Elle quitte l’historique affiché et les calculs. Les autres séances et les objectifs restent conservés.",
+        "Supprimer", {confirmingRemove=false}) {confirmingRemove=false;remove()}
 }
 
 private val FR_DAY = java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.FRANCE)

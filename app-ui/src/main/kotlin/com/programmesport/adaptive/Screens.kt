@@ -183,6 +183,7 @@ fun HistoryScreen(
                         )
                     }
                     Text(activityDateLabel(a), Modifier.testTag("activity-history-time-${a.id}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton({deleting=a},Modifier.testTag("activity-list-delete-${a.id}")) {Text("Supprimer cette activité")}
                     if (a.reviewState == ReviewState.TO_REVIEW || a.conflicts.isNotEmpty()) Text(
                         if (a.conflicts.isNotEmpty()) "Valeurs source en conflit · activité à relire" else "Activité à relire · données à vérifier",
                         Modifier.testTag("activity-history-review-${a.id}"), color = MaterialTheme.colorScheme.tertiary,
@@ -239,7 +240,6 @@ fun HistoryScreen(
                         if (state.benchmarks.any { it.id == a.id && it.result != null })
                             Secondary("Corriger le score du test") { correctingBenchmark = a.id }
                     } else Secondary("Corriger les informations") { edit(a) }
-                    TextButton({ deleting = a }) { Text("Supprimer cette activité") }
                 }
                 }
                 }
@@ -666,6 +666,9 @@ fun Builder(vm: AppModel, state: Snapshot, dismiss: () -> Unit, course: () -> Un
                     persisted = saved
                 }
             }, Modifier.heightIn(min = 48.dp).testTag("studio-save-model"), enabled = canFinish) { Text(if (templateId == null) "Enregistrer mon modèle" else "Mettre à jour mon modèle") }
+            WorkoutTemplateRemoval(vm,state,templateId,busy) { id ->
+                if(templateId==id) { templateId=null;templateRevision=null;persisted=persisted.copy(templateId=null,templateRevision=null) }
+            }
             FilterChip(calibration, { calibration = !calibration }, label = { Text("Séance de prise de repères") })
             Text(
                 if (calibration) "Ces résultats serviront de repères ; ils resteront séparés des séances habituelles dans les comparaisons."
