@@ -36,6 +36,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     val snapshot by vm.sportState.collectAsState()
     val busy by vm.busy.collectAsState()
     var now by remember { mutableLongStateOf(nowMillis()) }
+    var recalculation by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
     // D-824-02 : les états de l'écran sont déclarés avant tout retour anticipé. Chaque écriture change la révision du
     // journal ; `computed` repart alors de zéro et l'écran repasse un instant par « Calcul du planning… ». Des remember
@@ -106,7 +107,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
     val current = snapshot
     if (current == null) { Page("Planning") { Secondary("Retour", back); Text("Lecture du journal…") }; return }
     val zone = current.input.settings.timeZoneId ?: ZoneId.systemDefault().id
-    val projection = computed(current.revision, now / 60_000, zone) { SportPlanningBinding.input(vm.pack, current, now, zone) }
+    val projection = computed(current.revision, now / 60_000, zone, recalculation) { SportPlanningBinding.input(vm.pack, current, now, zone) }
     val ready = projection.value
     if (ready == null) { Page("Planning") { Secondary("Retour", back); Text(projection.error ?: "Calcul du planning…") }; return }
     val input = ready.first
@@ -162,6 +163,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                 }
             }
         } }
+        CalculatedPlanningActions(busy || budgetSaving) { now=nowMillis();recalculation++ }
         Planning2027(scene,
             onAdd = { editing = null; draft = EngagementDraft(); attempted = false; form = true },
             onRow = { rowKey = it.key },
