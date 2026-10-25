@@ -1,0 +1,147 @@
+{
+  "methodFr": "Besoins moteur pour rendre fidèlement les 15 NONE restants, sans profil trompeur. Proposé par Grokbot le 2026-10-25 ; non implémenté.",
+  "refusedApproximationsFr": [
+    "Profil avec upperArmOut/thighOut pour un geste frontal",
+    "Flexion de hanche à la place d'un enroulement de colonne",
+    "Rotation de front_plank pour simuler side_plank",
+    "Pont AuthoredPose→Figure3D présenté comme extension minimale",
+    "Réutilisation des anciennes planches CatalogueSketches/MoreSketches"
+  ],
+  "extensions": [
+    {
+      "id": "trunk-curve",
+      "titleFr": "Tronc multi-segments",
+      "unlocks": [
+        "cat_cow",
+        "cable_crunch"
+      ],
+      "where": [
+        "AuthoredPose2027.FrameSpec",
+        "FigurePainter",
+        "ProfileBody.TORSO"
+      ],
+      "sketchFr": "Remplacer trunk unique par 2–3 angles (lombaires, thorax) bornés ; la revue garde le veto."
+    },
+    {
+      "id": "flank-orientation",
+      "titleFr": "Orientation de flanc (plan coronal)",
+      "unlocks": [
+        "side_plank"
+      ],
+      "where": [
+        "AuthoredSpec.view",
+        "FigureScene2027",
+        "silhouettes coronales"
+      ],
+      "sketchFr": "view=flank : corps vu de face du sujet, couché sur un flanc ; appuis avant-bras/genoux empilés."
+    },
+    {
+      "id": "front-view-authored",
+      "titleFr": "Vue de face pour postures rédigées",
+      "unlocks": [
+        "arm_circle",
+        "db_fly",
+        "hip90",
+        "hip_abduction",
+        "hip_adduction",
+        "pallof",
+        "pec_deck",
+        "reverse_fly",
+        "reverse_pec_deck"
+      ],
+      "where": [
+        "AuthoredSpec.view",
+        "peintre face ou pont assumé vers rig3d NamedView.FRONT"
+      ],
+      "sketchFr": "Hors GUIDE : permettre AUTHORED en vue face. MachineKit : kinds abduction/adduction/pecdeck."
+    },
+    {
+      "id": "top-view-authored",
+      "titleFr": "Vue de dessus pour postures rédigées",
+      "unlocks": [
+        "thoracic",
+        "db_fly"
+      ],
+      "where": [
+        "AuthoredSpec.view",
+        "NamedView.TOP"
+      ],
+      "sketchFr": "Open-book et écartés vus du plafond."
+    },
+    {
+      "id": "multi-view-sequence",
+      "titleFr": "Vues choisies par étape",
+      "unlocks": [
+        "turkish_getup",
+        "woodchop"
+      ],
+      "where": [
+        "AuthoredSpec.sequence + view par frame"
+      ],
+      "sketchFr": "Chaque étape déclare sa vue ; sinon Motions3D dédié hors AUTHORED classique."
+    }
+  ],
+  "ids": {
+    "arm_circle": {
+      "extension": "front-view-authored",
+      "causeFr": "Cercle frontal"
+    },
+    "cable_crunch": {
+      "extension": "trunk-curve",
+      "causeFr": "Enroulement de colonne"
+    },
+    "cat_cow": {
+      "extension": "trunk-curve",
+      "causeFr": "Courbures opposées du dos"
+    },
+    "db_fly": {
+      "extension": "front-view-authored",
+      "alt": "top-view-authored",
+      "causeFr": "Ouverture frontale"
+    },
+    "hip90": {
+      "extension": "front-view-authored",
+      "causeFr": "Bascule latérale des genoux"
+    },
+    "hip_abduction": {
+      "extension": "front-view-authored",
+      "causeFr": "Écart frontal + machine"
+    },
+    "hip_adduction": {
+      "extension": "front-view-authored",
+      "causeFr": "Rapprochement frontal + machine"
+    },
+    "pallof": {
+      "extension": "front-view-authored",
+      "causeFr": "Traction latérale antirotation"
+    },
+    "pec_deck": {
+      "extension": "front-view-authored",
+      "causeFr": "Fermeture frontale machine"
+    },
+    "reverse_fly": {
+      "extension": "front-view-authored",
+      "causeFr": "Ouverture latérale buste penché"
+    },
+    "reverse_pec_deck": {
+      "extension": "front-view-authored",
+      "causeFr": "Ouverture arrière, vue dos"
+    },
+    "side_plank": {
+      "extension": "flank-orientation",
+      "causeFr": "Corps sur le flanc"
+    },
+    "thoracic": {
+      "extension": "top-view-authored",
+      "causeFr": "Rotation thoracique vue dessus"
+    },
+    "turkish_getup": {
+      "extension": "multi-view-sequence",
+      "causeFr": "Six phases multi-plans"
+    },
+    "woodchop": {
+      "extension": "multi-view-sequence",
+      "causeFr": "Diagonale + pivot"
+    }
+  }
+}
