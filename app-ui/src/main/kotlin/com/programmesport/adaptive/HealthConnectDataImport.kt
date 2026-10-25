@@ -4,6 +4,7 @@ import com.programmesport.healtharchive.*
 import java.time.*
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.*
 
@@ -76,7 +77,14 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
         return withContext(Dispatchers.IO) { data.begin(request,tasks,source=HealthImportSource.HEALTH_CONNECT, recentRefresh=recentRefresh) }
     }
     private suspend fun requireAllowed(types: List<String>) { types.forEach { check(transport.allowed(it)) { "HEALTH_PERMISSION_REQUIRED" } } }
-    suspend fun collect(id: String,progress: (HealthImportRun)->Unit = {}): HealthImportRun {
+    suspend fun collect(id: String,progress: (HealthImportRun)->Unit = {}): HealthImportRun = HealthArchiveReads.gate.withLock {
+        val existing=withContext(Dispatchers.IO) { requireNotNull(data.run(id)) }
+        validate(existing)
+        if(existing.status==HealthImportStatus.CONFIRMED)return@withLock existing
+        HealthArchiveReads.active.value=id
+        try { collectOwned(id,progress) } finally { HealthArchiveReads.active.value=null }
+    }
+    private suspend fun collectOwned(id: String,progress: (HealthImportRun)->Unit): HealthImportRun {
         withContext(Dispatchers.IO) { validate(requireNotNull(data.run(id))) }
         try {
             progress(withContext(Dispatchers.IO) { data.resume(id);requireNotNull(data.run(id)) })

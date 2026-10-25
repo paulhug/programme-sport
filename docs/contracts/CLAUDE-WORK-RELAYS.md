@@ -13,6 +13,12 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex → coordinateur — Experience v3, lot 2 Santé — 25 octobre 2026
+
+Reçu après `ccc0f14d`. Historique confirmé confié au HealthAutoWorker existant, une tranche unique par période, curseur durable, confirmation avant successeur ; droits vérifiés à chaque page. Écran fermé autorisé seulement avec les accords existants. Sinon avertissement avant lecture et accès aux réglages, sans demande silencieuse. Import manuel jamais confirmé par le worker. Deux échecs d’historique restent en pause ; reprise explicite disponible. État par période issu des tâches enregistrées.
+
+Compilation standard et **28 tests ciblés hôtes/Robolectric réussis**, vérification stricte. Inclut quatorze mois sans écran, interruption/page suivante, révocation, pause après erreurs, import manuel protégé et véritable WorkManager (unicité, entrée opaque, annulation). Samsung non compilé : AAR authentique absent, candidat local vide ; avertissement de rester sur l’écran ajouté, aucune permission Samsung supposée. Voir [réception et gestes Galaxy](../evidence/experience-v3-20261026/LOT2.md) et [reçus](../evidence/experience-v3-20261026/LOT2-tests.json). Aucun résultat Galaxy revendiqué. Le SHA du commit portant cette entrée identifie la livraison.
+
 ## Codex — Experience v3, lot 1 carte — 25 octobre 2026
 
 Mandat reçu : trois lots substantiels, seul écrivain HANDOFF/registre. Base distante `edf49845`, Grok `6de19da8` reçu seul via `f0f0ef88` sans conflit. Les intégrations `52f24b09` et `cb8b7e8d` ne sont pas rejouées.

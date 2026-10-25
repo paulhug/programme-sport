@@ -25,11 +25,13 @@ internal fun healthPeriodState(run: HealthImportRun, task: HealthImportTask, bus
 
 /** Reading metadata only; source measurements never enter saved instance state. */
 @Composable internal fun HealthPeriodStatus(runs: List<HealthImportRun>, active: HealthImportRun?, busy: Boolean,
-    resume: (String)->Unit, familyLabel: (String)->String = ::hcLabel) {
+    resume: (String)->Unit, familyLabel: (String)->String = ::hcLabel, background: Boolean = false) {
     var opened by rememberSaveable { mutableStateOf(false) }
     var limit by rememberSaveable { mutableIntStateOf(20) }
     val confirmed=runs.filter { it.status==HealthImportStatus.CONFIRMED }.maxByOrNull { it.finishedAt ?: it.startedAt }
     val current=active?.takeIf { it.status!=HealthImportStatus.CANCELLED } ?: confirmed
+    val visibleRuns=(listOfNotNull(active)+runs).distinctBy {it.id}.filter {it.status!=HealthImportStatus.CANCELLED}
+    val periods=visibleRuns.flatMap { r -> r.tasks.map { r to it } }
     fun date(value: String?): String = value?.let {
         runCatching { Instant.parse(it).atZone(ZoneId.systemDefault()).toLocalDateTime().withNano(0).toString().replace('T',' ') }.getOrDefault(it)
     } ?: "Aucune synchronisation confirmée"
@@ -41,16 +43,17 @@ internal fun healthPeriodState(run: HealthImportRun, task: HealthImportTask, bus
                 TextButton({opened=false}) {Text("Retour à la synchronisation")}
                 Text("État par période",style=MaterialTheme.typography.headlineMedium)
                 Text("Dernière synchronisation : ${date(confirmed?.finishedAt ?: confirmed?.startedAt)}")
-                Text("Restez sur cet écran pendant la lecture. Si vous quittez l’application, les pages déjà lues sont conservées et la lecture se met en pause.")
+                Text(if(background) "Android poursuit la sélection autorisée écran fermé, une tranche à la fois. Chaque état ci-dessous vient des tâches enregistrées." else "La lecture s’arrête si vous quittez cet écran. Restez sur cet écran pour poursuivre ; les pages déjà lues sont conservées pour reprendre.")
                 if(current==null)Text("Aucune période demandée. Choisissez une période et une source pour commencer.")
                 current?.let { run ->
                     // Same durable counts as HealthPendingImport, never an estimated percentage.
                     Text("${run.tasks.count { it.cursor?.complete==true }} / ${run.tasks.size} périodes et familles lues · ${run.pages} pages conservées")
                     if(!busy && run.status==HealthImportStatus.PAUSED)Button({opened=false;resume(run.id)},Modifier.fillMaxWidth().testTag("health-period-resume")) {Text("Reprendre")}
-                    run.tasks.take(limit).forEach { task ->
+                    Text("Périodes des ${visibleRuns.size} derniers imports conservés dans ce relevé. Aucun état n’est déduit du nombre de mesures.",style=MaterialTheme.typography.bodySmall)
+                    periods.take(limit).forEach { (periodRun,task) ->
                         Surface(color=MaterialTheme.colorScheme.surfaceContainerLow,shape=MaterialTheme.shapes.medium) {
                             Column(Modifier.fillMaxWidth().padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                Text(healthPeriodState(run,task,busy),style=MaterialTheme.typography.titleMedium)
+                                Text(healthPeriodState(periodRun,task,busy && periodRun.id==active?.id),style=MaterialTheme.typography.titleMedium)
                                 val family=(task.spec["type"] ?: task.spec["kind"])?.jsonPrimitive?.contentOrNull
                                 family?.let { Text(familyLabel(it)) }
                                 val from=task.spec["from"]?.jsonPrimitive?.contentOrNull
@@ -59,7 +62,7 @@ internal fun healthPeriodState(run: HealthImportRun, task: HealthImportTask, bus
                             }
                         }
                     }
-                    if(run.tasks.size>limit)TextButton({limit+=20}) {Text("Voir les périodes suivantes")}
+                    if(periods.size>limit)TextButton({limit+=20}) {Text("Voir les périodes suivantes")}
                 }
             }
         }

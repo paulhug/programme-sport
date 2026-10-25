@@ -241,6 +241,29 @@ class HealthAutoAndroidTest {
         context.getSharedPreferences("health-auto-v1", Context.MODE_PRIVATE).edit().clear().commit()
     }
 
+    @Test @Config(sdk=[34])
+    fun archivePeriodHasOneDurableWorkWithOnlyOpaqueInputAndCanBeCancelled()=runBlocking {
+        resetPreferences()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context,Configuration.Builder().setExecutor(SynchronousExecutor()).build())
+        val prefs=HealthAutoPreferences(context)
+        assertTrue(prefs.save("initial",enabled()))
+        val jobs=HealthAutoWork(context,prefs)
+        try {
+            val token="a".repeat(64)
+            repeat(3) {HealthAutoWork(context,HealthAutoPreferences(context)).archive(token,"test-generation")}
+            val wm=WorkManager.getInstance(context)
+            val queued=wm.getWorkInfosForUniqueWork("health-archive-$token").get(10,TimeUnit.SECONDS)
+            assertEquals(1,queued.size);assertEquals(WorkInfo.State.ENQUEUED,queued.single().state)
+            val spec=(wm as androidx.work.impl.WorkManagerImpl).workDatabase.workSpecDao().getWorkSpec(queued.single().id.toString())!!
+            assertEquals(HealthAutoWorker::class.java.name,spec.workerClassName)
+            assertEquals(setOf("generation","archive"),spec.input.keyValueMap.keys)
+            jobs.archive("b".repeat(64),"obsolete-generation")
+            assertEquals(1,wm.getWorkInfosByTag("health-archive").get().size)
+            jobs.reconcile(access().copy(backgroundGranted=false),now,"UTC")
+            assertTrue(wm.getWorkInfosByTag("health-archive").get().all {it.state==WorkInfo.State.CANCELLED})
+        } finally {jobs.cancel();resetPreferences()}
+    }
+
     @Test
     fun scheduleSurvivesRecreationAndDoesNotMultiplyOnRepeatedOpen() = runBlocking {
         resetPreferences()

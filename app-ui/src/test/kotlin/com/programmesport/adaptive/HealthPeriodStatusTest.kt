@@ -26,6 +26,17 @@ class HealthPeriodStatusTest {
         assertEquals("Chargé",healthPeriodState(run.copy(status=HealthImportStatus.CONFIRMED),complete,false))
         assertEquals("Erreur",healthPeriodState(run,task.copy(result=HealthTaskResult.SOURCE_ERROR),false))
     }
+    @Test fun backgroundHistoryShowsConfirmedAndCurrentPeriodsTogether() {
+        val confirmed=run.copy(id="confirmed",status=HealthImportStatus.CONFIRMED,
+            tasks=listOf(task.copy(cursor=ArchiveCursor("fixture","confirmed",null,complete=true))))
+        val current=run.copy(diagnostic=HealthTaskDiagnostic(task.id,1))
+        compose.setContent {MaterialTheme {HealthPeriodStatus(listOf(confirmed),current,true,{},background=true)}}
+        compose.onNodeWithTag("health-period-status-open").performClick()
+        compose.onNodeWithText("Android poursuit",substring=true).assertExists()
+        compose.onNodeWithText("Chargé").assertExists()
+        compose.onNodeWithText("En cours").assertExists()
+        compose.onNodeWithText("Périodes des 2 derniers imports",substring=true).assertExists()
+    }
     @Test fun periodScreenExplainsForegroundLimitAndResumesTheOriginalImport() {
         var resumed: String?=null
         compose.setContent {MaterialTheme {HealthPeriodStatus(emptyList(),run.copy(status=HealthImportStatus.PAUSED),false,{resumed=it})}}

@@ -23,7 +23,7 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
     var problem=item.problem
     if(problem==null)try {
         validate(requireNotNull(item.run))
-        if(item.run?.status==HealthImportStatus.READING) {
+        if(item.run?.status==HealthImportStatus.READING && HealthArchiveReads.active.value != item.id) {
             data.pause(item.id)
             item=item.copy(run=data.run(item.id),storedStatus=HealthImportStatus.PAUSED.name)
         }
@@ -38,7 +38,7 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
 @Composable internal fun HealthPendingImportPanel(state: HealthPendingState?,progress: HealthImportRun?,busy: Boolean,
     sourceLabel: String,resumeLabel: String,confirmLabel: String,
     resume: (String)->Unit,confirm: (HealthImportRun)->Unit,cancel: (String)->Unit,details: (String)->Unit,
-    familyLabel: (String)->String = ::hcLabel) {
+    familyLabel: (String)->String = ::hcLabel, background: Boolean = false) {
     if((state?.unknownPending ?: 0)>0)Text("${state!!.unknownPending} import(s) d’origine indéterminée conservé(s). Ils ne bloquent pas cette source ; aucune annulation automatique.")
     val item=state?.item ?: progress?.let { PendingHealthImport(it.id,HealthImportIdentity.source(it),it.request,it,it.status.name,it.pages) } ?: return
     val run=progress?.takeIf { it.id==item.id } ?: item.run
@@ -69,7 +69,7 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
     }
     if(reading) {
         LinearProgressIndicator(Modifier.fillMaxWidth())
-        Text("Restez sur cet écran. La lecture continue automatiquement ; quitter l’application la met en pause, sans perdre les pages déjà lues.")
+        Text(if(background) "Vous pouvez fermer cet écran. Android poursuit les tranches autorisées ; les pages déjà lues sont conservées en cas d’interruption." else "La lecture s’arrête si vous quittez cet écran. Les pages déjà lues sont conservées pour la reprise.")
     }
     if(problem!=null)Text("Cet import ne peut pas être repris ou confirmé en sécurité. Annulez uniquement cet import en attente, puis relancez une lecture. Les données déjà confirmées restent conservées.",color=MaterialTheme.colorScheme.error)
     else if(!reading && run?.status!=HealthImportStatus.REVIEW)Button(enabled=!busy,onClick={resume(item.id)}) { Text(resumeLabel) }

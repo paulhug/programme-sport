@@ -520,6 +520,7 @@ import kotlinx.serialization.json.*
                 "Gestion des sources. Les archives restent chiffrées sur cet appareil ; les captures et l’aperçu des applications récentes sont protégés sur cet écran.",
                 style=MaterialTheme.typography.bodySmall,
             )
+            Text("La lecture Samsung s’arrête si vous quittez cet écran. Restez ici pendant la lecture ; les pages conservées permettent de reprendre. L’accord Health Connect en arrière-plan ne couvre pas cette source.")
             TextButton(enabled=!busy,onClick={healthConnect=true}) { Text("Ajouter les sources Health Connect") }
             pendingIssue?.let {
                 Text(it,color=MaterialTheme.colorScheme.error)

@@ -68,6 +68,19 @@ class HealthAutoWork(private val context: Context, private val preferences: Heal
             .healthAwait()
     }
 
+    /** Period identity is opaque; health choices and dates stay in the encrypted archive. */
+    internal suspend fun archive(token: String, generation: String) = gate.withLock {
+        require(token.matches(Regex("[a-f0-9]{64}")))
+        val state=preferences.load()
+        if(state.generation != generation || !state.config.enabled || !state.config.background)return@withLock
+        work.enqueueUniqueWork("health-archive-$token", ExistingWorkPolicy.KEEP,
+            OneTimeWorkRequestBuilder<HealthAutoWorker>()
+                .setInputData(workDataOf("generation" to generation,"archive" to token))
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL,30,TimeUnit.SECONDS)
+                .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+                .addTag(TAG).addTag("health-archive").build()).result.healthAwait()
+    }
+
     /** Enqueue the successor before reading. Replays use the same unique name after a crash. */
     suspend fun successor(generation: String, slot: Int, now: Long, zone: String) = gate.withLock {
         val state = preferences.load()
@@ -132,6 +145,14 @@ class HealthAutoWorker(context: Context, params: WorkerParameters) :
     override suspend fun doWork(): Result {
         val app = applicationContext as SportApplication
         val generation = inputData.getString("generation") ?: return Result.failure()
+        inputData.getString("archive")?.let { token ->
+            if(!token.matches(Regex("[a-f0-9]{64}")))return Result.failure()
+            return try {
+                val done=app.healthAuto.archiveBackfill(generation).execute(token,generation)
+                if(done)Result.success() else if(runAttemptCount<3)Result.retry() else Result.failure()
+            } catch(c: kotlinx.coroutines.CancellationException) {throw c}
+            catch(_: Exception) {if(runAttemptCount<3)Result.retry() else Result.failure()}
+        }
         val slot = inputData.getInt("slot", -2)
         if (slot !in -1..1) return Result.failure()
         val current = app.healthAuto.preferences.load()

@@ -23,7 +23,7 @@ import com.programmesport.experience.health.HealthSync
  * confirmation existants (rien n'entre au journal sans eux).
  */
 @Composable
-internal fun HealthCatchUp2027(scene: CatchUpScene, onAction: (CatchUpAction) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+internal fun HealthCatchUp2027(scene: CatchUpScene, onAction: (CatchUpAction) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, background: Boolean = false) {
     val c = MaterialTheme.colorScheme
     Surface(shape = MaterialTheme.shapes.medium, color = c.surfaceContainerLow, modifier = modifier.fillMaxWidth().testTag("catchup")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -45,7 +45,7 @@ internal fun HealthCatchUp2027(scene: CatchUpScene, onAction: (CatchUpAction) ->
             }
             scene.readAllFr?.let {
                 OutlinedButton({ onAction(CatchUpAction.READ_ALL_REMAINING) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("catchup-read-all"), enabled = enabled) { Text(it) }
-                Text(READ_ALL_NOTE_FR, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                Text(if(background) "La sélection déjà confirmée sera lue et conservée par tranches ; vous pourrez quitter cet écran." else READ_ALL_NOTE_FR, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
             }
             scene.secondary?.let { a ->
                 TextButton({ onAction(a) }, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("catchup-secondary"), enabled = enabled) { Text(scene.secondaryFr ?: "") }

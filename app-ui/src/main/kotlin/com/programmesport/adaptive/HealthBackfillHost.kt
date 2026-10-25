@@ -124,6 +124,10 @@ internal suspend fun HealthDataStore.confirmBackfillRead(channel: BackfillChanne
     }
     accepted
 }
+/** Resume an already-created, identity-checked slice without treating it as a new recent refresh. */
+internal suspend fun HealthDataStore.resumeBackfillRead(channel: BackfillChannel, selection: String, from: LocalDate, until: LocalDate) = withContext(Dispatchers.IO) {
+    updateCursor(channel, selection) { HealthSync.markBackfillPending(it, from, until) }
+}
 internal suspend fun HealthDataStore.failBackfill(channel: BackfillChannel, selection: String, from: LocalDate, until: LocalDate, code: String) = withContext(Dispatchers.IO) {
     updateCursor(channel, selection) { BackfillLedger.failed(it, from, until, code) }
 }

@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import com.programmesport.*
+import com.programmesport.healtharchive.AndroidHealthConnectArchiveTransport
+import com.programmesport.healtharchive.HealthConnectArchiveTransport
 import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.*
@@ -32,6 +34,26 @@ class HealthAutoController(
     val error = MutableStateFlow<String?>(null)
 
     suspend fun inspectAccess(): HealthAccess = gateway.access()
+
+    internal suspend fun archiveBackfill(generation: String): HealthArchiveBackfill = withContext(Dispatchers.IO) {
+        val data=com.programmesport.healtharchive.HealthDataFiles.open(context)
+        val expectedChoice=data.setting("hc_auto_choice")
+        val client=androidx.health.connect.client.HealthConnectClient.getOrCreate(context)
+        val actual=AndroidHealthConnectArchiveTransport(client)
+        suspend fun allowed(): Boolean {
+            val state=preferences.load()
+            return state.generation==generation && data.setting("hc_auto_choice")==expectedChoice &&
+                HealthAutoWork.allowed(state,gateway.access())
+        }
+        val transport=object: HealthConnectArchiveTransport by actual {
+            override suspend fun allowed(type: String)=allowed() && actual.allowed(type)
+        }
+        HealthArchiveBackfill(data,HealthConnectDataImport(data,transport),::allowed,{
+            try { androidx.health.connect.client.permission.HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY in client.permissionController.getGrantedPermissions() }
+            catch(c: CancellationException) {throw c}
+            catch(_: Exception) {null}
+        }, {token, gen -> work.archive(token,gen)})
+    }
 
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
 
