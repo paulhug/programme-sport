@@ -167,23 +167,35 @@ internal class GuardedTileRequest(
             permit=admitted
             job = CoroutineScope(Dispatchers.IO).launch {
                 try {
-                    if (!GuardedMapResources.permitted(admitted) || offlineUsage)
+                    if (!GuardedMapResources.permitted(admitted) || offlineUsage) {
+                        if (!GuardedMapResources.permitted(admitted)) MapLoadCenter.consentAbsent()
                         throw IllegalStateException("Fond distant désactivé")
+                    }
                     // Reject style/fonts/sprites, redirects and unapproved hosts before I/O.
                     val url=requireNotNull(resource).second
                     require(nativeTileRequestAllowed(url)) { "Ressource cartographique non autorisée" }
                     require(dataRange.isEmpty()) {"Ressource raster partielle non prise en charge"}
                     val remembered = if (etag.isEmpty() && modified.isEmpty()) SeenTiles.read(url) else null
                     val response = when {
-                        remembered != null -> MapTileResponse(200, remembered)
-                        load != null -> MapTileResponse(200, requireNotNull(load.invoke(url)))
+                        remembered != null -> MapTileResponse(200, remembered).also { MapLoadCenter.noteSessionHit() }
+                        load != null -> {
+                            MapLoadCenter.noteRequest()
+                            MapTileResponse(200, requireNotNull(load.invoke(url)))
+                        }
                         else -> SeenTiles.gate(url).withPermit {
                             val again = if (etag.isEmpty() && modified.isEmpty()) SeenTiles.read(url) else null
-                            again?.let { MapTileResponse(200, it) } ?: fetch(url, etag, modified)
+                            if (again != null) MapTileResponse(200, again).also { MapLoadCenter.noteSessionHit() }
+                            else {
+                                MapLoadCenter.noteRequest()
+                                fetch(url, etag, modified).also { MapLoadCenter.noteStatus(it.status) }
+                            }
                         }
                     }
                     if (response.status == 200) {
-                        require(SafeTileImages.acceptable(response.body)) { "Tuile illisible" }
+                        if (!SafeTileImages.acceptable(response.body)) {
+                            MapLoadCenter.unreadableTile()
+                            throw IllegalArgumentException("Tuile illisible")
+                        }
                         if (etag.isEmpty() && modified.isEmpty()) SeenTiles.keep(url, response.body)
                     }
                     require(response.status in setOf(200,304,429,503))
@@ -200,7 +212,8 @@ internal class GuardedTileRequest(
                     }
                 } catch (e: CancellationException) {
                     throw e
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    if (GuardedMapResources.permitted(admitted) && e is java.io.IOException) MapLoadCenter.network()
                     if(GuardedMapResources.permitted(admitted)) {GuardedMapResources.failures.update {it+1};NativeTileDiagnostics.failure()}
                     synchronized(gate) {
                         if (isActive && completion === responder) {
@@ -373,6 +386,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             }
         }
         resources.setOnline(rasterOnline && lifetime.alive && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+        if (!online) MapLoadCenter.consentAbsent() else MapLoadCenter.clearConsentBlock()
         map?.uiSettings?.setAllVelocityAnimationsEnabled(motion)
     }
     DisposableEffect(view, owner) {
@@ -404,6 +418,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     // The kit measured 20k-point JSON preparation at 124 ms on the JVM. Keep it off Main.
     val rasterTile = rasterStyleTileSize(density)
+    val fundRetry by MapLoadCenter.retries.collectAsState()
     val styleCalc = computed(layers, route, alternatives, showAll, origin, venue, local, offlineManifest, rasterTile, regionalMode, regionalFile?.path, regionalAttribution, resources) {
         routeMapStyle(layers, route, if (showAll) alternatives else emptyList(), origin, venue,
             emptyList(),
@@ -413,9 +428,14 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     }
     val styleJson = styleCalc.value
     val latestStyle by rememberUpdatedState(styleJson)
+    LaunchedEffect(regionalMode, regionalFile, local) {
+        // Regional archive or offline pack: the ground is already on the device.
+        // Otherwise the style background is the neutral fund; tiles arrive afterwards.
+        MapLoadCenter.noteFund(local = local || (regionalMode && regionalFile != null))
+    }
     // Turning the authorized background on must retry visible tiles immediately. Without
     // reinstalling the style the SDK may keep the earlier denial until its retry backoff.
-    LaunchedEffect(map, styleJson, rasterOnline, rasterResume) {
+    LaunchedEffect(map, styleJson, rasterOnline, rasterResume, fundRetry) {
         GuardedMapResources.failures.value=0
         loaded = false
         renderedPosition=null

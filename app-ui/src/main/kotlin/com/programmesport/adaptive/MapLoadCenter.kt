@@ -1,0 +1,134 @@
+package com.programmesport.adaptive
+
+import kotlin.math.ceil
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+/** Why the remote fund cannot be drawn. No URL and no coordinate. */
+internal enum class MapTileBlock {
+    AUCUN,
+    RESEAU,
+    TROP_DE_DEMANDES,
+    REFUS_CLIENT,
+    SERVICE,
+    CONSENTEMENT_ABSENT,
+}
+
+/**
+ * What Codex can show for §7.3. `localFund` is a regional archive or an offline pack already
+ * on the device. Otherwise the style's neutral ground is the first paint and does not wait
+ * for a tile. Counters are the current attempt; [retry] starts another one.
+ */
+internal data class MapLoadSnapshot(
+    val localFund: Boolean = false,
+    val neutralFund: Boolean = true,
+    val requested: Int = 0,
+    val received: Int = 0,
+    val refused: Int = 0,
+    val block: MapTileBlock = MapTileBlock.AUCUN,
+    val reason: String? = null,
+    val retries: Int = 0,
+)
+
+internal data class FirstPaint(
+    val kind: String,
+    val waitedForNetwork: Boolean,
+    val elapsedNanos: Long,
+)
+
+/** CSS viewport → number of raster requests at one zoom. Used to compare the old grid. */
+internal fun viewportTiles(cssWidth: Int, cssHeight: Int, tileSize: Int): Int {
+    fun span(pixels: Int) = ceil(pixels.toDouble() / tileSize).toInt().coerceAtLeast(1)
+    return span(cssWidth) * span(cssHeight)
+}
+
+/**
+ * Session state of the fund. Tile bodies stay in [SeenTiles] (memory). A disk cache of tiles
+ * would be a position trace; PROJECT-LAWS allows caches in general but requires explicit
+ * consent for location and forbids persisting a live trace. No new tile file is written here.
+ */
+internal object MapLoadCenter {
+    private val mutable = MutableStateFlow(MapLoadSnapshot())
+    val state: StateFlow<MapLoadSnapshot> = mutable.asStateFlow()
+    private val retryFlow = MutableStateFlow(0)
+    val retries: StateFlow<Int> = retryFlow.asStateFlow()
+
+    /** Neutral or regional ground, before any tile request. */
+    fun firstPaint(regionalCoversCenter: Boolean): FirstPaint {
+        val started = System.nanoTime()
+        noteFund(regionalCoversCenter)
+        return FirstPaint(
+            kind = if (regionalCoversCenter) "regional" else "neutral",
+            waitedForNetwork = false,
+            elapsedNanos = System.nanoTime() - started,
+        )
+    }
+
+    fun noteFund(local: Boolean) = mutable.update {
+        it.copy(localFund = local, neutralFund = !local)
+    }
+
+    fun noteRequest() = mutable.update { it.copy(requested = it.requested + 1) }
+
+    fun noteSessionHit() = mutable.update {
+        val reachable = it.block != MapTileBlock.CONSENTEMENT_ABSENT
+        it.copy(
+            received = it.received + 1,
+            block = if (reachable) MapTileBlock.AUCUN else it.block,
+            reason = if (reachable) null else it.reason,
+        )
+    }
+
+    fun noteStatus(status: Int) = mutable.update {
+        when (status) {
+            200, 304 -> {
+                val reachable = it.block != MapTileBlock.CONSENTEMENT_ABSENT
+                it.copy(
+                    received = it.received + 1,
+                    block = if (reachable) MapTileBlock.AUCUN else it.block,
+                    reason = if (reachable) null else it.reason,
+                )
+            }
+            429 -> it.copy(refused = it.refused + 1, block = MapTileBlock.TROP_DE_DEMANDES, reason = "429")
+            408, in 500..599 -> it.copy(refused = it.refused + 1, block = MapTileBlock.SERVICE, reason = status.toString())
+            in 400..499 -> it.copy(refused = it.refused + 1, block = MapTileBlock.REFUS_CLIENT, reason = status.toString())
+            else -> it
+        }
+    }
+
+    fun consentAbsent() = mutable.update {
+        it.copy(block = MapTileBlock.CONSENTEMENT_ABSENT, reason = "consentement absent")
+    }
+
+    fun clearConsentBlock() = mutable.update {
+        if (it.block != MapTileBlock.CONSENTEMENT_ABSENT) it
+        else it.copy(block = MapTileBlock.AUCUN, reason = null)
+    }
+
+    fun network() = mutable.update {
+        it.copy(refused = it.refused + 1, block = MapTileBlock.RESEAU, reason = "réseau")
+    }
+
+    fun unreadableTile() = mutable.update {
+        it.copy(refused = it.refused + 1, block = MapTileBlock.REFUS_CLIENT, reason = "tuile illisible")
+    }
+
+    /** Codex calls this from the retry button. The renderer reinstalls the style. */
+    fun retry() {
+        val current = mutable.value
+        val next = current.retries + 1
+        retryFlow.value = next
+        mutable.value = MapLoadSnapshot(
+            localFund = current.localFund,
+            neutralFund = !current.localFund,
+            retries = next,
+        )
+    }
+
+    internal fun resetForTest() {
+        retryFlow.value = 0
+        mutable.value = MapLoadSnapshot()
+    }
+}
