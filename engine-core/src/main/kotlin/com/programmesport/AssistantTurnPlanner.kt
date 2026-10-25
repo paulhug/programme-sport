@@ -19,6 +19,8 @@ data class AssistantWorld(
     val settings: Settings = Settings(),
     val now: Long,
     val zone: ZoneId,
+    /** Les engagements du planning (club, cours) : ce que « cette semaine » doit montrer. Vide = non fourni. */
+    val engagements: List<SportEngagement> = emptyList(),
 ) {
     val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings, pack.tests, pack.exercises)
 }
@@ -198,10 +200,14 @@ object AssistantTurnPlanner {
         }
 
         // Explicit read-only inventory, before goal coaching or creation heuristics.
-        AssistantAppInventory.read(text, world)?.let { facts ->
+        AssistantAppInventory.read(text, world, previous)?.let { facts ->
             return AssistantTurnPlan(AssistantTopic.ANALYSIS, proposal.copy(intents = emptyList()), facts,
                 emptyList(), facts.joinToString("\n"))
         }
+
+        // Les questions fréquentes sur le journal (semaine, dernière séance, record, sommeil,
+        // sorties) : une lecture directe, sans proposition d'écriture.
+        AssistantJournalReads.read(text, world, proposal)?.let { return it }
 
         // 1 ter bis. Une question sur le passé : chercher dans le journal, ne rien écrire. Avant le
         // cycle 0.43, « est-ce que j'ai déjà eu mal au genou ? » proposait d'enregistrer une douleur.
@@ -483,7 +489,9 @@ object AssistantTurnPlanner {
         val facts = found + ("Consigne — la personne interroge son historique : réponds à partir de ces résultats datés, " +
             "dis-le si la donnée n'y est pas, et cherche plus loin avec l'outil si une autre période ou un autre thème est nécessaire. Rien n'est à enregistrer.")
         return AssistantTurnPlan(AssistantTopic.HISTORY, proposal.copy(intents = emptyList()), facts, emptyList(),
-            found.firstOrNull()?.removePrefix("Recherche — ")?.take(400) ?: "Je n'ai rien trouvé dans ton journal à ce sujet.")
+            // Le résumé et ses deux premières lignes, pas tout le tiroir : la suite se demande.
+            found.firstOrNull()?.removePrefix("Recherche — ")?.split(" ; ")?.take(AssistantBrevity.MAX_ITEMS)?.joinToString(" ; ")?.take(400)
+                ?: "Je n'ai rien trouvé dans ton journal à ce sujet.")
     }
 
     private fun painTriage(pains: PainStatement, triage: PainAssessment, proposal: AssistantProposal): AssistantTurnPlan {
