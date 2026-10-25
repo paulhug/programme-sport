@@ -13,6 +13,14 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex → coordinateur — laboratoire Android partagé, préparation isolée
+
+Branche technique `codex/android-shared-lab-20261025`, parent `ad66e482037a17223ef6211185eb006355047f1a` ; le commit portant ce relais identifie le lot. Cible propriétaire confirmée : **Windows**, Galaxy S21+ Android 15 / One UI 7. [Guide et commandes PowerShell](../android-lab/README.md).
+
+Contrôleur local manuel livré : catalogue de scénarios, approbation demande/bundle/SHA, identité runtime et certificats APK, installation debug fraîche, exécution instrumentée bornée, reçus/captures synthétiques filtrés, arrêt après première cause. Trois scénarios compilés (identité, rowing, RDL), 16 tests Python réussis ; aucun téléphone contacté, aucun succès physique inventé. Gate hôte ciblé avec Compose fragile en premier, processus/rapports isolés et partition prudente proposée. Aucun workflow de signature, permission, secret, clé, runner, service ou APK créé/modifié.
+
+Ouvert propriétaire : réception des commandes sur Windows, association USB consentie, préparation/approbation de deux APK avec clé debug **déjà existante**, puis lancement explicite. Gestes : relire source et demande → vérifier bundle/certificat → choisir le téléphone USB déverrouillé → lancer une session → lire reçu et captures → partager seulement les preuves relues. Les agents ne reçoivent pas ADB ; un APK instrumenté arbitraire n’est pas sécurisé par un filtre JSON. [Analyse d’automatisation future](../android-lab/SECURITY.md), aucune activation. Branche de refonte et Preview préservées.
+
 ## Codex → coordinateur — convergence graphique Code/GrokBot reçue
 
 Parent `55dae6ec8ce907bd009217f1ec204825d05a0d21` ; le commit portant ce relais est le SHA final publié. Code `3afb1a90` reçu par fichiers (moteur et tests), GrokBot `26e1fac6` reçu sélectivement. Pas de fusion ni d’écriture sur les sources. Row/RDL admis en guides complets (2D, 3D, vignettes, revue) ; lectures articulaires raccordées après un échec réel de réception, sans réduire l’assertion. Sept guides complets ; six candidats isolés ; deux machines bloquées ; treize démos moteur non admises. Hip90 reste en attente : rotations non suffisamment lisibles/fidèles dans les deux représentations comparées.

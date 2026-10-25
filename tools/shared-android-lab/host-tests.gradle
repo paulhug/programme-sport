@@ -1,0 +1,19 @@
+// Opt-in local lab only. Loaded after ci-test-observer.gradle, never by Preview.
+import java.time.Duration
+import org.gradle.api.tasks.testing.Test
+gradle.projectsEvaluated {
+    gradle.rootProject.allprojects { project ->
+        project.tasks.withType(Test).configureEach { task ->
+            maxParallelForks = 1
+            forkEvery = 1
+            failFast = true
+            ignoreFailures = false
+            timeout.set(Duration.ofMinutes(4))
+            outputs.upToDateWhen { false }
+            outputs.cacheIf { false }
+            def destination = System.getenv('SPORT_LAB_RESULTS')
+            if (!destination) throw new GradleException('SPORT_LAB_RESULTS required by local lab')
+            reports.junitXml.outputLocation = file(destination)
+        }
+    }
+}

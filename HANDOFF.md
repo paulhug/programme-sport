@@ -1,3 +1,19 @@
+# Laboratoire Android partagé — branche technique isolée
+
+Mandat propriétaire : préparer un laboratoire commun **Windows / Galaxy S21+ Android 15 One UI 7**, local et manuel d’abord. Branche `codex/android-shared-lab-20261025`, base `ad66e482037a17223ef6211185eb006355047f1a`. Aucun changement poussé sur la branche de refonte. Le commit portant ce HANDOFF est le checkpoint technique.
+
+Livré : contrôleur Python ADB à catalogue fermé, demande/bundle approuvés par empreinte, APK debug frais et certificat existant distinct de Preview, source/variante vérifiées au runtime, timeouts et refus des résultats incomplets, reçus filtrés et captures du seul canevas synthétique. Trois scénarios Android instrumentés compilés : identité, rowing, RDL. Aucun grant, effacement, logcat global ou accès aux données personnelles. Aucun runner/clé/secret/permission créé, aucun APK construit/signé.
+
+Gate hôte opt-in : trois classes Compose fragiles tôt, puis classes du domaine, un fork/classe, rapports neufs, délai par tâche/invocation, arrêt à la première cause ; partition proposée seulement après mesure et dans des checkouts séparés. Le workflow Preview est inchangé.
+
+Réception : 16 tests du contrôleur réussis ; compilation `:app-ui:compileDebugAndroidTestKotlin` stricte réussie. **Pas de réception Windows ou Galaxy réelle**. Le propriétaire doit préparer/autoriser association USB, APK d’essai avec clé debug déjà existante, relire code et hashes, puis lancer la recette. L’automatisation reste une proposition de sécurité, sans service actif.
+
+[Guide Windows et protocole partagé](docs/android-lab/README.md) · [Sécurité](docs/android-lab/SECURITY.md) · [Preuves et limites](docs/android-lab/VALIDATION.md).
+
+---
+
+## Historique conservé — convergence de refonte
+
 # Convergence graphique — réception Codex, 25 octobre 2026
 
 Branche `claude/ux-refonte-20261025`. Parent vérifié `55dae6ec8ce907bd009217f1ec204825d05a0d21`. Le SHA final est le commit portant ce HANDOFF et le reçu ci-dessous ; vérifier le HEAD distant avant reprise. Claude reste directeur principal, ChatGPT assure coordination/suppléance, Codex intègre Android.

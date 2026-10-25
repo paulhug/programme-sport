@@ -1,0 +1,18 @@
+{
+  "base": "ad66e482037a17223ef6211185eb006355047f1a",
+  "environment": "Linux cloud; owner target Windows, not exercised",
+  "tooling_tests": 16,
+  "tooling_status": "passed",
+  "android_test_source_compilation": "passed; strict dependency verification",
+  "device_executed": false,
+  "apk_built": false,
+  "signing_changed": false,
+  "sha256": {
+    "tools/shared-android-lab/lab.py": "2300acea4ba0457823f9f2a86f4f9e5811bea60946d4f83fff341a254c8d4d3b",
+    "tools/shared-android-lab/host.py": "0942cfecb62b6dd3d2a253b4c242d23ebd6f62fee9700f06ee823873b0e480e3",
+    "tools/shared-android-lab/host-tests.gradle": "266c679263047a287cb5a2ba5c45f38c1dc2b0d2c616800949d3d193f81397be",
+    "tools/shared-android-lab/test_lab.py": "b62ca17b27307e7976e1a069c3349b519e801810e75c52f0f51ee77e1ea6c055",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/SharedLabDeviceTest.kt": "479ea31084559a161097564e2c23f00e8db3fbfad3bfdf32366f4ec4d2040a60"
+  },
+  "gradle_host_policy": "verified via task graph dry-run: 1 fork, forkEvery=1, failFast, timeout 240s, isolated XML"
+}
