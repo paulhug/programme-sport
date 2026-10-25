@@ -137,4 +137,87 @@ Rien de nouveau à appeler pour les codes du lot 3. En plus :
 
 Le HTTP est prouvé depuis ici, pas le rendu MapLibre, ni le GPS, ni le délai BRouter vu du téléphone. À regarder sur l'appareil : les tuiles OSM avec l'identifiant (et non l'image « Access blocked »), une boucle et un A → B obtenus par BRouter, et le message des mètres quand le départ vélo est dans une zone `bicycle=no`. Pas d'APK dans ce lot.
 
+## Lot 5 — parcours longs, Queyras, étapes
+
+Sondage du 25 octobre 2026, même identifiant, sans clé. Les appels IGN `/navigation/itineraire` du lot 4 ne sont pas rejoués : ils répondaient 404. Les boucles et les A → B à pied partent donc, dans ces preuves, vers `hiking-beta`, qui est le repli déjà en place. Une seule orientation de boucle (graine 0, variante 0) plus son ajustement d'échelle : le moteur en demanderait jusqu'à cinq, ce lot ne les a pas toutes appelées. Aucune géométrie n'est inventée. Rien ici n'est une autorisation de passage, un avis météo, ni une difficulté de sentier.
+
+Départs géocodés le même jour (`data.geopf.fr/geocodage/search`, HTTP 200) :
+
+| Lieu demandé | Point retenu |
+| --- | --- |
+| Pont de la Citadelle, Lille | 50,638075 / 3,050895 |
+| Citadelle, Lille (le géocodeur renvoie le cours d'eau de ce nom, pas une porte) | 50,641191 / 3,043524 |
+| Gare de Lille Flandres | 50,635855 / 3,072115 |
+| Cour d'appel de Douai | 50,370265 / 3,078166 |
+| Arras, lieu-dit habité | 50,288515 / 2,771389 |
+| Amiens, commune | 49,893625 / 2,292993 |
+| Guillestre, lieu-dit habité (pas le centroïde de la commune) | 44,660287 / 6,651105 |
+| Mairie de Ceillac | 44,668255 / 6,778101 |
+
+### Lille, course
+
+| Demande | Service | HTTP | Géométrie | Décision |
+| --- | --- | --- | --- | --- |
+| Boucle 12 km, départ Citadelle, échelle 1 | BRouter `hiking-beta` | 200 en 0,63 s | 13 940 m, fermée, 655 points | Hors ±10 % (16 %). Le moteur ajuste. Corps non archivé : il n'est pas publié. |
+| Même demande, échelle 12 000/13 940 | idem | 200 en 0,62 s | **11 883 m** (−1,0 %), fermée, 558 points | Publiée. `proof-20261025-lille-loop-12.json` |
+| Boucle 28 km, échelle 1 | idem | 200 en 0,77 s | 32 994 m, fermée | Hors ±10 % (18 %). Non archivée. |
+| Même demande, échelle 28 000/32 994 | idem | 200 en 0,81 s | **28 826 m** (+3,0 %), fermée, 1 292 points | Publiée. `proof-20261025-lille-loop-28.json` |
+| Boucle 12 km depuis le pont | idem | 200 en 0,63 s | 13 180 m, fermée, dont **8 m** de `cycleway` avec `foot=no` | **Refusée en entier.** `proof-20261025-lille-foot-ban.json` |
+
+Les deux boucles publiées disent la voirie, les escaliers (11 m puis 41 m) et, pour la courte, 268 m étiquetés `proposed` plus 52 m `access=private` avec `foot=yes`. La part de voie à pied OSM (path, footway, pedestrian) reste sous 50 %. Ce n'est pas un sentier. En mode trail, la nature la plus longue est une route : `carriageTrailRefused` retire l'affichage. En course, la même géométrie reste proposée, avec ces notes. Le dénivelé IGN n'est pas demandé pour une boucle qui n'est pas en mode côtes : `ascentM` reste nul. Le GPX de ces boucles n'a ni `<time>` ni `<ele>`.
+
+Le refus du pont nomme maintenant les mètres, comme le vélo : « 8 m sont annoncés interdits à pied (étiquette foot). Il n'est pas présenté. » Aucun autre tracé n'est fabriqué.
+
+### Mêmes lieux, modes différents
+
+Guillestre → Ceillac.
+
+| Mode | Profil | HTTP | Distance | Ce que dit le tracé |
+| --- | --- | --- | --- | --- |
+| Marche | `hiking-beta` | 200 en 0,47 s | **13 714 m**, 748 points, non fermé | Surtout `track` (piste / route empierrée, environ 9,4 km), puis `path` (environ 2,6 km) et de la voirie. `sac_scale=hiking` sur 269 m, `mountain_hiking` sur 5 m. Ce n'est pas un sentier de montagne et ce n'est pas une difficulté. |
+| Course trail | le même URL | — | la même géométrie | La note « majorité de chemins non confirmée » s'ajoute. La classe la plus longue est la piste, pas la route : le tracé n'est pas retiré, et il ne doit pas être intitulé sentier. |
+| Vélo `trekking` | autre URL | 200 en 0,47 s | **12 960 m**, 689 points | Que de la voirie (`tertiary`, `secondary`, `unclassified`, `residential`). Aucun `bicycle=no`. Ce n'est pas le chemin à pied. |
+
+L'IGN, s'il répondait, enverrait des contraintes différentes (importance 6 pour la marche et le trail, sentiers bannis pour la course route). `hiking-beta` n'a pas ces paramètres : l'URL de repli est le même pour la marche, la course et le trail. La distinction se fait après coup, sur les étiquettes OSM réellement reçues. Aucun profil supplémentaire n'est ajouté.
+
+Relief de la marche : 180 échantillons, ressource `ign_rge_alti_wld`, HTTP 200 en 0,84 s, de 1 012 m à 1 656 m, dénivelé positif **970 m** avec l'hystérésis de 3 m. Le profil BRouter sur les mêmes échantillons donne 984 m (écart moyen 0,6 m). L'altitude du profil de marche n'est toujours pas recopiée sur les points. Le GPX publié n'a donc pas d'`<ele>` : le relief est `elevationProfile`, pas une altitude inventée sur chaque sommet. Ce 970 m est une estimation de grille, pas un dénivelé de sentier certifié. Corps : `proof-20261025-queyras-walk.json`, `proof-20261025-queyras-alti.json`, `proof-20261025-queyras-bike.json`.
+
+### Étapes vélo et longue distance
+
+| Demande | Profil | HTTP | Résultat |
+| --- | --- | --- | --- |
+| Lille-Flandres → Douai | `trekking` | 200 en 0,98 s | **36 154 m**, 1 336 points, aucun `bicycle=no`. Publié. |
+| Douai → Arras | `trekking` | 200 en 0,61 s | **28 921 m**, 882 points, aucun `bicycle=no`. Publié. |
+| Les deux ensemble | — | — | **65 075 m**. Les accès calculés se touchent (écart 0 m). Aucune liaison n'est dessinée. |
+| Lille-Flandres → Amiens | `trekking` | 200 en 1,7 s | 119 508 m, 3 066 points, mais **84 m** de `path` avec `bicycle=no` (vers 50,55 / 2,92). **Refusé en entier.** |
+| La même paire | `fastbike-verylowtraffic` | 200 en 3,1 s | 122 758 m, 3 389 points, mais **11 m** de `residential` avec `bicycle=use_sidepath` (vers 50,43 / 2,82). **Refusé en entier.** |
+
+Les deux refus tiennent dans le plafond (400 km calculés, 20 000 points). Ce n'est pas le plafond qui bloque : c'est l'interdiction, même courte. Aucun contournement n'est inventé. `use_sidepath` reste un refus du tracé entier, comme au lot 4. Une ancienne fixture de test parse encore un vélo de 210 km **lorsque le corps n'a aucune étiquette interdite** ; le trajet Lille → Amiens du jour n'est pas dans ce cas.
+
+Déplacer l'arrivée Arras ne redemande pas Lille → Douai : la première étape reste en cache de session. L'étape changée part au réseau. L'ancien trek assemblé ne reste pas publiable (`RouteFreshness`). Si l'altitude IGN échoue, `ascentM` et les altitudes de points sont effacés : le profil du routeur n'est pas affiché comme relief. La note « Profil altimétrique indisponible » reste. Le GPX de l'étape assemblée n'a ni `<time>` ni `<ele>`. Un parse brut du vélo, lui, garde le Z du routeur et le dit : ce n'est pas l'IGN.
+
+### Ce que Codex reçoit
+
+Pas de nouvelle signature. `compute` est inchangé. En plus des notes du lot 4 :
+
+- Un refus à pied peut maintenant dire « N m sont annoncés interdits à pied (étiquette foot). Il n'est pas présenté. » Rien à dessiner à la place.
+- Une réponse `hiking-beta` peut avoir `trailShare` et les mêmes phrases de voirie / route empierrée que l'IGN, plus des mètres d'escaliers, de voies `proposed`, et d'`access=private` laissé passer par `foot`. Le mode trail ajoute « La majorité de chemins souhaitée n'est pas confirmée » quand la part à pied est sous 50 %. `carriageTrailRefused` existait déjà.
+- Un vélo dont les points ont une altitude de profil porte « L'altitude des points vient du profil de routage, pas du relief IGN ». Si l'appel IGN échoue ensuite, ces altitudes ne sont pas dans le parcours publié.
+- `RouteMath.gpx` n'écrit toujours pas d'heure de passage. L'export v2 non plus sur les `trkpt` : un `<time>` de métadonnée n'existe que si l'appelant fournit `exportedAtMillis`, et c'est la date du fichier, pas un horaire de course.
+
+### Limites ouvertes
+
+- Les cinq orientations d'une boucle n'ont pas été toutes demandées. Une orientation a suffi, après un ajustement d'échelle, à Lille.
+- Tant que l'IGN itinéraire répond 404, marche, course et trail partagent `hiking-beta`. Les contraintes IGN (importance 6, sentiers exclus de la course route) ne sont pas exprimables sur ce profil.
+- Une boucle qui n'est pas en mode côtes n'a pas de dénivelé IGN.
+- Le GPX ne recopie pas `elevationProfile` sur les sommets : pas d'interpolation.
+- Lille → Amiens, les deux profils vélo autorisés, est calculable et non publiable à cause de 84 m ou 11 m interdits. Le moteur ne cherche pas une troisième variante.
+- `track` OSM est lu comme la classe déjà nommée « route empierrée ». Ce n'est pas une nouvelle taxonomie, et ce n'est pas un sentier.
+- Aucune de ces lignes n'est sûre parce qu'elle est calculable.
+
+### Encore sur Galaxy
+
+Le HTTP est prouvé depuis ici. Pas le rendu MapLibre, pas le GPS, pas le délai BRouter vu du téléphone. À regarder sur l'appareil : une boucle d'environ 12 km et une d'environ 29 km autour de la Citadelle de Lille, le message des 8 m si le départ est le pont, Guillestre → Ceillac en marche (piste, pas sentier) et à vélo (route différente), le refus Lille → Amiens qui nomme les mètres, et un GPX sans heure de passage. Pas d'APK dans ce lot.
+
+
 

@@ -182,6 +182,8 @@ object BicycleRoutes {
                     buildList {
                         addAll(quality.notes)
                         if(!terrainComplete)add("Répartition des surfaces non publiée : distances des attributs absentes ou incohérentes avec le tracé.")
+                        if (points.any { it.elevation != null })
+                            add("L'altitude des points vient du profil de routage, pas du relief IGN. Ce n'est pas un dénivelé de corridor.")
                         addAll(RouteItinerary.endpointNotes(points,request))
                         add(
                             "Profil vélo ${if (request.mode == RunMode.ROAD) "route à trafic réduit" else "balade / chemins roulants"}. Vérifier la signalisation et le revêtement sur place ; des portions restent partagées avec les véhicules."
@@ -238,6 +240,9 @@ object BicycleRoutes {
         val nodeIndex = headings.indexOf("NodeTags")
         require(tagsIndex >= 0 && nodeIndex >= 0)
         val terrain = mutableListOf<RouteTerrain>()
+        var footBan = false
+        var footBanM = 0.0
+        var privateFootM = 0.0
         messages.drop(1).forEach { row ->
             val cells = row.jsonArray
             fun bag(index: Int) = cells.getOrNull(index)?.jsonPrimitive?.content.orEmpty().split(' ').mapNotNull {
@@ -252,10 +257,19 @@ object BicycleRoutes {
                     (foot in setOf("yes", "designated", "official", "permissive") || attributes["access"] !in setOf("no", "private"))
             }
             // A public way does not override a separately forbidden gate/node.
-            require(allowed(tags) && allowed(nodes) && tags["highway"] !in setOf("motorway", "motorway_link") && tags["route"] != "ferry") {
+            require(tags["highway"] !in setOf("motorway", "motorway_link") && tags["route"] != "ferry") {
                 "Un tronçon n'est pas annoncé accessible à pied"
             }
             val length = cells.getOrNull(distanceIndex)?.jsonPrimitive?.content?.toDoubleOrNull()
+            if (!allowed(tags) || !allowed(nodes)) {
+                footBan = true
+                if (length != null && length.isFinite() && length > 0) footBanM += length
+                return@forEach
+            }
+            if (tags["access"] == "private" &&
+                tags["foot"] in setOf("yes", "designated", "official", "permissive") &&
+                length != null && length.isFinite() && length > 0
+            ) privateFootM += length
             if (length != null && length.isFinite() && length in 0.0..metres) {
                 fun tag(key: String) = (tags[key] ?: nodes[key])?.take(120)
                 terrain += RouteTerrain(tags["highway"]?.take(160) ?: "Nature non renseignée", length,
@@ -263,7 +277,26 @@ object BicycleRoutes {
                     tag("mtb:scale"), tag("bridge"), tag("ford"), tag("barrier"))
             }
         }
+        if (footBan) {
+            val metresBanned = footBanM.roundToInt()
+            throw IllegalArgumentException(
+                if (metresBanned > 0)
+                    "Le service a calculé ce tracé, mais $metresBanned m sont annoncés interdits à pied (étiquette foot). Il n'est pas présenté. Aucun autre tracé n'est inventé."
+                else
+                    "Un tronçon n'est pas annoncé accessible à pied",
+            )
+        }
         val terrainComplete = terrain.isNotEmpty() && kotlin.math.abs(terrain.sumOf { it.distanceM } - metres) <= maxOf(30.0, metres * .03)
+        fun metresOf(klass: RouteNetworkRank.WayClass) =
+            terrain.filter { RouteNetworkRank.wayClass(it.nature) == klass }.sumOf { it.distanceM }
+        val footM = metresOf(RouteNetworkRank.WayClass.FOOT)
+        val roadM = metresOf(RouteNetworkRank.WayClass.CARRIAGE)
+        val gravelM = metresOf(RouteNetworkRank.WayClass.GRAVEL)
+        val stepsM = metresOf(RouteNetworkRank.WayClass.STEPS)
+        val known = footM + roadM + gravelM + stepsM + metresOf(RouteNetworkRank.WayClass.OTHER)
+        val ratio =
+            if (terrainComplete && metres > 0 && known >= metres * .8) (footM / known).coerceIn(0.0, 1.0) else null
+        val proposedM = terrain.filter { it.nature == "proposed" }.sumOf { it.distanceM }
         return RunningRoute(
             id = UUID.randomUUID().toString(),
             name = RouteItinerary.label(request),
@@ -281,6 +314,7 @@ object BicycleRoutes {
             waypoints = request.waypoints,
             repeatedDistanceM = quality.repeatedM,
             terrain = if (terrainComplete) terrain else emptyList(),
+            trailShare = ratio,
             computedAt = at,
             source = "BRouter · © contributeurs OpenStreetMap (ODbL)",
             sourceVersion = props.str("creator"),
@@ -290,6 +324,13 @@ object BicycleRoutes {
                 addAll(RouteItinerary.endpointNotes(points, request))
                 add("Itinéraire BRouter profil $HIKING_PROFILE, OSM. Altitude du profil non reprise dans le relief.")
                 if (!terrainComplete) add("Répartition des voies non publiée : distances des attributs absentes ou incohérentes avec le tracé.")
+                if (terrainComplete && roadM > 0) add("${number(roadM / 1000)} km de voirie routière identifiée ; trottoirs, accotements, trafic et visibilité non évalués.")
+                if (terrainComplete && gravelM > 0) add("${number(gravelM / 1000)} km de route empierrée : ni sentier ni chemin. Accès et revêtement non détaillés par cette ligne.")
+                if (terrainComplete && stepsM > 0) add("${stepsM.roundToInt()} m d'escaliers (étiquette steps). Ni leur praticabilité à la course, ni un contournement ne sont établis.")
+                if (terrainComplete && proposedM > 0) add("${proposedM.roundToInt()} m sont étiquetés proposed : la voie n'est pas confirmée comme existante. Aucun détour n'est inventé.")
+                if (privateFootM > 0) add("${privateFootM.roundToInt()} m ont access=private et une étiquette foot qui les laisse passer. Ce n'est pas une autorisation de pénétrer.")
+                if (terrainComplete && request.mode == RunMode.TRAIL && (ratio == null || ratio < .5))
+                    add("La majorité de chemins souhaitée n’est pas confirmée pour ce tracé.")
                 add("Le profil public nommé hiking a répondu vide le 2026-10-20. Ce tracé est celui de hiking-beta, confirmé par le nom de la réponse.")
             },
         ).also { require(RouteMath.valid(it)) }
