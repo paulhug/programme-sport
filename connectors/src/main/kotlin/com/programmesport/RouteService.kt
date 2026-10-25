@@ -736,24 +736,63 @@ class RouteService(private val get: suspend (String) -> String) {
         val replies = mutableListOf<RouteVariantSearch.Raw>()
         val started = System.nanoTime()
         fun elapsed() = (System.nanoTime() - started) / 1_000_000
+        var ignAbsent: Int? = null
+        fun finish(stop: RouteVariantSearch.Stop): RouteVariantSearch.Outcome {
+            val outcome = RouteVariantSearch.interpret(request, plan, replies, at, stop)
+            val status = ignAbsent ?: return outcome
+            val note =
+                "Le calcul IGN de cet itinéraire a répondu $status. Les mêmes points sont demandés au profil de marche déjà utilisé hors de France. Aucun segment droit n'est ajouté."
+            fun tag(route: RunningRoute) =
+                if (note in route.notes) route else route.copy(notes = route.notes + note)
+            return outcome.copy(
+                kept = outcome.kept.map { it.copy(route = tag(it.route)) },
+                display = outcome.display?.let { it.copy(route = tag(it.route)) },
+            )
+        }
         while (true) {
             currentCoroutineContext().ensureActive()
             when (val next = RouteVariantSearch.next(plan, replies, elapsed(), false)) {
-                is RouteVariantSearch.Next.Halt -> return RouteVariantSearch.interpret(request, plan, replies, at, next.stop)
+                is RouteVariantSearch.Next.Halt -> return finish(next.stop)
                 is RouteVariantSearch.Next.Ask -> {
                     val before = elapsed()
                     val remaining = minOf(RouteVariantSearch.ATTEMPT_TIMEOUT_MS, RouteVariantSearch.BUDGET_MS - before)
-                    if (remaining <= 0) return RouteVariantSearch.interpret(request, plan, replies, at, RouteVariantSearch.Stop.BUDGET)
-                    val raw = try {
-                        val body = withTimeout(remaining) { (variantGet ?: get)(next.probe.url) }
+                    if (remaining <= 0) return finish(RouteVariantSearch.Stop.BUDGET)
+                    val url = next.probe.url
+                    val raw = if (ignAbsent != null && "data.geopf.fr" in url && "/navigation/" in url) {
+                        // The paired IGN probe would hit the same absent endpoint. Do not call it.
+                        RouteVariantSearch.Raw(next.probe.kind, ignAbsent, null, 0)
+                    } else try {
+                        val body = withTimeout(remaining) { (variantGet ?: get)(url) }
                         RouteVariantSearch.Raw(next.probe.kind, 200, body, elapsed() - before)
                     } catch (e: TimeoutCancellationException) {
-                        // A parent cancellation must propagate, even when the child timeout fires.
                         currentCoroutineContext().ensureActive()
                         RouteVariantSearch.Raw(next.probe.kind, null, null, elapsed() - before, interrupted = true)
                     } catch (e: CancellationException) { throw e
                     } catch (e: MapRequestRejected) {
-                        RouteVariantSearch.Raw(next.probe.kind, e.httpStatus, null, elapsed() - before)
+                        val ignDown = e.httpStatus in setOf(403, 404) &&
+                            "data.geopf.fr" in url && "/navigation/" in url &&
+                            request.travel != TravelMode.BIKE
+                        if (!ignDown) {
+                            RouteVariantSearch.Raw(next.probe.kind, e.httpStatus, null, elapsed() - before)
+                        } else {
+                            ignAbsent = e.httpStatus
+                            try {
+                                val body = withTimeout(remaining) {
+                                    (variantGet ?: get)(BicycleRoutes.hikingUrl(points))
+                                }
+                                RouteVariantSearch.Raw(next.probe.kind, 200, body, elapsed() - before)
+                            } catch (t: TimeoutCancellationException) {
+                                currentCoroutineContext().ensureActive()
+                                RouteVariantSearch.Raw(next.probe.kind, null, null, elapsed() - before, interrupted = true)
+                            } catch (t: CancellationException) { throw t
+                            } catch (h: MapRequestRejected) {
+                                RouteVariantSearch.Raw(next.probe.kind, h.httpStatus, null, elapsed() - before)
+                            } catch (h: MapServiceUnavailable) {
+                                RouteVariantSearch.Raw(next.probe.kind, h.httpStatus.takeIf { it > 0 }, null, elapsed() - before, interrupted = true)
+                            } catch (h: java.io.IOException) {
+                                RouteVariantSearch.Raw(next.probe.kind, null, null, elapsed() - before, interrupted = true)
+                            }
+                        }
                     } catch (e: MapServiceUnavailable) {
                         RouteVariantSearch.Raw(next.probe.kind, e.httpStatus.takeIf { it > 0 }, null, elapsed() - before, interrupted = true)
                     } catch (e: java.io.IOException) {

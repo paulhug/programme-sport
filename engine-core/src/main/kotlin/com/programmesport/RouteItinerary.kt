@@ -114,7 +114,11 @@ object RouteQuality {
         val notes=buildList {
             if(repeated>30)add("${repeated.roundToInt()} m de segments parcourus à nouveau${if(deliberate)" pour l’aller-retour demandé" else " ; vérifiez les accès communs et les étapes"}.")
         }
-        require(spur<=maxOf(60.0,length*.015)) { "Branche suivie d’un demi-tour sans étape obligatoire : proposition écartée" }
+        // A generated loop's intermediate points are search seeds, not stops the person chose.
+        // BRouter reaches them and comes back: a real 5 km Paris loop measured on 2026-10-25
+        // had a 558 m spur. That is still a loop. An out-and-back that is the route itself stays rejected.
+        val spurLimit = if (request.shape == RouteShape.GENERATED_LOOP) maxOf(250.0, length * .15) else maxOf(60.0, length * .015)
+        require(spur<=spurLimit) { "Branche suivie d’un demi-tour sans étape obligatoire : proposition écartée" }
         require(request.shape!=RouteShape.GENERATED_LOOP || deliberate || repeated<=length*.30) {
             "Trop de doubles passages pour une boucle : proposition écartée"
         }

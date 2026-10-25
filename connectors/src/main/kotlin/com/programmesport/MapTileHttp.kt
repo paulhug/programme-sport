@@ -5,6 +5,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
+import java.security.MessageDigest
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.*
 
@@ -21,6 +22,21 @@ class MapTileHttp(
 ) {
     companion object {
         const val MAX_BYTES = 1_000_000
+
+        /**
+         * PNG constant que tile.openstreetmap.org renvoie en HTTP 200 quand l'identifiant
+         * est absent ou générique (okhttp). Ce n'est pas une carte : c'est l'avis « Access blocked ».
+         * Empreinte mesurée le 25 octobre 2026, identique aux zooms 12 et 14.
+         */
+        private const val OSM_POLICY_BLOCK_SHA256 =
+            "b02c44252dac5a5e820ecef1e9bf9200e9407c042df668a466a1aa81a9ecca7a"
+
+        fun osmPolicyBlock(bytes: ByteArray): Boolean {
+            if (bytes.size != 6987) return false
+            val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+            val hex = digest.joinToString("") { "%02x".format(it) }
+            return hex == OSM_POLICY_BLOCK_SHA256
+        }
     }
 
     /** Compatibility for the Canvas cache: null requires an existing cached representation. */
@@ -86,9 +102,10 @@ class MapTileHttp(
                         429, 503 -> ByteArray(0) // Do not read an untrusted error body or start a retry loop.
                         else -> throw IOException("Tile unavailable ($code)")
                     }
+                    val delivered = if (code == 200 && osmPolicyBlock(body)) 403 to ByteArray(0) else code to body
                     fun header(name:String)=connection.getHeaderField(name).orEmpty().take(1024)
                         .replace("\r", "").replace("\n", "")
-                    MapTileResponse(code,body,header("ETag"),header("Last-Modified"),header("Cache-Control"),
+                    MapTileResponse(delivered.first,delivered.second,header("ETag"),header("Last-Modified"),header("Cache-Control"),
                         header("Expires"),header("Retry-After"),header("X-Rate-Limit-Reset"))
                 }
                 runCatching { connection.disconnect() }
