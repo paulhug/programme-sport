@@ -56,6 +56,16 @@ object AssistantPromptBudget {
         return free * CHARACTERS_PER_TOKEN
     }
 
+    /**
+     * Sortie d'une réponse courte (trois phrases, [AssistantBrevity.MAX_ITEMS]) : environ
+     * 90 jetons en français, doublés par prudence pour ne jamais couper la troisième phrase.
+     */
+    const val BRIEF_OUTPUT_TOKENS = 192
+
+    /** Jetons de sortie à demander pour un tour : [BRIEF_OUTPUT_TOKENS] sauf détail demandé, jamais plus que le profil. */
+    fun outputTokens(budget: InferenceBudget, detail: Boolean): Int =
+        if (detail) budget.maxOutputToken else minOf(budget.maxOutputToken, BRIEF_OUTPUT_TOKENS)
+
     /** Un profil est utilisable si, instructions systeme comprises, il reste de quoi poser
      *  une vraie question. En dessous, l'annoncer vaut mieux que d'attendre un delai. */
     const val MINIMUM_USABLE_REQUEST_CHARACTERS = 600

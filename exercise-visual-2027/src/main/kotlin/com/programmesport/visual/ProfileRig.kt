@@ -107,6 +107,13 @@ data class Pose(
      * (x : vers l'avant = protraction, y : vers la tête = élévation ; unités du gréement). Zéro : l'épaule d'origine.
      */
     val scapula: Vec = Vec(0f, 0f),
+    /**
+     * Colonne courbée (25 octobre 2026), en radians : flexion lombaire et thoracique (+ le dos s'arrondit vers l'avant,
+     * − il se creuse). [trunk] reste l'orientation du bassin ; la flexion s'accumule sur le bas puis le haut du tronc
+     * ([SpineCurve]). Zéro (par défaut) : le tronc rigide d'avant, dessiné à l'identique.
+     */
+    val lumbar: Float = 0f,
+    val thoracic: Float = 0f,
 ) {
     init {
         listOf(upperArmScale, forearmScale, thighScale, shankScale).forEach { m ->
@@ -119,8 +126,19 @@ data class Pose(
     val trunkAxis get() = Vec.dir(trunk)
     val trunkFront get() = trunkAxis.rot(deg(90f) * facing)
 
-    fun trunkPoint(p: Point) = hip + trunkAxis * p.y + trunkFront * p.x
-    val shoulder get() = trunkPoint(Bones.SHOULDER) + trunkAxis * scapula.y + trunkFront * scapula.x
+    /** Tronc courbé : la flexion de la colonne est déclarée (sinon le tronc rigide, calculé comme avant). */
+    val curved get() = lumbar != 0f || thoracic != 0f
+    /** Orientation du haut du tronc (thorax) : celle du bassin pour un tronc rigide. */
+    val trunkTop get() = if (curved) trunk + facing * (lumbar + thoracic) else trunk
+    /** La colonne posée, ou null pour un tronc rigide. */
+    val spine: SpineCurve? get() = if (curved) SpineCurve(hip, trunk, Bones.TRUNK, facing, lumbar, thoracic) else null
+    /** Le repère du tronc dessiné (contour, bandes, appuis) : courbé avec la colonne. */
+    fun torsoFrame() = SegmentFrame(hip, trunk, Bones.TRUNK, ProfileBody.TORSO, -facing, spine)
+
+    fun trunkPoint(p: Point) = spine?.let { it.point(p.y / Bones.TRUNK) + it.front(p.y / Bones.TRUNK) * p.x }
+        ?: (hip + trunkAxis * p.y + trunkFront * p.x)
+    val shoulder get() = if (!curved) trunkPoint(Bones.SHOULDER) + trunkAxis * scapula.y + trunkFront * scapula.x
+        else Vec.dir(trunkTop).let { axis -> trunkPoint(Bones.SHOULDER) + axis * scapula.y + axis.rot(deg(90f) * facing) * scapula.x }
     val neckBase get() = trunkPoint(Bones.NECK_BASE)
     val headPivot get() = neckBase + Vec.dir(neck) * Bones.NECK
     fun thighLength(s: Near) = Bones.THIGH * thighScale.getValue(s)
@@ -141,7 +159,7 @@ data class Pose(
             Joint.KNEE -> thigh.getValue(s) + PI.toFloat() to shank.getValue(s)
             Joint.ELBOW -> upperArm.getValue(s) + PI.toFloat() to forearm.getValue(s)
             Joint.HIP -> trunk to thigh.getValue(s)
-            Joint.SHOULDER -> trunk to upperArm.getValue(s)
+            Joint.SHOULDER -> trunkTop to upperArm.getValue(s)
         }
         var d = ((a - b) * 180 / PI).toFloat() % 360f
         if (d < 0) d += 360f
@@ -161,7 +179,7 @@ data class Pose(
             lm(foot, o.foot), lm(upperArm, o.upperArm), lm(forearm, o.forearm), lm(hand, o.hand), facing, if (t < 0.5f) grip else o.grip, tucked,
             ls(upperArmScale, o.upperArmScale), ls(forearmScale, o.forearmScale), ls(thighScale, o.thighScale), ls(shankScale, o.shankScale),
             farShift + (o.farShift - farShift) * t, if (t < 0.5f) supinated else o.supinated, if (t < 0.5f) armsInside else o.armsInside,
-            scapula + (o.scapula - scapula) * t)
+            scapula + (o.scapula - scapula) * t, lumbar + (o.lumbar - lumbar) * t, thoracic + (o.thoracic - thoracic) * t)
     }
 
     companion object {
@@ -212,14 +230,19 @@ class RadiusProfile(private val knots: List<Triple<Float, Float, Float>>) {
     }
 }
 
-/** Repère d'un segment posé : origine, direction de l'os, longueur, profil ; `frontSign` oriente l'avant. */
-class SegmentFrame(val origin: Vec, val angle: Float, val length: Float, val profile: RadiusProfile, val frontSign: Int) {
+/**
+ * Repère d'un segment posé : origine, direction de l'os, longueur, profil ; `frontSign` oriente l'avant. [spine] : l'os
+ * suit une colonne courbée (tronc) au lieu d'une droite ; null, le calcul d'avant, inchangé.
+ */
+class SegmentFrame(val origin: Vec, val angle: Float, val length: Float, val profile: RadiusProfile, val frontSign: Int,
+                   val spine: SpineCurve? = null) {
     private val axis = Vec.dir(angle)
     private val front = axis.rot(deg(-90f) * frontSign)
 
     /** u ∈ [-1 ; 1] : -1 bord arrière, +1 bord avant, 0 sur l'os. */
     fun at(t: Float, u: Float): Vec {
         val r = if (u >= 0) u * profile.front(t) else u * profile.back(t)
+        spine?.let { return it.point(t) + it.front(t) * r }
         return origin + axis * (t * length) + front * r
     }
 
@@ -246,6 +269,49 @@ class SegmentFrame(val origin: Vec, val angle: Float, val length: Float, val pro
             val t = band.t0 + (band.t1 - band.t0) * (0.06f + 0.88f * i / steps)
             at(t, band.lo(t) + (band.hi(t) - band.lo(t)) * f)
         }
+    }
+}
+
+/**
+ * Colonne courbée d'un tronc de profil (25 octobre 2026) : le bassin garde l'orientation [base] ; la flexion [lumbar]
+ * s'accumule linéairement sur le bas du tronc (t de 0 à [LUMBAR_END]), la flexion [thoracic] sur le haut (jusqu'à
+ * [THORACIC_END]) ; au-delà (épaules, base du cou), le thorax garde son orientation. Une flexion positive arrondit le dos
+ * (le haut du tronc part vers l'avant, côté [facing]), négative le creuse. L'axe garde sa longueur : la colonne plie, elle
+ * ne s'allonge pas. Hors de [0 ; 1] (fesses, base du cou), le prolongement suit la tangente du bout.
+ */
+class SpineCurve(val origin: Vec, val base: Float, val length: Float, val facing: Int, val lumbar: Float, val thoracic: Float) {
+    private val samples: List<Vec> = buildList {
+        var p = origin
+        add(p)
+        for (i in 0 until STEPS) {
+            p += Vec.dir(angleAt((i + 0.5f) / STEPS)) * (length / STEPS)
+            add(p)
+        }
+    }
+
+    /** Orientation de l'axe à la hauteur [t] (0 bassin, 1 épaules). */
+    fun angleAt(t: Float): Float {
+        val l = (t / LUMBAR_END).coerceIn(0f, 1f)
+        val h = ((t - LUMBAR_END) / (THORACIC_END - LUMBAR_END)).coerceIn(0f, 1f)
+        return base + facing * (lumbar * l + thoracic * h)
+    }
+
+    fun point(t: Float): Vec = when {
+        t <= 0f -> origin + Vec.dir(angleAt(0f)) * (t * length)
+        t >= 1f -> samples.last() + Vec.dir(angleAt(1f)) * ((t - 1f) * length)
+        else -> {
+            val x = t * STEPS; val i = x.toInt().coerceAtMost(STEPS - 1); val f = x - i
+            samples[i] + (samples[i + 1] - samples[i]) * f
+        }
+    }
+
+    /** Normale avant (côté ventre) à la hauteur [t]. */
+    fun front(t: Float): Vec = Vec.dir(angleAt(t)).rot(deg(90f) * facing)
+
+    companion object {
+        const val STEPS = 48
+        const val LUMBAR_END = 0.45f
+        const val THORACIC_END = 0.9f
     }
 }
 
