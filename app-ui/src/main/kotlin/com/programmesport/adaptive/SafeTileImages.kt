@@ -10,6 +10,15 @@ object SafeTileImages {
     const val MAX_BYTES = 1_000_000
     const val MAX_SIDE = 512
 
+    /** Header only. The native renderer decodes the same bytes again; a second full bitmap
+     * on every tile was the slow part of a fund, not a second check of the dimensions. */
+    fun acceptable(bytes: ByteArray): Boolean {
+        if (bytes.isEmpty() || bytes.size > MAX_BYTES) return false
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        return bounds.outWidth in 1..MAX_SIDE && bounds.outHeight in 1..MAX_SIDE
+    }
+
     fun decode(bytes: ByteArray): Bitmap? {
         if (bytes.isEmpty() || bytes.size > MAX_BYTES) return null
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

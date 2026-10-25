@@ -102,20 +102,25 @@ enum class MapLayer(
 }
 
 /**
- * IGN and OSM rasters are 256 source pixels. A style size of 256 CSS pixels is
- * density times larger on the glass, so a Galaxy stretches each tile. The returned
- * size keeps one source pixel near one physical pixel. Density 1 stays at 256.
+ * IGN and OSM rasters are 256 source pixels. Shrinking the style tile with the
+ * screen density made MapLibre ask for about density² more tiles and, past the
+ * published zoom, for levels the transport rejects. On a Galaxy that left OSM
+ * blank once the camera was close, and made every fund slow. One source pixel
+ * is no longer forced onto one physical pixel: the map stays inside the
+ * published zooms and asks for one tile grid, not nine.
  */
 internal fun rasterStyleTileSize(density: Float): Int {
-    val ratio = density.toDouble().takeIf { it.isFinite() && it >= 1.0 } ?: 1.0
-    return floor(256.0 / ratio).toInt().coerceIn(64, 256)
+    if (!density.isFinite() || density < 1f) return 256
+    return 256
 }
 
 /** Canvas requests this matrix level so the drawn tile is not enlarged by the screen density. */
 internal fun rasterSourceZoom(cameraZoom: Double, density: Float, minZoom: Int, maxZoom: Int): Int? {
     if (!cameraZoom.isFinite() || minZoom > maxZoom) return null
     val ratio = density.toDouble().takeIf { it.isFinite() && it >= 1.0 } ?: 1.0
-    val requested = ceil(cameraZoom + ln(ratio) / ln(2.0) - 1e-6).toInt()
+    // One extra zoom at most. Density 3 used to ask for two, which is sixteen
+    // times as many tiles as the camera zoom and is what made the canvas fund stall.
+    val requested = ceil(cameraZoom + ln(ratio.coerceAtMost(2.0)) / ln(2.0) - 1e-6).toInt()
     if (requested < minZoom) return null
     return requested.coerceAtMost(maxZoom)
 }
