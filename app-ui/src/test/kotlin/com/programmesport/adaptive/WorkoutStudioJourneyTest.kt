@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.programmesport.*
 import org.junit.Assert.*
 import org.junit.Rule
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -15,8 +16,9 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+@OptIn(ExperimentalTestApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class WorkoutStudioJourneyTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>(effectContext = StandardTestDispatcher())
     private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
     private fun waitFor(label: String, predicate: () -> Boolean) = compose.awaitOrDump(label, 20_000, predicate)
     private fun click(text: String) {

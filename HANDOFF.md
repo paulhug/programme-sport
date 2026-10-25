@@ -1,3 +1,9 @@
+# Run101 — dix tests ciblés à recevoir avant toute nouvelle livraison
+
+Préflight et lint réussis. Campagne complète :4248 exécutés,4245 réussites,3 échecs,aucun ignoré. Le guide combiné Claude passe11/11. Deux piles montrent une recomposition de test sur DefaultDispatcher au lieu du fil Android ; un test attend un résultat sans synchroniser l'interface. Correction d'ordonnancement préparée dans les seules trois classes concernées, mêmes assertions et délais, sans code produit modifié. Les dix tests de ces classes doivent être qualifiés avec le SDK officiel avant un nouveau run complet ; aucune APK, provenance binaire ou publication acquise. [Échecs, correction et commande ciblée](docs/evidence/beta-revelation-20261024/RUN-101.md).
+
+## État antérieur conservé
+
 # Run100 — tests reçus, audit APK aligné sur le manifeste approuvé
 
 4248 tests réussis, aucun échec/erreur/ignoré, lint sans erreur, assemblage et contrôle du certificat historique réussis. Livraison bloquée ensuite par la liste de permissions de l'auditeur : VIBRATE, déjà dans le manifeste approuvé inchangé, était omis. Correction du seul outil, épinglée par chemin/SHA-256 ; égalité exacte et toutes les autres protections conservées. Le contrôle existant de manifeste passe désormais avant compilation.19 commandes de préflight réussies, aucune campagne Android locale supplémentaire. Aucun APK publié ; la candidate corrigée reste à qualifier et livrer par la chaîne historique. Le test combiné Claude ede11a76 et son visa CW-RUN100-001 sont conservés. [Réception et limites](docs/evidence/beta-revelation-20261024/RUN-100.md).

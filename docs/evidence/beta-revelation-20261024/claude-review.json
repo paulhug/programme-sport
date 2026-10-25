@@ -116,6 +116,18 @@
       "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt": {
         "reviewed_blob": "64338a0c9e55fb9dc5678269c2f6214cd20bd7fe",
         "sha256": "163f7ce8964c153ca52ece6abab2ba5de1e92fafa5d7165141df28df09f032a8"
+      },
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt": {
+        "reviewed_blob": "c386019ab8f59542e79d4459eb9c4a3f17c703bd",
+        "sha256": "f85bb6091c4781740e3f3b8d4008953dbe9f91e0ed44f8c5c3a5fd5383ebd32a"
+      },
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2PerformanceTest.kt": {
+        "reviewed_blob": "12343d672e5367c1c6beb6f8e622a113a74f6c52",
+        "sha256": "13ab0dfbdbc221ed7c56c2c1db8d7528420fcb47f39448334a3cbd7076cf856a"
+      },
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioJourneyTest.kt": {
+        "reviewed_blob": "a01d9751b3f40883109b07dd7169237585f5b7e5",
+        "sha256": "efaa42140410be87242a70e738ac006eda7de0ba66aa36d6099c2770c728d157"
       }
     },
     "failed_run": 40102709138,
@@ -157,6 +169,19 @@
         "claude_favorable_relay_url": "https://github.com/paulhug/programme-sport/blob/ababaaac7295365c3ffe9ea49c64f83d3e5ce43f/docs/contracts/CLAUDE-WORK-RELAYS.md",
         "claude_favorable_relay_id": "CW-RUN100-001"
       }
+    },
+    "run101_test_dispatch": {
+      "failed_run": 40142439713,
+      "executed_tests": 4248,
+      "failed_tests": 3,
+      "ignored_tests": 0,
+      "classification": "Bounded technical repair of the three failing Compose test classes only: queue composition on StandardTestDispatcher through the existing effectContext API; use existing awaitOrDump to pump UI for the worker result at unchanged 10000ms. No product dispatcher, assertion, timeout, dependency, skip, retry or test count changed.",
+      "reviewed_source_sha_unchanged": true,
+      "runtime_code_unchanged": true,
+      "all_original_assertions_retained": true,
+      "existing_targeted_test_count": 10,
+      "targeted_sdk_validation": "pending; not executed in this environment",
+      "basis": "Two TestMonotonicFrameClock recompositions resumed on DefaultDispatcher workers; plain-variable wait does not pump the real Android Main continuation. Exact failures and AndroidX API evidence recorded in RUN-101.md."
     }
   },
   "review_evidence_commit": "c35973ee6e69f2d731b5ef6579524b9a42146b0f",

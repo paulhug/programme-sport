@@ -10,6 +10,7 @@ import com.programmesport.*
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
+import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -18,8 +19,9 @@ import org.robolectric.annotation.Config
 /** Targeted local timings of real hosts, not Galaxy latency or a benchmark campaign. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "fr-rFR-w411dp-h891dp", application = TestSportApplication::class)
+@OptIn(ExperimentalTestApi::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class Wave2PerformanceTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createComposeRule(effectContext = StandardTestDispatcher())
     private fun model() = AppModel(ApplicationProvider.getApplicationContext<TestSportApplication>())
     private fun history(): Snapshot {
         val now = System.currentTimeMillis()
@@ -66,7 +68,7 @@ class Wave2PerformanceTest {
             val result = computed("wave2-worker") { android.os.Looper.myLooper() == android.os.Looper.getMainLooper() }
             SideEffect { result.value?.let { onMain = it; ready = true } }
         } }
-        compose.waitUntil(10_000) { ready }
+        compose.awaitOrDump("Résultat du calcul hors du fil principal", 10_000) { ready }
         assertEquals(false, onMain)
     }
     @Test fun runtimeAttachDetachAndAssistantLongThreadReconstruction() {
