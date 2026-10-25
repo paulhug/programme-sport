@@ -23,6 +23,12 @@ data class ChatConversation(
      * la conversation n'a pas d'outil. Non vide : le modèle peut choisir un tiroir, en lecture seule.
      */
     val library: Map<String, String> = emptyMap(),
+    /**
+     * Plafond de sortie souhaité pour ce tour, en jetons ([AssistantPromptBudget.outputTokens]) :
+     * court par défaut, le profil entier quand la personne demande le détail. null = profil.
+     * Le moteur prend le plus petit des deux ; l'ignorer reste sûr, le texte est borné après coup.
+     */
+    val outputTokens: Int? = null,
 )
 
 /** Ce que le moteur d'inférence a mesuré pendant un tour, tel qu'il le compte lui-même. */
@@ -126,6 +132,7 @@ object AssistantTurnRunner {
         val plan = AssistantConversationPrompt.contextualize(text,
             AssistantSelectedContext.attach(basePlan,selectedContext,permittedWorld), permittedWorld)
         val intent = plan.topic.label
+        val detail = AssistantBrevity.detailRequested(text)
 
         if (plan.actions.any { it.kind == AssistantActions.OPEN_ON_DEMAND }) {
             // Exact prescription, including unknown loads, never rewritten by a language model.
@@ -150,9 +157,11 @@ object AssistantTurnRunner {
             replay = AssistantConversationPrompt.replay(permittedPrevious),
             turnCount = turnCount,
             correction = AssistantConversationPrompt.correction(permittedPrevious),
+            outputTokens = if (detail || permittedHealthAnswer != null) null else AssistantPromptBudget.BRIEF_OUTPUT_TOKENS,
             library = if (permittedHealthAnswer!=null || !JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(permittedWorld) }.getOrDefault(emptyMap()),
         )
-        val message = AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "") + if(permittedHealthAnswer!=null)
+        val message = AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "") +
+            (if (permittedHealthAnswer == null) "\n\n" + AssistantBrevity.instruction(detail) else "") + if(permittedHealthAnswer!=null)
             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
                 AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
         val started = clock()
@@ -206,7 +215,9 @@ object AssistantTurnRunner {
             return Outcome(permittedHealthAnswer.text,searched,report(AssistantEngine.DETERMINISTIC,AssistantFallbackReason.MODEL_OUTPUT_REJECTED,
                 "Calcul local conservé intégralement ; commentaire du modèle écarté par le contrôle santé.").let { it.copy(checks=it.checks+check) })
         }
-        val answer=if(permittedHealthAnswer==null)review.text else permittedHealthAnswer.text+"\n\n"+review.text
+        // Trois phrases par défaut ; jamais pour un résultat Santé, une douleur ou un triage, affichés en entier.
+        val answer=if(permittedHealthAnswer==null) (if (health) review.text else AssistantReplyComposer.brief(review.text, text))
+            else permittedHealthAnswer.text+"\n\n"+review.text
         return Outcome(answer, searched, report(
             AssistantEngine.LOCAL_MODEL, AssistantFallbackReason.NONE,
             AssistantEngineDiagnosis.explanation(AssistantFallbackReason.NONE),

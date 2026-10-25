@@ -1,0 +1,81 @@
+package com.programmesport
+
+/**
+ * Réponses courtes par défaut : trois phrases ou trois éléments au plus.
+ *
+ * Sur téléphone, une réponse de vingt lignes se lit mal et cache l'essentiel. La personne
+ * obtient le détail quand elle le demande (« détaille », « explique », « pourquoi », « tout ») ;
+ * sinon l'Assistant répond à la question, puis s'arrête. Le texte retiré reste disponible : il
+ * suffit de le demander.
+ *
+ * Ce qui n'est jamais raccourci : un résultat Santé calculé, une consigne de douleur ou de
+ * triage, une prescription exacte. Ces textes sont affichés tels que le moteur les a produits.
+ */
+object AssistantBrevity {
+
+    const val MAX_ITEMS = 3
+
+    /** Ajouté quand une réponse a été raccourcie : la suite existe, il suffit de la demander. */
+    const val MORE_HINT = "Dites « détaille » pour la suite."
+
+    private val DETAIL = Regex(
+        "\\b(?:detaille|detailles|detailler|detaillez|en detail|le detail|les details|plus de details|" +
+            "explique|expliques|expliquer|expliquez|pourquoi|toute la liste|la liste complete|en entier|" +
+            "developpe|developper|developpez|en long|precisement|tous mes|toutes mes|" +
+            // « tout » seul, ou demandé (« montre-moi tout ») ; pas « pas du tout » ni « tout à l'heure ».
+            "(?:dis|montre|liste|affiche|donne|voir|veux)(?: moi| les| m en)? tout|tout (?:voir|afficher|lister|montrer)|^tout|tout$)\\b"
+    )
+
+    /** La personne demande-t-elle explicitement une réponse longue ? */
+    fun detailRequested(text: String): Boolean =
+        DETAIL.containsMatchIn(AssistantSignals.flatten(text).trimEnd('?', '.', '!', ' '))
+
+    /** Ce que le modèle lit avant de répondre, selon que le détail est demandé ou non. */
+    fun instruction(detail: Boolean): String = if (detail)
+        "Longueur — la personne demande le détail : réponds complètement, en paragraphes courts ou en liste."
+    else
+        "Longueur — réponds en $MAX_ITEMS phrases au plus, ou $MAX_ITEMS éléments de liste au plus. " +
+            "Commence par la réponse. Ne propose ni enregistrement ni modification."
+
+    /**
+     * [items] au plus [MAX_ITEMS], puis une ligne qui dit combien il en reste et comment les voir.
+     * Avec [detail], tout est rendu.
+     */
+    fun items(items: List<String>, detail: Boolean, noun: String): List<String> {
+        if (detail || items.size <= MAX_ITEMS) return items
+        val rest = items.size - MAX_ITEMS
+        return items.take(MAX_ITEMS) + "… et $rest ${if (rest > 1) "autres" else "autre"} $noun, dites « tout » pour la liste."
+    }
+
+    /**
+     * Le texte réduit à ses [MAX_ITEMS] premières unités (phrases, ou lignes de liste), suivi de
+     * [MORE_HINT] si quelque chose a été retiré. Avec [detail], le texte est rendu tel quel.
+     */
+    fun limit(text: String, detail: Boolean): String {
+        if (detail) return text
+        val units = units(text)
+        if (units.size <= MAX_ITEMS) return text
+        val kept = units.take(MAX_ITEMS)
+        val lists = kept.any { it.list }
+        return kept.joinToString(if (lists) "\n" else " ") { it.text } + (if (lists) "\n" else " ") + MORE_HINT
+    }
+
+    /** Nombre d'unités de [text] (phrases ou éléments de liste), hors [MORE_HINT]. */
+    fun count(text: String): Int = units(text.replace(MORE_HINT, "")).size
+
+    private data class Unit(val text: String, val list: Boolean)
+
+    private val BULLET = Regex("^\\s*(?:[-•*·]|\\d+[.)])\\s+")
+
+    /**
+     * Une fin de phrase : ponctuation forte suivie d'un blanc puis d'une majuscule, d'un chiffre ou
+     * d'un guillemet. « 8 × 400 m. Puis » coupe ; « 6,5 h » et « p. ex. » ne coupent pas.
+     */
+    private val SENTENCE_END = Regex("(?<=[.!?…])\\s+(?=[A-ZÀÂÄÇÉÈÊËÎÏÔÖÙÛÜ0-9«\"(])")
+
+    private fun units(text: String): List<Unit> =
+        text.trim().lines().map { it.trim() }.filter { it.isNotEmpty() }.flatMap { line ->
+            if (BULLET.containsMatchIn(line)) listOf(Unit(line, list = true))
+            else line.split(SENTENCE_END).map { it.trim() }.filter { it.isNotEmpty() }.map { Unit(it, list = false) }
+        }
+}

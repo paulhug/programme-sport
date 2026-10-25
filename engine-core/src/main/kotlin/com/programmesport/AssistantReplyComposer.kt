@@ -22,6 +22,15 @@ object AssistantReplyComposer {
         return describe(interpretation)
     }
 
+    /**
+     * La réponse du modèle telle qu'elle s'affiche : trois phrases ou trois éléments au plus, sauf
+     * si [userText] demande le détail (« détaille », « explique », « pourquoi », « tout »). Ce qui
+     * est retiré se retrouve en le demandant ; [describe], qui dit ce qui sera écrit après
+     * confirmation, n'est jamais raccourci.
+     */
+    fun brief(answer: String, userText: String): String =
+        AssistantBrevity.limit(answer, AssistantBrevity.detailRequested(userText))
+
     /** A fallback notice is not an answer; it belongs to the diagnostic, not to the reply. */
     private fun looksTechnical(text: String): Boolean =
         text.startsWith("Compréhension déterministe") || text.startsWith("Délai de réflexion") ||
