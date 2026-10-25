@@ -749,12 +749,14 @@ object AuthoredPose2027 {
 
     /** Écarts d'angle entre deux images : sert à vérifier que Départ et Geste diffèrent vraiment (poignet compris : un curl du poignet est un vrai geste). */
     fun change(a: FrameSpec, b: FrameSpec): Float {
-        fun d(x: LimbSpec, y: LimbSpec) = listOf(abs(x.hip - y.hip), abs(x.knee - y.knee), abs(x.shoulder - y.shoulder), abs(x.elbow - y.elbow), abs(x.ankle - y.ankle), abs(x.wrist - y.wrist)).max()
+        fun d(x: LimbSpec, y: LimbSpec) = listOf(abs(x.hip - y.hip), abs(x.knee - y.knee), abs(x.shoulder - y.shoulder), abs(x.elbow - y.elbow), abs(x.ankle - y.ankle), abs(x.wrist - y.wrist),
+            abs(x.shoulderAbduction - y.shoulderAbduction), abs(x.hipAbduction - y.hipAbduction),
+            abs(x.shoulderRotation - y.shoulderRotation), abs(x.hipRotation - y.hipRotation)).max()
         // Omoplates (lot D) : un haussement ou une traction scapulaire est un vrai geste sans angle articulaire changé.
         return maxOf(abs(a.trunk - b.trunk), abs(a.neck - b.neck), d(a.near, b.near), d(a.far ?: a.near, b.far ?: b.near),
             abs(a.scapulaUp - b.scapulaUp), abs(a.scapulaForward - b.scapulaForward),
             // Chat et vache : la colonne change sans qu'un membre bouge.
-            abs(a.lumbar - b.lumbar), abs(a.thoracic - b.thoracic))
+            abs(a.lumbar - b.lumbar), abs(a.thoracic - b.thoracic), abs(a.trunkSide - b.trunkSide))
     }
 
     /** La scène d'une étape de la fiche : l'image de cette étape pleine, le départ en fantôme. */

@@ -1,0 +1,42 @@
+{
+ "id": "reverse_fly",
+ "view": "back",
+ "setting": "floor",
+ "frames": [
+  {
+   "trunk": 40,
+   "near": {
+    "shoulderAbduction": 18,
+    "elbow": 8,
+    "hip": 40,
+    "knee": 12,
+    "hipAbduction": 8
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 40,
+   "near": {
+    "shoulderAbduction": 88,
+    "elbow": 20,
+    "hip": 40,
+    "knee": 12,
+    "hipAbduction": 8
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "noteFr": "Départ : vu de dos, buste légèrement penché, bras sous les épaules ; Geste : écarter les bras sur les côtés (ouverture du plan frontal) ; Retour : bras bas. Haltères non dessinés (matériel face/dos non supporté). L'inclinaison du buste reste partiellement raccourcie vers le spectateur (limite connue du moteur). Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

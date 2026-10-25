@@ -1,0 +1,328 @@
+{
+  "base_sha": "125d807cd12e080b21040b5c0d59198bd6b05848",
+  "source_grokbot_sha": "6057f7230a1c61ef1b508a6d90691af83867877b",
+  "tested": "working tree included in the commit containing this receipt; unchanged rendering proofs reused after rhythm-only change",
+  "compileDebugSources": "passed",
+  "dependency_verification": "strict",
+  "distinct_tests": 46,
+  "failures": 0,
+  "skipped": 0,
+  "classes": {
+    "com.programmesport.visual.AuthoredPixelLock2027Test": {
+      "cases": [
+        {
+          "name": "every174PostureRendersByteForByteAsBeforeTheExtension",
+          "seconds": 132.556,
+          "passed": true
+        }
+      ],
+      "timestamp_utc": "2026-10-25T17:07:30.347Z",
+      "report_sha256": "a0d667d6c6f98d7da8fc2260be719cf06efde9d1e0eac2e664acfe675f7e12a0"
+    },
+    "com.programmesport.visual.Lcl36ReceptionTest": {
+      "cases": [
+        {
+          "name": "frontalAnglesAndSideBendingAreRecognizedWithoutInventingElbowMotion",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "nineAdmissionsLoadFromTheCatalogueAndKeepTheirOwnSequenceAndLimits",
+          "seconds": 0.009,
+          "passed": true
+        },
+        {
+          "name": "everyStepAndThumbnailMatchesTheDeliveredLightAndDarkRender",
+          "seconds": 4.565,
+          "passed": true
+        }
+      ],
+      "timestamp_utc": "2026-10-25T17:13:25.817Z",
+      "report_sha256": "5c725a19023f11aefa35ac81d4991cfebfc53a228dc28a1d6f35465a64c2a4f9"
+    },
+    "com.programmesport.visual.IllustrationCoverage2027Test": {
+      "cases": [
+        {
+          "name": "missingHistoricalEntryOrMissingDeclarationNeverSilentlyPasses",
+          "seconds": 0.057,
+          "passed": true
+        },
+        {
+          "name": "currentCatalogueHasNoRemainingUnillustratedStubAfterLcl34Resources",
+          "seconds": 0.018,
+          "passed": true
+        },
+        {
+          "name": "aCatalogueDeclarationCannotPretendToBeAnAdmission",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "aNewUndeclaredExerciseStillFailsAuditAndCanNeverAcquireAnImage",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "anAdditionCannotOverrideHistoryOrLackAReasonOrOutliveItsCatalogueEntry",
+          "seconds": 0.029,
+          "passed": true
+        }
+      ],
+      "timestamp_utc": "2026-10-25T17:12:52.944Z",
+      "report_sha256": "4628c586c5d4ea40d6b3aede3b41ab07b608af6b0232975bafbe70de093469a1"
+    },
+    "com.programmesport.visual.AuthoredRenderLock2027Test": {
+      "cases": [
+        {
+          "name": "everyNewLcl25AdmissionHasItsOwnReviewedLockAndNoSpecEscapesEitherLock",
+          "seconds": 79.05,
+          "passed": true
+        },
+        {
+          "name": "everyAdmittedFigureRendersExactlyAsReviewed",
+          "seconds": 77.179,
+          "passed": true
+        }
+      ],
+      "timestamp_utc": "2026-10-25T17:10:16.713Z",
+      "report_sha256": "d8f2763169548fe16d88fb04d7fe45e3cde7734dafdedb6096d83f2ae9e397a1"
+    },
+    "com.programmesport.visual.AuthoredPose2027Test": {
+      "cases": [
+        {
+          "name": "aSupineBodyLiesHeadLeftChestUp",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "everyAuthoredSpecBuildsWithoutBlockingIssues",
+          "seconds": 33.781,
+          "passed": true
+        },
+        {
+          "name": "anglesBeyondHumanLimitsAreRefusedNotClamped",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "declaredSupportsTouchTheFloorAndAFloatingOneIsReported",
+          "seconds": 0.013,
+          "passed": true
+        },
+        {
+          "name": "aPlantedFootDoesNotSlideBetweenImages",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "kneesAndElbowsBendOnlyTheHumanWay",
+          "seconds": 0.001,
+          "passed": true
+        }
+      ],
+      "timestamp_utc": "2026-10-25T17:09:42.911Z",
+      "report_sha256": "0682daeb9b82b6d2b8c0a708286067d56c7f47b86df1cb1d6882e45cbfae85f1"
+    },
+    "com.programmesport.visual.IllustrationRegister2027Test": {
+      "cases": [
+        {
+          "name": "everyExerciseWithoutAnAuthoredFigureSaysWhyAndNoOtherDoes",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "everyAdmittedAuthoredFigureBuildsAndNoUnreviewedSpecIsShipped",
+          "seconds": 32.738,
+          "passed": true
+        },
+        {
+          "name": "lcl24HasExactlyTheAdmittedDistribution",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "everyExerciseOfTheCatalogueHasAnEntryAndAReason",
+          "seconds": 0.012,
+          "passed": true
+        }
+      ],
+      "timestamp_utc": "2026-10-25T17:12:53.062Z",
+      "report_sha256": "ac2f800f44465e07148ecfca16e16b36616d6a4e4460495ee93fa312dde69858"
+    },
+    "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest": {
+      "cases": [
+        {
+          "name": "swimmingAdmissionReachesTheActualSheetWithoutALegacyStoryboard",
+          "seconds": 0.443,
+          "passed": true
+        },
+        {
+          "name": "theRegisterCoversTheWholeCatalogueAndEveryAdmittedFigureBuilds",
+          "seconds": 36.547,
+          "passed": true
+        },
+        {
+          "name": "anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription",
+          "seconds": 0.148,
+          "passed": true
+        },
+        {
+          "name": "anAdmittedOriginalDrawingStaysTheOriginalDrawing",
+          "seconds": 0.054,
+          "passed": true
+        },
+        {
+          "name": "aWithdrawnDemonstrationShowsNoImageButKeepsItsWrittenSteps",
+          "seconds": 0.076,
+          "passed": true
+        },
+        {
+          "name": "newlyAdmittedDeadliftGuideIsAccessible",
+          "seconds": 0.288,
+          "passed": true
+        },
+        {
+          "name": "theAutomaticConversionIsNeverShownAnyMore",
+          "seconds": 0.047,
+          "passed": true
+        },
+        {
+          "name": "newlyAdmittedBackSquatGuideIsAccessible",
+          "seconds": 0.215,
+          "passed": true
+        },
+        {
+          "name": "shadowBoxingAdmissionDrawsItsOwnThreePositions",
+          "seconds": 0.121,
+          "passed": true
+        },
+        {
+          "name": "aWithdrawnExerciseCannotReappearThroughTheFullDetailOrThePrototypeEntry",
+          "seconds": 0.084,
+          "passed": true
+        },
+        {
+          "name": "newlyAdmittedPullupGuideIsAccessible",
+          "seconds": 0.201,
+          "passed": true
+        },
+        {
+          "name": "atTwiceTheTextSizeNoStepLeavesTheScreenAndNoButtonCutsAWord",
+          "seconds": 0.057,
+          "passed": true
+        }
+      ],
+      "timestamp_utc": "2026-10-25T17:14:29.293Z",
+      "report_sha256": "90f41e7eed36bf9a9ee000033faa168dc9832487e0fa9ddf9f9c766b0d5b9de2"
+    },
+    "com.programmesport.adaptive.Lcl36JourneyTest": {
+      "cases": [
+        {
+          "name": "nineActualSheetsRenderTheirStepsAndReopenInLightTheme",
+          "seconds": 10.462,
+          "passed": true
+        },
+        {
+          "name": "nineActualSheetsRenderTheirStepsAndReopenInDarkTheme",
+          "seconds": 2.769,
+          "passed": true
+        }
+      ],
+      "timestamp_utc": "2026-10-25T17:18:21.294Z",
+      "report_sha256": "e2188e2b3224a6d213aa49b20b7b6fd9d59ad5b085d2cdc7a3d0d5055e8df371"
+    },
+    "com.programmesport.adaptive.ExerciseExplorer2027Test": {
+      "cases": [
+        {
+          "name": "otherExercisesKeepTheirPoses[34]",
+          "seconds": 6.05,
+          "passed": true
+        },
+        {
+          "name": "theTimelineIsScrubbable[34]",
+          "seconds": 0.744,
+          "passed": true
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo[34]",
+          "seconds": 0.472,
+          "passed": true
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors[34]",
+          "seconds": 0.664,
+          "passed": true
+        },
+        {
+          "name": "otherExercisesKeepTheirPoses",
+          "seconds": 4.38,
+          "passed": true
+        },
+        {
+          "name": "theTimelineIsScrubbable",
+          "seconds": 0.749,
+          "passed": true
+        },
+        {
+          "name": "fromALiveSessionTheExplorerFollowsThePrescribedTempo",
+          "seconds": 0.424,
+          "passed": true
+        },
+        {
+          "name": "guidedExerciseOpensTheExplorerWithStepsLayersAndErrors",
+          "seconds": 0.676,
+          "passed": true
+        }
+      ],
+      "timestamp_utc": "2026-10-25T17:14:14.399Z",
+      "report_sha256": "040e9bd59be526caacfb89ddc3a5ba2acaaa6ce3bb9823494ba418a370072c92"
+    },
+    "com.programmesport.visual.MovementRhythm2027Test": {
+      "cases": [
+        {
+          "name": "everyAuthoredHoldInTheRepositoryIsClassifiedAsAHold",
+          "seconds": 0.343,
+          "passed": true
+        },
+        {
+          "name": "keyPointsAreTheChecksOfTheShownFrame",
+          "seconds": 0.005,
+          "passed": true
+        },
+        {
+          "name": "holdsCarriesAndCyclesNeverGetRepetitionPhases",
+          "seconds": 0.005,
+          "passed": true
+        }
+      ],
+      "timestamp_utc": "2026-10-25T17:17:47.594Z",
+      "report_sha256": "9dcf6c1a70dbbb9c5a7622cb97b502c3740979da06ae923fa90924203bdd0b9e"
+    }
+  },
+  "historical_render_hashes": 1486,
+  "historical_baseline_sha256": "a4b64e581bc712f0900e4a5e2689495ff028b65a10d271e6cee3eb6c47104752",
+  "delivered_theme_images_checked": 72,
+  "android_capture_sha256": {
+    "arm_circle-dark.png": "b6950fb9930c51b8566fb7e991878c108346b1585bc39f2e931ce56319e9859b",
+    "arm_circle-light.png": "3bdc989323a1226abe7146f0050b44f6e0735f3da4669b7c543b33f6adf88ac5",
+    "cable_crunch-dark.png": "5fa90275c8fa9e112c1ea60fa965190f6b6285acb2d1dedc28114453a3c49b6e",
+    "cable_crunch-light.png": "aaca2b37bd223ef6a8b913bd054616311ff45c5e119138dc945ac07be0d6e56c",
+    "cat_cow-dark.png": "8ec8683245d00a1c253107ae6dbce32f0ded3b223c3e5ee634fd9b18c12bef92",
+    "cat_cow-light.png": "6ba643022e3bcdb979a8d03e5038b4000cbc9bcfa96b3009985fe326823ea321",
+    "cossack-dark.png": "b03a4332f164b92147c5e195001f69c0479288f3afb16606be9562780389b888",
+    "cossack-light.png": "618264cb66d4e44133f8932a9d977ceb72cd5ddbce0570b5f157b1234a242240",
+    "lateral_lunge-dark.png": "d948bb546f06d4be313829c9cfbcf501a9b779aa353d399618e629443e64674a",
+    "lateral_lunge-light.png": "7dbc49c3ba531ca1d2e46e9a62db789228e4bc7c91bae698af5a9a330ef321f3",
+    "lateral_raise-dark.png": "9771e480a3b50d6456c788f48fc86b64f1c569165dab4a5c70f99a328a054c6d",
+    "lateral_raise-light.png": "35a432bf94530b95dd2274d739aff3943db706140c0d463c5ac49a73e64d50f2",
+    "reverse_fly-dark.png": "41da962b6feaa46dd6e5b4c2ec5ee1b3e0626418e39501f98cd8f96180a0bdb5",
+    "reverse_fly-light.png": "08693acde0251e627a30de3b8c78d3c482665f8d9420e55e696900aba5981aa4",
+    "side_plank-dark.png": "65f9459b0a0f7809c8ff3282ecbfa4096c33049bf0caa984233ce9bc66ddf610",
+    "side_plank-light.png": "c7cd61703f57c6111f2e84c1805ee910fe264789f22d1ecc873142b36fcef7cd",
+    "wall_slide-dark.png": "b1989bb025f004a7e13fe277a19125549740587eeaf395a2bdd31c6e8addec4e",
+    "wall_slide-light.png": "83a50bd3d5731b14f37c6b423f98a28b243e4e4771954db7e08a96e38dce64bc"
+  },
+  "galaxy_physical": false,
+  "professional_biomechanical_validation": false,
+  "apk_produced": false
+}

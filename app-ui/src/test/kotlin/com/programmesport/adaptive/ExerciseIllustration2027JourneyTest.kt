@@ -56,8 +56,8 @@ class ExerciseIllustration2027JourneyTest {
             assertEquals(IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(e.id))
             assertTrue("${e.id} : la 3D ne doit pas contourner l'absence d'admission", !ExerciseIllustration2027.shows3D(e.id))
         }
-        assertEquals(mapOf(IllustrationShow.AUTHORED to 176, IllustrationShow.GUIDE to 5,
-            IllustrationShow.LEGACY to 7, IllustrationShow.NONE to 15),
+        assertEquals(mapOf(IllustrationShow.AUTHORED to 185, IllustrationShow.GUIDE to 5,
+            IllustrationShow.LEGACY to 3, IllustrationShow.NONE to 10),
             IllustrationReview2027.effectiveEntries.values.groupingBy { it.show }.eachCount())
         IllustrationReview2027.effectiveEntries.forEach { (id, entry) ->
             assertTrue("$id : raison", entry.reasonFr.isNotBlank())
@@ -66,7 +66,7 @@ class ExerciseIllustration2027JourneyTest {
                     val fig = IllustrationReview2027.authored(id)
                     assertTrue("$id : posture rédigée absente ou bloquée", fig != null)
                     val steps = fig!!.spec.sequence?.size ?: fig.spec.frames.size
-                    ExerciseSketches[id]?.let { assertEquals("$id : étapes de la fiche", it.sequence.size, steps) }
+                    // The authored sequence now drives the sheet, including replacements of legacy storyboards.
                     assertTrue("$id : positions disponibles", steps > 0)
                     assertEquals(id, IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(id))
                 }

@@ -1,0 +1,48 @@
+{
+  "id": "side_plank",
+  "view": "flank",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunkSide": 72,
+      "near": {
+        "shoulderAbduction": 72,
+        "elbow": 90,
+        "hip": 0,
+        "knee": 90
+      },
+      "far": {
+        "shoulderAbduction": 4,
+        "hip": 0,
+        "knee": 90
+      },
+      "contacts": [
+        "near_forearm",
+        "near_knee"
+      ],
+      "solveTrunk": true
+    },
+    {
+      "trunkSide": 72,
+      "near": {
+        "shoulderAbduction": 72,
+        "elbow": 90
+      },
+      "far": {
+        "shoulderAbduction": 4
+      },
+      "contacts": [
+        "near_forearm",
+        "near_foot"
+      ],
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : sur le flanc, coude sous l'épaule, genoux pliés, avant-bras et genou du dessous au sol ; Geste : jambes tendues, bassin relevé, corps aligné sur avant-bras et pied du dessous ; Retour : genoux. Les deux côtés non illustrés séparément. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

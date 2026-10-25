@@ -1,0 +1,81 @@
+{
+ "id": "cable_crunch",
+ "setting": "floor",
+ "ghost": "flat",
+ "supports": [
+  {
+   "kind": "pulley",
+   "to": "hands",
+   "height": 1100,
+   "offset": 180,
+   "angle": 40,
+   "column": "back"
+  }
+ ],
+ "held": [
+  {
+   "kind": "rope",
+   "at": "hands"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 5,
+   "lumbar": 6,
+   "thoracic": 4,
+   "neck": 8,
+   "near": {
+    "hip": 11.5,
+    "knee": 95,
+    "ankle": -70,
+    "shoulder": 150,
+    "elbow": 95
+   },
+   "contacts": [
+    "near_knee",
+    "far_knee",
+    "near_toes",
+    "far_toes"
+   ],
+   "flatHands": true
+  },
+  {
+   "trunk": 15.5,
+   "lumbar": 28,
+   "thoracic": 22,
+   "neck": 22,
+   "near": {
+    "hip": 23.5,
+    "knee": 95,
+    "ankle": -70,
+    "shoulder": 130,
+    "elbow": 110
+   },
+   "contacts": [
+    "near_knee",
+    "far_knee",
+    "near_toes",
+    "far_toes"
+   ],
+   "flatHands": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "checks": [
+  {
+   "cueFr": "Au geste, la colonne s'enroule (lombaires positifs).",
+   "kind": "angle",
+   "subject": "lumbar",
+   "frames": [
+    1
+   ],
+   "min": 15
+  }
+ ],
+ "noteFr": "Départ : à genoux face à la poulie haute, corde près des tempes, colonne peu fléchie ; Geste : enroulement de la colonne (lombaires + thorax), thorax rapproché du bassin, sans tirer sur le cou ; Retour : allongement contrôlé. Poulie et corde de profil. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

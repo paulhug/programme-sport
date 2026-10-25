@@ -13,6 +13,16 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex — réception Android L-CL-36 — 25 octobre 2026
+
+Mandat du coordinateur : recevoir réellement les neuf croquis publiés, sans attendre Claude ni intervenir dans le moteur cartographique Grok. HEAD distants contrôlés avant écriture : intégration `125d807cd12e080b21040b5c0d59198bd6b05848`, GrokBot `6057f7230a1c61ef1b508a6d90691af83867877b`. Ressources, déclarations, verrou et preuves de ce seul commit repris sélectivement ; historique moteur et tests provisoires pending non importés. [Empreintes des fichiers reçus](../evidence/lcl36-reception-20261025/SOURCE-BLOBS.json).
+
+Neuf admissions effectives : arm_circle, reverse_fly, side_plank, cat_cow, cable_crunch, lateral_raise, cossack, lateral_lunge, wall_slide. Les quatre dernières remplacent LEGACY. Chaîne SHA-256 L-CL-34 → L-CL-36 contrôlée, gardes du registre conservées. Fiches : séquence issue de la posture admise, note/limites visibles même si une ancienne planche existe, consignes pédagogiques préservées. Détection des changements d’angles frontaux complétée sans changement de géométrie ou de peintre.
+
+Réception finale : compilation Android et **46 tests ciblés distincts réussis**, aucun ignoré. 1 486 empreintes historiques intactes, 72 rendus source clair/sombre conformes, 18 captures des fiches Android. Les neuf fiches sont ouvertes deux fois par thème, avec toutes leurs positions et leurs consignes ; les pixels changent effectivement entre départ et geste. `arm_circle` utilise les libellés cycliques « Position » : bras en haut n’est pas un retour.
+
+Treize exercices restent sans nouvelle admission, dont trois LEGACY conservés ; dix guides L-CL-35 restent candidats sans animation complète. Motifs, différences de niveau de preuve et gestes de recette dans le [reçu Android](../evidence/lcl36-reception-20261025/RECEPTION.md). Aucune validation professionnelle ou Galaxy revendiquée, aucun APK, workflow, clé, signature, secret, permission ou schéma modifié. Acquis Assistant, Santé, suppression et carte de `125d807` préservés.
+
 ## Codex — convergence Assistant, figures et boucles — 25 octobre 2026
 
 Nouveau mandat du coordinateur reçu : Claude demeure directeur principal, ChatGPT coordonne pendant son indisponibilité, Codex porte l’implémentation et l’intégration Android. Base distante et locale `c5ed23b3`, aucun travail local préalable non publié.

@@ -13,6 +13,7 @@ class MovementRhythm2027Test {
         assertEquals(listOf("1 · Position", "2 · Position"), MovementRhythm2027.labelsFr(MovementRhythm2027.of("run", "run"), 2))
         assertEquals(listOf("1 · Départ", "2 · Geste", "3 · Retour"), MovementRhythm2027.labelsFr(MovementRhythm2027.of("squat", "strength"), 3))
         assertEquals(listOf("1 · Étape", "2 · Étape"), MovementRhythm2027.labelsFr(MovementRhythm.REPETITION, 2))
+        assertEquals(listOf("1 · Position", "2 · Position", "3 · Position"), MovementRhythm2027.labelsFr(MovementRhythm2027.of("arm_circle", "warmup"), 3))
         assertNull(MovementRhythm2027.noteFr(MovementRhythm.REPETITION))
     }
 

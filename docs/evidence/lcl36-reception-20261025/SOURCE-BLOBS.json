@@ -1,0 +1,1025 @@
+{
+  "source": "6057f7230a1c61ef1b508a6d90691af83867877b",
+  "unchanged_received_files": {
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/hip90.trial.json": {
+      "git_blob": "d215648672be7f374b4c1750b219ce55d3b3b2e4",
+      "sha256": "32c27d41b04179688a1a48a431aede5c3f7f2c685eed7b4cf7c3ad415bfbb0aa"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/rendus/hip90/report.json": {
+      "git_blob": "f81c9965943a619ac2ed54d5e21988e522d04dac",
+      "sha256": "ce0256e4bf3fc7e762e2856625219c0f41e663808c5129ef478c924266b52560"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/rendus/hip90/step-0.png": {
+      "git_blob": "8bdac8475161c3485c491adcbe2a5a632d46eebc",
+      "sha256": "8b49d833c39b0d6dd95ef06e86219daa1567d1efb966b9e4bafefad60424d7e1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/rendus/hip90/step-0.svg": {
+      "git_blob": "5deb45f890119d762359628c910735aa02b9a7d8",
+      "sha256": "9adb54f22ace5565944f1c756c02f3a58f5880e24979c01a477cc53c878668a5"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/rendus/hip90/step-1.png": {
+      "git_blob": "d10237c4699c6d33bc38f77e1bd9a10b551267a2",
+      "sha256": "9b33789829f1b7eee0b8d6bff984df40f7f18c028ed18f699334783f25afe1e6"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/rendus/hip90/step-1.svg": {
+      "git_blob": "667d41d5d9b97086d5b005aa4cfafc0fb59d2481",
+      "sha256": "f1c0246bb31f812f4d1965828dd22d33ba25f36b1b71bbbee772c6459784f6b6"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/rendus/hip90/step-2.png": {
+      "git_blob": "08bd038e4bb7e7de6648fe356d11133f1dcc91a3",
+      "sha256": "25d078d85e73fcbc13a0631fdbe00bd089d23a9468628989aacc9feeab463825"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/rendus/hip90/step-2.svg": {
+      "git_blob": "3adb95e7d80a9192ed63490e2739dfe0d88fcaa9",
+      "sha256": "840ad71d283130650076ce016fd4b62fcde79c03476961244b089dbfe3c115bc"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/rendus/hip90/thumb.png": {
+      "git_blob": "dc2d54027dd3f40cfef4f30bb214d0bc83a09a5a",
+      "sha256": "502022f03920702c2927f8da58fcd241487f84aaf407ea9694ae231ffd393209"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/rendus/hip90/thumb.svg": {
+      "git_blob": "bd7296180aee8418261df99c99ea81c5fa178c03",
+      "sha256": "c0b429ea3158a89c29684916afd3f4e457db37ac9bcf273927ae2cd64d3360a1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/essais/specs/hip90.json": {
+      "git_blob": "bb3f1020184a40442645bec010d92e8723c003b0",
+      "sha256": "7487a2e98e9a911c254dc6419de5e794ad0fc37735054f843f080c98b890143a"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/harness-test-ok.txt": {
+      "git_blob": "a66718d36428b80e1c3225e8191e6baf68530b34",
+      "sha256": "e1cd58c0d77beb550ae26d8ccf8e7ebef2775a69bf8a26d0002f801653355375"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/dark/step-0.png": {
+      "git_blob": "d98cbea23f69449b32fb86dee053ef02bb99190d",
+      "sha256": "c60b40791d6c9229eb9537e932355bae31104fce8d62e2e869c53ccfad598a39"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/dark/step-0.svg": {
+      "git_blob": "cc248c2ad66d34fe8ea012d1562a066787bb0c51",
+      "sha256": "7d984ff2fe05ffbd579b2a01f08be98c5adbf782f442bddde202ba0741847d13"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/dark/step-1.png": {
+      "git_blob": "bdaffb04b872d406054d442c5cbe89442dcb2ab1",
+      "sha256": "41e22021bd99152a78644e899f0aec51599a65d314d41ef610e1e8e09748b2e9"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/dark/step-1.svg": {
+      "git_blob": "9a5c6f632c6121c713f17dfa598c425dff759822",
+      "sha256": "531dd31e8ffd0e3f2b50dca947f6a5f98a7302e197de2c8f3fb0d515925afcb5"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/dark/step-2.png": {
+      "git_blob": "b98b85ba7dfaf66a09710f8a03cd69bd29a832b7",
+      "sha256": "3c9eb7b4f2eb47d0e2e8992e0148301ab99c738587d8f443d889ba6574eaaa01"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/dark/step-2.svg": {
+      "git_blob": "3937fc36b8873dd13a93b347b9630712f5e60ff0",
+      "sha256": "957c504e144505d8685a776b6df81fbc96d3bdf34d4fcfc6876b92866b0f65e7"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/dark/thumb.png": {
+      "git_blob": "5041567aa55ece75dca4a51db26ee70d8e97e593",
+      "sha256": "bab9bc5dd5c9b00c40be722ffccf7405f19d668fa26350cda5b8b612a0c55255"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/dark/thumb.svg": {
+      "git_blob": "a6ec50a4d838c47bd5e6625c1be807de85c08fab",
+      "sha256": "4c800f502769df5d45f7ac7c5c0f9d13fac72ab9d5ad5be1ce6f649bf7c1d427"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/light/step-0.png": {
+      "git_blob": "d7f5cd312da62fb6d335bd3d449265c51d2a107a",
+      "sha256": "b78ff1b50e522e437bf605f5363acf5bff6ff185651709e64003dd47325f028e"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/light/step-0.svg": {
+      "git_blob": "5bfa338090cd562355523ee89188c4e5d76a2b9f",
+      "sha256": "62ef00b9589b270c7fb2b35ae39101b8f1abf6996f956409e030a6d658755545"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/light/step-1.png": {
+      "git_blob": "1d0c5c5cc2c1c6278c5bbad034c063bbe0845e32",
+      "sha256": "0b05ce489804ad8fcba2863417b2952fba6a6cfc73b446d78836025eba0d36be"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/light/step-1.svg": {
+      "git_blob": "6def21bf9a2fcfb8429692846fc6408e6bdce243",
+      "sha256": "8f4c369670a1edd8f5efb2c1c845ebaf499d16a58d6066c27756db92292cd55e"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/light/step-2.png": {
+      "git_blob": "f9189e8bbebf59190e64718d944efaf42cec05b3",
+      "sha256": "f32dc4a86f4dae56691638c2e5bd75f6739e5c162dc864d92e6e795b71e3698c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/light/step-2.svg": {
+      "git_blob": "e0bd8231a1bd5d8707cf08a5208eea694464dc0e",
+      "sha256": "f57ace13ec850a4a7fd77586ef0bc98d1af4835a0f2a96a02cca7142c0937af5"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/light/thumb.png": {
+      "git_blob": "23213c8efe2359823fb1d6de25d48dbef3a6f47c",
+      "sha256": "a1c4719cbb727edc2278d4307a629c7ed07ee9a18c997557d364c444863ba004"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/arm_circle/light/thumb.svg": {
+      "git_blob": "8fb10095dcdbe5d9080f2683ccbed52ac595a19a",
+      "sha256": "a3e246c3c2fa8b7fced66985dd0f0a94fbff452a560414586779f2c5492aac8a"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/dark/step-0.png": {
+      "git_blob": "778f6e62fd771716c3a20767782a504555ad0634",
+      "sha256": "1c799575d49bee218d4153bdea43a8126b1ea55c7bd952cf8a0cb6e95ea35f1f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/dark/step-0.svg": {
+      "git_blob": "bcf8f25872a0ab2cf95bcc4d4a049aff0519768d",
+      "sha256": "318d46fabea166a05eb1d9fc22955215a7c914148829dd2a6b4eb4faa1b158d4"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/dark/step-1.png": {
+      "git_blob": "380acfc326ac0404cc05505d090102a7cc3aa6a3",
+      "sha256": "29fb60dd6f91954c631692e4a3d452b39d5f63af41916a9661128ac9c8273eeb"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/dark/step-1.svg": {
+      "git_blob": "fc770c8f82f49e1b280c5bf66f908f590d61fa6e",
+      "sha256": "d1289133926e3270bcd4d50dd66ea61d66e754e127324105aca071167b758087"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/dark/step-2.png": {
+      "git_blob": "778f6e62fd771716c3a20767782a504555ad0634",
+      "sha256": "1c799575d49bee218d4153bdea43a8126b1ea55c7bd952cf8a0cb6e95ea35f1f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/dark/step-2.svg": {
+      "git_blob": "bcf8f25872a0ab2cf95bcc4d4a049aff0519768d",
+      "sha256": "318d46fabea166a05eb1d9fc22955215a7c914148829dd2a6b4eb4faa1b158d4"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/dark/thumb.png": {
+      "git_blob": "38d983c28f33b84456199baafc43c672a23478ab",
+      "sha256": "c141b946475d206110fd5681ad854d585f35658ddc5eb1956e4fd0ef6dea092e"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/dark/thumb.svg": {
+      "git_blob": "bca0d83416b348381ccae8a138865e19ee11b2dc",
+      "sha256": "d97f100ea3cc27516e88975b77f934ca5d81d0b0c6cae64d4eed9476d9f7a592"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/light/step-0.png": {
+      "git_blob": "9a9412be0e7d0363175bd6646cd6f0ec7da0e0bf",
+      "sha256": "a5f486497b87e35c35e735ec08eadc46e5440e595200f2006b6e346ec093c194"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/light/step-0.svg": {
+      "git_blob": "7285a7f54d61fd3e31a3ea01b332eac35dd5a1b6",
+      "sha256": "83171587af62788a0f9856dad12cb79cc9af931e98fdef55812b007354886327"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/light/step-1.png": {
+      "git_blob": "eeac59f268084b1105df2f0353cc11bfb21b48ec",
+      "sha256": "3a2d2de6d9d61361ffd257dfba2c4d946167b8d3f4f58a686629f7ca8160449c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/light/step-1.svg": {
+      "git_blob": "82ea0b5b4af066e667ad9214227575eb7d5b879d",
+      "sha256": "c1a107378df1f527e07493e3f36dda1dda198fc88f39947f52a5fe5c36a66e2c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/light/step-2.png": {
+      "git_blob": "9a9412be0e7d0363175bd6646cd6f0ec7da0e0bf",
+      "sha256": "a5f486497b87e35c35e735ec08eadc46e5440e595200f2006b6e346ec093c194"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/light/step-2.svg": {
+      "git_blob": "7285a7f54d61fd3e31a3ea01b332eac35dd5a1b6",
+      "sha256": "83171587af62788a0f9856dad12cb79cc9af931e98fdef55812b007354886327"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/light/thumb.png": {
+      "git_blob": "ceb10f17115ee26465d8c61149786247d954708b",
+      "sha256": "afddf5e2a242bb4460b2f62b8a1809204e89d2634088dfc3d149123841715f6c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cable_crunch/light/thumb.svg": {
+      "git_blob": "97b92bb914d6a3b4140603f6547d355c604dbbaa",
+      "sha256": "b5688fac0dbd0f590008908242b557bf2b403104a127df8017433283fcce7ba8"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/dark/step-0.png": {
+      "git_blob": "1513b36b52e5b997c23ec475d03aace3e21ebb21",
+      "sha256": "ffb82f8f4fc973f532d17a0856f70f301e83b6a10f96647a3ef58fac72a7b6ea"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/dark/step-0.svg": {
+      "git_blob": "c8650c6f38f938ce23da43067f70d24aab714b39",
+      "sha256": "0d5b92cf7c0d0eac509e7cfeb244130064d73e06bfdcd2349dd8fd53de43c81b"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/dark/step-1.png": {
+      "git_blob": "033f4f6840f090076b32a4d44cd7c9d35feca4e8",
+      "sha256": "8c29430f2cc99311d4ac0a4a2df1ddb273895990e2bfb9278db8412cfa0f6828"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/dark/step-1.svg": {
+      "git_blob": "9f967e0ba4e190c1960e45232449beecdc7b041e",
+      "sha256": "0ef208d1b158547902c05e4b0941668fb4acdabaf7949ddd01bb233ac98adbea"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/dark/step-2.png": {
+      "git_blob": "1513b36b52e5b997c23ec475d03aace3e21ebb21",
+      "sha256": "ffb82f8f4fc973f532d17a0856f70f301e83b6a10f96647a3ef58fac72a7b6ea"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/dark/step-2.svg": {
+      "git_blob": "c8650c6f38f938ce23da43067f70d24aab714b39",
+      "sha256": "0d5b92cf7c0d0eac509e7cfeb244130064d73e06bfdcd2349dd8fd53de43c81b"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/dark/thumb.png": {
+      "git_blob": "3817a12341206e3a104d08a825417118ad482871",
+      "sha256": "25de4b35365a7b6a58af92d6378803261bdc48e3fd7deea09b979cf2a530a871"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/dark/thumb.svg": {
+      "git_blob": "7f8fbb32ad867051522e19fbe76eddc6f1634bca",
+      "sha256": "3b09a0e5242853e32bfd516b7d9909305c165c33ffa482076ee0ac9ebc70ab3d"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/light/step-0.png": {
+      "git_blob": "79aa9df043aa8d17391e7bab7c13cfe01db73a4b",
+      "sha256": "61738cf2b531cd6a8c7f265c41a644c137951b560a892f204ad4887fc27b0ed1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/light/step-0.svg": {
+      "git_blob": "f8d37b87b0f8bd51b40ca6144b32f82cb697b4f7",
+      "sha256": "7f54d18ceec2f9672c7c317a9862943056f55c5faad198457c313b71c1748020"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/light/step-1.png": {
+      "git_blob": "6ea74715694e27b349361ab76f634c733da94f36",
+      "sha256": "ab9a890842dd900f7735f1be579c6154a20b2de4975aabe7abd7b4a5a918c8c1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/light/step-1.svg": {
+      "git_blob": "9c244ffe474a5a50ff1e58b54fe69d250ea42729",
+      "sha256": "88315806cc84bc4d21da10dd2a659149d4f9995255262425468be7e50a6bccf3"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/light/step-2.png": {
+      "git_blob": "79aa9df043aa8d17391e7bab7c13cfe01db73a4b",
+      "sha256": "61738cf2b531cd6a8c7f265c41a644c137951b560a892f204ad4887fc27b0ed1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/light/step-2.svg": {
+      "git_blob": "f8d37b87b0f8bd51b40ca6144b32f82cb697b4f7",
+      "sha256": "7f54d18ceec2f9672c7c317a9862943056f55c5faad198457c313b71c1748020"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/light/thumb.png": {
+      "git_blob": "3d58b297498310e3d2aaec1be8b5b1e5f3df9feb",
+      "sha256": "154087a8ae6cc478f08489a5a92f86f8112ec591eac7fe17b9ecd2741645676f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cat_cow/light/thumb.svg": {
+      "git_blob": "de77f20bb07245705c9d566c1b5457089167192f",
+      "sha256": "5d1615b2aa1dffd73e6ced90a74eb067b14fabb3832c3da8f5c611209f249f9f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/dark/step-0.png": {
+      "git_blob": "4b36421bcfa4b943866b34c6c1a0b4ad3714c78d",
+      "sha256": "f3876f7007751648b747225a3295c05aa350ef95f585e1f8f82af31a1ec282e8"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/dark/step-0.svg": {
+      "git_blob": "83316256257e7c17105d320a4c99677ee5d46565",
+      "sha256": "49d5d35f6aa20fcae84fa0abce58cf2be7d47dab67f80032e18f75313cd8bd5c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/dark/step-1.png": {
+      "git_blob": "c4779edd76ddf7a6e83241b848c714b882bc27f3",
+      "sha256": "f0851b622f60c3a9898e22ff4a2653b267033ced140dee010ba88c4a9db04a10"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/dark/step-1.svg": {
+      "git_blob": "14deec6509c5d9384a296a4fd659c73a1ced0bac",
+      "sha256": "96770e90f3eb41f725caba907be5f7f1e6bf80b147aca267da85c6f07e7b450f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/dark/step-2.png": {
+      "git_blob": "4b36421bcfa4b943866b34c6c1a0b4ad3714c78d",
+      "sha256": "f3876f7007751648b747225a3295c05aa350ef95f585e1f8f82af31a1ec282e8"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/dark/step-2.svg": {
+      "git_blob": "83316256257e7c17105d320a4c99677ee5d46565",
+      "sha256": "49d5d35f6aa20fcae84fa0abce58cf2be7d47dab67f80032e18f75313cd8bd5c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/dark/thumb.png": {
+      "git_blob": "e8d7f183533d4f5ce1b18d99c10972e0743a1276",
+      "sha256": "b2982373707187149b3850737e94a92f5fda4fd5686b0e3e06d32e973c14a4b7"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/dark/thumb.svg": {
+      "git_blob": "6fd2d4fd518aabc1a7e68cc86c0cc814d53367d3",
+      "sha256": "57ba52dafc56fedca5d06a9215f36f1366f7f45f1c96796aafb6d8cdf1224039"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/light/step-0.png": {
+      "git_blob": "58f63413a9ace453ba786b384549c24c6e7d4c2d",
+      "sha256": "f3f41d8e0df45edb9cc05720c1ff2d14475e778ba5fbaa5340b27a31ac569688"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/light/step-0.svg": {
+      "git_blob": "8cb319532f83e8e6c219f4f33530cd3b58dc16de",
+      "sha256": "9290e5cee208616aa1df2acf7923dbb8e208086994013e3c8633fd8dbfe59548"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/light/step-1.png": {
+      "git_blob": "13a90ffeedc20f71fdc341fe301502647652185a",
+      "sha256": "eff996966f68bf06b678e1b113745ac5edb849e2fb43eec1cd96d605bc0340b2"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/light/step-1.svg": {
+      "git_blob": "97ac173ff50fa5334306346c9cda315312c6e6de",
+      "sha256": "f7f5139f0373e937860dd9e7e507005bfca9da0ab7c05c76a5c7fcde168ed782"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/light/step-2.png": {
+      "git_blob": "58f63413a9ace453ba786b384549c24c6e7d4c2d",
+      "sha256": "f3f41d8e0df45edb9cc05720c1ff2d14475e778ba5fbaa5340b27a31ac569688"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/light/step-2.svg": {
+      "git_blob": "8cb319532f83e8e6c219f4f33530cd3b58dc16de",
+      "sha256": "9290e5cee208616aa1df2acf7923dbb8e208086994013e3c8633fd8dbfe59548"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/light/thumb.png": {
+      "git_blob": "9c56a5e21cd8f9f91f104fbf10c62a51c869fa34",
+      "sha256": "b88fb6d13f37a1db73a0e6db955413990168a2edf4be6ea71c505ad71539ffd1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/cossack/light/thumb.svg": {
+      "git_blob": "dab22774ae8615804e6e13e811c2693fe1d86bcf",
+      "sha256": "e9c2eaff3ba10945a9a5f4c2acae8111a6d58b1e57b45ebee9c825283189e22f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/dark/step-0.png": {
+      "git_blob": "e0b44c394d0b2ae1239928baef608056239c0621",
+      "sha256": "861853d4d86cb6a2f5a512bed1c4b616c71a5dca93443c741f700a055707f0c3"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/dark/step-0.svg": {
+      "git_blob": "088bb702daecb5de96b54db52817083e7aae5fdf",
+      "sha256": "76ef9bb30abffdf0566710197a0ee691ac762528655a2535dd59425633089638"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/dark/step-1.png": {
+      "git_blob": "fd73ff7d8a2cbe7b9936566e964217d81f0c3a8c",
+      "sha256": "082bb800b867a80ab3132f11ec4d9f4deee006b853c5584d182c53c27465df73"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/dark/step-1.svg": {
+      "git_blob": "3a85ec0f0dc1e8066afbd0f51e725b04243c6eff",
+      "sha256": "08e63cdd788eeea5afd012fa6387727af56ebc51da7ef86659b59be93eba49ef"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/dark/step-2.png": {
+      "git_blob": "e0b44c394d0b2ae1239928baef608056239c0621",
+      "sha256": "861853d4d86cb6a2f5a512bed1c4b616c71a5dca93443c741f700a055707f0c3"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/dark/step-2.svg": {
+      "git_blob": "088bb702daecb5de96b54db52817083e7aae5fdf",
+      "sha256": "76ef9bb30abffdf0566710197a0ee691ac762528655a2535dd59425633089638"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/dark/thumb.png": {
+      "git_blob": "2054c91541ba8e400ee38f050e82d6aa830e6ca7",
+      "sha256": "78dc61306a5ea1451ea25956c457be202731c32fd55b04c557d1d3872cbb1afd"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/dark/thumb.svg": {
+      "git_blob": "b995c80d75d69cdfdaec2b0c2c738bfe4fb19910",
+      "sha256": "6e9cc6f7b901b98926805cbc0fc2088db9f0a7e5f0ba257deb7b189468f52fe9"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/light/step-0.png": {
+      "git_blob": "b724e3cef64ba72b29f512a2e90c732c87f87a3e",
+      "sha256": "d11e93f8cf56b2c674729da3ddef89ff30f1da19c1a04655ddf3fb3df7f751cd"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/light/step-0.svg": {
+      "git_blob": "8f639e5970df74f953b274ae2040bf242a362c11",
+      "sha256": "c98a134aa024bcb98702820a90acd401a7dc694814579b91057a436f7dbbcc2b"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/light/step-1.png": {
+      "git_blob": "90ff45576b182e1bdd65e570b9ad3792847bfe43",
+      "sha256": "3265e38e7b6eca871f2d211cfa189c2d6791ed97f4ade37eaff9622db29fc9ef"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/light/step-1.svg": {
+      "git_blob": "468d3f12d140007d25b7f50c3cdd5b73915f8835",
+      "sha256": "fe15d2373adf73939e82d9f507e6eeab7086174be032282de7b0c2be19376144"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/light/step-2.png": {
+      "git_blob": "b724e3cef64ba72b29f512a2e90c732c87f87a3e",
+      "sha256": "d11e93f8cf56b2c674729da3ddef89ff30f1da19c1a04655ddf3fb3df7f751cd"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/light/step-2.svg": {
+      "git_blob": "8f639e5970df74f953b274ae2040bf242a362c11",
+      "sha256": "c98a134aa024bcb98702820a90acd401a7dc694814579b91057a436f7dbbcc2b"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/light/thumb.png": {
+      "git_blob": "74fb8263fd400aa439409e4c15058e0ee191e63b",
+      "sha256": "23f0746e5e74ac1d707f20f8516d0da6a43867107c26ba9daa72aa8b22a3c03a"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_lunge/light/thumb.svg": {
+      "git_blob": "3fc541db4403816c7cfd002cd3e73d191f4081a7",
+      "sha256": "bba68d5b679cb81ea7fabbfe2171465c1cb16c2bd91b2410c3c2f3b11604b444"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/dark/step-0.png": {
+      "git_blob": "ffd7d41b36dfca8cf2707a97e677ae2dec54f3a1",
+      "sha256": "6367630263ef39bbc0d8d02267bacf6e3d0f305c384d9e17325612b707edcb9d"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/dark/step-0.svg": {
+      "git_blob": "02e81737aec4c37d955e1db53e38ed742ffaaf03",
+      "sha256": "19082dbbcc87946ec0968b5c00347a3eb77e816e40e7abe43e9a4a2e800c4888"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/dark/step-1.png": {
+      "git_blob": "1203c376072779fc9b57f9ffb4aef557793fb91e",
+      "sha256": "d891700854597e42a9c637687df70095a357c33d4fc64991c373de3f8f6da6cf"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/dark/step-1.svg": {
+      "git_blob": "117b5ae747c98c68e74297fadb80559bd4379a4f",
+      "sha256": "ea04dabc1eeaba01bd3d2652326dfc29b0b70ee342aaffd10bad6e67122edf00"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/dark/step-2.png": {
+      "git_blob": "ffd7d41b36dfca8cf2707a97e677ae2dec54f3a1",
+      "sha256": "6367630263ef39bbc0d8d02267bacf6e3d0f305c384d9e17325612b707edcb9d"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/dark/step-2.svg": {
+      "git_blob": "02e81737aec4c37d955e1db53e38ed742ffaaf03",
+      "sha256": "19082dbbcc87946ec0968b5c00347a3eb77e816e40e7abe43e9a4a2e800c4888"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/dark/thumb.png": {
+      "git_blob": "fcbf69cee4e5716637e0ac8b15b54cab745a9a41",
+      "sha256": "b8f7c4742528264e0c3d3048d38d412b342cdaf496d59494facda501033e746e"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/dark/thumb.svg": {
+      "git_blob": "0b22416f8ccd1e5f5a2d2cec02b24924b719a2d7",
+      "sha256": "2b3469f124d23035ad72c548a8b2911f82148bad19a19601da83982e278240b6"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/light/step-0.png": {
+      "git_blob": "cc4e67ee284249a4bbb9e98a5a4fa6dc6dd0ce34",
+      "sha256": "1f635c08f1d39f05ff1346f971c2221d5df7c12ee2ecd6111f4a63965c344aaa"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/light/step-0.svg": {
+      "git_blob": "4845b8d98159d35a070da3513bd37f03024312db",
+      "sha256": "97bb409e6e7714e78a37f90dda576611ff1a9ace1e1a72b407b98076f2987e62"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/light/step-1.png": {
+      "git_blob": "88bb2985e79260c169381fed07c3444450b38d59",
+      "sha256": "96c530ee308e0a14dc9b13d7b251a0e0c620de0fe4ce256c73bf807ab8e6f153"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/light/step-1.svg": {
+      "git_blob": "bde0bc39ff30bb6d2b3d2a7fed88cefb57fa09c8",
+      "sha256": "0ceedaa84cb4156300cc403f73a12c82a847958363fbb7db45496095405cb533"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/light/step-2.png": {
+      "git_blob": "cc4e67ee284249a4bbb9e98a5a4fa6dc6dd0ce34",
+      "sha256": "1f635c08f1d39f05ff1346f971c2221d5df7c12ee2ecd6111f4a63965c344aaa"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/light/step-2.svg": {
+      "git_blob": "4845b8d98159d35a070da3513bd37f03024312db",
+      "sha256": "97bb409e6e7714e78a37f90dda576611ff1a9ace1e1a72b407b98076f2987e62"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/light/thumb.png": {
+      "git_blob": "c9d403acd6d2fe6bdcf51c6a57845a26e275513d",
+      "sha256": "baa07e615a462c08aee4ba2bcfa2fc12464dbe6031479a2643812789d4a0b999"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/lateral_raise/light/thumb.svg": {
+      "git_blob": "794c0d48c504dbaeb4012f167f029fc7b58e3090",
+      "sha256": "c705ffabebf2980e63eb6d5c9a803087d48d79b93a9574ddc7e5e10b74a99f2c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/dark/step-0.png": {
+      "git_blob": "82039961842aeb1110f2f474085805ee1f969696",
+      "sha256": "f9976c1c3c44f89a1fd0ea74dcd1d80f6d3fbb8918c70d1b80cbc38361f2b07b"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/dark/step-0.svg": {
+      "git_blob": "c715906cccc93daea81f16fc8420e79975f35fd2",
+      "sha256": "e5ee9c4eca97dbe32d86b35c42c4bc5c0e61ac580d9f02ba1b0f50a0cb18673e"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/dark/step-1.png": {
+      "git_blob": "e536796febf1cd7c474ef63ae98577e7fddc4e61",
+      "sha256": "458e10e527517f48e9fe966f440ec03719d5ff31a05c5a8b1b89abbd1ec7560d"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/dark/step-1.svg": {
+      "git_blob": "33c2aed06029ff157f43e8e16dbb7278aba050cb",
+      "sha256": "d026fdcf4db66bc7e94af720b2456eac0733b73c7998dee1603a87eb0ddf92cd"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/dark/step-2.png": {
+      "git_blob": "82039961842aeb1110f2f474085805ee1f969696",
+      "sha256": "f9976c1c3c44f89a1fd0ea74dcd1d80f6d3fbb8918c70d1b80cbc38361f2b07b"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/dark/step-2.svg": {
+      "git_blob": "c715906cccc93daea81f16fc8420e79975f35fd2",
+      "sha256": "e5ee9c4eca97dbe32d86b35c42c4bc5c0e61ac580d9f02ba1b0f50a0cb18673e"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/dark/thumb.png": {
+      "git_blob": "e0d4eb623d06b10f446af7146d173707970697a3",
+      "sha256": "71d3f3e6e22e9f268d18962ff743e03f7aa952ec4ef4b9c87fa9c7d9083d63a6"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/dark/thumb.svg": {
+      "git_blob": "ab5516f708fb5f428e9920eb127e5650d7b37eab",
+      "sha256": "179a32a1d655dab44208198dfd99a505f864f2a1d9a035b126a9cd5a77ac7e9d"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/light/step-0.png": {
+      "git_blob": "11dbaee0f45b7d53c0fdb4fa25e9ca53d9957e49",
+      "sha256": "28f44b8e057b75ca703a1fb8f7c2d6c5620c58d005cf864b41b79c6e41e42ac4"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/light/step-0.svg": {
+      "git_blob": "ab0fb6ebb972c32d5074af87192e850f7aa76af5",
+      "sha256": "7e9d452f8917070822d3e7b46c3328f7849572dd6909800e6e075c037d2adf13"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/light/step-1.png": {
+      "git_blob": "40bfd798ab82c2058aef8544a652fd8d043bfda9",
+      "sha256": "8e797802f65132a36fd3d75d7269fb43a39ca933fcdbdc7ebc1a595760affec4"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/light/step-1.svg": {
+      "git_blob": "1e9c3a5b0c2c564aecfb633aa37c83d715721587",
+      "sha256": "366d4ac0cfdd9f4ff624db39beb4d731a9b07db81fd6ba8ba9c4adfb041dc7d0"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/light/step-2.png": {
+      "git_blob": "11dbaee0f45b7d53c0fdb4fa25e9ca53d9957e49",
+      "sha256": "28f44b8e057b75ca703a1fb8f7c2d6c5620c58d005cf864b41b79c6e41e42ac4"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/light/step-2.svg": {
+      "git_blob": "ab0fb6ebb972c32d5074af87192e850f7aa76af5",
+      "sha256": "7e9d452f8917070822d3e7b46c3328f7849572dd6909800e6e075c037d2adf13"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/light/thumb.png": {
+      "git_blob": "5600c005e09b80f27319b04890519035fb5bebe6",
+      "sha256": "5330e03bedbbc008bdd59b065b7b4ee56229da70264a14eca934a38a75b8351f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/reverse_fly/light/thumb.svg": {
+      "git_blob": "cdccd784e68cd10eb1956c76c425d412fbf1b934",
+      "sha256": "1bfd60b6129c81caa849d78f0a9647f608e425e44df33ce8bbae1f0c4197db94"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/dark/step-0.png": {
+      "git_blob": "3f55ff43b4fd713ec07ac31422479b570f877b3a",
+      "sha256": "118ad6d35ca56d3a48640589e0ba739fe48a989ccb5905a07159b33153a92fdd"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/dark/step-0.svg": {
+      "git_blob": "240bfb12ad76b10b27fd813cf9b26bfab70e0c3a",
+      "sha256": "4a732c7337801546ea4b5bc48cd0da53a2161d25fd10c30d7fb94138e29be28b"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/dark/step-1.png": {
+      "git_blob": "fc267d913e15357739d8470c3ad73e275e8afbf4",
+      "sha256": "cfb9318f64ab082dadee3b374a3d343d113ac0b94f2ff73c33fd32bc41130111"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/dark/step-1.svg": {
+      "git_blob": "2c1cd50496fe14d041f951bba4e779072b21308b",
+      "sha256": "2256602de912571f40ad5ce28404cd321181e17b2f1c736e9ea0563e41bf2926"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/dark/step-2.png": {
+      "git_blob": "3f55ff43b4fd713ec07ac31422479b570f877b3a",
+      "sha256": "118ad6d35ca56d3a48640589e0ba739fe48a989ccb5905a07159b33153a92fdd"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/dark/step-2.svg": {
+      "git_blob": "240bfb12ad76b10b27fd813cf9b26bfab70e0c3a",
+      "sha256": "4a732c7337801546ea4b5bc48cd0da53a2161d25fd10c30d7fb94138e29be28b"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/dark/thumb.png": {
+      "git_blob": "3d8e7bf13fd068272e9d99ad72049c0ff30a7a89",
+      "sha256": "42b5ab2066065dc564eb0ffba3289b190bf770910ce0f626d037c0b1c13eb459"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/dark/thumb.svg": {
+      "git_blob": "1a7bb16ade5bbfc8c1943853961bc37fe05c446f",
+      "sha256": "b743a1fc8d736c250e069b0d99a7f281d1b9997b02b313b1e2d867a6493a5f14"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/light/step-0.png": {
+      "git_blob": "1aa614ea91fc328374a4dcde79b2bbcbc566857b",
+      "sha256": "656752e9cffb8ae12898dccee57f49095c986881cc67f6787522b6ba858f3ebf"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/light/step-0.svg": {
+      "git_blob": "c329f55069045292fb150c0839ec26de370f247c",
+      "sha256": "643f1c366d80f42c201f6d2c0335948c89a07eba98402033dd9479a169bd5c96"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/light/step-1.png": {
+      "git_blob": "6844038e1be8c12b37286e14bb524c16285c1113",
+      "sha256": "d1e59f8c7ea12c3a87f1c10ff657cb3509d17496022b8444e79332045b0c869e"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/light/step-1.svg": {
+      "git_blob": "aa2531733d50be5a6918b60b14f33cf488403f02",
+      "sha256": "cec6e6ba707b9265781fa8201d8c96c573f5e5cf21fbca4c95f4639521a7cff0"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/light/step-2.png": {
+      "git_blob": "1aa614ea91fc328374a4dcde79b2bbcbc566857b",
+      "sha256": "656752e9cffb8ae12898dccee57f49095c986881cc67f6787522b6ba858f3ebf"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/light/step-2.svg": {
+      "git_blob": "c329f55069045292fb150c0839ec26de370f247c",
+      "sha256": "643f1c366d80f42c201f6d2c0335948c89a07eba98402033dd9479a169bd5c96"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/light/thumb.png": {
+      "git_blob": "02664d967319a6e93ed081c358f8d35db351ba0d",
+      "sha256": "70e4cb89ebfaca4733813eddbaa854973b5ef83e8d7489f4e5e2f02339feb487"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/side_plank/light/thumb.svg": {
+      "git_blob": "789ce0a9c176b9b058d8c0f1d96dd629692f836b",
+      "sha256": "b349c906b187a72047a3619061e379ed9ea33a5dab9e477796787d8a22439b5c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/dark/step-0.png": {
+      "git_blob": "612833975f6c52e11ff29026e27ca79a1d92a9d4",
+      "sha256": "802ea1e88b87022f751ecd1c07203f65f45ae87d2ae2dc9e327fec88c1208d35"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/dark/step-0.svg": {
+      "git_blob": "6dbd8ab006798f2cb36a3576ca09b23074716025",
+      "sha256": "09d0590938d69189e702058346d2b0d3c059b01ac570c6b7601839dd17200d07"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/dark/step-1.png": {
+      "git_blob": "42462cc7160ac45b3b7f744490435c9d702c706e",
+      "sha256": "726ab0aca852136b7ecb42e6953bf887242bf48d591d410fbbf90aeb4a41f686"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/dark/step-1.svg": {
+      "git_blob": "1f02de8dc2516841ff125ac8e0b5a78f63cfd5a2",
+      "sha256": "cd6bd64c4b9459074c7bf011ef6d1bbb39f542dbdd70d02611c8db53c2058c28"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/dark/step-2.png": {
+      "git_blob": "612833975f6c52e11ff29026e27ca79a1d92a9d4",
+      "sha256": "802ea1e88b87022f751ecd1c07203f65f45ae87d2ae2dc9e327fec88c1208d35"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/dark/step-2.svg": {
+      "git_blob": "6dbd8ab006798f2cb36a3576ca09b23074716025",
+      "sha256": "09d0590938d69189e702058346d2b0d3c059b01ac570c6b7601839dd17200d07"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/dark/thumb.png": {
+      "git_blob": "b8006119e2549c11bd145c2da41c2e75bb5b2796",
+      "sha256": "c67b5fd08854bdf973f5a43f6c0e988ec1b3f58ecba515d388de136206cbd80d"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/dark/thumb.svg": {
+      "git_blob": "f383df7f7fae28ad40cb8957dc5a3ab1673df703",
+      "sha256": "6579875f956d6da431994a97409b6a34319cb5a318493807d991f4c5945ddcd1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/light/step-0.png": {
+      "git_blob": "b213b6a4d231d5f79a81c43780fc169c4fcd5ca1",
+      "sha256": "c673ee5c323a567c896ca72d6b4c457d67bef47bc262d35d88f1b6e04e19663c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/light/step-0.svg": {
+      "git_blob": "e212159add5412d21befac4941754c55eff9f25c",
+      "sha256": "08236a0bca294fdba74da40012981c7bc6297f9fb875ca85cfa3fea9c7f170b1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/light/step-1.png": {
+      "git_blob": "7faa316eef10fb4bb3ec64ad7a1ac4742bf8fe4c",
+      "sha256": "c5894a4c05490e96a21db6a6908f1a286691972110db8b705899b5cf9a859fb3"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/light/step-1.svg": {
+      "git_blob": "797c0cd640cf09d7d08ae8af0171018ac23d8fab",
+      "sha256": "df9a9158925e795f8e6a06dcca94636600c091a11368ebd11cb2c2f1e71634ce"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/light/step-2.png": {
+      "git_blob": "b213b6a4d231d5f79a81c43780fc169c4fcd5ca1",
+      "sha256": "c673ee5c323a567c896ca72d6b4c457d67bef47bc262d35d88f1b6e04e19663c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/light/step-2.svg": {
+      "git_blob": "e212159add5412d21befac4941754c55eff9f25c",
+      "sha256": "08236a0bca294fdba74da40012981c7bc6297f9fb875ca85cfa3fea9c7f170b1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/light/thumb.png": {
+      "git_blob": "3443a6c34ab6ce341aa2da2656f0ee62e0fa5cb0",
+      "sha256": "5c2ed61345dc07d679f1d1e28ade8d936c0ecc8c3ca2005ebc3bced6e7c75b58"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus-themes/wall_slide/light/thumb.svg": {
+      "git_blob": "443e5b38eb366a3431a18cf1284213c46eff4f55",
+      "sha256": "7e3f7a2c2ab348cbe3e99786d6b58fb67df911aca3102be6d889124ff3f6ae61"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/arm_circle/report.json": {
+      "git_blob": "6e6e6a0c6d257c7b67a5e178c8ef21f7b71238ce",
+      "sha256": "4eacd372ae732113144020dbb428912d3f3710b04188dabb3c1e0204b6178be3"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/arm_circle/step-0.png": {
+      "git_blob": "d7f5cd312da62fb6d335bd3d449265c51d2a107a",
+      "sha256": "b78ff1b50e522e437bf605f5363acf5bff6ff185651709e64003dd47325f028e"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/arm_circle/step-0.svg": {
+      "git_blob": "5bfa338090cd562355523ee89188c4e5d76a2b9f",
+      "sha256": "62ef00b9589b270c7fb2b35ae39101b8f1abf6996f956409e030a6d658755545"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/arm_circle/step-1.png": {
+      "git_blob": "1d0c5c5cc2c1c6278c5bbad034c063bbe0845e32",
+      "sha256": "0b05ce489804ad8fcba2863417b2952fba6a6cfc73b446d78836025eba0d36be"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/arm_circle/step-1.svg": {
+      "git_blob": "6def21bf9a2fcfb8429692846fc6408e6bdce243",
+      "sha256": "8f4c369670a1edd8f5efb2c1c845ebaf499d16a58d6066c27756db92292cd55e"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/arm_circle/step-2.png": {
+      "git_blob": "f9189e8bbebf59190e64718d944efaf42cec05b3",
+      "sha256": "f32dc4a86f4dae56691638c2e5bd75f6739e5c162dc864d92e6e795b71e3698c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/arm_circle/step-2.svg": {
+      "git_blob": "e0bd8231a1bd5d8707cf08a5208eea694464dc0e",
+      "sha256": "f57ace13ec850a4a7fd77586ef0bc98d1af4835a0f2a96a02cca7142c0937af5"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/arm_circle/thumb.png": {
+      "git_blob": "23213c8efe2359823fb1d6de25d48dbef3a6f47c",
+      "sha256": "a1c4719cbb727edc2278d4307a629c7ed07ee9a18c997557d364c444863ba004"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/arm_circle/thumb.svg": {
+      "git_blob": "8fb10095dcdbe5d9080f2683ccbed52ac595a19a",
+      "sha256": "a3e246c3c2fa8b7fced66985dd0f0a94fbff452a560414586779f2c5492aac8a"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cable_crunch/report.json": {
+      "git_blob": "4e902ae4c19110b9b7ed16f1bfc10535aaa0a676",
+      "sha256": "caaea96d46eb2c42cf03560065e2b1990df015902e31f32625ff6a4e4e4aa9f3"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cable_crunch/step-0.png": {
+      "git_blob": "9a9412be0e7d0363175bd6646cd6f0ec7da0e0bf",
+      "sha256": "a5f486497b87e35c35e735ec08eadc46e5440e595200f2006b6e346ec093c194"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cable_crunch/step-0.svg": {
+      "git_blob": "7285a7f54d61fd3e31a3ea01b332eac35dd5a1b6",
+      "sha256": "83171587af62788a0f9856dad12cb79cc9af931e98fdef55812b007354886327"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cable_crunch/step-1.png": {
+      "git_blob": "eeac59f268084b1105df2f0353cc11bfb21b48ec",
+      "sha256": "3a2d2de6d9d61361ffd257dfba2c4d946167b8d3f4f58a686629f7ca8160449c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cable_crunch/step-1.svg": {
+      "git_blob": "82ea0b5b4af066e667ad9214227575eb7d5b879d",
+      "sha256": "c1a107378df1f527e07493e3f36dda1dda198fc88f39947f52a5fe5c36a66e2c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cable_crunch/step-2.png": {
+      "git_blob": "9a9412be0e7d0363175bd6646cd6f0ec7da0e0bf",
+      "sha256": "a5f486497b87e35c35e735ec08eadc46e5440e595200f2006b6e346ec093c194"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cable_crunch/step-2.svg": {
+      "git_blob": "7285a7f54d61fd3e31a3ea01b332eac35dd5a1b6",
+      "sha256": "83171587af62788a0f9856dad12cb79cc9af931e98fdef55812b007354886327"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cable_crunch/thumb.png": {
+      "git_blob": "ceb10f17115ee26465d8c61149786247d954708b",
+      "sha256": "afddf5e2a242bb4460b2f62b8a1809204e89d2634088dfc3d149123841715f6c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cable_crunch/thumb.svg": {
+      "git_blob": "97b92bb914d6a3b4140603f6547d355c604dbbaa",
+      "sha256": "b5688fac0dbd0f590008908242b557bf2b403104a127df8017433283fcce7ba8"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cat_cow/report.json": {
+      "git_blob": "d14d0fedf4b66d1049419015f2061706b0ba68e3",
+      "sha256": "103e8c3041c095b58ff872995cd52795104156b915834d012519dac84d9ab581"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cat_cow/step-0.png": {
+      "git_blob": "79aa9df043aa8d17391e7bab7c13cfe01db73a4b",
+      "sha256": "61738cf2b531cd6a8c7f265c41a644c137951b560a892f204ad4887fc27b0ed1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cat_cow/step-0.svg": {
+      "git_blob": "f8d37b87b0f8bd51b40ca6144b32f82cb697b4f7",
+      "sha256": "7f54d18ceec2f9672c7c317a9862943056f55c5faad198457c313b71c1748020"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cat_cow/step-1.png": {
+      "git_blob": "6ea74715694e27b349361ab76f634c733da94f36",
+      "sha256": "ab9a890842dd900f7735f1be579c6154a20b2de4975aabe7abd7b4a5a918c8c1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cat_cow/step-1.svg": {
+      "git_blob": "9c244ffe474a5a50ff1e58b54fe69d250ea42729",
+      "sha256": "88315806cc84bc4d21da10dd2a659149d4f9995255262425468be7e50a6bccf3"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cat_cow/step-2.png": {
+      "git_blob": "79aa9df043aa8d17391e7bab7c13cfe01db73a4b",
+      "sha256": "61738cf2b531cd6a8c7f265c41a644c137951b560a892f204ad4887fc27b0ed1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cat_cow/step-2.svg": {
+      "git_blob": "f8d37b87b0f8bd51b40ca6144b32f82cb697b4f7",
+      "sha256": "7f54d18ceec2f9672c7c317a9862943056f55c5faad198457c313b71c1748020"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cat_cow/thumb.png": {
+      "git_blob": "3d58b297498310e3d2aaec1be8b5b1e5f3df9feb",
+      "sha256": "154087a8ae6cc478f08489a5a92f86f8112ec591eac7fe17b9ecd2741645676f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cat_cow/thumb.svg": {
+      "git_blob": "de77f20bb07245705c9d566c1b5457089167192f",
+      "sha256": "5d1615b2aa1dffd73e6ced90a74eb067b14fabb3832c3da8f5c611209f249f9f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cossack/report.json": {
+      "git_blob": "e140f3ddf53cec5d1327b81c67ad99428c892747",
+      "sha256": "7dc3e7f058926095dc338726338c9709ecfb7720506c004fd6bd6be0358d6351"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cossack/solved.json": {
+      "git_blob": "a4c64608970de471b4a7dc6cf23b32032baf676c",
+      "sha256": "0afad79baa90853bfc43e472d671d9b2f14a57d3faa8b1e9f5b186efe8849ef3"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cossack/step-0.png": {
+      "git_blob": "58f63413a9ace453ba786b384549c24c6e7d4c2d",
+      "sha256": "f3f41d8e0df45edb9cc05720c1ff2d14475e778ba5fbaa5340b27a31ac569688"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cossack/step-0.svg": {
+      "git_blob": "8cb319532f83e8e6c219f4f33530cd3b58dc16de",
+      "sha256": "9290e5cee208616aa1df2acf7923dbb8e208086994013e3c8633fd8dbfe59548"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cossack/step-1.png": {
+      "git_blob": "13a90ffeedc20f71fdc341fe301502647652185a",
+      "sha256": "eff996966f68bf06b678e1b113745ac5edb849e2fb43eec1cd96d605bc0340b2"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cossack/step-1.svg": {
+      "git_blob": "97ac173ff50fa5334306346c9cda315312c6e6de",
+      "sha256": "f7f5139f0373e937860dd9e7e507005bfca9da0ab7c05c76a5c7fcde168ed782"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cossack/step-2.png": {
+      "git_blob": "58f63413a9ace453ba786b384549c24c6e7d4c2d",
+      "sha256": "f3f41d8e0df45edb9cc05720c1ff2d14475e778ba5fbaa5340b27a31ac569688"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cossack/step-2.svg": {
+      "git_blob": "8cb319532f83e8e6c219f4f33530cd3b58dc16de",
+      "sha256": "9290e5cee208616aa1df2acf7923dbb8e208086994013e3c8633fd8dbfe59548"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cossack/thumb.png": {
+      "git_blob": "9c56a5e21cd8f9f91f104fbf10c62a51c869fa34",
+      "sha256": "b88fb6d13f37a1db73a0e6db955413990168a2edf4be6ea71c505ad71539ffd1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/cossack/thumb.svg": {
+      "git_blob": "dab22774ae8615804e6e13e811c2693fe1d86bcf",
+      "sha256": "e9c2eaff3ba10945a9a5f4c2acae8111a6d58b1e57b45ebee9c825283189e22f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_lunge/report.json": {
+      "git_blob": "b25860d9ddc2675b0715662ea161200685d9b07a",
+      "sha256": "1d7d0acddb95f0704dac354cf2948ca5895dcf3c8b12ab52b4502e45a697df06"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_lunge/solved.json": {
+      "git_blob": "f8246ad39d1e1ade61a7bcd484d1dff3ea1bf6e4",
+      "sha256": "95559c20ad8b7fc2ad2effafb4d16b93794eaa8574336be572a49f03a1079bff"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_lunge/step-0.png": {
+      "git_blob": "b724e3cef64ba72b29f512a2e90c732c87f87a3e",
+      "sha256": "d11e93f8cf56b2c674729da3ddef89ff30f1da19c1a04655ddf3fb3df7f751cd"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_lunge/step-0.svg": {
+      "git_blob": "8f639e5970df74f953b274ae2040bf242a362c11",
+      "sha256": "c98a134aa024bcb98702820a90acd401a7dc694814579b91057a436f7dbbcc2b"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_lunge/step-1.png": {
+      "git_blob": "90ff45576b182e1bdd65e570b9ad3792847bfe43",
+      "sha256": "3265e38e7b6eca871f2d211cfa189c2d6791ed97f4ade37eaff9622db29fc9ef"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_lunge/step-1.svg": {
+      "git_blob": "468d3f12d140007d25b7f50c3cdd5b73915f8835",
+      "sha256": "fe15d2373adf73939e82d9f507e6eeab7086174be032282de7b0c2be19376144"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_lunge/step-2.png": {
+      "git_blob": "b724e3cef64ba72b29f512a2e90c732c87f87a3e",
+      "sha256": "d11e93f8cf56b2c674729da3ddef89ff30f1da19c1a04655ddf3fb3df7f751cd"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_lunge/step-2.svg": {
+      "git_blob": "8f639e5970df74f953b274ae2040bf242a362c11",
+      "sha256": "c98a134aa024bcb98702820a90acd401a7dc694814579b91057a436f7dbbcc2b"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_lunge/thumb.png": {
+      "git_blob": "74fb8263fd400aa439409e4c15058e0ee191e63b",
+      "sha256": "23f0746e5e74ac1d707f20f8516d0da6a43867107c26ba9daa72aa8b22a3c03a"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_lunge/thumb.svg": {
+      "git_blob": "3fc541db4403816c7cfd002cd3e73d191f4081a7",
+      "sha256": "bba68d5b679cb81ea7fabbfe2171465c1cb16c2bd91b2410c3c2f3b11604b444"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_raise/report.json": {
+      "git_blob": "ac6b5de98293d1cc55eb4490c93ac2a7e886bd0f",
+      "sha256": "439e9b44e35117f1e8949371c3579151a5c625f3d94deba2dbda6a32b91c5b89"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_raise/step-0.png": {
+      "git_blob": "cc4e67ee284249a4bbb9e98a5a4fa6dc6dd0ce34",
+      "sha256": "1f635c08f1d39f05ff1346f971c2221d5df7c12ee2ecd6111f4a63965c344aaa"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_raise/step-0.svg": {
+      "git_blob": "4845b8d98159d35a070da3513bd37f03024312db",
+      "sha256": "97bb409e6e7714e78a37f90dda576611ff1a9ace1e1a72b407b98076f2987e62"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_raise/step-1.png": {
+      "git_blob": "88bb2985e79260c169381fed07c3444450b38d59",
+      "sha256": "96c530ee308e0a14dc9b13d7b251a0e0c620de0fe4ce256c73bf807ab8e6f153"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_raise/step-1.svg": {
+      "git_blob": "bde0bc39ff30bb6d2b3d2a7fed88cefb57fa09c8",
+      "sha256": "0ceedaa84cb4156300cc403f73a12c82a847958363fbb7db45496095405cb533"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_raise/step-2.png": {
+      "git_blob": "cc4e67ee284249a4bbb9e98a5a4fa6dc6dd0ce34",
+      "sha256": "1f635c08f1d39f05ff1346f971c2221d5df7c12ee2ecd6111f4a63965c344aaa"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_raise/step-2.svg": {
+      "git_blob": "4845b8d98159d35a070da3513bd37f03024312db",
+      "sha256": "97bb409e6e7714e78a37f90dda576611ff1a9ace1e1a72b407b98076f2987e62"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_raise/thumb.png": {
+      "git_blob": "c9d403acd6d2fe6bdcf51c6a57845a26e275513d",
+      "sha256": "baa07e615a462c08aee4ba2bcfa2fc12464dbe6031479a2643812789d4a0b999"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/lateral_raise/thumb.svg": {
+      "git_blob": "794c0d48c504dbaeb4012f167f029fc7b58e3090",
+      "sha256": "c705ffabebf2980e63eb6d5c9a803087d48d79b93a9574ddc7e5e10b74a99f2c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/reverse_fly/report.json": {
+      "git_blob": "efebbae74ff74eb045b9335d23fc4bc37643fe99",
+      "sha256": "fb1ef2720def571ae6c58e789ac16a30ad63efacb1c07602d0898583471b76be"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/reverse_fly/step-0.png": {
+      "git_blob": "11dbaee0f45b7d53c0fdb4fa25e9ca53d9957e49",
+      "sha256": "28f44b8e057b75ca703a1fb8f7c2d6c5620c58d005cf864b41b79c6e41e42ac4"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/reverse_fly/step-0.svg": {
+      "git_blob": "ab0fb6ebb972c32d5074af87192e850f7aa76af5",
+      "sha256": "7e9d452f8917070822d3e7b46c3328f7849572dd6909800e6e075c037d2adf13"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/reverse_fly/step-1.png": {
+      "git_blob": "40bfd798ab82c2058aef8544a652fd8d043bfda9",
+      "sha256": "8e797802f65132a36fd3d75d7269fb43a39ca933fcdbdc7ebc1a595760affec4"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/reverse_fly/step-1.svg": {
+      "git_blob": "1e9c3a5b0c2c564aecfb633aa37c83d715721587",
+      "sha256": "366d4ac0cfdd9f4ff624db39beb4d731a9b07db81fd6ba8ba9c4adfb041dc7d0"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/reverse_fly/step-2.png": {
+      "git_blob": "11dbaee0f45b7d53c0fdb4fa25e9ca53d9957e49",
+      "sha256": "28f44b8e057b75ca703a1fb8f7c2d6c5620c58d005cf864b41b79c6e41e42ac4"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/reverse_fly/step-2.svg": {
+      "git_blob": "ab0fb6ebb972c32d5074af87192e850f7aa76af5",
+      "sha256": "7e9d452f8917070822d3e7b46c3328f7849572dd6909800e6e075c037d2adf13"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/reverse_fly/thumb.png": {
+      "git_blob": "5600c005e09b80f27319b04890519035fb5bebe6",
+      "sha256": "5330e03bedbbc008bdd59b065b7b4ee56229da70264a14eca934a38a75b8351f"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/reverse_fly/thumb.svg": {
+      "git_blob": "cdccd784e68cd10eb1956c76c425d412fbf1b934",
+      "sha256": "1bfd60b6129c81caa849d78f0a9647f608e425e44df33ce8bbae1f0c4197db94"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/side_plank/report.json": {
+      "git_blob": "143d34db3a845a06b8808799170da3fd76181ba6",
+      "sha256": "c6f4dbccf3572c2223c1773fd9fbfeb529f7beda25432195ec8b4a16341fc143"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/side_plank/solved.json": {
+      "git_blob": "7b3b244f85ff44db0928ddae4b0d398ec8cb046b",
+      "sha256": "d30d0160c69da1ba2442ac087c7f831b2b73e6bdb7b113d9665451b7c0f546a9"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/side_plank/step-0.png": {
+      "git_blob": "1aa614ea91fc328374a4dcde79b2bbcbc566857b",
+      "sha256": "656752e9cffb8ae12898dccee57f49095c986881cc67f6787522b6ba858f3ebf"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/side_plank/step-0.svg": {
+      "git_blob": "c329f55069045292fb150c0839ec26de370f247c",
+      "sha256": "643f1c366d80f42c201f6d2c0335948c89a07eba98402033dd9479a169bd5c96"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/side_plank/step-1.png": {
+      "git_blob": "6844038e1be8c12b37286e14bb524c16285c1113",
+      "sha256": "d1e59f8c7ea12c3a87f1c10ff657cb3509d17496022b8444e79332045b0c869e"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/side_plank/step-1.svg": {
+      "git_blob": "aa2531733d50be5a6918b60b14f33cf488403f02",
+      "sha256": "cec6e6ba707b9265781fa8201d8c96c573f5e5cf21fbca4c95f4639521a7cff0"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/side_plank/step-2.png": {
+      "git_blob": "1aa614ea91fc328374a4dcde79b2bbcbc566857b",
+      "sha256": "656752e9cffb8ae12898dccee57f49095c986881cc67f6787522b6ba858f3ebf"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/side_plank/step-2.svg": {
+      "git_blob": "c329f55069045292fb150c0839ec26de370f247c",
+      "sha256": "643f1c366d80f42c201f6d2c0335948c89a07eba98402033dd9479a169bd5c96"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/side_plank/thumb.png": {
+      "git_blob": "02664d967319a6e93ed081c358f8d35db351ba0d",
+      "sha256": "70e4cb89ebfaca4733813eddbaa854973b5ef83e8d7489f4e5e2f02339feb487"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/side_plank/thumb.svg": {
+      "git_blob": "789ce0a9c176b9b058d8c0f1d96dd629692f836b",
+      "sha256": "b349c906b187a72047a3619061e379ed9ea33a5dab9e477796787d8a22439b5c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/wall_slide/report.json": {
+      "git_blob": "522e7a1fe031b80ddd09937d6006204a6eb75e91",
+      "sha256": "7470e7563949a2ec4d65266ea1995130f0def5e8804b2482bd8bde12b0d55094"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/wall_slide/step-0.png": {
+      "git_blob": "b213b6a4d231d5f79a81c43780fc169c4fcd5ca1",
+      "sha256": "c673ee5c323a567c896ca72d6b4c457d67bef47bc262d35d88f1b6e04e19663c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/wall_slide/step-0.svg": {
+      "git_blob": "e212159add5412d21befac4941754c55eff9f25c",
+      "sha256": "08236a0bca294fdba74da40012981c7bc6297f9fb875ca85cfa3fea9c7f170b1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/wall_slide/step-1.png": {
+      "git_blob": "7faa316eef10fb4bb3ec64ad7a1ac4742bf8fe4c",
+      "sha256": "c5894a4c05490e96a21db6a6908f1a286691972110db8b705899b5cf9a859fb3"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/wall_slide/step-1.svg": {
+      "git_blob": "797c0cd640cf09d7d08ae8af0171018ac23d8fab",
+      "sha256": "df9a9158925e795f8e6a06dcca94636600c091a11368ebd11cb2c2f1e71634ce"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/wall_slide/step-2.png": {
+      "git_blob": "b213b6a4d231d5f79a81c43780fc169c4fcd5ca1",
+      "sha256": "c673ee5c323a567c896ca72d6b4c457d67bef47bc262d35d88f1b6e04e19663c"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/wall_slide/step-2.svg": {
+      "git_blob": "e212159add5412d21befac4941754c55eff9f25c",
+      "sha256": "08236a0bca294fdba74da40012981c7bc6297f9fb875ca85cfa3fea9c7f170b1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/wall_slide/thumb.png": {
+      "git_blob": "3443a6c34ab6ce341aa2da2656f0ee62e0fa5cb0",
+      "sha256": "5c2ed61345dc07d679f1d1e28ade8d936c0ecc8c3ca2005ebc3bced6e7c75b58"
+    },
+    "docs/evidence/grokbot/croquis-20261025/L-CL-36/rendus/wall_slide/thumb.svg": {
+      "git_blob": "443e5b38eb366a3431a18cf1284213c46eff4f55",
+      "sha256": "7e3f7a2c2ab348cbe3e99786d6b58fb67df911aca3102be6d889124ff3f6ae61"
+    },
+    "docs/evidence/grokbot/croquis-20261025/NOTE-CODE-LCL36.md": {
+      "git_blob": "26bba4d5e071f4085b72fd3f3020a769a1ef1fad",
+      "sha256": "43e71844d633104d59813f79222295cd538a0ef329b4bbd0a2d80a501ff012e1"
+    },
+    "docs/evidence/grokbot/croquis-20261025/RECU-LCL36.md": {
+      "git_blob": "629cce74644536f3fb68051e20382528db76bbc4",
+      "sha256": "c8d26f8b27156de2a63f64f17b3dc1854ac5484d0aba2031c426650e346b12df"
+    },
+    "docs/evidence/grokbot/croquis-20261025/RECU-LOT3.md": {
+      "git_blob": "306a21337337549c19d59d2fbd72da98cb83efe4",
+      "sha256": "eb8cf5b62e24a3762e5c27665e3a92b9e3fb9b5d3f02e3d2cbdb264401130f36"
+    },
+    "exercise-visual-2027/src/main/resources/illustration-admissions-lcl36.json": {
+      "git_blob": "35eadf146bf26cb8185b74cda37bfa007f751972",
+      "sha256": "16b21b05526d61f0c8c2cec469b27d2402fa6394335b223c20e8127cc89bf657"
+    },
+    "exercise-visual-2027/src/main/resources/illustration-declarations-2027.json": {
+      "git_blob": "d3b91a1e091c90f51959e1f4acfd8a05218b6010",
+      "sha256": "d2779975443c7f889e36755815d30550e376dc7eb64244fe0086d30951b4a84d"
+    },
+    "exercise-visual-2027/src/main/resources/poses2027/arm_circle.json": {
+      "git_blob": "a02bb37b1b196ae16bc05aa55ae027e549309a7f",
+      "sha256": "b270cf8412e0bf7fc2ad04ba69c8b4d6dcb0a208f7693647ba7e0dab68518b12"
+    },
+    "exercise-visual-2027/src/main/resources/poses2027/cable_crunch.json": {
+      "git_blob": "0a1a52c19d95cf82dbf6bb44069cc7d48a523e96",
+      "sha256": "8c322e0672e2a6cc00d06a996dd7ca9cae7ded2053c6b69897fd701b28d2450f"
+    },
+    "exercise-visual-2027/src/main/resources/poses2027/cat_cow.json": {
+      "git_blob": "770e5ffaa2ef84583d863c9c2285702f38d7a3c7",
+      "sha256": "0bd0292037758a3c721276fd550ad9900b0a6ca352efd5d131408225dca0396c"
+    },
+    "exercise-visual-2027/src/main/resources/poses2027/cossack.json": {
+      "git_blob": "a4c64608970de471b4a7dc6cf23b32032baf676c",
+      "sha256": "0afad79baa90853bfc43e472d671d9b2f14a57d3faa8b1e9f5b186efe8849ef3"
+    },
+    "exercise-visual-2027/src/main/resources/poses2027/lateral_lunge.json": {
+      "git_blob": "f8246ad39d1e1ade61a7bcd484d1dff3ea1bf6e4",
+      "sha256": "95559c20ad8b7fc2ad2effafb4d16b93794eaa8574336be572a49f03a1079bff"
+    },
+    "exercise-visual-2027/src/main/resources/poses2027/lateral_raise.json": {
+      "git_blob": "1bd30f1e29ca152515051a7a0a8ecf4cbe0d752e",
+      "sha256": "3cea9aeeafd43c1c9a4eefa9f603255e018807d2b69a373927837260f111a677"
+    },
+    "exercise-visual-2027/src/main/resources/poses2027/reverse_fly.json": {
+      "git_blob": "3df285c5a92aa9b2ab50d031b0abdc8083b19ef0",
+      "sha256": "f941ba27126c064040fa5f1d47da5c1a19f56ccf6ac591954bbb438d0186c37c"
+    },
+    "exercise-visual-2027/src/main/resources/poses2027/side_plank.json": {
+      "git_blob": "7b3b244f85ff44db0928ddae4b0d398ec8cb046b",
+      "sha256": "d30d0160c69da1ba2442ac087c7f831b2b73e6bdb7b113d9665451b7c0f546a9"
+    },
+    "exercise-visual-2027/src/main/resources/poses2027/wall_slide.json": {
+      "git_blob": "96e02f70bc1d378976a2ed59063add4f0faaa6cf",
+      "sha256": "830748c0457ab11c30ed27b6494ebdbf2d2e5a532954e7dea1d924790affa772"
+    },
+    "exercise-visual-2027/src/test/resources/authored-render-lock-lcl36.json": {
+      "git_blob": "f5bb7bcdf81a7fd2941c9930ed2a1eb85224c091",
+      "sha256": "9b61caeaccc2e424411fa77a1b2497dc0b96d7e1cfcbafeabfa86339d1daa88c"
+    }
+  }
+}

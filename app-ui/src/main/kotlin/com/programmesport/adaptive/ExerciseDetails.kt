@@ -478,11 +478,11 @@ fun SketchCard(sketch: ExerciseSketch?, exerciseId: String? = null, nameFr: Stri
         value = if (figure2027 && exerciseId != null) withContext(Dispatchers.Default) { IllustrationReview2027.authored(exerciseId)?.spec } else null
     }
     // An admitted figure no longer needs an unrelated legacy storyboard to enter the sheet.
-    val count = sketch?.sequence?.size ?: spec?.let { it.sequence?.size ?: it.frames.size }
+    val count = if (figure2027) spec?.let { it.sequence?.size ?: it.frames.size } else sketch?.sequence?.size
     if (count == null) { Reading2027("Préparation des positions…"); return }
     val rhythm = com.programmesport.visual.MovementRhythm2027.of(exerciseId.orEmpty(), exerciseType)
     val labels = com.programmesport.visual.MovementRhythm2027.labelsFr(rhythm, count)
-    val text = sketch?.sequence?.get(phase)?.text ?: labels[phase]
+    val text = if (figure2027) labels[phase] else sketch?.sequence?.get(phase)?.text ?: labels[phase]
     LaunchedEffect(playing, motion, count) {
         if (!motion) playing = false
         while (playing && motion) { delay(1600); phase = (phase + 1) % count }
@@ -545,7 +545,7 @@ fun SketchCard(sketch: ExerciseSketch?, exerciseId: String? = null, nameFr: Stri
         else Text(exerciseId?.let { ExerciseIllustration2027.unavailableReason(it) } ?: ExerciseIllustration2027.WITHDRAWN_FR, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("exercise-sketch-withdrawn"))
         controls()
-        if (sketch == null) spec?.noteFr?.takeIf { it.isNotBlank() }?.let { Text(it, style=MaterialTheme.typography.bodySmall) }
+        spec?.noteFr?.takeIf { it.isNotBlank() }?.let { Text(it, style=MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("sketch-declared-note")) }
         if (sketch?.backdrop == "scap") {
             Text("① Coudes allongés pendant tout le mouvement.\n② Épaules éloignées des oreilles : petite montée du corps.\n③ Bassin stable, sans élan des jambes.")
             Text("La barre et les mains restent fixes. L’écart oreilles–épaules augmente. Ne cherchez pas à monter le menton au-dessus de la barre.",

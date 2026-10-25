@@ -1,0 +1,73 @@
+{
+ "id": "cat_cow",
+ "setting": "mat",
+ "frames": [
+  {
+   "trunk": 59,
+   "lumbar": 22,
+   "thoracic": 18,
+   "neck": 20,
+   "near": {
+    "hip": 64,
+    "knee": 95,
+    "ankle": -70,
+    "shoulder": 104,
+    "elbow": 0
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "near_knee",
+    "far_knee"
+   ],
+   "flatHands": true
+  },
+  {
+   "trunk": 96,
+   "lumbar": -18,
+   "thoracic": -12,
+   "neck": -10,
+   "near": {
+    "hip": 96,
+    "knee": 95,
+    "ankle": -70,
+    "shoulder": 66,
+    "elbow": 0
+   },
+   "contacts": [
+    "near_hand",
+    "far_hand",
+    "near_knee",
+    "far_knee"
+   ],
+   "flatHands": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 0,
+ "checks": [
+  {
+   "cueFr": "Chat : dos arrondi (lombaires positifs).",
+   "kind": "angle",
+   "subject": "lumbar",
+   "frames": [
+    0
+   ],
+   "min": 10
+  },
+  {
+   "cueFr": "Vache : dos creusé (lombaires négatifs).",
+   "kind": "angle",
+   "subject": "lumbar",
+   "frames": [
+    1
+   ],
+   "max": -8
+  }
+ ],
+ "noteFr": "Départ (chat) : à quatre pattes, dos arrondi, nuque douce ; Geste (vache) : dos creusé, thorax ouvert sans casser la nuque ; Retour : chat. Mains sous les épaules, genoux sous les hanches. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

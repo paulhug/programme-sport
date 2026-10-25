@@ -1,0 +1,56 @@
+{
+  "id": "cossack",
+  "view": "front",
+  "setting": "floor",
+  "frames": [
+    {
+      "near": {
+        "hipAbduction": 28,
+        "hip": 15,
+        "knee": 15,
+        "shoulderAbduction": 25,
+        "elbow": 20
+      },
+      "far": {
+        "hipAbduction": 28,
+        "hip": 15,
+        "knee": 15,
+        "shoulderAbduction": 25,
+        "elbow": 20
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunkSide": -8,
+      "near": {
+        "hipAbduction": 32,
+        "hip": 95,
+        "knee": 115,
+        "shoulderAbduction": 30,
+        "elbow": 25
+      },
+      "far": {
+        "hipAbduction": 38,
+        "hip": 20,
+        "knee": 10,
+        "shoulderAbduction": 30,
+        "elbow": 25
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ],
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : pieds largement écartés, face au spectateur ; Geste : bassin vers le pied proche, genou fléchi, jambe éloignée allongée ; Retour : centre. L'autre côté n'est pas illustré séparément. Sans accessoire. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

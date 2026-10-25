@@ -6,24 +6,19 @@ import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Test
 
-/**
- * Couverture catalogue. L-CL-34 retire combat_shadow et swim_freestyle de unillustrated
- * (postures + admission livrées). Tant que Code n'a pas branché CHAINED_ADMISSIONS ni
- * adapté issues() pour compter les AUTHORED hors snapshot, l'audit signale encore ces deux
- * ids : c'est attendu et documenté dans le reçu Grokbot.
- */
+/** Couverture catalogue : toutes les postures livrées sont admises, sans exception pending. */
 class IllustrationCoverage2027Test {
     private val catalogueIds get() = ContentPack.load().exercises.map { it.id }.toSet()
-    private val lcl34Pending = setOf("combat_shadow", "swim_freestyle")
+    private val outsideHistoricalSnapshot = setOf("combat_shadow", "swim_freestyle")
 
     @Test fun currentCatalogueHasNoRemainingUnillustratedStubAfterLcl34Resources() {
         assertEquals(201, IllustrationReview2027.register.entries.size)
         assertTrue(IllustrationCoverage2027.unillustrated.entries.isEmpty())
         val gaps = catalogueIds - IllustrationReview2027.register.entries.keys
-        assertEquals(lcl34Pending, gaps)
+        assertEquals(outsideHistoricalSnapshot, gaps)
         val issues = IllustrationCoverage2027.issues(catalogueIds)
         assertTrue("après réception, l’audit doit être vide : $issues", issues.isEmpty())
-        lcl34Pending.forEach { id ->
+        outsideHistoricalSnapshot.forEach { id ->
             assertEquals(IllustrationShow.AUTHORED, IllustrationCoverage2027.resolve(id).show)
             assertNotNull(IllustrationReview2027.authored(id))
         }

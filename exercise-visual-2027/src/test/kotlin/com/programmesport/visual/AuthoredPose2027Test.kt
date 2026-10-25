@@ -87,7 +87,9 @@ class AuthoredPose2027Test {
                 assertEquals(4f / 3f, scene.viewBox.width / scene.viewBox.height, 0.01f)
                 assertTrue(scene.contentDescriptionFr.contains("pas validée par un professionnel"))
             }
-            assertFalse(abs(fig.poses.first().hip.y) > 5000f)
+            assertTrue("${spec.id} : géométrie présente", fig.poses.isNotEmpty() || fig.front.isNotEmpty())
+            if (fig.poses.isNotEmpty()) assertFalse(abs(fig.poses.first().hip.y) > 5000f)
+            if (fig.front.isNotEmpty()) assertFalse(abs(fig.front.first().hip.getValue(Near.NEAR).y) > 5000f)
         }
     }
 }

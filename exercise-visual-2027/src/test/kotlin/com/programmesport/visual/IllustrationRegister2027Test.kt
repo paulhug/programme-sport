@@ -12,15 +12,11 @@ import org.junit.Test
  * été admise ; le registre se dit revue visuelle, pas validation professionnelle. Ces tests ne valident pas les
  * images : la revue visuelle de chaque étape l'a fait (planche de contrôle).
  *
- * L-CL-34 (Grokbot) : combat_shadow et swim_freestyle ont leurs specs + admission JSON livrés, mais le branchement
- * CHAINED_ADMISSIONS (moteur = Code) est encore requis. Tant qu'ils ne sont pas dans effectiveEntries, ils restent
- * une exception documentée « pendingAdmission », et non des specs furtives.
+ * Toute ressource livrée doit être admise effectivement ; aucune exception pending.
  */
 class IllustrationRegister2027Test {
     private val register = IllustrationReview2027.register
     private val verdicts = setOf("CORRECT", "MINOR", "MISLEADING", "INCORRECT", "UNVERIFIABLE")
-    /** Specs livrées avec illustration-admissions-lcl34.json, en attente du branchement Code. */
-    private val pendingLcl34Admission = setOf("combat_shadow", "swim_freestyle")
 
     @Test fun lcl24HasExactlyTheAdmittedDistribution() {
         assertEquals(mapOf(IllustrationShow.AUTHORED to 80, IllustrationShow.GUIDE to 5,
@@ -31,18 +27,11 @@ class IllustrationRegister2027Test {
     @Test fun everyExerciseOfTheCatalogueHasAnEntryAndAReason() {
         val pack = ContentPack.load()
         val issues = IllustrationCoverage2027.issues(pack.exercises.map { it.id }.toSet())
-        val admitted = IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
-        val pendingGaps = pendingLcl34Admission.filter { it !in admitted }.toSet()
-        val unexpected = issues.map { it.substringBefore(" :") }.toSet() - pendingGaps
-        assertTrue(unexpected.joinToString(" ; "), unexpected.isEmpty())
+        assertTrue(issues.joinToString(" ; "), issues.isEmpty())
         pack.exercises.forEach { e ->
             val coverage = IllustrationCoverage2027.resolve(e.id)
-            if (e.id in pendingGaps) {
-                assertEquals("${e.id} : en attente du branchement L-CL-34", IllustrationCoverageOrigin.UNDECLARED, coverage.origin)
-            } else {
-                assertTrue("${e.id} : couverture non déclarée", coverage.origin != IllustrationCoverageOrigin.UNDECLARED)
-                assertTrue("${e.id} : raison", coverage.reasonFr.isNotBlank())
-            }
+            assertTrue("${e.id} : couverture non déclarée", coverage.origin != IllustrationCoverageOrigin.UNDECLARED)
+            assertTrue("${e.id} : raison", coverage.reasonFr.isNotBlank())
         }
         register.entries.forEach { (id, e) ->
             assertTrue("$id : raison", e.reasonFr.isNotBlank())

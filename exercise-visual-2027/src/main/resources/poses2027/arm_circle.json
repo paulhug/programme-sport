@@ -1,0 +1,47 @@
+{
+ "id": "arm_circle",
+ "view": "front",
+ "setting": "floor",
+ "frames": [
+  {
+   "near": {
+    "shoulderAbduction": 20,
+    "elbow": 8,
+    "hipAbduction": 6
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "near": {
+    "shoulderAbduction": 88,
+    "elbow": 20,
+    "hipAbduction": 6
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "near": {
+    "shoulderAbduction": 150,
+    "elbow": 32,
+    "hipAbduction": 6
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2
+ ],
+ "thumb": 1,
+ "noteFr": "Départ : debout, pieds stables, bras le long du corps ; Geste : positions clés d'un cercle frontal (bas → côté → haut), coudes souples ; Retour : sens inverse non illustré séparément. Sans accessoire. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

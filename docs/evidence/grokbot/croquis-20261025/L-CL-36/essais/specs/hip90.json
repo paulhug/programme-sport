@@ -1,0 +1,89 @@
+{
+ "id": "hip90",
+ "view": "front",
+ "setting": "mat",
+ "frames": [
+  {
+   "trunk": 0,
+   "near": {
+    "hip": 55,
+    "knee": 100,
+    "hipAbduction": 42,
+    "hipRotation": 8,
+    "shoulderAbduction": 35,
+    "elbow": 55,
+    "shoulder": 55
+   },
+   "far": {
+    "hip": 55,
+    "knee": 100,
+    "hipAbduction": 42,
+    "hipRotation": 8,
+    "shoulderAbduction": 35,
+    "elbow": 55,
+    "shoulder": 55
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 0,
+   "near": {
+    "hip": 55,
+    "knee": 100,
+    "hipAbduction": 45,
+    "hipRotation": 40,
+    "shoulderAbduction": 35,
+    "elbow": 55,
+    "shoulder": 55
+   },
+   "far": {
+    "hip": 55,
+    "knee": 100,
+    "hipAbduction": 45,
+    "hipRotation": 40,
+    "shoulderAbduction": 35,
+    "elbow": 55,
+    "shoulder": 55
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 0,
+   "near": {
+    "hip": 55,
+    "knee": 100,
+    "hipAbduction": 45,
+    "hipRotation": -35,
+    "shoulderAbduction": 35,
+    "elbow": 55,
+    "shoulder": 55
+   },
+   "far": {
+    "hip": 55,
+    "knee": 100,
+    "hipAbduction": 45,
+    "hipRotation": -35,
+    "shoulderAbduction": 35,
+    "elbow": 55,
+    "shoulder": 55
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2
+ ],
+ "thumb": 1,
+ "noteFr": "Départ : assis bas face au spectateur, pieds au sol, cuisses écartées, genoux fléchis ; Geste : bascule des deux genoux d'un côté (rotation de hanche) puis de l'autre ; Retour : neutre. Mains schématisées près du tronc. Sans accessoire. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

@@ -12,7 +12,7 @@ object MovementRhythm2027 {
     /** Positions tenues dont la dose est une durée (catalogue : « Suivre la durée… »), hors type `hold`. */
     val HOLDS = setOf("front_plank", "side_plank", "hollow_hold", "hollow_tuck", "l_sit", "arch_hold", "hip_stretch")
     /** Efforts continus dosés en durée ou distance, hors types `cardio`, `run`, `walk`. */
-    val CYCLES = setOf("battle_rope")
+    val CYCLES = setOf("battle_rope", "arm_circle")
 
     fun of(exerciseId: String, type: String?): MovementRhythm = when {
         type == "hold" || exerciseId in HOLDS -> MovementRhythm.HOLD

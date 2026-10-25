@@ -1,0 +1,49 @@
+{
+  "id": "lateral_lunge",
+  "view": "front",
+  "setting": "floor",
+  "frames": [
+    {
+      "near": {
+        "hipAbduction": 8,
+        "hip": 8,
+        "knee": 8,
+        "shoulderAbduction": 15,
+        "elbow": 15
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunkSide": -6,
+      "near": {
+        "hipAbduction": 30,
+        "hip": 88,
+        "knee": 105,
+        "shoulderAbduction": 20,
+        "elbow": 20
+      },
+      "far": {
+        "hipAbduction": 22,
+        "hip": 12,
+        "knee": 8,
+        "shoulderAbduction": 20,
+        "elbow": 20
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ],
+      "solveTrunk": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : debout, pieds sous les hanches ; Geste : pas latéral du côté proche, hanche reculée au-dessus du pied, autre jambe allongée ; Retour : pieds rapprochés. L'autre côté non illustré séparément. Sans accessoire. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}
