@@ -13,6 +13,10 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex → coordinateur — Experience v3, lot 3 / consignes des croquis
+
+Neuf notes L-CL-36 reformulées dans la présentation, sans modification des JSON ni des verrous approuvés : consignes utiles, accessoires absents et autres limites toujours explicites, absence de validation professionnelle conservée. Compilation standard stricte et deux parcours Robolectric clair/sombre réussis (neuf fiches, ouverture, positions, consignes et retour/réouverture). Galaxy à faire : Bibliothèque → élévation latérale / oiseau / glissement au mur / planche latérale → lire les consignes et les limites → parcourir les positions → Retour. Aucun nouveau croquis admis. Le commit portant cette entrée est le hash du sujet.
+
 ## Codex → coordinateur — Experience v3, lot 2 Santé — 25 octobre 2026
 
 Reçu après `ccc0f14d`. Historique confirmé confié au HealthAutoWorker existant, une tranche unique par période, curseur durable, confirmation avant successeur ; droits vérifiés à chaque page. Écran fermé autorisé seulement avec les accords existants. Sinon avertissement avant lecture et accès aux réglages, sans demande silencieuse. Import manuel jamais confirmé par le worker. Deux échecs d’historique restent en pause ; reprise explicite disponible. État par période issu des tâches enregistrées.

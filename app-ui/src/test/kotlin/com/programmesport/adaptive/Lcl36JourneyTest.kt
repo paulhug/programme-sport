@@ -61,7 +61,7 @@ class Lcl36JourneyTest {
                         output.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                     }
                 }
-                compose.onNodeWithTag("sketch-declared-note").performScrollTo().assertTextEquals(spec.noteFr!!)
+                compose.onNodeWithTag("sketch-declared-note").performScrollTo().assertTextEquals(sketchInstructions(id,spec.noteFr!!))
                 val essential = EssentialGuides.of(id)
                 val setup = essential?.setup ?: listOf(exercise.technique.setup)
                 val execution = essential?.execution ?: exercise.technique.steps

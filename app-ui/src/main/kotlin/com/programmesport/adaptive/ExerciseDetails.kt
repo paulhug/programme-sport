@@ -545,7 +545,7 @@ fun SketchCard(sketch: ExerciseSketch?, exerciseId: String? = null, nameFr: Stri
         else Text(exerciseId?.let { ExerciseIllustration2027.unavailableReason(it) } ?: ExerciseIllustration2027.WITHDRAWN_FR, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("exercise-sketch-withdrawn"))
         controls()
-        spec?.noteFr?.takeIf { it.isNotBlank() }?.let { Text(it, style=MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("sketch-declared-note")) }
+        spec?.noteFr?.takeIf { it.isNotBlank() }?.let { Text(sketchInstructions(exerciseId,it), style=MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("sketch-declared-note")) }
         if (sketch?.backdrop == "scap") {
             Text("① Coudes allongés pendant tout le mouvement.\n② Épaules éloignées des oreilles : petite montée du corps.\n③ Bassin stable, sans élan des jambes.")
             Text("La barre et les mains restent fixes. L’écart oreilles–épaules augmente. Ne cherchez pas à monter le menton au-dessus de la barre.",
