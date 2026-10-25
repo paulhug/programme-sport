@@ -1,0 +1,93 @@
+{
+ "id": "cable_fly",
+ "view": "front",
+ "held": [
+  {
+   "kind": "handle",
+   "at": "hands"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "pulley",
+   "id": "left",
+   "height": 980,
+   "offset": 420,
+   "depth": -40,
+   "to": "near_hand"
+  },
+  {
+   "kind": "pulley",
+   "id": "right",
+   "height": 980,
+   "offset": -420,
+   "depth": -40,
+   "to": "far_hand"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 10,
+   "yaw": 12,
+   "near": {
+    "hip": 18,
+    "knee": 16,
+    "shoulderAbduction": 92,
+    "shoulderHorizontal": -18,
+    "elbow": 18
+   },
+   "far": {
+    "hip": 8,
+    "knee": 8,
+    "shoulderAbduction": 92,
+    "shoulderHorizontal": -18,
+    "elbow": 18
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.hip:-12..12",
+    "near.knee:-12..12",
+    "far.hip:-12..12",
+    "far.knee:-12..12"
+   ]
+  },
+  {
+   "trunk": 10,
+   "yaw": 12,
+   "near": {
+    "hip": 18,
+    "knee": 16,
+    "shoulderAbduction": 62,
+    "shoulderHorizontal": -78,
+    "elbow": 20
+   },
+   "far": {
+    "hip": 8,
+    "knee": 8,
+    "shoulderAbduction": 62,
+    "shoulderHorizontal": -78,
+    "elbow": 20
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.hip:-12..12",
+    "near.knee:-12..12",
+    "far.hip:-12..12",
+    "far.knee:-12..12"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "noteFr": "Deux poulies hautes, poignées. Départ : bras ouverts, coudes peu fléchis, pas derrière la ligne des épaules. Geste : les mains se rapprochent devant la poitrine, coudes presque inchangés. Un pied un peu plus avancé (hanches différentes) et un léger trois quarts pour lire l'appui décalé. Le buste ne se plie pas pendant l'arc. Revue visuelle, pas une validation biomécanique professionnelle. SYNTHESIS_UNREVIEWED."
+}

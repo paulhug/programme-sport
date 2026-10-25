@@ -1,0 +1,145 @@
+{
+ "sourceSha": "ef6307e8dea6ed7fd553307fc637bd5504ab059a",
+ "historicalRegisterSha256": "16b21b05526d61f0c8c2cec469b27d2402fa6394335b223c20e8127cc89bf657",
+ "entries": {
+  "hip90": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39, Grokbot), vue de face : assis au sol, mains derrière, genoux qui basculent des deux côtés. Remplace la lecture de profil L-CL-38, conservée hors chaîne. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "La caméra de face voit le dos : le buste est penché en arrière.",
+    "Au centre, les genoux sont devant le buste et se cachent ; ils apparaissent à la bascule.",
+    "L'admission L-CL-38 (profil) ne doit pas être chaînée : la spec vivante n'est plus ce profil.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-25"
+  },
+  "arnold_press": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), assis au banc, dossier presque vertical, haltères : devant les épaules, chandelier, puis bras au-dessus de la tête. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Le dossier est derrière le dos, presque masqué.",
+    "Le retour n'est pas redessiné : c'est le chemin inverse.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-25"
+  },
+  "cable_fly": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), deux poulies hautes et poignées, bras ouverts puis mains qui se rejoignent devant la poitrine. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Un pied est un peu plus avancé ; le buste ne se plie pas pendant l'arc.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-25"
+  },
+  "cable_lateral": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), poulie basse du côté opposé, câble devant le corps, bras qui monte à hauteur d'épaule. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Un seul côté est dessiné.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MINOR",
+   "reviewed": "2026-10-25"
+  },
+  "pec_deck": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), assis, dossier, coussins sur les avant-bras : bras ouverts puis rapprochés. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Vers la caméra, les avant-bras se raccourcissent : ce n'est pas une élévation. Le fantôme des bras ouverts garde le geste lisible.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "INCORRECT",
+   "reviewed": "2026-10-25"
+  },
+  "reverse_pec_deck": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), vue de dos, poitrine contre le coussin, bras qui s'écartent à hauteur d'épaules. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "On ne voit pas le visage : la poitrine est contre le coussin.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-25"
+  },
+  "hip_abduction": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), assis, coussins à l'extérieur des cuisses : les genoux s'écartent. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Ce n'est pas une abduction debout.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-25"
+  },
+  "hip_adduction": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), assis, coussins à l'intérieur des cuisses : les genoux se rapprochent. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "L'ouverture de départ n'est pas un étirement maximal.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-25"
+  },
+  "db_fly": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), vue de dessus, dos au banc, haltères au-dessus du sternum puis bras qui s'ouvrent. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Ce n'est pas un développé : les coudes restent fléchis.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-25"
+  },
+  "pallof": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), poulie latérale à hauteur de poitrine, trois quarts fixe : les bras se tendent devant sans que le buste tourne vers la poulie. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Un seul côté. Le yaw est le même sur les deux images.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-25"
+  },
+  "woodchop": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), poulie haute, prise à deux mains : le thorax tourne et les mains descendent en diagonale. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Les pieds restent plantés : pas de pivot de pied séparé dans le moteur.",
+    "Un seul côté.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-25"
+  },
+  "turkish_getup": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-39), haltère : allongé bras au plafond, appui sur l'avant-bras, demi-agenouillement, debout. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Haltère, pas une kettlebell au dos de l'avant-bras : le moteur ne la tient qu'en pendule, et le catalogue est à un haltère.",
+    "Le départ est de face avec yaw 90°, pas en vue de dessus : cette vue se lisait comme une personne debout.",
+    "Le passage par la main et la fente du catalogue n'a pas d'image propre : quatre positions.",
+    "Le fantôme est l'image précédente.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "MISLEADING",
+   "reviewed": "2026-10-25"
+  }
+ }
+}

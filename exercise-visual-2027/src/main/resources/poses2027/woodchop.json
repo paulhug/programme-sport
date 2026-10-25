@@ -1,0 +1,79 @@
+{
+ "id": "woodchop",
+ "view": "front",
+ "held": [
+  {
+   "kind": "handle",
+   "at": "hands"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "pulley",
+   "height": 1060,
+   "offset": 460,
+   "depth": -30,
+   "to": "hands"
+  }
+ ],
+ "frames": [
+  {
+   "trunkTwist": 32,
+   "trunkSide": -4,
+   "near": {
+    "hip": 12,
+    "knee": 16,
+    "shoulder": 128,
+    "shoulderHorizontal": 28,
+    "elbow": 12
+   },
+   "far": {
+    "hip": 12,
+    "knee": 16,
+    "shoulder": 128,
+    "shoulderHorizontal": -28,
+    "elbow": 12
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "trunk": 16,
+   "trunkTwist": -36,
+   "trunkSide": 8,
+   "near": {
+    "hip": 28,
+    "knee": 36,
+    "hipRotation": -12,
+    "shoulder": 42,
+    "shoulderHorizontal": -40,
+    "elbow": 12
+   },
+   "far": {
+    "hip": 28,
+    "knee": 36,
+    "hipRotation": 16,
+    "shoulder": 42,
+    "shoulderHorizontal": 36,
+    "elbow": 12
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "far.knee:-10..10",
+    "near.knee:-10..10"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "noteFr": "Poulie haute latérale, prise à deux mains, bras presque tendus. Le thorax tourne sur le bassin (trunkTwist) et les genoux se fléchissent : la diagonale va du haut vers la hanche opposée. Les pieds restent plantés : le moteur n'a pas de pivot de pied séparé. Un seul côté. Revue visuelle, pas une validation biomécanique professionnelle. SYNTHESIS_UNREVIEWED."
+}

@@ -1,112 +1,133 @@
 {
-  "id": "hip90",
-  "setting": "mat",
-  "frames": [
-    {
-      "trunk": -20,
-      "neck": 12,
-      "near": {
-        "hip": 110,
-        "knee": 99,
-        "shoulder": 78,
-        "elbow": 5
-      },
-      "far": {
-        "hip": 110,
-        "knee": 99,
-        "shoulder": 78,
-        "elbow": 5
-      },
-      "contacts": [
-        "seat",
-        "near_foot",
-        "far_foot"
-      ],
-      "flatHands": true
-    },
-    {
-      "trunk": -20,
-      "neck": 12,
-      "near": {
-        "hip": 110,
-        "knee": 99,
-        "hipRotation": 22,
-        "hipAbduction": 8,
-        "shoulder": 48,
-        "elbow": 18
-      },
-      "far": {
-        "hip": 110,
-        "knee": 99,
-        "hipRotation": 22,
-        "hipAbduction": 8,
-        "shoulder": 48,
-        "elbow": 18
-      },
-      "contacts": [
-        "seat",
-        "near_foot",
-        "far_foot"
-      ],
-      "flatHands": true
-    },
-    {
-      "trunk": -20,
-      "neck": 12,
-      "near": {
-        "hip": 110,
-        "knee": 99,
-        "hipRotation": -22,
-        "hipAbduction": 8,
-        "shoulder": 100,
-        "elbow": 12
-      },
-      "far": {
-        "hip": 110,
-        "knee": 99,
-        "hipRotation": -22,
-        "hipAbduction": 8,
-        "shoulder": 100,
-        "elbow": 12
-      },
-      "contacts": [
-        "seat",
-        "near_foot",
-        "far_foot"
-      ],
-      "flatHands": true
-    }
-  ],
-  "sequence": [
-    0,
-    1,
-    0,
-    2
-  ],
-  "thumb": 1,
-  "checks": [
-    {
-      "cueFr": "Genoux fléchis (~90° au départ).",
-      "kind": "angle",
-      "subject": "near.knee",
-      "frames": [
-        0
-      ],
-      "min": 70,
-      "max": 110
-    },
-    {
-      "cueFr": "Tronc semi-dressé (assis, pas debout).",
-      "kind": "angle",
-      "subject": "trunk",
-      "frames": [
-        0,
-        1,
-        2
-      ],
-      "min": -40,
-      "max": 5
-    }
-  ],
-  "noteFr": "Assis au sol profil (seat+pieds), bascule genoux ±22° rot / 8° abd. Bras bougent pour différencier les étapes (rotation seule peu lisible en profil / hors métrique change()). Amplitude bornée pour les appuis. SYNTHESIS_UNREVIEWED."
+ "id": "hip90",
+ "view": "front",
+ "setting": "mat",
+ "frames": [
+  {
+   "trunk": -28,
+   "yaw": 0,
+   "neck": 12,
+   "near": {
+    "hip": 102,
+    "knee": 108,
+    "hipAbduction": 8,
+    "shoulder": -42,
+    "shoulderAbduction": 20,
+    "elbow": 6
+   },
+   "far": {
+    "hip": 102,
+    "knee": 108,
+    "hipAbduction": 8,
+    "shoulder": -42,
+    "shoulderAbduction": 20,
+    "elbow": 6
+   },
+   "contacts": [
+    "seat",
+    "near_foot",
+    "far_foot",
+    "near_hand",
+    "far_hand"
+   ],
+   "flatHands": true,
+   "free": [
+    "trunk:-14..14",
+    "near.hip:-18..18",
+    "far.hip:-18..18",
+    "near.knee:-22..22",
+    "far.knee:-22..22",
+    "near.shoulder:-20..20",
+    "far.shoulder:-20..20"
+   ]
+  },
+  {
+   "trunk": -28,
+   "yaw": 0,
+   "neck": 8,
+   "near": {
+    "hip": 102,
+    "knee": 100,
+    "hipAbduction": 8,
+    "hipRotation": -32,
+    "hipHorizontal": 26,
+    "shoulder": -42,
+    "shoulderAbduction": 20,
+    "elbow": 6
+   },
+   "far": {
+    "hip": 102,
+    "knee": 100,
+    "hipAbduction": 8,
+    "hipRotation": 34,
+    "hipHorizontal": -22,
+    "shoulder": -42,
+    "shoulderAbduction": 20,
+    "elbow": 6
+   },
+   "contacts": [
+    "seat",
+    "near_foot",
+    "far_foot",
+    "near_hand",
+    "far_hand"
+   ],
+   "flatHands": true,
+   "free": [
+    "trunk:-16..16",
+    "near.hip:-22..22",
+    "far.hip:-22..22",
+    "near.knee:-28..28",
+    "far.knee:-28..28"
+   ]
+  },
+  {
+   "trunk": -28,
+   "yaw": 0,
+   "neck": 8,
+   "near": {
+    "hip": 102,
+    "knee": 100,
+    "hipAbduction": 8,
+    "hipRotation": 34,
+    "hipHorizontal": -22,
+    "shoulder": -42,
+    "shoulderAbduction": 20,
+    "elbow": 6
+   },
+   "far": {
+    "hip": 102,
+    "knee": 100,
+    "hipAbduction": 8,
+    "hipRotation": -32,
+    "hipHorizontal": 26,
+    "shoulder": -42,
+    "shoulderAbduction": 20,
+    "elbow": 6
+   },
+   "contacts": [
+    "seat",
+    "near_foot",
+    "far_foot",
+    "near_hand",
+    "far_hand"
+   ],
+   "flatHands": true,
+   "free": [
+    "trunk:-16..16",
+    "near.hip:-22..22",
+    "far.hip:-22..22",
+    "near.knee:-28..28",
+    "far.knee:-28..28"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0,
+  2
+ ],
+ "thumb": 1,
+ "noteFr": "Assis au sol, mains derrière, genoux fléchis. La caméra de face voit le dos : le buste est penché en arrière, donc les érecteurs sont du côté de l'objectif, pas le visage. Au centre, les genoux sont devant le buste et se cachent. Puis les deux genoux descendent du même côté des hanches, d'abord d'un côté de l'image, puis de l'autre. Les fesses et les pieds restent au sol ; l'amplitude s'arrête avant de plaquer les genoux. Cette lecture remplace le profil L-CL-38, où la bascule était à peine visible : l'ancien reçu et son verrou sont conservés, non chaînés. Pas un enseignement de mobilité. Revue visuelle, pas une validation biomécanique professionnelle. SYNTHESIS_UNREVIEWED."
 }

@@ -1,0 +1,93 @@
+{
+ "id": "arnold_press",
+ "view": "front",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "neutral"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "bench",
+   "height": 200
+  },
+  {
+   "kind": "backrest",
+   "angle": 88
+  }
+ ],
+ "frames": [
+  {
+   "near": {
+    "hip": 90,
+    "knee": 88,
+    "shoulder": 78,
+    "elbow": 108,
+    "forearmTwist": -90,
+    "shoulderHorizontal": -18
+   },
+   "contacts": [
+    "seat@bench",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.hip:-15..12",
+    "near.knee:-18..18",
+    "far.hip:-15..12",
+    "far.knee:-18..18"
+   ]
+  },
+  {
+   "near": {
+    "hip": 90,
+    "knee": 88,
+    "shoulderAbduction": 88,
+    "shoulderRotation": 85,
+    "elbow": 92,
+    "forearmTwist": 0,
+    "shoulderHorizontal": -8
+   },
+   "contacts": [
+    "seat@bench",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.hip:-15..12",
+    "near.knee:-18..18",
+    "far.hip:-15..12",
+    "far.knee:-18..18"
+   ]
+  },
+  {
+   "near": {
+    "hip": 90,
+    "knee": 88,
+    "shoulderAbduction": 168,
+    "elbow": 12,
+    "forearmTwist": 85
+   },
+   "contacts": [
+    "seat@bench",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.hip:-15..12",
+    "near.knee:-18..18",
+    "far.hip:-15..12",
+    "far.knee:-18..18"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2
+ ],
+ "thumb": 1,
+ "noteFr": "Assis au banc, dossier presque vertical, pieds au sol. Départ : haltères devant les épaules, manches tournés vers soi (forearmTwist -90 depuis la prise neutre). Milieu : coudes au chandelier, prise qui tourne. Fin : bras presque tendus au-dessus de la tête, paumes vers l'avant. Le dossier est derrière le dos (presque masqué). Le retour est le chemin inverse, non redessiné. Revue visuelle, pas une validation biomécanique professionnelle. SYNTHESIS_UNREVIEWED."
+}

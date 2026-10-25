@@ -1,0 +1,76 @@
+{
+ "id": "reverse_pec_deck",
+ "view": "back",
+ "supports": [
+  {
+   "kind": "seat",
+   "height": 230
+  },
+  {
+   "kind": "backrest",
+   "angle": 86,
+   "side": "chest"
+  },
+  {
+   "kind": "lever",
+   "id": "l",
+   "at": "near_forearm",
+   "t": 0.92,
+   "side": "front",
+   "pivot": "near_shoulder"
+  },
+  {
+   "kind": "lever",
+   "id": "r",
+   "at": "far_forearm",
+   "t": 0.92,
+   "side": "front",
+   "pivot": "far_shoulder"
+  }
+ ],
+ "frames": [
+  {
+   "near": {
+    "hip": 82,
+    "knee": 80,
+    "shoulderAbduction": 86,
+    "elbow": 8,
+    "shoulderHorizontal": -72
+   },
+   "contacts": [
+    "seat@seat",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.knee:-25..25",
+    "far.knee:-25..25"
+   ]
+  },
+  {
+   "near": {
+    "hip": 82,
+    "knee": 80,
+    "shoulderAbduction": 88,
+    "elbow": 10,
+    "shoulderHorizontal": 6
+   },
+   "contacts": [
+    "seat@seat",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.knee:-25..25",
+    "far.knee:-25..25"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "noteFr": "Vu de dos : la poitrine est contre le coussin (side chest), on ne voit pas le visage. Bras presque tendus. Départ : mains vers l'avant. Geste : les bras s'écartent à hauteur d'épaules, coudes inchangés. Les axes restent aux épaules. Revue visuelle, pas une validation biomécanique professionnelle. SYNTHESIS_UNREVIEWED."
+}

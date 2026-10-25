@@ -1,0 +1,24 @@
+{
+ "lot": "L-CL-39",
+ "status": "SYNTHESIS_UNREVIEWED",
+ "admittedCandidates": [
+  "hip90",
+  "arnold_press",
+  "cable_fly",
+  "cable_lateral",
+  "pec_deck",
+  "reverse_pec_deck",
+  "hip_abduction",
+  "hip_adduction",
+  "db_fly",
+  "pallof",
+  "woodchop",
+  "turkish_getup"
+ ],
+ "refused": [
+  "thoracic"
+ ],
+ "hip90": "La spec vivante remplace le profil L-CL-38 à l'écran seulement après chaînage de lcl39. L'ancien reçu n'est pas effacé et ne doit pas être chaîné.",
+ "thoracic": "Trois caméras du scénario moteur (dessus, face, face yaw 90). Aucune ne se lit comme un flanc aux genoux superposés. Pas de pose embarquée.",
+ "review": "Images claires relues. Fantômes du turkish get-up = image précédente. Verrou clair généré après cette relecture."
+}

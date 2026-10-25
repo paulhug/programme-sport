@@ -1,0 +1,58 @@
+{
+ "id": "cable_lateral",
+ "view": "front",
+ "held": [
+  {
+   "kind": "handle",
+   "at": "near_hand"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "pulley",
+   "height": 70,
+   "offset": -280,
+   "depth": 80,
+   "to": "near_hand"
+  }
+ ],
+ "frames": [
+  {
+   "near": {
+    "shoulderAbduction": -8,
+    "shoulder": 22,
+    "elbow": 12
+   },
+   "far": {
+    "shoulderAbduction": 8,
+    "elbow": 8
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "near": {
+    "shoulderAbduction": 86,
+    "shoulder": 8,
+    "elbow": 14
+   },
+   "far": {
+    "shoulderAbduction": 8,
+    "elbow": 8
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "noteFr": "Poulie basse du côté opposé au bras qui travaille, câble qui passe devant le corps. Départ : poignée devant la cuisse. Geste : le bras monte sur le côté jusqu'à hauteur d'épaule, coude légèrement fléchi, buste droit. Un seul côté est dessiné. Revue visuelle, pas une validation biomécanique professionnelle. SYNTHESIS_UNREVIEWED."
+}

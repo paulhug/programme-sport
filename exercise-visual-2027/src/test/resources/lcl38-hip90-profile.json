@@ -1,0 +1,112 @@
+{
+  "id": "hip90",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -20,
+      "neck": 12,
+      "near": {
+        "hip": 110,
+        "knee": 99,
+        "shoulder": 78,
+        "elbow": 5
+      },
+      "far": {
+        "hip": 110,
+        "knee": 99,
+        "shoulder": 78,
+        "elbow": 5
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -20,
+      "neck": 12,
+      "near": {
+        "hip": 110,
+        "knee": 99,
+        "hipRotation": 22,
+        "hipAbduction": 8,
+        "shoulder": 48,
+        "elbow": 18
+      },
+      "far": {
+        "hip": 110,
+        "knee": 99,
+        "hipRotation": 22,
+        "hipAbduction": 8,
+        "shoulder": 48,
+        "elbow": 18
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -20,
+      "neck": 12,
+      "near": {
+        "hip": 110,
+        "knee": 99,
+        "hipRotation": -22,
+        "hipAbduction": 8,
+        "shoulder": 100,
+        "elbow": 12
+      },
+      "far": {
+        "hip": 110,
+        "knee": 99,
+        "hipRotation": -22,
+        "hipAbduction": 8,
+        "shoulder": 100,
+        "elbow": 12
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0,
+    2
+  ],
+  "thumb": 1,
+  "checks": [
+    {
+      "cueFr": "Genoux fléchis (~90° au départ).",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        0
+      ],
+      "min": 70,
+      "max": 110
+    },
+    {
+      "cueFr": "Tronc semi-dressé (assis, pas debout).",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        0,
+        1,
+        2
+      ],
+      "min": -40,
+      "max": 5
+    }
+  ],
+  "noteFr": "Assis au sol profil (seat+pieds), bascule genoux ±22° rot / 8° abd. Bras bougent pour différencier les étapes (rotation seule peu lisible en profil / hors métrique change()). Amplitude bornée pour les appuis. SYNTHESIS_UNREVIEWED."
+}

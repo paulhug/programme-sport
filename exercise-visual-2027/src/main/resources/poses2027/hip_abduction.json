@@ -1,0 +1,75 @@
+{
+ "id": "hip_abduction",
+ "view": "front",
+ "supports": [
+  {
+   "kind": "seat",
+   "height": 230
+  },
+  {
+   "kind": "backrest",
+   "angle": 86
+  },
+  {
+   "kind": "lever",
+   "id": "l",
+   "at": "near_thigh",
+   "t": 0.88,
+   "side": "outside",
+   "pivot": "near_hip"
+  },
+  {
+   "kind": "lever",
+   "id": "r",
+   "at": "far_thigh",
+   "t": 0.88,
+   "side": "outside",
+   "pivot": "far_hip"
+  }
+ ],
+ "frames": [
+  {
+   "near": {
+    "hip": 82,
+    "knee": 85,
+    "hipHorizontal": 2,
+    "shoulder": 18,
+    "elbow": 35
+   },
+   "contacts": [
+    "seat@seat",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.knee:-25..25",
+    "far.knee:-25..25"
+   ]
+  },
+  {
+   "near": {
+    "hip": 82,
+    "knee": 85,
+    "hipHorizontal": 34,
+    "shoulder": 18,
+    "elbow": 35
+   },
+   "contacts": [
+    "seat@seat",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.knee:-25..25",
+    "far.knee:-25..25"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "noteFr": "Assis, dos au dossier, coussins à l'extérieur des cuisses, axes aux hanches. Les genoux s'écartent (hipHorizontal), le bassin reste sur le siège. Les pieds suivent le réglage sans quitter le sol. Ce n'est pas une abduction debout. Revue visuelle, pas une validation biomécanique professionnelle. SYNTHESIS_UNREVIEWED."
+}

@@ -1,0 +1,79 @@
+{
+ "id": "pallof",
+ "view": "front",
+ "held": [
+  {
+   "kind": "handle",
+   "at": "hands"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "pulley",
+   "height": 640,
+   "offset": 500,
+   "depth": 30,
+   "to": "hands"
+  }
+ ],
+ "frames": [
+  {
+   "yaw": -28,
+   "near": {
+    "hip": 8,
+    "knee": 14,
+    "shoulder": 40,
+    "shoulderHorizontal": -18,
+    "elbow": 108
+   },
+   "far": {
+    "hip": 8,
+    "knee": 14,
+    "shoulder": 40,
+    "shoulderHorizontal": -18,
+    "elbow": 108
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.knee:-12..12",
+    "far.knee:-12..12"
+   ]
+  },
+  {
+   "yaw": -28,
+   "trunkTwist": 0,
+   "near": {
+    "hip": 8,
+    "knee": 14,
+    "shoulder": 86,
+    "shoulderHorizontal": -22,
+    "elbow": 8
+   },
+   "far": {
+    "hip": 8,
+    "knee": 14,
+    "shoulder": 86,
+    "shoulderHorizontal": -22,
+    "elbow": 8
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.knee:-12..12",
+    "far.knee:-12..12"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "noteFr": "Poulie à hauteur de poitrine, sur le côté. Le corps est montré en trois quarts pour voir à la fois la poulie et la poussée ; le yaw ne change pas entre les images : le buste ne tourne pas vers la poulie. Départ : poignée à deux mains contre le sternum. Geste : les bras se tendent devant. Un seul côté. Revue visuelle, pas une validation biomécanique professionnelle. SYNTHESIS_UNREVIEWED."
+}

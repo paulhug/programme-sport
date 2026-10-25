@@ -22,10 +22,9 @@ import kotlin.math.abs
  * Une image qui change repasse en revue. Après une admission ou une relecture, régénérer :
  *   tools/v2/harness.sh run com.programmesport.visual.AuthoredRenderLock2027
  *
- * L-CL-34/36/38 (Grokbot) : verrous `authored-render-lock-lcl34.json`, `lcl36`, `lcl38` prêts. Le branchement
- * `CHAINED_ADMISSIONS += illustration-admissions-lcl{34,36,38}.json` dans IllustrationReview2027.kt
- * (moteur = Code) est requis pour que ces ids entrent dans effectiveEntries. Tant que Code
- * n'a pas branché, les verrous sont vérifiés à part et les ids restent hors du compte AUTHORED.
+ * L-CL-34/36/39 (Grokbot) : verrous séparés, hors `effectiveEntries` tant que Code n'a pas ajouté
+ * `CHAINED_ADMISSIONS`. L-CL-38 reste le reçu du hip90 de profil : il est revérifié sur
+ * `lcl38-hip90-profile.json`, pas sur la spec vivante (relecture L-CL-39). Ne pas chaîner lcl38.
  */
 class AuthoredRenderLock2027Test {
     @Test fun everyNewLcl25AdmissionHasItsOwnReviewedLockAndNoSpecEscapesEitherLock() {
@@ -38,6 +37,7 @@ class AuthoredRenderLock2027Test {
         val lotLcl34 = AuthoredRenderLock2027.read("authored-render-lock-lcl34.json")
         val lotLcl36 = AuthoredRenderLock2027.read("authored-render-lock-lcl36.json")
         val lotLcl38 = AuthoredRenderLock2027.read("authored-render-lock-lcl38.json")
+        val lotLcl39 = AuthoredRenderLock2027.read("authored-render-lock-lcl39.json")
         val additional = lcl25 + lotC + lot2 + lotD1 + lotD2
         val now = AuthoredRenderLock2027.compute()
         assertEquals(80, historical.size)
@@ -49,21 +49,33 @@ class AuthoredRenderLock2027Test {
         assertEquals(2, lotLcl34.size)
         assertEquals(9, lotLcl36.size)
         assertEquals(1, lotLcl38.size)
-        val grokPending = lotLcl34.keys + lotLcl36.keys + lotLcl38.keys
-        val lots = listOf(historical.keys, lcl25.keys, lotC.keys, lot2.keys, lotD1.keys, lotD2.keys, lotLcl34.keys, lotLcl36.keys, lotLcl38.keys)
-        assertEquals("aucune posture dans deux verrous", lots.sumOf { it.size }, lots.flatten().toSet().size)
+        assertEquals(12, lotLcl39.size)
+        val grokPending = lotLcl34.keys + lotLcl36.keys + lotLcl39.keys
+        val liveLots = listOf(historical.keys, lcl25.keys, lotC.keys, lot2.keys, lotD1.keys, lotD2.keys, lotLcl34.keys, lotLcl36.keys, lotLcl39.keys)
+        assertEquals("aucune posture dans deux verrous vivants", liveLots.sumOf { it.size }, liveLots.flatten().toSet().size)
+        assertEquals(setOf("hip90"), lotLcl38.keys)
         assertEquals(historical.keys + additional.keys + grokPending, now.keys)
-        (lotLcl34 + lotLcl36 + lotLcl38).forEach { (id, steps) ->
+        (lotLcl34 + lotLcl36 + lotLcl39).forEach { (id, steps) ->
             assertEquals(id, steps.keys, now.getValue(id).keys)
             steps.forEach { (step, signature) ->
-                assertTrue("$id/$step a changé depuis sa revue L-CL-34/36/38", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step)))
+                assertTrue("$id/$step a changé depuis sa revue L-CL-34/36/39", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step)))
             }
         }
+        val profile = File("src/test/resources/lcl38-hip90-profile.json").takeIf { it.isFile }
+            ?: File("exercise-visual-2027/src/test/resources/lcl38-hip90-profile.json")
+        val archived = AuthoredRenderLock2027.signText(profile.readText())
+        assertEquals(lotLcl38.getValue("hip90").keys, archived.keys)
+        lotLcl38.getValue("hip90").forEach { (step, signature) ->
+            assertTrue("profil L-CL-38 $step a changé depuis son reçu", AuthoredRenderLock2027.same(signature, archived.getValue(step)))
+        }
+        assertTrue(
+            "la spec vivante de hip90 doit différer du profil L-CL-38",
+            !AuthoredRenderLock2027.same(lotLcl38.getValue("hip90").getValue("step-1"), now.getValue("hip90").getValue("step-1")),
+        )
         val admitted = IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
-        // Avant branchement Code : lcl34/36/38 hors effectiveEntries. Après : admitted == now.keys.
         val pending = grokPending - admitted
         assertTrue(
-            "L-CL-34/36/38 en attente du branchement Code CHAINED_ADMISSIONS, ou ids inattendus : $pending",
+            "L-CL-34/36/39 en attente du branchement Code CHAINED_ADMISSIONS, ou ids inattendus : $pending",
             pending.isEmpty() || pending == grokPending,
         )
         assertEquals(historical.keys + additional.keys, admitted)
@@ -109,6 +121,22 @@ object AuthoredRenderLock2027 {
 
     fun same(a: Signature, b: Signature) = a.skeleton == b.skeleton && a.count == b.count && abs(a.sum - b.sum) <= 0.5 &&
         abs(a.squares - b.squares) <= 1e-6 * maxOf(abs(a.squares), 1.0) + 1.0
+
+    /** Empreinte d'une spec qui n'est plus le fichier vivant (reçu L-CL-38). Même peinture que [compute]. */
+    fun signText(text: String): Map<String, Signature> {
+        val spec = AuthoredPose2027.parse(text)
+        val figure = AuthoredPose2027.build(spec)
+        val a = AnatomyV2.default
+        val visual = ExerciseVisual2027(a.taxonomy, a.exercises)
+        val painter = FigurePainter(a.taxonomy, AnatomyPalette2027.of(AnatomyTheme.LIGHT))
+        val steps = spec.sequence?.size ?: spec.frames.size
+        return (0 until steps).associate { i ->
+            val s = AuthoredPose2027.scene(visual, painter, figure, spec.id, AnatomyTheme.LIGHT, i, thumbnail = false)
+            "step-$i" to signature(AnatomySvg2027.ops(listOf(s.ops), listOf(0f to 0f), s.viewBox, s.background, 640, 480, spec.id))
+        } + AuthoredPose2027.scene(visual, painter, figure, spec.id, AnatomyTheme.LIGHT, 1.coerceAtMost(steps - 1), thumbnail = true).let { s ->
+            mapOf("thumb" to signature(AnatomySvg2027.ops(listOf(s.ops), listOf(0f to 0f), s.viewBox, s.background, 320, 320, spec.id)))
+        }
+    }
 
     /** Empreinte de chaque étape (`step-<i>`) et de la vignette (`thumb`) de chaque posture du dépôt. */
     fun compute(): Map<String, Map<String, Signature>> {

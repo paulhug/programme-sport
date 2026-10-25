@@ -1,0 +1,67 @@
+{
+ "id": "db_fly",
+ "view": "top",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "neutral"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "bench"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": -90,
+   "near": {
+    "hip": -8,
+    "knee": 88,
+    "shoulderAbduction": 90,
+    "shoulderHorizontal": -78,
+    "elbow": 18
+   },
+   "contacts": [
+    "back@bench",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.hip:-20..20",
+    "far.hip:-20..20",
+    "near.knee:-22..22",
+    "far.knee:-22..22"
+   ]
+  },
+  {
+   "trunk": -90,
+   "near": {
+    "hip": -8,
+    "knee": 88,
+    "shoulderAbduction": 88,
+    "shoulderHorizontal": -8,
+    "elbow": 16
+   },
+   "contacts": [
+    "back@bench",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.hip:-20..20",
+    "far.hip:-20..20",
+    "near.knee:-22..22",
+    "far.knee:-22..22"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "noteFr": "Vue de dessus : dos au banc, tête vers le haut de l'image, pieds au sol. Départ : haltères au-dessus du sternum, coudes légèrement fléchis. Geste : les bras s'ouvrent en arc jusqu'à peu près la ligne du buste, coudes presque inchangés. Ce n'est pas un développé : les coudes ne se ferment pas. Revue visuelle, pas une validation biomécanique professionnelle. SYNTHESIS_UNREVIEWED."
+}
