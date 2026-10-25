@@ -1,57 +1,64 @@
-# Note Code / Codex — branchement L-CL-37
+# Note Code / Codex — L-CL-37 (correction) + L-CL-38 partiel
 
-**Branche Grokbot :** `grokbot/lcl37-guides-motions-20261025` (depuis `6057f723` / L-CL-36).
-**Ne pas** fusionner dans `grokbot/croquis-20261025` tant que Codex n’a pas reçu L-CL-36 / ce lot.
+**Branche Grokbot :** `grokbot/lcl37-guides-motions-20261025` (suite de `5af1e388`).  
+**Ne pas** merger vers `main` / ux-refonte / branches Claude·Codex·Code·Grok.
 
-Périmètre Grokbot : `ExerciseMotion` spécifiques + `ExerciseMotions` + `GuideThumbnails.CANDIDATE_CHOICES` + `src/test` + `docs/evidence/grokbot/`.
-**Non touché :** `FrontRig2027`, `ProfileRig`, `AuthoredPose2027`, `Motions3D`, registres Android, `Guides.IDS`, `GuideThumbnails.CHOICES` (égalité IDS↔CHOICES conservée).
+## Guides — statut pour admission Codex
 
-## Complets (8) — motions + vignettes candidates
+### Prêts (2) — 2D + fautes + tests + Motion3D fidèle (encore hors ALL/IDS)
 
-| id | Motion | Vignette (phase) | Matériel |
-|----|--------|------------------|----------|
-| `reverse_lunge` | `ReverseLunge` | Bas `1` | tapis |
-| `bar_row` | `BarRow` | Haut `1` | barre |
-| `strict_press` | `StrictPress` | Poussée `0.5` | barre |
-| `hip_thrust` | `HipThrust` | Haut `1` | banc travers + barre pad |
-| `bar_rdl` | `BarRdl` | Bas `1` | barre |
-| `front_plank` | `FrontPlank` | Maintien `0.5` | tapis (isométrique) |
-| `dips` | `Dips` | Bas `1` | `dip_bars` via EquipmentKit |
-| `goblet_squat` | `GobletSquat` | Bas `1` | kettlebell via EquipmentKit |
+1. `bar_row`
+2. `bar_rdl`
 
-API :
+### Candidats (6) — 2D OK, Motion3D **non** fidèle (`CANDIDATE_UNFAITHFUL_3D_IDS`)
 
-- `ExerciseMotions.CANDIDATES` / `CANDIDATE_COMPLETE_IDS`
-- `ExerciseMotions.of(id)` résout aussi les candidats
-- `GuideThumbnails.CANDIDATE_CHOICES` + `scene()` lit CHOICES puis CANDIDATE_CHOICES
-- `ExerciseMotions.ALL` **inchangé** (5) → parité `Motions3D.ALL` intacte
+`reverse_lunge`, `strict_press`, `hip_thrust`, `front_plank`, `dips`, `goblet_squat`  
+→ rester hors `ExerciseMotions.ALL` / `Motions3D.ALL` / `Guides.IDS` tant que Solve3 / banc / asymétrie non étendus **ou** admettre en 2D-only si le contrat produit le permet (hors scope Grokbot).
 
-## Bloqués (2) — cause technique
+### Bloqués (2)
 
-| id | Cause |
-|----|-------|
-| `leg_press` | Presse = `incline_bench` + `rail` (MachineKit / AuthoredSpec). Pas de glissière/plateau fidèle exposé à `ExerciseMotion` sans inventer une machine concurrente. |
-| `lat_pulldown` | Tirage = `pulley` + cales + `cable_bar` + siège (MachineKit). Sans poulie/câble/cales, une barre flottante serait trompeuse. |
+`leg_press`, `lat_pulldown` — attendre MachineKit / poulie (Code).
 
-Extension utile (Code, sans second moteur) : adapter MachineKit/Equipment pour un `ExerciseMotion` assis guidé (rail, poulie, pad), **ou** Motions3D dédiés une fois les 8 admis.
+## Fichiers Grokbot
 
-## Branchement Codex (admission publique)
+| Chemin | Rôle |
+|--------|------|
+| `…/Lcl37GuideMotions.kt` | 8 ExerciseMotion |
+| `…/ExerciseMotions.kt` | `CANDIDATES` / `of` résout candidats |
+| `…/GuideThumbnails.kt` | `CANDIDATE_CHOICES` |
+| `…/rig3d/Lcl37Motions3D.kt` | 8 Motion3D |
+| `…/rig3d/Motions3D.kt` | **seulement** `CANDIDATES` + `ofCandidate` + `CANDIDATE_UNFAITHFUL_3D_IDS` |
+| `guides/*.json` (8) | checks mesurés + `fault` dessinables |
+| `docs/…/L-CL-37/rendus(+themes)/` | PNG+SVG clair/sombre |
+| `RECU-LCL37.md` | œil + statut |
 
-1. Contrôler démos (appuis, amplitudes, thèmes clair/sombre) — test `Lcl37GuideMotionsTest`.
-2. Pour chaque id **retenu** parmi les 8 :
-   - Ajouter à `Guides.IDS`
-   - Copier l’entrée `CANDIDATE_CHOICES` → `GuideThumbnails.CHOICES`
-   - (Optionnel) Motions3D / projection si la parité 3D est exigée pour ces ids ; sinon **déplacer** le motion de `CANDIDATES` vers `ALL` **et** ajouter un `Motion3D` (Rig3DTest impose l’égalité des ids).
-3. **Ne pas** ajouter `leg_press` / `lat_pulldown` à IDS tant que la machine n’est pas représentable.
-4. Ne pas inventer d’admission illustration pose (L-CL-35/37 = guides + motions, pas `illustration-admissions`).
+## Ordre cherry-pick Codex (recommandé)
+
+1. Ressources guides JSON (8) + `Lcl37GuideMotions.kt`
+2. Enregistrements `ExerciseMotions` / `GuideThumbnails` candidats
+3. `Lcl37Motions3D.kt` + lignes `Motions3D.CANDIDATES`
+4. Tests `Lcl37GuideMotionsTest` (+ ExtendedGuides si utile)
+5. Preuves `docs/evidence/grokbot/croquis-20261025/L-CL-37/`
+6. **Admission publique** (après contrôle démos) :
+   - Pour `bar_row` et `bar_rdl` : déplacer motion → `ExerciseMotions.ALL`, Motion3D → `Motions3D.ALL`, ajouter `Guides.IDS` + entrée `GuideThumbnails.CHOICES`
+   - Pour les 6 candidats 3D : soit attendre extension Solve3, soit politique produit 2D-only documentée
+7. **Ne pas** IDS pour `leg_press` / `lat_pulldown`
+
+Parité : `Rig3DTest` exige `Motions3D.ALL` ids == `ExerciseMotions.ALL` ids — d'où le stockage parallèle `CANDIDATES` jusqu'à admission.
+
+## L-CL-38 — hip90
+
+- Pose + déclarations AUTH + `illustration-admissions-lcl38.json` + `authored-render-lock-lcl38.json`
+- **Code** : `CHAINED_ADMISSIONS += "illustration-admissions-lcl38.json" to 1` (et lcl34/lcl36 si pas encore)
+- 12 autres + machines : triage dans `RECU-LCL38.md` — pas de dessin forcé
 
 ## Tests
 
 ```bash
 export JAVA_HOME=$HOME/tools/jdk21 SPORT_TEST_JAVA_HOME=$HOME/tools/jdk21 ANDROID_HOME=$HOME/android-sdk
-./gradlew :exercise-visual-2027:test --tests com.programmesport.visual.Lcl37GuideMotionsTest --dependency-verification=strict
-# régression module :
-./gradlew :exercise-visual-2027:test --dependency-verification=strict
+./gradlew :exercise-visual-2027:cleanTest :exercise-visual-2027:test --dependency-verification=strict --rerun-tasks
 ```
 
-Provenance : `SYNTHESIS_UNREVIEWED` — aucune validation biomécanique professionnelle.
+Exécuté 2026-10-25 (Europe/Paris) : **95/95 OK** (Lcl37GuideMotionsTest 9/9).
+
+SYNTHESIS_UNREVIEWED.

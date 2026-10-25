@@ -1,5 +1,5 @@
 {
- "methodFr": "Lot D3 des illustrations 2027, mis à jour L-CL-36 (Grokbot) après moteur face/dos/flanc/tronc courbé (77db4312). LEGACY retiré quand une posture AUTHORED fidèle existe. NONE : aucune démonstration fidèle avec le moteur actuel ; les consignes écrites restent. Aucune figure trompeuse n'est inventée.",
+ "methodFr": "Lot D3 des illustrations 2027, mis à jour L-CL-36/38 (Grokbot). LEGACY retiré quand une posture AUTHORED fidèle existe. NONE : aucune démonstration fidèle avec le moteur actuel ; les consignes écrites restent. hip90 : posture L-CL-38 en attente du branchement Code CHAINED_ADMISSIONS. Aucune figure trompeuse n'est inventée.",
  "entries": {
   "arnold_press": "LEGACY — Vue de face + haltères + banc : le moteur face refuse tout matériel (held/supports). Pas de figure AUTHORED fidèle possible sans extension matériel face. La planche LEGACY reste en place (défauts mineurs historiques) ; pas de remplacement trompeur. SYNTHESIS_UNREVIEWED.",
   "cable_fly": "LEGACY — Deux poulies latérales en vue de face : matériel face non supporté. Pas de figure AUTHORED fidèle ; planche LEGACY conservée. SYNTHESIS_UNREVIEWED.",
@@ -10,7 +10,6 @@
   "hip_abduction": "NONE — Machine d'abduction assise en vue de face : supports/matériel face non supportés.",
   "hip_adduction": "NONE — Machine d'adduction assise en vue de face : supports/matériel face non supportés.",
   "thoracic": "NONE — Rotation du thorax couchée, vue de dessus : vue « top » absente du moteur.",
-  "hip90": "NONE — Assis au sol avec rotations de hanche : contacts seat provoquent PENETRATION des pieds en vue de face ; approximation pieds au sol se lit trop debout (raccourci des cuisses). Voir essais L-CL-36.",
   "pallof": "NONE — Traction latérale de poulie (anti-rotation) : matériel face non supporté ; de profil la traction latérale est invisible.",
   "woodchop": "NONE — Diagonale multi-plans avec pivot : vues par étape et matériel face non supportés.",
   "turkish_getup": "NONE — Six étapes multi-plans (couché → coude → main → genou → fente) : vues par étape non supportées."
