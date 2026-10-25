@@ -1,0 +1,159 @@
+{
+  "source": "d70dbad8bc959bb80211eeeed71b472b511757ec",
+  "cherry_pick": "33f0ac5b9e7a28a3463f96b17f0c2f19a6843812",
+  "files": [
+    {
+      "path": "connectors/src/main/kotlin/com/programmesport/RouteService.kt",
+      "source_blob": "b5a651508807cd370bcc1d4035413ca329b6d4b4",
+      "received_blob": "f8ba4e0cd4d88cc3f9fab5b53473b180fa9da8c1",
+      "source_sha256": "6ebabf96a76b35ea24eb7b27f9160332fc17cd18071ea2afef103176df9c2105",
+      "received_sha256": "87b544728a4984e7999e222a0c9bf5cff768809e1f6ad2116d328f1136174643",
+      "identical": false
+    },
+    {
+      "path": "connectors/src/test/kotlin/com/programmesport/LongRouteProofTest.kt",
+      "source_blob": "48f057753f1e1f082ec35685b665febf65b90329",
+      "received_blob": "48f057753f1e1f082ec35685b665febf65b90329",
+      "source_sha256": "4d7fd7e17dff7328d6d61abf3c06e8dd2422535307056175bdd686fca67b1dad",
+      "received_sha256": "4d7fd7e17dff7328d6d61abf3c06e8dd2422535307056175bdd686fca67b1dad",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/test/resources/proof-20261025-douai-arras-bike.json",
+      "source_blob": "20d26bb1b1c256b6c6278e0bbd105e8f05fbc202",
+      "received_blob": "20d26bb1b1c256b6c6278e0bbd105e8f05fbc202",
+      "source_sha256": "71c65402135e587ac64d356c207852c265c6b629dc852599a40d34b2968bff28",
+      "received_sha256": "71c65402135e587ac64d356c207852c265c6b629dc852599a40d34b2968bff28",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/test/resources/proof-20261025-lille-amiens-road.json",
+      "source_blob": "76f429caa06e10dd5606339335ff47a384d3d663",
+      "received_blob": "76f429caa06e10dd5606339335ff47a384d3d663",
+      "source_sha256": "a0e3c75660ea08d76f73ec7326142fc92039f415dc07b27e3a17588512fa90a3",
+      "received_sha256": "a0e3c75660ea08d76f73ec7326142fc92039f415dc07b27e3a17588512fa90a3",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/test/resources/proof-20261025-lille-amiens-trekking.json",
+      "source_blob": "19817ffa5dbcf502cb9d454f7515a4dd7be82c7d",
+      "received_blob": "19817ffa5dbcf502cb9d454f7515a4dd7be82c7d",
+      "source_sha256": "52d3f607b3917ea39fe74ca643b951f6e58adb75f04dc0957448c9db80c0aeeb",
+      "received_sha256": "52d3f607b3917ea39fe74ca643b951f6e58adb75f04dc0957448c9db80c0aeeb",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/test/resources/proof-20261025-lille-douai-bike.json",
+      "source_blob": "2be2ff03e72a1820a6eda89c6438dcc500f115b6",
+      "received_blob": "2be2ff03e72a1820a6eda89c6438dcc500f115b6",
+      "source_sha256": "b5c71aa31dd9f03ed1097cebc0c653b8f61904eedf94e53d7e123d9e6c05c376",
+      "received_sha256": "b5c71aa31dd9f03ed1097cebc0c653b8f61904eedf94e53d7e123d9e6c05c376",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/test/resources/proof-20261025-lille-foot-ban.json",
+      "source_blob": "5ced5a0765c43d02b8a4db27ff591831694e59a4",
+      "received_blob": "5ced5a0765c43d02b8a4db27ff591831694e59a4",
+      "source_sha256": "9317348395d109bc5bd76cacaa968c7f182d0c0d850cc0d89aacb12f9b30533d",
+      "received_sha256": "9317348395d109bc5bd76cacaa968c7f182d0c0d850cc0d89aacb12f9b30533d",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/test/resources/proof-20261025-lille-loop-12.json",
+      "source_blob": "86496cbc984e6ee954806e7b34e6ee2ad1082f0f",
+      "received_blob": "86496cbc984e6ee954806e7b34e6ee2ad1082f0f",
+      "source_sha256": "1aa514cd86bb5b37bfadf9584cc8533b5790f0a4a7580d221c62dc5a34fa82c8",
+      "received_sha256": "1aa514cd86bb5b37bfadf9584cc8533b5790f0a4a7580d221c62dc5a34fa82c8",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/test/resources/proof-20261025-lille-loop-28.json",
+      "source_blob": "dc862b0c3d3ce14d8bdb8d8c2722726d288e3b56",
+      "received_blob": "dc862b0c3d3ce14d8bdb8d8c2722726d288e3b56",
+      "source_sha256": "fa673e51a05af8feab913fd41fb0566f07a8289db70a943d07aa12549267ec2d",
+      "received_sha256": "fa673e51a05af8feab913fd41fb0566f07a8289db70a943d07aa12549267ec2d",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/test/resources/proof-20261025-queyras-alti.json",
+      "source_blob": "e0753206f6679831f5c500da86be92bf07fece57",
+      "received_blob": "e0753206f6679831f5c500da86be92bf07fece57",
+      "source_sha256": "2c2cefdd0ed36c2079a098e1934ae90946e287818e55a488fcc04a9a355c1879",
+      "received_sha256": "2c2cefdd0ed36c2079a098e1934ae90946e287818e55a488fcc04a9a355c1879",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/test/resources/proof-20261025-queyras-bike.json",
+      "source_blob": "814757f27afe3f12ced19e85a0ee347cf9a5f083",
+      "received_blob": "814757f27afe3f12ced19e85a0ee347cf9a5f083",
+      "source_sha256": "99840af6387d28deb179bf511fcc9d57109a279be98184d22ba1060a976985a2",
+      "received_sha256": "99840af6387d28deb179bf511fcc9d57109a279be98184d22ba1060a976985a2",
+      "identical": true
+    },
+    {
+      "path": "connectors/src/test/resources/proof-20261025-queyras-walk.json",
+      "source_blob": "a3cf8f7628e986470e4f395f9115e28748e1c70e",
+      "received_blob": "a3cf8f7628e986470e4f395f9115e28748e1c70e",
+      "source_sha256": "bac8d2a6e498cf476b23de015d21d77aeb37b3add726ce0b699ee6f1ac42694f",
+      "received_sha256": "bac8d2a6e498cf476b23de015d21d77aeb37b3add726ce0b699ee6f1ac42694f",
+      "identical": true
+    },
+    {
+      "path": "docs/contracts/GROK-RELAY-20261025.md",
+      "source_blob": "63ad14820678b7d79dcef9a28460327b10bc5c16",
+      "received_blob": "63ad14820678b7d79dcef9a28460327b10bc5c16",
+      "source_sha256": "1f88e98e9fb424eca8612ed07f57771556004cf483895469ab28d6575a863380",
+      "received_sha256": "1f88e98e9fb424eca8612ed07f57771556004cf483895469ab28d6575a863380",
+      "identical": true
+    },
+    {
+      "path": "engine-core/src/main/kotlin/com/programmesport/BicycleRoutes.kt",
+      "source_blob": "01e8dea40eb001c0a83a9942dc2fc3eacfeaba81",
+      "received_blob": "01e8dea40eb001c0a83a9942dc2fc3eacfeaba81",
+      "source_sha256": "a4bc4d20b63c27da2ccac1b8ddcbb7b751e4d56a265f40b3a14cbb73e7b818e6",
+      "received_sha256": "a4bc4d20b63c27da2ccac1b8ddcbb7b751e4d56a265f40b3a14cbb73e7b818e6",
+      "identical": true
+    }
+  ],
+  "route_service_difference": "Only the two prior Codex hunks retaining discarded reasons and forwarding failed segment reasons; checked against source.",
+  "compileDebugSources": "passed",
+  "dependency_verification": "strict",
+  "tests": [
+    {
+      "name": "com.programmesport.LongRouteProofTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "b39daa9331712d9f984edb4acd4806d0e86d326af31bf2eccb9f97d8803f5c09"
+    },
+    {
+      "name": "com.programmesport.LiveServiceProofTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "579434fd7a4ea3a4f90680c7d6384c9127aadcec34624a02dbf756cd24eee542"
+    },
+    {
+      "name": "com.programmesport.TravelModeTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "ffe686c666854a2f480a5cfd1baa9314a4a7788f4bb4e869b77acbd45bfa3185"
+    },
+    {
+      "name": "com.programmesport.RouteItineraryTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "8a84a6d86b843920dcac0f1a5aa8a2cabf2a59d8c647e444353e4da7f4a80020"
+    },
+    {
+      "name": "com.programmesport.adaptive.RouteFailureJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "7df0231ab4232639167ed43960e3befee30224a28638b7d6bd9c4c98424b558e"
+    }
+  ],
+  "kind": "Offline recorded fixtures; host JVM and Robolectric. No fresh service probes or Galaxy validation."
+}

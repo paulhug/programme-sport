@@ -36,6 +36,21 @@ class RouteFailureJourneyTest {
             assertTrue(controller.state.value.routes.isEmpty())
         } finally {controller.cancel();scope.cancel()}
     }
+    @Test fun recordedFootBanReachesTheLoopScreenWithoutAnyReplacement() {
+        val body=java.io.File("../connectors/src/test/resources/proof-20261025-lille-foot-ban.json").readText()
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+        val controller=RouteController(scope,RouteService { url ->
+            if("brouter" in url) body else throw MapRequestRejected("IGN unavailable",404)
+        })
+        try {
+            compose.setContent {val state by controller.state.collectAsState();MaterialTheme {RouteSearchStatus(state,controller::cancel,controller::retry)}}
+            compose.runOnIdle {controller.calculate(RouteRequest(GeoPoint(50.638075,3.050895),travel=TravelMode.RUN,
+                shape=RouteShape.GENERATED_LOOP,distanceM=12000.0))}
+            compose.awaitOrDump("refus à pied conservé jusqu’à l’écran") {controller.state.value.error!=null && !controller.state.value.loading}
+            compose.onNodeWithText("8 m sont annoncés interdits à pied",substring=true).assertExists()
+            assertNull(controller.state.value.selected);assertTrue(controller.state.value.routes.isEmpty())
+        } finally {controller.cancel();scope.cancel()}
+    }
     @Test fun bicycleBanReachesTheScreenWithItsMeasuredMetresAndNoReplacement() {
         val body=java.io.File("../connectors/src/test/resources/proof-20261025-paris-bike.json").readText()
             .replaceFirst("bicycle=yes", "bicycle=no")

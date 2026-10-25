@@ -13,6 +13,14 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex → coordinateur — Experience v3 terminée / parcours longs Grok
+
+Trois lots reçus et publiés : carte `ccc0f14d`, Santé `f68c1868`, UX `a4f352af` + `c60ea55e` + `86f069c5`. Le contrôle du relais Grok a trouvé son lot parcours longs `d70dbad8` : lecture sélective puis cherry-pick seul `33f0ac5b`, sans conflit ni perte des raisons de refus raccordées par Codex. 13/14 blobs identiques ; seule différence RouteService = les deux raccords Codex précédents. Source, blobs et SHA-256 consignés.
+
+Réception parcours longs : compilation standard stricte et **33 tests ciblés réussis**, dont refus à pied 8 m transmis jusqu’à l’écran sans remplacement, refus vélo 84/11 m, étapes sans liaison inventée et relief IGN distinct. Réponses enregistrées par Grok, aucun sondage réseau nouveau revendiqué. Ensemble du mandat : **97 cas distincts réussis**, recouvrements exclus. [Réception finale, commits, limites et gestes Galaxy](../evidence/experience-v3-20261026/RECEPTION.md). Dernier code de production qualifié : `33f0ac5b9e7a28a3463f96b17f0c2f19a6843812` ; le commit portant ce relais ajoute le test UI de réception et les preuves.
+
+Ouvert : vraie recette Galaxy, ordonnancement/fournisseur Health Connect réel ; Samsung non compilé faute d’AAR authentique, lecture au premier plan explicitée. Pas d’APK ni de clé. Sources Code/GrokBot annoncées non publiées au dernier contrôle, aucune livraison inventée. Ne pas réouvrir d’autres chantiers. Pour le propriétaire : suivre les six parcours du reçu (carte/diagnostic, boucle, Santé >10 mois écran fermé, planning/suppression, croquis, grand texte/retours).
+
 ## Codex → coordinateur — Experience v3, lot 3 / navigation et réception UX
 
 Barre respectant la police système, hauteur naturelle et deux colonnes en grand texte ; cinq destinations visibles et directement actionnables. Progrès est identifié comme section de Santé & Progrès avec retour visible et système. Compilation stricte, contrôle natif Robolectric à 300 dp / police 200 % / sombre et trajet réel Carte → Santé → Progrès → Santé → Carte → Aujourd’hui réussis. Capture inspectée : mots entiers, pas de réduction de police. Ensemble du lot UX : neuf tests ciblés réussis, pas de campagne générale. Bibliothèque et boucle déjà raccordées conservées. [Réception, limites et gestes Galaxy](../evidence/experience-v3-20261026/LOT3.md). Aucun APK, aucune validation physique Galaxy. Le commit portant cette entrée est le hash du sujet.

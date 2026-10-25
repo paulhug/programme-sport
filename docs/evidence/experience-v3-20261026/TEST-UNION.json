@@ -1,0 +1,28 @@
+{
+  "distinct_cases": 97,
+  "classes": {
+    "com.programmesport.RouteLoopFailureTest": 11,
+    "com.programmesport.MapTileReceiptTest": 2,
+    "com.programmesport.LiveServiceProofTest": 4,
+    "com.programmesport.RouteVariantTransportTest": 7,
+    "com.programmesport.TravelModeTest": 9,
+    "com.programmesport.RouteItineraryTest": 10,
+    "com.programmesport.adaptive.RouteFailureJourneyTest": 3,
+    "com.programmesport.adaptive.MapFundDiagnosticsTest": 3,
+    "com.programmesport.adaptive.MapLibreCacheProtocolTest": 2,
+    "com.programmesport.adaptive.MapLoadStatusTest": 2,
+    "com.programmesport.adaptive.MapHealthNavigationTest": 1,
+    "com.programmesport.adaptive.HealthBackfillHostTest": 5,
+    "com.programmesport.adaptive.CalculatedPlanningActionsTest": 2,
+    "com.programmesport.adaptive.HealthPeriodStatusTest": 3,
+    "com.programmesport.adaptive.DeletionAccessTest": 3,
+    "com.programmesport.adaptive.HealthBackfillV2PersistenceTest": 11,
+    "com.programmesport.adaptive.HealthCatchUp2027JourneyTest": 3,
+    "com.programmesport.adaptive.Lcl36JourneyTest": 2,
+    "com.programmesport.adaptive.NavigationLabels2027Test": 1,
+    "com.programmesport.adaptive.HealthArchiveBackfillTest": 5,
+    "com.programmesport.adaptive.HealthAutoAndroidTest": 1,
+    "com.programmesport.LongRouteProofTest": 7
+  },
+  "note": "Union par classe : mêmes cas repris après modification exclus du double comptage ; HealthAutoAndroidTest seulement la méthode archive, API 34."
+}
