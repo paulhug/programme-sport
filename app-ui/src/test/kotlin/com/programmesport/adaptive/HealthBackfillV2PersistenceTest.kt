@@ -36,6 +36,33 @@ class HealthBackfillV2PersistenceTest {
         if(complete && confirm)data.confirm(run.id,true) else if(!complete)data.pause(run.id)
         return data.run(run.id)!!
     }
+    @Test fun oneAutomaticPassDrainsYearsAndQuietRecentDoesNotBlockHistory() = runBlocking {
+        HealthFactDatabase().use { f ->
+            val pass=HealthBackfillPass()
+            var windows=0
+            for(phase in pass.phases(historyOnly=false,quiet=true)) {
+                assertEquals(BackfillPhase.HISTORY,phase)
+                val slice=f.data.prepareBackfill(BackfillChannel.HEALTH_CONNECT,horizon,zone,null,null,true,null,true,selection,phase,nine)
+                val from=slice.from ?: break
+                val until=requireNotNull(slice.untilExclusive)
+                assertTrue(pass.accept(phase,from,until))
+                val confirmed=read(f.data,from,until,automatic=true)
+                assertTrue(f.data.confirmBackfillRead(BackfillChannel.HEALTH_CONNECT,confirmed,from,until,selection,zone,true))
+                windows++
+            }
+            assertTrue("Several years must not stop after one historical window",windows>12)
+            val reopened=HealthDataStore(f.db)
+            val remaining=reopened.prepareBackfill(BackfillChannel.HEALTH_CONNECT,horizon,zone,null,null,true,null,false,selection,BackfillPhase.HISTORY,nine)
+            assertNull(remaining.from)
+            assertEquals(BackfillKind.DONE,remaining.plan.kind)
+        }
+    }
+    @Test fun passStopsRepeatedWindowsAndExplicitOlderRemainsOneWindow() {
+        val pass=HealthBackfillPass()
+        assertEquals(listOf(BackfillPhase.HISTORY),pass.phases(historyOnly=true,quiet=false).toList())
+        assertTrue(pass.accept(BackfillPhase.HISTORY,horizon,today))
+        assertFalse(pass.accept(BackfillPhase.HISTORY,horizon,today))
+    }
     @Test fun nineThenSixteenRefreshesButFourteenMinutesIsQuiet() = runBlocking {
         HealthFactDatabase().use { f ->
             f.data.slice(nine)

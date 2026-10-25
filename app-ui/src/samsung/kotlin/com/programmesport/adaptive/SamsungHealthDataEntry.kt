@@ -200,12 +200,18 @@ import kotlinx.serialization.json.*
         val saved=SamsungImportChoice.decode(Json.parseToJsonElement(encoded).jsonObject)
         val selection="${saved.zone}|${saved.families.sorted().joinToString(",")}|${saved.route}"
         val stored=withContext(Dispatchers.IO) { d.setting("auto_last") }
-        if(!ignoreQuiet && com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(stored)) { showBackfill(false);return }
+        val quiet=!ignoreQuiet && com.programmesport.experience.health.HealthSync.automaticQuietPeriodActive(stored)
+        val pass=HealthBackfillPass()
         val anchor=com.programmesport.experience.health.HealthSync.automaticAnchor(stored).instant
-        for(phase in if(historyOnly) listOf(com.programmesport.experience.health.BackfillPhase.HISTORY) else listOf(com.programmesport.experience.health.BackfillPhase.RECENT, com.programmesport.experience.health.BackfillPhase.HISTORY)) {
+        for(phase in pass.phases(historyOnly,quiet)) {
             val slice=showBackfill(false,phase) ?: return
-            val from=slice.from ?: return
-            val until=slice.untilExclusive ?: return
+            val from=slice.from
+            val until=slice.untilExclusive
+            if(from==null || until==null) {
+                if(phase==com.programmesport.experience.health.BackfillPhase.RECENT)continue
+                return
+            }
+            if(!pass.accept(phase,from,until))return
             val recent=saved.copy(from=from.toString(),until=until.toString(),automatic=true)
             if(!d.backfillConsentCurrent(com.programmesport.experience.health.BackfillChannel.SAMSUNG_DIRECT,recent.json())) return
             val pending=withContext(Dispatchers.IO) { d.pendingImports(HealthImportSource.SAMSUNG_DIRECT) }
@@ -216,7 +222,11 @@ import kotlinx.serialization.json.*
             if(phase == com.programmesport.experience.health.BackfillPhase.HISTORY && pending.isNotEmpty() && matching==null) return
             if(phase == com.programmesport.experience.health.BackfillPhase.RECENT && pending.any { it.id != matching?.id && it.run?.let { run -> HealthRecentRead.allowed(run,recent.json()) } != true }) return
             val launching=showBackfill(true,phase) ?: return
-            if(launching.from==null) return
+            if(launching.from==null) {
+                if(phase==com.programmesport.experience.health.BackfillPhase.RECENT)continue
+                return
+            }
+            check(launching.from==from && launching.untilExclusive==until) { "HEALTH_BACKFILL_WINDOW_CHANGED" }
             try {
                 val id=matching?.id ?: importer().begin(recent, anchor, recentRefresh = phase == com.programmesport.experience.health.BackfillPhase.RECENT, backfillSlice = true).id
                 collect(id,true)
