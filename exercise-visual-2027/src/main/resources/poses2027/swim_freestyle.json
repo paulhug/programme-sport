@@ -1,0 +1,107 @@
+{
+ "id": "swim_freestyle",
+ "setting": "floor",
+ "ghost": "flat",
+ "frames": [
+  {
+   "trunk": 90,
+   "neck": 12,
+   "near": {
+    "hip": 10,
+    "knee": 0,
+    "ankle": -40,
+    "shoulder": 170,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 18,
+    "knee": 25,
+    "ankle": -30,
+    "shoulder": 20,
+    "elbow": 40,
+    "wrist": 0
+   },
+   "contacts": [],
+   "lift": 80,
+   "dynamic": true
+  },
+  {
+   "trunk": 90,
+   "neck": 18,
+   "near": {
+    "hip": 16,
+    "knee": 22,
+    "ankle": -35,
+    "shoulder": 30,
+    "elbow": 90,
+    "wrist": 20
+   },
+   "far": {
+    "hip": 8,
+    "knee": 0,
+    "ankle": -40,
+    "shoulder": 165,
+    "elbow": 0,
+    "wrist": 0
+   },
+   "contacts": [],
+   "lift": 80,
+   "dynamic": true
+  },
+  {
+   "trunk": 88,
+   "neck": -8,
+   "near": {
+    "hip": 12,
+    "knee": 8,
+    "ankle": -35,
+    "shoulder": 160,
+    "elbow": 10,
+    "wrist": 0
+   },
+   "far": {
+    "hip": 14,
+    "knee": 18,
+    "ankle": -30,
+    "shoulder": -10,
+    "elbow": 30,
+    "wrist": 0
+   },
+   "contacts": [],
+   "lift": 80,
+   "dynamic": true
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2
+ ],
+ "checks": [
+  {
+   "cueFr": "Corps allongé à la surface (tronc horizontal).",
+   "kind": "angle",
+   "subject": "trunk",
+   "frames": [
+    0,
+    1,
+    2
+   ],
+   "min": 80,
+   "max": 98
+  },
+  {
+   "cueFr": "Jambes sans plier excessivement les genoux.",
+   "kind": "angle",
+   "subject": "near.knee",
+   "frames": [
+    0,
+    1,
+    2
+   ],
+   "max": 40
+  }
+ ],
+ "noteFr": "Départ : corps allongé face au sol, un bras tendu devant, l'autre près de la hanche, regard vers le bas ; Geste : les bras s'inversent (tirage puis allongement), jambes qui battent depuis la hanche ; Retour : autre temps du crawl, même plan. Schéma de profil en suspension : pas d'eau dessinée ; la respiration latérale ne se lit pas de profil et n'est pas illustrée. Revue visuelle, pas une validation de nage ni une validation professionnelle."
+}

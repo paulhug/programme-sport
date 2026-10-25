@@ -1,0 +1,28 @@
+{
+ "sourceSha": "cac04f188ecbc147ce056854a79a90d9773a9875",
+ "historicalRegisterSha256": "3ba9f830890f6b73f83c99d12ec16de10e21f4595f422da91aa32ae7e2863f75",
+ "entries": {
+  "combat_shadow": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot L-CL-34, Grokbot) : garde puis direct du bras proche à faible intensité, relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Sans contact. Revue visuelle, pas une validation biomécanique professionnelle ni un enseignement de boxe.",
+   "issuesFr": [
+    "Les deux pieds restent dans le plan du profil : l'écart de garde orthodoxe/southpaw ne se voit pas.",
+    "Aucun partenaire, sac ni contact n'est dessiné, conformément à la fiche."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  },
+  "swim_freestyle": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot L-CL-34, Grokbot) : crawl de profil en suspension, bras qui s'inversent, relue étape par étape contre le nom, les étapes et contrôles du catalogue et la vue de profil ; consignes vérifiées par l'outil. Revue visuelle, pas une validation biomécanique professionnelle ni une validation de nage.",
+   "issuesFr": [
+    "Pas d'eau dessinée : le corps flotte schématiquement au-dessus du sol.",
+    "La respiration latérale ne se lit pas de profil et n'est pas illustrée."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  }
+ }
+}

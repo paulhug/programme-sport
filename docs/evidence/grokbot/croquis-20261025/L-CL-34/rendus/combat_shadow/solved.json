@@ -1,0 +1,94 @@
+{
+  "id": "combat_shadow",
+  "setting": "floor",
+  "ghost": "flat",
+  "frames": [
+    {
+      "trunk": 8.5,
+      "neck": -8,
+      "near": {
+        "hip": 27.5,
+        "knee": 32,
+        "ankle": 12,
+        "shoulder": 55,
+        "elbow": 95,
+        "wrist": 0
+      },
+      "far": {
+        "hip": 18,
+        "knee": 22,
+        "ankle": 8,
+        "shoulder": 70,
+        "elbow": 105,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 13,
+      "neck": -6,
+      "near": {
+        "hip": 28.5,
+        "knee": 34,
+        "ankle": 12,
+        "shoulder": 95,
+        "elbow": 8,
+        "wrist": 0
+      },
+      "far": {
+        "hip": 16,
+        "knee": 20,
+        "ankle": 8,
+        "shoulder": 70,
+        "elbow": 105,
+        "wrist": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "checks": [
+    {
+      "cueFr": "Genoux souples, sans chercher la puissance.",
+      "kind": "angle",
+      "subject": "near.knee",
+      "frames": [
+        0,
+        1
+      ],
+      "min": 15,
+      "max": 55
+    },
+    {
+      "cueFr": "Tronc stable, légèrement avancé.",
+      "kind": "angle",
+      "subject": "trunk",
+      "frames": [
+        0,
+        1
+      ],
+      "min": 0,
+      "max": 20
+    },
+    {
+      "cueFr": "Au geste, le bras proche s'allonge vers l'avant.",
+      "kind": "angle",
+      "subject": "near.elbow",
+      "frames": [
+        1
+      ],
+      "max": 25
+    }
+  ],
+  "noteFr": "Départ : garde apprise, pieds décalés, genoux souples, poings près du visage, sans charge ; Geste : direct du bras proche à faible intensité, l'autre main reste en garde ; Retour : garde retrouvée. Sans contact, sans partenaire, sans sac. Revue visuelle, pas un enseignement de boxe."
+}
