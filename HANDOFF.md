@@ -1,3 +1,9 @@
+# Run100 — tests reçus, audit APK aligné sur le manifeste approuvé
+
+4248 tests réussis, aucun échec/erreur/ignoré, lint sans erreur, assemblage et contrôle du certificat historique réussis. Livraison bloquée ensuite par la liste de permissions de l'auditeur : VIBRATE, déjà dans le manifeste approuvé inchangé, était omis. Correction du seul outil, épinglée par chemin/SHA-256 ; égalité exacte et toutes les autres protections conservées. Le contrôle existant de manifeste passe désormais avant compilation.19 commandes de préflight réussies, aucune campagne Android locale supplémentaire. Aucun APK publié ; la candidate corrigée reste à qualifier et livrer par la chaîne historique. Le test combiné Claude ede11a76 et son visa CW-RUN100-001 sont conservés. [Réception et limites](docs/evidence/beta-revelation-20261024/RUN-100.md).
+
+## État antérieur conservé
+
 # Test de guide combiné reçu — source du run100 préservée
 
 Fichier Claude a046007c repris par son blob555a600b :actions accessibles de bouton et attentes Codex conservées, onze tests, aucun code applicatif modifié. Les11 succès avec SDK sont rapportés par Claude via le propriétaire ; contrôles techniques Codex distincts. Le run100 reste lié à3f0ed741 et ne valide pas ce nouveau fichier. Pas de campagne supplémentaire lancée pendant sa réception ; son éventuelle APK gardera son vrai SHA. [Réception exacte, diagnostic précisé et limites](docs/evidence/beta-revelation-20261024/GUIDE-COMBINE.md).

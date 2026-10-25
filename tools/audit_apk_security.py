@@ -97,6 +97,8 @@ def manifest_checks(manifest):
     check('shell_profiling_disabled', all(n.get('shell', 'false') == 'false' for n in profileable), profileable)
     own_permission = 'com.programmesport.adaptive.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
     allowed_permissions = {'android.permission.INTERNET', 'android.permission.USE_BIOMETRIC', own_permission,
+        # Outdoor haptics: normal permission already present in the reviewed manifest.
+        'android.permission.VIBRATE',
         'android.permission.WAKE_LOCK', 'android.permission.ACCESS_NETWORK_STATE',
         'android.permission.RECEIVE_BOOT_COMPLETED',
         'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_SPECIAL_USE',
@@ -235,5 +237,7 @@ if __name__ == '__main__':
     report = audit(args.apk, aapt)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
-    print(json.dumps({'passed': report['passed'], 'checks': len(report['checks']), 'failed': [c['check'] for c in report['checks'] if not c['passed']]}))
+    print(json.dumps({'passed': report['passed'], 'checks': len(report['checks']),
+                      'failed': [c['check'] for c in report['checks'] if not c['passed']],
+                      'failed_details': [c for c in report['checks'] if not c['passed']]}))
     raise SystemExit(0 if report['passed'] else 1)
