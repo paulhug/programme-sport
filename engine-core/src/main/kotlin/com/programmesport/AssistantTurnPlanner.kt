@@ -197,6 +197,12 @@ object AssistantTurnPlanner {
             return painTriage(pains, triage, proposal)
         }
 
+        // Explicit read-only inventory, before goal coaching or creation heuristics.
+        AssistantAppInventory.read(text, world)?.let { facts ->
+            return AssistantTurnPlan(AssistantTopic.ANALYSIS, proposal.copy(intents = emptyList()), facts,
+                emptyList(), facts.joinToString("\n"))
+        }
+
         // 1 ter bis. Une question sur le passé : chercher dans le journal, ne rien écrire. Avant le
         // cycle 0.43, « est-ce que j'ai déjà eu mal au genou ? » proposait d'enregistrer une douleur.
         if (AssistantSignals.asksHistory(text) && runningGoal == null && PaceQuestions.resolve(text) == null) return history(text, world, proposal)
