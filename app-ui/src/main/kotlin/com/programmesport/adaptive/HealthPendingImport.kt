@@ -61,6 +61,12 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
     val families=(request["families"] ?: request["types"]) as? JsonArray
     Text("Familles : "+(families?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.joinToString(transform=familyLabel) ?: "indisponibles"),style=MaterialTheme.typography.bodyMedium)
     Text("${run?.records?.toString() ?: "Nombre inconnu d’"} enregistrements lus",style=MaterialTheme.typography.headlineSmall)
+    run?.let { current ->
+        val complete=current.tasks.count { it.cursor?.complete == true }
+        Text("$complete / ${current.tasks.size} périodes et familles lues · ${current.pages} pages conservées",
+            modifier=Modifier.testTag("health-import-progress"))
+        if(current.status==HealthImportStatus.PAUSED)Text("La reprise conserve les pages déjà lues et repart de la première page manquante.")
+    }
     if(reading)LinearProgressIndicator(Modifier.fillMaxWidth())
     if(problem!=null)Text("Cet import ne peut pas être repris ou confirmé en sécurité. Annulez uniquement cet import en attente, puis relancez une lecture. Les données déjà confirmées restent conservées.",color=MaterialTheme.colorScheme.error)
     else if(!reading && run?.status!=HealthImportStatus.REVIEW)Button(enabled=!busy,onClick={resume(item.id)}) { Text(resumeLabel) }

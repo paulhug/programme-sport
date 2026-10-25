@@ -88,15 +88,16 @@ class HealthConnectDataImport(private val data: HealthDataStore,private val tran
                 val choice=HealthConnectImportChoice.decode(run.request)
                 val task=run.tasks.first { it.cursor?.complete!=true }
                 val type=task.spec.getValue("type").jsonPrimitive.content
+                progress(withContext(Dispatchers.IO) { data.startTask(id,task.id) })
                 requireAllowed(listOf(type))
                 val batches=if(task.spec.getValue("mode").jsonPrimitive.content=="snapshot") {
                     val a=Instant.parse(task.spec.getValue("from").jsonPrimitive.content);val b=Instant.parse(task.spec.getValue("until").jsonPrimitive.content)
                     val before=task.cursor ?: ArchiveCursor(AndroidHealthConnectArchiveTransport.snapshotStream(type,a,b),id,null)
-                    listOf(transport.snapshot(type,a,b,before).copy(requestContext=task.spec))
+                    withContext(Dispatchers.Default) { listOf(transport.snapshot(type,a,b,before).copy(requestContext=task.spec)) }
                 } else {
                     val before=task.cursor ?: ArchiveCursor("hc.changes.$type",id,null)
                     val token=before.token ?: task.spec.getValue("token").jsonPrimitive.content
-                    val response=transport.changes(type,token)
+                    val response=withContext(Dispatchers.Default) { transport.changes(type,token) }
                     check(!response.expired) { "HEALTH_CHANGE_TOKEN_EXPIRED" }
                     check(response.changes.size<=10_000) { "HEALTH_CHANGE_RESPONSE_LIMIT" }
                     val (windowStart,end)=choice.bounds()
