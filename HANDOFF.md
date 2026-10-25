@@ -1,3 +1,9 @@
+# Bêta Révélation — solution Claude reçue, dix tests ciblés réussis
+
+Le correctif `bf0282b` est rejeté et ses changements de règles de test sont annulés. Source convergée `dd8b3997c4ebbc7132129851e30dcab9b112d05d` : trois blobs exacts Claude `c831f9ed`, sans fusion de son historique ; arbre complet app-ui identique. Visa favorable CW-RUN101-001 conservé par empreintes exactes, pas de nouvelle approbation inventée. Réception locale : 10/10 sans SDK Samsung, zéro échec/erreur/ignoré ; Claude rapporte 60/60 avec SDK officiel. Préparer un seul lancement du workflow historique Preview sur le HEAD final, avec SDK et certificat officiels, gates de sécurité inchangés. Aucune APK encore reçue pour cette candidate. [Preuves, portée et paramètres](docs/evidence/beta-revelation-20261024/RUN-101.md).
+
+## État antérieur conservé — correctif rejeté, ne pas relancer
+
 # Run101 — dix tests ciblés à recevoir avant toute nouvelle livraison
 
 Préflight et lint réussis. Campagne complète :4248 exécutés,4245 réussites,3 échecs,aucun ignoré. Le guide combiné Claude passe11/11. Deux piles montrent une recomposition de test sur DefaultDispatcher au lieu du fil Android ; un test attend un résultat sans synchroniser l'interface. Correction d'ordonnancement préparée dans les seules trois classes concernées, mêmes assertions et délais, sans code produit modifié. Les dix tests de ces classes doivent être qualifiés avec le SDK officiel avant un nouveau run complet ; aucune APK, provenance binaire ou publication acquise. [Échecs, correction et commande ciblée](docs/evidence/beta-revelation-20261024/RUN-101.md).

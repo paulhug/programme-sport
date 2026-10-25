@@ -116,18 +116,6 @@
       "app-ui/src/test/kotlin/com/programmesport/adaptive/ExerciseIllustration2027JourneyTest.kt": {
         "reviewed_blob": "64338a0c9e55fb9dc5678269c2f6214cd20bd7fe",
         "sha256": "163f7ce8964c153ca52ece6abab2ba5de1e92fafa5d7165141df28df09f032a8"
-      },
-      "app-ui/src/test/kotlin/com/programmesport/adaptive/SessionSwitchHostFindingsTest.kt": {
-        "reviewed_blob": "c386019ab8f59542e79d4459eb9c4a3f17c703bd",
-        "sha256": "f85bb6091c4781740e3f3b8d4008953dbe9f91e0ed44f8c5c3a5fd5383ebd32a"
-      },
-      "app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2PerformanceTest.kt": {
-        "reviewed_blob": "12343d672e5367c1c6beb6f8e622a113a74f6c52",
-        "sha256": "13ab0dfbdbc221ed7c56c2c1db8d7528420fcb47f39448334a3cbd7076cf856a"
-      },
-      "app-ui/src/test/kotlin/com/programmesport/adaptive/WorkoutStudioJourneyTest.kt": {
-        "reviewed_blob": "a01d9751b3f40883109b07dd7169237585f5b7e5",
-        "sha256": "efaa42140410be87242a70e738ac006eda7de0ba66aa36d6099c2770c728d157"
       }
     },
     "failed_run": 40102709138,
@@ -180,8 +168,9 @@
       "runtime_code_unchanged": true,
       "all_original_assertions_retained": true,
       "existing_targeted_test_count": 10,
-      "targeted_sdk_validation": "pending; not executed in this environment",
-      "basis": "Two TestMonotonicFrameClock recompositions resumed on DefaultDispatcher workers; plain-variable wait does not pump the real Android Main continuation. Exact failures and AndroidX API evidence recorded in RUN-101.md."
+      "targeted_sdk_validation": "Claude counter-review unfavorable: Wave2 long-thread failure and Studio command interrupted at 40 minutes. Superseded by run101_claude_receipt.",
+      "basis": "Two TestMonotonicFrameClock recompositions resumed on DefaultDispatcher workers; plain-variable wait does not pump the real Android Main continuation. Exact failures and AndroidX API evidence recorded in RUN-101.md.",
+      "status": "REJECTED_AND_REVERTED"
     }
   },
   "review_evidence_commit": "c35973ee6e69f2d731b5ef6579524b9a42146b0f",
@@ -295,5 +284,80 @@
     "historical_preview_certificate_verified": false,
     "physical_galaxy_validated": false,
     "final_actions_qualification": "pending"
+  },
+  "run101_claude_receipt": {
+    "relay_id": "CW-RUN101-001",
+    "claude_commit": "c831f9ed42465340bc4ddb71f98570264604b561",
+    "approved_base_sha": "1673791f3438b1ea8c85faaa977e2f1bddd982db",
+    "review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6391443297",
+    "counter_review_url": "https://github.com/paulhug/programme-sport/pull/146#issuecomment-6392138590",
+    "files": [
+      {
+        "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionChangeSheet.kt",
+        "blob_sha": "13864cbf7094b0c02fdc7a8a0517de9da8107b4d",
+        "sha256": "c9cdf6adad5d9ea4719c5c83b3c9e5098a6b866bb86566caf71ad2d81b268bdb"
+      },
+      {
+        "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/SessionSwitchHost.kt",
+        "blob_sha": "84b1b51db16622ecb7c9e1c301be849ae52908ef",
+        "sha256": "382309a14121e518e5085b2dc9216ab7ff8372c1518fd883616d2b7d13b820bf"
+      },
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/Wave2PerformanceTest.kt",
+        "blob_sha": "ace77c5629955ef34a27fc9c06b54a29f29104bf",
+        "sha256": "9b3d229aed6dda6cb42a71a5c581ebb6b9bffeb06fd407586cc809c7716754e1"
+      }
+    ]
+  },
+  "run101_claude_evidence": {
+    "experience_verdict": "FAVORABLE",
+    "tests": 60,
+    "classes": 15,
+    "official_samsung_sdk": true,
+    "source": "Claude reported execution on 1673791f plus exactly c831f9ed; independently read from the two linked PR comments, not a Codex local Samsung run.",
+    "scope": "Existing Experience visa plus the three exact approved blobs; no invented approval of the final Codex commit or of physical Galaxy behavior.",
+    "rejected_commit": "bf0282b10bcf012659c642ea7fc6c34bc96cd8c4",
+    "integration_source_sha": "dd8b3997c4ebbc7132129851e30dcab9b112d05d",
+    "reservation": "WorkoutStudioJourneyTest may still fail nondeterministically on a slow runner; no retry or skipped assertion introduced."
+  },
+  "run101_local_reception": {
+    "source_commit": "dd8b3997c4ebbc7132129851e30dcab9b112d05d",
+    "app_ui_tree": "000f302066f370c9277e188840095168e4bf61f5",
+    "app_ui_identical_to_claude_commit": "c831f9ed42465340bc4ddb71f98570264604b561",
+    "official_samsung_sdk": false,
+    "dependency_verification": "strict",
+    "build_cache": false,
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "class": "com.programmesport.adaptive.SessionSwitchHostFindingsTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "aaf14d5bb6a2a40842326353ed1b35b6c1c5f393878d1ce7ef4c1328fa441b25"
+      },
+      {
+        "class": "com.programmesport.adaptive.Wave2PerformanceTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "b203a62c8314708836f4ac7a3f8809a45ebd158ae2dbed2c47b9f31724afdcd9"
+      },
+      {
+        "class": "com.programmesport.adaptive.WorkoutStudioJourneyTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "b47d9d69dee31640a922784d2156ef0149511431853e6772603c39487c2be944"
+      }
+    ],
+    "environment_only_adjustment": "External Gradle init script sets Test user.home to writable /workspace/android-env-check/test-user. Initial attempt failed before case execution because /home/agent was read-only; no test or timeout changed.",
+    "command": "python3 tools/ci_gradle_watch.py --mode diagnostic --output /workspace/android-env-check/reception-ready -- ./gradlew :app-ui:testDebugUnitTest -I tools/ci-test-observer.gradle -I /workspace/android-env-check/test-environment.gradle --tests com.programmesport.adaptive.SessionSwitchHostFindingsTest --tests com.programmesport.adaptive.Wave2PerformanceTest --tests com.programmesport.adaptive.WorkoutStudioJourneyTest --dependency-verification=strict --no-daemon --no-build-cache --console=plain"
   }
 }
