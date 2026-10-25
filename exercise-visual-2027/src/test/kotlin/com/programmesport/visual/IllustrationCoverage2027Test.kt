@@ -22,23 +22,10 @@ class IllustrationCoverage2027Test {
         val gaps = catalogueIds - IllustrationReview2027.register.entries.keys
         assertEquals(lcl34Pending, gaps)
         val issues = IllustrationCoverage2027.issues(catalogueIds)
-        // Avant branchement Code : les deux ids apparaissent encore comme non déclarés.
-        // Après branchement (effectiveEntries AUTHORED + issues mis à jour) : issues vide.
-        val admitted = runCatching {
-            IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
-        }.getOrDefault(emptySet())
-        if (lcl34Pending.all { it in admitted }) {
-            assertTrue("après branchement Code, l'audit doit être vide : $issues", issues.isEmpty())
-            assertEquals(IllustrationShow.AUTHORED, IllustrationCoverage2027.resolve("swim_freestyle").show)
-            assertEquals(IllustrationShow.AUTHORED, IllustrationCoverage2027.resolve("combat_shadow").show)
-            assertNotNull(IllustrationReview2027.authored("swim_freestyle"))
-            assertNotNull(IllustrationReview2027.authored("combat_shadow"))
-        } else {
-            assertEquals(lcl34Pending, issues.map { it.substringBefore(" :") }.toSet())
-            assertEquals(IllustrationCoverageOrigin.UNDECLARED, IllustrationCoverage2027.resolve("swim_freestyle").origin)
-            assertEquals(IllustrationCoverageOrigin.UNDECLARED, IllustrationCoverage2027.resolve("combat_shadow").origin)
-            assertNull(IllustrationReview2027.entry("swim_freestyle"))
-            assertNull(IllustrationReview2027.entry("combat_shadow"))
+        assertTrue("après réception, l’audit doit être vide : $issues", issues.isEmpty())
+        lcl34Pending.forEach { id ->
+            assertEquals(IllustrationShow.AUTHORED, IllustrationCoverage2027.resolve(id).show)
+            assertNotNull(IllustrationReview2027.authored(id))
         }
     }
 
@@ -53,7 +40,7 @@ class IllustrationCoverage2027Test {
     @Test fun missingHistoricalEntryOrMissingDeclarationNeverSilentlyPasses() {
         val historical = IllustrationReview2027.register.entries.keys
         assertTrue(IllustrationCoverage2027.issues(catalogueIds, historical - "run").any { it.startsWith("run :") })
-        assertTrue(IllustrationCoverage2027.issues(catalogueIds, declarations = emptyMap()).any { it.startsWith("swim_freestyle :") })
+        assertTrue(IllustrationCoverage2027.issues(catalogueIds + "unreviewed_fixture", declarations = emptyMap()).any { it.startsWith("unreviewed_fixture :") })
     }
 
     @Test fun anAdditionCannotOverrideHistoryOrLackAReasonOrOutliveItsCatalogueEntry() {

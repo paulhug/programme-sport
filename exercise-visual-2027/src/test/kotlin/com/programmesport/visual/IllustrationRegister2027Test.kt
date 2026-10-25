@@ -57,15 +57,7 @@ class IllustrationRegister2027Test {
         val specs = dir.listFiles { f -> f.extension == "json" }.orEmpty().map { it.nameWithoutExtension }.toSet()
         val admitted = IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
         admitted.forEach { id -> assertTrue("$id : posture admise absente ou bloquée", IllustrationReview2027.authored(id) != null) }
-        val pending = (specs - admitted).toSet()
-        assertTrue(
-            "specs hors admission effective (attendu ∅ ou exactement L-CL-34 pending) : $pending",
-            pending.isEmpty() || pending == pendingLcl34Admission,
-        )
-        assertEquals("postures embarquées = postures admises (+ L-CL-34 pending)", admitted + pending, specs)
-        pending.forEach { id ->
-            assertTrue("$id : spec L-CL-34 absente ou bloquée", IllustrationReview2027.authored(id) != null)
-        }
+        assertEquals("postures embarquées = postures admises", admitted, specs)
     }
 
     @Test fun everyExerciseWithoutAnAuthoredFigureSaysWhyAndNoOtherDoes() {

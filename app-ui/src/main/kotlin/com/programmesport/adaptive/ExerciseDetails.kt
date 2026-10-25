@@ -114,8 +114,9 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                     ExerciseExplorer2027(e.id, tempo) { SketchCard(ExerciseSketches.getValue(e.id), e.id, e.fr, guideFallback = true, exerciseType = e.type) }
                 }
             } else key(e.id) {
-                ExerciseSketches[e.id]?.let { SketchCard(it, e.id, e.fr, exerciseType = e.type) }
-                    ?: Text(ExerciseIllustration2027.unavailableReason(e.id), modifier = Modifier.testTag("exercise-unillustrated"))
+                if (ExerciseSketches[e.id] != null || ExerciseIllustration2027.kind(e.id) == IllustrationKind.AUTHORED)
+                    SketchCard(ExerciseSketches[e.id], e.id, e.fr, exerciseType = e.type)
+                else Text(ExerciseIllustration2027.unavailableReason(e.id), modifier = Modifier.testTag("exercise-unillustrated"))
             }
 
             // La 3D des guides avancés (EXERCISE-VISUALS-2027 §12) : fermée par défaut, dite prototype.
@@ -460,7 +461,7 @@ val ExerciseSketches: Map<String, ExerciseSketch> =
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: String? = null, guideFallback: Boolean = false,
+fun SketchCard(sketch: ExerciseSketch?, exerciseId: String? = null, nameFr: String? = null, guideFallback: Boolean = false,
                /** Type du catalogue (`strength`, `hold`, `carry`, `cardio`…) : une tenue ou un porté n'a pas de « Geste » ni de « Retour ». */
                exerciseType: String? = null) {
     var phase by rememberSaveable { mutableIntStateOf(0) }
@@ -470,43 +471,39 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
     val haptic = LocalHapticFeedback.current
     val haptics = LocalSportHaptics.current
     fun feedback() { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
-    LaunchedEffect(playing, motion) {
-        if (!motion) playing = false
-        while (playing && motion) {
-            delay(1600)
-            phase = (phase + 1) % sketch.sequence.size
-        }
-    }
-    val text = sketch.sequence[phase].text
-    // Ce que la revue visuelle admet (L-CL-22) : la figure rédigée en angles articulaires, l'ancienne planche si elle est
-    // juste, ou rien. La conversion automatique des planches (L-CL-17) n'est plus montrée. Sans identifiant (anciens
-    // appels), la planche n'est plus montrée non plus : rien de non relu.
     val kind = exerciseId?.let { ExerciseIllustration2027.kind(it) }?.takeUnless { guideFallback && it == IllustrationKind.GUIDE } ?: IllustrationKind.NONE
     val figure2027 = kind == IllustrationKind.AUTHORED
-    val pictured = kind == IllustrationKind.AUTHORED || kind == IllustrationKind.LEGACY
-    // Lot C : les étapes se nomment selon le rythme réel du mouvement, et chaque position rédigée dit ce qu'on y vérifie.
-    val rhythm = com.programmesport.visual.MovementRhythm2027.of(exerciseId.orEmpty(), exerciseType)
-    val labels = com.programmesport.visual.MovementRhythm2027.labelsFr(rhythm, sketch.sequence.size)
+    val pictured = figure2027 || kind == IllustrationKind.LEGACY
     val spec by produceState<com.programmesport.visual.AuthoredSpec?>(null, exerciseId, figure2027) {
         value = if (figure2027 && exerciseId != null) withContext(Dispatchers.Default) { IllustrationReview2027.authored(exerciseId)?.spec } else null
+    }
+    // An admitted figure no longer needs an unrelated legacy storyboard to enter the sheet.
+    val count = sketch?.sequence?.size ?: spec?.let { it.sequence?.size ?: it.frames.size }
+    if (count == null) { Reading2027("Préparation des positions…"); return }
+    val rhythm = com.programmesport.visual.MovementRhythm2027.of(exerciseId.orEmpty(), exerciseType)
+    val labels = com.programmesport.visual.MovementRhythm2027.labelsFr(rhythm, count)
+    val text = sketch?.sequence?.get(phase)?.text ?: labels[phase]
+    LaunchedEffect(playing, motion, count) {
+        if (!motion) playing = false
+        while (playing && motion) { delay(1600); phase = (phase + 1) % count }
     }
     val keyPoints = spec?.let { com.programmesport.visual.MovementRhythm2027.keyPointsFr(it, phase) }.orEmpty()
     @Composable
     fun drawing(p: Int, modifier: Modifier) {
         if (figure2027) AuthoredFigure2027(exerciseId!!, nameFr ?: exerciseId, p, thumbnail = false, modifier = modifier)
-        else SketchDrawing(sketch, p, modifier)
+        else SketchDrawing(requireNotNull(sketch), p, modifier)
     }
     @Composable
     fun controls() {
         // Les étapes passent à la ligne plutôt que de sortir de l'écran (retour 0.47 : « 3 · Retour » caché à 200 %).
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            sketch.sequence.indices.forEach { i ->
+            (0 until count).forEach { i ->
                 val label = labels[i]
                 FilterChip(phase == i, { feedback(); phase = i; playing = false }, label = { Text(label, fontSize = 12.sp) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("sketch-phase-$i"))
             }
         }
-        Text("${phase+1}/${sketch.sequence.size} · $text", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("sketch-caption"))
+        Text("${phase+1}/${count} · $text", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("sketch-caption"))
         if (keyPoints.isNotEmpty()) Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.testTag("sketch-key-points"),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Points clés de cette position", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
@@ -515,7 +512,7 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
         com.programmesport.visual.MovementRhythm2027.noteFr(rhythm)?.let {
             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("sketch-rhythm"))
         }
-        LinearProgressIndicator(progress = { (phase + 1f) / sketch.sequence.size }, modifier = Modifier.fillMaxWidth())
+        LinearProgressIndicator(progress = { (phase + 1f) / count }, modifier = Modifier.fillMaxWidth())
         // Deux boutons côte à côte tant que chaque mot y tient ; sinon l'un sous l'autre, jamais un mot coupé.
         if (pictured) BoxWithConstraints(Modifier.fillMaxWidth()) {
             val animate = if (playing) "Arrêter l’animation" else "Animer les positions"
@@ -535,7 +532,7 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
         Text(if (pictured) "L’atelier du mouvement" else "Les étapes du mouvement", style = MaterialTheme.typography.titleLarge)
         // La figure rédigée est toujours de profil : la vue annoncée est la sienne, pas celle de l'ancienne planche.
         // Un schéma de positions clés n'est ni une vidéo ni un mouvement modélisé (seuls les guides le sont) : dit d'emblée.
-        if (pictured) Text(if (figure2027) "Vue de profil" else sketch.view, style = MaterialTheme.typography.labelMedium,
+        if (pictured) Text(if (figure2027) when(spec?.view) { "front" -> "Vue de face"; "back" -> "Vue de dos"; "flank" -> "Vue de flanc"; else -> "Vue de profil" } else sketch?.view.orEmpty(), style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (kind == IllustrationKind.LEGACY) IllustrationReview2027.declaredLimitFr(exerciseId!!)?.let {
             Text(it.removePrefix("LEGACY — "), style = MaterialTheme.typography.bodySmall)
@@ -548,7 +545,8 @@ fun SketchCard(sketch: ExerciseSketch, exerciseId: String? = null, nameFr: Strin
         else Text(exerciseId?.let { ExerciseIllustration2027.unavailableReason(it) } ?: ExerciseIllustration2027.WITHDRAWN_FR, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("exercise-sketch-withdrawn"))
         controls()
-        if (sketch.backdrop == "scap") {
+        if (sketch == null) spec?.noteFr?.takeIf { it.isNotBlank() }?.let { Text(it, style=MaterialTheme.typography.bodySmall) }
+        if (sketch?.backdrop == "scap") {
             Text("① Coudes allongés pendant tout le mouvement.\n② Épaules éloignées des oreilles : petite montée du corps.\n③ Bassin stable, sans élan des jambes.")
             Text("La barre et les mains restent fixes. L’écart oreilles–épaules augmente. Ne cherchez pas à monter le menton au-dessus de la barre.",
                 style = MaterialTheme.typography.bodySmall)

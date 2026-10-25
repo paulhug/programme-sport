@@ -85,7 +85,8 @@ object IllustrationReview2027 {
             val previous = java.security.MessageDigest.getInstance("SHA-256").digest(previousBytes).joinToString("") { "%02x".format(it) }
             require(next.historicalRegisterSha256 == previous && next.entries.size == size && next.entries.all { (id, value) ->
                 value.show == IllustrationShow.AUTHORED && value.reasonFr.isNotBlank() && value.reviewed.isNotBlank() &&
-                    entries[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY)
+                    (entries[id]?.show in setOf(IllustrationShow.NONE, IllustrationShow.LEGACY) ||
+                        (file == "illustration-admissions-lcl34.json" && id in setOf("combat_shadow", "swim_freestyle") && id !in entries))
             }) { "$file : chaîne d'admission rompue" }
             bytes to (entries + next.entries)
         }.second
@@ -97,6 +98,7 @@ object IllustrationReview2027 {
         "illustration-admissions-lcl31.json" to 11,
         "illustration-admissions-lcl32.json" to 8,
         "illustration-admissions-lcl33.json" to 16,
+        "illustration-admissions-lcl34.json" to 2,
     )
 
     fun entry(exerciseId: String): IllustrationEntry? = effectiveEntries[exerciseId]

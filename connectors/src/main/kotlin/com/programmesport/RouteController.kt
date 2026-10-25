@@ -11,6 +11,7 @@ data class PlannerState(
     val loading: Boolean = false,
     val progress: String? = null,
     val error: String? = null,
+    val failureCode: RouteFailureCode? = null,
     val notice: String? = null,
     val elapsedSeconds: Int = 0,
     val canRetry: Boolean = false,
@@ -169,6 +170,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             it.copy(
                 loading = true,
                 error = null,
+                failureCode = null,
                 notice = null,
                 elapsedSeconds = 0,
                 canRetry = false,
@@ -193,6 +195,10 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                 if (e is CancellationException) throw e
                 update(token) {
                     it.copy(
+                        failureCode = when(e) {
+                            is RouteFailure, is MapServiceUnavailable, is IOException -> RouteFailure.codeOf(e)
+                            else -> null
+                        },
                         error =
                             when (e) {
                                 is MapServiceUnavailable -> e.message

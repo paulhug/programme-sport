@@ -1399,7 +1399,19 @@ private fun PlaceConfirmation(
 fun RouteSearchStatus(state: PlannerState, onCancel: () -> Unit, onRetry: () -> Unit) {
     state.error?.let { message->
         Surface(shape=RoundedCornerShape(22.dp),color=MaterialTheme.colorScheme.errorContainer,modifier=Modifier.fillMaxWidth()) {
-            Text(message,Modifier.padding(16.dp),style=MaterialTheme.typography.bodyMedium)
+            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                state.failureCode?.let { code ->
+                    Text(when(code) {
+                        RouteFailureCode.PAS_DE_RESEAU -> "Connexion indisponible"
+                        RouteFailureCode.SERVICE_INDISPONIBLE -> "Service de calcul indisponible"
+                        RouteFailureCode.PAS_DE_CHEMIN_PROCHE -> "Aucune boucle continue trouvée"
+                        RouteFailureCode.DISTANCE_INATTEIGNABLE -> "Distance cible non atteinte"
+                        RouteFailureCode.CONSENTEMENT_ABSENT -> "Accord réseau requis"
+                        RouteFailureCode.HORS_COUVERTURE -> "Zone non couverte"
+                    },style=MaterialTheme.typography.titleSmall,modifier=Modifier.testTag("route-failure-code"))
+                }
+                Text(message,style=MaterialTheme.typography.bodyMedium)
+            }
         }
     }
     state.notice?.let { Text(it) }

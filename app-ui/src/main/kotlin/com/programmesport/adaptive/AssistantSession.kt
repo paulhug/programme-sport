@@ -24,6 +24,8 @@ internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId
     input = state.input(pack).copy(activities = assistantActivities(state)),
     goals = state.goals,
     programs = state.goalPrograms,
+    // Same current journal heads as SportJournalSnapshot; no stale UI planning cache.
+    engagements = state.values<SportEngagement>("sport_engagement"),
     activities = assistantActivities(state),
     observations = state.observations,
     pain = state.pain,

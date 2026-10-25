@@ -49,7 +49,7 @@ object IllustrationCoverage2027 {
     /** Audit strict : un nouvel exercice ne doit pas passer silencieusement en NONE. */
     fun issues(catalogueIds: Set<String>, historicalIds: Set<String> = IllustrationReview2027.register.entries.keys,
         declarations: Map<String, UnillustratedExercise> = unillustrated.entries): List<String> = buildList {
-        (catalogueIds - historicalIds - declarations.keys).sorted().forEach { add("$it : couverture graphique non déclarée") }
+        (catalogueIds - historicalIds - declarations.keys - (IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys - IllustrationReview2027.register.entries.keys)).sorted().forEach { add("$it : couverture graphique non déclarée") }
         (declarations.keys intersect historicalIds).sorted().forEach { add("$it : déclaration superposée au snapshot historique") }
         (declarations.keys - catalogueIds).sorted().forEach { add("$it : déclaration absente du catalogue courant") }
         declarations.toSortedMap().forEach { (id, entry) ->

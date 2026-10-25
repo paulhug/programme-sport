@@ -228,7 +228,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             val modelFile = installedModelFile(expected)
             val opened = runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) {
                 expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
-                openChat(modelFile, budget, preference, maxOutput).first
+                openChat(modelFile, budget, preference, chatOutputLimit(conversation, budget, maxOutput)).first
             }
                 ?: throw LocalInferenceUnavailable(
                     AssistantFallbackReason.TIMEOUT,
@@ -270,7 +270,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             // remainder of a clock already spent mapping the file.
             val (opened, startMs) = runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) {
                 expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
-                openChat(modelFile, budget, preference, maxOutput)
+                openChat(modelFile, budget, preference, chatOutputLimit(conversation, budget, maxOutput))
             }
                 ?: throw LocalInferenceUnavailable(
                     AssistantFallbackReason.TIMEOUT,

@@ -1,0 +1,39 @@
+package com.programmesport.adaptive
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import com.programmesport.*
+import kotlinx.coroutines.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],application=TestSportApplication::class)
+class RouteFailureJourneyTest {
+    @get:Rule val compose=createComposeRule()
+    @Test fun failedServicesNeverOfferAnInventedLoopAndRetryKeepsTheRequest() {
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+        var calls=0
+        val controller=RouteController(scope,RouteService {calls++;throw MapServiceUnavailable("Service indisponible (503)",503)})
+        val request=RouteRequest(GeoPoint(44.66,6.65),mode=RunMode.EASY,distanceM=5000.0,shape=RouteShape.GENERATED_LOOP)
+        try {
+            compose.setContent {val state by controller.state.collectAsState();MaterialTheme {RouteSearchStatus(state,controller::cancel,controller::retry)}}
+            compose.runOnIdle {controller.calculate(request)}
+            compose.awaitOrDump("échec réel du service") {controller.state.value.error!=null && !controller.state.value.loading}
+            compose.onNodeWithTag("route-failure-code").assertTextEquals("Service de calcul indisponible")
+            assertTrue(controller.state.value.routes.isEmpty());assertNull(controller.state.value.selected)
+            val first=calls
+            compose.onNodeWithText("Réessayer avec les mêmes paramètres").performClick()
+            compose.awaitOrDump("nouvelle tentative terminée") {calls>first && !controller.state.value.loading}
+            assertEquals(request,controller.plannedRequest())
+            assertTrue(controller.state.value.routes.isEmpty())
+        } finally {controller.cancel();scope.cancel()}
+    }
+}

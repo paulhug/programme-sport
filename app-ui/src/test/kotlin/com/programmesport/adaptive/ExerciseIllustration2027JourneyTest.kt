@@ -52,11 +52,11 @@ class ExerciseIllustration2027JourneyTest {
         val issues = IllustrationCoverage2027.issues(pack.exercises.map { it.id }.toSet())
         assertTrue(issues.joinToString(" ; "), issues.isEmpty())
         pack.exercises.filter { it.id !in register }.forEach { e ->
-            assertEquals(IllustrationCoverageOrigin.DECLARED_WITHOUT_IMAGE, IllustrationCoverage2027.resolve(e.id).origin)
-            assertEquals(IllustrationKind.NONE, ExerciseIllustration2027.kind(e.id))
+            assertEquals(IllustrationCoverageOrigin.HISTORICAL_REVIEW, IllustrationCoverage2027.resolve(e.id).origin)
+            assertEquals(IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(e.id))
             assertTrue("${e.id} : la 3D ne doit pas contourner l'absence d'admission", !ExerciseIllustration2027.shows3D(e.id))
         }
-        assertEquals(mapOf(IllustrationShow.AUTHORED to 174, IllustrationShow.GUIDE to 5,
+        assertEquals(mapOf(IllustrationShow.AUTHORED to 176, IllustrationShow.GUIDE to 5,
             IllustrationShow.LEGACY to 7, IllustrationShow.NONE to 15),
             IllustrationReview2027.effectiveEntries.values.groupingBy { it.show }.eachCount())
         IllustrationReview2027.effectiveEntries.forEach { (id, entry) ->
@@ -66,7 +66,8 @@ class ExerciseIllustration2027JourneyTest {
                     val fig = IllustrationReview2027.authored(id)
                     assertTrue("$id : posture rédigée absente ou bloquée", fig != null)
                     val steps = fig!!.spec.sequence?.size ?: fig.spec.frames.size
-                    assertEquals("$id : étapes de la fiche", ExerciseSketches.getValue(id).sequence.size, steps)
+                    ExerciseSketches[id]?.let { assertEquals("$id : étapes de la fiche", it.sequence.size, steps) }
+                    assertTrue("$id : positions disponibles", steps > 0)
                     assertEquals(id, IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(id))
                 }
                 IllustrationShow.GUIDE -> assertTrue("$id : guide absent", ExplorerGuides.has(id) && ExerciseIllustration2027.shows3D(id))
@@ -78,16 +79,19 @@ class ExerciseIllustration2027JourneyTest {
         }
     }
 
-    @Test fun swimmingRemainsReadableWithoutClaimingAVisualReview() {
+    @Test fun swimmingAdmissionReachesTheActualSheetWithoutALegacyStoryboard() {
         val pack = ContentPack.load()
         val exercise = pack.exercises.single { it.id == "swim_freestyle" }
         compose.setContent { MaterialTheme { ExerciseDetailScreen(exercise, "Retour au catalogue", pack = pack, onBack = {}) } }
         compose.onNodeWithText(exercise.fr).assertExists()
-        compose.onNodeWithTag("exercise-unillustrated").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(IllustrationCoverage2027.resolve(exercise.id).reasonFr).assertExists()
-        compose.onNodeWithTag("exercise-sketch").assertDoesNotExist()
-        compose.onNodeWithTag("sketch-animate").assertDoesNotExist()
-        compose.onNodeWithTag("sketch-enlarge").assertDoesNotExist()
+        compose.awaitOrDump("positions de crawl admises") { compose.onAllNodesWithTag("sketch-phase-2").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("sketch-phase-2").performScrollTo().performClick()
+        compose.onNodeWithTag("sketch-caption").assertTextContains("3/3",substring=true)
+        compose.onNodeWithTag("exercise-sketch").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("sketch-enlarge").performScrollTo().performClick()
+        compose.onNodeWithText("Mouvement en grand").assertIsDisplayed()
+        compose.onNodeWithText("Revenir à la fiche").performScrollTo().performClick()
+        assertTrue(!ExplorerGuides.has(exercise.id))
         assertTrue(exercise.technique.steps.isNotEmpty())
         // La fiche complète porte la technique ; le repère « S'installer » de l'étape Découverte (LearningPath) en reprend
         // volontairement la première ligne : on vise donc la section de la fiche, pas un texte supposé unique à l'écran.
@@ -96,6 +100,16 @@ class ExerciseIllustration2027JourneyTest {
         compose.onNode(hasText(exercise.technique.steps.first(), substring = true) and hasAnyAncestor(hasTestTag("exercise-sheet-steps")))
             .performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("return-from-exercise").assertExists()
+    }
+
+    @Test fun shadowBoxingAdmissionDrawsItsOwnThreePositions() {
+        val e=ContentPack.load().exercises.single {it.id=="combat_shadow"}
+        compose.setContent {MaterialTheme {ExerciseDetailScreen(e,"Retour",pack=ContentPack.load(),onBack={})}}
+        compose.awaitOrDump("positions de shadow admises") {compose.onAllNodesWithTag("sketch-phase-2").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("sketch-phase-1").performScrollTo().performClick()
+        compose.onNodeWithTag("exercise-sketch").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("sketch-caption").assertTextContains("2/3",substring=true)
+        assertTrue(!ExplorerGuides.has(e.id))
     }
 
     @Test fun anAdmittedAuthoredFigureIsDrawnAtEveryStepWithItsHonestDescription() {

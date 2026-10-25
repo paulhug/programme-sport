@@ -55,13 +55,8 @@ class AuthoredRenderLock2027Test {
             }
         }
         val admitted = IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
-        // Avant branchement Code : lcl34 hors effectiveEntries. Après : admitted == now.keys.
-        val pending = lotLcl34.keys - admitted
-        assertTrue(
-            "L-CL-34 en attente du branchement Code CHAINED_ADMISSIONS, ou ids inattendus : $pending",
-            pending.isEmpty() || pending == lotLcl34.keys,
-        )
-        assertEquals(historical.keys + additional.keys, admitted)
+        // Reception is complete: every shipped pose must be admitted and locked.
+        assertEquals(historical.keys + additional.keys + lotLcl34.keys, admitted)
         additional.forEach { (id, steps) ->
             assertEquals(id, steps.keys, now.getValue(id).keys)
             steps.forEach { (step, signature) -> assertTrue("$id/$step a changé depuis sa revue", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step))) }

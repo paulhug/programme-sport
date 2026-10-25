@@ -29,6 +29,7 @@ class AuthoredPixelLock2027Test {
         val now = AuthoredPixelLock2027.compute()
         if (System.getenv("WRITE_PIXEL_BASELINE") == "1") AuthoredPixelLock2027.write(now)
         val baseline = AuthoredPixelLock2027.read()
+        assertEquals("1 486 empreintes historiques", 1486, baseline.size)
         assertEquals("174 postures", 174, baseline.keys.map { it.substringBefore('/') }.toSet().size)
         assertEquals("images du dépôt et images de référence", baseline.keys, now.keys)
         val changed = now.filter { (k, v) -> baseline[k] != v }.keys.sorted()
@@ -43,13 +44,15 @@ object AuthoredPixelLock2027 {
     /** « id/thème/étape » → SHA-256 du SVG, pour chaque posture du dépôt. */
     fun compute(): Map<String, String> {
         val specs = dir("src", "main", "resources", "poses2027")
+        // Preserve the exact historical cohort. New admissions have their own render locks.
+        val historicalIds = read().keys.map { it.substringBefore('/') }.toSet()
         val a = AnatomyV2.default
         val visual = ExerciseVisual2027(a.taxonomy, a.exercises)
         val out = sortedMapOf<String, String>()
         for (theme in listOf(AnatomyTheme.LIGHT, AnatomyTheme.DARK)) {
             val painter = FigurePainter(a.taxonomy, AnatomyPalette2027.of(theme))
             val t = theme.name.lowercase()
-            specs.listFiles { f -> f.extension == "json" }.orEmpty().sortedBy { it.name }.forEach { file ->
+            specs.listFiles { f -> f.extension == "json" && f.nameWithoutExtension in historicalIds }.orEmpty().sortedBy { it.name }.forEach { file ->
                 val spec = AuthoredPose2027.parse(file.readText()) { File(specs, AuthoredPose2027.specPath(it)).takeIf { f -> f.exists() }?.readText() }
                 val figure = AuthoredPose2027.build(spec)
                 val steps = spec.sequence?.size ?: spec.frames.size

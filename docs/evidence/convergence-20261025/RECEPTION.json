@@ -1,0 +1,101 @@
+{
+  "tested": "arbre de travail des raccords inclus dans le commit de convergence contenant ce reçu",
+  "tests": {
+    "assistant": {
+      "distinct_cases": 32,
+      "passed": 32,
+      "classes": [
+        "com.programmesport.AssistantAppInventoryTest",
+        "com.programmesport.AssistantModelPrivacyTest",
+        "com.programmesport.AssistantQuestionRegressionTest",
+        "com.programmesport.AssistantReplyComposerTest",
+        "com.programmesport.AssistantTurnRunnerTest"
+      ]
+    },
+    "figures": {
+      "distinct_cases": 86,
+      "passed": 86,
+      "classes": [
+        "com.programmesport.visual.AuthoredPixelLock2027Test",
+        "com.programmesport.visual.AuthoredPose2027Test",
+        "com.programmesport.visual.AuthoredRenderLock2027Test",
+        "com.programmesport.visual.ExerciseVisualsTest",
+        "com.programmesport.visual.FrontRig2027Test",
+        "com.programmesport.visual.GuideThumbnailsTest",
+        "com.programmesport.visual.IllustrationCoverage2027Test",
+        "com.programmesport.visual.IllustrationRegister2027Test",
+        "com.programmesport.visual.MovementRhythm2027Test",
+        "com.programmesport.visual.SketchRig2027Test",
+        "com.programmesport.visual.explorer.ExerciseExplorerTest",
+        "com.programmesport.visual.guide.ExerciseGuideTest",
+        "com.programmesport.visual.guide.ExtendedGuidesLot35DiskTest",
+        "com.programmesport.visual.rig3d.FaultStudyTest",
+        "com.programmesport.visual.rig3d.MuscleZonesTest",
+        "com.programmesport.visual.rig3d.ReadingCourseTest",
+        "com.programmesport.visual.rig3d.Rig3DTest"
+      ]
+    },
+    "routes": {
+      "distinct_cases": 46,
+      "passed": 46,
+      "classes": [
+        "com.programmesport.MapHttpTest",
+        "com.programmesport.RouteControllerTest",
+        "com.programmesport.RouteLoopFailureTest",
+        "com.programmesport.RouteVariantTransportTest"
+      ]
+    },
+    "android": {
+      "distinct_cases": 38,
+      "passed": 38,
+      "classes": [
+        "com.programmesport.adaptive.AssistantConvergenceTest",
+        "com.programmesport.adaptive.AssistantSavedObjectsJourneyTest",
+        "com.programmesport.adaptive.AssistantSessionTest",
+        "com.programmesport.adaptive.DeletedDraftPersistenceTest",
+        "com.programmesport.adaptive.ExerciseExplorer2027Test",
+        "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+        "com.programmesport.adaptive.MapHealthNavigationTest",
+        "com.programmesport.adaptive.RouteFailureJourneyTest",
+        "com.programmesport.adaptive.RouteItineraryJourneyTest"
+      ]
+    }
+  },
+  "total_distinct_cases": 202,
+  "dependency_verification": "strict",
+  "historical_svg_fingerprints": 1486,
+  "historical_svg_baseline_unchanged_from": "77db4312099cb8df146726d822575af156b9e9fe",
+  "sha256": {
+    "exercise-visual-2027/src/test/resources/authored-pixel-baseline.txt": "a4b64e581bc712f0900e4a5e2689495ff028b65a10d271e6cee3eb6c47104752",
+    "exercise-visual-2027/src/main/resources/illustration-admissions-lcl33.json": "3ba9f830890f6b73f83c99d12ec16de10e21f4595f422da91aa32ae7e2863f75",
+    "exercise-visual-2027/src/main/resources/illustration-admissions-lcl34.json": "de3136146cbbb25775af91907de54b7d6980cfe165a26ae19154cb469897a7cf",
+    "exercise-visual-2027/src/main/resources/poses2027/combat_shadow.json": "63a5b7206621ab17768c4d5486c17cf20ac8c60dd4ee5613e346514f376e2976",
+    "exercise-visual-2027/src/main/resources/poses2027/swim_freestyle.json": "14295edcb0f9e085f4271cec4c9795d6f22930474380c142f17ec620ecca6535",
+    "exercise-visual-2027/src/main/resources/guides/reverse_lunge.json": "1860d3c2fb8bb6c1b8d711904e6b6cc2b43a5db471fa4e6659bbb79f8218adfa",
+    "exercise-visual-2027/src/main/resources/guides/bar_row.json": "faaa203e2ba888f3ba7b0b63a961b0f3c03c1ce5a65b307a21227bae8bf90fae",
+    "exercise-visual-2027/src/main/resources/guides/strict_press.json": "62d0bba8d4faf583e75d31aee30c9b3ff54a1c478fd8b5435b8fb969e438098b",
+    "exercise-visual-2027/src/main/resources/guides/hip_thrust.json": "4d7eb2076831a3dea3bb4e8f6354d7dfaaf98c412925b98577dc09cdbf76699e",
+    "exercise-visual-2027/src/main/resources/guides/bar_rdl.json": "05ed4a80d02744484da4e688ae1e54a9efee17d6fa2e49b48d668072023743ae",
+    "exercise-visual-2027/src/main/resources/guides/front_plank.json": "817709e82c58e50942986c70de604690c60b4917926f6a1f2d976b197e2946a9",
+    "exercise-visual-2027/src/main/resources/guides/dips.json": "8aa5c20093ea7bebcbe65d92122433f06c7b68b735a5f088b981e5896c807efc",
+    "exercise-visual-2027/src/main/resources/guides/leg_press.json": "2760f715db8678e71cabe0c9736a619445e0e48f3a7c3ef7380cf06c9a12f17e",
+    "exercise-visual-2027/src/main/resources/guides/lat_pulldown.json": "6b779a40a5d7ccf292eccb8666f76ab00c015c097c81077984cd9fc0c0628241",
+    "exercise-visual-2027/src/main/resources/guides/goblet_squat.json": "0d8293cb6665614813bbcf1eff2acf1ed84bc3d12e35db9283b743b8aebb1646"
+  },
+  "guides_received_not_admitted": {
+    "reverse_lunge": "ExerciseMotions absent ; pas de vignette GuideThumbnails ni admission ExplorerGuides.",
+    "bar_row": "ExerciseMotions absent ; pas de vignette GuideThumbnails ni admission ExplorerGuides.",
+    "strict_press": "ExerciseMotions absent ; pas de vignette GuideThumbnails ni admission ExplorerGuides.",
+    "hip_thrust": "ExerciseMotions absent ; pas de vignette GuideThumbnails ni admission ExplorerGuides.",
+    "bar_rdl": "ExerciseMotions absent ; pas de vignette GuideThumbnails ni admission ExplorerGuides.",
+    "front_plank": "ExerciseMotions absent ; pas de vignette GuideThumbnails ni admission ExplorerGuides.",
+    "dips": "ExerciseMotions absent ; pas de vignette GuideThumbnails ni admission ExplorerGuides.",
+    "leg_press": "ExerciseMotions absent ; pas de vignette GuideThumbnails ni admission ExplorerGuides.",
+    "lat_pulldown": "ExerciseMotions absent ; pas de vignette GuideThumbnails ni admission ExplorerGuides.",
+    "goblet_squat": "ExerciseMotions absent ; pas de vignette GuideThumbnails ni admission ExplorerGuides."
+  },
+  "physical_galaxy": false,
+  "real_gemma_execution": false,
+  "samsung_variant_compiled": false,
+  "apk_produced_in_this_reception": false
+}

@@ -229,7 +229,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                 putString(InferenceProtocol.KEY_MESSAGE, message)
                 putString(InferenceProtocol.KEY_BUDGET_JSON, Codec.json.encodeToString(budget))
                 putString(InferenceProtocol.KEY_BACKEND, backendPreference)
-                putInt(InferenceProtocol.KEY_MAX_OUTPUT, maxOutput)
+                putInt(InferenceProtocol.KEY_MAX_OUTPUT, chatOutputLimit(conversation, budget, maxOutput))
                 identity?.let { putString(InferenceProtocol.KEY_MODEL_IDENTITY, Codec.json.encodeToString(it)) }
             }
             val json = withTimeout(InferenceBudgets.requestTimeoutMs(budget)) { result.await() }
@@ -266,7 +266,7 @@ internal class RemoteInferenceClient(private val context: Context, private val b
                 putString(InferenceProtocol.KEY_CONVERSATION, Codec.json.encodeToString(ChatConversationWire.of(conversation)))
                 putString(InferenceProtocol.KEY_BUDGET_JSON, Codec.json.encodeToString(budget))
                 putString(InferenceProtocol.KEY_BACKEND, backendPreference)
-                putInt(InferenceProtocol.KEY_MAX_OUTPUT, maxOutput)
+                putInt(InferenceProtocol.KEY_MAX_OUTPUT, chatOutputLimit(conversation, budget, maxOutput))
                 identity?.let { putString(InferenceProtocol.KEY_MODEL_IDENTITY, Codec.json.encodeToString(it)) }
             }
             val json = withTimeout(InferenceBudgets.requestTimeoutMs(budget)) { result.await() }

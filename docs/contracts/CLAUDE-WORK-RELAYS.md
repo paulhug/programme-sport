@@ -13,6 +13,18 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex — convergence Assistant, figures et boucles — 25 octobre 2026
+
+Nouveau mandat du coordinateur reçu : Claude demeure directeur principal, ChatGPT coordonne pendant son indisponibilité, Codex porte l’implémentation et l’intégration Android. Base distante et locale `c5ed23b3`, aucun travail local préalable non publié.
+
+Réceptions sélectives : Code `8b5b7bcc` → `bdb8f699`, `dda45199` → `f7c303e3`, `77db4312` → `af37ecdd`, relais `1b3df148` → `193b2476` ; Grok `1bd6dff7` → `3040dca8` ; GrokBot `10bfdef3` → `188d8573`, `8c155673` → `03f12015`. L’inventaire Assistant est désormais explicitement repris avec le lot Code, conformément au nouveau mandat. Les raccords précédents de carte/Santé/suppression sont conservés.
+
+Terminé : engagements réels du journal Sport dans AssistantWorld ; plafond de sortie jusqu’à LiteRT (minimum du tour et du profil, sans réduire les exceptions sensibles de Code) ; motifs d’échec Grok jusqu’à l’écran et réessai ; admission effective de combat_shadow/swim_freestyle et accès à leurs fiches sans ancienne planche. Rendu et composants existants conservés, Aujourd’hui inchangé. Les 1 486 empreintes historiques sont inchangées et vérifiées.
+
+Réception : compilation Android et 202 cas distincts reçus (32 Assistant moteur, 46 routage, 86 graphiques, 38 Android), vérification stricte, aucun ignoré. Réception ciblée et quelques parcours complets ; ni campagne générale ni APK. [Livraisons, raccords, corrections de fixtures, commandes et recette téléphone](../evidence/convergence-20261025/RECEPTION.md), [comptes et empreintes](../evidence/convergence-20261025/RECEPTION.json).
+
+Non admis : les dix guides L-CL-35 ont leurs JSON mais aucun des moteurs ExerciseMotions nécessaires ; les identifiants accessibles et les vignettes restent donc limités aux cinq guides complets. L-CL-36 non publié au dernier contrôle (`8c155673` reste HEAD GrokBot). Limites conservées : classification/consentement distinct des sorties GPS à arbitrer, Gemma et Galaxy à recevoir physiquement, variante Samsung non compilable sans AAR authentique. Aucune clé, signature, permission, migration, sauvegarde, SEC-O2 ou citation modifiée.
+
 ## Codex — raccord du chargement Grok — 25 octobre 2026
 
 Grok `cc749892` reçu par cherry-pick `cb8b7e8d`. Conflit limité à la clé du rechargement de style : conservation du callback de chargement du lot 1 et ajout du compteur Grok. `MapLoadStatus` observe `MapLoadCenter` : erreurs réseau, 429, autres 4xx, 408/5xx et tuile illisible ; compteurs de tuiles reçues/refusées, sans pourcentage inventé. Le bouton Réessayer relance `MapLoadCenter.retry()` pour le rendu natif ; le repli Canvas garde son mécanisme. Réseau désactivé : « Fond de repli », aucun bouton qui contournerait le consentement. Le terrain régional ou le fond neutre reste affiché avant les tuiles ; un fond neutre n’est pas présenté comme une carte géographique locale.

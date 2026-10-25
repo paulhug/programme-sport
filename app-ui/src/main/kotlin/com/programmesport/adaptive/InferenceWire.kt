@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import com.programmesport.ChatConversation
 import com.programmesport.ChatReply
 import com.programmesport.ChatStats
+import com.programmesport.InferenceBudget
 import kotlinx.serialization.Serializable
 
 /**
@@ -22,11 +23,12 @@ internal data class ChatConversationWire(
     val correction: String = "",
     /** Les résumés en lecture seule que l'outil `chercher_journal` peut rendre (loi XI). */
     val library: Map<String, String> = emptyMap(),
+    val outputTokens: Int? = null,
 ) {
-    fun toDomain() = ChatConversation(key, preface, replay.mapNotNull { if (it.size == 2) it[0] to it[1] else null }, turnCount, correction, library)
+    fun toDomain() = ChatConversation(key, preface, replay.mapNotNull { if (it.size == 2) it[0] to it[1] else null }, turnCount, correction, library, outputTokens)
 
     companion object {
-        fun of(c: ChatConversation) = ChatConversationWire(c.key, c.preface, c.replay.map { listOf(it.first, it.second) }, c.turnCount, c.correction, c.library)
+        fun of(c: ChatConversation) = ChatConversationWire(c.key, c.preface, c.replay.map { listOf(it.first, it.second) }, c.turnCount, c.correction, c.library, c.outputTokens)
     }
 }
 
@@ -83,3 +85,9 @@ internal data class ChatReplyWire(
 @Serializable
 internal data class PrepareWire(val backend: String, val backendNote: String,
     val modelIdentity: InferenceModelIdentity? = null)
+
+/** A turn may tighten, never enlarge, the user's inference profile. */
+internal fun chatOutputLimit(conversation: ChatConversation, budget: InferenceBudget, requested: Int): Int {
+    require(requested > 0 && (conversation.outputTokens == null || conversation.outputTokens!! > 0))
+    return minOf(budget.maxOutputToken, requested, conversation.outputTokens ?: budget.maxOutputToken)
+}
