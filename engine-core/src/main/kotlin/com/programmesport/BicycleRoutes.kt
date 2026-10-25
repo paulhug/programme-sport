@@ -98,6 +98,8 @@ object BicycleRoutes {
         require(tagsIndex >= 0)
         val distanceIndex=headings.indexOf("Distance");val nodeIndex=headings.indexOf("NodeTags")
         val terrain=mutableListOf<RouteTerrain>()
+        var bicycleBan = false
+        var bicycleBanM = 0.0
         messages.drop(1).forEach { row ->
             val tags =
                 row.jsonArray
@@ -115,30 +117,42 @@ object BicycleRoutes {
                 val pair=it.split('=',limit=2);if(pair.size==2)pair[0] to pair[1] else null
             }.toMap()
             val length=row.jsonArray.getOrNull(distanceIndex)?.jsonPrimitive?.content?.toDoubleOrNull()
-            if(length!=null && length.isFinite() && length in 0.0..metres) {
+            val banned =
+                nodes["bicycle"] in setOf("no", "private", "dismount") ||
+                    tags["bicycle"] in setOf("no", "private", "dismount", "use_sidepath")
+            if (banned) {
+                bicycleBan = true
+                if (length != null && length.isFinite() && length > 0) bicycleBanM += length
+            }
+            if(length!=null && length.isFinite() && length in 0.0..metres && !banned) {
                 fun tag(k:String)=(tags[k] ?: nodes[k])?.take(120)
                 terrain+=RouteTerrain(tags["highway"]?.take(160) ?: "Nature non renseignée",length,
                     tag("bicycle") ?: tag("access"),tag("surface"),tag("smoothness"),tag("sac_scale"),tag("mtb:scale"),tag("bridge"),tag("ford"),tag("barrier"))
             }
             val nodeAllowed=nodes["bicycle"] in setOf("yes","designated","official","permissive")
-            require(nodes["bicycle"] !in setOf("no","private","dismount") &&
-                (nodeAllowed || (nodes["access"] !in setOf("no","private") && nodes["vehicle"] !in setOf("no","private")))) {
+            require(nodeAllowed || (nodes["access"] !in setOf("no","private") && nodes["vehicle"] !in setOf("no","private"))) {
                 "Un passage comporte une interdiction vélo explicite ; essayez un autre itinéraire"
             }
-            // A mode-specific permission overrides the general access key in OSM.
-            // Explicit bicycle prohibitions still reject the entire candidate.
             val bicycleAllowed =
                 tags["bicycle"] in setOf("yes", "designated", "official", "permissive")
             require(
                 tags["highway"] !in setOf("motorway", "motorway_link", "steps") &&
                     tags["route"] != "ferry" &&
-                    tags["bicycle"] !in setOf("no", "private", "dismount", "use_sidepath") &&
                     (bicycleAllowed ||
                         (tags["vehicle"] !in setOf("private", "no") &&
                             tags["access"] !in setOf("private", "no")))
             ) {
                 "Un tronçon n’est pas compatible avec ce parcours vélo ; essayez une autre boucle"
             }
+        }
+        if (bicycleBan) {
+            val metresBanned = bicycleBanM.roundToInt()
+            throw IllegalArgumentException(
+                if (metresBanned > 0)
+                    "Le service a calculé ce tracé, mais $metresBanned m sont annoncés interdits au vélo (étiquette bicycle). Il n'est pas présenté. Aucun autre tracé n'est inventé."
+                else
+                    "Un tronçon n’est pas compatible avec ce parcours vélo ; essayez une autre boucle",
+            )
         }
         val terrainComplete=terrain.isNotEmpty() && kotlin.math.abs(terrain.sumOf {it.distanceM}-metres)<=maxOf(30.0,metres*.03)
         val target = RouteItinerary.target(request)

@@ -88,3 +88,53 @@ Limite assumée : si l'ajustement de distance meurt (429, 5xx, coupure) après u
 
 `RouteLoopFailureTest` : 11 tests, course / marche / vélo, France et étranger, un test par code. `RouteVariantTransportTest` 7/7, `MapHttpTest` 12/12, `RouteControllerTest` 16/16, `RouteServiceTest` (app-ui) 4/4. Pas d'essai téléphone. Pas d'APK.
 
+## Lot 4 — itinéraires réellement obtenus
+
+Sondage du 25 octobre 2026, identifiant `ProgrammeSport/0.5.0`, sans clé. Les lots 1 à 3 ne sont pas repris.
+
+### Fonds
+
+| Demande | Réponse |
+| --- | --- |
+| OSM `14/8299/5636` avec l'identifiant de l'app | HTTP 200, PNG 256×256, 45 638 octets, 46 ms, carte (Marais) |
+| La même tuile sans identifiant, ou `User-Agent: okhttp/4.12.0` | HTTP 200 aussi, mais 6 987 octets : toujours la même image « Access blocked », zooms 12 et 14. SHA-256 `b02c44252dac5a5e820ecef1e9bf9200e9407c042df668a466a1aa81a9ecca7a` |
+| IGN `PLANIGNV2`, même dalle | HTTP 200, PNG, 88 556 octets, 0,56 s |
+
+`MapTileHttp` envoie déjà l'identifiant. Si le corps est cette image, il est remplacé par un refus 403 avant MapLibre et avant le cache de session. Ce n'est pas une tuile illisible au sens des dimensions : c'est un avis de politique servi en HTTP 200.
+
+Le fond `warm-ground` (`#F0EEE5`) reste immédiat et n'est pas une carte. Une carte géographique, c'est une tuile IGN ou OSM dont le corps n'est pas cette image.
+
+Codex : `MapTileBlock.REFUS_CLIENT` avec la raison `403` sur OSM peut être cet avis. Le bouton Réessayer déjà branché relance le style. Aucun nouveau fournisseur, aucun cache disque de tuiles.
+
+### Itinéraires
+
+IGN, le 25 octobre, toujours sans calcul : `/navigation/itineraire` répond `{"error":"Not found"}` ; `https://data.geopf.fr/route` et `/navigation/route` répondent `no Route matched with those values`. La page d'aide du 14 septembre 2026 cite encore `/itineraire` et `bdtopo-osrm`, qui n'est plus dans les capabilities. Aucune clé n'est ajoutée.
+
+Ce qui répond :
+
+- Géocodage `Ceillac` : HTTP 200.
+- Altitude `ign_rge_alti_wld`, deux points à Paris : HTTP 200, 36,76 m et 42,33 m.
+- BRouter `hiking-beta`, boucle de 5 km, départ 48,8674 / 2,3637, graine 0 : HTTP 200 en 0,79 s, **4 924 m** (1,5 % sous la cible), 397 points, retour au départ (écart 0 m ; seule l'altitude des deux extrémités diffère). Corps enregistré : `connectors/src/test/resources/proof-20261025-paris-loop.json`.
+- BRouter `trekking`, A → B 48,8674,2,3637 → 48,8720,2,3700 : HTTP 200, **897 m**, aucune étiquette `bicycle=no`. Corps : `proof-20261025-paris-bike.json`.
+
+Le contrôle de qualité écartait la boucle de 4 924 m : un demi-tour de 558 m pour atteindre un point de recherche, pas une étape choisie par la personne. Pour une boucle générée seulement, la limite passe à `max(250 m, 15 % du tracé)`. Un aller-retour qui constitue le parcours reste refusé. Un A → B garde l'ancienne limite (`max(60 m, 1,5 %)`). La note « segments parcourus à nouveau » reste quand il y en a plus de 30 m.
+
+A → B à pied ou en course, en France : IGN 403 ou 404 déclenche **une** demande `hiking-beta` sur les mêmes points. La seconde sonde IGN (importance 6) n'est pas renvoyée au même endpoint mort. La note du parcours le dit. Le vélo n'est pas redirigé vers la marche. Les boucles générées avaient déjà ce repli.
+
+Vélo depuis une place piétonne (Notre-Dame, même jour) : BRouter `trekking` répond, mais **441 m sur 2 210 m** portent `bicycle=no`. Le tracé n'est pas présenté. Le message donne ces mètres. Aucune autre ligne n'est inventée. Un départ sur une rue (la preuve de 897 m) passe.
+
+`LiveServiceProofTest` lit ces corps enregistrés, sans réseau. `RouteItineraryTest`, `TravelModeTest`, `RouteTerrainTest`, `OpenDataReplayTest` restent verts.
+
+### Ce que Codex reçoit
+
+Rien de nouveau à appeler pour les codes du lot 3. En plus :
+
+- Un A → B France à pied peut avoir la source BRouter et la note « Le calcul IGN de cet itinéraire a répondu 404 ».
+- `REFUS_CLIENT` / `403` sur une tuile OSM : image de politique, pas un fond. Le fond neutre ne compte pas comme une carte chargée.
+- Un refus vélo dont le message contient « annoncés interdits au vélo » donne la longueur concernée. Il n'y a pas de tracé de remplacement à afficher.
+
+### Encore sur Galaxy
+
+Le HTTP est prouvé depuis ici, pas le rendu MapLibre, ni le GPS, ni le délai BRouter vu du téléphone. À regarder sur l'appareil : les tuiles OSM avec l'identifiant (et non l'image « Access blocked »), une boucle et un A → B obtenus par BRouter, et le message des mètres quand le départ vélo est dans une zone `bicycle=no`. Pas d'APK dans ce lot.
+
+
