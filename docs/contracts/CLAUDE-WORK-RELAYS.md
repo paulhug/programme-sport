@@ -612,6 +612,39 @@ Sources Claude c77522bf puis invite de recherche 85c1bd99 (HEAD a6a2326). Report
 - **Preuve locale avec le SDK** : 11/11.
 - **Visa Experience** : FAVORABLE.
 
+### CW-RUN101-001 — Trois échecs du run 101, liés au banc et à la charge du runner
+
+- **Date / HEAD** : 2026-10-25. Claude `c831f9ed`, Codex `1673791f`.
+- **Run 101** (`40142439713`, `1673791f`) : 4 245/4 248, en 52 min contre 37 au run 99. Les trois échecs n'étaient
+  jamais apparus, ni aux runs 99 et 100 ni en local :
+  - `SessionSwitchHostFindingsTest.aDurationTheEngineAlreadyRefusedIsNeverOfferedAgain` et
+    `WorkoutStudioJourneyTest.createSaveCloseReopenEditStartAndKeepOnlyThePerformedWork` :
+    `CalledFromWrongThreadException`. La recomposition du banc a été reprise sur `DefaultDispatcher-worker` ; la pile
+    ne contient aucune frame de l'application.
+  - `Wave2PerformanceTest.calculationsRunOffMain` : `waitUntil` dépasse 10 s.
+- **Cause** : le banc Compose non confiné. Le dépôt la décrit déjà dans `VisualPreparation.kt` : « le dispatcher non
+  confiné du banc Compose peut sinon reprendre la frame sur le worker qui termine ». `computed` et `prepareVisual`
+  ancrent leur publication sous `Dispatchers.Main.immediate`, mais `SessionSwitchHost` et `SessionChangeSheet` ne le
+  faisaient pas. Pour Wave2, `waitUntil` ne fait pas avancer le fil principal sous Robolectric.
+- **Corrections** :
+  - publication sous `Dispatchers.Main.immediate` dans `SessionSwitchHost` (`LaunchedEffect`) et `SessionChangeSheet`
+    (`scope.launch`) : aucun changement sur l'appareil ;
+  - `awaitOrDump` dans `Wave2PerformanceTest`, avec le même délai de 10 s.
+- **À recevoir** :
+
+  | Fichier | Blob | SHA-256 |
+  | --- | --- | --- |
+  | `app-ui/src/main/…/SessionChangeSheet.kt` | `13864cbf` | `c9cdf6adad5d9ea4719c5c83b3c9e5098a6b866bb86566caf71ad2d81b268bdb` |
+  | `app-ui/src/main/…/SessionSwitchHost.kt` | `84b1b51d` | `382309a14121e518e5085b2dc9216ab7ff8372c1518fd883616d2b7d13b820bf` |
+  | `app-ui/src/test/…/Wave2PerformanceTest.kt` | `ace77c56` | `9b3d229aed6dda6cb42a71a5c581ebb6b9bffeb06fd407586cc809c7716754e1` |
+
+- **Preuves locales avec le SDK** : 15 classes, 60/60 (`SessionSwitch*`, `SessionChange*`, `Wave2PerformanceTest`,
+  `WorkoutStudio*`, `OnDemand*`). `lintPreview` sans erreur.
+- **Réserve** : pour `WorkoutStudioJourneyTest`, l'écriture d'arrière-plan en cause n'est pas identifiable depuis la
+  pile, et le parcours lance toute l'application. Le même motif existe dans d'autres écrans, dont certains relèvent de
+  domaines Codex (lecteurs Santé, carte). Ce test peut donc encore échouer de façon aléatoire sur un runner lent.
+- **Visa Experience** : FAVORABLE.
+
 ## 4. Arbitrages des préparations Work
 
 ### CW-TRAINING-001 — Runtime de séance active (`ed3ecde`)
