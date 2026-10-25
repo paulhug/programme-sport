@@ -36,4 +36,20 @@ class RouteFailureJourneyTest {
             assertTrue(controller.state.value.routes.isEmpty())
         } finally {controller.cancel();scope.cancel()}
     }
+    @Test fun bicycleBanReachesTheScreenWithItsMeasuredMetresAndNoReplacement() {
+        val body=java.io.File("../connectors/src/test/resources/proof-20261025-paris-bike.json").readText()
+            .replaceFirst("bicycle=yes", "bicycle=no")
+        val scope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
+        val controller=RouteController(scope,RouteService { url ->
+            if ("brouter" in url) body else throw java.io.IOException("altitude unavailable")
+        })
+        try {
+            compose.setContent {val state by controller.state.collectAsState();MaterialTheme {RouteSearchStatus(state,controller::cancel,controller::retry)}}
+            compose.runOnIdle {controller.calculate(RouteRequest(GeoPoint(48.8674,2.3637), travel=TravelMode.BIKE,
+                shape=RouteShape.POINT_TO_POINT,waypoints=listOf(RouteWaypoint("b","Arrivée",GeoPoint(48.8720,2.3700)))))}
+            compose.awaitOrDump("refus vélo avec distance") {controller.state.value.error!=null && !controller.state.value.loading}
+            compose.onNodeWithText("29 m sont annoncés interdits au vélo",substring=true).assertExists()
+            assertNull(controller.state.value.selected);assertTrue(controller.state.value.routes.isEmpty())
+        } finally {controller.cancel();scope.cancel()}
+    }
 }

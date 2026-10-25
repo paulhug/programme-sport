@@ -131,8 +131,9 @@ internal object GuardedMapResources {
 /** Session memory only. A style reload must not download the same visible grid again.
  * Nothing is written to disk and the address is not logged. The key is the tile URL
  * after the per-view owner token has been removed. */
-private object SeenTiles {
-    private val osm = Semaphore(2)
+internal object SeenTiles {
+    const val OSM_CONCURRENCY = 2
+    private val osm = Semaphore(OSM_CONCURRENCY)
     private val other = Semaphore(6)
     private val lock = Any()
     private val bodies = object : java.util.LinkedHashMap<String, ByteArray>(64, 0.75f, true) {
@@ -166,6 +167,12 @@ internal class GuardedTileRequest(
             val admitted=GuardedMapResources.register(this,owner)
             permit=admitted
             job = CoroutineScope(Dispatchers.IO).launch {
+                val attempt = MapLoadCenter.retries.value
+                var queued = 0L
+                var observation: TileObservation? = null
+                var started = 0L
+                var queueMs = 0L
+                var provider = TileProvider.IGN
                 try {
                     if (!GuardedMapResources.permitted(admitted) || offlineUsage) {
                         if (!GuardedMapResources.permitted(admitted)) MapLoadCenter.consentAbsent()
@@ -175,22 +182,30 @@ internal class GuardedTileRequest(
                     val url=requireNotNull(resource).second
                     require(nativeTileRequestAllowed(url)) { "Ressource cartographique non autorisée" }
                     require(dataRange.isEmpty()) {"Ressource raster partielle non prise en charge"}
+                    provider = if (url.startsWith("https://tile.openstreetmap.org/")) TileProvider.OSM else TileProvider.IGN
+                    MapLoadCenter.expect(attempt)
+                    queued = System.nanoTime()
+                    suspend fun network(): MapTileResponse {
+                        queueMs = (System.nanoTime() - queued) / 1_000_000
+                        MapLoadCenter.noteRequest(attempt)
+                        started = System.nanoTime()
+                        val result = if (load != null) MapTileResponse(200, requireNotNull(load.invoke(url))) else fetch(url, etag, modified)
+                        observation = TileObservation(provider, result.httpStatus, result.status, result.downloadedBytes,
+                            (System.nanoTime() - started) / 1_000_000, queueMs)
+                        return result
+                    }
                     val remembered = if (etag.isEmpty() && modified.isEmpty()) SeenTiles.read(url) else null
                     val response = when {
-                        remembered != null -> MapTileResponse(200, remembered).also { MapLoadCenter.noteSessionHit() }
-                        load != null -> {
-                            MapLoadCenter.noteRequest()
-                            MapTileResponse(200, requireNotNull(load.invoke(url)))
-                        }
+                        remembered != null -> MapTileResponse(200, remembered)
+                        load != null -> network()
                         else -> SeenTiles.gate(url).withPermit {
                             val again = if (etag.isEmpty() && modified.isEmpty()) SeenTiles.read(url) else null
-                            if (again != null) MapTileResponse(200, again).also { MapLoadCenter.noteSessionHit() }
-                            else {
-                                MapLoadCenter.noteRequest()
-                                fetch(url, etag, modified).also { MapLoadCenter.noteStatus(it.status) }
-                            }
+                            if (again != null) MapTileResponse(200, again) else network()
                         }
                     }
+                    if (observation == null) observation = TileObservation(provider, null, response.status, response.body.size, 0,
+                        (System.nanoTime() - queued) / 1_000_000, memory = true)
+                    MapLoadCenter.observe(observation!!, attempt)
                     if (response.status == 200) {
                         if (!SafeTileImages.acceptable(response.body)) {
                             MapLoadCenter.unreadableTile()
@@ -198,6 +213,8 @@ internal class GuardedTileRequest(
                         }
                         if (etag.isEmpty() && modified.isEmpty()) SeenTiles.keep(url, response.body)
                     }
+                    if (response.status == 304 && etag.isEmpty() && modified.isEmpty()) throw IllegalArgumentException("Tuile en cache absente")
+                    MapLoadCenter.noteStatus(response.status, attempt)
                     require(response.status in setOf(200,304,429,503))
                     require(response.status!=304 || etag.isNotEmpty() || modified.isNotEmpty()) {"Tuile en cache absente"}
                     NativeTileDiagnostics.response(response.status,response.body.size)
@@ -211,8 +228,12 @@ internal class GuardedTileRequest(
                         }
                     }
                 } catch (e: CancellationException) {
+                    if (queued != 0L && observation == null) MapLoadCenter.observe(TileObservation(provider, null, null, 0, 0,
+                        (System.nanoTime() - queued) / 1_000_000, cancelled = true), attempt)
                     throw e
                 } catch (e: Exception) {
+                    if (started != 0L && observation == null) MapLoadCenter.observe(TileObservation(provider, null, null, 0,
+                        (System.nanoTime() - started) / 1_000_000, queueMs), attempt)
                     if (GuardedMapResources.permitted(admitted) && e is java.io.IOException) MapLoadCenter.network()
                     if(GuardedMapResources.permitted(admitted)) {GuardedMapResources.failures.update {it+1};NativeTileDiagnostics.failure()}
                     synchronized(gate) {

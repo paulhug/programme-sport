@@ -679,7 +679,8 @@ class RouteService(private val get: suspend (String) -> String) {
                 if (route == null) {
                     val outcome = variants(legRequest, listOf(points[i], points[i+1]), results.size, now)
                     route = outcome.display?.route?.let { it.copy(notes = (it.notes + outcome.linesFr).distinct()) }
-                        ?: error(outcome.linesFr.joinToString(" "))
+                        ?: error(outcome.discarded.map { it.reasonFr }.distinct().takeIf { it.isNotEmpty() }?.joinToString(" ")
+                            ?: "Aucun itinéraire utilisable reçu. Les étapes restent disponibles pour réessayer.")
                     if (results.size == 1) alternatives = outcome.order.mapNotNull { label ->
                         outcome.kept.firstOrNull { it.label == label }?.let { kept ->
                             kept.route.copy(name = kept.label, notes = (kept.route.notes + outcome.linesFr).distinct())
@@ -710,7 +711,8 @@ class RouteService(private val get: suspend (String) -> String) {
             currentCoroutineContext().ensureActive()
             onRoutes(good)
             val failed=results.filter { it.status==RouteSegmentStatus.FAILED }.joinToString { (it.index+1).toString() }
-            error("Tronçons $failed non validés. ${good.size}/${results.size} conservés ; corrigez les étapes indiquées ou réessayez.")
+            val reasons = results.filter { it.status == RouteSegmentStatus.FAILED }.mapNotNull { it.error }.distinct().joinToString(" ")
+            error("$reasons Tronçons $failed non validés. ${good.size}/${results.size} conservés ; corrigez les étapes indiquées ou réessayez.")
         }
         val joined=RouteSegments.join(request,good)
         // For one real leg both received geometries remain selectable in the existing controller/MapLibre.

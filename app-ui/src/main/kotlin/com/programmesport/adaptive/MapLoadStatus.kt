@@ -9,11 +9,12 @@ import androidx.compose.ui.unit.dp
 
 /** Loading feedback never grants network access; consent remains owned by the map view. */
 @Composable internal fun MapLoadStatus(online: Boolean, loading: Boolean, failed: Boolean,
-    snapshot: MapLoadSnapshot, retry: () -> Unit) {
+    snapshot: MapLoadSnapshot, provider: TileProvider = TileProvider.IGN, useIgn: (() -> Unit)? = null, retry: () -> Unit) {
     val reason = when(snapshot.block) {
         MapTileBlock.RESEAU -> "Connexion au fond de carte impossible."
         MapTileBlock.TROP_DE_DEMANDES -> "Le serveur limite les demandes (429). Réessayez dans un instant."
-        MapTileBlock.REFUS_CLIENT -> if(snapshot.reason == "tuile illisible") "Une tuile reçue est illisible."
+        MapTileBlock.REFUS_CLIENT -> if(provider == TileProvider.OSM && snapshot.reason == "403") "Le fond OpenStreetMap est refusé. Vous pouvez essayer le plan IGN."
+            else if(snapshot.reason == "tuile illisible") "Une tuile reçue est illisible."
             else "Le serveur refuse les tuiles (${snapshot.reason ?: "4xx"})."
         MapTileBlock.SERVICE -> "Le service cartographique est indisponible (${snapshot.reason ?: "serveur"})."
         else -> null
@@ -28,6 +29,31 @@ import androidx.compose.ui.unit.dp
         if(online && unavailable) {
             Text("Le tracé et les éléments locaux restent disponibles.",style=MaterialTheme.typography.bodySmall)
             TextButton(retry,Modifier.testTag("map-retry")) {Text("Réessayer")}
+            if (provider == TileProvider.OSM && snapshot.block == MapTileBlock.REFUS_CLIENT && useIgn != null)
+                TextButton(useIgn, Modifier.testTag("map-use-ign")) { Text("Afficher le plan IGN") }
         }
+    }
+}
+
+/** Diagnostic visible only on request, retained in memory for this session. */
+@Composable internal fun MapFundInformation(provider: String, online: Boolean, snapshot: MapLoadSnapshot, detailed: Boolean = true) {
+    Column(Modifier.fillMaxWidth().testTag("map-fund-information"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("État du fond", style = MaterialTheme.typography.titleMedium)
+        Text("Fournisseur : $provider")
+        Text(if (!online) "Réseau désactivé pour cette vue." else if (snapshot.localFund) "Carte locale disponible."
+            else if (snapshot.received > 0) "Des tuiles géographiques ont été reçues."
+            else "Aucune tuile géographique reçue. Le fond neutre n’est pas une carte chargée.")
+        if (detailed) {
+            Text("${snapshot.expected} tuiles demandées · ${snapshot.received} reçues · ${(snapshot.expected - snapshot.completed).coerceAtLeast(0)} en attente")
+            Text("Compteurs depuis le dernier essai, y compris les réceptions en mémoire ; pas un pourcentage de couverture.", style = MaterialTheme.typography.bodySmall)
+            if (snapshot.observations.isEmpty()) Text("Aucune réponse observée pour cet essai.")
+            snapshot.observations.asReversed().forEach { row ->
+                val status = if (row.cancelled) "demande annulée" else if (row.memory) "mémoire" else row.httpStatus?.let { "HTTP $it" } ?: "pas de réponse HTTP"
+                val rejection = if (row.httpStatus != row.effectiveStatus && row.effectiveStatus == 403) " · image de refus, non affichée (403)" else ""
+                Text("${row.provider.label} · $status$rejection · ${row.bytes} octets · réseau ${row.networkMs} ms · attente ${row.queueMs} ms", style = MaterialTheme.typography.bodySmall)
+            }
+            Text("OSM : au plus ${SeenTiles.OSM_CONCURRENCY} demandes simultanées. L’attente ci-dessus mesure la file séparément du réseau.", style = MaterialTheme.typography.bodySmall)
+        } else Text("Le relevé détaillé des réponses nécessite le rendu MapLibre.")
+        Text("Ce relevé reste en mémoire, sans adresse ni position enregistrée.", style = MaterialTheme.typography.bodySmall)
     }
 }

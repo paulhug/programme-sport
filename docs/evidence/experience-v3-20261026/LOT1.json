@@ -1,0 +1,81 @@
+{
+  "base": "edf4984559a75f24c8087eb3e5721f340460ee60",
+  "grok_source": "6de19da8fc37e37257a350ccdbfbe3f5890faa5c",
+  "grok_cherry_pick": "f0f0ef88",
+  "compileDebugSources": "passed",
+  "verification": "strict",
+  "tests": 52,
+  "classes": {
+    "com.programmesport.RouteLoopFailureTest": {
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-25T17:42:45.542Z"
+    },
+    "com.programmesport.MapTileReceiptTest": {
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-25T17:42:45.521Z"
+    },
+    "com.programmesport.LiveServiceProofTest": {
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-25T17:42:45.250Z"
+    },
+    "com.programmesport.RouteVariantTransportTest": {
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-25T17:42:45.610Z"
+    },
+    "com.programmesport.TravelModeTest": {
+      "tests": "9",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-25T17:42:53.190Z"
+    },
+    "com.programmesport.RouteItineraryTest": {
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-25T17:42:52.997Z"
+    },
+    "com.programmesport.adaptive.RouteFailureJourneyTest": {
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-25T17:44:55.078Z"
+    },
+    "com.programmesport.adaptive.MapFundDiagnosticsTest": {
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-25T17:44:50.054Z"
+    },
+    "com.programmesport.adaptive.MapLibreCacheProtocolTest": {
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-25T17:44:54.824Z"
+    },
+    "com.programmesport.adaptive.MapLoadStatusTest": {
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "timestamp": "2026-10-25T17:44:54.870Z"
+    }
+  },
+  "galaxy": false
+}

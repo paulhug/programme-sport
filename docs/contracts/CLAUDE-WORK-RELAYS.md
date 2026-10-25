@@ -13,6 +13,14 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex — Experience v3, lot 1 carte — 25 octobre 2026
+
+Mandat reçu : trois lots substantiels, seul écrivain HANDOFF/registre. Base distante `edf49845`, Grok `6de19da8` reçu seul via `f0f0ef88` sans conflit. Les intégrations `52f24b09` et `cb8b7e8d` ne sont pas rejouées.
+
+Raccords : relevé borné aux huit dernières réponses en mémoire (fournisseur, HTTP réel et refus interprété, octets, durée réseau et attente séparées), nombre de demandes/réceptions, jamais d’URL ni coordonnées. Dans Carte et position : état du fond ; le neutre ne compte pas comme carte. Refus OSM 403 explicite et choix IGN sur geste, sans changer le consentement. État de chargement rétabli sur la carte principale « bare ». Le refus vélo de Grok était perdu dans les explications de variantes : la raison précise est maintenant propagée au tronçon puis à l’écran ; test 29 m interdits, aucune sélection ni remplacement. La note de repli IGN → marche de Grok reste affichée parmi les notes du parcours.
+
+Compilation stricte et 52 tests ciblés réussis ([reçu](../evidence/experience-v3-20261026/LOT1.json)). Six demandes simulées confirment la concurrence OSM de deux, les réponses après trois vagues et l’attente séparée du réseau. Aucun benchmark Galaxy ni diagnostic causal de sa lenteur : ni l’identifiant déjà présent, ni le plafond ne sont présentés comme cause résolue. Plafond conservé sans preuve justifiant plus de charge sur OSM. Prochaine recette : Carte → Carte et position → État du fond ; sélectionner OSM, observer HTTP/taille/délais ; sur refus, Afficher le plan IGN. Tester A→B à pied et un départ vélo interdit.
+
 ## Codex — réception Android L-CL-36 — 25 octobre 2026
 
 Mandat du coordinateur : recevoir réellement les neuf croquis publiés, sans attendre Claude ni intervenir dans le moteur cartographique Grok. HEAD distants contrôlés avant écriture : intégration `125d807cd12e080b21040b5c0d59198bd6b05848`, GrokBot `6057f7230a1c61ef1b508a6d90691af83867877b`. Ressources, déclarations, verrou et preuves de ce seul commit repris sélectivement ; historique moteur et tests provisoires pending non importés. [Empreintes des fichiers reçus](../evidence/lcl36-reception-20261025/SOURCE-BLOBS.json).

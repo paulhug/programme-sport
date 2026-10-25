@@ -11,7 +11,8 @@ import kotlinx.coroutines.*
 
 /** HTTP cache metadata reaches MapLibre verbatim. No URL is retained in this result. */
 data class MapTileResponse(val status:Int,val body:ByteArray,val etag:String="",val lastModified:String="",
-    val cacheControl:String="",val expires:String="",val retryAfter:String="",val rateLimitReset:String="") {
+    val cacheControl:String="",val expires:String="",val retryAfter:String="",val rateLimitReset:String="",
+    val httpStatus:Int=status,val downloadedBytes:Int=body.size) {
     override fun toString()="MapTileResponse(status=$status, bytes=${body.size})"
 }
 
@@ -99,14 +100,14 @@ class MapTileHttp(
                                 output.toByteArray()
                             }
                         }
-                        429, 503 -> ByteArray(0) // Do not read an untrusted error body or start a retry loop.
+                        in 300..599 -> ByteArray(0) // Do not read an untrusted error body or start a retry loop.
                         else -> throw IOException("Tile unavailable ($code)")
                     }
                     val delivered = if (code == 200 && osmPolicyBlock(body)) 403 to ByteArray(0) else code to body
                     fun header(name:String)=connection.getHeaderField(name).orEmpty().take(1024)
                         .replace("\r", "").replace("\n", "")
                     MapTileResponse(delivered.first,delivered.second,header("ETag"),header("Last-Modified"),header("Cache-Control"),
-                        header("Expires"),header("Retry-After"),header("X-Rate-Limit-Reset"))
+                        header("Expires"),header("Retry-After"),header("X-Rate-Limit-Reset"), code, body.size)
                 }
                 runCatching { connection.disconnect() }
                 continuation.resumeWith(result)

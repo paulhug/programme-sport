@@ -21,9 +21,18 @@ internal enum class MapTileBlock {
  * on the device. Otherwise the style's neutral ground is the first paint and does not wait
  * for a tile. Counters are the current attempt; [retry] starts another one.
  */
+internal enum class TileProvider(val label: String) { OSM("OpenStreetMap"), IGN("IGN") }
+
+/** Bounded, memory-only observations. No URL, tile coordinate, location or exception message. */
+internal data class TileObservation(val provider: TileProvider, val httpStatus: Int?, val effectiveStatus: Int?,
+    val bytes: Int, val networkMs: Long, val queueMs: Long, val memory: Boolean = false, val cancelled: Boolean = false)
+
 internal data class MapLoadSnapshot(
     val localFund: Boolean = false,
     val neutralFund: Boolean = true,
+    val expected: Int = 0,
+    val completed: Int = 0,
+    val observations: List<TileObservation> = emptyList(),
     val requested: Int = 0,
     val received: Int = 0,
     val refused: Int = 0,
@@ -70,7 +79,14 @@ internal object MapLoadCenter {
         it.copy(localFund = local, neutralFund = !local)
     }
 
-    fun noteRequest() = mutable.update { it.copy(requested = it.requested + 1) }
+    fun expect(attempt: Int = retryFlow.value) = mutable.update { if (it.retries == attempt) it.copy(expected = it.expected + 1) else it }
+
+    fun observe(row: TileObservation, attempt: Int = retryFlow.value) = mutable.update {
+        if (it.retries != attempt) return@update it
+        it.copy(completed = it.completed + 1, observations = (it.observations + row).takeLast(8))
+    }
+
+    fun noteRequest(attempt: Int = retryFlow.value) = mutable.update { if (it.retries == attempt) it.copy(requested = it.requested + 1) else it }
 
     fun noteSessionHit() = mutable.update {
         val reachable = it.block != MapTileBlock.CONSENTEMENT_ABSENT
@@ -81,7 +97,8 @@ internal object MapLoadCenter {
         )
     }
 
-    fun noteStatus(status: Int) = mutable.update {
+    fun noteStatus(status: Int, attempt: Int = retryFlow.value) = mutable.update {
+        if (it.retries != attempt) return@update it
         when (status) {
             200, 304 -> {
                 val reachable = it.block != MapTileBlock.CONSENTEMENT_ABSENT

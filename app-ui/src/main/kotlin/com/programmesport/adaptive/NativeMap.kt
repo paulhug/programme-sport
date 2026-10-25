@@ -499,7 +499,7 @@ internal fun NativeRouteMap(
             listOf(MapLayer.IGN, MapLayer.PHOTO, MapLayer.OSM).forEach { choice ->
                 FilterChip(
                     !local && !regionalOn && layer == choice,
-                    { layerName = choice.name;offlineSelected=false;regionalMaps?.disable() },
+                    { layerName = choice.name;offlineSelected=false;regionalMaps?.disable();MapLoadCenter.retry();GuardedMapResources.failures.value=0 },
                     label = { Text(if (choice == MapLayer.OSM) "OSM" else choice.title) },
                     modifier = Modifier.heightIn(min = 48.dp),
                 )
@@ -555,6 +555,8 @@ internal fun NativeRouteMap(
             Modifier.heightIn(min=48.dp).testTag("map-provider-credits")) {
             Text(if (regionalOn || !local && layer == MapLayer.OSM) "Crédits OpenStreetMap ↗" else "Crédits IGN · Géoplateforme ↗")
         }
+        MapFundInformation(if (regionalOn) "Région hors ligne" else if (local) "Zone téléchargée" else layer.title,
+            online, fundLoad, detailed = native)
         if (alternatives.size > 1) {
             FilterChip(
                 showAll,
@@ -919,7 +921,10 @@ internal fun NativeRouteMap(
                 Surface(Modifier.align(Alignment.TopCenter).padding(top=80.dp,start=56.dp,end=56.dp),
                     shape=RoundedCornerShape(16.dp), color=MaterialTheme.colorScheme.surface.copy(alpha=.96f)) {
                     MapLoadStatus(online, tilesLoading, failed || native && nativeFailures>0,
-                        if(native) fundLoad else MapLoadSnapshot()) {
+                        if(native) fundLoad else MapLoadSnapshot(),
+                        provider = if (layer == MapLayer.OSM) TileProvider.OSM else TileProvider.IGN,
+                        useIgn = { layerName=MapLayer.IGN.name;offlineSelected=false;regionalMaps?.disable()
+                            failed=false;GuardedMapResources.failures.value=0;MapLoadCenter.retry();retryRequest++ }) {
                         failed=false;GuardedMapResources.failures.value=0;tilesLoading=true
                         if(native) MapLoadCenter.retry() else retryRequest++
                     }
