@@ -301,6 +301,7 @@ class RouteService(private val get: suspend (String) -> String) {
 
     suspend fun compute(
         request: RouteRequest,
+        onlineAllowed: Boolean = true,
         onRoutes: (List<RunningRoute>) -> Unit = {},
         progress: (String) -> Unit = {},
         onNotice: (String) -> Unit = {},
@@ -308,6 +309,12 @@ class RouteService(private val get: suspend (String) -> String) {
         onSegments: (List<RouteSegmentResult>) -> Unit = {},
     ): List<RunningRoute> {
         require(request.origin.valid()) { "Choisissez le point de départ" }
+        if (!onlineAllowed) {
+            throw RouteFailure(
+                RouteFailureCode.CONSENTEMENT_ABSENT,
+                "Le calcul d'itinéraire attend le consentement des fonds en ligne. Aucune demande n'est partie.",
+            )
+        }
         RouteMath.pace(request)
         require(
             request.travel == TravelMode.RUN ||
@@ -372,9 +379,10 @@ class RouteService(private val get: suspend (String) -> String) {
                 serviceFailure = error
             }
         }
+        var nearMiss: RunningRoute? = null
         for (variant in 0..4) {
             currentCoroutineContext().ensureActive()
-            progress("Recherche du parcours ${variant+1} sur 5…")
+            progress("Recherche d'une boucle, essai ${variant + 1}…")
             onAttempt(RouteAttempt(variant, RouteAttemptStatus.RUNNING))
             try {
                 suspend fun compute(scale: Double): RunningRoute {
@@ -432,9 +440,35 @@ class RouteService(private val get: suspend (String) -> String) {
                                         "Le dénivelé demandé n’est pas confirmé ou n’est pas atteint."
                             )
                 }
-                route = route.copy(name = "Boucle ${variant+1}")
+                route = route.copy(name = "Boucle ${variant + 1}")
                 if (RouteVariantSearch.carriageTrailRefused(request, route)) {
                     throw IllegalArgumentException(RouteVariantSearch.CARRIAGE_TRAIL_LIMIT)
+                }
+                if (RouteMath.distance(route.points.first(), route.points.last()) > 30.0) {
+                    throw RouteFailure(
+                        RouteFailureCode.PAS_DE_CHEMIN_PROCHE,
+                        "Le service n'a pas ramené la boucle au départ. Aucun segment droit n'est ajouté.",
+                    )
+                }
+                val withinTolerance = abs(route.distanceM - target) / target <= 0.10
+                if (!withinTolerance && serviceFailure == null) {
+                    nearMiss = route
+                    onAttempt(
+                        RouteAttempt(
+                            variant,
+                            RouteAttemptStatus.REJECTED,
+                            "Distance hors de la tolérance de ±10 %.",
+                        )
+                    )
+                    continue
+                }
+                if (withinTolerance) {
+                    route =
+                        route.copy(
+                            notes =
+                                route.notes +
+                                    "Distance retenue dans une tolérance de ±10 % autour de la demande. Le retour suit le réseau calculé, sans segment droit.",
+                        )
                 }
                 if (result.none { similar(it, route) }) {
                     result += route
@@ -499,10 +533,51 @@ class RouteService(private val get: suspend (String) -> String) {
         }
         if (result.isEmpty()) {
             serviceFailure?.let { throw it }
-            throw IllegalStateException(
-                lastError?.message
-                    ?: "Aucune boucle trouvée autour de ce départ. Essayez une autre distance ou un point proche d’un chemin."
-            )
+            val error = lastError
+            if (error is RouteFailure) throw error
+            val rejected = error as? MapRequestRejected
+            val footAbroad =
+                request.travel != TravelMode.BIKE &&
+                    !FranceCoverage.contains(request.origin.lat, request.origin.lon)
+            when {
+                error?.message?.contains("n'est pas fermé") == true ||
+                    error?.message?.contains("n’est pas fermé") == true ->
+                    throw RouteFailure(
+                        RouteFailureCode.PAS_DE_CHEMIN_PROCHE,
+                        "Le service n'a pas ramené la boucle au départ. Aucun segment droit n'est ajouté.",
+                    )
+                rejected != null && footAbroad && rejected.httpStatus == 404 ->
+                    throw RouteFailure(
+                        RouteFailureCode.HORS_COUVERTURE,
+                        "Ce départ est hors de la couverture IGN. Le profil de marche n'a pas trouvé de chemin (404). Aucun segment droit n'est ajouté.",
+                    )
+                rejected != null && rejected.httpStatus in setOf(403, 404) ->
+                    throw RouteFailure(
+                        RouteFailureCode.SERVICE_INDISPONIBLE,
+                        "Le service d'itinéraire a répondu ${rejected.httpStatus} pour cette boucle, y compris le profil de repli. Aucun segment droit n'est ajouté.",
+                    )
+                rejected != null ->
+                    throw RouteFailure(
+                        RouteFailureCode.PAS_DE_CHEMIN_PROCHE,
+                        rejected.message?.take(240) ?: "Aucun chemin proche n'a été calculé.",
+                    )
+                error is MapCandidateInterrupted ->
+                    throw RouteFailure(
+                        RouteFailureCode.SERVICE_INDISPONIBLE,
+                        error.message ?: "Le service a interrompu chaque tentative.",
+                    )
+                nearMiss != null && error == null ->
+                    throw RouteFailure(
+                        RouteFailureCode.DISTANCE_INATTEIGNABLE,
+                        "Aucune boucle ne reste dans ±10 % de la distance demandée. La plus proche fait ${nearMiss.distanceM.toInt()} m. Aucun segment droit n'est ajouté.",
+                    )
+                else ->
+                    throw RouteFailure(
+                        RouteFailureCode.PAS_DE_CHEMIN_PROCHE,
+                        error?.message?.takeUnless { it.startsWith("Failed requirement") }?.take(240)
+                            ?: "Aucune boucle trouvée autour de ce départ. Essayez une autre distance ou un point proche d'un chemin.",
+                    )
+            }
         }
         if (serviceFailure != null) {
             for (i in result.indices) result[i] =
@@ -521,6 +596,14 @@ class RouteService(private val get: suspend (String) -> String) {
             onNotice(
                 "$detail par le service vélo. Les parcours valides sont conservés ; vous pouvez réessayer les mêmes paramètres."
             )
+        }
+        if (serviceFailure == null && result.size < 3) {
+            for (i in result.indices) result[i] =
+                result[i].copy(
+                    notes =
+                        result[i].notes +
+                            "Moins de trois boucles distinctes restent dans ±10 % de la distance demandée. Aucune n'est inventée.",
+                )
         }
         return present(result, request, target).also {
             currentCoroutineContext().ensureActive()
