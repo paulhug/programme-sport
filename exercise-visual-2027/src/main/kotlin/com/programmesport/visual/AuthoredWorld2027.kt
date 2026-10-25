@@ -92,6 +92,11 @@ data class SupportSpec(
     val radius: Float? = null,
     /** Poulie : colonne devant (par défaut) ou derrière (back) la poignée. */
     val column: String? = null,
+    /**
+     * Vues de face, de dos, de flanc et de dessus ([FrontKit2027]) : profondeur du support depuis le bassin de la
+     * première image (unités ; + vers l'avant du sujet). [offset] y est le décalage vers la gauche du sujet (+).
+     */
+    val depth: Float = 0f,
     /** Banc, caisse : plateau réglé à la personne (assise de machine) : sa hauteur est celle de l'appui à la première image. */
     val fit: Boolean = false,
     /**
@@ -416,6 +421,7 @@ object AuthoredWorld2027 {
     fun specAngle(name: String, f: FrameSpec): Float? = when (name) {
         "trunk" -> f.trunk; "neck" -> f.neck
         "lumbar" -> f.lumbar; "thoracic" -> f.thoracic
+        "trunkSide" -> f.trunkSide; "yaw" -> f.yaw; "trunkTwist" -> f.trunkTwist
         "scapulaUp" -> f.scapulaUp; "scapulaForward" -> f.scapulaForward
         "dx" -> f.dx; "lift" -> f.lift
         else -> {
@@ -423,6 +429,9 @@ object AuthoredWorld2027 {
             when (name.substringAfter('.')) {
                 "hip" -> l?.hip; "knee" -> l?.knee; "ankle" -> l?.ankle
                 "shoulder" -> l?.shoulder; "elbow" -> l?.elbow; "wrist" -> l?.wrist
+                "shoulderAbduction" -> l?.shoulderAbduction; "hipAbduction" -> l?.hipAbduction
+                "shoulderRotation" -> l?.shoulderRotation; "hipRotation" -> l?.hipRotation; "forearmTwist" -> l?.forearmTwist
+                "shoulderHorizontal" -> l?.shoulderHorizontal; "hipHorizontal" -> l?.hipHorizontal
                 else -> null
             }
         }
