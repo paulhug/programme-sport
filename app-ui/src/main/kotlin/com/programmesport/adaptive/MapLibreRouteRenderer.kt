@@ -40,6 +40,8 @@ import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import java.io.File
 import java.net.URI
 import java.net.URLDecoder
@@ -53,7 +55,7 @@ import kotlin.math.*
  * authoritative. One parent zoom is prefetched so a coarse fund appears before the sharp
  * grid; a pyramid is not. HTTP cancellation reaches the connection. OSM stays at two
  * requests at a time, which is the public tile policy; a burst used to be answered 429
- * until the fund looked empty. */
+ * until the fund looked empty. Per-view consent is unchanged. */
 internal object GuardedMapResources {
     /** Aggregate for local diagnostics only; it never authorises a request. */
     val online = AtomicBoolean(false)
@@ -127,7 +129,8 @@ internal object GuardedMapResources {
 }
 
 /** Session memory only. A style reload must not download the same visible grid again.
- * Nothing is written to disk and the address is not logged. */
+ * Nothing is written to disk and the address is not logged. The key is the tile URL
+ * after the per-view owner token has been removed. */
 private object SeenTiles {
     private val osm = Semaphore(2)
     private val other = Semaphore(6)
@@ -181,7 +184,8 @@ internal class GuardedTileRequest(
                     }
                     if (response.status == 200) {
                         require(SafeTileImages.acceptable(response.body)) { "Tuile illisible" }
-                        if (etag.isEmpty() && modified.isEmpty()) SeenTiles.keep(url, response.body)                    }
+                        if (etag.isEmpty() && modified.isEmpty()) SeenTiles.keep(url, response.body)
+                    }
                     require(response.status in setOf(200,304,429,503))
                     require(response.status!=304 || etag.isNotEmpty() || modified.isNotEmpty()) {"Tuile en cache absente"}
                     NativeTileDiagnostics.response(response.status,response.body.size)

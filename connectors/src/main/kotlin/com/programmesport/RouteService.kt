@@ -394,10 +394,9 @@ class RouteService(private val get: suspend (String) -> String) {
                         get(BicycleRoutes.hikingUrl(shape))
                     }
                     val parsed = RouteMath.parseRoute(text, request, System.currentTimeMillis())
-                    val status = ignAbsent
-                    return if (status == null) parsed else parsed.copy(
+                    return if (ignAbsent == null) parsed else parsed.copy(
                         notes = parsed.notes +
-                            "Le calcul IGN de cette boucle a répondu $status. Les mêmes points sont demandés au profil de marche déjà utilisé hors de France. Aucun segment n'est ajouté.",
+                            "Le calcul IGN de cette boucle a répondu $ignAbsent. Les mêmes points sont demandés au profil de marche déjà utilisé hors de France. Aucun segment n'est ajouté.",
                     )
                 }
                 var route = compute(1.0)
