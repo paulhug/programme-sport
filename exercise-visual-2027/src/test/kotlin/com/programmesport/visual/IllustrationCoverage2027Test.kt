@@ -15,6 +15,11 @@ import org.junit.Test
 class IllustrationCoverage2027Test {
     private val catalogueIds get() = ContentPack.load().exercises.map { it.id }.toSet()
     private val lcl34Pending = setOf("combat_shadow", "swim_freestyle")
+    private val lcl36Pending = setOf(
+        "arm_circle", "reverse_fly", "side_plank", "cat_cow", "cable_crunch",
+        "lateral_raise", "cossack", "lateral_lunge", "wall_slide",
+    )
+    private val pendingAuthored = lcl34Pending + lcl36Pending
 
     @Test fun currentCatalogueHasNoRemainingUnillustratedStubAfterLcl34Resources() {
         assertEquals(201, IllustrationReview2027.register.entries.size)

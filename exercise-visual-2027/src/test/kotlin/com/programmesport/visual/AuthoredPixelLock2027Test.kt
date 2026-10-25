@@ -30,9 +30,12 @@ class AuthoredPixelLock2027Test {
         if (System.getenv("WRITE_PIXEL_BASELINE") == "1") AuthoredPixelLock2027.write(now)
         val baseline = AuthoredPixelLock2027.read()
         assertEquals("174 postures", 174, baseline.keys.map { it.substringBefore('/') }.toSet().size)
-        assertEquals("images du dépôt et images de référence", baseline.keys, now.keys)
-        val changed = now.filter { (k, v) -> baseline[k] != v }.keys.sorted()
-        assertTrue("images modifiées au pixel près : $changed", changed.isEmpty())
+        // L-CL-36 ajoute des postures (vues face/flanc) hors baseline historique ; elles sont verrouillées
+        // par authored-render-lock-lcl36.json. Le pixel-lock ne compare que les 174 historiques.
+        val nowBaseline = now.filterKeys { it in baseline }
+        assertEquals("images historiques du dépôt et images de référence", baseline.keys, nowBaseline.keys)
+        val changed = nowBaseline.filter { (k, v) -> baseline[k] != v }.keys.sorted()
+        assertTrue("images historiques modifiées au pixel près : $changed", changed.isEmpty())
     }
 }
 

@@ -1,0 +1,1 @@
+{"id":"cable_crunch","steps":3,"issues":[],"checks":[{"frame":1,"cue":"Au geste, la colonne s'enroule (lombaires positifs).","kind":"angle","value":28.0,"min":15.0,"max":null}],"frames":[{"frame":0,"trunk":5.0,"knee_near":85,"elbow_near":84,"knee_far":85,"elbow_far":84},{"frame":1,"trunk":15.5,"knee_near":84,"elbow_near":70,"knee_far":84,"elbow_far":70}]}

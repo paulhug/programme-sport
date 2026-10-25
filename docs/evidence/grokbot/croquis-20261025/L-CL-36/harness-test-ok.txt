@@ -1,0 +1,1 @@
+OK (86 tests) — ONLY=exercise-visual-2027 tools/v2/harness.sh test — 2026-10-25 Europe/Paris

@@ -12,15 +12,19 @@ import org.junit.Test
  * été admise ; le registre se dit revue visuelle, pas validation professionnelle. Ces tests ne valident pas les
  * images : la revue visuelle de chaque étape l'a fait (planche de contrôle).
  *
- * L-CL-34 (Grokbot) : combat_shadow et swim_freestyle ont leurs specs + admission JSON livrés, mais le branchement
- * CHAINED_ADMISSIONS (moteur = Code) est encore requis. Tant qu'ils ne sont pas dans effectiveEntries, ils restent
- * une exception documentée « pendingAdmission », et non des specs furtives.
+ * L-CL-34/36 (Grokbot) : specs + admissions JSON livrés ; CHAINED_ADMISSIONS (moteur = Code) encore requis.
+ * Tant qu'ils ne sont pas dans effectiveEntries, ils restent une exception documentée « pendingAdmission ».
  */
 class IllustrationRegister2027Test {
     private val register = IllustrationReview2027.register
     private val verdicts = setOf("CORRECT", "MINOR", "MISLEADING", "INCORRECT", "UNVERIFIABLE")
-    /** Specs livrées avec illustration-admissions-lcl34.json, en attente du branchement Code. */
+    /** Specs livrées avec admissions lcl34/lcl36, en attente du branchement Code. */
     private val pendingLcl34Admission = setOf("combat_shadow", "swim_freestyle")
+    private val pendingLcl36Admission = setOf(
+        "arm_circle", "reverse_fly", "side_plank", "cat_cow", "cable_crunch",
+        "lateral_raise", "cossack", "lateral_lunge", "wall_slide",
+    )
+    private val pendingAdmission = pendingLcl34Admission + pendingLcl36Admission
 
     @Test fun lcl24HasExactlyTheAdmittedDistribution() {
         assertEquals(mapOf(IllustrationShow.AUTHORED to 80, IllustrationShow.GUIDE to 5,
@@ -32,16 +36,24 @@ class IllustrationRegister2027Test {
         val pack = ContentPack.load()
         val issues = IllustrationCoverage2027.issues(pack.exercises.map { it.id }.toSet())
         val admitted = IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
-        val pendingGaps = pendingLcl34Admission.filter { it !in admitted }.toSet()
+        val pendingGaps = pendingAdmission.filter { it !in admitted }.toSet()
         val unexpected = issues.map { it.substringBefore(" :") }.toSet() - pendingGaps
         assertTrue(unexpected.joinToString(" ; "), unexpected.isEmpty())
         pack.exercises.forEach { e ->
             val coverage = IllustrationCoverage2027.resolve(e.id)
-            if (e.id in pendingGaps) {
-                assertEquals("${e.id} : en attente du branchement L-CL-34", IllustrationCoverageOrigin.UNDECLARED, coverage.origin)
-            } else {
-                assertTrue("${e.id} : couverture non déclarée", coverage.origin != IllustrationCoverageOrigin.UNDECLARED)
-                assertTrue("${e.id} : raison", coverage.reasonFr.isNotBlank())
+            when {
+                // L-CL-34 : absents du snapshot historique → UNDECLARED tant que Code n'a pas branché.
+                e.id in pendingLcl34Admission && e.id !in admitted ->
+                    assertEquals("${e.id} : en attente du branchement L-CL-34", IllustrationCoverageOrigin.UNDECLARED, coverage.origin)
+                // L-CL-36 : déjà dans le snapshot (NONE/LEGACY) ; pending = specs + admissions hors CHAINED.
+                e.id in pendingLcl36Admission && e.id !in admitted -> {
+                    assertTrue("${e.id} : couverture non déclarée", coverage.origin != IllustrationCoverageOrigin.UNDECLARED)
+                    assertTrue("${e.id} : raison", coverage.reasonFr.isNotBlank())
+                }
+                else -> {
+                    assertTrue("${e.id} : couverture non déclarée", coverage.origin != IllustrationCoverageOrigin.UNDECLARED)
+                    assertTrue("${e.id} : raison", coverage.reasonFr.isNotBlank())
+                }
             }
         }
         register.entries.forEach { (id, e) ->
@@ -59,18 +71,20 @@ class IllustrationRegister2027Test {
         admitted.forEach { id -> assertTrue("$id : posture admise absente ou bloquée", IllustrationReview2027.authored(id) != null) }
         val pending = (specs - admitted).toSet()
         assertTrue(
-            "specs hors admission effective (attendu ∅ ou exactement L-CL-34 pending) : $pending",
-            pending.isEmpty() || pending == pendingLcl34Admission,
+            "specs hors admission effective (attendu ∅ ou exactement L-CL-34/36 pending) : $pending",
+            pending.isEmpty() || pending == pendingAdmission,
         )
-        assertEquals("postures embarquées = postures admises (+ L-CL-34 pending)", admitted + pending, specs)
+        assertEquals("postures embarquées = postures admises (+ L-CL-34/36 pending)", admitted + pending, specs)
         pending.forEach { id ->
-            assertTrue("$id : spec L-CL-34 absente ou bloquée", IllustrationReview2027.authored(id) != null)
+            assertTrue("$id : spec L-CL-34/36 absente ou bloquée", IllustrationReview2027.authored(id) != null)
         }
     }
 
     @Test fun everyExerciseWithoutAnAuthoredFigureSaysWhyAndNoOtherDoes() {
         val without = IllustrationReview2027.effectiveEntries.filterValues { it.show in setOf(IllustrationShow.LEGACY, IllustrationShow.NONE) }
-        assertEquals("une raison par exercice sans posture rédigée", without.keys, IllustrationReview2027.declarations.entries.keys)
+        // L-CL-36 pending remplacera des NONE/LEGACY : retirés des déclarations, encore visibles dans le snapshot tant que Code n'a pas branché.
+        val expected = without.keys - pendingAdmission
+        assertEquals("une raison par exercice sans posture rédigée (hors pending L-CL-34/36)", expected, IllustrationReview2027.declarations.entries.keys)
         IllustrationReview2027.declarations.entries.forEach { (id, reason) ->
             assertTrue("$id : la raison commence par son statut", reason.startsWith(without.getValue(id).show.name + " — "))
         }

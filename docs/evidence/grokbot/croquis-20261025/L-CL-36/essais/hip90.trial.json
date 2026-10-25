@@ -1,0 +1,6 @@
+{
+  "id": "hip90",
+  "verdict": "REFUSÉ",
+  "causeFr": "Assis au sol fidèle (bassin au sol + rotations de genoux) : contacts seat provoquent PENETRATION des pieds (~180 u) ; contacts pieds + flexion/abduction se lisent encore trop « debout » à cause du raccourci de la cuisse vers le spectateur en vue de face. Approximation trompeuse pour des rotations de hanche assises. Nécessite un placement assis multi-appuis (seat+pieds) ou une vue adaptée non fournie par le moteur actuel.",
+  "trials": ["seat seul → PENETRATION", "pieds + hip78/108 → 0 écart mais silhouette debout", "pieds + abd45 + hipRotation → 0 écart, lecture assise ambiguë"]
+}

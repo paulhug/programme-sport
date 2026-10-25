@@ -1,0 +1,18 @@
+{
+  "id": "wall_slide",
+  "view": "front",
+  "setting": "floor",
+  "frames": [
+    {
+      "near": {"shoulderAbduction": 70, "elbow": 95, "shoulderRotation": 70, "hipAbduction": 6},
+      "contacts": ["near_foot", "far_foot"]
+    },
+    {
+      "near": {"shoulderAbduction": 150, "elbow": 20, "shoulderRotation": 40, "hipAbduction": 6},
+      "contacts": ["near_foot", "far_foot"]
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "thumb": 1,
+  "noteFr": "Départ : debout, bras en W (avant-bras relevés) ; Geste : glissement des bras vers le haut ; Retour : W. Mur non dessiné (matériel / mur face non supporté) — le trajet des bras reste lisible. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

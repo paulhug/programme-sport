@@ -1,0 +1,36 @@
+{
+ "id": "lateral_raise",
+ "view": "front",
+ "setting": "floor",
+ "frames": [
+  {
+   "near": {
+    "shoulderAbduction": 12,
+    "elbow": 8,
+    "hipAbduction": 6
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  },
+  {
+   "near": {
+    "shoulderAbduction": 88,
+    "elbow": 20,
+    "hipAbduction": 6
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "noteFr": "Départ : debout, bras le long du corps, coudes légèrement fléchis ; Geste : élévation latérale jusqu'à hauteur d'épaule ; Retour : bras bas. Haltères non dessinés (matériel face non supporté) — le trajet des bras reste lisible. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

@@ -79,15 +79,27 @@ class AuthoredPose2027Test {
             val fig = AuthoredPose2027.build(spec)
             assertTrue("${spec.id} : ${fig.blocking}", fig.blocking.isEmpty())
             val steps = spec.sequence?.size ?: spec.frames.size
-            assertTrue("${spec.id} : au moins deux images différentes", spec.frames.size >= 2 &&
-                spec.frames.zipWithNext().any { (x, y) -> AuthoredPose2027.change(x, y) >= 10f })
+            val traditionalChange = spec.frames.size >= 2 &&
+                spec.frames.zipWithNext().any { (x, y) -> AuthoredPose2027.change(x, y) >= 10f }
+            // L-CL-36 / FrontRig : abduction/rotation peuvent différer sans que change() (profil) les voie.
+            val frontChange = fig.front.size >= 2 &&
+                fig.front.zipWithNext().any { (a, b) ->
+                    Near.entries.sumOf { s ->
+                        (abs(a.shoulder.getValue(s).x - b.shoulder.getValue(s).x) +
+                            abs(a.shoulder.getValue(s).y - b.shoulder.getValue(s).y) +
+                            abs(a.wrist.getValue(s).x - b.wrist.getValue(s).x) +
+                            abs(a.wrist.getValue(s).y - b.wrist.getValue(s).y)).toDouble()
+                    } >= 20.0
+                }
+            assertTrue("${spec.id} : au moins deux images différentes", traditionalChange || frontChange)
             (0 until steps).forEach { i ->
                 val scene = AuthoredPose2027.scene(visual, FigurePainter(a.taxonomy, AnatomyPalette2027.of(AnatomyTheme.LIGHT)), fig, spec.id, AnatomyTheme.LIGHT, i, false)
                 assertTrue(scene.labels.isEmpty())
                 assertEquals(4f / 3f, scene.viewBox.width / scene.viewBox.height, 0.01f)
                 assertTrue(scene.contentDescriptionFr.contains("pas validée par un professionnel"))
             }
-            assertFalse(abs(fig.poses.first().hip.y) > 5000f)
+            if (fig.poses.isNotEmpty()) assertFalse(abs(fig.poses.first().hip.y) > 5000f)
+            if (fig.front.isNotEmpty()) assertFalse(abs(fig.front.first().hip.getValue(Near.NEAR).y) > 5000f)
         }
     }
 }

@@ -22,7 +22,7 @@ import kotlin.math.abs
  * Une image qui change repasse en revue. Après une admission ou une relecture, régénérer :
  *   tools/v2/harness.sh run com.programmesport.visual.AuthoredRenderLock2027
  *
- * L-CL-34 (Grokbot) : verrou `authored-render-lock-lcl34.json` prêt. Le branchement
+ * L-CL-34/36 (Grokbot) : verrous `authored-render-lock-lcl34.json` et `authored-render-lock-lcl36.json` prêts. Le branchement
  * `CHAINED_ADMISSIONS += illustration-admissions-lcl34.json to 2` dans IllustrationReview2027.kt
  * (moteur = Code) est requis pour que ces deux ids entrent dans effectiveEntries. Tant que Code
  * n'a pas branché, le verrou lcl34 est vérifié à part et les ids restent hors du compte AUTHORED.
@@ -36,6 +36,7 @@ class AuthoredRenderLock2027Test {
         val lotD1 = AuthoredRenderLock2027.read("authored-render-lock-lcl32.json")
         val lotD2 = AuthoredRenderLock2027.read("authored-render-lock-lcl33.json")
         val lotLcl34 = AuthoredRenderLock2027.read("authored-render-lock-lcl34.json")
+        val lotLcl36 = AuthoredRenderLock2027.read("authored-render-lock-lcl36.json")
         val additional = lcl25 + lotC + lot2 + lotD1 + lotD2
         val now = AuthoredRenderLock2027.compute()
         assertEquals(80, historical.size)
@@ -45,21 +46,22 @@ class AuthoredRenderLock2027Test {
         assertEquals(8, lotD1.size)
         assertEquals(16, lotD2.size)
         assertEquals(2, lotLcl34.size)
-        val lots = listOf(historical.keys, lcl25.keys, lotC.keys, lot2.keys, lotD1.keys, lotD2.keys, lotLcl34.keys)
+        assertEquals(9, lotLcl36.size)
+        val lots = listOf(historical.keys, lcl25.keys, lotC.keys, lot2.keys, lotD1.keys, lotD2.keys, lotLcl34.keys, lotLcl36.keys)
         assertEquals("aucune posture dans deux verrous", lots.sumOf { it.size }, lots.flatten().toSet().size)
-        assertEquals(historical.keys + additional.keys + lotLcl34.keys, now.keys)
-        lotLcl34.forEach { (id, steps) ->
+        assertEquals(historical.keys + additional.keys + lotLcl34.keys + lotLcl36.keys, now.keys)
+        (lotLcl34 + lotLcl36).forEach { (id, steps) ->
             assertEquals(id, steps.keys, now.getValue(id).keys)
             steps.forEach { (step, signature) ->
-                assertTrue("$id/$step a changé depuis sa revue L-CL-34", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step)))
+                assertTrue("$id/$step a changé depuis sa revue L-CL-34/36", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step)))
             }
         }
         val admitted = IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
-        // Avant branchement Code : lcl34 hors effectiveEntries. Après : admitted == now.keys.
-        val pending = lotLcl34.keys - admitted
+        // Avant branchement Code : lcl34/lcl36 hors effectiveEntries. Après : admitted == now.keys.
+        val pending = (lotLcl34.keys + lotLcl36.keys) - admitted
         assertTrue(
-            "L-CL-34 en attente du branchement Code CHAINED_ADMISSIONS, ou ids inattendus : $pending",
-            pending.isEmpty() || pending == lotLcl34.keys,
+            "L-CL-34/36 en attente du branchement Code CHAINED_ADMISSIONS, ou ids inattendus : $pending",
+            pending.isEmpty() || pending == (lotLcl34.keys + lotLcl36.keys),
         )
         assertEquals(historical.keys + additional.keys, admitted)
         additional.forEach { (id, steps) ->

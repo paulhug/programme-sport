@@ -1,0 +1,105 @@
+{
+ "sourceSha": "1b3df148c9964f2503f91b30bf17ac7717bf5fc2",
+ "historicalRegisterSha256": "de3136146cbbb25775af91907de54b7d6980cfe165a26ae19154cb469897a7cf",
+ "entries": {
+  "arm_circle": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée en angles articulaires (lot L-CL-36, Grokbot), vue de face : positions clés d'un cercle de bras (bas → côté → haut), relue contre le catalogue ; consignes outil OK. Sans accessoire. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Le cercle continu n'est pas une animation : seulement trois positions clés.",
+    "Le sens inverse n'est pas illustré séparément."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  },
+  "reverse_fly": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-36, Grokbot), vue de dos, buste légèrement penché : ouverture des bras sur les côtés sans haltères (matériel face/dos non supporté). Relue contre le catalogue ; outil OK. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Haltères absents : le trajet d'ouverture reste lisible, pas la charge.",
+    "L'inclinaison du buste est partiellement raccourcie vers le spectateur (limite connue du moteur)."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  },
+  "side_plank": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-36, Grokbot), vue de flanc : gainage latéral genoux puis jambes tendues, avant-bras et pied du dessous au sol. Relue contre le catalogue ; outil OK. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Un seul côté est illustré.",
+    "Pas une validation biomécanique professionnelle."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  },
+  "cat_cow": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-36, Grokbot), profil, tronc courbé : chat (dos arrondi) puis vache (dos creusé) à quatre pattes. Relue contre le catalogue ; outil OK. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Amplitude volontairement modérée, sans butée.",
+    "Pas une validation professionnelle."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  },
+  "cable_crunch": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-36, Grokbot), profil, colonne courbée : à genoux face à la poulie haute, enroulement lombaires+thorax, corde et poulie dessinées. Relue contre le catalogue ; outil OK. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "L'enroulement est porté par lumbar/thoracic, pas une seule flexion de hanche.",
+    "Pas une validation professionnelle."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  },
+  "lateral_raise": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-36, Grokbot), vue de face : élévation latérale jusqu'à hauteur d'épaule. Remplace l'ancienne planche LEGACY. Haltères non dessinés (matériel face non supporté). Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Sans haltères : le trajet des bras reste lisible.",
+    "Remplace LEGACY lateral_raise."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  },
+  "cossack": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-36, Grokbot), vue de face : squat cosaque, bassin vers un pied, autre jambe allongée. Remplace LEGACY. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Un seul côté illustré.",
+    "Remplace LEGACY cossack."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  },
+  "lateral_lunge": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-36, Grokbot), vue de face : fente latérale. Remplace LEGACY. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Un seul côté illustré.",
+    "Remplace LEGACY lateral_lunge."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  },
+  "wall_slide": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-36, Grokbot), vue de face : bras en W puis glissement vers le haut. Remplace LEGACY. Mur non dessiné (mur/matériel face non supporté). Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Mur absent : le trajet des bras reste lisible.",
+    "Remplace LEGACY wall_slide."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  }
+ }
+}
