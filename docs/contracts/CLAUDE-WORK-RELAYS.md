@@ -13,6 +13,14 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex — raccord du chargement Grok — 25 octobre 2026
+
+Grok `cc749892` reçu par cherry-pick `cb8b7e8d`. Conflit limité à la clé du rechargement de style : conservation du callback de chargement du lot 1 et ajout du compteur Grok. `MapLoadStatus` observe `MapLoadCenter` : erreurs réseau, 429, autres 4xx, 408/5xx et tuile illisible ; compteurs de tuiles reçues/refusées, sans pourcentage inventé. Le bouton Réessayer relance `MapLoadCenter.retry()` pour le rendu natif ; le repli Canvas garde son mécanisme. Réseau désactivé : « Fond de repli », aucun bouton qui contournerait le consentement. Le terrain régional ou le fond neutre reste affiché avant les tuiles ; un fond neutre n’est pas présenté comme une carte géographique locale.
+
+Réception : `compileDebugSources` et 9 tests ciblés réussis (MapFundLoad 3, MapLoadStatus 2, MapLibreCancellationBoundary 2, MapLibreCacheProtocol 2), vérification stricte.
+
+Recette téléphone, dès qu’un essai installable est autorisé : Carte → options du fond → autoriser OSM pour cette vue → couper le réseau → lire le motif → rétablir le réseau → Réessayer ; désactiver ensuite le fond distant et vérifier que le repli reste visible sans relance réseau. Le compteur compte des réceptions, y compris celles de mémoire ; ce n’est pas un nombre unique de tuiles du viewport ni une mesure de latence physique. Le test de premier fond de Grok mesure une décision du moteur, pas le premier pixel natif ni une performance Galaxy.
+
 ## Codex — réception du relais Grok et assemblage local — 25 octobre 2026
 
 Grok a publié `da66c47c` pendant la réception. Relais lu intégralement ; cherry-pick sélectif `52f24b09`. Quatre fichiers moteur/tests sont déjà identiques à notre portage de `b411cd17` ; les seules différences de source sont commentaires/imports/formatage du renderer et suppression d’un alias local dans RouteService. Résolution préservant nos indicateurs de chargement et Réessayer, les URL nettoyées et le consentement par vue. Archives régionales non rejouées. Les lots suivants de Grok (état détaillé et codes d’échec) restent attendus.

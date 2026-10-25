@@ -246,6 +246,8 @@ internal fun NativeRouteMap(
     if (positionDiagnostic && positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) OutdoorPositionDiagnostic(location, origin, positionProbe, acquisitionProbe) { positionDiagnostic = false }
     val native = remember(context) { nativeMapSupported(context) }
     val nativeFailures by GuardedMapResources.failures.collectAsState()
+    val fundLoad by MapLoadCenter.state.collectAsState()
+    val fundFailed = native && fundLoad.block !in setOf(MapTileBlock.AUCUN, MapTileBlock.CONSENTEMENT_ABSENT)
     var retryRequest by remember { mutableIntStateOf(0) }
     var tilesLoading by remember { mutableStateOf(true) }
     val inspectCallback = rememberUpdatedState(onInspectPoint)
@@ -913,18 +915,13 @@ internal fun NativeRouteMap(
                     }
                 }
             }
-            if (!local && !regionalOn && (tilesLoading || failed || native && nativeFailures>0 || !online)) {
+            if (!local && !regionalOn && (tilesLoading || failed || fundFailed || native && nativeFailures>0 || !online)) {
                 Surface(Modifier.align(Alignment.TopCenter).padding(top=80.dp,start=56.dp,end=56.dp),
                     shape=RoundedCornerShape(16.dp), color=MaterialTheme.colorScheme.surface.copy(alpha=.96f)) {
-                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                        val unavailable=failed || native && nativeFailures>0
-                        Text(if(!online) "Fond local · réseau désactivé" else if(unavailable) "Fond ${layer.title} indisponible" else "Chargement des détails de la carte…",
-                            Modifier.testTag("map-loading-state"),style=MaterialTheme.typography.bodyMedium)
-                        if(online && !unavailable && tilesLoading)LinearProgressIndicator(Modifier.fillMaxWidth())
-                        if(online && unavailable) {
-                            Text("Le tracé et les éléments locaux restent disponibles.",style=MaterialTheme.typography.bodySmall)
-                            TextButton({failed=false;GuardedMapResources.failures.value=0;tilesLoading=true;retryRequest++},Modifier.testTag("map-retry")) {Text("Réessayer")}
-                        }
+                    MapLoadStatus(online, tilesLoading, failed || native && nativeFailures>0,
+                        if(native) fundLoad else MapLoadSnapshot()) {
+                        failed=false;GuardedMapResources.failures.value=0;tilesLoading=true
+                        if(native) MapLoadCenter.retry() else retryRequest++
                     }
                 }
             }
