@@ -1,5 +1,14 @@
 # Bêta Révélation — solution Claude reçue, dix tests ciblés réussis
 
+## Reprise Codex n°2 — 25 octobre 2026
+
+Mandat du propriétaire lu sur `claude/ux-refonte-20261025`, y compris son complément `04b853db`. Claude reste n°1. Branche de travail : `codex/studio-coach-20261020`, départ `df929cb`, sources nouvelles jusqu’à `20e2ac27`. Aucun merge Claude.
+
+Trois lots : enchaînement des tranches Santé autorisées et progression/reprise visibles (`38b05110`), sauvegardes périmées refusées après suppression (`1719cf39`), lecture explicite des objectifs/programmes par l’Assistant (`20e2ac27`). Compilation Android locale et 55 tests ciblés distincts réussis. Détails, contrats pour Claude et limites dans [le relais du 25 octobre](docs/contracts/CLAUDE-WORK-RELAYS.md).
+
+La lecture Santé reste au premier plan et se suspend à la fermeture de l’écran ; aucun service d’arrière-plan ajouté. Variante Samsung non compilée localement faute d’AAR privé authentique ; débit multi-années et Galaxy non qualifiés. Aucun workflow, nouvelle APK ou modification de signature. Le visa de livraison du run 102 porte sur `df929cb`, pas sur ces nouvelles sources.
+
+
 Le correctif `bf0282b` est rejeté et ses changements de règles de test sont annulés. Source convergée `dd8b3997c4ebbc7132129851e30dcab9b112d05d` : trois blobs exacts Claude `c831f9ed`, sans fusion de son historique ; arbre complet app-ui identique. Visa favorable CW-RUN101-001 conservé par empreintes exactes, pas de nouvelle approbation inventée. Réception locale : 10/10 sans SDK Samsung, zéro échec/erreur/ignoré ; Claude rapporte 60/60 avec SDK officiel. Préparer un seul lancement du workflow historique Preview sur le HEAD final, avec SDK et certificat officiels, gates de sécurité inchangés. Aucune APK encore reçue pour cette candidate. [Preuves, portée et paramètres](docs/evidence/beta-revelation-20261024/RUN-101.md).
 
 ## État antérieur conservé — correctif rejeté, ne pas relancer
