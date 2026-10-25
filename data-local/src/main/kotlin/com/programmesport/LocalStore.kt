@@ -552,6 +552,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         require(goals.map { it.id }.distinct().size == goals.size)
         require(goals.all { it.programId == null || it.programId == program.id })
         db.withTransaction {
+            require(dao.head("goal_program:${program.id}")?.deleted != true) { "Ce programme a été supprimé. Fermez ce brouillon." }
+            require(goals.none { dao.head("goal:${it.id}")?.deleted == true }) { "Un objectif a été supprimé. Relisez le programme." }
             if (expectedGoals != null) {
                 require(dao.head("goal_program:${program.id}") == null) { "Ce programme a déjà été créé." }
                 require(expectedGoals.keys == goals.map { it.id }.toSet())
@@ -937,6 +939,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     suspend fun saveActivity(activity: Activity) = mutex.withLock {
         db.withTransaction {
             val current=dao.head("activity:${activity.id}")
+            require(current?.deleted != true) { "Cette séance a été supprimée. Fermez ce brouillon." }
             if(current!=null) {
                 append("activity",activity.id,Codec.json.encodeToString(activity),activity.at,source="manual",sourceId=activity.id)
             } else {
@@ -1108,6 +1111,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     ) = mutex.withLock {
         require(kind !in setOf("sport_engagement", "assessment_battery", "battery_result_link", "aquatic_lesson")) { "Utilisez les opérations Sport transactionnelles." }
         db.withTransaction {
+            if (kind in setOf("goal", "goal_program", "activity", "session")) {
+                require(dao.head("$kind:$entity")?.deleted != true) { "Cet élément a été supprimé. Fermez ce brouillon." }
+            }
             if (
                 kind in setOf("activity", "test") && dao.head("benchmark:$entity")?.deleted == false
             )
