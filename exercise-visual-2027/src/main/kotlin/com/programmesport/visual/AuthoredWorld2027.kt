@@ -280,7 +280,7 @@ object AuthoredWorld2027 {
         val n1 = p.trunkFront
         val thighAxis = Vec.dir(p.thigh.getValue(Near.NEAR)); val n2 = thighAxis.rot(deg(-90f) * p.facing)
         val b = (n1 + n2).let { if (it.length < 1e-3f) n1 else it * (1f / it.length) }
-        val torso = SegmentFrame(p.hip, p.trunk, Bones.TRUNK, ProfileBody.TORSO, -p.facing).outline()
+        val torso = p.torsoFrame().outline()
         val thigh = SegmentFrame(p.hipOf(Near.NEAR), p.thigh.getValue(Near.NEAR), p.thighLength(Near.NEAR), ProfileBody.THIGH, p.facing).outline()
         // Le long de la bissectrice, le premier point hors du corps à la distance r de la surface.
         var d = 20f
@@ -347,7 +347,7 @@ object AuthoredWorld2027 {
     }
 
     fun midlineParts(p: Pose): Map<String, List<Vec>> {
-        val torso = SegmentFrame(p.hip, p.trunk, Bones.TRUNK, ProfileBody.TORSO, -p.facing).outline()
+        val torso = p.torsoFrame().outline()
         val head = Vec.dir(p.head).let { up -> ProfileBody.map(ProfileBody.HEAD, p.headPivot, up.rot(deg(90f) * p.facing), up) }
         val neck = SegmentFrame(p.neckBase, p.neck, Bones.NECK, ProfileBody.NECK, -p.facing).outline()
         return buildMap {
@@ -415,6 +415,7 @@ object AuthoredWorld2027 {
     /** Valeur d'un angle rédigé (après ajustement du tronc). */
     fun specAngle(name: String, f: FrameSpec): Float? = when (name) {
         "trunk" -> f.trunk; "neck" -> f.neck
+        "lumbar" -> f.lumbar; "thoracic" -> f.thoracic
         "scapulaUp" -> f.scapulaUp; "scapulaForward" -> f.scapulaForward
         "dx" -> f.dx; "lift" -> f.lift
         else -> {

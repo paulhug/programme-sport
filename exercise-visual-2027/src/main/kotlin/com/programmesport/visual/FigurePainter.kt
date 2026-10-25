@@ -32,7 +32,7 @@ data class FigureStyle(
  * proche, bras proche (bras proche puis jambe proche, mains entre les genoux) ; les membres lointains sont assombris
  * (lumière et profondeur).
  */
-class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: AnatomyPalette2027) {
+class FigurePainter(private val taxonomy: AnatomyTaxonomy, internal val palette: AnatomyPalette2027) {
 
     /**
      * Bandes musculaires du membre proche et du tronc effectivement peintes (posture pleine) : zones de
@@ -83,7 +83,7 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
 
         if (BodyPart.FAR_ARM in parts) arm(Near.FAR)
         if (BodyPart.FAR_LEG in parts) leg(Near.FAR)
-        if (BodyPart.TRUNK in parts) segment(SegmentFrame(pose.hip, pose.trunk, Bones.TRUNK, ProfileBody.TORSO, -f), ProfileBody.TORSO_BANDS, emphasis, style, false, ops)
+        if (BodyPart.TRUNK in parts) segment(pose.torsoFrame(), ProfileBody.TORSO_BANDS, emphasis, style, false, ops)
         if (BodyPart.HEAD in parts) {
             segment(SegmentFrame(pose.neckBase, pose.neck, Bones.NECK, ProfileBody.NECK, -f), ProfileBody.NECK_BANDS, emphasis, style, false, ops)
             head(pose, style, ops)
@@ -137,7 +137,7 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
      * main) ; seuls les bords latéraux sont tracés entre ces `t`, et les bouts se fondent dans ce
      * qu'ils recouvrent au lieu d'y dessiner un rebord (« genouillère », « manchette »).
      */
-    private fun segment(frame: SegmentFrame, bands: List<Band>, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, far: Boolean, ops: MutableList<DrawOp>, open: ClosedFloatingPointRange<Float>? = null) {
+    internal fun segment(frame: SegmentFrame, bands: List<Band>, emphasis: Map<String, MuscleEmphasis>, style: FigureStyle, far: Boolean, ops: MutableList<DrawOp>, open: ClosedFloatingPointRange<Float>? = null) {
         val outline = Smooth.closed(frame.outline())
         val contour = open?.let { Smooth.lines(frame.sides(it.start, it.endInclusive)) } ?: outline
         // Sous-couche : volume neutre du segment, puis contour fin (silhouette lisible sur tout fond).
@@ -175,7 +175,7 @@ class FigurePainter(private val taxonomy: AnatomyTaxonomy, private val palette: 
         ops += DrawOp.StrokePath(contour, edge(style), if (style.tint != null) 1.6f else 1.0f, contourAlpha(style, 0.55f))
     }
 
-    private fun skin(path: VectorPath, far: Boolean, style: FigureStyle, ops: MutableList<DrawOp>, details: List<List<Vec>> = emptyList()) {
+    internal fun skin(path: VectorPath, far: Boolean, style: FigureStyle, ops: MutableList<DrawOp>, details: List<List<Vec>> = emptyList()) {
         ops += DrawOp.FillPath(path, radial(path, tone(palette.skin, far, style)), style.alpha)
         if (!style.ghost && style.innerEdges) ops += DrawOp.StrokePath(path, palette.edge, 2.4f, palette.edgeAlpha * 0.8f * style.alpha, clip = path)
         if (!style.ghost && details.isNotEmpty()) Smooth.lines(details)?.let { ops += DrawOp.StrokePath(it, palette.edge, 0.8f, 0.42f * style.alpha, clip = path) }

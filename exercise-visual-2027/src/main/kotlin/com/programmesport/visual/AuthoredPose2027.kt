@@ -43,6 +43,18 @@ data class LimbSpec(
     val forearmOut: Float = 0f,
     val thighOut: Float = 0f,
     val shankOut: Float = 0f,
+    /**
+     * Vues de face, de dos et de flanc seulement ([AuthoredSpec.view], [FrontRig2027]), en degrés :
+     * [shoulderAbduction] 0 bras le long du corps, 90 à l'horizontale sur le côté, 180 au-dessus de la tête, − croisé
+     * devant le corps ; [hipAbduction] + cuisse écartée, − croisée vers l'autre jambe ; [shoulderRotation] et
+     * [hipRotation] : rotation du bras ou de la cuisse sur son axe, + externe, − interne (avant-bras d'un « chandelier »,
+     * genoux qui basculent assis). La flexion ([shoulder], [hip], [elbow], [knee]) garde son sens : elle porte le segment
+     * vers l'avant, donc vers le spectateur de face, qui le voit raccourci. Ignorés de profil.
+     */
+    val shoulderAbduction: Float = 0f,
+    val hipAbduction: Float = 0f,
+    val shoulderRotation: Float = 0f,
+    val hipRotation: Float = 0f,
 )
 
 /** Une image : le tronc, le cou, les deux côtés, les appuis déclarés. */
@@ -100,6 +112,18 @@ data class FrameSpec(
      * s'enfonce, que l'équilibre tienne et que les consignes déclarées soient respectées. La revue juge le résultat.
      */
     val free: List<String> = emptyList(),
+    /**
+     * Colonne courbée (25 octobre 2026), en degrés : flexion lombaire et thoracique, + le dos s'arrondit (chat, crunch à
+     * la poulie), − il se creuse (vache). [trunk] devient l'orientation du bassin ; les épaules, le cou et les bras
+     * suivent le haut du tronc. Bornes : lombaires −30..50, thorax −25..40. Absents : le tronc rigide d'avant.
+     */
+    val lumbar: Float = 0f,
+    val thoracic: Float = 0f,
+    /**
+     * Vues de face, de dos et de flanc ([AuthoredSpec.view]) : inclinaison latérale du tronc dans le plan de l'image,
+     * en degrés ; + vers la droite de l'image, −90 / 90 : corps couché sur le flanc (gainage latéral). Ignorée de profil.
+     */
+    val trunkSide: Float = 0f,
 )
 
 /**
@@ -129,6 +153,12 @@ data class AuthoredSpec(
      * dit pas.
      */
     val grip: String? = null,
+    /**
+     * Vue de la figure (25 octobre 2026) : absente ou « profile », le personnage de profil d'avant, à l'identique ;
+     * « front » (de face), « back » (de dos) ou « flank » (de face, couché sur le flanc : [FrameSpec.trunkSide]) — voir
+     * [FrontRig2027]. Une seule vue par planche.
+     */
+    val view: String? = null,
     /** Étape montrée en vignette, quand la deuxième (par défaut) ne distingue pas l'exercice (swing américain : bras au-dessus de la tête). */
     val thumb: Int? = null,
     /**
@@ -165,7 +195,9 @@ data class PoseIssue(val frame: Int, val code: String, val detailFr: String, val
 data class AuthoredFigure(val spec: AuthoredSpec, val poses: List<Pose>, val issues: List<PoseIssue>, val wallX: Float?,
                           val world: AuthoredWorld = AuthoredWorld.EMPTY, val solved: List<FrameSpec> = emptyList(),
                           /** Mur à gauche de la figure (poitrine au mur tête en bas) ; à droite sinon. */
-                          val wallLeft: Boolean = false) {
+                          val wallLeft: Boolean = false,
+                          /** Vues de face, de dos et de flanc ([FrontRig2027]) : les images posées ; [poses] reste vide. */
+                          val front: List<FrontPose> = emptyList()) {
     val blocking get() = issues.filter { it.blocking }
     fun poseAt(step: Int): Pose = poses[(spec.sequence?.getOrNull(step) ?: step).coerceIn(poses.indices)]
 }
@@ -181,6 +213,9 @@ object AuthoredPose2027 {
         "shoulder" to -70f..185f, "elbow" to 0f..155f, "wrist" to -80f..80f,
     )
     val NECK_LIMIT = -60f..75f
+    /** Flexion (+) et extension (−) de la colonne, réparties sur les vertèbres de chaque étage (amplitudes actives courantes). */
+    val LUMBAR_LIMIT = -30f..50f
+    val THORACIC_LIMIT = -25f..40f
 
     private val json = Json { ignoreUnknownKeys = false }
     fun parse(text: String): AuthoredSpec = json.decodeFromString(AuthoredSpec.serializer(), text)
@@ -225,6 +260,7 @@ object AuthoredPose2027 {
                 listOf("forearmOut" to l.forearmOut, "shankOut" to l.shankOut).filter { (_, v) -> v !in -80f..80f }
                     .map { (k, v) -> PoseIssue(i, "LIMIT", "$side.$k = $v° hors de −80..80", true) }
         } + (if (f.neck !in NECK_LIMIT) listOf(PoseIssue(i, "LIMIT", "neck = ${f.neck}° hors de $NECK_LIMIT", true)) else emptyList()) +
+            (if (f.lumbar !in LUMBAR_LIMIT || f.thoracic !in THORACIC_LIMIT) listOf(PoseIssue(i, "LIMIT", "colonne (lombaires ${f.lumbar}°, thorax ${f.thoracic}°) hors de $LUMBAR_LIMIT / $THORACIC_LIMIT", true)) else emptyList()) +
             (if (f.scapulaUp !in -20f..35f || f.scapulaForward !in -25f..25f) listOf(PoseIssue(i, "LIMIT", "omoplates (${f.scapulaUp}, ${f.scapulaForward}) hors de −20..35 / −25..25", true)) else emptyList())
     }
 
@@ -255,13 +291,17 @@ object AuthoredPose2027 {
     fun fk(f: FrameSpec, hip: Vec = Vec(0f, 0f)): Pose {
         val trunk = rad(-90f + f.trunk)
         val down = trunk + rad(180f)
+        // Colonne courbée : le bassin porte les cuisses, le thorax porte le cou et les bras.
+        val curved = f.lumbar != 0f || f.thoracic != 0f
+        val top = if (curved) trunk + rad(f.lumbar + f.thoracic) else trunk
+        val topDown = if (curved) top + rad(180f) else down
         val near = f.near; val far = f.far ?: f.near
         fun thigh(l: LimbSpec) = down - rad(l.hip)
         fun shank(l: LimbSpec) = thigh(l) + rad(l.knee)
         // Pied d'appui à plat : il est horizontal, la cheville en découle (vérifiée par [impliedAnkles]).
         val parts = parts(f)
         fun foot(l: LimbSpec, side: String) = if ("${side}_foot" in parts) 0f else shank(l) - rad(90f) - rad(l.ankle)
-        fun upper(l: LimbSpec) = down - rad(l.shoulder)
+        fun upper(l: LimbSpec) = topDown - rad(l.shoulder)
         fun fore(l: LimbSpec) = upper(l) - rad(l.elbow)
         // Main à plat : au sol, doigts vers l'avant ; au mur, doigts vers le haut.
         fun hand(l: LimbSpec, side: String) = when {
@@ -269,7 +309,7 @@ object AuthoredPose2027 {
             f.flatHands && "${side}_hand" in parts -> 0f
             else -> fore(l) - rad(l.wrist)
         }
-        val neck = trunk + rad(f.neck)
+        val neck = top + rad(f.neck)
         // Orteils retournés seulement corps couché (planche, pompe) ; debout, l'avant-pied garde la forme du pied.
         val toes = parts.any { it.endsWith("_toes") } && f.trunk > 45f
         return Pose(
@@ -289,6 +329,7 @@ object AuthoredPose2027 {
             supinated = f.supinated,
             armsInside = f.armsInside,
             scapula = Vec(f.scapulaForward, f.scapulaUp),
+            lumbar = rad(f.lumbar), thoracic = rad(f.thoracic),
         )
     }
 
@@ -307,7 +348,7 @@ object AuthoredPose2027 {
         fun thigh(s: Near) = SegmentFrame(p.hipOf(s), p.thigh.getValue(s), p.thighLength(s), ProfileBody.THIGH, p.facing).outline()
         fun fore(s: Near) = SegmentFrame(p.elbow(s), p.forearm.getValue(s), p.forearmLength(s), ProfileBody.FOREARM, p.facing).outline()
         fun upper(s: Near) = SegmentFrame(p.shoulderOf(s), p.upperArm.getValue(s), p.upperArmLength(s), ProfileBody.UPPER_ARM, p.facing).outline()
-        val torso = SegmentFrame(p.hip, p.trunk, Bones.TRUNK, ProfileBody.TORSO, -p.facing).outline()
+        val torso = p.torsoFrame().outline()
         val head = Vec.dir(p.head).let { up -> ProfileBody.map(ProfileBody.HEAD, p.headPivot, up.rot(deg(90f) * p.facing), up) }
         return when (part) {
             // Talon : pied libre (cheville rédigée), c'est son point le plus bas qui porte (attaque du pas).
@@ -320,8 +361,8 @@ object AuthoredPose2027 {
             "seat" -> torso.filter { (it - p.hip).length < 120f } + Near.entries.flatMap { thigh(it).filter { q -> (q - p.hip).length < 140f } }
             "back", "chest" -> torso
             // Haut du dos (omoplates) et bas du dos (lombaires, sacrum) : la face arrière du tronc, sans le reste.
-            "upper_back" -> (0..12).map { k -> SegmentFrame(p.hip, p.trunk, Bones.TRUNK, ProfileBody.TORSO, -p.facing).at(0.6f + 0.035f * k, -1f) }
-            "lower_back" -> (0..12).map { k -> SegmentFrame(p.hip, p.trunk, Bones.TRUNK, ProfileBody.TORSO, -p.facing).at(-0.05f + 0.04f * k, -1f) }
+            "upper_back" -> (0..12).map { k -> p.torsoFrame().at(0.6f + 0.035f * k, -1f) }
+            "lower_back" -> (0..12).map { k -> p.torsoFrame().at(-0.05f + 0.04f * k, -1f) }
             "head" -> head
             "all" -> torso + head + Near.entries.flatMap { thigh(it) + shank(it) + foot(it) + upper(it) + fore(it) + hand(it) }
             else -> error("Appui inconnu : $part")
@@ -527,6 +568,8 @@ object AuthoredPose2027 {
 
     /** La spec entière : limites, posture de chaque image, appuis, alignement des appuis communs d'une image à l'autre. */
     fun build(declared: AuthoredSpec): AuthoredFigure {
+        // Vue de face, de dos ou de flanc : son propre gréement ; de profil (vue absente), le chemin d'avant, inchangé.
+        if (declared.view != null && declared.view != "profile") return FrontRig2027.build(declared)
         // Prise en supination déclarée pour l'exercice : chaque image a le poing retourné.
         // Mains plus serrées que les pieds : chaque image a les bras entre les genoux.
         val spec = declared.copy(frames = declared.frames.map {
@@ -632,6 +675,7 @@ object AuthoredPose2027 {
             // Lot D : déplacement et hauteur libres (unités), bornés par les écarts rédigés.
             name == "dx" -> -3000f..3000f; name == "lift" -> 0f..3000f
             name == "trunk" -> -180f..180f; name == "neck" -> NECK_LIMIT; outOfPlane -> -180f..360f
+            name == "lumbar" -> LUMBAR_LIMIT; name == "thoracic" -> THORACIC_LIMIT
             else -> LIMITS.getValue(name.substringAfter('.'))
         }
         val lo = maxOf(limit.start, v + (rel?.get(0) ?: -20f)); val hi = minOf(limit.endInclusive, v + (rel?.get(1) ?: 20f))
@@ -642,6 +686,7 @@ object AuthoredPose2027 {
         "dx" -> f.copy(dx = v); "lift" -> f.copy(lift = v)
         "trunk" -> f.copy(trunk = v)
         "neck" -> f.copy(neck = v)
+        "lumbar" -> f.copy(lumbar = v); "thoracic" -> f.copy(thoracic = v)
         else -> {
             val far = name.startsWith("far."); val joint = name.substringAfter('.')
             fun set(l: LimbSpec) = when (joint) {
@@ -707,12 +752,15 @@ object AuthoredPose2027 {
         fun d(x: LimbSpec, y: LimbSpec) = listOf(abs(x.hip - y.hip), abs(x.knee - y.knee), abs(x.shoulder - y.shoulder), abs(x.elbow - y.elbow), abs(x.ankle - y.ankle), abs(x.wrist - y.wrist)).max()
         // Omoplates (lot D) : un haussement ou une traction scapulaire est un vrai geste sans angle articulaire changé.
         return maxOf(abs(a.trunk - b.trunk), abs(a.neck - b.neck), d(a.near, b.near), d(a.far ?: a.near, b.far ?: b.near),
-            abs(a.scapulaUp - b.scapulaUp), abs(a.scapulaForward - b.scapulaForward))
+            abs(a.scapulaUp - b.scapulaUp), abs(a.scapulaForward - b.scapulaForward),
+            // Chat et vache : la colonne change sans qu'un membre bouge.
+            abs(a.lumbar - b.lumbar), abs(a.thoracic - b.thoracic))
     }
 
     /** La scène d'une étape de la fiche : l'image de cette étape pleine, le départ en fantôme. */
     fun scene(visual: ExerciseVisual2027, painter: FigurePainter, figure: AuthoredFigure, nameFr: String, theme: com.programmesport.anatomy.AnatomyTheme,
               step: Int, thumbnail: Boolean): ExerciseScene {
+        if (figure.front.isNotEmpty()) return FrontRig2027.scene(visual, painter, figure, nameFr, theme, step, thumbnail)
         val setting = when (figure.spec.setting) { "mat" -> SketchSetting.MAT; "wall" -> SketchSetting.WALL; else -> SketchSetting.FLOOR }
         val shown = if (thumbnail) figure.spec.thumb ?: step else step
         val index = (figure.spec.sequence?.getOrNull(shown) ?: shown).coerceIn(figure.poses.indices)

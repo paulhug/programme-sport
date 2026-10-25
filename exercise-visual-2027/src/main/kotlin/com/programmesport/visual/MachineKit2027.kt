@@ -43,7 +43,7 @@ object MachineKit2027 {
             "shank" -> Triple(p.knee(s), p.ankle(s), SegmentFrame(p.knee(s), p.shank.getValue(s), p.shankLength(s), ProfileBody.SHANK, p.facing).outline())
             "upper_arm" -> Triple(p.shoulderOf(s), p.elbow(s), SegmentFrame(p.shoulderOf(s), p.upperArm.getValue(s), p.upperArmLength(s), ProfileBody.UPPER_ARM, p.facing).outline())
             "forearm" -> Triple(p.elbow(s), p.wrist(s), SegmentFrame(p.elbow(s), p.forearm.getValue(s), p.forearmLength(s), ProfileBody.FOREARM, p.facing).outline())
-            "trunk" -> Triple(p.hip, p.shoulder, SegmentFrame(p.hip, p.trunk, Bones.TRUNK, ProfileBody.TORSO, -p.facing).outline())
+            "trunk" -> Triple(p.hip, p.shoulder, p.torsoFrame().outline())
             else -> null
         }
     }
