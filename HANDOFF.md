@@ -25,3 +25,20 @@ Compilation Android et **202 cas ciblés distincts reçus**, zéro échec/erreur
 Aujourd’hui, données, schéma, sauvegardes et SEC-O2 inchangés. Aucun nouvel APK, clé, signature, secret, permission, Release ou citation dans cette réception. La Preview historique run 102 ne qualifie pas cette refonte. Aucune fusion main ni écriture sur les branches sources.
 
 [Historique complet avant cette réception, conservé à c5ed23b3](https://github.com/paulhug/programme-sport/blob/c5ed23b3dbccd6126669207ae9ffd54329c994c8/HANDOFF.md).
+
+## Moteur de figures — Code, 25 octobre 2026 (branche `claude/moteur-figures-20261025`)
+
+Base : `125d807c` (cette convergence). Le moteur seul est livré ; aucune posture.
+- **Moteur :** vues de face et de dos rendues en 3D, avec pivot, torsion du thorax, abduction horizontale et vue de
+  dessus. Une vue peut changer d'une étape à l'autre, avec fantôme reprojeté. Appuis posés en 3D, assise sur plusieurs
+  appuis, angles libres de face.
+- **Matériel de face :** haltères, poulies et câbles, banc, assise, dossier, leviers de machine. Contrôles bloquants
+  contre le matériel impossible.
+- **Détection du mouvement :** `change()` reconnaît les gestes de face.
+- **Compatibilité :** 1 486 empreintes historiques et 72 images L-CL-36 identiques octet pour octet.
+- **Tests :** 99 tests `exercise-visual-2027`, 0 échec.
+
+Contrat pour Grokbot : [MOTEUR-FIGURES-20261025](docs/contracts/MOTEUR-FIGURES-20261025.md). Preuves :
+[docs/evidence/code/moteur-figures-20261025](docs/evidence/code/moteur-figures-20261025/README.md).
+
+Codex : reprise sélective après L-CL-36. Ni Android, ni APK, ni clé, ni secret touchés.

@@ -135,7 +135,39 @@ Contre-exemples refusés par le moteur, couverts par des tests :
 - coussin qui sort de l'arc de la machine (MACHINE) ;
 - vue par image dans une planche de profil (DECLARATION).
 
-## 4. Commandes
+## 4. Ce qui est désormais réalisable, et ce qui reste limité
+
+**Les 13 exercices bloqués** ont chacun un scénario moteur qui se construit sans écart bloquant et se dessine en clair et
+en sombre (section 3) :
+- `hip90`, `arnold_press`, `cable_fly`, `cable_lateral` ;
+- `pec_deck`, `reverse_pec_deck`, `hip_abduction`, `hip_adduction` ;
+- `db_fly`, `pallof`, `woodchop`, `thoracic`, `turkish_getup`.
+
+Grokbot peut donc les rédiger. Il reste à les écrire, à les relire visuellement et à les admettre (chaîne
+d'admission, verrou de rendu).
+
+**Limitations résiduelles**, connues et dites :
+1. **Kettlebell :** toujours pendante sous la prise. Tenue au-dessus de la tête, sur le dos de l'avant-bras (lever turc
+   classique), elle n'est pas modélisée. Le scénario `turkish_getup` utilise un haltère.
+2. **Vues de face, de dos et de flanc :** les appuis s'y posent sur le contour dessiné. Un corps allongé dans l'axe de la
+   caméra doit passer en `top` ou en vues par image (placement 3D).
+3. **Formes :** un segment dirigé vers la caméra garde sa largeur et se raccourcit, sans embout. Les muscles du tronc vus
+   de flanc sont un jeu simplifié (obliques, grand dorsal, dentelé, moyen fessier).
+4. **Lecture de dessus :** un corps sur le flanc vu de dessus, hanches et genoux à 90°, a la silhouette d'une personne
+   assise vue de face. La pose est juste en 3D, mais la relecture doit juger si la lecture l'est.
+5. **Contrôles absents en vue de face :** l'équilibre statique n'est pas vérifié. Appuis, enfoncement, prise, câble,
+   levier et dossier le sont.
+6. **Matériel de face :** les leviers de machine tournent sur un **axe vertical** seulement (pec deck, abducteurs,
+   adducteurs). Les machines à axe horizontal restent au profil. Barre olympique, barre EZ, accessoires dessinés, mur et
+   loupes sont refusés.
+7. **Contrôle du câble :** il est approché par la distance à l'axe du tronc (52 unités). Il ne contrôle ni les bras ni
+   les jambes.
+8. **Tête et cou :** pas d'inclinaison latérale du cou. La tête d'un corps sur le flanc ne repose pas au sol ; ne pas
+   déclarer `head` dans ce cas.
+9. **Postures L-CL-36 :** elles ne sont ni modifiées ni admises ici. Leur branchement (`CHAINED_ADMISSIONS` lcl36,
+   verrou lcl36) reste à Codex.
+
+## 5. Commandes
 
 ```bash
 ./gradlew :exercise-visual-2027:test
