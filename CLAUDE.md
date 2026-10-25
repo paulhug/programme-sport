@@ -1,5 +1,7 @@
 # Point d’entrée — agents Programme Sport
 
+**Décisions du propriétaire du 25 octobre 2026 (organisation Claude n°1 / Codex n°2, refonte Outdoor et UX, suppression de séances, croquis) : lire [MAITRE-D-OEUVRE-20261025](docs/MAITRE-D-OEUVRE-20261025.md) en premier ; elles complètent PROJECT-LAWS sur ces seuls points.**
+
 Vérifier le HEAD distant de la branche autorisée avant modification. Lire dans l’ordre [PROJECT-LAWS](PROJECT-LAWS.md) → [HANDOFF](HANDOFF.md) → [DECISIONS](DECISIONS.md) → [KNOWN_ISSUES](KNOWN_ISSUES.md), puis l’aperçu de [BOUNDARIES-2027](docs/BOUNDARIES-2027.md). Pour concevoir : [EXPERIENCE-2027](docs/EXPERIENCE-2027.md) et [VISUAL-DIRECTION-2027](docs/VISUAL-DIRECTION-2027.md). Vérifier le code réel du lot.
 
 **Données/garanties et capacités sont sacrées ; Experience Layer, écrans, layouts, composants, flows, navigation et tests de présentation sont réécrivables.** L’agent arbitre dans l’autonomie des lois ; aucun choix esthétique écran par écran à renvoyer au propriétaire.
