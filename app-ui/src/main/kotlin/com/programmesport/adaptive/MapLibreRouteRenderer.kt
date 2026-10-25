@@ -38,8 +38,8 @@ import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import java.io.File
 import java.net.URI
 import java.net.URLDecoder
@@ -50,7 +50,10 @@ import kotlin.math.*
 /** Only the existing allowlisted tile transport can cross the renderer's network boundary.
  * Inline styles, inline private geometry and local labels never request remote styles/fonts.
  * Native offline packs are deliberately disabled: our encrypted, licensed IGN packs remain
- * authoritative. Prefetch and journals are off, and HTTP cancellation reaches the connection. */
+ * authoritative. One parent zoom is prefetched so a coarse fund appears before the sharp
+ * grid; a pyramid is not. HTTP cancellation reaches the connection. OSM stays at two
+ * requests at a time, which is the public tile policy; a burst used to be answered 429
+ * until the fund looked empty. */
 internal object GuardedMapResources {
     /** Aggregate for local diagnostics only; it never authorises a request. */
     val online = AtomicBoolean(false)
@@ -123,6 +126,23 @@ internal object GuardedMapResources {
     }
 }
 
+/** Session memory only. A style reload must not download the same visible grid again.
+ * Nothing is written to disk and the address is not logged. */
+private object SeenTiles {
+    private val osm = Semaphore(2)
+    private val other = Semaphore(6)
+    private val lock = Any()
+    private val bodies = object : java.util.LinkedHashMap<String, ByteArray>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ByteArray>?) = size > 96
+    }
+    fun gate(url: String) = if (url.contains("://tile.openstreetmap.org/")) osm else other
+    fun read(url: String): ByteArray? = synchronized(lock) { bodies[url] }
+    fun keep(url: String, body: ByteArray) {
+        if (body.size !in 1..400_000) return
+        synchronized(lock) { bodies[url] = body }
+    }
+}
+
 internal class GuardedTileRequest(
     private val fetch:suspend (String,String,String)->MapTileResponse={url,etag,modified->MapTileHttp().response(url,etag,modified)},
     private val load:(suspend (String)->ByteArray?)?=null,
@@ -150,11 +170,18 @@ internal class GuardedTileRequest(
                     val url=requireNotNull(resource).second
                     require(nativeTileRequestAllowed(url)) { "Ressource cartographique non autorisée" }
                     require(dataRange.isEmpty()) {"Ressource raster partielle non prise en charge"}
-                    val response=if(load!=null)MapTileResponse(200,requireNotNull(load.invoke(url))) else fetch(url,etag,modified)
-                    if(response.status==200) {
-                        val checked=requireNotNull(SafeTileImages.decode(response.body)) {"Tuile illisible"}
-                        checked.recycle() // native MapLibre decodes its own image; do not retain this validator bitmap.
+                    val remembered = if (etag.isEmpty() && modified.isEmpty()) SeenTiles.read(url) else null
+                    val response = when {
+                        remembered != null -> MapTileResponse(200, remembered)
+                        load != null -> MapTileResponse(200, requireNotNull(load.invoke(url)))
+                        else -> SeenTiles.gate(url).withPermit {
+                            val again = if (etag.isEmpty() && modified.isEmpty()) SeenTiles.read(url) else null
+                            again?.let { MapTileResponse(200, it) } ?: fetch(url, etag, modified)
+                        }
                     }
+                    if (response.status == 200) {
+                        require(SafeTileImages.acceptable(response.body)) { "Tuile illisible" }
+                        if (etag.isEmpty() && modified.isEmpty()) SeenTiles.keep(url, response.body)                    }
                     require(response.status in setOf(200,304,429,503))
                     require(response.status!=304 || etag.isNotEmpty() || modified.isNotEmpty()) {"Tuile en cache absente"}
                     NativeTileDiagnostics.response(response.status,response.body.size)
@@ -280,7 +307,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
         MapView(context, MapLibreMapOptions()
             .textureMode(true).logoEnabled(false).attributionEnabled(false)
             .compassEnabled(!externalChrome).zoomGesturesEnabled(true).scrollGesturesEnabled(true).rotateGesturesEnabled(true).tiltGesturesEnabled(false)
-            .setPrefetchesTiles(false).setPrefetchZoomDelta(0).actionJournalEnabled(false)).apply {
+            .setPrefetchesTiles(true).setPrefetchZoomDelta(1).actionJournalEnabled(false)).apply {
             onCreate(Bundle())
             positionProbe?.renderer?.attach()
             addOnDidFinishRenderingFrameListener(MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
@@ -298,8 +325,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
                 map = ready
                 ready.setMinZoomPreference(3.0)
                 ready.setMaxZoomPreference(18.0)
-                ready.setPrefetchesTiles(false)
-                ready.setPrefetchZoomDelta(0)
+                ready.setPrefetchesTiles(true)
+                ready.setPrefetchZoomDelta(1)
                 ready.addOnCameraMoveStartedListener { reason ->
                     if(!lifetime.alive)return@addOnCameraMoveStartedListener
                     if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE)
