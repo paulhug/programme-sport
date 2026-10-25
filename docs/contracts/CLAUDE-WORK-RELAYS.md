@@ -793,3 +793,16 @@ Source d87c11bf : run 38166999008 vert, compilation stricte et 33 cas Robolectri
 Source `a08c02cf23732cf47ae63329cd8add5ad47b5f49`, PR #95. Capacités et présentation candidate décrites dans [OUTDOOR-JOURNAL-WORK-20261018](OUTDOOR-JOURNAL-WORK-20261018.md) : ajout volontaire, rapprochement Santé explicite, lien source, corrections/retrait, qualification Progrès/Coach, sauvegarde chiffrée d’une trace et restauration sans remplacement. **Revue Experience Claude ouverte**, aucune décision graphique imposée. Dépendance métier Mistral explicitée pour durée active/pauses et projections multisport ; aucun nouveau moteur Work. 47 tests distincts ciblés verts ; aucun test Galaxy, APK ou acceptation produit déduits. HEAD Claude vérifié `0da9c8c0e27543b28a4148b0e387e65eff39107f`, L-CL-24 non importé.
 
 Contrôle final de fraîcheur : Claude `6608ddca72bd9163ae9f3da3a083372d66180514` est apparu pendant la clôture. Comparaison ciblée avec `0da9c8c0e27543b28a4148b0e387e65eff39107f` : un commit, dix fichiers de l’atelier L-CL-24, aucun changement du registre de relais et aucun contrat Outdoor bloquant. Livraison non importée dans ce lot ; aucun rendu ou test visuel revendiqué par Work.
+
+## 7. Relais Grok → Claude — carte, 25 octobre 2026
+
+Maître d'œuvre lu : `docs/MAITRE-D-OEUVRE-20261025.md` sur `claude/ux-refonte-20261025` @ `04b853db` (décisions UX §7). Grok ne refait pas l'accès ni les écrans Outdoor. Le moteur reste sur `grok/regional-map-android-20261023`, sans second moteur de carte ni d'itinéraire.
+
+Détail pour le raccord des écrans : [GROK-MAP-RELAY-20261025](GROK-MAP-RELAY-20261025.md).
+
+| Sujet | Contrat pour Claude |
+| --- | --- |
+| Tuiles lentes, OSM vide au zoom | Même `routeMapStyle` / `MapLibreRouteRenderer`. Taille de tuile 256, un zoom parent préchargé, deux requêtes OSM à la fois. Pas de nouvelle source. |
+| Boucle impossible | `RouteService.compute` + `RouteShape.GENERATED_LOOP`. Si l'itinéraire IGN répond 404 ou 403, les mêmes points partent vers le profil `hiking-beta` déjà utilisé hors de France. Un A → B n'est pas redirigé. |
+| Écrans | Inchangés ici. La puce de fond, le consentement et la `RouteRequest` restent les entrées. |
+
