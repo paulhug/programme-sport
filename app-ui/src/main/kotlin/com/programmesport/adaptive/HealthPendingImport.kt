@@ -67,7 +67,10 @@ internal suspend fun loadPendingImport(data: HealthDataStore,source: HealthImpor
             modifier=Modifier.testTag("health-import-progress"))
         if(current.status==HealthImportStatus.PAUSED)Text("La reprise conserve les pages déjà lues et repart de la première page manquante.")
     }
-    if(reading)LinearProgressIndicator(Modifier.fillMaxWidth())
+    if(reading) {
+        LinearProgressIndicator(Modifier.fillMaxWidth())
+        Text("Restez sur cet écran. La lecture continue automatiquement ; quitter l’application la met en pause, sans perdre les pages déjà lues.")
+    }
     if(problem!=null)Text("Cet import ne peut pas être repris ou confirmé en sécurité. Annulez uniquement cet import en attente, puis relancez une lecture. Les données déjà confirmées restent conservées.",color=MaterialTheme.colorScheme.error)
     else if(!reading && run?.status!=HealthImportStatus.REVIEW)Button(enabled=!busy,onClick={resume(item.id)}) { Text(resumeLabel) }
     if(problem==null && run?.status==HealthImportStatus.REVIEW && run.partial)Button(enabled=!busy,onClick={resume(item.id)}) { Text("Réessayer les tâches en échec") }

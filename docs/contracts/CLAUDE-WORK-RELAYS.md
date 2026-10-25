@@ -13,6 +13,16 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex — lot 2 Santé — 25 octobre 2026
+
+Base publiée du lot 1 : `03346c61`. Écran « État par période » ajouté aux entrées Health Connect et Samsung : période/famille, chargé seulement après confirmation, lu en attente de confirmation, en cours, manquant et erreur. Dernière synchronisation issue du dernier import confirmé ; absence explicitement affichée. Reprendre réutilise l’identifiant de l’import en pause. Les compteurs de `HealthPendingImport` restent ceux des pages et tâches persistées ; aucun pourcentage estimé.
+
+Choix explicite §7.5 : conservation de `ON_STOP`, aucune permission/service supplémentaire. L’écran et le panneau de lecture disent « Restez sur cet écran », expliquent la pause et la conservation des pages. Une ouverture de l’état des périodes reste dans la même activité et n’interrompt pas la lecture.
+
+Réception : compilation `compileDebugSources`, 3 tests réussis (HealthPeriodStatus 2, HealthMultiYearResume 1), vérification stricte. Samsung : **non compilé**. Le seul fichier `/workspace/android-env-check/samsung-sdk.aar` est vide (0 octet, SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`) ; `SAMSUNG_SDK_AAR` et le transport privé `SAMSUNG_HEALTH_SDK_AAR_URL` ne sont pas configurés. Le build exige l’AAR officiel de 501608 octets / `f5d3d83cf00b97d0bb1b1db4da076e861eb1c3e6e704d89a34e68909d2f38654`, donc ce fichier n’est ni fourni à Gradle ni remplacé par un faux. Pour la réception Samsung ultérieure : fournir cet AAR authentique hors dépôt puis `./gradlew --dependency-verification strict -PsamsungSdkAar=/chemin/prive/officiel.aar :app-ui:compileDebugSources`.
+
+Recette téléphone sur une build autorisée : Santé & Progrès → sources/synchronisation → source Samsung ou Health Connect → État par période ; vérifier dates/états et dernière synchro ; lancer une lecture, quitter l’application, revenir et toucher Reprendre ; vérifier que les pages précédentes restent comptées et que « Chargé » n’apparaît qu’après confirmation. Ouverts : compilation officielle Samsung, débit/permissions réels et recette Galaxy. Aucun APK livré.
+
 ## Codex — lot 1 Carte — 25 octobre 2026
 
 Réception sur `claude/ux-refonte-20261025`, base Code `cac04f18`, relais `d321689a` conservé. Cherry-picks demandés : `38b05110` → `6c30da96`, `1719cf39` → `05776592`, `20e2ac27` → `c1e007ab`, `83767b1f` → `716a4be7`. Leurs auteurs historiques restent dans Git ; leur committer est Codex. Les nouveaux développements sont auteur et committer `Codex <codex@openai.com>`. Aucune clé créée.

@@ -382,6 +382,7 @@ internal fun hcLabel(type: String)=com.programmesport.healtharchive.presentation
         pendingIssue?.let { HealthSourceState("Import en attente à vérifier",it,failure=true)
             TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
         }
+        HealthPeriodStatus(imports,run,busy,resume={ id -> action { collect(id) } })
         HealthPendingImportPanel(pendingState,run,busy,"Health Connect","Reprendre l’import Health Connect","Importer et conserver Health Connect",
             resume={ id->action { collect(id) } },
             confirm={ pending->action {

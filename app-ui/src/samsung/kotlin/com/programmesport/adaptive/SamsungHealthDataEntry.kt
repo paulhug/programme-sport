@@ -525,6 +525,8 @@ import kotlinx.serialization.json.*
                 Text(it,color=MaterialTheme.colorScheme.error)
                 TextButton(enabled=!busy,onClick={action { refreshPending() }}) { Text("Réessayer les imports en attente") }
             }
+            HealthPeriodStatus(runs,activeRun,busy,resume={ id -> action { collect(id) } },
+                familyLabel={ value -> samsungLabels[value.substringAfter(':')] ?: value.substringAfter(':').replace('_',' ') })
             HealthPendingImportPanel(
                 pendingState,activeRun,busy,"Samsung","Reprendre toutes les pages restantes","Importer et conserver",
                 resume={ id->action { collect(id) } },
