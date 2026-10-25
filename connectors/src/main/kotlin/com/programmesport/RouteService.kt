@@ -687,7 +687,13 @@ class RouteService(private val get: suspend (String) -> String) {
                     }
                     try { route=withElevation(route, request) } catch(e:Exception) {
                         if(e is CancellationException)throw e
-                        route=route.copy(notes=route.notes+"Profil altimétrique indisponible ; le tracé calculé est conservé.")
+                        route=route.copy(
+                            points = route.points.map { it.copy(elevation = null) },
+                            ascentM = null,
+                            elevationProfile = emptyList(),
+                            notes = route.notes.filterNot { "profil de routage" in it } +
+                                "Profil altimétrique indisponible ; le tracé calculé est conservé. L'altitude du profil de routage n'est pas publiée comme relief.",
+                        )
                     }
                     currentCoroutineContext().ensureActive()
                     legs[legRequest] = CachedLeg(route, if (results.size == 1) alternatives else emptyList())
