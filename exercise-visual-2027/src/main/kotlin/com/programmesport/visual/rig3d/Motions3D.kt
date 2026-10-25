@@ -511,5 +511,31 @@ object PushUp3D : Motion3D {
 
 object Motions3D {
     val ALL: List<Motion3D> = listOf(Bench3D, PullUp3D, Squat3D, PushUp3D, Deadlift3D)
+    /**
+     * Candidats L-CL-37 (fichier [Lcl37Motions3D]) — **hors** [ALL] pour préserver
+     * `Rig3DTest.identitiesMatchTheProfileGuides` (égalité ALL ↔ ExerciseMotions.ALL).
+     * Codex, à l'admission : déplacer chaque id retenu vers [ALL] **et** ExerciseMotions.ALL
+     * (+ Guides.IDS). Utiliser `ofCandidate` pour les candidats (pas `of`).
+     */
+    val CANDIDATES: List<Motion3D> = listOf(
+        ReverseLunge3D, BarRow3D, StrictPress3D, HipThrust3D, BarRdl3D, FrontPlank3D, Dips3D, GobletSquat3D,
+    )
+    /** Ids dont la 3D n'est pas jugée fidèle pour une admission stricte (voir Lcl37Motions3D). */
+    val CANDIDATE_UNFAITHFUL_3D_IDS: List<String> = listOf(
+        // asymétrie fente — Solve3 aligne les deux chevilles
+        "reverse_lunge",
+        // banc non verrouillé (épaules) — pas d'invariant banc dans Solve3
+        "hip_thrust",
+        // planche : appuis avant-bras + symétrie profil → erreur symétrie massive
+        "front_plank",
+        // amplitudes coude/cheville hors limites Solve3 sur le profil goblet profond
+        "goblet_squat",
+        // épaules derrière le tronc / chevilles hors plage à la descente
+        "dips",
+        // coude > 150° au rack (phase 0) avec largeur de prise du profil — pas de grip déduit guide
+        "strict_press",
+    )
+    /** Admis seulement — les candidats restent hors projection jusqu'à admission Codex. */
     fun of(exerciseId: String) = ALL.firstOrNull { it.exerciseId == exerciseId }
+    fun ofCandidate(exerciseId: String) = CANDIDATES.firstOrNull { it.exerciseId == exerciseId }
 }

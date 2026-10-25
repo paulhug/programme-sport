@@ -19,9 +19,17 @@
         "SETUP"
       ],
       "shortFr": "Placement stable",
-      "detailFr": "Installez pieds, appuis et charge avant la première répétition.",
+      "detailFr": "Avant-bras et genoux (puis orteils) placés avant la mise en tension.",
       "whyFr": "Un départ bancal se répète.",
-      "anchor": "FOOT"
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": -1,
+        "a": "SHOULDER",
+        "b": "FLOOR",
+        "min": 120,
+        "max": 280
+      }
     },
     {
       "id": "setup-feet",
@@ -30,8 +38,8 @@
         "SETUP"
       ],
       "shortFr": "Appuis au sol",
-      "detailFr": "Pieds ancrés, répartition confortable.",
-      "whyFr": "Base de tout le mouvement.",
+      "detailFr": "Genoux puis orteils ancrés.",
+      "whyFr": "Base du gainage.",
       "anchor": "FOOT"
     },
     {
@@ -40,10 +48,18 @@
       "stages": [
         "SETUP"
       ],
-      "shortFr": "Prise ou appuis des mains",
-      "detailFr": "Mains placées selon l'exercice.",
-      "whyFr": "La prise guide la trajectoire.",
-      "anchor": "HAND"
+      "shortFr": "Avant-bras au sol",
+      "detailFr": "Coudes sous les épaules, avant-bras parallèles.",
+      "whyFr": "L'appui guide la ligne.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.5,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "min": 0,
+        "max": 80
+      }
     },
     {
       "id": "setup-grip",
@@ -52,9 +68,9 @@
         "SETUP",
         "ALL"
       ],
-      "shortFr": "Prise adaptée",
-      "detailFr": "Ferme sans crispation inutile.",
-      "whyFr": "Une prise qui lâche coupe la série.",
+      "shortFr": "Mains détendues",
+      "detailFr": "Poings ou mains à plat, sans crispation.",
+      "whyFr": "Évite de tirer sur la nuque.",
       "anchor": "HAND"
     }
   ],
@@ -68,7 +84,16 @@
       "shortFr": "Regard stable",
       "detailFr": "Tête dans l'axe, regard fixe sur un point neutre.",
       "whyFr": "Évite les compensations de nuque.",
-      "anchor": "EYES"
+      "anchor": "EYES",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.5,
+        "a": "ANKLE",
+        "b": "PELVIS",
+        "c": "SHOULDER",
+        "min": 0,
+        "max": 40
+      }
     },
     {
       "id": "cue-brace",
@@ -79,7 +104,15 @@
       "shortFr": "Ventre gainé",
       "detailFr": "Serrez modérément le ventre.",
       "whyFr": "Rigidifie le tronc.",
-      "anchor": "ABDOMEN"
+      "anchor": "ABDOMEN",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 70,
+        "max": 100
+      }
     },
     {
       "id": "cue-breath",
@@ -253,7 +286,8 @@
       "seeFr": "Le ventre descend, le dos se creuse.",
       "riskFr": "Les lombaires encaissent.",
       "fixFr": "Serrer ventre et fessiers ; genoux au sol si besoin.",
-      "severity": "REDUCE_LOAD"
+      "severity": "REDUCE_LOAD",
+      "fault": "SAGGING_HIPS"
     },
     {
       "id": "err-pike",
@@ -265,7 +299,8 @@
       "seeFr": "Bassin au-dessus de la ligne.",
       "riskFr": "Le gainage avant diminue.",
       "fixFr": "Redescendre le bassin dans la ligne.",
-      "severity": "CORRECT"
+      "severity": "CORRECT",
+      "fault": "PIKED_HIPS"
     },
     {
       "id": "err-head",
@@ -277,7 +312,8 @@
       "seeFr": "Menton vers la poitrine ou tête qui pend.",
       "riskFr": "Nuque chargée — à corriger avant d'augmenter la charge.",
       "fixFr": "Regard au sol, tête dans l'axe.",
-      "severity": "CORRECT"
+      "severity": "CORRECT",
+      "fault": "HEAD_DROPPED"
     },
     {
       "id": "err-fatigue",

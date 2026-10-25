@@ -2,7 +2,10 @@ package com.programmesport.visual
 
 import com.programmesport.anatomy.DrawOp
 import com.programmesport.visual.guide.Anchor
+import com.programmesport.visual.guide.FaultKind
 import kotlin.math.PI
+import kotlin.math.asin
+import kotlin.math.cos
 import kotlin.math.sqrt
 
 /**
@@ -72,15 +75,17 @@ object ReverseLunge : ExerciseMotion {
 
     private fun solve(phase: Float): Pose {
         val p = ease(phase)
+        // Cheville arrière : orteils au sol, sans +8 qui abaissait l'appui et laissait le genou
+        // traverser le sol (contrôle L-CL-37). Le genou arrière reste « proche du sol » via hip.y.
         val backAnkle = lerp(
             Vec(frontAnkle.x - 40f, FLOOR - Bones.ANKLE_HEIGHT),
-            Vec(320f, FLOOR - Bones.ANKLE_HEIGHT + 8f),
+            Vec(320f, FLOOR - Bones.ANKLE_HEIGHT),
             p,
         )
         // Hanche : au-dessus du milieu des deux appuis, hauteur de fente.
         val midX = (frontAnkle.x + backAnkle.x) / 2f + lerp(0f, 20f, p)
         val standY = FLOOR - Bones.ANKLE_HEIGHT - STRAIGHT_LEG
-        val bottomY = FLOOR - Bones.ANKLE_HEIGHT - 210f
+        val bottomY = FLOOR - Bones.ANKLE_HEIGHT - 200f
         val hip = Vec(midX, lerp(standY, bottomY, p))
         val trunk = deg(lerp(-90f, -84f, p))
         // Bras libres le long du corps (équilibre), légèrement fléchis.
@@ -97,6 +102,24 @@ object ReverseLunge : ExerciseMotion {
     }
 
     override fun sagittal(phase: Float) = solve(phase)
+
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        // Buste effondré : tronc beaucoup plus incliné vers l'avant.
+        FaultKind.TORSO_COLLAPSE -> {
+            val base = solve(phase)
+            val trunk = base.trunk + deg(28f)
+            solveSplitPose(
+                hip = base.hip, trunk = trunk, neck = trunk + deg(8f), head = trunk + deg(14f),
+                ankleNear = frontAnkle,
+                ankleFar = lerp(Vec(frontAnkle.x - 40f, FLOOR - Bones.ANKLE_HEIGHT), Vec(320f, FLOOR - Bones.ANKLE_HEIGHT), ease(phase)),
+                footNear = 0f, footFar = deg(lerp(0f, 28f, ease(phase))),
+                knee = { it.x },
+                wristNear = base.wrist(Near.NEAR), wristFar = base.wrist(Near.FAR),
+                handNear = null, elbow = { -it.y }, farOffset = FAR,
+            )
+        }
+        else -> null
+    }
     override fun tracked(pose: Pose) = pose.knee(Near.NEAR)
     override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
         Anchor.FLOOR -> Vec(frontAnkle.x + 32f, FLOOR)
@@ -147,6 +170,28 @@ object BarRow : ExerciseMotion {
     }
 
     override fun sagittal(phase: Float) = solve(phase)
+
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        FaultKind.ROUNDED_BACK -> {
+            val p = ease(phase)
+            val hipX = ankle.x + 40f
+            val hipY = ankle.y - sqrt(STRAIGHT_LEG.let { it * it } - (ankle.x - hipX).let { it * it }.coerceAtMost(STRAIGHT_LEG * STRAIGHT_LEG - 1f))
+            val hip = Vec(hipX, hipY + 18f)
+            val rounded = trunk + deg(22f) // plus horizontal / dos rond
+            val axis = Vec.dir(rounded)
+            val shoulder = hip + axis * Bones.SHOULDER.y + axis.rot(deg(90f)) * Bones.SHOULDER.x
+            val hang = Vec(shoulder.x + 8f, shoulder.y + (Bones.UPPER_ARM + Bones.FOREARM) * 0.92f)
+            val top = hip + axis * 90f + axis.rot(deg(90f)) * 55f
+            val bar = lerp(hang, top, p)
+            solvePose(
+                hip = hip, trunk = rounded, neck = rounded + deg(18f), head = rounded + deg(28f),
+                ankle = ankle, footAngle = 0f, knee = { it.x },
+                wrist = bar + Vec(0f, 18f), handAngle = deg(90f), elbow = { -it.x },
+                armScale = lerp(1f, 0.72f, p),
+            )
+        }
+        else -> null
+    }
     override fun tracked(pose: Pose) = pose.wrist(Near.NEAR) - Vec(0f, 18f)
     override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
         Anchor.BAR -> tracked(pose)
@@ -203,6 +248,46 @@ object StrictPress : ExerciseMotion {
     }
 
     override fun sagittal(phase: Float) = solve(phase)
+
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        // Cambrure pour finir : bassin en avant, tronc penché en arrière au verrouillage.
+        FaultKind.LOCKOUT_HYPEREXTENSION -> {
+            val p = ease(phase)
+            val hip = standHip() + Vec(36f, 0f)
+            val trunk = deg(lerp(-90f, -112f, p))
+            val axis = Vec.dir(trunk)
+            val shoulder = hip + axis * Bones.SHOULDER.y + axis.rot(deg(90f)) * Bones.SHOULDER.x
+            val start = shoulder + axis.rot(deg(90f)) * 28f + Vec(0f, -10f)
+            val lock = Vec(shoulder.x + 6f, shoulder.y - (Bones.UPPER_ARM + Bones.FOREARM) * 0.96f)
+            val bar = lerp(start, lock, p)
+            solvePose(
+                hip = hip, trunk = trunk, neck = trunk + deg(lerp(4f, -8f, p)), head = trunk + deg(lerp(6f, -12f, p)),
+                ankle = ankle, footAngle = 0f, knee = { it.x },
+                wrist = bar + Vec(0f, 18f), handAngle = null, elbow = { it.x },
+                armScale = lerp(0.78f, 1f, p),
+            )
+        }
+        // Élan jambes : genoux fléchis, hanche qui avance — plus un strict press.
+        FaultKind.KIPPING -> {
+            val p = ease(phase)
+            // Hanche plus haute / avant + genou fléchi (x genou avancé) = élan jambes.
+            val hip = standHip() + Vec(28f, 22f)
+            val trunk = deg(lerp(-88f, -96f, p))
+            val axis = Vec.dir(trunk)
+            val shoulder = hip + axis * Bones.SHOULDER.y + axis.rot(deg(90f)) * Bones.SHOULDER.x
+            val start = shoulder + axis.rot(deg(90f)) * 28f + Vec(0f, -10f)
+            val lock = Vec(shoulder.x + 6f, shoulder.y - (Bones.UPPER_ARM + Bones.FOREARM) * 0.96f)
+            val bar = lerp(start, lock, p)
+            solvePose(
+                hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(6f),
+                ankle = ankle, footAngle = 0f,
+                knee = { it.x + 48f },
+                wrist = bar + Vec(0f, 18f), handAngle = null, elbow = { it.x },
+                armScale = lerp(0.78f, 1f, p),
+            )
+        }
+        else -> null
+    }
     override fun tracked(pose: Pose) = pose.wrist(Near.NEAR) - Vec(0f, 18f)
     override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
         Anchor.BAR -> tracked(pose)
@@ -257,6 +342,33 @@ object HipThrust : ExerciseMotion {
     }
 
     override fun sagittal(phase: Float) = solve(phase)
+
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        FaultKind.LOCKOUT_HYPEREXTENSION -> {
+            val p = ease(phase)
+            val hipLow = Vec(ankle.x - 40f, FLOOR - 120f)
+            val hipHigh = Vec(ankle.x - 10f, shoulderOnBench.y - 36f) // trop haut / cambrure
+            val hip = lerp(hipLow, hipHigh, p)
+            val trunk = kotlin.math.atan2(shoulderOnBench.y - hip.y, shoulderOnBench.x - hip.x) + deg(-18f)
+            val crease = hip + Vec.dir(trunk).rot(deg(90f)) * 8f
+            solvePose(
+                hip = hip, trunk = trunk, neck = trunk + deg(lerp(-8f, 20f, p)), head = trunk + deg(lerp(-12f, 28f, p)),
+                ankle = ankle, footAngle = 0f, knee = { -it.y },
+                wrist = crease + Vec(0f, -6f), handAngle = deg(90f), elbow = { it.y },
+                armScale = 0.85f,
+            )
+        }
+        FaultKind.HEAD_LIFTED -> {
+            val base = solve(phase)
+            solvePose(
+                hip = base.hip, trunk = base.trunk, neck = base.trunk + deg(42f), head = base.trunk + deg(58f),
+                ankle = ankle, footAngle = 0f, knee = { -it.y },
+                wrist = base.wrist(Near.NEAR), handAngle = deg(90f), elbow = { it.y },
+                armScale = 0.85f,
+            )
+        }
+        else -> null
+    }
     override fun tracked(pose: Pose) = pose.hip
     override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
         Anchor.BAR -> {
@@ -330,6 +442,48 @@ object BarRdl : ExerciseMotion {
     }
 
     override fun sagittal(phase: Float) = solve(phase)
+
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        FaultKind.ROUNDED_BACK -> {
+            val p = ease(phase)
+            val trunkFromVert = lerp(0f, 74f, p) + 20f
+            val trunk = deg(trunkFromVert - 90f)
+            val soft = STRAIGHT_LEG - 14f
+            val hipX = midfoot - 8f - lerp(0f, 110f, p)
+            val hipY = ankle.y - sqrt((soft * soft - (ankle.x - hipX).let { it * it }).coerceAtLeast(1f))
+            val hip = Vec(hipX, hipY)
+            val off = shoulderOffset(trunk)
+            val shoulder = hip + off
+            val barX = midfoot + 2f
+            val dx = (barX - shoulder.x).coerceIn(-ARM * 0.85f, ARM * 0.85f)
+            val wrist = Vec(shoulder.x + dx, shoulder.y + sqrt((ARM * ARM - dx * dx).coerceAtLeast(1f)))
+            solvePose(
+                hip = hip, trunk = trunk, neck = trunk + deg(22f), head = trunk + deg(34f),
+                ankle = ankle, footAngle = 0f, knee = { it.x },
+                wrist = wrist, handAngle = deg(90f), elbow = { -it.x },
+            )
+        }
+        FaultKind.BAR_AWAY_FROM_LEGS -> {
+            val p = ease(phase)
+            val trunkFromVert = lerp(0f, 74f, p)
+            val trunk = deg(trunkFromVert - 90f)
+            val soft = STRAIGHT_LEG - 14f
+            val hipX = midfoot - 8f - lerp(0f, 110f, p)
+            val hipY = ankle.y - sqrt((soft * soft - (ankle.x - hipX).let { it * it }).coerceAtLeast(1f))
+            val hip = Vec(hipX, hipY)
+            val off = shoulderOffset(trunk)
+            val shoulder = hip + off
+            val barX = midfoot + 70f // loin des jambes
+            val dx = (barX - shoulder.x).coerceIn(-ARM * 0.85f, ARM * 0.85f)
+            val wrist = Vec(shoulder.x + dx, shoulder.y + sqrt((ARM * ARM - dx * dx).coerceAtLeast(1f)))
+            solvePose(
+                hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(8f),
+                ankle = ankle, footAngle = 0f, knee = { it.x },
+                wrist = wrist, handAngle = deg(90f), elbow = { -it.x },
+            )
+        }
+        else -> null
+    }
     override fun tracked(pose: Pose) = pose.wrist(Near.NEAR) + Vec(0f, 18f)
     override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
         Anchor.BAR -> tracked(pose)
@@ -354,56 +508,78 @@ object FrontPlank : ExerciseMotion {
     override val trackedFr = "bassin"
     override val floorY = FLOOR
     override val farOffset = Vec(10f, -6f)
-    /** Coudes au sol (appui avant-bras). */
-    private val elbow = Vec(700f, FLOOR - 18f)
+    /** Main au sol devant ; coude au sol sous l'épaule (avant-bras horizontal). */
+    private val wrist = Vec(820f, FLOOR - 18f)
     private val ankleY = FLOOR - 100f
+    private val body = STRAIGHT_LEG
+    private val reach = body + Bones.SHOULDER.y
+    /**
+     * Épaule au-dessus du coude : hauteur = allonge du bras moins l'avant-bras au sol
+     * (≈ pompe en haut, mais appuis plus bas → épaules un peu plus basses).
+     */
+    private val topShoulder = Vec(
+        wrist.x - Bones.FOREARM * 0.9f,
+        wrist.y - sqrt((Bones.UPPER_ARM * 0.98f).let { it * it } - 4f),
+    )
+    private val ankleX: Float = run {
+        val a = asin(((ankleY - topShoulder.y) / reach).coerceIn(-1f, 1f))
+        topShoulder.x - reach * cos(a)
+    }
     override val phases = listOf(
         Phase(0f, "Mise en tension", "Avant-bras et orteils au sol, corps aligné talons–tête."),
         Phase(0.5f, "Maintien", "Respirer, ligne tenue, bassin ni tombé ni trop haut."),
         Phase(1f, "Maintien", "Même ligne : gainage isométrique, pas de fausse course."),
     )
 
-    /** Genoux au sol — installation, distincte du maintien. */
+    /** Genoux au sol — installation. */
     private fun kneesDown(): Pose {
-        val ankle = Vec(440f, FLOOR - 70f)
-        val hip = Vec(560f, FLOOR - 150f)
-        val trunk = deg(18f)
-        val hand = elbow + Vec(90f, 0f)
+        val ankle = Vec(520f, FLOOR - 70f)
+        val hip = Vec(640f, FLOOR - 170f)
+        val trunk = deg(12f)
         return solvePose(
             hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(8f),
             ankle = ankle, footAngle = deg(40f), knee = { it.y },
-            wrist = hand, handAngle = 0f, elbow = { -it.y },
+            wrist = wrist, handAngle = 0f, elbow = { it.y },
             grip = Pose.Grip.FLAT, tucked = true, farOffset = farOffset, armScale = 0.9f,
         )
     }
 
-    /** Ligne talons–tête : isométrique (même posture à toute phase du maintien). */
-    private fun hold(): Pose {
-        val hand = elbow + Vec(95f, 0f)
-        val shoulderTarget = Vec(elbow.x, elbow.y - 6f)
-        val reach = STRAIGHT_LEG + Bones.SHOULDER.y
-        val ankle = Vec(shoulderTarget.x - reach * 0.97f, ankleY)
-        val dir = (shoulderTarget - ankle).let { it * (1f / it.length) }
-        val hip = ankle + dir * STRAIGHT_LEG
-        val trunk = kotlin.math.atan2(shoulderTarget.y - hip.y, shoulderTarget.x - hip.x)
+    /** `hipDy` : bassin affaissé (> 0) ou en pointe (< 0). Coude préféré vers le sol. */
+    private fun hold(hipDy: Float = 0f, neckD: Float = deg(4f), headD: Float = deg(8f)): Pose {
+        val ankle = Vec(ankleX, ankleY)
+        val a = asin(((ankleY - topShoulder.y) / reach).coerceIn(-1f, 1f))
+        val straight = ankle + Vec.dir(-a) * body
+        val sh = topShoulder
+        val axisGuess = kotlin.math.atan2(sh.y - straight.y, sh.x - straight.x)
+        val hip0 = hipForShoulder(sh, axisGuess)
+        val hip = hip0 + Vec(0f, hipDy)
+        val trunk = kotlin.math.atan2(sh.y - hip.y, sh.x - hip.x)
         return solvePose(
-            hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(8f),
+            hip = hip, trunk = trunk, neck = trunk + neckD, head = trunk + headD,
             ankle = ankle, footAngle = deg(70f), knee = { it.y },
-            wrist = hand, handAngle = 0f, elbow = { -it.y },
-            grip = Pose.Grip.FLAT, tucked = true, farOffset = farOffset, armScale = 0.9f,
+            wrist = wrist, handAngle = 0f, elbow = { it.y },
+            grip = Pose.Grip.FLAT, tucked = true, farOffset = farOffset, armScale = 0.95f,
         )
     }
 
     override fun sagittal(phase: Float): Pose = hold()
+
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        FaultKind.SAGGING_HIPS -> hold(hipDy = 48f)
+        FaultKind.PIKED_HIPS -> hold(hipDy = -52f)
+        FaultKind.HEAD_DROPPED -> hold(neckD = deg(34f), headD = deg(52f))
+        else -> null
+    }
+
     override fun sagittalSetup(): Pose = kneesDown()
     override fun tracked(pose: Pose) = pose.hip
-    override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
-        Anchor.FLOOR -> Vec(pose.shoulder.x, FLOOR)
+    override fun landmark(anchor: Anchor, pose: Pose, at: Float): Vec? = when (anchor) {
+        Anchor.FLOOR -> Vec(pose.hip.x, FLOOR)
         else -> null
     }
     override fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {
         Equipment2027.floor(FLOOR, 40f, 960f, c, ops)
-        Equipment2027.mat(FLOOR, 80f, 920f, c, ops)
+        Equipment2027.mat(FLOOR, 60f, 900f, c, ops)
     }
 }
 
@@ -451,6 +627,23 @@ object Dips : ExerciseMotion {
     }
 
     override fun sagittal(phase: Float) = solve(phase)
+
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        // Élan des jambes : genoux remontés / jambes lancées vers l'avant.
+        FaultKind.KIPPING -> {
+            val base = solve(phase)
+            val thigh = base.trunk + deg(100f)
+            val kneePt = base.hip + Vec.dir(thigh) * Bones.THIGH
+            val ankle = kneePt + Vec.dir(thigh + deg(40f)) * Bones.SHANK
+            solvePose(
+                hip = base.hip, trunk = base.trunk, neck = base.neck, head = base.head,
+                ankle = Vec(ankle.x, minOf(ankle.y, FLOOR - 90f)), footAngle = deg(40f), knee = { it.x },
+                wrist = base.wrist(Near.NEAR), handAngle = deg(-90f), elbow = { it.x },
+                farOffset = farOffset,
+            )
+        }
+        else -> null
+    }
     override fun tracked(pose: Pose) = pose.shoulder
     override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
         Anchor.BAR -> grip
@@ -511,6 +704,43 @@ object GobletSquat : ExerciseMotion {
     }
 
     override fun sagittal(phase: Float) = solve(phase)
+
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        FaultKind.HEELS_UP -> {
+            val a = deg(32f)
+            val toe = ankle + Vec(100f, Bones.ANKLE_HEIGHT - 6f)
+            val lifted = toe - (Vec(100f, Bones.ANKLE_HEIGHT - 6f).rot(a))
+            val p = ease(phase)
+            val trunk = deg(lerp(-78f, -55f, 1f - (1f - p) * (1f - p)))
+            val hipX = midfoot - 20f - lerp(0f, 30f, p)
+            val standY = lifted.y - sqrt(STRAIGHT_LEG * STRAIGHT_LEG - (lifted.x - hipX).let { it * it }.coerceAtLeast(1f))
+            val hip = Vec(hipX, lerp(standY, 700f, p))
+            val axis = Vec.dir(trunk)
+            val chest = hip + axis * 200f + axis.rot(deg(90f)) * 50f
+            solvePose(
+                hip = hip, trunk = trunk, neck = trunk + deg(lerp(-2f, -6f, p)), head = trunk + deg(lerp(-4f, -10f, p)),
+                ankle = lifted, footAngle = a, knee = { it.x },
+                wrist = chest, handAngle = deg(90f), elbow = { -it.y },
+                armScale = 0.75f,
+            )
+        }
+        FaultKind.ROUNDED_BACK -> {
+            val p = ease(phase)
+            val trunk = deg(lerp(-78f, -40f, 1f - (1f - p) * (1f - p))) // plus incliné / dos rond
+            val hipX = midfoot - 20f - lerp(0f, 30f, p)
+            val standY = ankle.y - sqrt(STRAIGHT_LEG * STRAIGHT_LEG - (ankle.x - hipX).let { it * it })
+            val hip = Vec(hipX, lerp(standY, 700f, p))
+            val axis = Vec.dir(trunk)
+            val chest = hip + axis * 200f + axis.rot(deg(90f)) * 50f
+            solvePose(
+                hip = hip, trunk = trunk, neck = trunk + deg(22f), head = trunk + deg(34f),
+                ankle = ankle, footAngle = 0f, knee = { it.x },
+                wrist = chest, handAngle = deg(90f), elbow = { -it.y },
+                armScale = 0.75f,
+            )
+        }
+        else -> null
+    }
     override fun tracked(pose: Pose) = kettleAt(pose).center
     override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
         Anchor.FLOOR -> Vec(midfoot, FLOOR)

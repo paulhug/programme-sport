@@ -32,7 +32,15 @@
       "shortFr": "Appuis au sol",
       "detailFr": "Pieds ancrés, répartition confortable.",
       "whyFr": "Base de tout le mouvement.",
-      "anchor": "FOOT"
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 5
+      }
     },
     {
       "id": "setup-hands",
@@ -68,7 +76,15 @@
       "shortFr": "Regard stable",
       "detailFr": "Tête dans l'axe, regard fixe sur un point neutre.",
       "whyFr": "Évite les compensations de nuque.",
-      "anchor": "EYES"
+      "anchor": "EYES",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 55,
+        "max": 85
+      }
     },
     {
       "id": "cue-brace",
@@ -79,7 +95,15 @@
       "shortFr": "Ventre gainé",
       "detailFr": "Serrez modérément le ventre.",
       "whyFr": "Rigidifie le tronc.",
-      "anchor": "ABDOMEN"
+      "anchor": "ABDOMEN",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "WRIST",
+        "b": "BAR",
+        "min": 20,
+        "max": 50
+      }
     },
     {
       "id": "cue-breath",
@@ -310,7 +334,8 @@
       "seeFr": "Dos qui s'enroule en descendant.",
       "riskFr": "Risque lombaire.",
       "fixFr": "Remonter un peu ; alléger.",
-      "severity": "STOP"
+      "severity": "STOP",
+      "fault": "ROUNDED_BACK"
     },
     {
       "id": "err-squat",
@@ -335,7 +360,8 @@
       "seeFr": "Barre devant les cuisses.",
       "riskFr": "Levier dur sur le dos.",
       "fixFr": "Raser les cuisses ; réduire la charge ou l'amplitude si le défaut revient.",
-      "severity": "CORRECT"
+      "severity": "CORRECT",
+      "fault": "BAR_AWAY_FROM_LEGS"
     },
     {
       "id": "err-fatigue",

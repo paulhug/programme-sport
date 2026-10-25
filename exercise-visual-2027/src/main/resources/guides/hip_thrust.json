@@ -33,7 +33,15 @@
       "shortFr": "Appuis au sol",
       "detailFr": "Pieds ancrés, répartition confortable.",
       "whyFr": "Base de tout le mouvement.",
-      "anchor": "FOOT"
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 5
+      }
     },
     {
       "id": "setup-hands",
@@ -191,7 +199,15 @@
       "shortFr": "Trajectoire régulière",
       "detailFr": "Même chemin montant et descendant.",
       "whyFr": "Les écarts signalent une perte de contrôle.",
-      "anchor": "PELVIS"
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.5,
+        "a": "WRIST",
+        "b": "BAR",
+        "min": 0,
+        "max": 30
+      }
     },
     {
       "id": "cue-ecc",
@@ -224,7 +240,15 @@
       "shortFr": "Finir sans claquer",
       "detailFr": "Verrouillage contrôlé, pas de secousse.",
       "whyFr": "Protège les articulations.",
-      "anchor": "ELBOW"
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 70,
+        "max": 95
+      }
     }
   ],
   "phases": [
@@ -311,7 +335,8 @@
       "seeFr": "Bassin haut en creusant le dos.",
       "riskFr": "Lombaires à la place des fessiers.",
       "fixFr": "Arrêter à l'alignement ; serrer le ventre.",
-      "severity": "CORRECT"
+      "severity": "CORRECT",
+      "fault": "LOCKOUT_HYPEREXTENSION"
     },
     {
       "id": "err-feet",
@@ -336,7 +361,8 @@
       "seeFr": "Tête qui pousse dans le banc.",
       "riskFr": "Tension cervicale.",
       "fixFr": "Menton neutre ; pousser dans les talons.",
-      "severity": "CORRECT"
+      "severity": "CORRECT",
+      "fault": "HEAD_LIFTED"
     },
     {
       "id": "err-fatigue",
