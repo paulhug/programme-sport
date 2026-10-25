@@ -68,7 +68,15 @@
       "shortFr": "Regard stable",
       "detailFr": "Tête dans l'axe, regard fixe sur un point neutre.",
       "whyFr": "Évite les compensations de nuque.",
-      "anchor": "EYES"
+      "anchor": "EYES",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 1.0,
+        "a": "BAR",
+        "b": "SHOULDER",
+        "min": -200,
+        "max": -80
+      }
     },
     {
       "id": "cue-brace",
@@ -79,7 +87,15 @@
       "shortFr": "Ventre gainé",
       "detailFr": "Serrez modérément le ventre.",
       "whyFr": "Rigidifie le tronc.",
-      "anchor": "ABDOMEN"
+      "anchor": "ABDOMEN",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 15
+      }
     },
     {
       "id": "cue-breath",
@@ -190,7 +206,15 @@
       "shortFr": "Trajectoire régulière",
       "detailFr": "Même chemin montant et descendant.",
       "whyFr": "Les écarts signalent une perte de contrôle.",
-      "anchor": "PELVIS"
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "WRIST",
+        "b": "BAR",
+        "min": -50,
+        "max": -20
+      }
     },
     {
       "id": "cue-ecc",
@@ -334,7 +358,8 @@
       "seeFr": "Jambes qui balancent pour remonter.",
       "riskFr": "Moins de contrôle.",
       "fixFr": "Jambes calmes ; assistance si besoin.",
-      "severity": "CORRECT"
+      "severity": "CORRECT",
+      "fault": "KIPPING"
     },
     {
       "id": "err-fatigue",

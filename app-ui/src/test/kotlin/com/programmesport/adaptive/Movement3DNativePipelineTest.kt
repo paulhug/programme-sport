@@ -18,10 +18,10 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk=[34],application=TestSportApplication::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class Movement3DNativePipelineTest {
-    @Test fun allFiveGuidesViewsThemesPhasesAndFaultsCompileAndPaintWithBoundedFrames() {
+    @Test fun allAdmittedGuidesViewsThemesPhasesAndFaultsCompileAndPaintWithBoundedFrames() {
         val output=File("build/reports/experience-2027-native").apply {mkdirs()}
         val timings=mutableListOf<Triple<Double,Double,Double>>()
-        val grid=Bitmap.createBitmap(5*240,2*220,Bitmap.Config.ARGB_8888)
+        val grid=Bitmap.createBitmap(Motions3D.ALL.size*240,2*220,Bitmap.Config.ARGB_8888)
         val gridCanvas=Canvas(grid)
         try {
             for((themeIndex,theme) in AnatomyTheme.entries.withIndex()) {
@@ -60,7 +60,7 @@ class Movement3DNativePipelineTest {
                     }
                 }
             }
-            File(output,"five-guides-native-skia.png").outputStream().use {grid.compress(Bitmap.CompressFormat.PNG,100,it)}
+            File(output,"admitted-guides-native-skia.png").outputStream().use {grid.compress(Bitmap.CompressFormat.PNG,100,it)}
             fun percentile(values:List<Double>,p:Double)=values.sorted()[(p*(values.size-1)).toInt()]
             File(output,"pipeline.json").writeText(buildJsonObject {
                 put("runtime","Robolectric SDK34 Android Canvas CPU Skia; synthetic; not GPU/Galaxy")

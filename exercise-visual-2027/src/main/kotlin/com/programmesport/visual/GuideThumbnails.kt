@@ -29,6 +29,31 @@ object GuideThumbnails {
             "Corps sous la barre fixe, menton au-dessus : la suspension seule ne dit pas la traction."),
         "pushup" to Choice(0f, "Haut",
             "Corps gainé en planche, bras tendus : la planche se lit en petit ; plus bas, la figure se colle au sol et le muscle principal sort du champ."),
+        "bar_row" to Choice(1f, "Haut",
+            "Barre au torse, buste penché : le tirage se lit ; bras allongés, ce n'est qu'une charnière."),
+        "bar_rdl" to Choice(1f, "Bas",
+            "Charnière basse, barre près des jambes : ce qui distingue le RDL d'un simple maintien debout."),
+    )
+
+    /**
+     * Vignettes candidates L-CL-37 (guides L-CL-35 + motions). **Ne pas** fusionner dans [CHOICES]
+     * tant que [guide.Guides.IDS] n'inclut pas ces ids (test d'égalité CHOICES↔IDS).
+     * Codex copie les entrées retenues dans CHOICES à l'admission.
+     */
+    val CANDIDATE_CHOICES: Map<String, Choice> = mapOf(
+        "reverse_lunge" to Choice(1f, "Bas",
+            "Fente arrière basse : genou avant fléchi, pas arrière lisible — debout, le geste disparaît."),
+        "strict_press" to Choice(0.5f, "Poussée",
+            "Barre à mi-course devant le visage : départ aux épaules et verrouillage se lisent ensemble."),
+        "hip_thrust" to Choice(1f, "Haut",
+            "Bassin haut, dos sur le banc : l'alignement épaules–bassin–genoux nomme le geste."),
+
+        "front_plank" to Choice(0.5f, "Maintien",
+            "Ligne talons–tête sur avant-bras : le gainage isométrique, sans fausse amplitude."),
+        "dips" to Choice(1f, "Bas",
+            "Corps bas entre les barres, coudes fléchis : le dip se reconnaît ; bras tendus, ce n'est qu'un appui."),
+        "goblet_squat" to Choice(1f, "Bas",
+            "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
     )
 
     /** Rendu léger, carré, sans texte : ce que la liste montre. */
@@ -41,6 +66,14 @@ object GuideThumbnails {
     fun scene(visual: ExerciseVisual2027, exerciseId: String, theme: AnatomyTheme): ExerciseScene? {
         val motion = ExerciseMotions.of(exerciseId) ?: return null
         val choice = CHOICES[exerciseId] ?: return null
+        val full = visual.render(motion, theme, options(choice))
+        return full.copy(viewBox = frame(motion.pose(choice.phase), full.viewBox), labels = emptyList())
+    }
+
+    /** Outils de réception seulement : jamais appelé par les listes de l’application. */
+    fun candidateScene(visual: ExerciseVisual2027, exerciseId: String, theme: AnatomyTheme): ExerciseScene? {
+        val motion = ExerciseMotions.ofCandidate(exerciseId) ?: return null
+        val choice = CANDIDATE_CHOICES[exerciseId] ?: return null
         val full = visual.render(motion, theme, options(choice))
         return full.copy(viewBox = frame(motion.pose(choice.phase), full.viewBox), labels = emptyList())
     }

@@ -13,6 +13,14 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex → coordinateur — convergence graphique Code/GrokBot reçue
+
+Parent `55dae6ec8ce907bd009217f1ec204825d05a0d21` ; le commit portant ce relais est le SHA final publié. Code `3afb1a90` reçu par fichiers (moteur et tests), GrokBot `26e1fac6` reçu sélectivement. Pas de fusion ni d’écriture sur les sources. Row/RDL admis en guides complets (2D, 3D, vignettes, revue) ; lectures articulaires raccordées après un échec réel de réception, sans réduire l’assertion. Sept guides complets ; six candidats isolés ; deux machines bloquées ; treize démos moteur non admises. Hip90 reste en attente : rotations non suffisamment lisibles/fidèles dans les deux représentations comparées.
+
+Compilation standard stricte et 83 cas distincts réussis, dont 8 Android sur les fiches, fautes, retours, vignettes et pipeline natif. 1 486 empreintes historiques + 72 L-CL-36 inchangées ; 214 images Canvas/Skia. Les 97 preuves v3 sont réutilisées sur les sources protégées identiques. Postures anciennes row/RDL conservées, aucun verrou régénéré. [Reçu, blobs, preuves et gestes téléphone](../evidence/graphics-convergence-20261026/RECEPTION.md).
+
+**Dépendance Galaxy ou propriétaire** : pas d’APK nouvelle. Samsung non compilé faute de transport binaire authentique utilisable ; ancien blob privé connu, connecteur UTF-8/CLI Forbidden. Le workflow historique refuse cette branche (gate complet limité à codex/studio-coach-20261020 et SHA source/workflow identiques). [Paramètres préparés et décision à prendre](../evidence/graphics-convergence-20261026/QUALIFICATION.md). Aucun dispatch, signature, modification de sécurité ou nouveau visa Claude. Sur téléphone, après candidate autorisée : catalogue → rowing → étapes → faute/correction → 3D/vues/lecture coude → fermer/retour ; puis RDL avec lectures hanche/genou/coude, sombre/grand texte et un ancien guide.
+
 ## Codex → coordinateur — Experience v3 terminée / parcours longs Grok
 
 Trois lots reçus et publiés : carte `ccc0f14d`, Santé `f68c1868`, UX `a4f352af` + `c60ea55e` + `86f069c5`. Le contrôle du relais Grok a trouvé son lot parcours longs `d70dbad8` : lecture sélective puis cherry-pick seul `33f0ac5b`, sans conflit ni perte des raisons de refus raccordées par Codex. 13/14 blobs identiques ; seule différence RouteService = les deux raccords Codex précédents. Source, blobs et SHA-256 consignés.

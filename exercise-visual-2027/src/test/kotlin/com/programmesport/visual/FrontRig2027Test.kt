@@ -164,9 +164,10 @@ class FrontRig2027Test {
     }
 
     @Test fun whatTheFrontViewCannotDrawIsRefused() {
-        val withGear = parse("""{"id":"x","view":"front","held":[{"kind":"dumbbell","at":"hands"}],"frames":[{}]}""")
+        // La barre olympique, les accessoires dessinés et le mur restent du profil.
+        val withGear = parse("""{"id":"x","view":"front","held":[{"kind":"barbell","at":"hands"}],"frames":[{}]}""")
         assertTrue(AuthoredPose2027.build(withGear).blocking.any { it.code == "DECLARATION" })
-        val unknown = parse("""{"id":"x","view":"top","frames":[{}]}""")
+        val unknown = parse("""{"id":"x","view":"isometric","frames":[{}]}""")
         assertTrue(AuthoredPose2027.build(unknown).blocking.any { it.detailFr.contains("vue inconnue") })
         val beyond = parse("""{"id":"x","view":"front","frames":[{"near":{"hipAbduction":80}}]}""")
         assertTrue(AuthoredPose2027.build(beyond).blocking.any { it.detailFr.contains("hipAbduction") })

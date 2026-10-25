@@ -55,6 +55,19 @@ data class LimbSpec(
     val hipAbduction: Float = 0f,
     val shoulderRotation: Float = 0f,
     val hipRotation: Float = 0f,
+    /**
+     * Vues de face, de dos, de flanc et de dessus : rotation de l'avant-bras sur son axe (+ pronation depuis la prise
+     * neutre, − supination). Elle oriente le manche d'un haltère tenu ([HeldSpec.grip]) ; elle ne déplace aucun os.
+     */
+    val forearmTwist: Float = 0f,
+    /**
+     * Vues de face, de dos, de flanc et de dessus : rotation du bras ou de la cuisse autour de l'axe du tronc (abduction
+     * horizontale : + vers l'extérieur, − vers l'avant et l'intérieur). C'est le geste du pec deck (bras à 90° qui se
+     * referment devant), des écartés couchés et des machines à abducteurs et adducteurs (cuisse fléchie qui s'ouvre) ;
+     * le genou et le coude gardent leur pli, le tibia et l'avant-bras gardent leur direction.
+     */
+    val shoulderHorizontal: Float = 0f,
+    val hipHorizontal: Float = 0f,
 )
 
 /** Une image : le tronc, le cou, les deux côtés, les appuis déclarés. */
@@ -124,6 +137,19 @@ data class FrameSpec(
      * en degrés ; + vers la droite de l'image, −90 / 90 : corps couché sur le flanc (gainage latéral). Ignorée de profil.
      */
     val trunkSide: Float = 0f,
+    /**
+     * Vues de face, de dos, de flanc et de dessus : orientation du corps entier autour de la verticale (degrés ; + le
+     * sujet tourne vers sa gauche, 90 : il présente son flanc gauche, 180 : son dos). 30 à 45 : trois quarts.
+     */
+    val yaw: Float = 0f,
+    /** Rotation du thorax sur le bassin, autour de l'axe du tronc (+ vers la gauche du sujet) : bûcheron, livre ouvert. */
+    val trunkTwist: Float = 0f,
+    /**
+     * Vue de cette image quand elle diffère de [AuthoredSpec.view] (« front », « back », « flank », « top ») : le corps
+     * est le même en 3D, seule la caméra change ; le fantôme est reprojeté dans la vue de l'étape montrée. Le profil
+     * ne se mélange pas aux autres vues.
+     */
+    val view: String? = null,
 )
 
 /**
@@ -197,7 +223,9 @@ data class AuthoredFigure(val spec: AuthoredSpec, val poses: List<Pose>, val iss
                           /** Mur à gauche de la figure (poitrine au mur tête en bas) ; à droite sinon. */
                           val wallLeft: Boolean = false,
                           /** Vues de face, de dos et de flanc ([FrontRig2027]) : les images posées ; [poses] reste vide. */
-                          val front: List<FrontPose> = emptyList()) {
+                          val front: List<FrontPose> = emptyList(),
+                          /** Les mêmes images en 3D (reprojection du fantôme, matériel, vue de dessus). */
+                          val bodies: List<Body3> = emptyList()) {
     val blocking get() = issues.filter { it.blocking }
     fun poseAt(step: Int): Pose = poses[(spec.sequence?.getOrNull(step) ?: step).coerceIn(poses.indices)]
 }
@@ -373,6 +401,8 @@ object AuthoredPose2027 {
 
     /** Ce que la spec déclare et que l'atelier ne connaît pas : refusé, jamais deviné. */
     fun declarationIssues(spec: AuthoredSpec): List<PoseIssue> = buildList {
+        // Une vue par image n'existe que dans une planche de face, de dos, de flanc ou de dessus : le profil ne se mélange pas.
+        spec.frames.forEachIndexed { i, f -> if (f.view != null) add(PoseIssue(i, "DECLARATION", "vue par image (${f.view}) dans une planche de profil", true)) }
         val supports = spec.supports.map { MachineKit2027.id(it) } + spec.props.map { it.id }
         spec.supports.forEach { if (it.kind !in AuthoredWorld2027.SURFACES + AuthoredWorld2027.BARS + MachineKit2027.KINDS) add(PoseIssue(-1, "DECLARATION", "support inconnu : ${it.kind}", true)) }
         spec.held.forEach { h ->
@@ -676,6 +706,8 @@ object AuthoredPose2027 {
             name == "dx" -> -3000f..3000f; name == "lift" -> 0f..3000f
             name == "trunk" -> -180f..180f; name == "neck" -> NECK_LIMIT; outOfPlane -> -180f..360f
             name == "lumbar" -> LUMBAR_LIMIT; name == "thoracic" -> THORACIC_LIMIT
+            // Vues de face, de dos, de flanc et de dessus : leurs angles propres ([FrontRig2027.LIMITS]).
+            name.substringAfter('.') in FrontRig2027.LIMITS -> FrontRig2027.LIMITS.getValue(name.substringAfter('.'))
             else -> LIMITS.getValue(name.substringAfter('.'))
         }
         val lo = maxOf(limit.start, v + (rel?.get(0) ?: -20f)); val hi = minOf(limit.endInclusive, v + (rel?.get(1) ?: 20f))
@@ -687,11 +719,17 @@ object AuthoredPose2027 {
         "trunk" -> f.copy(trunk = v)
         "neck" -> f.copy(neck = v)
         "lumbar" -> f.copy(lumbar = v); "thoracic" -> f.copy(thoracic = v)
+        "trunkSide" -> f.copy(trunkSide = v); "yaw" -> f.copy(yaw = v); "trunkTwist" -> f.copy(trunkTwist = v)
         else -> {
             val far = name.startsWith("far."); val joint = name.substringAfter('.')
             fun set(l: LimbSpec) = when (joint) {
                 "hip" -> l.copy(hip = v); "knee" -> l.copy(knee = v); "ankle" -> l.copy(ankle = v)
-                "shoulder" -> l.copy(shoulder = v); "elbow" -> l.copy(elbow = v); else -> l.copy(wrist = v)
+                "shoulder" -> l.copy(shoulder = v); "elbow" -> l.copy(elbow = v)
+                "shoulderAbduction" -> l.copy(shoulderAbduction = v); "hipAbduction" -> l.copy(hipAbduction = v)
+                "shoulderRotation" -> l.copy(shoulderRotation = v); "hipRotation" -> l.copy(hipRotation = v)
+                "forearmTwist" -> l.copy(forearmTwist = v)
+                "shoulderHorizontal" -> l.copy(shoulderHorizontal = v); "hipHorizontal" -> l.copy(hipHorizontal = v)
+                else -> l.copy(wrist = v)
             }
             // Un côté lointain non rédigé suit le proche ; le modifier seul le rend explicite.
             if (far) f.copy(far = set(f.far ?: f.near)) else f.copy(near = set(f.near), far = f.far)
@@ -702,7 +740,7 @@ object AuthoredPose2027 {
      * Descente par coordonnées sur les angles libres : pas de 8° à 0,5°, coût = écarts bloquants (100 chacun + excès au
      * carré) + 0,02 × écart à la valeur rédigée (au carré) : l'outil corrige ce qu'il faut, pas davantage.
      */
-    private fun solveFree(f0: FrameSpec, cost: (FrameSpec) -> Float): FrameSpec {
+    internal fun solveFree(f0: FrameSpec, cost: (FrameSpec) -> Float): FrameSpec {
         val free = freeAngles(f0)
         fun total(f: FrameSpec) = cost(f) + 0.02f * free.sumOf { a -> (AuthoredWorld2027.specAngle(a.name, f)!! - a.start).let { (it * it).toDouble() } }.toFloat()
         // Plusieurs départs (la valeur rédigée, puis chaque angle à une borne, puis tous en bas, tous en haut) : une
@@ -749,14 +787,18 @@ object AuthoredPose2027 {
 
     /** Écarts d'angle entre deux images : sert à vérifier que Départ et Geste diffèrent vraiment (poignet compris : un curl du poignet est un vrai geste). */
     fun change(a: FrameSpec, b: FrameSpec): Float {
-        fun d(x: LimbSpec, y: LimbSpec) = listOf(abs(x.hip - y.hip), abs(x.knee - y.knee), abs(x.shoulder - y.shoulder), abs(x.elbow - y.elbow), abs(x.ankle - y.ankle), abs(x.wrist - y.wrist),
-            abs(x.shoulderAbduction - y.shoulderAbduction), abs(x.hipAbduction - y.hipAbduction),
-            abs(x.shoulderRotation - y.shoulderRotation), abs(x.hipRotation - y.hipRotation)).max()
+        fun front(x: LimbSpec, y: LimbSpec) = listOf(abs(x.shoulderAbduction - y.shoulderAbduction), abs(x.hipAbduction - y.hipAbduction),
+            abs(x.shoulderRotation - y.shoulderRotation), abs(x.hipRotation - y.hipRotation), abs(x.forearmTwist - y.forearmTwist),
+            abs(x.shoulderHorizontal - y.shoulderHorizontal), abs(x.hipHorizontal - y.hipHorizontal)).max()
+        fun d(x: LimbSpec, y: LimbSpec) = listOf(abs(x.hip - y.hip), abs(x.knee - y.knee), abs(x.shoulder - y.shoulder), abs(x.elbow - y.elbow), abs(x.ankle - y.ankle), abs(x.wrist - y.wrist)).max()
         // Omoplates (lot D) : un haussement ou une traction scapulaire est un vrai geste sans angle articulaire changé.
         return maxOf(abs(a.trunk - b.trunk), abs(a.neck - b.neck), d(a.near, b.near), d(a.far ?: a.near, b.far ?: b.near),
             abs(a.scapulaUp - b.scapulaUp), abs(a.scapulaForward - b.scapulaForward),
             // Chat et vache : la colonne change sans qu'un membre bouge.
-            abs(a.lumbar - b.lumbar), abs(a.thoracic - b.thoracic), abs(a.trunkSide - b.trunkSide))
+            abs(a.lumbar - b.lumbar), abs(a.thoracic - b.thoracic),
+            // Vues de face : une abduction, une rotation, une inclinaison, une torsion ou un pivot du corps sont un vrai geste.
+            abs(a.trunkSide - b.trunkSide), abs(a.trunkTwist - b.trunkTwist), abs(a.yaw - b.yaw),
+            front(a.near, b.near), front(a.far ?: a.near, b.far ?: b.near))
     }
 
     /** La scène d'une étape de la fiche : l'image de cette étape pleine, le départ en fantôme. */

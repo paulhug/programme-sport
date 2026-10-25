@@ -44,7 +44,7 @@ class IllustrationRegister2027Test {
     @Test fun everyAdmittedAuthoredFigureBuildsAndNoUnreviewedSpecIsShipped() {
         val dir = File("src/main/resources/poses2027").takeIf { it.isDirectory } ?: File("exercise-visual-2027/src/main/resources/poses2027")
         val specs = dir.listFiles { f -> f.extension == "json" }.orEmpty().map { it.nameWithoutExtension }.toSet()
-        val admitted = IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
+        val admitted = IllustrationReview2027.postureEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
         admitted.forEach { id -> assertTrue("$id : posture admise absente ou bloquée", IllustrationReview2027.authored(id) != null) }
         assertEquals("postures embarquées = postures admises", admitted, specs)
     }

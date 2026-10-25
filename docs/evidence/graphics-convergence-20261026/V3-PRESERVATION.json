@@ -1,0 +1,92 @@
+{
+  "base": "55dae6ec8ce907bd009217f1ec204825d05a0d21",
+  "protected": [
+    {
+      "path": "app-ui/src/main",
+      "files": 263,
+      "unchanged": true,
+      "manifest_sha256": "856dc9c05bb04a1930551c8f6b09c056423d1e0139af56e0792b70ad7549d797"
+    },
+    {
+      "path": "app-ui/src/samsung",
+      "files": 5,
+      "unchanged": true,
+      "manifest_sha256": "7d4b874ede3541d70ffe95176f77a72e85ecc1e51b21b7d858102fb64c67a60f"
+    },
+    {
+      "path": "engine-core/src",
+      "files": 462,
+      "unchanged": true,
+      "manifest_sha256": "7cdc88dd80feb4c401da14fc8c7a742b41425e55b3b0cd1131ccb6e07a353369"
+    },
+    {
+      "path": "data-local/src",
+      "files": 34,
+      "unchanged": true,
+      "manifest_sha256": "528c7b8bdc7f03fcefb6b767f60544536db2d9a7c0b9bcd31081f03c281e2e40"
+    },
+    {
+      "path": "connectors/src",
+      "files": 84,
+      "unchanged": true,
+      "manifest_sha256": "c56aade3538aa4721309bec85d7a16b0ab6159da69a19645d0ee78926410e9a6"
+    },
+    {
+      "path": "experience-2027/src",
+      "files": 373,
+      "unchanged": true,
+      "manifest_sha256": "b90db5506011600cf2d050effc72c18d4501815df78ffbbf4a19bf148ce0bc55"
+    },
+    {
+      "path": "map-v2/src",
+      "files": 12,
+      "unchanged": true,
+      "manifest_sha256": "766050735f44462080c41fed0ea1ed64e026e0097e5f96ff38e9e8cda9cfb362"
+    },
+    {
+      "path": "navigation-v2/src",
+      "files": 7,
+      "unchanged": true,
+      "manifest_sha256": "82af5a79114d5bee2761eda8bbea77cdf993ec3acf2a88608c42fc2dbe16174e"
+    },
+    {
+      "path": "route-safety-v2/src",
+      "files": 7,
+      "unchanged": true,
+      "manifest_sha256": "fb4bfa045dabb5e3236de6352fa60c433a488e5523a789e1142adc84db5848b5"
+    },
+    {
+      "path": ".github",
+      "files": 17,
+      "unchanged": true,
+      "manifest_sha256": "3f8786c3ceedc944538bc51fc1def38838e5a82defca1dc280b36ff649c20492"
+    },
+    {
+      "path": "gradle",
+      "files": 3,
+      "unchanged": true,
+      "manifest_sha256": "f650f5a2aba09d05ee619fe960ff33635571fad91092bbf5ea552e8c2abc14f2"
+    },
+    {
+      "path": "app-ui/build.gradle.kts",
+      "files": 1,
+      "unchanged": true,
+      "manifest_sha256": "dfb16ede7961ea9e083e62ca33b78abdb8e844d9134f16dc34c76c425e21a3e3"
+    },
+    {
+      "path": "exercise-visual-2027/src/main/resources/poses2027",
+      "files": 185,
+      "unchanged": true,
+      "manifest_sha256": "451e12419457ae6e5cc3b1e876c986aeeb3d8f4aca57559bc2ac3b9f1c416994"
+    },
+    {
+      "path": "exercise-visual-2027/src/test/resources",
+      "files": 9,
+      "unchanged": true,
+      "manifest_sha256": "7a1a5557f0aaca13d92b82082bc1d7ac66e2e5e49d33c6bb36781c2d408e0bd4"
+    }
+  ],
+  "reused_tests": "docs/evidence/experience-v3-20261026/TEST-UNION.json",
+  "distinct_cases_reused": 97,
+  "note": "Same protected production sources, configurations and tests; no claim of rerunning these 97 cases. Graphic motor qualified separately."
+}

@@ -53,7 +53,7 @@ class AuthoredRenderLock2027Test {
                 assertTrue("$id/$step a changé depuis sa revue L-CL-34/36", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step)))
             }
         }
-        val admitted = IllustrationReview2027.effectiveEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
+        val admitted = IllustrationReview2027.postureEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
         // Reception is complete: every shipped pose must be admitted and locked.
         assertEquals(historical.keys + additional.keys + lotLcl34.keys + lotLcl36.keys, admitted)
         additional.forEach { (id, steps) ->

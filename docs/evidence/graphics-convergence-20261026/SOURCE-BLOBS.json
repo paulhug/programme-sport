@@ -1,0 +1,236 @@
+[
+  {
+    "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt",
+    "source_commit": "3afb1a907a7d1bfe43c570e436696621cd2c89bf",
+    "source_blob": "f5115efcd1874281facd1f5092e616935eb55a0e",
+    "source_sha256": "02536ae8b164e9513992a8a70ce2118e988c3d54c5da273f70a957d09e848baa",
+    "integration_blob": "f5115efcd1874281facd1f5092e616935eb55a0e",
+    "integration_sha256": "02536ae8b164e9513992a8a70ce2118e988c3d54c5da273f70a957d09e848baa",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredWorld2027.kt",
+    "source_commit": "3afb1a907a7d1bfe43c570e436696621cd2c89bf",
+    "source_blob": "d7ea290fda7feb840bcde00e8bd3d1030da9eb50",
+    "source_sha256": "55afbc5c112e5a7c4472ec286c97c14d55793ab7374a12e84005a187eaccd324",
+    "integration_blob": "d7ea290fda7feb840bcde00e8bd3d1030da9eb50",
+    "integration_sha256": "55afbc5c112e5a7c4472ec286c97c14d55793ab7374a12e84005a187eaccd324",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FrontKit2027.kt",
+    "source_commit": "3afb1a907a7d1bfe43c570e436696621cd2c89bf",
+    "source_blob": "1d471d1dbb4708032f2e7191fdb39a6e1d4e532d",
+    "source_sha256": "21494aa216de46004e52dbb879446b20440b33f8d88d7506cf52ea3cabf0b3e3",
+    "integration_blob": "1d471d1dbb4708032f2e7191fdb39a6e1d4e532d",
+    "integration_sha256": "21494aa216de46004e52dbb879446b20440b33f8d88d7506cf52ea3cabf0b3e3",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FrontRig2027.kt",
+    "source_commit": "3afb1a907a7d1bfe43c570e436696621cd2c89bf",
+    "source_blob": "8d64eaa2c7d7a3ad724842b5640694b1125debb9",
+    "source_sha256": "4203ab718e53e990d23eb6d4a680767fd5d6b1d164b62a5f87dd3aa671cbc6bb",
+    "integration_blob": "8d64eaa2c7d7a3ad724842b5640694b1125debb9",
+    "integration_sha256": "4203ab718e53e990d23eb6d4a680767fd5d6b1d164b62a5f87dd3aa671cbc6bb",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredCompatProbe2027Test.kt",
+    "source_commit": "3afb1a907a7d1bfe43c570e436696621cd2c89bf",
+    "source_blob": "588da9c47e8be03812bc35069fa60bc85f058c0f",
+    "source_sha256": "c7d78fbf6cb3066f51ac53239e83b72b9715efa6e88c839fb747ddd15fc55eac",
+    "integration_blob": "588da9c47e8be03812bc35069fa60bc85f058c0f",
+    "integration_sha256": "c7d78fbf6cb3066f51ac53239e83b72b9715efa6e88c839fb747ddd15fc55eac",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/FrontEquipment2027Test.kt",
+    "source_commit": "3afb1a907a7d1bfe43c570e436696621cd2c89bf",
+    "source_blob": "3bc20cd355191b6beea3a02eea850388bb17f561",
+    "source_sha256": "396d325f749d75f05d516d40413508bd77a53056b7416ff811eb0602dbaa08b8",
+    "integration_blob": "3bc20cd355191b6beea3a02eea850388bb17f561",
+    "integration_sha256": "396d325f749d75f05d516d40413508bd77a53056b7416ff811eb0602dbaa08b8",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/FrontRig2027Test.kt",
+    "source_commit": "3afb1a907a7d1bfe43c570e436696621cd2c89bf",
+    "source_blob": "fc47cdfc8a9becdb9e58b6789aa61dcc3a07e279",
+    "source_sha256": "ed5b1bb968828768a4660931d3e879a0fc903b7a79dd37acf9ffeffa97765572",
+    "integration_blob": "fc47cdfc8a9becdb9e58b6789aa61dcc3a07e279",
+    "integration_sha256": "ed5b1bb968828768a4660931d3e879a0fc903b7a79dd37acf9ffeffa97765572",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ExerciseMotions.kt",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "1c64352c94874255f156cb8fd5d4e090b5a70fcf",
+    "source_sha256": "70e0dfbf08540be1e7e0ebb6ab139ad13ccc3d14e3dbf8417bf1e0c6dd9bd86d",
+    "integration_blob": "a415a5a96d9ac49605ae8534205d68a7d39c1afd",
+    "integration_sha256": "6057132e3b9c64288ae2a6e8b62801c8ad9a6a7c8a08c86a225f16c0eba6684e",
+    "identical": false
+  },
+  {
+    "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/GuideThumbnails.kt",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "6ac1f05dc364de707f10c9e34312060558381410",
+    "source_sha256": "9dac83bb3f30b1f6e8fb3f1117cdbdffc6c1798c27f1513232a2e2ba9cb48dea",
+    "integration_blob": "eb0ecd34a231c269a2516bdd0786e65656a4dd46",
+    "integration_sha256": "2260f346c39d16a760b8d8f2173fcf755e73ea7e6fe8ba5c88cddba019ef55e9",
+    "identical": false
+  },
+  {
+    "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/Lcl37GuideMotions.kt",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "5b6befa89777791ec7641aadc204659e9eb0108d",
+    "source_sha256": "9a8fd767acaef3b015e13cca38ad18703497e03075a4d0d4f5123850b3522ce9",
+    "integration_blob": "5b6befa89777791ec7641aadc204659e9eb0108d",
+    "integration_sha256": "9a8fd767acaef3b015e13cca38ad18703497e03075a4d0d4f5123850b3522ce9",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "ef58c3c61e5e47f33798f3ff1d9294087770319c",
+    "source_sha256": "866820210ba89f28e726d282f1fdc7d5e08499714ee5a42057483468b6f9dbf4",
+    "integration_blob": "ef58c3c61e5e47f33798f3ff1d9294087770319c",
+    "integration_sha256": "866820210ba89f28e726d282f1fdc7d5e08499714ee5a42057483468b6f9dbf4",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "ab1626d5516c6204335cf5f02d6755ec3a90dce7",
+    "source_sha256": "6203f3b25ed381a76e9d176e5ac5ff0f232352f935a821b8835e7ff2f0425a9f",
+    "integration_blob": "87ed9811d70a29d5b944d3c384058e8d0049757f",
+    "integration_sha256": "8186c99cf48590934b31eced0a7ea2e4dcc07e94833383dca59496c76ef5f550",
+    "identical": false
+  },
+  {
+    "path": "exercise-visual-2027/src/main/resources/guides/bar_rdl.json",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "162f15420cae4efd6c105788f656fb769229ae2c",
+    "source_sha256": "85617bce8ed478ef04c5d4329206d93a983fd6d95e1af6fecb87ffbdbe2f0a1e",
+    "integration_blob": "162f15420cae4efd6c105788f656fb769229ae2c",
+    "integration_sha256": "85617bce8ed478ef04c5d4329206d93a983fd6d95e1af6fecb87ffbdbe2f0a1e",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/resources/guides/bar_row.json",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "8a66f710f52fe81aa645e30b54536035b4763b39",
+    "source_sha256": "55652bf769278f6e1e6ec75df8036721a65848859cea7e6c90c523110d2ec71a",
+    "integration_blob": "8a66f710f52fe81aa645e30b54536035b4763b39",
+    "integration_sha256": "55652bf769278f6e1e6ec75df8036721a65848859cea7e6c90c523110d2ec71a",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/resources/guides/dips.json",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "712b41631beecc138f1b69082ae3d49b3f1e624d",
+    "source_sha256": "48eb696c55f2b37485eed1fcdc7570d63cf6af76919e111a548382d5df984ea4",
+    "integration_blob": "712b41631beecc138f1b69082ae3d49b3f1e624d",
+    "integration_sha256": "48eb696c55f2b37485eed1fcdc7570d63cf6af76919e111a548382d5df984ea4",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/resources/guides/front_plank.json",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "2b4f4354e6ffe39590aedd86499c0c6aadb65512",
+    "source_sha256": "9777ed27fdcb9e501ca96210fec633a16aed7d277d05d2b17f3878b8830746c3",
+    "integration_blob": "2b4f4354e6ffe39590aedd86499c0c6aadb65512",
+    "integration_sha256": "9777ed27fdcb9e501ca96210fec633a16aed7d277d05d2b17f3878b8830746c3",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/resources/guides/goblet_squat.json",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "fb43ea451e7db88b5d84a2f60811ed388824ac0f",
+    "source_sha256": "e49a0e7affeae4955f7b2b489a38a81f44b6824112b320a125dd6e837dff91f1",
+    "integration_blob": "fb43ea451e7db88b5d84a2f60811ed388824ac0f",
+    "integration_sha256": "e49a0e7affeae4955f7b2b489a38a81f44b6824112b320a125dd6e837dff91f1",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/resources/guides/hip_thrust.json",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "5bd3aafff73b48b6a9fc14658a197500dff8fe63",
+    "source_sha256": "361052f3313412a1af65e926255e79781a2b59c48656f73109fccb2ab1e1b596",
+    "integration_blob": "5bd3aafff73b48b6a9fc14658a197500dff8fe63",
+    "integration_sha256": "361052f3313412a1af65e926255e79781a2b59c48656f73109fccb2ab1e1b596",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/resources/guides/reverse_lunge.json",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "0cb0c785781caa1c845f61674df16009a13a52b8",
+    "source_sha256": "751b8518bcd728870ea2ba13833aab4091f75f15ac998c8267032572ef444f35",
+    "integration_blob": "0cb0c785781caa1c845f61674df16009a13a52b8",
+    "integration_sha256": "751b8518bcd728870ea2ba13833aab4091f75f15ac998c8267032572ef444f35",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/resources/guides/strict_press.json",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "cdf12876a5000e26ae0c3feaa0914f6e9a424be7",
+    "source_sha256": "103661495395c6cb19a5c74c67fd485610921898d01c51f283dd96def5ad0d8c",
+    "integration_blob": "cdf12876a5000e26ae0c3feaa0914f6e9a424be7",
+    "integration_sha256": "103661495395c6cb19a5c74c67fd485610921898d01c51f283dd96def5ad0d8c",
+    "identical": true
+  },
+  {
+    "path": "exercise-visual-2027/src/main/resources/illustration-declarations-2027.json",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "fa001c927548559fbad1a741c42684d9c7a36018",
+    "source_sha256": "8c2b0dcec8f81d439f216de4f3c691b4d7a063008ffcb6963f07e213d9ec57f3",
+    "integration_blob": "d3b91a1e091c90f51959e1f4acfd8a05218b6010",
+    "integration_sha256": "d2779975443c7f889e36755815d30550e376dc7eb64244fe0086d30951b4a84d",
+    "identical": false
+  },
+  {
+    "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/AuthoredRenderLock2027Test.kt",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "af4626e761ccceadd72d718b0234ab124d0ed678",
+    "source_sha256": "cbf9f0626b129b04ed29341d9ce68307d3eb6ee3b6a1b82fb941a950132fe2c1",
+    "integration_blob": "48cd8bcfcf43a8b82f1f1920138b273eec8ac02a",
+    "integration_sha256": "1d5cfe222b10c4dff8460ae0c227953d7353ec2dd6d90035a0da300adfb00954",
+    "identical": false
+  },
+  {
+    "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/GuideCandidateThemePreviews.kt",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "021df7417445acddde2517c98af6e86babf8fa43",
+    "source_sha256": "3f62ef644cc94dbf177512b49a16cc6e823c0d3199a5c76d836c84468e1378c7",
+    "integration_blob": "be734d9bf011b64da2ee74652fbfcaa78861fef2",
+    "integration_sha256": "7669b8f3ecc8847da5107cd857830ce97efb305a73ef3bceacd49836dde22f96",
+    "identical": false
+  },
+  {
+    "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/IllustrationRegister2027Test.kt",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "192c6b057622e446835d613cf0e77b713d6cc33b",
+    "source_sha256": "3ef4135acccfa0aad21db09e895a785dafaee3bde65c2ceedbfa4352b7a1cd67",
+    "integration_blob": "a325828d4f6d9b4c713d3a165253c6b846f5034d",
+    "integration_sha256": "9bdb2467c556c28e99c55c60931c74e64f90bac3cf7d8bdec12c15b84dd526b8",
+    "identical": false
+  },
+  {
+    "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/Lcl37GuideMotionsTest.kt",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "3fbad17580b7b400a20273962e4e150f70b9c6c1",
+    "source_sha256": "dc35038715093e085b92f3ea32d6af035bd8d1f874774ff416edf249a0dbbf14",
+    "integration_blob": "bd88ca441e4c3f41d785d7ee5bcf3fa03932b42e",
+    "integration_sha256": "5a154e1cbc0daf11120a9d285da3d312d6095988950e8feaa56d81e319bc0c65",
+    "identical": false
+  },
+  {
+    "path": "exercise-visual-2027/src/test/kotlin/com/programmesport/visual/guide/ExtendedGuidesLot35DiskTest.kt",
+    "source_commit": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+    "source_blob": "b255279f5543788f82c518190891eded81023a8f",
+    "source_sha256": "79e36d90ecf1db1fbf80df4cdb97bd03c8c0d8f21cec36b16e51a26233ae3ebc",
+    "integration_blob": "b255279f5543788f82c518190891eded81023a8f",
+    "integration_sha256": "79e36d90ecf1db1fbf80df4cdb97bd03c8c0d8f21cec36b16e51a26233ae3ebc",
+    "identical": true
+  }
+]

@@ -17,7 +17,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Ce que la fiche peut montrer pour un exercice. */
 enum class IllustrationShow {
-    /** Le guide 2027 dédié (cinq exercices). */
+    /** Le guide 2027 dédié. */
     GUIDE,
     /** La posture rédigée en angles articulaires (`poses2027/<id>.json`). */
     AUTHORED,
@@ -66,7 +66,7 @@ object IllustrationReview2027 {
     fun show(exerciseId: String): IllustrationShow = entry(exerciseId)?.show ?: IllustrationShow.NONE
 
     /** Les nouvelles admissions ne modifient ni le snapshot ni ses preuves historiques. */
-    val effectiveEntries: Map<String, IllustrationEntry> by lazy {
+    val postureEntries: Map<String, IllustrationEntry> by lazy {
         val raw = requireNotNull(javaClass.getResourceAsStream("/illustration-admissions-lcl25.json")).use { it.readBytes() }
         val extra = json.decodeFromString(IllustrationAdmissions.serializer(), raw.decodeToString())
         val historical = requireNotNull(javaClass.getResourceAsStream("/illustration-review-2027.json")).use { it.readBytes() }
@@ -90,6 +90,22 @@ object IllustrationReview2027 {
             }) { "$file : chaîne d'admission rompue" }
             bytes to (entries + next.entries)
         }.second
+    }
+
+    /** Les postures antérieures restent admises et verrouillées, même si leur fiche reçoit un guide. */
+    val effectiveEntries: Map<String, IllustrationEntry> by lazy {
+        val bytes = requireNotNull(javaClass.getResourceAsStream("/illustration-guide-admissions-lcl37.json")).use { it.readBytes() }
+        val next = json.decodeFromString(IllustrationAdmissions.serializer(), bytes.decodeToString())
+        val previous = requireNotNull(javaClass.getResourceAsStream("/illustration-admissions-lcl36.json")).use { it.readBytes() }
+        val hash = java.security.MessageDigest.getInstance("SHA-256").digest(previous).joinToString("") { "%02x".format(it) }
+        require(next.sourceSha == "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25" && next.historicalRegisterSha256 == hash)
+        require(next.entries.keys == setOf("bar_row", "bar_rdl") && next.entries.all { (id, e) ->
+            e.show == IllustrationShow.GUIDE && e.reasonFr.isNotBlank() && e.reviewed.isNotBlank() &&
+                postureEntries[id]?.show == IllustrationShow.AUTHORED &&
+                id in com.programmesport.visual.guide.Guides.IDS &&
+                com.programmesport.visual.rig3d.Motions3D.of(id) != null && GuideThumbnails.CHOICES.containsKey(id)
+        }) { "L-CL-37 : guide incomplet ou admission inattendue" }
+        postureEntries + next.entries
     }
 
     /** Lot C (5), deuxième lot (11), lot D1 (8), lot D2 (16) : dans l'ordre de la chaîne. */

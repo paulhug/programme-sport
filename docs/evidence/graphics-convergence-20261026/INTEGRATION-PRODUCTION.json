@@ -1,0 +1,86 @@
+{
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredPose2027.kt": {
+    "blob": "f5115efcd1874281facd1f5092e616935eb55a0e",
+    "sha256": "02536ae8b164e9513992a8a70ce2118e988c3d54c5da273f70a957d09e848baa"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/AuthoredWorld2027.kt": {
+    "blob": "d7ea290fda7feb840bcde00e8bd3d1030da9eb50",
+    "sha256": "55afbc5c112e5a7c4472ec286c97c14d55793ab7374a12e84005a187eaccd324"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/ExerciseMotions.kt": {
+    "blob": "a415a5a96d9ac49605ae8534205d68a7d39c1afd",
+    "sha256": "6057132e3b9c64288ae2a6e8b62801c8ad9a6a7c8a08c86a225f16c0eba6684e"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FrontKit2027.kt": {
+    "blob": "1d471d1dbb4708032f2e7191fdb39a6e1d4e532d",
+    "sha256": "21494aa216de46004e52dbb879446b20440b33f8d88d7506cf52ea3cabf0b3e3"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/FrontRig2027.kt": {
+    "blob": "8d64eaa2c7d7a3ad724842b5640694b1125debb9",
+    "sha256": "4203ab718e53e990d23eb6d4a680767fd5d6b1d164b62a5f87dd3aa671cbc6bb"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/GuideThumbnails.kt": {
+    "blob": "eb0ecd34a231c269a2516bdd0786e65656a4dd46",
+    "sha256": "2260f346c39d16a760b8d8f2173fcf755e73ea7e6fe8ba5c88cddba019ef55e9"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/IllustrationReview2027.kt": {
+    "blob": "16957ef220e8dcc7dadc677eca5edcfa26f38d1c",
+    "sha256": "0be5f8c60756a424ce3d6b23a73787cbe925e0ddc12eaa9bfbb0746822d56d11"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/Lcl37GuideMotions.kt": {
+    "blob": "5b6befa89777791ec7641aadc204659e9eb0108d",
+    "sha256": "9a8fd767acaef3b015e13cca38ad18703497e03075a4d0d4f5123850b3522ce9"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/guide/Guides.kt": {
+    "blob": "820136c9d5f89d941818fae65d03d908febbea94",
+    "sha256": "ce96771cdb5bc05250b63f920d2b9261ff2baed0bf754222441919941cf51e68"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Lcl37Motions3D.kt": {
+    "blob": "ef58c3c61e5e47f33798f3ff1d9294087770319c",
+    "sha256": "866820210ba89f28e726d282f1fdc7d5e08499714ee5a42057483468b6f9dbf4"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Motions3D.kt": {
+    "blob": "87ed9811d70a29d5b944d3c384058e8d0049757f",
+    "sha256": "8186c99cf48590934b31eced0a7ea2e4dcc07e94833383dca59496c76ef5f550"
+  },
+  "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/rig3d/Readings3D.kt": {
+    "blob": "a38fc616ebafc9b0cf49a97513922f6977c2272f",
+    "sha256": "0adc153e901513577f851f23cb1dcc8f03f35bf3699a75ef493fedae5fd2b6c2"
+  },
+  "exercise-visual-2027/src/main/resources/guides/bar_rdl.json": {
+    "blob": "162f15420cae4efd6c105788f656fb769229ae2c",
+    "sha256": "85617bce8ed478ef04c5d4329206d93a983fd6d95e1af6fecb87ffbdbe2f0a1e"
+  },
+  "exercise-visual-2027/src/main/resources/guides/bar_row.json": {
+    "blob": "8a66f710f52fe81aa645e30b54536035b4763b39",
+    "sha256": "55652bf769278f6e1e6ec75df8036721a65848859cea7e6c90c523110d2ec71a"
+  },
+  "exercise-visual-2027/src/main/resources/guides/dips.json": {
+    "blob": "712b41631beecc138f1b69082ae3d49b3f1e624d",
+    "sha256": "48eb696c55f2b37485eed1fcdc7570d63cf6af76919e111a548382d5df984ea4"
+  },
+  "exercise-visual-2027/src/main/resources/guides/front_plank.json": {
+    "blob": "2b4f4354e6ffe39590aedd86499c0c6aadb65512",
+    "sha256": "9777ed27fdcb9e501ca96210fec633a16aed7d277d05d2b17f3878b8830746c3"
+  },
+  "exercise-visual-2027/src/main/resources/guides/goblet_squat.json": {
+    "blob": "fb43ea451e7db88b5d84a2f60811ed388824ac0f",
+    "sha256": "e49a0e7affeae4955f7b2b489a38a81f44b6824112b320a125dd6e837dff91f1"
+  },
+  "exercise-visual-2027/src/main/resources/guides/hip_thrust.json": {
+    "blob": "5bd3aafff73b48b6a9fc14658a197500dff8fe63",
+    "sha256": "361052f3313412a1af65e926255e79781a2b59c48656f73109fccb2ab1e1b596"
+  },
+  "exercise-visual-2027/src/main/resources/guides/reverse_lunge.json": {
+    "blob": "0cb0c785781caa1c845f61674df16009a13a52b8",
+    "sha256": "751b8518bcd728870ea2ba13833aab4091f75f15ac998c8267032572ef444f35"
+  },
+  "exercise-visual-2027/src/main/resources/guides/strict_press.json": {
+    "blob": "cdf12876a5000e26ae0c3feaa0914f6e9a424be7",
+    "sha256": "103661495395c6cb19a5c74c67fd485610921898d01c51f283dd96def5ad0d8c"
+  },
+  "exercise-visual-2027/src/main/resources/illustration-guide-admissions-lcl37.json": {
+    "blob": "122df66537894bd74172cc9406fae9726858ffc1",
+    "sha256": "9fc31d3691eca388884d06c42b79c98fcacd4d4f698b2240e7766f4ab40cfe3b"
+  }
+}

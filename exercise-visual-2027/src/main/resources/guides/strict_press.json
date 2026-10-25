@@ -32,7 +32,15 @@
       "shortFr": "Appuis au sol",
       "detailFr": "Pieds ancrés, répartition confortable.",
       "whyFr": "Base de tout le mouvement.",
-      "anchor": "FOOT"
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 5
+      }
     },
     {
       "id": "setup-hands",
@@ -79,7 +87,15 @@
       "shortFr": "Ventre gainé",
       "detailFr": "Serrez modérément le ventre.",
       "whyFr": "Rigidifie le tronc.",
-      "anchor": "ABDOMEN"
+      "anchor": "ABDOMEN",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 8
+      }
     },
     {
       "id": "cue-breath",
@@ -190,7 +206,15 @@
       "shortFr": "Trajectoire régulière",
       "detailFr": "Même chemin montant et descendant.",
       "whyFr": "Les écarts signalent une perte de contrôle.",
-      "anchor": "PELVIS"
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 1.0,
+        "a": "BAR",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 40
+      }
     },
     {
       "id": "cue-ecc",
@@ -311,7 +335,8 @@
       "seeFr": "Le bassin avance, le dos se creuse pour passer la barre.",
       "riskFr": "Charge les lombaires.",
       "fixFr": "Gainer ; alléger ; réduire la charge ou l'amplitude si le défaut revient.",
-      "severity": "REDUCE_LOAD"
+      "severity": "REDUCE_LOAD",
+      "fault": "LOCKOUT_HYPEREXTENSION"
     },
     {
       "id": "err-kip",
@@ -323,7 +348,8 @@
       "seeFr": "Fléchir-étendre les genoux pour lancer.",
       "riskFr": "Ce n'est plus un développé strict.",
       "fixFr": "Verrouiller les jambes ; alléger.",
-      "severity": "CORRECT"
+      "severity": "CORRECT",
+      "fault": "KIPPING"
     },
     {
       "id": "err-fwd",

@@ -56,7 +56,7 @@ class ExerciseIllustration2027JourneyTest {
             assertEquals(IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(e.id))
             assertTrue("${e.id} : la 3D ne doit pas contourner l'absence d'admission", !ExerciseIllustration2027.shows3D(e.id))
         }
-        assertEquals(mapOf(IllustrationShow.AUTHORED to 185, IllustrationShow.GUIDE to 5,
+        assertEquals(mapOf(IllustrationShow.AUTHORED to 183, IllustrationShow.GUIDE to 7,
             IllustrationShow.LEGACY to 3, IllustrationShow.NONE to 10),
             IllustrationReview2027.effectiveEntries.values.groupingBy { it.show }.eachCount())
         IllustrationReview2027.effectiveEntries.forEach { (id, entry) ->
@@ -219,6 +219,20 @@ class ExerciseIllustration2027JourneyTest {
         compose.onNodeWithTag("exercise-explorer-next").performScrollTo().performClick()
         compose.waitForIdle()
         assertTrue("$id : la description suit l’étape choisie", before != compose.onNodeWithTag("exercise-explorer").fetchSemanticsNode().config.toString())
+        if (id in setOf("bar_row", "bar_rdl")) {
+            val error = com.programmesport.visual.guide.Guides.of(id)!!.errors.first { it.fault != null }
+            compose.onNodeWithTag("exercise-explorer-error-${error.id}").performScrollTo()
+                .performSemanticsAction(SemanticsActions.OnClick)
+            compose.awaitOrDump("$id : correction visible", 15_000) {
+                compose.onAllNodesWithTag("exercise-explorer-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNode(hasTestTag("exercise-explorer-card") and hasAnyDescendant(hasText(error.fixFr)))
+                .performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Fermer").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+            compose.awaitOrDump("$id : retour au guide", 15_000) {
+                compose.onAllNodesWithTag("exercise-explorer-card").fetchSemanticsNodes().isEmpty()
+            }
+        }
         compose.onNodeWithTag("m3d-entry").performScrollTo().assertExists()
         compose.onAllNodesWithTag("m3d-canvas").assertCountEquals(0)
         // Le guide prépare ses étapes hors du fil principal : la fiche peut se recaler pendant un geste simulé.
@@ -237,6 +251,8 @@ class ExerciseIllustration2027JourneyTest {
         compose.onNodeWithTag("return-from-exercise").performClick()
         assertTrue("$id : retour à la destination appelante", returned)
     }
+    @Test fun newlyAdmittedRowGuideIsAccessible() = admittedGuideIsAccessible("bar_row")
+    @Test fun newlyAdmittedRdlGuideIsAccessible() = admittedGuideIsAccessible("bar_rdl")
     @Test fun newlyAdmittedPullupGuideIsAccessible() = admittedGuideIsAccessible("pullup")
     @Test fun newlyAdmittedBackSquatGuideIsAccessible() = admittedGuideIsAccessible("back_squat")
     @Test fun newlyAdmittedDeadliftGuideIsAccessible() = admittedGuideIsAccessible("deadlift")

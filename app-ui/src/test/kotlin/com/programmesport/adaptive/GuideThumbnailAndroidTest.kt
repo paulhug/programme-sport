@@ -42,6 +42,12 @@ class GuideThumbnailAndroidTest {
         compose.onAllNodesWithContentDescription(ExerciseMotions.of("pushup")!!.nameFr,substring=true).assertCountEquals(0)
         compose.runOnIdle {theme(true)};ready("pullup")
         assertNotNull(GuideThumbnailCache.peek("pullup",true))
+        for (id in listOf("bar_row", "bar_rdl")) {
+            for (dark in listOf(false, true)) {
+                compose.runOnIdle {select(id);theme(dark)};ready(id)
+                assertNotNull(GuideThumbnailCache.peek(id,dark))
+            }
+        }
         compose.runOnIdle {select("SYNTHETIC-unsupported")}
         compose.waitUntil(10_000) {compose.onAllNodesWithTag("thumbnail-fallback").fetchSemanticsNodes().isNotEmpty()}
         compose.onAllNodesWithContentDescription(ExerciseMotions.of("pullup")!!.nameFr,substring=true).assertCountEquals(0)

@@ -1,0 +1,1 @@
+{"runtime":"Robolectric SDK34 Android Canvas CPU Skia; synthetic; not GPU/Galaxy","method":"one pass, cache warm-up included; timings descriptive, no device budget guarantee","frames":214,"guides":7,"sceneP50Ms":1.935742,"sceneP95Ms":5.572692,"compileP50Ms":0.70222,"compileP95Ms":1.615699,"drawP50Ms":0.897755,"drawP95Ms":1.92782,"pixelsObserved":true}

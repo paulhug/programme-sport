@@ -90,6 +90,8 @@ object Readings3D {
                     "Écart entre le genou et l'axe du pied (0° = dans l'axe)", guideFr = "dans l'axe des pointes", joint = Joint3(JointKind.KNEE, R),
                     bestView = NamedView.FRONT, value = it) },
             )
+            "bar_row" -> listOf(elbowFlex(p), trunkThigh(p))
+            "bar_rdl" -> listOf(kneeFlex(p), trunkThigh(p), elbowFlex(p))
             "deadlift" -> listOf(kneeFlex(p), trunkThigh(p),
                 Reading3("arms", "Bras", d(Angles3.fromVertical(p.arm(R).shoulder, p.arm(R).wrist, Vec3.Z)),
                     "Écart à la verticale, de profil ; la barre pend aux mains", guideFr = "épaules légèrement devant la barre", joint = Joint3(JointKind.SHOULDER, R),

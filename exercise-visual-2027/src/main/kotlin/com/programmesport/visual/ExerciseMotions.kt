@@ -106,7 +106,7 @@ internal val FAR = Vec(9f, -7f)
 /** Phase conventionnelle de l'installation (voir `GuideRig.SETUP`). */
 internal const val GuideRigSetup = -1f
 
-private fun pick(root: Vec, target: Vec, l1: Float, l2: Float, score: (Vec) -> Float): Pair<Float, Float> {
+internal fun pick(root: Vec, target: Vec, l1: Float, l2: Float, score: (Vec) -> Float): Pair<Float, Float> {
     val a = IK.twoBone(root, target, l1, l2, 1)
     val b = IK.twoBone(root, target, l1, l2, -1)
     val ma = root + Vec.dir(a.first) * l1
@@ -139,12 +139,12 @@ internal fun solvePose(
     )
 }
 
-private fun ease(p: Float) = (p * p * (3 - 2 * p))
-private fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
-private fun lerp(a: Vec, b: Vec, t: Float) = a + (b - a) * t
+internal fun ease(p: Float) = (p * p * (3 - 2 * p))
+internal fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
+internal fun lerp(a: Vec, b: Vec, t: Float) = a + (b - a) * t
 
 /** Hanche placée pour que l'épaule tombe sur une cible, tronc d'angle donné. */
-private fun hipForShoulder(shoulder: Vec, trunk: Float): Vec {
+internal fun hipForShoulder(shoulder: Vec, trunk: Float): Vec {
     val axis = Vec.dir(trunk)
     return shoulder - axis * Bones.SHOULDER.y - axis.rot(deg(90f)) * Bones.SHOULDER.x
 }
@@ -696,6 +696,23 @@ object Deadlift : ExerciseMotion {
 }
 
 object ExerciseMotions {
-    val ALL: List<ExerciseMotion> = listOf(BenchPress, PullUp, BackSquat, PushUp, Deadlift)
-    fun of(exerciseId: String) = ALL.firstOrNull { it.exerciseId == exerciseId }
+    /** Mouvements avec gréement 3D (parité [com.programmesport.visual.rig3d.Motions3D.ALL]). */
+    val ALL: List<ExerciseMotion> = listOf(BenchPress, PullUp, BackSquat, PushUp, Deadlift, BarRow, BarRdl)
+
+    /**
+     * Candidats L-CL-37 : 2D disponible, 3D insuffisante ; hors [guide.Guides.IDS].
+     * Codex n'admet dans l'app qu'après contrôle des démos (voir NOTE-CODE-LCL37.md).
+     */
+    val CANDIDATES: List<ExerciseMotion> = listOf(
+        ReverseLunge, StrictPress, HipThrust, FrontPlank, Dips, GobletSquat,
+    )
+
+    /** Modèles 2D candidats, 3D insuffisante ; bloqués documentés : `leg_press`, `lat_pulldown`. */
+    val CANDIDATE_IDS: List<String> = CANDIDATES.map { it.exerciseId }
+    val CANDIDATE_BLOCKED_IDS: List<String> = listOf("leg_press", "lat_pulldown")
+
+    fun of(exerciseId: String) =
+        ALL.firstOrNull { it.exerciseId == exerciseId }
+
+    fun ofCandidate(exerciseId: String) = CANDIDATES.firstOrNull { it.exerciseId == exerciseId }
 }

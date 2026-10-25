@@ -1,0 +1,18 @@
+{
+ "sourceSha": "5af1e388f1d0e9597f0266638aa69649a29fdf7b",
+ "historicalRegisterSha256": "de3136146cbbb25775af91907de54b7d6980cfe165a26ae19154cb469897a7cf",
+ "entries": {
+  "hip90": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-38, Grokbot), vue de profil : assis au sol (seat + pieds), genoux ~90°, bascule genoux ±22° rotation hanche / 8° abduction. Amplitude limitée volontairement pour conserver les appuis. Sans accessoire. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "issuesFr": [
+    "Amplitude de rotation modérée : au-delà, le moteur lève seat/pieds (limite connue).",
+    "En profil, la bascule genoux est discrète (rotation/abduction peu lisibles de flanc).",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "none",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-25"
+  }
+ }
+}

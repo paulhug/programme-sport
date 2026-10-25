@@ -1,0 +1,26 @@
+{
+  "sourceSha": "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25",
+  "historicalRegisterSha256": "16b21b05526d61f0c8c2cec469b27d2402fa6394335b223c20e8127cc89bf657",
+  "entries": {
+    "bar_row": {
+      "show": "GUIDE",
+      "reasonFr": "Guide L-CL-37 reçu par Codex : étapes, retour, consignes mesurées, contacts, fautes et vignette 2D ; 3D synthétique de profil, face, dessus et trois quarts. Revue visuelle de réception, pas une validation biomécanique professionnelle. La posture antérieure reste conservée et verrouillée.",
+      "issuesFr": [
+        "Geste : Le bras supérieur s'allonge le long du dos jusqu'au niveau de la hanche : il devient presque aussi long que le tronc (33 % de plus qu'au Départ), proportion incohérente.",
+        "Geste : Le coude est fermé à environ 45° et l'avant-bras pointe vers l'avant (environ 30° sous l'horizontale, vers la tête), au lieu d'être vertical sous le coude ; l'avant-bras est 28 % plus court qu'au Départ.",
+        "Geste : La barre, dessinée horizontalement, traverse la hanche et le bas du tronc."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "2026-10-25"
+    },
+    "bar_rdl": {
+      "show": "GUIDE",
+      "reasonFr": "Guide L-CL-37 reçu par Codex : étapes, retour, consignes mesurées, contacts, fautes et vignette 2D ; 3D synthétique de profil, face, dessus et trois quarts. Revue visuelle de réception, pas une validation biomécanique professionnelle. La posture antérieure reste conservée et verrouillée.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "MINOR",
+      "reviewed": "2026-10-25"
+    }
+  }
+}

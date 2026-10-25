@@ -32,7 +32,15 @@
       "shortFr": "Appuis au sol",
       "detailFr": "Pieds ancrés, répartition confortable.",
       "whyFr": "Base de tout le mouvement.",
-      "anchor": "FOOT"
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 10
+      }
     },
     {
       "id": "setup-hands",
@@ -68,7 +76,15 @@
       "shortFr": "Regard stable",
       "detailFr": "Tête dans l'axe, regard fixe sur un point neutre.",
       "whyFr": "Évite les compensations de nuque.",
-      "anchor": "EYES"
+      "anchor": "EYES",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 1.0,
+        "a": "KNEE",
+        "b": "PELVIS",
+        "min": -200,
+        "max": -80
+      }
     },
     {
       "id": "cue-brace",
@@ -79,7 +95,15 @@
       "shortFr": "Ventre gainé",
       "detailFr": "Serrez modérément le ventre.",
       "whyFr": "Rigidifie le tronc.",
-      "anchor": "ABDOMEN"
+      "anchor": "ABDOMEN",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 12
+      }
     },
     {
       "id": "cue-breath",
@@ -346,7 +370,8 @@
       "seeFr": "Buste penché sur la cuisse.",
       "riskFr": "Le dos et le genou encaissent.",
       "fixFr": "Redresser le buste ; tenir un appui.",
-      "severity": "REDUCE_LOAD"
+      "severity": "REDUCE_LOAD",
+      "fault": "TORSO_COLLAPSE"
     },
     {
       "id": "err-fatigue",

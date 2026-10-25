@@ -1,0 +1,679 @@
+{
+  "distinct_cases": 83,
+  "final_status": "passed",
+  "runs": [
+    {
+      "report_directory": "/workspace/android-env-check/graphics-first-results",
+      "cases": [
+        {
+          "case": "com.programmesport.visual.AuthoredCompatProbe2027Test.externalPosturesRenderByteForByteAsTheirBaseline",
+          "status": "passed",
+          "seconds": "3.38",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.AuthoredPixelLock2027Test.every174PostureRendersByteForByteAsBeforeTheExtension",
+          "status": "passed",
+          "seconds": "124.406",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.AuthoredRenderLock2027Test.everyNewLcl25AdmissionHasItsOwnReviewedLockAndNoSpecEscapesEitherLock",
+          "status": "passed",
+          "seconds": "80.045",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.AuthoredRenderLock2027Test.everyAdmittedFigureRendersExactlyAsReviewed",
+          "status": "passed",
+          "seconds": "80.955",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.counterExample_aLimbThatLeavesTheArcOfTheMachine",
+          "status": "passed",
+          "seconds": "0.153",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.woodchopRotatesTheChestOverThePelvisAlongTheCable",
+          "status": "passed",
+          "seconds": "0.232",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.aSequenceChangesViewPerStepWithoutStretchingOrBlendingLimbs",
+          "status": "passed",
+          "seconds": "0.655",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.counterExample_aCableThroughTheTrunk",
+          "status": "passed",
+          "seconds": "0.094",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.cablesRunFromTheirFixedPulleyToTheGripOfEveryFrame",
+          "status": "passed",
+          "seconds": "0.577",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.counterExample_dumbbellInAFlatHandAndBackThroughTheBackrest",
+          "status": "passed",
+          "seconds": "0.309",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.hip90SitsOnTheFloorOnSeatFeetAndHandsWithoutSinking",
+          "status": "passed",
+          "seconds": "1.382",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.counterExample_seatedWithoutSolvingSinksOrFloats",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.arnoldPressHoldsDumbbellsThatTurnWithTheForearmOnASeatAndBackrest",
+          "status": "passed",
+          "seconds": "0.46",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.topViewShowsFliesAndTheOpenBookFromTheCeiling",
+          "status": "passed",
+          "seconds": "0.499",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.profileSpecsCannotMixInFrameViews",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontEquipment2027Test.machineLeversTurnAboutAFixedAxisWithThePadOnTheLimb",
+          "status": "passed",
+          "seconds": "0.88",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontRig2027Test.abductionSpreadsTheLimbInThePlaneOfTheImage",
+          "status": "passed",
+          "seconds": "0.0",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontRig2027Test.flankViewRestsOnTheLowerForearmAndFootInLightAndDark",
+          "status": "passed",
+          "seconds": "0.079",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontRig2027Test.whatTheFrontViewCannotDrawIsRefused",
+          "status": "passed",
+          "seconds": "0.002",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontRig2027Test.aCurvedSpineRoundsAndHollowsTheBackBetweenTheSameSupports",
+          "status": "passed",
+          "seconds": "0.636",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontRig2027Test.frontViewRendersInLightAndDarkWithFrontMuscles",
+          "status": "passed",
+          "seconds": "0.107",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontRig2027Test.backViewRendersInLightAndDarkWithBackMuscles",
+          "status": "passed",
+          "seconds": "0.101",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.FrontRig2027Test.flexionTowardTheViewerIsForeshortenedNeverLengthened",
+          "status": "passed",
+          "seconds": "0.002",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateBonesNeverLengthen",
+          "status": "passed",
+          "seconds": "0.029",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateFeetOrHandsStayPlantedWhereRequired",
+          "status": "passed",
+          "seconds": "0.002",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateMotion3DFramesKeepBonesAndContacts",
+          "status": "passed",
+          "seconds": "0.005",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateThumbnailsAndRendersBothThemes",
+          "status": "passed",
+          "seconds": "0.039",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateDeclaredFaultsAreDrawableAndDiffer",
+          "status": "passed",
+          "seconds": "0.027",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.equipmentContactsHold",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateDrawingObeysItsOwnCues",
+          "status": "passed",
+          "seconds": "0.006",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidatesAreRegisteredAndBlockedAreDocumented",
+          "status": "passed",
+          "seconds": "0.0",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.jointsStayAboveFloor",
+          "status": "passed",
+          "seconds": "0.005",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "report_directory": "/workspace/android-env-check/graphics-final-jvm-first",
+      "cases": [
+        {
+          "case": "com.programmesport.visual.AuthoredRenderLock2027Test.everyNewLcl25AdmissionHasItsOwnReviewedLockAndNoSpecEscapesEitherLock",
+          "status": "passed",
+          "seconds": "84.952",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.GuideThumbnailsTest.anExerciseWithoutGuideKeepsItsSheetDrawing",
+          "status": "passed",
+          "seconds": "0.01",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.GuideThumbnailsTest.everyGuideHasAThumbnailCutFromItsOwnFigure",
+          "status": "passed",
+          "seconds": "0.514",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37AdmissionTest.rowAndRdlKeepContactsThroughoutMotionAndExposeVisibleFaults",
+          "status": "passed",
+          "seconds": "1.116",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateBonesNeverLengthen",
+          "status": "passed",
+          "seconds": "0.004",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateFeetOrHandsStayPlantedWhereRequired",
+          "status": "passed",
+          "seconds": "0.003",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateMotion3DFramesKeepBonesAndContacts",
+          "status": "passed",
+          "seconds": "0.002",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateThumbnailsAndRendersBothThemes",
+          "status": "passed",
+          "seconds": "0.024",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateDeclaredFaultsAreDrawableAndDiffer",
+          "status": "passed",
+          "seconds": "0.01",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.equipmentContactsHold",
+          "status": "passed",
+          "seconds": "0.002",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidateDrawingObeysItsOwnCues",
+          "status": "passed",
+          "seconds": "0.004",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.candidatesAreRegisteredAndBlockedAreDocumented",
+          "status": "passed",
+          "seconds": "0.0",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.Lcl37GuideMotionsTest.jointsStayAboveFloor",
+          "status": "passed",
+          "seconds": "0.003",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.selectingAnErrorShowsItsFaultAtTheRightStep",
+          "status": "passed",
+          "seconds": "0.014",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.corruptNativeEventsAreIgnored",
+          "status": "passed",
+          "seconds": "0.0",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.explicitSelectionMatchesTouchAndRefusesHiddenTargets",
+          "status": "passed",
+          "seconds": "0.318",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.viewportFollowsZoomAndPanAndStaysOnTheFigure",
+          "status": "passed",
+          "seconds": "0.033",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.theRoleFilterChangesWhatIsPaintedNotOnlyWhatIsTouchable",
+          "status": "passed",
+          "seconds": "0.016",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.hapticsFollowGesturesNotPlayback",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.tappingAMarkerOpensItsCuesAndTappingEmptySpaceClears",
+          "status": "passed",
+          "seconds": "0.02",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.zoomIsBoundedKeepsTheFocusAndSignalsTheLimitOnce",
+          "status": "passed",
+          "seconds": "0.032",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.playbackUsesTheLightRenderingAndAPausedFrameTheFullOne",
+          "status": "passed",
+          "seconds": "0.007",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.reducedMotionRefusesAutoplayButKeepsScrubAndSteps",
+          "status": "passed",
+          "seconds": "0.0",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.theSessionTempoNotationIsReadWithoutGuessing",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.theFrameIsStableThroughTheRepAndHoldsEveryMarker",
+          "status": "passed",
+          "seconds": "0.254",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.setupViewShowsTheBarInTheHooksWithSetupMarkers",
+          "status": "passed",
+          "seconds": "0.004",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.tappingAMuscleGivesItsRoleAndTheRoleFilterHidesIt",
+          "status": "passed",
+          "seconds": "0.006",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.jointsAreTouchableOnlyWhenTheirLayerIsVisible",
+          "status": "passed",
+          "seconds": "0.02",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.explorer.ExerciseExplorerTest.timelineFollowsTheGuideTempoAndBreathing",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.guide.ExerciseGuideTest.everyGuideCoversEveryTopicOrSaysWhyNot",
+          "status": "passed",
+          "seconds": "0.024",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.guide.ExerciseGuideTest.theDrawingObeysItsOwnCues",
+          "status": "passed",
+          "seconds": "0.012",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.guide.ExerciseGuideTest.identifiersAreUniqueAndReferencesResolve",
+          "status": "passed",
+          "seconds": "0.007",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.guide.ExerciseGuideTest.everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose",
+          "status": "passed",
+          "seconds": "0.01",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.guide.ExerciseGuideTest.everyErrorHasACorrectionAndTheStopSignalsAreExplicit",
+          "status": "passed",
+          "seconds": "0.005",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.guide.ExtendedGuidesLot35DiskTest.anatomyAndCatalogReferencesResolve",
+          "status": "passed",
+          "seconds": "0.008",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.guide.ExtendedGuidesLot35DiskTest.stopSignalsAndSafetyAreExplicit",
+          "status": "passed",
+          "seconds": "0.013",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.guide.ExtendedGuidesLot35DiskTest.tenGuidesParseAndCoverEveryTopic",
+          "status": "passed",
+          "seconds": "0.009",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.profileViewIsExactlyThePlaneOfTheFigure",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.readingsAreMeasuredInTheJointPlane",
+          "status": "failed",
+          "seconds": "0.004",
+          "failure": "java.lang.AssertionError: bar_row"
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.deadliftBarRestsOnTheFloorAndTheArmsPassOutsideTheKnees",
+          "status": "passed",
+          "seconds": "0.003",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.touchPicksTheJointNearestTheEyeWhenTwoOverlap",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.orbitTurnsWithOneFingerAndLeavesVerticalScrollToThePage",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.whatThe3DMovedFromTheProfileIsMeasuredAndBounded",
+          "status": "passed",
+          "seconds": "0.022",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.rendererIsStableDeterministicAndDescribed",
+          "status": "passed",
+          "seconds": "1.647",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.pullUpTopStaysWithinElbowRangeAndWideGripIsMeasured",
+          "status": "passed",
+          "seconds": "0.0",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.standingMeansStraightKnees",
+          "status": "passed",
+          "seconds": "0.003",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.pushUpElbowsAt45AndNeverTowardTheFloor",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.squatKneesFollowTheToesAndTheFaultDoesNot",
+          "status": "passed",
+          "seconds": "0.0",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.identitiesMatchTheProfileGuides",
+          "status": "passed",
+          "seconds": "0.0",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.benchGripFollowsTheGuideAndTheElbowsLandInItsRange",
+          "status": "passed",
+          "seconds": "0.013",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.everyFrameKeepsBonesContactsSymmetryAndPlausibleRanges",
+          "status": "passed",
+          "seconds": "0.086",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "report_directory": "exercise-visual-2027/build/test-results/test",
+      "cases": [
+        {
+          "case": "com.programmesport.visual.Lcl37AdmissionTest.rowAndRdlKeepContactsThroughoutMotionAndExposeVisibleFaults",
+          "status": "passed",
+          "seconds": "1.847",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.ReadingCourseTest.theFaultIsDrawnBesideTheGuideAndAReadingThatStartsLateSaysSo",
+          "status": "passed",
+          "seconds": "0.013",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.ReadingCourseTest.aCourseFollowsTheGuideOrderAndSaysItsRange",
+          "status": "passed",
+          "seconds": "0.01",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.profileViewIsExactlyThePlaneOfTheFigure",
+          "status": "passed",
+          "seconds": "0.008",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.readingsAreMeasuredInTheJointPlane",
+          "status": "passed",
+          "seconds": "0.11",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.deadliftBarRestsOnTheFloorAndTheArmsPassOutsideTheKnees",
+          "status": "passed",
+          "seconds": "0.008",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.touchPicksTheJointNearestTheEyeWhenTwoOverlap",
+          "status": "passed",
+          "seconds": "0.004",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.orbitTurnsWithOneFingerAndLeavesVerticalScrollToThePage",
+          "status": "passed",
+          "seconds": "0.018",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.whatThe3DMovedFromTheProfileIsMeasuredAndBounded",
+          "status": "passed",
+          "seconds": "0.067",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.rendererIsStableDeterministicAndDescribed",
+          "status": "passed",
+          "seconds": "3.189",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.pullUpTopStaysWithinElbowRangeAndWideGripIsMeasured",
+          "status": "passed",
+          "seconds": "0.0",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.standingMeansStraightKnees",
+          "status": "passed",
+          "seconds": "0.006",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.pushUpElbowsAt45AndNeverTowardTheFloor",
+          "status": "passed",
+          "seconds": "0.006",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.squatKneesFollowTheToesAndTheFaultDoesNot",
+          "status": "passed",
+          "seconds": "0.0",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.identitiesMatchTheProfileGuides",
+          "status": "passed",
+          "seconds": "0.001",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.benchGripFollowsTheGuideAndTheElbowsLandInItsRange",
+          "status": "passed",
+          "seconds": "0.016",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.visual.rig3d.Rig3DTest.everyFrameKeepsBonesContactsSymmetryAndPlausibleRanges",
+          "status": "passed",
+          "seconds": "0.277",
+          "failure": null
+        }
+      ]
+    },
+    {
+      "report_directory": "app-ui/build/test-results/testDebugUnitTest",
+      "cases": [
+        {
+          "case": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.newlyAdmittedDeadliftGuideIsAccessible",
+          "status": "passed",
+          "seconds": "6.342",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.newlyAdmittedRdlGuideIsAccessible",
+          "status": "passed",
+          "seconds": "0.661",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.newlyAdmittedBackSquatGuideIsAccessible",
+          "status": "passed",
+          "seconds": "0.442",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.newlyAdmittedRowGuideIsAccessible",
+          "status": "passed",
+          "seconds": "0.447",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest.newlyAdmittedPullupGuideIsAccessible",
+          "status": "passed",
+          "seconds": "0.429",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.adaptive.GuideThumbnailAndroidTest.recycledExerciseAndThemeNeverRetainTheOtherGuidesIdentity",
+          "status": "passed",
+          "seconds": "5.653",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.adaptive.Movement3DNativePipelineTest.muscleLayerUsesTheNativePainterAndCanBeRemovedWithoutChangingTheGuide",
+          "status": "passed",
+          "seconds": "5.227",
+          "failure": null
+        },
+        {
+          "case": "com.programmesport.adaptive.Movement3DNativePipelineTest.allAdmittedGuidesViewsThemesPhasesAndFaultsCompileAndPaintWithBoundedFrames",
+          "status": "passed",
+          "seconds": "1.564",
+          "failure": null
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Robolectric SDK34/CPU Skia, no physical Galaxy",
+    "Samsung source set not compiled: official binary transport unavailable in this session",
+    "97 Experience v3 tests reused for unchanged code, not included in new test count"
+  ]
+}

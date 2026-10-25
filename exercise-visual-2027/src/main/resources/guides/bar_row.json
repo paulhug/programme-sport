@@ -32,7 +32,15 @@
       "shortFr": "Appuis au sol",
       "detailFr": "Pieds ancrés, répartition confortable.",
       "whyFr": "Base de tout le mouvement.",
-      "anchor": "FOOT"
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 5
+      }
     },
     {
       "id": "setup-hands",
@@ -79,7 +87,15 @@
       "shortFr": "Ventre gainé",
       "detailFr": "Serrez modérément le ventre.",
       "whyFr": "Rigidifie le tronc.",
-      "anchor": "ABDOMEN"
+      "anchor": "ABDOMEN",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 50,
+        "max": 72
+      }
     },
     {
       "id": "cue-breath",
@@ -190,7 +206,15 @@
       "shortFr": "Trajectoire régulière",
       "detailFr": "Même chemin montant et descendant.",
       "whyFr": "Les écarts signalent une perte de contrôle.",
-      "anchor": "PELVIS"
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "WRIST",
+        "b": "BAR",
+        "min": -50,
+        "max": -20
+      }
     },
     {
       "id": "cue-ecc",
@@ -310,7 +334,8 @@
       "seeFr": "Dos qui s'enroule.",
       "riskFr": "Risque pour le dos.",
       "fixFr": "Alléger ; poitrine ouverte.",
-      "severity": "STOP"
+      "severity": "STOP",
+      "fault": "ROUNDED_BACK"
     },
     {
       "id": "err-yank",

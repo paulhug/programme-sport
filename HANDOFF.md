@@ -1,3 +1,19 @@
+# Convergence graphique — réception Codex, 25 octobre 2026
+
+Branche `claude/ux-refonte-20261025`. Parent vérifié `55dae6ec8ce907bd009217f1ec204825d05a0d21`. Le SHA final est le commit portant ce HANDOFF et le reçu ci-dessous ; vérifier le HEAD distant avant reprise. Claude reste directeur principal, ChatGPT assure coordination/suppléance, Codex intègre Android.
+
+Moteur Code `3afb1a907a7d1bfe43c570e436696621cd2c89bf` reçu sélectivement ; modèles GrokBot `26e1fac657119e4b1b5fc8146aa7a0e7584f6c25` reçus sans fusion générale. Deux guides réellement admis : row et RDL ; sept guides complets au total. Six modèles restent candidats isolés, deux machines bloquées. Treize démos Code non admises. Hip90 différé après comparaison visuelle réelle. Toutes les postures antérieures et leurs verrous sont conservés.
+
+Compilation Android standard stricte réussie, 83 tests distincts ciblés réussis (dont 8 Android), 1 486 empreintes historiques et 72 rendus L-CL-36 identiques. 214 images natives Canvas/CPU Skia. Les 97 preuves v3 restent applicables aux sources protégées identiques, sans nouvelle campagne. Un raccord manquant des lectures 3D row/RDL a été corrigé, assertion conservée.
+
+**Verdict : dépendance Galaxy ou propriétaire.** Sources prêtes pour qualification finale, pas d’APK installable nouvelle. SDK Samsung authentique non transportable localement (connecteur binaire/CLI Forbidden). Workflow historique inchangé : son gate complet autorise seulement l’ancienne branche Codex et exige le même SHA pour workflow/source ; il refuse donc actuellement la branche de refonte. Ne pas dispatcher ni signer sans décision/autorisation portant sur la candidate ; ne pas déplacer une autre branche. Aucun nouveau visa Claude revendiqué.
+
+[Réception, preuves, candidats et gestes Galaxy](docs/evidence/graphics-convergence-20261026/RECEPTION.md) · [Préparation qualification et blocage exact](docs/evidence/graphics-convergence-20261026/QUALIFICATION.md).
+
+---
+
+## Historique conservé — mandat précédent
+
 # Experience v3 — carte, Santé durable, parcours UX
 
 Branche : `claude/ux-refonte-20261025`. Base du mandat courant : `edf4984559a75f24c8087eb3e5721f340460ee60`. Le HEAD publié portant ce fichier est la convergence ; le vérifier à distance avant reprise.
