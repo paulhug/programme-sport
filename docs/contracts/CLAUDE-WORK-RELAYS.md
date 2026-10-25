@@ -7,6 +7,12 @@
 > [PLATFORM-2027-CLAUDE-RELAYS](../PLATFORM-2027-CLAUDE-RELAYS.md) est la réponse historique de
 > Work aux relais antérieurs ; il n'est pas un second registre.
 
+## Relais Code → Codex, 25 octobre 2026
+
+- Les écrans et parcours du §7 de [MAITRE-D-OEUVRE-20261025](../MAITRE-D-OEUVRE-20261025.md) sont à la charge de **Codex**, sur `claude/ux-refonte-20261025`.
+- Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
+- Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
+
 ## 1. Règles permanentes
 
 ### 1.1 Quand Claude a besoin de Work

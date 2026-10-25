@@ -4,10 +4,10 @@ Origine : débrief du propriétaire sur la bêta **0.48.0 / code 58 · recette 1
 
 ## 1. Organisation décidée par le propriétaire
 
-- **Claude = n°1 (maître d'œuvre)** : expérience, ergonomie, esthétique, présentation, navigation, calibrage de l'Assistant. Pleins pouvoirs pour réorganiser l'Experience Layer, sur ses propres branches.
-- **Codex = n°2** : moteurs, données, build/CI, intégration. **Il passe n°1 dès que Claude est indisponible** (limite de session ou de quota), et **Claude redevient n°1 à son retour**.
-- **Grok** : moteur cartographique (tuiles, chargement, itinéraires), sur sa branche `grok/regional-map-android-20261023`.
-- **Grokbot** : croquis d'exercices manquants, selon la règle du §4.
+- **Claude** : décide de l'expérience (ergonomie, esthétique, présentation, navigation, calibrage de l'Assistant) et contrôle ce qui est construit.
+- **Agent de build (Codex)** : construit les écrans et les parcours du §7.
+- **Grok** : garde le moteur de carte (tuiles, chargement, itinéraires), sur sa branche `grok/regional-map-android-20261023`.
+- **Grokbot** : garde les croquis d'exercices manquants, selon la règle du §4.
 
 Aucun agent ne pilote les autres techniquement : la coordination passe par ce fichier, `docs/contracts/CLAUDE-WORK-RELAYS.md` et les HEAD réels des branches.
 
@@ -36,9 +36,9 @@ Référence unique = **les croquis déjà terminés par Claude** :
 - les **postures rédigées** (139 au registre, chaîne d'admission L-CL-24→25→30→31→32→33 : `exercise-visual-2027/src/main/resources/illustration-admissions-lcl25..33.json`, `illustration-declarations-2027.json`, rendu via `SketchRig2027` / `ExerciseIllustration2027`) ;
 - les **5 guides complets** (squat, développé couché, soulevé de terre, traction, pompe : `docs/contracts/previews/exercise-guide-*-{a,b}-light.png`).
 
-**Interdit de prendre comme modèle** : les 21 anciennes planches (`CatalogueSketches.kt`, `MoreSketches.kt`, conversion automatique L-CL-17, retirée en L-CL-22 car genoux à l'envers, course = marche, vues de profil erronées) ni les exercices encore sans dessin (36 fiches de `unillustrated-exercises-2027.json`).
+**Interdit de prendre comme modèle** : les 21 anciennes planches (`CatalogueSketches.kt`, `MoreSketches.kt`, conversion automatique L-CL-17, retirée en L-CL-22 car genoux à l'envers, course = marche, vues de profil erronées) ni les exercices encore sans dessin (2 fiches de `unillustrated-exercises-2027.json` : `combat_shadow`, `swim_freestyle` ; plus 15 exercices déclarés `NONE` dans `illustration-declarations-2027.json`).
 
-À produire : les dessins pour ces 36 fiches, dans le même style que les postures rédigées, avec les mêmes identifiants d'exercices et le même processus d'admission (revue, empreinte SHA-256, test de rendu). Aucun dessin ne doit être présenté comme relu professionnellement.
+À produire : les dessins pour ces 2 fiches et ces 15 exercices `NONE`, dans le même style que les postures rédigées, avec les mêmes identifiants d'exercices et le même processus d'admission (revue, empreinte SHA-256, test de rendu). Aucun dessin ne doit être présenté comme relu professionnellement.
 
 ## 5. Passation quand Claude est absent
 
