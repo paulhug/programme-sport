@@ -13,6 +13,16 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex — réception du relais Grok et assemblage local — 25 octobre 2026
+
+Grok a publié `da66c47c` pendant la réception. Relais lu intégralement ; cherry-pick sélectif `52f24b09`. Quatre fichiers moteur/tests sont déjà identiques à notre portage de `b411cd17` ; les seules différences de source sont commentaires/imports/formatage du renderer et suppression d’un alias local dans RouteService. Résolution préservant nos indicateurs de chargement et Réessayer, les URL nettoyées et le consentement par vue. Archives régionales non rejouées. Les lots suivants de Grok (état détaillé et codes d’échec) restent attendus.
+
+Réception Grok : `compileDebugSources` et 16 tests ciblés réussis (RouteVariantTransport 7, MapLayers 5, MapLibreCacheProtocol 2, MapLibreCancellationBoundary 2), vérification stricte.
+
+Grokbot `10bfdef3` est maintenant publié : reçus `RECU-LOT1.md` et `NOTE-CODE-LCL34.md` lus. Deux postures proposées (combat_shadow, swim_freestyle), essais side_plank/cable_crunch refusés. Le relais exige le branchement du moteur par Code : les tests fournis acceptent encore un état « pending L-CL-34 ». Pas de réception définitive ni cherry-pick avant ce branchement ; le lot 5 recevra le rendu et les empreintes sur le moteur réellement raccordé, sans qualifier ce mode pending comme admission. La branche Assistant/figures de Code reste absente.
+
+Incident d’assemblage local, détecté avant transmission : un init script externe désactivait la signature trop tard (`projectsEvaluated`). AGP a créé automatiquement une clé Android Debug locale à 13:33 UTC et signé l’essai avec le certificat SHA-256 `dd415fb2ed5d483229585ba1d51834185287d9ae7477df899b19dc3cab481c0f`. Cela ne respectait pas l’interdiction de signature du prompt. APK écarté, clé locale nouvellement créée supprimée ; aucune clé Preview/historique lue ou modifiée, aucun binaire transmis. Correction externe par `androidComponents.finalizeDsl` avant création des variantes ; seule une absence de signature vérifiée au niveau binaire autorise la remise du nouvel essai. Aucun changement Gradle versionné.
+
 ## Codex — lot 3 Suppressions et reprise du mandat — 25 octobre 2026
 
 Le prompt du coordinateur remplace le précédent. `20e2ac27`, déjà repris sous `c1e007ab`, est annulé par le revert `59d50638`. Les fichiers Assistant reviennent à Code. Codex tient désormais ce registre et HANDOFF ; les relais historiques ci-dessous restent des preuves datées, pas le mandat actif.

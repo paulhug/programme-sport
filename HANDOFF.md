@@ -9,7 +9,7 @@ Mandat actif : prompt du coordinateur (lots 1 à 5), sur `claude/ux-refonte-2026
 
 Les APK d’essai locaux sont non signés, sans Samsung, et ne sont pas des livraisons ni directement installables. Aucun changement de clé, signature du dépôt, permission, schéma, sauvegarde ou SEC-O2. Aujourd’hui inchangé. Les anciens visas Preview ne valident pas ces nouvelles sources.
 
-Suite dans l’ordre demandé : recevoir le relais `CODE-RELAY-20261025.md` et les commits de `claude/assistant-figures-20261025` (lot 4), puis lot 5 avec les croquis Grokbot lorsqu’ils sont livrés. Branches de relais absentes au dernier contrôle ; ne pas inventer leur livraison.
+Suite dans l’ordre demandé : recevoir le relais `CODE-RELAY-20261025.md` et les commits de `claude/assistant-figures-20261025` (lot 4), puis lot 5 avec les croquis Grokbot lorsqu’ils sont livrés. Grok `da66c47c` reçu en `52f24b09` (compilation et 16 tests ciblés réussis). Grokbot `10bfdef3` publié et lu : son admission dépend explicitement du branchement moteur de Code, donc non intégrée ni qualifiée à ce stade. Seule la branche Code manque encore. Incident de signature debug automatique corrigé et consigné dans le registre ; binaire et clé locale écartés, aucune clé historique touchée.
 
 ---
 
