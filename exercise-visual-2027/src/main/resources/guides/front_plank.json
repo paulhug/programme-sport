@@ -1,0 +1,410 @@
+{
+  "schema": 1,
+  "exerciseId": "front_plank",
+  "nameFr": "Gainage sur avant-bras",
+  "summaryFr": "Tenir le corps en planche sur les avant-bras : ventre et flancs empêchent le bassin de tomber.",
+  "levelFr": "Débutant",
+  "equipmentFr": [
+    "Tapis"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (répétitions, tempo, repos, réserve) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-place",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Placement stable",
+      "detailFr": "Installez pieds, appuis et charge avant la première répétition.",
+      "whyFr": "Un départ bancal se répète.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Appuis au sol",
+      "detailFr": "Pieds ancrés, répartition confortable.",
+      "whyFr": "Base de tout le mouvement.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Prise ou appuis des mains",
+      "detailFr": "Mains placées selon l'exercice.",
+      "whyFr": "La prise guide la trajectoire.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "shortFr": "Prise adaptée",
+      "detailFr": "Ferme sans crispation inutile.",
+      "whyFr": "Une prise qui lâche coupe la série.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard stable",
+      "detailFr": "Tête dans l'axe, regard fixe sur un point neutre.",
+      "whyFr": "Évite les compensations de nuque.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Serrez modérément le ventre.",
+      "whyFr": "Rigidifie le tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer à chaque répétition",
+      "detailFr": "Inspirez sur la phase facile, soufflez sur l'effort.",
+      "whyFr": "Pas d'apnée prolongée.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Omoplates contrôlées",
+      "detailFr": "Épaules loin des oreilles.",
+      "whyFr": "Les épaules hausées fatiguent sans gain.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets neutres",
+      "detailFr": "Poignets dans l'axe des avant-bras quand il y a une prise.",
+      "whyFr": "Poignet cassé fatigue la prise.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Coudes guidés",
+      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
+      "whyFr": "Protège l'épaule.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules stables",
+      "detailFr": "Pas de haussement ni d'enroulement avant.",
+      "whyFr": "Garde l'épaule centrée.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin stable",
+      "detailFr": "Le bassin ne bascule pas à chaque répétition.",
+      "whyFr": "Évite de charger le dos.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Dos neutre",
+      "detailFr": "Courbure naturelle tenue.",
+      "whyFr": "Dos rond ou creusé excessif = compensation.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Amplitude constante",
+      "detailFr": "Même profondeur ou hauteur à chaque répétition.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-line-fp",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ligne talons-tête",
+      "detailFr": "Épaules, bassin et talons alignés.",
+      "whyFr": "La ligne est l'exercice.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-hold-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "TOP_PAUSE",
+        "ALL"
+      ],
+      "shortFr": "Tenir sans s'affaisser",
+      "detailFr": "Maintenir la hauteur du bassin.",
+      "whyFr": "Bassin qui tombe = fin de qualité.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-hold-rhythm",
+      "topic": "RHYTHM",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respiration régulière",
+      "detailFr": "Respirer pendant toute la tenue.",
+      "whyFr": "L'apnée fait lâcher plus tôt.",
+      "anchor": "ABDOMEN"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Avant-bras et pieds."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "labelFr": "Mise en tension",
+      "cueFr": "Ligne formée.",
+      "rigAt": 0.0,
+      "breathing": "FREE"
+    },
+    {
+      "id": "ph-hold",
+      "stage": "TOP_PAUSE",
+      "labelFr": "Maintien",
+      "cueFr": "Respirer, ligne tenue.",
+      "rigAt": 0.5,
+      "breathing": "FREE",
+      "durationHintFr": "selon la séance"
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Genoux au sol, puis se relever."
+    }
+  ],
+  "tempo": {
+    "eccentricS": null,
+    "bottomPauseS": null,
+    "concentricFr": "Maintien",
+    "topPauseS": null,
+    "noteFr": "Exercice de maintien : la dose est une durée. Quand la séance prescrit une durée, c'est elle qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-sag",
+      "titleFr": "Bassin qui tombe",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Le ventre descend, le dos se creuse.",
+      "riskFr": "Les lombaires encaissent.",
+      "fixFr": "Serrer ventre et fessiers ; genoux au sol si besoin.",
+      "severity": "REDUCE_LOAD"
+    },
+    {
+      "id": "err-pike",
+      "titleFr": "Fesses trop hautes",
+      "region": "GLUTES",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Bassin au-dessus de la ligne.",
+      "riskFr": "Le gainage avant diminue.",
+      "fixFr": "Redescendre le bassin dans la ligne.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-head",
+      "titleFr": "Tête qui tombe",
+      "region": "HEAD",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Menton vers la poitrine ou tête qui pend.",
+      "riskFr": "Nuque chargée — à corriger avant d'augmenter la charge.",
+      "fixFr": "Regard au sol, tête dans l'axe.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-fatigue",
+      "titleFr": "Ligne qui part",
+      "region": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Tremblements et bassin qui chute.",
+      "riskFr": "Fin de la qualité.",
+      "fixFr": "Arrêter la tenue ; genoux au sol.",
+      "severity": "STOP"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette, soudaine ou qui force à compenser.",
+      "riskFr": "Signal possible de blessure ; continuer peut l'aggraver.",
+      "fixFr": "Arrêter la série. Consulter si la douleur persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Ventre et flancs.",
+      "Épaules en appui.",
+      "Fessiers qui aident la ligne."
+    ],
+    "mustNotHurtFr": [
+      "Bas du dos.",
+      "Épaule.",
+      "Nuque."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:rectus_abdominis": "Moteur principal : anti-extension.",
+    "muscle:transversus_abdominis": "Moteur principal : gainage profond.",
+    "muscle:external_oblique": "Stabilisent les flancs.",
+    "muscle:internal_oblique": "Stabilisent les flancs.",
+    "muscle:serratus_anterior": "Stabilisent les omoplates en appui.",
+    "muscle:deltoid_anterior": "Stabilisent l'épaule en appui.",
+    "muscle:gluteus_maximus": "Aident à tenir le bassin.",
+    "muscle:rectus_femoris": "Aident la ligne des cuisses."
+  },
+  "joints": [
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Ne doit pas s'affaisser.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Coudes sous les épaules.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "scapulothoracic",
+      "labelFr": "Omoplates",
+      "attentionFr": "Stables, pas affaissées.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Dans la ligne.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Tapis pour les coudes."
+    ],
+    "aloneFr": [
+      "Peu de risque d'accident ; usure si la ligne part."
+    ],
+    "failureFr": [
+      "Genoux au sol immédiatement si le bassin tombe."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Planche genoux / pompe genoux",
+      "whyFr": "Ligne raccourcie.",
+      "catalogId": "knee_pushup"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Gainage latéral",
+      "whyFr": "Anti-inclinaison.",
+      "catalogId": "side_plank"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Dead bug",
+      "whyFr": "Anti-extension au sol.",
+      "catalogId": "dead_bug"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Hollow groupé",
+      "whyFr": "Gainage plus exigeant.",
+      "catalogId": "hollow_tuck"
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Planche sur les mains",
+      "whyFr": "Variante d'appui.",
+      "catalogId": "pushup"
+    },
+    {
+      "kind": "BAND",
+      "nameFr": "Résistance sur le bassin",
+      "whyFr": "Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ],
+  "notApplicable": {
+    "ECCENTRIC": "Le gainage frontal est un maintien : pas de phase descendante de charge.",
+    "CONCENTRIC": "Le gainage frontal est un maintien : pas de phase montante de charge.",
+    "LOCKOUT": "Pas de verrouillage de fin de répétition : le travail est le maintien de la ligne.",
+    "PAUSE": "Toute la tenue est déjà une pause ; une pause supplémentaire n'a pas de sens ici."
+  }
+}
