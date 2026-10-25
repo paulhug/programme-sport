@@ -7,6 +7,47 @@
 > [PLATFORM-2027-CLAUDE-RELAYS](../PLATFORM-2027-CLAUDE-RELAYS.md) est la réponse historique de
 > Work aux relais antérieurs ; il n'est pas un second registre.
 
+## Relais Codex n°2 — 2026-10-25 — réception locale
+
+Mandat lu sur `claude/ux-refonte-20261025` (`87c2f7079095616653aacdb6c45422e88dfdf880`), puis PROJECT-LAWS et HANDOFF. Départ Codex : `df929cbcbccebe9a9ceeefe8d7f7fc6d2ee0de1d`, branche `codex/studio-coach-20261020`. Aucune fusion de Claude. Claude reste n°1 ; aucune indisponibilité constatée.
+
+Périmètre de réception : reprise/progression des imports Santé, lectures de données de l’Assistant, résistance des suppressions aux sauvegardes tardives. La présentation et les parcours restent à l’arbitrage de Claude. Aucun changement de schéma, sauvegarde, signature ou workflow ; aucune nouvelle livraison autorisée par ce relais.
+
+Complément du mandat relu sélectivement à `04b853db287a668137fbc966d7f18bf489b163c1` (uniquement les 14 lignes ajoutées au mandat). Aucune adoption de source Claude. Son rôle n°1 reste actif.
+
+### Santé — moteur et état de reprise
+
+- Cause constatée dans les deux hôtes : une ouverture automatique effectuait une lecture récente puis **une seule** tranche historique. `HealthBackfillPass` permet d’enchaîner les tranches manquantes de la sélection déjà autorisée, avec relecture du consentement avant chaque tranche, arrêt sur refus/erreur/import non confirmé et protection contre une fenêtre répétée. La temporisation des données récentes ne bloque plus l’historique. L’action explicite « lire plus ancien » reste limitée à sa tranche annoncée.
+- `HealthConnectDataImport` publie la tâche persistée avant l’appel fournisseur et exécute lecture/conversion hors du fil de l’écran. Les pages et curseurs déjà conservés restent la seule autorité pour reprendre.
+- `HealthPendingImportPanel` expose le nombre de périodes/familles effectivement lues et de pages conservées. Claude peut reprendre cette présentation dans son écran de synchronisation.
+- Limite explicite pour le point 7.5 du mandat : l’enchaînement continue **tant que l’écran reste actif**. `ON_STOP`/fermeture suspend toujours la lecture et conserve la reprise. Aucun service d’arrière-plan, nouvelle permission ou promesse de synchronisation écran fermé. La vitesse Samsung sur plusieurs années reste à mesurer avec le SDK officiel et les données du propriétaire ; les tests synthétiques ne la prouvent pas.
+
+### Suppressions — frontière persistante
+
+`Repository.saveGoalProgram`, `saveActivity` et `put` (objectif/programme/activité/séance) refusent une sauvegarde dont l’identité porte déjà une suppression. Une vieille fiche ne peut donc plus ressusciter l’objet. Un programme contenant un objectif supprimé est refusé atomiquement. Les créations avec une nouvelle identité restent possibles. La confirmation/annulation visuelle reste chez Claude ; une future restauration explicite devra avoir son propre contrat, jamais réutiliser une sauvegarde périmée. Aucune modification du traitement des anciennes sauvegardes (SEC-O2).
+
+### Assistant — lecture de l’état actuel
+
+L’instantané de l’application alimente déjà les activités, objectifs, programmes, observations et douleurs ; les archives Santé ont leur port de lecture soumis au consentement. L’outil libre `JournalLookup` reste désactivé comme décidé après mesure du vrai modèle : pas de réactivation aveugle. `AssistantAppInventory` ajoute la consultation explicite des objectifs/programmes enregistrés (identité actuelle, statut, absence et limite de liste annoncées), sans proposition d’écriture. Le ton et les autres formulations restent du ressort de Claude ; aucun accès élargi aux archives privées, aucune inférence simulée.
+
+### Réception
+
+Commits sélectifs sur la branche Codex : `38b05110` (Santé), `1719cf39` (suppressions), `20e2ac27` (Assistant). Aucun merge.
+
+Compilation Android et **55 tests distincts réussis**, zéro échec/erreur/ignoré, vérification Gradle stricte. Deux commandes ciblées (35 puis 22 exécutions, deux cas répétés après évolution du lot Santé) :
+
+- `AssistantAppInventoryTest` 2 ; `AssistantIntelligenceTest` 30.
+- `DeletedDraftPersistenceTest` 1 ; `ProgramStatusCurrentHeadTest` 1 ; `UsabilityControlJourneyTest` 9.
+- `HealthMultiYearResumeTest` 1 ; `HealthBackfillV2PersistenceTest` 11.
+
+`testDebugUnitTest` compile les sources Android ; exécution locale avec JDK 21/outil Java 17, Gradle 9.6.0 et SDK 37. `user.home` des JVM de test est dirigé vers un répertoire inscriptible par un init script externe au dépôt. Les deux commandes ont duré respectivement 3 min 9 s et 2 min 28 s, compilation comprise : ce ne sont pas des mesures de débit Samsung.
+
+La reprise de trois ans est vérifiée par transport Health Connect synthétique, interruption après trois pages puis nouveau store/importer ; aucun doublon de fenêtre ni avance du token avant confirmation. La suppression est vérifiée après fermeture/réouverture d’une base fichier. L’enchaînement historique et l’absence de boucle sur une fenêtre répétée sont vérifiés sur le registre réel de couverture.
+
+Variante locale sans AAR Samsung privé : aucune compilation de `src/samsung` ni certification Galaxy revendiquée. Les modifications du lanceur Samsung utilisent le même `HealthBackfillPass` testé, mais sa réception avec SDK officiel reste à faire. Aucun workflow déclenché. Les validations de livraison du run 102 ne constituent pas un visa de ces nouveaux commits.
+
+
+
 ## 1. Règles permanentes
 
 ### 1.1 Quand Claude a besoin de Work
