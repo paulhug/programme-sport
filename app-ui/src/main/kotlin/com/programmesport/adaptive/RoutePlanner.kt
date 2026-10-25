@@ -675,6 +675,7 @@ internal fun RoutePlannerScreen(
             // Outdoor 2027 (OUTDOOR-2027) : le parcours choisi comme objet — faits vrais, tronçons, hors ligne,
             // suivi, profil-instrument dont le curseur est partagé avec la carte (inspectedRoutePoint).
             if (state.selected != null || state.segments.isNotEmpty()) {
+                if(shape=="GENERATED_LOOP")Text("4 · Vérifier l’aperçu puis enregistrer",style=MaterialTheme.typography.titleLarge)
                 val readings = outdoorReadings
                 val outdoorScene = remember(planReading, geographicReading, state.selected, state.segments, state.loading, coverage, trackingRoute, progress, location.state, profileCalc.value) {
                     com.programmesport.experience.outdoor.OutdoorScenes.route(outdoorInputs.copy(planReading = planReading, geographicReading=geographicReading), profileCalc.value)
@@ -782,7 +783,7 @@ internal fun RoutePlannerScreen(
                 )
             }
             val searchingArrival=shape in setOf("ORDERED","POINT_TO_POINT") && searchingStop!=null && stops.isEmpty()
-            Panel(if(searchingArrival) "Chercher l’arrivée" else if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else "Point de départ") {
+            Panel(if(searchingArrival) "Chercher l’arrivée" else if(searchingStop!=null) "Chercher l’étape ${searchingStop!!+1}" else if (searchingVenue) "Chercher un terrain par son nom" else if(shape=="GENERATED_LOOP") "1 · Choisir le départ" else "Point de départ") {
                 Text(
                     if (startLabel.isBlank())
                         "Choisissez votre départ ; aucune adresse n’est présumée."
@@ -897,7 +898,7 @@ internal fun RoutePlannerScreen(
                         }
                 }
             }
-            Panel("Quelle sortie ?") {
+            Panel(if(shape=="GENERATED_LOOP") "2 · Choisir la distance ou la durée" else "Quelle sortie ?") {
                 Choose(
                     "Type de parcours",
                     mode,
@@ -1079,7 +1080,7 @@ internal fun RoutePlannerScreen(
             WideButton(
                 if (special) "Calculer l’accès aller-retour"
                 else if(shape!="GENERATED_LOOP") "Calculer ce parcours par étapes"
-                else if (state.routes.isEmpty()) "Proposer des boucles"
+                else if (state.routes.isEmpty()) "3 · Générer la boucle"
                 else "Chercher d’autres boucles",
                 !state.loading,
             ) {

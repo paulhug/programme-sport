@@ -281,6 +281,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     regionalAttribution: String? = null,
     regionalLabels: List<Pair<GeoPoint, String>> = emptyList(),
     cameraRequest: Long = 0L,
+    retryRequest: Int = 0,
+    onLoading: (Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -288,6 +290,7 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val motion = rememberSportMotion()
     val pick = rememberUpdatedState(onPick)
     val inspect = rememberUpdatedState(onInspect)
+    val loadingCallback = rememberUpdatedState(onLoading)
     val camera = rememberUpdatedState(onCamera)
     val bearingCallback = rememberUpdatedState(onBearing)
     val viewport = rememberUpdatedState(onViewport)
@@ -311,11 +314,12 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
             onCreate(Bundle())
             positionProbe?.renderer?.attach()
             addOnDidFinishRenderingFrameListener(MapView.OnDidFinishRenderingFrameListener { complete, _, _ ->
+                if(lifetime.alive && complete)loadingCallback.value(false)
                 if(lifetime.alive)positionProbe?.renderer?.frame(complete,android.os.SystemClock.elapsedRealtimeNanos())
             })
             addOnDidFailLoadingMapListener {
                 // Native error text can contain a tile URL. Only count the event locally.
-                if(lifetime.alive)positionProbe?.renderer?.failure()
+                if(lifetime.alive) { positionProbe?.renderer?.failure(); GuardedMapResources.failures.update { it+1 }; loadingCallback.value(false) }
             }
             NativeMapDiagnostics.created.incrementAndGet()
             lifetime.bind(::onStart,::onResume,::onPause,::onStop,
@@ -411,7 +415,8 @@ internal fun nativeMapSupported(context: Context): Boolean = GuardedMapResources
     val latestStyle by rememberUpdatedState(styleJson)
     // Turning the authorized background on must retry visible tiles immediately. Without
     // reinstalling the style the SDK may keep the earlier denial until its retry backoff.
-    LaunchedEffect(map, styleJson, rasterOnline, rasterResume) {
+    LaunchedEffect(map, styleJson, rasterOnline, rasterResume, retryRequest) {
+        loadingCallback.value(rasterOnline)
         GuardedMapResources.failures.value=0
         loaded = false
         renderedPosition=null

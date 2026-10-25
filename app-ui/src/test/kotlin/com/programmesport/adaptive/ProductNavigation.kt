@@ -38,7 +38,13 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
                 onAllNodesWithText(marker).fetchSemanticsNodes().isNotEmpty()
             }
         }
-        "health","training","assistant","progress" -> onNodeWithTag("nav-$id").performClick()
+        "health","training","assistant" -> onNodeWithTag("nav-$id").performClick()
+        "routes" -> onNodeWithTag("nav-map").performClick()
+        "progress" -> {
+            onNodeWithTag("nav-health").performClick()
+            awaitOrDump("la section Progrès dans Santé") { onAllNodesWithTag("health-progress-entry").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithText("Ouvrir Progrès").performScrollTo().performClick()
+        }
         "profile" -> {
             onNodeWithTag("find-feature").performClick()
             waitUntil(15000) { onAllNodesWithText("Que cherchez-vous ?").fetchSemanticsNodes().isNotEmpty() }

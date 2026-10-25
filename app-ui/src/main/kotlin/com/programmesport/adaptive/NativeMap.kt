@@ -246,6 +246,8 @@ internal fun NativeRouteMap(
     if (positionDiagnostic && positionDiagnosticOffered(locationEnabled, diagnosticsEnabled)) OutdoorPositionDiagnostic(location, origin, positionProbe, acquisitionProbe) { positionDiagnostic = false }
     val native = remember(context) { nativeMapSupported(context) }
     val nativeFailures by GuardedMapResources.failures.collectAsState()
+    var retryRequest by remember { mutableIntStateOf(0) }
+    var tilesLoading by remember { mutableStateOf(true) }
     val inspectCallback = rememberUpdatedState(onInspectPoint)
     // Camera coordinates can contain a live fix; never put them in saved instance state.
     val cameraTarget = remember { OutdoorCameraTarget(origin ?: GeoPoint(46.6,2.5)) }
@@ -471,14 +473,16 @@ internal fun NativeRouteMap(
             if(box.valid())onOfflineViewport(box)
         }
     }
-    LaunchedEffect(visible, online, local, native,regionalOn) {
+    LaunchedEffect(visible, online, local, native,regionalOn,retryRequest) {
         if(native) { images.clear(); return@LaunchedEffect }
         if(local || regionalOn) { images.clear();return@LaunchedEffect }
         delay(250) // settle gestures before fetching only the actual viewport
         failed = false
+        tilesLoading = online
         loadVisibleTiles(visible.filter { images[it] == null },
             fetch={ tile -> TileCache.bitmap(File(context.cacheDir, "map-tiles"), tile, online) },
             ready={ tile, bitmap -> if (bitmap != null) images[tile] = bitmap else failed = true })
+        tilesLoading = false
         if (images.size > 100)
             images.keys
                 .filter { it !in visible }
@@ -736,7 +740,7 @@ internal fun NativeRouteMap(
                 cameraPadding=inset, externalChrome=bare, northReset=northReset, onBearing={ controls?.bearing=it }, cameraRequest=cameraTarget.request,
                 measured=measured, measuredAnchors=measuredAnchors,
                 regionalMode=regionalOn, regionalFile=regionalPath?.let(::File), regionalAttribution=regionalAttribution,
-                regionalLabels=regionalLabels)
+                regionalLabels=regionalLabels, retryRequest=retryRequest, onLoading={tilesLoading=it})
             else Canvas(
                 Modifier.fillMaxSize()
                     .clipToBounds()
@@ -906,6 +910,21 @@ internal fun NativeRouteMap(
                         }
                         drawCircle(Color(0xFF267BC4).copy(alpha=.18f),11*density,at)
                         drawCircle(Color.White,8*density,at);drawCircle(Color(0xFF267BC4),6*density,at)
+                    }
+                }
+            }
+            if (!local && !regionalOn && (tilesLoading || failed || native && nativeFailures>0 || !online)) {
+                Surface(Modifier.align(Alignment.TopCenter).padding(top=80.dp,start=56.dp,end=56.dp),
+                    shape=RoundedCornerShape(16.dp), color=MaterialTheme.colorScheme.surface.copy(alpha=.96f)) {
+                    Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                        val unavailable=failed || native && nativeFailures>0
+                        Text(if(!online) "Fond local · réseau désactivé" else if(unavailable) "Fond ${layer.title} indisponible" else "Chargement des détails de la carte…",
+                            Modifier.testTag("map-loading-state"),style=MaterialTheme.typography.bodyMedium)
+                        if(online && !unavailable && tilesLoading)LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if(online && unavailable) {
+                            Text("Le tracé et les éléments locaux restent disponibles.",style=MaterialTheme.typography.bodySmall)
+                            TextButton({failed=false;GuardedMapResources.failures.value=0;tilesLoading=true;retryRequest++},Modifier.testTag("map-retry")) {Text("Réessayer")}
+                        }
                     }
                 }
             }

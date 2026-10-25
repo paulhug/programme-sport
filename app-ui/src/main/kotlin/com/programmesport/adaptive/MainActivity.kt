@@ -754,9 +754,10 @@ fun SportApp(
             val primary = when {
                 liveVisible -> 5
                 assistantOpen -> 7
+                routeOpen -> 3
                 syncHubOpen || syncPage != null -> 6
                 coachOpen || testsOpen || programsOpen || programsHubOpen || goalProgramsOpen || routeOpen || tab == 2 || tab == 5 -> 5
-                tab == 1 -> 1
+                tab == 1 -> 6
                 tab == 6 -> 6
                 else -> 0
             }
@@ -764,8 +765,8 @@ fun SportApp(
                     Triple(0, "Aujourd’hui", SportIcons.Today),
                     Triple(5, "Entraînement", SportIcons.Library),
                     Triple(7, "Assistant", SportIcons.Assistant),
-                    Triple(6, "Santé", SportIcons.Body),
-                    Triple(1, "Progrès", SportIcons.Progress),
+                    Triple(6, "Santé & Progrès", SportIcons.Body),
+                    Triple(3, "Carte", SportIcons.Routes),
                 )
             SignatureNavigation(destinations, primary, goToTab)
         } } },
@@ -1095,6 +1096,7 @@ fun SportApp(
                             resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch)
                         6 -> Health2027Connected(
                             vm,
+                            openProgress = { tab = 1 },
                             sources = { selectFeature("sync") },
                             review = { modal = "health-connect" },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },

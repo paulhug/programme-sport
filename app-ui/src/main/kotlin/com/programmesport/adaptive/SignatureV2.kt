@@ -145,7 +145,7 @@ internal enum class SignatureTone { AURORA, WARM, CALM }
             Row(Modifier.fillMaxWidth().padding(4.dp).selectableGroup()) {
                 destinations.forEach { (id, label, icon) ->
                     val active = selected == id
-                    val tag = when (id) { 0 -> "today"; 5 -> "training"; 7 -> "assistant"; 6 -> "health"; else -> "progress" }
+                    val tag = when (id) { 0 -> "today"; 5 -> "training"; 7 -> "assistant"; 6 -> "health"; 3 -> "map"; else -> "progress" }
                     val emphasis by animateFloatAsState(if (active) 1f else 0f,
                         animationSpec = if (motion) tween(240) else snap(), label = "navigation-emphasis")
                     Column(Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(24.dp))

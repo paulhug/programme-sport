@@ -13,6 +13,18 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex — lot 1 Carte — 25 octobre 2026
+
+Réception sur `claude/ux-refonte-20261025`, base Code `cac04f18`, relais `d321689a` conservé. Cherry-picks demandés : `38b05110` → `6c30da96`, `1719cf39` → `05776592`, `20e2ac27` → `c1e007ab`, `83767b1f` → `716a4be7`. Leurs auteurs historiques restent dans Git ; leur committer est Codex. Les nouveaux développements sont auteur et committer `Codex <codex@openai.com>`. Aucune clé créée.
+
+Grok `b411cd17` reçu en `ba5fd9cb`. Conflit résolu en gardant l’autorisation par vue, la révocation des requêtes et l’URL nettoyée de la bêta ; le cache et la limitation Grok utilisent cette URL nettoyée. `d321689a` et son document sont inchangés.
+
+Carte devient la cinquième destination. Progrès reste complet, accessible en tête de Santé & Progrès, même si l’archive Santé ne s’ouvre pas. Le fond local/les éléments conservés restent sous les tuiles ; chargement indéterminé réel, erreur de `GuardedMapResources.failures` et Réessayer (nouvelle demande de style/tuiles) sont visibles sur la carte. Le parcours existant unique `RouteController.calculate` → `RouteService.compute` / `GENERATED_LOOP` est jalonné départ → cible → génération → aperçu/enregistrement ; les erreurs du calcul restent exposées par `RouteSearchStatus`.
+
+Réception : `compileDebugSources` réussie ; 18 tests réussis (RouteVariantTransport 7, MapLayers 5, MapLibreCacheProtocol 2, MapLibreCancellationBoundary 2, OutdoorMapFirstHost 1, MapHealthNavigation 1). Vérification Gradle stricte. Aucun test GPU/OSM réel revendiqué.
+
+Recette téléphone, quand une build autorisée de ces sources sera disponible : (1) toucher Carte dans la barre ; (2) ouvrir Tracer un parcours, choisir le départ sur la carte, saisir une distance et générer ; (3) inspecter puis enregistrer l’aperçu ; (4) dans les options choisir OSM, couper le réseau puis vérifier le message et Réessayer après reconnexion ; (5) toucher Santé & Progrès puis Ouvrir Progrès, retrouver le journal/comparaisons et revenir à Aujourd’hui. Aucun APK utilisateur produit. Ouverts : rendu natif, latence fournisseur et recette Galaxy.
+
 ## Relais Codex n°2 — 2026-10-25 — réception locale
 
 Mandat lu sur `claude/ux-refonte-20261025` (`87c2f7079095616653aacdb6c45422e88dfdf880`), puis PROJECT-LAWS et HANDOFF. Départ Codex : `df929cbcbccebe9a9ceeefe8d7f7fc6d2ee0de1d`, branche `codex/studio-coach-20261020`. Aucune fusion de Claude. Claude reste n°1 ; aucune indisponibilité constatée.
