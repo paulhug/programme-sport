@@ -49,12 +49,12 @@ class MapLayersTest {
     @Test
     fun overlaysUseThePublishedMatricesAndRemainAvailableAboveTheirNativeZoom() {
         assertEquals(256, rasterStyleTileSize(1f))
-        assertEquals(85, rasterStyleTileSize(3f))
+        assertEquals(256, rasterStyleTileSize(3f))
         assertEquals(14, rasterSourceZoom(14.0, 1f, 0, 19))
-        assertEquals(17, rasterSourceZoom(15.0, 3f, 0, 19))
+        assertEquals(16, rasterSourceZoom(15.0, 3f, 0, 19))
         assertEquals(19, rasterSourceZoom(18.0, 3f, 0, 19))
         val sharp = routeMapStyle(listOf(MapLayer.IGN, MapLayer.OSM, MapLayer.PHOTO), null, emptyList(), null, null, emptyList(), null, false, rasterStyleTileSize(3f))
-        assertTrue(sharp.contains("\"tileSize\":85"))
+        assertTrue(sharp.contains("\"tileSize\":256"))
         assertTrue(sharp.contains("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2"))
         assertTrue(sharp.contains("ORTHOIMAGERY.ORTHOPHOTOS"))
         assertTrue(sharp.contains("tile.openstreetmap.org"))

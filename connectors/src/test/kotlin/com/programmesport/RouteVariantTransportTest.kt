@@ -107,4 +107,35 @@ class RouteVariantTransportTest {
         val walk = trail.copy(mode = RunMode.EASY, travel = TravelMode.WALK)
         assertEquals(1, RouteService { loop("Route à 1 chaussée") }.compute(walk).size)
     }
+
+    @Test fun aClosedLoopUsesTheExistingHikingProfileWhenIgnItineraryIsAbsent() = runBlocking {
+        val origin = GeoPoint(44.66, 6.65)
+        val p1 = GeoPoint(44.665, 6.655)
+        val p2 = GeoPoint(44.663, 6.658)
+        val metres = RouteMath.distance(origin, p1) + RouteMath.distance(p1, p2) + RouteMath.distance(p2, origin)
+        val coords = listOf(origin, p1, p2, origin).joinToString(",") { "[${it.lon},${it.lat}]" }
+        val d1 = RouteMath.distance(origin, p1)
+        val d2 = RouteMath.distance(p1, p2)
+        val d3 = RouteMath.distance(p2, origin)
+        val hiking = """{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"creator":"BRouter-1.7.11-beta","name":"brouter_hiking-beta_0","track-length":"$metres","messages":[["Longitude","Latitude","Elevation","Distance","WayTags","NodeTags"],["${origin.lon}","${origin.lat}","1000","$d1","highway=path foot=designated","foot=yes"],["${p1.lon}","${p1.lat}","1010","$d2","highway=path foot=designated","foot=yes"],["${p2.lon}","${p2.lat}","1005","$d3","highway=path foot=designated","foot=yes"]]},"geometry":{"type":"LineString","coordinates":[$coords]}}]}"""
+        val urls = mutableListOf<String>()
+        val request = RouteRequest(origin, mode = RunMode.EASY, travel = TravelMode.RUN, shape = RouteShape.GENERATED_LOOP, distanceM = metres)
+        val routes = RouteService { url ->
+            urls += url
+            when {
+                "data.geopf.fr/navigation/itineraire" in url -> throw MapRequestRejected("IGN absent", 404)
+                "brouter.de" in url && "profile=hiking-beta" in url -> hiking
+                else -> error("adresse inattendue")
+            }
+        }.compute(request)
+        assertEquals(1, routes.size)
+        assertTrue(routes.single().closed)
+        assertEquals(origin.lat, routes.single().points.first().lat, 0.0)
+        assertEquals(origin.lat, routes.single().points.last().lat, 0.0)
+        assertTrue(routes.single().source.contains("OpenStreetMap"))
+        assertTrue(routes.single().notes.any { "404" in it && "boucle" in it })
+        assertTrue(urls.any { "data.geopf.fr/navigation/itineraire" in it })
+        assertTrue(urls.any { "brouter.de" in it && "hiking-beta" in it })
+        assertEquals(urls.count { "brouter.de" in it }, urls.count { "navigation/itineraire" in it })
+    }
 }

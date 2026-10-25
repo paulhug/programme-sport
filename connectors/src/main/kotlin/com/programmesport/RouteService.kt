@@ -379,10 +379,24 @@ class RouteService(private val get: suspend (String) -> String) {
                 suspend fun compute(scale: Double): RunningRoute {
                     val shape = RouteMath.waypoints(request.origin, target, request.seed, variant, scale)
                     val abroad = request.travel != TravelMode.BIKE && shape.any { !FranceCoverage.contains(it.lat, it.lon) }
-                    return RouteMath.parseRoute(
-                        get(RouteMath.routeUrl(shape, request.mode, request.travel, abroadOnFoot = abroad)),
-                        request,
-                        System.currentTimeMillis(),
+                    val primary = RouteMath.routeUrl(shape, request.mode, request.travel, abroadOnFoot = abroad)
+                    var ignAbsent: Int? = null
+                    val text = try {
+                        get(primary)
+                    } catch (e: MapRequestRejected) {
+                        // data.geopf.fr/navigation/itineraire answered 404 on 2026-10-25, including
+                        // the documented example. A closed loop is the same point list, asked of
+                        // the hiking profile this engine already uses outside France. No segment
+                        // is drawn by hand, and an open leg is not redirected.
+                        if (abroad || request.travel == TravelMode.BIKE || e.httpStatus !in setOf(403, 404)) throw e
+                        ignAbsent = e.httpStatus
+                        get(BicycleRoutes.hikingUrl(shape))
+                    }
+                    val parsed = RouteMath.parseRoute(text, request, System.currentTimeMillis())
+                    val status = ignAbsent
+                    return if (status == null) parsed else parsed.copy(
+                        notes = parsed.notes +
+                            "Le calcul IGN de cette boucle a répondu $status. Les mêmes points sont demandés au profil de marche déjà utilisé hors de France. Aucun segment n'est ajouté.",
                     )
                 }
                 var route = compute(1.0)
