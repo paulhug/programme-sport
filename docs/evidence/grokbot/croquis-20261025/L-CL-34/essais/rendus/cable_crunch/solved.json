@@ -1,0 +1,48 @@
+{
+  "id": "cable_crunch",
+  "setting": "floor",
+  "frames": [
+    {
+      "trunk": 25,
+      "neck": 10,
+      "near": {
+        "hip": 60,
+        "knee": 90,
+        "ankle": -20,
+        "shoulder": 140,
+        "elbow": 90
+      },
+      "contacts": [
+        "near_knee",
+        "far_knee",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": 70,
+      "neck": 35,
+      "near": {
+        "hip": 80,
+        "knee": 95,
+        "ankle": -20,
+        "shoulder": 100,
+        "elbow": 100
+      },
+      "contacts": [
+        "near_knee",
+        "far_knee",
+        "near_toes",
+        "far_toes"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "ESSAI REFUSÉ : genoux au sol, tronc qui penche. Avec un tronc mono-angle, le geste devient une flexion de hanche, pas un enroulement de colonne. Contredit la consigne catalogue."
+}

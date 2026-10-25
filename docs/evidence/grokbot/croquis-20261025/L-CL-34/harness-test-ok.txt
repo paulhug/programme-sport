@@ -1,0 +1,54 @@
+== main:domain-model (à jour) ==
+== main:content (à jour) ==
+== main:engine-core (à jour) ==
+== main:anatomy-v2 (à jour) ==
+== main:exercise-media-v2 (à jour) ==
+== main:map-v2 (à jour) ==
+== main:navigation-v2 (à jour) ==
+== main:route-export-v2 (à jour) ==
+== main:media-factory-v2 (à jour) ==
+== main:exercise-visual-2027 (à jour) ==
+== main:route-safety-v2 (à jour) ==
+== main:editorial-2027 (à jour) ==
+== main:experience-2027 (à jour) ==
+== test:anatomy-v2 ==
+== test:exercise-media-v2 ==
+== test:map-v2 ==
+== test:navigation-v2 ==
+== test:route-export-v2 ==
+== test:media-factory-v2 ==
+== test:exercise-visual-2027 ==
+== test:route-safety-v2 ==
+== test:editorial-2027 ==
+== test:experience-2027 ==
+BUILD OK
+JUnit version 4.13.2
+.........bench · setup-safeties : 42.1 mm (attendu 8…60)
+bench · setup-eyes : 0.0 mm (attendu -40…40)
+bench · setup-feet : 3.9 mm (attendu -90…50)
+bench · setup-grip : 0.0 ° (attendu 0…12)
+bench · setup-unrack : 15.3 mm (attendu -30…45)
+bench · cue-path : 118.7 mm (attendu 60…190)
+deadlift · setup-bar : 3.8 mm (attendu -25…25)
+deadlift · setup-pelvis : 155.4 mm (attendu 20…400)
+deadlift · setup-shoulders : 23.0 mm (attendu 0…70)
+deadlift · setup-arms : 4.2 mm (attendu 0…25)
+deadlift · cue-path : 3.8 mm (attendu -35…35)
+deadlift · cue-lockout : -3.8 mm (attendu -40…40)
+pullup · setup-hang : 0.5 mm (attendu 0…25)
+pullup · setup-body : 25.3 mm (attendu 0…60)
+pullup · cue-chin : 47.6 mm (attendu 0…150)
+pushup · setup-hands : 98.4 mm (attendu 20…130)
+pushup · setup-body : 2.4 mm (attendu 0…25)
+pushup · cue-forearms : 24.1 ° (attendu 0…30)
+pushup · cue-path : 2.4 mm (attendu 0…25)
+pushup · cue-depth : 143.5 mm (attendu 20…160)
+back_squat · cue-bar : -3.8 mm (attendu -30…30)
+back_squat · cue-depth : 5.0 mm (attendu -70…150)
+back_squat · cue-heels : 0.0 mm (attendu -6…8)
+..............................opérations par image : lecture 161, arrêt 273
+....................................
+Time: 174.176
+
+OK (75 tests)
+

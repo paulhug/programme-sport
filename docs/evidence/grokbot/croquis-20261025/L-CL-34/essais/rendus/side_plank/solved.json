@@ -1,0 +1,58 @@
+{
+  "id": "side_plank",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": 20,
+      "neck": 0,
+      "near": {
+        "hip": -10,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 90,
+        "elbow": 90
+      },
+      "far": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 0,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_forearm",
+        "near_foot"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": 20,
+      "neck": 0,
+      "near": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 90,
+        "elbow": 90
+      },
+      "far": {
+        "hip": 0,
+        "knee": 0,
+        "ankle": 0,
+        "shoulder": 160,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_forearm",
+        "near_foot"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "noteFr": "ESSAI REFUSÉ : tentative de gainage latéral en profil sagittal. Le corps reste face au spectateur (planche frontale tournée), un seul avant-bras au sol ne simule pas le flanc empilé. Trompeur."
+}
