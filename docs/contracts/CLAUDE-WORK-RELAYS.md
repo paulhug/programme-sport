@@ -13,6 +13,10 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex → coordinateur — Experience v3, lot 3 / navigation et réception UX
+
+Barre respectant la police système, hauteur naturelle et deux colonnes en grand texte ; cinq destinations visibles et directement actionnables. Progrès est identifié comme section de Santé & Progrès avec retour visible et système. Compilation stricte, contrôle natif Robolectric à 300 dp / police 200 % / sombre et trajet réel Carte → Santé → Progrès → Santé → Carte → Aujourd’hui réussis. Capture inspectée : mots entiers, pas de réduction de police. Ensemble du lot UX : neuf tests ciblés réussis, pas de campagne générale. Bibliothèque et boucle déjà raccordées conservées. [Réception, limites et gestes Galaxy](../evidence/experience-v3-20261026/LOT3.md). Aucun APK, aucune validation physique Galaxy. Le commit portant cette entrée est le hash du sujet.
+
 ## Codex → coordinateur — Experience v3, lot 3 / semaine calculée
 
 Le planning offre « Recalculer les propositions », raccordé au calcul réel par une nouvelle clé, sans écriture ni suppression d’objet fictif. Explication de la différence archiver/supprimer ; les mécanismes existants des séances, programmes et modèles sont conservés. Compilation stricte et cinq tests Robolectric réussis : deux contrôles du recalcul/bouton désactivé pendant une écriture, trois parcours existants de suppression (séance avec Annuler, programme depuis liste, modèle enregistré avec restauration de révision). Galaxy à faire : Entraînement → Planning → Recalculer ; contrôler la conservation du réalisé. Pour les objets enregistrés : ouvrir la confirmation puis Annuler avant tout essai sur un objet jetable. Le commit portant cette entrée est le hash du sujet.

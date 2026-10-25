@@ -1,0 +1,85 @@
+{
+  "kind": "Robolectric, no instrumentation or Galaxy",
+  "compile": ":app-ui:compileDebugSources",
+  "dependency_verification": "strict",
+  "tests": [
+    {
+      "name": "com.programmesport.adaptive.MapHealthNavigationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "c16bce72cc2ec4dc911c662e49a65707371b577fd3e0401c95e3089654d54510"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthBackfillHostTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "40d9814ff15bc20e576a2bf88627242350d6082bb429c394c46741d40dbe3a9f"
+    },
+    {
+      "name": "com.programmesport.adaptive.CalculatedPlanningActionsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "979658486df9c587cfa5994b39480a43563ae42316b23dca9c2068d164d65dbd"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthPeriodStatusTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "529e1d87e747e73663fe1125f67fb77172b7bccf48be67164346d27609346d99"
+    },
+    {
+      "name": "com.programmesport.adaptive.DeletionAccessTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "58c95deadd4e45110eb29b2d40172da18ddcf2284486061566ac6811930fecfb"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthBackfillV2PersistenceTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "1ffe031933528d75e8e1ce167dec15856adebac84d2e7fa1495590c4f99a770e"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthCatchUp2027JourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "aa78f3f2adb5379aa5cc3d207495e1450f3fff9811972e6e09e644c0d368f814"
+    },
+    {
+      "name": "com.programmesport.adaptive.Lcl36JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "754a902ec1e4372b044ece6558cde014a47507e4f6bd950c2a68260d06be8d38"
+    },
+    {
+      "name": "com.programmesport.adaptive.NavigationLabels2027Test",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "8a4eacac415290204d4b02689ce1342993f17517cc8133ddd3e88e9b9d0bcb43"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthArchiveBackfillTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "161f11a9926354cb92a9358978d6d66baf2012cc66fe1a765cc51c2533f81206"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthAutoAndroidTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "xml_sha256": "1d0264b3aabfd94debab5699d62f223f0ecc33cf27f3d2b7e9bad0fb6e9938b1"
+    }
+  ],
+  "note": "Union des classes ciblées ; dernier XML par classe. HealthAutoAndroidTest : seule méthode archivePeriodHasOneDurableWorkWithOnlyOpaqueInputAndCanBeCancelled, API 34."
+}

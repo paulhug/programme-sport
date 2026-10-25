@@ -132,38 +132,37 @@ internal enum class SignatureTone { AURORA, WARM, CALM }
 }
 
 @Composable internal fun SignatureNavigation(destinations: List<Triple<Int, String, ImageVector>>, selected: Int, select: (Int) -> Unit) {
-    val density = LocalDensity.current
-    val labelScale = minOf(density.fontScale, 1.3f)
     val colors = MaterialTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val haptics = LocalSportHaptics.current
     val motion = rememberSportMotion()
-    // System insets stay outside the 64 dp bar; Scaffold reserves its actual total height.
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 4.dp)) {
-        Surface(Modifier.fillMaxWidth().height(64.dp).testTag("primary-navigation"),
-            shape = RoundedCornerShape(32.dp), color = colors.surfaceContainerLow, shadowElevation = 8.dp) {
-            Row(Modifier.fillMaxWidth().padding(4.dp).selectableGroup()) {
-                destinations.forEach { (id, label, icon) ->
-                    val active = selected == id
-                    val tag = when (id) { 0 -> "today"; 5 -> "training"; 7 -> "assistant"; 6 -> "health"; 3 -> "map"; else -> "progress" }
-                    val emphasis by animateFloatAsState(if (active) 1f else 0f,
-                        animationSpec = if (motion) tween(240) else snap(), label = "navigation-emphasis")
-                    Column(Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(24.dp))
-                        .background(colors.primaryContainer.copy(alpha = emphasis))
-                        .selectable(active, role = Role.Tab, onClick = {
-                            if (!active && haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            select(id)
-                        }).semantics { contentDescription = label }.testTag("nav-$tag")
-                        .padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)) {
-                        Icon(icon, null, Modifier.size(23.dp), if (active) colors.primary else colors.onSurfaceVariant)
-                        // Only these five compact labels have a scale ceiling. Their complete
-                        // names remain available to TalkBack and all page text keeps its scale.
-                        key(labelScale) {
-                            CompositionLocalProvider(LocalDensity provides androidx.compose.ui.unit.Density(density.density, labelScale)) {
-                                FitText(label, MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 14.sp, letterSpacing = 0.sp),
-                                    Modifier.testTag("nav-label-$tag"),
-                                    color = if (active) colors.onSurface else colors.onSurfaceVariant, minScale = .8f)
+    val largeText = LocalDensity.current.fontScale >= 1.5f
+    // At large text sizes keep every destination visible, without shrinking or splitting names.
+    BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 4.dp)) {
+        val columns = if(largeText || maxWidth < 300.dp) 2 else destinations.size
+        Surface(Modifier.fillMaxWidth().heightIn(min=64.dp).testTag("primary-navigation"),
+            shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerLow, shadowElevation = 8.dp) {
+            Column(Modifier.fillMaxWidth().padding(4.dp).selectableGroup()) {
+                destinations.chunked(columns).forEach { row ->
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                        row.forEach { (id, label, icon) ->
+                            val active = selected == id
+                            val tag = when (id) { 0 -> "today"; 5 -> "training"; 7 -> "assistant"; 6 -> "health"; 3 -> "map"; else -> "progress" }
+                            val emphasis by animateFloatAsState(if (active) 1f else 0f,
+                                animationSpec = if (motion) tween(240) else snap(), label = "navigation-emphasis")
+                            Column(Modifier.weight(1f).fillMaxHeight().heightIn(min=56.dp).clip(RoundedCornerShape(24.dp))
+                                .background(colors.primaryContainer.copy(alpha = emphasis))
+                                .selectable(active, role = Role.Tab, onClick = {
+                                    if (!active && haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    select(id)
+                                }).semantics { contentDescription = label }.testTag("nav-$tag")
+                                .padding(horizontal = 2.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)) {
+                                Icon(icon, null, Modifier.size(23.dp), if (active) colors.primary else colors.onSurfaceVariant)
+                                Text(label, style=MaterialTheme.typography.labelSmall.copy(fontSize=10.sp,lineHeight=14.sp,letterSpacing=0.sp),
+                                    modifier=Modifier.fillMaxWidth().testTag("nav-label-$tag"),
+                                    textAlign=androidx.compose.ui.text.style.TextAlign.Center,
+                                    color=if(active)colors.onSurface else colors.onSurfaceVariant)
                             }
                         }
                     }

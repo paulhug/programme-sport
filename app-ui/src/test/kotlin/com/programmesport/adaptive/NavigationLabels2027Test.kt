@@ -8,6 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
@@ -23,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Bêta 0.46 (Galaxy S25+) : « Entraînemen » — le libellé de la barre basse était coupé. Prouvé ici sur une barre
- * volontairement étroite (300 dp, police 110 %) : chaque libellé tient en entier sur une ligne, sans points de
+ * volontairement étroite (300 dp, police 200 %, thème sombre) : chaque libellé tient en entier sur plusieurs lignes, sans points de
  * suspension. La police Samsung n'est pas celle de Robolectric : la preuve Galaxy reste à faire (Cursor).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -35,22 +38,28 @@ class NavigationLabels2027Test {
     @Test fun everyLabelIsWholeOnANarrowBar() {
         compose.setContent {
             val d = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(d.density, 1.1f)) {
-                MaterialTheme(colorScheme = sportColors(false), typography = SportTypography, shapes = SportShapes) {
+            CompositionLocalProvider(LocalDensity provides Density(d.density, 2f)) {
+                MaterialTheme(colorScheme = sportColors(true), typography = SportTypography, shapes = SportShapes) {
                     Box(Modifier.width(300.dp)) {
                         SignatureNavigation(listOf(Triple(0, "Aujourd’hui", SportIcons.Today), Triple(5, "Entraînement", SportIcons.Library),
-                            Triple(7, "Assistant", SportIcons.Assistant), Triple(6, "Santé", SportIcons.Body), Triple(1, "Progrès", SportIcons.Progress)), 5, {})
+                            Triple(7, "Assistant", SportIcons.Assistant), Triple(6, "Santé & Progrès", SportIcons.Body), Triple(3, "Carte", SportIcons.Routes)), 5, {})
                     }
                 }
             }
         }
-        listOf("today", "training", "assistant", "health", "progress").forEach { tag ->
+        val bitmap=compose.onRoot().captureToImage().asAndroidBitmap()
+        val output=java.io.File("build/experience-v3/navigation-dark-200.png")
+        output.parentFile.mkdirs()
+        output.outputStream().use {bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
+        listOf("today", "training", "assistant", "health", "map").forEach { tag ->
             val layouts = mutableListOf<TextLayoutResult>()
             compose.onNodeWithTag("nav-label-$tag", useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             val l = layouts.single()
-            assertTrue("$tag : une ligne", l.lineCount == 1)
-            assertTrue("$tag : pas de points de suspension", !l.isLineEllipsized(0))
-            assertTrue("$tag : entier (${l.getLineRight(0)} ≤ ${l.size.width})", l.getLineRight(0) <= l.size.width + 1f)
+            if(tag=="training") assertTrue("Le nom Entraînement ne se coupe pas en syllabes",l.lineCount==1)
+            assertTrue("$tag : police système conservée", l.layoutInput.density.fontScale == 2f)
+            assertTrue("$tag : aucune coupe verticale", !l.didOverflowHeight)
+            assertTrue("$tag : pas de points de suspension", (0 until l.lineCount).none(l::isLineEllipsized))
+            assertTrue("$tag : entier width=${l.size.width} rights=${(0 until l.lineCount).map(l::getLineRight)} overflow=${l.didOverflowWidth}", (0 until l.lineCount).all {l.getLineRight(it)<=l.size.width+1f})
         }
     }
 }

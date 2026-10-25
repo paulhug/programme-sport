@@ -1803,8 +1803,8 @@ internal fun Health2027Connected(
 
 @Composable private fun ProgressEntry(open: () -> Unit) {
     SignatureSurface(SignatureTone.CALM, modifier = Modifier.testTag("health-progress-entry")) {
-        Text("Santé & Progrès", style = MaterialTheme.typography.headlineSmall)
-        Text("Votre évolution", style = MaterialTheme.typography.titleMedium)
+        Text("Progrès", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        Text("Votre évolution dans Santé & Progrès", style = MaterialTheme.typography.titleMedium)
         Text("Mesures, objectifs, comparaisons et journal d’entraînement.")
         OutlinedButton(open, Modifier.fillMaxWidth()) { Text("Ouvrir Progrès") }
     }

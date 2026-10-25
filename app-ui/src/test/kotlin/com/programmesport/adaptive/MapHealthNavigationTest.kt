@@ -22,6 +22,8 @@ class MapHealthNavigationTest {
         compose.awaitOrDump("Progrès accessible sans attendre Santé") { compose.onAllNodesWithTag("health-progress-entry").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Ouvrir Progrès").performScrollTo().performClick()
         compose.awaitOrDump("écran Progrès complet") { compose.onAllNodesWithText("Lire le chemin parcouru. Choisir la suite.").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("progress-health-back").performClick()
+        compose.awaitOrDump("retour à la section Santé") { compose.onAllNodesWithTag("health-progress-entry").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("nav-map").performClick()
         compose.awaitOrDump("carte depuis Progrès") { compose.onAllNodesWithTag("route-map").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("nav-today").performClick()
