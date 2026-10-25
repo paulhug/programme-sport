@@ -126,17 +126,21 @@ internal fun SessionSwitchSheetContent(
         if (d == null || available == null) return@LaunchedEffect
         if (SessionSwitch.step(available, choice) != SwitchStep.PROPOSAL) return@LaunchedEffect
         val token = controller.begin(d)
-        try {
-            val result = withContext(Dispatchers.Default) {
-                val v = SessionChange.consult(pack, facts, now(), d.kind, d.minutes, d.bodyweightOnly, d.sessionEquipmentIds,
-                    d.excludedSports, d.focus, d.runKind, d.multisportKind).copy(confirmationProof = proof)
-                v to SessionSwitchBinding.bridge(pack, facts, v, v.consultation.proposal.request.at)
-            }
-            controller.receive(token, d, Result.success(result.first))
-            if (controller.displayed === result.first) { typed = result.second; capturedFacts = facts }
-            onEquipmentChoice(d.bodyweightOnly)
-        } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-        catch (_: Exception) { controller.receive(token, d, Result.failure(IllegalStateException("Le calcul n'a pas abouti. Réessayez."))) }
+        // Le calcul reste hors Main ; la publication appartient au fil UI, y compris sous le banc Compose non confiné
+        // (même règle que computed et prepareVisual). Sur l'appareil, l'effet est déjà sur Main : rien ne change.
+        withContext(Dispatchers.Main.immediate) {
+            try {
+                val result = withContext(Dispatchers.Default) {
+                    val v = SessionChange.consult(pack, facts, now(), d.kind, d.minutes, d.bodyweightOnly, d.sessionEquipmentIds,
+                        d.excludedSports, d.focus, d.runKind, d.multisportKind).copy(confirmationProof = proof)
+                    v to SessionSwitchBinding.bridge(pack, facts, v, v.consultation.proposal.request.at)
+                }
+                controller.receive(token, d, Result.success(result.first))
+                if (controller.displayed === result.first) { typed = result.second; capturedFacts = facts }
+                onEquipmentChoice(d.bodyweightOnly)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch (_: Exception) { controller.receive(token, d, Result.failure(IllegalStateException("Le calcul n'a pas abouti. Réessayez."))) }
+        }
     }
     DisposableEffect(retention) { onDispose { if (retention == null) controller.invalidate() } }
     val view = controller.displayed?.takeIf { demand != null && it.matchesDemand(demand) && it.confirmationProof == proof && capturedFacts == facts }

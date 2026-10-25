@@ -66,7 +66,8 @@ class Wave2PerformanceTest {
             val result = computed("wave2-worker") { android.os.Looper.myLooper() == android.os.Looper.getMainLooper() }
             SideEffect { result.value?.let { onMain = it; ready = true } }
         } }
-        compose.waitUntil(10_000) { ready }
+        // awaitOrDump fait avancer le fil principal sous Robolectric, là où waitUntil ne le fait pas.
+        compose.awaitOrDump("le calcul publié", 10_000) { ready }
         assertEquals(false, onMain)
     }
     @Test fun runtimeAttachDetachAndAssistantLongThreadReconstruction() {
