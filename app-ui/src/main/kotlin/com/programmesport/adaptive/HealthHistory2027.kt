@@ -63,6 +63,7 @@ internal fun HealthHistory2027(
     onBack: () -> Unit,
     /** « Rattraper cette période » (CV-SANTE-5) : l'hôte ouvre « Sources et imports » sur le bloc du canal ; null : pas de bouton. */
     onCatchUp: ((BackfillChannel) -> Unit)? = null,
+    onExplain: (() -> Unit)? = null,
 ) {
     val colors = MaterialTheme.colorScheme
     val up = scene.breadcrumb.dropLast(1).lastOrNull()
@@ -144,6 +145,10 @@ internal fun HealthHistory2027(
             modifier = Modifier.testTag("health-history-reading-evidence")) }
         if (scene.readingEvidenceFr != null && scene.unreadFr.isEmpty()) CatchUpButton(scene,onCatchUp)
         scene.summaryFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        onExplain?.let { explain ->
+            Text("La source et la période affichées seront proposées à l’Assistant. Les mesures seront relues seulement à l’envoi, si l’accès aux archives est autorisé.", style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(explain, Modifier.testTag("health-history-explain")) { Text("Comprendre cette période avec l’Assistant") }
+        }
         Spacer(Modifier.height(24.dp))
     }
 }

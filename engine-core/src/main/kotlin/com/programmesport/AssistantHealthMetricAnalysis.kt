@@ -25,6 +25,10 @@ data class AssistantHealthMetricEvidence(val observations:Long,val daysObserved:
 
 /** Descriptive observations only: no synthetic physiological score, cause, total or clinical threshold. */
 object AssistantHealthMetricAnalysis {
+    // Asking for an explanation is the normal Health entry point, not a request for a long report.
+    fun detailRequested(text:String):Boolean = Regex("\\b(detaille|detailler|detaillez|en detail|le detail|les details|plus de details|developpe|developpez|precisement|en entier|tout)\\b")
+        .containsMatchIn(AssistantSignals.flatten(text))
+
     const val VERSION="assistant-selected-metric-1"
     fun answer(context:AssistantHealthMetricContext,zone:ZoneId,evidence:AssistantHealthMetricEvidence?,
         limited:Boolean=false):AssistantHealthAnswer {
@@ -50,6 +54,15 @@ object AssistantHealthMetricAnalysis {
             if(evidence.lowerQuartile!=null)add("Plage observée Q1–Q3${if(evidence.dailyQuartiles) " des moyennes journalières" else " des mesures"} : ${value(evidence.lowerQuartile)} → ${value(evidence.upperQuartile!!)} ; ce n’est pas une cible clinique.")
         }
         val limits="Ces mesures décrivent l’archive reçue, sans preuve d’exhaustivité. Repos, sommeil et activité ne sont pas déduits d’une valeur seule ; aucune cause médicale ni adaptation de programme n’est décidée."
-        return AssistantHealthAnswer((listOf(identity,period)+rows+limits).joinToString("\n"),listOf(identity,period,method)+rows+limits)
+        val requestedDays = java.time.temporal.ChronoUnit.DAYS.between(from.atZone(zone).toLocalDate(), until.minusNanos(1).atZone(zone).toLocalDate()) + 1
+        val coverage = "${evidence.daysObserved} jours observés sur $requestedDays ; les jours sans observation ne sont pas des zéros."
+        val brief = listOf(identity,
+            "Du ${from.atZone(zone).toLocalDate()} au ${until.minusNanos(1).atZone(zone).toLocalDate()} (${zone.id}).",
+            "${evidence.observations} observations. $coverage",
+            "Dernière mesure : ${value(evidence.latest)}, le ${date(evidence.latestAt)}.",
+            "Valeurs observées : ${value(evidence.minimum)} à ${value(evidence.maximum)}. Aucune tendance ni cause ne peut être déduite de ces seuls extrêmes.",
+            "Archive reçue après corrections, exhaustivité non attestée. Dates et calculs : Voir pourquoi.")
+            .let { if(context.metric == "sleep_window") it + rows.first() else it }.joinToString("\n")
+        return AssistantHealthAnswer((listOf(identity,period)+rows+limits).joinToString("\n"),listOf(identity,period,method)+rows+coverage+limits, briefText=brief)
     }
 }

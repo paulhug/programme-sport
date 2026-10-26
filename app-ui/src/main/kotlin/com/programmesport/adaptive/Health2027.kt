@@ -240,7 +240,7 @@ internal fun Health2027(
                     historyReturnPage = HealthNav.encode(listOf(dayPage))
                     historyVisible = false
                     go(dayPage)
-                }, onBack = { historyVisible = false }, onCatchUp = openHistoryCatchUp, clock = clock)
+                }, onBack = { historyVisible = false }, onCatchUp = openHistoryCatchUp, clock = clock, onAssistant = assistant)
         }
         return
     }
