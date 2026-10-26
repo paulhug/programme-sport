@@ -40,7 +40,8 @@ class TodayFunctionalConvergenceTest {
             compose.onAllNodesWithTag("today-open-session").fetchSemanticsNodes().isNotEmpty() &&
                 compose.onAllNodesWithTag("today-change-session").fetchSemanticsNodes().isEmpty()
         }
-        compose.onNodeWithTag("today-open-session").assertTextContains("Reprendre la séance").performClick()
+        compose.onNodeWithTag("today-open-session").performScrollTo().assertTextContains("Reprendre la séance")
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
         waitTag("training-live")
         assertEquals(session,compose.repositoryFixture {Snapshot(vm.repo.current(),true).live})
         compose.onNodeWithTag("training-minimize").performClick()

@@ -1,3 +1,15 @@
+# Refonte « instrument vivant » — 26 octobre 2026
+
+Le propriétaire a donné carte blanche totale sur l'expérience. Les gels d'écran et les directives de présentation antérieurs ne s'appliquent plus. Les données, les garanties, la sécurité et le format de sauvegarde restent intacts.
+
+- **Branche :** `claude/ux-entrainement-20261026`.
+- **PR brouillon :** paulhug/programme-sport#165.
+- **Direction de l'expérience :** [EXPERIENCE-FUTUR-2026](docs/EXPERIENCE-FUTUR-2026.md), qui décrit le Corps vivant, l'arène, le métronome, la signature, l'orbe et les règles de vérité.
+- **Relais Work :** CW-UX27-001 et CW-UX27-002.
+- **Avant reprise :** vérifier le HEAD distant.
+
+---
+
 # Convergence graphique — réception Codex, 25 octobre 2026
 
 Branche `claude/ux-refonte-20261025`. Parent vérifié `55dae6ec8ce907bd009217f1ec204825d05a0d21`. Le SHA final est le commit portant ce HANDOFF et le reçu ci-dessous ; vérifier le HEAD distant avant reprise. Claude reste directeur principal, ChatGPT assure coordination/suppléance, Codex intègre Android.

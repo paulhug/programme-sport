@@ -91,13 +91,14 @@ class ExperienceConvergenceJourneyTest {
         fun pagePosition() = pager.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange].value()
         compose.awaitOrDump("First day settled") { pagePosition() < .1f }
         pager.performScrollTo()
-        pager.performTouchInput { swipe(androidx.compose.ui.geometry.Offset(right * .9f, top + 120f), androidx.compose.ui.geometry.Offset(left + 10f, top + 120f)) }
+        // Le geste part de la partie visible du sélecteur de jours (le Corps vivant le place plus bas qu'avant).
+        pager.performTouchInput { val y = top + visibleSize.height / 2f; swipe(androidx.compose.ui.geometry.Offset(right * .9f, y), androidx.compose.ui.geometry.Offset(left + 10f, y), 300) }
         compose.awaitOrDump("Swipe changes the day") { pagePosition() > .9f }
         compose.onNodeWithTag("today-day-2").performScrollTo().performClick()
         compose.awaitOrDump("Return to Today") { pagePosition() > 1.9f }
         val vertical = compose.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange))
         val before = vertical.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].value()
-        pager.performTouchInput { swipeUp(startY = top + 320f, endY = top + 40f) }
+        pager.performTouchInput { val y = top + visibleSize.height * .8f; swipeUp(startY = y, endY = top + visibleSize.height * .1f) }
         compose.awaitOrDump("Vertical gesture reaches the outer page") {
             vertical.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].value() > before
         }

@@ -294,7 +294,7 @@ private fun TrajectoryDeck(items: List<TrajectoryItem>, preview: (String) -> Uni
         val widthPx = with(density) { maxWidth.toPx() }
         fun advance(step: Int) { top = ((top + step) % n + n) % n }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.fillMaxWidth().padding(top = 18.dp).semantics {
+            Box(Modifier.fillMaxWidth().padding(top = 30.dp).semantics {
                 customActions = listOf(
                     CustomAccessibilityAction("Séance suivante") { advance(1); true },
                     CustomAccessibilityAction("Séance précédente") { advance(-1); true },
@@ -306,11 +306,12 @@ private fun TrajectoryDeck(items: List<TrajectoryItem>, preview: (String) -> Uni
                     val lift = if (isTop) 0f else (kotlin.math.abs(drag.value) / widthPx).coerceIn(0f, 1f)
                     val d = depth - lift
                     Surface(onClick = { if (isTop) preview(item.planId) }, enabled = isTop, shape = RoundedCornerShape(28.dp),
-                        color = if (isTop) Color.Transparent else u.tint, contentColor = if (isTop) u.onHero else u.onTint, shadowElevation = (8 - depth * 3).coerceAtLeast(0).dp,
+                        color = if (isTop) Color.Transparent else u.hero[depth.coerceAtMost(2)].copy(alpha = if (depth == 1) .55f else .32f),
+                        contentColor = if (isTop) u.onHero else u.onTint, shadowElevation = (8 - depth * 3).coerceAtLeast(0).dp,
                         modifier = Modifier.fillMaxWidth().zIndex(10f - depth).graphicsLayer {
                             translationX = if (isTop) drag.value else 0f
-                            translationY = -d * 14.dp.toPx()
-                            val sc = 1f - d * .05f; scaleX = sc; scaleY = sc
+                            translationY = -d * 15.dp.toPx()
+                            val sc = 1f - d * .07f; scaleX = sc; scaleY = sc
                             rotationZ = if (isTop) drag.value / widthPx * 9f else 0f
                             alpha = if (depth == 2) (1f - (1f - lift) * .4f) else 1f
                         }.then(if (isTop && n > 1) Modifier.pointerInput(top) {
