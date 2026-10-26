@@ -156,16 +156,31 @@ def parse_instrumentation(text, expected, source, samsung=False):
                 source_frames=re.findall(r'\bat (com\.programmesport\.[A-Za-z0-9_.$]+)\(([A-Za-z0-9_]+\.(?:kt|java)):(\d{1,6})\)', text)[:20])
 
 
+def verified_signer_certificate(report):
+    """Accept numbered and Windows v2/v3 apksigner labels while rejecting ambiguity."""
+    certificate_lines = [line.strip() for line in report.splitlines()
+                         if 'certificate SHA-256 digest:' in line]
+    pattern = re.compile(
+        r'(?:Signer #(?P<index>\d+)|V(?P<scheme>\d+(?:\.\d+)?) Signer):? certificate SHA-256 digest: '
+        r'(?P<digest>[A-Fa-f0-9]{64})')
+    parsed = [pattern.fullmatch(line) for line in certificate_lines]
+    require(certificate_lines and all(parsed), 'One verified signer required')
+    indexes = [m.group('index') for m in parsed if m.group('index')]
+    schemes = [m.group('scheme') for m in parsed if m.group('scheme')]
+    digests = {m.group('digest').lower() for m in parsed}
+    require(indexes in ([], ['1']) and len(schemes) == len(set(schemes)) and len(digests) == 1,
+            'One verified signer required')
+    return digests.pop()
+
+
 def apk_metadata(path, analyzer, signer):
     raw = checked([analyzer, 'manifest', 'print', path])
     root = ET.fromstring(raw[raw.index('<manifest'):])
     ns = '{http://schemas.android.com/apk/res/android}'
     application = root.find('application')
-    certificates = re.findall(r'Signer #\d+ certificate SHA-256 digest: ([a-fA-F0-9]{64})',
-                             checked([signer, 'verify', '--print-certs', path]))
-    require(len(certificates) == 1, 'One verified signer required')
+    certificate = verified_signer_certificate(checked([signer, 'verify', '--print-certs', path]))
     return dict(package=root.attrib['package'], version_code=root.get(ns + 'versionCode'),
-                version_name=root.get(ns + 'versionName'), certificate=certificates[0].lower(),
+                version_name=root.get(ns + 'versionName'), certificate=certificate,
                 debuggable=application is not None and application.get(ns + 'debuggable') == 'true',
                 instrumentation=[{'name': e.get(ns + 'name'), 'target': e.get(ns + 'targetPackage')}
                                  for e in root.findall('instrumentation')])
