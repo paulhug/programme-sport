@@ -1,0 +1,31 @@
+Sondage BRouter du 26 octobre 2026, User-Agent ProgrammeSport/0.5.0, sans clé, une requête à la fois.
+Les corps 200 utiles sont les JSON proof-20261026-*.json. Aucune géométrie n'a été dessinée ici.
+
+1. Paris, alternativeidx=1, profil trekking
+   lonlats=2.363700,48.867400|2.370000,48.872000
+   HTTP 200, 11072 octets, 0,59 s, brouter_trekking_1, 921 m, 0 m bicycle interdit.
+   Corps : proof-20261026-paris-bike-alt1.json
+   Compare à proof-20261025-paris-bike.json (897 m, alternativeidx 0).
+
+2. Lille-Flandres → Amiens, alternativeidx=1, profil trekking
+   lonlats=3.072115,50.635855|2.292993,49.893625
+   HTTP 200, 309874 octets, 3,21 s, brouter_trekking_1, 123789 m, 0 m bicycle interdit, 0 m foot interdit.
+   Corps : proof-20261026-lille-amiens-trekking-alt1.json
+
+3. Même couple, nogos=2.920172,50.546072,60, alternativeidx=0, profil trekking
+   HTTP 200, 332133 octets, 1,92 s, brouter_trekking_0, 121388 m, 0 m bicycle interdit.
+   Corps : proof-20261026-lille-amiens-trekking-nogo84.json
+
+4. Boucle pont de la Citadelle, 12 km, orientation 0, hiking-beta, alternativeidx=1
+   HTTP 200, 99299 octets, 0,77 s, brouter_hiking-beta_1, 15300 m, 5 m foot interdit. Non publiable.
+   Corps : proof-20261026-pont-alt1.json
+
+5. Même boucle, alternativeidx=0, nogos=3.052959,50.643140,25
+   HTTP 200, 79572 octets, 0,63 s, brouter_hiking-beta_0, 13187 m, 0 m foot interdit.
+   Corps : proof-20261026-pont-nogo.json
+
+6. Même départ, orientation 1 (bearing 72), hiking-beta, alternativeidx=0, sans nogo
+   HTTP 200, 82735 octets, 0,63 s, 12450 m, encore 8 m foot=no. Non publiable.
+   Corps : proof-20261026-pont-v1.json
+
+Les profils trekking et fastbike-verylowtraffic du 25 octobre (84 m et 11 m) n'ont pas été redemandés.
