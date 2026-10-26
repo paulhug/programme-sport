@@ -1,2 +1,6 @@
 # Exact SHA-256-protected resource: prevent Windows checkout CRLF rewriting.
 content/src/main/resources/base-fr.json text eol=lf
+# Admission chain SHA-256 and source-authored exercise media: preserve raw Git bytes on Windows.
+exercise-visual-2027/src/main/resources/*.json text eol=lf
+exercise-visual-2027/src/main/resources/guides/*.json text eol=lf
+exercise-visual-2027/src/main/resources/poses2027/*.json text eol=lf
