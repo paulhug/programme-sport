@@ -1,3 +1,17 @@
+# Réception sélective #155 — 26 octobre 2026
+
+Branche `codex/convergence-155-20261026`, base `ad66e482037a17223ef6211185eb006355047f1a`. Code qualifié `98adb650831c8f153a79810d4d4cb801980b6268` ; le HEAD publié portant ce reçu ajoute les preuves et le compteur exact du registre Android. PR de réception **brouillon**, cible Claude uniquement ; aucune fusion.
+
+L6 raccordé : alternatives réellement sélectionnables, géométrie entière validée, trois demandes supplémentaires / vingt secondes partagées, arrêt réseau/429/5xx, refus conservés. L-CL-38 : sept postures 2D admises, six réservées dont les quatre renforcées ; cinq positions Arnold effectivement accessibles après correction du raccord Android. Sept guides complets et leurs réserves 3D intacts.
+
+Compilation Android standard stricte et **82 tests distincts ciblés réussis** au dernier passage applicable ; 1 486 empreintes historiques + 72 rendus L-CL-36 préservés, 14 captures Android natives inspectées. Aucun test Galaxy/GPU, Samsung officiel ou nouveau sondage terrain. Pas d'APK utilisateur, Preview, clé/signature, ADB, Release ou écriture sur les branches sources.
+
+Aujourd'hui, Santé, Assistant, données et sauvegardes préservés. #152 reste indépendant. [Réception, provenance, résultats réels et recette physique](docs/evidence/convergence-155-20261026/RECEPTION.md). Les déclarations et sources des six refus sont conservées ; aucun visa professionnel inventé.
+
+---
+
+## Historique acquis conservé
+
 # Convergence graphique — réception Codex, 25 octobre 2026
 
 Branche `claude/ux-refonte-20261025`. Parent vérifié `55dae6ec8ce907bd009217f1ec204825d05a0d21`. Le SHA final est le commit portant ce HANDOFF et le reçu ci-dessous ; vérifier le HEAD distant avant reprise. Claude reste directeur principal, ChatGPT assure coordination/suppléance, Codex intègre Android.

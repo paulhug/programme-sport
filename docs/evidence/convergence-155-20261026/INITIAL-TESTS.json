@@ -1,0 +1,124 @@
+[
+  {
+    "module": "engine-core",
+    "name": "com.programmesport.RouteAlternativeSearchTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:25:40.124Z",
+    "hostname": "812e42056961",
+    "time": "1.085"
+  },
+  {
+    "module": "connectors",
+    "name": "com.programmesport.RouteVariantTransportTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:25:36.459Z",
+    "hostname": "812e42056961",
+    "time": "0.105"
+  },
+  {
+    "module": "connectors",
+    "name": "com.programmesport.RouteAlternativeIntegrationTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:25:35.228Z",
+    "hostname": "812e42056961",
+    "time": "1.145"
+  },
+  {
+    "module": "connectors",
+    "name": "com.programmesport.LongRouteProofTest",
+    "tests": "7",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:25:34.443Z",
+    "hostname": "812e42056961",
+    "time": "0.72"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "name": "com.programmesport.visual.rig3d.FaultStudyTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "1",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:32:33.734Z",
+    "hostname": "812e42056961",
+    "time": "0.07",
+    "failureDetail": "expected 20 but was 23; historical cohort assertion retained at 20 and row/RDL cohort asserted separately at 1+2"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "name": "com.programmesport.visual.IllustrationRegister2027Test",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:31:35.891Z",
+    "hostname": "812e42056961",
+    "time": "48.099"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "name": "com.programmesport.visual.Lcl38ReceptionTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:32:29.235Z",
+    "hostname": "812e42056961",
+    "time": "4.473"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "name": "com.programmesport.visual.AuthoredPixelLock2027Test",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:25:55.620Z",
+    "hostname": "812e42056961",
+    "time": "141.587"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "name": "com.programmesport.visual.Lcl36ReceptionTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:32:23.991Z",
+    "hostname": "812e42056961",
+    "time": "5.124"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "name": "com.programmesport.visual.AuthoredRenderLock2027Test",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:28:17.217Z",
+    "hostname": "812e42056961",
+    "time": "198.629"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "name": "com.programmesport.visual.Lcl37GuideMotionsTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-26T10:32:29.121Z",
+    "hostname": "812e42056961",
+    "time": "0.112"
+  }
+]

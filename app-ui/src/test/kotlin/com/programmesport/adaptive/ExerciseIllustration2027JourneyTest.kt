@@ -56,8 +56,10 @@ class ExerciseIllustration2027JourneyTest {
             assertEquals(IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(e.id))
             assertTrue("${e.id} : la 3D ne doit pas contourner l'absence d'admission", !ExerciseIllustration2027.shows3D(e.id))
         }
-        assertEquals(mapOf(IllustrationShow.AUTHORED to 183, IllustrationShow.GUIDE to 7,
-            IllustrationShow.LEGACY to 3, IllustrationShow.NONE to 10),
+        // Seven reviewed L-CL-38 poses replace exactly two LEGACY and five NONE entries.
+        // Historical register counts above and all seven GUIDE entries stay unchanged.
+        assertEquals(mapOf(IllustrationShow.AUTHORED to 190, IllustrationShow.GUIDE to 7,
+            IllustrationShow.LEGACY to 1, IllustrationShow.NONE to 5),
             IllustrationReview2027.effectiveEntries.values.groupingBy { it.show }.eachCount())
         IllustrationReview2027.effectiveEntries.forEach { (id, entry) ->
             assertTrue("$id : raison", entry.reasonFr.isNotBlank())

@@ -1,0 +1,22 @@
+{
+  "codeSha": "98adb650831c8f153a79810d4d4cb801980b6268",
+  "javaRuntime": "Corretto 21.0.12.9.1 (pinned archive verified)",
+  "javaToolchain": "Corretto 17.0.20.10.1 (pinned archive verified)",
+  "gradle": "9.6.0",
+  "androidCompileSdk": 37,
+  "dependencyVerification": "strict on all Gradle invocations",
+  "environmentOnly": {
+    "ANDROID_USER_HOME": "/workspace/sport-android-user",
+    "GRADLE_USER_HOME": "/workspace/sport-build/gradle-home",
+    "testUserHome": "/workspace/sport-test-home-155",
+    "robolectricRepository": "https://repo.maven.apache.org/maven2",
+    "trustStore": "/etc/ssl/certs/java/cacerts"
+  },
+  "commands": [
+    ":engine-core:test --tests *RouteAlternativeSearchTest --tests *RouteVariantSearchTest",
+    ":connectors:testDebugUnitTest --tests *RouteAlternativeIntegrationTest --tests *RouteVariantTransportTest --tests *LongRouteProofTest",
+    ":exercise-visual-2027:test --tests *Lcl38ReceptionTest --tests *AuthoredRenderLock2027Test --tests *AuthoredPixelLock2027Test --tests *IllustrationRegister2027Test --tests *Lcl36ReceptionTest --tests *Lcl37GuideMotionsTest --tests *FaultStudyTest",
+    ":app-ui:compileDebugSources :app-ui:testDebugUnitTest --tests *Lcl38JourneyTest --tests *RouteFailureJourneyTest --tests *ExerciseIllustration2027JourneyTest --tests *GuideThumbnailAndroidTest"
+  ],
+  "runHistory": "First graphical run retained in INITIAL-TESTS.json; later runs target corrected scopes only. FINAL-TESTS.json deduplicates latest applicable suite results. No rerun of unchanged historical image suites after text-only declarations or route fixes."
+}

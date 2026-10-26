@@ -1,0 +1,26 @@
+{
+  "base": "ad66e482037a17223ef6211185eb006355047f1a",
+  "protectedPrefixes": [
+    "app-ui/src/main/",
+    "domain-model/",
+    "data-local/",
+    "content/",
+    "anatomy-v2/",
+    "experience-2027/",
+    "gradle/",
+    ".github/",
+    "exercise-visual-2027/src/main/kotlin/",
+    "exercise-visual-2027/src/main/resources/",
+    "exercise-visual-2027/src/test/resources/",
+    "docs/evidence/graphics-convergence-20261026/",
+    "docs/evidence/experience-v3-20261026/"
+  ],
+  "intentionalExistingFileChanges": [
+    "exercise-visual-2027/src/main/kotlin/com/programmesport/visual/IllustrationReview2027.kt",
+    "exercise-visual-2027/src/main/resources/illustration-declarations-2027.json",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseIllustration2027.kt"
+  ],
+  "unchangedFiles": 1106,
+  "manifestSha256": "3edbcc81d1f13a866f734510bb9872bc9a5935fdd47cf0dfebb3b2c001af8c67",
+  "verification": "Each pre-existing file under these prefixes has identical Git blob bytes; new selective admissions are additional files."
+}

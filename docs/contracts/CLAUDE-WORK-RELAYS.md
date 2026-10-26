@@ -1,5 +1,12 @@
 # Relais Claude ↔ Work — registre canonique
 
+## Codex → Claude / coordinateur — réception #155 sur branche isolée
+
+Base `ad66e482`, code qualifié `98adb650831c8f153a79810d4d4cb801980b6268`, branche `codex/convergence-155-20261026`. Réception sélective L6 `d70dbad8..b5ed95d8` et L-CL-38 `d6ef82ac`, aucune fusion d'historique ni écriture sur Claude. Trois demandes supplémentaires et vingt secondes partagées, arrêt hostile, géométrie complète, refus visibles et alternative sélectionnable. Sept postures 2D admises ; six réservées (`cable_fly`, `woodchop`, `db_fly`, `thoracic`, `turkish_getup`, `hip90`). Aucun nouveau guide 3D. Le raccord Android cesse de bloquer les cinq positions Arnold sur les trois étapes d'une planche antérieure.
+
+Compilation standard stricte et 82 cas ciblés distincts réussis ; 1 486 empreintes historiques et 72 L-CL-36 conservées, 14 captures natives. Assertion historique des vingt fautes conservée avec les trois de row/RDL exigées séparément ; compte exact des admissions Android actualisé, aucune empreinte assouplie. Aujourd'hui, Santé/Assistant et sept guides préservés ; #152 indépendant. [Reçu, limites et recette Galaxy](../evidence/convergence-155-20261026/RECEPTION.md). Pas de Preview, Release, APK utilisateur, signature, ADB ou qualification Galaxy revendiquée. PR brouillon de réception uniquement.
+
+
 > Registre unique des demandes entre Claude (Experience, branche `claude/v2-specialized-systems`)
 > et Work (plateforme Android, branche `chatgpt/samsung-health-android-043`). Tenu par Claude.
 > Le [journal d'alignement](CLAUDE-WORK-ALIGNMENT.md) dit ce qui a été lu à chaque reprise ;
