@@ -228,45 +228,57 @@ private fun draftSaver(seed: SetDraft?) = listSaver<MutableState<SetDraft?>, Any
 @Composable
 private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, send: (TrainingCommand) -> Unit,
     minimize: (() -> Unit)?, openTools: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = if (minimize != null) 4.dp else Spacing.pageMargin, end = 4.dp, top = 8.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        // Réduire : la séance continue, l'application redevient libre (barre de reprise sur toutes les pages).
-        minimize?.let { IconButton(it, Modifier.testTag("training-minimize")) {
-            Icon(SportIcons.ChevronDown, "Réduire la séance : elle continue, la barre de reprise la ramène", Modifier.size(24.dp))
-        } }
-        val title: @Composable () -> Unit = {
-            Column {
-                Text("Séance en cours", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Text(scene.titleFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+    // Séance immersive (refonte 26/10) : la séance prend tout l'écran sous un bandeau braise ; la navigation de
+    // l'application s'efface tant qu'elle est ouverte. Le titre garde deux lignes, la pause devient une pastille.
+    val u = universe(Universe.TRAINING)
+    HeroBackground(u, Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))) {
+        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 14.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                minimize?.let { IconButton(it, Modifier.testTag("training-minimize")) {
+                    Icon(SportIcons.ChevronDown, "Réduire la séance : elle continue, la barre de reprise la ramène", Modifier.size(26.dp), tint = u.onHero)
+                } } ?: Spacer(Modifier.width(12.dp))
+                Text("SÉANCE EN COURS", Modifier.weight(1f), style = SportType.overline, color = u.onHeroMuted)
+                IconButton(openTools, Modifier.testTag("training-tools")) {
+                    Icon(SportIcons.More, "Outils de séance : adapter, signaler, terminer", Modifier.size(22.dp), tint = u.onHero)
+                }
+            }
+            Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(scene.titleFr, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = u.onHero,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+                // Avancement sur toute la largeur : séries, étapes et temps (mesuré, ou dit inconnu) ne se tronquent plus.
+                Text(listOfNotNull(scene.progress.shortFr, elapsedFr).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                    color = u.onHeroMuted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth()
+                        .semantics { contentDescription = listOfNotNull(scene.progress.textFr, elapsedFr).joinToString(", ") }
+                        .testTag("training-progress"))
+                ProgressLine(scene, onHero = u.onHero)
+                if (scene.actions.pause) Surface(onClick = { if (!busy) send(TrainingCommand.Act(ActionKind.PAUSE)) },
+                    shape = RoundedCornerShape(50), color = u.onHero.copy(alpha = .18f), contentColor = u.onHero,
+                    modifier = Modifier.heightIn(min = 40.dp).semantics { role = Role.Button }.testTag("training-pause")) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Canvas(Modifier.size(12.dp)) {
+                            val w = size.width * .32f
+                            drawRoundRect(u.onHero, Offset(0f, 0f), Size(w, size.height), androidx.compose.ui.geometry.CornerRadius(2f))
+                            drawRoundRect(u.onHero, Offset(size.width - w, 0f), Size(w, size.height), androidx.compose.ui.geometry.CornerRadius(2f))
+                        }
+                        Text("Mettre en pause", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
             }
         }
-        // La pause garde ses mots ; si elle ne laisse plus de place au titre, elle passe dessous.
-        if (scene.actions.pause) LabelAndTrailing(Modifier.weight(1f), labelShare = .35f, stackedGap = 6.dp, label = title) {
-            FilledTonalButton({ send(TrainingCommand.Act(ActionKind.PAUSE)) }, enabled = !busy,
-                contentPadding = PaddingValues(horizontal = 14.dp), modifier = Modifier.testTag("training-pause")) { Text("Mettre en pause") }
-        } else Box(Modifier.weight(1f)) { title() }
-        IconButton(openTools, Modifier.testTag("training-tools")) {
-            Icon(SportIcons.More, "Outils de séance : adapter, signaler, terminer", Modifier.size(22.dp))
-        }
     }
-    // Avancement sur toute la largeur : séries, étapes et temps (mesuré, ou dit inconnu) ne se tronquent plus.
-    Text(listOfNotNull(scene.progress.shortFr, elapsedFr).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth().padding(start = if (minimize != null) 52.dp else Spacing.pageMargin, end = Spacing.pageMargin)
-            .semantics { contentDescription = listOfNotNull(scene.progress.textFr, elapsedFr).joinToString(", ") }
-            .testTag("training-progress"))
-    ProgressLine(scene)
 }
 
 /** Une ligne fine, segmentée par étape et colorée par bloc : la séance entière d'un regard. */
 @Composable
-private fun ProgressLine(scene: LiveScene) {
+private fun ProgressLine(scene: LiveScene, onHero: Color? = null) {
     val steps = scene.rail.filter { it.status != StepStatus.RETIRED }
     val total = steps.sumOf { it.sets }.coerceAtLeast(1)
-    val colors = steps.map { blockColor(it.block) }
-    val track = MaterialTheme.colorScheme.outlineVariant
-    Canvas(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin, vertical = 6.dp).height(6.dp)
+    // Sur le bandeau : le réalisé en blanc plein, le reste en blanc voilé ; ailleurs, la couleur des blocs.
+    val colors = steps.map { onHero ?: blockColor(it.block) }
+    val track = onHero?.copy(alpha = .28f) ?: MaterialTheme.colorScheme.outlineVariant
+    Canvas(Modifier.fillMaxWidth().padding(vertical = 6.dp).height(6.dp)
         .semantics { contentDescription = scene.progress.textFr }) {
         var x = 0f
         val gap = 2.dp.toPx()
@@ -865,7 +877,7 @@ private fun ToolRow(label: String, tag: String, enabled: Boolean, onClick: () ->
 private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Boolean, busy: Boolean, setConfirm: (Boolean) -> Unit,
     send: (TrainingCommand) -> Unit, newId: () -> String, now: () -> Long) {
     Surface(tonalElevation = 3.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(horizontal = Spacing.pageMargin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.navigationBarsPadding().padding(horizontal = Spacing.pageMargin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (confirmFinish) {
                 val f = scene.actions.finish
                 Text(f.titleFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -884,15 +896,15 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                 is Focus.Work -> {
                     val d = draft ?: f.draft
                     val blocked = f.restrictionFr != null || d.blockerFr != null
-                    Button({ d.build(newId(), now())?.let { send(TrainingCommand.Validate(it)) } }, enabled = !busy && !blocked,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-validate")) {
+                    LiveButton({ d.build(newId(), now())?.let { send(TrainingCommand.Validate(it)) } }, busy, enabled = !blocked,
+                        modifier = Modifier.fillMaxWidth().testTag("training-validate")) {
                         Text("Valider · ${d.summaryFr}", maxLines = if (largeText()) 4 else 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
                 is Focus.Rest, is Focus.Transition -> {
                     val next = (f as? Focus.Rest)?.next ?: (f as? Focus.Transition)?.next
-                    if (scene.actions.ready) Button({ send(TrainingCommand.Act(ActionKind.READY)) }, enabled = !busy,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-ready")) {
+                    if (scene.actions.ready) LiveButton({ send(TrainingCommand.Act(ActionKind.READY)) }, busy,
+                        modifier = Modifier.fillMaxWidth().testTag("training-ready")) {
                         Text(when {
                             next == null -> "Je suis prêt"
                             next.sameStep -> "Je suis prêt · série ${next.ordinal}"
@@ -900,14 +912,34 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                         }, maxLines = if (largeText()) 3 else 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
                 }
-                is Focus.Paused -> if (scene.actions.resume) Button({ send(TrainingCommand.Act(ActionKind.RESUME)) }, enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-resume")) { Text("Reprendre") }
-                is Focus.AllDone -> Button({ setConfirm(true) }, enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-all-done-finish")) {
+                is Focus.Paused -> if (scene.actions.resume) LiveButton({ send(TrainingCommand.Act(ActionKind.RESUME)) }, busy,
+                    modifier = Modifier.fillMaxWidth().testTag("training-resume")) { Text("Reprendre") }
+                is Focus.AllDone -> LiveButton({ setConfirm(true) }, busy,
+                    modifier = Modifier.fillMaxWidth().testTag("training-all-done-finish")) {
                     Text(scene.actions.finish.entryFr())
                 }
                 is Focus.Closed -> Unit
             }
+        }
+    }
+}
+
+/**
+ * Le geste principal de la séance : plein, dans l'accent braise, 60 dp. Pendant l'écriture d'une action il ne grise plus
+ * (l'ancien bouton clignotait en gris à chaque série) : il garde sa couleur, ignore un second appui et montre une
+ * petite roue ; TalkBack entend « enregistrement en cours ».
+ */
+@Composable
+private fun LiveButton(onClick: () -> Unit, busy: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit) {
+    val u = universe(Universe.TRAINING)
+    Button({ if (!busy) onClick() }, modifier.heightIn(min = 60.dp).semantics { if (busy) stateDescription = "enregistrement en cours" },
+        enabled = enabled, shape = RoundedCornerShape(22.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = u.accent, contentColor = u.onAccent)) {
+        content()
+        if (busy) {
+            Spacer(Modifier.width(10.dp))
+            CircularProgressIndicator(Modifier.size(16.dp), color = u.onAccent, strokeWidth = 2.dp)
         }
     }
 }

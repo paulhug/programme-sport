@@ -705,7 +705,8 @@ fun SportApp(
         })
     CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation) {
     Scaffold(
-        topBar = { if (!(routeOpen && routeOutingVisible)) {
+        // Séance immersive : ni barre d'outils ni navigation tant que la séance est ouverte (elle se réduit par son chevron).
+        topBar = { if (!(routeOpen && routeOutingVisible) && !liveVisible) {
             // Cycle 0.38 : le nom de l'application occupait le haut de CHAQUE écran, au-dessus
             // du titre de l'écran lui-même. Une personne qui ouvre l'application sait quelle
             // application elle a ouverte ; ce qu'elle cherche à savoir, c'est où elle est —
@@ -738,7 +739,7 @@ fun SportApp(
             }
         } },
         snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = { Column { if (!(routeOpen && routeOutingVisible)) {
+        bottomBar = { Column { if (!(routeOpen && routeOutingVisible) && !liveVisible) {
             state.live?.takeIf { state.loaded && !liveVisible && state.liveBenchmark == null }?.let { live ->
                 var minute by remember { mutableLongStateOf(System.currentTimeMillis() / 60_000) }
                 LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(30_000); minute = System.currentTimeMillis() / 60_000 } }
