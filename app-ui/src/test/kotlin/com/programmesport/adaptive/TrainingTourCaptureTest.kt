@@ -36,7 +36,8 @@ class TrainingTourCaptureTest {
         File(out, "%02d-%s.tags.txt".format(n, name)).writeText(tags.joinToString("\n"))
     }
     private fun await(tag: String, ms: Long = 30_000) = compose.awaitOrDump(tag, ms) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
-    private fun tap(tag: String) { await(tag); val n = compose.onNodeWithTag(tag); runCatching { n.performScrollTo() }; n.performClick(); compose.waitForIdle() }
+    private fun idle() = compose.awaitOrDump("écriture terminée", 20_000) { !vm().busy.value }
+    private fun tap(tag: String) { idle(); await(tag); val n = compose.onNodeWithTag(tag); runCatching { n.performScrollTo() }; n.performClick(); compose.waitForIdle() }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
     private fun tour(prefix: String) {
@@ -63,8 +64,8 @@ class TrainingTourCaptureTest {
         await("training-live")
         capture("$prefix-seance")
         repeat(3) {
-            if (has("training-validate")) { compose.onNodeWithTag("training-validate").performClick(); compose.waitForIdle(); capture("$prefix-seance-valide-$it") }
-            if (has("training-ready")) { compose.onNodeWithTag("training-ready").performClick(); compose.waitForIdle(); capture("$prefix-seance-suite-$it") }
+            if (has("training-validate")) { idle(); compose.onNodeWithTag("training-validate").performClick(); compose.waitForIdle(); capture("$prefix-seance-valide-$it") }
+            if (has("training-ready")) { idle(); compose.onNodeWithTag("training-ready").performClick(); compose.waitForIdle(); capture("$prefix-seance-suite-$it") }
         }
         if (has("training-pause")) { tap("training-pause"); capture("$prefix-pause"); tap("training-resume") }
         tap("training-tools"); capture("$prefix-outils")

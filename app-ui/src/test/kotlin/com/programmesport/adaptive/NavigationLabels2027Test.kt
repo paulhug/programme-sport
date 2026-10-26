@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -41,8 +42,11 @@ class NavigationLabels2027Test {
             CompositionLocalProvider(LocalDensity provides Density(d.density, 2f)) {
                 MaterialTheme(colorScheme = sportColors(true), typography = SportTypography, shapes = SportShapes) {
                     Box(Modifier.width(300.dp)) {
-                        SignatureNavigation(listOf(Triple(0, "Aujourd’hui", SportIcons.Today), Triple(5, "Entraînement", SportIcons.Library),
-                            Triple(7, "Assistant", SportIcons.Assistant), Triple(6, "Santé & Progrès", SportIcons.Body), Triple(3, "Carte", SportIcons.Routes)), 5, {})
+                        // Coque 2027 : le dock à quatre espaces et l'orbe (l'Assistant est l'étincelle du haut).
+                        Dock2027(listOf(Space2027(0, "Jour", SportIcons.Today, Universe.TODAY, "today"),
+                            Space2027(5, "Entraîner", SportIcons.Library, Universe.TRAINING, "training"),
+                            Space2027(3, "Explorer", SportIcons.Routes, Universe.OUTDOOR, "map"),
+                            Space2027(6, "Corps", SportIcons.Body, Universe.HEALTH, "health")), 5, {}, OrbState.Start, {})
                     }
                 }
             }
@@ -51,11 +55,12 @@ class NavigationLabels2027Test {
         val output=java.io.File("build/experience-v3/navigation-dark-200.png")
         output.parentFile.mkdirs()
         output.outputStream().use {bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
-        listOf("today", "training", "assistant", "health", "map").forEach { tag ->
+        compose.onNodeWithTag("dock-orb").assertExists()
+        listOf("today", "training", "health", "map").forEach { tag ->
             val layouts = mutableListOf<TextLayoutResult>()
             compose.onNodeWithTag("nav-label-$tag", useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
             val l = layouts.single()
-            if(tag=="training") assertTrue("Le nom Entraînement ne se coupe pas en syllabes",l.lineCount==1)
+            if(tag=="training") assertTrue("Le nom Entraîner ne se coupe pas en syllabes",l.lineCount==1)
             assertTrue("$tag : police système conservée", l.layoutInput.density.fontScale == 2f)
             assertTrue("$tag : aucune coupe verticale", !l.didOverflowHeight)
             assertTrue("$tag : pas de points de suspension", (0 until l.lineCount).none(l::isLineEllipsized))

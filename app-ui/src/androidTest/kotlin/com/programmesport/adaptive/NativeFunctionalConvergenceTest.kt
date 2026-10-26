@@ -260,10 +260,11 @@ class NativeFunctionalConvergenceTest {
                 waitFor("waiting for navigation-large") { compose.activity.resources.configuration.fontScale >= 1.99f }
                 waitTag("primary-navigation")
                 val bar = compose.onNodeWithTag("primary-navigation").fetchSemanticsNode().boundsInRoot
-                assertTrue(bar.height / compose.activity.resources.displayMetrics.density <= 88f)
-                val tabs = listOf("today","training","assistant","health","progress")
-                val boxes = tabs.map { compose.onNodeWithTag("nav-$it").fetchSemanticsNode().boundsInRoot }
-                assertTrue(boxes.all { kotlin.math.abs(it.top-boxes.first().top)<1f })
+                // Coque 2027 : à 200 %, le dock passe sur deux rangées de deux espaces (aucun nom coupé), l'orbe au-dessus.
+                assertTrue(bar.height / compose.activity.resources.displayMetrics.density <= 170f)
+                compose.onNodeWithTag("dock-orb").assertExists()
+                compose.onNodeWithTag("nav-assistant").assertExists()
+                val tabs = listOf("today","training","health","map")
                 for (tag in tabs) {
                     val text = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
                     compose.onNodeWithTag("nav-label-$tag",useUnmergedTree=true)

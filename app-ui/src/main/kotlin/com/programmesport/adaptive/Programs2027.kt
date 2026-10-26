@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -43,7 +44,7 @@ internal fun Programs2027(
         TextButton(back, Modifier.testTag("programs-back")) { Text("Retour") }
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("En cours", trailing = { TextButton(createGoal, Modifier.testTag("programs-new-goal")) { Text("Nouvel objectif") } })
-            scene.active.forEach { PlanCardView(it, open) }
+            scene.active.forEachIndexed { i, card -> PlanCardView(card, open, featured = i == 0) }
         }
         batteries()
         if (scene.resting.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
@@ -74,32 +75,45 @@ internal fun Programs2027(
 }
 
 @Composable
-private fun PlanCardView(card: PlanCard, open: (String, String?) -> Unit) {
-    Surface(onClick = { open(card.destination, card.destinationId) }, shape = RoundedCornerShape(Spacing.panelCorner),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f), modifier = Modifier.fillMaxWidth().testTag("program-${card.id}")) {
-        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Overline(listOfNotNull(card.kind.labelFr, card.statusFr, card.deadlineFr).joinToString(" · "))
-            Text(card.titleFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            Text(card.objectiveFr, style = MaterialTheme.typography.bodyMedium)
-            card.gauge?.let { g -> GaugeView(g) }
-            card.nextMilestoneFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) }
-            card.appreciationFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            if (card.missingFr.isNotEmpty()) MissingDetails(card.id, card.missingFr)
+private fun PlanCardView(card: PlanCard, open: (String, String?) -> Unit, featured: Boolean = false) {
+    // Le programme suivi en premier est un objet braise (refonte 26/10) ; les suivants restent sur une teinte calme.
+    val u = universe(Universe.TRAINING)
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(if (featured) 30.dp else Spacing.panelCorner)
+    Surface(onClick = { open(card.destination, card.destinationId) }, shape = shape,
+        color = if (featured) Color.Transparent else u.tint, contentColor = if (featured) u.onHero else u.onTint,
+        modifier = Modifier.fillMaxWidth().testTag("program-${card.id}")) {
+        val body: @Composable () -> Unit = {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(listOfNotNull(card.kind.labelFr, card.statusFr, card.deadlineFr).joinToString(" · ").uppercase(), style = SportType.overline,
+                    color = LocalContentColor.current.copy(alpha = .8f))
+                Text(card.titleFr, style = if (featured) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(card.objectiveFr, style = MaterialTheme.typography.bodyMedium)
+                card.gauge?.let { g -> GaugeView(g, onHero = featured) }
+                card.nextMilestoneFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) }
+                card.appreciationFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = LocalContentColor.current.copy(alpha = .8f)) }
+                if (card.missingFr.isNotEmpty()) MissingDetails(card.id, card.missingFr)
+            }
         }
+        if (featured) HeroBackground(u) {
+            MaterialTheme(colorScheme = colors.copy(onSurface = u.onHero, onSurfaceVariant = u.onHeroMuted, primary = u.onHero,
+                outlineVariant = u.onHero.copy(alpha = .3f))) { body() }
+        } else MaterialTheme(colorScheme = colors.copy(onSurface = u.onTint, onSurfaceVariant = u.onTint.copy(alpha = .75f), primary = u.accent)) { body() }
     }
 }
 
 /** Départ → dernière mesure → cible : trois valeurs réelles, une position, aucune prévision. */
 @Composable
-private fun GaugeView(g: Gauge) {
-    val primary = MaterialTheme.colorScheme.primary
+private fun GaugeView(g: Gauge, onHero: Boolean = false) {
+    // La jauge porte la braise ; sur le héros elle est blanche.
+    val hero = if (onHero) listOf(Color.White, Color.White) else universe(Universe.TRAINING).hero
     val track = MaterialTheme.colorScheme.outlineVariant
     Column(Modifier.semantics(mergeDescendants = true) { contentDescription = g.descriptionFr }.testTag("program-gauge"),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         g.fraction?.let { f ->
             Canvas(Modifier.fillMaxWidth().height(8.dp)) {
                 drawRoundRect(track, Offset.Zero, size, CornerRadius(4f))
-                drawRoundRect(primary, Offset.Zero, Size(size.width * f, size.height), CornerRadius(4f))
+                drawRoundRect(androidx.compose.ui.graphics.Brush.horizontalGradient(hero), Offset.Zero, Size(size.width * f, size.height), CornerRadius(4f))
             }
         }
         Row(Modifier.fillMaxWidth()) {
@@ -139,7 +153,8 @@ private fun CatalogRow(item: CatalogItem, open: Boolean, onToggle: () -> Unit, a
                 if (item.followed) Text("Un objectif actif suit déjà ce test.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button({ test(item.protocolId) }, Modifier.heightIn(min = 48.dp).testTag("program-test-${item.protocolId}")) { Text("Passer le test") }
+                    Button({ test(item.protocolId) }, Modifier.heightIn(min = 48.dp).testTag("program-test-${item.protocolId}"),
+                        colors = ButtonDefaults.buttonColors(containerColor = universe(Universe.TRAINING).accent, contentColor = universe(Universe.TRAINING).onAccent)) { Text("Passer le test") }
                     if (!item.followed) OutlinedButton({ aim(item.protocolId) }, Modifier.heightIn(min = 48.dp).testTag("program-aim-${item.protocolId}")) { Text("Viser un objectif") }
                 }
             }

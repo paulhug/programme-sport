@@ -382,6 +382,8 @@ fun SportApp(
     // ouverte attend dans la barre de reprise ; un « réduire » est respecté jusqu'à la séance suivante.
     val screenStates = rememberSaveableStateHolder()
     var liveOpen by rememberSaveable { mutableStateOf(false) }
+    // L'orbe du dock (coque 2027) : un appui sans séance en cours demande l'aperçu de la prochaine séance proposée.
+    var orbRequest by rememberSaveable { mutableLongStateOf(0L) }
     var liveSeenId by rememberSaveable { mutableStateOf<String?>(null) }
     var liveReturnRoute by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(state.loaded, state.live?.id) {
@@ -721,6 +723,8 @@ fun SportApp(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.End,
             ) {
+                if (!assistantOpen) AssistantSpark { goToTab(7) }
+                Spacer(Modifier.weight(1f))
                 if (!syncHubOpen) IconButton({ selectFeature("sync") }, Modifier.testTag("top-sync")) {
                     Icon(SportIcons.Sync, "Synchronisation", Modifier.size(22.dp))
                 }
@@ -767,17 +771,32 @@ fun SportApp(
                 tab == 6 -> 6
                 else -> 0
             }
-            val destinations = listOf(
-                    Triple(0, "Aujourd’hui", SportIcons.Today),
-                    Triple(5, "Entraînement", SportIcons.Library),
-                    Triple(7, "Assistant", SportIcons.Assistant),
-                    Triple(6, "Santé & Progrès", SportIcons.Body),
-                    Triple(3, "Carte", SportIcons.Routes),
-                )
-            SignatureNavigation(destinations, primary, goToTab)
+            // Coque 2027 : quatre espaces et l'orbe de la séance au centre ; l'Assistant est l'étincelle du haut.
+            val spaces = listOf(
+                Space2027(0, "Jour", SportIcons.Today, Universe.TODAY, "today"),
+                Space2027(5, "Entraîner", SportIcons.Library, Universe.TRAINING, "training"),
+                Space2027(3, "Explorer", SportIcons.Routes, Universe.OUTDOOR, "map"),
+                Space2027(6, "Corps", SportIcons.Body, Universe.HEALTH, "health"),
+            )
+            val live = state.live?.takeIf { state.liveBenchmark == null }
+            val orb = live?.let { l ->
+                val planned = l.plan.steps.sumOf { it.sets }.coerceAtLeast(1)
+                OrbState.Resume(l.actual.size.toFloat() / planned, "${l.actual.size} séries sur $planned")
+            } ?: OrbState.Start
+            Dock2027(spaces, primary, goToTab, orb) {
+                if (live != null) resumeLive() else { goToTab(5); orbRequest = System.currentTimeMillis() }
+            }
         } } },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
+            // La lueur de l'espace courant, derrière tout le contenu.
+            AmbientBackdrop(when {
+                assistantOpen -> Universe.ASSISTANT
+                routeOpen || tab == 3 -> Universe.OUTDOOR
+                syncHubOpen || syncPage != null || tab == 6 || tab == 1 -> Universe.HEALTH
+                tab == 5 || tab == 2 || coachOpen || testsOpen || programsOpen || programsHubOpen || goalProgramsOpen -> Universe.TRAINING
+                else -> Universe.TODAY
+            })
             if (!state.loaded) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
@@ -974,6 +993,8 @@ fun SportApp(
             } else if (programsHubOpen && !testsOpen) {
                 screenStates.SaveableStateProvider("programs-hub") {
                     // Programmes 2027 (PROGRAMS-2027) : en cours avec jauges réelles, catalogue de référence toujours visible.
+                    Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Programmes", "exercises" to "Exercices"), "programs") { key ->
+                        when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
                     ProgramsHost(vm, state, { programsHubOpen = false; leaveSearchIfClear() },
                         openTests = { id -> testRequest = id; testsOpen = true },
                         createGoal = { coachRoadmapId = null; coachOpen = true }) { entry ->
@@ -994,7 +1015,7 @@ fun SportApp(
                                 ?: run { vm.message.value="Cette séance n’est plus disponible." }
                             else -> selectFeature(entry.destination)
                         }
-                    }
+                    } }
                 }
             } else if (testsOpen) {
                 screenStates.SaveableStateProvider("benchmarks") {
@@ -1097,9 +1118,11 @@ fun SportApp(
                                     manageGoal = { id -> managingProgressGoal = id; modal = "progress-goal-actions" },
                                 )
                         // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
-                        5 -> TrainingHomeHost(vm, state, showPlan, selectFeature,
+                        5 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Programmes", "exercises" to "Exercices"), "sessions") { key ->
+                        when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
+                        TrainingHomeHost(vm, state, showPlan, selectFeature, orbRequest = orbRequest,
                             history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
-                            resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch)
+                            resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch) }
                         6 -> Health2027Connected(
                             vm,
                             openProgress = { tab = 1 },
@@ -1125,7 +1148,8 @@ fun SportApp(
                             },
                             openMobility = vm.pack.templates.firstOrNull { it.id == "mobility" }?.let { t -> { showPlan(t) } },
                         )
-                        2 ->
+                        2 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Programmes", "exercises" to "Exercices"), "exercises") { key ->
+                        when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
                             LibraryScreen(
                                 vm,
                                 state,
@@ -1139,7 +1163,7 @@ fun SportApp(
                                 librarySection,
                                 { librarySection = it },
                                 { testsOpen = true },
-                            )
+                            ) }
                         4 ->
                             ProfileScreen(
                                 vm,

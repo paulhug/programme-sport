@@ -248,8 +248,11 @@ internal fun TrainingHomeHost(
     resumeLive: () -> Unit,
     openRecap: (String) -> Unit,
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
+    /** Appui sur l'orbe du dock : ouvrir l'aperçu de la prochaine séance dès qu'elle est calculée (une fois par appui). */
+    orbRequest: Long = 0L,
 ) {
     var tick by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var orbHandled by rememberSaveable { mutableLongStateOf(0L) }
     var sessionChangeOpen by rememberSaveable { mutableStateOf(false) }
     // Le parcours aquatique (N7) n'avait qu'une entrée, au fond de « Composer une séance » : il s'ouvre aussi d'ici.
     var aquaticOpen by rememberSaveable { mutableStateOf(false) }
@@ -276,6 +279,9 @@ internal fun TrainingHomeHost(
     }
     val scene = remember(trajectory, state.live, state.sessions, tick / 60_000) {
         TrainingHome.scene(TrainingHomeInputs(trajectory, state.live, state.sessions, exercises, java.time.Instant.ofEpochMilli(tick), zone))
+    }
+    LaunchedEffect(orbRequest, sessions) {
+        if (orbRequest > orbHandled && sessions.isNotEmpty()) { orbHandled = orbRequest; preview(sessions.first().plan) }
     }
     TrainingHome2027(scene, resumeLive,
         preview = { id -> sessions.firstOrNull { it.plan.id == id }?.plan?.let(preview) },
