@@ -39,6 +39,8 @@ import com.programmesport.experience.health.HistoryResolution
 import com.programmesport.experience.health.HistoryScene
 import com.programmesport.experience.health.UnreadKind
 import java.time.LocalDate
+import kotlinx.serialization.json.*
+import com.programmesport.experience.health.SourceChip
 
 /**
  * Historique long d'une mesure (WC-G46-HEALTH-02) : des années aux jours, une source à la fois,
@@ -98,9 +100,10 @@ internal fun HealthHistory2027(
         scene.resolutions.firstOrNull { !it.enabled }?.whyNotFr?.let {
             Text("${it.replaceFirstChar { c -> c.uppercase() }}.", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
         }
+        val sourceLabels = remember(scene.sources) { healthHistorySourceLabels(scene.sources) }
         if (scene.sources.size > 1) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             scene.sources.forEach { s ->
-                FilterChip(s.selected, { onSource(s.key) }, label = { Text("${s.labelFr} · ${s.count}") }, modifier = Modifier.testTag("health-history-source-${s.key}"))
+                FilterChip(s.selected, { onSource(s.key) }, label = { Text("${sourceLabels.getValue(s.key)} · ${s.count}") }, modifier = Modifier.testTag("health-history-source-${s.key}"))
             }
         }
         scene.statusFr?.let { status ->
@@ -287,4 +290,24 @@ private fun CatchUpButton(scene: HistoryScene, onCatchUp: ((BackfillChannel) -> 
     val label = scene.catchUpFr ?: return
     if (onCatchUp == null) return
     TextButton({ onCatchUp(channel) }, Modifier.heightIn(min = 48.dp).testTag("health-history-catch-up")) { Text(label) }
+}
+
+/** Disambiguate equal friendly names using received provenance, only on the protected Health screen.
+ * These identifiers never enter the Assistant's textual facts or model prompt. */
+internal fun healthHistorySourceLabels(sources:List<SourceChip>):Map<String,String> = buildMap {
+    sources.groupBy {it.labelFr}.forEach { (label, group) ->
+        val identities=group.associate { source -> source.key to runCatching {
+            Json.parseToJsonElement(source.key).jsonArray.map { (it as? JsonPrimitive)?.contentOrNull }
+        }.getOrDefault(emptyList()) }
+        val fields=listOf(2 to "appareil",1 to "application",3 to "fabricant",4 to "modèle",0 to "canal")
+            .filter { (index,_) -> identities.values.map {it.getOrNull(index)}.distinct().size>1 }
+        val distinguishing=fields.firstOrNull { (index,_) -> identities.values.map {it.getOrNull(index)}.distinct().size==group.size }
+            ?.let {listOf(it)} ?: fields
+        group.forEach { source ->
+            val details=distinguishing.joinToString(" · ") { (index,name) ->
+                "$name : ${identities.getValue(source.key).getOrNull(index) ?: "non renseigné"}"
+            }
+            put(source.key,if(details.isBlank())label else "$label · $details")
+        }
+    }
 }
