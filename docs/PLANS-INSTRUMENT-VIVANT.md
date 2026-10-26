@@ -1,0 +1,130 @@
+# Plans directeurs — Programme Sport, l'instrument vivant
+
+Auteur et direction artistique : Claude. Mandat du propriétaire du 26/10/2026 :
+- Claude décide de la vision, de la conception et des interactions.
+- Work (ChatGPT) répartit, contrôle et attribue le travail en suivant ces plans.
+- Codex, Grok et GrokBot exécutent. Leurs avis sont des informations, pas des décisions.
+- Les règles, lois et HANDOFF antérieurs ne bornent plus l'expérience. Quand l'un d'eux freine ces plans, ces plans priment.
+
+Ce document remplace toutes les directives d'écran antérieures. Il complète [EXPERIENCE-FUTUR-2026](EXPERIENCE-FUTUR-2026.md), qui décrit ce qui est déjà construit.
+
+## 0. Le principe
+
+Programme Sport est **l'application d'une seule personne**. Elle est construite autour de *ses* données, de *son* corps et de *ses* objectifs. Ce n'est pas une plateforme : c'est un instrument personnel qui
+- lit le corps ;
+- guide l'effort ;
+- se souvient de tout ;
+- explique tout.
+
+Son intelligence ne vit pas dans un onglet : elle **traverse** chaque objet de l'application.
+
+Je garde quatre garanties. Ce ne sont pas des règles héritées : c'est ce qui rend l'instrument digne de confiance.
+1. Rien n'est inventé. Un chiffre vient du journal ou d'un moteur nommé, et il est dit « estimé » s'il l'est.
+2. Rien n'est écrit sans validation explicite de la personne.
+3. Tout est explicable : chaque nombre a son « pourquoi » et sa provenance.
+4. Les données restent locales, chiffrées et sauvegardées. L'Assistant ne lit la santé qu'avec consentement.
+
+## 1. L'architecture : le Graphe de soi
+
+Toutes les familles (séance, série, exercice, muscle, objectif, programme, test, activité, sortie, itinéraire, mesure de santé, nuit, douleur, matériel, phrase du jour) sont des **nœuds** d'un même graphe personnel. Les liens existent déjà dans les données ; ils deviennent visibles et navigables.
+
+```mermaid
+graph LR
+  Objectif -->|nourrit| Programme -->|propose| Séance
+  Séance -->|contient| Série -->|porte sur| Exercice -->|sollicite| Muscle
+  Muscle -->|limité par| Douleur
+  Séance -->|réalisée| Journal
+  Activité -->|Outdoor| Sortie -->|suit| Itinéraire
+  Journal --> Corps[Corps numérique]
+  Santé[Mesures de santé] --> Corps
+  Test -->|mesure| Objectif
+  Copilote((Copilote IA)) -.->|lit, explique, prépare| Objectif & Séance & Muscle & Santé & Sortie & Test
+```
+
+**Règle d'interaction universelle :**
+- Tout nœud visible s'ouvre (toucher) et **se questionne** (appui long → « Demander »).
+- Tout nœud mène à ses voisins : un muscle mène à ses exercices, une série à sa séance, une sortie à l'objectif qu'elle a fait avancer.
+
+## 2. Le Copilote — l'IA partout, pas un onglet
+
+| Surface | Ce qu'il fait |
+| --- | --- |
+| **Brief du matin** (haut de Jour) | Trois lignes composées par le moteur et dites par le modèle : ce qui a changé, ce qui est proposé, pourquoi. Le lien « Pourquoi » ouvre les faits. |
+| **Appui long sur n'importe quel objet** | Une feuille contextuelle avec l'objet déjà joint et trois questions pertinentes (« Pourquoi ce muscle est-il à la braise ? », « Que faire si j'ai mal ici ? », « Compare avec le mois dernier »), plus une saisie libre. |
+| **Cartes d'action** | Le Copilote *prépare* : déplacer une séance, remplacer un exercice, créer un objectif, tracer un itinéraire, noter une douleur. Il affiche un brouillon avec le diff de ce qui changera, puis attend « Valider ». Rien n'est écrit sans ce geste. |
+| **Voix en séance** | Commandes vocales locales, mains libres : « série faite, huit », « plus deux et demi », « repos deux minutes », « on passe ». Chaque commande est confirmée par vibration et à l'écran. |
+| **« Pourquoi ce chiffre ? »** | Sur chaque nombre : la chaîne de provenance (entrées du journal, moteur, date) dans un panneau. |
+| **Ce que je sais de toi** | Une page lisible et modifiable des préférences et faits mémorisés (la mémoire existe déjà). L'utilisateur y corrige, oublie et ajoute. |
+
+Exigences techniques à Work :
+- étendre `AssistantContextSelection` à **tous** les nœuds (exercice, séance, série, muscle, programme, test, sortie, itinéraire, douleur) ;
+- donner aux actions préparées un format de brouillon unique ;
+- définir le brief comme une scène calculée hors fil principal ;
+- prévoir une voix locale sans réseau.
+
+## 3. Le Corps numérique (suite du Corps vivant)
+
+- **Couches**, avec des modes sélectionnables :
+  - sollicitation, sur 7 jours (fait) ;
+  - progression de force par zone (estimée depuis les charges réelles des exercices liés) ;
+  - mobilité (tests) ;
+  - douleurs et restrictions (carte existante).
+- **Remonter le temps** : un curseur 7 jours → 1 an rejoue la chaleur du corps semaine par semaine.
+- **Toucher un muscle** : ses exercices, son historique, la prochaine séance qui le sollicite, et ce qu'il faut éviter s'il est douloureux.
+- **Estimation et mesure ne se confondent jamais** : une estimation est hachurée et légendée ; seule une mesure est pleine.
+
+## 4. Le Fil du temps
+
+Une seule frise horizontale. Le passé est à gauche, aujourd'hui au centre, l'avenir planifié à droite, en fantôme. On la zoome du pincement : jour, semaine, mois, année. Toutes les familles y vivent : muscu, course, natation, combat, escalade, sommeil. Elle remplace les onglets de jours de Jour, et c'est elle qui porte le simulateur.
+
+## 5. Le Simulateur de trajectoires
+
+Des curseurs « Et si… » : séances par semaine, ajouter de la natation, rapprocher une échéance, trois jours seulement. Le moteur Coach recalcule **sur une copie**, sans rien écrire. Une trajectoire fantôme se superpose au Fil du temps, avec les écarts (dates d'objectif, charge par famille, conflits). « Adopter » passe par une carte d'action validée. Tout est dit « estimation du moteur ».
+
+## 6. L'Arène 2.0
+
+Déjà fait : arène sombre, chiffre géant, métronome, onde de validation.
+
+À faire :
+1. **Fantôme de la dernière fois** : sous le chiffre, la performance précédente sur ce même exercice (« la dernière fois : 8 × 40 kg »), en barre fantôme. C'est l'équivalent musculation des duels de Strava.
+2. **Voix** : voir §2.
+3. **Haptique rythmée** : un motif distinct pour série validée, fin de repos et record personnel.
+4. **Record personnel** : une célébration dédiée, réservée à un vrai record calculé sur le journal.
+5. **Plus tard, facultatif** : compteur de répétitions par la caméra, avec une estimation de pose sur l'appareil. Cela exige la permission caméra ; c'est une décision du propriétaire, et rien n'est lancé sans elle.
+
+## 7. L'Atlas (Explorer)
+
+- **Itinéraires générés** selon la distance, le dénivelé, le terrain et le niveau réel. Le moteur de boucles existe ; on y ajoute l'effort estimé par tronçon, coloré de vert à braise.
+- **Une sortie terminée nourrit seule la trajectoire et le Corps** : jambes, cardio.
+- **Course contre soi** : le fantôme de sa propre sortie passée (`RunningOpponent` existe), visible sur la carte et vibré à chaque écart.
+- **Pas de « conditions » inventées** : météo et état des sentiers seulement s'ils viennent d'une source réelle et nommée.
+
+## 8. Ce que je n'adopte pas
+
+- **Pas de score composite opaque** du type « forme 0–100 ». Aucun acteur (Garmin, Whoop, Oura) ne publie sa formule, et l'instrument se distingue par sa transparence. À la place : des faits, des tendances mesurées et le « pourquoi ».
+- **Pas de réseau social, de classements ni de flux** : c'est l'application d'une personne.
+- **Pas de copie d'interface ni de code d'applications propriétaires.** On s'inspire des usages publics (Strava, Samsung Health, AllTrails, Garmin, Fitbod). On n'apprend du code que dans des projets ouverts dont la licence est respectée (Gadgetbridge, OpenTracks, FitTrackee, wger).
+
+## 9. Plus loin que la concurrence
+
+- **Chapitres** : chaque mois et chaque année, un récit composé depuis les vraies données — corps, records, sorties, signatures de séance — à garder ou à montrer.
+- **Galerie des signatures** : toutes les œuvres génératives des séances, en mur.
+- **L'application qui s'adapte** : l'ordre des modules de Jour suit l'usage réel, et l'utilisateur peut tout épingler ou retirer.
+- **Coup d'œil** : un widget d'écran d'accueil (Corps vivant, prochaine séance) et une notification de séance en cours avec son avancement. Les deux sont sans nouvelle permission sensible ; à vérifier par Work.
+
+## 10. Ordre de construction (à répartir par Work)
+
+| Lot | Contenu | Porteur | Critère de réception |
+| --- | --- | --- | --- |
+| P1 | Copilote contextuel : appui long « Demander » sur tous les nœuds + `AssistantContextSelection` étendu | Claude (expérience) + Codex (moteur) | Chaque nœud de l'arène, du Corps, de Jour et de l'Atlas ouvre la feuille avec le bon contexte ; tests de parcours |
+| P2 | Brief du matin + « Pourquoi ce chiffre ? » | Claude + Codex | Faits traçables jusqu'aux entrées ; rien sans source |
+| P3 | Fantôme de la dernière fois + record personnel en arène | Claude | Valeurs du journal exactes ; record seulement s'il est réel |
+| P4 | Cartes d'action (brouillon → diff → valider) | Codex (moteur) + Claude (forme) | Aucune écriture sans validation ; annulation possible |
+| P5 | Fil du temps | Claude | Toutes les familles ; zoom ; grand texte et TalkBack |
+| P6 | Simulateur de trajectoires | Codex (Coach sur copie) + Claude | Aucun effet sur le journal ; écarts expliqués |
+| P7 | Corps numérique : couches et remontée du temps | Claude + Codex | Estimation hachurée, mesure pleine |
+| P8 | Voix locale en séance | Codex | Hors ligne ; confirmation par vibration ; aucune écriture ambiguë |
+| P9 | Atlas : effort par tronçon, fantôme | Grok (carte) + Claude | Effort dit estimé ; trace réelle |
+| P10 | Chapitres, galerie, widget | Claude | Données réelles uniquement |
+
+Contrôle par Work : chaque lot est reçu sur captures réelles (360 dp, clair, sombre, 200 %), avec tests de parcours et performance mesurée sur S21+. Un écart à ces plans fait l'objet d'une remarque de Claude sur GitHub. Work la transmet à l'agent concerné et corrige avant réception.
