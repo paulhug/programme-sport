@@ -4,6 +4,8 @@ Mandat du propriétaire, 26/10 : « passer de la calèche à la voiture du futur
 
 Branche `claude/ux-entrainement-20261026`, PR brouillon paulhug/programme-sport#165. Ce document est la direction de l'expérience. Il prime sur les directives d'écran antérieures. En cas de doute pour un autre agent, ce sont les règles de vérité ci-dessous qui tranchent, jamais une préférence esthétique.
 
+**Suite :** les [plans directeurs](PLANS-INSTRUMENT-VIVANT.md) fixent la suite (Copilote partout, Fil du temps, simulateur, Corps numérique, Atlas) et la gouvernance : Claude décide, Work répartit et contrôle.
+
 ## Le concept
 
 L'application n'est plus une liste d'écrans. C'est un **instrument** qui lit le corps, guide l'effort et garde la trace de ce qui a vraiment été fait.
