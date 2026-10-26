@@ -84,6 +84,34 @@ class SourceResourceIntegrityTest(unittest.TestCase):
         )
 
 
+class VisualAdmissionChainTest(unittest.TestCase):
+    def test_visual_admission_chain_keeps_exact_git_bytes(self):
+        # A clean git status is not enough with Windows core.autocrlf: the working
+        # bytes may differ from the Git objects, breaking runtime SHA-256 links.
+        root = lab.ROOT / 'exercise-visual-2027' / 'src' / 'main' / 'resources'
+        registry = root / 'illustration-review-2027.json'
+        first = registry.read_bytes()
+        files = [
+            'illustration-admissions-lcl25.json',
+            'illustration-admissions-lcl30.json',
+            'illustration-admissions-lcl31.json',
+            'illustration-admissions-lcl32.json',
+            'illustration-admissions-lcl33.json',
+            'illustration-admissions-lcl34.json',
+            'illustration-admissions-lcl36.json',
+            'illustration-guide-admissions-lcl37.json',
+        ]
+        for name in files:
+            next_bytes = (root / name).read_bytes()
+            meta = json.loads(next_bytes.decode('utf-8'))
+            self.assertEqual(
+                hashlib.sha256(first).hexdigest(), meta['historicalRegisterSha256'],
+                f'{name}: source bytes differ from signed admission predecessor; '
+                'repair checkout LF bytes, never recalculate approval hashes'
+            )
+            first = next_bytes
+
+
 class ApkSignerOutputTest(unittest.TestCase):
     def test_one_verified_signer_accepts_numbered_and_windows_v2_formats(self):
         reports = [
