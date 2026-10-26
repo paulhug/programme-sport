@@ -208,7 +208,7 @@ object RouteVariantSearch {
         val effective = when {
             stop == Stop.CANCELLED || stop == Stop.BUDGET || stop == Stop.NO_PLAN -> stop
             aligned.any { classify(it) == ReplyClass.UNSUPPORTED } -> Stop.UNSUPPORTED_CONSTRAINT
-            !answered && aligned.any { classify(it) == ReplyClass.INTERRUPTED } -> Stop.INTERRUPTED
+            aligned.any { classify(it) == ReplyClass.INTERRUPTED } -> Stop.INTERRUPTED
             answered -> Stop.COMPLETE
             stop == Stop.COMPLETE -> Stop.INTERRUPTED
             else -> stop
