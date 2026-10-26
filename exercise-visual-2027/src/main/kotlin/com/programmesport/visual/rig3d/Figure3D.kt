@@ -102,6 +102,7 @@ class Figure3D(val theme: AnatomyTheme) {
         figure(pose, view, tone, 1f, ::dim, prims)
         val spots = muscles(pose, view, o, ::dim, prims)
         equipment(m, frame, view, prims)
+        props(frame, view, prims)
         setting(m, view, prims)
         val ops = mutableListOf<DrawOp>()
         m.floorY?.let { floor(it, m, view, ops) }
@@ -271,6 +272,29 @@ class Figure3D(val theme: AnatomyTheme) {
         }
     }
 
+    /** Kit 3D générique ([Prop3]) : pavés, tiges découpées en tronçons (triés à leur profondeur) et charges sphériques. */
+    private fun props(f: Frame3, v: View3D, out: MutableList<Prim>) {
+        fun tone(r: Prop3.Role) = when (r) {
+            Prop3.Role.PAD -> Tone(eq.pad.first, eq.pad.second, eq.pad.third)
+            Prop3.Role.FRAME -> Tone(eq.frame, eq.frame.mix(eq.ink, 0.2f), eq.frame.mix(eq.ink, 0.5f))
+            Prop3.Role.LOAD -> Tone(eq.plate.first, eq.plate.second, eq.plate.third)
+            Prop3.Role.CABLE -> Tone(eq.chrome.first, eq.chrome.second, eq.chrome.third)
+        }
+        f.props.forEach { p ->
+            when (p) {
+                is Prop3.Block -> box(p.center, p.hx, p.hy, p.hz, tone(p.role), v, out)
+                is Prop3.Rod -> {
+                    val n = maxOf(1, (p.a.distanceTo(p.b) / 60f).toInt())
+                    for (k in 0 until n) {
+                        val pa = v.project(p.a + (p.b - p.a) * (k.toFloat() / n)); val pb = v.project(p.a + (p.b - p.a) * ((k + 1f) / n))
+                        out += Prim((pa.depth + pb.depth) / 2) { ops -> capsuleOps(pa, p.radius, pb, p.radius, tone(p.role), 1f, false, ops) }
+                    }
+                }
+                is Prop3.Ball -> v.project(p.center).let { c -> out += Prim(c.depth) { ops -> ballOps(c, p.radius, tone(p.role), 1f, true, ops) } }
+            }
+        }
+    }
+
     /** Disque (ou manchon) d'axe [axis] : bande latérale puis la face tournée vers l'œil. */
     private fun disc(c: Vec3, axis: Vec3, r: Float, halfThick: Float, tone: Tone, v: View3D, out: MutableList<Prim>, alpha: Float = 1f) {
         val u = inPlane(if (kotlin.math.abs(axis.y) < 0.9f) Vec3.DOWN else Vec3.X, axis).normalized(); val w = axis cross u
@@ -412,6 +436,14 @@ class Figure3D(val theme: AnatomyTheme) {
             val f = m.frame(k / 8f)
             f.pose.joints().values.forEach { pts += v.project(it).xy() }
             f.pose.let { pts += v.project(it.headPivot + it.headUp * 110f).xy() }
+            f.props.forEach { p ->
+                when (p) {
+                    is Prop3.Block -> for (a in listOf(-1f, 1f)) for (b in listOf(-1f, 1f)) for (c in listOf(-1f, 1f))
+                        pts += v.project(p.center + p.hx * a + p.hy * b + p.hz * c).xy()
+                    is Prop3.Rod -> { pts += v.project(p.a).xy(); pts += v.project(p.b).xy() }
+                    is Prop3.Ball -> pts += v.project(p.center).xy()
+                }
+            }
             f.bar?.let { b ->
                 val reach = if (b.plates) b.halfLength else b.halfLength + 8f
                 for (s in listOf(-1f, 1f)) { val e = b.center + b.along * (s * reach); pts += v.project(e).xy() }

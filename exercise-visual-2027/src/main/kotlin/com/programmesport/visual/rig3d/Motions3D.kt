@@ -79,7 +79,27 @@ data class Bar3(val center: Vec3, val along: Vec3, val radius: Float, val halfLe
  * Une image 3D résolue : posture, matériel tenu, contacts à tenir, et ce que la 3D a dû déplacer par
  * rapport au profil d'origine (corps et barre, en mm) pour que les os gardent leur longueur.
  */
-data class Frame3(val pose: Pose3D, val bar: Bar3?, val contacts: List<Invariants3.Contact>, val bodyShiftMm: Float = 0f, val barShiftMm: Float = 0f)
+data class Frame3(
+    val pose: Pose3D, val bar: Bar3?, val contacts: List<Invariants3.Contact>, val bodyShiftMm: Float = 0f, val barShiftMm: Float = 0f,
+    /** Matériel posé ou tenu autre que la barre (banc, barres parallèles, charge, machine), dessiné et trié avec la figure. */
+    val props: List<Prop3> = emptyList(),
+)
+
+/**
+ * Matériel 3D générique (kit machine) : pavés (banc, siège, dossier, plateforme, cales), tiges (rails, barres
+ * parallèles, câble, barre de tirage) et boules (charge tenue, poulie). Rien n'est décoratif : chaque pièce porte un
+ * appui ou une charge, et les contacts du [Frame3] disent qui s'y tient.
+ */
+sealed interface Prop3 {
+    enum class Role { PAD, FRAME, LOAD, CABLE }
+    val role: Role
+    data class Block(val center: Vec3, val hx: Vec3, val hy: Vec3, val hz: Vec3, override val role: Role) : Prop3 {
+        /** Point de la face supérieure (côté -y) au-dessus de (x, z). */
+        val topY: Float get() = center.y - kotlin.math.abs(hy.y) - kotlin.math.abs(hx.y) - kotlin.math.abs(hz.y)
+    }
+    data class Rod(val a: Vec3, val b: Vec3, val radius: Float, override val role: Role) : Prop3
+    data class Ball(val center: Vec3, val radius: Float, override val role: Role) : Prop3
+}
 
 /**
  * Mouvement 3D d'un guide. Il part du mouvement de profil existant (mêmes phases, même identité,
@@ -95,6 +115,11 @@ interface Motion3D {
     val floorY: Float? get() = motion.floorY
     /** Fautes que seule la 3D dessine pour ce mouvement (les autres viennent du guide, voir [Faults3]). */
     val only3DFaults: List<Fault3> get() = emptyList()
+    /**
+     * Articulations que le mouvement tient en miroir gauche–droite (toutes par défaut). Une fente n'en tient que le haut
+     * du corps : ses jambes sont asymétriques par définition, et c'est la fidélité au profil qui les vérifie.
+     */
+    val mirrored: Set<JointKind> get() = JointKind.entries.toSet()
     /** Toutes les fautes montrables, dans l'ordre des erreurs du guide. */
     val faults: List<Fault3> get() = Faults3.of(this)
 
@@ -119,12 +144,60 @@ internal object Solve3 {
     val R_LEG = Body3D.reach(Bones.THIGH, Bones.SHANK)
 
     fun rotY(v: Vec3, a: Float) = Vec3(v.x * cos(a) - v.z * sin(a), v.y, v.x * sin(a) + v.z * cos(a))
+    /** Rotation de [v] autour de l'axe unitaire [k] (Rodrigues) ; autour de [Vec3.UP], c'est [rotY]. */
+    fun rotAbout(v: Vec3, k: Vec3, a: Float) = v * cos(a) + (k cross v) * sin(a) + k * ((k dot v) * (1 - cos(a)))
 
     /**
      * Pieds : demi-écart des chevilles, ouverture des pointes, jambes libres (suspension), et sol des
      * orteils retournés (pompe : avant-pied en appui, orteils repliés à plat sur le sol).
      */
-    data class Feet(val half: Float, val toeOutDeg: Float, val free: Boolean = false, val tuckedFloorY: Float? = null)
+    data class Feet(
+        val half: Float, val toeOutDeg: Float, val free: Boolean = false, val tuckedFloorY: Float? = null,
+        /**
+         * Appuis distincts (fente) : le côté droit (proche de l'œil) reprend la jambe proche du profil, le gauche la jambe
+         * lointaine, ramenée de son décalage de dessin ([Pose.farShift]) — deux chevilles et deux pieds réels, jamais
+         * la cheville proche dupliquée.
+         */
+        val split: Boolean = false,
+        /**
+         * Ouverture des pointes autour de la normale de la sole (plateau incliné de la presse) au lieu de la verticale :
+         * sur un appui qui n'est pas horizontal, tourner le pied autour de la verticale décollerait talon ou avant-pied.
+         */
+        val toeOutOnSole: Boolean = false,
+    ) {
+        /** Jambe du profil qui donne ce côté. */
+        fun source(s: Side) = if (split && s == Side.LEFT) Near.FAR else Near.NEAR
+    }
+
+    /** Cheville du profil (plan de profil, sans décalage de dessin) qui donne le côté [s]. */
+    fun ankle2(p: Pose, feet: Feet, s: Side): Vec = feet.source(s).let { n -> if (n == Near.FAR) p.ankle(n) - p.farShift else p.ankle(n) }
+
+    /**
+     * Pôle du genou repris du profil : le genou plie du côté où le profil le plie (hip thrust : vers le plafond,
+     * dips : vers l'avant), ouvert dans l'axe du pied. Le pôle par défaut (la pointe du pied) ne vaut que debout.
+     */
+    fun kneeFromProfile(p: Pose, feet: Feet): (Side, Vec3) -> Vec3 = { s, f ->
+        val n = feet.source(s)
+        val d = Vec3.of(p.knee(n) - p.hipOf(n)).normalized()
+        d + Vec3(0f, 0f, f.z)
+    }
+
+    /**
+     * Poignet tenu à une flexion de coude ≤ [maxFlexDeg] : si l'épaule est trop proche de la cible (rack, charge
+     * contre la poitrine), la cible recule le long de [away] jusqu'à la distance minimale des deux os. Jamais un os
+     * raccourci, jamais une limite relâchée : c'est la charge qui se place, et l'écart est rendu à l'appelant.
+     */
+    fun clearFlexion(shoulder: Vec3, wrist: Vec3, away: Vec3, maxFlexDeg: Float): Vec3 {
+        val inner = Math.toRadians((180f - maxFlexDeg).toDouble())
+        val min = sqrt((Bones.UPPER_ARM * Bones.UPPER_ARM + Bones.FOREARM * Bones.FOREARM -
+            2 * Bones.UPPER_ARM * Bones.FOREARM * kotlin.math.cos(inner).toFloat()))
+        if (wrist.distanceTo(shoulder) >= min) return wrist
+        val u = away.normalized(); val d = wrist - shoulder
+        // |d + u t| = min, t ≥ 0.
+        val b = d dot u; val c = (d dot d) - min * min
+        val t = -b + sqrt((b * b - c).coerceAtLeast(0f))
+        return wrist + u * t
+    }
 
     /** Ce que chaque exercice décide pour un bras : le poignet (cible) et le choix du coude sur son cercle. */
     fun interface ElbowRule { fun pick(side: Side, reach: IK3.Reach, shoulder: Vec3, wrist: Vec3, trunk: Pose3D): Vec3 }
@@ -144,11 +217,12 @@ internal object Solve3 {
         val headFront = Vec3.of(Vec.dir(p.head).rot(deg(90f) * p.facing))
         val bare = Pose3D(pelvis, axis, front, Vec3.of(p.neckBase + lift), Vec3.of(p.headPivot + lift), headUp, headFront,
             emptyMap(), emptyMap(), p.grip)
-        val f2 = Vec.dir(p.foot.getValue(Near.NEAR)); val n2 = f2.rot(deg(90f) * p.facing)
         val legs = Side.entries.associateWith { s ->
+            val f2 = Vec.dir(p.foot.getValue(feet.source(s))); val n2 = f2.rot(deg(90f) * p.facing)
             val hip = pelvis + right * (s.sign * Body3D.HIP_HALF)
-            val f = rotY(Vec3.of(f2), s.sign * deg(feet.toeOutDeg)); val n = rotY(Vec3.of(n2), s.sign * deg(feet.toeOutDeg))
-            var ankle = Vec3.of(p.ankle(Near.NEAR) + if (feet.free) lift else Vec(0f, 0f), s.sign * feet.half)
+            val f = if (feet.toeOutOnSole) rotAbout(Vec3.of(f2), -Vec3.of(n2), s.sign * deg(feet.toeOutDeg)) else rotY(Vec3.of(f2), s.sign * deg(feet.toeOutDeg))
+            val n = if (feet.toeOutOnSole) Vec3.of(n2) else rotY(Vec3.of(n2), s.sign * deg(feet.toeOutDeg))
+            var ankle = Vec3.of(ankle2(p, feet, s) + if (feet.free) lift else Vec(0f, 0f), s.sign * feet.half)
             if (feet.free) {
                 // Jambes libres (suspension) : la cheville suit la jambe, ramenée à portée sans rien allonger.
                 val d = ankle - hip
@@ -196,7 +270,7 @@ internal object Solve3 {
         val right = (Vec3.of(p.trunkAxis) cross Vec3.of(p.trunkFront)).normalized()
         return Side.entries.maxOf { s ->
             val hip = Vec3.of(p.hip) + right * (s.sign * Body3D.HIP_HALF)
-            val ankle = Vec3.of(p.ankle(Near.NEAR), s.sign * feet.half)
+            val ankle = Vec3.of(ankle2(p, feet, s), s.sign * feet.half)
             val dx = ankle.x - hip.x; val dz = ankle.z - hip.z
             (ankle.y - sqrt((R_LEG * R_LEG - dx * dx - dz * dz).coerceAtLeast(0f)) - hip.y).coerceAtLeast(0f)
         }
@@ -520,21 +594,16 @@ object Motions3D {
     val CANDIDATES: List<Motion3D> = listOf(
         ReverseLunge3D, StrictPress3D, HipThrust3D, FrontPlank3D, Dips3D, GobletSquat3D,
     )
-    /** Ids dont la 3D n'est pas jugée fidèle pour une admission stricte (voir Lcl37Motions3D). */
-    val CANDIDATE_UNFAITHFUL_3D_IDS: List<String> = listOf(
-        // asymétrie fente — Solve3 aligne les deux chevilles
-        "reverse_lunge",
-        // banc non verrouillé (épaules) — pas d'invariant banc dans Solve3
-        "hip_thrust",
-        // planche : appuis avant-bras + symétrie profil → erreur symétrie massive
-        "front_plank",
-        // amplitudes coude/cheville hors limites Solve3 sur le profil goblet profond
-        "goblet_squat",
-        // épaules derrière le tronc / chevilles hors plage à la descente
-        "dips",
-        // coude > 150° au rack (phase 0) avec largeur de prise du profil — pas de grip déduit guide
-        "strict_press",
-    )
+    /**
+     * Ids dont la 3D n'est pas jugée fidèle pour une admission stricte : vide depuis le lot moteur 3D (26/10), les six
+     * candidats tiennent les invariants stricts (`CandidateGuides3DTest`). L'admission reste une décision de Codex.
+     */
+    val CANDIDATE_UNFAITHFUL_3D_IDS: List<String> = emptyList()
+    /**
+     * Machines guidées modélisées en 3D (presse à cuisses, tirage vertical) : études moteur hors candidats, leurs guides
+     * n'ayant pas encore de consignes mesurables (voir `MachineStudyMotions`).
+     */
+    val MACHINE_STUDIES: List<Motion3D> = listOf(LegPress3D, LatPulldown3D)
     /** Admis seulement — les candidats restent hors projection jusqu'à admission Codex. */
     fun of(exerciseId: String) = ALL.firstOrNull { it.exerciseId == exerciseId }
     fun ofCandidate(exerciseId: String) = CANDIDATES.firstOrNull { it.exerciseId == exerciseId }

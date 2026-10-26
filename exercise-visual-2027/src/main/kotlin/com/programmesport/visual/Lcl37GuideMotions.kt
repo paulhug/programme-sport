@@ -66,34 +66,54 @@ object ReverseLunge : ExerciseMotion {
     override val trackedFr = "genou avant"
     override val floorY = FLOOR
     /** Pied avant fixe dès le départ (pas de glissement ni téléportation). */
-    private val frontAnkle = Vec(560f, FLOOR - Bones.ANKLE_HEIGHT)
+    private val frontAnkle = Vec(660f, FLOOR - Bones.ANKLE_HEIGHT)
+    /**
+     * Géométrie du bas (relevé moteur 3D) : pas arrière d'environ 1,7 cuisse, tibia avant incliné d'environ 25°, cuisse
+     * arrière presque verticale, genou arrière à une dizaine de centimètres du sol, talon arrière levé de 68° — les deux
+     * chevilles restent sous 40° de flexion dorsale. Le pas d'origine (32 cm) les pliait à 55°.
+     */
+    private const val BACK_BALL_X = 149f
+    private const val BACK_HEEL_RISE_DEG = 68f
+    /** Bassin en bas : en arrière de la cheville avant, à cette hauteur au-dessus d'elle. */
+    private const val BOTTOM_HIP_BEHIND = 154f
+    private const val BOTTOM_HIP_DROP = 212f
     override val phases = listOf(
         Phase(0f, "Départ", "Debout, pieds sous les hanches, gainage, regard devant."),
         Phase(0.5f, "Descente", "Un pas arrière, descente verticale, genou avant dans l'axe."),
         Phase(1f, "Bas", "Cuisse avant proche de l'horizontale, genou arrière proche du sol, talon avant au sol."),
     )
 
+    /**
+     * Pied arrière : il recule à plat puis bascule sur l'avant-pied, qui reste posé au sol ; la cheville monte
+     * d'autant que le talon se lève (pivot sur la tête des métatarsiens). Une cheville gardée à hauteur de pied à plat
+     * enfonçait l'avant-pied de 3 cm sous le sol en bas, et pliait la cheville arrière à 69° (relevé moteur 3D).
+     */
+    private fun backFoot(p: Float): Pair<Vec, Float> {
+        val ballX = lerp(frontAnkle.x - 40f, BACK_BALL_X, p)
+        val a = deg(BACK_HEEL_RISE_DEG * p)
+        // Sole : tête des métatarsiens à BALL_FRONT devant la cheville, sole à ANKLE_HEIGHT sous elle (repères du pied).
+        val f = Vec.dir(a); val n = f.rot(deg(90f))
+        val ball = Vec(ballX + 72f, FLOOR)
+        return (ball - f * 72f - n * Bones.ANKLE_HEIGHT) to a
+    }
+
     private fun solve(phase: Float): Pose {
         val p = ease(phase)
         // Cheville arrière : orteils au sol, sans +8 qui abaissait l'appui et laissait le genou
         // traverser le sol (contrôle L-CL-37). Le genou arrière reste « proche du sol » via hip.y.
-        val backAnkle = lerp(
-            Vec(frontAnkle.x - 40f, FLOOR - Bones.ANKLE_HEIGHT),
-            Vec(320f, FLOOR - Bones.ANKLE_HEIGHT),
-            p,
-        )
-        // Hanche : au-dessus du milieu des deux appuis, hauteur de fente.
-        val midX = (frontAnkle.x + backAnkle.x) / 2f + lerp(0f, 20f, p)
+        val (backAnkle, backFoot) = backFoot(p)
+        // Hanche : entre les deux appuis au départ, puis descente presque verticale au-dessus du pied arrière.
         val standY = FLOOR - Bones.ANKLE_HEIGHT - STRAIGHT_LEG
-        val bottomY = FLOOR - Bones.ANKLE_HEIGHT - 200f
-        val hip = Vec(midX, lerp(standY, bottomY, p))
+        val bottomY = FLOOR - Bones.ANKLE_HEIGHT - BOTTOM_HIP_DROP
+        val hip = Vec(lerp(frontAnkle.x - 20f, frontAnkle.x - BOTTOM_HIP_BEHIND, p), lerp(standY, bottomY, p))
         val trunk = deg(lerp(-90f, -84f, p))
         // Bras libres le long du corps (équilibre), légèrement fléchis.
         val wrist = hip + Vec.dir(trunk) * 40f + Vec.dir(trunk).rot(deg(90f)) * 90f + Vec(0f, 40f)
         return solveSplitPose(
             hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(8f),
-            ankleNear = frontAnkle, ankleFar = backAnkle,
-            footNear = 0f, footFar = deg(lerp(0f, 28f, p)),
+            // Extrémité lointaine décalée comme la hanche lointaine (convention du profil, voir Pose.farShift).
+            ankleNear = frontAnkle, ankleFar = backAnkle + FAR,
+            footNear = 0f, footFar = backFoot,
             knee = { it.x },
             wristNear = wrist, wristFar = wrist + FAR,
             handNear = null, elbow = { -it.y },
@@ -111,8 +131,8 @@ object ReverseLunge : ExerciseMotion {
             solveSplitPose(
                 hip = base.hip, trunk = trunk, neck = trunk + deg(8f), head = trunk + deg(14f),
                 ankleNear = frontAnkle,
-                ankleFar = lerp(Vec(frontAnkle.x - 40f, FLOOR - Bones.ANKLE_HEIGHT), Vec(320f, FLOOR - Bones.ANKLE_HEIGHT), ease(phase)),
-                footNear = 0f, footFar = deg(lerp(0f, 28f, ease(phase))),
+                ankleFar = backFoot(ease(phase)).first + FAR,
+                footNear = 0f, footFar = backFoot(ease(phase)).second,
                 knee = { it.x },
                 wristNear = base.wrist(Near.NEAR), wristFar = base.wrist(Near.FAR),
                 handNear = null, elbow = { -it.y }, farOffset = FAR,
@@ -126,8 +146,8 @@ object ReverseLunge : ExerciseMotion {
         else -> null
     }
     override fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {
-        Equipment2027.floor(FLOOR, 120f, 900f, c, ops)
-        Equipment2027.mat(FLOOR, 200f, 820f, c, ops)
+        Equipment2027.floor(FLOOR, 80f, 900f, c, ops)
+        Equipment2027.mat(FLOOR, 110f, 860f, c, ops)
     }
 }
 
@@ -223,6 +243,13 @@ object StrictPress : ExerciseMotion {
         Phase(1f, "Verrouillage", "Bras tendus au-dessus de la tête, bassin neutre, sans cambrure."),
     )
 
+    /**
+     * Verrouillage : poignet à bras tendus (« bras tendus au-dessus de la tête ») — la corde des deux os moins le jeu d'un
+     * membre tendu ; la barre est 18 unités au-dessus du poignet. À 0,96 de l'allonge, le coude restait plié de 44° en
+     * haut (relevé moteur 3D).
+     */
+    private val LOCKOUT_REACH = Bones.UPPER_ARM + Bones.FOREARM - 2f
+
     private fun standHip(): Vec {
         val hipX = ankle.x + 8f
         val hipY = ankle.y - sqrt(STRAIGHT_LEG * STRAIGHT_LEG - (ankle.x - hipX).let { it * it })
@@ -237,7 +264,7 @@ object StrictPress : ExerciseMotion {
         val shoulder = hip + axis * Bones.SHOULDER.y + axis.rot(deg(90f)) * Bones.SHOULDER.x
         // Départ : barre au rack avant (devant les épaules). Fin : bras tendus au-dessus.
         val start = shoulder + axis.rot(deg(90f)) * 28f + Vec(0f, -10f)
-        val lock = Vec(shoulder.x + 6f, shoulder.y - (Bones.UPPER_ARM + Bones.FOREARM) * 0.96f)
+        val lock = Vec(shoulder.x + 6f, shoulder.y - LOCKOUT_REACH - 18f)
         val bar = lerp(start, lock, p)
         return solvePose(
             hip = hip, trunk = trunk, neck = trunk + deg(lerp(4f, 2f, p)), head = trunk + deg(lerp(6f, 2f, p)),
@@ -258,7 +285,7 @@ object StrictPress : ExerciseMotion {
             val axis = Vec.dir(trunk)
             val shoulder = hip + axis * Bones.SHOULDER.y + axis.rot(deg(90f)) * Bones.SHOULDER.x
             val start = shoulder + axis.rot(deg(90f)) * 28f + Vec(0f, -10f)
-            val lock = Vec(shoulder.x + 6f, shoulder.y - (Bones.UPPER_ARM + Bones.FOREARM) * 0.96f)
+            val lock = Vec(shoulder.x + 6f, shoulder.y - LOCKOUT_REACH - 18f)
             val bar = lerp(start, lock, p)
             solvePose(
                 hip = hip, trunk = trunk, neck = trunk + deg(lerp(4f, -8f, p)), head = trunk + deg(lerp(6f, -12f, p)),
@@ -276,7 +303,7 @@ object StrictPress : ExerciseMotion {
             val axis = Vec.dir(trunk)
             val shoulder = hip + axis * Bones.SHOULDER.y + axis.rot(deg(90f)) * Bones.SHOULDER.x
             val start = shoulder + axis.rot(deg(90f)) * 28f + Vec(0f, -10f)
-            val lock = Vec(shoulder.x + 6f, shoulder.y - (Bones.UPPER_ARM + Bones.FOREARM) * 0.96f)
+            val lock = Vec(shoulder.x + 6f, shoulder.y - LOCKOUT_REACH - 18f)
             val bar = lerp(start, lock, p)
             solvePose(
                 hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(6f),
@@ -311,12 +338,26 @@ object HipThrust : ExerciseMotion {
     override val amplitudeJoint = Joint.HIP
     override val trackedFr = "bassin"
     override val floorY = FLOOR
-    private val ankle = Vec(620f, FLOOR - Bones.ANKLE_HEIGHT)
     /** Banc en travers : appui du haut du dos. */
-    private val benchTop = FLOOR - Equipment2027.BENCH_TOP + 20f
-    private val benchX0 = 280f
-    private val benchX1 = 440f
+    internal val benchTop = FLOOR - Equipment2027.BENCH_TOP + 20f
+    internal val benchX0 = 160f
+    internal val benchX1 = 320f
+    /** Articulation de l'épaule posée sur le bord du banc : pivot du mouvement. */
     private val shoulderOnBench = Vec((benchX0 + benchX1) / 2f + 20f, benchTop - 8f)
+    /** Hanche → épaule (repère du tronc) : la hanche tourne autour de l'épaule posée, à cette distance exacte. */
+    private val trunkReach = kotlin.math.hypot(Bones.SHOULDER.x, Bones.SHOULDER.y)
+    private val hipLowY = FLOOR - 120f
+    private val hipHighY = shoulderOnBench.y - 8f
+    private fun hipAt(y: Float) = Vec(shoulderOnBench.x + sqrt(trunkReach * trunkReach - (y - shoulderOnBench.y).let { it * it }), y)
+    /** Tronc qui pose exactement l'épaule du gréement sur le pivot du banc. */
+    private fun trunkTo(hip: Vec) = kotlin.math.atan2(shoulderOnBench.y - hip.y, shoulderOnBench.x - hip.x) -
+        kotlin.math.atan2(Bones.SHOULDER.x, Bones.SHOULDER.y)
+    /** Pieds : en haut, tibias verticaux (genou au-dessus de la cheville), cuisse à sa longueur depuis la hanche haute. */
+    private val ankle = run {
+        val ankleY = FLOOR - Bones.ANKLE_HEIGHT
+        val kneeY = ankleY - Bones.SHANK
+        Vec(hipAt(hipHighY).x + sqrt(Bones.THIGH * Bones.THIGH - (kneeY - hipHighY).let { it * it }), ankleY)
+    }
     override val phases = listOf(
         Phase(0f, "Bassin bas", "Haut du dos sur le banc, fessiers proches du sol, tibias stables."),
         Phase(0.5f, "Poussée", "Bassin monte, barre sur le pli de hanche, gainage."),
@@ -326,10 +367,8 @@ object HipThrust : ExerciseMotion {
     private fun solve(phase: Float): Pose {
         val p = ease(phase)
         // Hanche : bas près du sol → haut aligné sous les épaules.
-        val hipLow = Vec(ankle.x - 40f, FLOOR - 120f)
-        val hipHigh = Vec(ankle.x - 10f, shoulderOnBench.y + 8f)
-        val hip = lerp(hipLow, hipHigh, p)
-        val trunk = kotlin.math.atan2(shoulderOnBench.y - hip.y, shoulderOnBench.x - hip.x)
+        val hip = hipAt(lerp(hipLowY, hipHighY, p))
+        val trunk = trunkTo(hip)
         // Mains sur la barre au pli de hanche.
         val crease = hip + Vec.dir(trunk).rot(deg(90f)) * 8f
         val bar = crease
@@ -346,10 +385,8 @@ object HipThrust : ExerciseMotion {
     override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
         FaultKind.LOCKOUT_HYPEREXTENSION -> {
             val p = ease(phase)
-            val hipLow = Vec(ankle.x - 40f, FLOOR - 120f)
-            val hipHigh = Vec(ankle.x - 10f, shoulderOnBench.y - 36f) // trop haut / cambrure
-            val hip = lerp(hipLow, hipHigh, p)
-            val trunk = kotlin.math.atan2(shoulderOnBench.y - hip.y, shoulderOnBench.x - hip.x) + deg(-18f)
+            val hip = hipAt(lerp(hipLowY, shoulderOnBench.y - 36f, p)) // trop haut / cambrure
+            val trunk = trunkTo(hip) + deg(-18f)
             val crease = hip + Vec.dir(trunk).rot(deg(90f)) * 8f
             solvePose(
                 hip = hip, trunk = trunk, neck = trunk + deg(lerp(-8f, 20f, p)), head = trunk + deg(lerp(-12f, 28f, p)),
@@ -594,13 +631,23 @@ object Dips : ExerciseMotion {
     override val farOffset = Vec(9f, -5f)
     override val sideBySideDx = -420f
     private val barY = FLOOR - 560f // matches poses2027 height ~560
-    private val grip = Vec(520f, barY)
+    /** Hauteur minimale de la cheville au-dessus du sol : pied relâché compris, il reste ≥ 5 cm sous les orteils. */
+    private const val FEET_CLEARANCE = 150f
+    internal val grip = Vec(520f, barY)
+    /** Demi-longueur des barres parallèles autour de la prise (décor de profil et 3D). */
+    internal const val BAR_HALF_LENGTH = 170f
     override val levelGuide = barY to "hauteur des barres"
     override val phases = listOf(
         Phase(0f, "Verrouillage", "Bras tendus, épaules basses, corps gainé entre les barres."),
         Phase(0.5f, "Descente", "Coudes vers l'arrière, torse légèrement incliné."),
         Phase(1f, "Bas", "Épaules au niveau des coudes ou juste au-dessus, sans douleur, puis poussée."),
     )
+
+    /**
+     * Pied pendant, relâché : perpendiculaire au tibia puis pointe tombée de 25° (flexion plantaire). Un angle de pied
+     * absolu (40°) suivait mal le tibia quand le buste s'incline : la cheville dépassait 60° de flexion dorsale en bas.
+     */
+    private fun hangingFoot(knee: Vec, ankle: Vec) = kotlin.math.atan2(ankle.y - knee.y, ankle.x - knee.x) - deg(90f) + deg(25f)
 
     private fun solve(phase: Float): Pose {
         val p = ease(phase)
@@ -616,11 +663,14 @@ object Dips : ExerciseMotion {
         val hip = hipForShoulder(shoulder, trunk)
         val thigh = trunk + deg(150f)
         val kneePt = hip + Vec.dir(thigh) * Bones.THIGH
-        var ankle = kneePt + Vec.dir(thigh + deg(80f)) * Bones.SHANK
-        if (ankle.y > FLOOR - 90f) ankle = Vec(ankle.x, FLOOR - 90f)
+        // Suspendu : le genou plie davantage tant que le pied (cheville + longueur du pied) descendrait à moins de
+        // FEET_CLEARANCE du sol. L'ancienne butée de cheville à 90 unités laissait l'avant-pied toucher le sol en bas.
+        var bend = 80f
+        var ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK
+        while (ankle.y > FLOOR - FEET_CLEARANCE && bend < 150f) { bend += 1f; ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK }
         return solvePose(
             hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(8f),
-            ankle = ankle, footAngle = deg(40f), knee = { it.x },
+            ankle = ankle, footAngle = hangingFoot(kneePt, ankle), knee = { it.x },
             wrist = wrist, handAngle = deg(-90f), elbow = { it.x },
             farOffset = farOffset,
         )
@@ -637,7 +687,7 @@ object Dips : ExerciseMotion {
             val ankle = kneePt + Vec.dir(thigh + deg(40f)) * Bones.SHANK
             solvePose(
                 hip = base.hip, trunk = base.trunk, neck = base.neck, head = base.head,
-                ankle = Vec(ankle.x, minOf(ankle.y, FLOOR - 90f)), footAngle = deg(40f), knee = { it.x },
+                ankle = Vec(ankle.x, minOf(ankle.y, FLOOR - 90f)), footAngle = hangingFoot(kneePt, ankle), knee = { it.x },
                 wrist = base.wrist(Near.NEAR), handAngle = deg(-90f), elbow = { it.x },
                 farOffset = farOffset,
             )
@@ -651,11 +701,11 @@ object Dips : ExerciseMotion {
     }
     override fun setting(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {
         Equipment2027.floor(FLOOR, 100f, 900f, c, ops)
-        val sp = SupportPlacement("dip_bars", grip.x - 170f, grip.x + 170f, grip.y, point = grip)
+        val sp = SupportPlacement("dip_bars", grip.x - BAR_HALF_LENGTH, grip.x + BAR_HALF_LENGTH, grip.y, point = grip)
         EquipmentKit2027.support(sp, front = false, frameTop = 40f, c = c, ops = ops)
     }
     override fun settingTop(c: Equipment2027.Colors, ops: MutableList<DrawOp>) {
-        val sp = SupportPlacement("dip_bars", grip.x - 170f, grip.x + 170f, grip.y, point = grip)
+        val sp = SupportPlacement("dip_bars", grip.x - BAR_HALF_LENGTH, grip.x + BAR_HALF_LENGTH, grip.y, point = grip)
         EquipmentKit2027.support(sp, front = true, frameTop = 40f, c = c, ops = ops)
     }
 }
@@ -677,6 +727,26 @@ object GobletSquat : ExerciseMotion {
         Phase(1f, "Bas", "Profondeur contrôlée, talons au sol, charge toujours contre le sternum."),
     )
 
+    /**
+     * Bas du mouvement, tenu par deux consignes à la fois (relevé moteur 3D) : tibia incliné d'au plus 38° (talons au
+     * sol, cheville sous 45° de flexion dorsale — le bassin d'origine, au-dessus des pieds, la pliait à 72°) et bassin
+     * 90 unités (≈ 17 cm) au-dessus des genoux, dans la profondeur que le guide mesure (15 à 32 cm). Le bassin recule,
+     * le buste compense vers l'avant.
+     */
+    private const val SHIN_TILT_DEG = 38f
+    private const val PELVIS_ABOVE_KNEE = 90f
+    private val bottomHip: Vec = run {
+        val t = deg(SHIN_TILT_DEG)
+        val knee = ankle + Vec(Bones.SHANK * kotlin.math.sin(t), -Bones.SHANK * cos(t))
+        Vec(knee.x - sqrt(Bones.THIGH * Bones.THIGH - PELVIS_ABOVE_KNEE * PELVIS_ABOVE_KNEE), knee.y - PELVIS_ABOVE_KNEE)
+    }
+    private val standHipX = midfoot - 20f
+    private fun hipAt(p: Float, ankleAt: Vec = ankle): Vec {
+        val x = lerp(standHipX, bottomHip.x, p)
+        val standY = ankleAt.y - sqrt(STRAIGHT_LEG * STRAIGHT_LEG - (ankleAt.x - x).let { it * it }.coerceAtMost(STRAIGHT_LEG * STRAIGHT_LEG - 1f))
+        return Vec(x, lerp(standY, bottomHip.y, p))
+    }
+
     private fun kettleAt(pose: Pose): HeldPlacement {
         // Boule sous les mains : anse refermée par les poings devant la poitrine.
         val hands = pose.wrist(Near.NEAR)
@@ -688,9 +758,7 @@ object GobletSquat : ExerciseMotion {
     private fun solve(phase: Float): Pose {
         val p = ease(phase)
         val trunk = deg(lerp(-78f, -55f, 1f - (1f - p) * (1f - p))) // plus vertical que back squat
-        val hipX = midfoot - 20f - lerp(0f, 30f, p)
-        val standY = ankle.y - sqrt(STRAIGHT_LEG * STRAIGHT_LEG - (ankle.x - hipX).let { it * it })
-        val hip = Vec(hipX, lerp(standY, 700f, p))
+        val hip = hipAt(p)
         val axis = Vec.dir(trunk)
         // Mains devant sternum (goblet).
         val chest = hip + axis * 200f + axis.rot(deg(90f)) * 50f
@@ -712,9 +780,7 @@ object GobletSquat : ExerciseMotion {
             val lifted = toe - (Vec(100f, Bones.ANKLE_HEIGHT - 6f).rot(a))
             val p = ease(phase)
             val trunk = deg(lerp(-78f, -55f, 1f - (1f - p) * (1f - p)))
-            val hipX = midfoot - 20f - lerp(0f, 30f, p)
-            val standY = lifted.y - sqrt(STRAIGHT_LEG * STRAIGHT_LEG - (lifted.x - hipX).let { it * it }.coerceAtLeast(1f))
-            val hip = Vec(hipX, lerp(standY, 700f, p))
+            val hip = hipAt(p, lifted)
             val axis = Vec.dir(trunk)
             val chest = hip + axis * 200f + axis.rot(deg(90f)) * 50f
             solvePose(
@@ -727,9 +793,7 @@ object GobletSquat : ExerciseMotion {
         FaultKind.ROUNDED_BACK -> {
             val p = ease(phase)
             val trunk = deg(lerp(-78f, -40f, 1f - (1f - p) * (1f - p))) // plus incliné / dos rond
-            val hipX = midfoot - 20f - lerp(0f, 30f, p)
-            val standY = ankle.y - sqrt(STRAIGHT_LEG * STRAIGHT_LEG - (ankle.x - hipX).let { it * it })
-            val hip = Vec(hipX, lerp(standY, 700f, p))
+            val hip = hipAt(p)
             val axis = Vec.dir(trunk)
             val chest = hip + axis * 200f + axis.rot(deg(90f)) * 50f
             solvePose(
