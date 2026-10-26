@@ -357,8 +357,9 @@ class RouteService(private val get: suspend (String) -> String) {
                     onAttempt(RouteAttempt(0, RouteAttemptStatus.FOUND))
                 }
         }
+        val alternativeBudget = RouteAlternativeSearch.Budget()
         if(request.shape!=RouteShape.GENERATED_LOOP)
-            return computeItinerary(request,onRoutes,progress,onAttempt,onSegments)
+            return computeItinerary(request,onRoutes,progress,onAttempt,onSegments,alternativeBudget)
         val target = RouteMath.target(request)
         val result = mutableListOf<RunningRoute>()
         var lastError: Exception? = null
@@ -388,8 +389,10 @@ class RouteService(private val get: suspend (String) -> String) {
                 suspend fun compute(scale: Double): RunningRoute {
                     val shape = RouteMath.waypoints(request.origin, target, request.seed, variant, scale)
                     val abroad = request.travel != TravelMode.BIKE && shape.any { !FranceCoverage.contains(it.lat, it.lon) }
+                    if (alternativeBudget.stopped) throw MapServiceUnavailable("Recherche interrompue après une indisponibilité du service.")
                     val primary = RouteMath.routeUrl(shape, request.mode, request.travel, abroadOnFoot = abroad)
                     var ignAbsent: Int? = null
+                    var fetched = primary
                     val text = try {
                         get(primary)
                     } catch (e: MapRequestRejected) {
@@ -399,9 +402,22 @@ class RouteService(private val get: suspend (String) -> String) {
                         // is drawn by hand, and an open leg is not redirected.
                         if (abroad || request.travel == TravelMode.BIKE || e.httpStatus !in setOf(403, 404)) throw e
                         ignAbsent = e.httpStatus
-                        get(BicycleRoutes.hikingUrl(shape))
+                        fetched = BicycleRoutes.hikingUrl(shape)
+                        get(fetched)
                     }
-                    val parsed = RouteMath.parseRoute(text, request, System.currentTimeMillis())
+                    val now = System.currentTimeMillis()
+                    val parsed = try {
+                        RouteMath.parseRoute(text, request, now)
+                    } catch (e: IllegalArgumentException) {
+                        when (val alternative = seekAlternative(request, shape, text, fetched, now, alternativeBudget)) {
+                            is RouteAlternativeSearch.Result.Found -> alternative.route
+                            is RouteAlternativeSearch.Result.Denied -> {
+                                if (alternativeBudget.stopped) throw MapServiceUnavailable(alternative.message)
+                                throw IllegalArgumentException(alternative.message)
+                            }
+                            RouteAlternativeSearch.Result.NotThis -> throw e
+                        }
+                    }
                     return if (ignAbsent == null) parsed else parsed.copy(
                         notes = parsed.notes +
                             "Le calcul IGN de cette boucle a répondu $ignAbsent. Les mêmes points sont demandés au profil de marche déjà utilisé hors de France. Aucun segment n'est ajouté.",
@@ -574,7 +590,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 else ->
                     throw RouteFailure(
                         RouteFailureCode.PAS_DE_CHEMIN_PROCHE,
-                        error?.message?.takeUnless { it.startsWith("Failed requirement") }?.take(240)
+                        error?.message?.takeUnless { it.startsWith("Failed requirement") }?.take(480)
                             ?: "Aucune boucle trouvée autour de ce départ. Essayez une autre distance ou un point proche d'un chemin.",
                     )
             }
@@ -650,7 +666,8 @@ class RouteService(private val get: suspend (String) -> String) {
 
     private suspend fun computeItinerary(request: RouteRequest, onRoutes: (List<RunningRoute>) -> Unit,
         progress: (String) -> Unit, onAttempt: (RouteAttempt) -> Unit,
-        onSegments: (List<RouteSegmentResult>) -> Unit): List<RunningRoute> {
+        onSegments: (List<RouteSegmentResult>) -> Unit,
+        alternativeBudget: RouteAlternativeSearch.Budget): List<RunningRoute> {
         val points = RouteItinerary.points(request)
         var alternatives = emptyList<RunningRoute>()
         val outward = listOf("Départ") + request.waypoints.map { it.label }
@@ -677,7 +694,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 val reused = route != null
                 if (results.size == 1) alternatives = cached?.alternatives.orEmpty()
                 if (route == null) {
-                    val outcome = variants(legRequest, listOf(points[i], points[i+1]), results.size, now)
+                    val outcome = variants(legRequest, listOf(points[i], points[i+1]), results.size, now, alternativeBudget)
                     route = outcome.display?.route?.let { it.copy(notes = (it.notes + outcome.linesFr).distinct()) }
                         ?: error(outcome.discarded.map { it.reasonFr }.distinct().takeIf { it.isNotEmpty() }?.joinToString(" ")
                             ?: "Aucun itinéraire utilisable reçu. Les étapes restent disponibles pour réessayer.")
@@ -708,7 +725,7 @@ class RouteService(private val get: suspend (String) -> String) {
             } catch(e:Exception) {
                 if(e is CancellationException)throw e
                 results[i] = results[i].copy(status=RouteSegmentStatus.FAILED,
-                    error=if(e is java.io.IOException) "Service cartographique indisponible ; réessayez ce calcul." else e.message?.take(240) ?: "Tracé non validé")
+                    error=if(e is java.io.IOException) "Service cartographique indisponible ; réessayez ce calcul." else e.message?.take(480) ?: "Tracé non validé")
             }
             onSegments(results.toList())
         }
@@ -739,8 +756,17 @@ class RouteService(private val get: suspend (String) -> String) {
     }
 
     /** Two probes at most, including queue/network time; cancellation disconnects MapHttp sockets. */
-    internal suspend fun variants(request: RouteRequest, points: List<GeoPoint>, legCount: Int, at: Long): RouteVariantSearch.Outcome {
+    internal suspend fun variants(
+        request: RouteRequest,
+        points: List<GeoPoint>,
+        legCount: Int,
+        at: Long,
+        alternativeBudget: RouteAlternativeSearch.Budget = RouteAlternativeSearch.Budget(),
+    ): RouteVariantSearch.Outcome {
         val plan = RouteVariantSearch.plan(request, points, legCount)
+        if (alternativeBudget.stopped) return RouteVariantSearch.interpret(
+            request, plan, emptyList(), at, RouteVariantSearch.Stop.INTERRUPTED,
+        )
         val replies = mutableListOf<RouteVariantSearch.Raw>()
         val started = System.nanoTime()
         fun elapsed() = (System.nanoTime() - started) / 1_000_000
@@ -760,7 +786,36 @@ class RouteService(private val get: suspend (String) -> String) {
         while (true) {
             currentCoroutineContext().ensureActive()
             when (val next = RouteVariantSearch.next(plan, replies, elapsed(), false)) {
-                is RouteVariantSearch.Next.Halt -> return finish(next.stop)
+                is RouteVariantSearch.Next.Halt -> {
+                    val outcome = finish(next.stop)
+                    if (next.stop == RouteVariantSearch.Stop.INTERRUPTED) alternativeBudget.stop()
+                    if (outcome.display != null || next.stop != RouteVariantSearch.Stop.COMPLETE) return outcome
+                    val hit = replies.zip(plan.probes).firstOrNull { (raw, probe) ->
+                        raw.probe == probe.kind && raw.httpStatus == 200 && !raw.body.isNullOrBlank() &&
+                            runCatching { BicycleRoutes.accessBan(raw.body!!, request) }.getOrNull() != null
+                    } ?: return outcome
+                    val (raw, probe) = hit
+                    return when (val alternative = seekAlternative(request, points, raw.body!!, probe.url, at, alternativeBudget)) {
+                        is RouteAlternativeSearch.Result.Found -> {
+                            val kept = RouteVariantSearch.Kept(
+                                probe.kind, probe.label, alternative.route,
+                                RouteNetworkRank.read(alternative.route, request.travel, request.mode),
+                            )
+                            outcome.copy(
+                                verdict = RouteVariantSearch.Verdict.SINGLE,
+                                kept = listOf(kept), display = kept,
+                                order = listOf(probe.label),
+                                linesFr = (outcome.linesFr + alternative.route.notes).distinct(),
+                            )
+                        }
+                        is RouteAlternativeSearch.Result.Denied ->
+                            outcome.copy(
+                                discarded = listOf(RouteVariantSearch.Discarded(probe.kind, alternative.message)) + outcome.discarded,
+                                linesFr = (outcome.linesFr + alternative.message).distinct(),
+                            )
+                        RouteAlternativeSearch.Result.NotThis -> outcome
+                    }
+                }
                 is RouteVariantSearch.Next.Ask -> {
                     val before = elapsed()
                     val remaining = minOf(RouteVariantSearch.ATTEMPT_TIMEOUT_MS, RouteVariantSearch.BUDGET_MS - before)
@@ -809,6 +864,72 @@ class RouteService(private val get: suspend (String) -> String) {
                     replies += raw
                 }
             }
+        }
+    }
+
+    /**
+     * Runs only after a demonstrated access ban. At most [RouteAlternativeSearch.MAX_FOLLOW_UPS]
+     * extra calls for the whole [compute], 12 s each, inside a 20 s follow-up budget.
+     * A timeout, 429 or 5xx stops the search. The refused geometry is never published.
+     */
+    private suspend fun seekAlternative(
+        request: RouteRequest,
+        points: List<GeoPoint>,
+        body: String,
+        fetchedUrl: String,
+        at: Long,
+        budget: RouteAlternativeSearch.Budget,
+    ): RouteAlternativeSearch.Result {
+        val opened = RouteAlternativeSearch.open(request, points, body, fetchedUrl, at)
+        val session = (opened as? RouteAlternativeSearch.Open.Begin)?.session ?: return RouteAlternativeSearch.Result.NotThis
+        if (budget.left <= 0 || budget.stopped) {
+            return RouteAlternativeSearch.Result.Denied(
+                RouteAlternativeSearch.message(
+                    RouteAlternativeSearch.stop(
+                        session,
+                        "Recherche arrêtée ou plafond de ${RouteAlternativeSearch.MAX_FOLLOW_UPS} demandes d'alternative atteint.",
+                    ).session,
+                ),
+            )
+        }
+        var step: RouteAlternativeSearch.Step = RouteAlternativeSearch.first(session)
+        while (step is RouteAlternativeSearch.Step.Ask) {
+            val ask = step
+            val remaining = minOf(RouteVariantSearch.ATTEMPT_TIMEOUT_MS, budget.remainingMs())
+            if (budget.left <= 0 || remaining <= 0) {
+                step = RouteAlternativeSearch.stop(
+                    ask.session,
+                    "Budget de recherche d'alternative atteint. Les demandes restantes ne sont pas envoyées.",
+                )
+                break
+            }
+            budget.left -= 1
+            val follow = ask.followUp
+            val reply = try {
+                val text = withTimeout(remaining) { (variantGet ?: get)(follow.url) }
+                RouteAlternativeSearch.Reply(200, text, false)
+            } catch (timeout: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+                RouteAlternativeSearch.Reply(null, null, true)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (rejected: MapRequestRejected) {
+                RouteAlternativeSearch.Reply(rejected.httpStatus, null, false)
+            } catch (unavailable: MapServiceUnavailable) {
+                RouteAlternativeSearch.Reply(unavailable.httpStatus.takeIf { it > 0 }, null, true)
+            } catch (io: java.io.IOException) {
+                RouteAlternativeSearch.Reply(null, null, true)
+            }
+            currentCoroutineContext().ensureActive()
+            if (RouteAlternativeSearch.hostile(reply)) budget.stop()
+            step = if (!budget.stopped && budget.remainingMs() <= 0) {
+                RouteAlternativeSearch.stop(ask.session, "Budget de recherche d'alternative atteint ; réponse tardive non retenue.")
+            } else RouteAlternativeSearch.receive(ask.session, follow, reply, at)
+        }
+        return when (val done = step) {
+            is RouteAlternativeSearch.Step.Publish -> RouteAlternativeSearch.Result.Found(done.route)
+            is RouteAlternativeSearch.Step.Exhausted -> RouteAlternativeSearch.Result.Denied(RouteAlternativeSearch.message(done.session))
+            is RouteAlternativeSearch.Step.Ask -> RouteAlternativeSearch.Result.Denied(RouteAlternativeSearch.message(done.session))
         }
     }
 

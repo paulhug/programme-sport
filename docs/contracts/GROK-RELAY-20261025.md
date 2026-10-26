@@ -211,7 +211,7 @@ Pas de nouvelle signature. `compute` est inchangé. En plus des notes du lot 4 :
 - Tant que l'IGN itinéraire répond 404, marche, course et trail partagent `hiking-beta`. Les contraintes IGN (importance 6, sentiers exclus de la course route) ne sont pas exprimables sur ce profil.
 - Une boucle qui n'est pas en mode côtes n'a pas de dénivelé IGN.
 - Le GPX ne recopie pas `elevationProfile` sur les sommets : pas d'interpolation.
-- Lille → Amiens, les deux profils vélo autorisés, est calculable et non publiable à cause de 84 m ou 11 m interdits. Le moteur ne cherche pas une troisième variante.
+- Lille → Amiens, les deux profils vélo autorisés, est calculable et non publiable à cause de 84 m ou 11 m interdits. Le moteur de ce lot ne cherche pas une troisième variante. Le lot 6 le fait, sans relâcher ces deux refus.
 - `track` OSM est lu comme la classe déjà nommée « route empierrée ». Ce n'est pas une nouvelle taxonomie, et ce n'est pas un sentier.
 - Aucune de ces lignes n'est sûre parce qu'elle est calculable.
 
@@ -219,5 +219,47 @@ Pas de nouvelle signature. `compute` est inchangé. En plus des notes du lot 4 :
 
 Le HTTP est prouvé depuis ici. Pas le rendu MapLibre, pas le GPS, pas le délai BRouter vu du téléphone. À regarder sur l'appareil : une boucle d'environ 12 km et une d'environ 29 km autour de la Citadelle de Lille, le message des 8 m si le départ est le pont, Guillestre → Ceillac en marche (piste, pas sentier) et à vélo (route différente), le refus Lille → Amiens qui nomme les mètres, et un GPX sans heure de passage. Pas d'APK dans ce lot.
 
+## Lot 6 — alternative après un refus démontré
 
+HEAD vérifiés avant ce lot, le 26 octobre 2026 : `grok/carte-moteur-20261025` = `d70dbad8bc959bb80211eeeed71b472b511757ec` ; `claude/ux-refonte-20261025` = `ad66e482037a17223ef6211185eb006355047f1a`. `compute` ne change pas de signature. Aucun écran, aucune clé, aucune permission.
 
+Le parse ne change pas de règle. `bicycle=no`, `bicycle=private`, `bicycle=dismount`, `bicycle=use_sidepath`, `foot=no`, `foot=private`, la voirie incompatible pour un trail (`carriageTrailRefused`) et un segment incomplet ou discontinu refusent toujours. Onze mètres interdits ne deviennent pas onze mètres autorisés.
+
+Après un refus dont le message dit « N m sont annoncés interdits » (N > 0), `RouteAlternativeSearch` peut demander au plus **3** calculs de plus pour tout `compute`, 12 s chacun, budget 20 s pour cette phase. Délai, 429 ou 5xx : la recherche s'arrête. Pas de second essai de la même URL. Pas de `alternativeidx` 2 ni 3 (non sondés). Pas de profil `mtb`, `shortest`, voiture, ni `hiking-mountain`.
+
+Ordre, et on s'arrête au premier corps qui passe les contrôles déjà en place :
+
+1. Alternative du service : le même profil, `alternativeidx=1`. Paramètre documenté par BRouter (`ServerHandler`, valeurs 0 à 3). Vérifié le 26 octobre : Paris 48,8674 / 2,3637 → 48,8720 / 2,3700 passe de 897 m (`brouter_trekking_0`) à 921 m (`brouter_trekking_1`), géométries distinctes, aucun `bicycle` interdit.
+2. Vélo seulement : l'autre profil déjà utilisé par ce moteur (`trekking` ↔ `fastbike-verylowtraffic`). La marche n'a pas de second profil : `hiking` a répondu vide le 20 octobre, et `hiking-mountain` n'a pas été sondé.
+3. Un seul recalcul du profil refusé, avec `nogos` (paramètre documenté : `lon,lat,rayon` en mètres). Le centre est le milieu du tronçon refusé dans les messages BRouter, pas un point inventé. Rayon = moitié de la longueur étiquetée + 18 m, borné de 25 à 80 m, au plus 4 cercles. Ce n'est pas un point de passage libre : aucun via n'est ajouté, parce qu'aucun sommet hors du tronçon interdit n'était déjà calculé pour le justifier.
+
+### Obtenu
+
+| Cas | Ce qui a été refusé | Ce qui est publié | Preuve |
+| --- | --- | --- | --- |
+| Lille-Flandres → Amiens, vélo, profil `trekking` | 84 m de `path` `bicycle=no` (50,546072 / 2,920172) | `alternativeidx=1`, **123 789 m**, 3 226 points, 0 m interdit au vélo. Écart d'environ 11 km avec le tracé refusé. Départ et arrivée à moins de 6 m. | `proof-20261026-lille-amiens-trekking-alt1.json` |
+| Le même couple, si l'alternative du service et l'autre profil sont encore interdits | 84 m puis 11 m `use_sidepath` | `nogos=2.920172,50.546072,60`, **121 388 m**, 0 m `bicycle` interdit. Des `foot=no` de piste cyclable restent : ils n'interdisent pas le vélo. | `proof-20261026-lille-amiens-trekking-nogo84.json` |
+| Boucle 12 km, départ pont de la Citadelle, course | 8 m `foot=no`. L'alternative du service fait **5 m** et n'est pas publiée. L'orientation 1 des cinq déjà prévues fait encore 8 m. | `nogos=3.052959,50.643140,25` sur la même forme, **13 187 m**, fermée, 0 m `foot` interdit. Dans la tolérance de ±10 %. | `proof-20261026-pont-nogo.json`, `proof-20261026-pont-alt1.json`, `proof-20261026-pont-v1.json` |
+
+Le cas vivant Lille → Amiens s'arrête à la ligne 1 : le moteur ne demande pas le second profil ni le nogo quand `alternativeidx=1` est propre. La ligne 2 est couverte par le test qui rejoue les corps refusés avant le nogo.
+
+### Impossible, et le refus reste explicite
+
+- Les deux corps du 25 octobre restent refusés : 84 m (`trekking`) et 11 m (`fastbike-verylowtraffic`).
+- Si les trois demandes suivantes renvoient encore un de ces corps, rien n'est publié. Le message commence par « Aucune alternative autorisée », cite les mètres, et finit par « Aucun tracé n'est inventé. »
+- Les 5 m du pont et les 8 m du pont ne sont pas publiés.
+- Un premier tracé déjà propre (Paris, 897 m) n'ouvre aucune demande supplémentaire.
+- Une réponse trail dont la nature la plus longue est une route carrossable n'est pas affichée, même si elle sort d'une alternative.
+
+### Ce que Codex reçoit
+
+Pas de nouvelle signature, pas de nouveau code d'échec. Une géométrie publiée peut maintenant être le second ou le troisième calcul BRouter. Ses notes contiennent « Le premier calcul n'est pas présenté », « Ces mètres ne sont pas réécrits comme autorisés », « Alternative retenue » et « Ce n'est pas une autorisation de passage. » S'il n'y a rien à dessiner, le message de tronçon ou de boucle contient « Aucune alternative autorisée » et les mètres. Ne pas dessiner le corps refusé à côté.
+
+`RouteAlternativeSearchTest` : 7/7, sans réseau. `OpenDataReplayTest`, `TravelModeTest`, `RouteVariantSearchTest` et `RouteItineraryTest` restent verts. Le module `connectors` n'a pas été compilé ici : pas de SDK Android. Les URL par défaut (`alternativeidx=0`, sans `nogos`) sont inchangées.
+
+### Limites
+
+- `alternativeidx` 2 et 3 non demandés.
+- Le nogo de 60 m (vélo, 84 m) et celui de 25 m (pied, 8 m) sont ceux qui ont répondu. Le rayon moteur pour 84 m est 60 m ; pour 8 m et 11 m il tombe au plancher de 25 m.
+- Une boucle dont l'alternative dépasse 8 % d'écart peut encore lancer l'ajustement d'échelle déjà en place. Ça compte dans le plafond de 3 si le nouveau primaire est lui aussi un refus d'accès.
+- Rien ici n'est une autorisation de passage, un avis de trafic, ni une difficulté.
