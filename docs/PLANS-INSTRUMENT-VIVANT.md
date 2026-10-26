@@ -24,6 +24,37 @@ Je garde quatre garanties. Ce ne sont pas des règles héritées : c'est ce qui 
 3. Tout est explicable : chaque nombre a son « pourquoi » et sa provenance.
 4. Les données restent locales, chiffrées et sauvegardées. L'Assistant ne lit la santé qu'avec consentement.
 
+## 0 bis. L'IA est un tout, pas un chat
+
+L'IA de Programme Sport est **l'intelligence entière de l'application** :
+- les moteurs qui calculent (Coach, prescriptions, itinéraires, anatomie, analyses) ;
+- la mémoire de toi ;
+- les tâches de fond qui veillent ;
+- le modèle de langage.
+
+Le chat n'est qu'une de ses voix. Elle s'exprime aussi par ce qu'elle *compose* (le Fil, le Corps, les cartes), par ce qu'elle *prépare* (les brouillons d'action) et par **l'orbe**, son incarnation visible.
+
+**L'orbe, c'est l'IA.**
+- **Son toucher** exécute ce qu'elle recommande *maintenant* : lancer la séance proposée (le geste le plus fréquent reste immédiat), reprendre celle qui est en cours, ou ouvrir la décision qui t'attend.
+- **Son appui long** déploie ses autres propositions et « Lui écrire ».
+- **Son aspect dit son état** : calme quand rien n'attend, une pulsation quand une proposition est prête, un anneau d'avancement pendant une séance.
+
+Trois briques rendent l'IA réelle plutôt que décorative :
+1. **Le catalogue des capacités.**
+   - Chaque fonction de l'application (lire, calculer, préparer, écrire après validation) y est déclarée une fois, avec ses arguments et son effet.
+   - L'interface et l'IA appellent exactement les mêmes fonctions : tout ce que tu peux faire, elle peut le préparer ; elle ne peut appeler rien d'autre.
+   - Le modèle local remplit les arguments dans un format contraint ; les commandes fréquentes passent par l'analyseur déterministe, sans attendre le modèle.
+2. **Les cartes vivantes.** L'IA répond par des cartes liées à des requêtes réelles : courbe, Corps, séance, itinéraire, comparaison, brouillon. L'application calcule les chiffres, l'IA les commente : elle ne peut pas inventer un nombre.
+3. **Le modèle de toi et ses boucles.**
+   - Des croyances prouvées, chacune avec ses preuves et sa confiance (« tu progresses mieux à trois séances par semaine — 12 semaines observées »), produites par analyse du journal, visibles et corrigeables.
+   - Des boucles de fond qui les nourrissent : débrief après chaque séance, brief le matin, revue le dimanche, veille des signaux qui méritent une décision.
+
+**Niveaux d'autonomie, par famille.** Par défaut, l'IA propose et tu valides. Tu peux lui confier davantage famille par famille, par exemple réordonner seule les séances de la semaine, toujours annulable. Le journal « Ce que l'IA a fait » garde chaque action, son pourquoi et son annulation.
+
+**Limites assumées :**
+- le modèle tourne sur le téléphone : l'IA accompagne les gestes rapides sans jamais s'interposer ;
+- la qualité de l'IA dépend d'abord de la qualité des données : capter sans effort passe avant parler mieux.
+
 ## 1. L'architecture : le Graphe de soi
 
 Toutes les familles (séance, série, exercice, muscle, objectif, programme, test, activité, sortie, itinéraire, mesure de santé, nuit, douleur, matériel, phrase du jour) sont des **nœuds** d'un même graphe personnel. Les liens existent déjà dans les données ; ils deviennent visibles et navigables.
@@ -52,15 +83,13 @@ graph LR
 | **Brief du matin** (haut de Jour) | Trois lignes composées par le moteur et dites par le modèle : ce qui a changé, ce qui est proposé, pourquoi. Le lien « Pourquoi » ouvre les faits. |
 | **Appui long sur n'importe quel objet** | Une feuille contextuelle avec l'objet déjà joint et trois questions pertinentes (« Pourquoi ce muscle est-il à la braise ? », « Que faire si j'ai mal ici ? », « Compare avec le mois dernier »), plus une saisie libre. |
 | **Cartes d'action** | Le Copilote *prépare* : déplacer une séance, remplacer un exercice, créer un objectif, tracer un itinéraire, noter une douleur. Il affiche un brouillon avec le diff de ce qui changera, puis attend « Valider ». Rien n'est écrit sans ce geste. |
-| **Voix en séance** | Commandes vocales locales, mains libres : « série faite, huit », « plus deux et demi », « repos deux minutes », « on passe ». Chaque commande est confirmée par vibration et à l'écran. |
 | **« Pourquoi ce chiffre ? »** | Sur chaque nombre : la chaîne de provenance (entrées du journal, moteur, date) dans un panneau. |
 | **Ce que je sais de toi** | Une page lisible et modifiable des préférences et faits mémorisés (la mémoire existe déjà). L'utilisateur y corrige, oublie et ajoute. |
 
 Exigences techniques à Work :
 - étendre `AssistantContextSelection` à **tous** les nœuds (exercice, séance, série, muscle, programme, test, sortie, itinéraire, douleur) ;
 - donner aux actions préparées un format de brouillon unique ;
-- définir le brief comme une scène calculée hors fil principal ;
-- prévoir une voix locale sans réseau.
+- définir le brief comme une scène calculée hors fil principal.
 
 ## 3. Le Corps numérique (suite du Corps vivant)
 
@@ -87,10 +116,10 @@ Déjà fait : arène sombre, chiffre géant, métronome, onde de validation.
 
 À faire :
 1. **Fantôme de la dernière fois** : sous le chiffre, la performance précédente sur ce même exercice (« la dernière fois : 8 × 40 kg »), en barre fantôme. C'est l'équivalent musculation des duels de Strava.
-2. **Voix** : voir §2.
-3. **Haptique rythmée** : un motif distinct pour série validée, fin de repos et record personnel.
-4. **Record personnel** : une célébration dédiée, réservée à un vrai record calculé sur le journal.
-5. **Plus tard, facultatif** : compteur de répétitions par la caméra, avec une estimation de pose sur l'appareil. Cela exige la permission caméra ; c'est une décision du propriétaire, et rien n'est lancé sans elle.
+2. **Haptique rythmée** : un motif distinct pour série validée, fin de repos et record personnel.
+3. **Record personnel** : une célébration dédiée, réservée à un vrai record calculé sur le journal.
+
+**Écartés à la demande du propriétaire :** commande vocale et caméra. Trop lourdes pour ce qu'elles apportent maintenant.
 
 ## 7. L'Atlas (Explorer)
 
@@ -116,14 +145,15 @@ Déjà fait : arène sombre, chiffre géant, métronome, onde de validation.
 
 | Lot | Contenu | Porteur | Critère de réception |
 | --- | --- | --- | --- |
+| P0 | **Catalogue des capacités** : fonctions déclarées, recâblage des existantes, format contraint pour le modèle ; l'orbe exécute la recommandation courante | Codex (moteur) + Claude (contrat, orbe) | Toute action de l'interface passe par le catalogue ; l'IA ne peut rien appeler d'autre |
 | P1 | Copilote contextuel : appui long « Demander » sur tous les nœuds + `AssistantContextSelection` étendu | Claude (expérience) + Codex (moteur) | Chaque nœud de l'arène, du Corps, de Jour et de l'Atlas ouvre la feuille avec le bon contexte ; tests de parcours |
-| P2 | Brief du matin + « Pourquoi ce chiffre ? » | Claude + Codex | Faits traçables jusqu'aux entrées ; rien sans source |
+| P2 | Brief du matin + « Pourquoi ce chiffre ? » + réponses en **cartes vivantes** | Claude + Codex | Faits traçables jusqu'aux entrées ; chiffres calculés par l'application, jamais par le modèle |
 | P3 | Fantôme de la dernière fois + record personnel en arène | Claude | Valeurs du journal exactes ; record seulement s'il est réel |
 | P4 | Cartes d'action (brouillon → diff → valider) | Codex (moteur) + Claude (forme) | Aucune écriture sans validation ; annulation possible |
 | P5 | Fil du temps | Claude | Toutes les familles ; zoom ; grand texte et TalkBack |
 | P6 | Simulateur de trajectoires | Codex (Coach sur copie) + Claude | Aucun effet sur le journal ; écarts expliqués |
 | P7 | Corps numérique : couches et remontée du temps | Claude + Codex | Estimation hachurée, mesure pleine |
-| P8 | Voix locale en séance | Codex | Hors ligne ; confirmation par vibration ; aucune écriture ambiguë |
+| P8 | **Modèle de toi et boucles** (débrief, brief, revue, veille) ; niveaux d'autonomie par famille ; journal « Ce que l'IA a fait » | Codex + Claude | Chaque croyance a ses preuves ; chaque action autonome est annulable |
 | P9 | Atlas : effort par tronçon, fantôme | Grok (carte) + Claude | Effort dit estimé ; trace réelle |
 | P10 | Chapitres, galerie, widget | Claude | Données réelles uniquement |
 
