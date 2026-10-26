@@ -116,6 +116,7 @@ object IllustrationReview2027 {
         "illustration-admissions-lcl33.json" to 16,
         "illustration-admissions-lcl34.json" to 2,
         "illustration-admissions-lcl36.json" to 9,
+        "illustration-admissions-lcl38.json" to 13,
     )
 
     fun entry(exerciseId: String): IllustrationEntry? = effectiveEntries[exerciseId]

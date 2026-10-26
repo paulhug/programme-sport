@@ -1,0 +1,114 @@
+{
+  "id": "hip90",
+  "view": "front",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -28,
+      "yaw": 25,
+      "near": {
+        "hip": 100,
+        "knee": 110,
+        "hipAbduction": 12,
+        "shoulder": -35,
+        "shoulderAbduction": 18
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true,
+      "free": [
+        "trunk:-12..12",
+        "near.hip:-20..20",
+        "near.knee:-25..25",
+        "near.shoulder:-30..30"
+      ]
+    },
+    {
+      "trunk": -28,
+      "yaw": 25,
+      "near": {
+        "hip": 100,
+        "knee": 110,
+        "hipAbduction": 12,
+        "hipRotation": -35,
+        "hipHorizontal": 30,
+        "shoulder": -35,
+        "shoulderAbduction": 18
+      },
+      "far": {
+        "hip": 100,
+        "knee": 110,
+        "hipAbduction": 12,
+        "hipRotation": 35,
+        "hipHorizontal": -25,
+        "shoulder": -35,
+        "shoulderAbduction": 18
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true,
+      "free": [
+        "trunk:-20..20",
+        "near.hip:-30..30",
+        "far.hip:-30..30",
+        "near.knee:-30..30",
+        "far.knee:-30..30"
+      ]
+    },
+    {
+      "trunk": -28,
+      "yaw": 25,
+      "near": {
+        "hip": 100,
+        "knee": 110,
+        "hipAbduction": 12,
+        "hipRotation": 35,
+        "hipHorizontal": -25,
+        "shoulder": -35,
+        "shoulderAbduction": 18
+      },
+      "far": {
+        "hip": 100,
+        "knee": 110,
+        "hipAbduction": 12,
+        "hipRotation": -35,
+        "hipHorizontal": 30,
+        "shoulder": -35,
+        "shoulderAbduction": 18
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true,
+      "free": [
+        "trunk:-20..20",
+        "near.hip:-30..30",
+        "far.hip:-30..30",
+        "near.knee:-30..30",
+        "far.knee:-30..30"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0,
+    2
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : assis au sol trois quarts (yaw 25°), bassin+pieds+mains à plat, genoux ~90–110° ; Geste : bascule des genoux d’un côté puis de l’autre via hipHorizontal/hipRotation (pas un mouvement de bras) ; Retour : centre. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

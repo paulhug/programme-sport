@@ -1,0 +1,64 @@
+{
+  "id": "thoracic",
+  "view": "top",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -90,
+      "trunkSide": 90,
+      "near": {
+        "hip": 90,
+        "knee": 90,
+        "hipHorizontal": -10,
+        "shoulder": 90
+      },
+      "far": {
+        "hip": 90,
+        "knee": 90,
+        "shoulder": 90
+      },
+      "contacts": [
+        "near_knee",
+        "near_forearm"
+      ],
+      "free": [
+        "trunkSide:-20..20",
+        "near.hipHorizontal:-25..25",
+        "near.shoulderHorizontal:-30..30"
+      ]
+    },
+    {
+      "trunk": -90,
+      "trunkSide": 90,
+      "trunkTwist": -40,
+      "near": {
+        "hip": 90,
+        "knee": 90,
+        "hipHorizontal": -10,
+        "shoulder": 90
+      },
+      "far": {
+        "hip": 90,
+        "knee": 90,
+        "shoulder": 90,
+        "shoulderHorizontal": 110
+      },
+      "contacts": [
+        "near_knee",
+        "near_forearm"
+      ],
+      "free": [
+        "trunkSide:-20..20",
+        "near.hipHorizontal:-25..25",
+        "near.shoulderHorizontal:-20..60"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : couché sur le flanc gauche vu du plafond, genoux pliés, bras devant ; Geste : ouvrir le thorax (trunkTwist) et passer le bras du dessus de l’autre côté ; Retour : refermer. Genoux restent empilés. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

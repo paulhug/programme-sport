@@ -34,7 +34,9 @@ class AuthoredRenderLock2027Test {
         val lotD2 = AuthoredRenderLock2027.read("authored-render-lock-lcl33.json")
         val lotLcl34 = AuthoredRenderLock2027.read("authored-render-lock-lcl34.json")
         val lotLcl36 = AuthoredRenderLock2027.read("authored-render-lock-lcl36.json")
+        val lotLcl38 = AuthoredRenderLock2027.read("authored-render-lock-lcl38.json")
         assertEquals(9, lotLcl36.size)
+        assertEquals(13, lotLcl38.size)
         val additional = lcl25 + lotC + lot2 + lotD1 + lotD2
         val now = AuthoredRenderLock2027.compute()
         assertEquals(80, historical.size)
@@ -44,18 +46,18 @@ class AuthoredRenderLock2027Test {
         assertEquals(8, lotD1.size)
         assertEquals(16, lotD2.size)
         assertEquals(2, lotLcl34.size)
-        val lots = listOf(historical.keys, lcl25.keys, lotC.keys, lot2.keys, lotD1.keys, lotD2.keys, lotLcl34.keys, lotLcl36.keys)
+        val lots = listOf(historical.keys, lcl25.keys, lotC.keys, lot2.keys, lotD1.keys, lotD2.keys, lotLcl34.keys, lotLcl36.keys, lotLcl38.keys)
         assertEquals("aucune posture dans deux verrous", lots.sumOf { it.size }, lots.flatten().toSet().size)
-        assertEquals(historical.keys + additional.keys + lotLcl34.keys + lotLcl36.keys, now.keys)
-        (lotLcl34 + lotLcl36).forEach { (id, steps) ->
+        assertEquals(historical.keys + additional.keys + lotLcl34.keys + lotLcl36.keys + lotLcl38.keys, now.keys)
+        (lotLcl34 + lotLcl36 + lotLcl38).forEach { (id, steps) ->
             assertEquals(id, steps.keys, now.getValue(id).keys)
             steps.forEach { (step, signature) ->
-                assertTrue("$id/$step a changé depuis sa revue L-CL-34/36", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step)))
+                assertTrue("$id/$step a changé depuis sa revue L-CL-34/36/38", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step)))
             }
         }
         val admitted = IllustrationReview2027.postureEntries.filterValues { it.show == IllustrationShow.AUTHORED }.keys
         // Reception is complete: every shipped pose must be admitted and locked.
-        assertEquals(historical.keys + additional.keys + lotLcl34.keys + lotLcl36.keys, admitted)
+        assertEquals(historical.keys + additional.keys + lotLcl34.keys + lotLcl36.keys + lotLcl38.keys, admitted)
         additional.forEach { (id, steps) ->
             assertEquals(id, steps.keys, now.getValue(id).keys)
             steps.forEach { (step, signature) -> assertTrue("$id/$step a changé depuis sa revue", AuthoredRenderLock2027.same(signature, now.getValue(id).getValue(step))) }

@@ -29,8 +29,8 @@ class FaultStudyTest {
                 count++
             }
         }
-        // 16 postures de profil + 4 que seule la 3D dessine (coudes en T sur deux guides, genoux, prise).
-        assertEquals(20, count)
+        // 16 postures de profil historiques + 4 que seule la 3D dessine + 3 fautes des guides row/RDL admis (L-CL-37).
+        assertEquals(23, count)
     }
 
     @Test fun whatChangesIsMeasuredWhereTheGuidePointsAndBoundsCrossedAreSaid() {

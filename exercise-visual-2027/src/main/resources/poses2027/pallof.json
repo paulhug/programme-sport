@@ -1,0 +1,56 @@
+{
+  "id": "pallof",
+  "view": "front",
+  "held": [
+    {
+      "kind": "handle",
+      "at": "hands"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "pulley",
+      "height": 620,
+      "offset": 520,
+      "depth": 40,
+      "to": "hands"
+    }
+  ],
+  "frames": [
+    {
+      "yaw": -30,
+      "near": {
+        "hip": 10,
+        "knee": 15,
+        "shoulder": 35,
+        "shoulderHorizontal": -20,
+        "elbow": 110
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "yaw": -30,
+      "near": {
+        "hip": 10,
+        "knee": 15,
+        "shoulder": 88,
+        "shoulderHorizontal": -25,
+        "elbow": 5
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : trois quarts face à la poulie latérale, poignée au sternum ; Geste : pousser les bras devant sans tourner bassin ni épaules ; Retour : ramener au sternum. Anti-rotation. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}
