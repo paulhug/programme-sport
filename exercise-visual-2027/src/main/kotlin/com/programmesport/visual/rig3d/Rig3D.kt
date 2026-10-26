@@ -226,16 +226,16 @@ object Invariants3 {
     } * UNIT_MM
 
     /** Miroir par le plan sagittal du bassin : chaque articulation gauche est le reflet de la droite. */
-    fun symmetryErrorMm(p: Pose3D): Float {
+    fun symmetryErrorMm(p: Pose3D, kinds: Set<JointKind> = JointKind.entries.toSet()): Float {
         val n = p.right; val o = p.pelvis
         fun mirror(v: Vec3) = v - n * (2 * ((v - o) dot n))
         val j = p.joints()
-        return JointKind.entries.filter { k -> j.containsKey(Joint3(k, Side.RIGHT)) }.maxOf { k ->
+        return JointKind.entries.filter { k -> k in kinds && j.containsKey(Joint3(k, Side.RIGHT)) }.maxOf { k ->
             mirror(j.getValue(Joint3(k, Side.RIGHT))).distanceTo(j.getValue(Joint3(k, Side.LEFT)))
         } * UNIT_MM
     }
 
-    fun check(p: Pose3D, contacts: List<Contact>) = Report(
-        boneErrorMm(p), contacts.maxOfOrNull { it.errorMm } ?: 0f, symmetryErrorMm(p), Limits3.check(p),
+    fun check(p: Pose3D, contacts: List<Contact>, mirrored: Set<JointKind> = JointKind.entries.toSet()) = Report(
+        boneErrorMm(p), contacts.maxOfOrNull { it.errorMm } ?: 0f, symmetryErrorMm(p, mirrored), Limits3.check(p),
     )
 }
