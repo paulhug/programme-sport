@@ -27,6 +27,7 @@ class TrainingTourCaptureTest {
     private val out = File(System.getProperty("capture.out") ?: System.getenv("TRAINING_TOUR_OUT") ?: "build/screenshots/entrainement")
     private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
     private var n = 0
+    private var tempoShot = false
     /** [focus] : étiquette présente dans la fenêtre à capturer (aperçu, bilan, dialogues), sinon la dernière racine. */
     private fun capture(name: String, focus: String? = null) {
         compose.waitForIdle(); out.mkdirs()
@@ -73,6 +74,8 @@ class TrainingTourCaptureTest {
             // L'action affichée peut changer pendant l'écriture précédente : on relit après l'attente, comme une personne.
             if (has("training-validate")) { idle(); if (has("training-validate")) { compose.onNodeWithTag("training-validate").performClick(); compose.waitForIdle(); capture("$prefix-seance-valide-$it") } }
             if (has("training-ready")) { idle(); if (has("training-ready")) { compose.onNodeWithTag("training-ready").performClick(); compose.waitForIdle(); capture("$prefix-seance-suite-$it") } }
+            // Métronome du tempo : capturé à l'arrêt (en marche, sa boucle ne laisserait jamais l'interface au repos).
+            if (has("training-tempo") && !tempoShot) { tempoShot = true; runCatching { compose.onNodeWithTag("training-tempo").performScrollTo() }; capture("$prefix-seance-tempo") }
         }
         if (has("training-pause")) { tap("training-pause"); capture("$prefix-pause"); tap("training-resume") }
         tap("training-tools"); capture("$prefix-outils")
@@ -82,6 +85,11 @@ class TrainingTourCaptureTest {
         await("training-recap")
         capture("$prefix-bilan", "training-recap")
         compose.onNodeWithTag("training-recap-timeline-toggle").performScrollTo(); capture("$prefix-bilan-bas", "training-recap")
+        if (has("training-signature")) { compose.onNodeWithTag("training-signature").performScrollTo(); capture("$prefix-bilan-signature", "training-recap") }
+        // Retour à l'accueil : le corps s'allume des séries que l'on vient d'enregistrer.
+        compose.onNodeWithText("Fermer").performScrollTo().performClick(); compose.waitForIdle()
+        tap("nav-today"); await("living-body"); compose.onNodeWithTag("living-body").performScrollTo(); capture("$prefix-jour-corps")
+        if (has("living-body-details")) { compose.onNodeWithTag("living-body").performClick(); compose.waitForIdle(); capture("$prefix-jour-corps-detail") }
     }
 
     /** Les quatre espaces de la coque 2027, l'Assistant et la bibliothèque, au repos (journal vide). */

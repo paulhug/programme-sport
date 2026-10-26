@@ -783,9 +783,15 @@ fun SportApp(
                 val planned = l.plan.steps.sumOf { it.sets }.coerceAtLeast(1)
                 OrbState.Resume(l.actual.size.toFloat() / planned, "${l.actual.size} séries sur $planned")
             } ?: OrbState.Start
-            Dock2027(spaces, primary, goToTab, orb) {
-                if (live != null) resumeLive() else { goToTab(5); orbRequest = System.currentTimeMillis() }
-            }
+            val startOrResume = { if (live != null) resumeLive() else { goToTab(5); orbRequest = System.currentTimeMillis() } }
+            // Appui long sur l'orbe : les gestes les plus fréquents, à un pouce, depuis n'importe quel espace.
+            val quick = listOf(
+                QuickAction2027(if (live != null) "Reprendre" else "Séance du jour", SportIcons.Resume, "session") { startOrResume() },
+                QuickAction2027("Activité libre", SportIcons.Edit, "activity") { activity = null; modal = "activity" },
+                QuickAction2027("Douleur", SportIcons.Protection, "pain") { pain = null; modal = "pain" },
+                QuickAction2027("Assistant", SportIcons.Assistant, "assistant") { goToTab(7) },
+            )
+            Dock2027(spaces, primary, goToTab, orb, { startOrResume() }, quick)
         } } },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {

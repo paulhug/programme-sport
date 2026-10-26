@@ -222,6 +222,8 @@ internal fun TrainingRecap2027(
     var confirmingDelete by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     Page("") {
         RecapHero(report, Modifier.testTag("training-recap"))
+        // Une séance terminée ou arrêtée laisse sa signature ; une séance encore ouverte n'en a pas encore.
+        if (report.closed) SessionSignature2027(report)
         assessment?.invoke()
         report.totals.volumeNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         report.lines.groupBy { it.blockFr }.forEach { (blockFr, lines) ->

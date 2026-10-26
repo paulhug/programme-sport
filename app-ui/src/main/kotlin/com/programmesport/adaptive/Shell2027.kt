@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -60,6 +61,9 @@ import androidx.compose.ui.unit.sp
 /** Un espace du dock : l'identifiant de navigation de l'application, son nom, son icône, son univers et l'étiquette de test. */
 data class Space2027(val id: Int, val labelFr: String, val icon: ImageVector, val world: Universe, val tag: String)
 
+/** Une action rapide du menu radial de l'orbe (appui long) ; aussi offerte à TalkBack comme action personnalisée. */
+data class QuickAction2027(val labelFr: String, val icon: ImageVector, val tag: String, val run: () -> Unit)
+
 /** L'état de l'orbe : lancer la prochaine séance, ou reprendre celle qui est en cours (avancement 0–1). */
 sealed interface OrbState {
     data object Start : OrbState
@@ -67,7 +71,8 @@ sealed interface OrbState {
 }
 
 @Composable
-internal fun Dock2027(spaces: List<Space2027>, selected: Int, select: (Int) -> Unit, orb: OrbState, onOrb: () -> Unit) {
+internal fun Dock2027(spaces: List<Space2027>, selected: Int, select: (Int) -> Unit, orb: OrbState, onOrb: () -> Unit,
+    quick: List<QuickAction2027> = emptyList()) {
     val colors = MaterialTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val haptics = LocalSportHaptics.current
@@ -95,7 +100,7 @@ internal fun Dock2027(spaces: List<Space2027>, selected: Int, select: (Int) -> U
                 }
             }
         }
-        Orb(orb, motion, Modifier.align(Alignment.TopCenter)) {
+        Orb(orb, motion, Modifier.align(Alignment.TopCenter), quick, onLong = { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress) }) {
             if (haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             onOrb()
         }
@@ -127,7 +132,9 @@ private fun DockItem(space: Space2027, active: Boolean, motion: Boolean, large: 
  * lentement, comme une flamme) ; pendant une séance, un anneau blanc dit son avancement et le toucher la reprend.
  */
 @Composable
-private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: List<QuickAction2027> = emptyList(), onLong: () -> Unit = {},
+    onClick: () -> Unit) {
+    var radial by remember { mutableStateOf(false) }
     val u = universe(Universe.TRAINING)
     val spin = rememberInfiniteTransition(label = "orb")
     val angle by if (motion) spin.animateFloat(0f, 360f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "orb-angle")
@@ -146,9 +153,17 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, onClick: (
         }
         .shadow(10.dp, CircleShape).clip(CircleShape)
         .drawBehind { rotate(angle) { drawCircle(Brush.sweepGradient(u.hero + u.hero.first())) } }
-        .clickable(interactionSource = source, indication = null, onClick = onClick)
-        .semantics { contentDescription = description; role = Role.Button }.testTag("dock-orb"),
+        .combinedClickable(interactionSource = source, indication = null, onLongClickLabel = if (quick.isNotEmpty()) "Actions rapides" else null,
+            onLongClick = if (quick.isNotEmpty()) ({ onLong(); radial = true }) else null, onClick = onClick)
+        .semantics {
+            contentDescription = description; role = Role.Button
+            if (quick.isNotEmpty()) customActions = quick.map { a -> CustomAccessibilityAction(a.labelFr) { a.run(); true } }
+        }.testTag("dock-orb"),
         contentAlignment = Alignment.Center) {
+        if (radial) androidx.compose.ui.window.Popup(alignment = Alignment.Center, onDismissRequest = { radial = false },
+            properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
+            RadialMenu(quick, motion) { a -> radial = false; a.run() }
+        }
         when (state) {
             OrbState.Start -> Canvas(Modifier.size(24.dp)) {
                 val p = androidx.compose.ui.graphics.Path().apply {
@@ -168,6 +183,46 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, onClick: (
                     drawRoundRect(Color.White, Offset(0f, 0f), androidx.compose.ui.geometry.Size(w, size.height), androidx.compose.ui.geometry.CornerRadius(3f))
                     drawRoundRect(Color.White, Offset(size.width - w, 0f), androidx.compose.ui.geometry.Size(w, size.height), androidx.compose.ui.geometry.CornerRadius(3f))
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Le menu radial de l'orbe : les actions rapides jaillissent en arc au-dessus de l'orbe, l'une après l'autre, sur un
+ * ressort ; un halo braise les relie. Toucher une bulle l'exécute, toucher ailleurs referme. Sans animation : en place.
+ */
+@Composable
+private fun RadialMenu(quick: List<QuickAction2027>, motion: Boolean, pick: (QuickAction2027) -> Unit) {
+    val u = universe(Universe.TRAINING)
+    val n = quick.size
+    val radius = 118.dp
+    val halo = remember { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(Unit) { if (motion) halo.animateTo(1f, tween(260)) }
+    Box(Modifier.size(radius * 2 + 96.dp).testTag("orb-radial"), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val r = size.minDimension / 2 * halo.value
+            drawCircle(Brush.radialGradient(listOf(u.hero[1].copy(alpha = .38f), u.hero[2].copy(alpha = .12f), Color.Transparent), center, r), r, center)
+        }
+        quick.forEachIndexed { i, a ->
+            val k = remember { Animatable(if (motion) 0f else 1f) }
+            LaunchedEffect(Unit) { if (motion) { kotlinx.coroutines.delay(40L * i); k.animateTo(1f, spring(dampingRatio = .55f, stiffness = 380f)) } }
+            // Arc au-dessus de l'orbe : de la gauche (-165°) à la droite (-15°).
+            val deg = if (n == 1) -90.0 else -165.0 + 150.0 * i / (n - 1)
+            val rad = Math.toRadians(deg)
+            Column(Modifier.offset(radius * (kotlin.math.cos(rad).toFloat() * k.value), radius * (kotlin.math.sin(rad).toFloat() * k.value))
+                .graphicsLayer { scaleX = k.value.coerceIn(0f, 1.2f); scaleY = k.value.coerceIn(0f, 1.2f); alpha = k.value.coerceIn(0f, 1f) }
+                .testTag("orb-quick-${a.tag}"),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Surface(onClick = { pick(a) }, shape = CircleShape, color = Color.Transparent, shadowElevation = 8.dp,
+                    modifier = Modifier.size(58.dp).semantics { contentDescription = a.labelFr }) {
+                    Box(Modifier.background(if (i == 0) u.brush else Brush.linearGradient(listOf(u.tint, u.tint))), contentAlignment = Alignment.Center) {
+                        Icon(a.icon, null, Modifier.size(24.dp), if (i == 0) u.onHero else u.onTint)
+                    }
+                }
+                Text(a.labelFr, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = .94f))
+                        .padding(horizontal = 10.dp, vertical = 3.dp))
             }
         }
     }

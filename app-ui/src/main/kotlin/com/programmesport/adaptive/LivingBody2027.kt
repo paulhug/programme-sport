@@ -1,0 +1,205 @@
+package com.programmesport.adaptive
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.programmesport.Session
+import com.programmesport.anatomy.AnatomyDetail
+import com.programmesport.anatomy.AnatomyLayerMode
+import com.programmesport.anatomy.AnatomyPalette2027
+import com.programmesport.anatomy.AnatomyRenderer2027
+import com.programmesport.anatomy.AnatomyTheme
+import com.programmesport.anatomy.AnatomyV2
+import com.programmesport.anatomy.Argb
+import com.programmesport.anatomy.BodyView
+import com.programmesport.anatomy.Bounds
+import com.programmesport.anatomy.HighlightRole
+import com.programmesport.anatomy.Tone
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Couleurs de l'instrument : un corps d'encre violette, des muscles qui s'allument de l'ambre à la braise. */
+private val Holo = Color(0xFF0C0810)
+private val HoloEmber = Color(0xFFFF5A3F)
+private val HoloAmber = Color(0xFFFF9446)
+private val HoloGold = Color(0xFFE9B865)
+private val HoloScan = Color(0xFF8C7BFF)
+
+private fun tone(a: Long, b: Long, c: Long) = Tone(Argb.rgb(a), Argb.rgb(b), Argb.rgb(c))
+
+private val HoloPalette: AnatomyPalette2027 = AnatomyPalette2027.DARK.let { d ->
+    d.copy(
+        background = Argb.rgb(0x0C0810), deep = Argb.rgb(0x1B1428), edge = Argb.rgb(0x05030A), edgeAlpha = .6f,
+        fiber = Argb.rgb(0x08060E), fiberAlpha = .3f, shadow = Argb.rgb(0x000000),
+        muscle = tone(0x463D63, 0x30294B, 0x1D1832), skin = tone(0x3B3356, 0x2B2442, 0x1B162D),
+        tendon = tone(0x544B70, 0x3E365A, 0x2A2442), bone = tone(0x5A5176, 0x433B60, 0x2D2747), joint = tone(0x8C82AE, 0x655C88, 0x463F66),
+        roles = d.roles + mapOf(
+            HighlightRole.PRIMARY to tone(0xFFC0A8, 0xFF5A3F, 0xB0231F),
+            HighlightRole.SECONDARY to tone(0xFFD39A, 0xFF9446, 0xB65A1C),
+            HighlightRole.STABILIZER to tone(0xFFE6B8, 0xE9B865, 0x9A7432),
+        ),
+    )
+}
+
+/** Le moteur d'anatomie de l'application, repeint en instrument (même atlas, même taxonomie). */
+private object HoloAnatomy {
+    val renderer: AnatomyRenderer2027 by lazy { AnatomyRenderer2027(AnatomyV2.default.taxonomy, TodayAnatomy.shared.renderer.atlas) { HoloPalette } }
+}
+
+private fun compileBody(load: BodyLoad2027.Load): NativeDrawOps {
+    val highlights = load.highlights()
+    val scenes = listOf(BodyView.ANTERIOR, BodyView.POSTERIOR).map {
+        HoloAnatomy.renderer.render(it, AnatomyLayerMode.MUSCLES, AnatomyTheme.DARK, highlights, AnatomyDetail.FULL)
+    }
+    val box = scenes.first().viewBox
+    return NativeDrawOps.compile(scenes.map { it.ops }, listOf(0f to 0f, 420f to 0f), Bounds(0f, 0f, 420f + box.width, box.height))
+}
+
+/**
+ * Le Corps vivant : l'accueil s'ouvre sur ton corps, face et dos, et ce que tes séries enregistrées des 7 derniers jours
+ * ont fait travailler s'y allume — de l'or (un peu) à la braise (beaucoup). Un balayage lumineux parcourt la figure à
+ * l'ouverture, comme un instrument qui lit. Toucher ouvre le détail muscle par muscle. Sans série, le corps reste froid
+ * et le dit ; rien n'est jamais allumé sans fait du journal.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun LivingBody2027(sessions: List<Session>, now: Long, motion: Boolean) {
+    val loaded by produceState<Pair<BodyLoad2027.Load, NativeDrawOps?>?>(null, sessions, now / 3_600_000) {
+        value = withContext(Dispatchers.Default) {
+            runCatching {
+                val load = BodyLoad2027.of(sessions, TodayAnatomy.shared.catalog, now)
+                load to runCatching { compileBody(load) }.getOrNull()
+            }.getOrNull()
+        }
+    }
+    var details by rememberSaveable { mutableStateOf(false) }
+    val load = loaded?.first
+    val ops = loaded?.second
+    val scan = rememberInfiniteTransition(label = "body-scan")
+    val sweep by scan.animateFloat(-.15f, 1.15f, infiniteRepeatable(tween(3200, 600, LinearEasing), RepeatMode.Restart), label = "body-sweep")
+    val glow by scan.animateFloat(.7f, 1f, infiniteRepeatable(tween(2400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "body-glow")
+    Surface(onClick = { if (load != null) details = true }, shape = RoundedCornerShape(32.dp), color = Holo, contentColor = Color.White,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            contentDescription = load?.descriptionFr ?: "Lecture du corps en cours"
+        }.testTag("living-body")) {
+        Box(Modifier.fillMaxWidth()) {
+            // Fond d'instrument : lueur braise derrière la figure, trame fine, lumière violette en haut.
+            Canvas(Modifier.matchParentSize()) {
+                val c = Offset(size.width / 2, size.height * .45f)
+                drawCircle(Brush.radialGradient(listOf(HoloEmber.copy(alpha = .22f * (if (motion) glow else 1f)), Color.Transparent), c, size.width * .6f), size.width * .6f, c)
+                drawCircle(Brush.radialGradient(listOf(HoloScan.copy(alpha = .18f), Color.Transparent), Offset(size.width, 0f), size.width * .7f), size.width * .7f, Offset(size.width, 0f))
+                val step = 22.dp.toPx()
+                var y = 0f
+                while (y < size.height) { drawLine(Color.White.copy(alpha = .035f), Offset(0f, y), Offset(size.width, y), 1f); y += step }
+            }
+            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("TON CORPS · ${BodyLoad2027.WINDOW_DAYS} DERNIERS JOURS", style = SportType.overline, color = Color.White.copy(alpha = .62f), modifier = Modifier.weight(1f))
+                    if (load != null && !load.resting) Text("Détail", style = MaterialTheme.typography.labelLarge, color = HoloAmber, modifier = Modifier.testTag("living-body-details"))
+                }
+                Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
+                    if (ops != null) Canvas(Modifier.fillMaxSize()) {
+                        drawIntoCanvas { ops.draw(it.nativeCanvas, size.width, size.height) }
+                        // Balayage : une bande de lumière qui descend sur la figure (immobile si les animations sont réduites).
+                        if (motion) {
+                            val y = size.height * sweep
+                            val band = 46.dp.toPx()
+                            drawRect(Brush.verticalGradient(listOf(Color.Transparent, HoloScan.copy(alpha = .20f), Color.Transparent), y - band, y + band),
+                                Offset(0f, y - band), androidx.compose.ui.geometry.Size(size.width, band * 2))
+                            drawLine(HoloScan.copy(alpha = .55f), Offset(0f, y), Offset(size.width, y), 1.5f)
+                        }
+                    } else CircularProgressIndicator(color = HoloAmber, strokeWidth = 2.dp, modifier = Modifier.size(28.dp))
+                }
+                if (load != null) {
+                    if (load.resting) {
+                        Text("Corps au repos", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                        Text("Aucune série enregistrée ces ${BodyLoad2027.WINDOW_DAYS} derniers jours. Ta prochaine séance l'allumera.",
+                            style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .72f))
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(26.dp), verticalAlignment = Alignment.Bottom) {
+                            BodyFigure("${load.sets}", if (load.sets > 1) "séries enregistrées" else "série enregistrée")
+                            BodyFigure("${load.muscles.size}", if (load.muscles.size > 1) "muscles sollicités" else "muscle sollicité")
+                        }
+                        Text("Le plus sollicité : ${load.muscles.first().labelFr.lowercase()}", style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = .82f))
+                    }
+                    HeatLegend()
+                }
+            }
+        }
+    }
+    if (details && load != null && !load.resting) ModalBottomSheet(onDismissRequest = { details = false },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        BodyDetails(load)
+    }
+}
+
+@Composable
+private fun BodyFigure(value: String, label: String) {
+    Column {
+        Text(value, style = SportType.hero.copy(fontSize = 56.sp, lineHeight = 54.sp), color = Color.White)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = .66f))
+    }
+}
+
+@Composable
+private fun HeatLegend() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.width(72.dp).height(6.dp).clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(HoloGold, HoloAmber, HoloEmber))))
+        Text("peu → beaucoup · estimé d'après tes séries, pas une mesure", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .55f))
+    }
+}
+
+/** Le détail : chaque muscle sollicité, sa chaleur et ses séries pondérées par rôle. */
+@Composable
+private fun BodyDetails(load: BodyLoad2027.Load) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin).padding(bottom = 28.dp)
+        .testTag("living-body-sheet"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Ce que tes séries ont fait travailler", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        Text("${load.sets} série${if (load.sets > 1) "s" else ""} sur ${load.sessions} séance${if (load.sessions > 1) "s" else ""} ces ${BodyLoad2027.WINDOW_DAYS} derniers jours. " +
+            "Un muscle principal compte une série, un secondaire une demi, un stabilisateur un quart." +
+            if (load.mappedSets < load.sets) " ${load.sets - load.mappedSets} série${if (load.sets - load.mappedSets > 1) "s" else ""} sans fiche anatomique ne colore${if (load.sets - load.mappedSets > 1) "nt" else ""} rien." else "",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        load.muscles.forEach { m ->
+            Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(m.labelFr, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    Text(com.programmesport.number(Math.round(m.weightedSets * 10) / 10.0), style = SportType.metric.copy(fontSize = 22.sp, lineHeight = 22.sp))
+                }
+                Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                    Box(Modifier.fillMaxWidth(m.intensity.coerceAtLeast(.04f)).fillMaxHeight().clip(RoundedCornerShape(50))
+                        .background(Brush.horizontalGradient(listOf(HoloGold, HoloAmber, HoloEmber))))
+                }
+            }
+        }
+    }
+}

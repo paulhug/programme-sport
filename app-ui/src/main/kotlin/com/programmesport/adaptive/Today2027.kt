@@ -301,6 +301,8 @@ internal fun Today2027(
         Column(Modifier.fillMaxWidth().testTag("today-2027").semantics { contentDescription = scene.contentDescriptionFr },
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
+            // Voiture du futur (26/10) : l'accueil s'ouvre sur le corps, allumé par les séries réelles des 7 derniers jours.
+            LivingBody2027(state.sessions, tick, motion)
             scene.rhythm?.let { WeekCockpit(it, motion) { dispatch(TodayEvent.OpenProgress) } }
             val (firstHint, closeFirstHint) = rememberFirstUseHint(
                 FirstUseScreen.TODAY,

@@ -498,7 +498,8 @@ private fun PrescriptionLines(p: Prescription, big: Boolean = false) {
 /** Le reste de la prescription, sous la scène : allure, tempo, réserve, repos, alertes — en lignes courtes. */
 @Composable
 private fun PrescriptionDetails(p: Prescription) {
-    val lines = listOfNotNull(p.paceFr?.let { "Allure $it" }, p.tempo?.textFr, p.rirFr, p.restFr?.let { "Repos $it" })
+    // Un tempo entièrement chiffré a son métronome juste dessous ; sinon il reste une ligne.
+    val lines = listOfNotNull(p.paceFr?.let { "Allure $it" }, p.tempo?.takeIf { it.secondsPerRep == null }?.textFr, p.rirFr, p.restFr?.let { "Repos $it" })
     if (lines.isEmpty() && p.issues.isEmpty() && p.paceProvenanceFr == null) return
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -571,6 +572,7 @@ private fun WorkFocus(f: Focus.Work, draft: SetDraft, change: (SetDraft) -> Unit
     Column(Modifier.testTag("training-work"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PerformanceStage(f, openExercise)
         PrescriptionDetails(step.prescription)
+        step.prescription.tempo?.let { TempoMetronome2027(it, "${step.id}:${f.ordinal}") }
         f.restrictionFr?.let {
             Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(it, Modifier.padding(14.dp).testTag("training-restriction"), color = MaterialTheme.colorScheme.onErrorContainer)
