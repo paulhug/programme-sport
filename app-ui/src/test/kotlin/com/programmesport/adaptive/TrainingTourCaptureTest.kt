@@ -31,8 +31,12 @@ class TrainingTourCaptureTest {
     private fun capture(name: String, focus: String? = null) {
         compose.waitForIdle(); out.mkdirs()
         val file = File(out, "%02d-%s.png".format(++n, name))
-        val roots = if (focus == null) compose.onAllNodes(isRoot()) else compose.onAllNodes(isRoot() and hasAnyDescendant(hasTestTag(focus)))
-        file.outputStream().use { roots.onLast().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // Robolectric ne recopie pas les fenêtres de dialogue (aperçu, bilan) : on dessine alors la vue du dialogue elle-même.
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { focus != null && it.isShowing }?.window?.decorView
+        val bitmap = if (dialog != null && dialog.width > 0 && compose.onAllNodes(isRoot() and hasAnyDescendant(hasTestTag(focus!!))).fetchSemanticsNodes().isNotEmpty())
+            Bitmap.createBitmap(dialog.width, dialog.height, Bitmap.Config.ARGB_8888).also { dialog.draw(android.graphics.Canvas(it)) }
+        else compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap()
+        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         val tags = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.TestTag), useUnmergedTree = true).fetchSemanticsNodes()
             .map { it.config[SemanticsProperties.TestTag] }.distinct()
         File(out, "%02d-%s.tags.txt".format(n, name)).writeText(tags.joinToString("\n"))

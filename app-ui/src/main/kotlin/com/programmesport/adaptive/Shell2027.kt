@@ -228,8 +228,10 @@ internal fun SpaceTabs(world: Universe, items: List<Pair<String, String>>, selec
             Box(Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(fill)
                 .selectable(active, role = Role.Tab) { if (!active) select(key) }.testTag("space-tab-$key"),
                 contentAlignment = Alignment.Center) {
-                Text(label, style = MaterialTheme.typography.labelLarge, color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                    textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp))
+                // Aucun mot coupé en grand texte : le libellé rétrécit plutôt que de casser « Séance|s ».
+                Box(Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
+                    FitText(label, MaterialTheme.typography.labelLarge, color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, minScale = .6f)
+                }
             }
         }
     }
