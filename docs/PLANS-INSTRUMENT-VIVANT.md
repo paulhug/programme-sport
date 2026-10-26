@@ -55,6 +55,21 @@ Trois briques rendent l'IA réelle plutôt que décorative :
 - le modèle tourne sur le téléphone : l'IA accompagne les gestes rapides sans jamais s'interposer ;
 - la qualité de l'IA dépend d'abord de la qualité des données : capter sans effort passe avant parler mieux.
 
+### Le cerveau : décision du 26/10
+
+Contraintes du propriétaire : gratuit, performant, sécurisé sans devenir inutilisable.
+
+- **Tout local, pas de modèle distant.** Les offres gratuites de grands modèles en ligne s'accompagnent en général d'un droit du fournisseur sur les données envoyées. C'est incompatible avec des données de santé personnelles. Un modèle distant payant, sans réutilisation des données, reste une option future, décidée par le propriétaire.
+- **Modèle recommandé :** Gemma 4 E2B sur le S21+ ; E4B en option si sa latence est acceptable. Gemma 2B (ancienne génération) est abandonné.
+- **Le modèle change de métier :**
+  - **avant :** il rédigeait des réponses libres contenant des chiffres, et le garde-fou retirait toute phrase dont un nombre n'était pas dans les faits du moteur ; un petit modèle qui reformule voyait des phrases entières disparaître, souvent jusqu'à la réponse de secours ;
+  - **maintenant :** il choisit les fonctions du catalogue (format contraint, court, fiable même pour un petit modèle) et commente des cartes dont l'application affiche elle-même les chiffres ;
+  - **le garde-fou se recentre** sur ce qui compte vraiment : écriture annoncée sans validation, diagnostic, médicament, minimisation d'une douleur. Il ne retire plus une phrase parce qu'elle arrondit un chiffre.
+- **Lot P0 bis — diagnostic du cerveau.**
+  - Rejouer un corpus de vraies questions à travers le pipeline, sur ordinateur et sur le S21+, pour chaque modèle.
+  - Mesurer pour chaque tour : sortie brute, phrases retirées et règle qui les a retirées, réponse finale, latence. On saura ainsi ce qui vient du garde-fou et ce qui vient du modèle. L'outil `tools/assistant-bench` sert de base.
+  - Critère : moins de 5 % des tours dégradés en réponse de secours à cause du garde-fou, une première phrase en moins de 2 s pour E2B, aucune écriture sans validation.
+
 ## 1. L'architecture : le Graphe de soi
 
 Toutes les familles (séance, série, exercice, muscle, objectif, programme, test, activité, sortie, itinéraire, mesure de santé, nuit, douleur, matériel, phrase du jour) sont des **nœuds** d'un même graphe personnel. Les liens existent déjà dans les données ; ils deviennent visibles et navigables.
@@ -146,6 +161,7 @@ Déjà fait : arène sombre, chiffre géant, métronome, onde de validation.
 | Lot | Contenu | Porteur | Critère de réception |
 | --- | --- | --- | --- |
 | P0 | **Catalogue des capacités** : fonctions déclarées, recâblage des existantes, format contraint pour le modèle ; l'orbe exécute la recommandation courante | Codex (moteur) + Claude (contrat, orbe) | Toute action de l'interface passe par le catalogue ; l'IA ne peut rien appeler d'autre |
+| P0 bis | **Diagnostic du cerveau local** (garde-fou ou modèle), garde-fou recentré, E2B recommandé | Codex + Claude | Moins de 5 % de tours dégradés par le garde-fou ; première phrase en moins de 2 s ; aucune écriture sans validation |
 | P1 | Copilote contextuel : appui long « Demander » sur tous les nœuds + `AssistantContextSelection` étendu | Claude (expérience) + Codex (moteur) | Chaque nœud de l'arène, du Corps, de Jour et de l'Atlas ouvre la feuille avec le bon contexte ; tests de parcours |
 | P2 | Brief du matin + « Pourquoi ce chiffre ? » + réponses en **cartes vivantes** | Claude + Codex | Faits traçables jusqu'aux entrées ; chiffres calculés par l'application, jamais par le modèle |
 | P3 | Fantôme de la dernière fois + record personnel en arène | Claude | Valeurs du journal exactes ; record seulement s'il est réel |
