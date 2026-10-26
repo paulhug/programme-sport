@@ -44,7 +44,8 @@ internal object ExerciseIllustration2027 {
         return when (runCatching { IllustrationCoverage2027.resolve(exerciseId).show }.getOrDefault(IllustrationShow.NONE)) {
             IllustrationShow.GUIDE -> if (ExplorerGuides.has(exerciseId)) IllustrationKind.GUIDE else IllustrationKind.NONE
             IllustrationShow.AUTHORED -> IllustrationReview2027.authored(exerciseId)
-                ?.takeIf { sketch == null || (it.spec.sequence?.size ?: it.spec.frames.size) == sketch.sequence.size }
+                // SketchCard and thumbnails use the admitted spec's own sequence. A legacy
+                // storyboard with fewer steps must not suppress a reviewed authored figure.
                 ?.let { IllustrationKind.AUTHORED } ?: IllustrationKind.NONE
             IllustrationShow.LEGACY -> if (sketch != null) IllustrationKind.LEGACY else IllustrationKind.NONE
             IllustrationShow.NONE -> IllustrationKind.NONE
