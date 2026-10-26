@@ -1,0 +1,2 @@
+# Exact SHA-256-protected resource: prevent Windows checkout CRLF rewriting.
+content/src/main/resources/base-fr.json text eol=lf
