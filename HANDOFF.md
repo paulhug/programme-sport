@@ -8,6 +8,8 @@ Gate hôte opt-in : trois classes Compose fragiles tôt, puis classes du domaine
 
 Réception : 16 tests du contrôleur réussis ; compilation `:app-ui:compileDebugAndroidTestKotlin` stricte réussie. **Pas de réception Windows ou Galaxy réelle**. Le propriétaire doit préparer/autoriser association USB, APK d’essai avec clé debug déjà existante, relire code et hashes, puis lancer la recette. L’automatisation reste une proposition de sécurité, sans service actif.
 
+Correctif Windows du 26 octobre : AAPT2 `9.4.0-15978811-windows.jar` absent des métadonnées. Téléchargement indépendant Google Maven, SHA-256 `5fe3c8ee5c6b3f47efd1fced1d6418084037f54f13290816c5db717e6b5c92aa`, recoupement SHA-1 officiel et ZIP vérifiés. Trois lignes XML ajoutées, aucune empreinte existante modifiée. Classifier Windows et quatre classpaths Debug/application-tests résolus strictement ; autres archives natives Windows déjà couvertes inspectées. Compilation complète Windows à reprendre par le propriétaire, pas de nouvelle campagne/signature ici. [Provenance et commandes exactes](docs/android-lab/AAPT2-WINDOWS.md).
+
 [Guide Windows et protocole partagé](docs/android-lab/README.md) · [Sécurité](docs/android-lab/SECURITY.md) · [Preuves et limites](docs/android-lab/VALIDATION.md).
 
 ---

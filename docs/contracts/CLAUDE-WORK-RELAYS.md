@@ -13,6 +13,10 @@
 - Codex intègre le moteur de carte de Grok au commit `b411cd17` (branche `grok/regional-map-android-20261023`), sans second moteur.
 - Claude décide de l'expérience et contrôle ; Grok garde le moteur de carte ; Grokbot garde les croquis.
 
+## Codex → coordinateur — AAPT2 Windows, 26 octobre 2026
+
+Sur la seule branche laboratoire, parent `57d01c07` : ajout exclusif du SHA-256 de `aapt2-9.4.0-15978811-windows.jar` (`5fe3c8ee5c6b3f47efd1fced1d6418084037f54f13290816c5db717e6b5c92aa`). Téléchargement neuf Google Maven HTTPS, recoupement `.sha1` officiel ; aucun cache approuvé aveuglément. Vérification stricte réelle du classifier Windows et des quatre classpaths des APK Debug ; DLL Windows des archives existantes contrôlées contre leurs empreintes déjà admises. Pas de build APK, signature, test applicatif, workflow, changement de clé/permission ou assouplissement. [Preuves et reprise PowerShell](../android-lab/AAPT2-WINDOWS.md). Le propriétaire relance les deux tâches assemble Debug déjà autorisées et transmet le résultat ; pas de qualification Windows/Galaxy inventée.
+
 ## Codex → coordinateur — laboratoire Android partagé, préparation isolée
 
 Branche technique `codex/android-shared-lab-20261025`, parent `ad66e482037a17223ef6211185eb006355047f1a` ; le commit portant ce relais identifie le lot. Cible propriétaire confirmée : **Windows**, Galaxy S21+ Android 15 / One UI 7. [Guide et commandes PowerShell](../android-lab/README.md).
