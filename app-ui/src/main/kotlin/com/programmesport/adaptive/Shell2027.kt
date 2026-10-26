@@ -5,6 +5,8 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -273,20 +275,26 @@ internal fun SpaceTabs(world: Universe, items: List<Pair<String, String>>, selec
     val u = universe(world)
     val motion = rememberSportMotion()
     val colors = MaterialTheme.colorScheme
+    // Grand texte : chaque libellé garde sa taille réelle sur une ligne, et la rangée défile (l'onglet actif est amené
+    // dans le champ). Taille normale : trois parts égales. Jamais de mot coupé ni de libellé réduit en microtexte.
+    // Dès 115 % : trois parts égales ne tiendraient plus « Programmes » sur 360 dp.
+    val large = LocalDensity.current.fontScale > 1.15f
+    val scroll = rememberScrollState()
+    val keyIndex = items.indexOfFirst { it.first == selected }
+    LaunchedEffect(large, keyIndex) { if (large && keyIndex > 0) scroll.scrollTo((scroll.maxValue * keyIndex / (items.size - 1).coerceAtLeast(1))) }
     Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin, vertical = 6.dp).clip(RoundedCornerShape(50))
-        .background(colors.surfaceContainerHigh.copy(alpha = .7f)).padding(4.dp).selectableGroup().testTag("space-tabs"),
+        .background(colors.surfaceContainerHigh.copy(alpha = .7f)).then(if (large) Modifier.horizontalScroll(scroll) else Modifier)
+        .padding(4.dp).selectableGroup().testTag("space-tabs"),
         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         items.forEach { (key, label) ->
             val active = key == selected
             val fill by animateColorAsState(if (active) u.accent else Color.Transparent, if (motion) tween(240) else snap(), label = "space-tab")
             val ink by animateColorAsState(if (active) u.onAccent else colors.onSurfaceVariant, if (motion) tween(240) else snap(), label = "space-tab-ink")
-            Box(Modifier.weight(1f).heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(fill)
+            Box((if (large) Modifier else Modifier.weight(1f)).heightIn(min = 40.dp).clip(RoundedCornerShape(50)).background(fill)
                 .selectable(active, role = Role.Tab) { if (!active) select(key) }.testTag("space-tab-$key"),
                 contentAlignment = Alignment.Center) {
-                // Aucun mot coupé en grand texte : le libellé rétrécit plutôt que de casser « Séance|s ».
-                Box(Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
-                    FitText(label, MaterialTheme.typography.labelLarge, color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, minScale = .4f)
-                }
+                Text(label, style = MaterialTheme.typography.labelLarge, color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = if (large) 16.dp else 6.dp, vertical = 8.dp))
             }
         }
     }

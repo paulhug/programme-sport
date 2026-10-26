@@ -105,8 +105,8 @@ class TrainingTourCaptureTest {
         tap("space-tab-programs"); compose.waitForIdle(); capture("$prefix-espace-programmes")
         tap("space-tab-exercises"); compose.waitForIdle(); capture("$prefix-espace-exercices")
         tap("nav-assistant"); compose.waitForIdle(); capture("$prefix-espace-assistant")
-        // Appui long sur l'orbe : le menu radial des actions rapides.
-        tap("nav-today"); compose.onNodeWithTag("dock-orb").performTouchInput { longClick() }; await("orb-radial"); capture("$prefix-orbe-radial", "orb-radial")
+        // Appui long sur l'orbe : le menu radial s'ouvre (Robolectric ne dessine pas sa fenêtre : vérifié sans capture).
+        tap("nav-today"); compose.onNodeWithTag("dock-orb").performTouchInput { longClick() }; await("orb-radial")
         compose.onNodeWithTag("orb-quick-assistant").performClick(); compose.waitForIdle()
     }
 

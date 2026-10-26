@@ -283,28 +283,21 @@ fun LibraryScreen(
 ) {
     var section by rememberSaveable(requestedSection) { mutableStateOf(requestedSection) }
     Column(Modifier.fillMaxSize()) {
+        // Grand texte : les trois sections gardent leur taille et défilent ; sinon trois parts égales. Aucun mot coupé.
+        val largeSections = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            Modifier.fillMaxWidth().then(if (largeSections) Modifier.horizontalScroll(rememberScrollState()) else Modifier).padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            FilterChip(
-                section == "exercises",
-                { section = "exercises"; onSection(section) },
-                label = { FitText("Exercices", MaterialTheme.typography.labelLarge, minScale = .5f) },
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-            )
-            FilterChip(
-                section == "equipment",
-                { section = "equipment"; onSection(section) },
-                label = { FitText("Matériel", MaterialTheme.typography.labelLarge, minScale = .5f) },
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("open-equipment"),
-            )
-            FilterChip(
-                section == "glossary",
-                { section = "glossary"; onSection(section) },
-                label = { FitText("Lexique", MaterialTheme.typography.labelLarge, minScale = .5f) },
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("open-glossary"),
-            )
+            val chip = if (largeSections) Modifier else Modifier
+            listOf(Triple("exercises", "Exercices", null), Triple("equipment", "Matériel", "open-equipment"), Triple("glossary", "Lexique", "open-glossary")).forEach { (key, label, tag) ->
+                FilterChip(
+                    section == key,
+                    { section = key; onSection(section) },
+                    label = { Text(label, maxLines = 1, softWrap = false) },
+                    modifier = (if (largeSections) chip else Modifier.weight(1f)).heightIn(min = 48.dp).let { m -> tag?.let { m.testTag(it) } ?: m },
+                )
+            }
         }
         TextButton(tests, Modifier.fillMaxWidth().testTag("library-running-tests")) {
             Text("Course et tests · Luc Léger, Cooper, distances")
