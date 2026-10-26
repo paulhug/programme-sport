@@ -46,11 +46,15 @@ class Lcl38ReceptionTest {
         assertEquals(2, pec.supports.count { it.kind == "lever" })
 
         val db = requireNotNull(IllustrationReview2027.authored("db_fly")).spec
-        assertEquals("top", db.view)
+        // L-CL-40 : flanc pour établir le banc, puis dessus pour l'ouverture.
+        assertEquals("flank", db.frames[0].view)
+        assertEquals("top", db.frames[1].view)
 
         val tgu = requireNotNull(IllustrationReview2027.authored("turkish_getup")).spec
-        assertEquals("top", tgu.frames[0].view)
+        // L-CL-40 : flanc pour établir le décubitus (top restait ambigu).
+        assertEquals("flank", tgu.frames[0].view)
         assertNull(tgu.frames[1].view)
+        assertEquals(5, tgu.frames.size)
 
         val hip = requireNotNull(IllustrationReview2027.authored("hip90")).spec
         assertEquals("front", hip.view)
@@ -59,11 +63,15 @@ class Lcl38ReceptionTest {
         assertTrue(hip.frames.all { "near_hand" in it.contacts && "seat" in it.contacts })
     }
 
+    private val correctedLcl40 = setOf("hip90", "thoracic", "turkish_getup", "db_fly")
+
     @Test fun everyStepAndThumbnailMatchesTheDeliveredLightAndDarkRender() {
         val anatomy = AnatomyV2.default
         val visual = ExerciseVisual2027(anatomy.taxonomy, anatomy.exercises)
-        val root = File("../docs/evidence/grokbot/croquis-20261025/L-CL-38/rendus-themes")
+        val root38 = File("../docs/evidence/grokbot/croquis-20261025/L-CL-38/rendus-themes")
+        val root40 = File("../docs/evidence/grokbot/croquis-20261025/L-CL-40/rendus-themes")
         ids.forEach { id ->
+            val root = if (id in correctedLcl40) root40 else root38
             val figure = requireNotNull(IllustrationReview2027.authored(id))
             val steps = figure.spec.sequence?.size ?: figure.spec.frames.size
             listOf(AnatomyTheme.LIGHT to "light", AnatomyTheme.DARK to "dark").forEach { (theme, directory) ->

@@ -1,0 +1,94 @@
+{
+  "id": "hip90",
+  "view": "front",
+  "setting": "mat",
+  "frames": [
+    {
+      "trunk": -24,
+      "yaw": 25,
+      "near": {
+        "hip": 108,
+        "knee": 108.5,
+        "hipAbduction": 12,
+        "shoulder": -52,
+        "shoulderAbduction": 18
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -14,
+      "yaw": 25,
+      "near": {
+        "hip": 112,
+        "knee": 110,
+        "hipAbduction": 12,
+        "hipRotation": -35,
+        "hipHorizontal": 30,
+        "shoulder": -35,
+        "shoulderAbduction": 18
+      },
+      "far": {
+        "hip": 122,
+        "knee": 108.5,
+        "hipAbduction": 12,
+        "hipRotation": 35,
+        "hipHorizontal": -25,
+        "shoulder": -35,
+        "shoulderAbduction": 18
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true
+    },
+    {
+      "trunk": -14,
+      "yaw": 25,
+      "near": {
+        "hip": 121.5,
+        "knee": 109.5,
+        "hipAbduction": 12,
+        "hipRotation": 35,
+        "hipHorizontal": -25,
+        "shoulder": -35,
+        "shoulderAbduction": 18
+      },
+      "far": {
+        "hip": 112,
+        "knee": 108,
+        "hipAbduction": 12,
+        "hipRotation": -35,
+        "hipHorizontal": 30,
+        "shoulder": -35,
+        "shoulderAbduction": 18
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot",
+        "near_hand",
+        "far_hand"
+      ],
+      "flatHands": true
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0,
+    2
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : assis au sol trois quarts (yaw 25°), bassin+pieds+mains à plat, genoux ~90–110° ; Geste : bascule des genoux d’un côté puis de l’autre via hipHorizontal/hipRotation (pas un mouvement de bras) ; Retour : centre. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

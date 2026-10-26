@@ -1,0 +1,93 @@
+{
+  "id": "turkish_getup",
+  "view": "front",
+  "setting": "mat",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "near_hand",
+      "grip": "pronated"
+    }
+  ],
+  "frames": [
+    {
+      "view": "top",
+      "trunk": -90,
+      "near": {
+        "hip": 10,
+        "knee": 10,
+        "shoulder": 90,
+        "elbow": 0
+      },
+      "far": {
+        "hip": 0,
+        "knee": 0,
+        "shoulderAbduction": 40
+      },
+      "contacts": [
+        "back"
+      ]
+    },
+    {
+      "trunk": -59.5,
+      "yaw": 20,
+      "near": {
+        "hip": 75,
+        "knee": 100,
+        "shoulder": 150,
+        "elbow": 0
+      },
+      "far": {
+        "hip": 26.5,
+        "knee": 0,
+        "shoulderAbduction": 40,
+        "shoulder": -35,
+        "elbow": 51
+      },
+      "contacts": [
+        "seat",
+        "near_foot",
+        "far_foot",
+        "far_forearm"
+      ]
+    },
+    {
+      "trunk": -1,
+      "yaw": 20,
+      "near": {
+        "hip": 85,
+        "knee": 95,
+        "ankle": 0,
+        "shoulderAbduction": 165,
+        "elbow": 0
+      },
+      "far": {
+        "hip": -15,
+        "knee": 95,
+        "ankle": -60
+      },
+      "contacts": [
+        "near_foot",
+        "far_knee"
+      ]
+    },
+    {
+      "near": {
+        "shoulderAbduction": 170,
+        "elbow": 0
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "thumb": 2,
+  "noteFr": "Étapes : (0) couché vue de dessus, haltère bras tendu ; (1) assis sur l’avant-bras libre ; (2) à genou, charge au plafond ; (3) debout. Haltère (pas kettlebell dessus l’avant-bras — limite moteur). Un côté illustré. Retour non dessiné. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}
