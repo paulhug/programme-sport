@@ -119,13 +119,14 @@ def execute(root: Path, repair: bool) -> None:
                 temp = Path(writer.name)
             os.replace(temp, destination)
 
-        # Stage only these proven tracked resources. All staged hashes must equal
-        # the HEAD tree: no actual commit, content or approval change permitted.
-        for i in range(0, len(deviations), 40):
-            git(root, "-c", "core.autocrlf=false", "add", "--",
-                *sorted(deviations)[i:i+40])
-        if git(root, "diff", "--cached", "--name-only"):
-            raise ValueError("Index would differ from HEAD; stop and inspect")
+    # Refresh metadata for all exact tracked JSON files, including ones that
+    # were already byte-exact but had a stale Windows Git index stat cache.
+    names = sorted(originals)
+    for i in range(0, len(names), 40):
+        git(root, "-c", "core.autocrlf=false", "add", "--",
+            *names[i:i+40])
+    if git(root, "diff", "--cached", "--name-only"):
+        raise ValueError("Index would differ from HEAD; stop and inspect")
 
     refreshed = canonical_resources(root)
     for name, expected in refreshed.items():
