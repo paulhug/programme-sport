@@ -72,6 +72,36 @@ INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: confidential token
         self.assertEqual(set(), host.safe_events('token=value\nCI_TEST_EVENT {"kind":"start","test":"Secret PII"}')[0].keys()-{'kind'})
 
 
+class ApkSignerOutputTest(unittest.TestCase):
+    def test_one_verified_signer_accepts_numbered_and_windows_v2_formats(self):
+        reports = [
+            f'Signer #1 certificate SHA-256 digest: {CERT}',
+            f'V2 Signer: certificate SHA-256 digest: {CERT}',
+            f'V1 Signer: certificate SHA-256 digest: {CERT}\n'
+            f'V2 Signer: certificate SHA-256 digest: {CERT}',
+        ]
+        for report in reports:
+            with self.subTest(report=report):
+                self.assertEqual(CERT, lab.verified_signer_certificate(report))
+
+    def test_missing_unknown_duplicate_or_conflicting_signers_are_refused(self):
+        reports = [
+            'Verified using v2 scheme (APK Signature Scheme v2): true',
+            f'Signer #1 certificate SHA-256 digest: {CERT}\n'
+            f'Signer #2 certificate SHA-256 digest: {CERT}',
+            f'V2 Signer: certificate SHA-256 digest: {CERT}\n'
+            f'V3 Signer: certificate SHA-256 digest: {"c" * 64}',
+            f'V2 Signer: certificate SHA-256 digest: {CERT}\n'
+            f'V2 Signer: certificate SHA-256 digest: {CERT}',
+            f'V2 Signer #2: certificate SHA-256 digest: {CERT}',
+            f'V2 Signer: certificate SHA-256 digest: {CERT[:-1]}',
+        ]
+        for report in reports:
+            with self.subTest(report=report):
+                with self.assertRaises(lab.LabError):
+                    lab.verified_signer_certificate(report)
+
+
 class DeviceOrchestrationTest(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
