@@ -1132,6 +1132,8 @@ fun SportApp(
                         6 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("health" to "Santé", "progress" to "Progrès"), "health") { key -> tab = if (key == "health") 6 else 1 }
                         Health2027Connected(
                             vm,
+                            // Corps : le corps vivant d'abord (séries réelles des 7 derniers jours), la santé mesurée ensuite.
+                            top = { LivingBody2027(state.sessions, System.currentTimeMillis(), rememberForegroundMotion()) },
                             sources = { selectFeature("sync") },
                             review = { modal = "health-connect" },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },

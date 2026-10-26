@@ -535,7 +535,7 @@ internal fun ChatThread(
         ) {
             // Assistant 2027 : généraliste d'abord ; les données ensuite, comme un choix (AssistantWelcome).
             SignatureSurface(SignatureTone.AURORA) {
-                Icon(SportIcons.Assistant, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.primary)
+                AssistantOrb2027(Modifier.size(112.dp))
                 Text(welcome.titleFr, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                 Text(welcome.introFr, style = MaterialTheme.typography.bodyLarge)
                 Text(welcome.privacyFr, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("assistant-welcome-privacy"))
@@ -802,7 +802,7 @@ private fun StreamingBubble(text: String) {
             modifier = Modifier.widthIn(max = BubbleMax).testTag("assistant-streaming"),
         ) {
             if (text.isBlank()) Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                AssistantOrb2027(Modifier.size(22.dp), thinking = true, description = "Réponse en préparation")
                 if (prolonged) Text("Le modèle local prend du temps à se préparer ou à répondre. Vous pouvez interrompre l'attente et réessayer.", style = MaterialTheme.typography.bodySmall)
             } else Text(text.trimStart(), Modifier.padding(horizontal = 14.dp, vertical = 9.dp), style = MaterialTheme.typography.bodyLarge)
         }

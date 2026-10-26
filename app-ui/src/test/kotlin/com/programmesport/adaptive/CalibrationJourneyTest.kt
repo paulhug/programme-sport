@@ -198,7 +198,7 @@ class CalibrationJourneyTest {
                 Action("finish", "cal", ActionKind.ABORT, now + 1200000, now + 1200000, "test")
             )
         }
-        compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
+        compose.openProductDestination("progress")
         compose.awaitOrDump("la nouvelle surface Progrès prête") {
             compose.onAllNodesWithTag("progress-history").fetchSemanticsNodes().isNotEmpty()
         }

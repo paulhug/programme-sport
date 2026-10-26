@@ -44,7 +44,8 @@ class ExperienceConvergenceJourneyTest {
         compose.runOnIdle { org.robolectric.RuntimeEnvironment.setFontScale(2f) }
         val begin=System.nanoTime()
         waitTag("today-epigraph")
-        compose.onNodeWithTag("today-epigraph").assertIsDisplayed().performClick()
+        // Coque 2027 : le Corps vivant ouvre l'accueil ; la phrase du jour est plus bas, on y descend comme une personne.
+        compose.onNodeWithTag("today-epigraph").performScrollTo().assertIsDisplayed().performClick()
         waitTag("today-quote-sheet")
         // Actions stay above the citation. The long "Montrée le" list arrives after the sheet
         // opens; the favorite must remain displayed at 200 % once that delayed text exists.
@@ -85,17 +86,18 @@ class ExperienceConvergenceJourneyTest {
     @Test fun horizontalDaySwipeAndVerticalScrollUseTheActualNestedTodayHierarchy() {
         ready()
         waitTag("today-open-session")
-        compose.onNodeWithTag("today-day-0").performClick()
+        compose.onNodeWithTag("today-day-0").performScrollTo().performClick()
         val pager = compose.onNodeWithTag("today-days")
         fun pagePosition() = pager.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange].value()
         compose.awaitOrDump("First day settled") { pagePosition() < .1f }
-        pager.performTouchInput { swipeLeft() }
+        pager.performScrollTo()
+        pager.performTouchInput { swipe(androidx.compose.ui.geometry.Offset(right * .9f, top + 120f), androidx.compose.ui.geometry.Offset(left + 10f, top + 120f)) }
         compose.awaitOrDump("Swipe changes the day") { pagePosition() > .9f }
-        compose.onNodeWithTag("today-day-2").performClick()
+        compose.onNodeWithTag("today-day-2").performScrollTo().performClick()
         compose.awaitOrDump("Return to Today") { pagePosition() > 1.9f }
         val vertical = compose.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange))
         val before = vertical.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].value()
-        pager.performTouchInput { swipeUp(startY = centerY, endY = top + height * .2f) }
+        pager.performTouchInput { swipeUp(startY = top + 320f, endY = top + 40f) }
         compose.awaitOrDump("Vertical gesture reaches the outer page") {
             vertical.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange].value() > before
         }

@@ -39,7 +39,7 @@ class LiveSessionNavigationStateTest {
         }
         waitTag("training-live")
         compose.onNodeWithTag("training-reps-plus").performScrollTo().performClick()
-        for(tab in listOf("today","progress","health")) {
+        for(tab in listOf("today","map","health")) {
             compose.onNodeWithTag("training-minimize").performClick();waitTag("live-session-bar")
             compose.onNodeWithTag("nav-$tab").performClick();waitTag("live-session-bar")
             assertEquals(session,compose.repositoryFixture {Snapshot(vm.repo.current(),true).live})

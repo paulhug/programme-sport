@@ -101,6 +101,8 @@ internal fun Health2027(
     review: () -> Unit = sources,
     openHistoryCatchUp: ((BackfillChannel) -> Unit)? = null,
     openProgress: (() -> Unit)? = null,
+    /** En tête de l'accueil Santé (et de son état d'échec) : le Corps vivant fourni par l'hôte. */
+    top: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -222,6 +224,7 @@ internal fun Health2027(
     val d = data
     if (openFailed || d == null) {
         Page("") {
+            top?.invoke()
             openProgress?.let { ProgressEntry(it) }
             if (openFailed) {
                 EmptyState(SportIcons.Archive, "Archive santé indisponible", "Elle n'a pas pu être ouverte. Vos données sont conservées ; rien n'a été modifié.", "Réessayer") { refresh++ }
@@ -281,7 +284,7 @@ internal fun Health2027(
         transitionSpec = { depthTransition(motion, if (targetState.first >= initialState.first) 1 else -1) }) { (i, p) ->
         holder.SaveableStateProvider(santePageKey(i, p)) {
             when (p) {
-                HealthNav.Place.Home -> SanteHome(env, openProgress)
+                HealthNav.Place.Home -> SanteHome(env, openProgress, top)
                 is HealthNav.Place.Family -> SanteFamily(env, p)
                 is HealthNav.Place.Metric -> SanteMetric(env, p)
                 is HealthNav.Place.Night -> SanteNight(env, p)
@@ -668,7 +671,7 @@ private fun SanteSessionRow(env: SanteEnv, s: SessionView) {
 // ——— Accueil ———————————————————————————————————————————————————————————————————
 
 @Composable
-private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
+private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null, top: (@Composable () -> Unit)? = null) {
     val from = env.today.minusDays(HealthReading2027.HOME_DAYS - 1)
     val key = "home|${env.today}|${env.refresh}"
     val state = rememberSanteRead<SanteHomeRead>(env.reads, key, { it.universe.episodes }) { progress ->
@@ -694,6 +697,7 @@ private fun SanteHome(env: SanteEnv, openProgress: (() -> Unit)? = null) {
     LaunchedEffect(query) { delay(350); settled = query.trim() }
 
     Page("") {
+        top?.invoke()
         openProgress?.let { ProgressEntry(it) }
         SanteTop(env)
         val s = scene?.getOrNull()
@@ -1782,6 +1786,8 @@ internal fun Health2027Connected(
     openMobility: (() -> Unit)? = null,
     openHistoryCatchUp: ((BackfillChannel) -> Unit)? = null,
     openProgress: (() -> Unit)? = null,
+    /** En tête de l'accueil Santé (et de son état d'échec) : le Corps vivant fourni par l'hôte. */
+    top: (@Composable () -> Unit)? = null,
 ) {
     val importState by vm.health.state.collectAsState()
     val autoState by vm.healthAuto.preferences.state.collectAsState()
@@ -1798,7 +1804,7 @@ internal fun Health2027Connected(
         healthSyncFacts(autoAccess ?: importState.access, autoState, importState.review != null, importState.busy, autoError, now)
     }
     Health2027(sources, archive, assistant, initialMetricKey = initialMetricKey, metricRequest = metricRequest,
-        training = training, openMobility = openMobility, syncFacts = facts, review = review, openHistoryCatchUp = openHistoryCatchUp, openProgress = openProgress)
+        training = training, openMobility = openMobility, syncFacts = facts, review = review, openHistoryCatchUp = openHistoryCatchUp, openProgress = openProgress, top = top)
 }
 
 @Composable private fun ProgressEntry(open: () -> Unit) {

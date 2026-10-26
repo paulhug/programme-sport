@@ -103,7 +103,7 @@ class PlanningJourneyTest {
                 )
             }
         }
-        compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
+        compose.openProductDestination("progress")
         compose.awaitOrDump("l’historique Progrès calculé") {
             compose.onAllNodesWithTag("progress-history").fetchSemanticsNodes().isNotEmpty()
         }

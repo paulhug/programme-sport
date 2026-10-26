@@ -17,6 +17,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -107,23 +113,7 @@ internal fun TrainingHome2027(
         if (scene.live == null && scene.trajectory.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("Ensuite", trailing = { TextButton({ navigate(TrainingPlaces.GOALS) }) { Text("Trajectoire") } })
             scene.trajectoryNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            // Les séances suivantes en carrousel : on les feuillette du pouce, chacune s'ouvre sur son aperçu.
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val u = universe(Universe.TRAINING)
-                scene.trajectory.forEach { item ->
-                    Surface(onClick = { preview(item.planId) }, shape = RoundedCornerShape(24.dp), color = u.tint, contentColor = u.onTint,
-                        modifier = Modifier.width(220.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.5f))
-                            .pressScale().testTag("training-home-trajectory-${item.rank}")) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.size(34.dp).clip(CircleShape).background(u.brush), contentAlignment = Alignment.Center) {
-                                Text("${item.rank}", style = MaterialTheme.typography.titleSmall, color = u.onHero, fontWeight = FontWeight.Bold)
-                            }
-                            Text(item.nameFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(item.metaFr, style = MaterialTheme.typography.bodySmall, color = u.onTint.copy(alpha = .75f))
-                        }
-                    }
-                }
-            }
+            TrajectoryDeck(scene.trajectory, preview)
         }
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
         SectionHeader("Dernières séances", trailing = { TextButton(history, Modifier.testTag("training-home-history")) { Text("Historique") } })
@@ -151,7 +141,7 @@ internal fun TrainingHome2027(
             Place("Composer une séance", "Exercices, séries, charges, repos", SportIcons.Edit, Modifier.weight(1f), Universe.ASSISTANT) { navigate(TrainingPlaces.BUILDER) }
             Place("Tests physiques", "Course, force et qualités", SportIcons.Tests, Modifier.weight(1f), Universe.HEALTH) { navigate(TrainingPlaces.TESTS) }
             Place("Programme de course adaptatif", "Progression guidée, sans semaine à rattraper", SportIcons.Programs, Modifier.weight(1f), Universe.OUTDOOR) { navigate(TrainingPlaces.RUNNING) }
-            Place("Prendre des repères", "Une séance sous-maximale guidée", SportIcons.Tests, Modifier.weight(1f), Universe.TODAY, calibration)
+            Place("Prendre des repères sur un exercice", "Une séance sous-maximale guidée", SportIcons.Tests, Modifier.weight(1f), Universe.TODAY, calibration)
             aquatic?.let { Place("Natation", "Préparer avant, bilan après", OutdoorIcons2027.Wave, Modifier.weight(1f), Universe.HEALTH, it) }
             Place("Historique des séances", "Bilans, corrections, reprises", SportIcons.Archive, Modifier.weight(1f), Universe.TODAY, history)
             Place("Activité libre", "Garder aussi les séances partielles", SportIcons.Today, Modifier.weight(1f), Universe.OUTDOOR, activity)
@@ -279,5 +269,84 @@ internal fun FlowRowScope.HeroFigures(parts: List<String>, u: UniversePalette) {
     clean.filter { heroDose(it.removePrefix("≈").trim()) == null }.forEach { chip ->
         Text(chip, Modifier.align(Alignment.Bottom).clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f))
             .padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge, color = u.onHero)
+    }
+}
+
+
+/**
+ * Les séances suivantes en pile de cartes (voiture du futur, 26/10) : la prochaine au-dessus, les suivantes dessous,
+ * légèrement décalées. On les chasse du pouce, à gauche ou à droite, et la suivante monte ; toucher la carte du dessus
+ * ouvre son aperçu. TalkBack : actions « séance suivante » et « précédente » sur la pile. Animations réduites : la carte
+ * change sans glisser.
+ */
+@Composable
+private fun TrajectoryDeck(items: List<TrajectoryItem>, preview: (String) -> Unit) {
+    if (items.isEmpty()) return
+    val n = items.size
+    val u = universe(Universe.TRAINING)
+    val motion = rememberSportMotion()
+    var top by rememberSaveable(items.map { it.planId }) { mutableIntStateOf(0) }
+    val drag = remember { androidx.compose.animation.core.Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val large = density.fontScale >= 1.3f
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val widthPx = with(density) { maxWidth.toPx() }
+        fun advance(step: Int) { top = ((top + step) % n + n) % n }
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.fillMaxWidth().padding(top = 18.dp).semantics {
+                customActions = listOf(
+                    CustomAccessibilityAction("Séance suivante") { advance(1); true },
+                    CustomAccessibilityAction("Séance précédente") { advance(-1); true },
+                )
+            }.testTag("training-home-deck")) {
+                for (depth in (minOf(2, n - 1)) downTo 0) {
+                    val item = items[(top + depth) % n]
+                    val isTop = depth == 0
+                    val lift = if (isTop) 0f else (kotlin.math.abs(drag.value) / widthPx).coerceIn(0f, 1f)
+                    val d = depth - lift
+                    Surface(onClick = { if (isTop) preview(item.planId) }, enabled = isTop, shape = RoundedCornerShape(28.dp),
+                        color = if (isTop) Color.Transparent else u.tint, contentColor = if (isTop) u.onHero else u.onTint, shadowElevation = (8 - depth * 3).coerceAtLeast(0).dp,
+                        modifier = Modifier.fillMaxWidth().zIndex(10f - depth).graphicsLayer {
+                            translationX = if (isTop) drag.value else 0f
+                            translationY = -d * 14.dp.toPx()
+                            val sc = 1f - d * .05f; scaleX = sc; scaleY = sc
+                            rotationZ = if (isTop) drag.value / widthPx * 9f else 0f
+                            alpha = if (depth == 2) (1f - (1f - lift) * .4f) else 1f
+                        }.then(if (isTop && n > 1) Modifier.pointerInput(top) {
+                            detectHorizontalDragGestures(onDragEnd = {
+                                scope.launch {
+                                    val v = drag.value
+                                    if (kotlin.math.abs(v) > widthPx * .28f) {
+                                        if (motion) drag.animateTo(kotlin.math.sign(v) * widthPx * 1.3f, androidx.compose.animation.core.tween(180))
+                                        advance(1); drag.snapTo(0f)
+                                    } else if (motion) drag.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = .6f, stiffness = 500f)) else drag.snapTo(0f)
+                                }
+                            }) { change, dx -> change.consume(); scope.launch { drag.snapTo(drag.value + dx) } }
+                        } else Modifier).testTag(if (isTop) "training-home-trajectory-${item.rank}" else "training-home-deck-under-$depth")) {
+                        Box(if (isTop) Modifier.background(u.brush) else Modifier) {
+                            Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                Text("${item.rank}", style = SportType.hero.copy(fontSize = if (large) 48.sp else 64.sp, lineHeight = if (large) 48.sp else 60.sp),
+                                    color = if (isTop) u.onHero else u.onTint.copy(alpha = .5f))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    if (isTop) Text("ENSUITE", style = SportType.overline, color = u.onHeroMuted)
+                                    Text(item.nameFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text(item.metaFr, style = MaterialTheme.typography.bodySmall, color = if (isTop) u.onHeroMuted else u.onTint.copy(alpha = .75f))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (n > 1) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                items.indices.forEach { i ->
+                    val on = i == top
+                    Box(Modifier.padding(horizontal = 3.dp).height(6.dp).width(if (on) 22.dp else 6.dp).clip(RoundedCornerShape(50))
+                        .background(if (on) u.accent else MaterialTheme.colorScheme.outlineVariant))
+                }
+                Spacer(Modifier.width(10.dp))
+                Text("glisser pour feuilleter", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
