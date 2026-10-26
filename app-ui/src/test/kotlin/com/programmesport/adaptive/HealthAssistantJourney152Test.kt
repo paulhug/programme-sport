@@ -145,6 +145,7 @@ class HealthAssistantJourney152Test {
             compose.onNodeWithTag("health-history-open").performScrollTo().performClick()
             compose.onNodeWithTag("health-history-res-month").assertIsSelected()
             compose.onNodeWithTag("health-history-source-${HealthMetricExplorer.sourceKey(other)}").assertIsSelected()
+                .assertTextContains("appareil : SYNTHETIC-B",substring=true)
             compose.onNodeWithTag("health-history-explain").performScrollTo()
             capture("01-history")
             compose.onNodeWithTag("health-history-explain").performClick()
@@ -183,6 +184,7 @@ class HealthAssistantJourney152Test {
             compose.waitUntil(20000) {compose.onAllNodesWithTag("health-history-chart").fetchSemanticsNodes().isNotEmpty()}
             compose.onNodeWithTag("health-history-res-month").assertIsSelected()
             compose.onNodeWithTag("health-history-source-${HealthMetricExplorer.sourceKey(other)}").assertIsSelected()
+                .assertTextContains("appareil : SYNTHETIC-B",substring=true)
             compose.onNodeWithTag("health-history-explain").performScrollTo()
             capture("06-return")
         } finally {db.close()}
