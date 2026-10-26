@@ -23,6 +23,8 @@ class RouteAlternativeIntegrationTest {
         val routes = service.compute(request(), onRoutes = { published = it })
         assertEquals(2, calls)
         assertEquals(1, routes.size)
+        assertFalse(routes.single().notes.any { it.startsWith("Aucune géométrie utilisable") })
+        assertTrue(routes.single().notes.any { it.startsWith("Calcul initial : Aucune géométrie utilisable") })
         assertEquals(routes, published)
         val expected = BicycleRoutes.parse(clean, request(), 0)
         assertEquals(expected.points.map { it.copy(elevation = null) }, routes.single().points)

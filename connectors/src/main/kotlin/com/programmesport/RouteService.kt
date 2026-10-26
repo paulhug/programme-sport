@@ -805,7 +805,7 @@ class RouteService(private val get: suspend (String) -> String) {
                                 verdict = RouteVariantSearch.Verdict.SINGLE,
                                 kept = listOf(kept), display = kept,
                                 order = listOf(probe.label),
-                                linesFr = (outcome.linesFr + alternative.route.notes).distinct(),
+                                linesFr = (outcome.linesFr.map { "Calcul initial : $it" } + alternative.route.notes).distinct(),
                             )
                         }
                         is RouteAlternativeSearch.Result.Denied ->
