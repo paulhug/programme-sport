@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -150,19 +151,23 @@ internal enum class SignatureTone { AURORA, WARM, CALM }
                             val tag = when (id) { 0 -> "today"; 5 -> "training"; 7 -> "assistant"; 6 -> "health"; 3 -> "map"; else -> "progress" }
                             val emphasis by animateFloatAsState(if (active) 1f else 0f,
                                 animationSpec = if (motion) tween(240) else snap(), label = "navigation-emphasis")
+                            // Chaque destination porte la lumière de son univers : la pastille active prend sa teinte, l'icône son accent.
+                            val world = universe(when (id) { 5 -> Universe.TRAINING; 7 -> Universe.ASSISTANT; 6 -> Universe.HEALTH; 3 -> Universe.OUTDOOR; else -> Universe.TODAY })
+                            val lift by animateFloatAsState(if (active) 1.12f else 1f,
+                                animationSpec = if (motion) spring(dampingRatio = .55f, stiffness = 500f) else snap(), label = "navigation-lift")
                             Column(Modifier.weight(1f).fillMaxHeight().heightIn(min=56.dp).clip(RoundedCornerShape(24.dp))
-                                .background(colors.primaryContainer.copy(alpha = emphasis))
+                                .background(world.tint.copy(alpha = emphasis))
                                 .selectable(active, role = Role.Tab, onClick = {
                                     if (!active && haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     select(id)
                                 }).semantics { contentDescription = label }.testTag("nav-$tag")
                                 .padding(horizontal = 2.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)) {
-                                Icon(icon, null, Modifier.size(23.dp), if (active) colors.primary else colors.onSurfaceVariant)
+                                Icon(icon, null, Modifier.size(23.dp).graphicsLayer { scaleX = lift; scaleY = lift }, if (active) world.accent else colors.onSurfaceVariant)
                                 Text(label, style=MaterialTheme.typography.labelSmall.copy(fontSize=10.sp,lineHeight=14.sp,letterSpacing=0.sp),
                                     modifier=Modifier.fillMaxWidth().testTag("nav-label-$tag"),
                                     textAlign=androidx.compose.ui.text.style.TextAlign.Center,
-                                    color=if(active)colors.onSurface else colors.onSurfaceVariant)
+                                    color=if(active)world.onTint else colors.onSurfaceVariant)
                             }
                         }
                     }

@@ -23,6 +23,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Color
 import com.programmesport.Equipment
 import com.programmesport.experience.training.*
 
@@ -47,26 +49,45 @@ internal fun TrainingPreview2027(
     var why by rememberSaveable(scene.planId) { mutableStateOf(false) }
     var understand by rememberSaveable(scene.planId) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("training-preview")) {
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = Spacing.pageMargin, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onDismiss, Modifier.testTag("training-preview-close")) { Text("Fermer") }
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = Spacing.pageMargin),
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Overline(scene.overlineFr)
-                FitText(scene.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
-                Text("${scene.estimatedFr} · ${scene.stepsFr}", style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("training-preview-summary"))
-                scene.staleFr?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.testTag("training-preview-stale"))
+            // L'aperçu s'ouvre sur la séance elle-même (refonte 26/10) : un héros braise, son nom, ses repères en pastilles
+            // et sa partition ; la prescription détaillée suit, bloc par bloc.
+            val u = universe(Universe.TRAINING)
+            val colors = MaterialTheme.colorScheme
+            HeroBackground(u, Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))) {
+                MaterialTheme(colorScheme = colors.copy(onSurface = u.onHero, onSurfaceVariant = u.onHeroMuted, primary = u.onHero,
+                    outlineVariant = u.onHero.copy(alpha = .30f), outline = u.onHero.copy(alpha = .55f))) {
+                    CompositionLocalProvider(LocalContentColor provides u.onHero) {
+                        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                TextButton(onDismiss, Modifier.testTag("training-preview-close"),
+                                    colors = ButtonDefaults.textButtonColors(contentColor = u.onHero)) { Text("Fermer") }
+                            }
+                            Column(Modifier.padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(scene.overlineFr.uppercase(), style = SportType.overline, color = u.onHeroMuted)
+                                FitText(scene.titleFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.semantics(mergeDescendants = true) { }.testTag("training-preview-summary")) {
+                                    listOf(scene.estimatedFr, scene.stepsFr).flatMap { it.split(" · ") }.filter { it.isNotBlank() }.forEach { chip ->
+                                        Text(chip, Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f))
+                                            .padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge)
+                                    }
+                                }
+                                scene.staleFr?.let {
+                                    Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-preview-stale"))
+                                }
+                                val score = remember(scene.planId, scene.blocks) { com.programmesport.experience.training.SessionScores.of(scene.blocks) }
+                                if (score != null) {
+                                    SessionScore2027(score, tag = "training-preview-score")
+                                    BlockLegend(scene.blocks)
+                                } else BlockFrieze(scene.blocks)
+                            }
+                        }
+                    }
                 }
             }
-            val score = remember(scene.planId, scene.blocks) { com.programmesport.experience.training.SessionScores.of(scene.blocks) }
-            if (score != null) {
-                SessionScore2027(score, tag = "training-preview-score")
-                BlockLegend(scene.blocks)
-            } else BlockFrieze(scene.blocks)
+            Column(Modifier.padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             scene.calibrationFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             if (scene.issuesFr.isNotEmpty()) Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth().testTag("training-preview-issues")) {
@@ -97,13 +118,14 @@ internal fun TrainingPreview2027(
             }
             scene.know?.let { KnowBlock(it, "preview-know") }
             Spacer(Modifier.height(8.dp))
+            }
         }
         Surface(tonalElevation = 3.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(horizontal = Spacing.pageMargin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.navigationBarsPadding().padding(horizontal = Spacing.pageMargin, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("plan-start-error")) }
                 if (scene.run && route != null) OutlinedButton(route, Modifier.fillMaxWidth()) { Text("Préparer le parcours") }
-                Button(onStart, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("training-start")) {
-                    Text(startLabel)
+                LiveButton(onStart, busy, modifier = Modifier.fillMaxWidth().testTag("training-start")) {
+                    Text(startLabel, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -201,18 +223,8 @@ internal fun TrainingRecap2027(
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
     var confirmingDelete by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     Page("") {
-        Column(Modifier.testTag("training-recap"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Overline(report.dateFr)
-            FitText(report.titleFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
-            Text(report.outcomeFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("training-recap-outcome"))
-            Text(report.durationFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        RecapHero(report, Modifier.testTag("training-recap"))
         assessment?.invoke()
-        // Texte agrandi : les deux chiffres passent l'un sous l'autre au lieu de s'écraser en colonne.
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Metric("${report.totals.setsDone}", "séries sur ${report.totals.setsPlanned}")
-            report.totals.loadVolumeKg?.let { Metric(com.programmesport.number(Math.round(it).toDouble()), "kg de volume calculé") }
-        }
         report.totals.volumeNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         report.lines.groupBy { it.blockFr }.forEach { (blockFr, lines) ->
             Text(blockFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
@@ -278,6 +290,62 @@ internal fun TrainingRecap2027(
         "Supprimer",
         { confirmingDelete = false },
     ) { confirmingDelete = false; onDelete() }
+}
+
+/**
+ * Le haut du bilan (refonte 26/10) : la séance réellement faite, ses chiffres en grand. Une séance terminée s'ouvre
+ * sur la braise et une gerbe de lumière (une seule fois, sans animation si elle est réduite) ; une séance arrêtée garde
+ * un fond calme — on ne fête pas ce qui n'a pas été fait.
+ */
+@Composable
+private fun RecapHero(report: com.programmesport.experience.training.SessionReport, modifier: Modifier = Modifier) {
+    val u = universe(Universe.TRAINING)
+    val complete = report.complete
+    val motion = rememberSportMotion()
+    val burst = remember(report.sessionId) { androidx.compose.animation.core.Animatable(if (complete && motion) 0f else 1f) }
+    LaunchedEffect(report.sessionId, complete, motion) {
+        if (complete && motion) burst.animateTo(1f, androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
+    val ink = if (complete) u.onHero else MaterialTheme.colorScheme.onSurface
+    val muted = if (complete) u.onHeroMuted else MaterialTheme.colorScheme.onSurfaceVariant
+    val shape = RoundedCornerShape(32.dp)
+    Box(modifier.fillMaxWidth().clip(shape).then(
+        if (complete) Modifier.background(u.brush) else Modifier.background(u.tint))) {
+        if (complete) Canvas(Modifier.matchParentSize()) {
+            // Gerbe : des éclats qui partent du haut à droite et s'estompent ; décor d'un fait réel (séance terminée).
+            val origin = Offset(size.width * .86f, size.height * .18f)
+            val t = burst.value
+            for (k in 0 until 18) {
+                val a = (k / 18f) * 2f * Math.PI.toFloat()
+                val r = (40f + 140f * ((k * 37) % 11) / 11f) * t
+                val p = Offset(origin.x + kotlin.math.cos(a) * r, origin.y + kotlin.math.sin(a) * r * .8f)
+                drawCircle(Color.White.copy(alpha = (1f - t * .6f) * .55f), radius = (3f + (k % 4)) * (1.2f - t * .4f), center = p)
+            }
+            drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color.White.copy(alpha = .25f), Color.Transparent),
+                center = origin, radius = size.maxDimension * .6f), radius = size.maxDimension * .6f, center = origin)
+        }
+        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(report.dateFr.uppercase(), style = SportType.overline, color = muted)
+            Text(if (complete) "Séance terminée" else if (report.closed) "Séance arrêtée" else "Séance en cours",
+                style = MaterialTheme.typography.labelLarge, color = muted)
+            FitText(report.titleFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold, color = ink)
+            Text(report.outcomeFr, style = MaterialTheme.typography.titleMedium, color = ink, modifier = Modifier.testTag("training-recap-outcome"))
+            Text(report.durationFr, style = MaterialTheme.typography.bodyMedium, color = muted)
+            // Texte agrandi : les chiffres passent l'un sous l'autre au lieu de s'écraser en colonne.
+            FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                RecapFigure("${report.totals.setsDone}", "séries sur ${report.totals.setsPlanned}", ink, muted)
+                report.totals.loadVolumeKg?.let { RecapFigure(com.programmesport.number(Math.round(it).toDouble()), "kg de volume calculé", ink, muted) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecapFigure(value: String, label: String, ink: Color, muted: Color) {
+    Column(Modifier.semantics(mergeDescendants = true) { }) {
+        Text(value, style = SportType.metric.copy(fontSize = 40.sp, lineHeight = 44.sp), color = ink)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = muted)
+    }
 }
 
 @Composable

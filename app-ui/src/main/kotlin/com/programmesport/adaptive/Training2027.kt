@@ -248,7 +248,7 @@ private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, 
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
                 // Avancement sur toute la largeur : séries, étapes et temps (mesuré, ou dit inconnu) ne se tronquent plus.
                 Text(listOfNotNull(scene.progress.shortFr, elapsedFr).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
-                    color = u.onHeroMuted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    color = u.onHeroMuted, maxLines = if (largeText()) 4 else 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth()
                         .semantics { contentDescription = listOfNotNull(scene.progress.textFr, elapsedFr).joinToString(", ") }
                         .testTag("training-progress"))
@@ -892,10 +892,10 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
                 // Texte agrandi : deux boutons pleine largeur, l'un sous l'autre (plus de mots coupés en syllabes).
                 if (largeText()) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton({ setConfirm(false) }, Modifier.fillMaxWidth()) { Text("Continuer") }
-                    Button({ setConfirm(false); send(TrainingCommand.Act(f.kind)) }, Modifier.fillMaxWidth().testTag("training-finish-confirm"), enabled = !busy) { Text(f.actionFr) }
+                    LiveButton({ setConfirm(false); send(TrainingCommand.Act(f.kind)) }, busy, Modifier.fillMaxWidth().testTag("training-finish-confirm")) { Text(f.actionFr) }
                 } else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton({ setConfirm(false) }, Modifier.weight(1f)) { Text("Continuer") }
-                    Button({ setConfirm(false); send(TrainingCommand.Act(f.kind)) }, Modifier.weight(1f).testTag("training-finish-confirm"), enabled = !busy) { Text(f.actionFr) }
+                    LiveButton({ setConfirm(false); send(TrainingCommand.Act(f.kind)) }, busy, Modifier.weight(1f).testTag("training-finish-confirm")) { Text(f.actionFr) }
                 }
                 return@Column
             }
@@ -937,7 +937,7 @@ private fun BottomAction(scene: LiveScene, draft: SetDraft?, confirmFinish: Bool
  * petite roue ; TalkBack entend « enregistrement en cours ».
  */
 @Composable
-private fun LiveButton(onClick: () -> Unit, busy: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true,
+internal fun LiveButton(onClick: () -> Unit, busy: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit) {
     val u = universe(Universe.TRAINING)
     Button({ if (!busy) onClick() }, modifier.heightIn(min = 60.dp).semantics { if (busy) stateDescription = "enregistrement en cours" },
