@@ -93,7 +93,7 @@ class NavigationRoutesTest {
 
     @Test fun `the bottom bar opens progress`() {
         ready()
-        compose.onNodeWithTag("nav-progress").performClick()
+        compose.openProductDestination("progress")
         awaitText("Lire le chemin parcouru. Choisir la suite.")
     }
 

@@ -1,6 +1,10 @@
 package com.programmesport.adaptive
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.*
@@ -361,30 +365,29 @@ private fun ExerciseCatalogueScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var family by rememberSaveable { mutableStateOf("all") }
     val recommendation = remember(state.entries, vm.pack) { Engine(vm.pack, Clock.systemUTC()).recommend(state.input(vm.pack)) }
-    Page("Exercices et séances", "${vm.pack.exercises.size} fiches consultables sans connexion.") {
-        SignatureSurface(SignatureTone.CALM) {
-            Overline("APPRENDRE · COMPOSER · PRATIQUER")
-            Text("Chaque geste compte.", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-            Text("Technique, amplitude et repères. Des fiches pour comprendre ce que vous faites avant de le faire.", style = MaterialTheme.typography.bodyLarge)
-            WideButton("Composer une séance", onClick = builder)
-        }
-        SectionHeader("Séances compatibles")
-        if (recommendation.plans.isEmpty()) Empty(recommendation.message)
-        recommendation.plans.forEach { suggested ->
-            ListRow("", suggested.name, "Échauffement, exercices et retour au calme", icon = SportIcons.Programs) { plan(suggested) }
-        }
+    // Bibliothèque 2027 (refonte du 26/10) : la recherche d'abord, les familles en puces qu'on fait défiler, les fiches en
+    // galerie de deux colonnes où le geste (croquis) se voit avant le texte ; les séances compatibles en carrousel.
+    val u = universe(Universe.TRAINING)
+    Page("Exercices", "${vm.pack.exercises.size} fiches, consultables sans connexion.") {
         Field("Rechercher en français ou en anglais", query, { query = it })
-        Choose(
-            "Famille d’exercices",
-            family,
-            linkedMapOf("all" to "Toutes les familles") +
-                vm.pack.exercises.flatMap { it.families }.distinct().sorted().associateWith { it },
-        ) {
-            family = it
+        val families = remember(vm.pack) { vm.pack.exercises.flatMap { it.families }.distinct().sorted() }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (listOf("all") + families).forEach { key ->
+                val active = family == key
+                FilterChip(active, { family = key }, label = { Text(if (key == "all") "Toutes" else key) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = u.accent, selectedLabelColor = u.onAccent),
+                    modifier = Modifier.heightIn(min = 40.dp).testTag("exercise-family-$key"))
+            }
         }
         val matching = vm.pack.exercises.filter { e -> ContentSearch.matches(query, listOf(e.fr, e.en) + e.aliases) }
         val filtered = matching.filter { family == "all" || family in it.families }
-        Text("${filtered.size} exercice(s)", style = MaterialTheme.typography.labelLarge)
+        LabelAndTrailing(Modifier.fillMaxWidth(), label = {
+            Text("${filtered.size} exercice${if (filtered.size > 1) "s" else ""}", style = MaterialTheme.typography.labelLarge)
+        }) {
+            FilledTonalButton(builder, colors = ButtonDefaults.filledTonalButtonColors(containerColor = u.tint, contentColor = u.onTint)) {
+                Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Composer une séance")
+            }
+        }
         if (family != "all" && matching.size > filtered.size) {
             Text("${matching.size - filtered.size} résultat(s) masqué(s) par la famille « $family ».", style = MaterialTheme.typography.bodySmall)
             Secondary("Voir toutes les familles") { family = "all" }
@@ -392,23 +395,47 @@ private fun ExerciseCatalogueScreen(
         if (filtered.isEmpty())
             Empty("Aucun exercice ne correspond. Essayez un autre mot ou une autre famille.")
         var visibleCount by remember(query, family) { mutableIntStateOf(30) }
-        filtered.take(visibleCount).forEach { e ->
-            Card(onClick = { exercise(e) }, modifier = Modifier.fillMaxWidth().testTag("exercise-catalogue-${e.id}"),
-                shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-                Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    ExerciseSketchPreview(e.id, Modifier.width(80.dp).height(104.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(e.fr, style = MaterialTheme.typography.titleLarge)
-                        Text(e.en, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(e.level + " · " + e.families.joinToString(" · "), style = MaterialTheme.typography.labelSmall)
-                        Text(e.technique.setup, style = MaterialTheme.typography.bodyMedium, maxLines = 3)
-                        ExerciseDetailsTag { exercise(e) }
+        // Galerie : deux fiches par rangée (une seule en texte agrandi, pour garder les noms entiers).
+        val perRow = if (largeText()) 1 else 2
+        filtered.take(visibleCount).chunked(perRow).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                row.forEach { e ->
+                    Surface(onClick = { exercise(e) }, shape = RoundedCornerShape(26.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier.weight(1f).pressScale().testTag("exercise-catalogue-${e.id}")) {
+                        Column {
+                            Box(Modifier.fillMaxWidth().height(150.dp).background(u.tint), contentAlignment = Alignment.Center) {
+                                ExerciseSketchPreview(e.id, Modifier.width(100.dp).height(130.dp))
+                            }
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(e.fr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 3)
+                                Text(e.level + " · " + e.families.joinToString(" · "), style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                            }
+                        }
                     }
                 }
+                if (row.size < perRow) Spacer(Modifier.weight(1f))
             }
         }
         if (visibleCount < filtered.size)
             Secondary("Afficher 30 exercices de plus") { visibleCount += 30 }
+        if (recommendation.plans.isNotEmpty()) {
+            SectionHeader("Séances compatibles")
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                recommendation.plans.forEach { suggested ->
+                    Surface(onClick = { plan(suggested) }, shape = RoundedCornerShape(24.dp), color = Color.Transparent,
+                        modifier = Modifier.width(220.dp).pressScale()) {
+                        HeroBackground(u) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("SÉANCE", style = SportType.overline, color = u.onHeroMuted)
+                                Text(suggested.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = u.onHero, maxLines = 2)
+                                Text("Échauffement, exercices et retour au calme", style = MaterialTheme.typography.bodySmall, color = u.onHeroMuted)
+                            }
+                        }
+                    }
+                }
+            }
+        } else Empty(recommendation.message)
     }
 }
 

@@ -87,7 +87,7 @@ class LiveEditJourneyTest {
         assertEquals(original.done, paused.done)
         assertEquals(original.actual, paused.actual)
 
-        compose.onNodeWithTag("nav-progress").performClick()
+        compose.openProductDestination("progress")
         compose.awaitOrDump("Progrès ouvert après avoir quitté la séance") {
             compose.onAllNodesWithText("Lire le chemin parcouru. Choisir la suite.").fetchSemanticsNodes().isNotEmpty()
         }

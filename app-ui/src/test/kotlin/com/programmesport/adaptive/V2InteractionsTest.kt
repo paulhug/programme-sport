@@ -64,7 +64,7 @@ class V2InteractionsTest {
         }
         listOf(false, true).forEach { theme ->
             compose.runOnIdle { dark = theme }
-            listOf("nav-today", "nav-training", "nav-assistant", "nav-health", "nav-progress").forEach(::checkText)
+            listOf("nav-today", "nav-training", "nav-assistant", "nav-health", "nav-map").forEach(::checkText)
             compose.onNodeWithTag("product-chart").performTouchInput { click(center) }
             compose.runOnIdle { assertEquals("gap", selected?.id); assertNull(selected?.value) }
             compose.onNodeWithTag("product-chart-inspected").assertTextContains("Donnée absente", substring = true)

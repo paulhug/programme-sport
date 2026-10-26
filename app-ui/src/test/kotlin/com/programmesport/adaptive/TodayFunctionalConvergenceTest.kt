@@ -119,7 +119,8 @@ class TodayFunctionalConvergenceTest {
         waitTag("today-goal-${goal.id}")
         assertEquals(program.defaultDeadline,vm.state.value.input(vm.pack).goals.single().deadline)
         compose.onNodeWithTag("today-week-details").performScrollTo().performClick()
-        compose.onNodeWithTag("nav-progress").assertIsSelected()
+        // Progrès est une section de l'espace Corps (coque 2027).
+        compose.onNodeWithTag("nav-health").assertIsSelected()
         assertEquals(listOf(activity),vm.state.value.activities)
         assertTrue(vm.state.value.sessions.isEmpty())
     }

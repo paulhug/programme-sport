@@ -355,7 +355,7 @@ class UiJourneyTest {
                 model.repo.put("activity", id, Codec.json.encodeToString(activity))
             }
         }
-        compose.onNodeWithTag("nav-progress").performClick()
+        compose.openProductDestination("progress")
         compose.waitUntil(15000) { compose.onAllNodesWithTag("exercise-progress").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("exercise-progress").performScrollTo().performClick()
         compose.waitUntil(10000) {

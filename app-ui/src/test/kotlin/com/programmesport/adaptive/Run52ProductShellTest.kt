@@ -74,7 +74,8 @@ class Run52ProductShellTest {
         compose.openProductDestination("training")
         compose.onNodeWithTag("space-tab-exercises").assertIsDisplayed()
         capture("training-large-text-360")
-        listOf("nav-today","nav-training","nav-assistant","nav-health","nav-progress").forEach { tag ->
+        // Coque 2027 : quatre espaces du dock et l'étincelle de l'Assistant (Progrès vit dans l'espace Corps).
+        listOf("nav-today","nav-training","nav-assistant","nav-health","nav-map").forEach { tag ->
             val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             compose.onNodeWithTag(tag).assertIsDisplayed().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
             assertTrue("$tag label must be measured",layouts.isNotEmpty())
