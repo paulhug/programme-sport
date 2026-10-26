@@ -1,0 +1,67 @@
+{
+  "id": "hip_abduction",
+  "view": "front",
+  "supports": [
+    {
+      "kind": "seat",
+      "height": 230
+    },
+    {
+      "kind": "backrest",
+      "angle": 86,
+      "side": "back"
+    },
+    {
+      "kind": "lever",
+      "id": "l",
+      "at": "near_thigh",
+      "t": 0.88,
+      "side": "outside",
+      "pivot": "near_hip"
+    },
+    {
+      "kind": "lever",
+      "id": "r",
+      "at": "far_thigh",
+      "t": 0.88,
+      "side": "outside",
+      "pivot": "far_hip"
+    }
+  ],
+  "frames": [
+    {
+      "near": {
+        "hip": 82,
+        "knee": 85,
+        "shoulder": 20,
+        "elbow": 40
+      },
+      "contacts": [
+        "seat@seat",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "near": {
+        "hip": 82,
+        "knee": 85,
+        "hipHorizontal": 35,
+        "shoulder": 20,
+        "elbow": 40
+      },
+      "contacts": [
+        "seat@seat",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : assis machine abducteurs, genoux rapprochés, coussins à l’extérieur des cuisses ; Geste : écarter les genoux (hipHorizontal) ; Retour : rapprocher avec contrôle. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

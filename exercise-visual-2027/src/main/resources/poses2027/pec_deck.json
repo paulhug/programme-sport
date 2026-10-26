@@ -1,0 +1,76 @@
+{
+  "id": "pec_deck",
+  "view": "front",
+  "supports": [
+    {
+      "kind": "seat",
+      "height": 230
+    },
+    {
+      "kind": "backrest",
+      "angle": 86,
+      "side": "back"
+    },
+    {
+      "kind": "lever",
+      "id": "l",
+      "at": "near_forearm",
+      "t": 0.45,
+      "side": "inside",
+      "pivot": "near_shoulder"
+    },
+    {
+      "kind": "lever",
+      "id": "r",
+      "at": "far_forearm",
+      "t": 0.45,
+      "side": "inside",
+      "pivot": "far_shoulder"
+    }
+  ],
+  "frames": [
+    {
+      "near": {
+        "hip": 82,
+        "knee": 80,
+        "shoulderAbduction": 90,
+        "shoulderRotation": 90,
+        "elbow": 90,
+        "shoulderHorizontal": 10
+      },
+      "contacts": [
+        "seat@seat",
+        "near_foot",
+        "far_foot"
+      ],
+      "free": [
+        "near.knee:-25..25"
+      ]
+    },
+    {
+      "near": {
+        "hip": 82,
+        "knee": 80,
+        "shoulderAbduction": 90,
+        "shoulderRotation": 90,
+        "elbow": 90,
+        "shoulderHorizontal": -70
+      },
+      "contacts": [
+        "seat@seat",
+        "near_foot",
+        "far_foot"
+      ],
+      "free": [
+        "near.knee:-25..25"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : assis machine pec-deck, bras en chandelier ouverts ; Geste : refermer les coussins devant la poitrine ; Retour : ouvrir avec contrôle. Coudes restent pliés. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

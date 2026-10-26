@@ -1,0 +1,83 @@
+{
+ "sourceSha": "ad66e482037a17223ef6211185eb006355047f1a",
+ "historicalRegisterSha256": "16b21b05526d61f0c8c2cec469b27d2402fa6394335b223c20e8127cc89bf657",
+ "entries": {
+  "arnold_press": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-38, Grokbot), vue de face : Arnold press assis sur banc+dossier, haltères avec forearmTwist (paumes→avant), trois positions (devant / chandelier / haut). Relue contre le catalogue et le scénario moteur Code. Revue visuelle, pas une validation biomécanique professionnelle. Réception sélective Codex #155 : étapes et vignette comparées au catalogue le 26 octobre 2026 ; posture 2D uniquement.",
+   "issuesFr": [
+    "Rotation du manche simplifiée (forearmTwist).",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-26"
+  },
+  "cable_lateral": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-38, Grokbot), vue de face : élévation latérale à la poulie basse unilatérale. Relue contre catalogue et démo Code. Revue visuelle, pas une validation biomécanique professionnelle. Réception sélective Codex #155 : étapes et vignette comparées au catalogue le 26 octobre 2026 ; posture 2D uniquement.",
+   "issuesFr": [
+    "Un seul côté illustré.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "legacy",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-26"
+  },
+  "pec_deck": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-38, Grokbot), vue de face : pec-deck assis, leviers sur avant-bras, chandelier qui se referme (shoulderHorizontal). Relue contre catalogue et démo Code. Revue visuelle, pas une validation biomécanique professionnelle. Réception sélective Codex #155 : étapes et vignette comparées au catalogue le 26 octobre 2026 ; posture 2D uniquement.",
+   "issuesFr": [
+    "Leviers à axe vertical seulement (limite moteur).",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "none",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-26"
+  },
+  "reverse_pec_deck": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-38, Grokbot), vue de dos : reverse pec-deck, coussin de poitrine, bras qui s'ouvrent. Relue contre catalogue et démo Code. Revue visuelle, pas une validation biomécanique professionnelle. Réception sélective Codex #155 : étapes et vignette comparées au catalogue le 26 octobre 2026 ; posture 2D uniquement.",
+   "issuesFr": [
+    "Coussin poitrine + leviers ; lecture dos à contrôler.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "none",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-26"
+  },
+  "hip_abduction": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-38, Grokbot), vue de face : machine abducteurs assise, écartement des genoux via hipHorizontal. Relue contre catalogue et démo Code. Revue visuelle, pas une validation biomécanique professionnelle. Réception sélective Codex #155 : étapes et vignette comparées au catalogue le 26 octobre 2026 ; posture 2D uniquement.",
+   "issuesFr": [
+    "Amplitude machine schématisée.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "none",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-26"
+  },
+  "hip_adduction": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-38, Grokbot), vue de face : machine adducteurs assise, rapprochement des genoux via hipHorizontal. Relue contre catalogue et démo Code. Revue visuelle, pas une validation biomécanique professionnelle. Réception sélective Codex #155 : étapes et vignette comparées au catalogue le 26 octobre 2026 ; posture 2D uniquement.",
+   "issuesFr": [
+    "Amplitude machine schématisée.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "none",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-26"
+  },
+  "pallof": {
+   "show": "AUTHORED",
+   "reasonFr": "Posture rédigée (L-CL-38, Grokbot), vue de face yaw −30° : presse Pallof, poulie latérale, poussée bras devant sans rotation. Relue contre catalogue et démo Code. Revue visuelle, pas une validation biomécanique professionnelle. Réception sélective Codex #155 : étapes et vignette comparées au catalogue le 26 octobre 2026 ; posture 2D uniquement.",
+   "issuesFr": [
+    "Anti-rotation lisible surtout par l’absence de twist.",
+    "SYNTHESIS_UNREVIEWED."
+   ],
+   "shipped047": "none",
+   "verdict047": "UNVERIFIABLE",
+   "reviewed": "2026-10-26"
+  }
+ }
+}

@@ -1,0 +1,75 @@
+{
+  "id": "arnold_press",
+  "view": "front",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "neutral"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "bench",
+      "height": 200
+    },
+    {
+      "kind": "backrest",
+      "angle": 88
+    }
+  ],
+  "frames": [
+    {
+      "near": {
+        "hip": 89.5,
+        "knee": 85,
+        "shoulder": 80,
+        "elbow": 105,
+        "forearmTwist": -90
+      },
+      "contacts": [
+        "seat@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "near": {
+        "hip": 89.5,
+        "knee": 85,
+        "shoulderAbduction": 90,
+        "shoulderRotation": 90,
+        "elbow": 90,
+        "forearmTwist": 90
+      },
+      "contacts": [
+        "seat@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "near": {
+        "hip": 89.5,
+        "knee": 85,
+        "shoulderAbduction": 165,
+        "elbow": 15,
+        "forearmTwist": 90
+      },
+      "contacts": [
+        "seat@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    2,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : assis dossier, haltères devant les épaules, paumes vers soi (forearmTwist) ; Geste : rotation douce puis poussée au-dessus de la tête ; Retour : chemin inverse. Dos au dossier, pieds au sol. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

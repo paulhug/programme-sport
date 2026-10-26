@@ -14,6 +14,7 @@ import org.junit.Test
 class FaultStudyTest {
     @Test fun everyDrawableGuideErrorIsAFaultOfTheRigWithTheGuideWords() {
         var count = 0
+        val received = mutableMapOf<String, Int>()
         for (m in Motions3D.ALL) {
             val guide = Guides.of(m.exerciseId)!!
             val drawable = guide.errors.filter { e -> e.fault != null || m.faults.any { it.guideErrorId == e.id } }.map { it.id }
@@ -26,11 +27,15 @@ class FaultStudyTest {
                 assertTrue(s.measureFr, s.measureFr.startsWith("En « "))
                 assertTrue(s.descriptionFr.contains("Corriger : "))
                 if (f.sagittal != null) assertEquals(NamedView.PROFILE, s.view)
-                count++
+                if (m.exerciseId in setOf("bar_row", "bar_rdl")) {
+                    received[m.exerciseId] = received.getOrDefault(m.exerciseId, 0) + 1
+                } else count++
             }
         }
         // 16 postures de profil + 4 que seule la 3D dessine (coudes en T sur deux guides, genoux, prise).
         assertEquals(20, count)
+        // Preserve the historical cohort and require every fault of the two already-admitted guides.
+        assertEquals(mapOf("bar_row" to 1, "bar_rdl" to 2), received)
     }
 
     @Test fun whatChangesIsMeasuredWhereTheGuidePointsAndBoundsCrossedAreSaid() {

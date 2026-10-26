@@ -1,0 +1,68 @@
+{
+  "id": "reverse_pec_deck",
+  "view": "back",
+  "supports": [
+    {
+      "kind": "seat",
+      "height": 230
+    },
+    {
+      "kind": "backrest",
+      "angle": 86,
+      "side": "chest"
+    },
+    {
+      "kind": "lever",
+      "id": "l",
+      "at": "near_forearm",
+      "t": 0.95,
+      "side": "front",
+      "pivot": "near_shoulder"
+    },
+    {
+      "kind": "lever",
+      "id": "r",
+      "at": "far_forearm",
+      "t": 0.95,
+      "side": "front",
+      "pivot": "far_shoulder"
+    }
+  ],
+  "frames": [
+    {
+      "near": {
+        "hip": 82,
+        "knee": 80,
+        "shoulderAbduction": 88,
+        "elbow": 5,
+        "shoulderHorizontal": -80
+      },
+      "contacts": [
+        "seat@seat",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "near": {
+        "hip": 82,
+        "knee": 80,
+        "shoulderAbduction": 88,
+        "elbow": 5,
+        "shoulderHorizontal": 10
+      },
+      "contacts": [
+        "seat@seat",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : assis face au coussin de poitrine (vue de dos), bras tendus devant ; Geste : ouvrir les bras sur les côtés ; Retour : ramener devant. Machine reverse pec-deck. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}
