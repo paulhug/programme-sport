@@ -77,6 +77,25 @@ class TrainingTourCaptureTest {
         compose.onNodeWithTag("training-recap-timeline-toggle").performScrollTo(); capture("$prefix-bilan-bas")
     }
 
+    /** Les quatre espaces de la coque 2027, l'Assistant et la bibliothèque, au repos (journal vide). */
+    private fun spaces(prefix: String) {
+        if (System.getenv("TRAINING_TOUR") != "1") return
+        val model = vm()
+        compose.repositoryFixture { model.repo.reset() }
+        compose.awaitOrDump("journal", 20_000) { vm().state.value.loaded }
+        compose.waitForIdle(); capture("$prefix-espace-jour")
+        tap("nav-health"); compose.waitForIdle(); capture("$prefix-espace-corps")
+        tap("nav-map"); compose.waitForIdle(); capture("$prefix-espace-explorer")
+        tap("nav-training"); await("training-next-session"); capture("$prefix-espace-entrainer")
+        tap("space-tab-programs"); compose.waitForIdle(); capture("$prefix-espace-programmes")
+        tap("space-tab-exercises"); compose.waitForIdle(); capture("$prefix-espace-exercices")
+        tap("nav-assistant"); compose.waitForIdle(); capture("$prefix-espace-assistant")
+    }
+
+    @Test fun spacesLight() = spaces("clair")
+    @Test @Config(qualifiers = "fr-rFR-w360dp-h800dp-night") fun spacesDark() = spaces("sombre")
+    @Test @Config(fontScale = 2f) fun spacesLarge() = spaces("grand")
+
     @Test fun light() = tour("clair")
     @Test @Config(qualifiers = "fr-rFR-w360dp-h800dp-night") fun dark() = tour("sombre")
     @Test @Config(fontScale = 2f) fun large() = tour("grand")
