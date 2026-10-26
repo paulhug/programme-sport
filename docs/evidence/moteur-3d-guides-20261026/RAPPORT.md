@@ -56,7 +56,10 @@ candidats ; un test des deux machines (contacts plateau/dossier/cales, câble, a
 Exécutés et réussis (Gradle, `:exercise-visual-2027:test`) : `CandidateGuides3DTest` 8/8, `Lcl37GuideMotionsTest` 9/9,
 `Rig3DTest` 14/14, `Lcl37AdmissionTest` 1/1, `ExtendedGuidesLot35DiskTest` 3/3.
 
-SUITE_COMPLETE
+Suite complète du module (`AUTHORED_COMPAT_DIR` défini, `--rerun`) : **121 tests, 119 réussis, 1 ignoré, 1 échec** —
+`FaultStudyTest.everyDrawableGuideErrorIsAFaultOfTheRigWithTheGuideWords` (20 attendus, 23 comptés), qui échoue à
+l'identique sur un arbre propre de `ad66e482` (voir plus bas). Aucun autre échec. Pas de CI complète ni d'app-ui (aucun
+usage hors module des API touchées).
 
 ## Non-régression
 
