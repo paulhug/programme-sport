@@ -1,0 +1,1 @@
+SYNTHETIC 731 days, two devices; initial read 123ms; same corrected archive before Assistant 47ms, after Assistant 3ms; identical buckets. Host only, no phone or branch speedup claim.

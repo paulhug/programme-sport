@@ -1,0 +1,57 @@
+{
+  "production_sha": "5fa38358c5fb15c022a84e0aa599ecd76af20ea6",
+  "tests": 36,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "com.programmesport.AssistantTurnRunnerTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.357"
+    },
+    {
+      "name": "com.programmesport.AssistantHealthMetricContextTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.118"
+    },
+    {
+      "name": "com.programmesport.AssistantHealthBrief152Test",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.37"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "17.237"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthHistoryPlatform2027Test",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "7.972"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthAssistantJourney152Test",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "12.283"
+    }
+  ]
+}

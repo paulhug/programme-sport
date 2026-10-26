@@ -1,3 +1,11 @@
+# Santé × Assistant — réception #152, 26 octobre 2026
+
+Branche isolée `codex/health-assistant-journey-20261026`, base Claude vérifiée `ad66e482037a17223ef6211185eb006355047f1a`. Code qualifié `5fa38358c5fb15c022a84e0aa599ecd76af20ea6` : historique pluriannuel → source distincte → contexte typé → envoi autorisé → explication brève/faits détaillés → retour à la période et à la source. Lecteurs, travailleurs, consentements, dates et corrections réutilisés ; aucun autre lot absorbé.
+
+**36 tests ciblés réussis**, zéro échec/erreur/ignoré ; compilation standard Android avec vérification Gradle stricte. Six captures synthétiques, recette sur 731 jours, deux appareils, trous, correction tardive, refus et révocation, retour conservé. [Reçu et limites](docs/evidence/health-assistant-152-20261026/RECEPTION.md). Variante Samsung, Health Connect réel, téléphone et Gemma physique restent à qualifier ; aucun APK/Preview/ADB. #155/PR #160 et #156 restent indépendants. Le commit portant ce HANDOFF ne change que la documentation et les preuves.
+
+---
+
 # Convergence graphique — réception Codex, 25 octobre 2026
 
 Branche `claude/ux-refonte-20261025`. Parent vérifié `55dae6ec8ce907bd009217f1ec204825d05a0d21`. Le SHA final est le commit portant ce HANDOFF et le reçu ci-dessous ; vérifier le HEAD distant avant reprise. Claude reste directeur principal, ChatGPT assure coordination/suppléance, Codex intègre Android.

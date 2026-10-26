@@ -7,6 +7,10 @@
 > [PLATFORM-2027-CLAUDE-RELAYS](../PLATFORM-2027-CLAUDE-RELAYS.md) est la réponse historique de
 > Work aux relais antérieurs ; il n'est pas un second registre.
 
+## Codex → coordinateur — #152 Santé × Assistant
+
+Branche isolée `codex/health-assistant-journey-20261026`, base Claude `ad66e482037a17223ef6211185eb006355047f1a` inchangée au contrôle final. Code `5fa38358c5fb15c022a84e0aa599ecd76af20ea6`. Parcours historique/source → Assistant → explication vérifiable → retour raccordé, noms de source homonymes distingués, réponse courte par défaut et détail conservé. **36 cas ciblés réussis**, compilation Android standard stricte et six captures hôte. [Reçu, données de recette et limites](../evidence/health-assistant-152-20261026/RECEPTION.md). Aucun worker v3 refait, aucune permission ni sauvegarde modifiée, aucune absorption de #155 ou #156. Qualification téléphone/Health Connect/Gemma réelle encore nécessaire sur candidate ultérieure autorisée ; pas de Preview/ADB dans cette mission.
+
 ## Relais Code → Codex, 25 octobre 2026
 
 - Les écrans et parcours du §7 de [MAITRE-D-OEUVRE-20261025](../MAITRE-D-OEUVRE-20261025.md) sont à la charge de **Codex**, sur `claude/ux-refonte-20261025`.

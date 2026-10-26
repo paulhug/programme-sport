@@ -1,0 +1,10 @@
+Gradle 9.6.0 --dependency-verification strict; SDK 37; production 5fa38358c5fb15c022a84e0aa599ecd76af20ea6
+36 distinct targeted tests: 19 engine + 17 Android; zero failures/errors/skips.
+Engine suites were UP-TO-DATE after passing on the same unchanged engine/test blobs. Android suites rerun after source-label fix.
+Warnings: existing Kotlin nullability/deprecation/experimental APIs and manifest merge notices; no dependency-verification bypass.
+Host synthetic SQLite/Robolectric/Skia only; no Galaxy/Samsung/Gemma physical qualification.
+> Task :engine-core:test UP-TO-DATE
+> Task :app-ui:compileDebugSources
+> Task :app-ui:testDebugUnitTest
+BUILD SUCCESSFUL in 3m 30s
+95 actionable tasks: 7 executed, 88 up-to-date
