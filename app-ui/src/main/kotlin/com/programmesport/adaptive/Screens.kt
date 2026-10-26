@@ -290,19 +290,19 @@ fun LibraryScreen(
             FilterChip(
                 section == "exercises",
                 { section = "exercises"; onSection(section) },
-                label = { Text("Exercices") },
+                label = { FitText("Exercices", MaterialTheme.typography.labelLarge, minScale = .5f) },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             )
             FilterChip(
                 section == "equipment",
                 { section = "equipment"; onSection(section) },
-                label = { Text("Matériel") },
+                label = { FitText("Matériel", MaterialTheme.typography.labelLarge, minScale = .5f) },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("open-equipment"),
             )
             FilterChip(
                 section == "glossary",
                 { section = "glossary"; onSection(section) },
-                label = { Text("Lexique") },
+                label = { FitText("Lexique", MaterialTheme.typography.labelLarge, minScale = .5f) },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("open-glossary"),
             )
         }

@@ -230,7 +230,7 @@ internal fun SpaceTabs(world: Universe, items: List<Pair<String, String>>, selec
                 contentAlignment = Alignment.Center) {
                 // Aucun mot coupé en grand texte : le libellé rétrécit plutôt que de casser « Séance|s ».
                 Box(Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
-                    FitText(label, MaterialTheme.typography.labelLarge, color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, minScale = .6f)
+                    FitText(label, MaterialTheme.typography.labelLarge, color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, minScale = .4f)
                 }
             }
         }
