@@ -268,7 +268,11 @@ def run_device(args):
         devices = checked([args.adb, '-H', 'localhost', '-P', '5037', 'devices', '-l'])
         line = next((x for x in devices.splitlines() if x.split()[:1] == [args.serial]), '')
         require(re.search(r'\sdevice\s', line), 'Selected authorized device required')
-        require('usb:' in line or call('get-devpath').strip().startswith('usb:'), 'USB transport required')
+        # On Windows get-devpath can be 'unknown' even for a USB cable.
+        # ADB -d selects only USB hardware; bind that transport to the approved serial.
+        usb = command([args.adb, '-H', 'localhost', '-P', '5037', '-d', 'get-serialno'])
+        require(usb['code'] == 0 and not usb['stop'] and usb['text'].strip() == args.serial,
+                'USB transport required')
         receipt['device_before'] = status()
         d = receipt['device_before']
         require(d['manufacturer'].lower() == 'samsung' and d['model'].startswith('SM-G996') and d['api'] == '35'
