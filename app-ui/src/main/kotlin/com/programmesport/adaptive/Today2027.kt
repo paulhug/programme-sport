@@ -301,6 +301,7 @@ internal fun Today2027(
         Column(Modifier.fillMaxWidth().testTag("today-2027").semantics { contentDescription = scene.contentDescriptionFr },
             verticalArrangement = Arrangement.spacedBy(18.dp)) {
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
+            scene.rhythm?.let { WeekCockpit(it, motion) { dispatch(TodayEvent.OpenProgress) } }
             val (firstHint, closeFirstHint) = rememberFirstUseHint(
                 FirstUseScreen.TODAY,
                 FirstUseFacts(

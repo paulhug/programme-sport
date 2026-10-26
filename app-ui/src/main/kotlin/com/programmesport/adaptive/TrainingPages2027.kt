@@ -2,6 +2,7 @@
 
 package com.programmesport.adaptive
 
+import kotlin.math.roundToInt
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -342,8 +343,13 @@ private fun RecapHero(report: com.programmesport.experience.training.SessionRepo
 
 @Composable
 private fun RecapFigure(value: String, label: String, ink: Color, muted: Color) {
-    Column(Modifier.semantics(mergeDescendants = true) { }) {
-        Text(value, style = SportType.metric.copy(fontSize = 40.sp, lineHeight = 44.sp), color = ink)
+    // Le chiffre monte jusqu'à sa valeur réelle (compteur), puis s'arrête dessus ; lu d'emblée en entier par TalkBack.
+    val target = value.toIntOrNull()
+    val motion = rememberSportMotion()
+    val count = remember(value) { androidx.compose.animation.core.Animatable(if (target != null && motion) 0f else (target ?: 0).toFloat()) }
+    LaunchedEffect(value, motion) { if (target != null && motion) count.animateTo(target.toFloat(), androidx.compose.animation.core.tween(900, 150, androidx.compose.animation.core.FastOutSlowInEasing)) }
+    Column(Modifier.semantics(mergeDescendants = true) { contentDescription = "$value $label" }) {
+        Text(if (target != null) "${count.value.roundToInt()}" else value, style = SportType.hero.copy(fontSize = 64.sp, lineHeight = 62.sp), color = ink)
         Text(label, style = MaterialTheme.typography.bodySmall, color = muted)
     }
 }

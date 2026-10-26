@@ -70,8 +70,9 @@ class TrainingTourCaptureTest {
         await("training-live")
         capture("$prefix-seance")
         repeat(3) {
-            if (has("training-validate")) { idle(); compose.onNodeWithTag("training-validate").performClick(); compose.waitForIdle(); capture("$prefix-seance-valide-$it") }
-            if (has("training-ready")) { idle(); compose.onNodeWithTag("training-ready").performClick(); compose.waitForIdle(); capture("$prefix-seance-suite-$it") }
+            // L'action affichée peut changer pendant l'écriture précédente : on relit après l'attente, comme une personne.
+            if (has("training-validate")) { idle(); if (has("training-validate")) { compose.onNodeWithTag("training-validate").performClick(); compose.waitForIdle(); capture("$prefix-seance-valide-$it") } }
+            if (has("training-ready")) { idle(); if (has("training-ready")) { compose.onNodeWithTag("training-ready").performClick(); compose.waitForIdle(); capture("$prefix-seance-suite-$it") } }
         }
         if (has("training-pause")) { tap("training-pause"); capture("$prefix-pause"); tap("training-resume") }
         tap("training-tools"); capture("$prefix-outils")

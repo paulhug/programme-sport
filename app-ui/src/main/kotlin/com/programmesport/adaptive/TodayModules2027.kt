@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.programmesport.experience.pedagogy.EssentialGuides
 import com.programmesport.experience.today.*
 import com.programmesport.visual.guide.Guides
@@ -224,5 +226,78 @@ internal fun CapModule(cap: Cap, dispatch: (TodayEvent) -> Unit) {
             }
         }
         cap.moreFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+/**
+ * Cockpit de la semaine (refonte « Bugatti », 26/10) : deux anneaux concentriques lus d'un regard, comme un cadran.
+ * Anneau extérieur : jours actifs sur les 7 derniers jours. Anneau intérieur : minutes **vérifiées** rapportées au repère
+ * de l'OMS (150 min d'activité modérée par semaine), dit comme un repère public et jamais comme un objectif inventé.
+ * Une durée inconnue ne compte pas ; aucun anneau ne se remplit sans fait du journal.
+ */
+@Composable
+internal fun WeekCockpit(rhythm: Rhythm, motion: Boolean, open: () -> Unit) {
+    val last7 = rhythm.days.takeLast(7)
+    val minutes = (last7.sumOf { it.verifiedSeconds } / 60).toInt()
+    val days = rhythm.activeDays7.coerceIn(0, 7)
+    val reference = 150
+    val u = universe(Universe.TODAY)
+    val outer = universe(Universe.TRAINING).hero
+    val inner = universe(Universe.HEALTH).hero
+    val reveal = remember { Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(days, minutes, motion) { if (motion) { reveal.snapTo(0f); reveal.animateTo(1f, tween(1100, easing = androidx.compose.animation.core.FastOutSlowInEasing)) } else reveal.snapTo(1f) }
+    val t = reveal.value
+    val track = u.onHero.copy(alpha = .14f)
+    val description = "Cette semaine : $days jour${if (days > 1) "s" else ""} actif${if (days > 1) "s" else ""} sur 7, " +
+        "$minutes minute${if (minutes > 1) "s" else ""} d'activité vérifiée, repère OMS $reference minutes."
+    val large = largeText()
+    Surface(onClick = open, shape = RoundedCornerShape(32.dp), color = Color.Transparent,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description }.testTag("today-cockpit")) {
+        HeroBackground(u) {
+            val content: @Composable () -> Unit = {
+                Box(Modifier.size(if (large) 150.dp else 168.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val s1 = 16.dp.toPx(); val s2 = 16.dp.toPx(); val gap = 6.dp.toPx()
+                        fun ring(inset: Float, stroke: Float, fraction: Float, colors: List<Color>) {
+                            val sz = Size(size.width - 2 * inset, size.height - 2 * inset)
+                            val o = Offset(inset, inset)
+                            drawArc(track, -90f, 360f, false, o, sz, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+                            if (fraction > 0f) rotate(-90f) {
+                                drawArc(Brush.sweepGradient(colors + colors.first(), center = center), 0f, 360f * fraction.coerceAtMost(1f), false, o, sz,
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                            }
+                        }
+                        ring(s1 / 2, s1, t * days / 7f, outer)
+                        ring(s1 + gap + s2 / 2, s2, t * minutes / reference.toFloat(), inner)
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("${(days * t).toInt()}", style = SportType.hero.copy(fontSize = 56.sp, lineHeight = 54.sp), color = u.onHero)
+                        Text("sur 7", style = MaterialTheme.typography.labelLarge, color = u.onHeroMuted)
+                    }
+                }
+            }
+            val legend: @Composable () -> Unit = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("MA SEMAINE", style = SportType.overline, color = u.onHeroMuted)
+                    CockpitFigure(outer.first(), "${(days * t).toInt()}", "jour${if (days > 1) "s" else ""} actif${if (days > 1) "s" else ""}", u)
+                    CockpitFigure(inner.first(), "${(minutes * t).toInt()}", "min vérifiées · repère OMS $reference", u)
+                }
+            }
+            if (large) Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { content(); legend() }
+            else Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                content(); Box(Modifier.weight(1f)) { legend() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CockpitFigure(color: Color, value: String, label: String, u: UniversePalette) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        Column {
+            Text(value, style = SportType.metric.copy(fontSize = 34.sp, lineHeight = 34.sp), color = u.onHero)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = u.onHeroMuted)
+        }
     }
 }

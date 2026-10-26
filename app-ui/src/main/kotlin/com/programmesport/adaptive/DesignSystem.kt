@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -95,15 +96,30 @@ object Spacing {
  * Type styles the standard Material roles do not cover, and which a sports application needs
  * most: a figure meant to be read across a room, and a label meant to disappear.
  */
+/**
+ * Identité 2027 : Space Grotesk porte les titres et les actions (géométrique, technique, reconnaissable),
+ * Barlow Condensed les chiffres (étroite, haute, lisible de loin comme un tableau de bord sportif).
+ * Le texte courant reste dans la police système, faite pour lire longtemps. Polices OFL, fichiers dans
+ * `res/font`, licences dans `docs/licenses/fonts`.
+ */
+val Display2027 = FontFamily(Font(R.font.space_grotesk_500, FontWeight.Medium), Font(R.font.space_grotesk_700, FontWeight.SemiBold),
+    Font(R.font.space_grotesk_700, FontWeight.Bold), Font(R.font.space_grotesk_700, FontWeight.ExtraBold), Font(R.font.space_grotesk_500, FontWeight.Normal))
+val Numerals2027 = FontFamily(Font(R.font.barlow_condensed_600, FontWeight.Medium), Font(R.font.barlow_condensed_600, FontWeight.SemiBold),
+    Font(R.font.barlow_condensed_700, FontWeight.Bold), Font(R.font.barlow_condensed_800, FontWeight.ExtraBold), Font(R.font.barlow_condensed_800, FontWeight.Black),
+    Font(R.font.barlow_condensed_600, FontWeight.Normal))
+
 object SportType {
     /** A pace, a distance, a chrono: the reason the screen exists. */
     val metric = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = Numerals2027,
         fontWeight = FontWeight.Bold,
-        fontSize = 34.sp,
-        lineHeight = 38.sp,
-        letterSpacing = (-0.8).sp,
+        fontSize = 40.sp,
+        lineHeight = 42.sp,
+        letterSpacing = (-0.2).sp,
     )
+
+    /** Le chiffre héros : une répétition, un chrono, un total. Lu à bout de bras, en plein effort. */
+    val hero = TextStyle(fontFamily = Numerals2027, fontWeight = FontWeight.ExtraBold, fontSize = 120.sp, lineHeight = 112.sp, letterSpacing = (-1).sp)
 
     /** Demoted unit set beside a [metric], so "4:34" reads first and "/km" second. */
     val metricUnit = TextStyle(
@@ -115,6 +131,7 @@ object SportType {
 
     /** Structural label: quiet, uppercase at the call site, widely tracked. */
     val overline = TextStyle(
+        fontFamily = Display2027,
         fontWeight = FontWeight.SemiBold,
         fontSize = 11.sp,
         lineHeight = 14.sp,
@@ -129,17 +146,17 @@ object SportType {
  * later inherits the same intent instead of falling back to a Material default.
  */
 val SportTypography = Typography(
-    displayLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 50.sp, lineHeight = 56.sp, letterSpacing = (-1.2).sp),
-    displayMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 46.sp, letterSpacing = (-0.8).sp),
-    displaySmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-0.5).sp),
+    displayLarge = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.Bold, fontSize = 50.sp, lineHeight = 56.sp, letterSpacing = (-1.2).sp),
+    displayMedium = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 46.sp, letterSpacing = (-0.8).sp),
+    displaySmall = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = (-0.5).sp),
 
-    headlineLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.4).sp),
-    headlineMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.3).sp),
-    headlineSmall = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.2).sp),
+    headlineLarge = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp, letterSpacing = (-0.4).sp),
+    headlineMedium = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp, letterSpacing = (-0.3).sp),
+    headlineSmall = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp, letterSpacing = (-0.2).sp),
 
-    titleLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 25.sp, letterSpacing = (-0.1).sp),
-    titleMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.sp),
-    titleSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.1.sp),
+    titleLarge = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, lineHeight = 25.sp, letterSpacing = (-0.1).sp),
+    titleMedium = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp, letterSpacing = 0.sp),
+    titleSmall = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp, letterSpacing = 0.1.sp),
 
     // Body is set for reading: Material's defaults are tighter than a paragraph of explanation
     // deserves, and this application explains a great deal.
@@ -147,7 +164,7 @@ val SportTypography = Typography(
     bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 21.sp, letterSpacing = 0.1.sp),
     bodySmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 19.sp, letterSpacing = 0.1.sp),
 
-    labelLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp, letterSpacing = 0.2.sp),
+    labelLarge = TextStyle(fontFamily = Display2027, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp, letterSpacing = 0.2.sp),
     labelMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp, letterSpacing = 0.4.sp),
     labelSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 0.5.sp),
 )

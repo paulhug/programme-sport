@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.programmesport.experience.journal.ActivityOutcome
 import com.programmesport.experience.training.*
 
@@ -227,8 +228,21 @@ private fun TrainingNextHero(hero: TrainingHero.Next, why: Boolean, toggleWhy: (
                     FitText(hero.nameFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = hero.metaFr }) {
-                        hero.metaFr.split(" · ").filter { it.isNotBlank() }.forEach { chip ->
-                            Text(chip, Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f))
+                        // Les quantités (« ≈ 27 min », « 10 étapes ») deviennent des chiffres de tableau de bord ; les qualités restent des puces.
+                        val parts = hero.metaFr.split(" · ").filter { it.isNotBlank() }
+                        parts.forEach { part ->
+                            val approx = part.startsWith("≈")
+                            val figure = heroDose(part.removePrefix("≈").trim())
+                            if (figure != null) Column(Modifier.padding(end = 10.dp)) {
+                                Row(verticalAlignment = Alignment.Bottom) {
+                                    if (approx) Text("≈", style = MaterialTheme.typography.titleMedium, color = u.onHeroMuted, modifier = Modifier.padding(end = 2.dp, bottom = 6.dp))
+                                    Text(figure.first, style = SportType.hero.copy(fontSize = 46.sp, lineHeight = 44.sp))
+                                }
+                                Text(figure.second, style = MaterialTheme.typography.labelMedium, color = u.onHeroMuted)
+                            }
+                        }
+                        parts.filter { heroDose(it.removePrefix("≈").trim()) == null }.forEach { chip ->
+                            Text(chip, Modifier.align(Alignment.Bottom).clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f))
                                 .padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge)
                         }
                     }

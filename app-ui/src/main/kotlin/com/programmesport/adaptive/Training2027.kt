@@ -5,6 +5,8 @@ package com.programmesport.adaptive
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -26,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -106,8 +109,56 @@ private fun rememberTick(periodMs: Long = 250L, now: () -> Long): Long {
     return tick
 }
 
+/**
+ * Mode arène (refonte « Bugatti », 26/10) : la séance se joue toujours sur une scène sombre, quel que soit le thème,
+ * comme un écran d'effort — contraste maximal en salle, l'univers braise en lumière d'ambiance. Le reste de
+ * l'application garde le thème choisi ; la barre d'état passe en icônes claires le temps de la séance.
+ */
 @Composable
 internal fun TrainingLive2027(
+    scene: LiveScene,
+    timers: TimerReader,
+    busy: Boolean,
+    send: (TrainingCommand) -> Unit,
+    openExercise: (String) -> Unit,
+    tools: TrainingTools = TrainingTools(),
+    inventory: List<Equipment> = emptyList(),
+    elapsedFr: String? = null,
+    cue: Pair<Long, Cue>? = null,
+    correction: ((String) -> SetDraft?)? = null,
+    newId: () -> String = { java.util.UUID.randomUUID().toString() },
+    now: () -> Long = System::currentTimeMillis,
+    minimize: (() -> Unit)? = null,
+) {
+    val arena = remember { arenaColors() }
+    val view = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(view) {
+        val window = (view.context as? android.app.Activity)?.window
+        val controller = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+        val before = controller?.isAppearanceLightStatusBars
+        controller?.isAppearanceLightStatusBars = false
+        onDispose { if (before != null) controller.isAppearanceLightStatusBars = before }
+    }
+    MaterialTheme(colorScheme = arena, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+        // Surface : la couleur de contenu repart de l'arène (sinon un texte sans couleur explicite hériterait de l'encre claire).
+        Surface(Modifier.fillMaxSize(), color = arena.background, contentColor = arena.onSurface) {
+            Box(Modifier.fillMaxSize()) {
+                AmbientBackdrop(Universe.TRAINING)
+                TrainingLiveBody(scene, timers, busy, send, openExercise, tools, inventory, elapsedFr, cue, correction, newId, now, minimize)
+            }
+        }
+    }
+}
+
+/** Palette de l'arène : le schéma sombre de l'application, posé sur un noir chaud plutôt qu'un gris. */
+private fun arenaColors() = sportColors(true).copy(
+    background = Color(0xFF0C0810), surface = Color(0xFF0C0810), surfaceContainerLowest = Color(0xFF08060B),
+    surfaceContainerLow = Color(0xFF151019), surfaceContainer = Color(0xFF1B1520), surfaceContainerHigh = Color(0xFF241C2A),
+    surfaceContainerHighest = Color(0xFF2E2435), surfaceVariant = Color(0xFF2A2131),
+)
+
+@Composable
+private fun TrainingLiveBody(
     scene: LiveScene,
     timers: TimerReader,
     busy: Boolean,
@@ -248,9 +299,10 @@ private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, 
     minimize: (() -> Unit)?, openTools: () -> Unit) {
     // Séance immersive (refonte 26/10) : la séance prend tout l'écran sous un bandeau braise ; la navigation de
     // l'application s'efface tant qu'elle est ouverte. Le titre garde deux lignes, la pause devient une pastille.
-    val u = universe(Universe.TRAINING)
-    HeroBackground(u, Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))) {
-        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 14.dp)) {
+    // Arène : l'en-tête est posé à même la scène sombre (plus de bandeau), la couleur est réservée à l'effort en cours.
+    val u = universe(Universe.TRAINING).copy(onHero = Color.White, onHeroMuted = Color.White.copy(alpha = .66f))
+    Box(Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().statusBarsPadding().padding(bottom = 6.dp)) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 minimize?.let { IconButton(it, Modifier.testTag("training-minimize")) {
                     Icon(SportIcons.ChevronDown, "Réduire la séance : elle continue, la barre de reprise la ramène", Modifier.size(26.dp), tint = u.onHero)
@@ -261,7 +313,7 @@ private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, 
                 }
             }
             Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(scene.titleFr, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = u.onHero,
+                Text(scene.titleFr, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = u.onHero,
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
                 // Avancement sur toute la largeur : séries, étapes et temps (mesuré, ou dit inconnu) ne se tronquent plus.
                 Text(listOfNotNull(scene.progress.shortFr, elapsedFr).joinToString(" · "), style = MaterialTheme.typography.bodySmall,
@@ -269,7 +321,7 @@ private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, 
                     modifier = Modifier.fillMaxWidth()
                         .semantics { contentDescription = listOfNotNull(scene.progress.textFr, elapsedFr).joinToString(", ") }
                         .testTag("training-progress"))
-                ProgressLine(scene, onHero = u.onHero)
+                ProgressLine(scene)
                 if (scene.actions.pause) Surface(onClick = { if (!busy) send(TrainingCommand.Act(ActionKind.PAUSE)) },
                     shape = RoundedCornerShape(50), color = u.onHero.copy(alpha = .18f), contentColor = u.onHero,
                     modifier = Modifier.heightIn(min = 40.dp).semantics { role = Role.Button }.testTag("training-pause")) {
@@ -443,22 +495,82 @@ private fun PrescriptionLines(p: Prescription, big: Boolean = false) {
     }
 }
 
+/** Le reste de la prescription, sous la scène : allure, tempo, réserve, repos, alertes — en lignes courtes. */
+@Composable
+private fun PrescriptionDetails(p: Prescription) {
+    val lines = listOfNotNull(p.paceFr?.let { "Allure $it" }, p.tempo?.textFr, p.rirFr, p.restFr?.let { "Repos $it" })
+    if (lines.isEmpty() && p.issues.isEmpty() && p.paceProvenanceFr == null) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            lines.forEach { Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 12.dp, vertical = 7.dp)) }
+        }
+        p.paceProvenanceFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        p.issues.forEach { Text(it.messageFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+    }
+}
+
+/** « 8 répétitions » → (« 8 », « répétitions ») ; « 4 min » → (« 4 », « min ») ; sinon le texte entier reste un seul bloc. */
+internal fun heroDose(perSetFr: String): Pair<String, String>? {
+    val m = Regex("^(\\d+(?:[.,:]\\d+)?)\\s+(.+)$").find(perSetFr.trim()) ?: return null
+    return m.groupValues[1] to m.groupValues[2]
+}
+
+/**
+ * La scène de l'effort : le geste dessiné, son nom, la série et la dose en chiffre géant (Barlow, lisible à deux mètres),
+ * sur la lumière braise de l'univers. Toucher le dessin ou le nom ouvre la fiche, sans rien valider.
+ */
+@Composable
+private fun PerformanceStage(f: Focus.Work, openExercise: (String) -> Unit) {
+    val step = f.step
+    val p = step.prescription
+    val u = universe(Universe.TRAINING)
+    val large = largeText()
+    val dose = heroDose(p.perSetFr)
+    val motion = rememberForegroundMotion()
+    // Le chiffre entre en scène à chaque nouvelle série : il monte et se pose (immobile si les animations sont réduites).
+    val enter = remember(step.id, f.ordinal) { androidx.compose.animation.core.Animatable(if (motion) 0f else 1f) }
+    LaunchedEffect(step.id, f.ordinal) { if (motion) enter.animateTo(1f, spring(dampingRatio = .62f, stiffness = 260f)) }
+    Surface(shape = RoundedCornerShape(32.dp), color = Color.Transparent, modifier = Modifier.fillMaxWidth().testTag("training-stage")) {
+        HeroBackground(u) {
+            Box(Modifier.fillMaxWidth()) {
+                if (!large) ExerciseSketchPreview(step.exerciseId, Modifier.align(Alignment.TopEnd).padding(14.dp).size(118.dp, 150.dp)
+                    .clip(RoundedCornerShape(22.dp)).clickable(onClickLabel = "Ouvrir la fiche") { openExercise(step.exerciseId) })
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(listOfNotNull(f.stageFr, step.preparesFr?.let { "prépare $it" }).joinToString(" · ").uppercase(java.util.Locale.FRENCH),
+                        style = SportType.overline, color = u.onHeroMuted, modifier = Modifier.padding(end = if (large) 0.dp else 128.dp))
+                    Text(step.nameFr, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = u.onHero,
+                        modifier = Modifier.padding(end = if (large) 0.dp else 128.dp).clickable { openExercise(step.exerciseId) }
+                            .semantics { heading() }.testTag("training-exercise"))
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Série ${f.ordinal} sur ${step.sets}", style = MaterialTheme.typography.titleMedium, color = u.onHero,
+                            modifier = Modifier.testTag("training-set-ordinal"))
+                        SetDots(step.setsDone, step.sets, u.onHero)
+                    }
+                    Spacer(Modifier.height(if (large) 4.dp else 18.dp))
+                    Column(Modifier.graphicsLayer { translationY = (1f - enter.value) * 40.dp.toPx(); alpha = enter.value.coerceIn(0f, 1f) }
+                        .semantics(mergeDescendants = true) { contentDescription = p.lineFr }.testTag("training-dose")) {
+                        if (dose != null) {
+                            Text(dose.first, style = SportType.hero.copy(fontSize = if (large) 72.sp else 120.sp, lineHeight = if (large) 70.sp else 108.sp), color = u.onHero)
+                            Text(dose.second, style = MaterialTheme.typography.titleLarge, color = u.onHero)
+                        } else Text(p.perSetFr.replaceFirstChar { it.uppercase() }, style = SportType.metric, color = u.onHero)
+                        Text(p.loadFr, style = MaterialTheme.typography.bodyLarge, color = u.onHeroMuted)
+                    }
+                    if (large) TextButton({ openExercise(step.exerciseId) }) { Text("Fiche de l’exercice", color = u.onHero) }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun WorkFocus(f: Focus.Work, draft: SetDraft, change: (SetDraft) -> Unit, scene: LiveScene, timers: TimerReader, busy: Boolean,
     send: (TrainingCommand) -> Unit, openExercise: (String) -> Unit, inventory: List<Equipment>, now: () -> Long) {
     val step = f.step
     val color = blockColor(step.block)
     Column(Modifier.testTag("training-work"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Overline(listOfNotNull(f.stageFr, step.preparesFr?.let { "prépare $it" }).joinToString(" · "))
-        Text(step.nameFr, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.clickable { openExercise(step.exerciseId) }.semantics { heading() }.testTag("training-exercise"))
-        LabelAndTrailing(Modifier.fillMaxWidth(), labelShare = 1f, label = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Série ${f.ordinal} sur ${step.sets}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("training-set-ordinal"))
-                SetDots(step.setsDone, step.sets, color)
-            }
-        }) { TextButton({ openExercise(step.exerciseId) }) { Text("Fiche") } }
-        PrescriptionLines(step.prescription, big = true)
+        PerformanceStage(f, openExercise)
+        PrescriptionDetails(step.prescription)
         f.restrictionFr?.let {
             Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(it, Modifier.padding(14.dp).testTag("training-restriction"), color = MaterialTheme.colorScheme.onErrorContainer)
@@ -565,7 +677,7 @@ private fun Stepper(label: String, value: String, tag: String, minus: (() -> Uni
                     (androidx.compose.animation.slideOutVertically(tween(160)) { h -> if (up) -h else h } + fadeOut(tween(120)))
                 else EnterTransition.None togetherWith ExitTransition.None
             }) { v ->
-                Text(v, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("$tag-value"))
+                Text(v, style = SportType.metric.copy(fontSize = 44.sp, lineHeight = 46.sp), modifier = Modifier.testTag("$tag-value"))
             }
             hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
@@ -643,13 +755,20 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
     val seconds = remainingMs?.let { ((it + 999) / 1000).toInt() }
     val text = seconds?.let { "%d:%02d".format(it / 60, it % 60) } ?: "—"
     // Texte agrandi : l'anneau grandit un peu, et les chiffres se réduisent pour rester dedans (jamais « 0:0 / 0 »).
-    val ring = 196.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.25f)
+    // Arène : l'anneau devient l'objet de l'écran (≈ 260 dp à 360 dp de large), avec un halo braise qui respire à la seconde.
+    val ring = 256.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.1f)
+    val motion = rememberForegroundMotion()
+    val breath by androidx.compose.animation.core.rememberInfiniteTransition(label = "ring-breath").animateFloat(.55f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(tween(1000), androidx.compose.animation.core.RepeatMode.Reverse), label = "ring-halo")
+    val halo = if (motion && seconds != null && seconds > 0) breath else .8f
     Box(Modifier.size(ring).semantics(mergeDescendants = true) {
         contentDescription = if (seconds == null) "$label : temps inconnu" else "$label : ${com.programmesport.HumanDuration.seconds(seconds.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)} restantes"
     }.testTag(tag), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val stroke = 14.dp.toPx()
+            val stroke = 18.dp.toPx()
             val inset = stroke / 2
+            drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(hero[1].copy(alpha = .30f * halo), Color.Transparent),
+                center = center, radius = size.minDimension * .62f), radius = size.minDimension * .62f)
             val arc = Size(size.width - stroke, size.height - stroke)
             drawArc(track, -90f, 360f, false, Offset(inset, inset), arc, style = Stroke(stroke))
             val fraction = if (remainingMs == null || totalSeconds <= 0) 0f else (remainingMs / (totalSeconds * 1000f)).coerceIn(0f, 1f)
@@ -659,7 +778,7 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
             }
         }
         Column(Modifier.padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            FitText(text, SportType.metric.copy(fontSize = 44.sp, lineHeight = 48.sp), Modifier.testTag("$tag-value"), minScale = .4f)
+            FitText(text, SportType.hero.copy(fontSize = 84.sp, lineHeight = 84.sp), Modifier.testTag("$tag-value"), minScale = .4f)
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
