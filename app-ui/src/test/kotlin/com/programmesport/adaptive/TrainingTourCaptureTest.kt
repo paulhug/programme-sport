@@ -27,10 +27,12 @@ class TrainingTourCaptureTest {
     private val out = File(System.getProperty("capture.out") ?: System.getenv("TRAINING_TOUR_OUT") ?: "build/screenshots/entrainement")
     private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
     private var n = 0
-    private fun capture(name: String) {
+    /** [focus] : étiquette présente dans la fenêtre à capturer (aperçu, bilan, dialogues), sinon la dernière racine. */
+    private fun capture(name: String, focus: String? = null) {
         compose.waitForIdle(); out.mkdirs()
         val file = File(out, "%02d-%s.png".format(++n, name))
-        file.outputStream().use { compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val roots = if (focus == null) compose.onAllNodes(isRoot()) else compose.onAllNodes(isRoot() and hasAnyDescendant(hasTestTag(focus)))
+        file.outputStream().use { roots.onLast().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
         val tags = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.TestTag), useUnmergedTree = true).fetchSemanticsNodes()
             .map { it.config[SemanticsProperties.TestTag] }.distinct()
         File(out, "%02d-%s.tags.txt".format(n, name)).writeText(tags.joinToString("\n"))
@@ -51,15 +53,15 @@ class TrainingTourCaptureTest {
         compose.onNodeWithTag("training-home-history").performScrollTo(); capture("$prefix-accueil-bas")
         tap("training-home-choose-session")
         await("switch-tile-strength", 10_000)
-        capture("$prefix-changer")
+        capture("$prefix-changer", "switch-tile-strength")
         tap("switch-tile-strength")
         tap("switch-tile-STRENGTH")
-        capture("$prefix-changer-type")
+        capture("$prefix-changer-type", "switch-keep")
         compose.onNodeWithTag("switch-keep").performScrollTo().performClick(); compose.waitForIdle()
         compose.onNodeWithText("Voir la séance complète").performScrollTo().performClick()
         await("training-preview")
-        capture("$prefix-apercu")
-        if (has("training-preview-why")) { tap("training-preview-why"); capture("$prefix-apercu-pourquoi") }
+        capture("$prefix-apercu", "training-preview")
+        if (has("training-preview-why")) { tap("training-preview-why"); capture("$prefix-apercu-pourquoi", "training-preview") }
         compose.onNodeWithTag("training-start").performClick()
         await("training-live")
         capture("$prefix-seance")
@@ -70,11 +72,11 @@ class TrainingTourCaptureTest {
         if (has("training-pause")) { tap("training-pause"); capture("$prefix-pause"); tap("training-resume") }
         tap("training-tools"); capture("$prefix-outils")
         compose.onNodeWithTag("training-finish").performScrollTo().performClick(); compose.waitForIdle()
-        capture("$prefix-arret")
+        capture("$prefix-arret", "training-finish-confirm")
         tap("training-finish-confirm")
         await("training-recap")
-        capture("$prefix-bilan")
-        compose.onNodeWithTag("training-recap-timeline-toggle").performScrollTo(); capture("$prefix-bilan-bas")
+        capture("$prefix-bilan", "training-recap")
+        compose.onNodeWithTag("training-recap-timeline-toggle").performScrollTo(); capture("$prefix-bilan-bas", "training-recap")
     }
 
     /** Les quatre espaces de la coque 2027, l'Assistant et la bibliothèque, au repos (journal vide). */
