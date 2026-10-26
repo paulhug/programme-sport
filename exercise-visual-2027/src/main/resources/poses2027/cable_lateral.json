@@ -1,0 +1,56 @@
+{
+  "id": "cable_lateral",
+  "view": "front",
+  "held": [
+    {
+      "kind": "handle",
+      "at": "near_hand"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "pulley",
+      "height": 80,
+      "offset": -260,
+      "depth": 60,
+      "to": "near_hand"
+    }
+  ],
+  "frames": [
+    {
+      "near": {
+        "shoulderAbduction": -10,
+        "shoulder": 28,
+        "elbow": 8
+      },
+      "far": {
+        "shoulderAbduction": 10
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "near": {
+        "shoulderAbduction": 88,
+        "shoulder": 12,
+        "elbow": 8
+      },
+      "far": {
+        "shoulderAbduction": 10
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : poulie basse du côté opposé, main proche basse ; Geste : élévation latérale jusqu’à l’horizontale ; Retour : descendre sans balancier. Un seul côté illustré. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

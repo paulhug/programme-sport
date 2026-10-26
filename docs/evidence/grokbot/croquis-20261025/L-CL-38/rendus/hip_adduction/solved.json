@@ -1,0 +1,68 @@
+{
+  "id": "hip_adduction",
+  "view": "front",
+  "supports": [
+    {
+      "kind": "seat",
+      "height": 230
+    },
+    {
+      "kind": "backrest",
+      "angle": 86,
+      "side": "back"
+    },
+    {
+      "kind": "lever",
+      "id": "l",
+      "at": "near_thigh",
+      "t": 0.88,
+      "side": "inside",
+      "pivot": "near_hip"
+    },
+    {
+      "kind": "lever",
+      "id": "r",
+      "at": "far_thigh",
+      "t": 0.88,
+      "side": "inside",
+      "pivot": "far_hip"
+    }
+  ],
+  "frames": [
+    {
+      "near": {
+        "hip": 82,
+        "knee": 85,
+        "hipHorizontal": 38,
+        "shoulder": 20,
+        "elbow": 40
+      },
+      "contacts": [
+        "seat@seat",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "near": {
+        "hip": 82,
+        "knee": 85,
+        "hipHorizontal": 2,
+        "shoulder": 20,
+        "elbow": 40
+      },
+      "contacts": [
+        "seat@seat",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : assis machine adducteurs, genoux écartés, coussins à l’intérieur ; Geste : rapprocher les genoux ; Retour : rouvrir avec contrôle. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

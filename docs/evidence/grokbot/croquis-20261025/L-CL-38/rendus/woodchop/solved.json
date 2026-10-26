@@ -1,0 +1,75 @@
+{
+  "id": "woodchop",
+  "view": "front",
+  "held": [
+    {
+      "kind": "handle",
+      "at": "hands"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "pulley",
+      "height": 1080,
+      "offset": 470,
+      "depth": -40,
+      "to": "hands"
+    }
+  ],
+  "frames": [
+    {
+      "trunkTwist": 35,
+      "trunkSide": -6,
+      "near": {
+        "hip": 10,
+        "knee": 15,
+        "shoulder": 135,
+        "shoulderHorizontal": 35,
+        "elbow": 10
+      },
+      "far": {
+        "hip": 10,
+        "knee": 15,
+        "shoulder": 135,
+        "shoulderHorizontal": -35,
+        "elbow": 10
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 20,
+      "trunkTwist": -38,
+      "trunkSide": 8,
+      "near": {
+        "hip": 30,
+        "knee": 35,
+        "hipRotation": -15,
+        "shoulder": 40,
+        "shoulderHorizontal": -45,
+        "elbow": 10
+      },
+      "far": {
+        "hip": 30,
+        "knee": 34,
+        "hipRotation": 20,
+        "shoulder": 40,
+        "shoulderHorizontal": 40,
+        "elbow": 10
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : prise haute latérale près de la poulie, thorax tourné vers la charge ; Geste : diagonale haut→bas avec trunkTwist, genoux souples ; Retour : remonter la diagonale. Un sens illustré. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

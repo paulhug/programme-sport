@@ -1,0 +1,55 @@
+{
+  "id": "db_fly",
+  "view": "top",
+  "held": [
+    {
+      "kind": "dumbbell",
+      "at": "hands",
+      "grip": "neutral"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "bench"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": -90,
+      "near": {
+        "hip": -12,
+        "knee": 90,
+        "shoulderAbduction": 90,
+        "shoulderHorizontal": -88,
+        "elbow": 12
+      },
+      "contacts": [
+        "back@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": -90,
+      "near": {
+        "hip": -12,
+        "knee": 90,
+        "shoulderAbduction": 90,
+        "shoulderHorizontal": -5,
+        "elbow": 18
+      },
+      "contacts": [
+        "back@bench",
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : couché sur le banc vu du plafond, haltères bras ouverts ; Geste : rapprocher les haltères au-dessus de la poitrine ; Retour : ouvrir sans forcer l’épaule. Vue de dessus. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

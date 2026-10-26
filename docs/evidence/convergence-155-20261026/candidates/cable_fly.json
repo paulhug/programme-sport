@@ -1,0 +1,79 @@
+{
+  "id": "cable_fly",
+  "view": "front",
+  "held": [
+    {
+      "kind": "handle",
+      "at": "hands"
+    }
+  ],
+  "supports": [
+    {
+      "kind": "pulley",
+      "id": "left",
+      "height": 1060,
+      "offset": 430,
+      "depth": -60,
+      "to": "near_hand"
+    },
+    {
+      "kind": "pulley",
+      "id": "right",
+      "height": 1060,
+      "offset": -430,
+      "depth": -60,
+      "to": "far_hand"
+    }
+  ],
+  "frames": [
+    {
+      "trunk": 12,
+      "near": {
+        "hip": 12,
+        "knee": 12,
+        "shoulderAbduction": 95,
+        "shoulderHorizontal": -15,
+        "elbow": 15
+      },
+      "far": {
+        "hip": 12,
+        "knee": 12,
+        "shoulderAbduction": 95,
+        "shoulderHorizontal": -15,
+        "elbow": 15
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    },
+    {
+      "trunk": 12,
+      "near": {
+        "hip": 12,
+        "knee": 12,
+        "shoulderAbduction": 70,
+        "shoulderHorizontal": -80,
+        "elbow": 15
+      },
+      "far": {
+        "hip": 12,
+        "knee": 12,
+        "shoulderAbduction": 70,
+        "shoulderHorizontal": -80,
+        "elbow": 15
+      },
+      "contacts": [
+        "near_foot",
+        "far_foot"
+      ]
+    }
+  ],
+  "sequence": [
+    0,
+    1,
+    0
+  ],
+  "thumb": 1,
+  "noteFr": "Départ : debout entre deux poulies hautes, bras ouverts ; Geste : rapprocher les poignées devant la poitrine (abduction horizontale) ; Retour : ouvrir avec contrôle. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}
