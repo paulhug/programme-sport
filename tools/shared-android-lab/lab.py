@@ -17,8 +17,10 @@ APP = 'com.programmesport.adaptive.debug'
 TEST_APP = APP + '.test'
 RUNNER = TEST_APP + '/androidx.test.runner.AndroidJUnitRunner'
 CLASS = 'com.programmesport.adaptive.SharedLabDeviceTest'
+NAVIGATION_CLASS = 'com.programmesport.adaptive.SharedLabNavigationDeviceTest'
 SCENARIOS = {'identity': CLASS + '#sourceIdentity', 'row-guide': CLASS + '#rowGuide',
-             'rdl-guide': CLASS + '#rdlGuide'}
+             'rdl-guide': CLASS + '#rdlGuide',
+             'navigation-back': NAVIGATION_CLASS + '#settingsSystemBack'}
 SHA = re.compile(r'[0-9a-f]{40}')
 DIGEST = re.compile(r'[0-9a-f]{64}')
 ID = re.compile(r'[A-Za-z0-9_.#$-]{1,220}')
@@ -304,7 +306,7 @@ def run_device(args):
             save(out / (scenario + '-filtered.json'), parsed)
             save(out / 'receipt.json', receipt)
             require(parsed['status'] == 'passed', 'Scenario failed or incomplete: ' + scenario)
-            if scenario != 'identity':
+            if scenario in ('row-guide', 'rdl-guide'):
                 png = command(adb + ['exec-out', 'run-as', APP, 'cat', 'cache/shared-lab-' + scenario + '.png'], binary=True)
                 require(png['code'] == 0 and not png['stop'] and len(png['data']) <= 5 * 1024 * 1024
                         and png['data'].startswith(b'\x89PNG\r\n\x1a\n'), 'Synthetic canvas capture unavailable')
