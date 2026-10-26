@@ -119,7 +119,7 @@ class DeviceOrchestrationTest(unittest.TestCase):
         self.args=argparse.Namespace(request=str(self.req),approve_request=lab.digest(self.req),approve_bundle=lab.digest(self.bundle),
             bundle=str(self.bundle),app=str(self.app),tests=str(self.tests),certificate=CERT,serial='UNIT-SERIAL',out=str(self.root/'run'),
             state=str(self.root/'state'),adb='adb',apkanalyzer='apkanalyzer',apksigner='apksigner')
-        self.calls=[];self.existing=False;self.bad_source=False;self.timeout=False;self.bad_cleanup=False
+        self.calls=[];self.existing=False;self.bad_source=False;self.timeout=False;self.bad_cleanup=False;self.bad_usb=False
         self.enter=patch.object(Path,'home',return_value=self.home);self.enter.start();self.addCleanup(self.enter.stop)
         meta=patch.object(lab,'apk_metadata',side_effect=lambda p,*_:self.meta if str(p)==str(self.app) else self.tmeta)
         meta.start();self.addCleanup(meta.stop)
@@ -129,7 +129,7 @@ class DeviceOrchestrationTest(unittest.TestCase):
     def command(self,args,**kwargs):
         self.calls.append([str(x) for x in args]);text='';code=0;stop=None
         if 'devices' in args:text='UNIT-SERIAL device product:x model:SM_G996B transport_id:1\n' # Windows: no usb field
-        elif 'get-devpath' in args:text='usb:UNIT\n'
+        elif 'get-serialno' in args:text='NOT-THE-APPROVED-USB' if self.bad_usb else 'UNIT-SERIAL'
         elif 'getprop' in args:
             text={'ro.product.manufacturer':'samsung','ro.product.model':'SM-G996B','ro.build.version.sdk':'35',
                   'ro.build.version.release':'15','ro.build.version.oneui':'70000','ro.build.version.security_patch':'2026-10-01'}[args[-1]]
@@ -152,8 +152,17 @@ class DeviceOrchestrationTest(unittest.TestCase):
         calls='\n'.join(' '.join(c) for c in self.calls)
         for forbidden in ('pm grant','pm clear','uninstall','screencap','logcat','bugreport',' install -r'):
             self.assertNotIn(forbidden,calls)
+        self.assertIn(['adb', '-H', 'localhost', '-P', '5037', '-d', 'get-serialno'], self.calls)
         self.assertFalse((Path(self.args.state)/'device.lock').exists())
         self.assertNotIn('UNIT-SERIAL',json.dumps(r))
+
+    def test_wrong_usb_serial_fails_before_install(self):
+        self.bad_usb=True
+        with self.assertRaisesRegex(lab.LabError, 'USB transport required'):
+            lab.run_device(self.args)
+        self.assertFalse(any('install' in c for c in self.calls))
+        self.assertEqual('failed', self.receipt()['status'])
+        self.assertFalse((Path(self.args.state)/'device.lock').exists())
 
     def test_existing_install_never_replaced_or_cleared(self):
         self.existing=True
