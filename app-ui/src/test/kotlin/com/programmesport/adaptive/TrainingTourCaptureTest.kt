@@ -36,7 +36,7 @@ class TrainingTourCaptureTest {
         File(out, "%02d-%s.tags.txt".format(n, name)).writeText(tags.joinToString("\n"))
     }
     private fun await(tag: String, ms: Long = 30_000) = compose.awaitOrDump(tag, ms) { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
-    private fun tap(tag: String) { await(tag); compose.onNodeWithTag(tag).performScrollTo().performClick(); compose.waitForIdle() }
+    private fun tap(tag: String) { await(tag); val n = compose.onNodeWithTag(tag); runCatching { n.performScrollTo() }; n.performClick(); compose.waitForIdle() }
     private fun has(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
     private fun tour(prefix: String) {

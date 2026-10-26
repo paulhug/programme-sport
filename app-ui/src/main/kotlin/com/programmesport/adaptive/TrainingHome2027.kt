@@ -80,21 +80,8 @@ internal fun TrainingHome2027(
         if (scene.live != null) Text("La prochaine séance sera proposée après celle en cours.",
             Modifier.testTag("training-home-held"), style = MaterialTheme.typography.bodyMedium)
         else when (val hero = scene.hero) {
-            is TrainingHero.Next -> Column(Modifier.testTag("training-home-next"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Overline("Prochaine séance")
-                FitText(hero.nameFr, MaterialTheme.typography.headlineMedium, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
-                Text(hero.metaFr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                hero.goalsFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                // La partition de la séance : son rythme prévu, parcourable ; la frise reste le repli sans rythme connu.
-                val score = remember(hero.planId, hero.blocks) { SessionScores.of(hero.blocks) }
-                if (score != null) SessionScore2027(score, compact = true, tag = "training-home-score") else MiniFrieze(hero.blocks)
-                hero.issuesFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                WideButton(DayActions.VIEW_SESSION_FR) { preview(hero.planId) }
-                if (hero.reasonsFr.isNotEmpty()) {
-                    TextButton({ why = !why }, Modifier.testTag("training-why")) { Text(if (why) "Masquer les raisons" else "Pourquoi cette séance ?") }
-                    if (why) hero.reasonsFr.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
-                }
-            }
+            is TrainingHero.Next -> TrainingNextHero(hero, why, { why = !why }, { preview(hero.planId) },
+                DayActions.available(hero.nameFr, false, false)?.let { e -> e.labelFr to chooseSession })
             is TrainingHero.Computing -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Overline("Prochaine séance")
                 Text(hero.messageFr, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -106,7 +93,7 @@ internal fun TrainingHome2027(
             }
             is TrainingHero.Empty -> EmptyState(SportIcons.Goals, "Pas encore de séance proposée", hero.messageFr, hero.actionFr) { navigate(TrainingPlaces.GOALS) }
         }
-            DayActions.available((scene.hero as? TrainingHero.Next)?.nameFr, scene.live != null,
+            if (scene.hero !is TrainingHero.Next || scene.live != null) DayActions.available((scene.hero as? TrainingHero.Next)?.nameFr, scene.live != null,
                 scene.hero is TrainingHero.Computing)?.let { entry ->
                 // Un seul geste plein par héros (« Voir la séance complète ») ; changer de séance a la même forme qu'Aujourd'hui.
                 FilledTonalButton(chooseSession, Modifier.heightIn(min = 48.dp).testTag("training-home-choose-session")) {
@@ -153,10 +140,10 @@ internal fun TrainingHome2027(
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
         SectionHeader("L'univers Entraînement")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 2) {
-            Place("Programmes", "Adaptatif, course, objectifs", SportIcons.Programs, Modifier.weight(1f).testTag("training-place-programmes")) { navigate(TrainingPlaces.PROGRAMS) }
-            Place("Outdoor", "Boucle, A → B, trek", SportIcons.Routes, Modifier.weight(1f)) { navigate(TrainingPlaces.ROUTES) }
-            Place("Bibliothèque d’exercices", "Technique, repères, matériel", SportIcons.Library, Modifier.weight(1f)) { navigate(TrainingPlaces.EXERCISES) }
-            Place("Composer une séance", "Exercices, séries, charges, repos", SportIcons.Edit, Modifier.weight(1f)) { navigate(TrainingPlaces.BUILDER) }
+            Place("Programmes", "Adaptatif, course, objectifs", SportIcons.Programs, Modifier.weight(1f).testTag("training-place-programmes"), Universe.TRAINING) { navigate(TrainingPlaces.PROGRAMS) }
+            Place("Outdoor", "Boucle, A → B, trek", SportIcons.Routes, Modifier.weight(1f), Universe.OUTDOOR) { navigate(TrainingPlaces.ROUTES) }
+            Place("Bibliothèque d’exercices", "Technique, repères, matériel", SportIcons.Library, Modifier.weight(1f), Universe.ASSISTANT) { navigate(TrainingPlaces.EXERCISES) }
+            Place("Composer une séance", "Exercices, séries, charges, repos", SportIcons.Edit, Modifier.weight(1f), Universe.HEALTH) { navigate(TrainingPlaces.BUILDER) }
         }
         // P1-3 : les quatre lieux sont des tuiles ; la liste ne répète aucune tuile et se range en trois familles.
         Overline("S’entraîner autrement", Modifier.padding(top = 8.dp).semantics { heading() })
@@ -207,13 +194,68 @@ internal fun OutcomeDot(outcome: ActivityOutcome, modifier: Modifier = Modifier)
 }
 
 @Composable
-private fun Place(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(Spacing.panelCorner),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f)) {
+private fun Place(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier,
+    world: Universe = Universe.TRAINING, onClick: () -> Unit) {
+    // Chaque lieu porte la lumière de son univers : on reconnaît la destination avant de lire son nom.
+    val u = universe(world)
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(Spacing.panelCorner), color = u.tint, contentColor = u.onTint) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(icon, null, Modifier.size(24.dp), MaterialTheme.colorScheme.primary)
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(14.dp)).background(u.brush), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(22.dp), u.onHero)
+            }
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = u.onTint.copy(alpha = .78f))
+        }
+    }
+}
+
+/**
+ * La prochaine séance comme objet (refonte 26/10) : une grande carte braise qu'on reconnaît de loin, son nom en grand,
+ * ses repères en pastilles, sa partition, puis les deux seuls gestes utiles — la voir (et la commencer), ou en changer.
+ */
+@Composable
+private fun TrainingNextHero(hero: TrainingHero.Next, why: Boolean, toggleWhy: () -> Unit, open: () -> Unit,
+    change: Pair<String, () -> Unit>?) {
+    val u = universe(Universe.TRAINING)
+    val colors = MaterialTheme.colorScheme
+    HeroBackground(u, Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).testTag("training-home-next")) {
+        // Sur le dégradé, l'encre de tout le contenu (partition comprise) devient blanche.
+        MaterialTheme(colorScheme = colors.copy(onSurface = u.onHero, onSurfaceVariant = u.onHeroMuted, primary = u.onHero,
+            outlineVariant = u.onHero.copy(alpha = .30f), outline = u.onHero.copy(alpha = .55f))) {
+            CompositionLocalProvider(LocalContentColor provides u.onHero) {
+                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("PROCHAINE SÉANCE", style = SportType.overline, color = u.onHeroMuted)
+                    FitText(hero.nameFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = hero.metaFr }) {
+                        hero.metaFr.split(" · ").filter { it.isNotBlank() }.forEach { chip ->
+                            Text(chip, Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f))
+                                .padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge)
+                        }
+                    }
+                    hero.goalsFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = u.onHeroMuted) }
+                    val score = remember(hero.planId, hero.blocks) { SessionScores.of(hero.blocks) }
+                    if (score != null) SessionScore2027(score, compact = true, tag = "training-home-score") else MiniFrieze(hero.blocks)
+                    hero.issuesFr.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = u.onHero, fontWeight = FontWeight.SemiBold) }
+                    Button(open, Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(20.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = u.onHero, contentColor = u.accent)) {
+                        Text(DayActions.VIEW_SESSION_FR, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                    }
+                    change?.let { (label, act) ->
+                        OutlinedButton(act, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("training-home-choose-session"),
+                            shape = RoundedCornerShape(20.dp), border = androidx.compose.foundation.BorderStroke(1.5.dp, u.onHero.copy(alpha = .7f)),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = u.onHero)) {
+                            Icon(SportIcons.Edit, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(label)
+                        }
+                    }
+                    if (hero.reasonsFr.isNotEmpty()) {
+                        TextButton(toggleWhy, Modifier.testTag("training-why"), colors = ButtonDefaults.textButtonColors(contentColor = u.onHero)) {
+                            Text(if (why) "Masquer les raisons" else "Pourquoi cette séance ?")
+                        }
+                        if (why) hero.reasonsFr.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                    }
+                }
+            }
         }
     }
 }

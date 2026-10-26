@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -539,7 +540,7 @@ private fun Stepper(label: String, value: String, tag: String, minus: (() -> Uni
     }.testTag(tag), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("$tag-value"))
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("$tag-value"))
             hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         RoundButton("−", "Diminuer : ${label.lowercase()}", minus != null, "$tag-minus") { minus?.invoke() }
@@ -550,8 +551,10 @@ private fun Stepper(label: String, value: String, tag: String, minus: (() -> Uni
 
 @Composable
 private fun RoundButton(text: String, description: String, enabled: Boolean, tag: String, onClick: () -> Unit) {
+    val u = universe(Universe.TRAINING)
     FilledTonalButton(onClick, enabled = enabled, shape = CircleShape, contentPadding = PaddingValues(0.dp),
-        modifier = Modifier.size(52.dp).semantics { contentDescription = description }.testTag(tag)) {
+        colors = ButtonDefaults.filledTonalButtonColors(containerColor = u.tint, contentColor = u.onTint),
+        modifier = Modifier.size(56.dp).semantics { contentDescription = description }.testTag(tag)) {
         Text(text, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
     }
 }
@@ -608,8 +611,9 @@ private fun MoreDetails(d: SetDraft, change: (SetDraft) -> Unit) {
 /** Un anneau de temps : il se vide, il ne décide rien. */
 @Composable
 private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String) {
-    val color = MaterialTheme.colorScheme.primary
-    val track = MaterialTheme.colorScheme.outlineVariant
+    // L'anneau porte la braise de l'univers : du corail au violet, le long du temps restant.
+    val hero = universe(Universe.TRAINING).hero
+    val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f)
     val seconds = remainingMs?.let { ((it + 999) / 1000).toInt() }
     val text = seconds?.let { "%d:%02d".format(it / 60, it % 60) } ?: "—"
     // Texte agrandi : l'anneau grandit un peu, et les chiffres se réduisent pour rester dedans (jamais « 0:0 / 0 »).
@@ -618,12 +622,15 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
         contentDescription = if (seconds == null) "$label : temps inconnu" else "$label : ${com.programmesport.HumanDuration.seconds(seconds.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)} restantes"
     }.testTag(tag), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
-            val stroke = 12.dp.toPx()
+            val stroke = 14.dp.toPx()
             val inset = stroke / 2
             val arc = Size(size.width - stroke, size.height - stroke)
             drawArc(track, -90f, 360f, false, Offset(inset, inset), arc, style = Stroke(stroke))
             val fraction = if (remainingMs == null || totalSeconds <= 0) 0f else (remainingMs / (totalSeconds * 1000f)).coerceIn(0f, 1f)
-            if (fraction > 0f) drawArc(color, -90f, 360f * fraction, false, Offset(inset, inset), arc, style = Stroke(stroke, cap = StrokeCap.Round))
+            if (fraction > 0f) {
+                val sweep = androidx.compose.ui.graphics.Brush.sweepGradient(hero + hero.first(), center = center)
+                rotate(-90f) { drawArc(sweep, 0f, 360f * fraction, false, Offset(inset, inset), arc, style = Stroke(stroke, cap = StrokeCap.Round)) }
+            }
         }
         Column(Modifier.padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             FitText(text, SportType.metric.copy(fontSize = 44.sp, lineHeight = 48.sp), Modifier.testTag("$tag-value"), minScale = .4f)
