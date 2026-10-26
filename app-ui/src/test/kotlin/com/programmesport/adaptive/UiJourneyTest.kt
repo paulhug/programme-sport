@@ -103,7 +103,7 @@ class UiJourneyTest {
         ready()
         compose.onNodeWithText("Voir la séance complète").assertExists()
         screenshot("01-aujourdhui")
-        compose.onNodeWithText("Progrès", useUnmergedTree = true).performClick()
+        compose.openProductDestination("progress")
         compose.onNodeWithText("Lire le chemin parcouru. Choisir la suite.").assertExists()
         compose.awaitOrDump("Progrès 2027 calculé depuis le journal vide") {
             compose.onAllNodesWithText("Votre histoire commence ici.").fetchSemanticsNodes().isNotEmpty()
@@ -151,7 +151,7 @@ class UiJourneyTest {
         // duration finish before sending the actual touch, as in EquipmentRangeJourneyTest.
         compose.mainClock.advanceTimeBy(5000)
         compose.waitUntil(10000) { compose.onAllNodesWithText("Enregistré sur cet appareil").fetchSemanticsNodes().isEmpty() }
-        compose.onNodeWithText("Aujourd’hui", useUnmergedTree = true).performClick()
+        compose.onNodeWithTag("nav-today").performClick()
         openSurface("equipment")
         try { compose.onNodeWithText("Rechercher un matériel").assertTextContains(saved.name) }
         catch(t:AssertionError) { throw AssertionError(compose.onRoot().printToString(),t) }

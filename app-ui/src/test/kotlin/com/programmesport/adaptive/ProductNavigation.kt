@@ -26,6 +26,8 @@ internal fun ComposeTestRule.openProgressAnalysis(title: String) {
 
 /** Real Run52 gestures shared by the regression journeys; no direct state navigation. */
 internal fun ComposeTestRule.openProductDestination(id:String) {
+    // Coque 2027 : la séance en cours est immersive (sans navigation) ; on la réduit d'abord, comme une personne.
+    if (onAllNodesWithTag("training-minimize").fetchSemanticsNodes().isNotEmpty()) { onNodeWithTag("training-minimize").performClick(); waitForIdle() }
     when(id) {
         "settings","sync" -> {
             onNodeWithTag("top-$id").performClick()

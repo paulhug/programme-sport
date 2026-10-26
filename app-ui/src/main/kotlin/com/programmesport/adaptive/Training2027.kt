@@ -255,7 +255,7 @@ private fun TrainingHeader(scene: LiveScene, elapsedFr: String?, busy: Boolean, 
                 minimize?.let { IconButton(it, Modifier.testTag("training-minimize")) {
                     Icon(SportIcons.ChevronDown, "Réduire la séance : elle continue, la barre de reprise la ramène", Modifier.size(26.dp), tint = u.onHero)
                 } } ?: Spacer(Modifier.width(12.dp))
-                Text("SÉANCE EN COURS", Modifier.weight(1f), style = SportType.overline, color = u.onHeroMuted)
+                Text("Séance en cours", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = u.onHeroMuted)
                 IconButton(openTools, Modifier.testTag("training-tools")) {
                     Icon(SportIcons.More, "Outils de séance : adapter, signaler, terminer", Modifier.size(22.dp), tint = u.onHero)
                 }

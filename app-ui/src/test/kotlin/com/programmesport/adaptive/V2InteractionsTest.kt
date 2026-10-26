@@ -48,8 +48,10 @@ class V2InteractionsTest {
                         Metric("4:35", "/km", modifier = Modifier.weight(1f))
                     }
                     ProductChart(points, "bpm", onInspect = { selected = it })
-                    SignatureNavigation(listOf(Triple(0, "Aujourd’hui", SportIcons.Today), Triple(5, "Entraînement", SportIcons.Library),
-                        Triple(7, "Assistant", SportIcons.Assistant), Triple(6, "Santé", SportIcons.Body), Triple(1, "Progrès", SportIcons.Progress)), 0, {})
+                    Dock2027(listOf(Space2027(0, "Jour", SportIcons.Today, Universe.TODAY, "today"),
+                        Space2027(5, "Entraîner", SportIcons.Library, Universe.TRAINING, "training"),
+                        Space2027(3, "Explorer", SportIcons.Routes, Universe.OUTDOOR, "map"),
+                        Space2027(6, "Corps", SportIcons.Body, Universe.HEALTH, "health")), 0, {}, OrbState.Start, {})
                 }
                 }
             }
@@ -64,7 +66,7 @@ class V2InteractionsTest {
         }
         listOf(false, true).forEach { theme ->
             compose.runOnIdle { dark = theme }
-            listOf("nav-today", "nav-training", "nav-assistant", "nav-health", "nav-map").forEach(::checkText)
+            listOf("nav-today", "nav-training", "nav-health", "nav-map").forEach(::checkText)
             compose.onNodeWithTag("product-chart").performTouchInput { click(center) }
             compose.runOnIdle { assertEquals("gap", selected?.id); assertNull(selected?.value) }
             compose.onNodeWithTag("product-chart-inspected").assertTextContains("Donnée absente", substring = true)

@@ -368,7 +368,7 @@ private fun ExerciseCatalogueScreen(
     // Bibliothèque 2027 (refonte du 26/10) : la recherche d'abord, les familles en puces qu'on fait défiler, les fiches en
     // galerie de deux colonnes où le geste (croquis) se voit avant le texte ; les séances compatibles en carrousel.
     val u = universe(Universe.TRAINING)
-    Page("Exercices", "${vm.pack.exercises.size} fiches, consultables sans connexion.") {
+    Page("Exercices", "${vm.pack.exercises.size} fiches consultables sans connexion.") {
         Field("Rechercher en français ou en anglais", query, { query = it })
         val families = remember(vm.pack) { vm.pack.exercises.flatMap { it.families }.distinct().sorted() }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
