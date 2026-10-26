@@ -196,6 +196,24 @@ class DeviceOrchestrationTest(unittest.TestCase):
         self.assertFalse((Path(self.args.state)/'device.lock').exists())
         self.assertNotIn('UNIT-SERIAL',json.dumps(r))
 
+    def test_navigation_back_is_real_activity_without_global_capture(self):
+        """One newly approved native journey; identity is still a mandatory source gate."""
+        lab.save(self.req, dict(schema=1, source_sha=SOURCE, agent='Codex',
+                                scenarios=['navigation-back']))
+        self.args.approve_request = lab.digest(self.req)
+        self.assertEqual(['identity', 'navigation-back'],
+                         lab.selection(lab.request(self.req)))
+        lab.run_device(self.args)
+        receipt = self.receipt()
+        self.assertEqual('passed', receipt['status'])
+        self.assertEqual(['identity', 'navigation-back'],
+                         [case['scenario'] for case in receipt['cases']])
+        self.assertEqual([], receipt['captures'])
+        calls = '\n'.join(' '.join(call) for call in self.calls)
+        for forbidden in ('exec-out', 'screencap', 'logcat', 'bugreport',
+                          'pm clear', 'uninstall', 'pm grant', 'install -r'):
+            self.assertNotIn(forbidden, calls)
+
     def test_wrong_usb_serial_fails_before_install(self):
         self.bad_usb=True
         with self.assertRaisesRegex(lab.LabError, 'USB transport required'):
