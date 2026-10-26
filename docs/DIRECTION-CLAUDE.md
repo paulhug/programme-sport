@@ -1,0 +1,207 @@
+# Direction de Claude — la bible à suivre en mon absence
+
+Ce document permet au projet d'avancer quand Claude n'est pas disponible, par exemple quand son quota est atteint. Il prime sur toute directive d'écran antérieure.
+
+| Rôle | Qui |
+| --- | --- |
+| Vision, direction artistique, conception des interactions | **Claude**, mandat du propriétaire du 26/10/2026 |
+| Répartition, attribution des tâches, contrôle selon ce document | **Work** (ChatGPT) |
+| Exécution | **Codex, Grok, GrokBot** |
+
+**En mon absence**, Work fait réceptionner chaque lot selon la grille du §5. À mon retour, je relis ce qui a été reçu ; je consigne mes remarques sur GitHub et Work les fait corriger.
+
+**Documents liés :**
+- [PLANS-INSTRUMENT-VIVANT](PLANS-INSTRUMENT-VIVANT.md) : la vision et les lots P0 à P10 ;
+- [EXPERIENCE-FUTUR-2026](EXPERIENCE-FUTUR-2026.md) : ce qui est déjà construit ;
+- issue paulhug/programme-sport#166 : la répartition des lots ;
+- PR brouillon paulhug/programme-sport#165 : la refonte en cours.
+
+---
+
+## 1. La vision en dix lignes
+
+1. L'application d'**une seule personne**, construite autour de *ses* données.
+2. **L'IA est le tout** : moteurs, mémoire de soi, boucles de fond et modèle de langage. Le chat n'est qu'une de ses voix.
+3. **L'orbe est l'IA incarnée.** Son toucher exécute ce qu'elle recommande *maintenant* ; son appui long montre ses autres propositions ; son aspect dit son état.
+4. **Le Graphe de soi.** Tout objet est un nœud : il s'ouvre, mène à ses voisins et se questionne par appui long.
+5. **Le modèle comprend et compose ; le moteur calcule et garantit.** Aucun chiffre ne vient du modèle.
+6. **Rien n'est inventé. Rien n'est écrit sans validation**, ou sans le niveau d'autonomie choisi par famille.
+7. **Tout est sourcé** : chaque nombre a son « pourquoi ».
+8. **Le Corps vivant est l'emblème.** Le corps s'allume selon ce qui a réellement été fait.
+9. **La séance est une arène** : sombre, chiffre géant, rien de superflu.
+10. **Tout est local et gratuit**, avec Gemma 4 E2B. Ni voix, ni caméra, ni social.
+
+## 2. La direction artistique (valeurs exactes)
+
+### 2.1 Typographie
+
+Polices sous licence OFL, fichiers dans `res/font`, licences dans `docs/licenses/fonts`.
+
+| Rôle | Police | Usage |
+| --- | --- | --- |
+| Titres, actions, sur-titres | **Space Grotesk** 500 et 700 | Tous les rôles `display`, `headline`, `title` et `labelLarge` de `SportTypography` |
+| Chiffres | **Barlow Condensed** 600, 700 et 800 | `SportType.metric` (40 sp) ; `SportType.hero` (120 sp ExtraBold) pour le chiffre de l'effort, les compteurs du bilan, le Corps et le cockpit |
+| Lecture | Police système | `body*`, `labelMedium` et `labelSmall` |
+
+**Règle :** un chiffre important est en Barlow, son unité est un mot plus petit à côté ou dessous. On n'écrit jamais « 8 répétitions » d'un seul bloc dans un héros.
+
+### 2.2 Couleurs : un univers par espace
+
+Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le texte posé dessus est blanc.
+
+| Univers | Héros (clair) | Accent clair | Héros (sombre) | Accent sombre |
+| --- | --- | --- | --- | --- |
+| Entraîner (braise) | `E5532F → C8306C → 5B34C4` | `D9442A` | `B2361F → A1245A → 4B2A9E` | `FF8A66` |
+| Corps (sarcelle) | `0F8784 → 1A6FB0 → 2F4AA0` | `0E7C79` | `0E6A6A → 145A8C → 22346E` | `5ED6CF` |
+| Explorer (vert) | `3B8A33 → 178060 → 1B6684` | `2E7A28` | `2F6B2C → 14674F → 16506A` | `8BD47F` |
+| Assistant (indigo) | `3B3AA8 → 5C3BC0 → 8A3CB4` | `5641C2` | `2D2A7A → 4B2F94 → 6A2E8E` | `B4A6FF` |
+| Jour (aurore) | `5B34C4 → 1A6FB0 → 178060` | `6750B7` | `4B2A9E → 145A8C → 14674F` | `C3B2FF` |
+
+**Deux surfaces sont toujours sombres, quel que soit le thème choisi :**
+- **L'arène** (`arenaColors()`) : fond `0C0810`, conteneurs `151019` à `2E2435`, barre d'état en icônes claires.
+- **L'instrument** (Corps vivant, signature) : fond `0C0810`, chaleur des muscles de l'or à la braise, balayage violet `8C7BFF` :
+
+  | Niveau | Couleur |
+  | --- | --- |
+  | Or | `E9B865` |
+  | Ambre | `FF9446` |
+  | Braise | `FF5A3F` |
+
+### 2.3 Formes
+
+- Coins de 32 dp pour les héros et instruments ; 28 dp pour les cartes et le dock ; 22 à 24 dp pour les tuiles ; pastilles entièrement arrondies.
+- Le dock flotte avec une ombre de 14 dp. L'orbe mesure 68 dp et déborde au-dessus du dock.
+- Les héros ont une lumière radiale blanche à 20 % en haut à droite (`HeroBackground`).
+
+### 2.4 Mouvement
+
+- **Ressorts :** amortissement 0,45 à 0,7 pour les pressions et les entrées de chiffres.
+- **Fondus :** 180 à 260 ms.
+- **Remplissages :** jauges, anneaux et compteurs en 900 à 1 100 ms, *FastOutSlowIn*.
+- **Boucles ambiantes lentes :** dérive du fond, orbe en 9 s, souffle en 1,6 à 2,4 s, balayage du corps en 3,2 s.
+- **Mouvement réduit :** chaque animation passe par `rememberSportMotion()` ou `rememberForegroundMotion()` et se fige quand le réglage est actif. **Aucune information ne passe par le seul mouvement.**
+- **Interdit :** une animation infinie qui bloque l'idle des tests, par exemple une boucle d'`Animatable`. Le métronome ne tourne qu'à la demande.
+
+### 2.5 Densité et grand texte
+
+- Testé à 360 dp, en clair, en sombre et à 200 %.
+- **Ni mot coupé, ni microtexte.** Dès 115 %, les rangées d'onglets gardent leur taille réelle et défilent. `FitText` est réservé aux titres longs, avec une réduction limitée.
+- En grand texte, les éléments côte à côte passent l'un sous l'autre (`largeText()`, `LabelAndTrailing`, `ActionPair`). Le dock passe en grille 2×2.
+
+### 2.6 Accessibilité
+
+- Toute information visuelle a sa phrase TalkBack, en `contentDescription` fusionnée : corps, anneaux, signature, orbe, pile.
+- Tout geste a son équivalent en action personnalisée : pile (suivante ou précédente), orbe (actions rapides).
+- Cibles tactiles de 48 dp minimum.
+
+### 2.7 Vérité visuelle
+
+- Une couleur, un anneau ou une perle ne s'allume que sur un fait du journal.
+- **L'estimation est hachurée ou dite « estimé » ; la mesure est pleine.**
+- Les éclats et célébrations sont réservés aux faits réels (séance complète, record calculé).
+- Aucun score composite opaque.
+
+## 3. Inventaire des composants (où ils sont)
+
+| Composant | Fichier | Rôle |
+| --- | --- | --- |
+| `Dock2027`, `Orb`, `RadialMenu`, `QuickAction2027`, `SpaceTabs`, `AmbientBackdrop`, `AssistantSpark`, `pressScale` | `Shell2027.kt` | Coque, orbe et navigation |
+| `Universe`, `universe()`, `HeroBackground` | `Universe2027.kt` | Palettes et héros |
+| `Display2027`, `Numerals2027`, `SportType.hero` | `DesignSystem.kt` | Typographie |
+| `LivingBody2027` + `BodyLoad2027` | `LivingBody2027.kt`, `BodyLoad2027.kt` | Corps vivant (Jour et Corps) |
+| `WeekCockpit` | `TodayModules2027.kt` | Anneaux de la semaine |
+| `TrainingLive2027` (arène), `PerformanceStage`, `heroDose`, `TimeRing`, `LiveButton` | `Training2027.kt` | Séance |
+| `TempoMetronome2027` | `TempoMetronome2027.kt` | Métronome |
+| `SessionSignature2027`, `RecapHero`, `RecapFigure` | `SessionSignature2027.kt`, `TrainingPages2027.kt` | Bilan |
+| `AssistantOrb2027` | `AssistantOrb2027.kt` | Présence visuelle de l'IA |
+| `TrajectoryDeck`, `HeroFigures`, `TrainingNextHero`, `Place` | `TrainingHome2027.kt` | Entraîner |
+| `EmptyState` (médaillon) | `DesignSystem.kt` | États vides |
+| Héros de la fiche exercice, frise des étapes | `ExerciseDetails.kt`, `ExerciseSheet2027.kt` | Pédagogie |
+| `TrainingTourCaptureTest` (`TRAINING_TOUR=1`) | `app-ui/src/test/.../TrainingTourCaptureTest.kt` | Captures de référence. Il dessine les dialogues depuis leur vue ; les fenêtres en surimpression ne se capturent pas sous Robolectric |
+
+## 4. Les chantiers : qui fait quoi
+
+### 4.1 Les miens (Claude) : forme, interaction et direction
+
+- **Lots** :
+  - P0 : contrat du catalogue, comportement de l'orbe incarnée ;
+  - P1 : feuille « Demander », appui long universel ;
+  - P2 : forme du brief et des cartes vivantes ;
+  - P3 : fantôme de la dernière fois et record en arène ;
+  - P5 : Fil du temps ;
+  - P7 : forme du Corps numérique ;
+  - P10 : Chapitres, galerie, widget.
+- **Écrans restant à repenser dans l'esprit de la refonte :**
+  - Explorer (Atlas) ;
+  - pages internes de Santé (détail d'une mesure, historique) ;
+  - Programmes (objectifs en trajectoire) ;
+  - Studio de séance ;
+  - Réglages.
+- **Revue de direction** de tout lot d'interface livré par un autre agent.
+
+### 4.2 Ce que les autres peuvent faire sans moi
+
+| Agent | Chantier | Référence |
+| --- | --- | --- |
+| **Codex** | P0 bis : diagnostic du cerveau local, garde-fou recentré | Plans, section « Le cerveau » ; issue #166 |
+| **Codex** | P0, moteur : catalogue des capacités, JSON contraint, recâblage des fonctions existantes | Plans §0 bis |
+| **Codex** | P4 : cartes d'action (brouillon → diff → valider → annuler) | Plans §2 |
+| **Codex** | P6 : simulateur, Coach recalculé sur une copie | Plans §5 |
+| **Codex** | P8 : modèle de soi (analyses déterministes), boucles, niveaux d'autonomie, journal « Ce que l'IA a fait » | Plans §0 bis |
+| **Codex** | Extension d'`AssistantContextSelection` à tous les nœuds | Plans §2 |
+| **Grok** | P9 : effort estimé par tronçon, fantôme de sortie sur la carte | Plans §7 |
+| **GrokBot** | Figures et guides d'exercices (admission selon les règles d'illustration existantes) | Pédagogie |
+| **Work** | Réception selon le §5, intégration sélective de paulhug/programme-sport#164 et paulhug/programme-sport#162, qualification sur Galaxy | Ce document |
+
+**Règle pour un agent qui touche l'interface en mon absence :**
+1. Il réutilise les composants du §3 et les valeurs du §2.
+2. Il ne crée ni nouvelle couleur, ni nouvelle police, ni nouveau rayon.
+3. Il ne revient à aucune forme antérieure à la refonte.
+4. En cas de doute, il choisit la solution la plus sobre et la consigne dans `docs/contracts/CLAUDE-WORK-RELAYS.md` §8 ; je trancherai à mon retour.
+
+## 5. Grille de réception — à appliquer à chaque lot d'interface
+
+1. **Captures** à 360 dp, en clair, en sombre et à 200 % ; les dialogues sont capturés depuis leur vue.
+2. **Vérité** : chaque chiffre affiché a une source, l'estimation est marquée, aucune écriture sans validation.
+3. **Grand texte** : aucun mot coupé, aucun microtexte, aucun chevauchement.
+4. **TalkBack** : une phrase par information visuelle ; une action personnalisée par geste.
+5. **Mouvement réduit** : tout se fige et rien ne disparaît.
+6. **Direction** : composants et valeurs du §2 et du §3, hiérarchie claire (un seul héros par écran), aucune régression vers l'ancienne esthétique.
+7. **Tests** : parcours concernés verts ; les 12 échecs déjà présents sur la base sont listés à part.
+8. **Performance**, sur Galaxy dès que possible : aucune image manquée au défilement, l'orbe et le fond animé à moins de 2 % de CPU au repos.
+
+## 6. Ce dont j'ai besoin (à organiser par Work)
+
+| Besoin | Pourquoi |
+| --- | --- |
+| **Émulateur Android avec GPU** (CI ou session) | Capturer les vraies fenêtres (dialogues, menu radial, feuilles), mesurer le rendu, vérifier le thème sombre des dialogues |
+| **Séances de test sur le Galaxy S21+**, avec captures, traces de rendu (gfxinfo) et batterie | Coût réel du fond animé, de l'orbe, du Corps vivant et de l'arène ; lisibilité physique en salle |
+| **Gemma 4 E2B sur le S21+** + `tools/assistant-bench` | Lot P0 bis : garde-fou ou modèle, latence |
+| **Un jeu de données anonymisé réaliste** (plusieurs mois de séances, de sorties et de santé) dans les tests | Voir le Corps, le cockpit, la signature et les Chapitres « vivants », pas sur un journal vide |
+| **Passage TalkBack physique** à chaque grand lot | Ce que Robolectric ne prouve pas |
+| **Un APK de recette** à chaque jalon de direction, pas à chaque sous-lot | Validation par le propriétaire |
+
+## 7. Réserves et dettes connues
+
+- **Course pause → reprise immédiate** : présente sur la base (CW-UX27-002, `KNOWN_ISSUES.md`) ; à corriger dans `ActiveSessionRuntime` par Codex.
+- **12 échecs déjà présents sur la base `ad66e482`**, détaillés dans paulhug/programme-sport#165, liés en partie à l'admission des guides row et RDL ; 2 tests instables.
+- **Rendu sombre de l'aperçu et du bilan** (dialogues) à confirmer sur appareil.
+- **Fusion avec paulhug/programme-sport#164** : seul `HANDOFF.md` est en conflit (garder les deux sections).
+- **Coût en batterie** des animations infinies (fond, orbe, balayage du corps) : à mesurer sur le S21+. En repli, on les suspend hors écran ou après 10 s d'inactivité.
+
+## 8. Dernières idées pour la suite (en réserve, par priorité)
+
+1. **La respiration du repos.** Pendant le repos, l'anneau du minuteur guide une respiration lente, visuelle et haptique : inspiration quand l'anneau grandit, expiration quand il revient. Aucune voix. Il récupère mieux qu'en fixant un chrono.
+2. **L'orbe-humeur.** La couleur de l'orbe suit l'état réel :
+   - braise quand une séance est proposée ;
+   - sarcelle les jours de repos ;
+   - pulsation quand une décision attend.
+
+   On sait où l'on en est avant même d'ouvrir un écran.
+3. **Le mur des records** : chaque record réel, en chiffre Barlow géant, avec sa date et la signature de la séance.
+4. **Le ciel du moment** : l'aurore de Jour suit l'heure réelle (aube, jour, crépuscule, nuit), discrètement.
+5. **La séance de demain, la veille au soir** : l'orbe la montre en avant-goût, avec le matériel à préparer.
+6. **Haptique par famille** : un motif propre à la musculation, à la course et au repos, pour reconnaître sans regarder.
+7. **Le Corps en 3D** : rotation du corps vivant au doigt, à partir du moteur de figures 3D existant (`rig3d`).
+
+Toute idée nouvelle d'un autre agent est la bienvenue dans le registre des relais. Elle reste une proposition jusqu'à ce que je l'aie intégrée à ce document ou aux plans.

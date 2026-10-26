@@ -1,5 +1,7 @@
 # Point d’entrée — agents Programme Sport
 
+**Direction de l'expérience, 26 octobre 2026 : lire en premier [DIRECTION-CLAUDE](docs/DIRECTION-CLAUDE.md), puis [PLANS-INSTRUMENT-VIVANT](docs/PLANS-INSTRUMENT-VIVANT.md).** Ces deux documents s'appliquent à tout ce qui touche l'expérience, l'IA, la direction artistique et la présentation. Ils priment sur EXPERIENCE-2027, VISUAL-DIRECTION-2027, les lois de présentation et les directives d'écran antérieures. Claude décide de la vision ; Work répartit et contrôle selon la grille de réception de DIRECTION-CLAUDE §5.
+
 **Décisions du propriétaire du 25 octobre 2026 (organisation Claude n°1 / Codex n°2, refonte Outdoor et UX, suppression de séances, croquis) : lire [MAITRE-D-OEUVRE-20261025](docs/MAITRE-D-OEUVRE-20261025.md) en premier ; elles complètent PROJECT-LAWS sur ces seuls points.**
 
 Vérifier le HEAD distant de la branche autorisée avant modification. Lire dans l’ordre [PROJECT-LAWS](PROJECT-LAWS.md) → [HANDOFF](HANDOFF.md) → [DECISIONS](DECISIONS.md) → [KNOWN_ISSUES](KNOWN_ISSUES.md), puis l’aperçu de [BOUNDARIES-2027](docs/BOUNDARIES-2027.md). Pour concevoir : [EXPERIENCE-2027](docs/EXPERIENCE-2027.md) et [VISUAL-DIRECTION-2027](docs/VISUAL-DIRECTION-2027.md). Vérifier le code réel du lot.

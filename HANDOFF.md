@@ -6,6 +6,8 @@ Le propriétaire a donné carte blanche totale sur l'expérience. Les gels d'éc
 - **PR brouillon :** paulhug/programme-sport#165.
 - **Direction de l'expérience :** [EXPERIENCE-FUTUR-2026](docs/EXPERIENCE-FUTUR-2026.md), qui décrit le Corps vivant, l'arène, le métronome, la signature, l'orbe et les règles de vérité.
 - **Relais Work :** CW-UX27-001 et CW-UX27-002.
+- **Bible de direction, à suivre en l'absence de Claude :** [DIRECTION-CLAUDE](docs/DIRECTION-CLAUDE.md) (vision, valeurs exactes de la direction artistique, composants, grille de réception, répartition des chantiers, besoins, réserves).
+- **Plans et lots P0 à P10 :** [PLANS-INSTRUMENT-VIVANT](docs/PLANS-INSTRUMENT-VIVANT.md) ; répartition dans paulhug/programme-sport#166.
 - **Avant reprise :** vérifier le HEAD distant.
 
 ---
