@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -70,6 +71,17 @@ INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: confidential token
             assigned = [(x['task'],x['class']) for shard in p['shards'] for x in shard]
             self.assertCountEqual(host.AREAS[area], assigned)
         self.assertEqual(set(), host.safe_events('token=value\nCI_TEST_EVENT {"kind":"start","test":"Secret PII"}')[0].keys()-{'kind'})
+
+
+class SourceResourceIntegrityTest(unittest.TestCase):
+    def test_source_catalogue_matches_pinned_sha256_before_android_build(self):
+        directory = lab.ROOT / 'content' / 'src' / 'main' / 'resources'
+        source = (directory / 'base-fr.json').read_bytes()
+        expected = (directory / 'base-fr.sha256').read_text(encoding='ascii').strip()
+        self.assertEqual(
+            expected, hashlib.sha256(source).hexdigest(),
+            'base-fr.json bytes differ from the pinned digest; check Windows CRLF checkout, do not change the digest'
+        )
 
 
 class ApkSignerOutputTest(unittest.TestCase):
