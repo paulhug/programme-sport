@@ -16,32 +16,34 @@ object BicycleRoutes {
      */
     const val HIKING_PROFILE = "hiking-beta"
 
-    fun hikingUrl(points: List<GeoPoint>): String =
-        "https://brouter.de/brouter?" +
-            RouteMath.query(
-                linkedMapOf(
-                    "lonlats" to points.joinToString("|") { "${it.lon},${it.lat}" },
-                    "profile" to HIKING_PROFILE,
-                    "alternativeidx" to "0",
-                    "format" to "geojson",
-                    "profile:allow_ferries" to "0",
-                )
-            )
+    fun hikingUrl(points: List<GeoPoint>, alternativeIndex: Int = 0, nogos: String? = null): String {
+        require(alternativeIndex in 0..3)
+        val params = linkedMapOf(
+            "lonlats" to points.joinToString("|") { "${it.lon},${it.lat}" },
+            "profile" to HIKING_PROFILE,
+            "alternativeidx" to alternativeIndex.toString(),
+            "format" to "geojson",
+            "profile:allow_ferries" to "0",
+        )
+        if (!nogos.isNullOrEmpty()) params["nogos"] = nogos
+        return "https://brouter.de/brouter?" + RouteMath.query(params)
+    }
 
-    fun url(points: List<GeoPoint>, mode: RunMode): String =
-        "https://brouter.de/brouter?" +
-            RouteMath.query(
-                linkedMapOf(
-                    "lonlats" to points.joinToString("|") { "${it.lon},${it.lat}" },
-                    "profile" to profile(mode),
-                    "alternativeidx" to "0",
-                    "format" to "geojson",
-                    "profile:allow_steps" to "0",
-                    "profile:allow_ferries" to "0",
-                    "profile:allow_motorways" to "0",
-                    "profile:add_beeline" to "0",
-                )
-            )
+    fun url(points: List<GeoPoint>, mode: RunMode, alternativeIndex: Int = 0, nogos: String? = null): String {
+        require(alternativeIndex in 0..3)
+        val params = linkedMapOf(
+            "lonlats" to points.joinToString("|") { "${it.lon},${it.lat}" },
+            "profile" to profile(mode),
+            "alternativeidx" to alternativeIndex.toString(),
+            "format" to "geojson",
+            "profile:allow_steps" to "0",
+            "profile:allow_ferries" to "0",
+            "profile:allow_motorways" to "0",
+            "profile:add_beeline" to "0",
+        )
+        if (!nogos.isNullOrEmpty()) params["nogos"] = nogos
+        return "https://brouter.de/brouter?" + RouteMath.query(params)
+    }
 
     fun parse(text: String, request: RouteRequest, at: Long): RunningRoute {
         InputLimits.json(text)
@@ -117,9 +119,7 @@ object BicycleRoutes {
                 val pair=it.split('=',limit=2);if(pair.size==2)pair[0] to pair[1] else null
             }.toMap()
             val length=row.jsonArray.getOrNull(distanceIndex)?.jsonPrimitive?.content?.toDoubleOrNull()
-            val banned =
-                nodes["bicycle"] in setOf("no", "private", "dismount") ||
-                    tags["bicycle"] in setOf("no", "private", "dismount", "use_sidepath")
+            val banned = bicycleBanned(tags, nodes)
             if (banned) {
                 bicycleBan = true
                 if (length != null && length.isFinite() && length > 0) bicycleBanM += length
@@ -251,11 +251,7 @@ object BicycleRoutes {
             }.toMap()
             val tags = bag(tagsIndex)
             val nodes = bag(nodeIndex)
-            fun allowed(attributes: Map<String, String>): Boolean {
-                val foot = attributes["foot"]
-                return foot !in setOf("no", "private") &&
-                    (foot in setOf("yes", "designated", "official", "permissive") || attributes["access"] !in setOf("no", "private"))
-            }
+            fun allowed(attributes: Map<String, String>) = footAllowed(attributes)
             // A public way does not override a separately forbidden gate/node.
             require(tags["highway"] !in setOf("motorway", "motorway_link") && tags["route"] != "ferry") {
                 "Un tronçon n'est pas annoncé accessible à pied"
@@ -334,5 +330,101 @@ object BicycleRoutes {
                 add("Le profil public nommé hiking a répondu vide le 2026-10-20. Ce tracé est celui de hiking-beta, confirmé par le nom de la réponse.")
             },
         ).also { require(RouteMath.valid(it)) }
+    }
+
+    /** One tagged stretch the parser already refuses. Coordinates are the middle of that stretch, not a new path. */
+    data class BannedSegment(val latitude: Double, val longitude: Double, val metres: Double)
+
+    /** A body the existing parser refuses because a positive length is explicitly forbidden. */
+    data class AccessBan(
+        val metres: Int,
+        val message: String,
+        val profile: String,
+        val segments: List<BannedSegment>,
+    )
+
+    /**
+     * Null when the body is acceptable, or when the refusal is not a demonstrated access ban.
+     * Does not relax [parse] or [parseHiking].
+     */
+    fun accessBan(text: String, request: RouteRequest): AccessBan? {
+        val failure = try {
+            if (request.travel == TravelMode.BIKE) parse(text, request, 0) else parseHiking(text, request, 0)
+            null
+        } catch (error: IllegalArgumentException) {
+            error
+        } ?: return null
+        val message = failure.message ?: return null
+        if ("annoncés interdits" !in message) return null
+        val metres = Regex("""(\d+) m sont annoncés interdits""").find(message)?.groupValues?.get(1)?.toIntOrNull() ?: return null
+        if (metres <= 0) return null
+        return AccessBan(metres, message, confirmedProfile(text, request), bannedSegments(text, request.travel))
+    }
+
+    internal fun bicycleBanned(tags: Map<String, String>, nodes: Map<String, String>) =
+        nodes["bicycle"] in setOf("no", "private", "dismount", "use_sidepath") ||
+            tags["bicycle"] in setOf("no", "private", "dismount", "use_sidepath")
+
+    internal fun footAllowed(attributes: Map<String, String>): Boolean {
+        val foot = attributes["foot"]
+        return foot !in setOf("no", "private") &&
+            (foot in setOf("yes", "designated", "official", "permissive") || attributes["access"] !in setOf("no", "private"))
+    }
+
+    private fun confirmedProfile(text: String, request: RouteRequest): String {
+        val name = runCatching {
+            Codec.json.parseToJsonElement(text).jsonObject["features"]!!
+                .jsonArray.single().jsonObject["properties"]!!.jsonObject["name"]!!.jsonPrimitive.content
+        }.getOrNull()
+        if (name != null && name.startsWith("brouter_")) {
+            val body = name.removePrefix("brouter_")
+            val cut = body.lastIndexOf('_')
+            if (cut > 0) return body.substring(0, cut)
+        }
+        return if (request.travel == TravelMode.BIKE) profile(request.mode) else HIKING_PROFILE
+    }
+
+    private fun bannedSegments(text: String, travel: TravelMode): List<BannedSegment> {
+        val root = runCatching { Codec.json.parseToJsonElement(text).jsonObject }.getOrNull() ?: return emptyList()
+        val messages = root["features"]?.jsonArray?.singleOrNull()?.jsonObject
+            ?.get("properties")?.jsonObject?.get("messages")?.jsonArray ?: return emptyList()
+        if (messages.isEmpty()) return emptyList()
+        val headings = messages.first().jsonArray.map { it.jsonPrimitive.content }
+        val tagsIndex = headings.indexOf("WayTags")
+        val distanceIndex = headings.indexOf("Distance")
+        val nodeIndex = headings.indexOf("NodeTags")
+        val lonIndex = headings.indexOf("Longitude")
+        val latIndex = headings.indexOf("Latitude")
+        if (tagsIndex < 0 || lonIndex < 0 || latIndex < 0) return emptyList()
+        val found = mutableListOf<BannedSegment>()
+        var previous: Pair<Double, Double>? = null
+        messages.drop(1).forEach { row ->
+            val cells = row.jsonArray
+            fun bag(index: Int) = cells.getOrNull(index)?.jsonPrimitive?.content.orEmpty().split(' ').mapNotNull {
+                val pair = it.split('=', limit = 2)
+                if (pair.size == 2) pair[0] to pair[1] else null
+            }.toMap()
+            val lon = axis(cells.getOrNull(lonIndex)?.jsonPrimitive?.content, 180.0)
+            val lat = axis(cells.getOrNull(latIndex)?.jsonPrimitive?.content, 85.0)
+            val tags = bag(tagsIndex)
+            val nodes = if (nodeIndex >= 0) bag(nodeIndex) else emptyMap()
+            val denied = if (travel == TravelMode.BIKE) bicycleBanned(tags, nodes)
+            else !footAllowed(tags) || !footAllowed(nodes)
+            val length = cells.getOrNull(distanceIndex)?.jsonPrimitive?.content?.toDoubleOrNull()
+            if (denied && lon != null && lat != null && length != null && length.isFinite() && length > 0) {
+                val start = previous
+                val midLat = if (start == null) lat else (start.second + lat) / 2.0
+                val midLon = if (start == null) lon else (start.first + lon) / 2.0
+                found += BannedSegment(midLat, midLon, length)
+            }
+            if (lon != null && lat != null) previous = lon to lat
+        }
+        return found
+    }
+
+    private fun axis(raw: String?, limit: Double): Double? {
+        val number = raw?.toDoubleOrNull() ?: return null
+        val value = if (kotlin.math.abs(number) > limit) number / 1_000_000.0 else number
+        return value.takeIf { it.isFinite() && kotlin.math.abs(it) <= limit }
     }
 }
