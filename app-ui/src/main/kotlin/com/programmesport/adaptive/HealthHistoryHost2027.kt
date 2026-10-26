@@ -74,7 +74,8 @@ internal suspend fun readHealthHistory2027(data: HealthDataStore, key: SeriesKey
 @Composable
 internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds: Pair<LocalDate, LocalDate>,
     zone: ZoneId, today: LocalDate, refresh: Int, onDay: (SeriesKey, LocalDate) -> Unit, onBack: () -> Unit,
-    onCatchUp: ((BackfillChannel) -> Unit)? = null, clock: () -> Instant = Instant::now) {
+    onCatchUp: ((BackfillChannel) -> Unit)? = null, clock: () -> Instant = Instant::now,
+    onAssistant: ((String, com.programmesport.AssistantContextSelection?) -> Unit)? = null) {
     val all = remember(bounds) { Crumb("Tout l'historique", bounds.first, bounds.second,
         HealthHistory.recommended(bounds.first, bounds.second)) }
     var fromText by rememberSaveable(key) { mutableStateOf(all.from.toString()) }
@@ -141,8 +142,19 @@ internal fun HealthHistoryHost2027(data: HealthDataStore, key: SeriesKey, bounds
     }
     fun back() { scene.breadcrumb.dropLast(1).lastOrNull()?.let(::navigate) ?: onBack() }
     BackHandler(onBack = ::back)
+    val assistantSelection = runCatching {
+        healthHistoryAssistantSelection(key.copy(sourceKey = scene.sources.firstOrNull { it.selected }?.key ?: source), from, through, zone)
+    }.getOrNull()
     HealthHistory2027(scene, focus, { focus = it }, { resolutionText = it.name; focus = null }, ::navigate,
         { source = it; focus = null }, ::navigate, { day ->
             scene.sources.firstOrNull { it.selected }?.let { chosen -> onDay(key.copy(sourceKey=chosen.key),day) }
-        }, { retry++ }, ::back, onCatchUp)
+        }, { retry++ }, ::back, onCatchUp, onExplain = onAssistant?.takeIf { assistantSelection != null }?.let { assistant -> {
+            assistant("Qu’est-ce qui est observé sur cette période ?", assistantSelection)
+        } })
 }
+
+/** Typed identity only: no values or archive reads before Send and its consent check. */
+internal fun healthHistoryAssistantSelection(key: SeriesKey, from: LocalDate, through: LocalDate, zone: ZoneId) =
+    com.programmesport.AssistantContextSelection("health_metric", healthMetric = com.programmesport.AssistantHealthMetricContext(
+        key.metric, key.sourceKey, key.unit, from.atStartOfDay(zone).toInstant().toEpochMilli(),
+        through.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()))

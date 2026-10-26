@@ -352,6 +352,9 @@ private fun AssistantScreenWithSwitch(
                 TextButton({contextJson=null},enabled=!generating) { Text("Retirer") }
             }
         }
+        if (initialContext?.healthMetric != null) TextButton(dismiss, Modifier.testTag("assistant-return-health")) {
+            Text("Retour à la mesure et à sa source")
+        }
         Composer(
             text = text,
             onTextChange = { text = it.take(4000) },
@@ -756,7 +759,7 @@ private fun AssistantBubble(
                         Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("assistant-sources"))
                     }
-                    if(turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it })TextButton(onClick={onWhy(turn)}) { Text("Voir pourquoi") }
+                    if(turn.engineFacts.any { AssistantHealthAnalysis.VERSION in it || AssistantHealthMetricAnalysis.VERSION in it })TextButton(onClick={onWhy(turn)}) { Text("Voir pourquoi") }
                     if (turn.confirmed) Text(turn.receipt.ifBlank { "✓ Enregistré" }, style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary)
                 }

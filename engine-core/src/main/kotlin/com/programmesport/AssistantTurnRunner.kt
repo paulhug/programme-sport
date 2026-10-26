@@ -126,7 +126,9 @@ object AssistantTurnRunner {
         onReview: ((String, String, AssistantReplyGuard.Result) -> Unit)? = null,
     ): Outcome {
         val permittedWorld = AssistantModelPrivacy.world(world)
-        val permittedHealthAnswer = healthAnswer?.let { if (world.settings.assistantHealthAccess) it
+        val permittedHealthAnswer = healthAnswer?.let { if (world.settings.assistantHealthAccess) {
+            if (!AssistantHealthMetricAnalysis.detailRequested(text) && it.briefText != null) it.copy(text = it.briefText) else it
+        }
             else AssistantHealthAnalysis.unavailable("L’accès aux archives est désactivé dans Paramètres → Assistant / IA.") }
         val permittedPrevious = AssistantModelPrivacy.history(previous, world.settings.assistantHealthAccess)
         val basePlan = permittedHealthAnswer?.let { answer->AssistantTurnPlan(AssistantTopic.ANALYSIS,

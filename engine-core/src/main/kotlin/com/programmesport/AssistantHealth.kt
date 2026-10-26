@@ -18,8 +18,8 @@ data class AssistantHealthScope(val need:AssistantHealthNeed,val from:Instant,va
     }
     override fun toString()="AssistantHealthScope(REDACTED)"
 }
-data class AssistantHealthAnswer(val text:String,val facts:List<String>,val choices:List<Pair<String,String>> = emptyList()) {
-    init { require(text.length<=8000 && facts.size<=80 && facts.sumOf { it.length }<=16000 && choices.size<=5) }
+data class AssistantHealthAnswer(val text:String,val facts:List<String>,val choices:List<Pair<String,String>> = emptyList(), val briefText:String? = null) {
+    init { require((briefText?.length ?: 0)<=8000 && text.length<=8000 && facts.size<=80 && facts.sumOf { it.length }<=16000 && choices.size<=5) }
     override fun toString()="AssistantHealthAnswer(REDACTED)"
 }
 /** Typed capability boundary: no SQL, arbitrary fields, raw JSON, GPS or provider notes. */
