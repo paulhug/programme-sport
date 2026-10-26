@@ -1090,7 +1090,7 @@ fun SportApp(
                                     },
                                     showPlan,
                                 )
-                            else
+                            else Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("health" to "Santé", "progress" to "Progrès"), "progress") { key -> tab = if (key == "health") 6 else 1 }
                                 ProgressScreen(
                                     state,
                                     vm.pack,
@@ -1116,16 +1116,16 @@ fun SportApp(
                                     { vm.deleteObservation(it) },
                                     openHealth = { selectFeature("health") },
                                     manageGoal = { id -> managingProgressGoal = id; modal = "progress-goal-actions" },
-                                )
+                                ) }
                         // Entraînement 2027 (TRAINING-2027) : séance en cours, prochaine séance, suite, dernières séances, univers.
                         5 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Programmes", "exercises" to "Exercices"), "sessions") { key ->
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
                         TrainingHomeHost(vm, state, showPlan, selectFeature, orbRequest = orbRequest,
                             history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
                             resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch) }
-                        6 -> Health2027Connected(
+                        6 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("health" to "Santé", "progress" to "Progrès"), "health") { key -> tab = if (key == "health") 6 else 1 }
+                        Health2027Connected(
                             vm,
-                            openProgress = { tab = 1 },
                             sources = { selectFeature("sync") },
                             review = { modal = "health-connect" },
                             archive = { syncPage = SyncPage.HEALTH_LIBRARY },
@@ -1147,7 +1147,7 @@ fun SportApp(
                                 }
                             },
                             openMobility = vm.pack.templates.firstOrNull { it.id == "mobility" }?.let { t -> { showPlan(t) } },
-                        )
+                        ) }
                         2 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.TRAINING, listOf("sessions" to "Séances", "programs" to "Programmes", "exercises" to "Exercices"), "exercises") { key ->
                         when (key) { "sessions" -> goToTab(5); "programs" -> selectFeature("programs"); else -> selectFeature("exercises") } }
                             LibraryScreen(

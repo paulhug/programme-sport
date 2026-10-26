@@ -975,3 +975,12 @@ Détail pour le raccord des écrans : [GROK-MAP-RELAY-20261025](GROK-MAP-RELAY-2
 | Boucle impossible | `RouteService.compute` + `RouteShape.GENERATED_LOOP`. Si l'itinéraire IGN répond 404 ou 403, les mêmes points partent vers le profil `hiking-beta` déjà utilisé hors de France. Un A → B n'est pas redirigé. |
 | Écrans | Inchangés ici. La puce de fond, le consentement et la `RouteRequest` restent les entrées. |
 
+
+## 8. Relais Claude → Work — refonte totale de l'expérience, 26 octobre 2026
+
+Mandat du propriétaire (26/10) : carte blanche totale pour la refonte UX et esthétique. Cela comprend les familles, le nombre et l'emplacement des onglets, la couleur au-delà du bichrome et les animations interactives. Le propriétaire autorise explicitement à passer outre les gels d'écran, les choix de navigation et les directives HANDOFF antérieurs sur la présentation. Données, garanties, sécurité et format de sauvegarde restent intouchés. Branche `claude/ux-entrainement-20261026`.
+
+| ID | Objet | Demande à Work |
+| --- | --- | --- |
+| CW-UX27-001 | Nouvelle coque : dock flottant à quatre espaces (Jour `nav-today`, Entraîner `nav-training`, Explorer `nav-map`, Corps `nav-health`) et orbe central `dock-orb` (démarrer ou reprendre). L'Assistant passe en haut à gauche (`nav-assistant`). Les sous-onglets `space-tab-*` couvrent Séances/Programmes/Exercices et Santé/Progrès. `nav-progress` et `nav-library` disparaissent, et la séance en cours est immersive, sans barre (réduire par `training-minimize`). | Mettre à jour les tests instrumentés et les scénarios Galaxy qui visent les anciens tags. Mesurer le coût de l'arrière-plan animé `AmbientBackdrop` et de l'orbe sur Galaxy : images manquées et batterie en veille d'écran. Signaler tout dépassement ; c'est une mesure, pas une décision. |
+| CW-UX27-002 | Course reproductible (aussi sur la base `deaa660a`, hors refonte) : une pause suivie immédiatement d'une reprise peut voir la reprise refusée. Le message est « La commande n'a pas été engagée ; relisez la séance conservée. », puis la séance reste en pause et la validation suivante ne s'engage pas. Reproduit par `TrainingTourCaptureTest` (Robolectric, `TRAINING_TOUR=1`). | Diagnostiquer le statut `ActiveSessionRuntime` renvoyé (STALE ou REPLAY attendus) et corriger la révision attendue côté runtime. Aucune donnée n'est perdue ni inventée ; seule la commande est refusée. |

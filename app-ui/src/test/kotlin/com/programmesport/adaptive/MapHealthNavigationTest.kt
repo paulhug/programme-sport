@@ -19,11 +19,11 @@ class MapHealthNavigationTest {
         compose.onNodeWithTag("nav-map").performClick()
         compose.awaitOrDump("carte en un geste") { compose.onAllNodesWithTag("route-map").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("nav-health").performClick()
-        compose.awaitOrDump("Progrès accessible sans attendre Santé") { compose.onAllNodesWithTag("health-progress-entry").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Ouvrir Progrès").performScrollTo().performClick()
+        compose.awaitOrDump("Progrès accessible sans attendre Santé") { compose.onAllNodesWithTag("space-tab-progress").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("space-tab-progress").performClick()
         compose.awaitOrDump("écran Progrès complet") { compose.onAllNodesWithText("Lire le chemin parcouru. Choisir la suite.").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("progress-health-back").performClick()
-        compose.awaitOrDump("retour à la section Santé") { compose.onAllNodesWithTag("health-progress-entry").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("space-tab-health").performClick()
+        compose.awaitOrDump("retour à la section Santé") { compose.onAllNodesWithTag("space-tab-health").fetchSemanticsNodes().isNotEmpty() && compose.onAllNodesWithText("Lire le chemin parcouru. Choisir la suite.").fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithTag("nav-map").performClick()
         compose.awaitOrDump("carte depuis Progrès") { compose.onAllNodesWithTag("route-map").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("nav-today").performClick()

@@ -1,3 +1,9 @@
+# Refonte totale 26/10 — pause puis reprise immédiate refusée (préexistant)
+
+Dans une séance guidée, une reprise envoyée juste après la pause peut être refusée (« La commande n'a pas été engagée ; relisez la séance conservée. »). Reproduit à l'identique sur la base `deaa660a` : ce n'est pas une régression de la refonte. Aucune donnée perdue ni inventée. Relais [CW-UX27-002](docs/contracts/CLAUDE-WORK-RELAYS.md).
+
+## État antérieur conservé
+
 # Run99 — un test de guide synchronisé, livraison encore à recevoir
 
 Un assertExists immédiat sur m3d-canvas échoue parmi4248 tests ;le même cas passait au run98. Attente bornée de l'état réel ajoutée au seul helper, sans modifier les illustrations ni les assertions. Run99 rouge et aucune APK. [Réception](docs/evidence/beta-revelation-20261024/RUN-99.md).

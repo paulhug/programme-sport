@@ -38,7 +38,6 @@ fun ProgressScreen(
     androidx.activity.compose.BackHandler(section == "summary", onBack = openHealth)
     androidx.activity.compose.BackHandler(section != "summary") { section = "summary" }
     Column(Modifier.fillMaxSize()) {
-        if (section == "summary") TextButton(openHealth, Modifier.testTag("progress-health-back")) { Text("← Santé & Progrès") }
         if (section != "summary") TextButton({ section = "summary" }, Modifier.testTag("progress-back")) { Text("← Progrès") }
 
         holder.SaveableStateProvider(section) {

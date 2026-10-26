@@ -44,8 +44,9 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
         "routes" -> onNodeWithTag("nav-map").performClick()
         "progress" -> {
             onNodeWithTag("nav-health").performClick()
-            awaitOrDump("la section Progrès dans Santé") { onAllNodesWithTag("health-progress-entry").fetchSemanticsNodes().isNotEmpty() }
-            onNodeWithText("Ouvrir Progrès").performScrollTo().performClick()
+            // Coque 2027 : Progrès est un sous-onglet de l'espace Corps.
+            awaitOrDump("les sous-onglets du Corps") { onAllNodesWithTag("space-tab-progress").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("space-tab-progress").performClick()
         }
         "profile" -> {
             onNodeWithTag("find-feature").performClick()
