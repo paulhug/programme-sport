@@ -44,6 +44,9 @@ class SharedLabDeviceTest {
     private fun guide(id: String, receiptId: String) {
         val pack = ContentPack.load()
         val exercise = pack.exercises.first { it.id == id }
+        // On Android a broken SHA-linked review chain can silently fall back to NONE.
+        // Refuse that state immediately instead of waiting 20 seconds for a canvas absent by design.
+        assertEquals("Expected admitted guide for $id", IllustrationKind.GUIDE, ExerciseIllustration2027.kind(id))
         var returned = false
         compose.setContent {
             MaterialTheme {
