@@ -329,7 +329,7 @@ class NativeFunctionalConvergenceTest {
         capture("01-today")
         scrollCapture("02-today-anatomy")
         tap("nav-training"); capture("03-training")
-        tap("training-place-programmes")
+        tap("space-tab-programs")
         val protocol = model().pack.tests.first { it.guided?.mode == BenchmarkMode.FIXED_REPS }
         tap("program-catalog-open-${protocol.id}"); capture("04-programs-protocol")
         back()
@@ -378,7 +378,7 @@ class NativeFunctionalConvergenceTest {
         val protocol = model().pack.tests.first { it.guided?.mode == BenchmarkMode.FIXED_REPS }
         val guide = requireNotNull(protocol.guided)
         compose.onNodeWithTag("nav-training").performClick()
-        tap("training-place-programmes")
+        tap("space-tab-programs")
         tap("program-catalog-open-${protocol.id}")
         tap("program-aim-${protocol.id}")
         field("Nom de l’objectif", "SYNTHETIC-native-goal")

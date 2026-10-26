@@ -72,7 +72,7 @@ class Run52ProductShellTest {
         capture("calendar-dark-360")
         compose.runOnIdle { RuntimeEnvironment.setFontScale(1.3f) }
         compose.openProductDestination("training")
-        compose.onNodeWithText("Bibliothèque d’exercices").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("space-tab-exercises").assertIsDisplayed()
         capture("training-large-text-360")
         listOf("nav-today","nav-training","nav-assistant","nav-health","nav-progress").forEach { tag ->
             val layouts=mutableListOf<androidx.compose.ui.text.TextLayoutResult>()

@@ -62,8 +62,9 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
                 "running-program" to "Programme de course adaptatif","equipment" to "Matériel et charges","builder" to "Composer une séance").getValue(id)
             onNodeWithTag("nav-training").performClick()
             awaitOrDump("l’accueil Entraînement") { onAllNodesWithTag("training-next-session").fetchSemanticsNodes().isNotEmpty() }
-            val place = if (id == "programs") "training-place-programmes" else null
-            if (place != null) onNodeWithTag(place).performScrollTo().performClick()
+            // Coque 2027 : Programmes et Exercices sont des sous-onglets de l'espace Entraîner.
+            val place = when (id) { "programs" -> "space-tab-programs"; else -> null }
+            if (place != null) onNodeWithTag(place).performClick()
             else if (id == "coach") {
                 // Android performClick injects a touch at the node's last bounds.
                 // The training hero is still publishing Coach.build on Default, so those
@@ -74,9 +75,7 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
                     onAllNodesWithTag("choice-Vue du Coach").fetchSemanticsNodes().isNotEmpty()
                 }
             } else if (id == "exercises") {
-                // The asynchronously computed training hero can move this row too.
-                // Invoke its accessible click and require the actual catalogue before typing.
-                onNodeWithText(label).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+                onNodeWithTag("space-tab-exercises").performSemanticsAction(SemanticsActions.OnClick)
                 awaitOrDump("le catalogue d’exercices") {
                     onAllNodesWithText("Rechercher en français ou en anglais").fetchSemanticsNodes().isNotEmpty()
                 }

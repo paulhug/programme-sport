@@ -38,9 +38,10 @@ class RecetteGalaxyRegressionTest {
     /** Point 3: five destinations, every label rendered in full, nothing truncated. */
     @Test fun `the bottom bar holds five destinations at phone width`() {
         ready()
-        listOf("nav-today", "nav-training", "nav-assistant", "nav-health", "nav-progress")
+        // Coque 2027 : quatre espaces, l'orbe de séance et l'étincelle de l'Assistant.
+        listOf("nav-today", "nav-training", "nav-assistant", "nav-health", "nav-map", "dock-orb")
             .forEach { compose.onNodeWithTag(it).assertExists() }
-        compose.onNodeWithTag("nav-today").assertTextContains("Aujourd’hui")
+        compose.onNodeWithTag("nav-label-today", useUnmergedTree = true).assertTextContains("Jour")
         compose.onNodeWithText("Assistant").assertExists()
     }
 
@@ -48,7 +49,7 @@ class RecetteGalaxyRegressionTest {
     @Test fun secondaryTrainingDestinationsRemainReachable() {
         ready()
         compose.openProductDestination("training")
-        listOf("Bibliothèque d’exercices","Douleurs et restrictions","Tests physiques","Matériel et charges","Historique des séances").forEach {
+        listOf("Douleurs et restrictions","Tests physiques","Matériel et charges","Historique des séances").forEach {
             compose.onNodeWithText(it).performScrollTo().assertIsDisplayed()
         }
     }

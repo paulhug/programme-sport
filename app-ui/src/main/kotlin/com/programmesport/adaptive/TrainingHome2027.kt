@@ -9,6 +9,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -104,17 +106,19 @@ internal fun TrainingHome2027(
         if (scene.live == null && scene.trajectory.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
             SectionHeader("Ensuite", trailing = { TextButton({ navigate(TrainingPlaces.GOALS) }) { Text("Trajectoire") } })
             scene.trajectoryNoteFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Les séances suivantes en carrousel : on les feuillette du pouce, chacune s'ouvre sur son aperçu.
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val u = universe(Universe.TRAINING)
                 scene.trajectory.forEach { item ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { preview(item.planId) }
-                        .padding(vertical = 8.dp).testTag("training-home-trajectory-${item.rank}"),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer), contentAlignment = Alignment.Center) {
-                            Text("${item.rank}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(item.nameFr, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(item.metaFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Surface(onClick = { preview(item.planId) }, shape = RoundedCornerShape(24.dp), color = u.tint, contentColor = u.onTint,
+                        modifier = Modifier.width(220.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.5f))
+                            .pressScale().testTag("training-home-trajectory-${item.rank}")) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Box(Modifier.size(34.dp).clip(CircleShape).background(u.brush), contentAlignment = Alignment.Center) {
+                                Text("${item.rank}", style = MaterialTheme.typography.titleSmall, color = u.onHero, fontWeight = FontWeight.Bold)
+                            }
+                            Text(item.nameFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(item.metaFr, style = MaterialTheme.typography.bodySmall, color = u.onTint.copy(alpha = .75f))
                         }
                     }
                 }
@@ -125,7 +129,8 @@ internal fun TrainingHome2027(
         if (scene.recent.isEmpty()) Text("Aucune séance guidée enregistrée pour l'instant.", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         scene.recent.forEach { r ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { openRecap(r.sessionId) }.padding(vertical = 8.dp)
+            Row(Modifier.fillMaxWidth().pressScale().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .clickable { openRecap(r.sessionId) }.padding(horizontal = 14.dp, vertical = 12.dp)
                 .semantics(mergeDescendants = true) { }.testTag("training-home-recent-${r.sessionId}"),
                 verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val titleLine = with(androidx.compose.ui.platform.LocalDensity.current) { MaterialTheme.typography.titleMedium.lineHeight.toDp() }
@@ -138,26 +143,20 @@ internal fun TrainingHome2027(
         }
         }
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.headingGap)) {
-        SectionHeader("L'univers Entraînement")
+        // Programmes, exercices et terrain ont désormais leurs places (sous-onglets, espace Explorer) : ici, les outils.
+        Overline("Outils", Modifier.semantics { heading() })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 2) {
-            Place("Programmes", "Adaptatif, course, objectifs", SportIcons.Programs, Modifier.weight(1f).testTag("training-place-programmes"), Universe.TRAINING) { navigate(TrainingPlaces.PROGRAMS) }
-            Place("Outdoor", "Boucle, A → B, trek", SportIcons.Routes, Modifier.weight(1f), Universe.OUTDOOR) { navigate(TrainingPlaces.ROUTES) }
-            Place("Bibliothèque d’exercices", "Technique, repères, matériel", SportIcons.Library, Modifier.weight(1f), Universe.ASSISTANT) { navigate(TrainingPlaces.EXERCISES) }
-            Place("Composer une séance", "Exercices, séries, charges, repos", SportIcons.Edit, Modifier.weight(1f), Universe.HEALTH) { navigate(TrainingPlaces.BUILDER) }
+            Place("Objectifs et trajectoire", "Plusieurs objectifs, une même progression", SportIcons.Goals, Modifier.weight(1f), Universe.TRAINING) { navigate(TrainingPlaces.GOALS) }
+            Place("Composer une séance", "Exercices, séries, charges, repos", SportIcons.Edit, Modifier.weight(1f), Universe.ASSISTANT) { navigate(TrainingPlaces.BUILDER) }
+            Place("Tests physiques", "Course, force et qualités", SportIcons.Tests, Modifier.weight(1f), Universe.HEALTH) { navigate(TrainingPlaces.TESTS) }
+            Place("Programme de course adaptatif", "Progression guidée, sans semaine à rattraper", SportIcons.Programs, Modifier.weight(1f), Universe.OUTDOOR) { navigate(TrainingPlaces.RUNNING) }
+            Place("Prendre des repères", "Une séance sous-maximale guidée", SportIcons.Tests, Modifier.weight(1f), Universe.TODAY, calibration)
+            aquatic?.let { Place("Natation", "Préparer avant, bilan après", OutdoorIcons2027.Wave, Modifier.weight(1f), Universe.HEALTH, it) }
+            Place("Historique des séances", "Bilans, corrections, reprises", SportIcons.Archive, Modifier.weight(1f), Universe.TODAY, history)
+            Place("Activité libre", "Garder aussi les séances partielles", SportIcons.Today, Modifier.weight(1f), Universe.OUTDOOR, activity)
+            Place("Matériel et charges", "Vos équipements disponibles", SportIcons.Settings, Modifier.weight(1f), Universe.ASSISTANT) { navigate(TrainingPlaces.EQUIPMENT) }
+            Place("Douleurs et restrictions", "Carte corporelle et adaptations", SportIcons.Body, Modifier.weight(1f), Universe.TRAINING) { navigate(TrainingPlaces.BODY) }
         }
-        // P1-3 : les quatre lieux sont des tuiles ; la liste ne répète aucune tuile et se range en trois familles.
-        Overline("S’entraîner autrement", Modifier.padding(top = 8.dp).semantics { heading() })
-        ListRow("", "Programme de course adaptatif", "Progression guidée, sans semaine à rattraper", icon = SportIcons.Programs) { navigate(TrainingPlaces.RUNNING) }
-        ListRow("", "Tests physiques", "Course, force et qualités", icon = SportIcons.Tests) { navigate(TrainingPlaces.TESTS) }
-        aquatic?.let { ListRow("", "Natation · mon parcours aquatique", "Préparer avant la piscine, faire le bilan après", icon = OutdoorIcons2027.Wave, onClick = it) }
-        ListRow("", "Prendre des repères sur un exercice", "Une séance sous-maximale guidée", icon = SportIcons.Tests, onClick = calibration)
-        Overline("Suivre", Modifier.padding(top = 8.dp).semantics { heading() })
-        ListRow("", "Objectifs et trajectoire", "Plusieurs objectifs, une même progression", icon = SportIcons.Goals) { navigate(TrainingPlaces.GOALS) }
-        ListRow("", "Historique des séances", "Bilans, corrections, séances à reprendre", icon = SportIcons.Archive, onClick = history)
-        ListRow("", "Enregistrer une activité libre", "Garder aussi les séances partielles", icon = SportIcons.Today, onClick = activity)
-        Overline("Matériel et corps", Modifier.padding(top = 8.dp).semantics { heading() })
-        ListRow("", "Matériel et charges", "Vos équipements disponibles", icon = SportIcons.Settings) { navigate(TrainingPlaces.EQUIPMENT) }
-        ListRow("", "Douleurs et restrictions", "Carte corporelle et adaptations", icon = SportIcons.Body) { navigate(TrainingPlaces.BODY) }
         }
     }
 }

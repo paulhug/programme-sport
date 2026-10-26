@@ -141,6 +141,13 @@ internal fun TrainingLive2027(
         if (hapticsOn) c.haptic?.let { haptics.performHapticFeedback(if (it == Haptic.TICK) HapticFeedbackType.TextHandleMove else HapticFeedbackType.LongPress) }
     }
     val motion = rememberForegroundMotion()
+    // Gerbe de validation : une série réellement enregistrée (signal confirmé par l'hôte) fait jaillir une onde braise
+    // depuis le bouton ; un simple passage d'étape n'en fait pas. Aucune onde sans mouvement.
+    val burst = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(cue?.first) {
+        val c = cue?.second ?: return@LaunchedEffect
+        if (motion && c.haptic != null && c.haptic != Haptic.TICK) { burst.snapTo(0f); burst.animateTo(1f, tween(720)) }
+    }
     val focus = scene.focus
     // La série en cours de réglage : survit à la rotation, repart de la cible à chaque nouvelle série.
     val work = focus as? Focus.Work
@@ -191,6 +198,16 @@ internal fun TrainingLive2027(
             }
         }
         BottomAction(scene, draft, confirmFinish, busy, { confirmFinish = it }, send, newId, now)
+    }
+    if (burst.value < 1f) {
+        val hero = universe(Universe.TRAINING).hero
+        Canvas(Modifier.fillMaxSize()) {
+            val t = burst.value
+            val c = Offset(size.width / 2, size.height - 60.dp.toPx())
+            val r = size.width * (.15f + .85f * t)
+            drawCircle(hero[0].copy(alpha = (1f - t) * .55f), radius = r, center = c, style = Stroke((1f - t) * 18.dp.toPx() + 2f))
+            drawCircle(hero[1].copy(alpha = (1f - t) * .35f), radius = r * .7f, center = c, style = Stroke((1f - t) * 10.dp.toPx() + 1f))
+        }
     }
     if (toolsOpen) ModalBottomSheet(onDismissRequest = { toolsOpen = false },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -540,7 +557,16 @@ private fun Stepper(label: String, value: String, tag: String, minus: (() -> Uni
     }.testTag(tag), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("$tag-value"))
+            // Compteur : la valeur roule vers le haut quand elle augmente, vers le bas quand elle diminue.
+            val motion = rememberForegroundMotion()
+            AnimatedContent(value, label = "stepper-$tag", transitionSpec = {
+                val up = (targetState.filter { it.isDigit() }.toLongOrNull() ?: 0L) >= (initialState.filter { it.isDigit() }.toLongOrNull() ?: 0L)
+                if (motion) (androidx.compose.animation.slideInVertically(tween(180)) { h -> if (up) h else -h } + fadeIn(tween(180))) togetherWith
+                    (androidx.compose.animation.slideOutVertically(tween(160)) { h -> if (up) -h else h } + fadeOut(tween(120)))
+                else EnterTransition.None togetherWith ExitTransition.None
+            }) { v ->
+                Text(v, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("$tag-value"))
+            }
             hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         RoundButton("−", "Diminuer : ${label.lowercase()}", minus != null, "$tag-minus") { minus?.invoke() }

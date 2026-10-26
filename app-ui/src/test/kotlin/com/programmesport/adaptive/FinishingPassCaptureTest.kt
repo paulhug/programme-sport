@@ -49,8 +49,8 @@ class FinishingPassCaptureTest {
         compose.onNodeWithTag("program-aim-pullup_max").performScrollTo().assertExists()
         capture("$prefix-04-programmes-fiche")
         compose.onNodeWithTag("programs-back").performScrollTo().performClick()
-        compose.awaitOrDump("entraînement", 20_000) { compose.onAllNodesWithText("S’ENTRAÎNER AUTREMENT").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("S’ENTRAÎNER AUTREMENT").performScrollTo()
+        compose.awaitOrDump("entraînement", 20_000) { compose.onAllNodesWithText("OUTILS").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("OUTILS").performScrollTo()
         capture("$prefix-05-entrainement-acces")
         compose.onNodeWithText("Douleurs et restrictions").performScrollTo()
         capture("$prefix-06-entrainement-familles")
