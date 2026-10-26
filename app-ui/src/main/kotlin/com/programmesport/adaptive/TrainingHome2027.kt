@@ -228,23 +228,7 @@ private fun TrainingNextHero(hero: TrainingHero.Next, why: Boolean, toggleWhy: (
                     FitText(hero.nameFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = hero.metaFr }) {
-                        // Les quantités (« ≈ 27 min », « 10 étapes ») deviennent des chiffres de tableau de bord ; les qualités restent des puces.
-                        val parts = hero.metaFr.split(" · ").filter { it.isNotBlank() }
-                        parts.forEach { part ->
-                            val approx = part.startsWith("≈")
-                            val figure = heroDose(part.removePrefix("≈").trim())
-                            if (figure != null) Column(Modifier.padding(end = 10.dp)) {
-                                Row(verticalAlignment = Alignment.Bottom) {
-                                    if (approx) Text("≈", style = MaterialTheme.typography.titleMedium, color = u.onHeroMuted, modifier = Modifier.padding(end = 2.dp, bottom = 6.dp))
-                                    Text(figure.first, style = SportType.hero.copy(fontSize = 46.sp, lineHeight = 44.sp))
-                                }
-                                Text(figure.second, style = MaterialTheme.typography.labelMedium, color = u.onHeroMuted)
-                            }
-                        }
-                        parts.filter { heroDose(it.removePrefix("≈").trim()) == null }.forEach { chip ->
-                            Text(chip, Modifier.align(Alignment.Bottom).clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f))
-                                .padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge)
-                        }
+                        HeroFigures(hero.metaFr.split(" · "), u)
                     }
                     hero.goalsFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = u.onHeroMuted) }
                     val score = remember(hero.planId, hero.blocks) { SessionScores.of(hero.blocks) }
@@ -270,5 +254,30 @@ private fun TrainingNextHero(hero: TrainingHero.Next, why: Boolean, toggleWhy: (
                 }
             }
         }
+    }
+}
+
+
+/**
+ * Les quantités d'une séance (« ≈ 27 min », « 10 étapes ») en chiffres de tableau de bord, les qualités (« facile »)
+ * en puces. À placer dans un FlowRow sur un héros ; le texte complet reste lu par le nœud parent.
+ */
+@Composable
+internal fun FlowRowScope.HeroFigures(parts: List<String>, u: UniversePalette) {
+    val clean = parts.map { it.trim() }.filter { it.isNotBlank() }
+    clean.forEach { part ->
+        val approx = part.startsWith("≈")
+        val figure = heroDose(part.removePrefix("≈").trim()) ?: return@forEach
+        Column(Modifier.padding(end = 10.dp)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+                if (approx) Text("≈", style = MaterialTheme.typography.titleMedium, color = u.onHeroMuted, modifier = Modifier.padding(end = 2.dp, bottom = 6.dp))
+                Text(figure.first, style = SportType.hero.copy(fontSize = 46.sp, lineHeight = 44.sp), color = u.onHero)
+            }
+            Text(figure.second, style = MaterialTheme.typography.labelMedium, color = u.onHeroMuted)
+        }
+    }
+    clean.filter { heroDose(it.removePrefix("≈").trim()) == null }.forEach { chip ->
+        Text(chip, Modifier.align(Alignment.Bottom).clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f))
+            .padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge, color = u.onHero)
     }
 }

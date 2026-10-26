@@ -4,6 +4,10 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -94,20 +98,26 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
     val uri = LocalUriHandler.current
     val catalogue = pack ?: remember { ContentPack.load() }
     Column(Modifier.fillMaxSize()) {
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.onGloballyPositioned { viewportTop = it.positionInRoot().y + it.size.height }) {
-            TextButton(onBack, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("return-from-exercise")) {
-                Text("← $returnLabel")
+        // Refonte 26/10 : la fiche s'ouvre sur un héros braise — retour, nom du geste en grand, niveau et côté en puces.
+        val u = universe(Universe.TRAINING)
+        HeroBackground(u, Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+            .onGloballyPositioned { viewportTop = it.positionInRoot().y + it.size.height }) {
+            Column(Modifier.fillMaxWidth().padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                TextButton(onBack, Modifier.heightIn(min = 52.dp).testTag("return-from-exercise"),
+                    colors = ButtonDefaults.textButtonColors(contentColor = u.onHero)) { Text("← $returnLabel") }
+                Column(Modifier.padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FitText(e.fr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, color = u.onHero, fontWeight = FontWeight.Bold)
+                    Text(e.en, style = MaterialTheme.typography.bodyMedium, color = u.onHeroMuted)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(e.level, Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f)).padding(horizontal = 12.dp, vertical = 6.dp),
+                            style = MaterialTheme.typography.labelLarge, color = u.onHero)
+                        if (e.unilateral) Text("Un côté à la fois", Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f))
+                            .padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge, color = u.onHero)
+                    }
+                }
             }
         }
-        Page(e.fr, e.en, scrollState = readingScroll) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.secondaryContainer) {
-                    Text(e.level, Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
-                }
-                if (e.unilateral) Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                    Text("Un côté à la fois", Modifier.padding(horizontal = 12.dp, vertical = 7.dp), style = MaterialTheme.typography.labelLarge)
-                }
-            }
+        Page("", scrollState = readingScroll) {
             // Ce que la revue visuelle a admis (L-CL-22) : guide, figure rédigée, planche juste, ou rien (consignes seules).
             if (ExerciseIllustration2027.kind(e.id) == IllustrationKind.GUIDE) key(e.id) {
                 StableGuideReading2027(readingScroll, viewportTop) {

@@ -70,10 +70,7 @@ internal fun TrainingPreview2027(
                                 FitText(scene.titleFr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, fontWeight = FontWeight.Bold)
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                                     modifier = Modifier.semantics(mergeDescendants = true) { }.testTag("training-preview-summary")) {
-                                    listOf(scene.estimatedFr, scene.stepsFr).flatMap { it.split(" · ") }.filter { it.isNotBlank() }.forEach { chip ->
-                                        Text(chip, Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f))
-                                            .padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge)
-                                    }
+                                    HeroFigures(listOf(scene.estimatedFr, scene.stepsFr).flatMap { it.split(" · ") }, u)
                                 }
                                 scene.staleFr?.let {
                                     Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("training-preview-stale"))

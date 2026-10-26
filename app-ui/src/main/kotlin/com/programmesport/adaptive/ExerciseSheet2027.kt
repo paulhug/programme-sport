@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -11,6 +12,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.programmesport.experience.pedagogy.ExerciseSheetScene
 
 /**
@@ -89,13 +91,17 @@ private fun Steps(overline: String, title: String, steps: List<String>, tag: Str
     Column(Modifier.fillMaxWidth().testTag(tag), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Overline(overline)
         Text(title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        // Une frise : chaque étape a son numéro (chiffres de tableau de bord) relié au suivant par un fil braise.
+        val u = universe(Universe.TRAINING)
         steps.forEachIndexed { i, text ->
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
-                    Text("${i + 1}", Modifier.padding(horizontal = 11.dp, vertical = 5.dp), style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold)
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(36.dp).background(u.brush, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                        Text("${i + 1}", style = SportType.metric.copy(fontSize = 22.sp, lineHeight = 22.sp), color = u.onHero)
+                    }
+                    if (i < steps.lastIndex) Box(Modifier.width(2.dp).weight(1f).background(u.accent.copy(alpha = .35f)))
                 }
-                Text(text, Modifier.weight(1f).padding(top = 3.dp), style = MaterialTheme.typography.bodyLarge)
+                Text(text, Modifier.weight(1f).padding(top = 6.dp, bottom = 10.dp), style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

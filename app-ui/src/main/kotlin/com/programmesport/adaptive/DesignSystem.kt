@@ -1,5 +1,6 @@
 package com.programmesport.adaptive
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -312,13 +313,20 @@ fun EmptyState(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
+    // Un état vide est un moment de l'application, pas un trou : un médaillon lumineux, un titre posé, une phrase vraie.
+    val tint = MaterialTheme.colorScheme.primary
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(Spacing.headingGap),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, null, Modifier.size(28.dp), MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(Modifier.size(104.dp).background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(tint.copy(alpha = .22f), tint.copy(alpha = .04f))),
+            androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(40.dp), tint)
+        }
+        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         if (actionLabel != null && onAction != null) WideButton(actionLabel, onClick = onAction)
     }
 }

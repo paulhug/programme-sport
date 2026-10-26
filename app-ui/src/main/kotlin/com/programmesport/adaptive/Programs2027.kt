@@ -2,6 +2,8 @@
 
 package com.programmesport.adaptive
 
+import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.rotate
@@ -111,9 +113,20 @@ private fun GaugeView(g: Gauge, onHero: Boolean = false) {
     Column(Modifier.semantics(mergeDescendants = true) { contentDescription = g.descriptionFr }.testTag("program-gauge"),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         g.fraction?.let { f ->
-            Canvas(Modifier.fillMaxWidth().height(8.dp)) {
-                drawRoundRect(track, Offset.Zero, size, CornerRadius(4f))
-                drawRoundRect(androidx.compose.ui.graphics.Brush.horizontalGradient(hero), Offset.Zero, Size(size.width * f, size.height), CornerRadius(4f))
+            // Le chemin parcouru se lit d'abord en chiffre (tableau de bord), puis sur la jauge, qui se remplit à l'ouverture.
+            val motion = rememberSportMotion()
+            val fill = remember(f) { androidx.compose.animation.core.Animatable(if (motion) 0f else f) }
+            LaunchedEffect(f, motion) { if (motion) fill.animateTo(f, androidx.compose.animation.core.tween(900, 120, androidx.compose.animation.core.FastOutSlowInEasing)) }
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("${(fill.value * 100).roundToInt()} %", style = SportType.metric.copy(fontSize = 34.sp, lineHeight = 34.sp),
+                    color = if (onHero) Color.White else MaterialTheme.colorScheme.onSurface)
+                Text("du chemin", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = 4.dp),
+                    color = if (onHero) Color.White.copy(alpha = .75f) else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Canvas(Modifier.fillMaxWidth().height(12.dp)) {
+                val r = CornerRadius(size.height / 2)
+                drawRoundRect(if (onHero) Color.White.copy(alpha = .25f) else track, Offset.Zero, size, r)
+                drawRoundRect(androidx.compose.ui.graphics.Brush.horizontalGradient(hero), Offset.Zero, Size(size.width * fill.value, size.height), r)
             }
         }
         Row(Modifier.fillMaxWidth()) {
