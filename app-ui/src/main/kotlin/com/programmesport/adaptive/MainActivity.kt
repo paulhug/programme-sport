@@ -1131,8 +1131,10 @@ fun SportApp(
                                     pain = null
                                 }
                             else Column(Modifier.fillMaxSize()) {
-                                SpaceTabs(Universe.TODAY, listOf("today" to "Aujourd'hui", "thread" to "Le Fil"), jourView) { jourView = it }
-                                if (jourView == "thread") LifeThread2027(vm, state, focusRequest = threadFocus, consumeFocus = { threadFocus = null },
+                                SpaceTabs(Universe.TODAY, listOf("today" to "Aujourd'hui", "thread" to "Le Fil", "story" to "Chapitres"), jourView) { jourView = it }
+                                // P10 : l'histoire en chapitres, la galerie des signatures et le coup d'œil ; ce qui s'y ouvre y ramène.
+                                if (jourView == "story") Story2027(selfHost.world, remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }, state.live, askAct) { trainingRecapId = it }
+                                else if (jourView == "thread") LifeThread2027(vm, state, focusRequest = threadFocus, consumeFocus = { threadFocus = null },
                                     openActivity = { id ->
                                         if (state.sessions.any { it.id == id && it.finished != null }) trainingRecapId = id
                                         else state.activities.firstOrNull { it.id == id }?.let { activity = it; modal = "activity-details" }
