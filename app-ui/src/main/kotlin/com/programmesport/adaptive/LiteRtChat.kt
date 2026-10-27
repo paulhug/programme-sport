@@ -51,6 +51,7 @@ internal class LiteRtChat(
     private var conversation: Conversation? = null
     private var key: String? = null
     private var seenTurns = -1
+    private var liveOutputLimit = -1
 
     /** La conversation dont une génération est en cours, pour [cancel]. */
     @Volatile private var active: Conversation? = null
@@ -87,8 +88,9 @@ internal class LiteRtChat(
     private fun ensure(described: ChatConversation, prefill: Boolean): Boolean {
         val live = conversation
         val wantsTools = described.library.isNotEmpty()
+        val outputLimit = com.programmesport.AssistantGenerationPolicy.outputLimit(maxOutputTokens,described.outputTokens)
         library = described.library
-        if (live != null && key == described.key && seenTurns == described.turnCount && liveTools == wantsTools && hasRoom(live)) return true
+        if (live != null && key == described.key && seenTurns == described.turnCount && liveTools == wantsTools && liveOutputLimit == outputLimit && hasRoom(live)) return true
         closeLocked()
         liveTools = wantsTools
         conversation = engine.createConversation(
@@ -97,20 +99,21 @@ internal class LiteRtChat(
                 initialMessages = described.replay.flatMap { (user, model) -> listOf(Message.user(user), Message.model(model)) },
                 tools = if (wantsTools) listOf(tool(searchTool)) else emptyList(),
                 samplerConfig = SAMPLER,
-                maxOutputToken = maxOutputTokens,
+                maxOutputToken = outputLimit,
                 thinkingConfig = ThinkingConfig(enableThinking = false),
                 prefillPrefaceOnInit = prefill,
             )
         )
         key = described.key
         seenTurns = described.turnCount
+        liveOutputLimit = outputLimit
         return false
     }
 
     /** Il reste la place d'une réponse et d'un message de plus dans la fenêtre du fichier. */
     private fun hasRoom(live: Conversation): Boolean {
         val used = runCatching { live.getTokenCount() }.getOrDefault(Int.MAX_VALUE)
-        return used + maxOutputTokens + TURN_RESERVE < maxNumTokens
+        return used + liveOutputLimit + TURN_RESERVE < maxNumTokens
     }
 
     /**
@@ -123,6 +126,7 @@ internal class LiteRtChat(
     @OptIn(ExperimentalApi::class)
     fun send(described: ChatConversation, message: String, timeoutMs: Long, onChunk: (String) -> Unit): ChatReply {
         val started = System.nanoTime()
+        val timing = com.programmesport.AssistantStreamTiming { (System.nanoTime()-started)/1_000_000L }
         val live: Conversation
         val reused: Boolean
         synchronized(lock) {
@@ -148,6 +152,7 @@ internal class LiteRtChat(
                     synchronized(text) {
                         if (firstNs == 0L) firstNs = System.nanoTime()
                         text.append(piece)
+                        timing.accept(piece)
                     }
                     onChunk(piece)
                 }
@@ -187,6 +192,7 @@ internal class LiteRtChat(
         synchronized(lock) { if (stopped) closeLocked() else seenTurns += 1 }
         val info = if (stopped) null else runCatching { live.getBenchmarkInfo() }.getOrNull()
         val context = if (stopped) 0 else runCatching { live.getTokenCount() }.getOrDefault(0)
+        synchronized(text) { timing.finish() }
         val totalMs = (System.nanoTime() - started) / 1_000_000L
         val decoded = info?.lastDecodeTokenCount ?: 0
         return ChatReply(
@@ -201,7 +207,8 @@ internal class LiteRtChat(
                 decodeTokensPerSecond = info?.lastDecodeTokensPerSecond ?: 0.0,
                 contextTokens = context,
                 conversationReused = reused,
-                hitOutputLimit = decoded >= maxOutputTokens - 1,
+                hitOutputLimit = decoded >= com.programmesport.AssistantGenerationPolicy.outputLimit(maxOutputTokens,described.outputTokens) - 1,
+                rawFirstSentenceMs = timing.firstSentenceMs,
             ),
             stopped = stopped,
             searches = synchronized(searches) { searches.toList() },

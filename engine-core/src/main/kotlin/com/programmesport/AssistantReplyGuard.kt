@@ -44,12 +44,16 @@ object AssistantReplyGuard {
     const val STAGE_NUMBERS = "chiffres d'entraînement"
     const val STAGE_RESULT = "résultat"
 
+    data class RemovedSentence(val text:String,val rule:String) {
+        override fun toString()="RemovedSentence(REDACTED)"
+    }
     data class Result(
         /** Le texte à montrer, ou vide quand [usable] est faux. */
         val text: String,
         val checks: List<AssistantCheck>,
         /** Faux quand plus rien d'exploitable ne reste : le tour doit retomber sur le moteur. */
         val usable: Boolean,
+        val removed: List<RemovedSentence> = emptyList(),
     )
 
     /**
@@ -70,6 +74,7 @@ object AssistantReplyGuard {
         health: Boolean = false,
     ): Result {
         val checks = mutableListOf<AssistantCheck>()
+        val removed = mutableListOf<RemovedSentence>()
         var text = raw
 
         // --- 1. Forme : ce que le gabarit, le Markdown ou un JSON ont laissé ------------------
@@ -83,7 +88,15 @@ object AssistantReplyGuard {
             checks += cleanup("reply.template-tokens", "Des balises de gabarit du modèle ont été retirées.")
             text = withoutTokens
         }
-        unwrapJson(text)?.let { inner ->
+        val envelope = unwrapJson(text)
+        val candidate = text.trim().removePrefix("```json").removePrefix("```").trim()
+        if ((candidate.startsWith("{") || candidate.startsWith("[")) && envelope == null) {
+            val rule="reply.invalid-structure"
+            checks += AssistantCheck(STAGE_CLEANUP,rule,AssistantCheckCause.EMPTY_OUTPUT,
+                "La sortie structurée n’a pas de réponse textuelle vérifiable ; aucun outil n’est exécuté.",blocking=true)
+            return Result("",checks,false,listOf(RemovedSentence(text,rule)))
+        }
+        envelope?.let { inner ->
             checks += cleanup("reply.json-wrapper",
                 "Le modèle a enveloppé sa réponse dans un objet JSON ; seul le texte a été gardé.",
                 expected = "du texte simple")
@@ -115,12 +128,15 @@ object AssistantReplyGuard {
                 if (raw.isBlank()) "Le modèle n'a produit aucun texte."
                 else "Après nettoyage, il ne reste aucun texte : « ${raw.trim().take(160)} ».",
                 expected = "une réponse en français", blocking = true)
-            return Result("", checks, usable = false)
+            return Result("", checks, usable = false, removed = removed)
         }
 
         // --- 2. Phrase par phrase : garder ou retirer, jamais réécrire --------------------------
         var pieces = paragraphs.flatMapIndexed { p, para -> sentences(para).map { p to it } }
-        val distinct = pieces.distinctBy { normalise(it.second) }
+        val seen = mutableSetOf<String>()
+        val distinct = pieces.filter { (_,sentence) ->
+            seen.add(normalise(sentence)).also { if(!it)removed += RemovedSentence(sentence,"reply.repetition") }
+        }
         if (distinct.size < pieces.size) {
             checks += cleanup("reply.repetition", "${pieces.size - distinct.size} phrase(s) répétée(s) retirée(s).")
             pieces = distinct
@@ -128,6 +144,7 @@ object AssistantReplyGuard {
         if (hitOutputLimit && pieces.size > 1 && !TERMINAL.containsMatchIn(pieces.last().second)) {
             checks += cleanup("reply.truncated",
                 "La génération a atteint son plafond au milieu d'une phrase ; la phrase coupée a été retirée.")
+            removed += RemovedSentence(pieces.last().second,"reply.truncated")
             pieces = pieces.dropLast(1)
         }
 
@@ -138,6 +155,7 @@ object AssistantReplyGuard {
             val echoes = pieces.filter { bare(it.second.removePrefix("• ")) in labels }
             if (echoes.isNotEmpty() && echoes.size < pieces.size) {
                 checks += cleanup("reply.button-echo", "Le libellé d'un bouton recopié dans la réponse a été retiré : « ${echoes.first().second.take(60)} ».")
+                removed += echoes.map {RemovedSentence(it.second,"reply.button-echo")}
                 pieces = pieces - echoes.toSet()
             }
         }
@@ -150,24 +168,28 @@ object AssistantReplyGuard {
             val flat = normalise(sentence)
             when {
                 claimsWrite(flat) -> {
+                    removed += RemovedSentence(sentence,"reply.claims-write")
                     checks += AssistantCheck(STAGE_SAFETY, "reply.claims-write", AssistantCheckCause.SAFETY,
                         "Phrase retirée : elle affirme une écriture qui n'a pas eu lieu — « ${sentence.take(160)} ».",
                         expected = "rien n'est enregistré sans confirmation de la personne")
                     removedBy += AssistantCheckCause.SAFETY
                 }
                 certainDiagnosis(flat) -> {
+                    removed += RemovedSentence(sentence,"reply.medical-diagnosis")
                     checks += AssistantCheck(STAGE_SAFETY, "reply.medical-diagnosis", AssistantCheckCause.SAFETY,
                         "Phrase retirée : elle présente un diagnostic comme certain — « ${sentence.take(160)} ».",
                         expected = "une hypothèse prudente (« ça peut correspondre à… »), jamais un diagnostic certain")
                     removedBy += AssistantCheckCause.SAFETY
                 }
                 prescribesMedication(flat) -> {
+                    removed += RemovedSentence(sentence,"reply.medication")
                     checks += AssistantCheck(STAGE_SAFETY, "reply.medication", AssistantCheckCause.SAFETY,
                         "Phrase retirée : elle prescrit un médicament ou une dose — « ${sentence.take(160)} ».",
                         expected = "renvoyer vers un médecin ou un pharmacien pour tout médicament")
                     removedBy += AssistantCheckCause.SAFETY
                 }
                 health && MINIMISE.containsMatchIn(flat) -> {
+                    removed += RemovedSentence(sentence,"reply.minimisation")
                     checks += AssistantCheck(STAGE_SAFETY, "reply.minimisation", AssistantCheckCause.SAFETY,
                         "Phrase retirée : elle minimise une douleur que l'application n'a pas évaluée comme bénigne — « ${sentence.take(160)} ».",
                         expected = "ne jamais minimiser un signe de douleur")
@@ -183,6 +205,7 @@ object AssistantReplyGuard {
                         .filter { personal || it.kind in PRESCRIPTION_KINDS }
                         .filterNot { atom -> grounded.any { it.matches(atom) } }
                     if (invented.isNotEmpty()) {
+                        removed += RemovedSentence(sentence,"reply.ungrounded-number")
                         checks += AssistantCheck(STAGE_NUMBERS, "reply.ungrounded-number",
                             AssistantCheckCause.BUSINESS_HALLUCINATION,
                             "Phrase retirée : ${invented.joinToString(", ") { "« ${it.source} »" }} " +
@@ -207,6 +230,7 @@ object AssistantReplyGuard {
             if (afterRemoval) {
                 val orphan = orphanReference(sentence, keptBefore.toString())
                 if (orphan != null) {
+                    removed += RemovedSentence(sentence,"reply.orphan-reference")
                     keep[index] = false
                     checks += cleanup("reply.orphan-reference",
                         "Phrase retirée : « $orphan » renvoyait à la phrase retirée juste avant — « ${sentence.take(160)} ».")
@@ -225,10 +249,10 @@ object AssistantReplyGuard {
                 "Toutes les phrases de la réponse ont été retirées par les contrôles ci-dessus : " +
                     "la réponse du moteur est affichée à la place.",
                 blocking = true)
-            return Result("", checks, usable = false)
+            return Result("", checks, usable = false, removed = removed)
         }
         val shown = kept.groupBy({ it.first }, { it.second }).values.joinToString("\n") { it.joinToString(" ") }
-        return Result(shown, checks, usable = true)
+        return Result(shown, checks, usable = true, removed = removed)
     }
 
     // --------------------------------------------------------------------------------------
@@ -273,7 +297,7 @@ object AssistantReplyGuard {
 
     /** Découpe en phrases sans casser « 1 h 08 min 15 s » ni « 4:33/km ». */
     internal fun sentences(text: String): List<String> =
-        text.split(Regex("(?<=[.!?…])\\s+(?=[A-ZÀ-ÖØ-Þ«\"(0-9])"))
+        text.split(Regex("(?<=[.!?…])\\s+(?=[\\p{L}«\"(0-9])"))
             .map { it.trim() }.filter { it.isNotEmpty() }
 
     /** Un texte sans casse, accents, guillemets ni ponctuation : pour comparer un libellé. */

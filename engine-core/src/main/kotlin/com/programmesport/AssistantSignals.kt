@@ -147,10 +147,16 @@ object AssistantSignals {
 
     fun asksToAdapt(text: String): Boolean {
         val flat = flatten(text)
-        if (has(flat, LIGHTER)) return true
+        fun negated(match:MatchResult):Boolean {
+            val before=flat.substring(0,match.range.first)
+            val after=flat.substring(match.range.last+1)
+            return Regex("\\b(?:sans(?: pour autant)?|pas|jamais)\\s+$").containsMatchIn(before) ||
+                Regex("\\b(?:ne|n)\\s+$").containsMatchIn(before) && Regex("^\\s+(?:pas|plus|jamais)\\b").containsMatchIn(after)
+        }
+        if (LIGHTER.findAll(flat).any { !negated(it) }) return true
         // Banc à sec du cycle 0.43 : « mon sommeil, il a changé ces derniers mois ? » devenait
         // « adapte ma séance ». Seul un verbe qui n'est pas un participe d'un temps composé compte.
-        return ADAPT_VERB.findAll(flat).any { m -> !PAST_AUXILIARY.containsMatchIn(flat.substring(0, m.range.first)) }
+        return ADAPT_VERB.findAll(flat).any { m -> !negated(m) && (m.value.endsWith("r") || !PAST_AUXILIARY.containsMatchIn(flat.substring(0, m.range.first))) }
     }
 
     // ------------------------------------------------------------------------------------------
