@@ -37,6 +37,7 @@ class Lcl37GuideMotionsTest {
                 "front_plank", "dips", "goblet_squat",
                 "leg_press", "lat_pulldown",
                 "dead_hang", "farmer",
+                "bulgarian_split", "db_step_up",
             ),
             ExerciseMotions.CANDIDATE_IDS,
         )

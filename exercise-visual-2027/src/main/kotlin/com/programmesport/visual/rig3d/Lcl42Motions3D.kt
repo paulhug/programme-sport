@@ -9,15 +9,16 @@ import com.programmesport.visual.Near
 import com.programmesport.visual.Pose
 import com.programmesport.visual.UNIT_MM
 import com.programmesport.visual.Vec
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Gréements 3D L-CL-42 (candidats hors Motions3D.ALL).
+ * Gréements 3D L-CL-42 / L-CL-43 (candidats hors Motions3D.ALL).
  *
  * - dead_hang : suspension isométrique (pieds libres, mains sur barre fixe).
- * - farmer : port bilatéral + un pas illustratif (split quand écart > seuil) — **pas** un cycle de marche.
- * - bulgarian_split : pied avant au sol, dessus du pied arrière sur le banc.
- * - db_step_up : pied porteur sur la box ; pied libre sol → box (contacts phase-dépendants).
+ * - farmer (L-CL-43) : **marche réelle** — alternance d'appuis, charges liées aux mains.
+ * - bulgarian_split (L-CL-43) : pied avant au sol, dessus du pied arrière sur le banc.
+ * - db_step_up (L-CL-43) : transfert d'appui floor→box, contacts phase-dépendants.
  *
  * SYNTHESIS_UNREVIEWED — admission = Codex.
  */
@@ -25,6 +26,7 @@ import kotlin.math.roundToInt
 private val hangElbow = Solve3.ElbowRule { _, reach, _, _, t -> reach.circle.toward(-t.front) }
 private val standingFeet = Solve3.Feet(half = 95f, toeOutDeg = 10f)
 private val narrowFreeFeet = Solve3.Feet(half = 30f, toeOutDeg = 6f, free = true)
+private val walkFeet = Solve3.Feet(half = 60f, toeOutDeg = 6f, split = true)
 
 // ─── dead_hang ───────────────────────────────────────────────────────────────
 
@@ -69,40 +71,45 @@ object DeadHang3D : Motion3D {
     }
 }
 
-// ─── farmer ──────────────────────────────────────────────────────────────────
+// ─── farmer (marche) ─────────────────────────────────────────────────────────
 
 object Farmer3D : Motion3D {
     override val motion = Farmer
     private val handHalf = Body3D.SHOULDER_HALF + 34f
-    /**
-     * 3D = posture de port debout (pieds symétriques). Le pas illustratif reste en 2D :
-     * le gréement 3D ne simule pas une marche (contacts instables au milieu du pas).
-     */
+    override val mirrored = setOf(JointKind.SHOULDER, JointKind.ELBOW, JointKind.WRIST, JointKind.HAND)
     override val settings = listOf(
         Setting3("load", "Charge", "Un haltère par main (kg prescrits)",
             "Bras allongés le long du corps ; charge issue de la prescription uniquement."),
-        Setting3("stance", "Appui", "Pieds ${Solve3.cm(standingFeet.half * 2)}, pointes ${standingFeet.toeOutDeg.roundToInt()}°",
-            "Posture de port ; le pas illustratif se lit sur le profil 2D, pas en 3D."),
+        Setting3("gait", "Marche", "Pas d'environ ${Solve3.cm(55f)}, appuis alternés",
+            "Vue de profil : progression des pas ; vue de face : stabilité latérale du bassin."),
     )
 
-    /** Toujours la posture debout : le pas illustratif n'est pas porté en 3D. */
-    override fun base(phase: Float, fault: Fault3?): Pose =
-        fault?.sagittal?.let { motion.sagittalFault(it, 0f) } ?: motion.sagittal(0f)
-
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
-        val feet = standingFeet
-        val lift = Vec(0f, Solve3.legLift(base, feet))
+        val feet = walkFeet
+        val lift = Vec(0f, Solve3.legLift(base, feet) + 2.5f)
         val w2 = base.wrist(Near.NEAR) + lift
         val sh = Vec3.of(base.shoulder + lift, Body3D.SHOULDER_HALF)
         val wy = minOf(w2.y, Solve3.reachY(sh, w2.x, handHalf, above = false))
         val w = Side.entries.associateWith { s -> Vec3(w2.x, wy, s.sign * handHalf) }
-        val pose = Solve3.pose(base, lift, feet, w, hangElbow)
+        val pose = Solve3.pose(base, lift, feet, w, hangElbow, Solve3.kneeFromProfile(base, feet))
+        val floor = motion.floorY!!
+        // Appui : un pied (ou les deux près du double appui) — pas de contact inventé en swing.
+        fun sideContacts(s: Side): List<Invariants3.Contact> {
+            val l = pose.leg(s)
+            val heelGap = abs(l.heel.y - floor)
+            val ballGap = abs(l.ball.y - floor)
+            return when {
+                heelGap < 0.6f && ballGap < 0.6f -> Solve3.footOnSupport(pose, s, floor, "au sol")
+                ballGap < 0.6f -> Solve3.footOnSupport(pose, s, floor, "au sol", Solve3.FootSupport.BALL)
+                else -> emptyList() // pied en swing : pas de contact inventé
+            }
+        }
+        val contacts = sideContacts(Side.RIGHT) + sideContacts(Side.LEFT) + Solve3.wristsOn(pose, w, "sur l'haltère")
         val loads = Side.entries.map { s ->
             val wr = pose.arm(s).wrist
             Prop3.Ball(Vec3(wr.x, wr.y + AuthoredWorld2027.DB_HEAD_R, wr.z), AuthoredWorld2027.DB_HEAD_R, Prop3.Role.LOAD)
         }
-        return Frame3(pose, null, Solve3.wristsOn(pose, w, "sur l'haltère") + Solve3.feetOnFloor(pose, motion.floorY!!),
-            bodyShiftMm = lift.y * UNIT_MM, props = loads)
+        return Frame3(pose, null, contacts, bodyShiftMm = lift.y * UNIT_MM, props = loads)
     }
 }
 
@@ -110,12 +117,12 @@ object Farmer3D : Motion3D {
 
 object BulgarianSplit3D : Motion3D {
     override val motion = BulgarianSplit
-    private val feet = Solve3.Feet(half = 60f, toeOutDeg = 6f, split = true)
+    private val feet = Solve3.Feet(half = 55f, toeOutDeg = 5f, split = true)
     private val handHalf = Body3D.SHOULDER_HALF + 34f
     override val mirrored = setOf(JointKind.SHOULDER, JointKind.ELBOW, JointKind.WRIST, JointKind.HAND)
     override val settings = listOf(
         Setting3("stance", "Appuis", "Pied avant au sol, dessus du pied arrière sur le banc",
-            "Écart avant–banc ≈ ${Solve3.cm(kotlin.math.abs(720f - 220f))} ; genou avant dans l'axe du pied."),
+            "Écart avant–banc ≈ ${Solve3.cm(kotlin.math.abs(540f - 360f))} ; genou avant dans l'axe du pied."),
         Setting3("load", "Charge", "Haltères optionnels (kg par main prescrits)",
             "Bras le long du corps ; équilibre sur la jambe avant."),
     )
@@ -130,22 +137,22 @@ object BulgarianSplit3D : Motion3D {
     }
 
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
-        val lift = Vec(0f, Solve3.legLift(base, feet))
+        val lift = Vec(0f, Solve3.legLift(base, feet) + 5.5f)
         val w2 = base.wrist(Near.NEAR) + lift
         val sh = Vec3.of(base.shoulder + lift, Body3D.SHOULDER_HALF)
         val wy = minOf(w2.y, Solve3.reachY(sh, w2.x, handHalf, above = false))
         val w = Side.entries.associateWith { s -> Vec3(w2.x, wy, s.sign * handHalf) }
-        val pose = Solve3.pose(base, lift, feet, w, hangElbow, Solve3.kneeFromProfile(base, feet))
+        // Genou arrière plié vers l'avant (évite l'hyperextension de hanche d'une jambe tendue vers le banc).
+        val kneePole = { s: Side, f: Vec3 ->
+            if (s == Side.LEFT) Vec3(5f, 2.5f, f.z) else Solve3.kneeFromProfile(base, feet)(s, f)
+        }
+        val pose = Solve3.pose(base, lift, feet, w, hangElbow, kneePole)
         val floor = motion.floorY!!
-        val front = pose.leg(Side.RIGHT)
-        val back = pose.leg(Side.LEFT)
         val top = BulgarianSplit.benchTop
-        // Pied avant à plat au sol ; dessus du pied arrière sur le banc (pas le sol).
-        val contacts = listOf(
-            Invariants3.Contact("talon droit au sol", front.heel, Vec3(front.heel.x, floor, front.heel.z)),
-            Invariants3.Contact("avant-pied droit au sol", front.ball, Vec3(front.ball.x, floor, front.ball.z)),
-            Invariants3.Contact("dessus du pied gauche sur le banc", back.ball, Vec3(back.ball.x, top, back.ball.z)),
-        ) + Solve3.wristsOn(pose, w, "sur l'haltère")
+        val contacts =
+            Solve3.footOnSupport(pose, Side.RIGHT, floor, "au sol") +
+                Solve3.footOnSupport(pose, Side.LEFT, top, "sur le banc", Solve3.FootSupport.DORSUM) +
+                Solve3.wristsOn(pose, w, "sur l'haltère")
         val loads = Side.entries.map { s ->
             val wr = pose.arm(s).wrist
             Prop3.Ball(Vec3(wr.x, wr.y + AuthoredWorld2027.DB_HEAD_R, wr.z), AuthoredWorld2027.DB_HEAD_R, Prop3.Role.LOAD)
@@ -158,12 +165,12 @@ object BulgarianSplit3D : Motion3D {
 
 object DbStepUp3D : Motion3D {
     override val motion = DbStepUp
-    private val feet = Solve3.Feet(half = 55f, toeOutDeg = 8f, split = true)
+    private val feet = Solve3.Feet(half = 55f, toeOutDeg = 6f, split = true)
     private val handHalf = Body3D.SHOULDER_HALF + 34f
     override val mirrored = setOf(JointKind.SHOULDER, JointKind.ELBOW, JointKind.WRIST, JointKind.HAND)
     override val settings = listOf(
         Setting3("box", "Marche", "Hauteur ≈ ${Solve3.cm(DbStepUp.BOX_H)}",
-            "Tout le pied porteur sur la box ; pas de contact inventé hors moteur."),
+            "Pied porteur à plat sur la box ; jambe libre : sol → swing → box."),
         Setting3("load", "Charge", "Haltères (kg par main prescrits)",
             "Extension de la jambe d'appui sans élan du tronc."),
     )
@@ -178,7 +185,7 @@ object DbStepUp3D : Motion3D {
     }
 
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
-        val lift = Vec(0f, Solve3.legLift(base, feet))
+        val lift = Vec(0f, Solve3.legLift(base, feet) + 2.5f)
         val w2 = base.wrist(Near.NEAR) + lift
         val sh = Vec3.of(base.shoulder + lift, Body3D.SHOULDER_HALF)
         val wy = minOf(w2.y, Solve3.reachY(sh, w2.x, handHalf, above = false))
@@ -186,24 +193,22 @@ object DbStepUp3D : Motion3D {
         val pose = Solve3.pose(base, lift, feet, w, hangElbow, Solve3.kneeFromProfile(base, feet))
         val floor = motion.floorY!!
         val top = DbStepUp.boxTop
-        val drive = pose.leg(Side.RIGHT) // near = pied porteur
-        val trail = pose.leg(Side.LEFT)
-        // Pied porteur toujours sur la box ; pied libre : sol puis box (seuil ≈ mi-montée).
-        val trailOnBox = phase >= 0.55f
-        val contacts = listOf(
-            Invariants3.Contact("talon droit sur la box", drive.heel, Vec3(drive.heel.x, top, drive.heel.z)),
-            Invariants3.Contact("avant-pied droit sur la box", drive.ball, Vec3(drive.ball.x, top, drive.ball.z)),
-        ) + if (trailOnBox) {
-            listOf(
-                Invariants3.Contact("talon gauche sur la box", trail.heel, Vec3(trail.heel.x, top, trail.heel.z)),
-                Invariants3.Contact("avant-pied gauche sur la box", trail.ball, Vec3(trail.ball.x, top, trail.ball.z)),
-            )
-        } else {
-            listOf(
-                Invariants3.Contact("talon gauche au sol", trail.heel, Vec3(trail.heel.x, floor, trail.heel.z)),
-                Invariants3.Contact("avant-pied gauche au sol", trail.ball, Vec3(trail.ball.x, floor, trail.ball.z)),
-            )
-        } + Solve3.wristsOn(pose, w, "sur l'haltère")
+        // Pied porteur sur la box ; pied libre : contact seulement s'il est réellement posé (sol ou box).
+        fun trailContacts(): List<Invariants3.Contact> {
+            val l = pose.leg(Side.LEFT)
+            val onFloor = abs(l.ball.y - floor) < 0.6f
+            val onBox = abs(l.ball.y - top) < 0.6f
+            return when {
+                onBox -> Solve3.footOnSupport(pose, Side.LEFT, top, "sur la box")
+                onFloor -> Solve3.footOnSupport(pose, Side.LEFT, floor, "au sol")
+                else -> emptyList()
+            }
+        }
+        fun driveContacts(): List<Invariants3.Contact> {
+            val l = pose.leg(Side.RIGHT)
+            return if (abs(l.ball.y - top) < 0.6f && abs(l.heel.y - top) < 0.6f) Solve3.footOnSupport(pose, Side.RIGHT, top, "sur la box") else emptyList()
+        }
+        val contacts = driveContacts() + trailContacts() + Solve3.wristsOn(pose, w, "sur l'haltère")
         val loads = Side.entries.map { s ->
             val wr = pose.arm(s).wrist
             Prop3.Ball(Vec3(wr.x, wr.y + AuthoredWorld2027.DB_HEAD_R, wr.z), AuthoredWorld2027.DB_HEAD_R, Prop3.Role.LOAD)

@@ -14,7 +14,7 @@ object Lcl42FaultPreviews {
 
     private fun motion(id: String): ExerciseMotion =
         ExerciseMotions.ofCandidate(id)
-            ?: ExerciseMotions.LCL42_2D.first { it.exerciseId == id }
+            ?: error("Motion absente: $id")
 
     @JvmStatic fun main(args: Array<String>) {
         val out = File(args[0]).apply { mkdirs() }

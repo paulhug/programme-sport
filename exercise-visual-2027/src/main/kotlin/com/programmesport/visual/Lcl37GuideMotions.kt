@@ -56,6 +56,23 @@ internal fun solveSplitPose(
     )
 }
 
+
+/**
+ * Cheville 2D telle que la tête des métatarsiens soit à [ball] pour l'angle de pied [footAngle]
+ * (mêmes repères que [Body3D.BALL_FRONT] / [Bones.ANKLE_HEIGHT] — fente, bulgare, step-up).
+ */
+internal fun ankleFromBall(ball: Vec, footAngle: Float): Vec {
+    val f = Vec.dir(footAngle)
+    val n = f.rot(deg(90f))
+    return ball - f * 72f - n * Bones.ANKLE_HEIGHT
+}
+
+/**
+ * Cheville 2D pour pied à plat sur une surface horizontale à [supportY] (talon + avant-pied).
+ */
+internal fun ankleOnFlat(ankleX: Float, supportY: Float): Vec =
+    Vec(ankleX, supportY - Bones.ANKLE_HEIGHT)
+
 // ─── reverse_lunge ───────────────────────────────────────────────────────────
 
 object ReverseLunge : ExerciseMotion {
@@ -91,10 +108,9 @@ object ReverseLunge : ExerciseMotion {
     private fun backFoot(p: Float): Pair<Vec, Float> {
         val ballX = lerp(frontAnkle.x - 40f, BACK_BALL_X, p)
         val a = deg(BACK_HEEL_RISE_DEG * p)
-        // Sole : tête des métatarsiens à BALL_FRONT devant la cheville, sole à ANKLE_HEIGHT sous elle (repères du pied).
-        val f = Vec.dir(a); val n = f.rot(deg(90f))
+        // Sole : tête des métatarsiens sur le sol (repères partagés [ankleFromBall]).
         val ball = Vec(ballX + 72f, FLOOR)
-        return (ball - f * 72f - n * Bones.ANKLE_HEIGHT) to a
+        return ankleFromBall(ball, a) to a
     }
 
     private fun solve(phase: Float): Pose {

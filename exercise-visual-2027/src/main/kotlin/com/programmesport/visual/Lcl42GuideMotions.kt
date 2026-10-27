@@ -12,9 +12,9 @@ import com.programmesport.visual.guide.FaultKind
  * Enregistrement : [ExerciseMotions.CANDIDATES] seulement — pas [ExerciseMotions.ALL] / Guides.IDS
  * (admission = Codex). SYNTHESIS_UNREVIEWED.
  *
- * Farmer : **un pas illustratif**, jamais présenté comme une marche continue (pas de cycle de
- * marche dans le moteur). Dead hang : suspension isométrique ; la sortie sur marche est
- * l'installation / la fin, pas une répétition.
+ * Farmer (L-CL-43) : cycle de marche réel (alternance d'appuis, transfert du bassin).
+ * Dead hang : suspension isométrique ; la sortie sur marche est l'installation / la fin, pas une répétition.
+ * Bulgarian / step-up : appuis élevés via [ankleFromBall] / [ankleOnFlat] (primitives partagées).
  */
 private const val FLOOR = 930f
 
@@ -144,9 +144,8 @@ object DeadHang : ExerciseMotion {
 // ─── farmer ──────────────────────────────────────────────────────────────────
 
 /**
- * Farmer's carry — **prise, posture et un pas illustratif**.
- * Le modèle n'alterne que deux postures : ne jamais le présenter comme une marche continue.
- * Charge : kg **par main**, issus de la prescription (pas inventés ici).
+ * Farmer's carry — **marche réelle** (L-CL-43) : alternance d'appuis, transfert du bassin,
+ * charges tenues. Un cycle = phase 0→1 (deux pas). Charge : kg **par main** (prescription).
  */
 object Farmer : ExerciseMotion {
     override val exerciseId = "farmer"
@@ -156,42 +155,58 @@ object Farmer : ExerciseMotion {
     override val trackedFr = "haltère proche"
     override val floorY = FLOOR
 
-    private val standAnkle = Vec(500f, FLOOR - Bones.ANKLE_HEIGHT)
-    /** Pas illustratif (~60 unités poses2027 dx) : un seul pas, pas un cycle. */
-    private val stepNear = Vec(560f, FLOOR - Bones.ANKLE_HEIGHT)
-    private val stepFar = Vec(440f, FLOOR - Bones.ANKLE_HEIGHT)
+    /** Longueur d'un pas (cheville), modérée pour garder le tronc stable. */
+    private const val STRIDE = 42f
+    private const val BASE_X = 500f
 
     override val phases = listOf(
-        Phase(0f, "Départ", "Debout, un haltère par main, bras allongés, buste droit."),
-        Phase(0.5f, "Pas illustratif", "Un petit pas : talon avant qui se pose, pied arrière qui déroule — pas une marche."),
-        Phase(1f, "Arrêt", "Pieds réunis, charges tenues, buste droit."),
+        Phase(0f, "Appui gauche", "Debout en marche : pied gauche (loin) devant, charges tenues, buste droit."),
+        Phase(0.5f, "Appui droit", "Pied droit (proche) devant : alternance claire, bassin qui avance."),
+        Phase(1f, "Appui gauche", "Retour du cycle : même appui qu'au départ, progression vers l'avant."),
     )
 
     private fun armsDown(hip: Vec, trunk: Float): Vec {
         val axis = Vec.dir(trunk)
-        // Bras le long du corps, légèrement fléchis (elbow ~4° poses2027).
         return hip + axis * 40f + axis.rot(deg(90f)) * 95f + Vec(0f, 110f)
     }
 
+    /**
+     * Cycle de marche 0→1 : deux demi-pas. Le bassin avance de 2·STRIDE sur le cycle ;
+     * chaque pied alterne stance (au sol) et swing (légèrement relevé).
+     */
     private fun solve(phase: Float, trunkExtra: Float = 0f): Pose {
-        val p = ease(phase)
-        // 0 → stand ; 0.5 → step ; 1 → stand. Triangle, pas oscillation de marche.
-        val step = if (p <= 0.5f) p * 2f else (1f - p) * 2f
-        val nearAnkle = lerp(standAnkle, stepNear, step)
-        val farAnkleBase = lerp(standAnkle, stepFar, step)
+        val p = ((phase % 1f) + 1f) % 1f
         val trunk = deg(-90f + trunkExtra)
-        val standY = FLOOR - Bones.ANKLE_HEIGHT - STRAIGHT_LEG
-        // Au pas : légère baisse du bassin (hip ~9° / -14° poses2027).
-        val hip = Vec(
-            lerp(standAnkle.x - 10f, (nearAnkle.x + farAnkleBase.x) / 2f, step),
-            lerp(standY, standY + 12f, step),
-        )
+        // +12 : marge 3D (largeur hanches + farShift) pour que legLift ne laisse pas reached < ankle.
+        val standY = FLOOR - Bones.ANKLE_HEIGHT - STRAIGHT_LEG + 12f
+        val hipX = BASE_X - 10f + 2f * STRIDE * p
+        // Oscillation verticale limitée (distinction marche / statue).
+        val bounce = kotlin.math.abs(kotlin.math.sin((p * 2f * Math.PI).toFloat()))
+        val hip = Vec(hipX, standY + 6f * bounce)
+
+        // Triangle : lead = +1 → pied proche devant (p=0.5) ; -1 → pied loin devant (p=0/1).
+        val lead = if (p <= 0.5f) (p * 4f - 1f) else (3f - p * 4f)
+        val nearX = hipX + 8f + STRIDE * 0.55f * lead
+        val farX = hipX + 8f - STRIDE * 0.55f * lead
+        // Pied arrière : talon relevé (comme la fente), avant-pied au sol — pas d'élévation d'ankle flottante.
+        fun trailingAnkle(ankleX: Float, rise: Float): Pair<Vec, Float> {
+            if (rise < 1f) return ankleOnFlat(ankleX, FLOOR) to 0f
+            val a = deg(rise)
+            val ball = Vec(ankleX + 72f, FLOOR) // approx ; refined via ankleFromBall
+            // Place ball under met heads on floor, heel up.
+            val ballOnFloor = Vec(ankleX + 40f, FLOOR)
+            return ankleFromBall(ballOnFloor, a) to a
+        }
+        val nearRear = lead < -0.15f // proche est arrière quand lead négatif
+        val farRear = lead > 0.15f
+        val (nearAnkle, nearFoot) = if (nearRear) trailingAnkle(nearX, 18f * (-lead).coerceIn(0f, 1f))
+            else ankleOnFlat(nearX, FLOOR) to 0f
+        val (farAnkle0, farFoot) = if (farRear) trailingAnkle(farX, 18f * lead.coerceIn(0f, 1f))
+            else ankleOnFlat(farX, FLOOR) to 0f
         val wrist = armsDown(hip, trunk)
-        val nearFoot = if (step > 0.3f && step < 0.85f) deg(6f) else 0f // talon qui se pose
-        val farFoot = if (step > 0.3f && step < 0.85f) deg(-8f) else 0f // déroulé
         return solveSplitPose(
             hip = hip, trunk = trunk, neck = trunk + deg(2f), head = trunk + deg(4f),
-            ankleNear = nearAnkle, ankleFar = farAnkleBase + FAR,
+            ankleNear = nearAnkle, ankleFar = farAnkle0 + FAR,
             footNear = nearFoot, footFar = farFoot,
             knee = { it.x },
             wristNear = wrist, wristFar = wrist + FAR,
@@ -203,7 +218,6 @@ object Farmer : ExerciseMotion {
     override fun sagittal(phase: Float) = solve(phase)
 
     override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
-        // Buste qui penche / s'effondre sous la charge.
         FaultKind.TORSO_COLLAPSE -> solve(phase, trunkExtra = 28f)
         FaultKind.ROUNDED_BACK -> solve(phase, trunkExtra = 22f)
         else -> null
@@ -235,50 +249,54 @@ object BulgarianSplit : ExerciseMotion {
     override val trackedFr = "genou avant"
     override val floorY = FLOOR
 
-    /** Banc en travers (poses2027 : across, offset -37). */
+    /** Banc en travers (poses2027 : across). */
     internal val benchTop = FLOOR - Equipment2027.BENCH_TOP
     internal val benchX0 = 120f
     internal val benchX1 = 320f
-    /** Pied avant fixe, loin du banc (≥ 400 unités poses2027). */
-    private val frontAnkle = Vec(720f, FLOOR - Bones.ANKLE_HEIGHT)
-    /** Dessus du pied arrière sur le banc. */
-    private val rearBall = Vec((benchX0 + benchX1) / 2f + 20f, benchTop)
+    /**
+     * Écart avant–banc ≈ 420 u (≈ 800 mm) : assez pour la pédagogie, assez court pour que la jambe
+     * arrière atteigne le banc sans hyperextension (L-CL-43).
+     */
+    private val frontAnkleX = 540f
+    private val rearBallX = benchX1 + 40f // 360
 
     override val phases = listOf(
-        Phase(0f, "Debout", "Pied avant loin du banc, dessus du pied arrière sur le banc, haltères le long du corps."),
+        Phase(0f, "Debout", "Pied avant au sol, dessus du pied arrière sur le banc, haltères le long du corps."),
         Phase(0.5f, "Descente", "Descente sur la jambe avant, genou arrière vers le sol sans l'écraser."),
         Phase(1f, "Bas", "Cuisse avant proche de l'horizontale, genou arrière au-dessus du sol, buste légèrement penché."),
     )
 
-    /** Cheville arrière au-dessus du banc : dessus du pied posé, talon légèrement relevé. */
-    private fun rearAnkleAt(phase: Float): Vec {
-        val p = ease(phase)
-        // Au-dessus du plateau (HEIGHT_ABOVE positif côté far via géométrie), un peu derrière le contact.
-        return Vec(rearBall.x - lerp(55f, 35f, p), benchTop - Bones.ANKLE_HEIGHT - lerp(6f, 14f, p))
+    /** Pied arrière : dessus sur le banc (DORSUM), angle plantaire borné pour la cheville 3D. */
+    private fun rearFoot(p: Float): Pair<Vec, Float> {
+        // Angle plantaire modéré : évite la dorsiflexion 3D > 45° sur jambe presque tendue.
+        val a = deg(lerp(-18f, -30f, p))
+        val ball = Vec(rearBallX + lerp(0f, 8f, p), benchTop)
+        return ankleFromBall(ball, a) to a
     }
 
     private fun solve(phase: Float, trunkExtra: Float = 0f, frontHeelUp: Float = 0f): Pose {
         val p = ease(phase)
-        val standY = FLOOR - Bones.ANKLE_HEIGHT - STRAIGHT_LEG
-        // Bas : hanche entre les appuis, ~90° genou avant (poses2027).
-        val bottomY = FLOOR - Bones.ANKLE_HEIGHT - 220f
-        val hip = Vec(
-            lerp(frontAnkle.x - 40f, frontAnkle.x - 160f, p),
-            lerp(standY, bottomY, p),
-        )
-        val trunk = deg(lerp(-86f, -70f, p) + trunkExtra) // poses : trunk 4→20°
-        val rearFoot = deg(lerp(-35f, -12f, p))
-        val rearAnkle = rearAnkleAt(phase) + FAR
+        val (rearAnkleBase, rearFootAng) = rearFoot(p)
+        val frontFlat = ankleOnFlat(frontAnkleX, FLOOR)
         val frontA = if (frontHeelUp > 0f) {
             val a = deg(frontHeelUp)
-            val toe = frontAnkle + Vec(100f, Bones.ANKLE_HEIGHT - 6f)
+            val toe = frontFlat + Vec(100f, Bones.ANKLE_HEIGHT - 6f)
             toe - Vec(100f, Bones.ANKLE_HEIGHT - 6f).rot(a)
-        } else frontAnkle
+        } else frontFlat
+        // Bassin plus bas dès le haut → genou arrière fléchi, hanche arrière dans [-25°, …].
+        val standY = FLOOR - Bones.ANKLE_HEIGHT - STRAIGHT_LEG + 155f
+        val bottomY = FLOOR - Bones.ANKLE_HEIGHT - 195f
+        // Bassin un peu plus proche du banc → cuisse arrière moins en extension ; tronc légèrement penché.
+        val hip = Vec(
+            lerp(frontAnkleX - 115f, frontAnkleX - 150f, p),
+            lerp(standY, bottomY, p),
+        )
+        val trunk = deg(lerp(-82f, -70f, p) + trunkExtra)
         val wrist = hip + Vec.dir(trunk) * 40f + Vec.dir(trunk).rot(deg(90f)) * 90f + Vec(0f, 50f)
         return solveSplitPose(
             hip = hip, trunk = trunk, neck = trunk + deg(lerp(0f, -8f, p)), head = trunk + deg(lerp(2f, -10f, p)),
-            ankleNear = frontA, ankleFar = rearAnkle,
-            footNear = if (frontHeelUp > 0f) deg(frontHeelUp) else 0f, footFar = rearFoot,
+            ankleNear = frontA, ankleFar = rearAnkleBase + FAR,
+            footNear = if (frontHeelUp > 0f) deg(frontHeelUp) else 0f, footFar = rearFootAng,
             knee = { it.x },
             wristNear = wrist, wristFar = wrist + FAR,
             handNear = deg(90f), elbow = { -it.y },
@@ -297,7 +315,7 @@ object BulgarianSplit : ExerciseMotion {
     override fun tracked(pose: Pose) = pose.knee(Near.NEAR)
     override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
         Anchor.BENCH -> Vec((benchX0 + benchX1) / 2f, benchTop)
-        Anchor.FLOOR -> Vec(frontAnkle.x + 32f, FLOOR)
+        Anchor.FLOOR -> Vec(frontAnkleX + 32f, FLOOR)
         else -> null
     }
 
@@ -324,40 +342,61 @@ object DbStepUp : ExerciseMotion {
     override val trackedFr = "genou d'appui"
     override val floorY = FLOOR
 
-    /** Marche basse ~27 cm (poses2027 height 140). */
     internal const val BOX_H = 140f
     internal val boxTop = FLOOR - BOX_H
     internal val boxX0 = 520f
     internal val boxX1 = 760f
 
-    /** Pied porteur sur la box (near) ; pied libre au sol sous la hanche (far) au départ. */
-    private val driveAnkleOnBox = Vec(620f, boxTop - Bones.ANKLE_HEIGHT)
-    private val trailAnkleFloor = Vec(480f, FLOOR - Bones.ANKLE_HEIGHT)
+    private val driveAnkleX = 620f
+    private val trailFloorX = 470f
 
     override val phases = listOf(
         Phase(0f, "Appui", "Tout le pied porteur sur la marche, l'autre au sol, haltères le long du corps."),
-        Phase(0.5f, "Poussée", "Pousser dans le pied d'appui, buste droit, sans élan du tronc."),
+        Phase(0.5f, "Poussée", "Transfert : pousser dans le pied d'appui, jambe libre qui monte, buste droit."),
         Phase(1f, "Debout sur la marche", "Les deux pieds sur la marche, genoux tendus, buste droit."),
     )
 
     private fun solve(phase: Float, trunkExtra: Float = 0f): Pose {
         val p = ease(phase)
-        val nearAnkle = driveAnkleOnBox
-        // Pied libre : sol → box.
-        val farAnkle = lerp(trailAnkleFloor, Vec(driveAnkleOnBox.x - 50f, boxTop - Bones.ANKLE_HEIGHT), p) + FAR
+        val drive = ankleOnFlat(driveAnkleX, boxTop)
+        // Jambe libre : sol → swing (légèrement relevée) → box. Pas de contact inventé en l'air.
+        val trailOnFloor = ankleOnFlat(trailFloorX, FLOOR)
+        val trailOnBox = ankleOnFlat(driveAnkleX - 55f, boxTop)
+        val trail: Vec
+        val trailFoot: Float
+        when {
+            p < 0.35f -> {
+                trail = trailOnFloor; trailFoot = 0f
+            }
+            p < 0.7f -> {
+                // Swing : interpoler en relevant un peu (pas encore sur la box).
+                val t = (p - 0.35f) / 0.35f
+                val mid = Vec(
+                    lerp(trailOnFloor.x, trailOnBox.x, t),
+                    lerp(trailOnFloor.y, trailOnBox.y, t) - 28f * kotlin.math.sin((t * Math.PI).toFloat()),
+                )
+                trail = mid; trailFoot = deg(12f)
+            }
+            else -> {
+                val t = ((p - 0.7f) / 0.3f).coerceIn(0f, 1f)
+                val swingEnd = Vec(lerp(trailFloorX, trailOnBox.x, 0.7f), boxTop - Bones.ANKLE_HEIGHT - 8f)
+                trail = if (t >= 0.85f) trailOnBox else lerp(swingEnd, trailOnBox, (t / 0.85f).coerceIn(0f, 1f))
+                trailFoot = 0f
+            }
+        }
+        // Hanche : assez haute au départ pour genou ≈ 90° (pas 166°), monte jusqu'au verrouillage sur box.
+        val startHipY = drive.y - 300f
         val standYBox = boxTop - Bones.ANKLE_HEIGHT - STRAIGHT_LEG
-        val startHipY = (driveAnkleOnBox.y + trailAnkleFloor.y) / 2f - Bones.THIGH * 0.55f
         val hip = Vec(
-            lerp(driveAnkleOnBox.x - 40f, driveAnkleOnBox.x - 20f, p),
+            lerp(driveAnkleX - 50f, driveAnkleX - 25f, p),
             lerp(startHipY, standYBox, p),
         )
-        val trunk = deg(-90f + trunkExtra + lerp(3f, 2f, p))
-        // Genou d'appui : fléchi au départ (~70°), tendu en haut.
+        val trunk = deg(-90f + trunkExtra + lerp(2f, 1f, p))
         val wrist = hip + Vec.dir(trunk) * 40f + Vec.dir(trunk).rot(deg(90f)) * 90f + Vec(0f, 45f)
         return solveSplitPose(
             hip = hip, trunk = trunk, neck = trunk + deg(2f), head = trunk + deg(4f),
-            ankleNear = nearAnkle, ankleFar = farAnkle,
-            footNear = 0f, footFar = 0f,
+            ankleNear = drive, ankleFar = trail + FAR,
+            footNear = 0f, footFar = trailFoot,
             knee = { it.x },
             wristNear = wrist, wristFar = wrist + FAR,
             handNear = deg(90f), elbow = { -it.y },
@@ -368,16 +407,14 @@ object DbStepUp : ExerciseMotion {
     override fun sagittal(phase: Float) = solve(phase)
 
     override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
-        // Élan du tronc / buste qui penche pour monter.
         FaultKind.TORSO_COLLAPSE -> solve(phase, trunkExtra = 30f)
         else -> null
     }
 
     override fun tracked(pose: Pose) = pose.knee(Near.NEAR)
     override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
-        // Repère « dessus de box » via BENCH (pas d'Anchor.BOX) — documenté dans le guide.
         Anchor.BENCH -> Vec((boxX0 + boxX1) / 2f, boxTop)
-        Anchor.FLOOR -> Vec(trailAnkleFloor.x, FLOOR)
+        Anchor.FLOOR -> Vec(trailFloorX, FLOOR)
         else -> null
     }
 
