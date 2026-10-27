@@ -32,7 +32,7 @@ internal fun rememberSelfHost(vm: AppModel, state: Snapshot): SelfHost {
             planning?.second?.proposals.orEmpty().mapNotNull { p -> p.proposal.plan?.plan?.let { it.id to it } }
         val allowed = state.settings.assistantHealthAccess
         SelfHost(SelfWorld(state.activities, state.sessions, state.goals, state.tests, state.pain,
-            if (allowed) state.observations else emptyList(), state.routes, vm.pack, TodayAnatomy.shared.catalog, allowed, future, now, zone), plans)
+            if (allowed) state.observations else emptyList(), state.routes, vm.pack, TodayAnatomy.shared.catalog, allowed, future, now, zone, plans), plans)
     }
     var last by remember { mutableStateOf<SelfHost?>(null) }
     data.value?.let { last = it }

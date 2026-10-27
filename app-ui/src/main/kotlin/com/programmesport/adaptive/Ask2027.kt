@@ -69,6 +69,10 @@ private val GOLD = Color(0xFFE9B865)
 private val AMBER = Color(0xFFFF9446)
 private val EMBER = Color(0xFFFF5A3F)
 
+/** Titres lisibles en grand texte : césure française plutôt qu'une coupe brute, et équilibre des lignes. */
+internal fun androidx.compose.ui.text.TextStyle.readable() = copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto,
+    lineBreak = androidx.compose.ui.text.style.LineBreak.Heading)
+
 internal fun kindColor(k: AskKind) = when (k) { AskKind.QUESTION -> SCAN; AskKind.EXPLAIN -> GOLD; AskKind.ACTION -> EMBER }
 
 /**
@@ -140,14 +144,14 @@ private fun AskContent(scene: AskScene, stack: List<SelfNode>, world: SelfWorld?
             TextButton(pop, modifier = Modifier.testTag("ask-back")) { Text("← Revenir à $previous") }
         }
         // L'objet reconnu : sa famille, son nom, sa situation. L'orbe dit que l'intelligence est ici, pas ailleurs.
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-            modifier = Modifier.semantics(mergeDescendants = true) { heading() }.testTag("ask-header")) {
-            AssistantOrb2027(Modifier.size(44.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        // Le nom prend toute la largeur (jamais coupé au milieu d'un mot, même à 200 %) ; l'orbe et la famille au-dessus.
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.semantics(mergeDescendants = true) { heading() }.testTag("ask-header")) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AssistantOrb2027(Modifier.size(32.dp))
                 Text(scene.natureFr.uppercase(Locale.FRENCH), style = SportType.overline, color = colors.onSurfaceVariant)
-                Text(scene.titleFr, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("ask-title"))
-                scene.situationFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("ask-situation")) }
             }
+            Text(scene.titleFr, style = MaterialTheme.typography.headlineSmall.readable(), modifier = Modifier.fillMaxWidth().testTag("ask-title"))
+            scene.situationFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant, modifier = Modifier.testTag("ask-situation")) }
         }
         if (scene.known.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.testTag("ask-known")) {
             Text("CE QUE L'APPLICATION SAIT", style = SportType.overline, color = colors.onSurfaceVariant)
@@ -369,13 +373,12 @@ internal fun AssistantOriginBanner(origin: AssistantOrigin) {
     Surface(shape = RoundedCornerShape(20.dp), color = colors.surfaceContainerLow,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().testTag("assistant-origin")) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Le nom de l'objet a sa propre ligne : à 200 %, « Gastrocnémien » ne se coupe plus en deux à côté du bouton.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text("À PROPOS DE · ${origin.natureFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = colors.onSurfaceVariant)
-                    Text(origin.titleFr, style = MaterialTheme.typography.titleSmall)
-                }
+                Text("À PROPOS DE · ${origin.natureFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = colors.onSurfaceVariant, modifier = Modifier.weight(1f))
                 TextButton(origin.back, modifier = Modifier.testTag("assistant-origin-back")) { Text("Revenir") }
             }
+            Text(origin.titleFr, style = MaterialTheme.typography.titleMedium.readable(), modifier = Modifier.fillMaxWidth().testTag("assistant-origin-title"))
             origin.card?.let { card ->
                 TextButton({ expanded = !expanded }, modifier = Modifier.testTag("assistant-origin-card-toggle")) {
                     Text(if (expanded) "Masquer la réponse du moteur" else "Voir la réponse du moteur : ${card.titleFr.lowercase(Locale.FRENCH)}")

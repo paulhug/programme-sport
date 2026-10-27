@@ -1,0 +1,143 @@
+package com.programmesport.adaptive
+
+import android.graphics.Bitmap
+import android.provider.Settings
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import com.programmesport.*
+import com.programmesport.anatomy.MuscleRole
+import java.io.File
+import java.time.ZoneId
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * P7 dans l'application réelle : le Corps numérique traverse deux ans de séances réelles, change de couche, compare
+ * avec la période d'avant, ouvre l'histoire d'une région, et chaque écran ouvert depuis la région y ramène.
+ * Captures : `BODY_TOUR=1`, dossier `BODY_OUT`.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h800dp", application = TestSportApplication::class)
+class DigitalBodyJourneyTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
+    private var n = 0
+    private fun capture(name: String) {
+        if (System.getenv("BODY_TOUR") != "1") return
+        compose.waitForIdle()
+        val out = File(System.getenv("BODY_OUT") ?: "build/screenshots/corps").apply { mkdirs() }
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { it.isShowing && has("region-sheet") }?.window?.decorView
+        val bitmap = if (dialog != null && dialog.width > 0) Bitmap.createBitmap(dialog.width, dialog.height, Bitmap.Config.ARGB_8888).also {
+            it.eraseColor(android.graphics.Color.BLACK); dialog.draw(android.graphics.Canvas(it)) }
+            else compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap()
+        File(out, "%02d-%s.png".format(++n, name)).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    private fun await(tag: String, ms: Long = 30_000) = compose.awaitOrDump(tag, ms) { compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+    private fun has(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    private fun click(tag: String) { await(tag); compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }
+    private fun firstTag(prefix: String) = compose.onAllNodes(SemanticsMatcher("tag $prefix") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(prefix) == true },
+        useUnmergedTree = true).fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
+
+    private val zone = ZoneId.systemDefault()
+    private val today = java.time.LocalDate.now(zone)
+    private fun at(daysAgo: Long, h: Int) = today.minusDays(daysAgo).atTime(h, 0).atZone(zone).toInstant().toEpochMilli()
+    private fun mapped() = vm().pack.exercises.first { e -> TodayAnatomy.shared.catalog[e.id]?.muscles?.containsValue(MuscleRole.PRIMARY) == true }
+
+    private fun seed(years: Boolean, pain: Boolean = false) {
+        val model = vm()
+        compose.repositoryFixture { model.repo.reset() }
+        val ex = mapped()
+        val painZone = TodayAnatomy.shared.catalog[ex.id]!!.muscles.keys.first().value
+        if (years) compose.repositoryFixture {
+            // Deux ans : une séance de force tous les 10 jours, charge qui monte doucement.
+            for (k in 0..72L) {
+                val start = at(k * 10 + 1, 18); val id = "s$k"; val kg = 40.0 + (72 - k) * .5
+                val sets = (1..3).map { i -> SetResult("$id-$i", "st", ex.id, Block.MAIN, i, start + i * 240_000L, Load(LoadKind.BAR_TOTAL, kg, tare = 20.0), reps = 8) }
+                val plan = Plan("p$k", "Force bas du corps", "strength", listOf(Step("st", ex.id, Block.MAIN, 3, 8, rest = 120, instruction = "", purpose = "")))
+                model.repo.put("session", id, Codec.json.encodeToString(Session(id, plan, start, null, actual = sets, finished = start + 2_400_000L)))
+                model.repo.put("activity", id, Codec.json.encodeToString(Activity(id, "strength", start, zone.id, 2400, sources = listOf(Source(Origin.MEASURED, "Programme Sport", at = start)), sets = sets)))
+            }
+            if (pain) model.repo.put("pain", "p", Codec.json.encodeToString(Pain("p", painZone, "gauche", 4,
+                at(3, 10), "séance", setOf("no_heavy"))))
+        }
+        compose.awaitOrDump("journal", 20_000) { vm().state.value.loaded }
+        compose.onNodeWithTag("nav-health").performClick(); compose.waitForIdle()
+        await("digital-body"); await("body-summary")
+    }
+
+    private fun journey(prefix: String) {
+        seed(years = true, pain = true)
+        assertTrue(has("space-tab-digital"))
+        compose.onNodeWithTag("body-honesty", useUnmergedTree = true).assertTextContains("Pas une fatigue", substring = true)
+        capture("$prefix-corps-semaine")
+        // Le temps : un mois, comparé au mois d'avant ; puis on remonte d'une période.
+        click("body-span-MONTH"); click("body-compare")
+        compose.awaitOrDump("une évolution est dite", 20_000) { compose.onAllNodes(SemanticsMatcher("change") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("body-region-change-") == true }, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        capture("$prefix-corps-mois-compare")
+        val label = compose.onNodeWithTag("body-window-label", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].first().text
+        click("body-window-previous")
+        assertNotEquals(label, compose.onNodeWithTag("body-window-label", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].first().text)
+        click("body-span-ALL"); compose.onNodeWithTag("body-window-label", useUnmergedTree = true).assertTextEquals("Depuis le début")
+        compose.awaitOrDump("aucune flèche sur « Tout »", 20_000) { compose.onAllNodesWithText("nouveau", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isEmpty() }
+        // Les couches : charges déclarées, mobilité jamais inventée, douleurs déclarées.
+        click("body-layer-LOADS"); compose.onNodeWithTag("body-honesty", useUnmergedTree = true).assertTextContains("Pas une force mesurée", substring = true)
+        compose.awaitOrDump("couche charges", 20_000) { compose.onAllNodesWithText("exercice chargé", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        capture("$prefix-corps-charges")
+        click("body-layer-MOBILITY")
+        compose.awaitOrDump("couche mobilité", 20_000) { compose.onAllNodesWithText("aucun test de mobilité", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        click("body-layer-PAIN")
+        compose.awaitOrDump("couche douleurs", 20_000) { compose.onAllNodesWithText("douleur déclarée", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        capture("$prefix-corps-douleurs")
+        // Une région → son histoire → une fiche exercice → retour à la région.
+        click("body-layer-LOAD")
+        compose.awaitOrDump("régions de la sollicitation", 20_000) { compose.onAllNodes(SemanticsMatcher("région") { n -> n.config.getOrElseNullable(SemanticsProperties.TestTag) { null }
+            ?.let { it.startsWith("body-region-") && !it.startsWith("body-region-change-") } == true }, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        val region = compose.onAllNodes(SemanticsMatcher("région") { n -> n.config.getOrElseNullable(SemanticsProperties.TestTag) { null }
+            ?.let { it.startsWith("body-region-") && !it.startsWith("body-region-change-") } == true }, useUnmergedTree = true)
+            .fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
+        click(region); await("region-sheet"); await("region-title")
+        capture("$prefix-region-histoire")
+        click(firstTag("region-exercise-"))
+        await("return-from-exercise")
+        compose.activity.onBackPressedDispatcher.onBackPressed(); compose.waitForIdle()
+        await("region-sheet")
+        // Et une séance → son bilan → retour à la région.
+        click(firstTag("region-session-"))
+        await("training-recap")
+        // Le bilan est une fenêtre de dialogue : on le ferme par son bouton, comme le ferait le retour du système.
+        compose.onNodeWithText("Fermer").performScrollTo().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle()
+        await("region-sheet")
+        // Le retour du système referme la région elle-même.
+        compose.activity.onBackPressedDispatcher.onBackPressed(); compose.waitForIdle()
+    }
+
+    @Test fun twoYearsOfBodyAreTraversedAndEveryOpeningReturnsToTheRegion() = journey("clair")
+    @Test @Config(qualifiers = "fr-rFR-w360dp-h800dp-night") fun dark() = journey("sombre")
+    @Test @Config(fontScale = 2f) fun large() = journey("grand")
+
+    @Test fun anEmptyJournalLightsNothingAndSaysSo() {
+        seed(years = false)
+        await("body-empty")
+        compose.onNodeWithTag("body-empty", useUnmergedTree = true).assertTextContains("rien ne s'allume", substring = true)
+        click("body-layer-PAIN")
+        compose.awaitOrDump("couche douleurs", 20_000) { compose.onAllNodesWithText("Aucune douleur déclarée", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        capture("clair-corps-vide")
+    }
+
+    @Test fun reducedMotionKeepsTheBodyReadable() {
+        Settings.Global.putFloat(compose.activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+        try { seed(years = true); await("digital-body-figure"); click("body-span-YEAR"); await("body-summary") }
+        finally { Settings.Global.putFloat(compose.activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }
+    }
+}

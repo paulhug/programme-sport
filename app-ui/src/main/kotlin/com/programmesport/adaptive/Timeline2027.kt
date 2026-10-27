@@ -80,7 +80,9 @@ internal fun laneColor(l: Lane): Color = when (l) {
 private fun bucketWidthDp(s: TimeScale) = when (s) { TimeScale.DAYS -> 20f; TimeScale.WEEKS -> 24f; TimeScale.MONTHS -> 34f; TimeScale.YEARS -> 13f }
 
 internal data class LifeThreadData(val scenes: Map<TimeScale, LifeTimelineScene>, val plans: Map<String, Plan>, val planningReadable: Boolean,
-    val conditions: List<ConditionalLine> = emptyList())
+    val conditions: List<ConditionalLine> = emptyList(),
+    /** Lectures P6 (actuelle d'abord, puis hypothèses), remplies par l'adaptateur de Codex ; vide tant qu'il n'est pas relié. */
+    val arms: List<FutureArm> = emptyList())
 
 /** Hôte : lit le journal et le planning réels, calcule les quatre échelles hors du fil principal. */
 @Composable
@@ -161,7 +163,7 @@ internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: 
         }
         River(scene, focusIndex, motion, { i -> setFocus(scene.buckets[i].start.toString()) }, setScale)
         Lens(scene, scene.buckets[focusIndex], data.planningReadable, open, data.conditions)
-        Futures(scene, data.conditions)
+        Futures(scene, data.conditions, data.arms)
         Legend()
         Spacer(Modifier.height(24.dp))
     }
@@ -462,7 +464,7 @@ private fun EventCard(e: TimelineEvent, open: (TimelineRef) -> Unit) {
  * la place de l'hypothèse. Sans simulateur relié, la colonne « Et si » le dit, sans tracer aucune courbe.
  */
 @Composable
-private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>) {
+private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>, arms: List<FutureArm> = emptyList()) {
     val colors = MaterialTheme.colorScheme
     val ahead = scene.buckets.filter { it.temporal == Temporal.NOW || it.temporal == Temporal.KNOWN_FUTURE }.flatMap { it.events }
         .filter { !it.nature.isFact && it.nature != Nature.DEADLINE }
@@ -486,7 +488,8 @@ private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>)
             }
             HorizontalDivider()
             Text("Et si…", style = MaterialTheme.typography.titleMedium)
-            if (scene.projections.isEmpty()) Text(LifeTimeline.P6_PENDING_FR, style = MaterialTheme.typography.bodyMedium,
+            if (arms.size >= 2) FuturesCompare2027(arms)
+            else if (scene.projections.isEmpty()) Text(LifeTimeline.P6_PENDING_FR, style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant, modifier = Modifier.testTag("timeline-futures-pending"))
             Text("Une hypothèse se lira à côté de la trajectoire actuelle, en fantôme, avec ses écarts expliqués (suspendre un cours, décaler une échéance, restriction temporaire, semaine de voyage, autre budget hebdomadaire). L'adopter passera par une validation.",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)

@@ -40,7 +40,13 @@ internal fun ComposeTestRule.openProductDestination(id:String) {
                 onAllNodesWithText(marker).fetchSemanticsNodes().isNotEmpty()
             }
         }
-        "health","training","assistant" -> onNodeWithTag("nav-$id").performClick()
+        "training","assistant" -> onNodeWithTag("nav-$id").performClick()
+        "health" -> {
+            onNodeWithTag("nav-health").performClick()
+            // P7 : l'espace Corps s'ouvre sur le Corps numérique ; Santé est son sous-onglet.
+            awaitOrDump("les sous-onglets du Corps") { onAllNodesWithTag("space-tab-health").fetchSemanticsNodes().isNotEmpty() }
+            onNodeWithTag("space-tab-health").performClick()
+        }
         "routes" -> onNodeWithTag("nav-map").performClick()
         "progress" -> {
             onNodeWithTag("nav-health").performClick()

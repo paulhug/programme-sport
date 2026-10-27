@@ -66,17 +66,23 @@ private val HoloPalette: AnatomyPalette2027 = AnatomyPalette2027.DARK.let { d ->
             HighlightRole.PRIMARY to tone(0xFFC0A8, 0xFF5A3F, 0xB0231F),
             HighlightRole.SECONDARY to tone(0xFFD39A, 0xFF9446, 0xB65A1C),
             HighlightRole.STABILIZER to tone(0xFFE6B8, 0xE9B865, 0x9A7432),
+            // Corps numérique : la douleur déclarée a sa propre teinte (rose vif, passée : atténuée), la zone choisie la sienne.
+            HighlightRole.SYMPTOM_ACTIVE to tone(0xFFB3C1, 0xFF4D6D, 0xA3132F),
+            HighlightRole.SYMPTOM_HISTORY to tone(0xE7B3C0, 0xA8617A, 0x5E2F45),
+            HighlightRole.SELECTED to tone(0xD9D2FF, 0x8C7BFF, 0x4B3FB0),
         ),
     )
 }
 
 /** Le moteur d'anatomie de l'application, repeint en instrument (même atlas, même taxonomie). */
-private object HoloAnatomy {
+internal object HoloAnatomy {
     val renderer: AnatomyRenderer2027 by lazy { AnatomyRenderer2027(AnatomyV2.default.taxonomy, TodayAnatomy.shared.renderer.atlas) { HoloPalette } }
 }
 
-private fun compileBody(load: BodyLoad2027.Load): NativeDrawOps {
-    val highlights = load.highlights()
+private fun compileBody(load: BodyLoad2027.Load): NativeDrawOps = compileHolo(load.highlights())
+
+/** Face et dos, au même moteur et à la même palette ; utilisé par le Corps vivant et le Corps numérique. */
+internal fun compileHolo(highlights: List<com.programmesport.anatomy.Highlight>): NativeDrawOps {
     val scenes = listOf(BodyView.ANTERIOR, BodyView.POSTERIOR).map {
         HoloAnatomy.renderer.render(it, AnatomyLayerMode.MUSCLES, AnatomyTheme.DARK, highlights, AnatomyDetail.FULL)
     }
@@ -159,6 +165,11 @@ internal fun LivingBody2027(sessions: List<Session>, now: Long, motion: Boolean)
     }
     if (details && load != null && !load.resting) ModalBottomSheet(onDismissRequest = { details = false },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        LocalOpenDigitalBody.current?.let { open ->
+            Button({ details = false; open() }, modifier = Modifier.padding(horizontal = Spacing.pageMargin).testTag("living-body-open-digital")) {
+                Text("Traverser le temps dans le Corps numérique")
+            }
+        }
         BodyDetails(load)
     }
 }
