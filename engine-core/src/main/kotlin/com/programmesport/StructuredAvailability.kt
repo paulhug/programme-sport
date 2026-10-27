@@ -57,8 +57,18 @@ object StructuredAvailability {
      * le budget déclaré du jour courant sont écartées ET dites. Les jours non déclarés restent
      * inconnus — aucune séance n'y est écartée pour cause de budget.
      */
-    fun filterByToday(trajectory: CoachTrajectory, availability: WeeklyAvailability, now: Long): AvailabilityReport {
-        val today = dayOfWeek(now)
+    /**
+     * Jour UTC, comportement historique. Les tests et appelants existants restent sur cette signature.
+     * Point de réception Codex : préférer [filterByToday] avec le fuseau déclaré pour un calendrier civil.
+     */
+    fun filterByToday(trajectory: CoachTrajectory, availability: WeeklyAvailability, now: Long): AvailabilityReport =
+        filterByWeekday(trajectory, availability, dayOfWeek(now))
+
+    /** Même filtre, sur le jour civil de [zone]. N'écrit rien. */
+    fun filterByToday(trajectory: CoachTrajectory, availability: WeeklyAvailability, now: Long, zone: java.time.ZoneId): AvailabilityReport =
+        filterByWeekday(trajectory, availability, dayOfWeek(now, zone))
+
+    private fun filterByWeekday(trajectory: CoachTrajectory, availability: WeeklyAvailability, today: Int): AvailabilityReport {
         val budget = availability.minutesByDay[today]
         val unknowns = mutableListOf<String>()
         if (budget == null) {

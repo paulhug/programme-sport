@@ -2,6 +2,7 @@ package com.programmesport
 
 import java.time.Clock
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -57,12 +58,24 @@ object Coach {
         effort * s.sets * (if (s.perSide) 2 else 1) + s.rest.toDouble() * (s.sets - 1).coerceAtLeast(0)
     } / 60).toInt().coerceAtLeast(1)
 
-    fun build(pack: Pack, input: Input, tests: List<TestResult>, now: Long, withoutEquipment: Boolean = false, declaredRides: List<BikeReferences.DeclaredRide> = emptyList()): CoachTrajectory {
+    fun build(
+        pack: Pack,
+        input: Input,
+        tests: List<TestResult>,
+        now: Long,
+        withoutEquipment: Boolean = false,
+        declaredRides: List<BikeReferences.DeclaredRide> = emptyList(),
+        /**
+         * Fuseau des échéances. Le défaut reste le fuseau de la JVM : les appelants
+         * existants ne changent pas. Le simulateur passe le fuseau déclaré.
+         */
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): CoachTrajectory {
         val clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
         val engine = Engine(pack, clock)
         val rec = engine.recommend(input)
         val goals = focusedGoals(input)
-        val periodization = goals.map {CoachPeriodization.review(it,now)}
+        val periodization = goals.map { CoachPeriodization.review(it, now, zone) }
         val recovery = goals.map { CoachRecovery.review(pack,input,it,now) }
         val recoveryByGoal = recovery.associateBy { it.goal.id }
         val anatomy = AnatomicalLoad.review(pack,input,now)
@@ -179,7 +192,7 @@ object Coach {
                 val keys = mainQualities(pack,p)
                 val need = keys.mapNotNull { rec.qualities[it] }.map { ((it.urgency-it.fatigue)*10).roundToInt()/10.0 }.average().takeIf { it.isFinite() } ?: 0.0
                 val goalNeed = served.sumOf { g ->
-                    val due = g.deadline?.let { GoalDates.days(it,now) }
+                    val due = g.deadline?.let { GoalDates.days(it, now, zone) }
                     g.priority * (if(g.exerciseTarget!=null || g.quality in keys) 1.0 else 0.35) * (if(due != null && due in 0..21) 1.3 else 1.0) / (1 + (planned[g.id] ?: 0))
                 }
                 val specific = if(p.id.startsWith("custom-running-specific-")) 0.3 else 0.0
@@ -192,7 +205,7 @@ object Coach {
             val served = goals.filter { serves(pack,plan,it) }
             val keys = mainQualities(pack,plan)
             val priority = when {
-                served.any { it.priority>1.0 || it.deadline?.let { due -> GoalDates.days(due,now) in 0..21 }==true } ||
+                served.any { it.priority>1.0 || it.deadline?.let { due -> GoalDates.days(due, now, zone) in 0..21 }==true } ||
                     keys.any { rec.qualities[it]?.let { q -> q.urgency >= pack.policy.urgent || q.opportunities >= pack.policy.antiStarvation }==true } -> ProgrammingPriority.HIGH
                 served.isNotEmpty() -> ProgrammingPriority.MEDIUM
                 else -> ProgrammingPriority.LOW
@@ -201,12 +214,12 @@ object Coach {
                 addAll(plan.reasons)
                 if(slot == 0 && preference && plan in preferred) add("Choix personnel suivi parmi les prescriptions compatibles ; sécurité, récupération et matériel vérifiés avant ce classement.")
                 served.forEach { g ->
-                    add("Objectif ${g.name} · priorité ${ProgrammingPriority.from(g.priority).label}" + (g.deadline?.let { " · échéance dans ${GoalDates.days(it,now)} jours" } ?: " · sans échéance"))
+                    add("Objectif ${g.name} · priorité ${ProgrammingPriority.from(g.priority).label}" + (g.deadline?.let { " · échéance dans ${GoalDates.days(it, now, zone)} jours" } ?: " · sans échéance"))
                     add("Périodisation ${periodizationByGoal.getValue(g.id).label.lowercase()} : ${periodizationByGoal.getValue(g.id).explanation}")
                 }
                 keys.sorted().forEach { key -> rec.qualities[key]?.let { q ->
                     val name=pack.qualities.first { it.id==key }.name
-                    add("$name : " + (q.last?.let { "dernière exposition significative le ${GoalDates.display(it)}" } ?: "aucune exposition significative établie") +
+                    add("$name : " + (q.last?.let { "dernière exposition significative le ${GoalDates.display(it, zone)}" } ?: "aucune exposition significative établie") +
                         if(q.opportunities>=pack.policy.antiStarvation) " ; garde-fou contre l’oubli actif" else "")
                 } }
                 if(slot>0) add("Ordre conditionnel après les étapes précédentes ; récupération, réalisé et restrictions seront réévalués avant de commencer. Aucune date imposée.")

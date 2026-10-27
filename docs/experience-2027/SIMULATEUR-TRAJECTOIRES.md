@@ -165,9 +165,62 @@ Consommer `SimulationReport` sans rappeler les moteurs. Afficher deux couches : 
 
 Déclarer une capacité de lecture, par exemple `simulateTrajectory`, dont les arguments sont `SimulationRequest` et dont l'effet est « aucun ». Le résultat à montrer sur une carte est `TrajectoryActionDraft` : `state` vaut `BROUILLON`, `persisted` vaut `false`, `summary` décrit les écarts de comptes. Valider ou annuler n'est pas dans ce module : la carte future devra réappliquer l'hypothèse par les écritures déjà existantes (réglages, engagements, objectifs), jamais en réinjectant le rapport comme un journal. `TrajectorySimulationDigest` peut servir de charge utile lisible. Ne pas exposer de fonction qui écrirait `Input` ou SQLCipher depuis ce rapport.
 
-## Preuves
+## Deuxième génération (raccord P5, lots A à F)
 
-Les deux passages ont été mesurés sur `52da09909427b148c97b2491e50b8ece436eaa36`. Le commit qui enregistre ces chiffres ne change que ce document. JDK `17.0.20.1` (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`). Gradle `9.6.0`.
+La branche `grokbot/p6-v2-fil-du-temps-2027` part du HEAD réel de la PR #165, `23123626dc881a3de683623ce5f0057e773dc24d`. Le moteur de la PR #175 y est reçu **une seule fois**, par cherry-pick de `52da0990` puis `a84cc90a` (nouveaux SHA `fc582ae8` et `4bbe9130`). Codex doit recevoir **cette** branche, pas #175 en parallèle : sinon le même moteur arriverait deux fois.
+
+### Pont vers le Fil (lot A)
+
+`TrajectoryTimeline.read` classe chaque valeur. `FilTimelineAdapter.projections` (dans `experience-2027`, sans modifier `LifeTimeline` ni `TimelineProjection`) ne produit un fantôme que pour une durée **déjà datée** : engagement ou séance complémentaire de `SportPlanner`. Une proposition de `Coach.build` reste sans jour. Une échéance, une restriction, une indisponibilité ou un budget n'entrent pas dans `TimelineProjection`, qui n'a pas de nature : les y mettre les ferait ressembler à un volume. Ce qui manque au Fil pour les dessiner est listé dans `FilTimelineAdapter.missingForDisplayFr`.
+
+Chaque item porte `standing`, `methodFr`, `limitsFr` et `origin`.
+
+### Scénarios comparables (lot B)
+
+Instant de référence sauf mention : lundi 2 novembre 2026, 09:00, Europe/Paris. Marathon synthétique, quatre courses de 60 min.
+
+| Scénario | Résultat du moteur |
+| --- | --- |
+| Disponibilité : lundi 60→10 min, les trois autres jours restent à 60 | Engagements inchangés, 240 min. Budgets déclarés 240→190. Propositions conditionnelles toujours 5. Aucune baisse d'exposition déduite |
+| Budget de séance 60→36 min | Engagements toujours 240 min. Les courses faciles de 37 min sortent. Le classement reste à 5 places (146→112 min) : le soutien course, la fondation et la mobilité remplissent. C'est un risque d'exposition, pas une perte de forme |
+| Natation club, mardi 16:00, 45 min | Minutes engagées 240→285. Aucune amélioration physiologique. Le mardi 3 novembre 2026 porte l'engagement `swim` |
+| Échéance 120→18 jours | `DEVELOPMENT` → `SPECIFIC`. Aucune réussite garantie |
+| Restriction `no_run` 14 jours, avec un objectif mobilité | Les plans `custom-running-*` sortent. La contrainte est respectée. La forme à la reprise n'est pas calculée |
+| Course, force relative, préhension, judo club | Au moins trois arbitrages de `CoachPeriodization`. La préhension sans test récent est bloquée, pas inventée. Aucune compatibilité physiologique certaine |
+
+### Calendrier civil (lot C)
+
+Point de réception Codex, rétrocompatible :
+
+- `Coach.build(..., zone = ZoneId.systemDefault())` : le défaut historique reste le fuseau JVM. Le simulateur passe le fuseau déclaré.
+- `CoachPeriodization.review(goal, now, zone)` : la signature à deux arguments délègue au fuseau JVM.
+- `StructuredAvailability.filterByToday` sans fuseau reste en jour UTC. L'overload avec `ZoneId` lit le jour civil. Le simulateur utilise celle-là.
+- `SportPlanner.plan(..., commitmentsOnly = false)` : défaut inchangé, horizon 1..31. `commitmentsOnly = true` lit les occurrences déclarées jusqu'à 1096 jours et ne place **aucune** séance complémentaire.
+
+Au-delà de 31 jours avec des engagements : calendrier `COMMITMENTS_ONLY`. Sur 100 jours à partir du 2 novembre 2026, les quatre récurrences donnent exactement les lundis, mercredis, vendredis et dimanches de l'intervalle, à 18:00, propositions vides. Sans engagement, ou au-delà de 1096 jours : `NOT_A_CALENDAR`, rien n'est inventé.
+
+Lundi 2 novembre 2026 00:30 à Paris, échéance le même jour à 22:00 : phase `EVENT_DAY` (0 jour civil). Le même calcul sans fuseau, sur une JVM en UTC, donne 1 jour. Le cours de 00:30 reste le 2 novembre à Paris ; son instant UTC tombe le 1er novembre. La semaine ISO retenue est celle du 2 novembre. Le dimanche 28 mars 2027, 18:00, reste à 18:00 après le passage à l'heure d'été.
+
+### Incertitude (lot D)
+
+`ValueStanding` sépare conséquence déclarée, calcul exact, proposition conditionnelle, estimation, donnée manquante et scénario non calculable. Les phrases de `TrajectoryReadings` portent un seul statut.
+
+### Performance (lot E)
+
+Mesure ciblée, JDK 17, avant la qualification de module : 400 activités synthétiques et 3 hypothèses en 195 ms ; 2 000 activités et 1 hypothèse en 168 ms. Deux appels identiques. Aucun cache ajouté : le temps ne le justifie pas. Les listes d'activités d'entrée restent les mêmes objets.
+
+### Cartes d'action (lot F)
+
+`TrajectoryAdoption.card` donne l'hypothèse, les paramètres, l'état d'origine, l'état recalculé, les différences, les préconditions et l'empreinte SHA-256 des faits. `persisted` est faux. `verify` renvoie faux si l'empreinte a changé et exige un recalcul. Aucune écriture.
+
+### Passation v2
+
+- Claude : appeler `TrajectoryTimeline.read`, puis `FilTimelineAdapter.projections` pour les fantômes datés. Garder les items sans `ghostOnFil` pour une présentation que le Fil choisira. Ne pas dater les propositions conditionnelles.
+- Codex : intégrer cette PR, pas #175. Les points d'extension ci-dessus sont les seuls changements du code produit, tous à paramètre par défaut. La capacité reste en lecture seule. La carte future compare l'empreinte avant d'écrire par les chemins déjà existants.
+
+## Preuves de la première génération
+
+Les deux passages de la première génération ont été mesurés sur `52da09909427b148c97b2491e50b8ece436eaa36`, avant le cherry-pick. JDK `17.0.20.1` (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`). Gradle `9.6.0`.
 
 | Catégorie | Commande | Résultat |
 | --- | --- | --- |
@@ -176,3 +229,18 @@ Les deux passages ont été mesurés sur `52da09909427b148c97b2491e50b8ece436eaa
 | JVM module `engine-core` | `./gradlew :engine-core:test` | 202 suites, **1718 tests, 0 échec, 0 erreur, 0 ignoré**, code de sortie 0. `BUILD SUCCESSFUL` en 22 s. Dernier XML `2026-10-27T00:57:41.191Z`. `TrajectorySimulatorTest` : 13/13 dans cette même passe |
 | Robolectric | non lancé | `app-ui` n'est pas modifié |
 | Instrumentation | non lancée | aucun écran, aucun appareil |
+
+## Preuves ciblées de la deuxième génération
+
+JDK 17.0.20.1, Gradle 9.6.0, avant le commit de cette génération. La qualification des modules entiers est consignée ensuite, avec le SHA de tête.
+
+| Catégorie | Commande | Résultat |
+| --- | --- | --- |
+| Compilation | `engine-core` et `experience-2027` (compile Kotlin main et tests) | Succès, exit 0 |
+| JVM ciblé | `TrajectorySimulatorTest` | 13 tests, 0 échec. XML `2026-10-27T02:19:45.965Z` |
+| JVM ciblé | `TrajectorySimulatorV2Test` | 12 tests, 0 échec. XML `2026-10-27T02:19:44.986Z` |
+| JVM ciblé | `StructuredAvailabilityTest` | inclus dans la même commande, exit 0 |
+| JVM ciblé | `FilTimelineAdapterTest` | 1 test, 0 échec. XML `2026-10-27T02:19:40.225Z` |
+| JVM ciblé | `LifeTimelineTest` (contrat P5, non modifié) | 6 tests, 0 échec. XML `2026-10-27T02:19:40.255Z` |
+| Robolectric | non lancé | `app-ui` n'est pas modifié |
+| Instrumentation | non lancée | aucun écran |

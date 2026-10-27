@@ -364,9 +364,10 @@ class TrajectorySimulatorTest {
 
         val distant = facts(listOf(marathon(now + 112 * day)), fourRuns())
         val long = simulate(distant, emptyList(), horizon = 120)
-        assertNull(long.baseline.planning)
-        assertEquals(CalendarReading.NOT_A_CALENDAR, long.baseline.calendar)
+        assertEquals(CalendarReading.COMMITMENTS_ONLY, long.baseline.calendar)
         assertTrue(long.baseline.calendarReason.contains("31"))
+        assertTrue(long.baseline.planning!!.proposals.isEmpty())
+        assertTrue(long.baseline.planning.occurrences.isNotEmpty())
         assertEquals(directCoach(distant), long.baseline.trajectory)
 
         val unknown = simulate(facts(listOf(marathon(now + 112 * day))), listOf(ShiftDeadlineHypothesis("manque", "Inconnu", "absent", 4)))

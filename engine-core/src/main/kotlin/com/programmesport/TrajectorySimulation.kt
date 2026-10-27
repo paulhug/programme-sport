@@ -41,7 +41,7 @@ data class SuspendEngagementHypothesis(
     val engagementId: String,
 ) : TrajectoryHypothesis
 
-/** Décale l'échéance déclarée d'un objectif, en jours civils de 24 h. */
+/** Décale l'échéance déclarée, en jours civils du fuseau de planification. */
 data class ShiftDeadlineHypothesis(
     override val id: String,
     override val label: String,
@@ -125,6 +125,16 @@ data class ComplementaryDisciplineHypothesis(
     val kind: SessionKind,
 ) : TrajectoryHypothesis
 
+/**
+ * Ajoute un engagement récurrent sur la copie (natation, club).
+ * Ce n'est pas une activité, ni une amélioration physiologique.
+ */
+data class AddRecurringEngagementHypothesis(
+    override val id: String,
+    override val label: String,
+    val engagement: SportEngagement,
+) : TrajectoryHypothesis
+
 /** Marque une discipline indisponible (`availability` ≠ « active »), comme les moteurs le lisent déjà. */
 data class PauseDisciplineHypothesis(
     override val id: String,
@@ -174,8 +184,9 @@ data class SimulationRequest(
     /** Instant injecté. Le moteur ne lit pas l'horloge système. */
     val now: Long,
     /**
-     * Horizon du planning daté. Hors 1..31, le planning de [SportPlanner] n'est
-     * pas appelé : seule la trajectoire conditionnelle est produite.
+     * Horizon du planning daté. De 1 à 31 jours, [SportPlanner] place aussi les
+     * séances complémentaires. De 32 à 1096 jours, seules les occurrences
+     * déclarées sont lues. Au-delà, rien n'est projeté.
      */
     val horizonDays: Int = 7,
 )
@@ -187,6 +198,11 @@ enum class CalendarReading {
     ESTIMATED_FROM_WINDOWS,
     /** Pas d'horizon daté exploitable. Les séances du Coach restent conditionnelles. */
     NOT_A_CALENDAR,
+    /**
+     * Occurrences des engagements déclarés, au-delà de 31 jours.
+     * Aucune séance complémentaire n'est calculée.
+     */
+    COMMITMENTS_ONLY,
 }
 
 enum class GoalOutlook {
@@ -446,3 +462,142 @@ data class ComparisonDigest(
 
 @Serializable
 data class DraftDigest(val hypothesisId: String, val state: String, val persisted: Boolean, val summary: String)
+
+/**
+ * Nature de ce que le Fil peut recevoir. Une proposition conditionnelle n'a pas de jour.
+ * [TimelineProjection] ne sait porter qu'un jour et une fourchette : le reste reste ici.
+ */
+enum class FilItemKind {
+    DATED_ENGAGEMENT,
+    DATED_COMPLEMENTARY,
+    CONDITIONAL_PROPOSAL,
+    GOAL_DATE,
+    TEMPORARY_RESTRICTION,
+    UNAVAILABILITY,
+    AVAILABILITY,
+    UNKNOWN_HORIZON,
+}
+
+/**
+ * Les catégories ne se mélangent pas. Une valeur porte exactement un de ces statuts.
+ */
+enum class ValueStanding {
+    /** Conséquence directe d'une donnée déclarée (engagement, échéance, budget, restriction). */
+    DECLARED_CONSEQUENCE,
+    /** Résultat exact de Coach.build, CoachPeriodization ou SportPlanner. */
+    EXACT_CALCULATION,
+    /** Proposition de Coach.build, sans date. */
+    CONDITIONAL_PROPOSAL,
+    /** Créneau estimé depuis des fenêtres ou des budgets, pas un engagement tenu. */
+    ESTIMATE,
+    /** La donnée nécessaire n'est pas là. */
+    MISSING,
+    /** Le calcul demandé n'a pas de résultat honnête. */
+    NOT_CALCULABLE,
+}
+
+data class FilItem(
+    val id: String,
+    val kind: FilItemKind,
+    val standing: ValueStanding,
+    /** Null : aucune date civile. Ne jamais remplir ce champ pour une proposition du Coach. */
+    val day: java.time.LocalDate?,
+    val sport: String?,
+    val labelFr: String,
+    /** Null si la valeur n'est pas une durée. Une fourchette inventée est interdite : low = high quand le chiffre est ponctuel. */
+    val low: Double?,
+    val high: Double?,
+    val unit: String?,
+    val methodFr: String,
+    val limitsFr: String,
+    val origin: String,
+    /** Seules les durées d'entraînement datées peuvent devenir un fantôme [TimelineProjection]. */
+    val ghostOnFil: Boolean,
+)
+
+data class SimulationTimeline(
+    val hypothesisId: String,
+    val zoneId: String,
+    val items: List<FilItem>,
+)
+
+data class DifferenceStatement(
+    val beforeId: String,
+    val afterId: String,
+    val standing: ValueStanding,
+    val topic: String,
+    val text: String,
+    val origin: String,
+)
+
+data class ExposureChange(
+    val qualityId: String,
+    val conditionalBefore: Int,
+    val conditionalAfter: Int,
+    val standing: ValueStanding,
+    val text: String,
+)
+
+data class AvailabilityReading(
+    val engagementsUnchanged: Boolean,
+    val unchangedEngagementIds: List<String>,
+    val incompatibleSlots: List<String>,
+    val presentableConditionalPlanIds: List<String>,
+    val exposures: List<ExposureChange>,
+    val preferenceFr: String?,
+    val statements: List<DifferenceStatement>,
+)
+
+data class DisciplineAdditionReading(
+    val addedEngagementId: String,
+    val committedMinutesBefore: Int,
+    val committedMinutesAfter: Int,
+    val proposedMinutesBefore: Int,
+    val proposedMinutesAfter: Int,
+    val conflicts: List<String>,
+    val statements: List<DifferenceStatement>,
+)
+
+data class DeadlineReading(
+    val goalId: String,
+    val phaseBefore: String?,
+    val phaseAfter: String?,
+    val daysBefore: Long?,
+    val daysAfter: Long?,
+    val statements: List<DifferenceStatement>,
+)
+
+data class RestrictionReading(
+    val removedConditionalPlanIds: List<String>,
+    val remainingConditionalPlanIds: List<String>,
+    val respected: Boolean?,
+    val notCalculable: List<String>,
+    val statements: List<DifferenceStatement>,
+)
+
+data class CompetitionReading(
+    val goalIds: List<String>,
+    val arbitrations: List<String>,
+    val blockers: List<String>,
+    val statements: List<DifferenceStatement>,
+)
+
+/**
+ * Brouillon de carte d'action. [persisted] est toujours faux.
+ * Si [factsFingerprint] ne correspond plus, l'adoption future doit recalculer.
+ */
+data class TrajectoryAdoptionCard(
+    val hypothesisId: String,
+    val changedParameters: List<String>,
+    val originState: String,
+    val recalculatedState: String,
+    val proposedDifferences: List<String>,
+    val preconditions: List<String>,
+    val factsFingerprint: String,
+    val persisted: Boolean,
+)
+
+data class AdoptionVerification(
+    val matches: Boolean,
+    val reason: String,
+)
