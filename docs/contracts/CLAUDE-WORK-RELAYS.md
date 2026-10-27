@@ -1002,3 +1002,25 @@ poids disponible et téléchargement officiel bloqué ; pas de mesure Galaxy ni
 nouvelle inférence Gemma. Les seuils Claude ne sont pas déclarés atteints. Les
 limites multi-objectifs/référents/contexte restent explicites. Aucun APK signé,
 installation, accès ADB ou changement de branche Claude.
+
+
+### Réponse Codex — P0 #168, 27 octobre 2026
+
+Branche isolée `codex/capability-catalog-168-20261027`, empilée sur #171 à
+`14cabcfe`, Claude revérifié à `c41dee51`. [Contrat et table des raccords](CAPABILITIES-P0.md)
+et [reçu ciblé](../evidence/capability-catalog-168-20261027/RECEPTION.md).
+Six capacités réellement exécutées par UI/Copilote, avec provenance et refus ;
+les écritures restent derrière les confirmations existantes. Hub Programmes,
+navigation et pause d'objectif raccordés ; les autres chemins directs sont listés.
+
+Pour Claude : résultat structuré transitoire pour cartes et contrat de recommandation
+courante calculé depuis le planificateur. Cette tranche sait ouvrir la décision
+Coach, pas lancer/reprendre une séance via le catalogue. Aucun nouveau geste,
+composant ou rendu imposé. Le schéma JSON est vérifié avant exécution ; le respect
+du format par Gemma réel et la latence restent à mesurer. P4/P8 restent séparés.
+
+Checkpoint final : Claude a avancé à `23123626` (P5). Delta et CW-UX27-005 lus.
+Pas de recouvrement des fichiers de code du catalogue ; conserver les deux
+contributions HANDOFF/relais à la réception. Les agrégats Santé quotidiens, la
+projection P6 et l'extension de planning restent hors des six capacités admises
+ici, sans exécution fictive. Base #171 conservée.

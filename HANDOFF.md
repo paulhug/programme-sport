@@ -1,3 +1,20 @@
+# P0 — catalogue partagé, Codex, 27 octobre 2026
+
+Mission #168 sur `codex/capability-catalog-168-20261027`, empilée sur #171
+(`14cabcfea85537a0cd87aa416fadbc83f1629fac`). Claude reste architecte principal.
+Six capacités exécutables : objectifs, programmes, calcul sportif, historique
+local autorisé, navigation et brouillon de pause d'objectif. Hub Programmes,
+navigation Assistant et geste UI de pause raccordés au même contrat.
+Résultats structurés/provenance et contrat de recommandation disponibles pour les
+futures cartes/orbe, sans changement de rendu ni de gestes.
+
+[Contrats et couverture exacte](docs/contracts/CAPABILITIES-P0.md) ·
+[Tests, preuves de non-écriture et limites](docs/evidence/capability-catalog-168-20261027/RECEPTION.md).
+Couverture partielle opérationnelle ; pas de lancement/reprise de séance par le
+catalogue, pas de nouvelles cartes P4, pas de qualification Gemma/Galaxy.
+
+---
+
 # P0 bis — cerveau local, réception Codex du 27 octobre 2026
 
 Mission #167 sur `codex/local-brain-167-20261027`, issue du HEAD Claude vérifié

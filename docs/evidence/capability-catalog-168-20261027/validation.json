@@ -1,0 +1,85 @@
+{
+  "base": "14cabcfea85537a0cd87aa416fadbc83f1629fac",
+  "claudeAtStart": "c41dee51682f27946ad4470c62e87cf80ba25567",
+  "claudeAtPublicationCheckpoint": "23123626dc881a3de683623ce5f0057e773dc24d",
+  "branch": "codex/capability-catalog-168-20261027",
+  "tests": 60,
+  "suites": [
+    {
+      "name": "com.programmesport.AssistantAppInventoryTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.AssistantIntelligenceTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.AssistantOnDemandIntegrationTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.AssistantOrchestratorTest",
+      "tests": "21",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.CapabilityCatalogTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.PaceQuestionsTest",
+      "tests": "12",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.CapabilityUiIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "gradle": "9.6.0",
+  "dependencyVerification": "strict",
+  "java": 21,
+  "androidSdk": 37,
+  "result": "BUILD SUCCESSFUL in 3m 46s",
+  "command": "gradle --dependency-verification strict :engine-core:clean :engine-core:test --tests '*CapabilityCatalogTest' --tests '*AssistantAppInventoryTest' --tests '*AssistantOnDemandIntegrationTest' --tests '*PaceQuestionsTest' --tests '*AssistantOrchestratorTest' --tests '*AssistantIntelligenceTest.une question sur le passe cherche dans le journal et n ecrit rien' :app-ui:compileDebugSources :app-ui:testDebugUnitTest --tests '*CapabilityUiIntegrationTest'",
+  "environment": "Writable Robolectric cache, Maven Central proxy/CA configuration supplied through external init script. No repository dependency/verification changes.",
+  "freshGemmaInference": false,
+  "GalaxyMeasurement": false,
+  "sourceSha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AppModel.kt": "586a74eba84f1b61b3e96c5557422296e45381376d4ca298ff43e0529fcf436e",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt": "0c4accbbcdfc91f8e577be679060edcda9a60fa883271aa96aaaf51a28a1c11d",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/CapabilityUi.kt": "e56b363eeb49d70d5b106017d1da89220fbde74a9e05b4949273b24089a27e03",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Programs2027Host.kt": "db05c5c22150890ba53babfe4ea13f49f59fdcf0a88c0af02d262d3292e8e026",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/CapabilityUiIntegrationTest.kt": "407e1edaede03e542c5236fa4b190b8b2c30c0547527bfec15d076eaf5244e17",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantAppInventory.kt": "a8afadb1a6c3e53fdb979d9a5f1a960416ec70314d7c9483e5c0ef6af8447c12",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantOrchestrator.kt": "59c785d0c490ae50ba44a4062265ad1aee46f7b55ee0f0d79eac0bcb23aeb62e",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantTurnPlanner.kt": "c2d47292d88697f4f2401b8207d16e020410ea02107f839b39c431fb86c5836b",
+    "engine-core/src/main/kotlin/com/programmesport/AssistantTurnRunner.kt": "c550d5343faa5a98cdc8d301dbe9108ee78114036dd5e6011406f7aef2682c8d",
+    "engine-core/src/main/kotlin/com/programmesport/CapabilityCatalog.kt": "7eaf1ce553c5b759345baf2cbf6bfa44f7533bb9b5ab8aab132eb9d1ca14f818",
+    "engine-core/src/main/kotlin/com/programmesport/CapabilitySelection.kt": "da4b9352ae45b049e4667ebd8d11e9a0fc30b7c6dc9e18d6229a79b72255139f",
+    "engine-core/src/main/kotlin/com/programmesport/JournalLookup.kt": "0433dff0692bb6b754281f6930d7b8f5a4c94a9202a3a18f72ff9fd779b7b944",
+    "engine-core/src/main/kotlin/com/programmesport/PaceQuestions.kt": "8aed001bbd81e911401d847420a0dfe31348f084cbcb8b6e045c14b6ab38395c",
+    "engine-core/src/test/kotlin/com/programmesport/CapabilityCatalogTest.kt": "706a782a2b3ec2bd6906e64511b22ca04df7f1e8cde225c943acbfd54f83372b"
+  },
+  "productionCommit": "3550e0d2827c09830b4c3524b817362e96049051",
+  "validationTiming": "Final tests/build ran on the exact production/test file contents committed here; sha256 manifest included. Documentation receipt follows."
+}
