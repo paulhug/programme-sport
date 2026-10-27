@@ -106,7 +106,7 @@ Pas de score de forme. Pas de VO2max, de masse, de poids projeté, de chrono fut
 
 ## P8-B — croyances révisables
 
-Extension de P8-A, issue #193. Branche `grokbot/p8b-modele-de-soi-2027`, brouillon vers la branche de #187 (`grokbot/p8a-modele-de-soi-2027`, HEAD de départ `25f38a8afda69eef29ae86511e02f032d11901d8`). Le code mesuré est consigné après la qualification. P8-A n'est pas réécrit : `SelfModel`, `SelfContractMaps`, `SelfCompute` et `SelfDiff` sont étendus. `SelfLife` porte le cycle de vie et les boucles. Aucun écran, aucune écriture, aucune notification, aucun cache durable, aucun modèle distant.
+Extension de P8-A, issue #193. Branche `grokbot/p8b-modele-de-soi-2027`, brouillon vers la branche de #187 (`grokbot/p8a-modele-de-soi-2027`, HEAD de départ `25f38a8afda69eef29ae86511e02f032d11901d8`). Le code mesuré est `659b8616f954de9357c7959a405120e10ff01e0a`. P8-A n'est pas réécrit : `SelfModel`, `SelfContractMaps`, `SelfCompute` et `SelfDiff` sont étendus. `SelfLife` porte le cycle de vie et les boucles. Aucun écran, aucune écriture, aucune notification, aucun cache durable, aucun modèle distant.
 
 La branche de Claude (`claude/ux-entrainement-20261026`, HEAD `0a3e6ee1`, contrats C-10 à C-14 du Corps numérique) n'est pas fusionnée : ce lot ne modifie pas les écrans. Les contrats ci-dessous restent lisibles par ces cartes. La branche de Codex (`codex/experience-convergence-p4-20261027`, `5222326e`) n'est pas reçue et n'est pas modifiée. #183 reste le simulateur, HEAD `479bc504`. L'adaptateur FutureArm reste à Codex.
 
@@ -203,6 +203,26 @@ Ajouts rétrocompatibles, défauts vides pour un ancien appel :
 
 Les questions restent du français déterministe, sans Gemma. Codex branche ces familles sur le catalogue P0/P8 et sur P4. Claude les affiche dans les cartes vivantes. Ce moteur ne dessine rien et n'envoie rien.
 
-### Qualification
+### Qualification (SHA mesuré `659b8616`)
 
-La passe consolidée `:engine-core:test` est consignée dans le commit de documentation qui suit le SHA de code. `experience-2027` et `app-ui` ne sont pas modifiés. Robolectric et l'instrumentation ne sont pas lancés. Pas de cache : une connaissance n'est pas réutilisée d'un appel à l'autre. Le second appel et le réordonnancement doivent égaler le premier.
+JDK 17.0.20.1. Gradle 9.6.0. `./gradlew :engine-core:test`. `BUILD SUCCESSFUL`, exit 0, en 40 s. `compileKotlin` et `compileTestKotlin` étaient à jour pour ce SHA. La tâche `test` a été exécutée.
+
+| Catégorie | Résultat |
+| --- | --- |
+| Compilation | Exit 0. Module `engine-core` seulement : `experience-2027` et `app-ui` ne sont pas modifiés, donc pas relancés |
+| JVM `engine-core` | **206 suites, 1762 tests, 0 échec, 0 erreur, 0 ignoré**. Dernier XML `2026-10-27T11:46:53.885Z`. `SelfModelTest` 14, horodaté `2026-10-27T11:46:48.228Z`. `SelfModelBTest` 11, horodaté `2026-10-27T11:46:35.343Z`, 12,883 s |
+| Robolectric | non lancé |
+| Instrumentation | non lancée |
+
+P8-A sur `cef8bb7e` comptait 205 suites et 1751 tests. L'écart est la suite `SelfModelBTest`, 11 tests. Aucun test n'a été retiré.
+
+Sur ce SHA, historiques synthétiques, second appel égal au premier, réordonnancement égal au premier. Le delta mémoire est une lecture après GC, bruitée, sans seuil. Pas de cache.
+
+| Activités | Débrief | Semaine | Revue longue | Recalcul | Lecture | Mémoire |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 000 | 382 ms | 596 ms | 521 ms | 977 ms | 450 ms | +3 723 960 octets |
+| 20 000 | 544 ms | 1 146 ms | 1 186 ms | 2 346 ms | 1 111 ms | +8 460 072 octets |
+
+Lignes exactes : `P8b perf activites=10000 debriefMs=382 weekMs=596 longMs=521 reviseMs=977 readMs=450 memoireDeltaOctets=3723960` et `P8b perf activites=20000 debriefMs=544 weekMs=1146 longMs=1186 reviseMs=2346 readMs=1111 memoireDeltaOctets=8460072`.
+
+L'empreinte de révision indexe le journal une fois. Avant cet index, le recalcul de 20 000 activités relisait chaque fiche dans tout le journal (environ 90 s sur la même machine). Le chiffre retenu est celui de la qualification, 2 346 ms.
