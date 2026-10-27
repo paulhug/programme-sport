@@ -28,10 +28,14 @@ class SelfModelETest {
         println("P8e sundayChapter ms=$elapsed activities=${chapter.facts.recordedActivities} sessions=${chapter.proposal.sessions.size}")
         chapter.proposal.sessions.forEach { session ->
             val loads = session.loads.joinToString(" | ") { load ->
-                "${load.exerciseId}:${load.loadKind}:kg=${load.kilograms}:bw=${load.bodyweight}:reps=${load.reps}:pace=${load.paceLowSecondsPerKm}-${load.paceHighSecondsPerKm}:${load.paceSource}"
+                "${load.exerciseId}:${load.loadKind}:kg=${load.kilograms}:bw=${load.bodyweight}:reps=${load.reps}:pace=${load.paceLowSecondsPerKm}-${load.paceHighSecondsPerKm}:${load.paceSource}:origin=${load.loadOrigin}:guide=${load.guideStatus}/${load.guideAvailable}"
             }
             println("P8e plan ${session.planId} ${session.sport} ${session.estimatedMinutes}min $loads")
         }
+        chapter.proposal.excluded.forEach { item ->
+            println("P8e excluded ${item.planId} ${item.rules} ${item.steps.joinToString { "${it.exerciseId}:${it.rules}" }}")
+        }
+        println("P8e coherence ${chapter.loadCoherenceFr}")
         assertEquals(before, weekJournal(easyPace = 390))
         assertEquals(SelfModel.sundayReview(pack, before, sunday), chapter.review)
         assertTrue(chapter.openedOnSunday)
@@ -57,8 +61,12 @@ class SelfModelETest {
         assertTrue(chapter.facts.missed.any { it.id == "judo" && it.kind == "ENGAGEMENT" && !it.motiveSupposed })
         assertTrue(chapter.facts.restrictions.any { it.id == "genou" && !it.health && it.nature == EpistemicNature.DECLARATION })
         assertTrue(chapter.facts.recordsInWeek.none { it.status == RecordStatus.BEATEN && it.previousSourceId == null })
-        assertTrue(chapter.learned.any { it.kind == LearnedKind.PROVED_PROGRESSION && it.certaintyFr == "étayée" })
-        assertTrue(chapter.learned.all { it.certaintyFr.none(Char::isDigit) })
+        val squatProgress = chapter.withheldByRestriction.filter {
+            it.kind == LearnedKind.PROVED_PROGRESSION && it.subject.startsWith("exercise:back_squat|")
+        }
+        assertTrue(squatProgress.any { it.withheldRules == listOf("no_deep_squat") && it.certaintyFr == "étayée" })
+        assertTrue(chapter.learned.none { it.subject.startsWith("exercise:back_squat|") && it.kind == LearnedKind.PROVED_PROGRESSION })
+        assertTrue((chapter.learned + chapter.withheldByRestriction).all { it.certaintyFr.none(Char::isDigit) })
         assertEquals("2026-11-09", chapter.proposal.civilFrom)
         assertEquals("2026-11-16", chapter.proposal.civilUntilExclusive)
         assertFalse(chapter.proposal.writes)
@@ -68,7 +76,27 @@ class SelfModelETest {
         assertTrue(chapter.proposal.availability.none { it.eventId == "2026-11-10" })
         assertTrue(chapter.proposal.club.any { it.engagementId == "judo" && !it.countedAsPerformed && it.civil == "2026-11-11" })
         assertPacesComeFromTheEngine(before, chapter)
-        assertTrue(chapter.proposal.sessions.any { session -> session.loads.any { it.bodyweight && it.kilograms == null } } || chapter.proposal.sessions.isNotEmpty() || chapter.proposal.emptyReasonFr != null)
+        assertTrue(chapter.proposal.sessions.flatMap { it.loads }.none { RestrictionGate.isDeepSquat(it.exerciseId) })
+        assertTrue(chapter.proposal.excluded.any { it.rules == listOf("no_deep_squat") && it.steps.any { step -> step.exerciseId == "squat" && step.bodyweight && step.kilograms == null && step.loadOrigin == "COACH_STEP" } })
+        assertTrue(chapter.proposal.excluded.all { it.whyFr.contains("no_deep_squat") })
+        assertTrue(chapter.proposal.sessions.flatMap { it.loads }.none { it.kilograms == 70.0 })
+        assertTrue(chapter.proposal.sessions.flatMap { it.loads }.all { it.loadOrigin == "COACH_STEP" })
+        val burpeeDose = chapter.proposal.sessions.flatMap { it.loads }.filter { it.exerciseId == "burpee" }
+        assertTrue(burpeeDose.isNotEmpty())
+        assertTrue(burpeeDose.all { it.reps == 10 && it.bodyweight && it.kilograms == null && !it.guideAvailable && it.guideStatus == "RESERVED" })
+        assertTrue(burpeeDose.all { it.guideWhyFr.contains("non disponible") && it.guideWhyFr.contains("réservé") })
+        assertTrue(chapter.loadCoherenceFr.contains("origine PLANNED_TARGET"))
+        assertTrue(chapter.loadCoherenceFr.contains("origine COACH_STEP"))
+        assertTrue(chapter.loadCoherenceFr.contains("70 kg"))
+        assertTrue(chapter.loadCoherenceFr.contains("poids du corps"))
+        assertTrue(chapter.loadCoherenceFr.contains("n'est recopiée"))
+        val planned = chapter.tomorrow.loads.single()
+        assertEquals("back_squat", planned.exerciseId)
+        assertEquals(70.0, planned.kilograms)
+        assertEquals("PLANNED_TARGET", planned.origin)
+        assertEquals(listOf("no_deep_squat"), planned.incompatibleRules)
+        assertFalse(chapter.tomorrow.compatible)
+        assertFalse(chapter.tomorrow.invented)
         assertEquals(5, chapter.intents.size)
         assertTrue(chapter.intents.all { !it.executes && it.authority == "Codex-P4" })
         assertEquals(
@@ -167,6 +195,25 @@ class SelfModelETest {
         assertEquals(2_400L, tomorrow.durationSeconds)
         assertTrue(tomorrow.equipment.contains("bar20"))
         assertTrue(tomorrow.instructions.any { it.contains("Barre sur le dos") })
+        val plannedLoad = tomorrow.loads.single()
+        assertEquals(70.0, plannedLoad.kilograms)
+        assertEquals("BAR_TOTAL", plannedLoad.loadKind)
+        assertEquals("PLANNED_TARGET", plannedLoad.origin)
+        assertTrue(plannedLoad.originFr.contains("planifiée"))
+        assertEquals(listOf("no_deep_squat"), plannedLoad.incompatibleRules)
+        assertFalse(tomorrow.compatible)
+        assertTrue(tomorrow.whyFr.contains("PLANNED_TARGET") || plannedLoad.origin == "PLANNED_TARGET")
+        val slots = SelfModel.digitalBodyPeriods(pack, journal, sunday)
+        assertEquals(listOf("2026-09", "2026-11"), slots.map { it.yearMonth })
+        assertEquals(years.months.map { it.sceneKey }, slots.map { it.sceneKey })
+        assertEquals("2026-09-01", slots.first().fromInclusive)
+        assertEquals("2026-10-01", slots.first().untilExclusive)
+        assertTrue(slots.first().fromIncluded)
+        assertFalse(slots.first().untilIncluded)
+        assertFalse(slots.any { it.matchesBodySpanMonth })
+        assertEquals(DigitalBodyPeriods.BODY_SPAN_MONTH_DAYS, slots.first().bodySpanMonthDays)
+        assertTrue(slots.all { it.sourceCount > 0 && !it.interpolated && it.spanCode == "CIVIL_MONTH" })
+        assertTrue(slots.none { it.yearMonth == "2026-10" })
         val none = SelfModel.tomorrowPreview(pack, SelfJournal(Input(emptyList(), emptyList(), emptyList(), emptyList(), Settings(timeZoneId = "Europe/Paris"))), sunday)
         assertTrue(none.empty)
         assertFalse(none.invented)
@@ -191,8 +238,45 @@ class SelfModelETest {
         val pounds = LoadUtteranceParser.parse("8 à 60 livres", "back_squat")
         assertEquals("lb", pounds.unit)
         assertEquals(60.0, pounds.load)
-        assertNull(pounds.kilograms)
+        assertEquals(60.0 * LoadUnits.POUND_TO_KILOGRAM, pounds.kilograms)
+        assertEquals(LoadUnits.POUND_TO_KILOGRAM, pounds.figures.first { it.code == "pound_to_kilogram" }.amount)
         assertTrue(pounds.ambiguities.contains("UNIT_LB"))
+        assertTrue(pounds.ambiguities.contains("CONVERTED_FROM_LB"))
+        assertTrue(pounds.figures.none { it.eventId == "NOT_CONVERTED" })
+        val factor = LoadUnits.POUND_TO_KILOGRAM
+        assertEquals(0.45359237, factor, 0.0)
+        val declared = JournalNovelties.declaredRecords(
+            listOf(
+                DeclaredMark("back_squat", "BAR_TOTAL", 5, false, 60.0, "lb", at("2026-10-01", "18:00"), "lb60"),
+                DeclaredMark("back_squat", "BAR_TOTAL", 5, false, 65.0, "lb", at("2026-10-08", "18:00"), "lb65"),
+                DeclaredMark("back_squat", "BAR_TOTAL", 5, false, 60.0, "kg", at("2026-10-08", "18:10"), "kg60"),
+            ),
+            "Europe/Paris",
+        )
+        val lb60 = declared.rows.first { it.sourceId == "lb60" }
+        val lb65 = declared.rows.first { it.sourceId == "lb65" }
+        val kg60 = declared.rows.first { it.sourceId == "kg60" }
+        assertEquals("lb", lb60.unit)
+        assertEquals("lb", lb60.originalUnit)
+        assertEquals(60.0, lb60.value)
+        assertEquals(60.0 * factor, lb60.convertedKilograms)
+        assertEquals(factor, lb60.conversionFactor)
+        assertEquals(RecordStatus.FIRST_MARK, lb60.status)
+        assertEquals(RecordStatus.BEATEN, lb65.status)
+        assertEquals(60.0, lb65.previousValue)
+        assertTrue(lb60.protocol != kg60.protocol)
+        assertTrue(lb60.protocol.contains("unit:lb"))
+        assertTrue(kg60.protocol.contains("unit:kg"))
+        val refused = JournalNovelties.compareWithoutConversion(lb65, kg60)
+        assertEquals(RecordStatus.NOT_COMPARABLE, refused.status)
+        assertNull(refused.higherSourceId)
+        assertNull(refused.leftKilograms)
+        val converted = JournalNovelties.compareInKilograms(lb65, kg60)
+        assertEquals("kg60", converted.higherSourceId)
+        assertTrue(converted.factorApplied)
+        assertTrue(converted.leftKilograms!! < converted.rightKilograms!!)
+        assertEquals(65.0 * factor, converted.leftKilograms!!, 0.0)
+        assertEquals(60.0, converted.rightKilograms!!, 0.0)
         val body = LoadUtteranceParser.parse("12 au poids du corps", "pushup")
         assertEquals(12, body.reps)
         assertNull(body.load)
@@ -218,8 +302,19 @@ class SelfModelETest {
         assertTrue(reception.readOnly)
         val burpee = PedagogyContracts.forExercise("burpee")!!
         assertEquals(PedagogyStatus.RESERVED, burpee.status)
+        assertFalse(burpee.guideAvailable)
+        assertTrue(burpee.availabilityFr.contains("non disponible"))
+        assertTrue(burpee.availabilityFr.contains("réservé"))
+        assertTrue(burpee.availabilityFr.contains("dose"))
         assertTrue(burpee.geometricDefect)
         assertEquals(PedagogyLoad.BODYWEIGHT, burpee.load)
+        assertFalse(PedagogyContracts.forExercise("bulgarian_split")!!.guideAvailable)
+        assertFalse(PedagogyContracts.forExercise("box_jump")!!.guideAvailable)
+        assertTrue(PedagogyContracts.forExercise("farmer")!!.guideAvailable)
+        val blockedGuide = PedagogyContracts.offer("back_squat", listOf("no_deep_squat"))
+        assertFalse(blockedGuide.guideAvailable)
+        assertEquals(listOf("no_deep_squat"), blockedGuide.incompatibleRules)
+        assertTrue(blockedGuide.whyFr.contains("Aucune substitution"))
         assertTrue(burpee.phases.any { it.id == "ph-plank" })
         val farmer = PedagogyContracts.forExercise("farmer")!!
         assertEquals(PedagogyStatus.ADMISSION_PROPOSED, farmer.status)

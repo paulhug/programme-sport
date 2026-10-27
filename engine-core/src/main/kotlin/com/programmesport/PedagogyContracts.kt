@@ -25,6 +25,34 @@ object PedagogyContracts {
 
     fun forExercise(exerciseId: String): PedagogyContract? = CONTRACTS.find { it.exerciseId == exerciseId }
 
+    /**
+     * Offre de guide pour une étape. Une restriction active retire l'offre.
+     * Un contrat réservé reste non disponible même sans restriction.
+     */
+    fun offer(exerciseId: String, incompatibleRules: List<String> = emptyList()): GuideOffer {
+        val contract = forExercise(exerciseId)
+        val rules = incompatibleRules.distinct().sorted()
+        if (rules.isNotEmpty()) {
+            return GuideOffer(
+                exerciseId,
+                contract?.status,
+                guideAvailable = false,
+                incompatibleRules = rules,
+                whyFr = "Guide non proposé : incompatible avec ${rules.joinToString(", ")}. Aucune substitution n'est inventée.",
+            )
+        }
+        if (contract == null) {
+            return GuideOffer(
+                exerciseId,
+                null,
+                guideAvailable = false,
+                incompatibleRules = emptyList(),
+                whyFr = "Aucun contrat de guide pour cet exercice. Aucun guide n'est supposé disponible.",
+            )
+        }
+        return GuideOffer(exerciseId, contract.status, contract.guideAvailable, emptyList(), contract.availabilityFr)
+    }
+
     /** Lie chaque contrat à l'exercice canonique du pack. Un identifiant absent reste dit. */
     fun bind(pack: Pack): List<BoundPedagogyContract> {
         val known = pack.exercises.map { it.id }.toSet()
@@ -170,6 +198,27 @@ data class PedagogyContract(
     val reserveReasonFr: String?,
     val sourceCommit: String,
     val sourcePr: Int,
+) {
+    /** Un statut réservé n'est pas un guide receivable. Une dose Hyrox peut exister à côté. */
+    val guideAvailable: Boolean get() = status != PedagogyStatus.RESERVED
+
+    val availabilityFr: String
+        get() = when (status) {
+            PedagogyStatus.RESERVED ->
+                "Guide non disponible : statut réservé. Une dose peut exister sans guide."
+            PedagogyStatus.ADMISSION_PROPOSED ->
+                "Guide proposé à l'admission. La réception en production n'est pas faite."
+            PedagogyStatus.REGISTERED_PRIOR ->
+                "Guide du registre antérieur, cité depuis la source lue."
+        }
+}
+
+data class GuideOffer(
+    val exerciseId: String,
+    val status: PedagogyStatus?,
+    val guideAvailable: Boolean,
+    val incompatibleRules: List<String>,
+    val whyFr: String,
 )
 
 data class DeferredGuide(val exerciseId: String, val lot: String, val reasonFr: String)

@@ -29,6 +29,8 @@ object SundayChapter {
         val learned = learned(opened, facts)
         val split = splitByRestriction(opened, learned)
         val proposal = proposal(opened, split.second)
+        val tomorrow = JournalNovelties.tomorrow(opened.prepared.pack, opened.prepared.journal, opened.prepared.now)
+        val coherence = loadCoherence(proposal, tomorrow)
         val week = WeekIntelligence.from(opened, proposal)
         return SundayChapterReport(
             openedOnSunday = date.dayOfWeek == DayOfWeek.SUNDAY,
@@ -46,6 +48,8 @@ object SundayChapter {
             proposal = proposal,
             week = week,
             intents = intents(review),
+            tomorrow = tomorrow,
+            loadCoherenceFr = coherence,
         )
     }
 
@@ -248,6 +252,7 @@ object SundayChapter {
             provenance = finding.sources.map { it.id }.distinct().sorted(),
             proseFr = prose,
             figures = finding.values,
+            subject = finding.subject,
         )
     }
 
@@ -262,18 +267,38 @@ object SundayChapter {
     }
 
     private fun splitByRestriction(opened: OpenedSunday, learned: List<LearnedItem>): Pair<List<LearnedItem>, List<LearnedItem>> {
-        val rules = activeRules(opened)
-        val blocksRun = "no_run" in rules || "no_impact" in rules
-        if (!blocksRun) return learned to emptyList()
         val kept = mutableListOf<LearnedItem>()
         val held = mutableListOf<LearnedItem>()
         learned.forEach { item ->
-            val finding = opened.findings.first { it.id == item.findingId }
-            val runConclusion = finding.method.startsWith("RUN_") || finding.subject.startsWith("run:") || finding.subject == "quality:run"
-            val conclusive = item.kind == LearnedKind.PROVED_PROGRESSION || item.kind == LearnedKind.REPEATED_TREND || item.kind == LearnedKind.HYPOTHESIS
-            if (runConclusion && conclusive) held += item else kept += item
+            val rules = conclusionConflicts(opened, item)
+            if (rules.isEmpty()) kept += item else held += item.copy(withheldRules = rules)
         }
         return kept to held
+    }
+
+    private fun conclusionConflicts(opened: OpenedSunday, item: LearnedItem): List<String> {
+        val conclusive = item.kind == LearnedKind.PROVED_PROGRESSION || item.kind == LearnedKind.REPEATED_TREND || item.kind == LearnedKind.HYPOTHESIS
+        if (!conclusive) return emptyList()
+        val rules = activeRules(opened)
+        if (rules.isEmpty()) return emptyList()
+        val finding = opened.findings.first { it.id == item.findingId }
+        val hits = mutableListOf<String>()
+        val runConclusion = finding.method.startsWith("RUN_") || finding.subject.startsWith("run:") || finding.subject == "quality:run"
+        if (runConclusion && "no_run" in rules) hits += "no_run"
+        if (runConclusion && "no_impact" in rules) hits += "no_impact"
+        val exerciseId = RestrictionGate.exerciseIdOf(finding.subject)
+        if (exerciseId != null) {
+            val exercise = opened.prepared.pack.exercises.find { it.id == exerciseId }
+            if ("no_deep_squat" in rules && RestrictionGate.isDeepSquat(exerciseId)) hits += "no_deep_squat"
+            if ("no_overhead" in rules && exercise?.overhead == true) hits += "no_overhead"
+            if ("no_impact" in rules && exercise?.impact == true) hits += "no_impact"
+            val zonePain = opened.prepared.journal.input.pain.any { pain ->
+                RestrictionGate.isOpen(pain, opened.prepared.now) && "zone" in pain.rules && "zone" in rules &&
+                    exercise != null && BodyLocation.affects(pain.zone, exercise.zones)
+            }
+            if (zonePain) hits += "zone"
+        }
+        return hits.distinct().sorted()
     }
 
     private fun proposal(opened: OpenedSunday, withheld: List<LearnedItem>): WeekProposal {
@@ -290,16 +315,20 @@ object SundayChapter {
         val recovery = prepared.trajectory?.recovery.orEmpty().map { item ->
             RecoveryNote(item.goal.id, item.stage, item.blocksHardWork, item.volumePercent, item.explanation)
         }
-        val rules = activeRules(opened)
+        val pains = prepared.journal.input.pain
+        val redFlag = RestrictionGate.redFlag(pains, prepared.now)
         val sessions = mutableListOf<ProposedSessionReading>()
         val excluded = mutableListOf<ExcludedProposal>()
-        prepared.trajectory?.sessions.orEmpty().forEach { session ->
-            val hits = session.plan.steps.filter { incompatible(it, prepared, rules) }.map { it.id }
-            if (hits.isNotEmpty()) {
+        if (!redFlag) prepared.trajectory?.sessions.orEmpty().forEach { session ->
+            val blocked = session.plan.steps.mapNotNull { step -> excludedStep(step, prepared) }
+            if (blocked.isNotEmpty()) {
+                val matched = blocked.flatMap { it.rules }.distinct().sorted()
+                val cited = blocked.joinToString("; ") { "${it.stepId} (${it.exerciseId}) : ${it.rules.joinToString(", ")}" }
                 excluded += ExcludedProposal(
                     session.plan.id,
-                    rules.sorted(),
-                    "Séance écartée : une étape est incompatible avec une restriction déclarée. Aucune raison personnelle n'est supposée.",
+                    matched,
+                    "Séance écartée : $cited. Aucune séance de remplacement n'est inventée. Aucune raison personnelle n'est supposée.",
+                    blocked,
                 )
             } else {
                 sessions += ProposedSessionReading(
@@ -325,6 +354,7 @@ object SundayChapter {
         }
         val emptyReason = when {
             sessions.isNotEmpty() -> null
+            redFlag -> "Signal d'alerte actif. Le Coach ne propose pas d'effort. Aucune séance n'est inventée. Aucun diagnostic n'est posé."
             prepared.trajectory == null -> "Le Coach n'a pas pu être lu. Aucune séance n'est inventée."
             excluded.isNotEmpty() -> "Les propositions du Coach sont incompatibles avec une restriction active. Aucune séance de remplacement n'est inventée."
             else -> "Le Coach n'a aucune séance compatible. Aucune séance n'est inventée."
@@ -392,6 +422,7 @@ object SundayChapter {
             high = null
         }
         val bodyweight = step.load.kind == LoadKind.BODYWEIGHT || step.load.kind == LoadKind.BAND
+        val offer = PedagogyContracts.offer(step.exercise)
         return PrescribedLoad(
             stepId = step.id,
             exerciseId = step.exercise,
@@ -404,6 +435,30 @@ object SundayChapter {
             paceSource = source,
             restSeconds = step.rest,
             instruction = step.instruction,
+            loadOrigin = "COACH_STEP",
+            loadOriginFr = "Charge lue sur l'étape du Coach. Elle n'est pas recopiée depuis une cible déjà planifiée.",
+            guideStatus = offer.status?.name,
+            guideAvailable = offer.guideAvailable,
+            guideWhyFr = offer.whyFr,
+        )
+    }
+
+    private fun excludedStep(step: Step, prepared: Prepared): ExcludedStep? {
+        val exercise = prepared.pack.exercises.find { it.id == step.exercise }
+        val rules = RestrictionGate.matching(step, exercise, prepared.journal.input.pain, prepared.now)
+        if (rules.isEmpty()) return null
+        val bodyweight = step.load.kind == LoadKind.BODYWEIGHT
+        val offer = PedagogyContracts.offer(step.exercise, rules)
+        return ExcludedStep(
+            stepId = step.id,
+            exerciseId = step.exercise,
+            rules = rules,
+            kilograms = if (bodyweight) null else step.load.kg,
+            loadKind = step.load.kind.name,
+            bodyweight = bodyweight,
+            loadOrigin = "COACH_STEP",
+            guideStatus = offer.status?.name,
+            guideAvailable = offer.guideAvailable,
         )
     }
 
@@ -451,22 +506,7 @@ object SundayChapter {
 
     private fun activeRules(opened: OpenedSunday): Set<String> {
         val now = opened.prepared.now
-        return opened.prepared.journal.input.pain.filter { painOpen(it, now) }.flatMap { it.rules }.toSet()
-    }
-
-    private fun incompatible(step: Step, prepared: Prepared, rules: Set<String>): Boolean {
-        if (rules.isEmpty()) return false
-        val exercise = prepared.pack.exercises.find { it.id == step.exercise }
-        val active = prepared.journal.input.pain.filter { pain ->
-            painOpen(pain, prepared.now) && pain.rules.any { it in rules }
-        }
-        return active.any { pain ->
-            ("zone" in pain.rules && exercise != null && BodyLocation.affects(pain.zone, exercise.zones)) ||
-                ("no_run" in pain.rules && (exercise?.type == "run" || step.exercise == "run")) ||
-                ("no_impact" in pain.rules && exercise?.impact == true) ||
-                ("no_heavy" in pain.rules && step.hard) ||
-                ("no_overhead" in pain.rules && exercise?.overhead == true)
-        }
+        return opened.prepared.journal.input.pain.filter { RestrictionGate.isOpen(it, now) }.flatMap { it.rules }.toSet()
     }
 
     private fun intents(review: SundayReview): List<SundayIntent> = listOf(
@@ -482,6 +522,35 @@ object SundayChapter {
             "Revenir à la semaine précédente, ${review.civilFrom} n'est pas réécrit. La semaine d'avant commence à ${civilDate(review.previousFrom, ZoneId.of(review.zoneId))}.",
         ),
     )
+
+    private fun loadCoherence(proposal: WeekProposal, tomorrow: TomorrowPreview): String {
+        val sentences = mutableListOf<String>()
+        if (tomorrow.loads.isEmpty()) sentences += "Aucune charge sur la prochaine intention datée."
+        tomorrow.loads.forEach { load ->
+            sentences += "Planning existant : ${load.exerciseId}, ${loadText(load.kilograms, load.bodyweight, load.loadKind)}, origine ${load.origin}."
+            if (load.incompatibleRules.isNotEmpty()) {
+                sentences += "Cette cible est incompatible avec ${load.incompatibleRules.joinToString(", ")}."
+            }
+        }
+        val offered = proposal.sessions.flatMap { it.loads }
+        if (offered.isEmpty()) sentences += "Aucune charge n'est offerte par la proposition."
+        offered.forEach { load ->
+            sentences += "Proposition : ${load.exerciseId}, ${loadText(load.kilograms, load.bodyweight, load.loadKind)}, origine ${load.loadOrigin}."
+        }
+        proposal.excluded.forEach { item ->
+            item.steps.forEach { step ->
+                sentences += "Proposition écartée : ${step.exerciseId}, ${loadText(step.kilograms, step.bodyweight, step.loadKind)}, origine ${step.loadOrigin}, règle ${step.rules.joinToString(", ")}."
+            }
+        }
+        sentences += "Aucune charge n'est recopiée d'une source sur l'autre."
+        return sentences.joinToString(" ")
+    }
+
+    private fun loadText(kilograms: Double?, bodyweight: Boolean, kind: String): String = when {
+        bodyweight -> "poids du corps"
+        kilograms == null -> "charge absente ($kind)"
+        else -> "${canonicalNumber(kilograms)} kg ($kind)"
+    }
 }
 
 internal data class OpenedSunday(
@@ -493,7 +562,7 @@ internal data class OpenedSunday(
 
 object WeekIntelligence {
     fun read(pack: Pack, journal: SelfJournal, now: Long): WeekIntelligenceReport =
-        from(open(pack, journal, now), proposal = null)
+        SundayChapter.prepare(pack, journal, now).week
 
     internal fun open(pack: Pack, journal: SelfJournal, now: Long): OpenedSunday {
         val prepared = SelfCompute.prepare(pack, journal, now)
@@ -588,7 +657,6 @@ object WeekIntelligence {
         }
         if (planned.isEmpty()) return emptyList()
         val adaptation = proposal?.sessions?.firstOrNull()?.planId
-            ?: opened.prepared.trajectory?.sessions?.firstOrNull()?.plan?.id
         return planned.map { activity ->
             WeekReading(
                 WeekReadingKind.MISSED_SESSION,
@@ -708,8 +776,12 @@ object WeekIntelligence {
     }
 
     private fun restriction(opened: OpenedSunday, proposal: WeekProposal?): WeekReading {
-        val rules = opened.prepared.journal.input.pain.filter { painOpen(it, opened.prepared.now) }.flatMap { it.rules }.distinct().sorted()
-        if (rules.isEmpty()) {
+        val now = opened.prepared.now
+        val open = opened.prepared.journal.input.pain.filter { RestrictionGate.isOpen(it, now) }
+        val rules = open.flatMap { it.rules }.distinct().sorted()
+        val unmapped = RestrictionGate.unmapped(rules)
+        val flag = open.any { it.redFlag }
+        if (rules.isEmpty() && !flag) {
             return WeekReading(
                 WeekReadingKind.ACTIVE_RESTRICTION,
                 "restriction",
@@ -721,11 +793,19 @@ object WeekIntelligence {
             )
         }
         val excluded = proposal?.excluded.orEmpty().map { it.planId }
+        val figures = rules.map { UsedValue("rule", null, "rule", it, EpistemicNature.DECLARATION) } +
+            unmapped.map { UsedValue("unmapped_rule", null, "rule", it, EpistemicNature.DECLARATION) } +
+            proposal?.withheldConclusions.orEmpty().map { UsedValue("withheld_conclusion", null, "finding", it, EpistemicNature.DEDUCTION) }
+        val prose = buildString {
+            if (flag) append("Signal d'alerte actif. Aucune proposition d'effort. Aucun diagnostic n'est posé. ")
+            if (rules.isNotEmpty()) append("Restriction déclarée. Les propositions incompatibles sont écartées. Aucun diagnostic n'est posé.")
+            if (unmapped.isNotEmpty()) append(" Règle non interprétée : ${unmapped.joinToString(", ")}. Elle n'écarte pas le catalogue.")
+        }
         return WeekReading(
             WeekReadingKind.ACTIVE_RESTRICTION,
             "restriction",
-            "Restriction déclarée. Les propositions incompatibles sont écartées. Aucun diagnostic n'est posé.",
-            rules.map { UsedValue("rule", null, "rule", it, EpistemicNature.DECLARATION) },
+            prose.trim(),
+            figures,
             excluded,
             adoption = false,
             simulatorCalled = false,
@@ -735,10 +815,7 @@ object WeekIntelligence {
     private data class StrengthPoint(val protocol: String, val at: Long, val kg: Double)
 }
 
-private fun painOpen(pain: Pain, now: Long): Boolean {
-    val until = pain.until
-    return pain.at <= now && pain.status != "resolved" && (until == null || until > now)
-}
+private fun painOpen(pain: Pain, now: Long): Boolean = RestrictionGate.isOpen(pain, now)
 
 enum class LearnedKind {
     NEW_FACT,
@@ -772,6 +849,8 @@ data class SundayChapterReport(
     val proposal: WeekProposal,
     val week: WeekIntelligenceReport,
     val intents: List<SundayIntent>,
+    val tomorrow: TomorrowPreview,
+    val loadCoherenceFr: String,
 )
 
 data class SundayFacts(
@@ -819,6 +898,8 @@ data class LearnedItem(
     val provenance: List<String>,
     val proseFr: String,
     val figures: List<UsedValue>,
+    val subject: String = "",
+    val withheldRules: List<String> = emptyList(),
 )
 
 data class WeekProposal(
@@ -862,9 +943,31 @@ data class PrescribedLoad(
     val paceSource: PrescribedPace,
     val restSeconds: Int,
     val instruction: String,
+    val loadOrigin: String,
+    val loadOriginFr: String,
+    val guideStatus: String?,
+    val guideAvailable: Boolean,
+    val guideWhyFr: String,
 )
 
-data class ExcludedProposal(val planId: String, val rules: List<String>, val whyFr: String)
+data class ExcludedStep(
+    val stepId: String,
+    val exerciseId: String,
+    val rules: List<String>,
+    val kilograms: Double?,
+    val loadKind: String,
+    val bodyweight: Boolean,
+    val loadOrigin: String,
+    val guideStatus: String?,
+    val guideAvailable: Boolean,
+)
+
+data class ExcludedProposal(
+    val planId: String,
+    val rules: List<String>,
+    val whyFr: String,
+    val steps: List<ExcludedStep> = emptyList(),
+)
 
 data class ClubOccurrence(
     val engagementId: String,

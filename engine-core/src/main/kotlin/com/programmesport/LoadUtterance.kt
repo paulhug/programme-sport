@@ -1,8 +1,19 @@
 package com.programmesport
 
 /**
+ * Livre avoirdupois internationale : 1 lb = 0,45359237 kg, exactement.
+ * L'unité dite reste l'unité d'origine. La valeur en kilogrammes est le produit, jamais un remplacement.
+ */
+object LoadUnits {
+    const val POUND_TO_KILOGRAM = 0.45359237
+
+    fun poundsToKilograms(pounds: Double): Double = pounds * POUND_TO_KILOGRAM
+}
+
+/**
  * Interpréteur local d'un texte déjà reconnu. Pas d'audio, pas de réseau, pas d'écriture.
  * Les nombres sont ceux du texte. Une unité non dite est signalée, pas devinée en silence.
+ * Une livre dite est convertie avec [LoadUnits.POUND_TO_KILOGRAM] et reste en livres dans `load` et `unit`.
  * Toute proposition reste à confirmer avant une commande P4.
  */
 object LoadUtteranceParser {
@@ -84,7 +95,13 @@ object LoadUtteranceParser {
         exerciseId: String?,
         ambiguities: List<String>,
     ): LoadUtterance {
-        val kilograms = if (unit == "kg") load else null
+        val kilograms = when (unit) {
+            "kg" -> load
+            "lb" -> load?.let(LoadUnits::poundsToKilograms)
+            else -> null
+        }
+        val noted = ambiguities.distinct().toMutableList()
+        if (unit == "lb" && kilograms != null && "CONVERTED_FROM_LB" !in noted) noted += "CONVERTED_FROM_LB"
         return LoadUtterance(
             raw = raw,
             reps = reps,
@@ -92,14 +109,15 @@ object LoadUtteranceParser {
             unit = unit,
             kilograms = kilograms,
             exerciseId = exerciseId,
-            ambiguities = ambiguities.distinct(),
+            ambiguities = noted,
             confirmationRequired = true,
             writes = false,
             networked = false,
             figures = listOfNotNull(
                 reps?.let { UsedValue("reps", it.toDouble(), "repetitions", exerciseId, EpistemicNature.MEASUREMENT) },
                 load?.let { UsedValue("load", it, unit ?: "absent", exerciseId, EpistemicNature.MEASUREMENT) },
-                if (unit == "lb") UsedValue("kilograms", null, "kg", "NOT_CONVERTED", EpistemicNature.MEASUREMENT) else null,
+                if (unit == "lb") UsedValue("pound_to_kilogram", LoadUnits.POUND_TO_KILOGRAM, "kg/lb", "DOCUMENTED_FACTOR", EpistemicNature.DECLARATION) else null,
+                if (unit == "lb") UsedValue("kilograms", kilograms, "kg", "LB_TO_KG", EpistemicNature.DEDUCTION) else null,
             ),
         )
     }

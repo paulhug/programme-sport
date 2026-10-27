@@ -128,6 +128,10 @@ object SelfModel {
     fun bodyYears(pack: Pack, journal: SelfJournal, now: Long): BodyYears =
         JournalNovelties.bodyYears(pack, journal, now)
 
+    /** Projection des mois vers les fenêtres DigitalBody lues sur #165, #207 et #209. Aucune scène. */
+    fun digitalBodyPeriods(pack: Pack, journal: SelfJournal, now: Long): List<DigitalBodyWindowSlot> =
+        DigitalBodyPeriods.adapt(bodyYears(pack, journal, now))
+
     /** Inventaire déterministe. Un premier repère n'est pas un record battu. */
     fun recordsWall(pack: Pack, journal: SelfJournal, now: Long): RecordsWall =
         JournalNovelties.recordsWall(pack, journal, now)
