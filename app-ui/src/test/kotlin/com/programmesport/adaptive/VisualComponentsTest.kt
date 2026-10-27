@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+import com.programmesport.visual.IllustrationReview2027
+
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.verticalScroll

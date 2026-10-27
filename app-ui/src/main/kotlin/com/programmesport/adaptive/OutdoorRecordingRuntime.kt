@@ -90,6 +90,20 @@ class OutdoorRecordingRuntime(val store: OutingStore, private val now: () -> Ins
         mutable.value=view(saved,if(saved.phase==RecorderPhase.STOPPED) OutdoorRecordingPhase.FINISHED else OutdoorRecordingPhase.INTERRUPTED)
     }
     suspend fun inspect(id: String) = io { load(id) }
+    /** Read-only lookup by the recorded route identity. Never changes the active recording. */
+    internal suspend fun atlasTraces(routeId:String,requestedId:String?):Pair<AtlasTrace?,AtlasTrace?> = io {
+        fun trace(meta:OutingMetadata):AtlasTrace? {
+            val saved=if(session?.id==meta.id)session?.summary() else store.loadRecording(meta.id)
+            return saved?.let {AtlasTrace(meta,it,if(session?.id==meta.id)marks.toList() else store.readMarks(meta.id))}
+        }
+        val candidates=store.ids().mapNotNull {store.metadata(it)}.filter {it.routeId==routeId}.sortedByDescending {it.consentedAt}
+        val primary=if(requestedId!=null) candidates.firstOrNull {it.id==requestedId}?.let(::trace)
+            else candidates.asSequence().mapNotNull(::trace).firstOrNull {it.summary.phase==RecorderPhase.STOPPED}
+        val reference=primary?.let {current->candidates.asSequence().filter {it.id!=current.metadata.id && it.consentedAt<current.metadata.consentedAt}
+            .mapNotNull(::trace).firstOrNull {it.summary.phase==RecorderPhase.STOPPED}}
+        primary to reference
+    }
+
     suspend fun start(kind: OutdoorKind,title: String,plannedM: Double?,routeId: String?,consented: Boolean,permission: Boolean) = io {
         check(consented && permission) { "Consentement et autorisation de localisation nécessaires." }
         check(mutable.value.phase !in setOf(OutdoorRecordingPhase.RECORDING,OutdoorRecordingPhase.PAUSED,OutdoorRecordingPhase.INTERRUPTED)) { "Terminez d’abord la sortie ouverte." }

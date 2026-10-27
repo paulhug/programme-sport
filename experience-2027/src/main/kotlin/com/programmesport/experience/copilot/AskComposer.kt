@@ -48,6 +48,7 @@ data class SelfWorld(
     val zone: ZoneId,
     /** Plans réels des séances proposées (identifiant → plan), pour dire ce qu'une séance à venir sollicitera. */
     val plans: Map<String, com.programmesport.Plan> = emptyMap(),
+    val knowledge:com.programmesport.experience.self.SelfKnowledgePresentation?=null,
 ) {
     val facts: List<Activity> get() = activities.filter(ActivityFacts::isObserved)
     fun day(at: Long): LocalDate = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()

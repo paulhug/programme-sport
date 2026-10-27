@@ -186,22 +186,27 @@ class ChaptersJourneyTest {
 
     @Test fun chapterObjectsExposeOpenAndAskTalkBackActions() {
         seed(full = true)
+        await("story-book")
+        scrollTo("story-book", prefix("story-year-"))
         val month = firstTag("chapter-month-")
         assertTrue(customActions(month).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
         assertTouchableSemantics(month)
+        click(month)
+        scrollTo("chapter-page", hasTestTag("chapter-moments"))
         val moment = firstTag("chapter-moment-")
         assertTrue(customActions(moment).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
         assertTouchableSemantics(moment)
         click("story-view-gallery")
+        scrollTo("gallery", prefix("gallery-tile-"))
         val tile = firstTag("gallery-tile-")
         assertTrue(customActions(tile).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
         assertTouchableSemantics(tile)
     }
 
-    @Test fun selfKnowledgeExplainsWhyNothingIsShownBeforeEngineIntegration() {
+    @Test fun selfKnowledgeReadsTheEmptyCurrentJournal() {
         seed(full = false)
         click("story-view-self"); await("self-knowledge-empty")
-        compose.onNodeWithText("l'analyse du journal n'est pas encore reliée", substring = true, ignoreCase = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Aucun constat sportif accompagné de sources", substring = true, ignoreCase = true, useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("self-actions-empty").assertExists()
         capture("clair-ce-que-je-sais-vide")
     }

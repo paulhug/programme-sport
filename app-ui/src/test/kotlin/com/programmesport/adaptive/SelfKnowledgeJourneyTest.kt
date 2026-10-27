@@ -5,14 +5,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.fetchSemanticsNodes
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -89,23 +87,25 @@ class SelfKnowledgeJourneyTest {
             }
         }
         compose.onNodeWithTag("self-knowledge-synthetic").assertExists()
-        compose.onNodeWithTag("self-belief-statement-synthetic-frequency").assertTextContains("plusieurs semaines")
+        compose.onNodeWithTag("self-belief-statement-synthetic-frequency").assertTextContains("Tu as enregistré des séances plusieurs semaines de suite.")
         compose.onNodeWithText("Nature : Déduit").assertExists()
         compose.onNodeWithText("Confiance : tendance à confirmer").assertExists()
-        compose.onNodeWithTag("self-belief-reviewed-synthetic-frequency").assertTextContains("20 octobre 2026")
+        compose.onNodeWithTag("self-belief-reviewed-synthetic-frequency").assertTextContains("20 octobre 2026", substring=true)
         compose.onNodeWithTag("self-proposal-synthetic-proposed").assertExists()
         compose.onNodeWithTag("self-proposal-synthetic-refused").assertExists()
         compose.onNodeWithTag("self-proposal-synthetic-validated").assertExists()
         capture("$name-croyances")
 
         compose.onNodeWithTag("self-belief-challenge-synthetic-frequency").performScrollTo().performClick()
-        compose.onNodeWithTag("action-card-prepared").assertExists()
+        compose.awaitOrDump("contestation préparée") { has("self-correction") }
+        compose.onNodeWithTag("self-correction").assertExists()
         compose.onNodeWithText("correction à définir avec toi").assertExists()
         compose.onNodeWithTag("action-confirm").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithText("Correction à venir avec l'intégration").assertExists()
         capture("$name-correction-preparee")
         compose.onNodeWithTag("action-dismiss").performScrollTo().performClick()
-        assertFalse(has("action-card-prepared"))
+        compose.awaitOrDump("contestation fermée") { !has("self-correction") }
+        assertFalse(has("self-correction"))
 
         compose.onNodeWithTag("self-proof-synthetic-frequency-0").performScrollTo().performClick()
         compose.onNodeWithTag("self-proof-synthetic-frequency-1").performScrollTo().performClick()

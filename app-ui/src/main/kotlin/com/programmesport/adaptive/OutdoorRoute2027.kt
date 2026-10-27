@@ -184,7 +184,8 @@ private fun StatusRow(s: OutdoorStatus) {
  */
 @Composable
 internal fun RouteProfile2027(scene: RouteProfileScene, cursor: ProfileSample?, hereM: Double? = null, height: Dp = 170.dp,
-    confidence: ConfidenceScene? = null, climbs: List<Climb> = emptyList(),
+    confidence: ConfidenceScene? = null,
+    terrain: com.programmesport.experience.outdoor.AtlasReading? = null, climbs: List<Climb> = emptyList(),
     window: ClosedFloatingPointRange<Double>? = null, onWindow: ((ClosedFloatingPointRange<Double>?) -> Unit)? = null,
     onCursor: (ProfileSample) -> Unit) {
     val line = MaterialTheme.colorScheme.primary
@@ -378,6 +379,7 @@ internal fun OutdoorOuting2027(
     onShowRoute: () -> Unit,
     /** Ruban de praticabilité sous le profil, et le prochain passage à regarder depuis une position fiable. */
     confidence: ConfidenceScene? = null,
+    terrain: com.programmesport.experience.outdoor.AtlasReading? = null,
     recordingControls: (@Composable () -> Unit)? = null,
     recording: OutingRecordingLine? = null,
     recordingId: String? = null,
@@ -426,6 +428,7 @@ internal fun OutdoorOuting2027(
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("outing-profile-reading"))
                     }
                 }
+                terrain?.let {TerrainRibbon2027(it)}
                 scene.warnings.forEach { StatusRow(it) }
                 recordingControls?.invoke()
                 if(recording==null) {

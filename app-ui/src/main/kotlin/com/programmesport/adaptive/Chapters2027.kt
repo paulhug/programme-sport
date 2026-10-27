@@ -128,7 +128,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
             view == "gallery" -> Gallery2027(d, openRecap)
             view == "glance" -> Glance2027(remember(world, live) { Glance.snapshot(world, live) })
             view == "self" -> SelfKnowledge2027(
-                SelfKnowledge.empty("L'analyse du journal n'est pas encore reliée à cette page. Tant qu'aucune croyance accompagnée de preuves n'est fournie, rien n'est affiché ici."),
+                world.knowledge ?: SelfKnowledge.empty("Relecture des sources en cours. Aucun constat ancien affiché."),
                 act,
             )
             else -> AnimatedContent(openId?.let(d.book::month), transitionSpec = {
@@ -473,7 +473,7 @@ private fun ShareSheet(c: Chapter, reports: Map<String, SessionReport>, dismiss:
 private fun SignatureTile(r: SessionReport, record: Boolean, modifier: Modifier = Modifier, open: () -> Unit) {
     Surface(onClick = open, shape = RoundedCornerShape(22.dp), color = Ink, contentColor = Color.White,
         modifier = modifier.askable(SelfNode.Session(r.sessionId), r.titleFr, openAction = open, askActionLabelFr = "Demander")
-            .semantics { contentDescription = "${r.titleFr}, ${r.dateFr} : ${r.totals.setsDone} série${if (r.totals.setsDone > 1) "s" else ""}${if (record) ", record de charge" else ""}. Ouvrir le bilan." }
+            .semantics { role = Role.Button; contentDescription = "${r.titleFr}, ${r.dateFr} : ${r.totals.setsDone} série${if (r.totals.setsDone > 1) "s" else ""}${if (record) ", record de charge" else ""}. Ouvrir le bilan." }
             .testTag("gallery-tile-${r.sessionId}")) {
         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box {

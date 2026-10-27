@@ -61,6 +61,7 @@ internal fun RoutePlannerScreen(
     openTraceRestore: Boolean = false,
 ) {
     val state by controller.state.collectAsStateWithLifecycle()
+    val atlasPublication by controller.atlasPublication.collectAsStateWithLifecycle()
     val selectedPlanReading by produceState<Pair<RunningRoute, com.programmesport.outing.OutdoorUse.Plan>?>(null, state.selected) {
         value = controller.selectedPlanReading()
     }
@@ -435,6 +436,16 @@ internal fun RoutePlannerScreen(
     }
     // Une lecture précédente ne doit jamais être présentée comme la nouvelle trace pendant l’IO.
     val visibleMeasuredReading = measuredReading?.takeIf { it.outingId == shownTraceId }
+    val atlasKey=Triple(state.selected,shownTraceId,recordingState)
+    val atlasTerrain by produceState<Pair<Any,com.programmesport.experience.outdoor.AtlasReading>?>(null,atlasKey) {
+        val route=state.selected ?: return@produceState
+        val traces=recordingRuntime.atlasTraces(route.id,shownTraceId)
+        value=withContext(Dispatchers.Default) {
+            runCatching {atlasKey to AtlasJourneyBinding.read(route,traces.first,traces.second,System.currentTimeMillis())}.getOrNull()
+        }
+    }
+    val terrain=atlasTerrain?.takeIf {it.first==atlasKey}?.second
+
     val retainedMap = rememberRetainedOutdoorMap { mapModifier, compact, cameraPadding ->
                 NativeRouteMap(
                     state.selected?.takeIf { it.imported }?.origin ?: origin,
@@ -493,6 +504,7 @@ internal fun RoutePlannerScreen(
             onStop = { showingOuting = false; trackingRoute = false; liveTilesConsent = false; location.stop() },
             onShowRoute = { showingOuting = false },
             confidence = outdoorReadings.value?.second,
+            terrain = terrain,
             recording=line,recordingId=recordingState.metadata?.id,onCommand=outingCommand,
             hasPlannedRoute=state.selected!=null && (line==null || recordingState.metadata?.routeId==state.selected?.id),
             onRecord={showingOuting=false;plannerOpen=true;outdoorSheet=OutdoorSheet.FULL;startRecordingRequest++},
@@ -687,6 +699,17 @@ internal fun RoutePlannerScreen(
                 val cursor = remember(outdoorScene.profile, inspectedRoutePoint) {
                     outdoorScene.profile?.let { p -> inspectedRoutePoint?.let { com.programmesport.experience.outdoor.OutdoorScenes.nearest(p, it) } }
                 }
+                atlasPublication?.takeIf { publication -> state.selected?.id in publication.routes.map {it.id} }?.let { publication ->
+                    Panel("Choix Atlas") {
+                        publication.stopFr?.let { Text(it) }
+                        publication.report?.linesFr?.forEach { Text(it) }
+                        publication.experience?.let { reading ->
+                            (reading.refusals+reading.provenance+reading.estimates+reading.limits).distinct().forEach { Text(it) }
+                        }
+                        Text("Lecture des itinéraires reçus. Aucun parcours enregistré par cette analyse.")
+                    }
+                }
+                terrain?.let {TerrainRibbon2027(it)}
                 effortReading.value?.let { (effort, activityEffort) ->
                     Panel("Analyse Atlas · ${when(activityEffort.travel) { TravelMode.RUN -> "course"; TravelMode.WALK -> "marche"; TravelMode.BIKE -> "vélo" }}") {
                         Text(activityEffort.duration.formulaFr)
@@ -1154,7 +1177,15 @@ internal fun RoutePlannerScreen(
                     localError = null
                     online = true
                     placeLookup = false
-                    controller.calculate(request)
+                    if(special) controller.calculate(request) else controller.inquire(AtlasChoice.Intention(
+                        discipline=when(request.travel) {
+                            TravelMode.WALK->AtlasChoice.Discipline.WALK
+                            TravelMode.BIKE->AtlasChoice.Discipline.BIKE
+                            TravelMode.RUN->if(request.mode==RunMode.TRAIL) AtlasChoice.Discipline.TRAIL else AtlasChoice.Discipline.ROAD_RUN
+                        },origin=request.origin,shape=request.shape,waypoints=request.waypoints,
+                        distanceM=request.distanceM,durationSeconds=request.durationSeconds,
+                        desiredAscentM=request.desiredAscentM,enteredPaceSecondsPerKm=request.paceSecondsPerKm,
+                        enteredSpeedKmh=request.speedKmh,seed=request.seed))
                     seed++
                 } catch (e: Exception) {
                     localError =

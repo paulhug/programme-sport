@@ -103,4 +103,16 @@ class OutdoorRecordingRuntimeTest {
         assertEquals(OutdoorRecordingPhase.FINISHED,runtime().also {it.refresh()}.state.value.phase)
         restored.delete(id);assertTrue(root.listFiles()!!.isEmpty())
     }
+    @Test fun atlasLookupRequiresCanonicalRouteIdentityAndDoesNotSelectOrWrite()=runBlocking {
+        val r=runtime();start(r)
+        val id=r.state.value.metadata!!.id
+        r.accept(45.0,6.0,time,4.0,null)
+        val before=r.state.value;val ids=r.store.ids();val samples=r.store.readJournal(id)
+        assertNull(r.atlasTraces("other-route",id).first)
+        assertNull(r.atlasTraces("prepared","missing-trace").first)
+        val found=r.atlasTraces("prepared",id)
+        assertEquals(id,found.first!!.metadata.id)
+        assertNull(found.second)
+        assertEquals(before,r.state.value);assertEquals(ids,r.store.ids());assertEquals(samples,r.store.readJournal(id))
+    }
 }

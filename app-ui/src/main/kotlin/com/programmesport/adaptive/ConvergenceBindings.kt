@@ -13,15 +13,14 @@ internal object TrajectoryBinding {
 
 /** No elevation resampling and no elevation source inferred from the routing provider. */
 internal object AtlasEffortBinding {
-    fun activity(route: RunningRoute, paceSecondsPerKm:Int?=null, speedKmh:Double?=null): AtlasActivity.Report =
-        AtlasActivity.read(profile(route), AtlasActivity.Lens(route.travel,
+    fun activity(route: RunningRoute, paceSecondsPerKm:Int?=null, speedKmh:Double?=null, elevationSource:String?=null): AtlasActivity.Report =
+        AtlasActivity.read(profile(route,elevationSource), AtlasActivity.Lens(route.travel,
             outdoor=when(route.travel) {
                 TravelMode.RUN -> if(route.mode==RunMode.TRAIL) com.programmesport.outing.OutdoorKind.TRAIL else com.programmesport.outing.OutdoorKind.RUN
                 TravelMode.WALK -> com.programmesport.outing.OutdoorKind.WALK
                 TravelMode.BIKE -> com.programmesport.outing.OutdoorKind.BIKE
             },enteredPaceSecondsPerKm=paceSecondsPerKm,enteredSpeedKmh=speedKmh))
-    fun profile(route:RunningRoute):AtlasSegmentEffort.Profile {
-        val source=if(route.imported) route.source.takeIf {it.isNotBlank()} else null
-        return AtlasSegmentEffort.ofRoute(route,provenance=source)
+    fun profile(route:RunningRoute,elevationSource:String?=null):AtlasSegmentEffort.Profile {
+        return AtlasSegmentEffort.ofRoute(route,provenance=elevationSource)
     }
 }
