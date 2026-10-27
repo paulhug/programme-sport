@@ -186,11 +186,13 @@ private fun BodyDetails(load: BodyLoad2027.Load) {
         .testTag("living-body-sheet"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Ce que tes séries ont fait travailler", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
         Text("${load.sets} série${if (load.sets > 1) "s" else ""} sur ${load.sessions} séance${if (load.sessions > 1) "s" else ""} ces ${BodyLoad2027.WINDOW_DAYS} derniers jours. " +
-            "Un muscle principal compte une série, un secondaire une demi, un stabilisateur un quart." +
+            "Un muscle principal compte une série, un secondaire une demi, un stabilisateur un quart. Appui long sur un muscle pour le questionner." +
             if (load.mappedSets < load.sets) " ${load.sets - load.mappedSets} série${if (load.sets - load.mappedSets > 1) "s" else ""} sans fiche anatomique ne colore${if (load.sets - load.mappedSets > 1) "nt" else ""} rien." else "",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         load.muscles.forEach { m ->
-            Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            // P1 : chaque muscle se questionne (appui long ou action TalkBack « Demander »).
+            Column(Modifier.askable(com.programmesport.experience.copilot.SelfNode.Muscle(m.id.value), m.labelFr)
+                .semantics(mergeDescendants = true) { }.testTag("living-body-muscle-${m.id.value}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(m.labelFr, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                     Text(com.programmesport.number(Math.round(m.weightedSets * 10) / 10.0), style = SportType.metric.copy(fontSize = 22.sp, lineHeight = 22.sp))

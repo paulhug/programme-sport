@@ -126,7 +126,10 @@ data class Bucket(
     val deadlines: Int,
     val live: Boolean,
     val events: List<TimelineEvent>,
+    /** La part prévue (engagements) des intentions ; le reste est proposé par le Coach. */
+    val plannedSeconds: Map<Lane, Long> = emptyMap(),
 ) {
+    val proposedSeconds: Map<Lane, Long> get() = intendedSeconds.mapValues { (l, v) -> v - (plannedSeconds[l] ?: 0L) }.filterValues { it > 0 }
     val doneTotalSeconds: Long get() = doneSeconds.values.sum()
     val intendedTotalSeconds: Long get() = intendedSeconds.values.sum()
     val factCount: Int get() = doneCount.values.sum()
@@ -167,7 +170,42 @@ data class TimelineInput(
     val projections: List<TimelineProjection> = emptyList(),
 )
 
+/**
+ * Les quatre états d'un avenir, jamais confondus : **accompli** (fait du journal, plein), **prévu** (un engagement daté,
+ * contour plein), **proposé** (une séance placée par le Coach, contour pointillé), **sous conditions** (une séance que le
+ * moteur voudrait proposer mais n'a pas pu placer, avec sa raison — non datée, donc listée, jamais dessinée).
+ */
+data class ConditionalLine(val titleFr: String, val whyFr: String, val reasonsFr: List<String>)
+
+/**
+ * Contrat d'intégration P6 (simulateur « Et si », PR #175) : une lecture du futur, tel qu'il est ou sous hypothèse.
+ * L'adaptateur de Codex le remplit depuis `SimulationReport` (bras, comparaisons, `CalendarReading`, `GoalOutlook`) ;
+ * l'écran le compare à la trajectoire actuelle sans jamais le mêler aux faits. Aucune valeur n'est fabriquée ici.
+ */
+data class FutureArm(
+    val id: String,
+    val labelFr: String,
+    /** Lecture datée (engagements), estimée (fenêtres déclarées) ou non calendaire (propositions sans date). */
+    val calendarFr: String,
+    /** Séances datées de cette lecture, au format du Fil (nature PLANNED ou PROPOSED). */
+    val dated: List<TimelineEvent>,
+    /** Propositions sans date et leurs minutes de planification. */
+    val conditional: List<Pair<String, Int>>,
+    /** Statut de couverture par objectif, repris tel quel du Coach (« couvert », « non couvert aujourd'hui »…). */
+    val goalsFr: List<Pair<String, String>>,
+    /** Hypothèse refusée : la phrase du moteur ; aucune trajectoire n'est alors dessinée. */
+    val refusedFr: String? = null,
+    val provenanceFr: String,
+)
+
 object LifeTimeline {
+    const val P6_PENDING_FR = "Le simulateur « Et si » n'est pas encore relié à cette version : aucune trajectoire hypothétique n'est dessinée."
+
+    /** Ce que le planning n'a pas pu placer, avec ses raisons (sous conditions). */
+    fun conditions(planning: PlanningInput2027?): List<ConditionalLine> = planning?.let { p ->
+        PlanningAgenda.scene(p).unplaced?.let { listOf(ConditionalLine(it.countFr, it.whyFr, it.reasonsFr)) }
+    }.orEmpty()
+
     const val FOG_FR = "Au-delà de l'horizon du planning, rien n'est encore posé : seules tes échéances sont là."
     const val EMPTY_FR = "Rien d'enregistré sur cette période."
     const val UNKNOWN_DURATION_FR = "durée non renseignée"
@@ -279,7 +317,8 @@ object LifeTimeline {
                 intended.filter { it.seconds != null && it.lane != null }.groupBy { it.lane!! }.mapValues { (_, l) -> l.sumOf { it.seconds!! } },
                 intended.count { it.nature == Nature.PLANNED }, intended.count { it.nature == Nature.PROPOSED },
                 evs.count { it.nature == Nature.TEST }, evs.count { it.nature == Nature.PAIN }, evs.count { it.nature == Nature.DEADLINE },
-                evs.any { it.nature == Nature.LIVE }, evs)
+                evs.any { it.nature == Nature.LIVE }, evs,
+                intended.filter { it.nature == Nature.PLANNED && it.seconds != null && it.lane != null }.groupBy { it.lane!! }.mapValues { (_, l) -> l.sumOf { it.seconds!! } })
         }
         val now = buckets.indexOfFirst { it.temporal == Temporal.NOW }
         val lanes = Lane.entries.filter { l -> buckets.any { l in it.doneCount || l in it.intendedSeconds } }

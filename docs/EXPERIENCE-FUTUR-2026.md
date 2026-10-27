@@ -40,6 +40,8 @@ L'application n'est plus une liste d'écrans. C'est un **instrument** qui lit le
 
 10. **Le Fil du temps (P5)** : dans Jour, l'onglet « Le Fil » déroule une rivière de toute la vie sportive. Les faits y sont pleins, les intentions en contour, et le brouillard commence au-delà du planning. Une lentille ouvre chaque évènement à sa source. Détails : [FIL-DU-TEMPS-P5](FIL-DU-TEMPS-P5.md).
 
+11. **L'intelligence incarnée (P1/P2)** : un appui long sur tout objet ouvre sa lentille (ce que l'app sait, ce qu'elle ignore, comprendre · expliquer · préparer, réponse du moteur en carte vivante) ; le brief du matin compose ce qui mérite l'attention ; l'orbe dit ce qui est réellement prêt. Détails : [INTELLIGENCE-INCARNEE-P1-P2](INTELLIGENCE-INCARNEE-P1-P2.md).
+
 ## Règles de vérité (non négociables)
 
 - Une couleur, un anneau ou un chiffre ne s'allume que sur un fait du journal.

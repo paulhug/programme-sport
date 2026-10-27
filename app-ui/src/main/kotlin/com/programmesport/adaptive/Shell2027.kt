@@ -74,7 +74,7 @@ sealed interface OrbState {
 
 @Composable
 internal fun Dock2027(spaces: List<Space2027>, selected: Int, select: (Int) -> Unit, orb: OrbState, onOrb: () -> Unit,
-    quick: List<QuickAction2027> = emptyList()) {
+    quick: List<QuickAction2027> = emptyList(), intent: com.programmesport.experience.copilot.OrbIntent? = null) {
     val colors = MaterialTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val haptics = LocalSportHaptics.current
@@ -102,7 +102,7 @@ internal fun Dock2027(spaces: List<Space2027>, selected: Int, select: (Int) -> U
                 }
             }
         }
-        Orb(orb, motion, Modifier.align(Alignment.TopCenter), quick, onLong = { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress) }) {
+        Orb(orb, motion, Modifier.align(Alignment.TopCenter), quick, intent, onLong = { if (haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress) }) {
             if (haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             onOrb()
         }
@@ -134,8 +134,12 @@ private fun DockItem(space: Space2027, active: Boolean, motion: Boolean, large: 
  * lentement, comme une flamme) ; pendant une séance, un anneau blanc dit son avancement et le toucher la reprend.
  */
 @Composable
-private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: List<QuickAction2027> = emptyList(), onLong: () -> Unit = {},
-    onClick: () -> Unit) {
+private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: List<QuickAction2027> = emptyList(),
+    intent: com.programmesport.experience.copilot.OrbIntent? = null, onLong: () -> Unit = {}, onClick: () -> Unit) {
+    // L'orbe incarné (P2) : son halo dit ce qui est réellement prêt. Braise = séance ; or = une séance proposée ;
+    // ambre = une décision attend ; indigo = l'Assistant rédige ; voile pâle = le moteur prépare (rien ne s'exécute) ;
+    // halo bas = rien n'attend. Le geste ne dépend jamais d'un calcul lent : il reste immédiat.
+    val mood = intent?.mood
     var radial by remember { mutableStateOf(false) }
     val u = universe(Universe.TRAINING)
     val spin = rememberInfiniteTransition(label = "orb")
@@ -146,11 +150,23 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) .9f else 1f, if (motion) spring(dampingRatio = .45f, stiffness = 600f) else snap(), label = "orb-press")
-    val description = when (state) { OrbState.Start -> "Lancer la prochaine séance"; is OrbState.Resume -> "Reprendre la séance en cours, ${state.labelFr}" }
+    val description = when (state) {
+        OrbState.Start -> intent?.let { i -> listOfNotNull(i.labelFr, i.mood.descriptionFr.takeIf { i.mood != com.programmesport.experience.copilot.OrbMood.QUIET }, i.detailFr).distinct().joinToString(". ") }
+            ?: "Lancer la prochaine séance"
+        is OrbState.Resume -> "Reprendre la séance en cours, ${state.labelFr}"
+    }
+    val halo = when (mood) {
+        com.programmesport.experience.copilot.OrbMood.DECISION -> Color(0xFFFF9446)
+        com.programmesport.experience.copilot.OrbMood.RECOMMENDATION -> Color(0xFFE9B865)
+        com.programmesport.experience.copilot.OrbMood.GENERATING -> Color(0xFF6B5BFF)
+        com.programmesport.experience.copilot.OrbMood.PREPARING -> Color.White
+        else -> u.hero[1]
+    }
+    val haloAlpha = when (mood) { com.programmesport.experience.copilot.OrbMood.QUIET -> .22f; com.programmesport.experience.copilot.OrbMood.PREPARING -> .18f; null, com.programmesport.experience.copilot.OrbMood.LIVE -> .45f; else -> .6f }
     Box(modifier.size(68.dp).graphicsLayer { scaleX = press; scaleY = press }
         .drawBehind {
             // Halo : la lumière de la braise, qui respire.
-            drawCircle(Brush.radialGradient(listOf(u.hero[1].copy(alpha = .45f), Color.Transparent), radius = size.minDimension * .95f * breath),
+            drawCircle(Brush.radialGradient(listOf(halo.copy(alpha = haloAlpha), Color.Transparent), radius = size.minDimension * .95f * breath),
                 radius = size.minDimension * .95f * breath)
         }
         .shadow(10.dp, CircleShape).clip(CircleShape)
@@ -160,20 +176,34 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
         .semantics {
             contentDescription = description; role = Role.Button
             if (quick.isNotEmpty()) customActions = quick.map { a -> CustomAccessibilityAction(a.labelFr) { a.run(); true } }
-        }.testTag("dock-orb"),
+        }.testTag("dock-orb").then(if (mood != null) Modifier.semantics { stateDescription = mood.descriptionFr } else Modifier),
         contentAlignment = Alignment.Center) {
         if (radial) androidx.compose.ui.window.Popup(alignment = Alignment.Center, onDismissRequest = { radial = false },
             properties = androidx.compose.ui.window.PopupProperties(focusable = true)) {
             RadialMenu(quick, motion) { a -> radial = false; a.run() }
         }
-        when (state) {
-            OrbState.Start -> Canvas(Modifier.size(24.dp)) {
+        when {
+            state is OrbState.Start && mood == com.programmesport.experience.copilot.OrbMood.GENERATING ->
+                AssistantOrb2027(Modifier.size(34.dp).testTag("dock-orb-generating"), thinking = true)
+            state is OrbState.Start && mood == com.programmesport.experience.copilot.OrbMood.DECISION -> Canvas(Modifier.size(22.dp).testTag("dock-orb-decision")) {
+                val p = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(size.width / 2, 0f); lineTo(size.width, size.height / 2); lineTo(size.width / 2, size.height); lineTo(0f, size.height / 2); close()
+                }
+                drawPath(p, Color.White)
+            }
+            state is OrbState.Start -> Canvas(Modifier.size(24.dp)) {
                 val p = androidx.compose.ui.graphics.Path().apply {
                     moveTo(size.width * .28f, size.height * .14f); lineTo(size.width * .88f, size.height * .5f); lineTo(size.width * .28f, size.height * .86f); close()
                 }
                 drawPath(p, Color.White)
+                // Une proposition prête : un anneau d'or ; une préparation : un anneau pointillé, sans avancement.
+                if (mood == com.programmesport.experience.copilot.OrbMood.RECOMMENDATION)
+                    drawCircle(Color(0xFFE9B865), size.minDimension * .95f, style = Stroke(2.dp.toPx()))
+                if (mood == com.programmesport.experience.copilot.OrbMood.PREPARING)
+                    drawCircle(Color.White.copy(alpha = .7f), size.minDimension * .95f,
+                        style = Stroke(1.5.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f, 6f))))
             }
-            is OrbState.Resume -> {
+            state is OrbState.Resume -> {
                 Canvas(Modifier.matchParentSize().padding(6.dp)) {
                     val s = 4.dp.toPx()
                     drawCircle(Color.White.copy(alpha = .3f), style = Stroke(s))
