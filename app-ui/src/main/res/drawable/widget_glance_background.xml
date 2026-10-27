@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coup d'œil (P10) : l'encre de la DA à 92 %, rayon 26 dp, comme l'aperçu Glance2027 de l'application. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#EB0C0810"/>
+    <corners android:radius="26dp"/>
+</shape>

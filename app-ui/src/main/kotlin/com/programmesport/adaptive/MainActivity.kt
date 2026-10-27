@@ -67,6 +67,7 @@ fun decimal(s: String) = s.trim().replace(',', '.').toDoubleOrNull()?.takeIf { i
 class MainActivity : ComponentActivity() {
     private var sessionNotificationPermissionAsked = false
     private var openLiveRequest by mutableLongStateOf(0L)
+    private var openTodayRequest by mutableLongStateOf(0L)
     private var openOutingRequest by mutableLongStateOf(0L)
     private var openOutingId by mutableStateOf<String?>(null)
 
@@ -82,6 +83,7 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
+        if (intent.action == HomeWidgets.OPEN_TODAY) openTodayRequest++
         takeOutingIntent(intent)
     }
     private val sessionNotificationPermission = registerForActivityResult(
@@ -112,6 +114,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && intent?.action == ActiveSessionNotification.OPEN_SESSION) openLiveRequest++
+        if (savedInstanceState == null && intent?.action == HomeWidgets.OPEN_TODAY) openTodayRequest++
         if (savedInstanceState == null) takeOutingIntent(intent)
         RecipeCapture.load(this)
         if (appLock.controller.state.value.enabled)
@@ -185,7 +188,8 @@ class MainActivity : ComponentActivity() {
                         if (lockState.locked) LockedAppScreen(lockControls)
                         else
                             contentHolder.SaveableStateProvider("sport-content") {
-                                SportApp(vm, state, openLiveRequest, { openLiveRequest = 0L }, openOutingRequest, openOutingId) {
+                                SportApp(vm, state, openLiveRequest, { openLiveRequest = 0L }, openOutingRequest, openOutingId,
+                                    openTodayRequest = openTodayRequest, consumeOpenToday = { openTodayRequest = 0L }) {
                                     openOutingRequest = 0L
                                 }
                             }
@@ -321,6 +325,8 @@ fun SportApp(
     consumeOpenLive: () -> Unit = {},
     openOutingRequest: Long = 0L,
     openOutingId: String? = null,
+    openTodayRequest: Long = 0L,
+    consumeOpenToday: () -> Unit = {},
     consumeOpenOuting: () -> Unit = {},
 ) {
     val protectedAction=rememberProtectedAction {vm.message.value=it;vm.cancelBackupExport()}
@@ -530,6 +536,15 @@ fun SportApp(
     var history by rememberSaveable { mutableStateOf(false) }
     // P5 : Jour se lit au présent (« Aujourd'hui ») ou sur toute la vie (« Le Fil »).
     var jourView by rememberSaveable { mutableStateOf("today") }
+    // C-15 : le widget sans séance en cours ouvre Jour, au présent, quel que soit l'écran laissé.
+    LaunchedEffect(openTodayRequest) {
+        if (openTodayRequest != 0L) {
+            liveOpen = false
+            modal = null; searchReturn = false; trainingRecapId = null; detailId = null; routeOpen = false; chosenPlanJson = null
+            tab = 0; jourView = "today"
+            consumeOpenToday()
+        }
+    }
     var threadFocus by rememberSaveable { mutableStateOf<String?>(null) }
     // P7 : l'espace Corps s'ouvre sur le Corps numérique ; la région ouverte et son retour survivent aux écrans qu'elle ouvre.
     var bodyView by rememberSaveable { mutableStateOf("digital") }

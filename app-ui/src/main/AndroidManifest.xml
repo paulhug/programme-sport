@@ -76,6 +76,20 @@
    <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started active training session timer with immediate pause/resume controls; no sensor collection, location or automatic result recording."/>
   </service>
   <receiver android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver" tools:node="remove"/>
+  <!-- C-15 : Coup d'œil sur l'écran d'accueil. Exportés pour que le lanceur les mette à jour ; aucune donnée reçue n'est lue. -->
+  <receiver android:name=".GlanceSmallWidget" android:exported="true" android:label="@string/glance_widget_small_label">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/glance_widget_small"/>
+  </receiver>
+  <receiver android:name=".GlanceWideWidget" android:exported="true" android:label="@string/glance_widget_wide_label">
+   <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+   <meta-data android:name="android.appwidget.provider" android:resource="@xml/glance_widget_wide"/>
+  </receiver>
+  <!-- C-17 : image de chapitre partagée par URI temporaire en lecture seule ; jamais exporté, jamais la galerie. -->
+  <receiver android:name=".ChapterShareChosenReceiver" android:exported="false"/>
+  <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.partage" android:exported="false" android:grantUriPermissions="true">
+   <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/chapter_share_paths"/>
+  </provider>
   <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
   </activity>

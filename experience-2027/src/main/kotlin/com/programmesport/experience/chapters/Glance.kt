@@ -18,8 +18,8 @@ import java.util.Locale
  * P10 — LE COUP D'ŒIL. Ce que l'écran d'accueil du téléphone montre de Programme Sport, hors de l'application : la
  * séance en cours et son avancement, sinon la prochaine intention du planning ; le corps des 7 derniers jours ; la
  * semaine. Un écran d'accueil est visible de tous : **aucune douleur, aucune mesure de santé, aucune note** n'y figure,
- * et le widget le dit dans sa description. Le rendu Android (widget, notification) est un contrat pour Codex ; ce modèle
- * en est la source unique.
+ * et le widget le dit dans sa description. Ce modèle est la source unique du widget Android (deux tailles), de la
+ * notification de séance et de leur aperçu dans l'application.
  */
 data class GlanceLive(val sessionId: String, val titleFr: String, val currentFr: String?, val done: Int, val planned: Int, val progressFr: String)
 
@@ -45,13 +45,19 @@ object Glance {
     private val HM = DateTimeFormatter.ofPattern("HH:mm", FR)
     const val PRIVACY_FR = "Visible sur l'écran d'accueil : ni douleur, ni mesure de santé, ni note."
 
+    /**
+     * L'avancement d'une séance ouverte : seule source du widget, de la notification de séance et de l'aperçu. Une
+     * séance close n'a pas d'avancement « en cours ».
+     */
+    fun live(s: Session?, exerciseFr: (String) -> String): GlanceLive? = s?.takeIf { it.finished == null }?.let {
+        val planned = it.plan.steps.filter { step -> step.id !in it.retired }.sumOf { step -> step.sets }.coerceAtLeast(it.actual.size)
+        val current = it.plan.steps.firstOrNull { step -> step.id == it.current }?.let { step -> exerciseFr(step.exercise) }
+        GlanceLive(it.id, it.plan.name, current, it.actual.size, planned, "${it.actual.size} série${if (it.actual.size > 1) "s" else ""} sur $planned")
+    }
+
     fun snapshot(w: SelfWorld, live: Session?): GlanceSnapshot {
         val today = w.today
-        val l = live?.takeIf { it.finished == null }?.let { s ->
-            val planned = s.plan.steps.filter { it.id !in s.retired }.sumOf { it.sets }.coerceAtLeast(s.actual.size)
-            val current = s.plan.steps.firstOrNull { it.id == s.current }?.let { w.exerciseFr(it.exercise) }
-            GlanceLive(s.id, s.plan.name, current, s.actual.size, planned, "${s.actual.size} série${if (s.actual.size > 1) "s" else ""} sur $planned")
-        }
+        val l = live(live, w::exerciseFr)
         val next = w.future.filter { it.nature == Nature.PLANNED || it.nature == Nature.PROPOSED }.filter { !it.day.isBefore(today) && it.at >= w.now - 3_600_000 }
             .minByOrNull { it.at }?.let { e -> GlanceNext(e.titleFr, whenFr(e, today, w), e.nature.labelFr, e.sourceFr) }
         val scene = DigitalBody.scene(w, BodyLayer.LOAD, BodyWindow.ending(BodySpan.WEEK, today, DigitalBody.firstDay(w)), false)

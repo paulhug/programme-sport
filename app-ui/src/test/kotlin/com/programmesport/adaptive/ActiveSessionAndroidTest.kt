@@ -51,6 +51,59 @@ class ActiveSessionAndroidTest {
         assertEquals(MainActivity::class.java.name, shadowOf(n.contentIntent).savedIntent.component!!.className)
         assertTrue(shadowOf(n.contentIntent).isImmutable)
     }
+    private fun result(s: Session, id: String): SetResult {
+        val step = s.plan.steps.first { it.id == s.current }
+        return SetResult(id, step.id, step.exercise, step.block, s.actual.count { it.step == step.id } + 1,
+            s.started, step.load, step.reps, step.seconds, step.distanceM, perSide = step.perSide)
+    }
+    private fun names(id: String) = app.activeSession.catalogExerciseFr(id)
+    /** C-16 : l'avancement de GlanceLive (exercice du catalogue, « N séries sur M », barre), jamais le nom de plan. */
+    @Test fun notificationShowsCatalogueExerciseAndRealProgressWithoutPlanName() {
+        val base = session().copy(plan = session().plan.copy(name = "PRIVATE PLAN NOTE"))
+        val step = base.plan.steps.first { it.id == base.current }
+        val now = app.activeSession.runtime.clock.now()
+        val s = SessionReducer.apply(base, Action("v", base.id, ActionKind.VALIDATE, now.wall, now.mono, now.boot, result(base, "r1")))
+        ActiveSessionNotification.channel(app)
+        val n = ActiveSessionNotification.build(app, s, app.activeSession.runtime.clock.now(), ::names)
+        val planned = s.plan.steps.sumOf { it.sets }
+        val text = n.extras.getString(Notification.EXTRA_TEXT)!!
+        assertTrue(text, text.contains(names(step.exercise)!!))
+        assertTrue(text, text.endsWith("1 série sur $planned"))
+        assertEquals(planned, n.extras.getInt(Notification.EXTRA_PROGRESS_MAX))
+        assertEquals(1, n.extras.getInt(Notification.EXTRA_PROGRESS))
+        assertFalse(n.extras.toString().contains("PRIVATE"))
+        assertEquals("Séance en cours", n.publicVersion.extras.getString(Notification.EXTRA_TEXT))
+        // Un exercice hors catalogue n'est jamais nommé ; le verrou d'application masque aussi l'exercice du catalogue.
+        val unknown = ActiveSessionNotification.build(app, s, app.activeSession.runtime.clock.now()) { null }
+        assertTrue(unknown.extras.getString(Notification.EXTRA_TEXT)!!.endsWith("1 série sur $planned"))
+        assertFalse(unknown.extras.getString(Notification.EXTRA_TEXT)!!.contains(step.exercise))
+        app.getSharedPreferences("device-lock", 0).edit().putBoolean("enabled", true).commit()
+        try {
+            val locked = ActiveSessionNotification.build(app, base, app.activeSession.runtime.clock.now(), ::names)
+            assertFalse(locked.extras.getString(Notification.EXTRA_TEXT)!!.contains(names(step.exercise)!!))
+            assertTrue(locked.extras.getString(Notification.EXTRA_TEXT)!!.endsWith("0 série sur $planned"))
+        } finally { app.getSharedPreferences("device-lock", 0).edit().clear().commit() }
+    }
+    @Test fun serviceNotificationFollowsCommittedSetsAndIsRemovedWhenTheSessionCloses() = runBlocking {
+        val s = session()
+        app.repo.start(s, Decision("d", s.started, s.plan.id, emptyList()))
+        val manager = app.getSystemService(NotificationManager::class.java)
+        fun text() = manager.activeNotifications.firstOrNull { it.id == ActiveSessionNotification.ID }?.notification?.extras?.getString(Notification.EXTRA_TEXT)
+        val planned = s.plan.steps.sumOf { it.sets }
+        val controller = Robolectric.buildService(ActiveSessionService::class.java).create(); val service = controller.get()
+        try {
+            service.onStartCommand(Intent(app, ActiveSessionService::class.java).setAction(ActiveSessionService.START).putExtra("session", s.id), 0, 1)
+            waitFor { text()?.endsWith("0 série sur $planned") == true }
+            // Même écriture que le runtime (store transactionnel) ; le service ne lit que l'état durable publié.
+            val rt = app.activeSession.runtime
+            val live = app.repo.activeSession()!!
+            assertEquals(SessionCommit.APPLIED, app.repo.commitSession(rt.action(live, ActionKind.VALIDATE, result(live, "r1"))))
+            waitFor { text()?.endsWith("1 série sur $planned") == true }
+            assertEquals(SessionCommit.APPLIED, app.repo.commitSession(rt.action(app.repo.activeSession()!!, ActionKind.FINISH)))
+            waitFor { text() == null }
+            assertNotNull(app.repo.backup().entries.single { it.kind == "activity" })
+        } finally { controller.destroy(); app.activeSession.runtime.release() }
+    }
     @Test fun notificationCommandsBindImmutableRevisionAndDoNotRewriteOldIntent() {
         val s = session()
         val before = notification(s).actions.single().actionIntent
@@ -141,7 +194,9 @@ class ActiveSessionAndroidTest {
             waitFor { shadowOf(service).isStoppedBySelf }
             assertEquals(0, service.resourceCounts()["deadline_jobs"])
             val n = app.getSystemService(NotificationManager::class.java).getActiveNotifications().first { it.id == ActiveSessionNotification.ID }.notification
-            assertEquals("Séance en pause", n.extras.getString(Notification.EXTRA_TEXT))
+            // C-16 : l'état reste en tête, suivi de l'avancement réel.
+            assertTrue(n.extras.getString(Notification.EXTRA_TEXT)!!.startsWith("Séance en pause · "))
+            assertTrue(n.extras.getString(Notification.EXTRA_TEXT)!!.endsWith("0 série sur ${s.plan.steps.sumOf { it.sets }}"))
             assertEquals("RESUME", shadowOf(n.actions.single().actionIntent).savedIntent.getStringExtra("kind"))
         } finally { controller.destroy(); app.activeSession.runtime.release() }
     }

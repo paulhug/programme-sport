@@ -151,3 +151,13 @@ fun releaseDeviceLock() {
         .clear()
         .commit()
 }
+
+/**
+ * `FileProvider` garde ses racines dans un cache statique par autorité. Robolectric donne à chaque test un `cacheDir`
+ * différent dans le même JVM : sans remise à zéro, le deuxième test refuse son propre fichier. En production, un
+ * processus n'a qu'un `cacheDir` ; ceci ne corrige qu'un artefact de l'environnement de test.
+ */
+fun resetFileProviderRoots() {
+    val cache = androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+    synchronized(cache.get(null)!!) { (cache.get(null) as MutableMap<*, *>).clear() }
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- C-17 : seul ce sous-dossier du cache est exposable, et seulement par une autorisation de lecture accordée au partage choisi. -->
+<paths>
+    <cache-path name="chapitres" path="partage-chapitres/" />
+</paths>

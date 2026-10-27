@@ -3,6 +3,12 @@
 package com.programmesport.adaptive
 
 import android.content.Intent
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -48,6 +54,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -73,6 +80,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -363,7 +371,7 @@ private fun ChapterPage2027(
             }
         }
     }
-    if (share) ShareSheet(c, d.reports) { share = false }
+    if (share) ShareSheet(c) { share = false }
 }
 
 /** Les semaines du mois : une barre par semaine ISO, hauteur = activités ; aucune semaine n'est lissée ni inventée. */
@@ -411,58 +419,73 @@ private fun ChapterBody(c: Chapter) {
     }
 }
 
+/**
+ * La carte 4:5 du chapitre, telle qu'elle partira : le bitmap rendu par [ChapterShareImage] depuis [Chapters.shareFr],
+ * jamais une seconde mise en page. TalkBack en lit le texte exact.
+ */
 @Composable
-internal fun ChapterCard2027(chapter: Chapter, reports: Map<String, SessionReport> = emptyMap()) {
-    val palette = universe(Universe.TODAY)
+internal fun ChapterCard2027(chapter: Chapter, image: Bitmap?) {
     val text = remember(chapter) { Chapters.shareFr(chapter) }
     Surface(
         shape = RoundedCornerShape(32.dp),
-        color = Color.Transparent,
-        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 5f).testTag("chapter-share-card"),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 5f).clip(RoundedCornerShape(32.dp))
+            .semantics { contentDescription = "Image du chapitre : $text" }.testTag("chapter-share-card"),
     ) {
-        HeroBackground(palette, Modifier.fillMaxSize()) {
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                Text(text, style = MaterialTheme.typography.bodyMedium, color = palette.onHero, modifier = Modifier.testTag("chapter-share-card-text"))
-                if (chapter.scale == ChapterScale.MONTH) {
-                    val signatures = chapter.signatures.mapNotNull(reports::get)
-                    if (signatures.isNotEmpty()) {
-                        Row(
-                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).height(52.dp).testTag("chapter-share-signatures"),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            signatures.forEach { report ->
-                                SignatureArt(report, Modifier.width(48.dp).testTag("chapter-share-signature-${report.sessionId}"), animate = false)
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        if (image == null) Box(contentAlignment = Alignment.Center) { CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.size(28.dp)) }
+        else Image(image.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().testTag("chapter-share-image"))
     }
 }
 
-/** Montrer : on voit exactement ce qui partira, et ce qui reste privé, avant d'ouvrir le partage du téléphone. */
+/**
+ * Montrer : on voit exactement l'image et le texte qui partiront, et ce qui reste privé, avant le partage du téléphone.
+ * L'image passe par un URI temporaire en lecture seule ; annuler le sélecteur l'efface aussitôt.
+ */
 @Composable
-private fun ShareSheet(c: Chapter, reports: Map<String, SessionReport>, dismiss: () -> Unit) {
+private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
     val text = remember(c.id) { Chapters.shareFr(c) }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val image by produceState<Bitmap?>(null, c.id) {
+        value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.render(context, c) }.getOrNull() }
+    }
+    // Survit à la rotation : le retour du sélecteur retrouve son fichier.
+    var pending by rememberSaveable { mutableStateOf<String?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    val chooser = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        pending?.let { ChapterShareImage.finished(context, it) }
+        pending = null
+        dismiss()
+    }
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.testTag("chapter-share-sheet")) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Ce qui sera montré", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-            ChapterCard2027(c, reports)
+            ChapterCard2027(c, image)
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
                 Text(text, Modifier.padding(16.dp).testTag("chapter-share-text"), style = MaterialTheme.typography.bodyMedium)
             }
-            Text("Reste privé : le corps estimé, les douleurs, la santé et tes notes. Rien ne part sans ton choix dans le partage du téléphone.",
+            Text("Reste privé : le corps estimé, les douleurs, la santé et tes notes. Rien ne part sans ton choix dans le partage du téléphone ; l'image n'est pas enregistrée dans ta galerie.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("chapter-share-private"))
             Button({
+                val bitmap = image ?: return@Button
+                scope.launch {
+                    failed = false
+                    val name = withContext(Dispatchers.IO) { runCatching { ChapterShareImage.prepare(context, bitmap) }.getOrNull() }
+                    if (name == null) { failed = true; return@launch }
+                    pending = name
+                    runCatching { chooser.launch(ChapterShareImage.chooser(context, name, c.titleFr)) }
+                        .onFailure { ChapterShareImage.delete(context, name); pending = null; failed = true }
+                }
+            }, Modifier.fillMaxWidth().testTag("chapter-share-image-send"), enabled = image != null && pending == null) { Text("Partager l'image") }
+            if (failed) Text("L'image n'a pas pu être préparée ; rien n'est parti. Le partage du texte reste possible.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.testTag("chapter-share-image-failed"))
+            OutlinedButton({
                 runCatching { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), c.titleFr)) }
                 dismiss()
             }, Modifier.fillMaxWidth().testTag("chapter-share-send")) { Text("Partager le texte") }
+            TextButton(dismiss, Modifier.fillMaxWidth().testTag("chapter-share-cancel")) { Text("Annuler") }
         }
     }
 }
@@ -532,7 +555,7 @@ private fun Glance2027(g: GlanceSnapshot) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("COUP D'ŒIL", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
                 Text("Ton écran d'accueil, sans ouvrir l'application", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-                Text("Aperçu exact du widget, calculé maintenant depuis ton journal. Son ajout à l'écran d'accueil arrive avec l'intégration Android.",
+                Text("Aperçu exact du widget, calculé maintenant depuis ton journal. Sur l'écran d'accueil, il se met à jour avec le journal et au moins toutes les 30 minutes, sans réveiller le téléphone.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("glance-pending"))
             }
         }
@@ -542,6 +565,29 @@ private fun Glance2027(g: GlanceSnapshot) {
         } }
         g.live?.let { l -> item { LiveNotice(l) } }
         item { Text(g.privacyFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("glance-privacy")) }
+        item { GlancePin() }
+    }
+}
+
+/**
+ * Poser le widget sans quitter l'application, quand le lanceur le permet (aucune permission). Sinon, le geste du
+ * téléphone est dit : appui long sur l'écran d'accueil, puis Widgets.
+ */
+@Composable
+private fun GlancePin() {
+    val context = LocalContext.current
+    val manager = remember { android.appwidget.AppWidgetManager.getInstance(context) }
+    val supported = remember { runCatching { manager.isRequestPinAppWidgetSupported }.getOrDefault(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("glance-pin")) {
+        if (supported) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ runCatching { manager.requestPinAppWidget(android.content.ComponentName(context, GlanceSmallWidget::class.java), null, null) } },
+                    Modifier.testTag("glance-pin-small")) { Text("Ajouter le petit") }
+                Button({ runCatching { manager.requestPinAppWidget(android.content.ComponentName(context, GlanceWideWidget::class.java), null, null) } },
+                    Modifier.testTag("glance-pin-wide")) { Text("Ajouter le grand") }
+            }
+        } else Text("Pour l'ajouter : appui long sur l'écran d'accueil, puis Widgets, puis Programme Sport.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("glance-pin-manual"))
     }
 }
 
@@ -613,14 +659,14 @@ private fun GlanceWide(g: GlanceSnapshot, ops: NativeDrawOps?) {
     }
 }
 
-/** La notification d'une séance en cours : son avancement, sans rien d'autre. Le rendu Android est un contrat Codex. */
+/** La notification d'une séance en cours : son avancement, sans rien d'autre ; la notification Android réelle porte le même `GlanceLive`. */
 @Composable
 private fun LiveNotice(l: GlanceLive) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("NOTIFICATION DE SÉANCE EN COURS", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.fillMaxWidth().testTag("glance-notification")) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Programme Sport · ${l.titleFr}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                Text("Programme Sport", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 Text(listOfNotNull(l.currentFr, l.progressFr).joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                 LinearProgressIndicator({ if (l.planned == 0) 0f else l.done.toFloat() / l.planned }, Modifier.fillMaxWidth())
             }

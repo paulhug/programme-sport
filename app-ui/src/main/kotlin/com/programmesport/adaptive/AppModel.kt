@@ -63,6 +63,13 @@ open class SportApplication : Application() {
     private val assistantHolder=lazy { LocalAssistantRuntime(this) }
     internal val assistantRuntime: LocalAssistantRuntime get()=assistantHolder.value
 
+    override fun onCreate() {
+        super.onCreate()
+        // C-15/C-17 : rien n'est lu sans widget posé ; les images de chapitre expirées sont effacées hors du fil principal.
+        HomeWidgets.onProcessStart(this)
+        outdoorRecordingScope.launch { ChapterShareImage.purge(this@SportApplication) }
+    }
+
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && assistantHolder.isInitialized())
