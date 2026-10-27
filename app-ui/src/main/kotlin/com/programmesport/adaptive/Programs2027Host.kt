@@ -30,14 +30,18 @@ internal fun ProgramsHost(
     val calculation = computed(state.entries, attempt) {
         val input = state.input(vm.pack)
         val now = System.currentTimeMillis()
-        val live = state.goals.filter(Coach::active)
+        val goalsResult=CapabilityUi.invoke(CapabilityRequest.Goals,state,vm.pack,now)
+        val programsResult=CapabilityUi.invoke(CapabilityRequest.Programs,state,vm.pack,now)
+        val goals=(goalsResult.value as? CapabilityValue.Goals)?.rows ?: error(goalsResult.message)
+        val programs=(programsResult.value as? CapabilityValue.Programs)?.rows ?: error(programsResult.message)
+        val live = goals.filter(Coach::active)
         val analyses = live.mapNotNull { g ->
             GoalProgress.series(vm.pack, g, input, state.tests, state.observations, now).firstOrNull()?.review?.let { g.id to it }
         }.toMap()
         val roadmaps = live.mapNotNull { g ->
             runCatching { AdaptiveRoadmapEngine.buildForGoal(vm.pack, g, input, state.tests, state.observations, null, now) }.getOrNull()?.let { g.id to it }
         }.toMap()
-        ProgramsHub.scene(ProgramsInputs(state.goals, state.goalPrograms, vm.pack.tests, state.tests, analyses, roadmaps,
+        ProgramsHub.scene(ProgramsInputs(goals, programs, vm.pack.tests, state.tests, analyses, roadmaps,
             state.activities, state.activities.size, Instant.ofEpochMilli(now), ZoneId.systemDefault()))
     }
     var aiming by rememberSaveable { mutableStateOf<String?>(null) }

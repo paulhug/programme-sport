@@ -77,6 +77,12 @@ object JournalLookup {
         return themes.take(2).map { it to (if (it == "douleurs" || it == "tests") (if (period == "30j") "90j" else "tout") else period) }
     }
 
+    /** Read only the selected drawer. Failures stay failures for the capability boundary. */
+    fun read(theme:String,period:String,world:AssistantWorld):String {
+        require(theme in THEMES && period in PERIODS)
+        return summary(theme,period,PERIODS.getValue(period),world,strict=true)
+    }
+
     /** Les vingt-quatre résumés de ce tour. */
     fun library(world: AssistantWorld): Map<String, String> = buildMap {
         THEMES.forEach { theme -> PERIODS.forEach { (period, days) -> put(key(theme, period), summary(theme, period, days, world)) } }
@@ -96,7 +102,7 @@ object JournalLookup {
         return library[key(theme, p)] ?: "Rien de préparé pour ce thème et cette période."
     }
 
-    private fun summary(theme: String, period: String, days: Int?, world: AssistantWorld): String {
+    private fun summary(theme: String, period: String, days: Int?, world: AssistantWorld, strict:Boolean=false): String {
         val now = world.now
         val from = days?.let { now - it * DAY } ?: Long.MIN_VALUE
         val label = when (period) { "30j" -> "30 derniers jours"; "90j" -> "90 derniers jours"; "1an" -> "12 derniers mois"; else -> "tout le journal" }
@@ -110,7 +116,7 @@ object JournalLookup {
                 "tests" -> tests(world, from)
                 else -> sessions(world, from)
             }
-        }.getOrElse { listOf("lecture impossible : ${it.message ?: it.javaClass.simpleName}") }
+        }.getOrElse { if(strict)throw it else listOf("lecture impossible : ${it.message ?: it.javaClass.simpleName}") }
         val text = if (body.isEmpty()) "$head rien dans le journal pour cette période." else head + "\n" + body.joinToString("\n") { "- $it" }
         return if (text.length <= MAX_CHARACTERS) text else text.take(MAX_CHARACTERS - 20).substringBeforeLast('\n') + "\n- (suite tronquée)"
     }
@@ -168,7 +174,8 @@ object JournalLookup {
 
     private fun measures(world: AssistantWorld, from: Long): List<String> {
         val obs = world.observations.filter { it.at in from..world.now }
-        return obs.groupBy { it.metric }.map { (metric, list) ->
+        return obs.groupBy { it.metric to it.unit }.map { (identity, list) ->
+            val metric=identity.first
             val sorted = list.sortedBy { it.at }
             val unit = sorted.last().unit
             "${ContextLabels.metric(metric)} : ${list.size} mesure(s), de ${number(sorted.first().value)} $unit (${date(sorted.first().at, world.zone)}) " +

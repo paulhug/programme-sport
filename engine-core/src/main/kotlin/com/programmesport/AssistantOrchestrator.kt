@@ -74,7 +74,8 @@ object AssistantOrchestrator {
         return decode(envelope)
     }
 
-    fun decode(response: String): AssistantLanguagePlan {
+    /** Schemas are supplied only by trusted code; legacy callers retain their historical contract. */
+    fun decode(response: String, schemas:Map<String,Set<String>> = this.schemas): AssistantLanguagePlan {
         require(response.length <= 32000)
         // L'enveloppe est retrouvee avant validation : une cloture Markdown ou une phrase
         // d'introduction ne doit pas couter un tour entier (AssistantPlanEnvelope).
@@ -83,7 +84,7 @@ object AssistantOrchestrator {
         val plan = Codec.json.decodeFromString<AssistantLanguagePlan>(payload)
         require(plan.tools.size <= 16 && plan.answer.length <= 8000)
         plan.tools.forEach { tool ->
-            require(tool.name in toolNames && tool.arguments.keys.all { it in schemas.getValue(tool.name) })
+            require(tool.name in schemas && tool.arguments.keys.all { it in schemas.getValue(tool.name) })
             require(tool.arguments.all {(key,value) ->
                 if(tool.name=="create_program" && key in setOf("new_goals","existing_goal_ids"))
                     value is JsonArray && value.size<=30 && value.all {it is JsonPrimitive && it.isString && it.content.length in 1..200}

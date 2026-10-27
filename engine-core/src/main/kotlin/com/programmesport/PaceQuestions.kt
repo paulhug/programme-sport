@@ -44,7 +44,7 @@ object PaceQuestions {
 
     enum class Conversion { PACE, DURATION, DISTANCE }
 
-    data class Answer(val kind: Conversion, val sentence: String)
+    data class Answer(val kind: Conversion, val sentence: String, val distanceM:Double?=null, val durationSeconds:Double?=null, val paceSecondsPerKm:Double?=null)
 
     /** Ce que la phrase demande. Sans marque d'interrogation, on ne répond pas. */
     private val asksPace = Regex(
@@ -119,11 +119,11 @@ object PaceQuestions {
 
         return when {
             asksPace.containsMatchIn(text) && distanceM != null && durationS != null ->
-                Answer(Conversion.PACE, paceSentence(distanceM, durationS))
+                Answer(Conversion.PACE, paceSentence(distanceM, durationS),distanceM,durationS,durationS/(distanceM/1000))
             asksDuration.containsMatchIn(text) && distanceM != null && paceSeconds != null ->
-                Answer(Conversion.DURATION, durationSentence(distanceM, paceSeconds))
+                Answer(Conversion.DURATION, durationSentence(distanceM, paceSeconds),distanceM,distanceM/1000*paceSeconds,paceSeconds)
             asksDistance.containsMatchIn(text) && durationS != null && paceSeconds != null ->
-                Answer(Conversion.DISTANCE, distanceSentence(durationS, paceSeconds))
+                Answer(Conversion.DISTANCE, distanceSentence(durationS, paceSeconds),durationS/paceSeconds*1000,durationS,paceSeconds)
             else -> null
         }
     }

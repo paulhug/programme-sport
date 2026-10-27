@@ -67,6 +67,8 @@ data class AssistantTurnPlan(
     val accepted: AssistantAction? = null,
     /** Le recalibrage en cours après ce tour : le tour suivant le reprend avec l'effort déclaré. */
     val recalibration: RecalibrationState? = null,
+    /** Structured engine result for cards; no model-generated numeric payload. */
+    val capability: CapabilityResult? = null,
 )
 
 /** Les cartes possibles sous une réponse. Fermé : l'interface sait exécuter chacune. */
@@ -201,9 +203,13 @@ object AssistantTurnPlanner {
 
         // Explicit read-only inventory, before goal coaching or creation heuristics.
         AssistantAppInventory.read(text, world, previous)?.let { facts ->
-            return AssistantTurnPlan(AssistantTopic.ANALYSIS, proposal.copy(intents = emptyList()), facts,
-                emptyList(), facts.joinToString("\n"))
+            val kind=AssistantAppInventory.kind(text) ?: previous.lastOrNull()?.let {AssistantAppInventory.kind(it.userText)}
+            val request=if(kind=="programmes")CapabilityRequest.Programs else CapabilityRequest.Goals
+            return CapabilityCatalog.execute(request,CapabilityContext(world,CapabilityCaller.COPILOT,text,previous)).plan(text)
+                .let { it.copy(facts=facts + it.facts.drop(1), fallback=facts.joinToString("\n")) }
         }
+
+        CapabilitySelection.deterministic(text,world,previous)?.let { return it.plan(text) }
 
         // Les questions fréquentes sur le journal (semaine, dernière séance, record, sommeil,
         // sorties) : une lecture directe, sans proposition d'écriture.
@@ -211,7 +217,8 @@ object AssistantTurnPlanner {
 
         // 1 ter bis. Une question sur le passé : chercher dans le journal, ne rien écrire. Avant le
         // cycle 0.43, « est-ce que j'ai déjà eu mal au genou ? » proposait d'enregistrer une douleur.
-        if (AssistantSignals.asksHistory(text) && runningGoal == null && PaceQuestions.resolve(text) == null) return history(text, world, proposal)
+        if (AssistantSignals.asksHistory(text) && runningGoal == null && PaceQuestions.resolve(text) == null)
+            return CapabilityCatalog.execute(CapabilityRequest.History(text),CapabilityContext(world,CapabilityCaller.COPILOT,text,previous)).plan(text)
 
         // 1 quater. La réponse aux questions du triage précédent, sans renommer la zone : le triage
         // reprend avec tout ce qui a été dit des deux côtés.
@@ -251,12 +258,8 @@ object AssistantTurnPlanner {
         }
 
         // 4. Un calcul exact entre distance, durée et allure.
-        PaceQuestions.resolve(text)?.let { computed ->
-            return AssistantTurnPlan(
-                AssistantTopic.PACE_CALC, proposal,
-                listOf("Calcul exact : ${computed.sentence}"),
-                emptyList(), computed.sentence,
-            )
+        PaceQuestions.resolve(text)?.let {
+            return CapabilityCatalog.execute(CapabilityRequest.Calculate(text),CapabilityContext(world,CapabilityCaller.COPILOT,text,previous)).plan(text)
         }
 
         // 5. Une question sur un objectif enregistré, à une allure donnée.
