@@ -68,7 +68,16 @@ private val AmberA = Color(0xFFFF9446)
  * cadre devient plein, le reçu le dit et l'anneau de l'annulation se vide pendant sa fenêtre réelle.
  */
 @Composable
-internal fun ActionCard2027(view: ActionView, onConfirm: () -> Unit, onDismiss: () -> Unit, onUndo: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ActionCard2027(
+    view: ActionView,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    onUndo: () -> Unit,
+    modifier: Modifier = Modifier,
+    confirmLabel: String = "Valider",
+    confirmEnabled: Boolean = true,
+    dismissLabel: String = "Pas maintenant",
+) {
     val colors = MaterialTheme.colorScheme
     val done = view.phase == ActionPhase.DONE || view.phase == ActionPhase.UNDOING
     val frame = when (view.phase) { ActionPhase.PREPARED, ActionPhase.WRITING -> EmberA; ActionPhase.DONE, ActionPhase.UNDOING -> GoldA; ActionPhase.UNDONE -> colors.outline; ActionPhase.REFUSED -> colors.error }
@@ -107,8 +116,8 @@ internal fun ActionCard2027(view: ActionView, onConfirm: () -> Unit, onDismiss: 
                     ActionPhase.PREPARED -> {
                         Text(view.provenanceFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onConfirm, modifier = Modifier.testTag("action-confirm")) { Text("Valider") }
-                            TextButton(onDismiss, modifier = Modifier.testTag("action-dismiss")) { Text("Pas maintenant") }
+                            Button(onConfirm, enabled = confirmEnabled, modifier = Modifier.testTag("action-confirm")) { Text(confirmLabel) }
+                            TextButton(onDismiss, modifier = Modifier.testTag("action-dismiss")) { Text(dismissLabel) }
                         }
                     }
                     ActionPhase.WRITING, ActionPhase.UNDOING -> Text(if (phase == ActionPhase.WRITING) "Écriture dans ton journal…" else "Retour à l'état d'avant…",

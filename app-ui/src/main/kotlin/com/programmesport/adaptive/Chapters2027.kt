@@ -63,6 +63,7 @@ import com.programmesport.experience.chapters.*
 import com.programmesport.experience.copilot.AskAction
 import com.programmesport.experience.copilot.SelfNode
 import com.programmesport.experience.copilot.SelfWorld
+import com.programmesport.experience.self.SelfKnowledge
 import com.programmesport.experience.timeline.LifeTimeline
 import com.programmesport.experience.training.DurationView
 import com.programmesport.experience.training.SessionReport
@@ -114,7 +115,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
     BackHandler(enabled = openId != null) { openId = null }
     Column(Modifier.fillMaxSize().testTag("story")) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("chapters" to "Chapitres", "gallery" to "Galerie", "glance" to "Coup d'œil").forEach { (k, l) ->
+            listOf("chapters" to "Chapitres", "gallery" to "Galerie", "glance" to "Coup d'œil", "self" to "Ce que je sais").forEach { (k, l) ->
                 FilterChip(view == k, { view = k; if (k != "chapters") openId = null }, { Text(l) }, Modifier.testTag("story-view-$k"))
             }
         }
@@ -125,6 +126,10 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
             }
             view == "gallery" -> Gallery2027(d, openRecap)
             view == "glance" -> Glance2027(remember(world, live) { Glance.snapshot(world, live) })
+            view == "self" -> SelfKnowledge2027(
+                SelfKnowledge.empty("L'analyse du journal n'est pas encore reliée à cette page. Tant qu'aucune croyance accompagnée de preuves n'est fournie, rien n'est affiché ici."),
+                act,
+            )
             else -> AnimatedContent(openId?.let(d.book::month), transitionSpec = {
                 (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 12 }) togetherWith fadeOut(tween(160))
             }, label = "chapter") { opened ->
@@ -158,7 +163,7 @@ private fun Book2027(d: StoryData, act: (AskAction) -> Unit, open: (String) -> U
 }
 
 @Composable
-private fun EmptyCard(text: String, tag: String) {
+internal fun EmptyCard(text: String, tag: String) {
     Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth().testTag(tag)) {
         Text(text, Modifier.padding(20.dp), style = MaterialTheme.typography.bodyMedium)
     }

@@ -168,6 +168,14 @@ class ChaptersJourneyTest {
         compose.onNodeWithTag("glance-wide").assertExists()
     }
 
+    @Test fun selfKnowledgeExplainsWhyNothingIsShownBeforeEngineIntegration() {
+        seed(full = false)
+        click("story-view-self"); await("self-knowledge-empty")
+        compose.onNodeWithText("l'analyse du journal n'est pas encore reliée", substring = true, ignoreCase = true, useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("self-actions-empty").assertExists()
+        capture("clair-ce-que-je-sais-vide")
+    }
+
     @Test fun reducedMotionKeepsTheBookReadable() {
         Settings.Global.putFloat(compose.activity.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
         try { seed(full = true); await("story-book"); click("chapter-month-m-${YearMonth.from(today)}"); await("chapter-title") }
