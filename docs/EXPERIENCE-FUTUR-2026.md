@@ -42,6 +42,8 @@ L'application n'est plus une liste d'écrans. C'est un **instrument** qui lit le
 
 11. **L'intelligence incarnée (P1/P2)** : un appui long sur tout objet ouvre sa lentille (ce que l'app sait, ce qu'elle ignore, comprendre · expliquer · préparer, réponse du moteur en carte vivante) ; le brief du matin compose ce qui mérite l'attention ; l'orbe dit ce qui est réellement prêt. Détails : [INTELLIGENCE-INCARNEE-P1-P2](INTELLIGENCE-INCARNEE-P1-P2.md).
 
+12. **Le Corps numérique (P7)** : sollicitation (estimée, hachurée), charges (déclarées), mobilité (pratique, jamais mesurée sans test), douleurs (déclarées) ; une fenêtre de temps qu'on remonte et compare ; chaque région raconte son histoire et chaque écran ouvert y ramène. Détails : [CORPS-NUMERIQUE-P7-ET-SURFACES](CORPS-NUMERIQUE-P7-ET-SURFACES.md).
+
 ## Règles de vérité (non négociables)
 
 - Une couleur, un anneau ou un chiffre ne s'allume que sur un fait du journal.

@@ -5,7 +5,8 @@ Le propriétaire a donné carte blanche totale sur l'expérience. Les gels d'éc
 - **Branche :** `claude/ux-entrainement-20261026`.
 - **PR brouillon :** paulhug/programme-sport#165.
 - **Direction de l'expérience :** [EXPERIENCE-FUTUR-2026](docs/EXPERIENCE-FUTUR-2026.md), qui décrit le Corps vivant, l'arène, le métronome, la signature, l'orbe et les règles de vérité.
-- **Relais Work :** CW-UX27-001 à CW-UX27-006.
+- **Relais Work :** CW-UX27-001 à CW-UX27-007.
+- **P7, Corps numérique (27/10) :** quatre couches de natures distinctes, le temps comme dimension, l'histoire d'une région avec retour ; formes de P4 (actions), P6 (avenirs comparés) et Atlas (ruban) prêtes à intégrer ([CORPS-NUMERIQUE-P7-ET-SURFACES](docs/CORPS-NUMERIQUE-P7-ET-SURFACES.md)) ; contrats CW-UX27-007.
 - **P1/P2, intelligence incarnée (27/10) :** appui long « Demander » sur tout objet, cartes vivantes, brief du matin, orbe incarné, avenirs du Fil ([INTELLIGENCE-INCARNEE-P1-P2](docs/INTELLIGENCE-INCARNEE-P1-P2.md)) ; contrats Codex dans CW-UX27-006.
 - **P5, Fil du temps (27/10) :** livré, dans Jour, onglet « Le Fil » ([FIL-DU-TEMPS-P5](docs/FIL-DU-TEMPS-P5.md)). Les capacités demandées à Codex sont dans CW-UX27-005.
 - **Bible de direction, à suivre en l'absence de Claude :** [DIRECTION-CLAUDE](docs/DIRECTION-CLAUDE.md) (vision, valeurs exactes de la direction artistique, composants, grille de réception, répartition des chantiers, besoins, réserves).
