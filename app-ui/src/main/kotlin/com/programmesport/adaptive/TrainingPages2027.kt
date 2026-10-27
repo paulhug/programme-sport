@@ -221,7 +221,7 @@ internal fun TrainingRecap2027(
     var editing by rememberSaveable(report.sessionId) { mutableStateOf<String?>(null) }
     var confirmingDelete by rememberSaveable(report.sessionId) { mutableStateOf(false) }
     Page("") {
-        RecapHero(report, Modifier.testTag("training-recap"))
+        RecapHero(report, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Session(report.sessionId), "cette séance").testTag("training-recap"))
         // Une séance terminée ou arrêtée laisse sa signature ; une séance encore ouverte n'en a pas encore.
         if (report.closed) SessionSignature2027(report)
         assessment?.invoke()
@@ -233,7 +233,8 @@ internal fun TrainingRecap2027(
                     modifier = Modifier.fillMaxWidth().testTag("training-recap-line-${line.stepId}")) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         LabelAndTrailing(Modifier.fillMaxWidth(), label = {
-                            Text(line.nameFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.clickable { openExercise(line.exerciseId) })
+                            Text(line.nameFr, style = MaterialTheme.typography.titleMedium, modifier = Modifier
+                                .askable(com.programmesport.experience.copilot.SelfNode.Exercise(line.exerciseId), line.nameFr).clickable { openExercise(line.exerciseId) })
                         }) {
                             Text(line.statusFr, style = MaterialTheme.typography.labelLarge, color = when (line.status) {
                                 LineStatus.COMPLETE -> MaterialTheme.colorScheme.primary
@@ -245,7 +246,8 @@ internal fun TrainingRecap2027(
                         if (line.addedLive) Text("Ajouté pendant la séance", style = MaterialTheme.typography.bodySmall)
                         line.preparesFr?.let { Text("Échauffement spécifique de $it", style = MaterialTheme.typography.bodySmall) }
                         line.sets.forEach { set ->
-                            Column(Modifier.fillMaxWidth()) {
+                            Column(Modifier.fillMaxWidth().askable(com.programmesport.experience.copilot.SelfNode.SetRecord(report.sessionId, set.resultId),
+                                "${line.nameFr}, série ${set.ordinal}").testTag("training-recap-set-${set.resultId}")) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
                                         Text("Série ${set.ordinal} : ${set.actualFr}${if (set.corrected) " · corrigée" else ""}", style = MaterialTheme.typography.bodyMedium)

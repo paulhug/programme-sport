@@ -1348,7 +1348,9 @@ private fun SanteMetric(env: SanteEnv, place: HealthNav.Place.Metric) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // Bêta 0.46 : la source en surtitre rouge capitales. La famille dans sa couleur ; la source, neutre, sous le titre.
             SanteOverline(spec.family.titleFr, hue)
-            Text(v?.detail?.titleFr ?: lastHeader?.first ?: spec.shortFr, Modifier.semantics { heading() }.testTag("health-metric-title"), style = santeTitle())
+            Text(v?.detail?.titleFr ?: lastHeader?.first ?: spec.shortFr, Modifier
+                .askable(com.programmesport.experience.copilot.SelfNode.HealthMetric(key.metric, spec.shortFr), spec.shortFr)
+                .semantics { heading() }.testTag("health-metric-title"), style = santeTitle())
             (v?.detail?.sourceFr ?: lastHeader?.second)?.let { Text(it, Modifier.testTag("health-metric-source"), style = MaterialTheme.typography.bodyMedium, color = santeMuted()) }
             if (dayLimited) sliceWindow?.let { w ->
                 SanteNote("${SANTE_DAY.format(through)} · tranche ${SANTE_TIME.format(w.from.atZone(env.zone))} → ${SANTE_TIME.format(w.until.atZone(env.zone))} lue seule" +

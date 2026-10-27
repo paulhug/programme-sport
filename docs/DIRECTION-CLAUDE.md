@@ -118,6 +118,8 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
 | `AssistantOrb2027` | `AssistantOrb2027.kt` | Présence visuelle de l'IA |
 | `TrajectoryDeck`, `HeroFigures`, `TrainingNextHero`, `Place` | `TrainingHome2027.kt` | Entraîner |
 | `LifeThread2027`, `LifeThreadScreen`, rivière, lentille, `laneColor` + modèle `LifeTimeline` | `Timeline2027.kt`, `experience-2027/.../timeline/LifeTimeline.kt` | Fil du temps (P5, fait : [FIL-DU-TEMPS-P5](FIL-DU-TEMPS-P5.md)) |
+| `Modifier.askable`, `AskSheet` (lentille), `LiveCardView` + `AskComposer`, `LiveCards` | `Ask2027.kt`, `experience-2027/.../copilot/` | P1 : tout objet se questionne, cartes vivantes ([INTELLIGENCE-INCARNEE-P1-P2](INTELLIGENCE-INCARNEE-P1-P2.md)) |
+| `MorningBrief2027` + `MorningBrief`, `OrbIntents`, `rememberSelfHost` | `Brief2027.kt`, `SelfHost2027.kt`, `Shell2027.kt` | P2 : brief du matin, orbe incarné |
 | `EmptyState` (médaillon) | `DesignSystem.kt` | États vides |
 | Héros de la fiche exercice, frise des étapes | `ExerciseDetails.kt`, `ExerciseSheet2027.kt` | Pédagogie |
 | `TrainingTourCaptureTest` (`TRAINING_TOUR=1`) | `app-ui/src/test/.../TrainingTourCaptureTest.kt` | Captures de référence. Il dessine les dialogues depuis leur vue ; les fenêtres en surimpression ne se capturent pas sous Robolectric |
@@ -128,8 +130,8 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
 
 - **Lots** :
   - P0 : contrat du catalogue, comportement de l'orbe incarnée ;
-  - P1 : feuille « Demander », appui long universel ;
-  - P2 : forme du brief et des cartes vivantes ;
+  - P1 : feuille « Demander », appui long universel (livré le 27/10 ; suite : contrats C-1 à C-3 de CW-UX27-006) ;
+  - P2 : forme du brief et des cartes vivantes (livré le 27/10 ; orbe incarné compris) ;
   - P3 : record personnel réel en arène (le fantôme de la dernière fois est fait) ;
   - P5 : Fil du temps (première version livrée le 27/10 ; suite : bande corps et fantôme P6, quand Codex fournit les capacités CW-UX27-005) ;
   - P7 : forme du Corps numérique ;
