@@ -370,7 +370,7 @@
         "RACK"
       ],
       "seeFr": "On lâche sans appui sous les pieds.",
-      "riskFr": "Chute.",
+      "riskFr": "Chute : chute ou surcharge de l'épaule.",
       "fixFr": "Toujours sortir via la marche.",
       "severity": "STOP"
     },
@@ -442,7 +442,7 @@
     {
       "kind": "EASIER",
       "nameFr": "Suspension pieds au sol (prise seulement)",
-      "whyFr": "Apprentissage de la prise.",
+      "whyFr": "Apprentissage de la prise. Hors catalogue de l'application.",
       "catalogId": null
     },
     {
@@ -454,13 +454,13 @@
     {
       "kind": "HARDER",
       "nameFr": "Suspension lestée",
-      "whyFr": "Seulement si la séance prescrit un lest (kg).",
+      "whyFr": "Seulement si la séance prescrit un lest (kg). Hors catalogue de l'application.",
       "catalogId": null
     },
     {
       "kind": "ALTERNATIVE",
       "nameFr": "Suspension aux anneaux",
-      "whyFr": "Instabilité latérale.",
+      "whyFr": "Instabilité latérale. Hors catalogue de l'application.",
       "catalogId": null
     },
     {

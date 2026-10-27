@@ -2,8 +2,10 @@ package com.programmesport.visual
 
 import com.programmesport.visual.rig3d.Angles3
 import com.programmesport.visual.rig3d.Invariants3
+import com.programmesport.visual.guide.Guides
 import com.programmesport.visual.rig3d.Motions3D
 import com.programmesport.visual.rig3d.Side
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -18,7 +20,7 @@ class Lcl43GuidesTest {
 
     @Test
     fun farmerIsARealWalkNotAStatue() {
-        val m = Motions3D.ofCandidate("farmer")!!
+        val m = (Motions3D.of("farmer") ?: Motions3D.ofCandidate("farmer"))!!
         val anklesX = phases.map { ph ->
             val p = m.frame(ph).pose
             p.leg(Side.RIGHT).ankle.x to p.leg(Side.LEFT).ankle.x
@@ -40,7 +42,7 @@ class Lcl43GuidesTest {
 
     @Test
     fun bulgarianKeepsElevatedRearSupportAndFrontPlant() {
-        val m = Motions3D.ofCandidate("bulgarian_split")!!
+        val m = (Motions3D.of("bulgarian_split") ?: Motions3D.ofCandidate("bulgarian_split"))!!
         val floor = BulgarianSplit.floorY!!
         val top = BulgarianSplit.benchTop
         phases.forEach { ph ->
@@ -57,7 +59,7 @@ class Lcl43GuidesTest {
 
     @Test
     fun stepUpTransfersSupportOntoBox() {
-        val m = Motions3D.ofCandidate("db_step_up")!!
+        val m = (Motions3D.of("db_step_up") ?: Motions3D.ofCandidate("db_step_up"))!!
         val top = DbStepUp.boxTop
         // Départ : pied droit sur box, pied gauche au sol (ou en swing).
         val start = m.frame(0f).pose
@@ -81,9 +83,14 @@ class Lcl43GuidesTest {
     fun studiesParkingIsEmptyAfterPromotion() {
         assertTrue(Motions3D.LCL42_STUDIES.isEmpty())
         assertTrue(ExerciseMotions.LCL42_2D.isEmpty())
-        listOf("farmer", "bulgarian_split", "db_step_up", "dead_hang").forEach { id ->
-            assertTrue(id in ExerciseMotions.CANDIDATE_IDS)
-            assertTrue(Motions3D.ofCandidate(id) != null)
+        // L-CL-47 : farmer + db_step_up proposés admis ; bulgarian_split reste candidat (HEELS_UP contact).
+        listOf("farmer", "db_step_up").forEach { id ->
+            assertTrue(id, id in Guides.IDS)
+            assertNotNull(id, Motions3D.of(id))
         }
+        assertTrue("bulgarian_split" in ExerciseMotions.CANDIDATE_IDS)
+        assertNotNull(Motions3D.ofCandidate("bulgarian_split"))
+        assertTrue("dead_hang" in ExerciseMotions.CANDIDATE_IDS)
+        assertNotNull(Motions3D.ofCandidate("dead_hang"))
     }
 }

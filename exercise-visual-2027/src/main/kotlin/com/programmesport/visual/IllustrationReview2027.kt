@@ -94,18 +94,33 @@ object IllustrationReview2027 {
 
     /** Les postures antérieures restent admises et verrouillées, même si leur fiche reçoit un guide. */
     val effectiveEntries: Map<String, IllustrationEntry> by lazy {
-        val bytes = requireNotNull(javaClass.getResourceAsStream("/illustration-guide-admissions-lcl37.json")).use { it.readBytes() }
-        val next = json.decodeFromString(IllustrationAdmissions.serializer(), bytes.decodeToString())
-        val previous = requireNotNull(javaClass.getResourceAsStream("/illustration-admissions-lcl36.json")).use { it.readBytes() }
-        val hash = java.security.MessageDigest.getInstance("SHA-256").digest(previous).joinToString("") { "%02x".format(it) }
-        require(next.sourceSha == "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25" && next.historicalRegisterSha256 == hash)
-        require(next.entries.keys == setOf("bar_row", "bar_rdl") && next.entries.all { (id, e) ->
+        val bytes37 = requireNotNull(javaClass.getResourceAsStream("/illustration-guide-admissions-lcl37.json")).use { it.readBytes() }
+        val next37 = json.decodeFromString(IllustrationAdmissions.serializer(), bytes37.decodeToString())
+        val previous36 = requireNotNull(javaClass.getResourceAsStream("/illustration-admissions-lcl36.json")).use { it.readBytes() }
+        val hash36 = java.security.MessageDigest.getInstance("SHA-256").digest(previous36).joinToString("") { "%02x".format(it) }
+        require(next37.sourceSha == "26e1fac657119e4b1b5fc8146aa7a0e7584f6c25" && next37.historicalRegisterSha256 == hash36)
+        require(next37.entries.keys == setOf("bar_row", "bar_rdl") && next37.entries.all { (id, e) ->
             e.show == IllustrationShow.GUIDE && e.reasonFr.isNotBlank() && e.reviewed.isNotBlank() &&
                 postureEntries[id]?.show == IllustrationShow.AUTHORED &&
                 id in com.programmesport.visual.guide.Guides.IDS &&
                 com.programmesport.visual.rig3d.Motions3D.of(id) != null && GuideThumbnails.CHOICES.containsKey(id)
         }) { "L-CL-37 : guide incomplet ou admission inattendue" }
-        postureEntries + next.entries
+        val after37 = postureEntries + next37.entries
+        // L-CL-47 : proposition d'admission GUIDE (4) — chaîne après L-CL-37. Réception Codex requise.
+        val bytes47 = requireNotNull(javaClass.getResourceAsStream("/illustration-guide-admissions-lcl47.json")).use { it.readBytes() }
+        val next47 = json.decodeFromString(IllustrationAdmissions.serializer(), bytes47.decodeToString())
+        val hash37 = java.security.MessageDigest.getInstance("SHA-256").digest(bytes37).joinToString("") { "%02x".format(it) }
+        require(next47.sourceSha == "77c807ebc93892436630da0e12f5ca1b607220ab" && next47.historicalRegisterSha256 == hash37)
+        val expected47 = setOf(
+            "farmer", "db_step_up", "bear_crawl", "hanging_knee",
+        )
+        require(next47.entries.keys == expected47 && next47.entries.all { (id, e) ->
+            e.show == IllustrationShow.GUIDE && e.reasonFr.isNotBlank() && e.reviewed.isNotBlank() &&
+                postureEntries[id]?.show == IllustrationShow.AUTHORED &&
+                id in com.programmesport.visual.guide.Guides.IDS &&
+                com.programmesport.visual.rig3d.Motions3D.of(id) != null && GuideThumbnails.CHOICES.containsKey(id)
+        }) { "L-CL-47 : guide incomplet ou admission inattendue" }
+        after37 + next47.entries
     }
 
     /** Lot C (5), deuxième lot (11), lot D1 (8), lot D2 (16) : dans l'ordre de la chaîne. */

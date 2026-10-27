@@ -6,7 +6,11 @@ package com.programmesport.visual.guide
  */
 object Guides {
     /** Exercices dotés d'un guide complet (le standard minimal des fiches 2027). */
-    val IDS = listOf("bench", "deadlift", "pullup", "pushup", "back_squat", "bar_row", "bar_rdl")
+    val IDS = listOf(
+        "bench", "deadlift", "pullup", "pushup", "back_squat", "bar_row", "bar_rdl",
+        // L-CL-47 proposition d'admission (sous-groupe AUTHORED → GUIDE). Réception Codex requise.
+        "farmer", "db_step_up", "bear_crawl", "hanging_knee",
+    )
 
     private val cache = java.util.concurrent.ConcurrentHashMap<String, ExerciseGuide2027>()
 

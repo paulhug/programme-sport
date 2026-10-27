@@ -319,6 +319,18 @@
       "fixFr": "Raccourcir le pas ; pousser le sol derrière soi.",
       "fault": null,
       "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
     }
   ],
   "sensations": {
@@ -385,22 +397,22 @@
     {
       "kind": "EASIER",
       "nameFr": "Charge réduite / trajet court",
-      "whyFr": "Retirer des disques (kg prescrits) et raccourcir le couloir."
+      "whyFr": "Retirer des disques (kg prescrits) et raccourcir le couloir. Hors catalogue de l'application."
     },
     {
       "kind": "HARDER",
       "nameFr": "Même charge, trajet plus long",
-      "whyFr": "Garder les kg de la séance, allonger peu à peu la distance."
+      "whyFr": "Garder les kg de la séance, allonger peu à peu la distance. Hors catalogue de l'application."
     },
     {
       "kind": "ALTERNATIVE",
       "nameFr": "Poignées basses",
-      "whyFr": "Certaines salles ont des poignées basses : même logique d'appui, inclinaison souvent plus marquée — ne pas confondre avec la traction à la corde."
+      "whyFr": "Certaines salles ont des poignées basses : même logique d'appui, inclinaison souvent plus marquée — ne pas confondre avec la traction à la corde. Hors catalogue de l'application."
     },
     {
       "kind": "BODYWEIGHT",
       "nameFr": "Traîneau à vide",
-      "whyFr": "Poids du corps + masse du traîneau à vide : nommer explicitement « à vide » si la séance le prescrit."
+      "whyFr": "Poids du corps + masse du traîneau à vide : nommer explicitement « à vide » si la séance le prescrit. Hors catalogue de l'application."
     }
   ],
   "notApplicable": {

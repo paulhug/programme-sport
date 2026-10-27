@@ -1,0 +1,38 @@
+{
+  "sourceSha": "77c807ebc93892436630da0e12f5ca1b607220ab",
+  "historicalRegisterSha256": "9fc31d3691eca388884d06c42b79c98fcacd4d4f698b2240e7766f4ab40cfe3b",
+  "entries": {
+    "farmer": {
+      "show": "GUIDE",
+      "reasonFr": "Guide L-CL-47 proposé à la réception Codex : étapes, consignes mesurées, contacts, fautes dessinables, vignette 2D/3D multi-vues. Revue visuelle de proposition — pas une validation biomécanique professionnelle. La posture AUTHORED antérieure reste conservée.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-27"
+    },
+    "db_step_up": {
+      "show": "GUIDE",
+      "reasonFr": "Guide L-CL-47 proposé à la réception Codex : étapes, consignes mesurées, contacts, fautes dessinables, vignette 2D/3D multi-vues. Revue visuelle de proposition — pas une validation biomécanique professionnelle. La posture AUTHORED antérieure reste conservée.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-27"
+    },
+    "bear_crawl": {
+      "show": "GUIDE",
+      "reasonFr": "Guide L-CL-47 proposé à la réception Codex : étapes, consignes mesurées, contacts, fautes dessinables, vignette 2D/3D multi-vues. Revue visuelle de proposition — pas une validation biomécanique professionnelle. La posture AUTHORED antérieure reste conservée.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-27"
+    },
+    "hanging_knee": {
+      "show": "GUIDE",
+      "reasonFr": "Guide L-CL-47 proposé à la réception Codex : étapes, consignes mesurées, contacts, fautes dessinables, vignette 2D/3D multi-vues. Revue visuelle de proposition — pas une validation biomécanique professionnelle. La posture AUTHORED antérieure reste conservée.",
+      "issuesFr": [],
+      "shipped047": "legacy",
+      "verdict047": "UNVERIFIABLE",
+      "reviewed": "2026-10-27"
+    }
+  }
+}

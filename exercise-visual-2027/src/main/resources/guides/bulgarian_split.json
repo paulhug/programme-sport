@@ -396,10 +396,10 @@
       "stages": [
         "ALL"
       ],
-      "seeFr": "Douleur nette au genou, à la hanche ou au cou-de-pied.",
-      "riskFr": "Signal possible de blessure.",
-      "fixFr": "Arrêter la série. Consulter si ça persiste.",
-      "severity": "STOP"
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
     }
   ],
   "sensations": {
@@ -415,30 +415,38 @@
     ]
   },
   "muscleRolesFr": {
-    "muscle:quadriceps": "Moteur principal : tend le genou avant.",
-    "muscle:gluteus_maximus": "Moteur principal : tend la hanche avant.",
-    "muscle:gluteus_medius": "Stabilise le bassin.",
-    "muscle:hamstrings": "Stabilisent.",
-    "muscle:soleus": "Stabilise la cheville avant."
+    "muscle:soleus": "Appui et cheville.",
+    "muscle:forearm_flexors": "Tiennent la prise.",
+    "muscle:adductors": "Stabilisent la cuisse.",
+    "muscle:hamstrings": "Contrôle de la hanche / genou.",
+    "muscle:gluteus_medius": "Stabilise le bassin au pas.",
+    "muscle:quadriceps": "Extension du genou / montée.",
+    "muscle:gluteus_maximus": "Extension de hanche."
   },
   "joints": [
     {
       "code": "hip",
       "labelFr": "Hanche",
-      "attentionFr": "Sans rotation du bassin.",
+      "attentionFr": "Contrôlée dans l'amplitude.",
       "anchor": "PELVIS"
     },
     {
       "code": "knee",
       "labelFr": "Genou",
-      "attentionFr": "Dans l'axe des orteils.",
+      "attentionFr": "Suivre l'axe du pied.",
       "anchor": "KNEE"
     },
     {
       "code": "ankle",
       "labelFr": "Cheville",
-      "attentionFr": "Talon avant au sol.",
+      "attentionFr": "Appui stable.",
       "anchor": "ANKLE"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Neutre, sans collapsus.",
+      "anchor": "LOWER_BACK"
     }
   ],
   "safety": {
@@ -463,7 +471,7 @@
     {
       "kind": "EASIER",
       "nameFr": "Squat bulgare sans charge",
-      "whyFr": "Apprentissage de l'appui.",
+      "whyFr": "Apprentissage de l'appui. Hors catalogue de l'application.",
       "catalogId": null
     },
     {
