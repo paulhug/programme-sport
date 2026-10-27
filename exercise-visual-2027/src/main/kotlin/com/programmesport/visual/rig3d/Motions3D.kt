@@ -594,7 +594,13 @@ object Motions3D {
     val CANDIDATES: List<Motion3D> = listOf(
         ReverseLunge3D, StrictPress3D, HipThrust3D, FrontPlank3D, Dips3D, GobletSquat3D,
         LegPress3D, LatPulldown3D,
+        DeadHang3D, Farmer3D,
     )
+    /**
+     * Études 3D L-CL-42 non fidèles aux invariants stricts (appui arrière banc / box step-up) :
+     * conservées pour preuve, hors [CANDIDATES]. Voir NOTE-CODE-LCL42.md.
+     */
+    val LCL42_STUDIES: List<Motion3D> = listOf(BulgarianSplit3D, DbStepUp3D)
     /**
      * Ids dont la 3D n'est pas jugée fidèle pour une admission stricte : vide depuis le lot moteur 3D (26/10), les
      * candidats (dont machines L-CL-41) tiennent les invariants stricts (`CandidateGuides3DTest`). L'admission reste

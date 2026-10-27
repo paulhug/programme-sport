@@ -36,6 +36,7 @@ class Lcl37GuideMotionsTest {
                 "reverse_lunge", "strict_press", "hip_thrust",
                 "front_plank", "dips", "goblet_squat",
                 "leg_press", "lat_pulldown",
+                "dead_hang", "farmer",
             ),
             ExerciseMotions.CANDIDATE_IDS,
         )

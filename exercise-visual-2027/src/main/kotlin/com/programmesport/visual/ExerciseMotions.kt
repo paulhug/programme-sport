@@ -706,7 +706,13 @@ object ExerciseMotions {
     val CANDIDATES: List<ExerciseMotion> = listOf(
         ReverseLunge, StrictPress, HipThrust, FrontPlank, Dips, GobletSquat,
         LegPress, LatPulldown,
+        DeadHang, Farmer,
     )
+    /**
+     * Guides L-CL-42 en 2D exploitable sans Motions3D fidèle (bulgarian_split, db_step_up).
+     * Hors [CANDIDATES] / Guides.IDS — voir [Lcl42GuideMotions].
+     */
+    val LCL42_2D: List<ExerciseMotion> = listOf(BulgarianSplit, DbStepUp)
 
     /** Modèles 2D/3D candidats hors [guide.Guides.IDS] / [ALL]. L-CL-41 : machines débloquées (contenu check+fault). */
     val CANDIDATE_IDS: List<String> = CANDIDATES.map { it.exerciseId }
