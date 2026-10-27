@@ -15,23 +15,33 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34, 36], application = TestSportApplication::class)
 class PedagogyInventoryPlatformTest {
-    @Test fun everyCanonicalIdResolvesToItsActualSketchAndExportsFiniteAccessibleFacts() {
+    @Test fun everyCanonicalIdResolvesToItsActualVisualAndExportsFiniteAccessibleFacts() {
         val pack = ContentPack.load()
+        val ids = pack.exercises.map { it.id }.toSet()
         val unillustrated = com.programmesport.visual.IllustrationCoverage2027.unillustrated.entries.keys
-        assertEquals(setOf("swim_freestyle", "combat_shadow"), unillustrated)
-        assertEquals(pack.exercises.map { it.id }.toSet() - unillustrated, ExerciseSketches.keys)
+        val authoredWithoutLegacySketch = ids.filter {
+            ExerciseSketches[it] == null && ExerciseIllustration2027.kind(it) == IllustrationKind.AUTHORED
+        }.toSet()
+        assertTrue(unillustrated.isEmpty())
+        assertEquals(setOf("swim_freestyle", "combat_shadow"), authoredWithoutLegacySketch)
+        assertEquals(ids - authoredWithoutLegacySketch, ExerciseSketches.keys)
         val rows = pack.exercises.sortedBy { it.id }.map { e ->
             val sketch = ExerciseSketches[e.id]
             if (sketch == null) {
-                val coverage = com.programmesport.visual.IllustrationCoverage2027.resolve(e.id)
-                assertEquals(com.programmesport.visual.IllustrationCoverageOrigin.DECLARED_WITHOUT_IMAGE, coverage.origin)
-                assertEquals(com.programmesport.visual.IllustrationShow.NONE, coverage.show)
-                assertTrue(e.technique.setup.isNotBlank() && e.technique.steps.isNotEmpty())
-                assertEquals(IllustrationKind.NONE, ExerciseIllustration2027.kind(e.id))
+                val authored = requireNotNull(com.programmesport.visual.IllustrationReview2027.authored(e.id))
+                assertEquals(IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(e.id))
+                val frameCount = authored.spec.sequence?.size ?: authored.spec.frames.size
+                assertTrue(e.id, frameCount > 0)
+                val labels = com.programmesport.visual.MovementRhythm2027.labelsFr(
+                    com.programmesport.visual.MovementRhythm2027.of(e.id, e.type), frameCount,
+                )
+                assertEquals(frameCount, labels.size)
+                assertTrue(labels.all { it.isNotBlank() })
                 return@map buildJsonObject {
-                    put("exercise_id", e.id); put("legacy_sketch", false); put("frame_count", 0)
-                    put("accessible_fallback", true); put("explorer_authoritative", false)
-                    put("absence_reason", coverage.reasonFr)
+                    put("exercise_id", e.id); put("legacy_sketch", false); put("authored_figure", true)
+                    put("frame_count", frameCount)
+                    put("accessible_fallback", labels.all { it.isNotBlank() }); put("explorer_authoritative", false)
+                    put("view_label", authored.spec.view)
                 }
             }
             val frames = sketch.sequence

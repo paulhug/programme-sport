@@ -40,7 +40,10 @@ class ExperienceConvergenceJourneyTest {
             val day=today.minusDays(i.toLong())
             com.programmesport.EditorialShown(entries[i%entries.size].id,day.toString(),com.programmesport.EditorialSlot.DAILY,com.programmesport.EditorialUserData.week(day))
         }
-        compose.repositoryFixture { vm.repo.importEditorialInterim(com.programmesport.EditorialUserState(history,emptyList())) }
+        compose.repositoryFixture {
+            vm.repo.reset()
+            vm.repo.importEditorialInterim(com.programmesport.EditorialUserState(history,emptyList()))
+        }
         compose.runOnIdle { org.robolectric.RuntimeEnvironment.setFontScale(2f) }
         val begin=System.nanoTime()
         waitTag("today-epigraph")
