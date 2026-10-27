@@ -439,9 +439,14 @@ internal fun RoutePlannerScreen(
     val atlasKey=Triple(state.selected,shownTraceId,recordingState)
     val atlasTerrain by produceState<Pair<Any,com.programmesport.experience.outdoor.AtlasReading>?>(null,atlasKey) {
         val route=state.selected ?: return@produceState
-        val traces=recordingRuntime.atlasTraces(route.id,shownTraceId)
-        value=withContext(Dispatchers.Default) {
-            runCatching {atlasKey to AtlasJourneyBinding.read(route,traces.first,traces.second,System.currentTimeMillis())}.getOrNull()
+        value=try {
+            val traces=recordingRuntime.atlasTraces(route.id,shownTraceId)
+            withContext(Dispatchers.Default) {atlasKey to AtlasJourneyBinding.read(route,traces.first,traces.second,System.currentTimeMillis())}
+        } catch(cancel:kotlinx.coroutines.CancellationException) {throw cancel}
+        catch(error:Exception) {
+            atlasKey to com.programmesport.experience.outdoor.AtlasReading(route.name,route.distanceM,
+                com.programmesport.experience.outdoor.FollowVerdict.INSUFFICIENT,0.0,0.0,null,emptyList(),
+                listOf("Lecture Atlas indisponible ou hors des bornes du moteur. Aucun passage prouvé. Longueur annoncée par l'itinéraire reçu."),null)
         }
     }
     val terrain=atlasTerrain?.takeIf {it.first==atlasKey}?.second
@@ -1181,7 +1186,7 @@ internal fun RoutePlannerScreen(
                         discipline=when(request.travel) {
                             TravelMode.WALK->AtlasChoice.Discipline.WALK
                             TravelMode.BIKE->AtlasChoice.Discipline.BIKE
-                            TravelMode.RUN->if(request.mode==RunMode.TRAIL) AtlasChoice.Discipline.TRAIL else AtlasChoice.Discipline.ROAD_RUN
+                            TravelMode.RUN->when(request.mode) {RunMode.TRAIL->AtlasChoice.Discipline.TRAIL;RunMode.HILLS->AtlasChoice.Discipline.HILLS;else->AtlasChoice.Discipline.ROAD_RUN}
                         },origin=request.origin,shape=request.shape,waypoints=request.waypoints,
                         distanceM=request.distanceM,durationSeconds=request.durationSeconds,
                         desiredAscentM=request.desiredAscentM,enteredPaceSecondsPerKm=request.paceSecondsPerKm,

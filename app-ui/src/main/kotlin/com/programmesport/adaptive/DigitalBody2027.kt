@@ -108,6 +108,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                                 openAction = { layerName = l.name },
                                 askActionLabelFr = "Demander",
                             ).semantics {
+                                role = androidx.compose.ui.semantics.Role.Button
                                 contentDescription = "${l.labelFr}, ${l.natureFr}. ${l.honestyFr}"
                                 stateDescription = if (on) "affichée" else "non affichée"
                             }.testTag("body-layer-${l.name}")) {
@@ -179,6 +180,7 @@ private fun RegionRow(r: RegionReading, layer: BodyLayer, selected: Boolean, ope
         modifier = Modifier.fillMaxWidth()
             .askable(SelfNode.Muscle(r.id), r.nameFr, openAction = open, askActionLabelFr = "Demander")
             .semantics(mergeDescendants = true) {
+                role = androidx.compose.ui.semantics.Role.Button
                 contentDescription = "${r.nameFr}, ${r.valueFr}. ${layer.labelFr} · ${layer.natureFr}. ${r.detailFr}" +
                     (r.change?.let { ", ${it.labelFr}" + (r.previousFr?.let { p -> ", avant $p" } ?: "") } ?: "")
             }.testTag("body-region-${r.id}")) {
