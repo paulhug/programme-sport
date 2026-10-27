@@ -93,6 +93,42 @@ class LocalIntegrationTest {
     }
 
     @Test
+    fun immediatelyResumingUsesTheCommittedPauseAndRetriesDoNotAppendEvents() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
+        val repo = Repository(db, clock)
+        try {
+            val s = SessionReducer.start("s", ContentPack.load().templates.first(), clock.millis())
+            repo.start(s, Decision("d", clock.millis(), s.plan.id, emptyList()))
+            val pause =
+                Action("pause", s.id, ActionKind.PAUSE, clock.millis() + 1000, 1000, "boot")
+            val resume =
+                Action("resume", s.id, ActionKind.RESUME, clock.millis() + 2000, 2000, "boot")
+
+            repo.act(pause)
+            val pausedJournal = repo.backup()
+            val duplicatePause =
+                assertThrows(IllegalArgumentException::class.java) {
+                    runBlocking { repo.act(pause.copy(id = "pause-again")) }
+                }
+            assertEquals("La séance est déjà en pause.", duplicatePause.message)
+            assertEquals(pausedJournal, repo.backup())
+
+            repo.act(resume)
+            val resumedJournal = repo.backup()
+            repo.act(resume)
+
+            val resumed = Snapshot(repo.current(), true).live!!
+            assertEquals(Stage.WARMUP, resumed.stage)
+            assertNull(resumed.previous)
+            assertTrue("pause" in resumed.actions)
+            assertTrue("resume" in resumed.actions)
+            assertEquals(resumedJournal, repo.backup())
+        } finally {
+            db.close()
+        }
+    }
+
+    @Test
     fun aPainSignalPausesTheLiveSessionInTheSameTransaction() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(context, LocalDatabase::class.java).build()
         val repo = Repository(db, clock)

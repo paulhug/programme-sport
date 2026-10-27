@@ -110,7 +110,7 @@ object SessionReducer {
                     )
                 }
                 ActionKind.PAUSE -> {
-                    require(s.stage != Stage.PAUSED)
+                    require(s.stage != Stage.PAUSED) { "La séance est déjà en pause." }
                     s.copy(
                         previous = s.stage,
                         resumeWorkTimer = s.workTimer != null && s.workTimer?.frozen == null,
@@ -124,7 +124,9 @@ object SessionReducer {
                     )
                 }
                 ActionKind.RESUME -> {
-                    require(s.stage == Stage.PAUSED)
+                    require(s.stage == Stage.PAUSED) {
+                        "La séance n’est plus en pause ; son état a changé."
+                    }
                     s.copy(
                         stage = s.previous ?: stage(current),
                         previous = null,

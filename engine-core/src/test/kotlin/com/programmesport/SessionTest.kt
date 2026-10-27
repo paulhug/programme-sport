@@ -89,6 +89,46 @@ class SessionTest {
     }
 
     @Test
+    fun resumedTimerStartsFromFrozenTimeWithoutCountingThePause() {
+        val s =
+            SessionReducer.start("s", plan, 100000)
+                .copy(stage = Stage.REST, timer = Timer(100000, 10000, "boot1", 60))
+        val paused =
+            SessionReducer.apply(
+                s,
+                Action("pause", "s", ActionKind.PAUSE, 105000, 15000, "boot1"),
+            )
+        val resumed =
+            SessionReducer.apply(
+                paused,
+                Action("resume", "s", ActionKind.RESUME, 205000, 115000, "boot1"),
+            )
+
+        assertEquals(55, resumed.timer!!.seconds)
+        assertEquals(205000, resumed.timer!!.wall)
+        assertEquals(115000, resumed.timer!!.mono)
+        assertEquals(54, SessionReducer.remaining(resumed.timer!!, 206000, 116000, "boot1"))
+    }
+
+    @Test
+    fun conflictingPauseAndResumeActionsHaveClearErrors() {
+        val s = SessionReducer.start("s", plan, 100000)
+        val paused = SessionReducer.apply(s, action(s, ActionKind.PAUSE))
+
+        val pauseError =
+            assertThrows(IllegalArgumentException::class.java) {
+                SessionReducer.apply(paused, action(paused, ActionKind.PAUSE, id = "again"))
+            }
+        assertEquals("La séance est déjà en pause.", pauseError.message)
+
+        val resumeError =
+            assertThrows(IllegalArgumentException::class.java) {
+                SessionReducer.apply(s, action(s, ActionKind.RESUME, id = "stale"))
+            }
+        assertEquals("La séance n’est plus en pause ; son état a changé.", resumeError.message)
+    }
+
+    @Test
     fun occupiedStepCanBeReturnedTo() {
         var s = SessionReducer.start("s", plan, 100000)
         val first = s.current!!
