@@ -34,7 +34,7 @@ internal object AssistantAppInventory {
         return kind(last.userText)?.let { rows(it, world, detail = true) }
     }
 
-    private fun kind(text: String): String? {
+    internal fun kind(text: String): String? {
         val flat = AssistantSignals.flatten(text).trim().trimEnd('?', '.', '!').trim()
         val match = REQUESTS.firstNotNullOfOrNull { it.matchEntire(flat) } ?: return null
         return if (match.groupValues[1].startsWith("programme")) "programmes" else "objectifs"

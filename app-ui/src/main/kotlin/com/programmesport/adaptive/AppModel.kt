@@ -283,6 +283,9 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     internal val assistantTurns = MutableStateFlow(0)
     /** L'action qu'un « oui » vient d'accepter, et le tour qui la portait : l'écran l'exécute. */
     internal val assistantAccepted = MutableStateFlow<Pair<AssistantAction, AssistantTurn>?>(null)
+    internal val assistantDestination = MutableStateFlow<AssistantNavigation?>(null)
+    /** Transient structured result for future cards; cleared with the conversation/consent lease. */
+    internal val assistantCapabilityResult = MutableStateFlow<CapabilityResult?>(null)
     private var assistantJob: Job? = null
     private var assistantLease: AssistantCommitLease? = null
     private var assistantGeneration = 0L
@@ -313,6 +316,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                             java.time.ZonedDateTime.now(), viewport.atBottom, viewport.anchor != null).contextNoteFr
                     }) { chunk ->
                     if (generation == assistantGeneration) assistantStreamed.update { it + chunk }
+                }
+                if (!result.discarded && generation == assistantGeneration && conversation == assistantConversation.value) {
+                    assistantDestination.value = result.plan.navigation
+                    assistantCapabilityResult.value = result.plan.capability
                 }
                 if (!result.discarded) result.plan.accepted?.let { accepted ->
                     val owner = before.lastOrNull { accepted in it.actions } ?: before.lastOrNull()
@@ -375,6 +382,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         assistantFailed.value = null
         assistantFailedContext.value = null
         assistantAccepted.value = null
+        assistantDestination.value = null
+        assistantCapabilityResult.value = null
         assistantTurns.update { it + 1 }
     }
 
@@ -698,7 +707,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setGoalStatus(goal: Goal, status: GoalStatus) = run {
-        repo.setGoalStatus(goal.id, status)
+        if(status==GoalStatus.PAUSED)CapabilityUi.confirmPause(repo,pack,goal)
+        else repo.setGoalStatus(goal.id, status)
         message.value = when (status) {
             GoalStatus.PAUSED -> "Objectif mis en pause"
             GoalStatus.ACTIVE -> "Objectif réactivé"

@@ -138,6 +138,11 @@ object AssistantTurnRunner {
         val intent = plan.topic.label
         val detail = AssistantBrevity.detailRequested(text)
 
+        if (plan.capability != null) {
+            return Outcome(plan.fallback, plan, AssistantEngineReport(
+                engine=AssistantEngine.DETERMINISTIC, reason=if(plan.capability.succeeded)AssistantFallbackReason.COMPUTED_ANSWER else AssistantFallbackReason.NONE,
+                detail="Catalogue : ${plan.capability.capability} ; ${plan.capability.error?.name ?: "résultat du moteur"}. Aucune écriture.", intent=intent))
+        }
         if (plan.topic == AssistantTopic.PACE_CALC) {
             return Outcome(plan.fallback, plan, AssistantEngineReport(
                 engine=AssistantEngine.DETERMINISTIC, reason=AssistantFallbackReason.COMPUTED_ANSWER,
@@ -169,7 +174,19 @@ object AssistantTurnRunner {
             outputTokens = if (detail || permittedHealthAnswer != null) null else AssistantPromptBudget.BRIEF_OUTPUT_TOKENS,
             library = if (permittedHealthAnswer!=null || !JournalLookup.OFFERED_TO_MODEL) emptyMap() else runCatching { JournalLookup.library(permittedWorld) }.getOrDefault(emptyMap()),
         )
-        val message = AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "") +
+        val capabilityMode=plan.topic==AssistantTopic.OTHER && plan.proposal.intents.isEmpty() && permittedHealthAnswer==null && selectedContext==null
+        val capabilityPrompt=if(capabilityMode) try {
+            "\n\n"+CapabilityCatalog.modelInstruction()+"\n"+
+                AssistantOrchestrator.request(text,permittedWorld.goals,permittedWorld.programs,emptyList(),permittedPrevious,
+                    permittedWorld.now,permittedWorld.zone,characterBudget=4000)
+        } catch(_:IllegalArgumentException) {
+            return failed(plan,backend.modelId,intent,AssistantFallbackReason.CONTEXT_TOO_SMALL,
+                "La sélection de capacité ne tient pas dans le contexte local ; aucune demande tronquée ni action exécutée.",0)
+        } catch(_:IllegalStateException) {
+            return failed(plan,backend.modelId,intent,AssistantFallbackReason.CONTEXT_TOO_SMALL,
+                "La sélection de capacité ne tient pas dans le contexte local ; aucune demande tronquée ni action exécutée.",0)
+        } else ""
+        val message = capabilityPrompt + AssistantConversationPrompt.turn(text, plan) + (resumeNote?.let { "\n\nReprise temporelle : $it" } ?: "") +
             (if (permittedHealthAnswer == null) "\n\n" + AssistantBrevity.instruction(detail) else "") + if(permittedHealthAnswer!=null)
             "\nLe résultat calculé sera affiché tel quel. Choisis au plus deux paragraphes explicatifs pertinents parmi les suivants, recopiés exactement et séparés par une ligne. N’ajoute aucune autre phrase :\n"+
                 AssistantHealthExplanation.paragraphs.joinToString("\n") else ""
@@ -177,13 +194,23 @@ object AssistantTurnRunner {
         val requestedModelId = backend.modelId
         val reply = try {
             if(permittedHealthAnswer!=null)onChunk(permittedHealthAnswer.text)
-            backend.chat(conversation, message, if(permittedHealthAnswer==null)onChunk else { _:String -> })
+            backend.chat(conversation, message, if(permittedHealthAnswer==null && !capabilityMode)onChunk else { _:String -> })
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             // Seul un délai dépassé devient un repli ; une vraie annulation remonte.
             if (!e.javaClass.name.endsWith("TimeoutCancellationException")) throw e
             return failed(plan, requestedModelId, intent, AssistantFallbackReason.TIMEOUT, e.message, clock() - started)
         } catch (t: Throwable) {
             return failed(plan, requestedModelId, intent, AssistantEngineDiagnosis.classify(t), t.message, clock() - started)
+        }
+
+        if(capabilityMode && !reply.stopped && reply.text.trimStart().startsWith("{")) {
+            val result=CapabilityCatalog.fromModel(reply.text,CapabilityContext(world,CapabilityCaller.COPILOT,text,permittedPrevious))
+            val resolved=result.plan(text)
+            return Outcome(resolved.fallback,resolved,AssistantEngineReport(
+                engine=AssistantEngine.DETERMINISTIC,modelId=reply.modelId ?: requestedModelId,
+                reason=if(result.succeeded)AssistantFallbackReason.COMPUTED_ANSWER else AssistantFallbackReason.MODEL_OUTPUT_REJECTED,detail="Sélection locale ; ${result.error?.name ?: result.capability}. Aucune écriture.",
+                latencyMs=clock()-started,firstTokenMs=reply.stats.firstTokenMs,rawFirstSentenceMs=reply.stats.rawFirstSentenceMs,
+                backend=reply.stats.backend,engineStartMs=reply.stats.engineStartMs,rawOutput=reply.text.take(4000),intent=resolved.topic.label))
         }
 
         // Ce que le modèle a lui-même cherché fait partie de ce qu'il avait le droit de citer, et de

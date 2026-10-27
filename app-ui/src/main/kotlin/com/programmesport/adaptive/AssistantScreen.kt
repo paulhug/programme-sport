@@ -248,6 +248,11 @@ private fun AssistantScreenWithSwitch(
         contextJson=null
     }
 
+    fun openCatalog(kind:String,id:String?=null) {
+        val result=CapabilityUi.open(kind,id,vm.state.value,vm.pack,navigate)
+        if(!result.succeeded)vm.message.value=result.message
+    }
+
     fun perform(action: AssistantAction, turn: AssistantTurn) {
         when (action.kind) {
             AssistantActions.REVIEW -> openReview(turn)
@@ -261,14 +266,21 @@ private fun AssistantScreenWithSwitch(
                     else vm.openAssistantOnDemand(conversation, decoded)
                 }
             }
-            AssistantActions.OPEN_COACH -> navigate(AssistantNavigation("coach"))
-            AssistantActions.OPEN_GOAL -> navigate(AssistantNavigation("goal", action.target))
-            AssistantActions.OPEN_PROGRAM -> navigate(AssistantNavigation("program",action.target))
+            AssistantActions.OPEN_COACH -> openCatalog("coach")
+            AssistantActions.OPEN_GOAL -> openCatalog("goal",action.target)
+            AssistantActions.OPEN_PROGRAM -> openCatalog("program",action.target)
             AssistantActions.OPEN_ACTIVITY -> navigate(AssistantNavigation("activity",action.target))
             AssistantActions.OPEN_OBSERVATION -> navigate(AssistantNavigation("observation",action.target))
             AssistantActions.OPEN_PAIN -> navigate(AssistantNavigation("pain",action.target))
             AssistantActions.CONFIGURE -> navigate(AssistantNavigation("assistant-settings"))
         }
+    }
+
+    val destination by vm.assistantDestination.collectAsState()
+    LaunchedEffect(destination) {
+        val target=destination ?: return@LaunchedEffect
+        vm.assistantDestination.value=null
+        openCatalog(target.kind,target.id)
     }
 
     // « Oui » à la proposition précédente : l'action acceptée s'exécute, sur le tour qui la portait.
