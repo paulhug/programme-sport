@@ -8,10 +8,42 @@ import java.nio.charset.StandardCharsets
  * il donne l'empreinte des faits et refuse l'adoption si cette empreinte a changé.
  */
 object TrajectoryAdoption {
-    fun fingerprint(facts: UserTrajectoryFacts, now: Long, horizonDays: Int): String {
-        val text = canonical(facts, now, horizonDays)
-        val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(StandardCharsets.UTF_8))
-        return digest.joinToString("") { "%02x".format(it) }
+    fun fingerprint(facts: UserTrajectoryFacts, now: Long, horizonDays: Int): String =
+        sha(sources(facts, now, horizonDays).joinToString("\n") { "${it.source.name}=${it.fingerprint}" })
+
+    fun sources(facts: UserTrajectoryFacts, now: Long, horizonDays: Int): List<SourceDependency> {
+        val settings = facts.input.settings
+        return listOf(
+            source(FactSource.INSTANT, true, now.toString()),
+            source(FactSource.HORIZON, true, horizonDays.toString()),
+            source(
+                FactSource.SETTINGS, true,
+                "tz=${settings.timeZoneId}|pace=${settings.easyPace}|max=${settings.coachMaxMinutes}" +
+                    "|pref=${settings.coachPreferredQuality}@${settings.coachPreferenceAt}|plan=${settings.coachPreferredPlan}" +
+                    "|windows=${settings.windows.joinToString(",")}" +
+                    "|goalsel=${settings.coachGoalIds?.sorted()?.joinToString(",")}" +
+                    "|weekly=${settings.weeklyMinutes?.toSortedMap()?.entries?.joinToString(",") { "${it.key}:${it.value}" }}" +
+                    "|avail=${settings.availability.toSortedMap().entries.joinToString(",") { "${it.key}:${it.value}" }}",
+            ),
+            source(FactSource.GOALS, true, facts.input.goals.sortedBy { it.id }.joinToString("\n") { goal ->
+                "g|${goal.id}|${goal.quality}|${goal.metric}|${goal.target}|${goal.priority}|${goal.deadline}|${goal.status}|${goal.exerciseTarget?.exercise}"
+            }),
+            source(FactSource.PAIN, true, facts.input.pain.sortedBy { it.id }.joinToString("\n") { pain ->
+                "p|${pain.id}|${pain.zone}|${pain.side}|${pain.rules.sorted().joinToString(",")}|${pain.until}|${pain.redFlag}|${pain.status}"
+            }),
+            source(FactSource.ENGAGEMENTS, true, facts.engagements.sortedBy { it.id }.joinToString("\n") { engagement ->
+                "e|${engagement.id}|${engagement.sport}|${engagement.recurrence}|${engagement.dayIso}|${engagement.dayAt}|${engagement.startMinute}|${engagement.minutes}|${engagement.zoneId}|${engagement.status}|${engagement.fromAt}|${engagement.untilAt}|${engagement.exceptions.sortedBy { it.id }.joinToString(",") { "${it.id}:${it.kind}:${it.day}" }}"
+            }),
+            source(FactSource.ACTIVITIES, true, facts.input.activities.sortedWith(compareBy({ it.id }, { it.at })).joinToString("\n") { activity ->
+                "a|${activity.id}|${activity.sport}|${activity.at}|${activity.zone}|${activity.state}|${activity.duration}|${activity.activeDuration}|${activity.distanceM}|${activity.sources.joinToString(",") { "${it.origin}:${it.name}" }}"
+            }),
+            source(FactSource.ACTIVITY_NOTES, false, facts.input.activities.sortedBy { it.id }.joinToString("\n") { "n|${it.id}|${it.notes}" }),
+            source(FactSource.TESTS, true, facts.tests.sortedBy { it.id }.joinToString("\n") { "t|${it.id}|${it.protocol}|${it.at}|${it.value}" }),
+            source(FactSource.EQUIPMENT, true, facts.input.equipment.sortedBy { it.id }.joinToString("\n") { "q|${it.id}|${it.confirmed}" }),
+            source(FactSource.DECISIONS, true, facts.input.decisions.sortedBy { it.id }.joinToString("\n") { "d|${it.id}|${it.at}|${it.applied}|${it.deferredPlan}" }),
+            source(FactSource.DECLARED_RIDES, true, facts.declaredRides.sortedBy { it.at }.joinToString("\n") { "r|${it.at}|${it.seconds}|${it.distanceM}|${it.averageWatts}" }),
+            source(FactSource.WITHOUT_EQUIPMENT, true, facts.withoutEquipment.toString()),
+        )
     }
 
     fun card(request: SimulationRequest, report: SimulationReport, hypothesisId: String): TrajectoryAdoptionCard {
@@ -21,6 +53,8 @@ object TrajectoryAdoption {
                 listOf("Hypothèse absente de la demande : aucun brouillon."),
                 fingerprint(request.facts, request.now, request.horizonDays),
                 persisted = false,
+                sources = sources(request.facts, request.now, request.horizonDays),
+                refusalReason = "Hypothèse absente.",
             )
         val arm = report.arms.firstOrNull { it.hypothesisId == hypothesisId }
         val comparison = report.comparisons.firstOrNull { it.beforeId == report.baseline.hypothesisId && it.afterId == hypothesisId }
@@ -35,23 +69,42 @@ object TrajectoryAdoption {
             recalculatedState = if (arm == null) "Bras absent." else stateOf(arm),
             proposedDifferences = differences,
             preconditions = listOf(
-                "Les faits d'entrée doivent porter la même empreinte. Sinon, recalculer avant toute adoption.",
+                "Les faits d'entrée doivent porter la même empreinte, source par source. Sinon, recalculer avant toute adoption.",
+                "Une source non lue par le simulateur est distinguée, mais son changement n'autorise pas l'ancien résultat.",
                 "Ce brouillon n'écrit ni le journal, ni les réglages, ni les engagements.",
                 "P4 devra réappliquer l'hypothèse par les écritures déjà existantes, puis confirmer de façon atomique.",
                 "Aucune donnée physiologique future n'est une précondition : il n'y en a pas.",
             ),
             factsFingerprint = fingerprint(request.facts, request.now, request.horizonDays),
             persisted = false,
+            sources = sources(request.facts, request.now, request.horizonDays),
+            refusalReason = arm?.refusal,
         )
     }
 
     fun verify(card: TrajectoryAdoptionCard, facts: UserTrajectoryFacts, now: Long, horizonDays: Int): AdoptionVerification {
-        val current = fingerprint(facts, now, horizonDays)
-        return if (current == card.factsFingerprint) {
-            AdoptionVerification(true, "Empreinte identique. Les faits n'ont pas changé depuis le calcul. Rien n'est écrit pour autant.")
-        } else {
-            AdoptionVerification(false, "Empreinte différente. Les faits ont changé : une adoption exige un recalcul. Rien n'est écrit.")
+        val currentSources = sources(facts, now, horizonDays).associateBy { it.source }
+        val changed = card.sources.mapNotNull { previous ->
+            val nowSource = currentSources[previous.source] ?: return@mapNotNull previous
+            if (nowSource.fingerprint == previous.fingerprint) null else previous
         }
+        val aggregateMatches = fingerprint(facts, now, horizonDays) == card.factsFingerprint
+        if (changed.isEmpty() && aggregateMatches) {
+            return AdoptionVerification(true, "Empreinte identique. Les faits n'ont pas changé depuis le calcul. Rien n'est écrit pour autant.")
+        }
+        val relevant = changed.filter { it.readByEngine }.map { it.source }
+        val irrelevant = changed.filter { !it.readByEngine }.map { it.source }
+        val detail = changed.joinToString { source ->
+            val role = if (source.readByEngine) "lue par le moteur" else "non lue par le simulateur"
+            "${source.source.name} ($role)"
+        }
+        return AdoptionVerification(
+            matches = false,
+            reason = "Empreinte différente. Sources modifiées : ${detail.ifEmpty { "agrégat" }}. Une adoption exige un recalcul. L'ancien résultat n'est pas une autorisation. Rien n'est écrit.",
+            changedSources = changed.map { it.source },
+            relevantChanges = relevant,
+            irrelevantChanges = irrelevant,
+        )
     }
 
     private fun stateOf(arm: SimulationArm): String =
@@ -80,47 +133,14 @@ object TrajectoryAdoption {
         is TravelWeekHypothesis -> listOf("voyage ${hypothesis.days} jours dès ${hypothesis.startAt}")
         is FewerConditionalProposalsHypothesis -> listOf("retirer ${hypothesis.drop} proposition(s) conditionnelle(s)")
         is WithoutEquipmentHypothesis -> listOf("sans matériel")
+        is DeclareZoneHypothesis -> listOf("fuseau déclaré ${hypothesis.timeZoneId}")
         is BundleHypothesis -> hypothesis.parts.flatMap { parameters(it) }
     }
 
-    private fun canonical(facts: UserTrajectoryFacts, now: Long, horizonDays: Int): String = buildString {
-        append("v1|").append(now).append('|').append(horizonDays).append('|').append(facts.withoutEquipment).append('\n')
-        val settings = facts.input.settings
-        append("tz=").append(settings.timeZoneId).append("|pace=").append(settings.easyPace)
-        append("|max=").append(settings.coachMaxMinutes)
-        append("|pref=").append(settings.coachPreferredQuality).append('@').append(settings.coachPreferenceAt)
-        append("|plan=").append(settings.coachPreferredPlan)
-        append("|windows=").append(settings.windows.joinToString(","))
-        append("|goalsel=").append(settings.coachGoalIds?.sorted()?.joinToString(","))
-        append("|weekly=").append(settings.weeklyMinutes?.toSortedMap()?.entries?.joinToString(",") { "${it.key}:${it.value}" })
-        append("|avail=").append(settings.availability.toSortedMap().entries.joinToString(",") { "${it.key}:${it.value}" })
-        append('\n')
-        facts.input.goals.sortedBy { it.id }.forEach { goal ->
-            append("g|").append(goal.id).append('|').append(goal.quality).append('|').append(goal.metric)
-            append('|').append(goal.target).append('|').append(goal.priority).append('|').append(goal.deadline)
-            append('|').append(goal.status).append('|').append(goal.exerciseTarget?.exercise).append('\n')
-        }
-        facts.input.pain.sortedBy { it.id }.forEach { pain ->
-            append("p|").append(pain.id).append('|').append(pain.zone).append('|').append(pain.side)
-            append('|').append(pain.rules.sorted().joinToString(",")).append('|').append(pain.until)
-            append('|').append(pain.redFlag).append('|').append(pain.status).append('\n')
-        }
-        facts.engagements.sortedBy { it.id }.forEach { engagement ->
-            append("e|").append(engagement.id).append('|').append(engagement.sport).append('|').append(engagement.recurrence)
-            append('|').append(engagement.dayIso).append('|').append(engagement.dayAt).append('|').append(engagement.startMinute)
-            append('|').append(engagement.minutes).append('|').append(engagement.zoneId).append('|').append(engagement.status)
-            append('|').append(engagement.fromAt).append('|').append(engagement.untilAt).append('|')
-            append(engagement.exceptions.sortedBy { it.id }.joinToString(",") { "${it.id}:${it.kind}:${it.day}" })
-            append('\n')
-        }
-        facts.input.activities.sortedWith(compareBy({ it.id }, { it.at })).forEach { activity ->
-            append("a|").append(activity.id).append('|').append(activity.sport).append('|').append(activity.at)
-            append('|').append(activity.state).append('|').append(activity.duration).append('|').append(activity.activeDuration)
-            append('|').append(activity.sources.joinToString(",") { "${it.origin}:${it.name}" })
-            append('\n')
-        }
-        facts.tests.sortedBy { it.id }.forEach { test ->
-            append("t|").append(test.id).append('|').append(test.protocol).append('|').append(test.at).append('|').append(test.value).append('\n')
-        }
+    private fun source(kind: FactSource, read: Boolean, text: String) = SourceDependency(kind, sha(text), read)
+
+    private fun sha(text: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(StandardCharsets.UTF_8))
+        return digest.joinToString("") { "%02x".format(it) }
     }
 }

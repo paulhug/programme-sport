@@ -29,7 +29,7 @@ object TrajectorySimulator {
         "Aucune simulation n'écrit le journal, la base, les sauvegardes, les préférences ni les engagements.",
         "Aucune progression physiologique n'est calculée : pas de VO2max, de FTP, de chrono de course ni de gain de forme.",
         "Les séances de Coach.build sont conditionnelles : sans date, elles ne forment pas une semaine civile.",
-        "SportPlanner place des séances complémentaires sur 1 à 31 jours. De 32 à 1096 jours, seules les occurrences déclarées sont lues. Au-delà, rien n'est projeté.",
+        "SportPlanner place des séances complémentaires sur 1 à 31 jours. De 32 à 1096 jours, seules les occurrences déclarées sont lues. Au-delà, le planning exposé reste vide : la lecture longue garde le préfixe calculable et une zone inconnue, sans prolonger le programme.",
         "Une douleur est évaluée à l'instant de calcul, comme le font déjà Coach et la séance à la demande, pas jour par jour sur l'horizon.",
         "Le simulateur lit le jour civil du fuseau déclaré (Coach.build zone, GoalDates, filterByToday zoné, SportPlanner). La signature historique de filterByToday sans fuseau reste en jour UTC.",
         "Un jour sans budget hebdomadaire est inconnu, jamais indisponible.",
@@ -54,7 +54,7 @@ object TrajectorySimulator {
                     is Applied.No -> refusedArm(hypothesis.id, hypothesis.label, applied.reason)
                     is Applied.Yes -> arm(
                         pack, applied.facts, hypothesis.id, hypothesis.label,
-                        request.now, request.horizonDays, zone, applied.drop, applied.disciplines,
+                        request.now, request.horizonDays, zoneOf(applied.facts.input.settings), applied.drop, applied.disciplines,
                         applied.notes, resume = true,
                     )
                 }
@@ -65,6 +65,9 @@ object TrajectorySimulator {
             for (i in arms.indices) for (j in i + 1 until arms.size) add(compare(arms[i], arms[j], zone))
         }
         val drafts = arms.filter { it.accepted }.map { draft(baseline, it) }
+        val causes = arms.mapIndexed { index, arm ->
+            TrajectoryCauses.attribute(baseline, arm, request.hypotheses.getOrNull(index))
+        }
         return SimulationReport(
             now = request.now,
             zoneId = zone.id,
@@ -74,6 +77,7 @@ object TrajectorySimulator {
             comparisons = comparisons,
             drafts = drafts,
             limits = limits,
+            causes = causes,
         )
     }
 
@@ -86,6 +90,14 @@ object TrajectorySimulator {
         comparisons = report.comparisons.map { it.toDigest() },
         drafts = report.drafts.map { DraftDigest(it.hypothesisId, it.state, it.persisted, it.summary) },
         limits = report.limits,
+        causes = report.causes.map { cause ->
+            CauseDigest(
+                cause.beforeId, cause.afterId,
+                cause.declared.map { it.name },
+                cause.effects.map { "${it.code.name}|${it.subject}|${it.before}|${it.after}|${it.engine}|${it.references.joinToString(",")}" },
+                cause.unchanged.map { "${it.code.name}|${it.textFr}" },
+            )
+        },
     )
 
     private fun arm(
@@ -165,10 +177,47 @@ object TrajectorySimulator {
             constraints = constraintViews,
             afterRestriction = after,
             notes = armNotes,
+            horizonReading = longHorizon(facts, trajectory, planned, zone, now, horizonDays),
         )
     }
 
-    private data class Planned(val plan: SportPlanner.Plan?, val calendar: CalendarReading, val reason: String)
+    private fun longHorizon(
+        facts: UserTrajectoryFacts,
+        trajectory: CoachTrajectory,
+        planned: Planned,
+        zone: ZoneId,
+        now: Long,
+        horizonDays: Int,
+    ): LongHorizonReading {
+        val source = if (planned.calculableDaysOverride != null) planned.separateCalculable else planned.plan
+        val days = planned.calculableDaysOverride ?: if (source != null) horizonDays else 0
+        return TrajectoryLongHorizon.read(facts, trajectory, source, zone, now, horizonDays, days)
+    }
+
+    private fun commitmentsPrefix(
+        pack: Pack,
+        facts: UserTrajectoryFacts,
+        now: Long,
+        availability: StructuredAvailability.WeeklyAvailability?,
+        disciplines: Map<String, SessionKind>,
+    ): SportPlanner.Plan? = try {
+        SportPlanner.plan(
+            pack, facts.input, facts.engagements, now, 1096, availability,
+            { goal -> disciplines[goal.id] },
+            true,
+        )
+    } catch (error: RuntimeException) {
+        if (error is IllegalArgumentException || error is java.time.DateTimeException) null else throw error
+    }
+
+    private data class Planned(
+        val plan: SportPlanner.Plan?,
+        val calendar: CalendarReading,
+        val reason: String,
+        /** Préfixe calculable quand [plan] reste vide (horizon au-delà de 1096). */
+        val separateCalculable: SportPlanner.Plan? = null,
+        val calculableDaysOverride: Int? = null,
+    )
 
     private fun plan(
         pack: Pack,
@@ -179,9 +228,16 @@ object TrajectorySimulator {
         disciplines: Map<String, SessionKind>,
     ): Planned {
         if (horizonDays !in 1..1096) {
+            val prefix = if (facts.engagements.isNotEmpty()) commitmentsPrefix(pack, facts, now, availability, disciplines) else null
+            val reason = if (prefix != null) {
+                "Horizon demandé : $horizonDays jours. Le planning exposé reste vide. Les occurrences calculables s'arrêtent à 1096 jours, puis une zone inconnue. Aucune prolongation n'est inventée. La trajectoire conditionnelle de Coach.build reste disponible, sans date."
+            } else {
+                "Horizon demandé : $horizonDays jours. Au-delà de 1096 jours, aucun calendrier n'est calculé. Aucune prolongation d'engagement n'est inventée. La trajectoire conditionnelle de Coach.build reste disponible."
+            }
             return Planned(
-                null, CalendarReading.NOT_A_CALENDAR,
-                "Horizon demandé : $horizonDays jours. Au-delà de 1096 jours, aucun calendrier n'est calculé. Aucune prolongation d'engagement n'est inventée. La trajectoire conditionnelle de Coach.build reste disponible.",
+                null, CalendarReading.NOT_A_CALENDAR, reason,
+                separateCalculable = prefix,
+                calculableDaysOverride = if (prefix != null) 1096 else 0,
             )
         }
         val windows = windowMinutes(facts.input.settings.windows)
@@ -559,6 +615,15 @@ object TrajectorySimulator {
             notes += "Contexte sans matériel sur la copie."
             Applied.Yes(facts.copy(withoutEquipment = true), drop, disciplines, notes)
         }
+        is DeclareZoneHypothesis -> {
+            if (runCatching { ZoneId.of(hypothesis.timeZoneId) }.isFailure) {
+                return Applied.No("Fuseau déclaré illisible : ${hypothesis.timeZoneId}. Aucun calendrier n'est déplacé.")
+            }
+            notes += "Fuseau déclaré des réglages : ${facts.input.settings.timeZoneId ?: "UTC"} → ${hypothesis.timeZoneId}, sur la copie. " +
+                "Le fuseau de chaque engagement n'est pas réécrit."
+            val settings = facts.input.settings.copy(timeZoneId = hypothesis.timeZoneId)
+            Applied.Yes(facts.copy(input = facts.input.copy(settings = settings)), drop, disciplines, notes)
+        }
     }
 
     private fun travel(
@@ -649,6 +714,7 @@ object TrajectorySimulator {
         if (parts.filterIsInstance<FocusGoalsHypothesis>().size > 1) return "Plusieurs sélections d'objectifs dans la même hypothèse."
         val added = parts.filterIsInstance<AddRecurringEngagementHypothesis>()
         if (added.groupBy { it.engagement.id }.any { it.value.size > 1 }) return "Le même engagement est ajouté deux fois."
+        if (parts.filterIsInstance<DeclareZoneHypothesis>().size > 1) return "Plusieurs fuseaux déclarés dans la même hypothèse."
         return null
     }
 

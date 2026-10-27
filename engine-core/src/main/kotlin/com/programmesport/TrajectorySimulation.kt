@@ -165,6 +165,16 @@ data class FewerConditionalProposalsHypothesis(
     val drop: Int,
 ) : TrajectoryHypothesis
 
+/**
+ * Change le fuseau déclaré des réglages, sur la copie seulement.
+ * Le fuseau de chaque engagement reste le sien : un cours du lundi soir n'est pas redaté.
+ */
+data class DeclareZoneHypothesis(
+    override val id: String,
+    override val label: String,
+    val timeZoneId: String,
+) : TrajectoryHypothesis
+
 /** Contexte sans matériel, drapeau déjà lu par [Coach.build]. */
 data class WithoutEquipmentHypothesis(
     override val id: String,
@@ -298,6 +308,8 @@ data class SimulationArm(
     val afterRestriction: SimulationArm?,
     val notes: List<String>,
     val provenance: SimulationProvenance = SimulationProvenance(),
+    /** Engagements, occurrences, indisponibilités, propositions sans date, zones inconnues, échéances. */
+    val horizonReading: LongHorizonReading = LongHorizonReading.empty,
 ) {
     /**
      * Phrase à recopier dans `FutureArm.calendarFr`.
@@ -452,6 +464,8 @@ data class SimulationReport(
     val comparisons: List<TrajectoryComparison>,
     val drafts: List<TrajectoryActionDraft>,
     val limits: List<String>,
+    /** Baseline vers chaque hypothèse. Codes structurés, pas seulement des phrases. */
+    val causes: List<CausalComparison> = emptyList(),
 )
 
 @Serializable
@@ -464,6 +478,16 @@ data class TrajectorySimulationDigest(
     val comparisons: List<ComparisonDigest>,
     val drafts: List<DraftDigest>,
     val limits: List<String>,
+    val causes: List<CauseDigest> = emptyList(),
+)
+
+@Serializable
+data class CauseDigest(
+    val beforeId: String,
+    val afterId: String,
+    val declared: List<String>,
+    val effects: List<String>,
+    val unchanged: List<String>,
 )
 
 @Serializable
@@ -660,6 +684,30 @@ data class CompetitionReading(
  * Brouillon de carte d'action. [persisted] est toujours faux.
  * Si [factsFingerprint] ne correspond plus, l'adoption future doit recalculer.
  */
+enum class FactSource {
+    INSTANT,
+    HORIZON,
+    SETTINGS,
+    GOALS,
+    PAIN,
+    ENGAGEMENTS,
+    ACTIVITIES,
+    /** Texte libre du journal. Le simulateur ne le lit pas pour calculer une trajectoire. */
+    ACTIVITY_NOTES,
+    TESTS,
+    EQUIPMENT,
+    DECISIONS,
+    DECLARED_RIDES,
+    WITHOUT_EQUIPMENT,
+}
+
+data class SourceDependency(
+    val source: FactSource,
+    val fingerprint: String,
+    /** Faux : une modification est distinguée, elle n'explique pas l'écart, et elle n'autorise pas l'ancien résultat. */
+    val readByEngine: Boolean,
+)
+
 data class TrajectoryAdoptionCard(
     val hypothesisId: String,
     val changedParameters: List<String>,
@@ -669,9 +717,14 @@ data class TrajectoryAdoptionCard(
     val preconditions: List<String>,
     val factsFingerprint: String,
     val persisted: Boolean,
+    val sources: List<SourceDependency> = emptyList(),
+    val refusalReason: String? = null,
 )
 
 data class AdoptionVerification(
     val matches: Boolean,
     val reason: String,
+    val changedSources: List<FactSource> = emptyList(),
+    val relevantChanges: List<FactSource> = emptyList(),
+    val irrelevantChanges: List<FactSource> = emptyList(),
 )
