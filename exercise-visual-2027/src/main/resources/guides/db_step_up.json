@@ -1,0 +1,482 @@
+{
+  "schema": 1,
+  "exerciseId": "db_step_up",
+  "nameFr": "Step-up haltères",
+  "summaryFr": "Monter sur une box basse en poussant dans le pied d'appui, haltères en main. Charge en kg par main selon la prescription.",
+  "levelFr": "Débutant à intermédiaire",
+  "equipmentFr": [
+    "Box ou marche basse (~25–30 cm)",
+    "Deux haltères",
+    "Charge : kg par main selon la prescription"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription (répétitions, kg/main, côté) prime."
+  },
+  "setup": [
+    {
+      "id": "setup-box",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Box basse et stable",
+      "detailFr": "Choisir une hauteur où, pied posé, le genou de la jambe au sol reste au-dessus du plateau. Box anti-dérapante.",
+      "whyFr": "Trop haute : élan du tronc et genou saturé.",
+      "anchor": "BENCH",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "ANKLE",
+        "b": "BENCH",
+        "min": 80,
+        "max": 160
+      }
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Tout le pied porteur sur la box",
+      "detailFr": "Placer tout le pied d'appui sur la marche (pas seulement les orteils). L'autre pied au sol sous la hanche.",
+      "whyFr": "Un pied à moitié dehors bascule.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-hands",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Un haltère par main (kg/main)",
+      "detailFr": "Charges prescrites, bras le long du corps, prise neutre.",
+      "whyFr": "La dose est en kg par main.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "shortFr": "Prise ferme",
+      "detailFr": "Pouce fermé, sans crispation inutile.",
+      "whyFr": "La prise suit toute la montée et la descente.",
+      "anchor": "HAND"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant",
+      "detailFr": "Tête haute, pas vers les pieds.",
+      "whyFr": "Regarder les pieds fait pencher.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Gainage avant de pousser.",
+      "whyFr": "Empêche l'élan du tronc.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Souffler en montant",
+      "detailFr": "Inspirer avant la poussée, souffler en montant.",
+      "whyFr": "Respiration liée à l'effort.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules basses",
+      "detailFr": "Haltères qui pendent, épaules loin des oreilles.",
+      "whyFr": "Évite le shrug.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets neutres",
+      "detailFr": "Poignets dans l'axe des avant-bras.",
+      "whyFr": "Poignet cassé fatigue la prise.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bras le long du corps",
+      "detailFr": "Pas d'élan des bras pour monter.",
+      "whyFr": "La poussée vient de la jambe d'appui.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules stables",
+      "detailFr": "Pas de torsion pour « aider » la montée.",
+      "whyFr": "Garde le genou dans l'axe.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin face à la box",
+      "detailFr": "Le bassin reste carré ; on ne bascule pas sur le côté.",
+      "whyFr": "Bascule = perte d'appui.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Buste droit, sans élan",
+      "detailFr": "Le tronc reste proche de la verticale ; on ne se penche pas pour monter.",
+      "whyFr": "L'élan du tronc triche la jambe d'appui.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 12
+      }
+    },
+    {
+      "id": "cue-drive",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Pousser dans le pied d'appui",
+      "detailFr": "Toute la poussée dans le pied déjà sur la box ; l'autre jambe monte ensuite.",
+      "whyFr": "Pousser avec la jambe libre = compensation.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Debout sur la box, genou tendu",
+      "detailFr": "Finir debout sur la marche, genou d'appui contrôlé, buste droit.",
+      "whyFr": "Verrouillage propre avant la descente.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "c": "ANKLE",
+        "min": 0,
+        "max": 40
+      }
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Descente contrôlée",
+      "detailFr": "Redescendre le pied libre puis l'appui, sans sauter.",
+      "whyFr": "La descente compte autant que la montée.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Même hauteur à chaque répétition",
+      "detailFr": "Toujours la même box ; pas d'élan progressif.",
+      "whyFr": "Rend les séances comparables.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 12
+      }
+    },
+    {
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC",
+        "ECCENTRIC"
+      ],
+      "shortFr": "Trajectoire verticale",
+      "detailFr": "Monter et descendre sans dévier sur le côté.",
+      "whyFr": "Les écarts signalent une perte d'appui.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Pause courte en haut",
+      "detailFr": "Une seconde debout sur la box avant de redescendre.",
+      "whyFr": "Vérifie l'équilibre.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Box stable (~27 cm), haltères en kg par main prescrits."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 0.0,
+      "labelFr": "Appui",
+      "cueFr": "Tout le pied porteur sur la marche, l'autre au sol, buste droit."
+    },
+    {
+      "id": "ph-up",
+      "stage": "CONCENTRIC",
+      "rigAt": 0.5,
+      "labelFr": "Poussée",
+      "cueFr": "Pousser dans le pied d'appui sans élan du tronc."
+    },
+    {
+      "id": "ph-top",
+      "stage": "TOP_PAUSE",
+      "rigAt": 1.0,
+      "labelFr": "Debout sur la marche",
+      "cueFr": "Les deux pieds sur la box, genoux tendus."
+    },
+    {
+      "id": "ph-down",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.5,
+      "labelFr": "Descente contrôlée",
+      "cueFr": "Redescendre le pied libre au sol avec contrôle."
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "rigAt": 0.0,
+      "labelFr": "Retour",
+      "cueFr": "Pied porteur encore sur la box, prêt pour la répétition suivante."
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Poser les haltères, descendre de la box."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      2.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.0
+    ],
+    "concentricFr": "Contrôlée",
+    "topPauseS": [
+      0.0,
+      1.0
+    ],
+    "noteFr": "Repère d'apprentissage. Tempo et kg/main de la séance priment."
+  },
+  "errors": [
+    {
+      "id": "err-lean",
+      "titleFr": "Élan du tronc",
+      "region": "UPPER_BACK",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Le buste penche pour « arracher » la montée.",
+      "riskFr": "La jambe d'appui ne fait plus le travail ; dos chargé.",
+      "fixFr": "Alléger (kg/main) ou baisser la box ; buste vertical.",
+      "severity": "REDUCE_LOAD",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-push",
+      "titleFr": "Poussée avec la jambe libre",
+      "region": "FOOT",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "On pousse le sol avec le pied libre pour monter.",
+      "riskFr": "Ancre une compensation.",
+      "fixFr": "Décharger le pied libre ; pousser seulement dans la box.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-toes",
+      "titleFr": "Pied à moitié sur la box",
+      "region": "FOOT",
+      "stages": [
+        "SETUP"
+      ],
+      "seeFr": "Seuls les orteils ou le talon sont sur la marche.",
+      "riskFr": "Basculement.",
+      "fixFr": "Reculer pour poser tout le pied.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-drop",
+      "titleFr": "Descente en sautant",
+      "region": "KNEE",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "seeFr": "On lâche et on atterrit d'un bloc.",
+      "riskFr": "Choc au genou et à la cheville.",
+      "fixFr": "Redescendre pied libre puis appui, sous contrôle.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "KNEE",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au genou, à la hanche ou au dos.",
+      "riskFr": "Signal possible de blessure.",
+      "fixFr": "Arrêter. Consulter si ça persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Cuisse d'appui.",
+      "Fessier d'appui.",
+      "Équilibre sur la box."
+    ],
+    "mustNotHurtFr": [
+      "Genou aigu.",
+      "Bas du dos.",
+      "Cheville instable."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:quadriceps": "Moteur principal : tend le genou d'appui.",
+    "muscle:gluteus_maximus": "Moteur principal : tend la hanche d'appui.",
+    "muscle:gluteus_medius": "Stabilise le bassin.",
+    "muscle:soleus": "Stabilise la cheville sur la box.",
+    "muscle:rectus_abdominis": "Gainage anti-élan."
+  },
+  "joints": [
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Sans bascule.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Dans l'axe, contrôlé en haut.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Pied entier sur la box.",
+      "anchor": "ANKLE"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Box stable et basse.",
+      "Pied entier sur la marche."
+    ],
+    "aloneFr": [
+      "Alléger si l'élan du tronc revient."
+    ],
+    "failureFr": [
+      "Redescendre le pied libre puis l'appui ; poser les haltères."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Step-up sans charge",
+      "whyFr": "Apprentissage de l'appui.",
+      "catalogId": "step_up"
+    },
+    {
+      "kind": "EASIER",
+      "nameFr": "Fente arrière",
+      "whyFr": "Sans box.",
+      "catalogId": "reverse_lunge"
+    },
+    {
+      "kind": "DUMBBELLS",
+      "nameFr": "Haltères (kg/main)",
+      "whyFr": "Charge bilatérale prescrite.",
+      "catalogId": "db_step_up"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Squat bulgare",
+      "whyFr": "Appui arrière sur banc.",
+      "catalogId": "bulgarian_split"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Squat gobelet",
+      "whyFr": "Deux pieds au sol.",
+      "catalogId": "goblet_squat"
+    },
+    {
+      "kind": "BAND",
+      "nameFr": "Élastique",
+      "whyFr": "Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ]
+}

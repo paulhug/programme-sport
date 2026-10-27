@@ -54,6 +54,18 @@ object GuideThumbnails {
             "Corps bas entre les barres, coudes fléchis : le dip se reconnaît ; bras tendus, ce n'est qu'un appui."),
         "goblet_squat" to Choice(1f, "Bas",
             "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
+        "leg_press" to Choice(1f, "Bas",
+            "Presse basse : genoux pliés, dos au dossier, plateau sur sa glissière — le geste de machine se lit."),
+        "lat_pulldown" to Choice(1f, "Bas",
+            "Barre au haut de poitrine, cuisses sous les cales : le tirage vertical se reconnaît."),
+        "dead_hang" to Choice(0.5f, "Maintien",
+            "Suspension active : bras tendus, pieds hors sol, épaules engagées."),
+        "farmer" to Choice(0f, "Départ",
+            "Debout, un haltère par main, buste droit — un pas illustratif, pas une marche."),
+        "bulgarian_split" to Choice(1f, "Bas",
+            "Pied avant au sol, dessus du pied arrière sur le banc, cuisse avant proche de l'horizontale."),
+        "db_step_up" to Choice(1f, "Debout sur la marche",
+            "Les deux pieds sur la box, genoux tendus, haltères le long du corps."),
     )
 
     /** Rendu léger, carré, sans texte : ce que la liste montre. */

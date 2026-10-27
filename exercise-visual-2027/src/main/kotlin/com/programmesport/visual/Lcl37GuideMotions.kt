@@ -16,7 +16,7 @@ import kotlin.math.sqrt
  *
  * Provenance visuelle : SYNTHESIS_UNREVIEWED — non relu par un professionnel.
  *
- * Bloqués (voir NOTE-CODE-LCL37) : `leg_press`, `lat_pulldown` — machine rail/poulie
+ * L-CL-41 : `leg_press`, `lat_pulldown` candidats (check+fault) — hors ALL/IDS
  * non branchable fidèlement depuis [ExerciseMotion] sans AuthoredSpec/MachineKit.
  */
 

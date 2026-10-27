@@ -70,14 +70,16 @@ class ExtendedGuidesLot35DiskTest {
         val g = load(id)
         val motionsReady = id in listOf(
             "reverse_lunge", "bar_row", "strict_press", "hip_thrust", "bar_rdl",
-            "front_plank", "dips", "goblet_squat",
+            "front_plank", "dips", "goblet_squat", "leg_press", "lat_pulldown",
         )
         g.errors.forEach { e ->
             assertTrue("${e.id} : correction", e.fixFr.length > 20)
             assertTrue("${e.id} : ce qu'on voit", e.seeFr.length > 15)
             assertTrue("${e.id} : pourquoi", e.riskFr.length > 15)
-            // L-CL-37 : fautes dessinables autorisées sur les 8 motions ; leg_press / lat_pulldown restent texte.
-            if (!motionsReady) assertTrue("${e.id} : faute dessinable absente (machine bloquée)", e.fault == null)
+            // L-CL-41 : fautes dessinables autorisées aussi sur les machines (au moins une par guide).
+        }
+        if (id in listOf("leg_press", "lat_pulldown")) {
+            assertTrue("$id : au moins une faute dessinable", g.errors.any { it.fault != null })
         }
         assertTrue("$id : au moins un signal d'arrêt", g.errors.any { it.severity == Severity.STOP })
         assertTrue("$id : la douleur arrête la série", g.errors.any { it.severity == Severity.STOP && "ouleur" in it.titleFr })

@@ -1,0 +1,488 @@
+{
+  "schema": 1,
+  "exerciseId": "farmer",
+  "nameFr": "Farmer's carry",
+  "summaryFr": "Porter une charge dans chaque main en marchant : prise, posture verticale, pas courts. Les charges se lisent toujours en kg par main quand la séance les prescrit.",
+  "levelFr": "Débutant à intermédiaire",
+  "equipmentFr": [
+    "Deux haltères (ou farmer handles) de même charge",
+    "Couloir dégagé, sol non glissant",
+    "Charge : kg par main selon la prescription — jamais inventée ici"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription (kg/main, distance ou temps, repos) prime. Le croquis montre un pas illustratif, pas une marche animée continue."
+  },
+  "setup": [
+    {
+      "id": "setup-place",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Couloir dégagé",
+      "detailFr": "Espace libre devant et derrière, sol stable. Charges identiques à portée.",
+      "whyFr": "Évite les obstacles et les asymétries de charge.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "setup-load",
+      "topic": "HANDS",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Un haltère par main (kg/main)",
+      "detailFr": "Prendre la charge prescrite dans chaque main — toujours annoncée en kg par main. Bras allongés le long du corps, prise neutre.",
+      "whyFr": "La dose est bilatérale ; une main plus lourde fausse le travail.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "shortFr": "Prise ferme, pouce fermé",
+      "detailFr": "Serrer sans crispation excessive ; pouce autour de la poignée.",
+      "whyFr": "La prise est souvent le facteur limitant.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "setup-stand",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Debout, buste droit",
+      "detailFr": "Pieds sous les hanches, charges le long des cuisses, épaules naturelles.",
+      "whyFr": "Le départ vertical se répète à chaque pas.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 8
+      }
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard devant",
+      "detailFr": "Tête haute, regard à l'horizon — pas vers les pieds.",
+      "whyFr": "Regarder ses pieds fait pencher le buste.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Ventre gainé",
+      "detailFr": "Gainage modéré, côtes basses, sans bloquer la respiration.",
+      "whyFr": "Rigidifie le tronc sous charge.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer en marchant",
+      "detailFr": "Respiration libre, rythmée sur les pas.",
+      "whyFr": "Pas d'apnée sur toute la distance.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules naturelles",
+      "detailFr": "Ni hausées ni tirées en arrière de force ; haltères sous les épaules.",
+      "whyFr": "Épaules crispées fatiguent sans aider la marche.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Poignets neutres",
+      "detailFr": "Poignets dans l'axe des avant-bras.",
+      "whyFr": "Poignet cassé lâche la prise plus tôt.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-elbows",
+      "topic": "ELBOWS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bras allongés",
+      "detailFr": "Coudes presque tendus, charges contre les cuisses sans les frapper.",
+      "whyFr": "Plier les bras transforme le geste en shrug.",
+      "anchor": "ELBOW",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.0,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "c": "WRIST",
+        "min": 0,
+        "max": 25
+      }
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Épaules stables",
+      "detailFr": "Pas de bascule d'une épaule à l'autre à chaque pas.",
+      "whyFr": "La symétrie protège le tronc.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Bassin stable",
+      "detailFr": "Le bassin ne bascule pas latéralement.",
+      "whyFr": "Une hanche qui tombe charge le dos.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Buste vertical",
+      "detailFr": "Dos neutre, buste droit — on ne se penche pas pour « avancer ».",
+      "whyFr": "Le penché est la faute la plus fréquente sous fatigue.",
+      "anchor": "LOWER_BACK",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.5,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 8
+      }
+    },
+    {
+      "id": "cue-steps",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "ECCENTRIC",
+        "CONCENTRIC"
+      ],
+      "shortFr": "Petits pas réguliers (pas une course)",
+      "detailFr": "Pas courts et rythmés. Le croquis montre un seul pas illustratif — ce n'est pas une animation de cycle de marche.",
+      "whyFr": "Grands pas font pencher ; le moteur ne simule pas une marche fluide.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-amp",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Distance ou temps prescrit",
+      "detailFr": "Aller jusqu'à la distance (ou la durée) de la séance, charges toujours tenues.",
+      "whyFr": "La dose est la prescription, pas le max absolu.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Poser les charges avec contrôle",
+      "detailFr": "En fin de trajet : s'arrêter, plier les genoux, poser les deux haltères.",
+      "whyFr": "Lâcher d'en haut abîme le sol et les poignets.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Avancer sans se pencher",
+      "detailFr": "Chaque pas : talon puis déroulé, buste qui reste droit.",
+      "whyFr": "La qualité du pas compte autant que la charge.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Arrêt vertical",
+      "detailFr": "Pieds réunis, buste droit, charges encore tenues avant de poser.",
+      "whyFr": "Marque la fin propre du trajet.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 1.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 15
+      }
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Pas de « bas »",
+      "detailFr": "Le farmer se dose en distance/temps, pas en profondeur.",
+      "whyFr": "Évite de confondre avec un squat chargé.",
+      "anchor": "PELVIS"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Charges (kg par main prescrits) à portée, couloir libre."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 0.0,
+      "labelFr": "Départ",
+      "cueFr": "Debout, un haltère par main, buste droit, bras allongés."
+    },
+    {
+      "id": "ph-step",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.5,
+      "labelFr": "Pas illustratif",
+      "cueFr": "Un petit pas contrôlé pour montrer la posture en déplacement. Ce n'est pas une marche : le croquis n'alterne que deux postures."
+    },
+    {
+      "id": "ph-mid",
+      "stage": "BOTTOM",
+      "rigAt": 0.5,
+      "labelFr": "Appui du pas",
+      "cueFr": "Talon avant posé, pied arrière qui déroule — figure pédagogique seulement."
+    },
+    {
+      "id": "ph-back",
+      "stage": "CONCENTRIC",
+      "rigAt": 0.5,
+      "labelFr": "Retour",
+      "cueFr": "Revenir pieds rapprochés. La marche réelle se fait hors croquis, sur la distance prescrite."
+    },
+    {
+      "id": "ph-lock",
+      "stage": "LOCKOUT",
+      "rigAt": 1.0,
+      "labelFr": "Arrêt",
+      "cueFr": "Pieds réunis, buste droit, puis poser les charges (kg/main)."
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Poser les deux haltères avec contrôle."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      0.0,
+      0.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.0
+    ],
+    "concentricFr": "Marche contrôlée",
+    "topPauseS": [
+      0.0,
+      1.0
+    ],
+    "noteFr": "Dose = distance ou temps × kg/main de la séance. Le croquis illustre prise et posture, pas un cycle de marche moteur."
+  },
+  "errors": [
+    {
+      "id": "err-lean",
+      "titleFr": "Buste penché",
+      "region": "UPPER_BACK",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Le tronc penche en avant sous la fatigue.",
+      "riskFr": "Charge le dos ; la prise lâche plus tôt.",
+      "fixFr": "Raccourcir la distance ou alléger (kg/main) ; regagner la verticale.",
+      "severity": "REDUCE_LOAD",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-shrug",
+      "titleFr": "Épaules hausées",
+      "region": "SHOULDER",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Épaules remontées vers les oreilles, charges écartées.",
+      "riskFr": "Fatigue inutile du trapèze.",
+      "fixFr": "Laisser les charges pendre, épaules naturelles.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-steps",
+      "titleFr": "Pas trop grands",
+      "region": "FOOT",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Enjambées larges, bassin qui bascule.",
+      "riskFr": "Perte d'équilibre et de verticalité.",
+      "fixFr": "Raccourcir les pas.",
+      "severity": "CORRECT"
+    },
+    {
+      "id": "err-drop",
+      "titleFr": "Lâcher les charges",
+      "region": "HAND",
+      "stages": [
+        "RACK"
+      ],
+      "seeFr": "On jette les haltères en fin de trajet.",
+      "riskFr": "Choc au sol, risque pour les pieds.",
+      "fixFr": "S'arrêter et poser avec les genoux.",
+      "severity": "STOP"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "seeFr": "Douleur nette au dos, à l'épaule ou à la prise.",
+      "riskFr": "Signal possible de blessure.",
+      "fixFr": "Poser les charges et arrêter. Consulter si ça persiste.",
+      "severity": "STOP"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Prise et avant-bras.",
+      "Gainage du tronc.",
+      "Épaules stables."
+    ],
+    "mustNotHurtFr": [
+      "Bas du dos aigu.",
+      "Épaule pincée.",
+      "Poignet tordu."
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:forearm_flexors": "Tiennent la prise.",
+    "muscle:trapezius_upper": "Stabilisent l'épaule (sans hausser).",
+    "muscle:rectus_abdominis": "Gainage anti-flexion.",
+    "muscle:gluteus_medius": "Stabilise le bassin à chaque pas.",
+    "muscle:erector_spinae": "Tiennent le buste vertical."
+  },
+  "joints": [
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Neutre sur la poignée.",
+      "anchor": "WRIST"
+    },
+    {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Naturelle, pas hausée.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Vertical, sans pencher.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "ankle",
+      "labelFr": "Cheville",
+      "attentionFr": "Petits pas stables.",
+      "anchor": "ANKLE"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Charges symétriques (même kg/main).",
+      "Couloir libre."
+    ],
+    "aloneFr": [
+      "Poser dès que la prise lâche ou que le buste penche."
+    ],
+    "failureFr": [
+      "S'arrêter, plier les genoux, poser les deux haltères."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Marche sans charge",
+      "whyFr": "Apprentissage de la posture.",
+      "catalogId": null
+    },
+    {
+      "kind": "DUMBBELLS",
+      "nameFr": "Haltères (kg/main)",
+      "whyFr": "Charge bilatérale prescrite.",
+      "catalogId": "farmer"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Farmer sur distance plus longue",
+      "whyFr": "Augmenter distance avant charge.",
+      "catalogId": null
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Suitcase carry (une main)",
+      "whyFr": "Anti-flexion latérale.",
+      "catalogId": null
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Planche",
+      "whyFr": "Gainage sans charge en main.",
+      "catalogId": "front_plank"
+    },
+    {
+      "kind": "BAND",
+      "nameFr": "Élastique",
+      "whyFr": "Hors catalogue de l'application.",
+      "catalogId": null
+    }
+  ]
+}

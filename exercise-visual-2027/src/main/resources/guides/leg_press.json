@@ -2,10 +2,11 @@
   "schema": 1,
   "exerciseId": "leg_press",
   "nameFr": "Presse à cuisses",
-  "summaryFr": "Pousser le plateau avec les pieds, bassin calé au dossier : cuisses et fessiers.",
+  "summaryFr": "Presse inclinée à 45° : pousser le plateau avec les pieds, dos et bassin calés au dossier.",
   "levelFr": "Débutant à intermédiaire",
   "equipmentFr": [
-    "Presse à cuisses réglée"
+    "Presse à cuisses inclinée (dossier ~45°)",
+    "Sécurités réglées"
   ],
   "provenance": {
     "kind": "SYNTHESIS_UNREVIEWED",
@@ -18,10 +19,18 @@
       "stages": [
         "SETUP"
       ],
-      "shortFr": "Placement stable",
-      "detailFr": "Installez pieds, appuis et charge avant la première répétition.",
-      "whyFr": "Un départ bancal se répète.",
-      "anchor": "FOOT"
+      "shortFr": "Assise et dossier",
+      "detailFr": "Asseyez-vous, dos et bassin contre le dossier incliné. Réglez l'assise pour que le bassin reste calé quand les genoux plient.",
+      "whyFr": "Un bassin qui décolle charge le bas du dos.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 38,
+        "max": 52
+      }
     },
     {
       "id": "setup-feet",
@@ -29,10 +38,18 @@
       "stages": [
         "SETUP"
       ],
-      "shortFr": "Appuis au sol",
-      "detailFr": "Pieds ancrés, répartition confortable.",
-      "whyFr": "Base de tout le mouvement.",
-      "anchor": "FOOT"
+      "shortFr": "Pieds sur le plateau",
+      "detailFr": "Pieds à plat, un peu hauts sur le plateau, largeur d'épaules. Genoux dans l'axe des pieds.",
+      "whyFr": "Pieds trop bas forcent la cheville ; trop hauts réduisent l'amplitude utile.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.0,
+        "a": "ANKLE",
+        "b": "PELVIS",
+        "min": 480,
+        "max": 560
+      }
     },
     {
       "id": "setup-hands",
@@ -40,9 +57,9 @@
       "stages": [
         "SETUP"
       ],
-      "shortFr": "Prise ou appuis des mains",
-      "detailFr": "Mains placées selon l'exercice.",
-      "whyFr": "La prise guide la trajectoire.",
+      "shortFr": "Poignées latérales",
+      "detailFr": "Mains sur les poignées de l'assise, épaules détendues. Ne tirez pas le buste avec les bras.",
+      "whyFr": "Les bras stabilisent ; la poussée vient des jambes.",
       "anchor": "HAND"
     },
     {
@@ -52,9 +69,9 @@
         "SETUP",
         "ALL"
       ],
-      "shortFr": "Prise adaptée",
-      "detailFr": "Ferme sans crispation inutile.",
-      "whyFr": "Une prise qui lâche coupe la série.",
+      "shortFr": "Prise légère",
+      "detailFr": "Tenez sans crispation. Vérifiez les sécurités avant de dégager le chariot.",
+      "whyFr": "Sécurités d'abord, charge ensuite.",
       "anchor": "HAND"
     }
   ],
@@ -65,9 +82,9 @@
       "stages": [
         "ALL"
       ],
-      "shortFr": "Regard stable",
-      "detailFr": "Tête dans l'axe, regard fixe sur un point neutre.",
-      "whyFr": "Évite les compensations de nuque.",
+      "shortFr": "Regard vers le plateau",
+      "detailFr": "Tête dans l'axe du dossier, regard vers le plateau ou un point fixe devant.",
+      "whyFr": "Évite de cambrer la nuque contre le dossier.",
       "anchor": "EYES"
     },
     {
@@ -76,9 +93,9 @@
       "stages": [
         "ALL"
       ],
-      "shortFr": "Ventre gainé",
-      "detailFr": "Serrez modérément le ventre.",
-      "whyFr": "Rigidifie le tronc.",
+      "shortFr": "Ventre gainé contre le dossier",
+      "detailFr": "Serrez modérément le ventre, bassin collé au dossier pendant toute la course.",
+      "whyFr": "Rigidifie le tronc sans soulever le bassin.",
       "anchor": "ABDOMEN"
     },
     {
@@ -88,8 +105,8 @@
         "ALL"
       ],
       "shortFr": "Respirer à chaque répétition",
-      "detailFr": "Inspirez sur la phase facile, soufflez sur l'effort.",
-      "whyFr": "Pas d'apnée prolongée.",
+      "detailFr": "Inspirez en fléchissant (plateau qui descend), soufflez en poussant.",
+      "whyFr": "Pas d'apnée prolongée sous charge.",
       "anchor": "ABDOMEN"
     },
     {
@@ -98,9 +115,9 @@
       "stages": [
         "ALL"
       ],
-      "shortFr": "Omoplates contrôlées",
-      "detailFr": "Épaules loin des oreilles.",
-      "whyFr": "Les épaules hausées fatiguent sans gain.",
+      "shortFr": "Omoplates au dossier",
+      "detailFr": "Épaules basses, omoplates posées contre le dossier, loin des oreilles.",
+      "whyFr": "Les épaules hausées fatiguent sans aider la poussée.",
       "anchor": "SCAPULA"
     },
     {
@@ -109,9 +126,9 @@
       "stages": [
         "ALL"
       ],
-      "shortFr": "Poignets neutres",
-      "detailFr": "Poignets dans l'axe des avant-bras quand il y a une prise.",
-      "whyFr": "Poignet cassé fatigue la prise.",
+      "shortFr": "Poignets neutres sur les poignées",
+      "detailFr": "Poignets dans l'axe des avant-bras sur les poignées latérales.",
+      "whyFr": "Évite une crispation inutile des avant-bras.",
       "anchor": "WRIST"
     },
     {
@@ -120,9 +137,9 @@
       "stages": [
         "ALL"
       ],
-      "shortFr": "Coudes guidés",
-      "detailFr": "Les coudes suivent la trajectoire prévue, sans écart excessif.",
-      "whyFr": "Protège l'épaule.",
+      "shortFr": "Coudes relâchés",
+      "detailFr": "Coudes près du corps, bras qui stabilisent sans tirer.",
+      "whyFr": "La charge passe par les jambes, pas par les bras.",
       "anchor": "ELBOW"
     },
     {
@@ -131,9 +148,9 @@
       "stages": [
         "ALL"
       ],
-      "shortFr": "Épaules stables",
-      "detailFr": "Pas de haussement ni d'enroulement avant.",
-      "whyFr": "Garde l'épaule centrée.",
+      "shortFr": "Épaules stables au dossier",
+      "detailFr": "Pas de haussement ni d'enroulement avant ; le haut du dos reste au dossier.",
+      "whyFr": "Garde l'épaule centrée et le dos calé.",
       "anchor": "SHOULDER"
     },
     {
@@ -142,10 +159,18 @@
       "stages": [
         "ALL"
       ],
-      "shortFr": "Bassin stable",
-      "detailFr": "Le bassin ne bascule pas à chaque répétition.",
-      "whyFr": "Évite de charger le dos.",
-      "anchor": "PELVIS"
+      "shortFr": "Bassin collé au dossier",
+      "detailFr": "Le bassin ne bascule pas et ne décolle pas du dossier, surtout en bas.",
+      "whyFr": "Un bassin qui s'arrondit charge le bas du dos.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 38,
+        "max": 52
+      }
     },
     {
       "id": "cue-back",
@@ -153,9 +178,9 @@
       "stages": [
         "ALL"
       ],
-      "shortFr": "Dos neutre",
-      "detailFr": "Courbure naturelle tenue.",
-      "whyFr": "Dos rond ou creusé excessif = compensation.",
+      "shortFr": "Dos neutre au dossier",
+      "detailFr": "Courbure naturelle tenue contre le dossier ; ne forcez pas une profondeur qui arrondit le bas du dos.",
+      "whyFr": "Dos rond en bas = amplitude trop grande pour vous.",
       "anchor": "LOWER_BACK"
     },
     {
@@ -164,9 +189,9 @@
       "stages": [
         "BOTTOM"
       ],
-      "shortFr": "Pause optionnelle",
-      "detailFr": "Une brève pause retire l'élan.",
-      "whyFr": "Vérifie le contrôle.",
+      "shortFr": "Pause optionnelle en bas",
+      "detailFr": "Une brève pause en bas retire l'élan avant de pousser.",
+      "whyFr": "Vérifie le contrôle et le contact du bassin.",
       "anchor": "PELVIS"
     },
     {
@@ -175,10 +200,18 @@
       "stages": [
         "BOTTOM"
       ],
-      "shortFr": "Amplitude constante",
-      "detailFr": "Même profondeur ou hauteur à chaque répétition.",
-      "whyFr": "Rend les séances comparables.",
-      "anchor": "PELVIS"
+      "shortFr": "Profondeur où le bassin reste posé",
+      "detailFr": "Pliez jusqu'à la limite où le bassin reste collé au dossier — pas plus profond.",
+      "whyFr": "Rend les séances comparables et protège le dos.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 1.0,
+        "a": "ANKLE",
+        "b": "PELVIS",
+        "min": 300,
+        "max": 420
+      }
     },
     {
       "id": "cue-path",
@@ -187,10 +220,10 @@
         "ECCENTRIC",
         "CONCENTRIC"
       ],
-      "shortFr": "Trajectoire régulière",
-      "detailFr": "Même chemin montant et descendant.",
-      "whyFr": "Les écarts signalent une perte de contrôle.",
-      "anchor": "PELVIS"
+      "shortFr": "Plateau sur sa glissière",
+      "detailFr": "Le plateau suit la glissière à 45° ; genoux dans l'axe des pieds, sans écart.",
+      "whyFr": "Les écarts signalent une perte d'appui ou de contrôle.",
+      "anchor": "KNEE"
     },
     {
       "id": "cue-ecc",
@@ -198,10 +231,10 @@
       "stages": [
         "ECCENTRIC"
       ],
-      "shortFr": "Descente contrôlée",
-      "detailFr": "Ne pas laisser tomber la charge ou le corps.",
-      "whyFr": "L'excentrique compte autant.",
-      "anchor": "PELVIS"
+      "shortFr": "Descente contrôlée du plateau",
+      "detailFr": "Laissez le plateau descendre sous contrôle ; ne le laissez pas chuter.",
+      "whyFr": "L'excentrique compte autant que la poussée.",
+      "anchor": "KNEE"
     },
     {
       "id": "cue-con",
@@ -209,9 +242,9 @@
       "stages": [
         "CONCENTRIC"
       ],
-      "shortFr": "Montée franche",
-      "detailFr": "Pousser ou tirer sans compenser.",
-      "whyFr": "Finition propre.",
+      "shortFr": "Poussée franche des jambes",
+      "detailFr": "Poussez le plateau en étendant hanches et genoux, sans décoller le bassin.",
+      "whyFr": "Finition propre, pieds à plat.",
       "anchor": "PELVIS"
     },
     {
@@ -220,10 +253,19 @@
       "stages": [
         "LOCKOUT"
       ],
-      "shortFr": "Finir sans claquer",
-      "detailFr": "Verrouillage contrôlé, pas de secousse.",
-      "whyFr": "Protège les articulations.",
-      "anchor": "ELBOW"
+      "shortFr": "Finir sans claquer les genoux",
+      "detailFr": "Jambes presque allongées, genoux encore souples — pas de verrouillage brutal.",
+      "whyFr": "Protège les articulations en haut de course.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 0.0,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "c": "ANKLE",
+        "min": 40,
+        "max": 120
+      }
     }
   ],
   "phases": [
@@ -231,13 +273,13 @@
       "id": "ph-setup",
       "stage": "SETUP",
       "labelFr": "Installation",
-      "cueFr": "Préparer la position avant la première répétition."
+      "cueFr": "Dossier, sécurités, pieds sur le plateau."
     },
     {
       "id": "ph-start",
       "stage": "START",
       "labelFr": "Départ",
-      "cueFr": "Position de départ stable.",
+      "cueFr": "Dos et bassin au dossier, jambes presque allongées sans verrouiller.",
       "rigAt": 0.0,
       "breathing": "FREE"
     },
@@ -245,7 +287,7 @@
       "id": "ph-down",
       "stage": "ECCENTRIC",
       "labelFr": "Descente",
-      "cueFr": "Phase excentrique sous contrôle.",
+      "cueFr": "Le plateau descend sur sa glissière, genoux dans l'axe.",
       "rigAt": 0.5,
       "breathing": "INHALE",
       "durationHintFr": "≈ 2 s"
@@ -254,7 +296,7 @@
       "id": "ph-bottom",
       "stage": "BOTTOM",
       "labelFr": "Bas",
-      "cueFr": "Position basse contrôlée.",
+      "cueFr": "Genoux pliés jusqu'à la limite où le bassin reste posé.",
       "rigAt": 1.0,
       "breathing": "HOLD",
       "durationHintFr": "0 à 1 s"
@@ -262,8 +304,8 @@
     {
       "id": "ph-up",
       "stage": "CONCENTRIC",
-      "labelFr": "Montée",
-      "cueFr": "Phase concentrique.",
+      "labelFr": "Poussée",
+      "cueFr": "Repoussez le plateau sans décoller le bassin.",
       "rigAt": 0.5,
       "breathing": "EXHALE",
       "durationHintFr": "≈ 1 s"
@@ -271,8 +313,8 @@
     {
       "id": "ph-lock",
       "stage": "LOCKOUT",
-      "labelFr": "Verrouillage",
-      "cueFr": "Fin de répétition contrôlée.",
+      "labelFr": "Haut contrôlé",
+      "cueFr": "Genoux souples, sécurités à portée.",
       "rigAt": 0.0,
       "breathing": "FREE"
     },
@@ -280,7 +322,7 @@
       "id": "ph-end",
       "stage": "RACK",
       "labelFr": "Fin de série",
-      "cueFr": "Terminer en sécurité."
+      "cueFr": "Remettre les sécurités avant de sortir."
     }
   ],
   "tempo": {
@@ -307,10 +349,11 @@
       "stages": [
         "BOTTOM"
       ],
-      "seeFr": "Le bas du dos décolle ou s'arrondit en bas.",
-      "riskFr": "Charge lombaire.",
-      "fixFr": "Réduire la profondeur.",
-      "severity": "REDUCE_LOAD"
+      "seeFr": "Le bas du dos décolle du dossier ou s'arrondit en bas de course.",
+      "riskFr": "Charge lombaire inutile.",
+      "fixFr": "Réduire la profondeur jusqu'à ce que le bassin reste collé ; alléger si besoin.",
+      "severity": "REDUCE_LOAD",
+      "fault": "ROUNDED_BACK"
     },
     {
       "id": "err-lock",
@@ -319,7 +362,7 @@
       "stages": [
         "LOCKOUT"
       ],
-      "seeFr": "Genoux qui claquent en haut.",
+      "seeFr": "Genoux qui claquent en haut de course.",
       "riskFr": "Choc articulaire.",
       "fixFr": "Finir sans claquer ; réduire la charge ou l'amplitude si le défaut revient.",
       "severity": "CORRECT"
@@ -331,9 +374,9 @@
       "stages": [
         "SETUP"
       ],
-      "seeFr": "Pieds trop hauts ou bas, genoux qui partent.",
-      "riskFr": "Trajectoire inconfortable.",
-      "fixFr": "Régler pour genoux dans l'axe.",
+      "seeFr": "Pieds trop hauts ou bas, genoux qui partent vers l'intérieur ou l'extérieur.",
+      "riskFr": "Trajectoire inconfortable, cheville ou genou surchargés.",
+      "fixFr": "Régler pour genoux dans l'axe des pieds, pieds un peu hauts sur le plateau.",
       "severity": "CORRECT"
     },
     {
@@ -343,9 +386,9 @@
       "stages": [
         "BOTTOM"
       ],
-      "seeFr": "On force une profondeur qui arrondit le dos.",
+      "seeFr": "On force une profondeur qui arrondit le dos ou fait décoller le bassin.",
       "riskFr": "Fin de qualité — à corriger avant d'augmenter la charge.",
-      "fixFr": "Arrêter ; remettre les sécurités.",
+      "fixFr": "Arrêter ; remettre les sécurités ; réduire l'amplitude.",
       "severity": "STOP"
     },
     {
@@ -408,13 +451,15 @@
   ],
   "safety": {
     "setupFr": [
-      "Régler dossier et sécurités avant de charger."
+      "Régler dossier, pieds et sécurités avant de charger.",
+      "Dégager le chariot seulement quand les pieds sont à plat et le bassin calé."
     ],
     "aloneFr": [
-      "Remettre les sécurités avant de sortir."
+      "Remettre les sécurités avant de sortir du siège.",
+      "Arrêter si le bassin décolle ou si la profondeur force le dos."
     ],
     "failureFr": [
-      "Engager les sécurités ; ne pas sortir sous charge libre."
+      "Engager les sécurités immédiatement ; ne pas sortir sous charge libre."
     ]
   },
   "variants": [
