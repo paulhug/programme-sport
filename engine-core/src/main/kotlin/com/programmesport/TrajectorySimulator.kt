@@ -29,9 +29,9 @@ object TrajectorySimulator {
         "Aucune simulation n'écrit le journal, la base, les sauvegardes, les préférences ni les engagements.",
         "Aucune progression physiologique n'est calculée : pas de VO2max, de FTP, de chrono de course ni de gain de forme.",
         "Les séances de Coach.build sont conditionnelles : sans date, elles ne forment pas une semaine civile.",
-        "Le planning daté est celui de SportPlanner, borné à 31 jours. Au-delà, il n'est pas appelé.",
+        "SportPlanner place des séances complémentaires sur 1 à 31 jours. De 32 à 1096 jours, seules les occurrences déclarées sont lues. Au-delà, rien n'est projeté.",
         "Une douleur est évaluée à l'instant de calcul, comme le font déjà Coach et la séance à la demande, pas jour par jour sur l'horizon.",
-        "StructuredAvailability.filterByToday utilise le jour UTC, comportement actuel du moteur. Le planning daté utilise le jour civil du fuseau.",
+        "Le simulateur lit le jour civil du fuseau déclaré (Coach.build zone, GoalDates, filterByToday zoné, SportPlanner). La signature historique de filterByToday sans fuseau reste en jour UTC.",
         "Un jour sans budget hebdomadaire est inconnu, jamais indisponible.",
         "Une indisponibilité de voyage occupe des créneaux sur la copie. Ce n'est pas une activité réalisée.",
         "Adopter une hypothèse n'est pas fait ici : le brouillon est marqué BROUILLON et persisted = false.",
@@ -101,7 +101,7 @@ object TrajectorySimulator {
         notes: List<String>,
         resume: Boolean,
     ): SimulationArm {
-        val built = Coach.build(pack, facts.input, facts.tests, now, facts.withoutEquipment, facts.declaredRides)
+        val built = Coach.build(pack, facts.input, facts.tests, now, facts.withoutEquipment, facts.declaredRides, zone)
         val dropped = built.sessions.takeLast(drop.coerceAtMost(built.sessions.size))
         val trajectory = if (drop == 0) built else built.copy(
             sessions = built.sessions.dropLast(dropped.size),
@@ -109,7 +109,7 @@ object TrajectorySimulator {
                 "Le classement et les candidats restent ceux de Coach.build. Aucune date n'est ajoutée, aucune séance n'est inventée pour compenser.",
         )
         val availability = WeeklyBudgets.availability(facts.input.settings)
-        val availabilityReport = availability?.let { StructuredAvailability.filterByToday(trajectory, it, now) }
+        val availabilityReport = availability?.let { StructuredAvailability.filterByToday(trajectory, it, now, zone) }
         val planned = plan(pack, facts, now, horizonDays, availability, disciplines)
         val counts = counts(planned.plan, zone)
         val goalViews = goalViews(facts, trajectory)
@@ -121,6 +121,12 @@ object TrajectorySimulator {
             availabilityReport?.filtered?.forEach { add(it) }
             if (facts.engagements.isEmpty() && planned.calendar == CalendarReading.ESTIMATED_FROM_WINDOWS) {
                 add("Aucun engagement : les créneaux datés sont une estimation à partir des fenêtres et des budgets déclarés, pas un calendrier tenu.")
+            }
+            if (planned.calendar == CalendarReading.COMMITMENTS_ONLY) {
+                add(
+                    "Au-delà de 31 jours, l'incertitude augmente : la récurrence déclarée est projetée jusqu'à l'horizon, " +
+                        "sans date de fin elle ne prouve pas que le cours aura lieu, et aucune séance complémentaire n'est ajoutée.",
+                )
             }
         }.distinct()
         val restriction = facts.input.pain.firstOrNull { it.id == RESTRICTION_ID }
@@ -172,14 +178,21 @@ object TrajectorySimulator {
         availability: StructuredAvailability.WeeklyAvailability?,
         disciplines: Map<String, SessionKind>,
     ): Planned {
-        if (horizonDays !in 1..31) {
+        if (horizonDays !in 1..1096) {
             return Planned(
                 null, CalendarReading.NOT_A_CALENDAR,
-                "Horizon demandé : $horizonDays jours. SportPlanner n'accepte que 1 à 31 jours : le planning daté n'est pas calculé. La trajectoire conditionnelle de Coach.build reste disponible.",
+                "Horizon demandé : $horizonDays jours. Au-delà de 1096 jours, aucun calendrier n'est calculé. Aucune prolongation d'engagement n'est inventée. La trajectoire conditionnelle de Coach.build reste disponible.",
             )
         }
         val windows = windowMinutes(facts.input.settings.windows)
         val hasEngagement = facts.engagements.isNotEmpty()
+        val commitmentsOnly = horizonDays !in 1..31
+        if (commitmentsOnly && !hasEngagement) {
+            return Planned(
+                null, CalendarReading.NOT_A_CALENDAR,
+                "Horizon demandé : $horizonDays jours, aucun engagement déclaré. Les séances complémentaires ne sont calculées que sur 1 à 31 jours : aucune séance n'est inventée pour allonger le calendrier.",
+            )
+        }
         if (!hasEngagement && windows == null) {
             return Planned(
                 null, CalendarReading.NOT_A_CALENDAR,
@@ -189,8 +202,14 @@ object TrajectorySimulator {
         return try {
             val result = SportPlanner.plan(
                 pack, facts.input, facts.engagements, now, horizonDays, availability,
-            ) { goal -> disciplines[goal.id] }
-            if (hasEngagement) Planned(
+                { goal -> disciplines[goal.id] },
+                commitmentsOnly,
+            )
+            if (commitmentsOnly) Planned(
+                result, CalendarReading.COMMITMENTS_ONLY,
+                "Horizon de $horizonDays jours. SportPlanner ne place des séances complémentaires que sur 1 à 31 jours. " +
+                    "Seules les occurrences des engagements déclarés sont lues. Aucune séance complémentaire n'est inventée.",
+            ) else if (hasEngagement) Planned(
                 result, CalendarReading.DATED_COMMITMENTS,
                 "Planning daté sur $horizonDays jours, engagements lus par SportPlanner.",
             ) else Planned(
@@ -429,8 +448,8 @@ object TrajectorySimulator {
                 ?: return Applied.No("Objectif introuvable : ${hypothesis.goalId}.")
             val deadline = goal.deadline ?: return Applied.No("Objectif ${goal.name} sans échéance : aucun déplacement inventé.")
             val shifted = try {
-                Math.addExact(deadline, Math.multiplyExact(hypothesis.deltaDays, DAY))
-            } catch (overflow: ArithmeticException) {
+                Instant.ofEpochMilli(deadline).atZone(zone).plusDays(hypothesis.deltaDays).toInstant().toEpochMilli()
+            } catch (overflow: RuntimeException) {
                 return Applied.No("Déplacement d'échéance non représentable.")
             }
             notes += "Échéance déclarée de ${goal.name} déplacée de ${hypothesis.deltaDays} jours sur la copie. Ce n'est pas un résultat."
@@ -449,8 +468,8 @@ object TrajectorySimulator {
             if (facts.input.pain.any { it.id == RESTRICTION_ID }) return Applied.No("Une restriction de simulation est déjà présente dans les faits.")
             if (hypothesis.intensity != null && hypothesis.intensity !in 0..10) return Applied.No("Intensité déclarée hors de 0 à 10.")
             val until = try {
-                Math.addExact(now, Math.multiplyExact(hypothesis.durationDays.toLong(), DAY))
-            } catch (overflow: ArithmeticException) {
+                Instant.ofEpochMilli(now).atZone(zone).plusDays(hypothesis.durationDays.toLong()).toInstant().toEpochMilli()
+            } catch (overflow: RuntimeException) {
                 return Applied.No("Fin de restriction non représentable.")
             }
             val pain = Pain(
@@ -523,6 +542,7 @@ object TrajectorySimulator {
                 "La trajectoire conditionnelle de Coach.build n'est pas réécrite. Si le moteur refuse, aucune séance de cette discipline n'est inventée."
             Applied.Yes(facts, drop, disciplines, notes)
         }
+        is AddRecurringEngagementHypothesis -> addEngagement(facts, hypothesis, drop, disciplines, notes)
         is PauseDisciplineHypothesis -> {
             if (hypothesis.sportId.isBlank()) return Applied.No("Discipline à mettre en pause absente.")
             notes += "Discipline ${hypothesis.sportId} marquée indisponible sur la copie."
@@ -627,7 +647,33 @@ object TrajectorySimulator {
             return "Plusieurs priorités pour le même objectif."
         }
         if (parts.filterIsInstance<FocusGoalsHypothesis>().size > 1) return "Plusieurs sélections d'objectifs dans la même hypothèse."
+        val added = parts.filterIsInstance<AddRecurringEngagementHypothesis>()
+        if (added.groupBy { it.engagement.id }.any { it.value.size > 1 }) return "Le même engagement est ajouté deux fois."
         return null
+    }
+
+    private fun addEngagement(
+        facts: UserTrajectoryFacts,
+        hypothesis: AddRecurringEngagementHypothesis,
+        drop: Int,
+        disciplines: MutableMap<String, SessionKind>,
+        notes: MutableList<String>,
+    ): Applied {
+        val engagement = hypothesis.engagement
+        if (engagement.recurrence != SportEngagement.Recurrence.RECURRENT || engagement.dayIso !in 1..7) {
+            return Applied.No("L'ajout doit être un engagement récurrent, avec un jour ISO de 1 à 7.")
+        }
+        if (engagement.id.isBlank() || engagement.label.isBlank() || engagement.sport.isBlank()) {
+            return Applied.No("Identifiant, libellé ou discipline de l'engagement ajouté manquant.")
+        }
+        if (engagement.id.startsWith(TRAVEL_PREFIX) || engagement.id.startsWith("simulation-")) {
+            return Applied.No("L'identifiant d'un engagement ajouté ne peut pas être un identifiant réservé à la simulation.")
+        }
+        if (runCatching { ZoneId.of(engagement.zoneId) }.isFailure) return Applied.No("Fuseau de l'engagement ajouté illisible.")
+        if (facts.engagements.any { it.id == engagement.id }) return Applied.No("Engagement déjà présent : ${engagement.id}. Aucun doublon n'est créé.")
+        notes += "Engagement « ${engagement.label} » ajouté sur la copie seulement (${engagement.minutes} min). " +
+            "Aucune amélioration physiologique n'est présumée. Le journal n'est pas modifié."
+        return Applied.Yes(facts.copy(engagements = facts.engagements + engagement), drop, disciplines, notes)
     }
 
     private fun compare(before: SimulationArm, after: SimulationArm, zone: ZoneId): TrajectoryComparison {

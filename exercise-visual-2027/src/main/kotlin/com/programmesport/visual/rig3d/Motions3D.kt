@@ -254,6 +254,32 @@ internal object Solve3 {
         return bare.copy(legs = legs, arms = arms)
     }
 
+    /**
+     * Mode d'appui d'un pied sur une surface horizontale (sol, box, banc).
+     * FLAT = talon + avant-pied ; BALL = avant-pied seul ; DORSUM = dessus du pied (bulgare).
+     */
+    enum class FootSupport { FLAT, BALL, DORSUM }
+
+    /** Contacts d'un pied sur une surface horizontale à [supportY]. */
+    fun footOnSupport(
+        pose: Pose3D, s: Side, supportY: Float, whatFr: String,
+        support: FootSupport = FootSupport.FLAT,
+    ): List<Invariants3.Contact> {
+        val l = pose.leg(s)
+        return when (support) {
+            FootSupport.FLAT -> listOf(
+                Invariants3.Contact("talon ${s.labelFr} $whatFr", l.heel, Vec3(l.heel.x, supportY, l.heel.z)),
+                Invariants3.Contact("avant-pied ${s.labelFr} $whatFr", l.ball, Vec3(l.ball.x, supportY, l.ball.z)),
+            )
+            FootSupport.BALL -> listOf(
+                Invariants3.Contact("avant-pied ${s.labelFr} $whatFr", l.ball, Vec3(l.ball.x, supportY, l.ball.z)),
+            )
+            FootSupport.DORSUM -> listOf(
+                Invariants3.Contact("dessus du pied ${s.labelFr} $whatFr", l.ball, Vec3(l.ball.x, supportY, l.ball.z)),
+            )
+        }
+    }
+
     /** Contacts des pieds posés à plat (talon et avant-pied au sol). */
     fun feetOnFloor(pose: Pose3D, floorY: Float): List<Invariants3.Contact> = Side.entries.flatMap { s ->
         val l = pose.leg(s)
@@ -594,13 +620,13 @@ object Motions3D {
     val CANDIDATES: List<Motion3D> = listOf(
         ReverseLunge3D, StrictPress3D, HipThrust3D, FrontPlank3D, Dips3D, GobletSquat3D,
         LegPress3D, LatPulldown3D,
-        DeadHang3D, Farmer3D,
+        DeadHang3D, Farmer3D, BulgarianSplit3D, DbStepUp3D,
     )
     /**
-     * Études 3D L-CL-42 non fidèles aux invariants stricts (appui arrière banc / box step-up) :
-     * conservées pour preuve, hors [CANDIDATES]. Voir NOTE-CODE-LCL42.md.
+     * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up
+     * tiennent les invariants stricts). Conservé pour les lecteurs historiques.
      */
-    val LCL42_STUDIES: List<Motion3D> = listOf(BulgarianSplit3D, DbStepUp3D)
+    val LCL42_STUDIES: List<Motion3D> = emptyList()
     /**
      * Ids dont la 3D n'est pas jugée fidèle pour une admission stricte : vide depuis le lot moteur 3D (26/10), les
      * candidats (dont machines L-CL-41) tiennent les invariants stricts (`CandidateGuides3DTest`). L'admission reste

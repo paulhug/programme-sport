@@ -335,8 +335,18 @@ object SportPlanner {
         horizonDays: Int = 7,
         weeklyAvailability: StructuredAvailability.WeeklyAvailability? = null,
         disciplineProvider: (Goal) -> SessionKind? = { null },
+        /**
+         * false (défaut) : comportement historique, horizon 1..31, propositions comprises.
+         * true : seules les occurrences déclarées, horizon 1..1096. Aucune séance complémentaire.
+         * Point de réception Codex : ne pas allonger [plan] au-delà de 31 jours sans ce drapeau.
+         */
+        commitmentsOnly: Boolean = false,
     ): Plan {
-        require(horizonDays in 1..31) { "Horizon de planification raisonnable exigé (1..31 jours)." }
+        val horizonLimit = if (commitmentsOnly) 1096 else 31
+        require(horizonDays in 1..horizonLimit) {
+            if (commitmentsOnly) "Horizon des engagements déclarés exigé (1..1096 jours)."
+            else "Horizon de planification raisonnable exigé (1..31 jours)."
+        }
         val zone = ZoneId.of(input.settings.zoneIfAny())
         // Horizon = jours CIVILS de l'utilisateur [aujourd'hui, aujourd'hui + horizonDays),
         // en instants réels : un engagement d'un autre fuseau est retenu si son
@@ -443,6 +453,19 @@ object SportPlanner {
                 discarded += text
                 unscopedRefusals += conflictRefusals[index]
             }
+        }
+
+        if (commitmentsOnly) {
+            return Plan(
+                occurrences.sortedBy { it.startAt },
+                emptyList(),
+                discarded.distinct(),
+                horizonDays,
+                unresolved.sortedBy { it.localDate },
+                contradictions.sortedWith(compareBy({ it.localDate }, { it.engagementId })),
+                emptyList(),
+                unscopedRefusals.distinct(),
+            )
         }
 
         // 3. Créneaux libres : fenêtres horaires des réglages (heures civiles du

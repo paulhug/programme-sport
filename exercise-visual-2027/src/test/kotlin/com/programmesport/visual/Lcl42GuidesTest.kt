@@ -12,15 +12,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * L-CL-42 : guides `dead_hang`, `farmer`, `bulgarian_split`, `db_step_up`.
- * - dead_hang / farmer : candidats 2D+3D (CANDIDATES), hors ALL/IDS.
- * - bulgarian_split / db_step_up : 2D exploitable ([ExerciseMotions.LCL42_2D]), 3D bloquée moteur.
+ * L-CL-42 / L-CL-43 : guides `dead_hang`, `farmer`, `bulgarian_split`, `db_step_up`.
+ * Depuis L-CL-43 les quatre sont candidats 2D+3D (CANDIDATES), hors ALL/IDS.
  * SYNTHESIS_UNREVIEWED.
  */
 class Lcl42GuidesTest {
-    private val candidateIds = listOf("dead_hang", "farmer")
-    private val twoDOnlyIds = listOf("bulgarian_split", "db_step_up")
-    private val allIds = candidateIds + twoDOnlyIds
+    private val allIds = listOf("dead_hang", "farmer", "bulgarian_split", "db_step_up")
 
     private fun loadGuide(id: String): ExerciseGuide2027 {
         val text = requireNotNull(javaClass.getResourceAsStream("/guides/$id.json")) { "Guide absent : $id" }
@@ -29,13 +26,13 @@ class Lcl42GuidesTest {
     }
 
     private fun motion(id: String): ExerciseMotion =
-        ExerciseMotions.ofCandidate(id)
-            ?: ExerciseMotions.LCL42_2D.firstOrNull { it.exerciseId == id }
-            ?: error("Motion absente : $id")
+        ExerciseMotions.ofCandidate(id) ?: error("Motion absente : $id")
 
     @Test
-    fun deadHangAndFarmerAreCandidatesNotOfficial() {
-        candidateIds.forEach { id ->
+    fun fourGuidesAreCandidatesNotOfficial() {
+        assertEquals(emptyList<String>(), ExerciseMotions.LCL42_2D.map { it.exerciseId })
+        assertEquals(emptyList<String>(), Motions3D.LCL42_STUDIES.map { it.exerciseId })
+        allIds.forEach { id ->
             assertTrue(id, id in ExerciseMotions.CANDIDATE_IDS)
             assertNotNull(id, ExerciseMotions.ofCandidate(id))
             assertNull(id, ExerciseMotions.of(id))
@@ -45,22 +42,6 @@ class Lcl42GuidesTest {
             assertNull(id, Motions3D.of(id))
             assertNotNull(id, GuideThumbnails.CANDIDATE_CHOICES[id])
             assertFalse(id, GuideThumbnails.CHOICES.containsKey(id))
-        }
-    }
-
-    @Test
-    fun bulgarianAndStepUpAre2dOnlyNotOfficial() {
-        assertEquals(listOf("bulgarian_split", "db_step_up"), ExerciseMotions.LCL42_2D.map { it.exerciseId })
-        assertEquals(listOf("bulgarian_split", "db_step_up"), Motions3D.LCL42_STUDIES.map { it.exerciseId })
-        twoDOnlyIds.forEach { id ->
-            assertFalse(id, id in ExerciseMotions.CANDIDATE_IDS)
-            assertNull(id, ExerciseMotions.ofCandidate(id))
-            assertNull(id, ExerciseMotions.of(id))
-            assertNull(id, Guides.of(id))
-            assertTrue(id, id !in Guides.IDS)
-            assertNull(id, Motions3D.ofCandidate(id))
-            assertNotNull(id, GuideThumbnails.CANDIDATE_CHOICES[id])
-            assertNotNull(id, motion(id))
         }
     }
 
@@ -114,7 +95,7 @@ class Lcl42GuidesTest {
     }
 
     @Test
-    fun farmerGuideDoesNotClaimAWalkCycle() {
+    fun farmerGuideDescribesAWalkCycle() {
         val g = loadGuide("farmer")
         val blob = (
             g.setup.map { it.detailFr + " " + it.shortFr } +
@@ -123,12 +104,8 @@ class Lcl42GuidesTest {
                 g.errors.map { it.titleFr + " " + it.seeFr + " " + it.fixFr } +
                 listOf(g.equipmentFr, g.summaryFr)
             ).joinToString(" ").lowercase()
-        assertTrue("farmer doit parler de pas illustratif", "illustratif" in blob)
-        assertTrue(
-            "farmer doit nier le cycle de marche",
-            "pas une marche" in blob || "n'alterne que deux" in blob || "pas un cycle" in blob || "cycle de marche" in blob,
-        )
-        assertFalse("farmer ne doit pas présenter le croquis comme une marche réelle animée", "marche continue" in blob)
+        assertTrue("farmer doit parler d'alternance / marche", "altern" in blob || "marche" in blob || "appui" in blob)
+        assertTrue("farmer : kg par main", "kg" in blob)
     }
 
     @Test

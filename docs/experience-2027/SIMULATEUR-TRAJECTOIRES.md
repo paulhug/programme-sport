@@ -165,8 +165,118 @@ Consommer `SimulationReport` sans rappeler les moteurs. Afficher deux couches : 
 
 Déclarer une capacité de lecture, par exemple `simulateTrajectory`, dont les arguments sont `SimulationRequest` et dont l'effet est « aucun ». Le résultat à montrer sur une carte est `TrajectoryActionDraft` : `state` vaut `BROUILLON`, `persisted` vaut `false`, `summary` décrit les écarts de comptes. Valider ou annuler n'est pas dans ce module : la carte future devra réappliquer l'hypothèse par les écritures déjà existantes (réglages, engagements, objectifs), jamais en réinjectant le rapport comme un journal. `TrajectorySimulationDigest` peut servir de charge utile lisible. Ne pas exposer de fonction qui écrirait `Input` ou SQLCipher depuis ce rapport.
 
-## Preuves JVM ciblées
+## Deuxième génération (raccord P5, lots A à F)
 
-Commande : `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./gradlew :engine-core:test --tests com.programmesport.TrajectorySimulatorTest`
+La branche `grokbot/p6-v2-fil-du-temps-2027` est partie du HEAD P5 d'alors, `23123626dc881a3de683623ce5f0057e773dc24d`. Le moteur de la PR #175 y est reçu **une seule fois**, par cherry-pick de `52da0990` puis `a84cc90a` (nouveaux SHA `fc582ae8` et `4bbe9130`). Codex doit recevoir **cette** branche, pas #175 en parallèle : sinon le même moteur arriverait deux fois.
 
-Résultat avant le commit de livraison : 13 tests, 0 échec, 0 ignoré, code de sortie 0. JDK 17.0.20.1. Gradle 9.6.0. La qualification du module entier est consignée dans la PR, avec le SHA de tête exact. Robolectric et instrumentation ne sont pas lancés : `app-ui` n'est pas modifié.
+Le contrat officiel P6 est arrivé ensuite sur `claude/ux-entrainement-20261026` au SHA `284e8dc335b42298b83b8a14bf541b24e863a470` (un commit après `23123626`, PR #165). Il est intégré par **fusion**, sans rebase. `LifeTimeline.kt` n'est pas modifié de notre côté. `FutureArm` est le contrat. `FilTimelineAdapter`, qui remplissait `TimelineProjection`, est retiré : il faisait concurrence à l'adaptateur que Claude confie à Codex.
+
+### Faits pour le Fil (lot A)
+
+`TrajectoryTimeline.read` classe chaque valeur et recopie l'instant, l'identifiant d'engagement et l'identifiant de plan déjà calculés. Il ne construit pas de `FutureArm`. Une proposition de `Coach.build` reste sans jour. Une échéance, une restriction, une indisponibilité ou un budget ne deviennent pas une séance datée : `ghostOnFil` reste faux.
+
+Chaque item porte `standing`, `methodFr`, `limitsFr` et `origin`.
+
+### Correspondance SimulationReport → FutureArm
+
+Codex remplit `FutureArm`. La table dit d'où copier chaque champ. Le digest JSON ne suffit pas : il ne contient ni les séances du Coach, ni les occurrences. Il faut le `SimulationReport` vivant et `TrajectoryTimeline.read`.
+
+| Champ `FutureArm` | Source | Tenue |
+| --- | --- | --- |
+| `id` | `SimulationArm.hypothesisId` | Complet |
+| `labelFr` | `SimulationArm.label` | Complet |
+| `calendarFr` | `SimulationArm.calendarPhraseFr` | Complet. Bras calculé : `CalendarReading.phraseFr` (« Engagements datés », « Estimé depuis les fenêtres déclarées », « Non calendaire : propositions sans date », « Engagements datés au-delà de 31 jours, sans séance complémentaire »). Bras refusé : « Hypothèse refusée : aucun calendrier calculé. » La raison longue reste dans `calendarReason` |
+| `dated` | Items `DATED_ENGAGEMENT` et `DATED_COMPLEMENTARY` avec `ghostOnFil`, via `TrajectoryTimeline.read` | Complet pour la séance. `at` → `TimelineEvent.at`. Jour civil du fuseau du rapport → `day`. `engagementId` → `PlannedRef`. `planId` → `ProposalRef.planId` (null si le plan n'existe pas). `low` en minutes, unité `min`, × 60 → `seconds`. `Lane.of(sport)` pour le couloir. `origin` → `sourceFr`. `methodFr` → `detailFr`. `limitsFr` → `caveatFr` seulement si le statut est `ESTIMATE`. `distanceM` reste null : aucune distance n'est calculée. Nature `PLANNED` ou `PROPOSED` |
+| `ProposalRef.startable` | Règle du Fil, pas une donnée du moteur | Partiel. `PlanningAgenda` pose `startable = (jour civil == jour de l'instant affiché)`. Le moteur fournit `at`, `day` et `zoneId`. Il ne stocke pas le booléen, qui dépend de l'instant de l'écran |
+| `conditional` | `SimulationArm.conditionalPairs()` : `(plan.name, estimatedMinutes)` dans l'ordre de `Coach.build` | Complet. Les noms en double sont conservés. `FilItem.planId` distingue deux séances de même nom, mais `FutureArm.conditional` ne porte que la paire. Aucune date |
+| `goalsFr` | `SimulationArm.goalsFr()` : `(goal.name, coverage)` | Complet quand `coverage` est le statut du Coach (« Couverture complète disponible », « Couverture complète partielle », « Non couvert maintenant », « Prescription incomplète écartée »). Partiel si `coverage` est null : la seconde phrase est « Couverture absente du calcul Coach.build. », qui n'est pas un statut du Coach et ne paraphrase pas `GoalOutlook` |
+| `refusedFr` | `SimulationArm.refusedFr` (`refusal` si `accepted == false`, sinon null) | Complet pour un refus total : les listes `dated`, `conditional` et `goalsFr` restent vides. Impossible d'y mettre un écart partiel. `calendarGapFr` (horizon non calendaire ou engagements seuls au-delà de 31 jours) et les phrases « non calculable » de `TrajectoryReadings` doivent rester hors de ce champ : le KDoc de Claude ne dessine alors aucune trajectoire, alors que des séances existent encore |
+| `provenanceFr` | `SimulationProvenance.lineFr` | Complet. Les quatre moteurs, séparés par « · ». Les `notes` du bras n'y sont pas mêlées |
+
+`calendarGapFr` n'est pas un champ de `FutureArm`. Il existe pour que l'écart partiel ait une phrase sans emprunter `refusedFr`.
+
+La preuve de bout en bout est dans `FutureArmCorrespondanceTest` (tests uniquement). Le moteur, lui, ne référence pas `FutureArm`.
+
+### Scénarios comparables (lot B)
+
+Instant de référence sauf mention : lundi 2 novembre 2026, 09:00, Europe/Paris. Marathon synthétique, quatre courses de 60 min.
+
+| Scénario | Résultat du moteur |
+| --- | --- |
+| Disponibilité : lundi 60→10 min, les trois autres jours restent à 60 | Engagements inchangés, 240 min. Budgets déclarés 240→190. Propositions conditionnelles toujours 5. Aucune baisse d'exposition déduite |
+| Budget de séance 60→36 min | Engagements toujours 240 min. Les courses faciles de 37 min sortent. Le classement reste à 5 places (146→112 min) : le soutien course, la fondation et la mobilité remplissent. C'est un risque d'exposition, pas une perte de forme |
+| Natation club, mardi 16:00, 45 min | Minutes engagées 240→285. Aucune amélioration physiologique. Le mardi 3 novembre 2026 porte l'engagement `swim` |
+| Échéance 120→18 jours | `DEVELOPMENT` → `SPECIFIC`. Aucune réussite garantie |
+| Restriction `no_run` 14 jours, avec un objectif mobilité | Les plans `custom-running-*` sortent. La contrainte est respectée. La forme à la reprise n'est pas calculée |
+| Course, force relative, préhension, judo club | Au moins trois arbitrages de `CoachPeriodization`. La préhension sans test récent est bloquée, pas inventée. Aucune compatibilité physiologique certaine |
+
+### Calendrier civil (lot C)
+
+Point de réception Codex, rétrocompatible :
+
+- `Coach.build(..., zone = ZoneId.systemDefault())` : le défaut historique reste le fuseau JVM. Le simulateur passe le fuseau déclaré.
+- `CoachPeriodization.review(goal, now, zone)` : la signature à deux arguments délègue au fuseau JVM.
+- `StructuredAvailability.filterByToday` sans fuseau reste en jour UTC. L'overload avec `ZoneId` lit le jour civil. Le simulateur utilise celle-là.
+- `SportPlanner.plan(..., commitmentsOnly = false)` : défaut inchangé, horizon 1..31. `commitmentsOnly = true` lit les occurrences déclarées jusqu'à 1096 jours et ne place **aucune** séance complémentaire.
+
+Au-delà de 31 jours avec des engagements : calendrier `COMMITMENTS_ONLY`. Sur 100 jours à partir du 2 novembre 2026, les quatre récurrences donnent exactement les lundis, mercredis, vendredis et dimanches de l'intervalle, à 18:00, propositions vides. Sans engagement, ou au-delà de 1096 jours : `NOT_A_CALENDAR`, rien n'est inventé.
+
+Lundi 2 novembre 2026 00:30 à Paris, échéance le même jour à 22:00 : phase `EVENT_DAY` (0 jour civil). Le même calcul sans fuseau, sur une JVM en UTC, donne 1 jour. Le cours de 00:30 reste le 2 novembre à Paris ; son instant UTC tombe le 1er novembre. La semaine ISO retenue est celle du 2 novembre. Le dimanche 28 mars 2027, 18:00, reste à 18:00 après le passage à l'heure d'été.
+
+### Incertitude (lot D)
+
+`ValueStanding` sépare conséquence déclarée, calcul exact, proposition conditionnelle, estimation, donnée manquante et scénario non calculable. Les phrases de `TrajectoryReadings` portent un seul statut.
+
+### Performance (lot E)
+
+Sur `dab912be`, la qualification du module a mesuré 400 activités synthétiques et 3 hypothèses en 75 ms, puis 2 000 activités et 1 hypothèse en 142 ms. Un passage ciblé précédent, même code, avait donné 195 ms et 168 ms : l'écart est celui d'une JVM déjà chaude, pas une optimisation. Aucun cache ajouté. Deux appels restent identiques. Les listes d'activités d'entrée restent les mêmes objets.
+
+### Cartes d'action (lot F)
+
+`TrajectoryAdoption.card` donne l'hypothèse, les paramètres, l'état d'origine, l'état recalculé, les différences, les préconditions et l'empreinte SHA-256 des faits. `persisted` est faux. `verify` renvoie faux si l'empreinte a changé et exige un recalcul. Aucune écriture.
+
+### Passation v2
+
+- Claude : le contrat `FutureArm` est le sien. L'écran compare le bras à la trajectoire actuelle sans le mêler aux faits. `LifeTimeline.kt` n'est pas à modifier pour recevoir le moteur.
+- Codex : intégrer la PR #180, pas #175. L'adaptateur `SimulationReport` → `FutureArm` lui appartient. La table ci-dessus est la correspondance. Ne pas réintroduire un adaptateur vers `TimelineProjection`. `ProposalRef.startable` se calcule comme dans `PlanningAgenda`. Un écart partiel (`calendarGapFr`, forme à la reprise, séances complémentaires non calculées) ne va pas dans `refusedFr`. Les points d'extension (`zone`, `filterByToday` avec fuseau, `commitmentsOnly`) restent à paramètre par défaut. La capacité reste en lecture seule. La carte future compare l'empreinte avant d'écrire par les chemins déjà existants.
+
+## Preuves de la première génération
+
+Les deux passages de la première génération ont été mesurés sur `52da09909427b148c97b2491e50b8ece436eaa36`, avant le cherry-pick. JDK `17.0.20.1` (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`). Gradle `9.6.0`.
+
+| Catégorie | Commande | Résultat |
+| --- | --- | --- |
+| Compilation | `:domain-model:compileKotlin`, `:content:compileKotlin`, `:engine-core:compileKotlin`, `:engine-core:compileTestKotlin` | Succès. Au passage du module, ces tâches étaient `UP-TO-DATE` : le même arbre avait déjà compilé lors du test ciblé. Code de sortie du build : 0 |
+| JVM ciblé | `./gradlew :engine-core:test --tests com.programmesport.TrajectorySimulatorTest` | 13 tests, 0 échec, 0 erreur, 0 ignoré, code de sortie 0. XML `2026-10-27T00:54:52.985Z` |
+| JVM module `engine-core` | `./gradlew :engine-core:test` | 202 suites, **1718 tests, 0 échec, 0 erreur, 0 ignoré**, code de sortie 0. `BUILD SUCCESSFUL` en 22 s. Dernier XML `2026-10-27T00:57:41.191Z`. `TrajectorySimulatorTest` : 13/13 dans cette même passe |
+| Robolectric | non lancé | `app-ui` n'est pas modifié |
+| Instrumentation | non lancée | aucun écran, aucun appareil |
+
+## Preuves ciblées de la deuxième génération
+
+JDK 17.0.20.1, Gradle 9.6.0. Les tests ciblés ont validé l'arbre devenu `dab912be942868880d5621c8801bb9b55301d434`. La qualification des modules a été relancée sur ce SHA.
+
+| Catégorie | Commande | Résultat sur `dab912be` |
+| --- | --- | --- |
+| Compilation | `engine-core` et `experience-2027`, main et tests | Succès. Au passage de qualification les tâches étaient `UP-TO-DATE` (même arbre déjà compilé). Exit 0 du build |
+| JVM ciblé, avant le commit | `TrajectorySimulatorTest` 13, `TrajectorySimulatorV2Test` 12, `FilTimelineAdapterTest` 1, `LifeTimelineTest` 6 | 0 échec. XML entre `2026-10-27T02:19:40Z` et `02:19:45Z` |
+| JVM module `engine-core` | `./gradlew :engine-core:test` | **203 suites, 1730 tests, 0 échec, 0 erreur, 0 ignoré, exit 0**. Dernier XML `2026-10-27T02:21:36.754Z` |
+| JVM module `experience-2027` | `./gradlew :experience-2027:test` | **67 suites, 406 tests, 0 échec, 0 erreur, 0 ignoré, exit 0**. Dernier XML `2026-10-27T02:21:43.632Z`. `LifeTimelineTest` inclus, contrat P5 inchangé |
+| Robolectric | non lancé | `app-ui` n'est pas modifié |
+| Instrumentation | non lancée | aucun écran, aucun appareil |
+
+## Preuves de l'alignement FutureArm
+
+Mesurées sur `fc9fdd3cbb47f02495219e08d96fe5435e5991a7`, après la fusion de `284e8dc335b42298b83b8a14bf541b24e863a470`. JDK 17.0.20.1. Gradle 9.6.0. Une seule commande : `./gradlew :engine-core:test :experience-2027:test`. `BUILD SUCCESSFUL`, code de sortie 0, en 34 s.
+
+`fb9bab69` n'est pas un SHA mesuré : `lineFr` y était appelé comme une fonction, `:engine-core:compileTestKotlin` a échoué, aucun test n'a tourné. `fc9fdd3c` corrige cet appel.
+
+| Catégorie | Résultat sur `fc9fdd3c` |
+| --- | --- |
+| Compilation | `engine-core:compileKotlin` et `experience-2027:compileKotlin` étaient `UP-TO-DATE` (déjà compilés sur cet arbre). `compileTestKotlin` des deux modules a tourné. Exit 0 |
+| JVM `engine-core` | **203 suites, 1731 tests, 0 échec, 0 erreur, 0 ignoré**. Dernier XML `2026-10-27T07:17:25.914Z`. `TrajectorySimulatorTest` 13, `TrajectorySimulatorV2Test` 13 |
+| JVM `experience-2027` | **68 suites, 414 tests, 0 échec, 0 erreur, 0 ignoré**. Dernier XML `2026-10-27T07:17:04.447Z`. `FutureArmCorrespondanceTest` 1, `LifeTimelineTest` 6. Les 8 tests de `CopilotSurfacesTest` viennent de la fusion Claude et passent |
+| Robolectric | non lancé |
+| Instrumentation | non lancée |
+
+L'écart 1730 → 1731 est le test `lesFaitsSuffisentARemplirFutureArmSansDateInventee`. L'écart 406 → 414 est les 8 tests de Claude (`CopilotSurfacesTest`) : `FilTimelineAdapterTest` est retiré, `FutureArmCorrespondanceTest` le remplace. Aucun test existant n'a été neutralisé. Aucun échec de la base `284e8dc3` à isoler.

@@ -1,5 +1,7 @@
 package com.programmesport
 
+import java.time.ZoneId
+
 enum class CoachPhase {
     CONTINUOUS,
     DEVELOPMENT,
@@ -31,8 +33,12 @@ data class GoalArbitration(
 
 /** Deadline-aware state, evaluated continuously; it never creates a calendar week or a performance fact. */
 object CoachPeriodization {
-    fun review(goal: Goal, now: Long): GoalPeriodization {
-        val days=goal.deadline?.let {GoalDates.days(it,now)}
+    /** Défaut : fuseau de la JVM, comme avant l'ajout du paramètre. */
+    fun review(goal: Goal, now: Long): GoalPeriodization = review(goal, now, ZoneId.systemDefault())
+
+    /** Jours civils dans [zone]. Le défaut historique reste [review] à deux arguments. */
+    fun review(goal: Goal, now: Long, zone: ZoneId): GoalPeriodization {
+        val days=goal.deadline?.let { GoalDates.days(it, now, zone) }
         val phase=when {
             days==null -> CoachPhase.CONTINUOUS
             days<0 -> CoachPhase.REVIEW

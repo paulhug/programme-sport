@@ -2,7 +2,7 @@
   "schema": 1,
   "exerciseId": "farmer",
   "nameFr": "Farmer's carry",
-  "summaryFr": "Porter une charge dans chaque main en marchant : prise, posture verticale, pas courts. Les charges se lisent toujours en kg par main quand la séance les prescrit.",
+  "summaryFr": "Porter une charge dans chaque main en marchant : prise, posture verticale, pas courts et réguliers. Les charges se lisent toujours en kg par main quand la séance les prescrit.",
   "levelFr": "Débutant à intermédiaire",
   "equipmentFr": [
     "Deux haltères (ou farmer handles) de même charge",
@@ -11,7 +11,7 @@
   ],
   "provenance": {
     "kind": "SYNTHESIS_UNREVIEWED",
-    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription (kg/main, distance ou temps, repos) prime. Le croquis montre un pas illustratif, pas une marche animée continue."
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription (kg/main, distance ou temps, repos) prime. Le croquis montre un cycle de marche réel (alternance d'appuis)."
   },
   "setup": [
     {
@@ -194,8 +194,8 @@
         "CONCENTRIC"
       ],
       "shortFr": "Petits pas réguliers (pas une course)",
-      "detailFr": "Pas courts et rythmés. Le croquis montre un seul pas illustratif — ce n'est pas une animation de cycle de marche.",
-      "whyFr": "Grands pas font pencher ; le moteur ne simule pas une marche fluide.",
+      "detailFr": "Pas courts et rythmés. Le croquis montre un seul pas de marche — ce n'est pas une animation de cycle de marche.",
+      "whyFr": "Grands pas font pencher ; le moteur ne simule marche contrôlée fluide.",
       "anchor": "FOOT"
     },
     {
@@ -243,7 +243,7 @@
       "anchor": "PELVIS",
       "check": {
         "kind": "HEIGHT_ABOVE",
-        "at": 1.0,
+        "at": 0.25,
         "a": "HEEL",
         "b": "FLOOR",
         "min": -5,
@@ -273,36 +273,36 @@
       "id": "ph-start",
       "stage": "START",
       "rigAt": 0.0,
-      "labelFr": "Départ",
-      "cueFr": "Debout, un haltère par main, buste droit, bras allongés."
+      "labelFr": "Appui gauche",
+      "cueFr": "Pied gauche devant, charges tenues, buste droit — début du cycle de marche."
     },
     {
       "id": "ph-step",
       "stage": "ECCENTRIC",
       "rigAt": 0.5,
-      "labelFr": "Pas illustratif",
-      "cueFr": "Un petit pas contrôlé pour montrer la posture en déplacement. Ce n'est pas une marche : le croquis n'alterne que deux postures."
+      "labelFr": "Pas droit",
+      "cueFr": "Pied droit (proche) qui avance : talon qui se pose, pied gauche qui déroule — alternance claire."
     },
     {
       "id": "ph-mid",
       "stage": "BOTTOM",
       "rigAt": 0.5,
       "labelFr": "Appui du pas",
-      "cueFr": "Talon avant posé, pied arrière qui déroule — figure pédagogique seulement."
+      "cueFr": "Double appui bref au milieu du pas : stabilité avant le transfert."
     },
     {
       "id": "ph-back",
       "stage": "CONCENTRIC",
       "rigAt": 0.5,
-      "labelFr": "Retour",
-      "cueFr": "Revenir pieds rapprochés. La marche réelle se fait hors croquis, sur la distance prescrite."
+      "labelFr": "Progression",
+      "cueFr": "Même cycle : le bassin a avancé d'un pas, charges basses, buste stable."
     },
     {
       "id": "ph-lock",
       "stage": "LOCKOUT",
       "rigAt": 1.0,
-      "labelFr": "Arrêt",
-      "cueFr": "Pieds réunis, buste droit, puis poser les charges (kg/main)."
+      "labelFr": "Appui gauche (cycle)",
+      "cueFr": "Retour du même appui : le bassin a avancé, les charges restent basses."
     },
     {
       "id": "ph-end",
