@@ -1,0 +1,344 @@
+[
+  {
+    "module": "engine-core",
+    "suite": "com.programmesport.CapabilityCatalogTest",
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:57.076Z"
+  },
+  {
+    "module": "engine-core",
+    "suite": "com.programmesport.TrajectorySimulatorTest",
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:58.432Z"
+  },
+  {
+    "module": "engine-core",
+    "suite": "com.programmesport.AssistantHealthBrief152Test",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:56.235Z"
+  },
+  {
+    "module": "engine-core",
+    "suite": "com.programmesport.AtlasSegmentEffortTest",
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:56.999Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.guide.ExtendedGuidesLot35DiskTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:27.254Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.Lcl42GuidesTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:26.204Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.Lcl37AdmissionTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:19.490Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.rig3d.FaultStudyTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:27.342Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:27.421Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.rig3d.MuscleZonesTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:27.370Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.rig3d.ReadingCourseTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:27.388Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.GuideThumbnailsTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:30:21.426Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.IllustrationRegister2027Test",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:30:22.093Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.Lcl38ReceptionTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:21.255Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.AuthoredCompatProbe2027Test",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:21:38.686Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.FrontEquipment2027Test",
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:30:13.276Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.FrontRig2027Test",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:30:20.141Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.Lcl41MachineGuidesTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:26.197Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.AuthoredPixelLock2027Test",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:21:38.698Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.ExerciseVisualsTest",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:30:12.779Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.explorer.ExerciseExplorerTest",
+    "tests": 16,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:26.239Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.IllustrationCoverage2027Test",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:30:21.940Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.guide.ExerciseGuideTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:27.208Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.rig3d.Candidate3DPreviewTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1,
+    "timestamp": "2026-10-27T02:31:27.285Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.Lcl36ReceptionTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:13.394Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.AuthoredRenderLock2027Test",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:26:10.319Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.AuthoredPose2027Test",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:25:06.203Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.MovementRhythm2027Test",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:26.218Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.SketchRig2027Test",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:26.223Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.rig3d.CandidateGuides3DTest",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:27.293Z"
+  },
+  {
+    "module": "exercise-visual-2027",
+    "suite": "com.programmesport.visual.Lcl37GuideMotionsTest",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:31:21.158Z"
+  },
+  {
+    "module": "app-ui",
+    "suite": "com.programmesport.adaptive.LifeThreadJourneyTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:34:55.535Z"
+  },
+  {
+    "module": "app-ui",
+    "suite": "com.programmesport.adaptive.Lcl38JourneyTest",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:34:41.160Z"
+  },
+  {
+    "module": "app-ui",
+    "suite": "com.programmesport.adaptive.HealthAssistantJourney152Test",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:34:25.455Z"
+  },
+  {
+    "module": "app-ui",
+    "suite": "com.programmesport.adaptive.ActionJourneyP4Test",
+    "tests": 8,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:33:57.839Z"
+  },
+  {
+    "module": "app-ui",
+    "suite": "com.programmesport.adaptive.ActionCardP4JourneyTest",
+    "tests": 2,
+    "failures": 2,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:34:06.389Z"
+  },
+  {
+    "module": "app-ui",
+    "suite": "com.programmesport.adaptive.ConvergenceBindingsTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:34:23.268Z"
+  },
+  {
+    "module": "app-ui",
+    "suite": "com.programmesport.adaptive.CapabilityUiIntegrationTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-10-27T02:34:14.561Z"
+  }
+]

@@ -1,0 +1,134 @@
+{
+ "id": "hip90",
+ "view": "front",
+ "setting": "mat",
+ "frames": [
+  {
+   "trunk": -14,
+   "yaw": 12,
+   "near": {
+    "hip": 108,
+    "knee": 110,
+    "hipAbduction": 12,
+    "shoulder": -50,
+    "shoulderAbduction": 18,
+    "elbow": 8
+   },
+   "far": {
+    "hip": 108,
+    "knee": 110,
+    "hipAbduction": 12,
+    "shoulder": -50,
+    "shoulderAbduction": 18,
+    "elbow": 8
+   },
+   "contacts": [
+    "seat",
+    "near_foot",
+    "far_foot",
+    "near_hand",
+    "far_hand"
+   ],
+   "flatHands": true,
+   "free": [
+    "trunk:-6..6",
+    "near.hip:-22..22",
+    "far.hip:-22..22",
+    "near.knee:-25..25",
+    "far.knee:-25..25"
+   ]
+  },
+  {
+   "trunk": -14,
+   "yaw": 12,
+   "near": {
+    "hip": 108,
+    "knee": 110,
+    "hipAbduction": 12,
+    "hipRotation": -38,
+    "hipHorizontal": 34,
+    "shoulder": -50,
+    "shoulderAbduction": 18,
+    "elbow": 8
+   },
+   "far": {
+    "hip": 108,
+    "knee": 110,
+    "hipAbduction": 12,
+    "hipRotation": 38,
+    "hipHorizontal": -28,
+    "shoulder": -50,
+    "shoulderAbduction": 18,
+    "elbow": 8
+   },
+   "contacts": [
+    "seat",
+    "near_foot",
+    "far_foot",
+    "near_hand",
+    "far_hand"
+   ],
+   "flatHands": true,
+   "free": [
+    "trunk:-6..6",
+    "near.hip:-30..30",
+    "far.hip:-30..30",
+    "near.knee:-30..30",
+    "far.knee:-30..30"
+   ]
+  },
+  {
+   "trunk": -14,
+   "yaw": 12,
+   "near": {
+    "hip": 108,
+    "knee": 110,
+    "hipAbduction": 12,
+    "hipRotation": 38,
+    "hipHorizontal": -28,
+    "shoulder": -50,
+    "shoulderAbduction": 18,
+    "elbow": 8
+   },
+   "far": {
+    "hip": 108,
+    "knee": 110,
+    "hipAbduction": 12,
+    "hipRotation": -38,
+    "hipHorizontal": 34,
+    "shoulder": -50,
+    "shoulderAbduction": 18,
+    "elbow": 8
+   },
+   "contacts": [
+    "seat",
+    "near_foot",
+    "far_foot",
+    "near_hand",
+    "far_hand"
+   ],
+   "flatHands": true,
+   "free": [
+    "trunk:-6..6",
+    "near.hip:-30..30",
+    "far.hip:-30..30",
+    "near.knee:-30..30",
+    "far.knee:-30..30"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0,
+  2
+ ],
+ "ghosts": [
+  0,
+  0,
+  1,
+  1
+ ],
+ "thumb": 1,
+ "noteFr": "Départ : assis au sol face/trois quarts (yaw 12°), bassin+pieds+mains à plat, genoux ~105° ; Geste : bascule des genoux d’un côté puis de l’autre via hipHorizontal/hipRotation (épaules verrouillées identiques, tronc nominal figé — pas un geste de bras) ; Fantômes : centre puis bascule opposée pour lire l’essuie-glace. Les deux jambes restent déclarées. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

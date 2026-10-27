@@ -1,0 +1,147 @@
+{
+ "id": "turkish_getup",
+ "view": "front",
+ "setting": "mat",
+ "held": [
+  {
+   "kind": "kettlebell",
+   "at": "near_hand",
+   "grip": "pronated"
+  }
+ ],
+ "frames": [
+  {
+   "view": "flank",
+   "trunk": -90,
+   "near": {
+    "hip": 35,
+    "knee": 80,
+    "shoulder": 90,
+    "elbow": 0
+   },
+   "far": {
+    "hip": 0,
+    "knee": 0,
+    "shoulderAbduction": 42,
+    "shoulder": -12,
+    "elbow": 12
+   },
+   "contacts": [
+    "back"
+   ],
+   "free": [
+    "near.hip:-20..20",
+    "near.knee:-25..25"
+   ]
+  },
+  {
+   "trunk": -62,
+   "yaw": 20,
+   "near": {
+    "hip": 72,
+    "knee": 100,
+    "shoulder": 148,
+    "elbow": 0
+   },
+   "far": {
+    "hip": 18,
+    "knee": 0,
+    "shoulderAbduction": 38,
+    "shoulder": -22,
+    "elbow": 90
+   },
+   "contacts": [
+    "seat",
+    "near_foot",
+    "far_foot",
+    "far_forearm"
+   ],
+   "free": [
+    "trunk:-12..12",
+    "far.hip:-20..20",
+    "far.shoulder:-30..30",
+    "far.elbow:-30..30"
+   ]
+  },
+  {
+   "trunk": -48,
+   "yaw": 20,
+   "near": {
+    "hip": 78,
+    "knee": 100,
+    "shoulder": 152,
+    "elbow": 0
+   },
+   "far": {
+    "hip": 20,
+    "knee": 0,
+    "shoulderAbduction": 42,
+    "shoulder": -18,
+    "elbow": 25
+   },
+   "contacts": [
+    "seat",
+    "near_foot",
+    "far_foot",
+    "far_hand"
+   ],
+   "free": [
+    "trunk:-12..12",
+    "far.hip:-20..20",
+    "far.shoulder:-30..30",
+    "far.elbow:-30..30"
+   ]
+  },
+  {
+   "trunk": 5,
+   "yaw": 20,
+   "near": {
+    "hip": 85,
+    "knee": 95,
+    "ankle": 0,
+    "shoulderAbduction": 165,
+    "elbow": 0
+   },
+   "far": {
+    "hip": -15,
+    "knee": 95,
+    "ankle": -60
+   },
+   "contacts": [
+    "near_foot",
+    "far_knee"
+   ],
+   "free": [
+    "trunk:-15..15",
+    "near.knee:-20..20",
+    "far.hip:-20..20"
+   ]
+  },
+  {
+   "near": {
+    "shoulderAbduction": 170,
+    "elbow": 0
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "ghosts": [
+  0,
+  0,
+  1,
+  2,
+  3
+ ],
+ "thumb": 3,
+ "noteFr": "Étapes (5) : (0) flanc — couché dos au sol, kettlebell bras tendu au plafond (boule sous la prise, le long de l'avant-bras), genou du même côté fléchi ; (1) relevé sur l'avant-bras/coude libre ; (2) passage sur la main ; (3) à genou, charge au plafond ; (4) debout. Matériel : kettlebell du moteur de face (FrontKit) — la boule pend à la verticale sous le poing, l'anse est un trait jusqu'au centre de la boule ; ce n'est pas la fenêtre ni le fond plat du dessin de profil. Le glissement de jambe entre main et genou n'a pas d'image dédiée (5 images < 6 étapes catalogue). Un côté illustré. Retour non dessiné. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

@@ -1,0 +1,30 @@
+{
+  "id": "thoracic",
+  "view": "front",
+  "setting": "mat",
+  "frames": [
+    {
+      "view": "flank",
+      "trunk": -90,
+      "trunkSide": 90,
+      "near": {"hip": 90, "knee": 90, "hipHorizontal": -10, "shoulder": 90, "elbow": 5},
+      "far": {"hip": 90, "knee": 90, "hipHorizontal": -10, "shoulder": 90, "elbow": 5},
+      "contacts": ["near_knee", "near_forearm"],
+      "free": ["trunkSide:-20..20", "near.hipHorizontal:-25..25", "near.shoulderHorizontal:-30..30"]
+    },
+    {
+      "view": "top",
+      "trunk": -90,
+      "trunkSide": 90,
+      "trunkTwist": -42,
+      "near": {"hip": 90, "knee": 90, "hipHorizontal": -10, "shoulder": 90, "elbow": 5},
+      "far": {"hip": 90, "knee": 90, "hipHorizontal": -10, "shoulder": 90, "shoulderHorizontal": 112, "elbow": 10},
+      "contacts": ["near_knee", "near_forearm"],
+      "free": ["trunkSide:-20..20", "near.hipHorizontal:-25..25", "near.shoulderHorizontal:-20..60", "far.shoulderHorizontal:-15..30"]
+    }
+  ],
+  "sequence": [0, 1, 0],
+  "ghosts": [0, 0, 0],
+  "thumb": 1,
+  "noteFr": "Étapes : (0) vue de flanc — décubitus latéral, genoux empilés, bras fermés devant (établit l’allongé, pas l’assis) ; (1) vue de dessus — ouverture du thorax et passage du bras du dessus ; Retour flanc fermé. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}

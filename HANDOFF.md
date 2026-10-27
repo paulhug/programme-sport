@@ -66,3 +66,7 @@ Réception L-CL-36 : **compilation Android et 46 tests ciblés distincts réussi
 Aujourd’hui, données, schéma, sauvegardes et SEC-O2 inchangés. Aucun nouvel APK, clé, signature, secret, permission, Release ou citation dans cette réception. La Preview historique run 102 ne qualifie pas cette refonte. Aucune fusion main ni écriture sur les branches sources.
 
 [Historique complet avant cette réception, conservé à c5ed23b3](https://github.com/paulhug/programme-sport/blob/c5ed23b3dbccd6126669207ae9ffd54329c994c8/HANDOFF.md).
+
+## Convergence Experience et P4 — PR #181, 27 octobre 2026
+
+Branche `codex/experience-convergence-p4-20261027`, base Claude `23123626`. Réceptions propres #171/#177/#164/#160/#175/#176 et candidats #162/#173/#178 ; corrections #163/#172 conservées hors admission. Deux opérations P4 : pause d’objectif et annulation d’activité planifiée, avec aperçu partagé, permis unique, transaction canonique, reçu et annulation contrôlée. Santé pluriannuelle et retours à la mesure conservés ; P6/Atlas raccordés aux lectures existantes. Sources et verdict : `docs/evidence/convergence-p4-20261027/`. Pas de signature, installation, Release ni fusion générale. La recette Galaxy reste distincte de la qualification hôte.

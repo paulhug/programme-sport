@@ -1,0 +1,111 @@
+{
+  "code": "90fd88496d0b76eb8c4ad1827bb5b3e37631224a",
+  "strict": true,
+  "suites": [
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.CapabilityCatalogTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:42:08.349Z"
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.RouteAlternativeSearchTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:42:09.733Z"
+    },
+    {
+      "module": "connectors",
+      "suite": "com.programmesport.RouteAlternativeIntegrationTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:42:20.182Z"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.SimulationP6JourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:44:46.148Z"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ActionJourneyP4Test",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:44:26.998Z"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ActionCardP4JourneyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:44:11.101Z"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ConvergenceBindingsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:44:40.463Z"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.CapabilityUiIntegrationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:44:33.975Z"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.LifeThreadJourneyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:46:20.328Z"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.Lcl38JourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:46:02.988Z"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HealthAssistantJourney152Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timestamp": "2026-10-27T02:45:48.954Z"
+    }
+  ],
+  "total": {
+    "tests": 64,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

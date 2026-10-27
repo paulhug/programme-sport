@@ -1,0 +1,90 @@
+{
+ "id": "db_fly",
+ "view": "front",
+ "held": [
+  {
+   "kind": "dumbbell",
+   "at": "hands",
+   "grip": "neutral"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "bench"
+  }
+ ],
+ "frames": [
+  {
+   "view": "flank",
+   "trunk": -90,
+   "near": {
+    "hip": -15,
+    "knee": 90,
+    "shoulderAbduction": 90,
+    "shoulderHorizontal": -85,
+    "elbow": 14
+   },
+   "contacts": [
+    "back@bench",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.hip:-25..25",
+    "near.knee:-25..25"
+   ]
+  },
+  {
+   "view": "top",
+   "trunk": -90,
+   "near": {
+    "hip": -15,
+    "knee": 90,
+    "shoulderAbduction": 90,
+    "shoulderHorizontal": 0,
+    "elbow": 16
+   },
+   "contacts": [
+    "back@bench",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.hip:-25..25",
+    "near.knee:-25..25"
+   ]
+  },
+  {
+   "view": "top",
+   "trunk": -90,
+   "near": {
+    "hip": -15,
+    "knee": 90,
+    "shoulderAbduction": 90,
+    "shoulderHorizontal": -85,
+    "elbow": 14
+   },
+   "contacts": [
+    "back@bench",
+    "near_foot",
+    "far_foot"
+   ],
+   "free": [
+    "near.hip:-25..25",
+    "near.knee:-25..25"
+   ]
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  2
+ ],
+ "ghosts": [
+  0,
+  0,
+  1
+ ],
+ "thumb": 1,
+ "noteFr": "Étapes : (0) flanc — allongé sur banc, haltères au-dessus du sternum (établit la profondeur) ; (1) dessus — bras ouverts en écarté ; (2) dessus — refermé. Banc+poitrine+haltères. Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}
