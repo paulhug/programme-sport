@@ -3,6 +3,7 @@ package com.programmesport.adaptive
 import android.app.Application
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.lifecycle.ViewModelStore
@@ -34,6 +35,11 @@ class AtlasActivityJourneyTest {
             compose.setContent {MaterialTheme {RoutePlannerScreen(vm,snapshot,null,"Retour",{},openSavedRouteId=selected.value)}}
             routes.forEach { route ->
                 compose.runOnIdle {selected.value=route.id}
+                compose.awaitOrDump("itinéraire sélectionné") {compose.onAllNodesWithText(route.name).fetchSemanticsNodes().isNotEmpty()}
+                repeat(2) { compose.runOnIdle {
+                    compose.onNodeWithTag("outdoor-sheet-handle").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+                        .firstOrNull {it.label=="Agrandir le panneau"}?.action?.invoke()
+                } }
                 val label="Analyse Atlas · ${when(route.travel) {TravelMode.RUN->"course";TravelMode.WALK->"marche";TravelMode.BIKE->"vélo"}}"
                 compose.awaitOrDump("Atlas ${route.travel}") {compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()}
                 compose.onNodeWithText(label).performScrollTo().assertIsDisplayed()

@@ -33,9 +33,12 @@ class CopilotReadings(private val anatomy: ExerciseAnatomyCatalog?) : AssistantO
         val figures = when(card) {
             is LiveCard.Figures -> card.items.map { ObjectFigure(it.labelFr,it.valueFr) }
             is LiveCard.Comparison -> card.rows.map { ObjectFigure(it.labelFr,it.valueFr) }
-            is LiveCard.Trend -> card.points.map { ObjectFigure(it.day.toString(),"${it.valueFr} ${card.unitFr}") }
-            is LiveCard.Body -> card.rows.map { ObjectFigure(it.nameFr,"${it.weightedSets} séries pondérées") }
-            is LiveCard.Profile -> listOf(ObjectFigure("Distance","${card.distanceM} m")) + listOfNotNull(card.ascentM?.let { ObjectFigure("Montée","$it m") })
+            is LiveCard.Trend -> card.points.map { ObjectFigure(it.day.toString(),"${it.value} ${card.unitFr} · ${it.valueFr}",it.value,card.unitFr) }
+            is LiveCard.Body -> card.rows.map {
+                val unit=if(intent.id=="exercise-muscles") "pondération du rôle" else "séries pondérées"
+                ObjectFigure(it.nameFr,"${it.weightedSets} $unit",it.weightedSets,unit)
+            }
+            is LiveCard.Profile -> listOf(ObjectFigure("Distance","${card.distanceM} m",card.distanceM,"m")) + listOfNotNull(card.ascentM?.let { ObjectFigure("Montée","$it m",it,"m") })
             is LiveCard.Unknown -> emptyList()
             is LiveCard.Prepared -> return null
         }

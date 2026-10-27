@@ -1,0 +1,200 @@
+[
+  {
+    "module": "engine",
+    "name": "com.programmesport.CapabilityCatalogTest",
+    "tests": "12",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:47:26.179Z",
+    "hostname": "2797ae1369ab",
+    "time": "1.816"
+  },
+  {
+    "module": "engine",
+    "name": "com.programmesport.TrajectorySimulatorV2Test",
+    "tests": "13",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:47:28.689Z",
+    "hostname": "2797ae1369ab",
+    "time": "2.201"
+  },
+  {
+    "module": "engine",
+    "name": "com.programmesport.AtlasTerrainTest",
+    "tests": "17",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:47:25.259Z",
+    "hostname": "2797ae1369ab",
+    "time": "0.815"
+  },
+  {
+    "module": "experience",
+    "name": "com.programmesport.experience.timeline.SimulationFutureAdapterTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:47:32.564Z",
+    "hostname": "2797ae1369ab",
+    "time": "0.209"
+  },
+  {
+    "module": "experience",
+    "name": "com.programmesport.experience.copilot.CopilotReadingsTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:47:31.678Z",
+    "hostname": "2797ae1369ab",
+    "time": "0.563"
+  },
+  {
+    "module": "experience",
+    "name": "com.programmesport.experience.copilot.CopilotSurfacesTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:47:32.246Z",
+    "hostname": "2797ae1369ab",
+    "time": "0.114"
+  },
+  {
+    "module": "visual",
+    "name": "com.programmesport.visual.Lcl42GuidesTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:46:09.907Z",
+    "hostname": "2797ae1369ab",
+    "time": "0.138"
+  },
+  {
+    "module": "visual",
+    "name": "com.programmesport.visual.Lcl37AdmissionTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:46:03.863Z",
+    "hostname": "2797ae1369ab",
+    "time": "5.999"
+  },
+  {
+    "module": "visual",
+    "name": "com.programmesport.visual.rig3d.FaultStudyTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:46:10.255Z",
+    "hostname": "2797ae1369ab",
+    "time": "0.232"
+  },
+  {
+    "module": "visual",
+    "name": "com.programmesport.visual.Lcl43GuidesTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:46:10.063Z",
+    "hostname": "2797ae1369ab",
+    "time": "0.037"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.ExerciseIllustration2027JourneyTest",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:50:59.952Z",
+    "hostname": "2797ae1369ab",
+    "time": "9.358"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.TimelineHealthBandTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:52:02.171Z",
+    "hostname": "2797ae1369ab",
+    "time": "4.527"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.HealthLongArchive2027Test",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:51:15.102Z",
+    "hostname": "2797ae1369ab",
+    "time": "17.648"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.SimulationP6JourneyTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:51:52.898Z",
+    "hostname": "2797ae1369ab",
+    "time": "8.187"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.AtlasActivityJourneyTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "1",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:50:32.938Z",
+    "hostname": "2797ae1369ab",
+    "time": "25.73"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.Training2027JourneyTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:52:06.736Z",
+    "hostname": "2797ae1369ab",
+    "time": "12.79"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.GoalChangesP4Test",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:51:09.453Z",
+    "hostname": "2797ae1369ab",
+    "time": "4.518"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.IntelligenceJourneyTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:51:32.874Z",
+    "hostname": "2797ae1369ab",
+    "time": "15.989"
+  }
+]

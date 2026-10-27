@@ -24,10 +24,12 @@ class ConvergenceBindingsTest {
             val direct=TrajectorySimulator.simulate(pack,SimulationRequest(UserTrajectoryFacts(snapshot.input,snapshot.tests,snapshot.engagements),hypotheses,now,14))
             val bound=TrajectoryBinding.simulate(pack,snapshot,now,hypotheses)
             assertEquals(direct,bound);assertEquals(before,repo.current())
-            bound.arms.forEach { arm ->
-                val projected=TrajectoryBinding.projections(bound,arm)
-                assertEquals(arm.planning?.proposals.orEmpty().count {it.proposal.plan!=null},projected.size)
-                assertTrue(projected.all {it.low==it.high && it.labelFr.startsWith("Proposition conditionnelle")})
+            val futures=com.programmesport.experience.timeline.SimulationFutureAdapter.read(bound,UserTrajectoryFacts(snapshot.input,snapshot.tests,snapshot.engagements))
+            assertEquals(listOf(bound.baseline.hypothesisId)+bound.arms.map {it.hypothesisId},futures.map {it.id})
+            futures.zip(listOf(bound.baseline)+bound.arms).forEach { (future,arm) ->
+                assertEquals(arm.conditionalPairs(),future.conditional)
+                assertEquals(arm.goalsFr(),future.goalsFr)
+                assertTrue(future.dated.none {it.nature.isFact})
             }
         } finally {db.close()}
     }

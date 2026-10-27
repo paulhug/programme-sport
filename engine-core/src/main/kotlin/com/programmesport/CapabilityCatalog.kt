@@ -224,6 +224,9 @@ object CapabilityCatalog {
     }
 
     fun modelInstruction():String = "Pour utiliser une capacité, réponds uniquement par {\"tools\":[{\"name\":\"identifiant\",\"arguments\":{}}]}. "+
-        "Un seul appel ; arguments textuels, tous requis sauf navigate.id ; question de calculate_pace recopiée exactement depuis user. Aucun champ supplémentaire ni réponse chiffrée inventée. Capacités : "+contracts.joinToString(" ; ") {"${it.id}(${it.arguments.joinToString()})"}+
-        ". navigate.kind : coach, progress, body, profile, programs, goal-projects, tests, routes, goal, program. Aucun appel n’écrit ; pause_goal prépare une revue. Sinon réponds en texte."
+        "Un seul appel ; arguments textuels. calculate_pace.question recopie exactement user. navigate.id est requis pour un objet et absent pour un écran. "+
+        "calculate_object : kind (session, exercise, muscle, set, test, route, period) ; id requis sauf period (from et until en millisecondes inclusives), reading facultatif. "+
+        "Lectures : session-compare, session-body, exercise-progress, exercise-muscles, muscle-why, muscle-exercises, set-record, set-load, test-trend, test-protocol, route-hard, route-profile, period-summary, period-compare. "+
+        "Les autres arguments sont requis. Aucun champ supplémentaire ni réponse chiffrée inventée. Capacités : "+contracts.joinToString(" ; ") {"${it.id}(${it.arguments.joinToString()})"}+
+        ". navigate.kind : ${destinations.joinToString()}. Aucun appel n’écrit ; les capacités PREPARE nécessitent une revue humaine. Sinon réponds en texte."
 }

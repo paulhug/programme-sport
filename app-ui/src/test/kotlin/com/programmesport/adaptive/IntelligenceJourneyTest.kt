@@ -117,6 +117,21 @@ class IntelligenceJourneyTest {
     @Test @Config(qualifiers = "fr-rFR-w360dp-h800dp-night") fun darkLens() = lens("sombre")
     @Test @Config(fontScale = 2f) fun largeLens() = lens("grand")
 
+    @Test fun liveSessionExerciseGuideAndReturnKeepTheSameSessionAndSets() {
+        seed()
+        val plan=Plan("guide-plan","Force synthétique","strength",listOf(Step("squat-step","back_squat",Block.MAIN,3,8,rest=120,instruction="",purpose="")))
+        val model=vm()
+        compose.runOnIdle {model.start(plan)}
+        compose.awaitOrDump("séance créée") {model.state.value.live!=null && !model.busy.value}
+        compose.onNodeWithTag("today-open-session").performScrollTo().performClick();await("training-live")
+        val before=compose.repositoryFixture {Snapshot(model.repo.current(),true).live!!}
+        compose.onNodeWithTag("training-exercise").performClick();await("exercise-explorer")
+        compose.onNodeWithTag("exercise-explorer-next").performScrollTo().performClick()
+        capture("clair-seance-guide")
+        compose.onNodeWithText("← Retour à la séance").performScrollTo().performClick();await("training-live")
+        val after=compose.repositoryFixture {Snapshot(model.repo.current(),true).live!!}
+        assertEquals(before.id,after.id);assertEquals(before.actual,after.actual);assertEquals(before.plan,after.plan)
+    }
     @Test fun aTimelineEventIsLongPressedAndTheGraphIsTraversed() {
         seed { repo -> for (w in 1..10L) repo.act(run("run-$w", w * 7)) }
         compose.onNodeWithTag("space-tab-thread").performClick(); await("timeline-river")
