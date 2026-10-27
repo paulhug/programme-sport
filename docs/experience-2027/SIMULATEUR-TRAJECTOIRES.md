@@ -191,7 +191,7 @@ Codex remplit `FutureArm`. La table dit d'où copier chaque champ. Le digest JSO
 | `conditional` | `SimulationArm.conditionalPairs()` : `(plan.name, estimatedMinutes)` dans l'ordre de `Coach.build` | Complet. Les noms en double sont conservés. `FilItem.planId` distingue deux séances de même nom, mais `FutureArm.conditional` ne porte que la paire. Aucune date |
 | `goalsFr` | `SimulationArm.goalsFr()` : `(goal.name, coverage)` | Complet quand `coverage` est le statut du Coach (« Couverture complète disponible », « Couverture complète partielle », « Non couvert maintenant », « Prescription incomplète écartée »). Partiel si `coverage` est null : la seconde phrase est « Couverture absente du calcul Coach.build. », qui n'est pas un statut du Coach et ne paraphrase pas `GoalOutlook` |
 | `refusedFr` | `SimulationArm.refusedFr` (`refusal` si `accepted == false`, sinon null) | Complet pour un refus total : les listes `dated`, `conditional` et `goalsFr` restent vides. Impossible d'y mettre un écart partiel. `calendarGapFr` (horizon non calendaire ou engagements seuls au-delà de 31 jours) et les phrases « non calculable » de `TrajectoryReadings` doivent rester hors de ce champ : le KDoc de Claude ne dessine alors aucune trajectoire, alors que des séances existent encore |
-| `provenanceFr` | `SimulationProvenance.lineFr()` | Complet. Les quatre moteurs, séparés par « · ». Les `notes` du bras n'y sont pas mêlées |
+| `provenanceFr` | `SimulationProvenance.lineFr` | Complet. Les quatre moteurs, séparés par « · ». Les `notes` du bras n'y sont pas mêlées |
 
 `calendarGapFr` n'est pas un champ de `FutureArm`. Il existe pour que l'écart partiel ait une phrase sans emprunter `refusedFr`.
 

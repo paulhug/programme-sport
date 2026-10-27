@@ -352,8 +352,8 @@ class TrajectorySimulatorV2Test {
         assertEquals("Engagements datés", arm.calendarPhraseFr)
         assertNull(arm.refusedFr)
         assertNull(arm.calendarGapFr)
-        assertTrue(arm.provenance.lineFr().contains("Coach.build"))
-        assertTrue(arm.provenance.lineFr().contains("SportPlanner.plan"))
+        assertTrue(arm.provenance.lineFr.contains("Coach.build"))
+        assertTrue(arm.provenance.lineFr.contains("SportPlanner.plan"))
         val coachStatuses = setOf(
             "Couverture complète disponible",
             "Couverture complète partielle",

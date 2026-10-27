@@ -63,7 +63,7 @@ class FutureArmCorrespondanceTest {
         assertEquals(arm.calendarPhraseFr, future.calendarFr)
         assertNull(future.refusedFr)
         assertNull(arm.calendarGapFr)
-        assertEquals(arm.provenance.lineFr(), future.provenanceFr)
+        assertEquals(arm.provenance.lineFr, future.provenanceFr)
         assertTrue(future.provenanceFr.contains("Coach.build"))
         assertTrue(future.provenanceFr.contains("CoachPeriodization.review"))
         assertEquals(arm.conditionalPairs(), future.conditional)
@@ -157,7 +157,7 @@ class FutureArmCorrespondanceTest {
             conditional = conditional,
             goalsFr = if (refused != null) emptyList() else arm.goalsFr(),
             refusedFr = refused,
-            provenanceFr = arm.provenance.lineFr(),
+            provenanceFr = arm.provenance.lineFr,
         )
     }
 
