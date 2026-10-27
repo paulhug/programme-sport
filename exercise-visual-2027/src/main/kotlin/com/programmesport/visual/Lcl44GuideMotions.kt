@@ -73,7 +73,10 @@ object Burpee : ExerciseMotion {
         )
     }
 
-    /** Accroupi : pieds près des mains. Poignets ciblent le sol ; allonge 3D peut rester un peu courte (réserve). */
+    /**
+     * Accroupi : pieds près des mains. Géométrie L-CL-46 (cheville ≤ 45°).
+     * L-CL-47 : la 3D plante les mains dès grip FLAT (poignet 2D peut rester un peu haut — réserve documentée).
+     */
     private fun squatHands(): Pose {
         // Compromis L-CL-46 : assez bas pour se distinguer de la planche, cheville ≤ 45° aux phases échantillonnées.
         val ball = Vec(standAnkle.x + 28f, FLOOR)
@@ -126,14 +129,19 @@ object Burpee : ExerciseMotion {
 
     private fun morph(a: Pose, b: Pose, t: Float): Pose {
         val hip = lerp(a.hip, b.hip, t)
-        val wrist = lerp(a.wrist(Near.NEAR), b.wrist(Near.NEAR), t)
         val trunk = lerp(a.trunk, b.trunk, t)
-        // Snap pieds / tucked à mi-transition : évite les chevilles hors limites du morph continu.
-        val useB = t >= 0.5f
+        // Snap pieds / tucked : mi-transition entre deux appuis sol ; plus tard si on quitte le sol (saut).
+        val leavingFloor = a.grip == Pose.Grip.FLAT && b.grip != Pose.Grip.FLAT
+        val useB = t >= if (leavingFloor) 0.75f else 0.5f
         val ankle = if (useB) b.ankle(Near.NEAR) else a.ankle(Near.NEAR)
         val foot = if (useB) b.foot.getValue(Near.NEAR) else a.foot.getValue(Near.NEAR)
         val grip = if (useB) b.grip else a.grip
         val tucked = if (useB) b.tucked else a.tucked
+        // L-CL-47 : entre deux appuis FLAT, garder les poignets plantés (pas un lerp qui les lève).
+        val wrist = when {
+            a.grip == Pose.Grip.FLAT && b.grip == Pose.Grip.FLAT -> wristPlant
+            else -> lerp(a.wrist(Near.NEAR), b.wrist(Near.NEAR), t)
+        }
         val handAng = if (grip == Pose.Grip.FLAT) 0f else lerp(a.hand.getValue(Near.NEAR), b.hand.getValue(Near.NEAR), t)
         return solvePose(
             hip = hip, trunk = trunk, neck = lerp(a.neck, b.neck, t), head = lerp(a.head, b.head, t),

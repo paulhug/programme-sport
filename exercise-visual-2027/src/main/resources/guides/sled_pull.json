@@ -289,6 +289,18 @@
       "fixFr": "Main fermée seulement, pouce libre de relâcher.",
       "fault": null,
       "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
     }
   ],
   "sensations": {
@@ -354,22 +366,22 @@
     {
       "kind": "EASIER",
       "nameFr": "Charge réduite",
-      "whyFr": "Moins de kg prescrits ; corde plus courte de travail."
+      "whyFr": "Moins de kg prescrits ; corde plus courte de travail. Hors catalogue de l'application."
     },
     {
       "kind": "HARDER",
       "nameFr": "Charge ou distance",
-      "whyFr": "Augmenter kg ou longueur selon la séance."
+      "whyFr": "Augmenter kg ou longueur selon la séance. Hors catalogue de l'application."
     },
     {
       "kind": "ALTERNATIVE",
       "nameFr": "Marche arrière aux poignées",
-      "whyFr": "Autre variante matérielle : ne pas mélanger consignes ni postures avec la corde."
+      "whyFr": "Autre variante matérielle : ne pas mélanger consignes ni postures avec la corde. Hors catalogue de l'application."
     },
     {
       "kind": "BODYWEIGHT",
       "nameFr": "Traîneau à vide",
-      "whyFr": "Nommer « à vide » si la séance le prescrit — masse du traîneau seule."
+      "whyFr": "Nommer « à vide » si la séance le prescrit — masse du traîneau seule. Hors catalogue de l'application."
     }
   ],
   "notApplicable": {

@@ -37,6 +37,10 @@ object GuideThumbnails {
             "Presse basse : genoux pliés, dos au dossier, plateau sur sa glissière — le geste de machine se lit."),
         "lat_pulldown" to Choice(1f, "Bas",
             "Barre au haut de poitrine, cuisses sous les cales : le tirage vertical se reconnaît."),
+        "farmer" to Choice(0f, "Appui gauche",
+            "Marche farmer : pied gauche devant, un haltère par main, buste droit, charges basses."),
+        "db_step_up" to Choice(1f, "Debout sur la marche",
+            "Les deux pieds sur la box, genoux tendus, haltères le long du corps."),
     )
 
     /**
@@ -68,12 +72,8 @@ object GuideThumbnails {
             "Poussée : mains aux montants, tronc incliné, pas alternés, traîneau engagé."),
         "sled_pull" to Choice(0f, "Main avant",
             "Traction à la corde : main avancée, mou derrière, genoux souples."),
-        "farmer" to Choice(0f, "Appui gauche",
-            "Marche farmer : pied gauche devant, un haltère par main, buste droit, charges basses."),
         "bulgarian_split" to Choice(1f, "Bas",
             "Pied avant au sol, dessus du pied arrière sur le banc, cuisse avant proche de l'horizontale."),
-        "db_step_up" to Choice(1f, "Debout sur la marche",
-            "Les deux pieds sur la box, genoux tendus, haltères le long du corps."),
         "burpee" to Choice(0.55f, "Pompe basse",
             "Burpee avec pompe : poitrine proche du sol, mains plantées — le cœur du geste."),
         "box_jump" to Choice(0.8f, "Réception",

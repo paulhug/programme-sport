@@ -122,8 +122,12 @@ internal fun ActionCard2027(view: ActionView, onConfirm: () -> Unit, onDismiss: 
                                 OutlinedButton(onUndo, modifier = Modifier.testTag("action-undo")) { Text("Annuler ($left s)") }
                             }
                         } ?: Text("La fenêtre d'annulation est close ; l'objet garde son nouvel état.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                        TextButton(onDismiss, Modifier.testTag("action-close")) { Text("Fermer") }
                     }
-                    ActionPhase.UNDONE -> view.receiptFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("action-receipt")) }
+                    ActionPhase.UNDONE -> {
+                        view.receiptFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("action-receipt")) }
+                        TextButton(onDismiss, Modifier.testTag("action-close")) { Text("Fermer") }
+                    }
                     ActionPhase.REFUSED -> {
                         Text(view.refusedFr ?: "Refusé.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("action-refused"))
                         TextButton(onDismiss) { Text("Fermer") }

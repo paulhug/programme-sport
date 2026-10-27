@@ -1,0 +1,259 @@
+{
+  "note": "First targeted reception; subsequent P4 close/capture fixes not yet executed. Do not call this an all-green gate.",
+  "sources": {
+    "216": "7a293130",
+    "218": "b6378821",
+    "215": "d5fb952a",
+    "217": "98d6530d"
+  },
+  "suites": [
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.SelfModelTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.regional.RegionalMapTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.SelfModelBTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.SelfModelCTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.SelfModelDTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.pedagogy.PedagogyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.outdoor.AtlasJourneyReadingTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.Lcl42GuidesTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.Lcl46GuidesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.FaultStudyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.Rig3DTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.MuscleZonesTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.Lcl43GuidesTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.Lcl41MachineGuidesTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.Lcl45GuidesTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.Lcl44GuidesTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "exercise-visual-2027",
+      "suite": "com.programmesport.visual.rig3d.CandidateGuides3DTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ExerciseSheetCaptureTest",
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.GoalLifecycleJourneyTest",
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ChaptersJourneyTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.CoachJourneyTest",
+      "tests": 8,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AtlasActivityJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.PedagogyResources2027Test",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.HomeWidgetTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.SelfKnowledgeBindingTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.CoachCycleJourneyTest",
+      "tests": 12,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ChapterShareImageTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ProgressGoalLifecycleJourneyTest",
+      "tests": 3,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ConvergenceBindingsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ActiveSessionAndroidTest",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

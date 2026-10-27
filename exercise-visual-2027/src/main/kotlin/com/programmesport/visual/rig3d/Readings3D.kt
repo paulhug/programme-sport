@@ -105,6 +105,19 @@ object Readings3D {
                 Reading3("line", "Ligne du corps", "${bodyLineMm(p).roundToInt()} mm",
                     "Écart des hanches à la droite épaules–chevilles", guideFr = "corps aligné", joint = Joint3(JointKind.PELVIS, null), value = bodyLineMm(p)),
             )
+            // L-CL-47 : lectures minimales pour guides proposés à l'admission (angles du gréement, pas biomécanique pro).
+            "farmer", "bulgarian_split", "db_step_up", "box_jump", "bear_crawl" -> listOf(kneeFlex(p), trunkThigh(p), elbowFlex(p))
+            "burpee" -> listOfNotNull(
+                elbowFlex(p),
+                Reading3("line", "Ligne du corps", "${bodyLineMm(p).roundToInt()} mm",
+                    "Écart des hanches à la droite épaules–chevilles", guideFr = "corps aligné", joint = Joint3(JointKind.PELVIS, null), value = bodyLineMm(p)),
+            )
+            "hanging_knee" -> listOf(
+                elbowFlex(p),
+                Reading3("raise", "Bras levés", d(Angles3.shoulderElevation(p, R)), "Bras par rapport au tronc",
+                    joint = Joint3(JointKind.SHOULDER, R), bestView = NamedView.FRONT, value = Angles3.shoulderElevation(p, R)),
+                trunkThigh(p),
+            )
             else -> emptyList()
         }
     }

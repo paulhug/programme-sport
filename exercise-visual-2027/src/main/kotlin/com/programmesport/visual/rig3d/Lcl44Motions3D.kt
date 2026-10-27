@@ -46,10 +46,12 @@ object Burpee3D : Motion3D {
 
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
         val floor = motion.floorY!!
-        val onFloorSupport = base.grip == Pose.Grip.FLAT && abs(base.wrist(Near.NEAR).y - (floor - 16f)) < 30f
-        val aerial = !onFloorSupport &&
+        // L-CL-47 : toute prise FLAT (accroupi / planche / pompe / morphs) plante les mains —
+        // ne plus exiger que le poignet 2D soit déjà à ≤30 u du sol (allonge parfois courte).
+        val aerial = base.grip != Pose.Grip.FLAT &&
             base.ankle(Near.NEAR).y < floor - Bones.ANKLE_HEIGHT - 25f &&
             phase > 0.90f
+        val onFloorSupport = base.grip == Pose.Grip.FLAT && !aerial
         // L-CL-46 : planche/pompe = tucked ; accroupi mains au sol = standing (≠ tuckedFeet).
         val footOnFloor = abs(base.ankle(Near.NEAR).y - (floor - Bones.ANKLE_HEIGHT)) < 28f
         val feet = when {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="glance_widget_small_label">Coup d\'œil · semaine</string>
+    <string name="glance_widget_wide_label">Coup d\'œil · séance et semaine</string>
+    <string name="glance_widget_description">Visible sur l\'écran d\'accueil : ni douleur, ni mesure de santé, ni note.</string>
+</resources>

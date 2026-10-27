@@ -27,7 +27,7 @@ class FaultStudyTest {
                 assertTrue(s.measureFr, s.measureFr.startsWith("En « "))
                 assertTrue(s.descriptionFr.contains("Corriger : "))
                 if (f.sagittal != null) assertEquals(NamedView.PROFILE, s.view)
-                if (m.exerciseId in setOf("bar_row", "bar_rdl", "leg_press", "lat_pulldown")) {
+                if (m.exerciseId in setOf("bar_row", "bar_rdl", "leg_press", "lat_pulldown", "farmer", "db_step_up")) {
                     received[m.exerciseId] = received.getOrDefault(m.exerciseId, 0) + 1
                 } else count++
             }
@@ -35,7 +35,7 @@ class FaultStudyTest {
         // 16 postures de profil + 4 que seule la 3D dessine (coudes en T sur deux guides, genoux, prise).
         assertEquals(20, count)
         // Preserve the historical cohort and require every fault of the two already-admitted guides.
-        assertEquals(mapOf("bar_row" to 1, "bar_rdl" to 2, "leg_press" to 1, "lat_pulldown" to 1), received)
+        assertEquals(mapOf("bar_row" to 1, "bar_rdl" to 2, "leg_press" to 1, "lat_pulldown" to 1, "farmer" to 1, "db_step_up" to 1), received)
     }
 
     @Test fun whatChangesIsMeasuredWhereTheGuidePointsAndBoundsCrossedAreSaid() {

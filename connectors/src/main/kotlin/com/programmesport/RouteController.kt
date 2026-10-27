@@ -50,6 +50,8 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     private val alternativeOrder = linkedSetOf<String>()
     private val alternativeNames = mutableMapOf<String, String>()
     private var alternativeNumber = 0L
+    /** Vrai seulement après un toucher sur un parcours déjà reçu. Une recherche ne l'invente pas. */
+    private var explicitSelection = false
 
     private fun clearAlternatives() {
         alternativeOrder.clear(); alternativeNames.clear(); alternativeNumber = 0L
@@ -68,6 +70,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         retryAction = null
         lastRequest = null
         clearAlternatives()
+        explicitSelection = false
         mutate { PlannerState() }
     }
 
@@ -82,16 +85,23 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
 
     fun select(route: RunningRoute) {
         mutate { s ->
-            s.routes.firstOrNull { it.id == route.id }?.let { s.copy(selected = it) } ?: s
+            s.routes.firstOrNull { it.id == route.id }?.let {
+                explicitSelection = true
+                s.copy(selected = it)
+            } ?: s
         }
     }
 
     fun selectSegment(index:Int) {
-        mutate { s -> s.segments.firstOrNull { it.index==index }?.route?.let { s.copy(selected=it) } ?: s }
+        mutate { s -> s.segments.firstOrNull { it.index==index }?.route?.let {
+            explicitSelection = true
+            s.copy(selected=it)
+        } ?: s }
     }
 
     fun showImported(routes: List<RunningRoute>): Unit = synchronized(publicationBoundary) {
         invalidate()
+        explicitSelection = true
         mutate { PlannerState(routes = routes, selected = routes.firstOrNull()) }
     }
 
@@ -107,6 +117,7 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
      * retires both their geometry and their completion callback, including slow providers. */
     fun loadImported(read: suspend () -> List<RunningRoute>, loaded: (List<RunningRoute>) -> Unit = {}): Unit = synchronized(publicationBoundary) {
         invalidate()
+        explicitSelection = true
         execute { token ->
             val routes = withContext(Dispatchers.IO) { read() }
             update(token) {
@@ -125,6 +136,14 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             val next = change(mutableState.value)
             // A callback may itself retire the request; do not overwrite that decision.
             if (token == generation) mutableState.value = next
+        }
+    }
+
+    private fun analysisChoice(): String? {
+        val publication = mutableAtlas.value ?: return null
+        val id = publication.selectedId ?: return null
+        return id.takeIf {
+            !explicitSelection && publication.finished && publication.phase == AtlasRun.Phase.PUBLISHED
         }
     }
 
@@ -163,7 +182,10 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
             } else merged
             s.copy(
                 routes = bounded,
-                selected = bounded.firstOrNull { it.id == s.selected?.id } ?: bounded.firstOrNull(),
+                selected = (if (explicitSelection) bounded.firstOrNull { it.id == s.selected?.id } else null)
+                    ?: bounded.firstOrNull { it.id == analysisChoice() }
+                    ?: bounded.firstOrNull { it.id == s.selected?.id }
+                    ?: bounded.firstOrNull(),
                 alternativesRemoved = s.alternativesRemoved + merged.size - bounded.size,
             )
         }
@@ -296,7 +318,10 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
         pendingAtlas = null
         if (atlasId == null) atlasDesk.current()?.id?.let { atlasDesk.abandon(it)?.let { publication -> mutableAtlas.value = publication } }
         val keepPrevious = lastRequest?.copy(seed = request.seed) == request
-        if (!keepPrevious) clearAlternatives()
+        if (!keepPrevious) {
+            clearAlternatives()
+            explicitSelection = false
+        }
         lastRequest = request
         retryAction = { calculate(request) }
         execute { token ->

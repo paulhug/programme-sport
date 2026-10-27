@@ -7,6 +7,20 @@ import com.programmesport.experience.timeline.LifeTimeline
 import com.programmesport.experience.timeline.TimelineInput
 import java.time.ZoneId
 
+/**
+ * Les intentions du planning réel (prévu, proposé) et les plans qu'elles ouvriront, lues comme le Fil du temps. Une
+ * seule lecture pour l'écran et pour le widget d'écran d'accueil : aucun second calcul du Coach.
+ */
+internal fun plannedFuture(pack: com.programmesport.Pack, sport: com.programmesport.SportJournalSnapshot?, sessions: List<com.programmesport.Session>,
+    now: Long, zoneId: String): Pair<List<com.programmesport.experience.timeline.TimelineEvent>, Map<String, Plan>> {
+    val planning = sport?.let { s -> runCatching { SportPlanningBinding.input(pack, s, now, zoneId) }.getOrNull() }
+    val future = planning?.let { LifeTimeline.events(TimelineInput(emptyList(), planning = it.first, nowAt = now, zone = ZoneId.of(zoneId))) }.orEmpty()
+        .filter { !it.nature.isFact }
+    val plans = sessions.associate { it.plan.id to it.plan } +
+        planning?.second?.proposals.orEmpty().mapNotNull { p -> p.proposal.plan?.plan?.let { it.id to it } }
+    return future to plans
+}
+
 /** Le monde de soi de l'hôte, et les plans réels qu'une action « Voir la séance » peut ouvrir. */
 internal data class SelfHost(val world: SelfWorld?, val plans: Map<String, Plan>)
 
@@ -25,11 +39,7 @@ internal fun rememberSelfHost(vm: AppModel, state: Snapshot): SelfHost {
         if (!state.loaded) return@computed null
         val zone = ZoneId.of(zoneId)
         val now = System.currentTimeMillis()
-        val planning = sport?.let { s -> runCatching { SportPlanningBinding.input(vm.pack, s, now, zoneId) }.getOrNull() }
-        val future = planning?.let { LifeTimeline.events(TimelineInput(emptyList(), planning = it.first, nowAt = now, zone = zone)) }.orEmpty()
-            .filter { !it.nature.isFact }
-        val plans = state.sessions.associate { it.plan.id to it.plan } +
-            planning?.second?.proposals.orEmpty().mapNotNull { p -> p.proposal.plan?.plan?.let { it.id to it } }
+        val (future, plans) = plannedFuture(vm.pack, sport, state.sessions, now, zoneId)
         val allowed = state.settings.assistantHealthAccess
         SelfHost(SelfWorld(state.activities, state.sessions, state.goals, state.tests, state.pain,
             if (allowed) state.observations else emptyList(), state.routes, vm.pack, TodayAnatomy.shared.catalog, allowed, future, now, zone, plans, knowledge=SelfKnowledgeBinding.read(state,vm.pack,now,zone)), plans)

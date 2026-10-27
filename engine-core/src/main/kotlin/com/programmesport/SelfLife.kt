@@ -89,7 +89,9 @@ internal object SelfLife {
         return SundayReview(
             start, end, previousStart, start, monday.toString(), endSunday.plusDays(1).toString(), zone.id,
             comparable, current.size, previous.size, qualities, goalIds, availability, inWindow,
-            "Revue du dimanche, semaine civile $monday → ${endSunday.plusDays(1)}. ${current.size} activités enregistrées. $comparison $NOT_A_CAUSE",
+            "Revue du dimanche, semaine civile $monday → ${endSunday.plusDays(1)}. " +
+                (if (current.isEmpty()) "Aucune activité enregistrée. " else "${current.size} activités enregistrées. ") +
+                "$comparison $NOT_A_CAUSE",
             persisted = false, writes = false, scheduled = false,
         )
     }

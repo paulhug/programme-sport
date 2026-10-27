@@ -123,6 +123,29 @@ fun ComposeTestRule.manageGoal(vm: AppModel, name: String, actionTag: String) {
     awaitOrDump("la feuille refermée après $actionTag") {
         onAllNodesWithTag(actionTag).fetchSemanticsNodes().isEmpty()
     }
+    confirmGoalActionReview(vm, name, actionTag)
+}
+
+fun ComposeTestRule.confirmGoalActionReview(vm: AppModel, name: String, actionTag: String) {
+    if (actionTag in setOf("goal-action-pause", "goal-action-complete")) {
+        awaitOrDump("aperçu P4 avant écriture") {
+            onAllNodesWithTag("action-card-prepared").fetchSemanticsNodes().isNotEmpty()
+        }
+        val before = repositoryFixture { Snapshot(vm.repo.current(), true).goals.single { it.name == name } }
+        org.junit.Assert.assertNotEquals(
+            "La préparation ne change pas le statut",
+            if (actionTag == "goal-action-pause") com.programmesport.GoalStatus.PAUSED else com.programmesport.GoalStatus.COMPLETE,
+            before.status,
+        )
+        onNodeWithTag("action-confirm").performScrollTo().performClick()
+        awaitOrDump("reçu P4 après confirmation") {
+            onAllNodesWithTag("action-card-done").fetchSemanticsNodes().isNotEmpty()
+        }
+        onNodeWithTag("action-close").performScrollTo().performClick()
+        awaitOrDump("reçu fermé sans annuler la modification") {
+            onAllNodesWithTag("action-card-done").fetchSemanticsNodes().isEmpty()
+        }
+    }
 }
 
 /**
@@ -150,4 +173,14 @@ fun releaseDeviceLock() {
         .edit()
         .clear()
         .commit()
+}
+
+/**
+ * `FileProvider` garde ses racines dans un cache statique par autorité. Robolectric donne à chaque test un `cacheDir`
+ * différent dans le même JVM : sans remise à zéro, le deuxième test refuse son propre fichier. En production, un
+ * processus n'a qu'un `cacheDir` ; ceci ne corrige qu'un artefact de l'environnement de test.
+ */
+fun resetFileProviderRoots() {
+    val cache = androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }
+    synchronized(cache.get(null)!!) { (cache.get(null) as MutableMap<*, *>).clear() }
 }

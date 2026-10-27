@@ -41,7 +41,8 @@ class ProgressGoalLifecycleJourneyTest {
     private fun status(vm:AppModel,status:GoalStatus) = compose.awaitOrDump("état durable $status") {vm.state.value.goals.single().status==status}
     @Test fun pauseResumeArchiveAndUnarchiveUseTheSameDurableGoalAndKeepItsFacts() {
         var vm=ready();manage()
-        compose.onNodeWithTag("goal-action-pause").performScrollTo().performClick();status(vm,GoalStatus.PAUSED)
+        compose.onNodeWithTag("goal-action-pause").performScrollTo().performClick()
+        compose.confirmGoalActionReview(vm, "Poids synthétique", "goal-action-pause");status(vm,GoalStatus.PAUSED)
         // Android Activity recreation, not a claim of physical OS process death.
         compose.activityRule.scenario.recreate()
         vm=ViewModelProvider(compose.activity)[AppModel::class.java]

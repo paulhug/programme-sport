@@ -85,7 +85,9 @@ class IntelligenceJourneyTest {
         }
         await("brief")
         compose.onNodeWithTag("brief").performScrollTo(); capture("$prefix-brief")
-        assertTrue("un fait d'hier est dans le brief", compose.onAllNodes(hasTestTag("brief-item-happened-g-new") or hasTestTag("brief-item-happened-run-1"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
+        compose.awaitOrDump("un fait d'hier dans le brief de la révision courante") {
+            compose.onAllNodes(hasTestTag("brief-item-happened-g-new") or hasTestTag("brief-item-happened-run-1"), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
         // Le « Pourquoi » ouvre les faits et leurs sources.
         val first = compose.onAllNodes(hasTestTagStartingWith("brief-why-toggle-"), useUnmergedTree = true).fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
         click(first); await(first.replace("brief-why-toggle-", "brief-why-")); capture("$prefix-brief-pourquoi")

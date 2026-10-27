@@ -35,7 +35,10 @@ class ExerciseSheetCaptureTest {
     private val out = File(System.getProperty("capture.out") ?: "build/screenshots/fiches")
     private fun capture(name: String) {
         // La figure se prépare hors du fil principal : elle porte sa description une fois dessinée.
-        compose.waitUntil(20_000) { compose.onAllNodes(hasTestTag("exercise-sketch") and hasContentDescription("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
+        val illustration = if (current.value?.first == "leg_press") "exercise-explorer" else "exercise-sketch"
+        compose.awaitOrDump("figure rendue : $illustration", 20_000) {
+            compose.onAllNodes(hasTestTag(illustration) and hasContentDescription("", substring = true), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.waitForIdle(); out.mkdirs()
         File(out, "$name.png").outputStream().use { compose.onAllNodes(isRoot()).onFirst().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -57,7 +60,10 @@ class ExerciseSheetCaptureTest {
             }
         }
         compose.runOnIdle { current.value = id to type }
-        compose.waitUntil(20_000) { compose.onAllNodesWithTag("exercise-sketch").fetchSemanticsNodes().isNotEmpty() }
+        val expected = if (id == "leg_press") "exercise-explorer" else "exercise-sketch"
+        compose.awaitOrDump("illustration de $id : $expected", 20_000) {
+            compose.onAllNodesWithTag(expected).fetchSemanticsNodes().isNotEmpty()
+        }
     }
     private fun phase(i: Int) {
         compose.onNodeWithTag("sketch-phase-$i").performScrollTo().performClick()
@@ -74,7 +80,8 @@ class ExerciseSheetCaptureTest {
         phase(2)
         capture("$prefix-slam-ball-lancer")
         show("leg_press", "strength")
-        phase(1)
+        compose.onAllNodesWithTag("exercise-sketch").assertCountEquals(0)
+        compose.onNodeWithTag("exercise-explorer-next").performScrollTo().performClick()
         capture("$prefix-presse-geste")
         show("wall_ball", "strength")
         phase(1)

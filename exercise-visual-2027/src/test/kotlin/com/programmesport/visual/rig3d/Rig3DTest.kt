@@ -24,7 +24,7 @@ class Rig3DTest {
     @Test fun everyFrameKeepsBonesContactsSymmetryAndPlausibleRanges() {
         for (m in Motions3D.ALL) for (ph in phases) {
             val f = m.frame(ph)
-            val r = Invariants3.check(f.pose, f.contacts)
+            val r = Invariants3.check(f.pose, f.contacts, m.mirrored)
             assertTrue("${m.exerciseId} $ph : os ${r.boneErrorMm} mm", r.boneErrorMm < 0.05f)
             assertTrue("${m.exerciseId} $ph : contact ${r.contactErrorMm} mm (${f.contacts.maxBy { it.errorMm }.labelFr})", r.contactErrorMm < 1f)
             assertTrue("${m.exerciseId} $ph : symétrie ${r.symmetryErrorMm} mm", r.symmetryErrorMm < 0.5f)
@@ -35,7 +35,7 @@ class Rig3DTest {
         // pieds instables) et symétrie. Une borne de plausibilité franchie est la faute elle-même : elle est dite.
         for (m in Motions3D.ALL) for (fault in m.faults) for (ph in phases) {
             val f = m.frame(ph, fault)
-            val r = Invariants3.check(f.pose, f.contacts)
+            val r = Invariants3.check(f.pose, f.contacts, m.mirrored)
             val tag = "${m.exerciseId} ${fault.name} $ph"
             assertTrue("$tag os ${r.boneErrorMm}", r.boneErrorMm < 0.05f)
             assertTrue("$tag contact ${r.contactErrorMm} (${f.contacts.maxByOrNull { it.errorMm }?.labelFr})", r.contactErrorMm < 1f)

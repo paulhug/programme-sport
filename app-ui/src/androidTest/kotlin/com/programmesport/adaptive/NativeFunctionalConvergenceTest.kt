@@ -247,7 +247,7 @@ class NativeFunctionalConvergenceTest {
                 android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use { it.readBytes() }
             }
             tap("nav-training"); waitTag("training-home-choose-session"); capture("30-training-hero-r3")
-            tap("nav-progress"); waitTag("progress-no-active-day"); capture("31-progress-empty-r4")
+            tap("nav-health"); tap("space-tab-progress"); waitTag("progress-no-active-day"); capture("31-progress-empty-r4")
             val now = System.currentTimeMillis()
             runBlocking { model().repo.saveActivity(Activity("SYNTHETIC-experience-walk", "walk", now,
                 java.time.ZoneId.systemDefault().id, duration=600,
@@ -333,7 +333,7 @@ class NativeFunctionalConvergenceTest {
         val protocol = model().pack.tests.first { it.guided?.mode == BenchmarkMode.FIXED_REPS }
         tap("program-catalog-open-${protocol.id}"); capture("04-programs-protocol")
         back()
-        tap("nav-progress"); capture("05-progress")
+        tap("nav-health"); tap("space-tab-progress"); capture("05-progress")
         tap("nav-health"); waitTag("digital-body"); tap("space-tab-health"); waitTag("health-2027-home"); capture("06-health")
         scrollCapture("07-health-sources")
         tap("nav-assistant"); capture("08-assistant")
@@ -376,6 +376,75 @@ class NativeFunctionalConvergenceTest {
         tap("story-view-self"); waitTag("self-knowledge")
         capture("26-self-knowledge-real-journal")
 
+    }
+
+    @Test fun widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData() {
+        waitTag("today-2027")
+        val app = compose.activity.application as SportApplication
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val manager = android.appwidget.AppWidgetManager.getInstance(app)
+        val host = android.appwidget.AppWidgetHost(app, 20271027)
+        val widgetIds = mutableListOf<Int>()
+        val views = mutableListOf<android.appwidget.AppWidgetHostView>()
+        // Shell identity is scoped to binding this disposable laboratory host. No app permission
+        // is declared/granted and the fixture rule refuses any pre-existing owner database.
+        ui.adoptShellPermissionIdentity(android.Manifest.permission.BIND_APPWIDGET)
+        try {
+            host.startListening()
+            for (provider in listOf(GlanceSmallWidget::class.java, GlanceWideWidget::class.java)) {
+                val component = android.content.ComponentName(app, provider)
+                val info = manager.installedProviders.single { it.provider == component }
+                val id = host.allocateAppWidgetId().also { widgetIds += it }
+                assertTrue("Native host binding ${provider.simpleName}", manager.bindAppWidgetIdIfAllowed(id, component))
+                compose.runOnIdle { views += host.createView(app, id, info) }
+            }
+        } finally { ui.dropShellPermissionIdentity() }
+        try {
+            val now = System.currentTimeMillis()
+            runBlocking { app.repo.saveActivity(Activity("SYNTHETIC-native-widget-walk", "walk", now - 86_400_000,
+                java.time.ZoneId.systemDefault().id, duration = 1200,
+                sources = listOf(Source(Origin.MANUAL, "SYNTHETIC lab", at = now - 86_400_000)), reviewState = ReviewState.VERIFIED)) }
+            waitFor("fixture journal observed") { model().state.value.activities.any { it.id == "SYNTHETIC-native-widget-walk" } }
+            runBlocking { HomeWidgets.refresh(app)?.join() }
+            fun words(v: android.view.View): String = when (v) {
+                is android.widget.TextView -> v.text.toString()
+                is android.view.ViewGroup -> (0 until v.childCount).joinToString(" ") { words(v.getChildAt(it)) }
+                else -> ""
+            }
+            waitFor("both native RemoteViews populated") { views.all { words(it).contains("20") } }
+            views.forEach { assertFalse(words(it).contains("SYNTHETIC lab")) }
+            // The wide widget returns to the actual Activity's Jour destination.
+            scenarioIntent.action = ActiveSessionNotification.OPEN_TODAY
+            compose.runOnIdle { views.last().findViewById<android.view.View>(R.id.widget_root).performClick() }
+            waitTag("today-2027")
+            tap("space-tab-story"); waitTag("story-book")
+            val month = java.time.YearMonth.from(java.time.LocalDate.now().minusDays(1))
+            val chapter = "chapter-month-m-$month"
+            compose.onNodeWithTag("story-book").performScrollToNode(hasTestTag(chapter))
+            tap(chapter); waitTag("chapter-page")
+            compose.onNodeWithTag("chapter-share").performScrollTo().performClick()
+            waitTag("chapter-share-image")
+            val text = compose.onNodeWithTag("chapter-share-text").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
+            assertFalse(text.contains("SYNTHETIC lab"))
+            tap("chapter-share-image-send")
+            // Open the real Android chooser but select no external recipient.
+            waitFor("chooser leaves the Activity resumed state") {
+                !compose.activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+            }
+            ui.executeShellCommand("input keyevent KEYCODE_BACK").close()
+            waitFor("cancelled image revoked and erased") {
+                File(app.cacheDir, ChapterShareImage.DIR).listFiles().isNullOrEmpty()
+            }
+            waitTag("chapter-page")
+            val before = runBlocking { app.repo.backup().entries }
+            compose.activityRule.scenario.recreate()
+            waitTag("chapter-page")
+            assertEquals(before, runBlocking { app.repo.backup().entries })
+        } finally {
+            widgetIds.forEach(host::deleteAppWidgetId)
+            host.stopListening(); host.deleteHost(); HomeWidgets.disarm(app)
+            ChapterShareImage.purge(app, 0)
+        }
     }
 
     @Test fun programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol() {
@@ -576,7 +645,9 @@ class NativeFunctionalConvergenceTest {
         compose.onNodeWithTag("training-live").assertDoesNotExist()
         assertEquals(session,current(model()))
         for(id in listOf("progress","health","today")) {
-            compose.onNodeWithTag("nav-$id").performClick();waitTag("live-session-bar")
+            if (id == "progress") { tap("nav-health"); tap("space-tab-progress") }
+            else compose.onNodeWithTag("nav-$id").performClick()
+            waitTag("live-session-bar")
             assertEquals(session,current(model()))
         }
         compose.onNodeWithTag("live-session-bar").performClick();waitTag("training-live")
@@ -612,7 +683,7 @@ class NativeFunctionalConvergenceTest {
         compose.waitUntil(60_000) {model().state.value.live?.actual?.size==1}
         val result=current(model())!!.actual.single();assertEquals(9,result.reps)
         compose.onNodeWithTag("training-minimize").performClick();waitTag("live-session-bar")
-        compose.onNodeWithTag("nav-progress").performClick()
+        tap("nav-health"); tap("space-tab-progress")
         phase="recreating_session_with_result"
         compose.activityRule.scenario.recreate();waitTag("live-session-bar")
         assertEquals(ActiveSessionNotification.OPEN_SESSION,compose.activity.intent.action)

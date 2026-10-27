@@ -19,6 +19,7 @@ import java.time.ZoneId
 import kotlinx.serialization.encodeToString
 import org.junit.Assert.*
 import org.junit.Rule
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -36,6 +37,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "fr-rFR-w360dp-h1500dp", application = TestSportApplication::class)
 class ChaptersJourneyTest {
+    @Before fun freshFileProviderRoots() = resetFileProviderRoots()
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private fun vm() = ViewModelProvider(compose.activity)[AppModel::class.java]
     private var n = 0
@@ -136,19 +138,40 @@ class ChaptersJourneyTest {
         scrollTo("chapter-page", hasTestTag("chapter-share"))
         click("chapter-share"); await("chapter-share-text")
         val text = compose.onNodeWithTag("chapter-share-text", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
-        val card = compose.onNodeWithTag("chapter-share-card-text", useUnmergedTree = true).fetchSemanticsNode()
-        val cardText = card.config[SemanticsProperties.Text].joinToString { it.text }
+        // L'aperçu est l'image qui partira (C-17) : TalkBack en lit le texte exact de Chapters.shareFr.
+        await("chapter-share-image")
+        val card = compose.onNodeWithTag("chapter-share-card", useUnmergedTree = true).fetchSemanticsNode()
+        val cardText = card.config[SemanticsProperties.ContentDescription].joinToString().removePrefix("Image du chapitre : ")
         assertEquals(text, cardText)
-        assertTrue(has("chapter-share-signatures"))
         val cardBounds = compose.onNodeWithTag("chapter-share-card", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
         assertEquals(.8f, cardBounds.width / cardBounds.height, .03f)
         assertFalse(cardText.contains(painZone)); assertFalse(cardText.contains("douleur", ignoreCase = true)); assertFalse(cardText.contains("santé", ignoreCase = true))
         assertFalse(text.contains(painZone)); assertFalse(text.contains("douleur", ignoreCase = true)); assertFalse(text.contains("sollicitation", ignoreCase = true))
         assertTrue(text.startsWith(Chapters.monthFr(month)))
         capture("$prefix-chapitre-montrer")
+        // L'image : un URI temporaire du FileProvider, en lecture seule ; annuler le sélecteur l'efface.
+        click("chapter-share-image-send")
+        compose.awaitOrDump("sélecteur d'image ouvert", 10_000) { shadowOf(compose.activity).peekNextStartedActivityForResult() != null }
+        val started = shadowOf(compose.activity).nextStartedActivityForResult
+        assertEquals(Intent.ACTION_CHOOSER, started.intent.action)
+        val target = started.intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!
+        assertEquals("image/png", target.type)
+        assertTrue(target.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        val uri = target.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)!!
+        assertEquals("${compose.activity.packageName}.partage", uri.authority)
+        val file = java.io.File(java.io.File(compose.activity.cacheDir, ChapterShareImage.DIR), uri.lastPathSegment!!)
+        assertTrue(file.exists())
+        val shared = android.graphics.BitmapFactory.decodeFile(file.path)
+        assertEquals(ChapterShareImage.WIDTH, shared.width); assertEquals(ChapterShareImage.HEIGHT, shared.height)
+        shadowOf(compose.activity).receiveResult(started.intent, android.app.Activity.RESULT_CANCELED, null)
+        compose.awaitOrDump("partage annulé, image effacée", 15_000) { !has("chapter-share-sheet") && !file.exists() }
+        // Le texte : le partage existant est conservé.
+        scrollTo("chapter-page", hasTestTag("chapter-share"))
+        click("chapter-share"); await("chapter-share-send")
         click("chapter-share-send")
         val sent = shadowOf(compose.activity).nextStartedActivity
         assertEquals(Intent.ACTION_CHOOSER, sent.action)
+        assertEquals(text, sent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)!!.getStringExtra(Intent.EXTRA_TEXT))
         compose.awaitOrDump("partage refermé", 10_000) { !has("chapter-share-sheet") }
         // Retour au livre, puis l'année.
         scrollTo("chapter-page", hasTestTag("chapter-back")); click("chapter-back"); await("story-book")
@@ -187,7 +210,9 @@ class ChaptersJourneyTest {
     @Test fun chapterObjectsExposeOpenAndAskTalkBackActions() {
         seed(full = true)
         await("story-book")
-        scrollTo("story-book", prefix("story-year-"))
+        // Le livre est calculé hors du fil principal : attendre ses années plutôt que son premier état.
+        compose.awaitOrDump("années du livre", 30_000) { runCatching { compose.onNodeWithTag("story-book").performScrollToNode(prefix("story-year-")) }.isSuccess }
+        compose.waitForIdle()
         val month = firstTag("chapter-month-")
         assertTrue(customActions(month).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
         assertTouchableSemantics(month)

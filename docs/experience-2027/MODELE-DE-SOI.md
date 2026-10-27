@@ -307,3 +307,86 @@ P8-B sur `659b8616` comptait 206 suites et 1762 tests. L'écart est la suite `Se
 
 Le premier appel paie encore `Coach.build`. Le cache ne le saute pas, et il ne couvre ni le débrief ni la semaine. Deux rapports de 50 000 activités sont le plafond mémoire volontaire. L'empreinte de P8-B ignore encore des champs ; la clé P8-C les ajoute, mais une entrée future lue par le moteur et oubliée dans la clé pourrait servir un rapport périmé. `ESTIMATION` existe dans le type pour interdire de s'en servir, pas pour produire une estimation. Aucune prédiction physiologique. L'ordre des constats annexes de la semaine reste celui de `findings`, comme en P8-B : le premier constat de la semaine n'a pas changé. Aucune fusion de #165 ni de #181.
 
+## P8-D — performance réelle, stabilité, intelligence exploitable
+
+Extension de P8-C. Branche `grokbot/p8d-intelligence-exploitable-2027`, brouillon #215 vers la branche de #212 (`grokbot/p8c-memoire-fiable-2027`, HEAD de départ `5d09d5fe8c838c70c98d30e494b806b9a7d80ae6`). Le code mesuré est `66c77d711d0b280235dbefc2887e83c92809edd0`. P6, P8-A, P8-B et P8-C ne sont pas réécrits. Aucun écran, aucune écriture, aucun cache durable.
+
+#165 reste `9e118f188d91b67e30a3d5c1f2bf785ef6e720ca`, non fusionnée. #183 reste `479bc504`. #187 reste `25f38a8a`. #194 reste `fcf8003a`. #209 (`codex/integration-experience-190-20261027`, `e3d49ea0`) n'est pas modifiée. #207 (`copilot/claudeux-entrainement-20261026`, `3de621ee`) est lue, pas modifiée.
+
+### Archive régionale
+
+L'échec de la suite P8-C, `RegionalMapTest.partialCorruptAndInterruptedReplacementDoNotBecomeReady` (attendu `CORRUPT`, obtenu `READY`), n'était pas une régression de P8-C : le fichier n'avait pas changé entre `fcf8003a` et `75beadea`, et le test passait seul. Ce n'était pas non plus un dossier temporaire partagé ni un `maxParallelForks` : la tâche `engine-core` n'en définit pas, un seul JVM enchaîne les classes.
+
+La cause est dans `RegionalMapStore` (Outdoor N6, ce dépôt). `sha256File` gardait le condensé tant que le chemin, la taille, `mtime`, `ctime` et l'inode ne changeaient pas. Le commentaire supposait qu'un écrasement de même longueur faisait bouger `ctime`. Sur ce noyau 6.12, ext4 `rw,relatime`, un écrasement immédiat garde souvent la même identité : sonde Java, 198 248 collisions sur 200 000 ; sonde `statx`, le cookie de changement n'est pas exposé (`mask` `0x1fff`, cookie 0). Dans la suite, JVM chaude, l'octet du milieu était retourné dans le même tick que le dernier condensé : le cache rendait l'ancien hash, l'en-tête PMTiles restait lisible, `presence` répondait `READY`.
+
+Avant le correctif, `frozenContentIdentityDoesNotHideAMiddleByteChange` et `coarseClockOverwriteDoesNotStayReady` échouaient tous les deux : attendu `CORRUPT`, obtenu `READY`. Après, le cache est vidé à chaque entrée publique (`presence`, `open`, `publish`, `importFile`, `delete`, `summaries`, `readySlugs`, `readyCovering`). Il ne sert plus qu'aux relectures du même appel verrouillé. Les deux tests passent. Sur la qualification, `regional-stamp-collisions=35/40` : trente-cinq écrasements n'ont pas bougé l'identité, et la présence est quand même `CORRUPT`. `restoredMtimeDoesNotReuseAStaleHash` n'est pas assoupli.
+
+### Lecture entre deux frontières
+
+`SelfMemory.key` ne contient plus `now`. Le paramètre reste pour les appelants de P8-C et n'entre pas dans l'empreinte. Un slot garde le rapport d'ancrage, l'instant d'ancrage, la frontière exclusive et les zones dont l'indice logiciel valait au moins 1.
+
+`SelfHorizon.exclusiveUntil` est le plus proche de : minuit local suivant, instant d'une activité, d'une série, d'un test, d'une observation, d'une douleur, d'un objectif, d'une séance, d'une décision (et décision + 24 h), d'un engagement, d'une révision, d'une borne de fenêtre Santé, ou de la fin de fraîcheur (`dernière valeur + 28 jours`). Tant que `ancre ≤ maintenant < frontière` et que l'ensemble des zones ≥ 1 n'a pas changé, `read` ne rappelle pas `Coach.build`. Il recopie le rapport avec le nouvel instant et remplace l'indice anatomique par un `AnatomicalLoad.review` frais : cet indice est une exponentielle continue de l'âge, il ne peut pas être figé. Si une zone franchit 1, le rapport entier est recalculé, parce que `Coach.build` écarte alors des propositions. `clear` vide le cache : une réouverture de processus ne réutilise rien. Rien n'est persisté. Capacité 2.
+
+Les constats qui n'ont pas d'intervalle observé portent le début du jour civil de la lecture, pas l'instant exact. Une série, une sortie, un test ou une douleur gardent leurs instants. Ce n'est pas une troncature des mesures.
+
+Scénario à horloge injectée, journal synthétique de deux squats, Europe/Paris, ancre `2026-11-04T09:00`. Même instant : même instance. +30 s, +5 min, +2 h : égaux à `readUncached`. Minuit local : recalcul, instance différente, encore égal à `readUncached`. Compteur : 5 réutilisations, 2 calculs, taux 5/7. Séance ajoutée, série corrigée (60 kg → 70 kg), échéance d'objectif, douleur déclarée, accès Santé retiré, fuseau changé, `clear` : le rapport relu n'est pas l'ancien, et il égale le calcul sans cache.
+
+| Mesure, qualification `66c77d71`, JVM déjà chaude par la suite | Valeur |
+| --- | --- |
+| Lecture 20 000, froid de cache, médiane n=3 (`SelfModelCTest`, préfixe `c20-`) | 569 ms (564–644) |
+| Lecture 20 000, chaud même instant, médiane n=3 | 17 ms (17–17) |
+| `Coach.build` seul, médiane n=3 | 432 ms (432–496) |
+| `prepare`, médiane n=3 | 474 ms (473–480) |
+| `findings`, médiane n=3 | 35 ms (35–36) |
+| Clé, médiane n=3 | 17 ms (16–19) |
+| AnatomicalLoad seul, médiane n=3 | 5 ms (4–5) |
+| Débrief froid, médiane n=3 | 28 ms (28–39) |
+| Semaine froide, médiane n=3 | 525 ms (519–525) |
+| Revue longue | 560 ms (547–637) froid ; 17 ms (17–26) chaud |
+| Recalcul | 1 160 ms (1 150–1 165) froid ; 70 ms (69–76) chaud |
+| Résistance 20 000 | froid 660 ms ; chaud médiane 20 ms (19–27) |
+| Résistance 50 000 | froid 1 745 ms ; chaud médiane 65 ms (65–85) |
+| Horloge 20 000, un tir (`SelfModelDTest`, préfixe `d20-`, que de la force) | froid 660 ms ; même instant 30, 32, 36 ms ; +30 s / +5 min / +2 h : 81, 64, 58 ms ; 6 réutilisations, 1 calcul |
+| Mémoire après une lecture 20 000 | +8 460 928 octets |
+
+Le premier appel paie encore `Coach.build` (432 ms dans un `prepare` de 474 ms). Il n'est appelé qu'une fois par `prepare`. `debrief` continue de passer `coach = false`. `Coach.kt` n'est pas modifié. Point de réception, non appliqué : `Coach.build` construit un `Engine` pour `recommend`, puis un second `Engine` pour rejouer les séances pertinentes (`Coach.kt`, le second `Engine(pack.copy(templates=relevant), clock)`). Réutiliser le premier moteur quand les gabarits n'ont pas changé garderait le même résultat. Ce gain n'est pas mesuré ici, parce que le fichier n'a pas été touché. Il n'y a pas de second Coach.
+
+### Conclusions
+
+`ConclusionReading` est calculé sur `STRENGTH_SERIES`, `RUN_SERIES` et `RUN_TEST`. Nature `DEDUCTION` : on relit des mesures, on n'en estime pas. `ESTIMATION` n'est toujours pas produit.
+
+| Lecture | Critères |
+| --- | --- |
+| `INSUFFICIENT` | moins de 4 points comparables, ou moins de 21 jours, ou fraîcheur absente, ou protocole non comparable, ou amplitude illisible, ou série non monotone hors bande |
+| `STAGNATION` | au moins 4 points, au moins 21 jours, fraîcheur `FRESH`, protocole pas `NOT_COMPARABLE`, écart relatif première/dernière ≤ 0,025 |
+| `PROGRESSION_OBSERVED` | mêmes seuils, série cohérente, écart relatif > 0,025 |
+
+La phrase de progression dit un écart de valeurs, pas une cause et pas une promesse. La stagnation dit que ce n'est pas une mesure physiologique. Un journal vide dit « Aucune activité enregistrée » et garde « n'est pas une inactivité ». La phrase « tu n'as pas fait de sport » n'est pas utilisée. `physiologicalMeasurement` reste absent. Les restrictions actives restent des déclarations. Les arbitrages restent ceux de `CoachPeriodization`. Les propositions restent `executes = false`.
+
+La phrase verrouillée de `comparePeriods` (« tu progresses mieux ainsi, au seul sens de l'écart ») n'est pas réécrite : `SelfModelBTest` l'exige. La lecture typée ci-dessus ne la reprend pas.
+
+### Raccord « Ce que je sais »
+
+#207 n'est pas sur cette base. Le miroir est `SelfKnowledgeSurface` dans `engine-core`, pas un second écran. `SelfKnowledgeCorrespondence` aligne chaque champ de `SelfKnowledgeLine`, `SelfBeliefEvidence`, `SelfProposalLine` et `SelfKnowledgePresentation` (`3de621ee`) sur le miroir. Les clés de nœud reprennent `SelfNode` : `goal:`, `session:`, `exercise:`, `set:{séance}/{série}`, `activity:`, `test:`, `health:{métrique}|{libellé}`, `period:{début}/{fin}`.
+
+Codex branche `SelfKnowledgeSurface.project(report, assistantHealthAccess, emptyReasonFr)` vers l'écran de #207. `assistantHealthAccess` est le réglage déjà existant : sans lui, une preuve `health:` n'est pas projetée. La nature vient de `EpistemicNature` (mesure, déclaration, déduction ; estimation seulement si une valeur l'était déjà). La confiance est un mot : `étayée`, `tendance à confirmer`, `hypothèse`, `données insuffisantes`. Aucun chiffre dans ces libellés. `étayée` exige un constat, la fraîcheur et au moins 4 points. `reviewedOn` est le jour civil de la preuve la plus récente, sinon celui de la lecture. Les propositions viennent des `SelfSuggestion` non exécutées, statut `PROPOSED`. Codex traduit un refus ou une validation de l'utilisateur vers `REFUSED` ou `VALIDATED` : le moteur ne les devine pas.
+
+`SelfKnowledgeSurface.contest` prépare une `ContestationIntent` (`capability = correct_self_belief`, `executes = false`, `authority = Codex-P4`). Elle ne modifie pas le journal. Les contradictions sont un champ en plus de la ligne #207 (`contradictionsFr`) : l'écran actuel ne les montre pas, Codex peut les placer à côté.
+
+### Qualification (SHA mesuré `66c77d71`)
+
+JDK 17.0.20.1. Gradle 9.6.0. `./gradlew :engine-core:test --offline`, une fois. `compileKotlin` a été rejoué, `compileTestKotlin` était à jour. Exit 0, en 1 min 15 s.
+
+| Catégorie | Résultat |
+| --- | --- |
+| Compilation | Exit 0. Module `engine-core` seulement. `experience-2027` n'est pas modifié |
+| JVM `engine-core` | **208 suites, 1779 tests, 0 échec, 0 erreur, 0 ignoré**. `SelfModelTest` 14 (`2026-10-27T19:59:02.936Z`, 0,162 s). `SelfModelBTest` 11 (`2026-10-27T19:58:27.187Z`, 4,978 s). `SelfModelCTest` 10 (`2026-10-27T19:58:32.168Z`, 27,346 s). `SelfModelDTest` 5 (`2026-10-27T19:58:59.515Z`, 3,420 s). `RegionalMapTest` 10 (`2026-10-27T19:59:07.980Z`, 0,731 s) |
+| Robolectric | non lancé |
+| Instrumentation | non lancée |
+
+P8-C sur `75beadea` comptait 207 suites, 1772 tests et 1 échec. L'écart est `SelfModelDTest` (5) et deux tests régionaux. L'échec régional n'y est plus.
+
+### Limites
+
+Le premier appel paie `Coach.build`. Une réutilisation paie encore la clé (médiane 17 ms) et, si l'indice bouge, `AnatomicalLoad.review`. Le débrief et la semaine ne passent pas par ce cache. La frontière est conservative : un minuit local recalcule même si rien d'autre n'a bougé. Une zone qui traverse 1 entre deux lectures recalcule tout le Coach. Deux rapports restent le plafond. `ESTIMATION` n'est pas produite. Aucune prédiction physiologique. #165, #207 et #209 ne sont pas fusionnées. Le moteur propose ; Codex applique.
+

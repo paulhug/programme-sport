@@ -1,0 +1,35 @@
+{
+  "sourceSha": "98d6530d8eabad2ed638a73a1f6509d42195bf4e",
+  "historicalRegisterSha256": "83a9c6f58faccf5d2cf7b3c3b48c0876864e2d54bf72117e3f2b25a44f5d9f9e",
+  "entries": {
+    "farmer": {
+      "show": "GUIDE",
+      "reasonFr": "Réception sélective L-CL-47 : marche et appuis relus sur les planches, couverture des lectures et zones musculaires raccordée. Revue technique synthétique, pas validation professionnelle.",
+      "issuesFr": [
+        "1 Départ : Foulée démesurée : jambes écartées d'environ 70°, pieds séparés de près de la moitié de l'image. C'est une posture de fente ou de grand écart, pas des « petits pas ».",
+        "1 Départ : Pieds légèrement au-dessus de la ligne de sol.",
+        "2 Geste : Même grand écart, jambes simplement inversées : contredit la légende « petits pas réguliers ».",
+        "3 Retour : Flèche vers l'arrière : suggère de marcher à reculons.",
+        "3 Retour : « Revenir au départ en gardant les mêmes appuis » n'a pas de sens pour un porté en marche (la consigne est de s'arrêter et de reposer les charges)."
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "Codex, 27 octobre 2026"
+    },
+    "db_step_up": {
+      "show": "GUIDE",
+      "reasonFr": "Réception sélective L-CL-47 : marche et appuis relus sur les planches, couverture des lectures et zones musculaires raccordée. Revue technique synthétique, pas validation professionnelle.",
+      "issuesFr": [
+        "Départ : Genou de la jambe arrière plié à l'envers : il passe en arrière de la ligne hanche–pied (hyperextension d'environ 30°)",
+        "Départ : Bassin au niveau du plateau, au bord de la box : la figure paraît assise sur la box au lieu d'être debout devant",
+        "Départ : Box haute (plateau au-dessus du genou, cuisse avant au-dessus de l'horizontale) alors que la légende annonce une « marche basse »",
+        "Départ : Pied arrière très loin derrière (position de fente) au lieu d'appuis à largeur de bassin",
+        "Geste : Genou de la jambe libre plié à l'envers (environ 40° d'hyperextension)",
+        "Geste : Pied libre suspendu à hauteur du plateau, qui chevauche le bord de la box"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "Codex, 27 octobre 2026"
+    }
+  }
+}

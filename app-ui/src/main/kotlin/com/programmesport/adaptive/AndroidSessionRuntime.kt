@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.*
 import android.provider.Settings
 import com.programmesport.*
+import com.programmesport.experience.chapters.Glance
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,8 @@ class AndroidSessionClock(context: Context) : SessionClock {
 enum class SessionBackgroundState { STOPPED, STARTING, RUNNING, PAUSED_NOTIFICATION, BLOCKED }
 class AndroidSessionRuntime(private val app: SportApplication) {
     internal val voiceCoach = SessionVoiceCoach(app)
+    /** Nom d'exercice du catalogue seulement : un identifiant inconnu n'est jamais montré hors de l'application. */
+    internal fun catalogExerciseFr(id: String): String? = app.sessionPack.exercises.firstOrNull { it.id == id }?.fr
     internal fun updateVoice(session: Session, now: BenchmarkClock) =
         voiceCoach.update(session, now, names = { id -> app.sessionPack.exercises.firstOrNull { it.id == id }?.fr ?: id })
     private val background = MutableStateFlow(SessionBackgroundState.STOPPED)
@@ -81,7 +84,8 @@ object ActiveSessionNotification {
             .addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-    fun build(context: Context, session: Session?, clock: BenchmarkClock): Notification {
+    fun build(context: Context, session: Session?, clock: BenchmarkClock,
+        exerciseFr: (String) -> String? = { null }): Notification {
         val public = Notification.Builder(context, CHANNEL).setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle("Programme Sport").setContentText("Séance en cours")
             .setContentIntent(open(context)).setVisibility(Notification.VISIBILITY_PUBLIC).build()
@@ -100,12 +104,19 @@ object ActiveSessionNotification {
         }
         val timer = session.timer ?: session.workTimer
         val remaining = timer?.let { SessionTime.remaining(it, clock) }
-        builder.setContentText(when {
+        val stageFr = when {
             remaining?.issue != null -> "$label · temps inconnu"
             session.stage == Stage.PAUSED && remaining?.seconds != null -> "$label · ${SessionReducer.minutesLabel(remaining.seconds!!)}"
             remaining?.millis == 0L -> "$label · temps prévu écoulé"
             else -> label
-        })
+        }
+        // C-16 : l'avancement réel (GlanceLive, même calcul que le widget). Jamais le nom de plan, saisi par la personne ;
+        // l'exercice seulement s'il vient du catalogue, et pas du tout quand le verrou de l'application est actif.
+        val live = Glance.live(session) { id -> exerciseFr(id) ?: "" }
+        val exercise = live?.currentFr?.takeIf { it.isNotBlank() && !HomeWidgetPrivacy.appLocked(context) }
+        val text = listOfNotNull(stageFr, exercise, live?.progressFr).joinToString(" · ")
+        builder.setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
+        if (live != null && live.planned > 0) builder.setProgress(live.planned, live.done.coerceAtMost(live.planned), false)
         if (session.stage != Stage.PAUSED && timer?.frozen == null && remaining?.millis != null && remaining.millis!! > 0) {
             builder.setWhen(clock.wall + remaining.millis!!).setShowWhen(true)
                 .setUsesChronometer(true).setChronometerCountDown(true)
@@ -239,7 +250,7 @@ class ActiveSessionService : Service() {
         val now = runtime.clock.now()
         platform.updateVoice(s, now)
         getSystemService(NotificationManager::class.java).notify(ActiveSessionNotification.ID,
-            ActiveSessionNotification.build(this, s, now))
+            ActiveSessionNotification.build(this, s, now, platform::catalogExerciseFr))
         runtime.diagnostics.count("notification_updated")
         if (s.stage == Stage.PAUSED) { if (pendingCommands == 0) pausedStop(); return }
         val timer = s.timer ?: s.workTimer

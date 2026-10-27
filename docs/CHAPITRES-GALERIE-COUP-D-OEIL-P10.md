@@ -90,7 +90,7 @@ Elle forme le mur de toutes les œuvres génératives des séances guidées clos
 - **Notification de séance en cours** (si une séance est ouverte) : l'avancement, rien d'autre.
 - **Confidentialité :** un écran d'accueil est visible de tous. **Aucune douleur, aucune mesure de santé, aucune note** n'y figure, et l'écran le dit.
 
-L'ajout réel à l'écran d'accueil (widget Android) et la notification sont des contrats Codex (§7). L'écran l'annonce sans le simuler.
+Le widget Android (deux tailles) et la notification de séance sont raccordés (C-15, C-16, §8). L'écran propose « Ajouter le petit / le grand » quand le lanceur permet l'épinglage, sinon il dit le geste du téléphone.
 
 ## 5. Montrer un chapitre
 
@@ -102,7 +102,7 @@ L'ajout réel à l'écran d'accueil (widget Android) et la notification sont des
 
 **Défaut trouvé par le parcours de test et corrigé :** la première version reprenait le récit de l'écran, qui contenait « jambe en tête de la sollicitation estimée ». Le partage recompose désormais son récit sans le corps, et c'est testé (modèle et parcours).
 
-Le partage d'une **image** du chapitre est un contrat Codex (§7).
+« Partager l'image » envoie la carte 4:5 rendue depuis ce même texte (C-17, §8) ; l'aperçu est ce bitmap exact.
 
 ## 6. Tests et captures
 
@@ -140,3 +140,14 @@ Ce sont des demandes de capacité, pas des décisions produit. Aucune ne demande
   - galerie de 300 signatures : défilement à 60 images/s ;
   - si nécessaire, un cache des rapports de séance invalidé par révision du journal.
 - **C-19, sorties dans les chapitres :** quand Atlas (C-12) sera branché, la plus longue sortie pourra porter sa trace. Rien n'est demandé tant que la trace n'est pas qualifiée.
+
+## 8. Réalisation Android de C-15, C-16 et C-17 (Copilot, 27/10/2026)
+
+Base : convergence #209 `3de7db8b`. Rien n'est recalculé : le widget et la notification lisent `Glance.snapshot` / `Glance.live`, le partage lit `Chapters.shareFr`.
+
+- **C-15 — widget.** `GlanceSmallWidget` (2×2 : activités de la semaine, figure 7 j) et `GlanceWideWidget` (4×2 : séance en cours et barre, sinon prochaine intention réelle, semaine, chapitre), `RemoteViews` dans les couleurs et polices de la bible. Le monde lu par le widget est construit **sans douleurs ni observations Santé**, avec la même lecture du planning que l'écran (`plannedFuture`). Mise à jour : à chaque changement du journal tant qu'un widget est posé (début de séance, série, clôture), et une alarme `RTC` inexacte toutes les 30 min (`updatePeriodMillis=0`) ; le téléphone n'est jamais réveillé pour le widget. Toucher : la séance en cours, sinon Jour au présent. Verrou de l'application actif : une invitation neutre, aucune donnée. À 200 % : le chapitre et la légende de la figure s'effacent, la séance et la semaine restent.
+- **C-16 — notification.** Le service et le canal existants (`ActiveSessionService`, sans son) ajoutent l'exercice courant, « N séries sur M » et la barre. Ils sont rafraîchis à chaque état durable publié et retirés à la clôture. Le nom de plan (saisi par la personne) n'y figure pas ; l'exercice n'est nommé que s'il vient du catalogue, et pas du tout sous verrou d'application. L'écran verrouillé garde la version publique « Séance en cours ».
+- **C-17 — image.** Bitmap 1080 × 1350 rendu hors écran depuis `Chapters.shareFr` exact (taille de texte ajustée pour que tout tienne, thème et taille de texte du téléphone sans effet). L'aperçu de « Ce qui sera montré » est ce bitmap ; TalkBack en lit le texte. Partage par `FileProvider` (sous-dossier `cache/partage-chapitres` seul exposé, nom aléatoire, lecture temporaire accordée au seul URI). Sélecteur annulé : fichier effacé et autorisation révoquée ; cible choisie : effacé après 10 min, au partage suivant ou au redémarrage. Jamais dans la galerie. Le partage texte est conservé.
+
+Écart pour Claude : la carte de partage ne montre plus la rangée de signatures de séance, absente du texte partageable ; elle reprend le dégradé et l'encre de l'univers Jour.
+

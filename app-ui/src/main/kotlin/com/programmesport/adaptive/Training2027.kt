@@ -675,6 +675,25 @@ private fun SetCard(d: SetDraft, change: (SetDraft) -> Unit, inventory: List<Equ
             } else if (d.effortApplies) EffortChips("Effort ressenti sur 10 · facultatif", listOf(5, 6, 7, 8, 9, 10), d.rpe?.toInt(), { "$it" }, "training-rpe") {
                 change(d.withRpe(if (d.rpe?.toInt() == it) null else it.toDouble()))
             }
+            if (d.reps != null && d.loadAdjustable && d.load.kind != com.programmesport.LoadKind.EQUIPMENT_UNKNOWN) {
+                var quick by remember(d.stepId, d.ordinal) { mutableStateOf(false) }
+                var phrase by remember(d.stepId, d.ordinal) { mutableStateOf("") }
+                TextButton({ quick = !quick }, Modifier.testTag("training-phrase-open")) { Text("Saisie rapide") }
+                if (quick) {
+                    val preview = remember(d, phrase) { SetResultPhrase.preview(d, phrase) }
+                    androidx.compose.material3.OutlinedTextField(phrase, { phrase = it },
+                        label = { Text("Répétitions et charge") }, placeholder = { Text("8 à 60") },
+                        singleLine = true, modifier = Modifier.fillMaxWidth().testTag("training-phrase-input"))
+                    preview?.let { next ->
+                        val dose = Prescriptions.loadParts(next.load)
+                        Text("${next.reps} répétitions${if (next.perSide) " par côté" else ""} · ${dose.first} ${dose.second.orEmpty()}",
+                            modifier = Modifier.testTag("training-phrase-preview"), style = MaterialTheme.typography.bodyMedium)
+                    }
+                    OutlinedButton({ preview?.let(change); phrase = ""; quick = false }, enabled = preview != null,
+                        modifier = Modifier.testTag("training-phrase-apply")) { Text("Reporter dans la série") }
+                    Text("Vérifiez les valeurs, puis validez la série réalisée.", style = MaterialTheme.typography.bodySmall)
+                }
+            }
             MoreDetails(d, change)
             d.blockerFr?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         }
@@ -787,6 +806,14 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
     val cycle by androidx.compose.animation.core.rememberInfiniteTransition(label = "rest-breathing").animateFloat(0f, 1f,
         androidx.compose.animation.core.infiniteRepeatable(tween(10_000, easing = androidx.compose.animation.core.LinearEasing)), label = "breathing-cycle")
     val inhale = cycle < .4f
+    val haptics = LocalHapticFeedback.current
+    val hapticsOn = LocalSportHaptics.current
+    var previousInhale by remember(breathe, motion, hapticsOn) { mutableStateOf(inhale) }
+    LaunchedEffect(inhale, breathe, motion, hapticsOn) {
+        if (breathe && motion && hapticsOn && seconds != null && seconds > 0 && previousInhale != inhale)
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        previousInhale = inhale
+    }
     val lung = if (inhale) cycle / .4f else 1f - (cycle - .4f) / .6f
     val halo = when {
         breathe -> .35f + .65f * lung

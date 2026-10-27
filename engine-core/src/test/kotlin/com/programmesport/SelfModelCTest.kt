@@ -229,12 +229,15 @@ class SelfModelCTest {
         assertTrue(preference.findings.single { it.method == "PREFERENCE_DECLARED" }.values.any { it.nature == EpistemicNature.DECLARATION })
 
         SelfMemory.clear()
-        SelfModel.read(pack, base, now)
-        SelfModel.read(pack, base, now + day)
-        SelfModel.read(pack, base, now + 2 * day)
+        val older = journal(listOf(squat("a", "2026-11-02", 40.0)))
+        val middle = journal(listOf(squat("b", "2026-11-02", 50.0)))
+        val newer = journal(listOf(squat("c", "2026-11-02", 60.0)))
+        SelfModel.read(pack, older, now)
+        SelfModel.read(pack, middle, now)
+        SelfModel.read(pack, newer, now)
         assertEquals(SelfMemory.CAPACITY, SelfMemory.size())
-        assertNull(SelfMemory.get(SelfMemory.key(pack, base, now)))
-        assertNotNull(SelfMemory.get(SelfMemory.key(pack, base, now + 2 * day)))
+        assertNull(SelfMemory.get(SelfMemory.key(pack, older, now)))
+        assertNotNull(SelfMemory.get(SelfMemory.key(pack, newer, now)))
     }
 
     @Test fun contratsRelientLesMoteursSansEcrire() {

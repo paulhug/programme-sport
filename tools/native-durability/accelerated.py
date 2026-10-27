@@ -53,7 +53,7 @@ def suite_plan(campaign):
             "com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude"], 900, False)]
     if campaign == "experience-captures":
         return [("experience-captures", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
-            "com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude,com.programmesport.adaptive.NativeFunctionalConvergenceTest#sessionNavigationNotificationActivityRecreationAndActualFinish"], 900, False)]
+            "com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude,com.programmesport.adaptive.NativeFunctionalConvergenceTest#sessionNavigationNotificationActivityRecreationAndActualFinish,com.programmesport.adaptive.NativeFunctionalConvergenceTest#widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData"], 900, False)]
     if campaign == "outdoor-fidelity":
         # Receive ownership, recenter and injected position/lifecycle, once each.
         return suite_plan("position-order")[:1]

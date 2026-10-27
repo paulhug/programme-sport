@@ -106,6 +106,23 @@ class Training2027JourneyTest {
         compose.onNodeWithTag("training-exercise").assertTextEquals("Développé couché")
     }
 
+    @Test fun aResultPhraseOnlyPreparesTheDraftUntilTheExistingValidation() {
+        val store = Store(); show(store); throughWarmup(store)
+        val before = store.session
+        val sent = store.sent.size
+        tap("training-phrase-open")
+        compose.onNodeWithTag("training-phrase-input").performScrollTo().performTextInput("12 à 55,5")
+        compose.onNodeWithTag("training-phrase-preview").performScrollTo().assertTextContains("barre comprise", substring = true)
+        assertEquals(before, store.session); assertEquals(sent, store.sent.size)
+        tap("training-phrase-apply")
+        assertEquals(before, store.session); assertEquals(sent, store.sent.size)
+        bottom("training-validate")
+        val result = store.session.actual.last()
+        assertEquals(12, result.reps); assertEquals(55.5, result.load.kg!!, 0.0)
+        assertEquals(LoadKind.BAR_TOTAL, result.load.kind); assertEquals(20.0, result.load.tare!!, 0.0)
+        assertEquals(before.actual.size + 1, store.session.actual.size)
+    }
+
     @Test fun aSetIsAdjustedWithTheThumbAndValidatedExactlyAsShown() {
         val store = Store(); show(store)
         compose.onNodeWithTag("training-work").assertExists()
