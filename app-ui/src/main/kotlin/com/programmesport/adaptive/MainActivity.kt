@@ -10,6 +10,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -527,6 +529,10 @@ fun SportApp(
     // P5 : Jour se lit au présent (« Aujourd'hui ») ou sur toute la vie (« Le Fil »).
     var jourView by rememberSaveable { mutableStateOf("today") }
     var threadFocus by rememberSaveable { mutableStateOf<String?>(null) }
+    // P7 : l'espace Corps s'ouvre sur le Corps numérique ; la région ouverte et son retour survivent aux écrans qu'elle ouvre.
+    var bodyView by rememberSaveable { mutableStateOf("digital") }
+    var bodyRegion by rememberSaveable { mutableStateOf<String?>(null) }
+    var bodyRegionReturn by rememberSaveable { mutableStateOf<String?>(null) }
     // Dernier retour d'un onglet atteint depuis la recherche (Exercices, Santé, Entraînement,
     // Progrès, Profil, Matériel). Posé avant le contenu : un retour interne de cet onglet,
     // enregistré plus tard, passe devant. Le journal ouvert depuis Progrès se referme d'abord.
@@ -603,7 +609,8 @@ fun SportApp(
                 coachOpen = true
             }
             "sync" -> syncHubOpen = true
-            "health" -> goToTab(6)
+            // La destination « Santé » ouvre Santé ; l’espace Corps du dock, lui, s’ouvre sur le Corps numérique.
+            "health" -> { goToTab(6); bodyView = "health" }
             "training" -> goToTab(5)
             "exercises" -> goToTab(2)
             "goal-projects" -> goalProgramsOpen = true
@@ -764,8 +771,17 @@ fun SportApp(
             ?: scene.context?.let { c -> runCatching { AssistantContextSelection(c.kind, c.id, c.from, c.until, reading=reading) }.getOrNull() }
         if (selection != null) openAssistantWithContext(prompt, selection) else openAssistantWithPrompt(prompt)
     }
+    // Retour à la région d'origine : quand l'écran qu'elle a ouvert se referme et que le Corps est de nouveau visible.
+    val overlay = detailId != null || trainingRecapId != null || chosenPlanJson != null || modal != null || coachOpen || testsOpen || assistantOpen || liveOpen
+    LaunchedEffect(bodyRegionReturn, overlay, tab, bodyView) {
+        val back = bodyRegionReturn ?: return@LaunchedEffect
+        if (overlay) return@LaunchedEffect
+        if (tab == 6 && bodyView == "digital") bodyRegion = back
+        bodyRegionReturn = null
+    }
     CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation, LocalAsk provides askOpen,
-        LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct) {
+        LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct,
+        LocalOpenDigitalBody provides { goToTab(6); bodyView = "digital" }) {
     Scaffold(
         // Séance immersive : ni barre d'outils ni navigation tant que la séance est ouverte (elle se réduit par son chevron).
         topBar = { if (!(routeOpen && routeOutingVisible) && !liveVisible) {
@@ -1190,7 +1206,7 @@ fun SportApp(
                                     },
                                     showPlan,
                                 )
-                            else Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("health" to "Santé", "progress" to "Progrès"), "progress") { key -> tab = if (key == "health") 6 else 1 }
+                            else Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("digital" to "Corps", "health" to "Santé", "progress" to "Progrès"), "progress") { key -> if (key == "progress") tab = 1 else { tab = 6; bodyView = key } }
                                 ProgressScreen(
                                     state,
                                     vm.pack,
@@ -1223,7 +1239,15 @@ fun SportApp(
                         TrainingHomeHost(vm, state, showPlan, selectFeature, orbRequest = orbRequest,
                             history = { history = true; tab = 1 }, activity = { modal = "activity" }, calibration = { modal = "calibration" },
                             resumeLive = resumeLive, openRecap = { trainingRecapId = it }, onSessionSwitchAction = dispatchSessionSwitch) }
-                        6 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("health" to "Santé", "progress" to "Progrès"), "health") { key -> tab = if (key == "health") 6 else 1 }
+                        6 -> Column(Modifier.fillMaxSize()) { SpaceTabs(Universe.HEALTH, listOf("digital" to "Corps", "health" to "Santé", "progress" to "Progrès"), bodyView) { key -> if (key == "progress") tab = 1 else bodyView = key }
+                        if (bodyView == "digital") Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 120.dp)) {
+                            DigitalBody2027(selfHost.world, bodyRegion, { bodyRegion = it }, { a ->
+                                // Ce qu'ouvre une région y ramène : la région est rouverte au retour.
+                                if (bodyRegion != null) bodyRegionReturn = bodyRegion
+                                bodyRegion = null
+                                askAct(a)
+                            }) { id -> bodyRegionReturn = bodyRegion; bodyRegion = null; selfHost.plans[id]?.let(showPlan) }
+                        } else
                         Health2027Connected(
                             vm,
                             // Corps : le corps vivant d'abord (séries réelles des 7 derniers jours), la santé mesurée ensuite.

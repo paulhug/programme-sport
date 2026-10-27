@@ -56,6 +56,27 @@ object AtlasActivity {
         val observedOn: List<String>,
         val causes: List<GeoCause>,
         val notes: List<String>,
+        val history: History,
+    )
+
+    data class ReferenceUse(
+        val recordingId: String,
+        val observedOn: String?,
+        val accepted: Boolean,
+        val distanceRatio: Double?,
+        val ascentDeltaM: Double?,
+        val similarityFr: String,
+        val limitFr: String,
+    )
+
+    data class History(
+        val examined: Int,
+        val accepted: Int,
+        val dates: List<String>,
+        val uses: List<ReferenceUse>,
+        /** Faux tant que moins de deux sorties comparables ont été retenues. */
+        val stableCapacity: Boolean,
+        val limits: List<String>,
     )
 
     fun read(profile: AtlasSegmentEffort.Profile, lens: Lens): Report {
@@ -86,10 +107,17 @@ object AtlasActivity {
             observedOn = pace.dates,
             causes = causes.distinct(),
             notes = notes.distinct(),
+            history = pace.history,
         )
     }
 
-    private data class Pace(val secondsPerKm: Double?, val ids: List<String>, val dates: List<String>, val fromEvidence: Boolean)
+    private data class Pace(
+        val secondsPerKm: Double?,
+        val ids: List<String>,
+        val dates: List<String>,
+        val fromEvidence: Boolean,
+        val history: History,
+    )
 
     private fun resolvePace(
         profile: AtlasSegmentEffort.Profile,
@@ -97,50 +125,117 @@ object AtlasActivity {
         causes: MutableList<GeoCause>,
         notes: MutableList<String>,
     ): Pace {
-        val usable = lens.evidence.mapNotNull { evidence ->
-            qualify(evidence, profile, lens.travel)?.let { evidence to it }
-        }
-        val dates = usable.map { it.first.observedOn?.takeIf { date -> date.isNotBlank() } ?: "date absente" }
-        if (usable.any { it.first.observedOn.isNullOrBlank() }) {
+        val judged = lens.evidence.map { evidence -> judge(evidence, profile, lens.travel) }
+        val usable = judged.filter { it.pace != null }
+        val dates = usable.map { it.use.observedOn?.takeIf { date -> date.isNotBlank() } ?: "date absente" }
+        if (usable.any { it.use.observedOn.isNullOrBlank() }) {
             notes += "Au moins une sortie comparable n'a pas de date : fraîcheur inconnue."
         }
-        val median = if (usable.isEmpty()) null else median(usable.map { it.second })
+        val paces = usable.map { it.pace!! }
+        val median = if (paces.isEmpty()) null else median(paces)
         val entered = enteredPace(lens)
+        val history = historyOf(judged, median)
         if (median != null && entered != null && abs(median - entered) / entered > 0.15) {
             notes += "L'allure saisie et les sorties comparables ne concordent pas. Aucune des deux n'est choisie."
             causes += GeoCause.PACE_OR_SPEED_ABSENT
-            return Pace(null, usable.map { it.first.recordingId }, dates, true)
+            return Pace(null, usable.map { it.use.recordingId }, dates, true, history)
         }
         if (median != null) {
             val weight = if (usable.size == 1) "une seule sortie comparable" else "${usable.size} sorties comparables, médiane"
             notes += "Allure lue sur $weight. Ce n'est pas un modèle physiologique."
-            return Pace(median, usable.map { it.first.recordingId }, dates, true)
+            if (!history.stableCapacity) notes += "Une seule sortie ne prouve pas une capacité stable."
+            return Pace(median, usable.map { it.use.recordingId }, dates, true, history)
         }
         if (entered != null) {
             notes += "Allure ou vitesse saisie, sans sortie comparable retenue."
-            return Pace(entered, emptyList(), emptyList(), false)
+            return Pace(entered, emptyList(), emptyList(), false, history)
         }
-        return Pace(null, emptyList(), dates, false)
+        return Pace(null, emptyList(), dates, false, history)
     }
 
+    private data class Judgement(val pace: Double?, val use: ReferenceUse)
+
     /** Secondes par kilomètre, ou null si l'observation n'est pas comparable. */
-    private fun qualify(evidence: PaceEvidence, profile: AtlasSegmentEffort.Profile, travel: TravelMode): Double? {
-        if (family(evidence.kind) != travel) return null
-        if (!evidence.distanceM.isFinite() || evidence.distanceM < 100.0 || evidence.movingSeconds !in 30..86_400) return null
+    private fun judge(evidence: PaceEvidence, profile: AtlasSegmentEffort.Profile, travel: TravelMode): Judgement {
+        fun reject(ratio: Double?, ascentDelta: Double?, similarity: String, limit: String) = Judgement(
+            null,
+            ReferenceUse(evidence.recordingId, evidence.observedOn, false, ratio, ascentDelta, similarity, limit),
+        )
+        if (family(evidence.kind) != travel) {
+            return reject(null, null, "Activité d'une autre famille.", "Elle n'entre pas dans l'allure de ce mode.")
+        }
+        if (!evidence.distanceM.isFinite() || evidence.distanceM < 100.0 || evidence.movingSeconds !in 30..86_400) {
+            return reject(null, null, "Sortie trop courte, trop longue, ou distance illisible.", "Elle n'est pas une référence d'allure.")
+        }
         val route = profile.distanceM
-        if (route < 100.0) return null
+        if (route < 100.0) {
+            return reject(null, null, "Itinéraire trop court pour une comparaison.", "Aucune allure n'est déduite.")
+        }
         val ratio = evidence.distanceM / route
-        if (ratio !in 0.80..1.20) return null
+        val ascentDelta = if (profile.ascentM != null && evidence.ascentM != null) evidence.ascentM - profile.ascentM else null
+        if (ratio !in 0.80..1.20) {
+            return reject(ratio, ascentDelta, "Distance hors de ±20 %.", "Une autre distance ne donne pas la durée de cet itinéraire.")
+        }
         val pace = evidence.movingSeconds / (evidence.distanceM / 1000.0)
-        if (!paceAllowed(travel, pace)) return null
+        if (!paceAllowed(travel, pace)) {
+            return reject(ratio, ascentDelta, "Allure hors plage pour ce mode.", "La valeur n'est pas retenue.")
+        }
         if (travel != TravelMode.BIKE) {
             val routeAscent = profile.ascentM
             val pastAscent = evidence.ascentM
-            if (routeAscent == null || pastAscent == null) return null
+            if (routeAscent == null || pastAscent == null) {
+                return reject(ratio, ascentDelta, "Dénivelé manquant d'un côté.", "Une course plate et une course dont le relief est inconnu ne sont pas comparées.")
+            }
             val slack = maxOf(40.0, routeAscent * 0.25)
-            if (abs(routeAscent - pastAscent) > slack) return null
+            if (abs(routeAscent - pastAscent) > slack) {
+                return reject(
+                    ratio,
+                    pastAscent - routeAscent,
+                    "Dénivelé écarté de plus de ${slack.toInt()} m.",
+                    "Même distance, relief différent : pas une estimation de durée.",
+                )
+            }
         }
-        return pace
+        val similarity = "Distance à ${((ratio - 1.0) * 100).toInt()} %, dénivelé comparé, même famille."
+        return Judgement(
+            pace,
+            ReferenceUse(
+                evidence.recordingId,
+                evidence.observedOn,
+                true,
+                ratio,
+                ascentDelta,
+                similarity,
+                "Sortie comparable. Ce n'est pas une capacité stable à elle seule.",
+            ),
+        )
+    }
+
+    private fun historyOf(judged: List<Judgement>, median: Double?): History {
+        val uses = judged.map { it.use }
+        val accepted = uses.count { it.accepted }
+        val dates = uses.map { it.observedOn?.takeIf { date -> date.isNotBlank() } ?: "date absente" }
+        val limits = mutableListOf(
+            "Pas une VO2max.",
+            "Aucune puissance cycliste n'est estimée.",
+            "Pas une prédiction précise de performance.",
+        )
+        if (accepted < 2) limits += "Moins de deux sorties comparables : aucune capacité stable n'est établie."
+        if (accepted >= 2 && median != null) {
+            val paces = judged.mapNotNull { it.pace }
+            val spread = (paces.max() - paces.min()) / median
+            if (spread > 0.10) {
+                limits += "Les allures retenues divergent de plus de 10 %. La médiane n'est pas une prédiction."
+            }
+        }
+        return History(
+            examined = uses.size,
+            accepted = accepted,
+            dates = dates,
+            uses = uses,
+            stableCapacity = accepted >= 2,
+            limits = limits,
+        )
     }
 
     private fun enteredPace(lens: Lens): Double? = when (lens.travel) {

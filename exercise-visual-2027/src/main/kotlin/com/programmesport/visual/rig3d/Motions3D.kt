@@ -288,6 +288,45 @@ internal object Solve3 {
     }
 
     /**
+     * L-CL-44 — appuis qui apparaissent/disparaissent : ne déclare un contact que si le point
+     * du corps est réellement à portée de la surface (pas de contact inventé en vol / swing).
+     */
+    fun planted(bodyY: Float, supportY: Float, tol: Float = 0.6f) = kotlin.math.abs(bodyY - supportY) < tol
+
+    /** Pied planté (FLAT / BALL) seulement si réellement posé ; sinon liste vide. */
+    fun footContactsIfPlanted(
+        pose: Pose3D, s: Side, supportY: Float, whatFr: String, tol: Float = 0.6f,
+    ): List<Invariants3.Contact> {
+        val l = pose.leg(s)
+        val heel = planted(l.heel.y, supportY, tol)
+        val ball = planted(l.ball.y, supportY, tol)
+        return when {
+            heel && ball -> footOnSupport(pose, s, supportY, whatFr, FootSupport.FLAT)
+            ball -> footOnSupport(pose, s, supportY, whatFr, FootSupport.BALL)
+            else -> emptyList()
+        }
+    }
+
+    /** Orteils au sol seulement s'ils y sont réellement (planche / burpee / bear). */
+    fun toesIfPlanted(pose: Pose3D, s: Side, floorY: Float, whatFr: String = "au sol", tol: Float = 0.6f): List<Invariants3.Contact> {
+        val t = pose.leg(s).toe
+        return if (planted(t.y, floorY, tol))
+            listOf(Invariants3.Contact("orteils ${s.labelFr} $whatFr", t, Vec3(t.x, floorY, t.z)))
+        else emptyList()
+    }
+
+    /** Mains au sol seulement si les poignets y sont réellement. */
+    fun handsIfPlanted(
+        pose: Pose3D, targets: Map<Side, Vec3>, floorY: Float, whatFr: String = "au sol", tol: Float = 0.6f,
+    ): List<Invariants3.Contact> = Side.entries.flatMap { s ->
+        val w = pose.arm(s).wrist
+        if (planted(w.y, floorY, tol) || planted(w.y, targets.getValue(s).y, tol))
+            listOf(Invariants3.Contact("main ${s.labelFr} $whatFr", w, Vec3(targets.getValue(s).x, floorY, targets.getValue(s).z)))
+        else emptyList()
+    }
+
+
+    /**
      * Abaissement du corps (vers le bas, ≥ 0) pour que des pieds posés restent à portée de jambes
      * tendues : pieds plus écartés que les hanches, le bassin est un peu plus bas que sur le profil.
      */
@@ -621,6 +660,7 @@ object Motions3D {
         ReverseLunge3D, StrictPress3D, HipThrust3D, FrontPlank3D, Dips3D, GobletSquat3D,
         LegPress3D, LatPulldown3D,
         DeadHang3D, Farmer3D, BulgarianSplit3D, DbStepUp3D,
+        Burpee3D, BoxJump3D, BearCrawl3D, HangingKnee3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up

@@ -280,3 +280,88 @@ Mesurées sur `fc9fdd3cbb47f02495219e08d96fe5435e5991a7`, après la fusion de `2
 | Instrumentation | non lancée |
 
 L'écart 1730 → 1731 est le test `lesFaitsSuffisentARemplirFutureArmSansDateInventee`. L'écart 406 → 414 est les 8 tests de Claude (`CopilotSurfacesTest`) : `FilTimelineAdapterTest` est retiré, `FutureArmCorrespondanceTest` le remplace. Aucun test existant n'a été neutralisé. Aucun échec de la base `284e8dc3` à isoler.
+
+## Troisième génération — horizons longs
+
+La branche `grokbot/p6-v3-trajectoires-longues-2027` part de la tête vérifiée de #180, `012605f18ed1aa6cb362c187d7fc714f9d511928`. Le code mesuré de cette génération est `da6a972906d84338fff12ea689c7a1c393377cda`. #165 est restée à `284e8dc3` : aucune fusion supplémentaire. #181 (`5222326e`, Codex) n'est pas reçue. Codex doit recevoir **la PR #183**, pas #180 en plus : #180 est déjà dedans.
+
+`LifeTimeline.kt` n'est pas modifié. Aucun adaptateur `FutureArm` n'est ajouté.
+
+### Ce que le code savait déjà au-delà de 31 jours
+
+`SportPlanner.plan(..., commitmentsOnly = true)` développe les occurrences déclarées de 32 à 1096 jours, sans séance complémentaire. Le simulateur v2 exposait ce plan dans `SimulationArm.planning` et, passé 1096 jours, mettait `planning` à null avec `NOT_A_CALENDAR`.
+
+### Ce que la v3 ajoute
+
+`LongHorizonReading` (`SimulationArm.horizonReading`) range, sans date inventée :
+
+| Catégorie | Champ |
+| --- | --- |
+| Engagements enregistrés | `recordedEngagements` (la fiche, pas son développement) |
+| Occurrences récurrentes calculables | `occurrences` (jour civil et heure du fuseau de l'engagement, durée écoulée) |
+| Indisponibilités | `unavailability` |
+| Propositions non datées | `undatedProposals` (nom, minutes, identifiant de plan ; aucun jour) |
+| Périodes inconnues | `unknown` : `COMPLEMENTARY_NOT_CALCULATED`, `BEYOND_CALCULABLE_HORIZON`, `NO_ENGAGEMENT_ON_LONG_HORIZON`, `NOT_A_CALENDAR` |
+| Échéances | `deadlines`, avec `insideCalculable` |
+
+Passé 1096 jours, `planning` reste null (le contrat v2). La lecture longue garde les occurrences des 1096 premiers jours et une bande inconnue ensuite. Rien n'est prolongé dans cette bande.
+
+### Cas chiffrés
+
+Instant de référence sauf mention : lundi 2 novembre 2026, 09:00, Europe/Paris. Quatre courses de 60 min à 18:00. Marathon synthétique.
+
+| Cas | Avant | Après |
+| --- | --- | --- |
+| Horizon 400 jours, quatre récurrences | 4 engagements enregistrés. 229 occurrences (lundis, mercredis, vendredis, dimanches), 18:00, 60 min écoulées. Propositions du Coach sans date. Bande `COMPLEMENTARY_NOT_CALCULATED` jusqu'au 7 décembre 2027. Échéance à +200 jours dans la fenêtre | Identique au second appel |
+| Horizon 2000 jours, échéance à +1500 jours | `planning` null, calendrier `NOT_A_CALENDAR`. 626 occurrences sur 1096 jours (jusqu'au 2 novembre 2029). Bande inconnue jusqu'au 24 avril 2032. L'échéance est hors fenêtre. Les propositions restent sans date | Le préfixe n'est pas un calendrier exposé |
+| 25 octobre 2026, cours du dimanche 18:00 | Semaine du 23 octobre. Les dimanches 25 octobre et 1er novembre restent à 18:00, durée écoulée 60 min. L'UTC de 18:00 est 17:00 le même dimanche | Inchangé |
+| 30 janvier 2026, cours du vendredi | 30 janvier et 6 février, 18:00, fuseau de l'engagement `Europe/Paris` | Le mois ne décale pas le jour |
+| 28 décembre 2026, cours du lundi | 28 décembre 2026 et 4 janvier 2027, 18:00 | L'année ne décale pas le jour |
+| Lundi 2 novembre 2026 00:30 Paris, cours à 00:30, échéance à 22:00, puis fuseau `America/New_York` | Jour civil Paris : 2 novembre 00:30. UTC : 1er novembre. Phase `EVENT_DAY`, 0 jour. Fuseau de l'engagement : Paris | L'instant du cours est le même. Heure civile Paris inchangée. Phase `FRESHNESS`, 1 jour. `planningZoneId` = `America/New_York` |
+| Voyage du 23 au 29 octobre 2026 | Le dimanche 25 octobre est annulé. Le 1er novembre reste un cours à 18:00. Les blocs de voyage sont des indisponibilités, pas des séances | L'entrée n'est pas modifiée |
+| Bundle : lundi 60→10, `no_run` 14 jours, sans matériel, échéance −102 jours, natation mardi 45 min, judo jeudi 90 min, objectifs course/force/préhension, 3 activités passées | Échéance 120 jours, `DEVELOPMENT`. Budgets déclarés 240 min. Engagements 330 min (4×60 + 90). 5 engagements. Journal et douleur d'origine vides de restriction | Échéance 18 jours, `SPECIFIC`. Budgets 190. Engagements 375 min. `swim` et `run-lun` présents. Plans `custom-running-*` absents des propositions sans date. Au moins 3 arbitrages. Notice « sans matériel ». L'entrée d'origine est intacte |
+| Même bundle plus un engagement introuvable | — | Refus entier, trajectoire null, phrase « introuvable ». L'échéance et les engagements d'origine restent |
+| Causes du bundle | — | `CLOSER_DEADLINE` pour l'échéance, `REDUCED_AVAILABILITY` pour le budget, `ADDED_ENGAGEMENT` pour le volume engagé, `INDETERMINATE` pour les propositions conditionnelles (plusieurs causes déclarées peuvent les changer). Le journal est cité comme inchangé (`REALIZED_ACTIVITY`) |
+| Note libre d'une activité | Empreinte par source. `ACTIVITY_NOTES` n'est pas lue par le simulateur | `matches` faux, source dans `irrelevantChanges`, raison « recalcul » et « pas une autorisation ». Un changement d'échéance est dans `relevantChanges` (`GOALS`) |
+
+`INSUFFICIENT_BUDGET` est posé seulement quand un refus de planning nouveau contient `DECLARED_BUDGET`. Le bundle ci-dessus ne produit pas ce refus : le budget déclaré change, les cours engagés non. `MISSING_DATA` suit le même principe sur les contraintes dont le code contient `MISSING`.
+
+### Parcours de fuseau
+
+Le simulateur passe par le fuseau déclaré : `Coach.build`, `CoachPeriodization.review`, `GoalDates` via cet appel, `filterByToday` à quatre arguments, `SportPlanner` (`CivilInstant`), les décalages d'échéance et de restriction, le voyage, `DeclareZoneHypothesis`, les bandes de `TrajectoryLongHorizon`.
+
+Signatures historiques, non modifiées, points de réception Codex :
+
+- `StructuredAvailability.filterByToday` et `dayOfWeek` sans fuseau : jour UTC. Le lundi 2 novembre 2026 00:30 à Paris est un dimanche UTC.
+- `GoalDates` sans zone, `Coach.build` sans zone, `CoachPeriodization.review` à deux arguments : `ZoneId.systemDefault`.
+- `RunningPrograms`, `TrainingPrograms`, `GoalDrafts`, `AdaptiveRoadmapEngine` appellent `GoalDates` sans zone.
+
+Le 28 mars 2027 à 18:00 reste couvert par le test v2.
+
+### Performance
+
+Sur `da6a9729`, 10 000 activités synthétiques sur plusieurs années (trou de juin-juillet 2024, fuseaux Paris et New York, sources importées et manuelles), 3 hypothèses. La sortie du test donne `P6v3 perf activites=10000 hypotheses=3 ms=1200 memoireDeltaOctets=135136`. Le delta mémoire est une seule lecture après GC (`totalMemory − freeMemory`), bruitée, sans seuil. 1 200 ms pour ce volume ne justifie pas une réutilisation. Aucun cache. Le second appel est égal au premier. Les listes d'entrée ne sont pas réécrites.
+
+### Qualification (SHA mesuré `da6a9729`)
+
+JDK 17.0.20.1. Gradle 9.6.0. `./gradlew :engine-core:test :experience-2027:test`. `BUILD SUCCESSFUL`, exit 0, en 43 s.
+
+| Catégorie | Résultat |
+| --- | --- |
+| Compilation | Exit 0 dans la même invocation. `experience-2027` : `compileKotlin` et `compileTestKotlin` exécutés, avertissements préexistants seulement. |
+| JVM `engine-core` | **204 suites, 1737 tests, 0 échec, 0 erreur, 0 ignoré**. Fichiers XML écrits à 09:35:11Z. Horodatage du dernier fichier `2026-10-27T09:35:06.371Z`. `TrajectorySimulatorTest` 13, `TrajectorySimulatorV2Test` 13, `TrajectorySimulatorV3Test` 6 |
+| JVM `experience-2027` | **68 suites, 414 tests, 0 échec, 0 erreur, 0 ignoré**. Dernier XML `2026-10-27T09:35:28.722Z`. `FutureArmCorrespondanceTest` 1, `LifeTimelineTest` 6, `CopilotSurfacesTest` 8 |
+| Robolectric | non lancé : `app-ui` n'est pas modifié |
+| Instrumentation | non lancée |
+
+Les six tests v3 couvrent le calendrier civil (heure d'été et d'hiver, fin de mois, fin d'année, fuseau, indisponibilité), la non-mutation de l'entrée, les conflits combinés, la comparaison causale, la performance, la fraîcheur d'adoption et le déterminisme du second appel.
+
+### Contrats pour Codex
+
+- Adaptateur `FutureArm` : toujours le sien. `horizonReading` donne les faits longs ; `undatedProposals` ne deviennent pas des `dated`.
+- Catalogue P0 et cartes vivantes : `SimulationReport.causes` et `CauseDigest` portent des codes (`CauseCode`), des sujets, des références et le moteur. Une attribution ambiguë vaut `INDETERMINATE`, pas une phrase devinée.
+- P4 : `TrajectoryAdoption.card` ajoute `sources` (empreinte et `readByEngine` par source) et `refusalReason`. `verify` refuse l'adoption dès qu'une source change, y compris une source non lue, et nomme les deux listes. `persisted` reste faux. Aucune écriture.
+
+### Limites v3
+
+Les propositions du Coach restent sans date. Au-delà de 31 jours, pas de séance complémentaire. Au-delà de 1096 jours, pas de prolongation des récurrences. `filterByToday` sans fuseau reste en UTC. Une douleur est jugée à l'instant du calcul. Pas de VO2max, de masse, de poids ni de chrono. Pas d'écran. Pas de cache.

@@ -168,7 +168,7 @@ Déjà fait : arène sombre, chiffre géant, métronome, onde de validation.
 | P4 | Cartes d'action (brouillon → diff → valider) | Codex (moteur) + Claude (forme) | Aucune écriture sans validation ; annulation possible |
 | P5 | Fil du temps | Claude | Toutes les familles ; zoom ; grand texte et TalkBack. **Livré le 27/10** ([FIL-DU-TEMPS-P5](FIL-DU-TEMPS-P5.md)) ; santé/sommeil attendent CW-UX27-005 |
 | P6 | Simulateur de trajectoires | Codex (Coach sur copie) + Claude | Aucun effet sur le journal ; écarts expliqués |
-| P7 | Corps numérique : couches et remontée du temps | Claude + Codex | Estimation hachurée, mesure pleine |
+| P7 | Corps numérique : couches et remontée du temps | Claude + Codex | Estimation hachurée, mesure pleine. **Livré le 27/10** ([CORPS-NUMERIQUE-P7-ET-SURFACES](CORPS-NUMERIQUE-P7-ET-SURFACES.md)) ; formes P4, P6 et Atlas prêtes (CW-UX27-007) |
 | P8 | **Modèle de toi et boucles** (débrief, brief, revue, veille) ; niveaux d'autonomie par famille ; journal « Ce que l'IA a fait » | Codex + Claude | Chaque croyance a ses preuves ; chaque action autonome est annulable |
 | P9 | Atlas : effort par tronçon, fantôme | Grok (carte) + Claude | Effort dit estimé ; trace réelle |
 | P10 | Chapitres, galerie, widget | Claude | Données réelles uniquement |

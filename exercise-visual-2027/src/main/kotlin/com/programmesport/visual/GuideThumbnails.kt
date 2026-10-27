@@ -66,6 +66,14 @@ object GuideThumbnails {
             "Pied avant au sol, dessus du pied arrière sur le banc, cuisse avant proche de l'horizontale."),
         "db_step_up" to Choice(1f, "Debout sur la marche",
             "Les deux pieds sur la box, genoux tendus, haltères le long du corps."),
+        "burpee" to Choice(0.55f, "Pompe basse",
+            "Burpee avec pompe : poitrine proche du sol, mains plantées — le cœur du geste."),
+        "box_jump" to Choice(0.8f, "Réception",
+            "Deux pieds sur la box, genoux souples : distinct du step-up."),
+        "bear_crawl" to Choice(0.5f, "Pas croisé",
+            "Main et pied opposés avancés, genoux décollés, dos plat."),
+        "hanging_knee" to Choice(1f, "Haut",
+            "Suspendu, genoux montés devant, bras tendus — pas une traction."),
     )
 
     /** Rendu léger, carré, sans texte : ce que la liste montre. */

@@ -221,4 +221,21 @@ object AtlasContract {
             notAFatigueDiagnosis = true,
         )
     }
+
+    /**
+     * Point d'entrée pour Codex. Remplace la lecture d'effort de marche seule (#176)
+     * par la chaîne #179 : activité, suivi, fantôme, et provenance d'altitude séparée
+     * du nom de géométrie. N'écrit pas le journal.
+     */
+    fun integration(
+        routeKey: String,
+        geometryLabel: String?,
+        profile: AtlasSegmentEffort.Profile,
+        activity: AtlasActivity.Report? = null,
+        follow: AtlasFollow.Report? = null,
+        ghost: AtlasGhost.Frame? = null,
+        activityKind: com.programmesport.outing.OutdoorKind? = null,
+    ): AtlasProvenance.Chain = AtlasProvenance.chain(
+        routeKey, geometryLabel, profile, activity, follow, ghost, activityKind,
+    )
 }

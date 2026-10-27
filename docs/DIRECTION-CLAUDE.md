@@ -120,6 +120,8 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
 | `LifeThread2027`, `LifeThreadScreen`, rivière, lentille, `laneColor` + modèle `LifeTimeline` | `Timeline2027.kt`, `experience-2027/.../timeline/LifeTimeline.kt` | Fil du temps (P5, fait : [FIL-DU-TEMPS-P5](FIL-DU-TEMPS-P5.md)) |
 | `Modifier.askable`, `AskSheet` (lentille), `LiveCardView` + `AskComposer`, `LiveCards` | `Ask2027.kt`, `experience-2027/.../copilot/` | P1 : tout objet se questionne, cartes vivantes ([INTELLIGENCE-INCARNEE-P1-P2](INTELLIGENCE-INCARNEE-P1-P2.md)) |
 | `MorningBrief2027` + `MorningBrief`, `OrbIntents`, `rememberSelfHost` | `Brief2027.kt`, `SelfHost2027.kt`, `Shell2027.kt` | P2 : brief du matin, orbe incarné |
+| `DigitalBody2027`, `RegionSheet` + `DigitalBody` (couches × temps, histoire de région) | `DigitalBody2027.kt`, `experience-2027/.../body/` | P7 Corps numérique ([CORPS-NUMERIQUE-P7-ET-SURFACES](CORPS-NUMERIQUE-P7-ET-SURFACES.md)) |
+| `ActionCard2027`, `FuturesCompare2027`, `TerrainRibbon2027` + `ActionPresentation`, `FutureComparison`, `AtlasRibbon` | `Surfaces2027.kt`, `experience-2027/.../{actions,timeline,outdoor}/` | Forme de P4, P6 et Atlas, prête pour l'intégration de Codex |
 | `EmptyState` (médaillon) | `DesignSystem.kt` | États vides |
 | Héros de la fiche exercice, frise des étapes | `ExerciseDetails.kt`, `ExerciseSheet2027.kt` | Pédagogie |
 | `TrainingTourCaptureTest` (`TRAINING_TOUR=1`) | `app-ui/src/test/.../TrainingTourCaptureTest.kt` | Captures de référence. Il dessine les dialogues depuis leur vue ; les fenêtres en surimpression ne se capturent pas sous Robolectric |
@@ -134,7 +136,7 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
   - P2 : forme du brief et des cartes vivantes (livré le 27/10 ; orbe incarné compris) ;
   - P3 : record personnel réel en arène (le fantôme de la dernière fois est fait) ;
   - P5 : Fil du temps (première version livrée le 27/10 ; suite : bande corps et fantôme P6, quand Codex fournit les capacités CW-UX27-005) ;
-  - P7 : forme du Corps numérique ;
+  - P7 : forme du Corps numérique (livré le 27/10 : couches, temps, histoire de région ; mobilité mesurée en attente de C-13) ;
   - P10 : Chapitres, galerie, widget.
 - **Écrans restant à repenser dans l'esprit de la refonte :**
   - Explorer (Atlas) ;

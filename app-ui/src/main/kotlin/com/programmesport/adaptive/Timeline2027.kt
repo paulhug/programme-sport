@@ -82,7 +82,9 @@ internal fun laneColor(l: Lane): Color = when (l) {
 private fun bucketWidthDp(s: TimeScale) = when (s) { TimeScale.DAYS -> 20f; TimeScale.WEEKS -> 24f; TimeScale.MONTHS -> 34f; TimeScale.YEARS -> 13f }
 
 internal data class LifeThreadData(val scenes: Map<TimeScale, LifeTimelineScene>, val plans: Map<String, Plan>, val planningReadable: Boolean,
-    val conditions: List<ConditionalLine> = emptyList(), val futures: List<FutureArm> = emptyList())
+    val conditions: List<ConditionalLine> = emptyList(),
+    /** Lectures P6 (actuelle d'abord, puis hypothèses), remplies par l'adaptateur de Codex ; vide tant qu'il n'est pas relié. */
+    val arms: List<FutureArm> = emptyList())
 
 /** Hôte : lit le journal et le planning réels, calcule les quatre échelles hors du fil principal. */
 @Composable
@@ -120,18 +122,18 @@ internal fun LifeThread2027(
         val live = state.live
         val input = TimelineInput(state.activities, state.tests, state.pain, state.goals, planning?.first,
             live?.let { it.id to it.started }, live?.plan?.name, now, zone, { names[it] ?: it })
-        val futures = simulation?.takeIf { it.first == sport?.revision.toString() }?.second?.let { report ->
+        val arms = simulation?.takeIf { it.first == sport?.revision.toString() }?.second?.let { report ->
             sport?.let { snapshot -> SimulationFutureAdapter.read(report, UserTrajectoryFacts(snapshot.input, snapshot.tests, snapshot.engagements), now) }
         }.orEmpty()
         val events = LifeTimeline.events(input)
         val plans = planning?.second?.proposals.orEmpty().mapNotNull { p -> p.proposal.plan?.plan?.let { it.id to it } }.toMap()
         LifeThreadData(TimeScale.entries.associateWith { LifeTimeline.scene(input, it, events) }, plans, planning != null,
-            runCatching { LifeTimeline.conditions(planning?.first) }.getOrDefault(emptyList()), futures)
+            runCatching { LifeTimeline.conditions(planning?.first) }.getOrDefault(emptyList()), arms)
     }
     // Pendant un recalcul, la dernière scène reste affichée : le fil ne clignote pas à chaque minute.
     var last by remember { mutableStateOf<LifeThreadData?>(null) }
     data.value?.let { last = it }
-    val ready = (data.value ?: last)?.let { if(simulation?.first != sport?.revision.toString()) it.copy(futures=emptyList()) else it }
+    val ready = (data.value ?: last)?.let { if(simulation?.first != sport?.revision.toString()) it.copy(arms=emptyList()) else it }
     if (ready == null) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(data.error ?: "Le fil se tisse…", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("timeline-loading"))
@@ -172,7 +174,7 @@ internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: 
         River(scene, focusIndex, motion, { i -> setFocus(scene.buckets[i].start.toString()) }, setScale)
         Lens(scene, scene.buckets[focusIndex], data.planningReadable, open, data.conditions)
         healthBand?.invoke()
-        Futures(scene, data.conditions, data.futures)
+        Futures(scene, data.conditions, data.arms)
         Legend()
         Spacer(Modifier.height(24.dp))
     }
@@ -473,7 +475,7 @@ private fun EventCard(e: TimelineEvent, open: (TimelineRef) -> Unit) {
  * la place de l'hypothèse. Sans simulateur relié, la colonne « Et si » le dit, sans tracer aucune courbe.
  */
 @Composable
-private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>, futures: List<FutureArm>) {
+private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>, arms: List<FutureArm> = emptyList()) {
     val colors = MaterialTheme.colorScheme
     val ahead = scene.buckets.filter { it.temporal == Temporal.NOW || it.temporal == Temporal.KNOWN_FUTURE }.flatMap { it.events }
         .filter { !it.nature.isFact && it.nature != Nature.DEADLINE }
@@ -497,27 +499,10 @@ private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>,
             }
             HorizontalDivider()
             Text("Et si…", style = MaterialTheme.typography.titleMedium)
-            if (futures.isEmpty()) Text("Lance « Et si… » depuis le planning pour comparer une hypothèse au journal courant.",
-                style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("timeline-futures-pending"))
-            futures.forEach { arm ->
-                Column(Modifier.testTag("timeline-future-${arm.id}"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(arm.labelFr, style = MaterialTheme.typography.titleSmall)
-                    Text(arm.calendarFr)
-                    arm.refusedFr?.let { Text(it) }
-                    arm.calendarGapFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    arm.dated.forEach { event ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            StateSwatch(filled = false, dashed = event.nature == Nature.PROPOSED)
-                            Text("${event.day} · ${event.titleFr} · ${event.seconds?.let(LifeTimeline::durationFr).orEmpty()}")
-                        }
-                        event.caveatFr?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    }
-                    arm.conditional.forEach { (name, minutes) -> Text("Sous conditions, sans date · $name · $minutes min") }
-                    arm.goalsFr.forEach { (name, status) -> Text("$name · $status") }
-                    Text(arm.provenanceFr, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-            Text("Lecture hypothétique seulement. Aucune modification du planning n'est enregistrée.",
+            if (arms.size >= 2) FuturesCompare2027(arms)
+            else if (scene.projections.isEmpty()) Text(LifeTimeline.P6_PENDING_FR, style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant, modifier = Modifier.testTag("timeline-futures-pending"))
+            Text("Une hypothèse se lira à côté de la trajectoire actuelle, en fantôme, avec ses écarts expliqués (suspendre un cours, décaler une échéance, restriction temporaire, semaine de voyage, autre budget hebdomadaire). L'adopter passera par une validation.",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
