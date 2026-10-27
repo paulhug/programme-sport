@@ -67,6 +67,18 @@
         "min": 0,
         "max": 8
       }
+    },
+    {
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "anchor": "FOOT",
+      "shortFr": "Pieds sous les hanches",
+      "detailFr": "Pieds écartés sous les hanches, petits pas prêts ; charge basse de chaque côté.",
+      "whyFr": "Une base trop large ou trop étroite fait pencher dès les premiers pas."
     }
   ],
   "cues": [
@@ -362,7 +374,7 @@
       ],
       "seeFr": "Enjambées larges, bassin qui bascule.",
       "riskFr": "Perte d'équilibre et de verticalité.",
-      "fixFr": "Raccourcir les pas.",
+      "fixFr": "Raccourcir les pas. Reprendre le contrôle avant d'augmenter la dose.",
       "severity": "CORRECT"
     },
     {
@@ -384,10 +396,10 @@
       "stages": [
         "ALL"
       ],
-      "seeFr": "Douleur nette au dos, à l'épaule ou à la prise.",
-      "riskFr": "Signal possible de blessure.",
-      "fixFr": "Poser les charges et arrêter. Consulter si ça persiste.",
-      "severity": "STOP"
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
     }
   ],
   "sensations": {
@@ -403,36 +415,47 @@
     ]
   },
   "muscleRolesFr": {
-    "muscle:forearm_flexors": "Tiennent la prise.",
-    "muscle:trapezius_upper": "Stabilisent l'épaule (sans hausser).",
     "muscle:rectus_abdominis": "Gainage anti-flexion.",
-    "muscle:gluteus_medius": "Stabilise le bassin à chaque pas.",
-    "muscle:erector_spinae": "Tiennent le buste vertical."
+    "muscle:transversus_abdominis": "Gainage profond.",
+    "muscle:erector_spinae": "Tiennent le dos neutre.",
+    "muscle:hand_intrinsics": "Referment la prise.",
+    "muscle:trapezius_middle": "Stabilise la ceinture scapulaire.",
+    "muscle:external_oblique": "Anti-inclinaison / gainage.",
+    "muscle:quadratus_lumborum": "Stabilise le tronc sous charge.",
+    "muscle:gluteus_medius": "Stabilise le bassin au pas.",
+    "muscle:forearm_flexors": "Tiennent la prise.",
+    "muscle:trapezius_upper": "Stabilise l'épaule sans hausser."
   },
   "joints": [
     {
+      "code": "shoulder",
+      "labelFr": "Épaule",
+      "attentionFr": "Stable, sans crispation inutile.",
+      "anchor": "SHOULDER"
+    },
+    {
       "code": "wrist",
       "labelFr": "Poignet",
-      "attentionFr": "Neutre sur la poignée.",
+      "attentionFr": "Neutre, aligné.",
       "anchor": "WRIST"
     },
     {
-      "code": "shoulder",
-      "labelFr": "Épaule",
-      "attentionFr": "Naturelle, pas hausée.",
-      "anchor": "SHOULDER"
+      "code": "hand",
+      "labelFr": "Main",
+      "attentionFr": "Prise ferme sans écraser.",
+      "anchor": "HAND"
     },
     {
       "code": "lumbar_spine",
       "labelFr": "Bas du dos",
-      "attentionFr": "Vertical, sans pencher.",
+      "attentionFr": "Neutre, sans collapsus.",
       "anchor": "LOWER_BACK"
     },
     {
-      "code": "ankle",
-      "labelFr": "Cheville",
-      "attentionFr": "Petits pas stables.",
-      "anchor": "ANKLE"
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Contrôlée dans l'amplitude.",
+      "anchor": "PELVIS"
     }
   ],
   "safety": {
@@ -451,7 +474,7 @@
     {
       "kind": "EASIER",
       "nameFr": "Marche sans charge",
-      "whyFr": "Apprentissage de la posture.",
+      "whyFr": "Apprentissage de la posture. Hors catalogue de l'application.",
       "catalogId": null
     },
     {
@@ -463,13 +486,13 @@
     {
       "kind": "HARDER",
       "nameFr": "Farmer sur distance plus longue",
-      "whyFr": "Augmenter distance avant charge.",
+      "whyFr": "Augmenter distance avant charge. Hors catalogue de l'application.",
       "catalogId": null
     },
     {
       "kind": "ALTERNATIVE",
       "nameFr": "Suitcase carry (une main)",
-      "whyFr": "Anti-flexion latérale.",
+      "whyFr": "Anti-flexion latérale. Hors catalogue de l'application.",
       "catalogId": null
     },
     {

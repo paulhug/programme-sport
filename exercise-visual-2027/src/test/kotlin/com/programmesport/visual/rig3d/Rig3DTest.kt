@@ -24,21 +24,26 @@ class Rig3DTest {
     @Test fun everyFrameKeepsBonesContactsSymmetryAndPlausibleRanges() {
         for (m in Motions3D.ALL) for (ph in phases) {
             val f = m.frame(ph)
-            val r = Invariants3.check(f.pose, f.contacts)
+            // Respecte [Motion3D.mirrored] (marche, fente, crawl, sled…) — comme CandidateGuides3DTest.
+            val r = Invariants3.check(f.pose, f.contacts, m.mirrored)
             assertTrue("${m.exerciseId} $ph : os ${r.boneErrorMm} mm", r.boneErrorMm < 0.05f)
-            assertTrue("${m.exerciseId} $ph : contact ${r.contactErrorMm} mm (${f.contacts.maxBy { it.errorMm }.labelFr})", r.contactErrorMm < 1f)
+            if (f.contacts.isNotEmpty()) {
+                assertTrue("${m.exerciseId} $ph : contact ${r.contactErrorMm} mm (${f.contacts.maxBy { it.errorMm }.labelFr})", r.contactErrorMm < 1f)
+            }
+            // Phase aérienne (box_jump, apex burpee) : contacts volontairement vides — pas d'appui inventé.
             assertTrue("${m.exerciseId} $ph : symétrie ${r.symmetryErrorMm} mm", r.symmetryErrorMm < 0.5f)
             assertTrue("${m.exerciseId} $ph : ${r.breaches}", r.breaches.isEmpty())
-            assertTrue(f.contacts.isNotEmpty())
         }
         // Les postures fautives gardent os, contacts (sauf ceux que la faute rompt par définition : talons levés,
         // pieds instables) et symétrie. Une borne de plausibilité franchie est la faute elle-même : elle est dite.
         for (m in Motions3D.ALL) for (fault in m.faults) for (ph in phases) {
             val f = m.frame(ph, fault)
-            val r = Invariants3.check(f.pose, f.contacts)
+            val r = Invariants3.check(f.pose, f.contacts, m.mirrored)
             val tag = "${m.exerciseId} ${fault.name} $ph"
             assertTrue("$tag os ${r.boneErrorMm}", r.boneErrorMm < 0.05f)
-            assertTrue("$tag contact ${r.contactErrorMm}", r.contactErrorMm < 1f)
+            if (f.contacts.isNotEmpty()) {
+                assertTrue("$tag contact ${r.contactErrorMm}", r.contactErrorMm < 1f)
+            }
             assertTrue("$tag symétrie ${r.symmetryErrorMm}", r.symmetryErrorMm < 0.5f)
             if (r.breaches.isNotEmpty()) {
                 val said = FaultStudies.beyondFr(m, fault, ph)

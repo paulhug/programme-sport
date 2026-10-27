@@ -309,7 +309,7 @@
         "LOCKOUT"
       ],
       "seeFr": "Le buste se plie en avant sur la box.",
-      "riskFr": "Chute.",
+      "riskFr": "Chute : perte de contrôle ou surcharge locale.",
       "fixFr": "Baisser la box ; marquer une pause.",
       "severity": "REDUCE_LOAD",
       "fault": "TORSO_COLLAPSE"
@@ -322,8 +322,8 @@
         "LOCKOUT"
       ],
       "seeFr": "Talons décollés.",
-      "riskFr": "Instabilité.",
-      "fixFr": "Viser pieds à plat.",
+      "riskFr": "Instabilité : perte de contrôle ou surcharge locale.",
+      "fixFr": "Viser pieds à plat. Reprendre le contrôle avant d'augmenter la dose.",
       "severity": "CORRECT",
       "fault": "HEELS_UP"
     },
@@ -338,6 +338,18 @@
       "riskFr": "Ce n'est plus un saut.",
       "fixFr": "Exiger les deux pieds ensemble.",
       "severity": "CORRECT"
+    },
+    {
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "ANKLE",
+      "stages": [
+        "ALL"
+      ],
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
     }
   ],
   "sensations": {
@@ -351,22 +363,30 @@
     ]
   },
   "muscleRolesFr": {
-    "muscle:quadriceps": "Extension et amorti.",
-    "muscle:gluteus_maximus": "Impulsion hanche.",
-    "muscle:gastrocnemius": "Impulsion cheville.",
-    "muscle:rectus_abdominis": "Gainage en vol et réception."
+    "muscle:rectus_abdominis": "Gainage anti-flexion.",
+    "muscle:hamstrings": "Contrôle de la hanche / genou.",
+    "muscle:soleus": "Appui et cheville.",
+    "muscle:quadriceps": "Extension du genou / montée.",
+    "muscle:gluteus_maximus": "Extension de hanche.",
+    "muscle:gastrocnemius": "Impulsion / réception."
   },
   "joints": [
     {
-      "code": "KNEE",
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Contrôlée dans l'amplitude.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
       "labelFr": "Genou",
-      "attentionFr": "Amortir.",
+      "attentionFr": "Suivre l'axe du pied.",
       "anchor": "KNEE"
     },
     {
-      "code": "ANKLE",
+      "code": "ankle",
       "labelFr": "Cheville",
-      "attentionFr": "Pieds à plat sur la box.",
+      "attentionFr": "Appui stable.",
       "anchor": "ANKLE"
     }
   ],
@@ -398,7 +418,7 @@
     {
       "kind": "HARDER",
       "nameFr": "Saut + pause tempo",
-      "whyFr": "Pause stable sur la box.",
+      "whyFr": "Pause stable sur la box. Hors catalogue de l'application.",
       "catalogId": null
     }
   ],

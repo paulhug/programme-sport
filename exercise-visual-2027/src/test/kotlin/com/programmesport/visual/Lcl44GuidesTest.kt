@@ -28,17 +28,22 @@ class Lcl44GuidesTest {
     }
 
     @Test
-    fun fourGuidesAreCandidatesNotOfficial() {
-        ids.forEach { id ->
-            assertTrue(id, id in ExerciseMotions.CANDIDATE_IDS)
-            assertNotNull(id, ExerciseMotions.ofCandidate(id))
-            assertNull(id, ExerciseMotions.of(id))
-            assertNull(id, Guides.of(id))
-            assertTrue(id, id !in Guides.IDS)
-            assertNotNull(id, Motions3D.ofCandidate(id))
-            assertNull(id, Motions3D.of(id))
-            assertNotNull(id, GuideThumbnails.CANDIDATE_CHOICES[id])
-            assertFalse(id, GuideThumbnails.CHOICES.containsKey(id))
+    fun threeGuidesProposedAdmittedAndBurpeeReservedInLcl47() {
+        val admitted = listOf("bear_crawl", "hanging_knee")
+        admitted.forEach { id ->
+            assertTrue(id, id in Guides.IDS)
+            assertNotNull(id, ExerciseMotions.of(id))
+            assertNotNull(id, Guides.of(id))
+            assertNotNull(id, Motions3D.of(id))
+            assertNotNull(id, GuideThumbnails.CHOICES[id])
+            assertNull(id, ExerciseMotions.ofCandidate(id))
+            assertNull(id, Motions3D.ofCandidate(id))
+        }
+        for (id in listOf("burpee", "box_jump")) {
+            assertTrue(id !in Guides.IDS)
+            assertNotNull(ExerciseMotions.ofCandidate(id))
+            assertNotNull(Motions3D.ofCandidate(id))
+            assertNotNull(GuideThumbnails.CANDIDATE_CHOICES[id])
         }
     }
 
@@ -46,7 +51,7 @@ class Lcl44GuidesTest {
     fun drawingObeysItsOwnCues() {
         ids.forEach { id ->
             val g = loadGuide(id)
-            val m = ExerciseMotions.ofCandidate(id)!!
+            val m = (ExerciseMotions.of(id) ?: ExerciseMotions.ofCandidate(id))!!
             val audit = GuideRig.audit(g, m)
             assertTrue("$id : au moins trois consignes mesurées (got ${audit.size})", audit.size >= 3)
             audit.forEach { (cue, measured) ->
@@ -65,7 +70,7 @@ class Lcl44GuidesTest {
     fun declaredFaultsAreDrawableAndDiffer() {
         ids.forEach { id ->
             val g = loadGuide(id)
-            val m = ExerciseMotions.ofCandidate(id)!!
+            val m = (ExerciseMotions.of(id) ?: ExerciseMotions.ofCandidate(id))!!
             val drawable = g.errors.filter { it.fault != null }
             assertTrue("$id : au moins une faute dessinable", drawable.isNotEmpty())
             val tl = runCatching { com.programmesport.visual.explorer.RepTimeline.of(g) }.getOrNull()
@@ -97,7 +102,7 @@ class Lcl44GuidesTest {
             .joinToString(" ").lowercase()
         assertTrue("burpee : variante pompe", "pompe" in blob)
         assertTrue("burpee : variante saut", "saut" in blob)
-        val m = Motions3D.ofCandidate("burpee")!!
+        val m = (Motions3D.of("burpee") ?: Motions3D.ofCandidate("burpee"))!!
         val plank = m.frame(0.4f)
         assertTrue("burpee planche : mains", plank.contacts.any { "main" in it.labelFr })
         val jump = m.frame(1f)
@@ -107,7 +112,7 @@ class Lcl44GuidesTest {
 
     @Test
     fun boxJumpHasFlightWithoutInventedContactsAndLandsOnBox() {
-        val m = Motions3D.ofCandidate("box_jump")!!
+        val m = (Motions3D.of("box_jump") ?: Motions3D.ofCandidate("box_jump"))!!
         val flight = m.frame(0.55f)
         assertTrue("box_jump vol : aucun contact", flight.contacts.isEmpty())
         val land = m.frame(0.95f)
@@ -121,7 +126,7 @@ class Lcl44GuidesTest {
 
     @Test
     fun bearCrawlAlternatesAndProgresses() {
-        val m = Motions3D.ofCandidate("bear_crawl")!!
+        val m = (Motions3D.of("bear_crawl") ?: Motions3D.ofCandidate("bear_crawl"))!!
         val hip0 = m.frame(0f).pose.pelvis.x
         val hip1 = m.frame(0.5f).pose.pelvis.x
         assertTrue("bear : progression bassin 0→0.5", abs(hip1 - hip0) * UNIT_MM > 40f)
@@ -138,7 +143,7 @@ class Lcl44GuidesTest {
 
     @Test
     fun hangingKneeStaysHungRaisesKneesNotAPullUp() {
-        val m = Motions3D.ofCandidate("hanging_knee")!!
+        val m = (Motions3D.of("hanging_knee") ?: Motions3D.ofCandidate("hanging_knee"))!!
         phases.forEach { ph ->
             val f = m.frame(ph)
             assertTrue("hanging_knee $ph mains barre", f.contacts.any { "barre" in it.labelFr })

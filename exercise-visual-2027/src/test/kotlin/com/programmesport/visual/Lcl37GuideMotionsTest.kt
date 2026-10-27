@@ -36,9 +36,7 @@ class Lcl37GuideMotionsTest {
                 "reverse_lunge", "strict_press", "hip_thrust",
                 "front_plank", "dips", "goblet_squat",
                 "leg_press", "lat_pulldown",
-                "dead_hang", "farmer",
-                "bulgarian_split", "db_step_up",
-                "burpee", "box_jump", "bear_crawl", "hanging_knee",
+                "dead_hang", "bulgarian_split", "burpee", "box_jump",
                 "sled_push", "sled_pull",
             ),
             ExerciseMotions.CANDIDATE_IDS,
@@ -59,11 +57,11 @@ class Lcl37GuideMotionsTest {
             assertNull(id, ExerciseMotions.ofCandidate(id))
             assertFalse(id, GuideThumbnails.CANDIDATE_CHOICES.containsKey(id))
         }
-        assertEquals(
-            setOf("bench", "back_squat", "deadlift", "pullup", "pushup", "bar_row", "bar_rdl"),
-            GuideThumbnails.CHOICES.keys,
-        )
         assertEquals(Guides.IDS.toSet(), GuideThumbnails.CHOICES.keys)
+        assertTrue(GuideThumbnails.CHOICES.keys.containsAll(setOf(
+            "bench", "back_squat", "deadlift", "pullup", "pushup", "bar_row", "bar_rdl",
+            "farmer", "db_step_up", "bear_crawl", "hanging_knee",
+        )))
     }
 
     @Test

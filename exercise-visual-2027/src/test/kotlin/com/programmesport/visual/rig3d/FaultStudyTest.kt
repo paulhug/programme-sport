@@ -7,13 +7,36 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Fautes expliquées en 3D (EXERCISE-VISUALS-2027 §12.8) : chaque erreur dessinable des cinq guides est
+ * Fautes expliquées en 3D (EXERCISE-VISUALS-2027 §12.8) : chaque erreur dessinable des guides admis est
  * montrable, son texte vient du guide, et ce qui change est mesuré sur le gréement à l'endroit que le
  * guide nomme. Rien de biomécanique n'est validé ici.
  */
 class FaultStudyTest {
+    /**
+     * Catalogue explicite des fautes dessinables des guides **admis** ([Motions3D.ALL]).
+     * Remplace l'ancienne constante magique 20 (périmée à 23 dès bar_row/bar_rdl L-CL-40,
+     * L-CL-47 admet 4 (burpee/bulgarian/box_jump réservés) → +6 = 29).
+     * Garantie ≥ : correspondance guide↔faults, mots du guide, mesure, pas de disparition silencieuse.
+     */
+    private val expectedDrawableFaults: List<Pair<String, String>> = listOf(
+        // Historique (7) — 23 fautes
+        "bench" to "HIPS_OFF_BENCH", "bench" to "ELBOWS_FLARED", "bench" to "BAR_TOO_HIGH",
+        "bench" to "BAR_TOO_LOW", "bench" to "FEET_UNSTABLE", "bench" to "HEAD_LIFTED",
+        "pullup" to "KIPPING", "pullup" to "HALF_REP_PULL", "pullup" to "HEAD_FORWARD_CHIN", "pullup" to "GRIP_TOO_WIDE",
+        "back_squat" to "HEELS_UP", "back_squat" to "TORSO_COLLAPSE", "back_squat" to "KNEES_IN",
+        "pushup" to "SAGGING_HIPS", "pushup" to "PIKED_HIPS", "pushup" to "HEAD_DROPPED", "pushup" to "ELBOWS_FLARED",
+        "deadlift" to "HIPS_SHOOT_UP", "deadlift" to "BAR_AWAY_FROM_LEGS", "deadlift" to "LOCKOUT_HYPEREXTENSION",
+        "bar_row" to "ROUNDED_BACK",
+        "bar_rdl" to "ROUNDED_BACK", "bar_rdl" to "BAR_AWAY_FROM_LEGS",
+        // L-CL-47 proposition (4) — +6
+        "farmer" to "TORSO_COLLAPSE",
+        "db_step_up" to "TORSO_COLLAPSE",
+        "bear_crawl" to "SAGGING_HIPS", "bear_crawl" to "PIKED_HIPS",
+        "hanging_knee" to "KIPPING", "hanging_knee" to "HALF_REP_PULL",
+    )
+
     @Test fun everyDrawableGuideErrorIsAFaultOfTheRigWithTheGuideWords() {
-        var count = 0
+        val seen = mutableListOf<Pair<String, String>>()
         for (m in Motions3D.ALL) {
             val guide = Guides.of(m.exerciseId)!!
             val drawable = guide.errors.filter { e -> e.fault != null || m.faults.any { it.guideErrorId == e.id } }.map { it.id }
@@ -26,11 +49,14 @@ class FaultStudyTest {
                 assertTrue(s.measureFr, s.measureFr.startsWith("En « "))
                 assertTrue(s.descriptionFr.contains("Corriger : "))
                 if (f.sagittal != null) assertEquals(NamedView.PROFILE, s.view)
-                count++
+                seen += m.exerciseId to f.name
             }
         }
-        // 16 postures de profil + 4 que seule la 3D dessine (coudes en T sur deux guides, genoux, prise).
-        assertEquals(20, count)
+        assertEquals(
+            "catalogue fautes dessinables (pas de disparition / ajout silencieux)",
+            expectedDrawableFaults.sortedBy { it.first + it.second },
+            seen.sortedBy { it.first + it.second },
+        )
     }
 
     @Test fun whatChangesIsMeasuredWhereTheGuidePointsAndBoundsCrossedAreSaid() {

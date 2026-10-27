@@ -361,7 +361,7 @@
         "SETUP"
       ],
       "seeFr": "Seuls les orteils ou le talon sont sur la marche.",
-      "riskFr": "Basculement.",
+      "riskFr": "Basculement : perte d'appui et bascule du genou.",
       "fixFr": "Reculer pour poser tout le pied.",
       "severity": "CORRECT"
     },
@@ -384,10 +384,10 @@
       "stages": [
         "ALL"
       ],
-      "seeFr": "Douleur nette au genou, à la hanche ou au dos.",
-      "riskFr": "Signal possible de blessure.",
-      "fixFr": "Arrêter. Consulter si ça persiste.",
-      "severity": "STOP"
+      "severity": "STOP",
+      "seeFr": "Douleur nette (articulation, dos, prise) pendant le geste.",
+      "riskFr": "Forcer sur une douleur vive peut aggraver une lésion.",
+      "fixFr": "Arrêter la série, poser le matériel si besoin, et reprendre seulement sans douleur. Consulter si ça persiste."
     }
   ],
   "sensations": {
@@ -403,30 +403,37 @@
     ]
   },
   "muscleRolesFr": {
-    "muscle:quadriceps": "Moteur principal : tend le genou d'appui.",
-    "muscle:gluteus_maximus": "Moteur principal : tend la hanche d'appui.",
-    "muscle:gluteus_medius": "Stabilise le bassin.",
-    "muscle:soleus": "Stabilise la cheville sur la box.",
-    "muscle:rectus_abdominis": "Gainage anti-élan."
+    "muscle:soleus": "Appui et cheville.",
+    "muscle:forearm_flexors": "Tiennent la prise.",
+    "muscle:gluteus_medius": "Stabilise le bassin au pas.",
+    "muscle:hamstrings": "Contrôle de la hanche / genou.",
+    "muscle:quadriceps": "Extension du genou / montée.",
+    "muscle:gluteus_maximus": "Extension de hanche."
   },
   "joints": [
     {
       "code": "hip",
       "labelFr": "Hanche",
-      "attentionFr": "Sans bascule.",
+      "attentionFr": "Contrôlée dans l'amplitude.",
       "anchor": "PELVIS"
     },
     {
       "code": "knee",
       "labelFr": "Genou",
-      "attentionFr": "Dans l'axe, contrôlé en haut.",
+      "attentionFr": "Suivre l'axe du pied.",
       "anchor": "KNEE"
     },
     {
       "code": "ankle",
       "labelFr": "Cheville",
-      "attentionFr": "Pied entier sur la box.",
+      "attentionFr": "Appui stable.",
       "anchor": "ANKLE"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Neutre, sans collapsus.",
+      "anchor": "LOWER_BACK"
     }
   ],
   "safety": {

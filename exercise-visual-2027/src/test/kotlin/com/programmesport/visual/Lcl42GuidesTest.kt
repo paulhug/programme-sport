@@ -13,11 +13,13 @@ import org.junit.Test
 
 /**
  * L-CL-42 / L-CL-43 : guides `dead_hang`, `farmer`, `bulgarian_split`, `db_step_up`.
- * Depuis L-CL-43 les quatre sont candidats 2D+3D (CANDIDATES), hors ALL/IDS.
+ * L-CL-47 : farmer / db_step_up proposés admis ; dead_hang + bulgarian_split restent candidats.
  * SYNTHESIS_UNREVIEWED.
  */
 class Lcl42GuidesTest {
-    private val allIds = listOf("dead_hang", "farmer", "bulgarian_split", "db_step_up")
+    private val admittedIds = listOf("farmer", "db_step_up")
+    private val candidateIds = listOf("dead_hang", "bulgarian_split")
+    private val allIds = admittedIds + candidateIds
 
     private fun loadGuide(id: String): ExerciseGuide2027 {
         val text = requireNotNull(javaClass.getResourceAsStream("/guides/$id.json")) { "Guide absent : $id" }
@@ -26,22 +28,27 @@ class Lcl42GuidesTest {
     }
 
     private fun motion(id: String): ExerciseMotion =
-        ExerciseMotions.ofCandidate(id) ?: error("Motion absente : $id")
+        ExerciseMotions.of(id) ?: ExerciseMotions.ofCandidate(id) ?: error("Motion absente : $id")
 
     @Test
-    fun fourGuidesAreCandidatesNotOfficial() {
+    fun registryReflectsLcl47AdmissionProposal() {
         assertEquals(emptyList<String>(), ExerciseMotions.LCL42_2D.map { it.exerciseId })
         assertEquals(emptyList<String>(), Motions3D.LCL42_STUDIES.map { it.exerciseId })
-        allIds.forEach { id ->
+        admittedIds.forEach { id ->
+            assertTrue(id, id in Guides.IDS)
+            assertNotNull(id, ExerciseMotions.of(id))
+            assertNotNull(id, Motions3D.of(id))
+            assertNotNull(id, GuideThumbnails.CHOICES[id])
+            assertNull(id, ExerciseMotions.ofCandidate(id))
+            assertNull(id, Motions3D.ofCandidate(id))
+        }
+        candidateIds.forEach { id ->
             assertTrue(id, id in ExerciseMotions.CANDIDATE_IDS)
             assertNotNull(id, ExerciseMotions.ofCandidate(id))
             assertNull(id, ExerciseMotions.of(id))
-            assertNull(id, Guides.of(id))
             assertTrue(id, id !in Guides.IDS)
             assertNotNull(id, Motions3D.ofCandidate(id))
-            assertNull(id, Motions3D.of(id))
             assertNotNull(id, GuideThumbnails.CANDIDATE_CHOICES[id])
-            assertFalse(id, GuideThumbnails.CHOICES.containsKey(id))
         }
     }
 

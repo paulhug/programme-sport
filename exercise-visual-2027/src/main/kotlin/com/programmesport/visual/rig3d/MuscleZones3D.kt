@@ -54,6 +54,13 @@ object MuscleZones3D {
         "muscle:trapezius_lower" to listOf(Zone(Segment.TRUNK, Face.POSTERIOR, .6f, .78f, .16f, .14f)),
         "muscle:rotator_cuff" to listOf(Zone(Segment.TRUNK, Face.POSTERIOR, .8f, .9f, .2f, .64f)),
         "muscle:gluteus_maximus" to listOf(Zone(Segment.TRUNK, Face.POSTERIOR, -.14f, .1f, .34f, .46f)),
+        // L-CL-47 : zones manquantes pour guides proposés (farmer, dynamiques, hanging_knee).
+        "muscle:gluteus_medius" to listOf(Zone(Segment.TRUNK, Face.LATERAL, -.08f, .08f, .28f, .62f)),
+        "muscle:quadratus_lumborum" to listOf(Zone(Segment.TRUNK, Face.POSTERIOR, .08f, .28f, .18f, .55f)),
+        "muscle:hand_intrinsics" to listOf(Zone(Segment.FOREARM, Face.ANTERIOR, .72f, .98f, .55f)),
+        "muscle:gastrocnemius" to listOf(Zone(Segment.SHANK, Face.POSTERIOR, .05f, .55f, .78f)),
+        "muscle:iliopsoas" to listOf(Zone(Segment.TRUNK, Face.ANTERIOR, -.05f, .18f, .22f, .35f)),
+        "muscle:rectus_femoris" to listOf(Zone(Segment.THIGH, Face.ANTERIOR, .1f, .7f, .55f)),
     )
 
     /**
