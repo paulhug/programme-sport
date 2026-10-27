@@ -74,6 +74,10 @@ object GuideThumbnails {
             "Main et pied opposés avancés, genoux décollés, dos plat."),
         "hanging_knee" to Choice(1f, "Haut",
             "Suspendu, genoux montés devant, bras tendus — pas une traction."),
+        "sled_push" to Choice(0.5f, "Appui droit",
+            "Poussée : mains aux montants, tronc incliné, pas alternés, traîneau engagé."),
+        "sled_pull" to Choice(0f, "Main avant",
+            "Traction à la corde : main avancée, mou derrière, genoux souples."),
     )
 
     /** Rendu léger, carré, sans texte : ce que la liste montre. */

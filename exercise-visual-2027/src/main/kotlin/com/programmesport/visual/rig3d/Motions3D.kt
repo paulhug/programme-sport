@@ -661,6 +661,7 @@ object Motions3D {
         LegPress3D, LatPulldown3D,
         DeadHang3D, Farmer3D, BulgarianSplit3D, DbStepUp3D,
         Burpee3D, BoxJump3D, BearCrawl3D, HangingKnee3D,
+        SledPush3D, SledPull3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up
