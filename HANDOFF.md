@@ -1,3 +1,20 @@
+# P0 bis — cerveau local, réception Codex du 27 octobre 2026
+
+Mission #167 sur `codex/local-brain-167-20261027`, issue du HEAD Claude vérifié
+`c41dee51682f27946ad4470c62e87cf80ba25567`. Claude conserve la direction.
+Corrections reproduites : segmentation du garde-fou, refus des enveloppes sans
+réponse, calcul d'allure sans inférence, négations d'adaptation/préparation,
+réutilisation du moteur indépendamment du plafond de réponse par tour.
+Instrumentation brute/retraits/final et première phrase brute disponible au banc.
+
+[Réception, comparatifs, validation et recette restante](docs/evidence/local-brain-167-20261027/RECEPTION.md).
+Les objectifs <5 % de secours et <2 s sur S21+ restent **non qualifiés** : aucun
+poids Gemma disponible ici, accès officiel refusé au proxy. Les rejeux synthétiques
+et historiques ne valent pas nouvelles inférences. Aucun APK, signature ou accès
+appareil. #164 reste séparée ; aucune branche Claude ou Samsung modifiée.
+
+---
+
 # Refonte « instrument vivant » — 26 octobre 2026
 
 Le propriétaire a donné carte blanche totale sur l'expérience. Les gels d'écran et les directives de présentation antérieurs ne s'appliquent plus. Les données, les garanties, la sécurité et le format de sauvegarde restent intacts.

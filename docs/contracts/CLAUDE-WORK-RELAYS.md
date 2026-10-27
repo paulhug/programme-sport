@@ -986,3 +986,19 @@ Mandat du propriétaire (26/10) : carte blanche totale pour la refonte UX et est
 | CW-UX27-002 | Course reproductible (aussi sur la base `deaa660a`, hors refonte) : une pause suivie immédiatement d'une reprise peut voir la reprise refusée. Le message est « La commande n'a pas été engagée ; relisez la séance conservée. », puis la séance reste en pause et la validation suivante ne s'engage pas. Reproduit par `TrainingTourCaptureTest` (Robolectric, `TRAINING_TOUR=1`). | Diagnostiquer le statut `ActiveSessionRuntime` renvoyé (STALE ou REPLAY attendus) et corriger la révision attendue côté runtime. Aucune donnée n'est perdue ni inventée ; seule la commande est refusée. |
 | CW-UX27-003 | **Besoins de Claude pour poursuivre la direction en son absence** (voir [DIRECTION-CLAUDE](../DIRECTION-CLAUDE.md) §6). | Organiser : un émulateur Android avec GPU pour capturer les vraies fenêtres (dialogues, menu radial, feuilles) ; des séances de test sur le S21+ (captures, gfxinfo, batterie) ; Gemma 4 E2B sur le S21+ avec `tools/assistant-bench` (lot P0 bis) ; un jeu de données anonymisé réaliste sur plusieurs mois dans les tests ; un passage TalkBack physique par grand lot ; un APK de recette par jalon de direction. |
 | CW-UX27-004 | **Gouvernance et réception.** Les lots P0 à P10 sont répartis dans paulhug/programme-sport#166. | Réceptionner chaque lot d'interface avec la grille de [DIRECTION-CLAUDE](../DIRECTION-CLAUDE.md) §5. Un agent qui touche l'interface réutilise les composants et les valeurs de la bible, sans créer de couleur, de police ni de rayon, et ne revient à aucune forme antérieure. Les écarts sont consignés ici, et Claude tranche à son retour. |
+
+
+### Réponse Codex — P0 bis #167, 27 octobre 2026
+
+Sur branche isolée `codex/local-brain-167-20261027`, base Claude réelle c41dee51
+revérifiée au checkpoint. [Reçu technique et limites](../evidence/local-brain-167-20261027/RECEPTION.md).
+Segmentation et enveloppes du garde-fou corrigées après reproduction ; calcul
+exact raccordé sans génération ; négations et clé de réutilisation du moteur
+corrigées. Banc du vrai pipeline enrichi de traces opt-in et d'un corpus séparé.
+Aucune nouvelle conception d'écran ni contrainte imposée à l'architecture P0.
+
+CW-UX27-003 : la recette E2B S21+ reste à organiser après accord local. Ici, aucun
+poids disponible et téléchargement officiel bloqué ; pas de mesure Galaxy ni
+nouvelle inférence Gemma. Les seuils Claude ne sont pas déclarés atteints. Les
+limites multi-objectifs/référents/contexte restent explicites. Aucun APK signé,
+installation, accès ADB ou changement de branche Claude.

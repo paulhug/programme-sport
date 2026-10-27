@@ -1,0 +1,119 @@
+{
+  "base": "c41dee51682f27946ad4470c62e87cf80ba25567",
+  "date": "2026-10-27",
+  "branch": "codex/local-brain-167-20261027",
+  "gradle": "9.6.0",
+  "java": "21 (Java 17 toolchain available)",
+  "androidSdk": 37,
+  "dependencyVerification": "strict",
+  "result": "BUILD SUCCESSFUL in 58s",
+  "tests": 122,
+  "suites": [
+    {
+      "name": "com.programmesport.AssistantConversationPromptTest",
+      "tests": "11",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.AssistantIntelligenceTest",
+      "tests": "30",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.AssistantOnDemandIntegrationTest",
+      "tests": "7",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.AssistantReplyGuardTest",
+      "tests": "24",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.AssistantSignalsTest",
+      "tests": "13",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.AssistantTurnRunnerTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.LocalBrain167RegressionTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.LocalBrain167ReplayTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.RecordedAssistantContractTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantPreparationLifecycleTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.AssistantSessionTest",
+      "tests": "10",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.InferenceIdentityBindingTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.programmesport.adaptive.LocalBrain167WireTest",
+      "tests": "2",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "commands": [
+    "gradle --dependency-verification strict :engine-core:test --tests *LocalBrain167* --tests *AssistantReplyGuardTest --tests *AssistantTurnRunnerTest --tests *AssistantConversationPromptTest --tests *RecordedAssistantContractTest --tests *AssistantSignalsTest --tests *AssistantIntelligenceTest --tests *AssistantOnDemand* :app-ui:compileDebugSources :app-ui:testDebugUnitTest --tests *LocalBrain167WireTest --tests *AssistantSessionTest --tests *AssistantPreparationLifecycleTest --tests *InferenceIdentityBindingTest"
+  ],
+  "environment": "ANDROID_HOME points to SDK37; Robolectric uses Maven Central and writable user.home; no repository dependency or verification metadata changed",
+  "benchCompile": "Kotlin 2.4.20, exact LiteRtChat.kt + BancAssistant.kt, against classes.jar of strictly verified litertlm-android 0.16.0 AAR; compilation only, no JNI",
+  "freshModelInference": false,
+  "physicalGalaxyMeasurement": false,
+  "priorFailures": "Two stale calculator assertions in initial Android run replaced by stronger exact-engine/no-model contract; targeted negation test exposed OnDemand route and infinitive mistaken for past auxiliary, corrected before final pass.",
+  "sha256": {
+    "engine-core/src/test/resources/local-brain-167/independent.json": "8eb7242d7ef3b5201d7e4da6cd752ab8463ba641cff1629941a3eb8b722f9e66",
+    "docs/evidence/local-brain-167-20261027/before.json": "eef6e6978a42c69a54593403b34797cc4db537e9f05468b586fc27df03d80308",
+    "docs/evidence/local-brain-167-20261027/after.json": "8f37b26d21945b08ab8ab44b6a4423eded40c6241dff695b028944e9b60943eb"
+  },
+  "productionCommit": "bcf9f367b7ed07bbd2027e282f8331738cf3a5b5",
+  "validationTiming": "Tests ran on the exact production/test source tree subsequently committed as bcf9f367; documentation-only receipt follows."
+}
