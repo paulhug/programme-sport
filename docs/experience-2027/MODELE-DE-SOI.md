@@ -390,3 +390,7 @@ P8-C sur `75beadea` comptait 207 suites, 1772 tests et 1 échec. L'écart est `S
 
 Le premier appel paie `Coach.build`. Une réutilisation paie encore la clé (médiane 17 ms) et, si l'indice bouge, `AnatomicalLoad.review`. Le débrief et la semaine ne passent pas par ce cache. La frontière est conservative : un minuit local recalcule même si rien d'autre n'a bougé. Une zone qui traverse 1 entre deux lectures recalcule tout le Coach. Deux rapports restent le plafond. `ESTIMATION` n'est pas produite. Aucune prédiction physiologique. #165, #207 et #209 ne sont pas fusionnées. Le moteur propose ; Codex applique.
 
+## P8-E — Revue du dimanche
+
+Le chapitre, les lectures de semaine, le mur des records, l'aperçu de demain, l'interpréteur « 8 à 60 » et les contrats de guides sont décrits dans [REVUE-DU-DIMANCHE.md](REVUE-DU-DIMANCHE.md). Le code mesuré est `c4554de1`. `Coach.kt` n'est pas modifié. Aucune écriture.
+
