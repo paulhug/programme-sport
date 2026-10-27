@@ -144,6 +144,11 @@ class HealthAssistantJourney152Test {
             compose.onNodeWithTag("health-history-chart").performTouchInput {click(percentOffset(.25f,.5f))}
             compose.onNodeWithTag("health-history-open").performScrollTo().performClick()
             compose.onNodeWithTag("health-history-res-month").assertIsSelected()
+            // A resolution change/return starts an asynchronous archive read. The resolution
+            // chip is immediate; source chips are published only with the completed reading.
+            compose.awaitOrDump("source Santé rechargée",20_000) {
+                compose.onAllNodesWithTag("health-history-source-${HealthMetricExplorer.sourceKey(other)}").fetchSemanticsNodes().isNotEmpty()
+            }
             compose.onNodeWithTag("health-history-source-${HealthMetricExplorer.sourceKey(other)}").assertIsSelected()
                 .assertTextContains("appareil : SYNTHETIC-B",substring=true)
             compose.onNodeWithTag("health-history-explain").performScrollTo()
@@ -183,6 +188,11 @@ class HealthAssistantJourney152Test {
             compose.onNodeWithTag("assistant-return-health").performClick()
             compose.waitUntil(20000) {compose.onAllNodesWithTag("health-history-chart").fetchSemanticsNodes().isNotEmpty()}
             compose.onNodeWithTag("health-history-res-month").assertIsSelected()
+            // A resolution change/return starts an asynchronous archive read. The resolution
+            // chip is immediate; source chips are published only with the completed reading.
+            compose.awaitOrDump("source Santé rechargée",20_000) {
+                compose.onAllNodesWithTag("health-history-source-${HealthMetricExplorer.sourceKey(other)}").fetchSemanticsNodes().isNotEmpty()
+            }
             compose.onNodeWithTag("health-history-source-${HealthMetricExplorer.sourceKey(other)}").assertIsSelected()
                 .assertTextContains("appareil : SYNTHETIC-B",substring=true)
             compose.onNodeWithTag("health-history-explain").performScrollTo()
