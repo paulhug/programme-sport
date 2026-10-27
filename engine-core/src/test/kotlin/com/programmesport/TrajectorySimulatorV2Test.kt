@@ -343,6 +343,80 @@ class TrajectorySimulatorV2Test {
         assertFalse(heavy.baseline.notes.any { it.contains("VO2max") && it.contains("ml/kg") })
     }
 
+    @Test
+    fun lesFaitsSuffisentARemplirFutureArmSansDateInventee() {
+        val world = facts(listOf(marathon(now + 112 * day)), fourRuns())
+        val report = simulate(world, emptyList())
+        val arm = report.baseline
+        val timeline = TrajectoryTimeline.read(arm, world, paris, 7)
+        assertEquals("Engagements datés", arm.calendarPhraseFr)
+        assertNull(arm.refusedFr)
+        assertNull(arm.calendarGapFr)
+        assertTrue(arm.provenance.lineFr().contains("Coach.build"))
+        assertTrue(arm.provenance.lineFr().contains("SportPlanner.plan"))
+        val coachStatuses = setOf(
+            "Couverture complète disponible",
+            "Couverture complète partielle",
+            "Non couvert maintenant",
+            "Prescription incomplète écartée",
+        )
+        assertTrue(arm.goals.all { it.coverage in coachStatuses })
+        assertEquals(arm.goals.map { it.name to it.coverage }, arm.goalsFr())
+        assertTrue(arm.goalsFr().none { sLooksLikeOutlook(it.second) })
+        assertEquals(arm.trajectory!!.sessions.map { it.plan.name to it.estimatedMinutes }, arm.conditionalPairs())
+        assertEquals(arm.conditionalSessionCount, arm.conditionalPairs().size)
+        val conditional = timeline.items.filter { it.kind == FilItemKind.CONDITIONAL_PROPOSAL }
+        assertTrue(conditional.all { it.day == null && it.at == null && it.planId != null && it.low != null })
+        assertEquals(arm.trajectory.sessions.map { it.plan.id }, conditional.map { it.planId })
+
+        val training = arm.planning!!.occurrences.filter {
+            !it.cancelled && !it.engagementId.startsWith(TrajectorySimulator.TRAVEL_PREFIX)
+        }
+        val dated = timeline.items.filter { it.kind == FilItemKind.DATED_ENGAGEMENT && it.ghostOnFil }
+        assertEquals(training.map { (it.movedTo ?: it).engagementId }, dated.map { it.engagementId })
+        assertEquals(training.map { (it.movedTo ?: it).startAt }, dated.map { it.at })
+        assertTrue(dated.all { it.day != null && it.unit == "min" && it.low == 60.0 })
+        val proposals = arm.planning.proposals
+        val complementary = timeline.items.filter { it.kind == FilItemKind.DATED_COMPLEMENTARY }
+        assertEquals(proposals.map { it.slot.startAt }, complementary.map { it.at })
+        assertEquals(proposals.map { it.proposal.plan?.plan?.id }, complementary.map { it.planId })
+        assertTrue(proposals.isNotEmpty())
+        assertTrue(timeline.items.none { it.kind == FilItemKind.GOAL_DATE && it.ghostOnFil })
+        assertTrue(timeline.items.none { it.kind == FilItemKind.UNAVAILABILITY && it.ghostOnFil })
+
+        val refused = simulate(world, listOf(BundleHypothesis("conflit", "Contradictoire", listOf(
+            ShiftDeadlineHypothesis("a", "Déplacer", "marathon", 28),
+            SetDeadlineHypothesis("b", "Fixer", "marathon", now + 3 * day),
+        )))).arms.single()
+        assertEquals("Hypothèse refusée : aucun calendrier calculé.", refused.calendarPhraseFr)
+        assertTrue(refused.refusedFr!!.contains("à la fois déplacée et fixée"))
+        assertNull(refused.calendarGapFr)
+        assertTrue(refused.conditionalPairs().isEmpty())
+        assertTrue(refused.goalsFr().isEmpty())
+
+        val long = simulate(world, emptyList(), horizon = 100).baseline
+        assertEquals(CalendarReading.COMMITMENTS_ONLY.phraseFr, long.calendarPhraseFr)
+        assertNull(long.refusedFr)
+        assertEquals(long.calendarReason, long.calendarGapFr)
+        assertTrue(long.calendarGapFr!!.contains("31"))
+        assertTrue(long.conditionalPairs().isNotEmpty())
+        val longTimeline = TrajectoryTimeline.read(long, world, paris, 100)
+        assertTrue(longTimeline.items.any { it.kind == FilItemKind.DATED_ENGAGEMENT && it.ghostOnFil && it.at != null })
+        assertTrue(longTimeline.items.none { it.kind == FilItemKind.DATED_COMPLEMENTARY })
+
+        val away = simulate(world, listOf(TravelWeekHypothesis("voyage", "Semaine de voyage", now, 7))).arms.single()
+        val awayTimeline = TrajectoryTimeline.read(away, world, paris, 7)
+        val blocked = awayTimeline.items.filter { it.kind == FilItemKind.UNAVAILABILITY }
+        assertTrue(blocked.isNotEmpty())
+        assertTrue(blocked.all { !it.ghostOnFil && it.at != null && it.engagementId!!.startsWith(TrajectorySimulator.TRAVEL_PREFIX) })
+        val cancelled = awayTimeline.items.filter { it.kind == FilItemKind.DATED_ENGAGEMENT && !it.ghostOnFil }
+        assertTrue(cancelled.isNotEmpty())
+        assertTrue(cancelled.all { it.low == null && it.at != null })
+    }
+
+    private fun sLooksLikeOutlook(value: String) =
+        value in GoalOutlook.entries.map { it.name }
+
     private fun activities(count: Int) = List(count) { index ->
         val at = now - (index + 1) * day
         Activity(

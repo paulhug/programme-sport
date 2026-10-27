@@ -167,13 +167,35 @@ Déclarer une capacité de lecture, par exemple `simulateTrajectory`, dont les a
 
 ## Deuxième génération (raccord P5, lots A à F)
 
-La branche `grokbot/p6-v2-fil-du-temps-2027` part du HEAD réel de la PR #165, `23123626dc881a3de683623ce5f0057e773dc24d`. Le moteur de la PR #175 y est reçu **une seule fois**, par cherry-pick de `52da0990` puis `a84cc90a` (nouveaux SHA `fc582ae8` et `4bbe9130`). Codex doit recevoir **cette** branche, pas #175 en parallèle : sinon le même moteur arriverait deux fois.
+La branche `grokbot/p6-v2-fil-du-temps-2027` est partie du HEAD P5 d'alors, `23123626dc881a3de683623ce5f0057e773dc24d`. Le moteur de la PR #175 y est reçu **une seule fois**, par cherry-pick de `52da0990` puis `a84cc90a` (nouveaux SHA `fc582ae8` et `4bbe9130`). Codex doit recevoir **cette** branche, pas #175 en parallèle : sinon le même moteur arriverait deux fois.
 
-### Pont vers le Fil (lot A)
+Le contrat officiel P6 est arrivé ensuite sur `claude/ux-entrainement-20261026` au SHA `284e8dc335b42298b83b8a14bf541b24e863a470` (un commit après `23123626`, PR #165). Il est intégré par **fusion**, sans rebase. `LifeTimeline.kt` n'est pas modifié de notre côté. `FutureArm` est le contrat. `FilTimelineAdapter`, qui remplissait `TimelineProjection`, est retiré : il faisait concurrence à l'adaptateur que Claude confie à Codex.
 
-`TrajectoryTimeline.read` classe chaque valeur. `FilTimelineAdapter.projections` (dans `experience-2027`, sans modifier `LifeTimeline` ni `TimelineProjection`) ne produit un fantôme que pour une durée **déjà datée** : engagement ou séance complémentaire de `SportPlanner`. Une proposition de `Coach.build` reste sans jour. Une échéance, une restriction, une indisponibilité ou un budget n'entrent pas dans `TimelineProjection`, qui n'a pas de nature : les y mettre les ferait ressembler à un volume. Ce qui manque au Fil pour les dessiner est listé dans `FilTimelineAdapter.missingForDisplayFr`.
+### Faits pour le Fil (lot A)
+
+`TrajectoryTimeline.read` classe chaque valeur et recopie l'instant, l'identifiant d'engagement et l'identifiant de plan déjà calculés. Il ne construit pas de `FutureArm`. Une proposition de `Coach.build` reste sans jour. Une échéance, une restriction, une indisponibilité ou un budget ne deviennent pas une séance datée : `ghostOnFil` reste faux.
 
 Chaque item porte `standing`, `methodFr`, `limitsFr` et `origin`.
+
+### Correspondance SimulationReport → FutureArm
+
+Codex remplit `FutureArm`. La table dit d'où copier chaque champ. Le digest JSON ne suffit pas : il ne contient ni les séances du Coach, ni les occurrences. Il faut le `SimulationReport` vivant et `TrajectoryTimeline.read`.
+
+| Champ `FutureArm` | Source | Tenue |
+| --- | --- | --- |
+| `id` | `SimulationArm.hypothesisId` | Complet |
+| `labelFr` | `SimulationArm.label` | Complet |
+| `calendarFr` | `SimulationArm.calendarPhraseFr` | Complet. Bras calculé : `CalendarReading.phraseFr` (« Engagements datés », « Estimé depuis les fenêtres déclarées », « Non calendaire : propositions sans date », « Engagements datés au-delà de 31 jours, sans séance complémentaire »). Bras refusé : « Hypothèse refusée : aucun calendrier calculé. » La raison longue reste dans `calendarReason` |
+| `dated` | Items `DATED_ENGAGEMENT` et `DATED_COMPLEMENTARY` avec `ghostOnFil`, via `TrajectoryTimeline.read` | Complet pour la séance. `at` → `TimelineEvent.at`. Jour civil du fuseau du rapport → `day`. `engagementId` → `PlannedRef`. `planId` → `ProposalRef.planId` (null si le plan n'existe pas). `low` en minutes, unité `min`, × 60 → `seconds`. `Lane.of(sport)` pour le couloir. `origin` → `sourceFr`. `methodFr` → `detailFr`. `limitsFr` → `caveatFr` seulement si le statut est `ESTIMATE`. `distanceM` reste null : aucune distance n'est calculée. Nature `PLANNED` ou `PROPOSED` |
+| `ProposalRef.startable` | Règle du Fil, pas une donnée du moteur | Partiel. `PlanningAgenda` pose `startable = (jour civil == jour de l'instant affiché)`. Le moteur fournit `at`, `day` et `zoneId`. Il ne stocke pas le booléen, qui dépend de l'instant de l'écran |
+| `conditional` | `SimulationArm.conditionalPairs()` : `(plan.name, estimatedMinutes)` dans l'ordre de `Coach.build` | Complet. Les noms en double sont conservés. `FilItem.planId` distingue deux séances de même nom, mais `FutureArm.conditional` ne porte que la paire. Aucune date |
+| `goalsFr` | `SimulationArm.goalsFr()` : `(goal.name, coverage)` | Complet quand `coverage` est le statut du Coach (« Couverture complète disponible », « Couverture complète partielle », « Non couvert maintenant », « Prescription incomplète écartée »). Partiel si `coverage` est null : la seconde phrase est « Couverture absente du calcul Coach.build. », qui n'est pas un statut du Coach et ne paraphrase pas `GoalOutlook` |
+| `refusedFr` | `SimulationArm.refusedFr` (`refusal` si `accepted == false`, sinon null) | Complet pour un refus total : les listes `dated`, `conditional` et `goalsFr` restent vides. Impossible d'y mettre un écart partiel. `calendarGapFr` (horizon non calendaire ou engagements seuls au-delà de 31 jours) et les phrases « non calculable » de `TrajectoryReadings` doivent rester hors de ce champ : le KDoc de Claude ne dessine alors aucune trajectoire, alors que des séances existent encore |
+| `provenanceFr` | `SimulationProvenance.lineFr()` | Complet. Les quatre moteurs, séparés par « · ». Les `notes` du bras n'y sont pas mêlées |
+
+`calendarGapFr` n'est pas un champ de `FutureArm`. Il existe pour que l'écart partiel ait une phrase sans emprunter `refusedFr`.
+
+La preuve de bout en bout est dans `FutureArmCorrespondanceTest` (tests uniquement). Le moteur, lui, ne référence pas `FutureArm`.
 
 ### Scénarios comparables (lot B)
 
@@ -215,8 +237,8 @@ Sur `dab912be`, la qualification du module a mesuré 400 activités synthétique
 
 ### Passation v2
 
-- Claude : appeler `TrajectoryTimeline.read`, puis `FilTimelineAdapter.projections` pour les fantômes datés. Garder les items sans `ghostOnFil` pour une présentation que le Fil choisira. Ne pas dater les propositions conditionnelles.
-- Codex : intégrer cette PR, pas #175. Les points d'extension ci-dessus sont les seuls changements du code produit, tous à paramètre par défaut. La capacité reste en lecture seule. La carte future compare l'empreinte avant d'écrire par les chemins déjà existants.
+- Claude : le contrat `FutureArm` est le sien. L'écran compare le bras à la trajectoire actuelle sans le mêler aux faits. `LifeTimeline.kt` n'est pas à modifier pour recevoir le moteur.
+- Codex : intégrer la PR #180, pas #175. L'adaptateur `SimulationReport` → `FutureArm` lui appartient. La table ci-dessus est la correspondance. Ne pas réintroduire un adaptateur vers `TimelineProjection`. `ProposalRef.startable` se calcule comme dans `PlanningAgenda`. Un écart partiel (`calendarGapFr`, forme à la reprise, séances complémentaires non calculées) ne va pas dans `refusedFr`. Les points d'extension (`zone`, `filterByToday` avec fuseau, `commitmentsOnly`) restent à paramètre par défaut. La capacité reste en lecture seule. La carte future compare l'empreinte avant d'écrire par les chemins déjà existants.
 
 ## Preuves de la première génération
 

@@ -5,12 +5,13 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * Traduit un bras de simulation vers ce que le Fil du temps peut montrer.
+ * Traduit un bras de simulation vers les faits que le Fil peut montrer.
  *
- * [com.programmesport.experience.timeline.TimelineProjection] n'est pas référencé ici :
- * ce module ne modifie pas le contrat de Claude. Une date n'est posée que si un moteur
- * l'a déjà calculée (occurrence, proposition complémentaire, échéance déclarée, restriction).
- * L'ordre des cinq propositions de [Coach.build] ne devient jamais un jour.
+ * Ce module ne construit pas `FutureArm` : l'adaptateur appartient à Codex.
+ * Une date n'est posée que si un moteur l'a déjà calculée (occurrence, proposition
+ * complémentaire, échéance déclarée, restriction). L'ordre des cinq propositions
+ * de [Coach.build] ne devient jamais un jour. L'instant, l'engagement et le plan
+ * sont recopiés pour qu'un `TimelineEvent` puisse être rempli sans les inventer.
  */
 object TrajectoryTimeline {
     fun read(arm: SimulationArm, facts: UserTrajectoryFacts, zone: ZoneId, horizonDays: Int): SimulationTimeline {
@@ -60,6 +61,7 @@ object TrajectoryTimeline {
                     "Occupation des fenêtres déclarées sur la copie, à l'instant de l'engagement hypothétique.",
                     "Ce n'est pas une activité et ce n'est pas un volume d'entraînement.",
                     "SportPlanner.plan", ghost = false,
+                    at = occurrence.startAt, engagementId = occurrence.engagementId,
                 )
             } else if (occurrence.cancelled) {
                 items += dated(
@@ -69,6 +71,7 @@ object TrajectoryTimeline {
                     "Exception d'annulation lue par SportPlanner, jour civil du fuseau de planification.",
                     "Une annulation ne compte pas comme une durée d'entraînement.",
                     "SportPlanner.plan", ghost = false,
+                    at = occurrence.startAt, engagementId = occurrence.engagementId,
                 )
             } else {
                 val effective = occurrence.movedTo ?: occurrence
@@ -80,6 +83,7 @@ object TrajectoryTimeline {
                     "Occurrence d'un engagement déclaré, jour civil de ${zone.id}, pas le jour UTC.",
                     "La durée est celle déclarée. Elle ne dit pas que la séance aura lieu.",
                     "SportPlanner.plan", ghost = true,
+                    at = effective.startAt, engagementId = effective.engagementId,
                 )
             }
         }
@@ -96,6 +100,7 @@ object TrajectoryTimeline {
                 "Créneau placé par SportPlanner à partir des fenêtres, des budgets et des engagements. Raison : ${proposal.reason}",
                 "Estimation de planification. Pas un fait, pas une proposition conditionnelle du Coach, pas une fourchette physiologique.",
                 "SportPlanner.plan", ghost = minutes != null,
+                at = proposal.slot.startAt, planId = offered.plan?.plan?.id,
             )
         }
         arm.trajectory?.sessions.orEmpty().forEachIndexed { index, session ->
@@ -106,6 +111,7 @@ object TrajectoryTimeline {
                 limits = "L'ordre dans la liste de cinq n'est pas un calendrier. ${session.reasons.lastOrNull().orEmpty()}",
                 origin = "Coach.build", ghost = false,
                 low = session.estimatedMinutes.toDouble(), high = session.estimatedMinutes.toDouble(), unit = "min",
+                planId = session.plan.id,
             )
         }
         facts.input.goals.filter { it.deadline != null && it.status == GoalStatus.ACTIVE }.sortedBy { it.id }.forEach { goal ->
@@ -172,7 +178,13 @@ object TrajectoryTimeline {
         limits: String,
         origin: String,
         ghost: Boolean,
-    ) = FilItem(id, kind, standing, day, sport, label, low, if (low == null) null else low, unit, method, limits, origin, ghost && low != null)
+        at: Long? = null,
+        engagementId: String? = null,
+        planId: String? = null,
+    ) = FilItem(
+        id, kind, standing, day, sport, label, low, if (low == null) null else low, unit, method, limits, origin,
+        ghost && low != null, at, engagementId, planId,
+    )
 
     private fun undated(
         id: String,
@@ -187,5 +199,6 @@ object TrajectoryTimeline {
         low: Double? = null,
         high: Double? = null,
         unit: String? = null,
-    ) = FilItem(id, kind, standing, null, sport, label, low, high, unit, method, limits, origin, ghost)
+        planId: String? = null,
+    ) = FilItem(id, kind, standing, null, sport, label, low, high, unit, method, limits, origin, ghost, null, null, planId)
 }

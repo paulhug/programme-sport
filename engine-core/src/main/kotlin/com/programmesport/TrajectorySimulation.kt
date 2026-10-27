@@ -203,6 +203,19 @@ enum class CalendarReading {
      * Aucune séance complémentaire n'est calculée.
      */
     COMMITMENTS_ONLY,
+    ;
+
+    /**
+     * Phrase stable pour [FutureArm.calendarFr](le contrat de Claude).
+     * Un bras refusé n'utilise pas cette phrase : voir [SimulationArm.calendarPhraseFr].
+     */
+    val phraseFr: String
+        get() = when (this) {
+            DATED_COMMITMENTS -> "Engagements datés"
+            ESTIMATED_FROM_WINDOWS -> "Estimé depuis les fenêtres déclarées"
+            NOT_A_CALENDAR -> "Non calendaire : propositions sans date"
+            COMMITMENTS_ONLY -> "Engagements datés au-delà de 31 jours, sans séance complémentaire"
+        }
 }
 
 enum class GoalOutlook {
@@ -249,7 +262,11 @@ data class SimulationProvenance(
     val periodization: String = "CoachPeriodization.review, appelé par Coach.build",
     val budgets: String = "WeeklyBudgets.availability, StructuredAvailability.filterByToday, SportPlanner.plan",
     val planner: String = "SportPlanner.plan",
-)
+) {
+    /** Une ligne pour `FutureArm.provenanceFr`. Les notes du bras n'y sont pas mêlées. */
+    val lineFr: String
+        get() = listOf(coach, periodization, budgets, planner).joinToString(" · ")
+}
 
 data class SimulationArm(
     val hypothesisId: String,
@@ -281,7 +298,53 @@ data class SimulationArm(
     val afterRestriction: SimulationArm?,
     val notes: List<String>,
     val provenance: SimulationProvenance = SimulationProvenance(),
-)
+) {
+    /**
+     * Phrase à recopier dans `FutureArm.calendarFr`.
+     * Un refus ne reprend pas « non calendaire » : aucun calendrier n'a été calculé.
+     */
+    val calendarPhraseFr: String
+        get() = if (accepted) calendar.phraseFr else "Hypothèse refusée : aucun calendrier calculé."
+
+    /**
+     * Phrase à recopier dans `FutureArm.refusedFr`.
+     * Null tant que le bras est calculé. Un écart partiel n'est pas un refus.
+     */
+    val refusedFr: String?
+        get() = if (accepted) null else refusal
+
+    /**
+     * Écart de calendrier qui laisse une trajectoire partielle (propositions sans date,
+     * ou engagements au-delà de 31 jours). Ne pas le copier dans `FutureArm.refusedFr` :
+     * le contrat de Claude ne dessine alors aucune trajectoire.
+     */
+    val calendarGapFr: String?
+        get() = when {
+            !accepted -> null
+            calendar == CalendarReading.NOT_A_CALENDAR || calendar == CalendarReading.COMMITMENTS_ONLY -> calendarReason
+            else -> null
+        }
+
+    /**
+     * Paires (nom affiché, minutes) des propositions de [Coach.build], dans l'ordre du classement.
+     * Les doublons de nom sont conservés. Aucune date n'est associée.
+     */
+    fun conditionalPairs(): List<Pair<String, Int>> =
+        trajectory?.sessions.orEmpty().map { it.plan.name to it.estimatedMinutes }
+
+    /**
+     * Paires (nom d'objectif, statut) pour `FutureArm.goalsFr`.
+     * Le statut du Coach est recopié tel quel. S'il manque, la phrase dit l'absence :
+     * ce n'est pas une paraphrase de [GoalOutlook].
+     */
+    fun goalsFr(): List<Pair<String, String>> = goals.map { goal ->
+        goal.name to (goal.coverage ?: COVERAGE_ABSENT_FR)
+    }
+
+    companion object {
+        const val COVERAGE_ABSENT_FR = "Couverture absente du calcul Coach.build."
+    }
+}
 
 enum class PlanSubject { CONDITIONAL_SESSION, COMMITTED_OCCURRENCE, COMPLEMENTARY_PROPOSAL, UNAVAILABILITY }
 
@@ -465,7 +528,8 @@ data class DraftDigest(val hypothesisId: String, val state: String, val persiste
 
 /**
  * Nature de ce que le Fil peut recevoir. Une proposition conditionnelle n'a pas de jour.
- * [TimelineProjection] ne sait porter qu'un jour et une fourchette : le reste reste ici.
+ * `FutureArm.dated` ne reprend que les durées d'entraînement déjà datées.
+ * Le reste (échéance, restriction, indisponibilité, budget, horizon) reste ici.
  */
 enum class FilItemKind {
     DATED_ENGAGEMENT,
@@ -511,8 +575,18 @@ data class FilItem(
     val methodFr: String,
     val limitsFr: String,
     val origin: String,
-    /** Seules les durées d'entraînement datées peuvent devenir un fantôme [TimelineProjection]. */
+    /**
+     * Vrai seulement pour une durée d'entraînement déjà datée (engagement non annulé,
+     * ou séance complémentaire). Ces items sont la source de `FutureArm.dated`.
+     * Une échéance, une restriction, une indisponibilité ou une annulation reste hors de cette liste.
+     */
     val ghostOnFil: Boolean,
+    /** Instant déjà calculé par SportPlanner. Null si l'item n'a pas d'instant. */
+    val at: Long? = null,
+    /** Identifiant d'engagement, pour un `PlannedRef`. Null sinon. */
+    val engagementId: String? = null,
+    /** Identifiant de plan, pour un `ProposalRef` ou pour distinguer deux propositions de même nom. */
+    val planId: String? = null,
 )
 
 data class SimulationTimeline(
