@@ -81,6 +81,11 @@ internal object SelfContractMaps {
             declaredLoads = declaredLoads(prepared),
             preferences = preferences(prepared),
             proposedActions = suggestions(findings),
+            progress = progress(findings),
+            coverage = coverage(prepared),
+            fatigue = fatigue(prepared),
+            arbitrationReadings = arbitrationReadings(findings),
+            receptions = receptions(prepared),
         )
     }
 
@@ -241,6 +246,54 @@ internal object SelfContractMaps {
             confirmation = "P4_REQUIRED",
             executes = false,
             authority = "Codex-P4",
+        )
+    }
+
+    private fun progress(findings: List<SelfFinding>): List<ProgressReading> =
+        findings.filter { it.method in setOf("STRENGTH_SERIES", "RUN_SERIES", "RUN_TEST", "GOAL_LINK") }
+            .map { ProgressReading(it.id, it.method, it.nature, it.status, it.engine) }
+
+    private fun coverage(prepared: Prepared): List<CoverageReading> =
+        prepared.trajectory?.coverage.orEmpty().map {
+            CoverageReading(it.goal.id, it.status, it.compatiblePlans, "CoachCoverage")
+        }
+
+    private fun fatigue(prepared: Prepared): List<FatigueReading> {
+        val anatomy = prepared.trajectory?.anatomy?.zones.orEmpty().map { zone ->
+            FatigueReading(
+                zone.zone,
+                zone.score,
+                physiologicalMeasurement = null,
+                declaredRestrictionIds = emptyList(),
+                nature = EpistemicNature.DEDUCTION,
+                engine = "AnatomicalLoad",
+            )
+        }
+        val declared = prepared.journal.input.pain.filter { it.at <= prepared.now }.sortedBy { it.id }.map { pain ->
+            FatigueReading(
+                pain.zone,
+                softwareIndex = null,
+                physiologicalMeasurement = null,
+                declaredRestrictionIds = listOf(pain.id),
+                nature = EpistemicNature.DECLARATION,
+                engine = "journal",
+            )
+        }
+        return anatomy + declared
+    }
+
+    private fun arbitrationReadings(findings: List<SelfFinding>): List<ArbitrationReading> =
+        findings.filter { it.method == "GOAL_ARBITRATION" }
+            .map { ArbitrationReading(it.id, it.subject, "CoachPeriodization", it.whyFr) }
+
+    private fun receptions(prepared: Prepared): List<EngineReception> {
+        val coach = prepared.trajectory != null
+        return listOf(
+            EngineReception("CoachCoverage", coach, "Lecture de trajectory.coverage déjà produit par Coach.build. Pas un second calcul."),
+            EngineReception("AnatomicalLoad", coach, "Indice logiciel déjà produit. physiologicalMeasurement reste absent."),
+            EngineReception("CoachPeriodization", coach, "Arbitrages déjà produits par Coach.build. Pas un second moteur de programmation."),
+            EngineReception("TrajectorySimulator", false, "Non appelé par read. Seulement compareHypotheses, sur demande explicite."),
+            EngineReception("SportPlanner", false, "Non appelé par read. La semaine et la revue du dimanche l'appellent explicitement."),
         )
     }
 

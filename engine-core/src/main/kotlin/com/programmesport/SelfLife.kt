@@ -11,6 +11,9 @@ import kotlin.math.min
  * Tout est recalculé à l'appel. Aucune mémoire durable, aucune écriture.
  */
 internal object SelfLife {
+    const val HYPOTHESIS_HORIZON_MIN = 1
+    const val HYPOTHESIS_HORIZON_MAX = 1096
+
     fun chronicle(pack: Pack, snapshots: List<SelfJournal>, now: Long): KnowledgeChronicle {
         if (snapshots.isEmpty()) return KnowledgeChronicle(emptyList(), false, true, "absent", "absent", false)
         if (snapshots.size == 1) {
@@ -137,6 +140,22 @@ internal object SelfLife {
         hypotheses: List<TrajectoryHypothesis>,
         horizonDays: Int,
     ): HypothesisComparison {
+        val ids = hypotheses.map { it.id }
+        if (horizonDays !in HYPOTHESIS_HORIZON_MIN..HYPOTHESIS_HORIZON_MAX) {
+            return HypothesisComparison(
+                hypothesisIds = ids,
+                acceptedIds = emptyList(),
+                refusedIds = ids,
+                comparisonCount = 0,
+                executes = false,
+                persisted = false,
+                writes = false,
+                engine = "TrajectorySimulator",
+                whyFr = "Horizon demandé : $horizonDays jour(s). La plage lisible est $HYPOTHESIS_HORIZON_MIN..$HYPOTHESIS_HORIZON_MAX. Aucune comparaison n'a été calculée. Aucun horizon de repli n'est appliqué. Aucune proposition n'est exécutée et aucune date n'est ajoutée. $NOT_A_CAUSE",
+                simulatorCalled = false,
+                refusal = HypothesisRequestRefusal.HORIZON_OUT_OF_RANGE,
+            )
+        }
         val prepared = SelfCompute.prepare(pack, journal, now)
         val pain = journal.input.pain.map { it.copy(note = null, medicalAdvice = null, perceivedKind = null, trigger = null) }
         val facts = UserTrajectoryFacts(
@@ -144,15 +163,15 @@ internal object SelfLife {
             prepared.tests,
             journal.engagements,
         )
-        val horizon = if (horizonDays in 1..1096) horizonDays else 7
-        val ids = hypotheses.map { it.id }
         val simulation = runCatching {
-            TrajectorySimulator.simulate(pack, SimulationRequest(facts, hypotheses, now, horizon))
+            TrajectorySimulator.simulate(pack, SimulationRequest(facts, hypotheses, now, horizonDays))
         }.getOrNull()
         if (simulation == null) {
             return HypothesisComparison(
                 ids, emptyList(), ids, 0, false, false, false, "TrajectorySimulator",
                 "Le simulateur n'a pas pu être lu. Aucune proposition n'est exécutée et aucune date n'est ajoutée. $NOT_A_CAUSE",
+                simulatorCalled = true,
+                refusal = HypothesisRequestRefusal.SIMULATOR_UNAVAILABLE,
             )
         }
         return HypothesisComparison(
@@ -165,6 +184,8 @@ internal object SelfLife {
             writes = false,
             engine = "TrajectorySimulator",
             whyFr = "Comparaison demandée des hypothèses ${ids.joinToString(", ").ifEmpty { "aucune" }}. Moteur TrajectorySimulator. Les arbitrages du Coach restent ceux de Coach.build. Aucune date n'est ajoutée à une proposition du Coach. Rien n'est adopté. $NOT_A_CAUSE",
+            simulatorCalled = true,
+            refusal = null,
         )
     }
 
@@ -172,18 +193,18 @@ internal object SelfLife {
         val values = mutableListOf<UsedValue>()
         val minutes = journal.input.settings.weeklyMinutes
         if (minutes.isNullOrEmpty()) {
-            values += UsedValue("availability", null, "status", "AVAILABILITY_UNKNOWN")
+            values += UsedValue("availability", null, "status", "AVAILABILITY_UNKNOWN", EpistemicNature.DECLARATION)
         } else {
             val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
             for (offset in 0 until 7) {
                 val day = today.plusDays(offset.toLong())
                 val declared = minutes[day.dayOfWeek.value]
-                if (declared != null) values += UsedValue("availability", declared.toDouble(), "min", day.toString())
+                if (declared != null) values += UsedValue("availability", declared.toDouble(), "min", day.toString(), EpistemicNature.DECLARATION)
             }
-            if (values.isEmpty()) values += UsedValue("availability", null, "status", "AVAILABILITY_UNKNOWN")
+            if (values.isEmpty()) values += UsedValue("availability", null, "status", "AVAILABILITY_UNKNOWN", EpistemicNature.DECLARATION)
         }
         if (journal.engagements.isEmpty()) {
-            values += UsedValue("future_engagements", null, "status", "ENGAGEMENTS_UNKNOWN")
+            values += UsedValue("future_engagements", null, "status", "ENGAGEMENTS_UNKNOWN", EpistemicNature.DEDUCTION)
         } else {
             val plan = runCatching {
                 SportPlanner.plan(
@@ -195,8 +216,8 @@ internal object SelfLife {
                     commitmentsOnly = true,
                 )
             }.getOrNull()
-            if (plan == null) values += UsedValue("future_engagements", null, "status", "PLANNER_UNAVAILABLE")
-            else values += UsedValue("future_engagements", plan.occurrences.count { (it.movedTo?.startAt ?: it.startAt) >= now }.toDouble(), "count", null)
+            if (plan == null) values += UsedValue("future_engagements", null, "status", "PLANNER_UNAVAILABLE", EpistemicNature.DEDUCTION)
+            else values += UsedValue("future_engagements", plan.occurrences.count { (it.movedTo?.startAt ?: it.startAt) >= now }.toDouble(), "count", null, EpistemicNature.DEDUCTION)
         }
         return values
     }

@@ -21,11 +21,26 @@ object SelfModel {
     const val WRITES = false
     const val SCHEDULED = false
 
+    /**
+     * Lecture mise en cache en mémoire seulement. La clé est l'empreinte complète des entrées.
+     * Aucune persistance. [readUncached] recalcule toujours.
+     */
     fun read(pack: Pack, journal: SelfJournal, now: Long): SelfReport {
+        val key = SelfMemory.key(pack, journal, now)
+        SelfMemory.get(key)?.let { return it }
+        return SelfMemory.put(key, readUncached(pack, journal, now))
+    }
+
+    internal fun readUncached(pack: Pack, journal: SelfJournal, now: Long): SelfReport {
         val prepared = SelfCompute.prepare(pack, journal, now)
         val findings = SelfCompute.findings(prepared).sortedBy { it.id }
-        val contracts = SelfContractMaps.from(prepared, findings)
-        val proposals = SelfContractMaps.proposals(findings, contracts)
+        val built = SelfContractMaps.from(prepared, findings)
+        val proposals = SelfContractMaps.proposals(findings, built)
+        val contracts = built.copy(
+            handoffs = proposals.map {
+                ProposalHandoff(it.id, it.family, it.findingIds, executes = false, authority = it.authority)
+            },
+        )
         return SelfReport(
             at = now,
             zoneId = prepared.zone.id.id,
@@ -153,6 +168,12 @@ object SelfCriteria {
 
 enum class EvidenceStatus { CONSTAT, TENDANCE_CONDITIONNELLE, HYPOTHESE, INSUFFISANT }
 
+/**
+ * Nature épistémique d'une valeur ou d'un constat.
+ * Une estimation ne comble jamais un inconnu : l'absence reste absente.
+ */
+enum class EpistemicNature { DECLARATION, MEASUREMENT, ESTIMATION, DEDUCTION }
+
 enum class CoverageLevel { ABSENT, PARTIAL, COMPLETE }
 
 enum class RepetitionLevel { NONE, ISOLATED, REPEATED, HABIT }
@@ -192,7 +213,13 @@ data class SelfJournal(
     val health: HealthReadGrant = HealthReadGrant.absent(),
 )
 
-data class UsedValue(val code: String, val amount: Double?, val unit: String, val eventId: String?)
+data class UsedValue(
+    val code: String,
+    val amount: Double?,
+    val unit: String,
+    val eventId: String?,
+    val nature: EpistemicNature = EpistemicNature.DEDUCTION,
+)
 
 data class SourceRef(val kind: String, val id: String, val revision: String?, val at: Long?)
 
@@ -220,6 +247,7 @@ data class SelfFinding(
     val status: EvidenceStatus,
     val whyFr: String,
     val engine: String,
+    val nature: EpistemicNature = EpistemicNature.DEDUCTION,
 ) {
     val valueKey: String
         get() = valueKeyOf(values)
@@ -370,6 +398,13 @@ data class SelfContracts(
     val declaredLoads: List<DeclaredLoadContract> = emptyList(),
     val preferences: List<PreferenceContract> = emptyList(),
     val proposedActions: List<SelfSuggestion> = emptyList(),
+    /** Lectures des moteurs déjà calculés. Aucune n'écrit, aucune ne rappelle TrajectorySimulator. */
+    val progress: List<ProgressReading> = emptyList(),
+    val coverage: List<CoverageReading> = emptyList(),
+    val fatigue: List<FatigueReading> = emptyList(),
+    val arbitrationReadings: List<ArbitrationReading> = emptyList(),
+    val handoffs: List<ProposalHandoff> = emptyList(),
+    val receptions: List<EngineReception> = emptyList(),
 )
 
 enum class TransitionKind {
@@ -461,6 +496,8 @@ data class SundayReview(
     val scheduled: Boolean,
 )
 
+enum class HypothesisRequestRefusal { HORIZON_OUT_OF_RANGE, SIMULATOR_UNAVAILABLE }
+
 data class HypothesisComparison(
     val hypothesisIds: List<String>,
     val acceptedIds: List<String>,
@@ -471,6 +508,63 @@ data class HypothesisComparison(
     val writes: Boolean,
     val engine: String,
     val whyFr: String,
+    /** Faux lorsque l'horizon est illisible : le simulateur n'est pas appelé. */
+    val simulatorCalled: Boolean = true,
+    val refusal: HypothesisRequestRefusal? = null,
+)
+
+/** Lecture d'un constat de série, de test ou de lien d'objectif. Pas une nouvelle mesure. */
+data class ProgressReading(
+    val findingId: String,
+    val method: String,
+    val nature: EpistemicNature,
+    val status: EvidenceStatus,
+    val engine: String,
+)
+
+/** Lecture de [CoachCoverage] déjà produit par Coach.build. */
+data class CoverageReading(
+    val goalId: String,
+    val status: String,
+    val compatiblePlans: Int,
+    val engine: String,
+)
+
+/**
+ * Fatigue ou récupération. L'indice logiciel vient d'AnatomicalLoad.
+ * Une restriction déclarée reste une déclaration. Aucune mesure physiologique n'est inventée.
+ */
+data class FatigueReading(
+    val zone: String,
+    val softwareIndex: Double?,
+    val physiologicalMeasurement: Double?,
+    val declaredRestrictionIds: List<String>,
+    val nature: EpistemicNature,
+    val engine: String,
+)
+
+/** Lecture d'un arbitrage déjà produit par CoachPeriodization. */
+data class ArbitrationReading(
+    val findingId: String,
+    val subject: String,
+    val engine: String,
+    val whyFr: String,
+)
+
+/** Carte à transmettre à P4. Elle ne modifie ni le planning ni le journal. */
+data class ProposalHandoff(
+    val proposalId: String,
+    val family: String,
+    val findingIds: List<String>,
+    val executes: Boolean,
+    val authority: String,
+)
+
+/** Point de réception : le moteur nommé a été lu, ou explicitement non appelé. */
+data class EngineReception(
+    val engine: String,
+    val used: Boolean,
+    val noteFr: String,
 )
 
 data class SelfSuggestion(
@@ -568,7 +662,31 @@ internal fun findingId(
 }
 
 internal fun valueKeyOf(values: List<UsedValue>): String =
-    values.joinToString(";") { "${it.code}=${it.amount?.let(::canonicalNumber) ?: "absent"}:${it.unit}:${it.eventId ?: ""}" }
+    values.joinToString(";") {
+        "${it.code}=${it.amount?.let(::canonicalNumber) ?: "absent"}:${it.unit}:${it.eventId ?: ""}:${it.nature}"
+    }
+
+private val MEASUREMENT_CODES = setOf(
+    "first", "last", "load_kg", "reps", "distance_m", "duration_s", "pace_s_per_km", "test",
+)
+private val DECLARATION_CODES = setOf(
+    "rule", "baseline_declared", "deadline", "planned", "observed_habit", "availability",
+)
+
+internal fun valueNature(method: String, value: UsedValue): EpistemicNature = when {
+    method == "HEALTH_OBSERVATION" || method == "SLEEP_RECORDED" -> EpistemicNature.MEASUREMENT
+    value.code in MEASUREMENT_CODES -> EpistemicNature.MEASUREMENT
+    value.code in DECLARATION_CODES -> EpistemicNature.DECLARATION
+    value.code == "quality" && method == "PREFERENCE_DECLARED" -> EpistemicNature.DECLARATION
+    value.code == "plan" && method == "PREFERENCE_DECLARED" -> EpistemicNature.DECLARATION
+    else -> EpistemicNature.DEDUCTION
+}
+
+internal fun findingNature(method: String): EpistemicNature = when (method) {
+    "CONSTRAINT_DECLARED", "PREFERENCE_DECLARED", "SESSION_RESTRICTION" -> EpistemicNature.DECLARATION
+    "HEALTH_OBSERVATION", "SLEEP_RECORDED", "SESSION_DEBRIEF" -> EpistemicNature.MEASUREMENT
+    else -> EpistemicNature.DEDUCTION
+}
 
 internal fun finding(
     method: String,
@@ -584,12 +702,14 @@ internal fun finding(
     whyFr: String,
     engine: String,
 ): SelfFinding {
-    val orderedValues = values.sortedWith(compareBy({ it.code }, { it.eventId ?: "" }, { it.unit }))
+    val orderedValues = values
+        .map { it.copy(nature = valueNature(method, it)) }
+        .sortedWith(compareBy({ it.code }, { it.eventId ?: "" }, { it.unit }))
     val orderedSources = sources.sortedWith(compareBy({ it.kind }, { it.id }))
     val id = findingId(method, subject, from, until, orderedSources.map { it.id }, valueKeyOf(orderedValues))
     return SelfFinding(
         id, method, subject, from, until, zoneId, orderedValues, orderedSources, sample,
-        limits.distinct().sorted(), status, whyFr, engine,
+        limits.distinct().sorted(), status, whyFr, engine, findingNature(method),
     )
 }
 

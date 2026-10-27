@@ -284,4 +284,16 @@ internal object SelfDiff {
 internal fun revisionOf(entries: List<Entry>, entity: String): String? =
     entries.filter { it.entity == entity }.maxWithOrNull(compareBy<Entry>({ it.recorded }, { it.id }))?.id
 
+/** Même choix que [revisionOf] : révision la plus tardive, puis le plus grand identifiant. */
+internal fun revisionIndex(entries: List<Entry>): Map<String, String> {
+    val best = HashMap<String, Entry>(entries.size)
+    for (entry in entries) {
+        val current = best[entry.entity]
+        if (current == null || entry.recorded > current.recorded || (entry.recorded == current.recorded && entry.id > current.id)) {
+            best[entry.entity] = entry
+        }
+    }
+    return best.mapValues { it.value.id }
+}
+
 internal fun fixedClock(now: Long): Clock = Clock.fixed(Instant.ofEpochMilli(now), ZoneOffset.UTC)
