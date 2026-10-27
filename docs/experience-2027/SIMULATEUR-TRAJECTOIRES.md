@@ -207,7 +207,7 @@ Lundi 2 novembre 2026 00:30 à Paris, échéance le même jour à 22:00 : phase 
 
 ### Performance (lot E)
 
-Mesure ciblée, JDK 17, avant la qualification de module : 400 activités synthétiques et 3 hypothèses en 195 ms ; 2 000 activités et 1 hypothèse en 168 ms. Deux appels identiques. Aucun cache ajouté : le temps ne le justifie pas. Les listes d'activités d'entrée restent les mêmes objets.
+Sur `dab912be`, la qualification du module a mesuré 400 activités synthétiques et 3 hypothèses en 75 ms, puis 2 000 activités et 1 hypothèse en 142 ms. Un passage ciblé précédent, même code, avait donné 195 ms et 168 ms : l'écart est celui d'une JVM déjà chaude, pas une optimisation. Aucun cache ajouté. Deux appels restent identiques. Les listes d'activités d'entrée restent les mêmes objets.
 
 ### Cartes d'action (lot F)
 
@@ -232,15 +232,13 @@ Les deux passages de la première génération ont été mesurés sur `52da09909
 
 ## Preuves ciblées de la deuxième génération
 
-JDK 17.0.20.1, Gradle 9.6.0, avant le commit de cette génération. La qualification des modules entiers est consignée ensuite, avec le SHA de tête.
+JDK 17.0.20.1, Gradle 9.6.0. Les tests ciblés ont validé l'arbre devenu `dab912be942868880d5621c8801bb9b55301d434`. La qualification des modules a été relancée sur ce SHA.
 
-| Catégorie | Commande | Résultat |
+| Catégorie | Commande | Résultat sur `dab912be` |
 | --- | --- | --- |
-| Compilation | `engine-core` et `experience-2027` (compile Kotlin main et tests) | Succès, exit 0 |
-| JVM ciblé | `TrajectorySimulatorTest` | 13 tests, 0 échec. XML `2026-10-27T02:19:45.965Z` |
-| JVM ciblé | `TrajectorySimulatorV2Test` | 12 tests, 0 échec. XML `2026-10-27T02:19:44.986Z` |
-| JVM ciblé | `StructuredAvailabilityTest` | inclus dans la même commande, exit 0 |
-| JVM ciblé | `FilTimelineAdapterTest` | 1 test, 0 échec. XML `2026-10-27T02:19:40.225Z` |
-| JVM ciblé | `LifeTimelineTest` (contrat P5, non modifié) | 6 tests, 0 échec. XML `2026-10-27T02:19:40.255Z` |
+| Compilation | `engine-core` et `experience-2027`, main et tests | Succès. Au passage de qualification les tâches étaient `UP-TO-DATE` (même arbre déjà compilé). Exit 0 du build |
+| JVM ciblé, avant le commit | `TrajectorySimulatorTest` 13, `TrajectorySimulatorV2Test` 12, `FilTimelineAdapterTest` 1, `LifeTimelineTest` 6 | 0 échec. XML entre `2026-10-27T02:19:40Z` et `02:19:45Z` |
+| JVM module `engine-core` | `./gradlew :engine-core:test` | **203 suites, 1730 tests, 0 échec, 0 erreur, 0 ignoré, exit 0**. Dernier XML `2026-10-27T02:21:36.754Z` |
+| JVM module `experience-2027` | `./gradlew :experience-2027:test` | **67 suites, 406 tests, 0 échec, 0 erreur, 0 ignoré, exit 0**. Dernier XML `2026-10-27T02:21:43.632Z`. `LifeTimelineTest` inclus, contrat P5 inchangé |
 | Robolectric | non lancé | `app-ui` n'est pas modifié |
-| Instrumentation | non lancée | aucun écran |
+| Instrumentation | non lancée | aucun écran, aucun appareil |
