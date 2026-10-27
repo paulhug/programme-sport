@@ -1,0 +1,427 @@
+package com.programmesport
+
+import java.security.MessageDigest
+import java.nio.charset.StandardCharsets
+import java.time.DateTimeException
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+/**
+ * Mémoire analytique en lecture seule. Couche de synthèse au-dessus des moteurs
+ * existants (Coach.build, Engine.contribution, ObservationAnalytics, AnatomicalLoad
+ * via le Coach, CoachInsights, CoachCoverage, CoachPeriodization, SportPlanner,
+ * Deduplication). Aucune écriture, aucune notification, aucun score de forme.
+ *
+ * Une association n'est jamais une cause. Une observation isolée n'est pas une habitude.
+ * Un inconnu reste absent : il n'est pas remplacé par zéro.
+ */
+object SelfModel {
+    const val PERSISTED = false
+    const val WRITES = false
+    const val SCHEDULED = false
+
+    fun read(pack: Pack, journal: SelfJournal, now: Long): SelfReport {
+        val prepared = SelfCompute.prepare(pack, journal, now)
+        val findings = SelfCompute.findings(prepared).sortedBy { it.id }
+        val contracts = SelfContractMaps.from(prepared, findings)
+        val proposals = SelfContractMaps.proposals(findings, contracts)
+        return SelfReport(
+            at = now,
+            zoneId = prepared.zone.id.id,
+            zoneFellBackToUtc = prepared.zone.fellBackToUtc,
+            inventory = prepared.inventory,
+            findings = findings,
+            dependencies = SelfDiff.graph(findings),
+            contracts = contracts,
+            proposals = proposals,
+            duplicates = prepared.duplicates,
+            withheldHealth = prepared.withheldHealth,
+            limits = prepared.limits,
+            persisted = PERSISTED,
+            writes = WRITES,
+        )
+    }
+
+    fun debrief(pack: Pack, journal: SelfJournal, now: Long, activityId: String): SelfReview =
+        SelfCompute.debrief(pack, journal, now, activityId)
+
+    fun week(pack: Pack, journal: SelfJournal, now: Long): SelfReview =
+        SelfCompute.week(pack, journal, now)
+
+    fun longReview(pack: Pack, journal: SelfJournal, now: Long, from: Long, until: Long): SelfReview =
+        SelfCompute.longReview(pack, journal, now, from, until)
+
+    fun revise(pack: Pack, before: SelfJournal, after: SelfJournal, now: Long): SelfRevision =
+        SelfDiff.diff(pack, before, after, now)
+
+    fun chain(pack: Pack, revisions: List<SelfJournal>, now: Long): List<SelfRevision> =
+        revisions.zipWithNext { previous, next -> revise(pack, previous, next, now) }
+}
+
+/** Seuils nommés. Ce ne sont pas un score. */
+object SelfCriteria {
+    const val TREND_MIN_COMPARABLE = 3
+    const val CONSTAT_MIN_COMPARABLE = 4
+    const val CONSTAT_MIN_SPAN_DAYS = 21
+    const val FRESH_DAYS = 28
+    const val HABIT_MIN_WEEKS = 3
+    const val INTERRUPTION_GAP_DAYS = 14
+    const val DISTANCE_COMPATIBLE_RATIO = 1.15
+    /** Même fenêtre que [Deduplication.candidates] : 120 secondes d'écart de début. */
+    const val DEDUP_START_MS = 120_000L
+    /** Même tolérance de durée que [Deduplication.candidates], en secondes. */
+    const val DEDUP_DURATION_SECONDS = 120L
+
+    fun repetition(comparable: Int): RepetitionLevel = when {
+        comparable <= 0 -> RepetitionLevel.NONE
+        comparable == 1 -> RepetitionLevel.ISOLATED
+        else -> RepetitionLevel.REPEATED
+    }
+
+    fun judge(
+        comparable: Int,
+        spanDays: Long?,
+        fresh: Boolean,
+        coherent: Boolean,
+        comparability: ComparabilityLevel,
+        missingRequired: Boolean,
+    ): EvidenceStatus {
+        if (missingRequired || comparable <= 0) return EvidenceStatus.INSUFFISANT
+        if (!coherent || comparability == ComparabilityLevel.NOT_COMPARABLE) return EvidenceStatus.HYPOTHESE
+        if (comparable == 1) return EvidenceStatus.HYPOTHESE
+        val span = spanDays ?: -1
+        val constat = comparable >= CONSTAT_MIN_COMPARABLE &&
+            span >= CONSTAT_MIN_SPAN_DAYS &&
+            fresh &&
+            comparability == ComparabilityLevel.SAME_PROTOCOL
+        if (constat) return EvidenceStatus.CONSTAT
+        if (comparable >= TREND_MIN_COMPARABLE && comparability != ComparabilityLevel.NOT_COMPARABLE)
+            return EvidenceStatus.TENDANCE_CONDITIONNELLE
+        return EvidenceStatus.HYPOTHESE
+    }
+}
+
+enum class EvidenceStatus { CONSTAT, TENDANCE_CONDITIONNELLE, HYPOTHESE, INSUFFISANT }
+
+enum class CoverageLevel { ABSENT, PARTIAL, COMPLETE }
+
+enum class RepetitionLevel { NONE, ISOLATED, REPEATED, HABIT }
+
+enum class FreshnessLevel { UNKNOWN, DATED, FRESH }
+
+enum class ComparabilityLevel { NOT_COMPARABLE, MIXED, SAME_PROTOCOL }
+
+enum class CoherenceLevel { UNKNOWN, CONTRADICTORY, COHERENT }
+
+/**
+ * Fenêtre de lecture Santé. Absente ou révoquée : aucune mesure Santé n'est lue.
+ * `fromInclusive` inclus, `untilExclusive` exclus. Une fenêtre ouverte sans bornes
+ * n'autorise rien.
+ */
+data class HealthReadGrant(
+    val granted: Boolean,
+    val fromInclusive: Long?,
+    val untilExclusive: Long?,
+) {
+    fun admits(at: Long): Boolean =
+        granted && fromInclusive != null && untilExclusive != null && at >= fromInclusive && at < untilExclusive
+
+    companion object {
+        fun absent() = HealthReadGrant(false, null, null)
+        fun revoked() = HealthReadGrant(false, null, null)
+        fun window(fromInclusive: Long, untilExclusive: Long) = HealthReadGrant(true, fromInclusive, untilExclusive)
+    }
+}
+
+data class SelfJournal(
+    val input: Input,
+    val observations: List<Observation> = emptyList(),
+    val tests: List<TestResult> = emptyList(),
+    val entries: List<Entry> = emptyList(),
+    val engagements: List<SportEngagement> = emptyList(),
+    val health: HealthReadGrant = HealthReadGrant.absent(),
+)
+
+data class UsedValue(val code: String, val amount: Double?, val unit: String, val eventId: String?)
+
+data class SourceRef(val kind: String, val id: String, val revision: String?, val at: Long?)
+
+data class SampleQuality(
+    val observations: Int,
+    val comparable: Int,
+    val coverage: CoverageLevel,
+    val repetition: RepetitionLevel,
+    val freshness: FreshnessLevel,
+    val comparability: ComparabilityLevel,
+    val coherence: CoherenceLevel,
+)
+
+data class SelfFinding(
+    val id: String,
+    val method: String,
+    val subject: String,
+    val periodFrom: Long,
+    val periodUntil: Long,
+    val zoneId: String,
+    val values: List<UsedValue>,
+    val sources: List<SourceRef>,
+    val sample: SampleQuality,
+    val limits: List<String>,
+    val status: EvidenceStatus,
+    val whyFr: String,
+    val engine: String,
+) {
+    val valueKey: String
+        get() = valueKeyOf(values)
+}
+
+data class MissingInformation(val code: String, val subject: String, val count: Int)
+
+data class UsableObservation(val kind: String, val count: Int, val fields: List<String>)
+
+data class SelfInventory(val usable: List<UsableObservation>, val missing: List<MissingInformation>)
+
+data class DuplicateRecord(val keptId: String, val droppedIds: List<String>, val rule: String)
+
+data class SelfReport(
+    val at: Long,
+    val zoneId: String,
+    val zoneFellBackToUtc: Boolean,
+    val inventory: SelfInventory,
+    val findings: List<SelfFinding>,
+    val dependencies: List<FindingDependency>,
+    val contracts: SelfContracts,
+    val proposals: List<SelfProposal>,
+    val duplicates: List<DuplicateRecord>,
+    val withheldHealth: Int,
+    val limits: List<String>,
+    val persisted: Boolean,
+    val writes: Boolean,
+)
+
+data class SelfReview(
+    val kind: String,
+    val periodFrom: Long,
+    val periodUntil: Long,
+    val civilFrom: String,
+    val civilUntil: String,
+    val zoneId: String,
+    val findings: List<SelfFinding>,
+    val cautious: Boolean,
+    val refused: Boolean,
+    val whyFr: String,
+    val scheduled: Boolean = SelfModel.SCHEDULED,
+)
+
+data class FindingDependency(val sourceId: String, val findingIds: List<String>)
+
+data class SelfRevision(
+    val beforeFingerprint: String,
+    val afterFingerprint: String,
+    val validProofs: List<String>,
+    val modified: List<String>,
+    val disappeared: List<String>,
+    val appeared: List<String>,
+    val recalculate: List<String>,
+    val unsupportedTrends: List<String>,
+    val dependencies: List<FindingDependency>,
+    val withheldHealthChanged: Boolean,
+)
+
+data class SelfProposal(
+    val id: String,
+    val family: String,
+    val findingIds: List<String>,
+    val constraints: List<String>,
+    val confirmation: String,
+    val executes: Boolean,
+    val authority: String,
+)
+
+data class SelfQuestion(val id: String, val subject: String, val promptFr: String, val findingId: String?)
+
+data class QualityContract(
+    val qualityId: String,
+    val activities: Int,
+    val status: EvidenceStatus,
+    val whyFr: String,
+    val findingId: String,
+)
+
+data class ExerciseContract(
+    val exerciseId: String,
+    val loadKind: String,
+    val reps: Int?,
+    val first: Double?,
+    val last: Double?,
+    val unit: String,
+    val status: EvidenceStatus,
+    val comparedEventIds: List<String>,
+    val whyFr: String,
+    val findingId: String,
+)
+
+data class FrequencyContract(
+    val activities: Int,
+    val families: List<String>,
+    val interruptions: Int,
+    val status: EvidenceStatus,
+    val whyFr: String,
+    val findingId: String,
+)
+
+data class GoalContract(
+    val goalId: String,
+    val activityIds: List<String>,
+    val phase: String?,
+    val daysToDeadline: Long?,
+    val coverage: String?,
+    val status: EvidenceStatus,
+    val whyFr: String,
+    val findingId: String,
+)
+
+data class PeriodContract(val fromCivil: String, val untilCivil: String, val zoneId: String, val whyFr: String)
+
+data class RegionContract(
+    val zone: String,
+    val journalActivityIds: List<String>,
+    val physiologicalMeasurement: Double?,
+    val softwareIndex: Double?,
+    val modelStatus: String?,
+    val whyFr: String,
+)
+
+data class TrendContract(
+    val findingId: String,
+    val method: String,
+    val status: EvidenceStatus,
+    val whyFr: String,
+)
+
+data class ProvenanceContract(val findingId: String, val engine: String, val sourceIds: List<String>, val limits: List<String>)
+
+data class SelfContracts(
+    val qualities: List<QualityContract>,
+    val exercises: List<ExerciseContract>,
+    val frequencies: List<FrequencyContract>,
+    val goals: List<GoalContract>,
+    val periods: List<PeriodContract>,
+    val regions: List<RegionContract>,
+    val trends: List<TrendContract>,
+    val reserves: List<String>,
+    val provenance: List<ProvenanceContract>,
+    val questions: List<SelfQuestion>,
+)
+
+internal data class DeclaredZone(val id: ZoneId, val fellBackToUtc: Boolean)
+
+internal fun declaredZone(settings: Settings): DeclaredZone {
+    val raw = settings.timeZoneId
+    if (raw.isNullOrBlank()) return DeclaredZone(ZoneOffset.UTC, true)
+    return try {
+        DeclaredZone(ZoneId.of(raw), false)
+    } catch (_: DateTimeException) {
+        DeclaredZone(ZoneOffset.UTC, true)
+    }
+}
+
+internal fun civilDate(at: Long, zone: ZoneId): String =
+    Instant.ofEpochMilli(at).atZone(zone).toLocalDate().toString()
+
+internal fun canonicalNumber(value: Double): String =
+    if (value.isFinite() && value % 1.0 == 0.0) value.toLong().toString() else value.toString()
+
+internal fun sha256(text: String): String {
+    val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(StandardCharsets.UTF_8))
+    return digest.joinToString("") { "%02x".format(it) }
+}
+
+internal fun findingId(
+    method: String,
+    subject: String,
+    from: Long,
+    until: Long,
+    sources: List<String>,
+    valueKey: String,
+): String {
+    val raw = listOf(method, subject, from.toString(), until.toString(), sources.sorted().joinToString(","), valueKey)
+        .joinToString("|")
+    return "sf-" + sha256(raw).take(16)
+}
+
+internal fun valueKeyOf(values: List<UsedValue>): String =
+    values.joinToString(";") { "${it.code}=${it.amount?.let(::canonicalNumber) ?: "absent"}:${it.unit}:${it.eventId ?: ""}" }
+
+internal fun finding(
+    method: String,
+    subject: String,
+    from: Long,
+    until: Long,
+    zoneId: String,
+    values: List<UsedValue>,
+    sources: List<SourceRef>,
+    sample: SampleQuality,
+    limits: List<String>,
+    status: EvidenceStatus,
+    whyFr: String,
+    engine: String,
+): SelfFinding {
+    val orderedValues = values.sortedWith(compareBy({ it.code }, { it.eventId ?: "" }, { it.unit }))
+    val orderedSources = sources.sortedWith(compareBy({ it.kind }, { it.id }))
+    val id = findingId(method, subject, from, until, orderedSources.map { it.id }, valueKeyOf(orderedValues))
+    return SelfFinding(
+        id, method, subject, from, until, zoneId, orderedValues, orderedSources, sample,
+        limits.distinct().sorted(), status, whyFr, engine,
+    )
+}
+
+internal const val NOT_A_CAUSE = "Association temporelle seulement : ceci n'est pas une cause."
+
+internal fun monotonic(values: List<Double>): Boolean {
+    if (values.size < 2) return true
+    val up = values.zipWithNext().all { (a, b) -> b + 1e-9 >= a }
+    val down = values.zipWithNext().all { (a, b) -> a + 1e-9 >= b }
+    return up || down
+}
+
+/** Seul endroit qui décide si une mesure Santé est lisible. Le reste du moteur ne reçoit que la partie admise. */
+internal object HealthGate {
+    fun isHealth(source: Source): Boolean =
+        source.dataDomain == SourceDataDomain.HEALTH ||
+            (source.dataDomain == null && source.origin in setOf(Origin.IMPORTED, Origin.MEASURED))
+
+    fun isHealth(activity: Activity): Boolean = AssistantModelPrivacy.containsHealth(activity)
+
+    fun admits(settings: Settings, grant: HealthReadGrant, at: Long): Boolean =
+        settings.assistantHealthAccess && grant.admits(at)
+
+    fun gate(journal: SelfJournal): GateResult {
+        var withheld = 0
+        val activities = journal.input.activities.filter { activity ->
+            if (!isHealth(activity)) true
+            else if (admits(journal.input.settings, journal.health, activity.at)) true
+            else {
+                withheld += 1
+                false
+            }
+        }
+        val observations = journal.observations.filter { observation ->
+            val health = isHealth(observation.source)
+            if (!health) true
+            else if (admits(journal.input.settings, journal.health, observation.at)) true
+            else {
+                withheld += 1
+                false
+            }
+        }
+        return GateResult(activities, observations, withheld)
+    }
+}
+
+internal data class GateResult(
+    val activities: List<Activity>,
+    val observations: List<Observation>,
+    val withheldHealth: Int,
+)
