@@ -216,8 +216,13 @@ object AtlasSegmentEffort {
     private fun prepare(points: List<GeoPoint>, cells: List<CellAltitude>?, provenance: String?): Prepared {
         require(points.size in 2..20_000 && points.all { it.valid() }) { "Trace refusée. Aucun effort inventé." }
         if (cells != null) require(cells.size == points.size) { "Le relief ne couvre pas la trace point à point." }
-        val blanket = provenance?.trim()?.takeIf { it.isNotEmpty() }
         val notes = linkedSetOf<String>()
+        val blanketRaw = provenance?.trim()?.takeIf { it.isNotEmpty() }
+        val blanketOk = blanketRaw != null && AtlasProvenance.establishes(blanketRaw)
+        if (blanketRaw != null && !blanketOk) {
+            notes += "« $blanketRaw » n'est pas une provenance d'altitude. Un nom de fichier ou une source de géométrie ne prouve pas le relief."
+        }
+        val blanket = if (blanketOk) blanketRaw else null
         val samples = points.mapIndexed { index, raw ->
             val pointZ = raw.elevation
             val cell = cells?.get(index)
