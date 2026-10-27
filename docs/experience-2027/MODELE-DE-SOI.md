@@ -392,5 +392,5 @@ Le premier appel paie `Coach.build`. Une réutilisation paie encore la clé (mé
 
 ## P8-E — Revue du dimanche
 
-Le chapitre, les lectures de semaine, le mur des records, l'aperçu de demain, l'interpréteur « 8 à 60 » et les contrats de guides sont décrits dans [REVUE-DU-DIMANCHE.md](REVUE-DU-DIMANCHE.md). Le code mesuré est `c4554de1`. `Coach.kt` n'est pas modifié. Aucune écriture.
+Le chapitre, les lectures de semaine, le mur des records, l'aperçu de demain, l'interpréteur « 8 à 60 » et les contrats de guides sont décrits dans [REVUE-DU-DIMANCHE.md](REVUE-DU-DIMANCHE.md). Le code mesuré est `e4a54721`. Le filtre P8 écarte les restrictions actives, dont `no_deep_squat`, sans modifier `SessionActionSafety` ni `Coach.kt`. Aucune écriture.
 
