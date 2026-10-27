@@ -27,9 +27,10 @@ class TodayResponsiveRecipeTest {
             // A child of HorizontalPager has that pager as its nearest semantic scroller.
             // Exercise the actual vertical gesture instead of asking the horizontal pager
             // to scroll vertically via performScrollTo().
-            repeat(12) {
+            // Pas courts et lents (sans élan) : un balayage long peut dépasser l'action selon la hauteur de l'en-tête.
+            repeat(30) {
                 if (why.isDisplayed()) return
-                vertical.performTouchInput { swipeUp(startY = height * .85f, endY = height * .2f) }
+                vertical.performTouchInput { swipeUp(startY = height * .7f, endY = height * .4f, durationMillis = 800) }
             }
             why.assertIsDisplayed()
         }

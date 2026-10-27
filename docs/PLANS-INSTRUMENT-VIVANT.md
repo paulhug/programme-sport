@@ -166,7 +166,7 @@ Déjà fait : arène sombre, chiffre géant, métronome, onde de validation.
 | P2 | Brief du matin + « Pourquoi ce chiffre ? » + réponses en **cartes vivantes** | Claude + Codex | Faits traçables jusqu'aux entrées ; chiffres calculés par l'application, jamais par le modèle |
 | P3 | Fantôme de la dernière fois + record personnel en arène | Claude | Valeurs du journal exactes ; record seulement s'il est réel |
 | P4 | Cartes d'action (brouillon → diff → valider) | Codex (moteur) + Claude (forme) | Aucune écriture sans validation ; annulation possible |
-| P5 | Fil du temps | Claude | Toutes les familles ; zoom ; grand texte et TalkBack |
+| P5 | Fil du temps | Claude | Toutes les familles ; zoom ; grand texte et TalkBack. **Livré le 27/10** ([FIL-DU-TEMPS-P5](FIL-DU-TEMPS-P5.md)) ; santé/sommeil attendent CW-UX27-005 |
 | P6 | Simulateur de trajectoires | Codex (Coach sur copie) + Claude | Aucun effet sur le journal ; écarts expliqués |
 | P7 | Corps numérique : couches et remontée du temps | Claude + Codex | Estimation hachurée, mesure pleine |
 | P8 | **Modèle de toi et boucles** (débrief, brief, revue, veille) ; niveaux d'autonomie par famille ; journal « Ce que l'IA a fait » | Codex + Claude | Chaque croyance a ses preuves ; chaque action autonome est annulable |

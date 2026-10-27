@@ -38,6 +38,8 @@ L'application n'est plus une liste d'écrans. C'est un **instrument** qui lit le
    - **Polices (OFL, licences dans `docs/licenses/fonts`) :** Space Grotesk pour les titres et actions, Barlow Condensed pour les chiffres, la police système pour la lecture.
    - **Univers colorés :** braise pour Entraîner, sarcelle pour Corps, vert pour Explorer, indigo pour l'Assistant, aurore pour Jour.
 
+10. **Le Fil du temps (P5)** : dans Jour, l'onglet « Le Fil » déroule une rivière de toute la vie sportive. Les faits y sont pleins, les intentions en contour, et le brouillard commence au-delà du planning. Une lentille ouvre chaque évènement à sa source. Détails : [FIL-DU-TEMPS-P5](FIL-DU-TEMPS-P5.md).
+
 ## Règles de vérité (non négociables)
 
 - Une couleur, un anneau ou un chiffre ne s'allume que sur un fait du journal.

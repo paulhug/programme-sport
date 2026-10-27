@@ -117,6 +117,7 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
 | `SessionSignature2027`, `RecapHero`, `RecapFigure` | `SessionSignature2027.kt`, `TrainingPages2027.kt` | Bilan |
 | `AssistantOrb2027` | `AssistantOrb2027.kt` | Présence visuelle de l'IA |
 | `TrajectoryDeck`, `HeroFigures`, `TrainingNextHero`, `Place` | `TrainingHome2027.kt` | Entraîner |
+| `LifeThread2027`, `LifeThreadScreen`, rivière, lentille, `laneColor` + modèle `LifeTimeline` | `Timeline2027.kt`, `experience-2027/.../timeline/LifeTimeline.kt` | Fil du temps (P5, fait : [FIL-DU-TEMPS-P5](FIL-DU-TEMPS-P5.md)) |
 | `EmptyState` (médaillon) | `DesignSystem.kt` | États vides |
 | Héros de la fiche exercice, frise des étapes | `ExerciseDetails.kt`, `ExerciseSheet2027.kt` | Pédagogie |
 | `TrainingTourCaptureTest` (`TRAINING_TOUR=1`) | `app-ui/src/test/.../TrainingTourCaptureTest.kt` | Captures de référence. Il dessine les dialogues depuis leur vue ; les fenêtres en surimpression ne se capturent pas sous Robolectric |
@@ -130,7 +131,7 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
   - P1 : feuille « Demander », appui long universel ;
   - P2 : forme du brief et des cartes vivantes ;
   - P3 : record personnel réel en arène (le fantôme de la dernière fois est fait) ;
-  - P5 : Fil du temps ;
+  - P5 : Fil du temps (première version livrée le 27/10 ; suite : bande corps et fantôme P6, quand Codex fournit les capacités CW-UX27-005) ;
   - P7 : forme du Corps numérique ;
   - P10 : Chapitres, galerie, widget.
 - **Écrans restant à repenser dans l'esprit de la refonte :**

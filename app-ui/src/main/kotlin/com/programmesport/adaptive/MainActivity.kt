@@ -523,6 +523,8 @@ fun SportApp(
     BackHandler(enabled = settingsOpen && detailId == null) { settingsOpen = false; leaveSearchIfClear() }
     BackHandler(enabled = liveVisible && detailId == null && !routeOpen && chosenPlan == null) { minimizeLive() }
     var history by rememberSaveable { mutableStateOf(false) }
+    // P5 : Jour se lit au présent (« Aujourd'hui ») ou sur toute la vie (« Le Fil »).
+    var jourView by rememberSaveable { mutableStateOf("today") }
     // Dernier retour d'un onglet atteint depuis la recherche (Exercices, Santé, Entraînement,
     // Progrès, Profil, Matériel). Posé avant le contenu : un retour interne de cet onglet,
     // enregistré plus tard, passe devant. Le journal ouvert depuis Progrès se referme d'abord.
@@ -1052,8 +1054,16 @@ fun SportApp(
                                     modal = "pain"
                                     pain = null
                                 }
-                            else
-                                Today(
+                            else Column(Modifier.fillMaxSize()) {
+                                SpaceTabs(Universe.TODAY, listOf("today" to "Aujourd'hui", "thread" to "Le Fil"), jourView) { jourView = it }
+                                if (jourView == "thread") LifeThread2027(vm, state,
+                                    openActivity = { id ->
+                                        if (state.sessions.any { it.id == id && it.finished != null }) trainingRecapId = id
+                                        else state.activities.firstOrNull { it.id == id }?.let { activity = it; modal = "activity-details" }
+                                    },
+                                    resumeLive = resumeLive, preview = showPlan,
+                                    openGoal = { id -> val origin=tab; selectFeature("coach"); coachRoadmapId = id; coachReturnTab=origin })
+                                else Today(
                                     vm,
                                     state,
                                     busy,
@@ -1080,6 +1090,7 @@ fun SportApp(
                                     openGoal = { id -> val origin=tab; selectFeature("coach"); coachRoadmapId = id; coachReturnTab=origin },
                                     resumeLive = resumeLive, onSessionSwitchAction = dispatchSessionSwitch,
                                 )
+                            }
                         1 ->
                             if (history)
                                 HistoryScreen(
