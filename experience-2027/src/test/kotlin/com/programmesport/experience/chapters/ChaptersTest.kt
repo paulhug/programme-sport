@@ -112,10 +112,17 @@ class ChaptersTest {
 
     @Test fun aSharedChapterNeverCarriesTheBodyOrPrivateFacts() {
         val c = Chapters.book(world(listOf(run("a", LocalDate.of(2026, 10, 3), 6.0)))).month("m-2026-10")!!.copy(body = listOf("Cuisses" to "4 séries"),
-            storyFr = "1 activité, cuisses en tête de la sollicitation estimée.")
+            storyFr = "1 activité, cuisses en tête de la sollicitation estimée, douleur, santé, note.", moments =
+                (1..5).map { i -> Moment("moment-$i", MomentKind.RECORD_LOAD, today.minusDays(i.toLong()), "Charge $i", "$i kg", "Journal", null) } +
+                    Moment("first", MomentKind.FIRST, today, "Première fois", "Détail privé", "Journal", null))
         val text = Chapters.shareFr(c)
         assertTrue(text.startsWith("Octobre 2026"))
         assertFalse(text.contains("sollicitation", ignoreCase = true)); assertFalse(text.contains("Cuisses"))
+        assertFalse(text.contains("douleur", ignoreCase = true)); assertFalse(text.contains("santé", ignoreCase = true))
+        assertFalse(text.contains("note", ignoreCase = true))
+        assertEquals(4, text.lines().count { it.startsWith("• ") })
+        assertFalse(text.contains("Première fois"))
+        assertFalse(text.contains("Détail privé"))
         assertTrue(text.endsWith("Composé par Programme Sport depuis mon journal."))
     }
 }

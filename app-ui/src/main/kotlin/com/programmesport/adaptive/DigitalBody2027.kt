@@ -102,7 +102,15 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                         val on = l == layer
                         Surface(onClick = { layerName = l.name }, shape = RoundedCornerShape(18.dp),
                             color = if (on) layerColor(l).copy(alpha = .22f) else Color.White.copy(alpha = .06f),
-                            modifier = Modifier.semantics { stateDescription = if (on) "affichée" else "" }.testTag("body-layer-${l.name}")) {
+                            modifier = Modifier.askable(
+                                SelfNode.Period(window.from, window.until),
+                                "${l.labelFr} · ${window.labelFr}",
+                                openAction = { layerName = l.name },
+                                askActionLabelFr = "Demander",
+                            ).semantics {
+                                contentDescription = "${l.labelFr}, ${l.natureFr}. ${l.honestyFr}"
+                                stateDescription = if (on) "affichée" else "non affichée"
+                            }.testTag("body-layer-${l.name}")) {
                             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                                 Text(l.labelFr, style = MaterialTheme.typography.labelLarge, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = Color.White)
                                 Text(l.natureFr.lowercase(Locale.FRENCH), style = MaterialTheme.typography.labelSmall, color = layerColor(l))
@@ -168,9 +176,12 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
 private fun RegionRow(r: RegionReading, layer: BodyLayer, selected: Boolean, open: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(onClick = open, shape = RoundedCornerShape(20.dp), color = if (selected) colors.surfaceContainerHigh else colors.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-            contentDescription = "${r.nameFr}, ${r.valueFr} ${r.detailFr}" + (r.change?.let { ", ${it.labelFr}" + (r.previousFr?.let { p -> ", avant $p" } ?: "") } ?: "")
-        }.testTag("body-region-${r.id}")) {
+        modifier = Modifier.fillMaxWidth()
+            .askable(SelfNode.Muscle(r.id), r.nameFr, openAction = open, askActionLabelFr = "Demander")
+            .semantics(mergeDescendants = true) {
+                contentDescription = "${r.nameFr}, ${r.valueFr}. ${layer.labelFr} · ${layer.natureFr}. ${r.detailFr}" +
+                    (r.change?.let { ", ${it.labelFr}" + (r.previousFr?.let { p -> ", avant $p" } ?: "") } ?: "")
+            }.testTag("body-region-${r.id}")) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(Modifier.size(10.dp).clip(CircleShape).background(layerColor(layer)))
             Column(Modifier.weight(1f)) {

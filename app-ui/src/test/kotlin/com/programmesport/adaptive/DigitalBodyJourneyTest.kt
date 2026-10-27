@@ -5,6 +5,7 @@ import android.provider.Settings
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -48,6 +49,14 @@ class DigitalBodyJourneyTest {
     private fun click(tag: String) { await(tag); compose.onAllNodesWithTag(tag, useUnmergedTree = true).onFirst().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle() }
     private fun firstTag(prefix: String) = compose.onAllNodes(SemanticsMatcher("tag $prefix") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(prefix) == true },
         useUnmergedTree = true).fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
+    private fun customActions(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+        .first { SemanticsActions.CustomActions in it.config }.config[SemanticsActions.CustomActions]
+    private fun assertTouchableSemantics(tag: String) {
+        val node = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+            .first { SemanticsActions.CustomActions in it.config }
+        assertEquals(Role.Button, node.config[SemanticsProperties.Role])
+        assertTrue(node.config[SemanticsProperties.ContentDescription].isNotEmpty())
+    }
 
     private val zone = ZoneId.systemDefault()
     private val today = java.time.LocalDate.now(zone)
@@ -133,6 +142,16 @@ class DigitalBodyJourneyTest {
         click("body-layer-PAIN")
         compose.awaitOrDump("couche douleurs", 20_000) { compose.onAllNodesWithText("Aucune douleur déclarée", substring = true, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         capture("clair-corps-vide")
+    }
+
+    @Test fun regionsAndLayersExposeOpenAndAskTalkBackActions() {
+        seed(years = true)
+        val layer = "body-layer-MOBILITY"
+        assertTrue(customActions(layer).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
+        assertTouchableSemantics(layer)
+        val region = firstTag("body-region-")
+        assertTrue(customActions(region).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
+        assertTouchableSemantics(region)
     }
 
     @Test fun reducedMotionKeepsTheBodyReadable() {

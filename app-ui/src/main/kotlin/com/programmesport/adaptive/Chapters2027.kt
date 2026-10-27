@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -129,7 +130,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
                 (fadeIn(tween(260)) + slideInVertically(tween(320)) { it / 12 }) togetherWith fadeOut(tween(160))
             }, label = "chapter") { opened ->
                 if (opened == null) Book2027(d, act) { openId = it }
-                else ChapterPage2027(world, d, opened, act, openRecap, { view = "gallery" }) { openId = null }
+                else ChapterPage2027(world, d, opened, act, openRecap, { openId = it }, { view = "gallery" }) { openId = null }
             }
         }
     }
@@ -153,7 +154,7 @@ private fun Book2027(d: StoryData, act: (AskAction) -> Unit, open: (String) -> U
         }
         book.emptyFr?.let { e -> item { EmptyCard(e, "story-empty") } }
         if (book.memories.isNotEmpty()) item { Memories(book.memories, act) }
-        items(book.years, key = { it.year }) { shelf -> YearCover(shelf, open) }
+        items(book.years, key = { it.year }) { shelf -> YearCover(shelf, open, act) }
     }
 }
 
@@ -187,7 +188,7 @@ private fun Memories(memories: List<Memory>, act: (AskAction) -> Unit) {
 }
 
 @Composable
-private fun YearCover(shelf: YearShelf, open: (String) -> Unit) {
+private fun YearCover(shelf: YearShelf, open: (String) -> Unit, act: (AskAction) -> Unit) {
     val c = shelf.chapter
     Surface(shape = RoundedCornerShape(32.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth().testTag("story-year-${shelf.year}")) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -200,7 +201,9 @@ private fun YearCover(shelf: YearShelf, open: (String) -> Unit) {
             Figures(c.figures, dark = true)
             MonthRelief(shelf, open)
             Text(c.storyFr, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .82f))
-            c.moments.take(3).forEach { MomentLine(it, dark = true, onClick = null) }
+            c.moments.take(3).forEach { moment ->
+                MomentLine(moment, dark = true, onClick = moment.node?.let { node -> { act(AskAction.Open(node)) } })
+            }
             TextButton({ open(c.id) }, Modifier.testTag("story-year-read-${shelf.year}")) { Text("Lire l'année", color = Violet) }
         }
     }
@@ -221,6 +224,8 @@ private fun MonthRelief(shelf: YearShelf, open: (String) -> Unit) {
             // Grand texte : l'initiale seule, le nom entier reste dans la description TalkBack.
             val label = Chapters.monthFr(YearMonth.from(m.from)).substringBefore(' ').take(if (large) 1 else 3)
             Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { open(m.id) }
+                .askable(SelfNode.Period(m.from, m.until), Chapters.monthFr(YearMonth.from(m.from)),
+                    openAction = { open(m.id) }, askActionLabelFr = "Demander")
                 .semantics { contentDescription = "${Chapters.monthFr(YearMonth.from(m.from))} : ${if (n == 0) "aucune activité" else "$n activité${if (n > 1) "s" else ""}"}${m.kickerFr?.let { ", $it" } ?: ""}" }
                 .testTag("chapter-month-${m.id}"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                 Canvas(Modifier.fillMaxWidth().weight(1f)) {
@@ -256,7 +261,9 @@ private fun Figures(f: ChapterFigures, dark: Boolean) {
 private fun MomentLine(m: Moment, dark: Boolean, onClick: (() -> Unit)?) {
     val muted = if (dark) Color.White.copy(alpha = .62f) else MaterialTheme.colorScheme.onSurfaceVariant
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-        .askable(m.node, m.titleFr).padding(vertical = 6.dp).testTag("chapter-moment-${m.id}"),
+        .askable(m.node, m.titleFr, openAction = onClick, askActionLabelFr = "Demander")
+        .semantics { contentDescription = "${m.kind.labelFr}, ${DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH).format(m.day)} : ${m.titleFr}. ${m.detailFr}. Source : ${m.sourceFr}." }
+        .padding(vertical = 6.dp).testTag("chapter-moment-${m.id}"),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.padding(top = 4.dp).size(10.dp).clip(CircleShape).background(momentColor(m.kind)))
         Column(Modifier.weight(1f)) {
@@ -271,7 +278,16 @@ private fun MomentLine(m: Moment, dark: Boolean, onClick: (() -> Unit)?) {
 // ── Un chapitre ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 @Composable
-private fun ChapterPage2027(world: SelfWorld, d: StoryData, c: Chapter, act: (AskAction) -> Unit, openRecap: (String) -> Unit, gallery: () -> Unit, close: () -> Unit) {
+private fun ChapterPage2027(
+    world: SelfWorld,
+    d: StoryData,
+    c: Chapter,
+    act: (AskAction) -> Unit,
+    openRecap: (String) -> Unit,
+    openChapter: (String) -> Unit,
+    gallery: () -> Unit,
+    close: () -> Unit,
+) {
     var share by rememberSaveable { mutableStateOf(false) }
     val u = universe(Universe.TODAY)
     LazyColumn(Modifier.fillMaxSize().testTag("chapter-page"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 120.dp),
@@ -296,7 +312,7 @@ private fun ChapterPage2027(world: SelfWorld, d: StoryData, c: Chapter, act: (As
                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Figures(c.figures, dark = true)
                     if (c.scale == ChapterScale.MONTH) WeekRelief(Chapters.weeks(world, c))
-                    else d.book.years.firstOrNull { it.chapter.id == c.id }?.let { MonthRelief(it) { } }
+                    else d.book.years.firstOrNull { it.chapter.id == c.id }?.let { MonthRelief(it, openChapter) }
                     if (c.figures.lanes.size > 1) Text(c.figures.lanes.joinToString(" · ") { "${it.lane.labelFr} ${it.count}" }, style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = .7f))
                 }
@@ -342,7 +358,7 @@ private fun ChapterPage2027(world: SelfWorld, d: StoryData, c: Chapter, act: (As
             }
         }
     }
-    if (share) ShareSheet(c) { share = false }
+    if (share) ShareSheet(c, d.reports) { share = false }
 }
 
 /** Les semaines du mois : une barre par semaine ISO, hauteur = activités ; aucune semaine n'est lissée ni inventée. */
@@ -390,14 +406,49 @@ private fun ChapterBody(c: Chapter) {
     }
 }
 
+@Composable
+internal fun ChapterCard2027(chapter: Chapter, reports: Map<String, SessionReport> = emptyMap()) {
+    val palette = universe(Universe.TODAY)
+    val text = remember(chapter) { Chapters.shareFr(chapter) }
+    Surface(
+        shape = RoundedCornerShape(32.dp),
+        color = Color.Transparent,
+        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 5f).testTag("chapter-share-card"),
+    ) {
+        HeroBackground(palette, Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(text, style = MaterialTheme.typography.bodyMedium, color = palette.onHero, modifier = Modifier.testTag("chapter-share-card-text"))
+                if (chapter.scale == ChapterScale.MONTH) {
+                    val signatures = chapter.signatures.mapNotNull(reports::get)
+                    if (signatures.isNotEmpty()) {
+                        Row(
+                            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).height(52.dp).testTag("chapter-share-signatures"),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            signatures.forEach { report ->
+                                SignatureArt(report, Modifier.width(48.dp).testTag("chapter-share-signature-${report.sessionId}"), animate = false)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** Montrer : on voit exactement ce qui partira, et ce qui reste privé, avant d'ouvrir le partage du téléphone. */
 @Composable
-private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
+private fun ShareSheet(c: Chapter, reports: Map<String, SessionReport>, dismiss: () -> Unit) {
     val text = remember(c.id) { Chapters.shareFr(c) }
     val context = LocalContext.current
     ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.testTag("chapter-share-sheet")) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Ce qui sera montré", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            ChapterCard2027(c, reports)
             Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
                 Text(text, Modifier.padding(16.dp).testTag("chapter-share-text"), style = MaterialTheme.typography.bodyMedium)
             }
@@ -416,7 +467,7 @@ private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
 @Composable
 private fun SignatureTile(r: SessionReport, record: Boolean, modifier: Modifier = Modifier, open: () -> Unit) {
     Surface(onClick = open, shape = RoundedCornerShape(22.dp), color = Ink, contentColor = Color.White,
-        modifier = modifier.askable(SelfNode.Session(r.sessionId), r.titleFr)
+        modifier = modifier.askable(SelfNode.Session(r.sessionId), r.titleFr, openAction = open, askActionLabelFr = "Demander")
             .semantics { contentDescription = "${r.titleFr}, ${r.dateFr} : ${r.totals.setsDone} série${if (r.totals.setsDone > 1) "s" else ""}${if (record) ", record de charge" else ""}. Ouvrir le bilan." }
             .testTag("gallery-tile-${r.sessionId}")) {
         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {

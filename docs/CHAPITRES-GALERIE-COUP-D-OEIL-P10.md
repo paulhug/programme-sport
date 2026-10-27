@@ -96,7 +96,7 @@ L'ajout réel à l'écran d'accueil (widget Android) et la notification sont des
 
 « Montrer ce chapitre » ouvre d'abord **« Ce qui sera montré »** : le texte exact qui partira.
 
-- **Ce qui part :** le titre, le récit **recomposé sans le corps**, les moments (sans les premières fois) et « Composé par Programme Sport depuis mon journal. ».
+- **Ce qui part :** le titre, le récit **recomposé sans le corps**, au plus quatre moments (sans les premières fois) et « Composé par Programme Sport depuis mon journal. ».
 - **Ce qui reste privé, et c'est dit :** le corps estimé, les douleurs, la santé et les notes.
 - **Le bouton :** « Partager le texte » ouvre le partage du téléphone (`ACTION_SEND` en texte, sans permission ni fichier). Rien ne part sans le choix de la personne dans ce partage.
 

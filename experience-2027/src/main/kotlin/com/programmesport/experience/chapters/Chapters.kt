@@ -352,7 +352,7 @@ object Chapters {
         append(c.titleFr); c.kickerFr?.let { append(" · ").append(it) }; append('\n')
         // Le récit partagé est recomposé sans le corps : la sollicitation estimée reste dans l'application.
         append(storyFr(c.figures, c.moments, emptyList())).append('\n')
-        c.moments.filter { it.kind != MomentKind.FIRST }.take(6).forEach { append("• ").append(it.kind.labelFr).append(" — ").append(it.titleFr).append(" : ").append(it.detailFr).append('\n') }
+        c.moments.filter { it.kind != MomentKind.FIRST }.take(4).forEach { append("• ").append(it.kind.labelFr).append(" — ").append(it.titleFr).append(" : ").append(it.detailFr).append('\n') }
         append("Composé par Programme Sport depuis mon journal.")
     }
 

@@ -6,6 +6,7 @@ import android.provider.Settings
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
@@ -54,6 +55,14 @@ class ChaptersJourneyTest {
     private fun prefix(p: String) = SemanticsMatcher("tag $p") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith(p) == true }
     private fun scrollTo(list: String, m: SemanticsMatcher) { compose.onNodeWithTag(list).performScrollToNode(m); compose.waitForIdle() }
     private fun firstTag(p: String) = compose.onAllNodes(prefix(p), useUnmergedTree = true).fetchSemanticsNodes().first().config[SemanticsProperties.TestTag]
+    private fun customActions(tag: String) = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+        .first { SemanticsActions.CustomActions in it.config }.config[SemanticsActions.CustomActions]
+    private fun assertTouchableSemantics(tag: String) {
+        val node = compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes()
+            .first { SemanticsActions.CustomActions in it.config }
+        assertEquals(Role.Button, node.config[SemanticsProperties.Role])
+        assertTrue(node.config[SemanticsProperties.ContentDescription].isNotEmpty())
+    }
 
     private val zone = ZoneId.systemDefault()
     private val today = java.time.LocalDate.now(zone)
@@ -127,6 +136,13 @@ class ChaptersJourneyTest {
         scrollTo("chapter-page", hasTestTag("chapter-share"))
         click("chapter-share"); await("chapter-share-text")
         val text = compose.onNodeWithTag("chapter-share-text", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
+        val card = compose.onNodeWithTag("chapter-share-card-text", useUnmergedTree = true).fetchSemanticsNode()
+        val cardText = card.config[SemanticsProperties.Text].joinToString { it.text }
+        assertEquals(text, cardText)
+        assertTrue(has("chapter-share-signatures"))
+        val cardBounds = compose.onNodeWithTag("chapter-share-card", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertEquals(.8f, cardBounds.width / cardBounds.height, .03f)
+        assertFalse(cardText.contains(painZone)); assertFalse(cardText.contains("douleur", ignoreCase = true)); assertFalse(cardText.contains("santé", ignoreCase = true))
         assertFalse(text.contains(painZone)); assertFalse(text.contains("douleur", ignoreCase = true)); assertFalse(text.contains("sollicitation", ignoreCase = true))
         assertTrue(text.startsWith(Chapters.monthFr(month)))
         capture("$prefix-chapitre-montrer")
@@ -166,6 +182,20 @@ class ChaptersJourneyTest {
         click("story-view-gallery"); await("gallery-empty")
         click("story-view-glance"); await("glance-nothing")
         compose.onNodeWithTag("glance-wide").assertExists()
+    }
+
+    @Test fun chapterObjectsExposeOpenAndAskTalkBackActions() {
+        seed(full = true)
+        val month = firstTag("chapter-month-")
+        assertTrue(customActions(month).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
+        assertTouchableSemantics(month)
+        val moment = firstTag("chapter-moment-")
+        assertTrue(customActions(moment).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
+        assertTouchableSemantics(moment)
+        click("story-view-gallery")
+        val tile = firstTag("gallery-tile-")
+        assertTrue(customActions(tile).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
+        assertTouchableSemantics(tile)
     }
 
     @Test fun reducedMotionKeepsTheBookReadable() {

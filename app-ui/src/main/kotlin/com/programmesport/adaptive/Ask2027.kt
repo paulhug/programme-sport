@@ -79,12 +79,20 @@ internal fun kindColor(k: AskKind) = when (k) { AskKind.QUESTION -> SCAN; AskKin
  * Le geste universel. L'appui long est lu en passe initiale : il ne vole pas le toucher ordinaire de l'objet (qui reste
  * son ouverture) et, une fois reconnu, il consomme la fin du geste pour que l'objet ne s'ouvre pas en plus.
  */
-internal fun Modifier.askable(node: SelfNode?, labelFr: String): Modifier = composed {
+internal fun Modifier.askable(
+    node: SelfNode?,
+    labelFr: String,
+    openAction: (() -> Unit)? = null,
+    askActionLabelFr: String = "Demander à propos de $labelFr",
+): Modifier = composed {
     val ask = LocalAsk.current
     val haptic = LocalHapticFeedback.current
-    if (ask == null || node == null) return@composed Modifier
-    Modifier.semantics { customActions = listOf(CustomAccessibilityAction("Demander à propos de $labelFr") { ask(node); true }) }
-        .pointerInput(node) {
+    val actions = buildList {
+        openAction?.let { open -> add(CustomAccessibilityAction("Ouvrir") { open(); true }) }
+        if (ask != null && node != null) add(CustomAccessibilityAction(askActionLabelFr) { ask(node); true })
+    }
+    var modifier = if (actions.isEmpty()) Modifier else Modifier.semantics { customActions = actions }
+    if (ask != null && node != null) modifier = modifier.pointerInput(node) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
@@ -102,6 +110,7 @@ internal fun Modifier.askable(node: SelfNode?, labelFr: String): Modifier = comp
                 }
             }
         }
+    modifier
 }
 
 /** Ce que la lentille demande à son hôte : naviguer, agir, confier au Copilote. Aucune de ces fonctions n'écrit. */
