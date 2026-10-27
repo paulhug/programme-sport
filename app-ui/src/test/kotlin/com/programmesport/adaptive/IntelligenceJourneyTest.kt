@@ -132,12 +132,23 @@ class IntelligenceJourneyTest {
         compose.awaitOrDump("séance ou reprise visible") {has("training-live") || has("today-open-session")}
         if(has("training-live")) compose.onNodeWithTag("training-minimize").performClick()
         await("today-open-session")
-        compose.onNodeWithTag("today-open-session").performScrollTo().performClick();await("training-live")
+        // Today embeds a horizontal pager: scroll its vertical ancestor explicitly.
+        // performScrollTo targets the pager and can leave this button below the dock.
+        val resume=compose.onNodeWithTag("today-open-session")
+        val page=compose.onNode(hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        repeat(12) {
+            if (!resume.isDisplayed()) {
+                val height=page.fetchSemanticsNode().boundsInRoot.height
+                page.performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f,height/2f) }
+                compose.waitForIdle()
+            }
+        }
+        resume.assertIsDisplayed().assertIsEnabled().performClick();await("training-live")
         val before=compose.repositoryFixture {Snapshot(model.repo.current(),true).live!!}
         compose.onNodeWithTag("training-exercise").performClick();await("exercise-explorer")
         compose.onNodeWithTag("exercise-explorer-next").performScrollTo().performClick()
         capture("clair-seance-guide")
-        compose.onNodeWithText("← Retour à la séance").performScrollTo().performClick();await("training-live")
+        compose.onNodeWithText("← Retour à la séance").assertIsDisplayed().performClick();await("training-live")
         val after=compose.repositoryFixture {Snapshot(model.repo.current(),true).live!!}
         assertEquals(before.id,after.id);assertEquals(before.actual,after.actual);assertEquals(before.plan,after.plan)
     }
