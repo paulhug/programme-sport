@@ -33,13 +33,14 @@ class ActiveSessionRuntime(
     val diagnostics: SessionRuntimeDiagnostics = SessionRuntimeDiagnostics(),
     private val onInactive: () -> Unit = {},
 ) {
+    private companion object { const val PUBLICATION_TIMEOUT_MS = 5_000L }
     private val owners = ConcurrentHashMap<String, Boolean>()
     private val mutableState = MutableStateFlow(ActiveSessionState(ActiveSessionStatus.RESTORING))
     val state: StateFlow<ActiveSessionState> = mutableState.asStateFlow()
     private val mutableCues = MutableSharedFlow<SessionCue>(extraBufferCapacity = 16,
         onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
     val cues: SharedFlow<SessionCue> = mutableCues.asSharedFlow()
-    private var observation: Job? = null
+    @Volatile private var observation: Job? = null
     private val pendingCues = LinkedHashSet<String>()
 
     @Synchronized fun restore() {
@@ -94,8 +95,16 @@ class ActiveSessionRuntime(
         if (issue != null) diagnostics.count("clock_uncertain")
     }
 
-    /** Once accepted, a command belongs to the application, not the caller's Activity job. */
-    suspend fun command(command: SessionCommand, owner: SessionOwner? = null): RuntimeCommandStatus {
+    /**
+     * Once accepted, a command belongs to the application, not the caller's Activity job.
+     * An APPLIED/REPLAY result is returned only once [state] publishes the committed revision
+     * (or the session left the active state), so the next command can never be composed from
+     * the revision this one just superseded (CW-UX27-002: pause then immediate resume → STALE).
+     * [onCommitted] runs once the store decided, before that wait, for decisions that belong to
+     * the commit itself (for example whether the sending screen was still attached).
+     */
+    suspend fun command(command: SessionCommand, owner: SessionOwner? = null,
+        onCommitted: (RuntimeCommandStatus) -> Unit = {}): RuntimeCommandStatus {
         diagnostics.count("command_received")
         return scope.async {
             if (owner != null && !attached(owner)) return@async RuntimeCommandStatus.DETACHED
@@ -115,11 +124,31 @@ class ActiveSessionRuntime(
                     // Do not suspend a durable commit on an absent/slow signal consumer.
                     mutableCues.tryEmit(SessionCue(a.id, a.kind))
                 }
-                RuntimeCommandStatus.valueOf(result.name)
+                val status = RuntimeCommandStatus.valueOf(result.name)
+                runCatching { onCommitted(status) }
+                if (result == SessionCommit.APPLIED || result == SessionCommit.REPLAY) awaitPublished(a)
+                status
             } catch (c: CancellationException) { throw c }
             catch (e: IllegalArgumentException) { diagnostics.count("command_invalid"); RuntimeCommandStatus.INVALID }
             catch (e: Exception) { diagnostics.count("command_failed"); RuntimeCommandStatus.WRITE_FAILED }
         }.await()
+    }
+
+    /**
+     * Wait for the durable observer to publish [a]. Only when this runtime observes the same
+     * session: a closed/other session has no published revision here to synchronise. Bounded:
+     * the write is already durable, so a slow observer delays the receipt, never undoes it.
+     */
+    private suspend fun awaitPublished(a: Action) {
+        fun settled(st: ActiveSessionState) = st.status != ActiveSessionStatus.ACTIVE ||
+            st.session?.id != a.session || st.session?.actions?.contains(a.id) == true
+        val observed = state.value
+        if (observation?.isActive != true || observed.status != ActiveSessionStatus.ACTIVE ||
+            observed.session?.id != a.session || settled(observed)) return
+        val published = withTimeoutOrNull(PUBLICATION_TIMEOUT_MS) {
+            state.first { settled(it) || observation?.isActive != true }
+        }
+        diagnostics.count(if (published == null) "publication_timeout" else "publication_awaited")
     }
 
     fun action(s: Session, kind: ActionKind, result: SetResult? = null, target: String? = null,

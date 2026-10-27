@@ -356,6 +356,114 @@ class ActiveSessionRuntimeTest {
             assertFalse(rt.claim(requireNotNull(first), owner))
         }
     }
+    /**
+     * CW-UX27-002. A person's next tap is built from the revision the runtime publishes.
+     * Before the fix, `command()` returned APPLIED while `state` still held the superseded
+     * revision, so pause → immediate resume composed from it was refused STALE.
+     */
+    @Test fun pauseThenImmediateResumeFromPublishedStateIsAppliedEveryCycle() = runBlocking {
+        fixture { repo, rt, _, _, _ ->
+            val owner = rt.attach(); val initial = requireNotNull(rt.state.value.session).stage
+            repeat(40) { cycle ->
+                val shown = requireNotNull(rt.state.value.session)
+                val kind = if (shown.stage == Stage.PAUSED) ActionKind.RESUME else ActionKind.PAUSE
+                val c = rt.action(shown, kind)
+                assertEquals("cycle $cycle $kind", RuntimeCommandStatus.APPLIED, rt.command(c, owner))
+                val published = requireNotNull(rt.state.value.session)
+                assertTrue("cycle $cycle: $kind not published", c.action.id in published.actions)
+                assertEquals(SessionRevision.of(active(repo)), SessionRevision.of(published))
+            }
+            assertEquals(initial, active(repo).stage)
+            assertEquals(40, active(repo).timelineActions.size)
+            // One durable session revision per accepted command, plus the start: no duplicate write.
+            assertEquals(41, repo.backup().entries.count { it.kind == "session" })
+        }
+    }
+    @Test fun doubleTapSameActionIdAndRapidSuccessionNeverWriteTwiceNorRefuseTheNextGesture() = runBlocking {
+        fixture { repo, rt, _, _, _ ->
+            val s = requireNotNull(rt.state.value.session)
+            val validate = rt.action(s, ActionKind.VALIDATE, result(s, "tap"))
+            val doubled = coroutineScope { (1..2).map { async(Dispatchers.Default) { rt.command(validate) } }.awaitAll() }
+            assertEquals(setOf(RuntimeCommandStatus.APPLIED, RuntimeCommandStatus.REPLAY), doubled.toSet())
+            // Rapid succession: each next gesture uses only what the runtime has published.
+            for (kind in listOf(ActionKind.PAUSE, ActionKind.RESUME, ActionKind.READY, ActionKind.PAUSE, ActionKind.RESUME)) {
+                val shown = requireNotNull(rt.state.value.session)
+                assertEquals("$kind", RuntimeCommandStatus.APPLIED, rt.command(rt.action(shown, kind)))
+            }
+            val next = requireNotNull(rt.state.value.session)
+            assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(next, ActionKind.VALIDATE, result(next, "next"))))
+            assertEquals(listOf("tap", "next"), active(repo).actual.map { it.id })
+            assertEquals(RuntimeCommandStatus.REPLAY, rt.command(validate))
+            assertEquals(2, active(repo).actual.size)
+            val actions = active(repo).actions
+            assertEquals(actions.size, actions.toSet().size)
+        }
+    }
+    @Test fun reconnectedRuntimeAndNewOwnerResumeImmediatelyAfterInterruption() = runBlocking {
+        fixture { repo, rt, _, scope, db ->
+            val screen = rt.attach(); val initial = requireNotNull(rt.state.value.session).stage
+            assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(requireNotNull(rt.state.value.session), ActionKind.PAUSE), screen))
+            // Activity recreation: the old owner leaves, a new one arrives on the same runtime.
+            rt.detach(screen); val recreated = rt.attach()
+            // Interruption: the application-owned runtime is released and a new one reconnects to the journal.
+            rt.release()
+            val reconnected = ActiveSessionRuntime(Repository(db), rt.clock, scope)
+            try {
+                val owner = reconnected.attach()
+                val restored = withTimeout(5000) { reconnected.state.first { it.session != null } }.session!!
+                assertEquals(Stage.PAUSED, restored.stage)
+                assertEquals(RuntimeCommandStatus.DETACHED, rt.command(rt.action(restored, ActionKind.RESUME), recreated))
+                assertEquals(RuntimeCommandStatus.APPLIED, reconnected.command(reconnected.action(restored, ActionKind.RESUME), owner))
+                assertEquals(initial, requireNotNull(reconnected.state.value.session).stage)
+                assertEquals(initial, active(repo).stage)
+                // The pause seen before the interruption is now stale: it cannot resume a later pause.
+                reconnected.command(reconnected.action(requireNotNull(reconnected.state.value.session), ActionKind.PAUSE), owner)
+                assertEquals(RuntimeCommandStatus.STALE, reconnected.command(reconnected.action(restored, ActionKind.RESUME), owner))
+                assertEquals(Stage.PAUSED, active(repo).stage)
+            } finally { reconnected.release() }
+        }
+    }
+    @Test fun fullGuidedRunPauseResumeSetsFinishAndReadBack() = runBlocking {
+        fixture { repo, rt, _, _, _ ->
+            val owner = rt.attach()
+            var validated = 0
+            while (true) {
+                val s = requireNotNull(rt.state.value.session)
+                val step = s.plan.steps.find { it.id == s.current }
+                if (validated == 3 || step == null) break
+                when (s.stage) {
+                    Stage.WARMUP, Stage.WORK, Stage.COOLDOWN -> {
+                        assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(s, ActionKind.PAUSE), owner))
+                        assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(requireNotNull(rt.state.value.session), ActionKind.RESUME), owner))
+                        val live = requireNotNull(rt.state.value.session)
+                        assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(live, ActionKind.VALIDATE, result(live, "set-$validated")), owner))
+                        validated++
+                    }
+                    Stage.REST, Stage.TRANSITION -> {
+                        assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(s, ActionKind.PAUSE), owner))
+                        assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(requireNotNull(rt.state.value.session), ActionKind.RESUME), owner))
+                        assertEquals(RuntimeCommandStatus.APPLIED, rt.command(rt.action(requireNotNull(rt.state.value.session), ActionKind.READY), owner))
+                    }
+                    else -> fail("unexpected ${s.stage}")
+                }
+            }
+            val last = requireNotNull(rt.state.value.session)
+            val finish = rt.action(last, ActionKind.FINISH)
+            assertEquals(RuntimeCommandStatus.APPLIED, rt.command(finish, owner))
+            assertEquals(ActiveSessionStatus.IDLE, rt.state.value.status)
+            assertEquals(RuntimeCommandStatus.REPLAY, rt.command(finish, owner))
+            assertNull(repo.activeSession())
+            val journal = repo.backup().entries
+            val activity = Snapshot(repo.current(), true).activities.single()
+            assertEquals(1, journal.count { it.kind == "activity" })
+            val stored = Codec.json.decodeFromString(Session.serializer(), journal.filter { it.kind == "session" }.maxBy { it.recorded }.payload)
+            assertEquals(listOf("set-0", "set-1", "set-2"), stored.actual.map { it.id })
+            assertEquals(stored.actual.map { it.id }, activity.sets.map { it.id })
+            assertNotNull(stored.finished)
+            assertEquals(stored.actions.size, stored.actions.toSet().size)
+            assertEquals(stored.actions.size + 1, journal.count { it.kind == "session" })
+        }
+    }
     @Test fun ordinaryStoreFailureIsExplicitAndDoesNotExposePayload() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val rt = ActiveSessionRuntime(object : ActiveSessionStore {
