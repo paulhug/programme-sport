@@ -95,6 +95,18 @@ class AtlasLongTraceTest {
         val cross = line(30, 20.0, 0.0) + square(8, 20.0).drop(1)
         assertEquivalent(cross)
         assertEquivalent(line(200, 15.0, 0.2), sampleEvery = 3)
+        val near = line(40, 25.0, 0.5)
+        val far = RouteMath.destination(near.first(), 180_000.0, 270.0)
+        val index = AtlasSpatial.build(near)
+        val fast = index.locate(far, AtlasFollow.CORRIDOR_M, 30.0)
+        val slow = index.locateExhaustive(far, AtlasFollow.CORRIDOR_M, 30.0)
+        assertEquals(slow?.segmentIndex, fast?.segmentIndex)
+        assertEquals(slow?.ambiguous, fast?.ambiguous)
+        if (slow != null && fast != null) {
+            assertEquals(slow.alongM, fast.alongM, 1e-4)
+            assertEquals(slow.lateral, fast.lateral, 1e-4)
+            assertTrue(fast.lateral > AtlasFollow.CORRIDOR_M)
+        }
     }
 
     @Test fun followDecisionsMatchTheReferenceEngine() {

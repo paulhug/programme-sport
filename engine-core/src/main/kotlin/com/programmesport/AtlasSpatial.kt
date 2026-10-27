@@ -50,6 +50,14 @@ internal object AtlasSpatial {
         private val global: IntArray,
         private val forceExhaustive: Boolean,
         val occupiedFine: Int,
+        private val fineLat0: Int = 1,
+        private val fineLat1: Int = 0,
+        private val fineLon0: Int = 1,
+        private val fineLon1: Int = 0,
+        private val coarseLat0: Int = 1,
+        private val coarseLat1: Int = 0,
+        private val coarseLon0: Int = 1,
+        private val coarseLon1: Int = 0,
     ) {
         /** Taille figée de l'index, pas une mesure du tas JVM. */
         val bytesEstimate: Int =
@@ -86,7 +94,29 @@ internal object AtlasSpatial {
                 if (lateral < best) best = lateral
             }
             for (index in global) add(index)
-            var k = 0
+            if (fine.isEmpty()) return out.toIntArray()
+            val k0 = chebyshevStart(qLat, qLon, fineLat0, fineLat1, fineLon0, fineLon1)
+            if (k0 > 0) {
+                val spanLat = (fineLat1 - fineLat0 + 1).toLong()
+                val spanLon = (fineLon1 - fineLon0 + 1).toLong()
+                val area = spanLat * spanLon
+                if (area > 0 && area <= 8L * k0) {
+                    var lat = fineLat0
+                    while (lat <= fineLat1) {
+                        var lon = fineLon0
+                        while (lon <= fineLon1) {
+                            val bucket = fine[key(lat, lon)]
+                            if (bucket != null) {
+                                for (index in bucket) add(index)
+                            }
+                            lon++
+                        }
+                        lat++
+                    }
+                    return out.toIntArray()
+                }
+            }
+            var k = k0
             var covered = false
             val limit = min(cap, MAX_FINE_RING)
             while (k <= limit) {
@@ -114,9 +144,12 @@ internal object AtlasSpatial {
                 val lateral = lateralOf(point, segments[index])
                 if (lateral < best) best = lateral
             }
+            if (coarse.isEmpty() || coarseLat0 > coarseLat1) return best
             val originLat = cell(point.lat, latStep * COARSE)
             val originLon = cell(point.lon, lonStep * COARSE)
-            for (k in 0..MAX_COARSE_RING) {
+            val start = chebyshevStart(originLat, originLon, coarseLat0, coarseLat1, coarseLon0, coarseLon1)
+            if (start > MAX_COARSE_RING) return best
+            for (k in start..MAX_COARSE_RING) {
                 var hit = false
                 for (id in ringKeys(originLat, originLon, k)) {
                     val bucket = coarse[id] ?: continue
@@ -298,6 +331,14 @@ internal object AtlasSpatial {
         val fineBuckets = HashMap<Long, MutableList<Int>>()
         val coarseBuckets = HashMap<Long, MutableList<Int>>()
         val global = ArrayList<Int>()
+        var fineLat0 = Int.MAX_VALUE
+        var fineLat1 = Int.MIN_VALUE
+        var fineLon0 = Int.MAX_VALUE
+        var fineLon1 = Int.MIN_VALUE
+        var coarseLat0 = Int.MAX_VALUE
+        var coarseLat1 = Int.MIN_VALUE
+        var coarseLon0 = Int.MAX_VALUE
+        var coarseLon1 = Int.MIN_VALUE
         for (segment in segments) {
             if (segment.length <= 0.0) continue
             if (abs(segment.a.lon - segment.b.lon) > 180.0) {
@@ -314,14 +355,26 @@ internal object AtlasSpatial {
                 continue
             }
             for (lat in latA..latB) {
-                for (lon in lonA..lonB) fineBuckets.getOrPut(key(lat, lon)) { ArrayList(1) }.add(segment.index)
+                for (lon in lonA..lonB) {
+                    fineBuckets.getOrPut(key(lat, lon)) { ArrayList(1) }.add(segment.index)
+                    if (lat < fineLat0) fineLat0 = lat
+                    if (lat > fineLat1) fineLat1 = lat
+                    if (lon < fineLon0) fineLon0 = lon
+                    if (lon > fineLon1) fineLon1 = lon
+                }
             }
             val cLatA = cell(minOf(segment.a.lat, segment.b.lat), latStep * COARSE) - 1
             val cLatB = cell(maxOf(segment.a.lat, segment.b.lat), latStep * COARSE) + 1
             val cLonA = cell(minOf(segment.a.lon, segment.b.lon), lonStep * COARSE) - 1
             val cLonB = cell(maxOf(segment.a.lon, segment.b.lon), lonStep * COARSE) + 1
             for (lat in cLatA..cLatB) {
-                for (lon in cLonA..cLonB) coarseBuckets.getOrPut(key(lat, lon)) { ArrayList(1) }.add(segment.index)
+                for (lon in cLonA..cLonB) {
+                    coarseBuckets.getOrPut(key(lat, lon)) { ArrayList(1) }.add(segment.index)
+                    if (lat < coarseLat0) coarseLat0 = lat
+                    if (lat > coarseLat1) coarseLat1 = lat
+                    if (lon < coarseLon0) coarseLon0 = lon
+                    if (lon > coarseLon1) coarseLon1 = lon
+                }
             }
         }
         return Segments(
@@ -333,6 +386,14 @@ internal object AtlasSpatial {
             global.toIntArray(),
             false,
             fineBuckets.size,
+            fineLat0,
+            fineLat1,
+            fineLon0,
+            fineLon1,
+            coarseLat0,
+            coarseLat1,
+            coarseLon0,
+            coarseLon1,
         )
     }
 
@@ -373,6 +434,13 @@ internal object AtlasSpatial {
     }
 
     private fun cell(deg: Double, step: Double): Int = floor(deg / step).toInt()
+
+    /** Première couronne qui touche le rectangle réellement indexé. L'intérieur, vide, n'est pas relu. */
+    private fun chebyshevStart(qLat: Int, qLon: Int, lat0: Int, lat1: Int, lon0: Int, lon1: Int): Int {
+        val dLat = if (qLat < lat0) lat0 - qLat else if (qLat > lat1) qLat - lat1 else 0
+        val dLon = if (qLon < lon0) lon0 - qLon else if (qLon > lon1) qLon - lon1 else 0
+        return maxOf(dLat, dLon)
+    }
 
     private fun key(latCell: Int, lonCell: Int): Long =
         (latCell.toLong() shl 32) xor (lonCell.toLong() and 0xffffffffL)
