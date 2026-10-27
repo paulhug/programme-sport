@@ -127,9 +127,11 @@ class IntelligenceJourneyTest {
         val live=SessionReducer.start("guide-session",plan,clock.wall,clock)
         compose.repositoryFixture {model.repo.put("session",live.id,Codec.json.encodeToString(live))}
         compose.awaitOrDump("séance chargée") {model.state.value.live?.id==live.id}
-        // LivePresence opens a current session automatically; minimize before testing explicit resume.
-        await("training-live")
-        compose.onNodeWithTag("training-minimize").performClick();await("today-open-session")
+        // LivePresence may reopen or leave the explicit resume entry according to the clock.
+        // Exercise the real visible entry, without assuming either launch policy.
+        compose.awaitOrDump("séance ou reprise visible") {has("training-live") || has("today-open-session")}
+        if(has("training-live")) compose.onNodeWithTag("training-minimize").performClick()
+        await("today-open-session")
         compose.onNodeWithTag("today-open-session").performScrollTo().performClick();await("training-live")
         val before=compose.repositoryFixture {Snapshot(model.repo.current(),true).live!!}
         compose.onNodeWithTag("training-exercise").performClick();await("exercise-explorer")

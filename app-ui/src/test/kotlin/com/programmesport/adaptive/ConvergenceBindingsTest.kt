@@ -49,7 +49,8 @@ class ConvergenceBindingsTest {
         val run=AtlasEffortBinding.activity(course,360)
         assertEquals(AtlasActivity.read(AtlasEffortBinding.profile(course),AtlasActivity.Lens(TravelMode.RUN,enteredPaceSecondsPerKm=360)),run)
         assertNull(AtlasEffortBinding.activity(course).duration.value)
-        val gentle=course.copy(points=course.points.mapIndexed { i,p -> p.copy(elevation=100.0+i*0.5) })
+        val gentle=course.copy(points=course.points.mapIndexed { i,p -> p.copy(elevation=100.0+i*3.0) })
+        assertTrue(AtlasEffortBinding.profile(gentle).ascentM!! > 0.0) // Above the engine’s 3 m hysteresis.
         assertNotNull(AtlasEffortBinding.activity(gentle,360).duration.value)
         val trail=AtlasEffortBinding.activity(gentle.copy(mode=RunMode.TRAIL),360)
         assertNull(trail.duration.value);assertTrue(trail.duration.formulaFr.contains("trail"))
