@@ -1,0 +1,172 @@
+# Simulateur de trajectoires « Et si… ? » — moteur P6
+
+Lot P6 de l'instrument vivant, issue [#170](https://github.com/paulhug/programme-sport/issues/170). Ce document décrit le moteur livré, pas un écran. Le Fil du temps (P5) et les cartes d'action (P4) restent à Claude et à Codex.
+
+## Base retenue
+
+| Réf | Branche | SHA | Rôle |
+| --- | --- | --- | --- |
+| Base de la branche | `claude/ux-entrainement-20261026` | `c41dee51682f27946ad4470c62e87cf80ba25567` | HEAD vérifié de la PR [#165](https://github.com/paulhug/programme-sport/pull/165), le 27 octobre 2026 à 00:02:45 UTC |
+| Ancêtre convergence | `codex/beta-convergence-20261019` | `3011d900face23e233b144ac6d8334563cd377b4` | Ancêtre de la branche Claude. Contient déjà `Coach.build`, `CoachPeriodization` et les budgets |
+| `main` | `main` | `b468ff3edd1947f2838dcbdac5544bd78143cb71` | Trop ancien : pas de budgets Experience, pas des plans directeurs |
+
+La branche Claude contient `Coach.kt`, `CoachPeriodization.kt`, `WeeklyBudgets` (moteur et Experience), `PlanningAgenda` et `SportPlanningBinding`, ainsi que `docs/DIRECTION-CLAUDE.md` et `docs/PLANS-INSTRUMENT-VIVANT.md`. L'issue demande explicitement de partir du HEAD de la PR #165. Cette base satisfait aussi le critère « Coach + périodisation + budgets ».
+
+`codex/convergence-155-20261026` existe (`9931436a228ea563d656fda62bbfb0ae9535a34e`) mais l'issue ne la désigne pas comme base. Elle n'a pas été utilisée. Aucun commit n'a été poussé sur la branche Claude, sur la convergence Codex, sur une branche Samsung, ni sur `main`.
+
+Direction lue : plans §5 (recalcul du Coach sur une copie, écarts expliqués, adoption seulement par une carte d'action) et direction §1.5 / §1.7 (rien n'est inventé, tout chiffre a une source, l'estimation est dite).
+
+## Architecture
+
+Le moteur est une fonction pure dans `engine-core` :
+
+`TrajectorySimulator.simulate(pack, SimulationRequest) → SimulationReport`
+
+Il ne crée pas un second Coach. Pour chaque lecture, y compris la trajectoire actuelle :
+
+1. Il détache des listes (copie superficielle). Les objets d'entrée de l'appelant ne sont pas réécrits.
+2. Il applique l'hypothèse sur cette copie seulement.
+3. Il appelle `Coach.build`, qui appelle déjà `CoachPeriodization.review` et `CoachPeriodization.arbitrate`.
+4. Il lit les budgets par `WeeklyBudgets.availability` et `WeeklyBudgets.replace` (validation existante, aucun enregistrement).
+5. Il appelle `SportPlanner.plan` lorsque l'horizon est entre 1 et 31 jours et qu'il existe soit un engagement, soit des fenêtres horaires utilisables.
+6. Il compare les lectures. Les explications sont dérivées des deltas, pas rédigées à côté du calcul.
+
+Aucun paramètre n'a été ajouté à `Coach.build`. Le comportement existant est inchangé. Le seul point déjà prévu du planning qui est utilisé en plus est `disciplineProvider` de `SportPlanner.plan` : il existait, son défaut reste « le moteur choisit ».
+
+### Deux lectures, jamais confondues
+
+| Lecture | Source | Ce qu'elle est |
+| --- | --- | --- |
+| Conditionnelle | `Coach.build` | Jusqu'à cinq propositions classées, sans date. Leur somme de minutes n'est pas une semaine civile |
+| Datée | `SportPlanner.plan` | Occurrences d'engagements et séances complémentaires, sur l'horizon demandé |
+
+`CalendarReading` le dit :
+
+- `DATED_COMMITMENTS` : au moins un engagement a été lu ;
+- `ESTIMATED_FROM_WINDOWS` : pas d'engagement, créneaux estimés depuis les fenêtres déclarées ;
+- `NOT_A_CALENDAR` : horizon hors 1..31, ou ni engagement ni fenêtre utilisable. Seule la trajectoire conditionnelle est alors produite.
+
+`StructuredAvailability.filterByToday` est appelé tel quel. Il continue d'utiliser le jour UTC, comme le moteur actuel. Le planning daté utilise le jour civil du fuseau des réglages (`Settings.timeZoneId`, sinon UTC, même règle que `SportPlanner`).
+
+## API
+
+Fichiers :
+
+- `engine-core/src/main/kotlin/com/programmesport/TrajectorySimulation.kt` — types ;
+- `engine-core/src/main/kotlin/com/programmesport/TrajectorySimulator.kt` — calcul ;
+- `engine-core/src/test/kotlin/com/programmesport/TrajectorySimulatorTest.kt` — preuves JVM.
+
+Entrée : `SimulationRequest(facts, hypotheses, now, horizonDays)`.
+
+`UserTrajectoryFacts` porte le profil déjà modélisé : `Input` (objectifs, douleurs, matériel, réglages, activités, séances, décisions), tests, engagements, sorties vélo déclarées, drapeau sans matériel. `now` est injecté. L'horloge système n'est pas lue.
+
+Hypothèses (`TrajectoryHypothesis`) :
+
+| Type | Effet sur la copie | Moteur réutilisé |
+| --- | --- | --- |
+| `UnchangedHypothesis` | Aucun | Les deux lectures doivent égaler l'appel direct |
+| `SuspendEngagementHypothesis` | Statut `SUSPENDED` | `SportPlanner` ignore les engagements non actifs |
+| `ShiftDeadlineHypothesis` / `SetDeadlineHypothesis` | Échéance déclarée | `CoachPeriodization` via `Coach.build` |
+| `TemporaryRestrictionHypothesis` | Douleur ajoutée, identifiant `simulation-restriction` | Règles `until > instant`, `no_run`, signal d'alerte |
+| `ReplaceWeeklyMinutesHypothesis` | `Settings.weeklyMinutes` | `WeeklyBudgets.replace` ; refus = pas de lecture |
+| `SessionBudgetHypothesis` | `coachMaxMinutes` dans 5..360 | Filtre déjà présent dans `Coach.build` |
+| `PreferredQualityHypothesis` | Qualité préférée, instant = `now` | `CoachPreferences` |
+| `FocusGoalsHypothesis` | `coachGoalIds` | `Coach.focusedGoals` |
+| `DeclaredPriorityHypothesis` | Priorité 0,5 à 1,5 | Classement du Coach |
+| `ComplementaryDisciplineHypothesis` | Discipline de la séance complémentaire | `SportPlanner.plan(..., disciplineProvider)` |
+| `PauseDisciplineHypothesis` | `availability[sport] = paused` | Moteurs qui lisent déjà cette carte |
+| `TravelWeekHypothesis` | Annulations datées + indisponibilités `simulation-travel-` | `SportPlanner` |
+| `FewerConditionalProposalsHypothesis` | Retire les dernières propositions du classement déjà produit | N'appelle pas un autre classeur |
+| `WithoutEquipmentHypothesis` | Drapeau existant | `Coach.build(..., withoutEquipment = true)` |
+| `BundleHypothesis` | Dans l'ordre, ou refus du tout si contradiction | — |
+
+Une hypothèse refusée ne produit pas de trajectoire. Le refus est une phrase. Les faits d'origine restent intacts.
+
+Sortie : `SimulationReport`.
+
+- `baseline` : trajectoire actuelle ;
+- `arms` : une lecture par hypothèse ;
+- `comparisons` : chaque hypothèse contre la trajectoire actuelle, puis les hypothèses deux à deux, dans l'ordre demandé ;
+- `drafts` : `TrajectoryActionDraft(state = "BROUILLON", persisted = false)` ;
+- `limits` : les garde-fous, aussi exposés par `TrajectorySimulator.limits`.
+
+Chaque bras porte les séances conditionnelles et leurs minutes, les séances engagées et leurs minutes, les séances complémentaires, les annulations, les blocs d'indisponibilité, la somme des minutes hebdomadaires **déclarées** (null s'il n'y a pas de budget valide), les objectifs (`GoalOutlook`), les contraintes, les notes, et la provenance (`Coach.build`, `CoachPeriodization`, `WeeklyBudgets` / `StructuredAvailability`, `SportPlanner.plan`).
+
+`GoalOutlook` ne dit pas qu'une course sera réussie :
+
+- `COVERED`, `NOT_COVERED_NOW`, `INCOMPLETE` reprennent les statuts de `CoachCoverage` ;
+- `DEADLINE_TO_REVIEW` reprend la phase `REVIEW` : l'échéance est passée, aucun résultat n'est déduit ;
+- `UNKNOWN` si le Coach ne s'est pas prononcé.
+
+Pour une restriction à durée déclarée, `afterRestriction` est une seconde lecture à l'instant `until`, avec le même historique. La phrase du bras le dit : aucune progression physiologique. La restriction n'est plus active parce que la règle existante est `until > instant`.
+
+`TrajectorySimulator.digest` projette le rapport en `TrajectorySimulationDigest`, sérialisable, sans les plans complets. Utile pour un échange en lecture seule. La sérialisation ne persiste rien.
+
+## Garde-fous
+
+- Aucune écriture de journal, de base, de sauvegarde, de préférence ou d'engagement. Les tests comparent l'empreinte des faits avant et après, y compris après un refus.
+- Les sources du moteur ne contiennent ni `SQLCipher`, ni `SharedPreferences`, ni `System.currentTimeMillis`, ni générateur aléatoire.
+- Pas de VO2max, de FTP, de chrono projeté ni de gain de forme. Une échéance est une date déclarée. Une minute est une minute de planification (engagement, proposition ou estimation conditionnelle).
+- Même entrée, même sortie. Les dates des preuves sont injectées. Les sommes de jours restent stables d'un fuseau à l'autre parce que les instants de test partagent la même heure UTC : `Coach.build` continue d'appeler `GoalDates.days` avec le fuseau par défaut de la JVM, et ce comportement n'a pas été modifié.
+- Pas d'écran Compose, pas de modification des interfaces de Claude.
+- Profils synthétiques uniquement (objectifs, cours et activités fabriqués).
+- Adopter une hypothèse n'est pas implémenté. Le brouillon est explicite.
+
+## Scénarios et résultats
+
+Instant commun, sauf le changement d'heure : lundi 2 novembre 2026, 09:00, `Europe/Paris`. Marathon synthétique de 42 km (`run_42k`), allure facile déclarée 390 s/km, quatre cours récurrents de 60 min (lundi, mercredi, vendredi, dimanche, 18:00), fenêtres 15:00–23:00, budget de séance 60 min. Aucun test standardisé : le travail spécifique n'est pas inventé.
+
+| Scénario | Résultat vérifié |
+| --- | --- |
+| Hypothèse vide | `CoachTrajectory` identique à `Coach.build`. `SportPlanner.Plan` identique à `SportPlanner.plan` |
+| Marathon, une course de moins (dimanche suspendu) | Engagements 4 → 3, minutes engagées 240 → 180 sur la semaine du 2026-11-02. Trajectoire conditionnelle inchangée : 5 propositions, 146 min. Complémentaire datée inchangée : 1 séance, 47 min. Delta `REMOVED` sur `run-dim` |
+| Course reportée de 4 semaines | Échéance +10 jours, phase `SPECIFIC` → +38 jours, phase `DEVELOPMENT`. L'échéance d'origine n'est pas modifiée |
+| Blessure de 2 semaines (`no_run`, genou) | Les plans `custom-running-*` disparaissent. Objectif `NOT_COVERED_NOW`. Contrainte `RESTRICTION` respectée. Notice du moteur : « Une restriction active concerne la course… ». À l'instant de fin déclarée, l'endurance facile revient, historique vide, note « aucune progression physiologique » |
+| 5 h déclarées → 3 h | Somme déclarée 300 → 180 min (5×60 puis 5×36). Les cours engagés restent à 240 min : les budgets bornent la séance complémentaire, pas les cours. Complémentaire 47 min (budget du jour 60) → 35 min (budget du jour 36) |
+| Semaine de voyage (7 jours) | Minutes engagées 240 → 0, 4 cours annulés, 7 indisponibilités, 0 séance complémentaire. Trajectoire conditionnelle inchangée. Les indisponibilités ne comptent pas comme de l'entraînement |
+| Trois hypothèses | 3 bras, 6 comparaisons (3 contre la trajectoire actuelle, 3 deux à deux), mêmes chiffres que ci-dessus, rapport égal à un second appel |
+| Course prioritaire | Notice « préférence est prise en compte » et raison « Choix personnel suivi » sur la première proposition |
+| Complément remplacé par la natation | La trajectoire conditionnelle ne change pas. La séance complémentaire du marathon est `SessionKind.SWIM`, sport `swim`, 24 min. La mobilité garde sa séance `MOBILITY` |
+| Une proposition conditionnelle de moins | 5 → 4 propositions, 146 → 126 min. Les candidats, la périodisation et les arbitrages restent ceux de `Coach.build`. Aucune date n'est ajoutée |
+
+## Cas limites vérifiés
+
+- Aucun objectif, fenêtres vides : couverture vide, calendrier `NOT_A_CALENDAR`.
+- Allure facile absente : contrainte `MISSING_EASY_PACE` non respectée, notice « allure facile », aucun plan `custom-running`.
+- Échéance passée : phase `REVIEW`, outlook `DEADLINE_TO_REVIEW`, explication contenant « jamais déduits », statut d'objectif toujours actif.
+- Deux objectifs : l'arbitrage du rapport est exactement `CoachPeriodization.arbitrate` avec le même drapeau de séance partagée que les candidats du Coach.
+- Échéance à la fois déplacée et fixée, ou discipline à la fois en pause et préférée : refus, trajectoire nulle, faits inchangés.
+- Budget 0 min : refus par `WeeklyBudgets`, carte d'origine conservée.
+- Objectif inconnu : refus, rien n'est créé.
+- Horizon 120 jours : planning non appelé, raison citant la borne de 31 jours, trajectoire conditionnelle égale à `Coach.build`.
+- Dimanche 25 octobre 2026, 18:00 à Paris : l'occurrence reste à 18:00 après le changement d'heure. Deux appels identiques.
+- Signal d'alerte : aucune séance, contrainte `RED_FLAG` respectée, la note dit qu'il n'y a pas de diagnostic.
+- Activité synthétique déjà au journal : la liste d'activités est la même après trois hypothèses.
+- Digest JSON aller-retour égal, brouillon non persisté. Le texte cite l'interdiction de VO2max et de FTP ; il ne contient pas de valeur physiologique.
+
+## Limites assumées
+
+- Les cinq propositions de `Coach.build` ne sont pas une semaine. Sur le marathon synthétique sans test récent, l'horizon conditionnel répète l'endurance facile : c'est le classement du Coach (« besoin récurrent »), pas une séance datée supplémentaire.
+- Suspendre un cours ne change pas `Coach.build`, parce que le Coach ne lit pas les engagements. L'écart est dans le planning daté. Le rapport le sépare.
+- Les budgets hebdomadaires ne réduisent pas la durée des cours déjà engagés. Ils bornent la séance complémentaire, et un jour absent reste inconnu.
+- Une douleur est jugée à l'instant de calcul, pas créneau par créneau. La reprise est une seconde planification au même historique, pas une prévision de forme après deux semaines d'entraînement.
+- Le voyage est modélisé avec les outils existants (exception d'annulation + engagement d'occupation des fenêtres). Sans fenêtre utilisable, les cours de l'intervalle sont annulés sur la copie, mais les créneaux libres ne sont pas garantis vides : la note le dit.
+- Au-delà de 31 jours, il n'y a pas de calendrier. Le simulateur ne découpe pas l'horizon en plusieurs appels pour faire semblant.
+- `filterByToday` reste en jour UTC. Le corriger changerait un comportement existant hors du besoin.
+- Aucune interface n'est branchée. Pas de curseur, pas de Fil du temps, pas de catalogue des capacités.
+
+## Passation
+
+### Claude — Fil du temps P5
+
+Consommer `SimulationReport` sans rappeler les moteurs. Afficher deux couches : le passé et les engagements en trait plein, les propositions conditionnelles et les créneaux `ESTIMATED_FROM_WINDOWS` en fantôme, avec le mot « estimation ». Les identifiants d'hypothèse (`hypothesisId`) et les `PlanDelta.id` sont stables pour superposer les écarts. `afterRestriction` est une seconde lecture, à légender comme telle. Ne pas transformer `conditionalMinutes` en volume de semaine. Les phrases de `notes`, `calendarReason`, `PlanDelta.explanation` et `SimulatedGoal.blockers` viennent des moteurs ou du refus ; les montrer telles quelles. Aucun chiffre de forme.
+
+### Codex — catalogue des capacités et cartes d'action P4
+
+Déclarer une capacité de lecture, par exemple `simulateTrajectory`, dont les arguments sont `SimulationRequest` et dont l'effet est « aucun ». Le résultat à montrer sur une carte est `TrajectoryActionDraft` : `state` vaut `BROUILLON`, `persisted` vaut `false`, `summary` décrit les écarts de comptes. Valider ou annuler n'est pas dans ce module : la carte future devra réappliquer l'hypothèse par les écritures déjà existantes (réglages, engagements, objectifs), jamais en réinjectant le rapport comme un journal. `TrajectorySimulationDigest` peut servir de charge utile lisible. Ne pas exposer de fonction qui écrirait `Input` ou SQLCipher depuis ce rapport.
+
+## Preuves JVM ciblées
+
+Commande : `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./gradlew :engine-core:test --tests com.programmesport.TrajectorySimulatorTest`
+
+Résultat avant le commit de livraison : 13 tests, 0 échec, 0 ignoré, code de sortie 0. JDK 17.0.20.1. Gradle 9.6.0. La qualification du module entier est consignée dans la PR, avec le SHA de tête exact. Robolectric et instrumentation ne sont pas lancés : `app-ui` n'est pas modifié.
