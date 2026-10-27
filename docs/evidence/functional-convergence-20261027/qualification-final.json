@@ -1,0 +1,994 @@
+{
+  "codeSha": "0327e314abf7872b5abd26128cb6a6798ca8692d",
+  "dependencyVerification": "strict",
+  "counts": {
+    "engine": 42,
+    "experience": 15,
+    "visual": 39,
+    "android": 43
+  },
+  "total": 139,
+  "suites": [
+    {
+      "module": "engine",
+      "name": "com.programmesport.AtlasTerrainTest",
+      "tests": "17",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T09:55:43.974Z",
+      "hostname": "2797ae1369ab",
+      "time": "0.267",
+      "cases": [
+        {
+          "name": "reverseImpreciseAndOffsetTracesAreNotTheSamePath",
+          "time": "0.041",
+          "result": "passed"
+        },
+        {
+          "name": "contractIdsDoNotWriteTheJournal",
+          "time": "0.03",
+          "result": "passed"
+        },
+        {
+          "name": "walkingDurationStaysTheFirstGenerationEstimate",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "followedTraceMatchesDirectionAndSkipsAPauseGap",
+          "time": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "flatBikeKeepsAnUncertainSpeedMarker",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "runDoesNotInheritTheWalkingClock",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "trailEvidenceWithADifferentClimbIsNotReusable",
+          "time": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "aShortcutDoesNotProveTheDetour",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "ghostStopsOnInterruptPauseAndElevationGap",
+          "time": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "bikeClimbRefusesPowerAndDuration",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "outAndBackFollowedForwardIsNotAReverse",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "steepEnteredRunPaceIsRefused",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "comparablePastRunSuppliesADurationTheFlatFormulaDoesNotInvent",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "repeatedLongSyntheticTraceStaysBounded",
+          "time": "0.156",
+          "result": "passed"
+        },
+        {
+          "name": "missingAndContradictoryReliefStayUnknown",
+          "time": "0.002",
+          "result": "passed"
+        },
+        {
+          "name": "ghostUsesRecordedTimeOnlyOnTheSameRun",
+          "time": "0.021",
+          "result": "passed"
+        },
+        {
+          "name": "portraitsCompareClimbWithoutASingleScore",
+          "time": "0.007",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine",
+      "name": "com.programmesport.CapabilityCatalogTest",
+      "tests": "12",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T09:55:44.266Z",
+      "hostname": "2797ae1369ab",
+      "time": "0.541",
+      "cases": [
+        {
+          "name": "currentRecommendationContainsOnlyInvocableCapabilities",
+          "time": "0.297",
+          "result": "passed"
+        },
+        {
+          "name": "ambiguousCrossFamilyReferenceDoesNotNavigate",
+          "time": "0.018",
+          "result": "passed"
+        },
+        {
+          "name": "deterministicBatchKeepsExactResultsWithoutInference",
+          "time": "0.059",
+          "result": "passed"
+        },
+        {
+          "name": "historicalMeasuresNeverAverageDifferentUnits",
+          "time": "0.012",
+          "result": "passed"
+        },
+        {
+          "name": "deterministicRequestsUseRunnerAndNeverWaitForGemma",
+          "time": "0.053",
+          "result": "passed"
+        },
+        {
+          "name": "oversizedSelectionContextFailsExplicitlyWithoutCallingModel",
+          "time": "0.071",
+          "result": "passed"
+        },
+        {
+          "name": "noGuessedTargetNoStaleTargetAndNoImplicitApproval",
+          "time": "0.007",
+          "result": "passed"
+        },
+        {
+          "name": "interruptedSelectionDoesNotProduceDestinationOrDraft",
+          "time": "0.008",
+          "result": "passed"
+        },
+        {
+          "name": "undeclaredOperationsAuthorityAndInvalidShapesNeverExecute",
+          "time": "0.002",
+          "result": "passed"
+        },
+        {
+          "name": "realRunnerConsumesOnlyClosedSelectionAndNeverStreamsToolText",
+          "time": "0.005",
+          "result": "passed"
+        },
+        {
+          "name": "sameTypedContractExecutesUiAndClosedModelSelections",
+          "time": "0.004",
+          "result": "passed"
+        },
+        {
+          "name": "consentCannotBeGrantedByModelAndRevocationIsRechecked",
+          "time": "0.004",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "engine",
+      "name": "com.programmesport.TrajectorySimulatorV2Test",
+      "tests": "13",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T09:55:45.254Z",
+      "hostname": "2797ae1369ab",
+      "time": "1.446",
+      "cases": [
+        {
+          "name": "adoptionExigeUnRecalculSiLesFaitsChangentEtNEcritRien",
+          "time": "0.11",
+          "result": "passed"
+        },
+        {
+          "name": "lesFaitsSuffisentARemplirFutureArmSansDateInventee",
+          "time": "0.091",
+          "result": "passed"
+        },
+        {
+          "name": "moinsDeDisponibiliteGardeLesEngagementsEtDitLesExpositions",
+          "time": "0.076",
+          "result": "passed"
+        },
+        {
+          "name": "changementDHeurePrintempsLeCoursResteA18h",
+          "time": "0.015",
+          "result": "passed"
+        },
+        {
+          "name": "volumesVidesNombreuxEtIncompletsRestentDeterministes",
+          "time": "0.996",
+          "result": "passed"
+        },
+        {
+          "name": "echeanceRapprocheeRecalculeLaPeriodeSansPromettreLaReussite",
+          "time": "0.017",
+          "result": "passed"
+        },
+        {
+          "name": "horizonLongEngagementsRecurrentsSansSeanceImaginaire",
+          "time": "0.015",
+          "result": "passed"
+        },
+        {
+          "name": "ajouterLaNatationOccupeDuTempsSansGainPhysiologique",
+          "time": "0.016",
+          "result": "passed"
+        },
+        {
+          "name": "restrictionCourseRetireLesPropositionsEtLaisseDireCeQuiNeSeCalculePas",
+          "time": "0.047",
+          "result": "passed"
+        },
+        {
+          "name": "unBudgetDeSeanceRetireDesPropositionsSansToucherAuxCours",
+          "time": "0.014",
+          "result": "passed"
+        },
+        {
+          "name": "objectifsConcurrentsExposentLArbitrageSansCompatibiliteCertaine",
+          "time": "0.015",
+          "result": "passed"
+        },
+        {
+          "name": "leFilNeDatePasLesPropositionsConditionnelles",
+          "time": "0.01",
+          "result": "passed"
+        },
+        {
+          "name": "unCoursDeMinuitResteLeJourCivilDeclare",
+          "time": "0.023",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "experience",
+      "name": "com.programmesport.experience.copilot.CopilotReadingsTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:12:19.687Z",
+      "hostname": "2797ae1369ab",
+      "time": "0.976",
+      "cases": [
+        {
+          "name": "interfaceAndCopilotReturnSameStructuredFiguresFromComposer",
+          "time": "0.743",
+          "result": "passed"
+        },
+        {
+          "name": "modelSelectionUsesClosedCatalogueAndCannotExecutePreparedCards",
+          "time": "0.055",
+          "result": "passed"
+        },
+        {
+          "name": "muscleContextRetainsIdentityAndHealthIsNeverReadThroughThisBridge",
+          "time": "0.067",
+          "result": "passed"
+        },
+        {
+          "name": "anatomyRoleWeightsNeverBecomeCompletedSets",
+          "time": "0.024",
+          "result": "passed"
+        },
+        {
+          "name": "missingObjectsAndUndeclaredReadingsFailClosed",
+          "time": "0.019",
+          "result": "passed"
+        },
+        {
+          "name": "periodAndTestReadingsKeepRealIdentitiesAndDates",
+          "time": "0.059",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "experience",
+      "name": "com.programmesport.experience.copilot.CopilotSurfacesTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:12:20.673Z",
+      "hostname": "2797ae1369ab",
+      "time": "0.174",
+      "cases": [
+        {
+          "name": "aFinishedSessionComparesWithTheSameSessionAndExplainsWhatItWorked",
+          "time": "0.018",
+          "result": "passed"
+        },
+        {
+          "name": "aHealthMetricWithoutConsentReadsNothingAndSaysSo",
+          "time": "0.006",
+          "result": "passed"
+        },
+        {
+          "name": "anImportToReviewSaysWhatIsUnknownAndOffersToVerify",
+          "time": "0.008",
+          "result": "passed"
+        },
+        {
+          "name": "aRouteDifficultyComesFromItsDeclaredReliefOnly",
+          "time": "0.011",
+          "result": "passed"
+        },
+        {
+          "name": "aMuscleIsAskedAboutWhatLitItAndNeverClaimsFatigue",
+          "time": "0.004",
+          "result": "passed"
+        },
+        {
+          "name": "aGoalChangesItsQuestionsWithItsSituationAndPainRestrictionIsShownNotJudged",
+          "time": "0.009",
+          "result": "passed"
+        },
+        {
+          "name": "aLongGapIsAFactSaidWithoutReproachAndAPainRestrictionShowsInWhy",
+          "time": "0.08",
+          "result": "passed"
+        },
+        {
+          "name": "theBriefRanksDecisionsFirstSaysWhyAndStaysQuietWhenNothingIsNew",
+          "time": "0.01",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "experience",
+      "name": "com.programmesport.experience.timeline.SimulationFutureAdapterTest",
+      "tests": "1",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:12:21.098Z",
+      "hostname": "2797ae1369ab",
+      "time": "0.309",
+      "cases": [
+        {
+          "name": "chaqueChampDeFutureArmSeRemplitDepuisLeRapport",
+          "time": "0.308",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "visual",
+      "name": "com.programmesport.visual.Lcl37AdmissionTest",
+      "tests": "1",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T09:53:56.083Z",
+      "hostname": "2797ae1369ab",
+      "time": "6.992",
+      "cases": [
+        {
+          "name": "rowAndRdlKeepContactsThroughoutMotionAndExposeVisibleFaults",
+          "time": "6.984",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "visual",
+      "name": "com.programmesport.visual.Lcl42GuidesTest",
+      "tests": "5",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T09:54:03.145Z",
+      "hostname": "2797ae1369ab",
+      "time": "0.086",
+      "cases": [
+        {
+          "name": "declaredFaultsAreDrawableAndDiffer",
+          "time": "0.028",
+          "result": "passed"
+        },
+        {
+          "name": "loadsMentionKgPerHandWhenPrescribed",
+          "time": "0.013",
+          "result": "passed"
+        },
+        {
+          "name": "fourGuidesAreCandidatesNotOfficial",
+          "time": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "farmerGuideDescribesAWalkCycle",
+          "time": "0.004",
+          "result": "passed"
+        },
+        {
+          "name": "drawingObeysItsOwnCues",
+          "time": "0.036",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "visual",
+      "name": "com.programmesport.visual.Lcl43GuidesTest",
+      "tests": "4",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T09:54:03.240Z",
+      "hostname": "2797ae1369ab",
+      "time": "0.022",
+      "cases": [
+        {
+          "name": "bulgarianKeepsElevatedRearSupportAndFrontPlant",
+          "time": "0.009",
+          "result": "passed"
+        },
+        {
+          "name": "studiesParkingIsEmptyAfterPromotion",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "stepUpTransfersSupportOntoBox",
+          "time": "0.006",
+          "result": "passed"
+        },
+        {
+          "name": "farmerIsARealWalkNotAStatue",
+          "time": "0.004",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "visual",
+      "name": "com.programmesport.visual.guide.ExerciseGuideTest",
+      "tests": "5",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T09:54:03.373Z",
+      "hostname": "2797ae1369ab",
+      "time": "0.44",
+      "cases": [
+        {
+          "name": "everyGuideCoversEveryTopicOrSaysWhyNot",
+          "time": "0.115",
+          "result": "passed"
+        },
+        {
+          "name": "theDrawingObeysItsOwnCues",
+          "time": "0.154",
+          "result": "passed"
+        },
+        {
+          "name": "identifiersAreUniqueAndReferencesResolve",
+          "time": "0.041",
+          "result": "passed"
+        },
+        {
+          "name": "everyDeclaredFaultIsDrawableAndDiffersFromTheRightPose",
+          "time": "0.087",
+          "result": "passed"
+        },
+        {
+          "name": "everyErrorHasACorrectionAndTheStopSignalsAreExplicit",
+          "time": "0.041",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "visual",
+      "name": "com.programmesport.visual.rig3d.CandidateGuides3DTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T09:54:03.850Z",
+      "hostname": "2797ae1369ab",
+      "time": "0.155",
+      "cases": [
+        {
+          "name": "everyCandidateHoldsTheStrictInvariantsOverTheWholeRepetition",
+          "time": "0.117",
+          "result": "passed"
+        },
+        {
+          "name": "hipThrustRestsTheShouldersOnTheBenchAndKeepsTheFeetFlat",
+          "time": "0.005",
+          "result": "passed"
+        },
+        {
+          "name": "reverseLungeHasTwoRealAnklesTakenFromBothProfileLegs",
+          "time": "0.002",
+          "result": "passed"
+        },
+        {
+          "name": "dipsKeepTheShouldersInRangeBetweenTwoParallelBars",
+          "time": "0.005",
+          "result": "passed"
+        },
+        {
+          "name": "frontPlankForearmsAndFeetAreSymmetricAndOnTheFloor",
+          "time": "0.011",
+          "result": "passed"
+        },
+        {
+          "name": "strictPressRacksUnderTheElbowLimitAndLocksOut",
+          "time": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "gobletSquatHoldsTheLoadElbowsDownAndHeelsDown",
+          "time": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "machinesAreModelledWithEveryPadAndContactHeld",
+          "time": "0.009",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "visual",
+      "name": "com.programmesport.visual.rig3d.FaultStudyTest",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T09:54:04.035Z",
+      "hostname": "2797ae1369ab",
+      "time": "0.109",
+      "cases": [
+        {
+          "name": "whatChangesIsMeasuredWhereTheGuidePointsAndBoundsCrossedAreSaid",
+          "time": "0.031",
+          "result": "passed"
+        },
+        {
+          "name": "everyDrawableGuideErrorIsAFaultOfTheRigWithTheGuideWords",
+          "time": "0.078",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "visual",
+      "name": "com.programmesport.visual.rig3d.Rig3DTest",
+      "tests": "14",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T09:54:04.162Z",
+      "hostname": "2797ae1369ab",
+      "time": "4.917",
+      "cases": [
+        {
+          "name": "profileViewIsExactlyThePlaneOfTheFigure",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "readingsAreMeasuredInTheJointPlane",
+          "time": "0.003",
+          "result": "passed"
+        },
+        {
+          "name": "deadliftBarRestsOnTheFloorAndTheArmsPassOutsideTheKnees",
+          "time": "0.008",
+          "result": "passed"
+        },
+        {
+          "name": "touchPicksTheJointNearestTheEyeWhenTwoOverlap",
+          "time": "0.005",
+          "result": "passed"
+        },
+        {
+          "name": "orbitTurnsWithOneFingerAndLeavesVerticalScrollToThePage",
+          "time": "0.008",
+          "result": "passed"
+        },
+        {
+          "name": "whatThe3DMovedFromTheProfileIsMeasuredAndBounded",
+          "time": "0.078",
+          "result": "passed"
+        },
+        {
+          "name": "rendererIsStableDeterministicAndDescribed",
+          "time": "4.404",
+          "result": "passed"
+        },
+        {
+          "name": "pullUpTopStaysWithinElbowRangeAndWideGripIsMeasured",
+          "time": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "standingMeansStraightKnees",
+          "time": "0.008",
+          "result": "passed"
+        },
+        {
+          "name": "pushUpElbowsAt45AndNeverTowardTheFloor",
+          "time": "0.005",
+          "result": "passed"
+        },
+        {
+          "name": "squatKneesFollowTheToesAndTheFaultDoesNot",
+          "time": "0.001",
+          "result": "passed"
+        },
+        {
+          "name": "identitiesMatchTheProfileGuides",
+          "time": "0.0",
+          "result": "passed"
+        },
+        {
+          "name": "benchGripFollowsTheGuideAndTheElbowsLandInItsRange",
+          "time": "0.026",
+          "result": "passed"
+        },
+        {
+          "name": "everyFrameKeepsBonesContactsSymmetryAndPlausibleRanges",
+          "time": "0.349",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "android",
+      "name": "com.programmesport.adaptive.ActionCardP4JourneyTest",
+      "tests": "8",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:45:14.711Z",
+      "hostname": "2797ae1369ab",
+      "time": "7.734",
+      "cases": [
+        {
+          "name": "goalPreviewConfirmationReceiptAndRealUndoInApplication",
+          "time": "2.419",
+          "result": "passed"
+        },
+        {
+          "name": "reviewDark360",
+          "time": "0.78",
+          "result": "passed"
+        },
+        {
+          "name": "reviewLight360",
+          "time": "0.732",
+          "result": "passed"
+        },
+        {
+          "name": "successiveRequestsOnlyExposeLatestReviewAndDismissedCallbackCannotWrite",
+          "time": "0.695",
+          "result": "passed"
+        },
+        {
+          "name": "plannedCancellationDismissesWithoutWriteThenConfirmsThroughSameCard",
+          "time": "0.849",
+          "result": "passed"
+        },
+        {
+          "name": "completionUsesTheSameReviewedCardAndRealUndo",
+          "time": "0.854",
+          "result": "passed"
+        },
+        {
+          "name": "reviewLarge360",
+          "time": "0.534",
+          "result": "passed"
+        },
+        {
+          "name": "recreationKeepsReviewButNeverWritesBeforeConfirmation",
+          "time": "0.86",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "android",
+      "name": "com.programmesport.adaptive.ActionJourneyP4Test",
+      "tests": "9",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:45:22.461Z",
+      "hostname": "2797ae1369ab",
+      "time": "4.842",
+      "cases": [
+        {
+          "name": "confirmationIsOneUseAndRecreatedGatewayCannotConsumeOldPermit",
+          "time": "3.868",
+          "result": "passed"
+        },
+        {
+          "name": "activeSessionRefusesPlanningMutationAndKeepsSessionIntact",
+          "time": "0.127",
+          "result": "passed"
+        },
+        {
+          "name": "changedGoalAndCancelledActivityRejectOldReviewWithoutWrites",
+          "time": "0.149",
+          "result": "passed"
+        },
+        {
+          "name": "cancellationViaCopilotAndUiPreservesDateSourcesAndUndo",
+          "time": "0.194",
+          "result": "passed"
+        },
+        {
+          "name": "contradictoryChangePreventsUndoRatherThanClaimingSuccess",
+          "time": "0.11",
+          "result": "passed"
+        },
+        {
+          "name": "databaseFailureRollsBackAndConsumesTheConfirmation",
+          "time": "0.053",
+          "result": "passed"
+        },
+        {
+          "name": "consentRevocationInvalidatesEvenNonHealthActionAndNoPermitIsNoWrite",
+          "time": "0.061",
+          "result": "passed"
+        },
+        {
+          "name": "pauseUiAndCopilotShareDraftAndExactUndo",
+          "time": "0.075",
+          "result": "passed"
+        },
+        {
+          "name": "genericCancellationRequiresExactlyOnePlannedActivity",
+          "time": "0.064",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "android",
+      "name": "com.programmesport.adaptive.AtlasActivityJourneyTest",
+      "tests": "1",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:45:28.776Z",
+      "hostname": "2797ae1369ab",
+      "time": "12.565",
+      "cases": [
+        {
+          "name": "savedReliefOpensItsOwnRouteAndActivitySpecificAtlasWithoutWritingJournal",
+          "time": "11.508",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "android",
+      "name": "com.programmesport.adaptive.ConvergenceBindingsTest",
+      "tests": "4",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:45:41.472Z",
+      "hostname": "2797ae1369ab",
+      "time": "5.372",
+      "cases": [
+        {
+          "name": "explorerAdapterPreservesEveryEngineSegmentAndItsSource",
+          "time": "4.485",
+          "result": "passed"
+        },
+        {
+          "name": "routingProviderDoesNotBecomeElevationProvenanceAndNoMissingValueBecomesZero",
+          "time": "0.058",
+          "result": "passed"
+        },
+        {
+          "name": "planningAdapterKeepsEngineReportAndJournalExactly",
+          "time": "0.659",
+          "result": "passed"
+        },
+        {
+          "name": "atlasUsesDeclaredActivityAndNeverBorrowsWalkingDurationForRunningOrCycling",
+          "time": "0.051",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "android",
+      "name": "com.programmesport.adaptive.GoalChangesP4Test",
+      "tests": "5",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:45:48.212Z",
+      "hostname": "2797ae1369ab",
+      "time": "7.146",
+      "cases": [
+        {
+          "name": "revisedContextAndMissingValidationPreventCompletion",
+          "time": "5.38",
+          "result": "passed"
+        },
+        {
+          "name": "modelCannotChooseAnUnrequestedCompletionAndMalformedGoalChangesAreRejected",
+          "time": "0.12",
+          "result": "passed"
+        },
+        {
+          "name": "extensionViaCopilotAndUiPreservesEverythingExceptDeadlineAndRevision",
+          "time": "0.202",
+          "result": "passed"
+        },
+        {
+          "name": "completionHasExactReviewReceiptUndoAndNoPrematureWrite",
+          "time": "0.089",
+          "result": "passed"
+        },
+        {
+          "name": "realCopilotCompletionWritesReceiptOnlyAfterValidationAndRestoresConversationOnUndo",
+          "time": "0.157",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "android",
+      "name": "com.programmesport.adaptive.HealthAssistantJourney152Test",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:45:00.562Z",
+      "hostname": "2797ae1369ab",
+      "time": "14.123",
+      "cases": [
+        {
+          "name": "twoYearsKeepHolesSeparateSourcesLateCorrectionsAndRevokedConsent",
+          "time": "8.907",
+          "result": "passed"
+        },
+        {
+          "name": "historyTransfersItsSourceAndPeriodAndReturnsToTheSameCursor",
+          "time": "4.089",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "android",
+      "name": "com.programmesport.adaptive.IntelligenceJourneyTest",
+      "tests": "9",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:45:56.567Z",
+      "hostname": "2797ae1369ab",
+      "time": "18.933",
+      "cases": [
+        {
+          "name": "reducedMotionFreezesTheLensAndTheOrbButKeepsEverythingReadable",
+          "time": "8.037",
+          "result": "passed"
+        },
+        {
+          "name": "anEmptyJournalKeepsTheBriefQuietAndTheOrbCalmWithoutAnyModel",
+          "time": "1.228",
+          "result": "passed"
+        },
+        {
+          "name": "liveSessionExerciseGuideAndReturnKeepTheSameSessionAndSets",
+          "time": "1.555",
+          "result": "passed"
+        },
+        {
+          "name": "aMuscleIsQuestionedInPlaceAndTheCopilotReturnsToIt",
+          "time": "2.145",
+          "result": "passed"
+        },
+        {
+          "name": "aLateGoalWithARestrictionPutsTheDecisionFirstAndTheOrbOpensIt",
+          "time": "0.831",
+          "result": "passed"
+        },
+        {
+          "name": "aTimelineEventIsLongPressedAndTheGraphIsTraversed",
+          "time": "1.118",
+          "result": "passed"
+        },
+        {
+          "name": "largeLens",
+          "time": "1.36",
+          "result": "passed"
+        },
+        {
+          "name": "aLongPauseIsSaidWithoutReproachAndLeadsToTheThread",
+          "time": "0.349",
+          "result": "passed"
+        },
+        {
+          "name": "darkLens",
+          "time": "1.606",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "android",
+      "name": "com.programmesport.adaptive.SimulationP6JourneyTest",
+      "tests": "1",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:46:20.213Z",
+      "hostname": "2797ae1369ab",
+      "time": "7.76",
+      "cases": [
+        {
+          "name": "planningGestureRunsCoachOnCopyAndShowsSeparateComparison",
+          "time": "7.017",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "module": "android",
+      "name": "com.programmesport.adaptive.TimelineHealthBandTest",
+      "tests": "4",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T10:46:28.767Z",
+      "hostname": "2797ae1369ab",
+      "time": "5.201",
+      "cases": [
+        {
+          "name": "emptyWindowNeverInventsDailyZeros",
+          "time": "4.069",
+          "result": "passed"
+        },
+        {
+          "name": "boundedDailyReadKeepsSourcesHolesIntervalsAndCanonicalRevisions",
+          "time": "0.294",
+          "result": "passed"
+        },
+        {
+          "name": "deniedReadNeverOpensArchiveQueries",
+          "time": "0.04",
+          "result": "passed"
+        },
+        {
+          "name": "passiveReaderDoesNotCreateAnArchiveOrKey",
+          "time": "0.024",
+          "result": "passed"
+        }
+      ]
+    }
+  ]
+}

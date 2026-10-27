@@ -12,7 +12,7 @@ Les SHA distants exacts figurent dans `sources.json`. Nouvelle branche issue de 
 - GrokBot #182 : delta du module visuel depuis #178 vers `61e9d4e4` ; candidats uniquement. Les empreintes et admissions de #181 restent en vigueur.
 - Les deux derniers deltas sont reçus dans `08ea4238`.
 
-Lors du second contrôle, les cinq HEAD sont inchangés. Le corps de #180 annonce désormais #183. Cette suite est extérieure aux cinq SHA demandés ; elle n'est pas déclarée reçue ici.
+Lors du second contrôle, les cinq HEAD étaient inchangés. Au contrôle de publication, Claude a avancé à `0a3e6ee1` : delta et relais lus, nouvelle livraison P7 non incluse dans les cinq SHA reçus ([détail](HEADS-FINAL.md)). Le corps de #180 annonce désormais #183. Cette suite est extérieure aux cinq SHA demandés ; elle n'est pas déclarée reçue ici.
 
 ## Contrats exécutés
 

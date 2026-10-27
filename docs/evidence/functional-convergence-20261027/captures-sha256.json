@@ -1,0 +1,129 @@
+{
+  "codeSha": "0327e314abf7872b5abd26128cb6a6798ca8692d",
+  "captures": [
+    {
+      "file": "captures/01-clair-brief-decision.png",
+      "sha256": "6d5107f361fb4a3f0d2c7972fff8f7187980d6e807bc9223952b1af714d9579a"
+    },
+    {
+      "file": "captures/01-clair-brief-pause.png",
+      "sha256": "47cb28d63907cb5934c5040480369ac7d82413f57a2a685873e422b76e145a0b"
+    },
+    {
+      "file": "captures/01-clair-brief-vide.png",
+      "sha256": "91b8d9d06b1c7cd080416914c3b90ea3bae6b5e65c1525f2ec604401bd3ea8ae"
+    },
+    {
+      "file": "captures/01-clair-brief.png",
+      "sha256": "8ffd50d9a9da990fdf620599cf421fb99577c5654358fc6bef90ec0fb583adca"
+    },
+    {
+      "file": "captures/01-clair-lentille-activite.png",
+      "sha256": "2adb4f496f63bde97c0811304aa3406488edd1a95820876ffdcff936e729d176"
+    },
+    {
+      "file": "captures/01-clair-seance-guide.png",
+      "sha256": "8deca8b98a20f9887901d0e452c96548010110e2bca4910ea816282be083c4e3"
+    },
+    {
+      "file": "captures/01-grand-brief.png",
+      "sha256": "c8d10d5ace00b60810da625dde7aca919f58e4ba0c34863d7538554e92447f1d"
+    },
+    {
+      "file": "captures/01-sombre-brief.png",
+      "sha256": "e7bc08a06bff2ec6ac1b32aeb0a98c738a43d7f04479d1d3dbe82179c33f9bf9"
+    },
+    {
+      "file": "captures/02-clair-brief-pourquoi.png",
+      "sha256": "1bd645cb40280773ff52ff5085d1cb26f4adadc22bf1bd4f89e83cdd1a594479"
+    },
+    {
+      "file": "captures/02-clair-fil-avenirs.png",
+      "sha256": "1a6df96b02c9283ec339a9ff733430aa1835dca7f90c2cf802b619e0278bab2b"
+    },
+    {
+      "file": "captures/02-clair-lentille-objectif-restriction.png",
+      "sha256": "7ebe4c233e73440c97152dda344a1e2f10f9a9cb053ff1cc27a1c2e4b9fe4e68"
+    },
+    {
+      "file": "captures/02-clair-lentille-periode.png",
+      "sha256": "811da224369d1004f19c81d4701af212bdf16ac02fe6af18d1a205da2f7b373a"
+    },
+    {
+      "file": "captures/02-grand-brief-pourquoi.png",
+      "sha256": "649255ff2c6062004b5c2062554a3c0469e9598b39f62b652d20587d4b38a3aa"
+    },
+    {
+      "file": "captures/02-sombre-brief-pourquoi.png",
+      "sha256": "de9c9de5464caa8ef2a07d3d4706780aaef27ed96ecb4144c1e1123f99536d38"
+    },
+    {
+      "file": "captures/03-clair-lentille-muscle.png",
+      "sha256": "d73009d50504856d7833f3e9f2b9b2e187c864ba183bcd3d184e3b6277379539"
+    },
+    {
+      "file": "captures/03-grand-lentille-muscle.png",
+      "sha256": "79287d7e24af1531d9fc067cf33340229b917c5caa0d66009141c36caeedafba"
+    },
+    {
+      "file": "captures/03-sombre-lentille-muscle.png",
+      "sha256": "0c6ed938969792c519680ba548c8c2bfb28a2d41bba8f8cf8192dc166f0d7623"
+    },
+    {
+      "file": "captures/04-clair-lentille-muscle-exercices.png",
+      "sha256": "6e4ef163e8e72cac94898f44137347da7bf437eff7a8d7e20668cabc978413c7"
+    },
+    {
+      "file": "captures/04-grand-lentille-muscle-exercices.png",
+      "sha256": "ec42d89b9388044de4057f84ef42e37cdaf65f2a5e82ad20b91b337a2699ae3e"
+    },
+    {
+      "file": "captures/04-sombre-lentille-muscle-exercices.png",
+      "sha256": "3d274614c8e8749f8470eca144e13601874ec573498c97e6aba4e90591c28100"
+    },
+    {
+      "file": "captures/05-clair-copilote-origine.png",
+      "sha256": "7385133dca445de01664829fc6256ff91e3c51e0ab4481f2a330123ff7b5be60"
+    },
+    {
+      "file": "captures/05-grand-copilote-origine.png",
+      "sha256": "27b44b94edfae71d472675456f62260003635d2afc64cc3adef15a6298578b50"
+    },
+    {
+      "file": "captures/05-sombre-copilote-origine.png",
+      "sha256": "c024fb1ecf84b05efdad9fd34bffed7ca45e4a658c0448c3f3019e82b3724cf8"
+    },
+    {
+      "file": "captures/health-01-history.png",
+      "sha256": "6f31693e4680c4cf10c317ce7197d053d0f498ea5bd0fea7af250dba8fcb8e23"
+    },
+    {
+      "file": "captures/health-03-consent-denied.png",
+      "sha256": "27b5f786c673b8ead9626876ae944ae1d33faf88fa914b52107b1cbfb9609a61"
+    },
+    {
+      "file": "captures/health-04-authorized-explanation.png",
+      "sha256": "3758d59badbdacaf96abab70984b8759350d2dce1b40a080d0e8635454a7338d"
+    },
+    {
+      "file": "captures/health-05-evidence.png",
+      "sha256": "1d448aa70e456c1c1324e93c05797e16eaf9843209a0c6e8a3cedbd15ab645e3"
+    },
+    {
+      "file": "captures/health-06-return.png",
+      "sha256": "4b6d37d4641633b0a7fce98683639bb676f6a39ad17a9ec47078f0469adf339b"
+    },
+    {
+      "file": "captures/p4-dark-360.png",
+      "sha256": "b66dc22e66dc8d699c8707e18e2e4d975e2d5340c572f67d94febdef20cf6419"
+    },
+    {
+      "file": "captures/p4-large-360.png",
+      "sha256": "35545d0b2ed1aca6cc97c6d868cbd8943018f7da5fe20cb0df069a0b4f87c340"
+    },
+    {
+      "file": "captures/p4-light-360.png",
+      "sha256": "029c8cb5a770d6b7bd9f2341def994a6676c88841c1e3f966850ee510ae9cd13"
+    }
+  ]
+}

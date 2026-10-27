@@ -1,0 +1,31 @@
+{
+  "note": "Observed during final qualification; received SHAs remain in sources.json. Claude advanced; other four unchanged.",
+  "heads": [
+    {
+      "pr": 165,
+      "head": "claude/ux-entrainement-20261026",
+      "sha": "0a3e6ee1d3a3f18b26758f70aebe15d06bcc282e"
+    },
+    {
+      "pr": 181,
+      "head": "codex/experience-convergence-p4-20261027",
+      "sha": "5222326e7d5bf122b5d9561108fb23996b7fed22"
+    },
+    {
+      "pr": 179,
+      "head": "grok/atlas-p9-terrain-20261027",
+      "sha": "7e2f8c8fbc5ebd260dd2314ffb203271f3c7c755"
+    },
+    {
+      "pr": 180,
+      "head": "grokbot/p6-v2-fil-du-temps-2027",
+      "sha": "012605f18ed1aa6cb362c187d7fc714f9d511928"
+    },
+    {
+      "pr": 182,
+      "head": "grokbot/lcl43-biomecanique-3d-20261027",
+      "sha": "61e9d4e4b945a6f6ec4a3b284d6bc5e5fd33b84f"
+    }
+  ],
+  "observedMinuteUtc": "2026-10-27T10:44"
+}
