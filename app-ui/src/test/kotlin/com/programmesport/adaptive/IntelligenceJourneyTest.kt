@@ -127,6 +127,7 @@ class IntelligenceJourneyTest {
         val live=SessionReducer.start("guide-session",plan,clock.wall,clock)
         compose.repositoryFixture {model.repo.put("session",live.id,Codec.json.encodeToString(live))}
         compose.awaitOrDump("séance chargée") {model.state.value.live?.id==live.id}
+        await("today-open-session")
         compose.onNodeWithTag("today-open-session").performScrollTo().performClick();await("training-live")
         val before=compose.repositoryFixture {Snapshot(model.repo.current(),true).live!!}
         compose.onNodeWithTag("training-exercise").performClick();await("exercise-explorer")

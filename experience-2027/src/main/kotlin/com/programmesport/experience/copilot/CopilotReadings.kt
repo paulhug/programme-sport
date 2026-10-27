@@ -17,7 +17,7 @@ class CopilotReadings(private val anatomy: ExerciseAnatomyCatalog?) : AssistantO
             healthAllowed=false, now=world.now, zone=world.zone)
         val exists = when(node) {
             is SelfNode.Exercise -> world.pack.exercises.any { it.id == node.id }
-            is SelfNode.Muscle -> anatomy?.taxonomy?.structures?.any { it.id.value == node.id } == true
+            is SelfNode.Muscle -> anatomy?.taxonomy?.structures?.any { it.id.value == node.id && it.kind == com.programmesport.anatomy.StructureKind.MUSCLE } == true
             is SelfNode.Session -> w.sessions.any { it.id == node.id }
             is SelfNode.SetRecord -> w.sessions.any { it.id == node.sessionId && it.actual.any { s -> s.id == node.setId } }
             is SelfNode.Route -> w.routes.any { it.id == node.id }

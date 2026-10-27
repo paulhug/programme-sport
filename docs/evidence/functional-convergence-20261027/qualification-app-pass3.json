@@ -1,0 +1,92 @@
+[
+  {
+    "name": "com.programmesport.adaptive.TimelineHealthBandTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T10:08:34.973Z",
+    "hostname": "2797ae1369ab",
+    "time": "5.627"
+  },
+  {
+    "name": "com.programmesport.adaptive.SimulationP6JourneyTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T10:08:26.085Z",
+    "hostname": "2797ae1369ab",
+    "time": "8.007"
+  },
+  {
+    "name": "com.programmesport.adaptive.AtlasActivityJourneyTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T10:07:43.298Z",
+    "hostname": "2797ae1369ab",
+    "time": "10.939"
+  },
+  {
+    "name": "com.programmesport.adaptive.HealthAssistantJourney152Test",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "1",
+    "errors": "0",
+    "timestamp": "2026-10-27T10:08:08.990Z",
+    "hostname": "2797ae1369ab",
+    "time": "10.995"
+  },
+  {
+    "name": "com.programmesport.adaptive.ActionJourneyP4Test",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T10:07:35.195Z",
+    "hostname": "2797ae1369ab",
+    "time": "6.49"
+  },
+  {
+    "name": "com.programmesport.adaptive.ActionCardP4JourneyTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T10:07:30.864Z",
+    "hostname": "2797ae1369ab",
+    "time": "4.321"
+  },
+  {
+    "name": "com.programmesport.adaptive.GoalChangesP4Test",
+    "tests": "5",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T10:08:00.341Z",
+    "hostname": "2797ae1369ab",
+    "time": "8.553"
+  },
+  {
+    "name": "com.programmesport.adaptive.IntelligenceJourneyTest",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "1",
+    "errors": "0",
+    "timestamp": "2026-10-27T10:07:01.945Z",
+    "hostname": "2797ae1369ab",
+    "time": "28.896"
+  },
+  {
+    "name": "com.programmesport.adaptive.ConvergenceBindingsTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T10:07:54.453Z",
+    "hostname": "2797ae1369ab",
+    "time": "4.524"
+  }
+]

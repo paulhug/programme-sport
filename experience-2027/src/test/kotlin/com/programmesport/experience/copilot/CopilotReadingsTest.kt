@@ -57,7 +57,7 @@ class CopilotReadingsTest {
     }
     @Test fun missingObjectsAndUndeclaredReadingsFailClosed() {
         val w=world()
-        for(s in listOf(AssistantContextSelection("muscle","missing"),AssistantContextSelection("session","missing"),
+        for(s in listOf(AssistantContextSelection("muscle","missing"),AssistantContextSelection("muscle",anatomy.taxonomy.structures.first { it.kind != com.programmesport.anatomy.StructureKind.MUSCLE }.id.value),AssistantContextSelection("session","missing"),
             AssistantContextSelection("set","a/missing"),AssistantContextSelection("exercise",exercise,reading="write_everything"))) {
             assertEquals(CapabilityError.NOT_FOUND,CapabilityCatalog.execute(CapabilityRequest.ReadObject(s),CapabilityContext(w,CapabilityCaller.INTERFACE,"")).error)
         }
