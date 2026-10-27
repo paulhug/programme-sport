@@ -2,29 +2,51 @@ package com.programmesport
 
 /**
  * Cache en mémoire du rapport de [SelfModel.read]. Rien n'est persisté.
- * La clé est l'empreinte complète des entrées qui peuvent changer le rapport.
- * Les valeurs Santé non admises n'y entrent pas : les modifier ne change pas la clé.
- * Deux emplacements suffisent pour un avant/après. Au-delà, le plus ancien sort.
+ * La clé est l'empreinte des données métier, pas l'instant. La fenêtre [anchor, until)
+ * dit jusqu'où ce rapport reste égal à un calcul frais, hors indice logiciel
+ * qu'on recalcule. Deux emplacements suffisent pour un avant/après.
  */
+internal data class MemorySlot(
+    val report: SelfReport,
+    val anchor: Long,
+    val until: Long,
+    val hotZones: Set<String>,
+)
+
 internal object SelfMemory {
     const val CAPACITY = 2
 
     private val lock = Any()
-    private val slots = object : LinkedHashMap<String, SelfReport>(CAPACITY, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, SelfReport>?) = size > CAPACITY
+    private val slots = object : LinkedHashMap<String, MemorySlot>(CAPACITY, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, MemorySlot>?) = size > CAPACITY
+    }
+    var hits: Int = 0
+        private set
+    var misses: Int = 0
+        private set
+
+    fun clear() = synchronized(lock) {
+        slots.clear()
+        hits = 0
+        misses = 0
     }
 
-    fun clear() = synchronized(lock) { slots.clear() }
+    fun noteHit() = synchronized(lock) { hits += 1 }
 
-    fun get(key: String): SelfReport? = synchronized(lock) { slots[key] }
+    fun noteMiss() = synchronized(lock) { misses += 1 }
 
-    fun put(key: String, report: SelfReport): SelfReport = synchronized(lock) {
-        slots[key] = report
+    fun get(key: String): SelfReport? = synchronized(lock) { slots[key]?.report }
+
+    fun slot(key: String): MemorySlot? = synchronized(lock) { slots[key] }
+
+    fun put(key: String, report: SelfReport, anchor: Long, until: Long, hotZones: Set<String>): SelfReport = synchronized(lock) {
+        slots[key] = MemorySlot(report, anchor, until, hotZones)
         report
     }
 
     fun size(): Int = synchronized(lock) { slots.size }
 
+    @Suppress("UNUSED_PARAMETER")
     fun key(pack: Pack, journal: SelfJournal, now: Long): String {
         val sb = StringBuilder()
         val settings = journal.input.settings
@@ -33,7 +55,6 @@ internal object SelfMemory {
         sb.append('|').append(pack.qualities.size).append('|').append(pack.exercises.size)
         sb.append('|').append(pack.policy.maxFatigue).append('|').append(pack.policy.urgent)
         sb.append('|').append(pack.policy.antiStarvation).append('\n')
-        sb.append("now|").append(now).append('\n')
         sb.append("tz|").append(settings.timeZoneId ?: "absent").append('\n')
         sb.append("healthAccess|").append(settings.assistantHealthAccess).append('\n')
         sb.append("easy|").append(settings.easyPace ?: "absent").append('\n')

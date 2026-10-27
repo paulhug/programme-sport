@@ -47,6 +47,15 @@ internal object SelfCompute {
     )
 
     /**
+     * Entrée passée à Coach.build et à AnatomicalLoad : activités déjà admises à [now],
+     * notes retirées. Le rafraîchissement d'indice réutilise exactement cette entrée.
+     */
+    fun filteredInput(journal: SelfJournal, activities: List<Activity>): Input {
+        val pain = journal.input.pain.map { it.copy(note = null, medicalAdvice = null, perceivedKind = null, trigger = null) }
+        return journal.input.copy(activities = activities, pain = pain)
+    }
+
+    /**
      * [coach] faux : le débrief n'a pas besoin de Coach.build. La trajectoire reste absente
      * et COACH_UNAVAILABLE n'est pas ajouté, car le Coach n'a pas été demandé.
      */
@@ -62,8 +71,7 @@ internal object SelfCompute {
         if (zone.fellBackToUtc) limits += "ZONE_DEFAUT_UTC"
         if (gate.withheldHealth > 0) limits += "HEALTH_NOT_READ"
         if (future > 0) limits += "FUTURE_EXCLUDED"
-        val pain = journal.input.pain.map { it.copy(note = null, medicalAdvice = null, perceivedKind = null, trigger = null) }
-        val input = journal.input.copy(activities = activities, pain = pain)
+        val input = filteredInput(journal, activities)
         val trajectory = if (coach) runCatching { Coach.build(pack, input, tests, now, zone = zone.id) }.getOrNull() else null
         if (coach && trajectory == null) limits += "COACH_UNAVAILABLE"
         val exposure = expose(pack, activities, now)
@@ -204,8 +212,8 @@ internal object SelfCompute {
     private fun frequency(prepared: Prepared): SelfFinding {
         val zone = prepared.zone.id
         val rows = prepared.activities.filter { ActivityFacts.isObserved(it) }.sortedBy { it.at }
-        val from = rows.minOfOrNull { it.at } ?: prepared.now
-        val until = rows.maxOfOrNull { it.at } ?: prepared.now
+        val from = rows.minOfOrNull { it.at } ?: readingStamp(prepared)
+        val until = rows.maxOfOrNull { it.at } ?: readingStamp(prepared)
         val gaps = rows.zipWithNext().count { (a, b) -> b.at - a.at >= SelfCriteria.INTERRUPTION_GAP_DAYS * DAY }
         val weeksByFamily = rows.groupBy { it.sport }.mapValues { (_, items) ->
             items.map { Instant.ofEpochMilli(it.at).atZone(zone).let { date -> date.year to date.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR) } }.distinct().size
@@ -225,7 +233,8 @@ internal object SelfCompute {
             sample(rows.size, rows.size, if (rows.isEmpty()) CoverageLevel.ABSENT else CoverageLevel.COMPLETE, freshness(rows.maxOfOrNull { it.at }, prepared.now), ComparabilityLevel.MIXED, CoherenceLevel.COHERENT, repetition),
             limits,
             EvidenceStatus.CONSTAT,
-            "Le journal contient ${rows.size} activités observées. Familles : ${weeksByFamily.keys.sorted().ifEmpty { listOf("aucune") }.joinToString()}. Interruptions d'au moins ${SelfCriteria.INTERRUPTION_GAP_DAYS} jours : $gaps. Une semaine sans enregistrement n'est pas une inactivité, et ce décompte n'est pas un jugement. ${if (repetition == RepetitionLevel.ISOLATED) "Une observation isolée ne prouve pas une habitude." else ""} $NOT_A_CAUSE",
+            (if (rows.isEmpty()) "Aucune activité enregistrée. " else "Le journal contient ${rows.size} activités observées. ") +
+                "Familles : ${weeksByFamily.keys.sorted().ifEmpty { listOf("aucune") }.joinToString()}. Interruptions d'au moins ${SelfCriteria.INTERRUPTION_GAP_DAYS} jours : $gaps. Une semaine sans enregistrement n'est pas une inactivité, et ce décompte n'est pas un jugement. ${if (repetition == RepetitionLevel.ISOLATED) "Une observation isolée ne prouve pas une habitude." else ""} $NOT_A_CAUSE",
             "journal",
         )
     }
@@ -310,8 +319,9 @@ internal object SelfCompute {
             }
         }
         if (recovery.isNotEmpty()) {
+            val recoveryAt = prepared.activities.filter { it.id in recovery }.map { it.at }
             out += finding(
-                "RUN_EXCLUDED", "run:recovery", prepared.now, prepared.now, prepared.zone.id.id,
+                "RUN_EXCLUDED", "run:recovery", recoveryAt.minOrNull() ?: readingStamp(prepared), recoveryAt.maxOrNull() ?: readingStamp(prepared), prepared.zone.id.id,
                 listOf(UsedValue("activities", recovery.size.toDouble(), "count", null)),
                 recovery.map { SourceRef("activity", it, prepared.rev(it), null) },
                 emptySample(), listOf("RECOVERY_NOT_A_TEST", "NOT_A_CAUSE"), EvidenceStatus.INSUFFISANT,
@@ -343,8 +353,9 @@ internal object SelfCompute {
                 else unmet += test.id
             }
             if (unmet.isNotEmpty()) {
+                val unmetAt = rows.filter { it.id in unmet }.map { it.at }
                 out += finding(
-                    "RUN_TEST", "run:test:$protocol:unmet", prepared.now, prepared.now, prepared.zone.id.id,
+                    "RUN_TEST", "run:test:$protocol:unmet", unmetAt.minOrNull() ?: readingStamp(prepared), unmetAt.maxOrNull() ?: readingStamp(prepared), prepared.zone.id.id,
                     listOf(UsedValue("count", unmet.size.toDouble(), "count", null)),
                     unmet.map { SourceRef("test", it, prepared.rev(it), null) },
                     emptySample(), listOf("TEST_CONDITIONS_UNMET", "PROTOCOL_${known?.id ?: "UNKNOWN"}"), EvidenceStatus.INSUFFISANT,
@@ -381,8 +392,8 @@ internal object SelfCompute {
             val comparable = tests.size
             val coherent = tests.size < 2 || monotonic(tests.sortedBy { it.at }.map { it.value })
             val fresh = freshness(tests.maxOfOrNull { it.at } ?: linked.maxOfOrNull { it.at }, prepared.now)
-            val from = (linked.map { it.at } + tests.map { it.at } + listOf(goal.created)).minOrNull() ?: prepared.now
-            val until = (linked.map { it.at } + tests.map { it.at } + listOf(goal.modified)).filter { it <= prepared.now }.maxOrNull() ?: prepared.now
+            val from = (linked.map { it.at } + tests.map { it.at } + listOf(goal.created)).minOrNull() ?: readingStamp(prepared)
+            val until = (linked.map { it.at } + tests.map { it.at } + listOf(goal.modified)).filter { it <= prepared.now }.maxOrNull() ?: readingStamp(prepared)
             val comparability = if (tests.size >= 2 && tests.map { it.protocol }.distinct().size == 1) ComparabilityLevel.SAME_PROTOCOL else ComparabilityLevel.MIXED
             val status = if (linked.isEmpty() && tests.isEmpty()) EvidenceStatus.INSUFFISANT
             else SelfCriteria.judge(max(linked.size, comparable), spanDays(from, until), fresh == FreshnessLevel.FRESH, coherent, if (tests.size >= SelfCriteria.CONSTAT_MIN_COMPARABLE) comparability else ComparabilityLevel.MIXED, false)
@@ -420,7 +431,7 @@ internal object SelfCompute {
             val limits = mutableListOf("NOT_A_DIAGNOSIS", "DECLARED_RESTRICTION_ONLY")
             if (pain.status == "resolved" || (until != null && until <= prepared.now)) limits += "PERIOD_ENDED"
             finding(
-                "CONSTRAINT_DECLARED", "constraint:${pain.id}", pain.at, until ?: prepared.now, prepared.zone.id.id,
+                "CONSTRAINT_DECLARED", "constraint:${pain.id}", pain.at, until ?: readingStamp(prepared), prepared.zone.id.id,
                 pain.rules.sorted().map { UsedValue("rule", null, "rule", it) } + listOf(UsedValue("open_ended", if (until == null) 1.0 else 0.0, "flag", pain.id)),
                 listOf(SourceRef("pain", pain.id, prepared.rev(pain.id), pain.at)),
                 sample(1, 1, CoverageLevel.COMPLETE, freshness(pain.at, prepared.now), ComparabilityLevel.SAME_PROTOCOL, CoherenceLevel.COHERENT, RepetitionLevel.ISOLATED),
@@ -439,8 +450,8 @@ internal object SelfCompute {
             val need = needs.find { it.quality.id == quality.id }
             val count = exposure?.activityIds?.size ?: 0
             if (count == 0 && need?.goalNames.isNullOrEmpty()) return@mapNotNull null
-            val from = exposure?.firstAt ?: prepared.now
-            val until = exposure?.lastAt ?: prepared.now
+            val from = exposure?.firstAt ?: readingStamp(prepared)
+            val until = exposure?.lastAt ?: readingStamp(prepared)
             val fresh = freshness(exposure?.lastAt, prepared.now)
             val status = when {
                 count == 0 -> EvidenceStatus.INSUFFISANT
@@ -483,8 +494,9 @@ internal object SelfCompute {
 
     private fun arbitrations(prepared: Prepared): List<SelfFinding> =
         prepared.trajectory?.arbitrations.orEmpty().map { item ->
+            val marks = listOf(item.first.created, item.first.modified, item.second.created, item.second.modified)
             finding(
-                "GOAL_ARBITRATION", "arbitration:${item.first.id}|${item.second.id}", prepared.now, prepared.now, prepared.zone.id.id,
+                "GOAL_ARBITRATION", "arbitration:${item.first.id}|${item.second.id}", marks.min(), marks.max(), prepared.zone.id.id,
                 listOf(UsedValue("kind", null, "arbitration", item.kind.name), UsedValue("leader", null, "goal", item.leadingGoalId)),
                 listOf(SourceRef("goal", item.first.id, prepared.rev(item.first.id), item.first.modified), SourceRef("goal", item.second.id, prepared.rev(item.second.id), item.second.modified)),
                 sample(2, 2, CoverageLevel.COMPLETE, FreshnessLevel.FRESH, ComparabilityLevel.MIXED, CoherenceLevel.COHERENT, RepetitionLevel.REPEATED),
@@ -497,7 +509,7 @@ internal object SelfCompute {
     private fun preference(prepared: Prepared): SelfFinding? {
         val settings = prepared.journal.input.settings
         if (settings.coachPreferredPlan == null && settings.coachPreferredQuality == null) return null
-        val at = settings.coachPreferenceAt ?: prepared.now
+        val at = settings.coachPreferenceAt ?: readingStamp(prepared)
         val values = mutableListOf<UsedValue>()
         settings.coachPreferredQuality?.let { values += UsedValue("quality", null, "quality", it) }
         settings.coachPreferredPlan?.let { values += UsedValue("plan", null, "plan", it) }
@@ -840,6 +852,12 @@ internal object SelfCompute {
     }
 
     private fun bucket(distance: Double): Int = (distance / 500.0).toInt()
+
+    /** Jour civil de la lecture. Sert aux constats qui n'ont pas d'intervalle observé, pas à tronquer une mesure. */
+    private fun readingStamp(prepared: Prepared): Long {
+        val zone = prepared.zone.id
+        return Instant.ofEpochMilli(prepared.now).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+    }
 
     private fun freshness(lastAt: Long?, now: Long): FreshnessLevel = when {
         lastAt == null -> FreshnessLevel.UNKNOWN

@@ -86,6 +86,7 @@ internal object SelfContractMaps {
             fatigue = fatigue(prepared),
             arbitrationReadings = arbitrationReadings(findings),
             receptions = receptions(prepared),
+            conclusions = conclusions(findings),
         )
     }
 
@@ -248,6 +249,38 @@ internal object SelfContractMaps {
             authority = "Codex-P4",
         )
     }
+
+    private fun conclusions(findings: List<SelfFinding>): List<ConclusionReading> =
+        findings.filter { it.method in setOf("STRENGTH_SERIES", "RUN_SERIES", "RUN_TEST") }.map { finding ->
+            val first = finding.values.firstOrNull { it.code == "first" }?.amount
+            val last = finding.values.firstOrNull { it.code == "last" }?.amount
+            val span = ((finding.periodUntil - finding.periodFrom) / 86_400_000L).coerceAtLeast(0)
+            val comparable = finding.sample.comparable
+            val enough = comparable >= SelfCriteria.STAGNATION_MIN_COMPARABLE &&
+                span >= SelfCriteria.STAGNATION_MIN_SPAN_DAYS &&
+                finding.sample.freshness == FreshnessLevel.FRESH &&
+                finding.sample.comparability != ComparabilityLevel.NOT_COMPARABLE
+            val scale = if (first == null || last == null) null else maxOf(kotlin.math.abs(first), kotlin.math.abs(last))
+            val relative = if (scale == null || scale == 0.0 || first == null || last == null) null else kotlin.math.abs(last - first) / scale
+            val kind = when {
+                !enough || relative == null -> ConclusionKind.INSUFFICIENT
+                relative <= SelfCriteria.STAGNATION_RELATIVE_BAND -> ConclusionKind.STAGNATION
+                finding.sample.coherence == CoherenceLevel.COHERENT -> ConclusionKind.PROGRESSION_OBSERVED
+                else -> ConclusionKind.INSUFFICIENT
+            }
+            val why = when (kind) {
+                ConclusionKind.PROGRESSION_OBSERVED ->
+                    "Écart constaté entre la première et la dernière valeur comparable, au-delà de la bande relative de ${SelfCriteria.STAGNATION_RELATIVE_BAND}. Ce n'est pas une cause et ce n'est pas une promesse."
+                ConclusionKind.STAGNATION ->
+                    "Stagnation au sens du logiciel : au moins ${SelfCriteria.STAGNATION_MIN_COMPARABLE} points comparables, ${SelfCriteria.STAGNATION_MIN_SPAN_DAYS} jours, protocole ${finding.sample.comparability}, amplitude dans la bande relative de ${SelfCriteria.STAGNATION_RELATIVE_BAND}. Ce n'est pas une mesure physiologique."
+                ConclusionKind.INSUFFICIENT ->
+                    "Données insuffisantes pour distinguer une progression constatée d'une stagnation : il faut au moins ${SelfCriteria.STAGNATION_MIN_COMPARABLE} points comparables, ${SelfCriteria.STAGNATION_MIN_SPAN_DAYS} jours, un protocole comparable, des valeurs fraîches, et une amplitude lisible."
+            }
+            ConclusionReading(
+                finding.id, kind, EpistemicNature.DEDUCTION, comparable, span,
+                finding.sample.comparability, SelfCriteria.STAGNATION_RELATIVE_BAND, why,
+            )
+        }
 
     private fun progress(findings: List<SelfFinding>): List<ProgressReading> =
         findings.filter { it.method in setOf("STRENGTH_SERIES", "RUN_SERIES", "RUN_TEST", "GOAL_LINK") }

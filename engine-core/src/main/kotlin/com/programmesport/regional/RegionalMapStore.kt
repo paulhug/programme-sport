@@ -37,8 +37,15 @@ class RegionalMapStore(
     private val json = Json { ignoreUnknownKeys = true }
     private val hashed = HashMap<String, String>()
 
+    /**
+     * Identité utilisée par le cache d'un seul appel.
+     * Le test peut la figer pour reproduire un horodatage grossier qui ne bouge pas.
+     */
+    internal var contentIdentity: (File) -> String? = { contentStamp(it) }
+
     data class Summary(val slug:String,val presence:Presence,val card:RegionalAtlas.Card?,val minZoom:Int?,val maxZoom:Int?)
     fun summaries():List<Summary> = synchronized(lock) {
+        hashed.clear()
         if(!root.isDirectory || Files.isSymbolicLink(root.toPath()))return emptyList()
         root.listFiles().orEmpty().filter {it.isDirectory && it.name.matches(SLUG)}.take(20).map {dir->
             val status=presenceLocked(dir.name)
@@ -49,9 +56,13 @@ class RegionalMapStore(
     }
     private fun storageBytesLocked():Long = storageBytes(root)
 
-    fun presence(slug: String): Presence = synchronized(lock) { presenceLocked(slug) }
+    fun presence(slug: String): Presence = synchronized(lock) {
+        hashed.clear()
+        presenceLocked(slug)
+    }
 
     fun readySlugs(): List<String> = synchronized(lock) {
+        hashed.clear()
         if (!root.isDirectory || Files.isSymbolicLink(root.toPath())) return emptyList()
         root.listFiles().orEmpty()
             .filter { it.isDirectory && !Files.isSymbolicLink(it.toPath()) }
@@ -62,13 +73,18 @@ class RegionalMapStore(
 
     /** Archives prêtes dont la boîte contient le point. Deux archives ne sont jamais reliées. */
     fun readyCovering(point: GeoPoint): List<String> = synchronized(lock) {
+        hashed.clear()
         if (!point.valid()) return emptyList()
         readySlugsUnlocked().mapNotNull { slug -> openLocked(slug)?.takeIf { it.card.covers(point) }?.card?.slug }
     }
 
-    fun open(slug: String): Open? = synchronized(lock) { openLocked(slug) }
+    fun open(slug: String): Open? = synchronized(lock) {
+        hashed.clear()
+        openLocked(slug)
+    }
 
     fun publish(bytes: ByteArray, card: RegionalAtlas.Card): Open = synchronized(lock) {
+        hashed.clear()
         val temp = File.createTempFile("regional-", ".pmtiles", root.also { prepareRoot() })
         try {
             temp.outputStream().use { stream ->
@@ -83,6 +99,7 @@ class RegionalMapStore(
 
     /** Copie un fichier déjà sur le disque. Le slug vient des métadonnées, pas du nom de fichier. */
     fun importFile(source: File): Open = synchronized(lock) {
+        hashed.clear()
         require(realFile(source)) { "Archive illisible : elle n'est pas publiée." }
         require(source.length() in 1..archiveBytes) {
             "Archive régionale trop volumineuse ($archiveBytes octets maximum). Le plafond IGN reste inchangé."
@@ -102,6 +119,7 @@ class RegionalMapStore(
 
     fun delete(slug: String) {
         synchronized(lock) {
+            hashed.clear()
             if (!slug.matches(SLUG)) return@synchronized
             val dir = File(root, slug)
             if (!dir.exists()) return@synchronized
@@ -344,11 +362,14 @@ class RegionalMapStore(
     }
 
     private fun sha256File(file: File): String {
-        // Taille et date ne suffisent pas : un remplacement de même longueur peut
-        // restaurer lastModified(). unix:ctime bouge alors. Sans cette identité, on relit.
-        val stamp = contentStamp(file)
+        // Le cache ne vit que le temps de l'appel verrouillé (voir hashed.clear() à l'entrée).
+        // mtime, ctime et inode ne prouvent pas les octets : sur un ext4 à horloge grossière
+        // (noyau 6.12, timestamps multi-grain), un écrasement de même longueur peut garder
+        // la même identité. Un cache entre deux appels déclarerait alors READY une archive
+        // dont un octet du milieu a changé.
+        val stamp = contentIdentity(file)
         if (stamp != null) hashed[stamp]?.let { return it }
-        return sha256(file).also { if (stamp != null) {if(hashed.size>=64)hashed.clear();hashed[stamp] = it} }
+        return sha256(file).also { if (stamp != null) { if (hashed.size >= 64) hashed.clear(); hashed[stamp] = it } }
     }
 
     private fun contentStamp(file: File): String? {

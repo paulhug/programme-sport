@@ -356,6 +356,51 @@ class RegionalMapTest {
         assertNull(store.open(card.slug))
     }
 
+    @Test fun frozenContentIdentityDoesNotHideAMiddleByteChange() {
+        val root = folder()
+        val store = RegionalMapStore(root)
+        val card = sampleCard()
+        val bytes = RegionalAtlas.build(card, listOf(RegionalAtlas.Line(
+            "roads", "residential", "Via Test", listOf(GeoPoint(45.800, 6.970), GeoPoint(45.801, 6.972)),
+        )), emptyList())
+        val opened = store.publish(bytes, card)
+        assertEquals(RegionalMapStore.Presence.READY, store.presence(card.slug))
+        store.contentIdentity = { "identite-figee" }
+        assertEquals(RegionalMapStore.Presence.READY, store.presence(card.slug))
+        val file = opened.file
+        val flipped = file.readBytes()
+        flipped[flipped.size / 2] = (flipped[flipped.size / 2] + 1).toByte()
+        file.writeBytes(flipped)
+        assertEquals(file.length(), opened.file.length())
+        assertEquals(RegionalMapStore.Presence.CORRUPT, store.presence(card.slug))
+        assertNull(store.open(card.slug))
+    }
+
+    @Test fun coarseClockOverwriteDoesNotStayReady() {
+        val root = folder()
+        val store = RegionalMapStore(root)
+        val card = sampleCard()
+        val bytes = RegionalAtlas.build(card, listOf(RegionalAtlas.Line(
+            "roads", "residential", "Via Test", listOf(GeoPoint(45.800, 6.970), GeoPoint(45.801, 6.972)),
+        )), emptyList())
+        val opened = store.publish(bytes, card)
+        val file = opened.file
+        val original = file.readBytes()
+        var collisions = 0
+        repeat(40) {
+            file.writeBytes(original)
+            val before = store.contentIdentity(file)
+            assertEquals(RegionalMapStore.Presence.READY, store.presence(card.slug))
+            val flipped = original.copyOf()
+            flipped[flipped.size / 2] = (flipped[flipped.size / 2] + 1 + it).toByte()
+            file.writeBytes(flipped)
+            if (store.contentIdentity(file) == before) collisions += 1
+            assertEquals(RegionalMapStore.Presence.CORRUPT, store.presence(card.slug))
+            assertNull(store.open(card.slug))
+        }
+        println("regional-stamp-collisions=$collisions/40")
+    }
+
     @Test fun offlineStyleHasNoRemoteTileUrlAndKeepsAGapInTheTrace() {
         val path = "/tmp/programme-sport-regional/it-courmayeur/published.pmtiles"
         val style = RegionalMapStyle.json(path, listOf(

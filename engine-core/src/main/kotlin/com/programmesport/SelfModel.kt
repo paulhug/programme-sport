@@ -27,8 +27,25 @@ object SelfModel {
      */
     fun read(pack: Pack, journal: SelfJournal, now: Long): SelfReport {
         val key = SelfMemory.key(pack, journal, now)
-        SelfMemory.get(key)?.let { return it }
-        return SelfMemory.put(key, readUncached(pack, journal, now))
+        val held = SelfMemory.slot(key)
+        if (held != null && now >= held.anchor && now < held.until) {
+            if (now == held.report.at) {
+                SelfMemory.noteHit()
+                return held.report
+            }
+            val refreshed = SelfInstant.refresh(pack, journal, now, held)
+            if (refreshed != null) {
+                SelfMemory.noteHit()
+                return refreshed
+            }
+        }
+        SelfMemory.noteMiss()
+        val report = readUncached(pack, journal, now)
+        val until = SelfHorizon.exclusiveUntil(journal, now)
+        val hot = report.contracts.fatigue.mapNotNull { reading ->
+            if ((reading.softwareIndex ?: -1.0) >= 1.0) reading.zone else null
+        }.toSet()
+        return SelfMemory.put(key, report, now, until, hot)
     }
 
     internal fun readUncached(pack: Pack, journal: SelfJournal, now: Long): SelfReport {
@@ -117,6 +134,10 @@ object SelfCriteria {
     const val TREND_MIN_COMPARABLE = 3
     const val CONSTAT_MIN_COMPARABLE = 4
     const val CONSTAT_MIN_SPAN_DAYS = 21
+    /** Stagnation : au moins autant de points et de jours qu'un constat, protocole comparable, amplitude relative dans cette bande. */
+    const val STAGNATION_MIN_COMPARABLE = CONSTAT_MIN_COMPARABLE
+    const val STAGNATION_MIN_SPAN_DAYS = CONSTAT_MIN_SPAN_DAYS
+    const val STAGNATION_RELATIVE_BAND = 0.025
     const val FRESH_DAYS = 28
     const val HABIT_MIN_WEEKS = 3
     const val INTERRUPTION_GAP_DAYS = 14
@@ -405,6 +426,7 @@ data class SelfContracts(
     val arbitrationReadings: List<ArbitrationReading> = emptyList(),
     val handoffs: List<ProposalHandoff> = emptyList(),
     val receptions: List<EngineReception> = emptyList(),
+    val conclusions: List<ConclusionReading> = emptyList(),
 )
 
 enum class TransitionKind {
@@ -511,6 +533,23 @@ data class HypothesisComparison(
     /** Faux lorsque l'horizon est illisible : le simulateur n'est pas appelé. */
     val simulatorCalled: Boolean = true,
     val refusal: HypothesisRequestRefusal? = null,
+)
+
+enum class ConclusionKind { PROGRESSION_OBSERVED, STAGNATION, INSUFFICIENT }
+
+/**
+ * Lecture d'une série déjà calculée. La progression constatée est un écart de valeurs,
+ * pas une cause. La stagnation exige des critères nommés. L'insuffisance reste dite.
+ */
+data class ConclusionReading(
+    val findingId: String,
+    val kind: ConclusionKind,
+    val nature: EpistemicNature,
+    val comparable: Int,
+    val spanDays: Long,
+    val protocol: ComparabilityLevel,
+    val relativeBand: Double,
+    val whyFr: String,
 )
 
 /** Lecture d'un constat de série, de test ou de lien d'objectif. Pas une nouvelle mesure. */
