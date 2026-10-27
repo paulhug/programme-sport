@@ -45,6 +45,8 @@ data class ChatStats(
     val hitOutputLimit: Boolean = false,
     /** Temps passé à ouvrir le moteur pour ce tour (0 s'il était déjà ouvert). */
     val engineStartMs: Long = 0,
+    /** Raw candidate sentence boundary, not a validated/displayed sentence. */
+    val rawFirstSentenceMs: Long? = null,
 )
 
 /**
@@ -120,6 +122,8 @@ object AssistantTurnRunner {
         healthAnswer:AssistantHealthAnswer?=null,
         selectedContext:AssistantContextSelection?=null,
         resumeNote: String? = null,
+        /** Explicit diagnostic hook; never enabled by default or written to a log. */
+        onReview: ((String, String, AssistantReplyGuard.Result) -> Unit)? = null,
     ): Outcome {
         val permittedWorld = AssistantModelPrivacy.world(world)
         val permittedHealthAnswer = healthAnswer?.let { if (world.settings.assistantHealthAccess) it
@@ -134,6 +138,11 @@ object AssistantTurnRunner {
         val intent = plan.topic.label
         val detail = AssistantBrevity.detailRequested(text)
 
+        if (plan.topic == AssistantTopic.PACE_CALC) {
+            return Outcome(plan.fallback, plan, AssistantEngineReport(
+                engine=AssistantEngine.DETERMINISTIC, reason=AssistantFallbackReason.COMPUTED_ANSWER,
+                detail="Calcul distance/durée/allure par le moteur ; aucune génération ni écriture.", intent=intent))
+        }
         if (plan.actions.any { it.kind == AssistantActions.OPEN_ON_DEMAND }) {
             // Exact prescription, including unknown loads, never rewritten by a language model.
             return Outcome(plan.fallback, plan, AssistantEngineReport(
@@ -183,6 +192,7 @@ object AssistantTurnRunner {
         val searched = if (reply.searches.isEmpty()) plan else plan.copy(facts = plan.facts + reply.searches.map { "Recherche du modèle — $it" })
         val health = permittedHealthAnswer!=null || plan.topic == AssistantTopic.PAIN || plan.facts.any { it.startsWith("Consigne — niveau") }
         val review = AssistantReplyGuard.review(reply.text, grounding, reply.stats.hitOutputLimit, plan.actions.map { it.label }, health)
+        onReview?.invoke(reply.text, grounding, review)
         val stats = reply.stats
         fun report(engine: AssistantEngine, reason: AssistantFallbackReason, detail: String) = AssistantEngineReport(
             engine = engine, modelId = reply.modelId ?: requestedModelId, reason = reason, detail = detail,
@@ -190,7 +200,7 @@ object AssistantTurnRunner {
             prefillTokens = stats.prefillTokens, prefillTokensPerSecond = stats.prefillTokensPerSecond,
             decodeTokens = stats.decodeTokens, decodeTokensPerSecond = stats.decodeTokensPerSecond,
             contextTokens = stats.contextTokens, conversationReused = stats.conversationReused,
-            engineStartMs = stats.engineStartMs,
+            engineStartMs = stats.engineStartMs, rawFirstSentenceMs = stats.rawFirstSentenceMs,
             intent = intent, rawOutput = reply.text.take(4000), checks = review.checks,
         )
 

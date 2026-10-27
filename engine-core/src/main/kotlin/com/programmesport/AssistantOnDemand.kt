@@ -21,8 +21,15 @@ object AssistantOnDemand {
         if (previous.lastOrNull()?.recalibration?.done == false || AssistantHealthRequests.safetyQuestion(text)) return null
         val flat = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
         if (Regex("\\b(comprendre|explique|expliquer|pourquoi|comment)\\b").containsMatchIn(flat)) return null
+        // A negated request is not an instruction to open a session preview.
+        val requests = Regex("\\b(veux|voudrais|prepare|preparer|propose|proposer|faire|fais|svp|plait)\\b").findAll(flat).toList()
+        fun negatedRequest(m: MatchResult): Boolean =
+            Regex("\\b(?:ne|n['’])\\s*$").containsMatchIn(flat.substring(0, m.range.first)) &&
+                Regex("^\\s+(?:pas|plus|jamais)\\b").containsMatchIn(flat.substring(m.range.last + 1))
+        val positiveRequest = requests.any { !negatedRequest(it) }
+        if (requests.any(::negatedRequest) && !positiveRequest) return null
         val explicit = Regex("\\b(seance|marche|randonnee|velo|natation|nager|hyrox|ruck|escalade|full body|footing|haut du corps|bas du corps|poussee|tirage|renforcement general|musculation|muscu|entrainement|fractionne|tempo|seuil|sortie longue|vma)\\b").containsMatchIn(flat) &&
-            Regex("\\b(veux|voudrais|prepare|preparer|propose|proposer|faire|fais|svp|plait)\\b").containsMatchIn(flat)
+            positiveRequest
         val last = previous.lastOrNull()?.actions?.firstOrNull { it.kind == AssistantActions.OPEN_ON_DEMAND }
             ?.let { decode(it.target) }
         val followUp = last != null && Regex("\\b(min|minutes?|heure|heures|marche|randonnee|velo|natation|hyrox|ruck|escalade|fractionne|vallonnee|musculation|muscu|course|mobilite|calisthenics|materiel|machines|halteres|corps|salle|oui|finalement|plutot)\\b")

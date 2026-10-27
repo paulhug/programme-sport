@@ -192,6 +192,8 @@ data class AssistantEngineReport(
     val rawOutput: String = "",
     /** Chaque contrôle appliqué à la sortie, dans l'ordre, avec sa cause. */
     val checks: List<AssistantCheck> = emptyList(),
+    /** Raw punctuation boundary; null means unmeasured, never a phone qualification. */
+    val rawFirstSentenceMs: Long? = null,
 ) {
     val usedLocalModel: Boolean get() = engine == AssistantEngine.LOCAL_MODEL
 }

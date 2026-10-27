@@ -141,15 +141,15 @@ class AssistantSessionTest {
         assertEquals(1, current.count { it.kind == "assistant_turn" })
     }
 
-    @Test fun `the engine computes, the model explains, and the reply is streamed then stored`() = withRepo { repo ->
+    @Test fun `the exact engine result is stored without model generation or unverified chunks`() = withRepo { repo ->
         val fake = Fake { _, _ -> ChatReply("Il te faut 1 h 08 min 15 s pour 15 km à 4:33/km.") }
         val chunks = mutableListOf<String>()
         val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), fake,
             "Combien de temps pour 15 km à 4:33/km ?", "calc") { chunks += it }
-        assertTrue(fake.seenMessage!!, fake.seenMessage!!.contains("1 h 08 min 15 s"))
-        assertTrue(chunks.size > 2)
-        assertEquals(AssistantEngine.LOCAL_MODEL, reply.turn.engineReport.engine)
-        assertEquals("Il te faut 1 h 08 min 15 s pour 15 km à 4:33/km.", repo.conversation("calc").single().answer)
+        assertNull(fake.seenMessage)
+        assertTrue(chunks.isEmpty())
+        assertEquals(AssistantEngine.DETERMINISTIC, reply.turn.engineReport.engine)
+        assertEquals(reply.plan.fallback, repo.conversation("calc").single().answer)
         assertTrue(repo.conversation("calc").single().engineFacts.any { it.contains("1 h 08 min 15 s") })
     }
 
@@ -157,7 +157,7 @@ class AssistantSessionTest {
         val reply = interpretAssistant(repo, Snapshot(emptyList(), true), ContentPack.load(), null,
             "Combien de temps pour 15 km à 4:33/km ?", "calc")
         assertTrue(reply.turn.answer, reply.turn.answer.contains("1 h 08 min 15 s"))
-        assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED, reply.turn.engineReport.reason)
+        assertEquals(AssistantFallbackReason.COMPUTED_ANSWER, reply.turn.engineReport.reason)
         assertEquals("moteur", reply.turn.model)
     }
 

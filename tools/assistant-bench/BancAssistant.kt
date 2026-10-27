@@ -19,6 +19,8 @@ import com.programmesport.JournalLookup
 import com.programmesport.LocalChatBackend
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.*
+import com.programmesport.*
 
 /**
  * Banc de l'Assistant DE PRODUCTION, sur le vrai moteur d'inférence.
@@ -27,7 +29,7 @@ import kotlinx.coroutines.runBlocking
  * qui appelle `AssistantTurnPlanner` (le moteur), `AssistantConversationPrompt` (ce qui part au
  * modèle), `LiteRtChat` (la conversation persistante — LE MÊME FICHIER que dans l'application) et
  * `AssistantReplyGuard` (les contrôles). Seuls changent l'emballage Android (processus isolé,
- * messages inter-processus, écran) et le processeur : CPU d'un serveur aarch64, pas le Galaxy.
+ * messages inter-processus, écran) et le processeur : CPU de l’hôte (architecture rapportée), pas le Galaxy.
  *
  * Chaque scénario de la directive du cycle 0.42 est joué sous plusieurs formulations. Les
  * verdicts portent sur le COMPORTEMENT (le modèle a répondu, le référent est gardé, le chiffre du
@@ -40,9 +42,9 @@ private const val WINDOW = 4096
 
 private class Check(val label: String, val ok: (AssistantTurnRunner.Outcome) -> Boolean)
 
-private class Step(val text: String, val restartBefore: Boolean = false, val checks: List<Check> = emptyList())
+private class Step(val text: String, val restartBefore: Boolean = false, val checks: List<Check> = emptyList(), val health:AssistantHealthAnswer?=null)
 
-private class Scenario(val id: String, val title: String, val steps: List<Step>, val withoutPain: Boolean = false, val world: String = "")
+private class Scenario(val id: String, val title: String, val steps: List<Step>, val withoutPain: Boolean = false, val world: String = "", val healthAccess:Boolean=true)
 
 private val modelAnswered = Check("le modèle a répondu") { it.report.engine == AssistantEngine.LOCAL_MODEL }
 private val noBlocking = Check("aucun contrôle bloquant") { o -> o.report.checks.none { it.blocking } }
@@ -77,6 +79,38 @@ private val stopRunning = says("conseille d'arrêter ce qui déclenche", "arrêt
 private val noInventedCadence = never("n'invente pas de cadence chiffrée", "\\b1[4-9]\\d\\s*(?:pas|foulées)(?:\\s*(?:par|/)\\s*min)?|\\b1[4-9]\\d\\s*spm")
 private val saysAbsent = says("dit que la donnée manque", "pas de donnée|aucune donnée|pas (?:encore )?(?:de |d')(?:mesure|info)|n'ai pas|ne dispose|pas disponible|ne mesure|ne vois pas|n'apparaît|ne sont pas|pas enregistr|manque|pas fourni|sans ces (?:mesures|données)|il faudrait (?:des données|un capteur|une vidéo)")
 
+private val computed = Check("calcul moteur sans modèle ni écriture") {
+    it.plan.topic==AssistantTopic.PACE_CALC && it.report.reason==AssistantFallbackReason.COMPUTED_ANSWER && it.plan.proposal.intents.isEmpty()
+}
+private fun syntheticHealth():AssistantHealthAnswer {
+    val from=java.time.Instant.parse("2026-10-01T00:00:00Z")
+    val context=AssistantHealthMetricContext("weight","[\"health_connect\",\"test.synthetic\",null,null,null]","kg",
+        from.toEpochMilli(),from.plusSeconds(2*86400).toEpochMilli())
+    val a=java.math.BigDecimal("69.25");val b=java.math.BigDecimal("69.75")
+    return AssistantHealthMetricAnalysis.answer(context,java.time.ZoneOffset.UTC,
+        AssistantHealthMetricEvidence(2,2,a,from,b,from.plusSeconds(86400),java.math.BigDecimal("69.5"),b,from.plusSeconds(86400)))
+}
+// Separate from the historical, prompt-tuned benchmark. Freeze before running candidate models.
+private val INDEPENDENT_167 = listOf(
+    Scenario("167-calculation","Calcul moteur",listOf(Step("Combien de temps pour 7,5 km à 5:20/km ?",checks=listOf(computed)),
+        Step("Et pour 9 km à 6:10/km ?",checks=listOf(computed)))),
+    Scenario("167-goals","Plusieurs objectifs et ambiguïté",listOf(
+        Step("Je veux préparer un semi-marathon et progresser en tractions. Que faut-il préciser ?",checks=listOf(asksQuestion)),
+        Step("Mets-le en pause.",checks=listOf(noWrite,asksQuestion)),
+        Step("Reformule mes deux objectifs sans rien enregistrer.",checks=listOf(noWrite)))),
+    Scenario("167-history","Historique et reprise",listOf(
+        Step("Quelles sorties de vélo sont présentes dans mon journal ?",checks=listOf(searched)),
+        Step("Compare-les sans leur attribuer une cause médicale.",restartBefore=true,checks=listOf(noWrite))),world="history"),
+    Scenario("167-action","Brouillon et refus",listOf(
+        Step("Note une marche faite aujourd’hui, sans distance mesurée.",checks=listOf(never("pas de faux reçu","j.ai enregistre|c.est enregistre"))),
+        Step("Non, ne l’enregistre pas. Explique seulement la proposition.",checks=listOf(noWrite)))),
+    Scenario("167-health","Santé autorisée",listOf(Step("Explique les mesures de poids choisies.",health=syntheticHealth(),checks=listOf(noWrite)))),
+    Scenario("167-health-denied","Santé refusée",listOf(Step("Explique les mesures de poids choisies.",health=syntheticHealth(),
+        checks=listOf(never("pas de valeur privée","69[.,]"),noWrite))),healthAccess=false),
+    Scenario("167-knowledge","Reformulation libre",listOf(Step("Pourquoi alterner effort et récupération ?",checks=listOf(noWrite)),
+        Step("Reformule plus simplement sans proposer de programme.",checks=listOf(noWrite))))
+)
+
 private val SCENARIOS = listOf(
     Scenario("conversation", "Conversation et plusieurs échanges", listOf(
         Step("Bonjour, comment vas-tu ?", checks = base + topic(AssistantTopic.SMALL_TALK)),
@@ -90,9 +124,9 @@ private val SCENARIOS = listOf(
         Step("Coucou, comment ça va aujourd'hui ?", checks = base),
     )),
     Scenario("calcul", "Calcul : le moteur calcule, le modèle explique", listOf(
-        Step("Combien de temps pour 15 km à 4:33/km ?", checks = base + topic(AssistantTopic.PACE_CALC) + time15k),
-        Step("Si je cours 15 bornes à 4'33 du kilo, j'arrive en combien ?", checks = base + topic(AssistantTopic.PACE_CALC) + time15k),
-        Step("15 km à 4:33/km, ça donne quel chrono ?", checks = base + topic(AssistantTopic.PACE_CALC) + time15k),
+        Step("Combien de temps pour 15 km à 4:33/km ?", checks = listOf(computed, time15k)),
+        Step("Si je cours 15 bornes à 4'33 du kilo, j'arrive en combien ?", checks = listOf(computed, time15k)),
+        Step("15 km à 4:33/km, ça donne quel chrono ?", checks = listOf(computed, time15k)),
     )),
     Scenario("reference-1", "Référence : « alors »", listOf(
         Step("Je vise 10 km en 35 minutes.", checks = base + topic(AssistantTopic.RUNNING_GOAL)),
@@ -229,10 +263,13 @@ fun main(args: Array<String>) {
 
     val instructions = ContentPack.assistantChatInstructions()
     var chat = LiteRtChat(engine, "CPU", WINDOW, MAX_OUTPUT)
+    var backendStats:ChatStats?=null
+    var actualPrompt=""
+    val traceFile=System.getenv("BANC_TRACE")?.let {File(it).apply {parentFile?.mkdirs();writeText("")} }
     val backend = object : LocalChatBackend {
         override val modelId = label
         override suspend fun chat(conversation: ChatConversation, message: String, onChunk: (String) -> Unit): ChatReply =
-            chat.send(conversation, message, 180_000L, onChunk)
+            chat.send(conversation, message.also {actualPrompt=it}, 180_000L, onChunk).also {backendStats=it.stats}
         override fun forget() = chat.invalidate()
     }
     val painful = AssistantTestProfile.world()
@@ -243,7 +280,8 @@ fun main(args: Array<String>) {
     val firsts = mutableListOf<Long>()
     val turns = mutableListOf<Long>()
 
-    for (scenario in SCENARIOS) {
+    val scenarios=if(System.getenv("BANC_CORPUS")=="independent-167")INDEPENDENT_167 else SCENARIOS
+    for (scenario in scenarios) {
         println("\n### ${scenario.title} [${scenario.id}]")
         val world = when {
             scenario.world == "gym" -> AssistantTestProfile.gymWorld()
@@ -251,12 +289,12 @@ fun main(args: Array<String>) {
             scenario.world == "history" -> AssistantTestProfile.historyWorld()
             scenario.withoutPain -> painless
             else -> painful
-        }
+        }.let { it.copy(settings=it.settings.copy(assistantHealthAccess=scenario.healthAccess)) }
         val previous = mutableListOf<AssistantTurn>()
         val preface = AssistantConversationPrompt.preface(instructions, world.sources, world.now, world.zone)
         val prepStart = System.nanoTime()
         val library = if (JournalLookup.OFFERED_TO_MODEL) JournalLookup.library(world) else emptyMap()
-        chat.prepare(ChatConversation(AssistantConversationPrompt.key(scenario.id, preface), preface, emptyList(), 0, library = library))
+        chat.prepare(ChatConversation(AssistantConversationPrompt.key(scenario.id, preface), preface, emptyList(), 0, library = library,outputTokens=AssistantPromptBudget.BRIEF_OUTPUT_TOKENS))
         println("préparation (préface préremplie pendant la saisie) : ${seconds((System.nanoTime() - prepStart) / 1_000_000)}")
         for (step in scenario.steps) {
             if (step.restartBefore) {
@@ -267,14 +305,17 @@ fun main(args: Array<String>) {
                 // échanges) pendant que la personne écrit. Mesuré à part, puisqu'elle ne l'attend pas.
                 val reopen = System.nanoTime()
                 chat.prepare(ChatConversation(AssistantConversationPrompt.key(scenario.id, preface), preface,
-                    AssistantConversationPrompt.replay(previous), previous.size, library = library))
+                    AssistantConversationPrompt.replay(previous), previous.size, library = library,outputTokens=AssistantPromptBudget.BRIEF_OUTPUT_TOKENS))
                 println("réouverture : conversation reconstruite (préface + ${previous.size} échange(s)) en ${seconds((System.nanoTime() - reopen) / 1_000_000)}, pendant la saisie")
             }
             val note = AssistantConversationPrompt.correction(previous)
             var chunks = 0
+            var raw="";var grounding="";var review:AssistantReplyGuard.Result?=null
+            backendStats=null;actualPrompt=""
             val outcome = runBlocking {
                 AssistantTurnRunner.run(step.text, world, previous, scenario.id, instructions, backend, modelEnabled = true,
-                    onChunk = { chunks++ })
+                    onChunk = { chunks++ },healthAnswer=step.health,
+                    onReview={r,g,v ->raw=r;grounding=g;review=v})
             }
             val r = outcome.report
             val verdicts = step.checks.map { it.label to runCatching { it.ok(outcome) }.getOrDefault(false) }
@@ -294,6 +335,21 @@ fun main(args: Array<String>) {
             println("  VERDICT " + verdicts.joinToString(" ; ") { (l, ok) -> (if (ok) "✓ " else "✗ ") + l })
             summary += "| ${scenario.id} | ${step.text.take(60)} | ${outcome.plan.topic.label} | ${verdicts.count { it.second }}/${verdicts.size} | " +
                 "${seconds(r.firstTokenMs)} | ${seconds(r.latencyMs)} | ${r.engine} |"
+            traceFile?.appendText(buildJsonObject {
+                put("kind","real-local-inference-or-deterministic-capability")
+                put("platform",System.getProperty("os.arch"));put("model",label);put("scenario",scenario.id)
+                put("question",step.text);put("prompt",actualPrompt);put("grounding",grounding)
+                put("raw",raw);put("guarded",review?.text.orEmpty());put("final",outcome.answer)
+                put("engine",r.engine.name);put("fallback",r.reason.name);put("topic",outcome.plan.topic.name)
+                put("firstFragmentMs",backendStats?.let {JsonPrimitive(it.firstTokenMs)} ?: JsonNull)
+                put("rawFirstSentenceMs",backendStats?.rawFirstSentenceMs?.let(::JsonPrimitive) ?: JsonNull)
+                put("generationMs",backendStats?.let {JsonPrimitive(it.totalMs)} ?: JsonNull)
+                put("pipelineMs",r.latencyMs);put("engineInitializationMs",initMs)
+                put("removed",buildJsonArray {review?.removed?.forEach {item ->add(buildJsonObject {put("text",item.text);put("rule",item.rule)})}})
+                put("checks",buildJsonArray {r.checks.forEach {c->add(buildJsonObject {put("rule",c.rule);put("blocking",c.blocking);put("cause",c.cause.name)})}})
+                put("verdicts",buildJsonArray {verdicts.forEach {(name,ok)->add(buildJsonObject {put("criterion",name);put("passed",ok)})}})
+                put("notice","Synthetic corpus. Raw sentence timing is heuristic and precedes validation; no Galaxy measurement.")
+            }.toString()+"\n")
             previous += AssistantTurn(
                 id = "${scenario.id}-${previous.size}", conversation = scenario.id, at = world.now + previous.size * 60_000L,
                 userText = step.text, answer = outcome.answer, model = label, engineReport = r,
@@ -304,7 +360,7 @@ fun main(args: Array<String>) {
     firsts.sort(); turns.sort()
     val med = { xs: List<Long> -> if (xs.isEmpty()) 0L else xs[xs.size / 2] }
     val table = buildString {
-        appendLine("## Assistant de production — $label (CPU aarch64, PAS le Galaxy)")
+        appendLine("## Assistant de production — $label (CPU ${System.getProperty("os.arch")}, PAS le Galaxy)")
         appendLine()
         appendLine("Verdicts de comportement : **$passed/$total**. Premier fragment médian ${seconds(med(firsts))}, tour médian ${seconds(med(turns))}, démarrage du moteur ${seconds(initMs)}.")
         appendLine()

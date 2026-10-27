@@ -134,8 +134,8 @@ internal class NativeInferenceEngine(private val context: Context) {
      * appeler sur le fil natif. Rend la durée d'ouverture (0 si le moteur était déjà ouvert).
      */
     @OptIn(ExperimentalApi::class)
-    private fun openChat(modelFile: File, budget: InferenceBudget, preference: String, maxOutput: Int): Pair<LiteRtChat, Long> {
-        val key = "${modelFile.absolutePath}:${modelFile.length()}:${modelFile.lastModified()}:${budget.maxNumTokens}:$maxOutput:$preference"
+    private fun openChat(modelFile: File, budget: InferenceBudget, preference: String): Pair<LiteRtChat, Long> {
+        val key = com.programmesport.AssistantGenerationPolicy.engineKey(modelFile.absolutePath,modelFile.length(),modelFile.lastModified(),budget.maxNumTokens,budget.maxOutputToken,preference)
         chat?.let { if (chatKey == key) return it to 0L }
         closeEngineOnWorker()
         val started = System.nanoTime()
@@ -171,7 +171,7 @@ internal class NativeInferenceEngine(private val context: Context) {
                 }
                 prefs.edit().putString("gpu:$modelKey", GPU_OK).remove("gpu_error:$modelKey").commit()
                 lastBackendNote = "GPU éprouvé sur cet appareil."
-                val opened = LiteRtChat(engine, "GPU", budget.maxNumTokens, maxOutput)
+                val opened = LiteRtChat(engine, "GPU", budget.maxNumTokens, budget.maxOutputToken)
                 chat = opened
                 chatKey = key
                 return opened to (System.nanoTime() - started) / 1_000_000L
@@ -188,7 +188,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             maxNumTokens = budget.maxNumTokens, cacheDir = graphCacheDir.absolutePath))
         try {
             engine.initialize()
-            val opened = LiteRtChat(engine, "CPU", budget.maxNumTokens, maxOutput)
+            val opened = LiteRtChat(engine, "CPU", budget.maxNumTokens, budget.maxOutputToken)
             chat = opened
             chatKey = key
             return opened to (System.nanoTime() - started) / 1_000_000L
@@ -228,13 +228,13 @@ internal class NativeInferenceEngine(private val context: Context) {
             val modelFile = installedModelFile(expected)
             val opened = runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) {
                 expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
-                openChat(modelFile, budget, preference, chatOutputLimit(conversation, budget, maxOutput)).first
+                openChat(modelFile, budget, preference).first
             }
                 ?: throw LocalInferenceUnavailable(
                     AssistantFallbackReason.TIMEOUT,
                     "Le fichier du modèle est présent, mais son chargement a dépassé le délai prévu. Ce n'est pas une absence de modèle.",
                 )
-            runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) { opened.prepare(conversation) }
+            runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) { opened.prepare(conversation.copy(outputTokens=chatOutputLimit(conversation,budget,maxOutput))) }
                 ?: throw LocalInferenceUnavailable(
                     AssistantFallbackReason.TIMEOUT,
                     "Le fichier du modèle est chargé, mais la préparation de la conversation a dépassé le délai prévu. Ce n'est pas une absence de modèle.",
@@ -270,7 +270,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             // remainder of a clock already spent mapping the file.
             val (opened, startMs) = runNative(com.programmesport.InferenceBudgets.coldLoadTimeoutMs(budget)) {
                 expected?.let { requireInferenceIdentity(it, assistantModelIdentity(context)) }
-                openChat(modelFile, budget, preference, chatOutputLimit(conversation, budget, maxOutput))
+                openChat(modelFile, budget, preference)
             }
                 ?: throw LocalInferenceUnavailable(
                     AssistantFallbackReason.TIMEOUT,
@@ -281,7 +281,7 @@ internal class NativeInferenceEngine(private val context: Context) {
             if (onGpu) backendPrefs.edit().putBoolean("gpu_busy:$modelKey", true).commit()
             val reply = try {
                 runNative(budget.turnTimeoutMs + LiteRtChat.CANCEL_GRACE_MS) {
-                    opened.send(conversation, message, budget.turnTimeoutMs, onChunk)
+                    opened.send(conversation.copy(outputTokens=chatOutputLimit(conversation,budget,maxOutput)), message, budget.turnTimeoutMs, onChunk)
                 } ?: throw LocalInferenceUnavailable(
                     AssistantFallbackReason.TIMEOUT,
                     "Le modèle local n'a pas répondu dans le délai imparti. Le fichier est toujours installé.",
@@ -411,7 +411,7 @@ internal class NativeInferenceEngine(private val context: Context) {
                 val loadStart = System.nanoTime()
                 val opened = runNative(timeoutMs) {
                     applyLogSeverity(verbose = true)
-                    openChat(modelFile, budget, preference, budget.maxOutputToken).first.also { it.invalidate() }
+                    openChat(modelFile, budget, preference).first.also { it.invalidate() }
                 }
                 loadDurationMs = if (warm) 0L else (System.nanoTime() - loadStart) / 1_000_000L
                 pssAfterLoad = InferenceProcessProbes.memoryInfo()?.totalPss?.toLong() ?: pssBefore

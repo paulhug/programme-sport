@@ -75,7 +75,7 @@ class AssistantTurnRunnerTest {
     fun `sans modele, le moteur repond et dit pourquoi`() {
         val o = run("Combien de temps pour 15 km à 4:33/km ?", null)
         assertEquals(AssistantEngine.DETERMINISTIC, o.report.engine)
-        assertEquals(AssistantFallbackReason.MODEL_NOT_INSTALLED, o.report.reason)
+        assertEquals(AssistantFallbackReason.COMPUTED_ANSWER, o.report.reason)
         assertTrue(o.answer, o.answer.contains("1 h 08 min 15 s"))
         assertEquals("calcul distance, durée, allure", o.report.intent)
     }
@@ -88,19 +88,18 @@ class AssistantTurnRunnerTest {
     }
 
     @Test
-    fun `le modele recoit le calcul du moteur et sa reponse est diffusee puis affichee`() {
-        val fake = Fake { _, _ -> ChatReply("Il te faudra 1 h 08 min 15 s pour 15 km à 4:33/km. Bonne sortie !",
-            ChatStats(backend = "GPU", firstTokenMs = 400, decodeTokens = 30, decodeTokensPerSecond = 18.0, conversationReused = true)) }
+    fun `le calcul exact vient du moteur sans inference ni fragments inventes`() {
+        val fake = Fake { _, _ -> error("No inference for an exact calculator result") }
         val chunks = mutableListOf<String>()
         val o = run("Combien de temps pour 15 km à 4:33/km ?", fake, chunks = chunks)
-        assertEquals(AssistantEngine.LOCAL_MODEL, o.report.engine)
-        assertEquals("Il te faudra 1 h 08 min 15 s pour 15 km à 4:33/km. Bonne sortie !", o.answer)
-        assertTrue(fake.seenMessage!!, fake.seenMessage!!.contains("NOTES DU COACH :"))
-        assertFalse("le profil personnel ne reste pas figé dans la préface", fake.seenConversation!!.preface.contains("hanche"))
-        assertTrue("la réponse arrive en plusieurs fragments", chunks.size > 3)
-        assertEquals("GPU", o.report.backend)
-        assertEquals(400, o.report.firstTokenMs)
-        assertTrue(o.report.conversationReused)
+        assertEquals(AssistantEngine.DETERMINISTIC, o.report.engine)
+        assertEquals(AssistantFallbackReason.COMPUTED_ANSWER,o.report.reason)
+        assertTrue(o.answer,o.answer.contains("1 h 08 min 15 s"))
+        assertEquals(o.plan.fallback,o.answer)
+        assertTrue(o.plan.facts.any {it.contains("1 h 08 min 15 s")})
+        assertEquals(null,fake.seenMessage)
+        assertEquals(null,fake.seenConversation)
+        assertTrue(chunks.isEmpty())
     }
 
     @Test

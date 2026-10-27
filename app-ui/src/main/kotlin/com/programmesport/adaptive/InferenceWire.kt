@@ -47,6 +47,7 @@ internal data class ChatReplyWire(
     val conversationReused: Boolean = false,
     val hitOutputLimit: Boolean = false,
     val engineStartMs: Long = 0,
+    val rawFirstSentenceMs: Long? = null,
     /** Pourquoi ce processeur : GPU éprouvé, ou GPU écarté et pour quelle raison. */
     val backendNote: String = "",
     /** Les recherches faites par le modèle pendant le tour, avec ce qu'elles ont rendu. */
@@ -63,7 +64,7 @@ internal data class ChatReplyWire(
             prefillTokens = prefillTokens, prefillTokensPerSecond = prefillTokensPerSecond,
             decodeTokens = decodeTokens, decodeTokensPerSecond = decodeTokensPerSecond,
             contextTokens = contextTokens, conversationReused = conversationReused,
-            hitOutputLimit = hitOutputLimit, engineStartMs = engineStartMs,
+            hitOutputLimit = hitOutputLimit, engineStartMs = engineStartMs, rawFirstSentenceMs=rawFirstSentenceMs,
         ),
     )
 
@@ -76,7 +77,7 @@ internal data class ChatReplyWire(
             contextTokens = reply.stats.contextTokens, conversationReused = reply.stats.conversationReused,
             hitOutputLimit = reply.stats.hitOutputLimit, engineStartMs = reply.stats.engineStartMs, backendNote = note,
             searches = reply.searches,
-            modelIdentity = identity,
+            modelIdentity = identity, rawFirstSentenceMs=reply.stats.rawFirstSentenceMs,
         )
     }
 }
