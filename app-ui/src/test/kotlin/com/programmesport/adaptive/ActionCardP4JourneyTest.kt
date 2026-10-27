@@ -40,6 +40,16 @@ class ActionCardP4JourneyTest {
         compose.onNodeWithText("Annuler").performClick()
         compose.awaitOrDump("annulation réelle") {vm().state.value.goals.single().status==GoalStatus.ACTIVE}
     }
+    @Test fun completionUsesTheSameReviewedCardAndRealUndo() {
+        seed();preview(CapabilityRequest.CompleteGoal(goal.id))
+        compose.onNodeWithText("État : terminé ; autres champs conservés.").assertExists()
+        compose.repositoryFixture {assertEquals(GoalStatus.ACTIVE,Snapshot(vm().repo.current(),true).goals.single().status)}
+        compose.onNodeWithText("Valider").performClick()
+        compose.awaitOrDump("reçu terminé") {vm().actionReceipt.value?.capability=="complete_goal"}
+        compose.repositoryFixture {assertEquals(GoalStatus.COMPLETE,Snapshot(vm().repo.current(),true).goals.single().status)}
+        compose.onNodeWithText("Annuler").performClick()
+        compose.awaitOrDump("annulation réelle") {vm().state.value.goals.single().status==GoalStatus.ACTIVE}
+    }
     @Test fun plannedCancellationDismissesWithoutWriteThenConfirmsThroughSameCard() {
         seed();val canonical=compose.repositoryFixture {vm().repo.activity(activity.id)!!}
         preview(CapabilityRequest.CancelPlannedActivity(activity.id))

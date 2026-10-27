@@ -134,7 +134,10 @@ object AssistantTurnRunner {
         val basePlan = permittedHealthAnswer?.let { answer->AssistantTurnPlan(AssistantTopic.ANALYSIS,
             AssistantProposal(text,emptyList(),emptyList()),answer.facts,
             answer.choices.map { (label,question)->AssistantActions.ask(label,question) },answer.text) }
-            ?: AssistantTurnPlanner.plan(text, permittedWorld, permittedPrevious)
+            ?: selectedContext?.takeIf { it.reading != null && it.kind in setOf("exercise","muscle","set","session","test","route","period") }?.let {
+                CapabilityCatalog.execute(CapabilityRequest.ReadObject(it),CapabilityContext(permittedWorld,CapabilityCaller.COPILOT,text,permittedPrevious))
+                    .takeIf { result -> !result.succeeded || (result.value as? CapabilityValue.ObjectCalculation)?.reading?.question == text }?.plan(text)
+            } ?: AssistantTurnPlanner.plan(text, permittedWorld, permittedPrevious)
         val plan = AssistantConversationPrompt.contextualize(text,
             AssistantSelectedContext.attach(basePlan,selectedContext,permittedWorld), permittedWorld)
         val intent = plan.topic.label

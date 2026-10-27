@@ -1,0 +1,62 @@
+[
+  {
+    "name": "com.programmesport.adaptive.TimelineHealthBandTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:44:06.812Z",
+    "hostname": "2797ae1369ab",
+    "time": "6.248"
+  },
+  {
+    "name": "com.programmesport.adaptive.SimulationP6JourneyTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:43:58.111Z",
+    "hostname": "2797ae1369ab",
+    "time": "7.923"
+  },
+  {
+    "name": "com.programmesport.adaptive.HealthAssistantJourney152Test",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:43:16.869Z",
+    "hostname": "2797ae1369ab",
+    "time": "17.635"
+  },
+  {
+    "name": "com.programmesport.adaptive.ActionCardP4JourneyTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:42:42.910Z",
+    "hostname": "2797ae1369ab",
+    "time": "22.043"
+  },
+  {
+    "name": "com.programmesport.adaptive.IntelligenceJourneyTest",
+    "tests": "8",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:43:35.837Z",
+    "hostname": "2797ae1369ab",
+    "time": "18.093"
+  },
+  {
+    "name": "com.programmesport.adaptive.ConvergenceBindingsTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:43:06.572Z",
+    "hostname": "2797ae1369ab",
+    "time": "8.679"
+  }
+]

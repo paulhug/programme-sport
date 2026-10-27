@@ -400,7 +400,10 @@ internal fun RoutePlannerScreen(
         com.programmesport.experience.outdoor.OutdoorInputs(state.selected, state.segments,
             computing = state.loading, offline = coverage, location = visiblePosition, tracking = trackingRoute, progress = progress)
     }
-    val effortReading = computed(state.selected) { state.selected?.let(AtlasEffortBinding::profile) }
+    val effortReading = computed(state.selected,paceText,walkPace,bikeSpeed) { state.selected?.let { route ->
+        val pace=runCatching { PaceInput.parseMinutes(if(route.travel==TravelMode.WALK) walkPace else paceText,route.travel) }.getOrNull()
+        AtlasEffortBinding.profile(route) to AtlasEffortBinding.activity(route,pace,decimal(bikeSpeed))
+    } }
     val outdoorReadings = computed(state.selected, profileCalc.value) {
         val r = state.selected
         val p = profileCalc.value
@@ -684,16 +687,19 @@ internal fun RoutePlannerScreen(
                 val cursor = remember(outdoorScene.profile, inspectedRoutePoint) {
                     outdoorScene.profile?.let { p -> inspectedRoutePoint?.let { com.programmesport.experience.outdoor.OutdoorScenes.nearest(p, it) } }
                 }
-                effortReading.value?.let { effort ->
-                    Panel("Effort par tronçon — estimation de marche") {
-                        Text(effort.formulaFr)
+                effortReading.value?.let { (effort, activityEffort) ->
+                    Panel("Analyse Atlas · ${when(activityEffort.travel) { TravelMode.RUN -> "course"; TravelMode.WALK -> "marche"; TravelMode.BIKE -> "vélo" }}") {
+                        Text(activityEffort.duration.formulaFr)
+                        activityEffort.duration.value?.let { Text("Durée indicative : ${kotlin.math.round(it / 60).toInt()} min · ${activityEffort.duration.kind}") }
+                        activityEffort.relativeCostM.value?.let { Text("Coût relatif : ${kotlin.math.round(it).toInt()} mètres équivalents de planification") }
+                        Text(activityEffort.relativeCostM.formulaFr)
                         Text("${effort.segments.size} tronçon(s). Touchez le profil pour consulter le tronçon correspondant.")
                         val selectedEffort=cursor?.distanceM?.let { distance -> effort.segments.firstOrNull {distance>=it.fromM && distance<=it.toM} } ?: effort.segments.firstOrNull()
                         listOfNotNull(selectedEffort).forEach { segment ->
-                            Text("Tronçon ${segment.index+1} : " + (segment.effortSeconds?.let { "${kotlin.math.round(it/60).toInt()} min estimées" } ?: "indisponible — ${segment.gapFr.orEmpty()}"))
+                            Text("Tronçon ${segment.index+1} · référence de marche uniquement : " + (segment.effortSeconds?.let { "${kotlin.math.round(it/60).toInt()} min estimées" } ?: "indisponible — ${segment.gapFr.orEmpty()}"))
                         }
                         if(effort.sources.isNotEmpty()) Text("Sources : ${effort.sources.joinToString()}")
-                        effort.notes.forEach { Text(it) }
+                        (effort.notes + activityEffort.notes).distinct().forEach { Text(it) }
                     }
                 }
                 val relief = readings.value?.first

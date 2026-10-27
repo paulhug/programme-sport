@@ -612,11 +612,11 @@ fun GoalForm(old: Goal?, pack: Pack, dismiss: () -> Unit, save: (Goal) -> Unit) 
 }
 
 @Composable
-fun PainForm(old: Pain?, dismiss: () -> Unit, save: (Pain) -> Unit) = PainForm(old, dismiss, null, save)
+fun PainForm(old: Pain?, dismiss: () -> Unit, save: (Pain) -> Unit) = PainForm(old, dismiss, null, null, save)
 
 @Composable
-fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, save: (Pain) -> Unit) {
-    var zone by rememberSaveable { mutableStateOf(old?.zone ?: initialSpot?.zone ?: "") }
+fun PainForm(old: Pain?, dismiss: () -> Unit, initialSpot: BodyLocation.Spot?, initialZone: String? = null, save: (Pain) -> Unit) {
+    var zone by rememberSaveable { mutableStateOf(old?.zone ?: initialSpot?.zone ?: initialZone ?: "") }
     var side by rememberSaveable { mutableStateOf(old?.side ?: initialSpot?.side ?: "") }
     var bodyView by rememberSaveable { mutableStateOf(old?.bodyView ?: initialSpot?.view) }
     var kind by rememberSaveable { mutableStateOf(old?.perceivedKind ?: "") }

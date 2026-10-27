@@ -1,0 +1,57 @@
+[
+  {
+    "module": "experience",
+    "name": "com.programmesport.experience.timeline.SimulationFutureAdapterTest",
+    "tests": "1",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:34:20.192Z",
+    "hostname": "2797ae1369ab",
+    "time": "0.305"
+  },
+  {
+    "module": "experience",
+    "name": "com.programmesport.experience.copilot.CopilotReadingsTest",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:34:18.573Z",
+    "hostname": "2797ae1369ab",
+    "time": "1.114"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.ActionJourneyP4Test",
+    "tests": "9",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:36:48.730Z",
+    "hostname": "2797ae1369ab",
+    "time": "9.596"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.GoalChangesP4Test",
+    "tests": "4",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:37:05.518Z",
+    "hostname": "2797ae1369ab",
+    "time": "6.483"
+  },
+  {
+    "module": "app",
+    "name": "com.programmesport.adaptive.ConvergenceBindingsTest",
+    "tests": "3",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-10-27T09:36:59.551Z",
+    "hostname": "2797ae1369ab",
+    "time": "4.935"
+  }
+]

@@ -4,12 +4,31 @@ import kotlinx.serialization.json.*
 
 /** Only adapts existing binding rules; it neither writes nor invents a second sports planner. */
 object CapabilitySelection {
+    fun goalChangeMatches(text:String, request:CapabilityRequest, zone:java.time.ZoneId):Boolean = when(request) {
+        is CapabilityRequest.CompleteGoal -> text == "Termine l’objectif ${request.id}"
+        is CapabilityRequest.ExtendGoalDeadline -> text == "Prolonge l’objectif ${request.id} au ${java.time.Instant.ofEpochMilli(request.deadline).atZone(zone).toLocalDate()}" &&
+            request.deadline == java.time.Instant.ofEpochMilli(request.deadline).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+        else -> false
+    }
+    private val openingKinds = mapOf("exercice" to "exercise", "séance" to "session", "activité" to "activity", "itinéraire" to "route", "test" to "test", "fil" to "timeline", "douleur" to "pain-form")
+    fun exactOpening(text:String, request:CapabilityRequest.Navigate):Boolean = text == "Ouvre ${openingKinds.entries.firstOrNull { it.value == request.kind }?.key} ${request.id}" ||
+        request.id == null && when(request.kind) { "planning" -> text == "Ouvre le planning"; "assistant-settings" -> text == "Ouvre les réglages Assistant"; else -> false }
+
     fun cancellationMatches(text:String,id:String,activities:List<Activity> = emptyList()):Boolean {
         val flat=AssistantSignals.flatten(text)
         return (flat=="annule l activite ${AssistantSignals.flatten(id)}" && text.substringAfterLast(' ').trim()==id) ||
             (flat=="annule l activite prevue" && activities.filter {it.state==ActivityState.PLANNED}.singleOrNull()?.id==id)
     }
     fun deterministic(text:String,world:AssistantWorld,previous:List<AssistantTurn>):CapabilityResult? {
+        val completion = world.goals.singleOrNull { text == "Termine l’objectif ${it.id}" }?.let { CapabilityRequest.CompleteGoal(it.id) }
+        val extension = world.goals.singleOrNull { text.startsWith("Prolonge l’objectif ${it.id} au ") }?.let { goal ->
+            runCatching { CapabilityRequest.ExtendGoalDeadline(goal.id,java.time.LocalDate.parse(text.substringAfterLast(" au ")).atStartOfDay(world.zone).toInstant().toEpochMilli()) }.getOrNull()
+        }
+        (completion ?: extension)?.let { return CapabilityCatalog.execute(it,CapabilityContext(world,CapabilityCaller.COPILOT,text,previous)) }
+        val openingRequest = openingKinds.entries.firstOrNull { text.startsWith("Ouvre ${it.key} ") }?.let {
+            CapabilityRequest.Navigate(it.value,text.removePrefix("Ouvre ${it.key} "))
+        } ?: when(text) { "Ouvre le planning" -> CapabilityRequest.Navigate("planning"); "Ouvre les réglages Assistant" -> CapabilityRequest.Navigate("assistant-settings"); else -> null }
+        if(openingRequest != null) return CapabilityCatalog.execute(openingRequest,CapabilityContext(world,CapabilityCaller.COPILOT,text,previous))
         val cancellations=world.activities.filter {cancellationMatches(text,it.id,world.activities)}
         if(cancellations.size==1)return CapabilityCatalog.execute(CapabilityRequest.CancelPlannedActivity(cancellations.single().id),CapabilityContext(world,CapabilityCaller.COPILOT,text,previous))
         val flat=AssistantSignals.flatten(text)

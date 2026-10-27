@@ -535,8 +535,16 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     /** Read-only binding to canonical revisions, shared by the UI and Copilot. */
     suspend fun prepareAction(value: CapabilityValue, turnId:String?=null): ActionDraft = mutex.withLock {
         db.withTransaction {
-            val goal = (value as? CapabilityValue.Draft)?.proposal?.intents?.singleOrNull()
+            val change = value as? CapabilityValue.GoalChange
+            val goal = change?.before ?: (value as? CapabilityValue.Draft)?.proposal?.intents?.singleOrNull()
                 ?.let { it as? AssistantIntent.GoalIdUpdate }?.takeIf { it.status==GoalStatus.PAUSED }?.expected
+            val goalAfter = change?.after ?: goal?.copy(status=GoalStatus.PAUSED)
+            if(change!=null) require(when(change.operation) {
+                "complete_goal" -> change.after == change.before.copy(status=GoalStatus.COMPLETE)
+                "extend_goal_deadline" -> change.before.deadline!=null && change.after.deadline!=null &&
+                    change.after.deadline!! > change.before.deadline!! && change.after.deadline!! > clock.millis() && change.after == change.before.copy(deadline=change.after.deadline)
+                else -> false
+            }) { "Modification non déclarée." }
             val activity = (value as? CapabilityValue.PlannedCancellation)?.activity
             require(activity==null || !AssistantModelPrivacy.containsHealth(activity) || currentSettings().assistantHealthAccess) { "L’accès Santé a été révoqué." }
             require((goal!=null) xor (activity!=null)) { "Cette capacité ne prépare pas une action P4." }
@@ -551,10 +559,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             }
             val turn=turnId?.let { requireNotNull(dao.head("assistant_turn:$it")) }
             require(turn==null || !turn.deleted && !Codec.json.decodeFromString<AssistantTurn>(turn.payload).confirmed) { "Cette proposition a déjà été confirmée." }
-            ActionDraft(if(goal!=null) "pause_goal" else "cancel_planned_activity",id,
-                goal?.let { "${it.name} : ${if(it.status==GoalStatus.MAINTAIN) "maintien" else "actif"}" } ?: "${activity!!.sport} · ${java.time.Instant.ofEpochMilli(activity.at).atZone(ZoneId.of(activity.zone)).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))} (${activity.zone}) : prévue",
-                if(goal!=null) "État : en pause ; autres champs conservés." else "État : annulée ; date, unités, sources et contenu conservés.",
-                "Journal $kind · révision ${row.id}",row.id,actionGuards(),goal,activity,turn)
+            ActionDraft(change?.operation ?: if(goal!=null) "pause_goal" else "cancel_planned_activity",id,
+                goal?.let { "${it.name} : ${if(it.status==GoalStatus.MAINTAIN) "maintien" else "actif"}" + if(change?.operation=="extend_goal_deadline") " · échéance ${it.deadline?.let(java.time.Instant::ofEpochMilli) ?: "absente"}" else "" } ?: "${activity!!.sport} · ${java.time.Instant.ofEpochMilli(activity.at).atZone(ZoneId.of(activity.zone)).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))} (${activity.zone}) : prévue",
+                if(goal!=null) when(change?.operation) { "complete_goal" -> "État : terminé ; autres champs conservés."; "extend_goal_deadline" -> "Échéance : ${java.time.Instant.ofEpochMilli(goalAfter!!.deadline!!)} ; autres champs conservés."; else -> "État : en pause ; autres champs conservés." } else "État : annulée ; date, unités, sources et contenu conservés.",
+                "Journal $kind · révision ${row.id}",row.id,actionGuards(),goal,activity,turn,goalAfter)
         }
     }
 
@@ -571,7 +579,8 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             val written=if(draft.goal!=null) {
                 val goal=Codec.json.decodeFromString<Goal>(row.payload)
                 require(goal==draft.goal && goal.status in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN))
-                append(kind,goal.id,Codec.json.encodeToString(goal.copy(status=GoalStatus.PAUSED,modified=now)),goal.created)
+                if(draft.capability=="extend_goal_deadline") require(requireNotNull(draft.goalAfter?.deadline)>now) { "La nouvelle échéance est déjà passée." }
+                append(kind,goal.id,Codec.json.encodeToString(requireNotNull(draft.goalAfter).copy(modified=now)),goal.created)
             } else {
                 val activity=Codec.json.decodeFromString<Activity>(row.payload)
                 require(activity==draft.activity && activity.state==ActivityState.PLANNED)
@@ -579,7 +588,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 require(dao.currentKinds(listOf("benchmark")).none { Codec.json.decodeFromString<BenchmarkRun>(it.payload).finished==null }) { "Un test est actif. Terminez-le avant de modifier la planification." }
                 append(kind,activity.id,Codec.json.encodeToString(activity.copy(state=ActivityState.CANCELLED)),activity.at,source=row.source,sourceId=row.sourceId)
             }
-            val message=if(draft.goal!=null) "Objectif mis en pause" else "Activité planifiée annulée"
+            val message=when(draft.capability) { "complete_goal" -> "Objectif terminé"; "extend_goal_deadline" -> "Échéance prolongée"; "pause_goal" -> "Objectif mis en pause"; else -> "Activité planifiée annulée" }
             draft.turn?.let { previous ->
                 val turn=Codec.json.decodeFromString<AssistantTurn>(previous.payload)
                 val action=AssistantAction(if(draft.goal!=null) AssistantActions.OPEN_GOAL else AssistantActions.OPEN_ACTIVITY,"Voir le résultat",draft.entity)

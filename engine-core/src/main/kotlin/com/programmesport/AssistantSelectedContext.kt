@@ -35,7 +35,12 @@ object AssistantSelectedContext {
                     add("${activity.sets.size} séries enregistrées ; les valeurs absentes ne sont pas des zéros.")
                 },listOf(AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir l’activité choisie",activity.id)))
             }
-            else -> {
+            "exercise", "muscle", "set", "session", "test", "route" -> {
+                val reading = world.objectReader?.read(selection, AssistantModelPrivacy.world(world))
+                if (reading == null) Evidence("Objet indisponible", listOf("L’objet choisi est absent du journal ou du catalogue courant."), emptyList())
+                else Evidence(reading.title, listOf(reading.text), emptyList())
+            }
+            "period" -> {
                 val records=world.activities.filter { it.at in selection.from!!..selection.until!! }
                 val done=records.filter { ActivityFacts.isObserved(it) }
                 val durations=done.mapNotNull { it.duration }
@@ -47,6 +52,7 @@ object AssistantSelectedContext {
                     add("Les archives Santé distinctes ne sont pas incluses dans ce bilan du journal sportif.")
                 },emptyList())
             }
+            else -> Evidence("Contexte indisponible", listOf("Contexte non pris en charge."), emptyList())
         }
     }
     fun attach(plan:AssistantTurnPlan, selection:AssistantContextSelection?,world:AssistantWorld):AssistantTurnPlan {

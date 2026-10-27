@@ -12,9 +12,12 @@ sealed interface CapabilityRequest {
     data object Goals:CapabilityRequest
     data object Programs:CapabilityRequest
     data class Calculate(val question:String):CapabilityRequest
+    data class ReadObject(val selection:AssistantContextSelection):CapabilityRequest
     data class History(val query:String):CapabilityRequest
     data class Navigate(val kind:String,val id:String?=null):CapabilityRequest
     data class PauseGoal(val id:String):CapabilityRequest
+    data class CompleteGoal(val id:String):CapabilityRequest
+    data class ExtendGoalDeadline(val id:String,val deadline:Long):CapabilityRequest
     data class CancelPlannedActivity(val id:String):CapabilityRequest
 }
 data class CapabilityContext(val world:AssistantWorld,val caller:CapabilityCaller,val userText:String,
@@ -24,10 +27,12 @@ sealed interface CapabilityValue {
     data class Goals(val rows:List<Goal>):CapabilityValue
     data class Programs(val rows:List<GoalProgram>):CapabilityValue
     data class Calculation(val answer:PaceQuestions.Answer):CapabilityValue
+    data class ObjectCalculation(val reading:ObjectReading):CapabilityValue
     data class History(val summaries:Map<String,String>):CapabilityValue
     data class Destination(val navigation:AssistantNavigation):CapabilityValue
     data class Draft(val proposal:AssistantProposal):CapabilityValue
     data class PlannedCancellation(val activity:Activity):CapabilityValue
+    data class GoalChange(val before:Goal,val after:Goal,val operation:String):CapabilityValue
 }
 data class CapabilityResult(val capability:String,val value:CapabilityValue?=null,val provenance:CapabilityProvenance?=null,
     val error:CapabilityError?=null,val message:String,val actions:List<AssistantAction> = emptyList()) {
@@ -51,6 +56,10 @@ data class CapabilityResult(val capability:String,val value:CapabilityValue?=nul
 /** Closed executable subset. It owns no database, network, approval callback or mutator. */
 object CapabilityCatalog {
     val contracts=listOf(
+        CapabilityContract("complete_goal",setOf("id"),CapabilityEffect.PREPARE,"objectif actif ou en maintien", "validation P4", "état exact avant/après", "Journal canonique"),
+        CapabilityContract("extend_goal_deadline",setOf("id","deadline"),CapabilityEffect.PREPARE,"échéance existante, date ultérieure", "validation P4", "état exact avant/après", "Journal canonique"),
+        CapabilityContract("calculate_object",setOf("kind","id","reading","from","until"),CapabilityEffect.CALCULATE,
+            "objet réel et lecture déclarée", "instantané filtré par les consentements", "carte structurée et provenance", "AskComposer"),
         CapabilityContract("read_goals",emptySet(),CapabilityEffect.READ,"instantané courant","lecture locale","objectifs et états","AssistantAppInventory / journal goal"),
         CapabilityContract("read_programs",emptySet(),CapabilityEffect.READ,"instantané courant","lecture locale","programmes et états","AssistantAppInventory / journal goal_program"),
         CapabilityContract("calculate_pace",setOf("question"),CapabilityEffect.CALCULATE,"deux grandeurs valides","calcul local","distance, durée, allure et unités","PaceQuestions"),
@@ -61,12 +70,15 @@ object CapabilityCatalog {
     )
     private val byId=contracts.associateBy {it.id}
     fun id(request:CapabilityRequest):String=when(request) {
+        is CapabilityRequest.CompleteGoal->"complete_goal"
+        is CapabilityRequest.ExtendGoalDeadline->"extend_goal_deadline"
+        is CapabilityRequest.ReadObject->"calculate_object"
         CapabilityRequest.Goals->"read_goals";CapabilityRequest.Programs->"read_programs"
         is CapabilityRequest.Calculate->"calculate_pace";is CapabilityRequest.History->"read_history"
         is CapabilityRequest.Navigate->"navigate";is CapabilityRequest.PauseGoal->"pause_goal"
         is CapabilityRequest.CancelPlannedActivity->"cancel_planned_activity"
     }
-    private val destinations=setOf("coach","progress","body","profile","programs","goal-projects","tests","routes","goal","program")
+    private val destinations=setOf("coach","progress","body","profile","programs","goal-projects","tests","routes","goal","program","exercise","session","activity","route","test","timeline","planning","pain-form","assistant-settings")
     fun execute(request:CapabilityRequest,context:CapabilityContext):CapabilityResult {
         val id=id(request)
         fun fail(error:CapabilityError,message:String)=CapabilityResult(id,error=error,message=message)
@@ -83,6 +95,30 @@ object CapabilityCatalog {
         fun success(value:CapabilityValue,message:String,entities:List<String> = emptyList(),inputs:List<String> = emptyList(),actions:List<AssistantAction> = emptyList()) =
             CapabilityResult(id,value,CapabilityProvenance(contract.owner,world.now,entities,inputs),message=message,actions=actions)
         return when(request) {
+            is CapabilityRequest.CompleteGoal, is CapabilityRequest.ExtendGoalDeadline -> {
+                val target=when(request) { is CapabilityRequest.CompleteGoal -> request.id; is CapabilityRequest.ExtendGoalDeadline -> request.id; else -> error("closed request") }
+                val goal=world.goals.singleOrNull { it.id==target } ?: return fail(CapabilityError.NOT_FOUND,"Objectif introuvable.")
+                if(goal.status !in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN)) return fail(CapabilityError.UNAVAILABLE,"Cet objectif n’est plus actif.")
+                val after=when(request) {
+                    is CapabilityRequest.CompleteGoal -> goal.copy(status=GoalStatus.COMPLETE)
+                    is CapabilityRequest.ExtendGoalDeadline -> {
+                        if(goal.deadline==null || request.deadline<=goal.deadline!! || request.deadline<=world.now)
+                            return fail(CapabilityError.INVALID_ARGUMENTS,"Une prolongation demande une échéance existante et une date future ultérieure.")
+                        goal.copy(deadline=request.deadline)
+                    }
+                    else -> error("closed request")
+                }
+                if(context.caller==CapabilityCaller.COPILOT && !CapabilitySelection.goalChangeMatches(context.userText,request,world.zone))
+                    return fail(CapabilityError.AMBIGUOUS,"Nommez l’identifiant exact et la modification souhaitée. Rien n’est écrit.")
+                success(CapabilityValue.GoalChange(goal,after,id),"Modification préparée pour ${goal.name}. Rien n’est écrit avant validation.",listOf("goal:${goal.id}"),actions=listOf(AssistantActions.review("Vérifier la modification")))
+            }
+            is CapabilityRequest.ReadObject -> {
+                if (request.selection.kind !in setOf("session","exercise","muscle","set","test","route","period"))
+                    return fail(CapabilityError.INVALID_ARGUMENTS,"Objet non déclaré pour cette lecture.")
+                val reading = world.objectReader?.read(request.selection,world)
+                    ?: return fail(CapabilityError.NOT_FOUND,"Objet ou calcul indisponible dans l’instantané courant.")
+                success(CapabilityValue.ObjectCalculation(reading),reading.text,reading.entities,reading.sources)
+            }
             CapabilityRequest.Goals -> success(CapabilityValue.Goals(world.goals),
                 AssistantAppInventory.read("Tous mes objectifs",world)!!.joinToString("\n"),world.goals.map {"goal:${it.id}"})
             CapabilityRequest.Programs -> success(CapabilityValue.Programs(world.programs),
@@ -107,14 +143,25 @@ object CapabilityCatalog {
                     listOf(request.query)+rows.keys)
             }
             is CapabilityRequest.Navigate -> {
-                if(request.kind !in destinations || (request.kind in setOf("goal","program"))!=(request.id!=null))
+                if(request.kind !in destinations || (request.kind in setOf("goal","program","exercise","session","activity","route","test","timeline","pain-form"))!=(request.id!=null))
                     return fail(CapabilityError.INVALID_ARGUMENTS,"Destination non déclarée ou identifiant invalide.")
                 if(request.kind=="goal" && world.goals.none {it.id==request.id} || request.kind=="program" && world.programs.none {it.id==request.id})
                     return fail(CapabilityError.NOT_FOUND,"Cet objet n’existe plus dans l’instantané courant.")
+                val exists = when(request.kind) {
+                    "exercise" -> world.pack.exercises.any { it.id == request.id }
+                    "session" -> world.input.sessions.any { it.id == request.id }
+                    "activity" -> world.activities.any { it.id == request.id }
+                    "route" -> world.routes.any { it.id == request.id }
+                    "test" -> world.tests.any { t -> t.id == request.id && world.pack.tests.any { it.id == t.protocol && it.guided != null } }
+                    "timeline" -> runCatching { java.time.LocalDate.parse(request.id) }.isSuccess
+                    "pain-form" -> request.id?.let { it.isNotBlank() && it.length <= 200 } == true
+                    else -> true
+                }
+                if (!exists) return fail(CapabilityError.NOT_FOUND,"Cette destination ou sa donnée n’est plus disponible.")
                 val nav=AssistantNavigation(request.kind,request.id)
                 if(context.caller==CapabilityCaller.COPILOT) {
                     val bound=bind("navigate",buildJsonObject {put("kind",request.kind);request.id?.let {put("id",it)}},context)
-                    if(bound.navigation.singleOrNull()!=nav) return fail(CapabilityError.AMBIGUOUS,"Précisez la destination à ouvrir.")
+                    if(bound.navigation.singleOrNull()!=nav && !CapabilitySelection.exactOpening(context.userText,request)) return fail(CapabilityError.AMBIGUOUS,"Précisez la destination à ouvrir.")
                 }
                 success(CapabilityValue.Destination(nav),"Destination disponible : ${request.kind}.",listOfNotNull(request.id?.let {"${request.kind}:$it"}))
             }
@@ -160,10 +207,14 @@ object CapabilityCatalog {
             AssistantOrchestrator.decode(raw,contracts.associate {it.id to it.arguments})
             fun required(key:String)=args.getValue(key).jsonPrimitive.content.also {require(it.isNotBlank())}
             val request=when(name) {
+                "calculate_object"->CapabilityRequest.ReadObject(AssistantContextSelection(required("kind"),args["id"]?.jsonPrimitive?.content,
+                    args["from"]?.jsonPrimitive?.content?.toLong(),args["until"]?.jsonPrimitive?.content?.toLong(),reading=args["reading"]?.jsonPrimitive?.content))
                 "read_goals"->CapabilityRequest.Goals;"read_programs"->CapabilityRequest.Programs
                 "calculate_pace"->CapabilityRequest.Calculate(required("question").also {require(it==context.userText)})
                 "read_history"->CapabilityRequest.History(required("query"))
                 "navigate"->CapabilityRequest.Navigate(required("kind"),args["id"]?.jsonPrimitive?.content)
+                "complete_goal"->CapabilityRequest.CompleteGoal(required("id"))
+                "extend_goal_deadline"->CapabilityRequest.ExtendGoalDeadline(required("id"),required("deadline").toLong())
                 "pause_goal"->CapabilityRequest.PauseGoal(required("id"))
                 "cancel_planned_activity"->CapabilityRequest.CancelPlannedActivity(required("id"))
                 else->return fail(CapabilityError.UNKNOWN_CAPABILITY)

@@ -150,6 +150,9 @@ fun GoalActionsSheet(
         goal.name,
         "Objectif · ${statusLabel(goal.status)}",
         listOf(
+            LifecycleAction("Terminer", "Préparer la validation de cet objectif", SportIcons.Edit, "goal-action-complete") {
+                vm.setGoalStatus(goal, GoalStatus.COMPLETE); dismiss()
+            },
             LifecycleAction("Modifier", "Nom, cible, échéance et priorité", SportIcons.Edit, "goal-action-edit") {
                 dismiss(); onEdit()
             },

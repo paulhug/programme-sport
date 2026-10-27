@@ -9,6 +9,8 @@ Direction : Claude. Cette tranche fournit des états et des données, avec le di
 | Capacité | Brouillon et comparaison | Écriture |
 | --- | --- | --- |
 | `pause_goal(id)` | objectif courant, état actuel → PAUSED ; autres champs conservés | nouvelle révision du `goal` canonique |
+| `complete_goal(id)` | objectif actif/maintien → COMPLETE ; autres champs conservés | nouvelle révision du `goal` canonique |
+| `extend_goal_deadline(id, deadline)` | échéance existante → date future ultérieure ; autres champs conservés | nouvelle révision du `goal` canonique |
 | `cancel_planned_activity(id)` | sport, date, fuseau, PLANNED → CANCELLED ; sources, unités, contenu conservés | nouvelle révision de l’`activity` canonique |
 
 Les boutons UI et la revue du Copilote appellent le même contrat. La sélection fréquente est déterministe, sans Gemma. L’annulation conversationnelle accepte `Annule l’activité prévue` si la cible est unique, sinon la formulation explicite `Annule l’activité <identifiant>` ; les demandes ambiguës ne sont pas exécutées. Le modèle peut préparer, jamais confirmer.
@@ -30,6 +32,6 @@ L’annulation exige encore les révisions produites par l’action et la fenêt
 
 ## Limites
 
-Deux opérations seulement. Pas d’adoption automatique d’une simulation P6, pas de lot multi-action ni de remplacement d’exercice. Le contrôle de contexte est volontairement conservateur : tout changement de réglages invalide une revue, même sans rapport avec la cible. Le reçu UI et l’offre d’annulation ne sont pas de nouveaux objets sauvegardés. La qualification Galaxy, TalkBack physique et GPU reste ouverte.
+Quatre opérations reçues dans la convergence fonctionnelle suivant #181. Pas d’adoption automatique d’une simulation P6, pas de lot multi-action ni de remplacement d’exercice. Le contrôle de contexte est volontairement conservateur : tout changement de réglages invalide une revue, même sans rapport avec la cible. Le reçu UI et l’offre d’annulation ne sont pas de nouveaux objets sauvegardés. La qualification Galaxy, TalkBack physique et GPU reste ouverte.
 
 Le reçu d’une action issue du Copilote est également écrit dans son `assistant_turn` existant, dans la même transaction que la cible : `confirmed`, `receipt` avec révision et action **Voir le résultat**. La réponse originale est conservée. L’annulation canonique restaure aussi cet état conversationnel, sous les mêmes contrôles de révision.

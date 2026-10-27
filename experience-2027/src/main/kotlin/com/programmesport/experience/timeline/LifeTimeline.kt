@@ -196,6 +196,8 @@ data class FutureArm(
     /** Hypothèse refusée : la phrase du moteur ; aucune trajectoire n'est alors dessinée. */
     val refusedFr: String? = null,
     val provenanceFr: String,
+    /** Partial calendar gap; does not refuse the known commitments. */
+    val calendarGapFr: String? = null,
 )
 
 object LifeTimeline {

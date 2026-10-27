@@ -25,6 +25,8 @@ internal object TrajectoryBinding {
 
 /** No elevation resampling and no elevation source inferred from the routing provider. */
 internal object AtlasEffortBinding {
+    fun activity(route: RunningRoute, paceSecondsPerKm:Int?=null, speedKmh:Double?=null): AtlasActivity.Report =
+        AtlasActivity.read(profile(route), AtlasActivity.Lens(route.travel,enteredPaceSecondsPerKm=paceSecondsPerKm,enteredSpeedKmh=speedKmh))
     fun profile(route:RunningRoute):AtlasSegmentEffort.Profile {
         val source=if(route.imported) route.source.takeIf {it.isNotBlank()} else null
         return AtlasSegmentEffort.ofRoute(route,provenance=source)

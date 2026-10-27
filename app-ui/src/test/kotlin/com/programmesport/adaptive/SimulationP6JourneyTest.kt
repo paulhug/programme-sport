@@ -32,7 +32,11 @@ class SimulationP6JourneyTest {
                 vm.repo.put("goal",goal.id,Codec.json.encodeToString(goal))
             }
             val before=compose.repositoryFixture { vm.repo.current() }
-            compose.setContent {MaterialTheme {SportPlanningScreen(vm,{}, {})}}
+            val thread = androidx.compose.runtime.mutableStateOf(false)
+            compose.setContent {MaterialTheme {
+                if(thread.value) LifeThread2027(vm,Snapshot(before,true),{}, {}, {}, {})
+                else SportPlanningScreen(vm,{}, {})
+            }}
             compose.awaitOrDump("simulation disponible") {compose.onAllNodesWithText("Et si : une proposition conditionnelle de moins").fetchSemanticsNodes().isNotEmpty()}
             compose.onNodeWithText("Et si : une proposition conditionnelle de moins").performScrollTo().performClick()
             compose.awaitOrDump("comparaison moteur") {vm.trajectorySimulation.value!=null && !vm.busy.value}
@@ -42,6 +46,10 @@ class SimulationP6JourneyTest {
             val direct=TrajectorySimulator.simulate(vm.pack,SimulationRequest(UserTrajectoryFacts(snapshot.input,snapshot.tests,snapshot.engagements),
                 listOf(FewerConditionalProposalsHypothesis("one-less","Une proposition conditionnelle de moins",1)),report.now,14))
             assertEquals(direct,report)
+            compose.runOnIdle {thread.value=true}
+            compose.awaitOrDump("futur dans le Fil") {compose.onAllNodesWithTag("timeline-future-one-less").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("timeline-future-one-less").assertExists()
+            compose.onNodeWithTag("timeline-futures-pending").assertDoesNotExist()
             assertEquals(before,compose.repositoryFixture {vm.repo.current()})
         } finally {compose.runOnIdle {models.clear()}}
     }

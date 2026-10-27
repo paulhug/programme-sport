@@ -84,7 +84,7 @@ class CopilotSurfacesTest {
         assertTrue(cmp.noteFr!!.contains("poids du corps exclu"))
         assertTrue(scene.intents[1].card is LiveCard.Body)
         assertEquals(AskAction.PreviewPlan("plan-force"), (scene.intents[2].card as LiveCard.Prepared).action)
-        assertEquals(CopilotContext("activity", "s2"), scene.context)
+        assertEquals(CopilotContext("session", "s2"), scene.context)
         assertTrue(AskComposer.scene(SelfNode.Session("s1"), w).intents[0].card is LiveCard.Unknown)
         // Une série se compare à la meilleure antérieure ; au poids du corps, rien à comparer.
         val rec = AskComposer.scene(SelfNode.SetRecord("s2", "b"), w).intents[0].card as LiveCard.Comparison

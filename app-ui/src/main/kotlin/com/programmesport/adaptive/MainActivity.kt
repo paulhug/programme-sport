@@ -436,6 +436,7 @@ fun SportApp(
     // La mesure en cours de correction, ou null pour une saisie neuve. Un brouillon comme les
     // autres : la boîte de dialogue survit à une rotation sans perdre la valeur saisie.
     var observation by rememberJsonDraft<Observation?>(null)
+    var painZonePrefill by rememberSaveable { mutableStateOf<String?>(null) }
     var painSpotId by rememberSaveable { mutableStateOf<String?>(null) }
     var librarySection by rememberSaveable { mutableStateOf("exercises") }
     var equipment by rememberJsonDraft<Equipment?>(null)
@@ -729,19 +730,23 @@ fun SportApp(
         askKeys = ""
         when (action) {
             is com.programmesport.experience.copilot.AskAction.Open -> when (val n = action.node) {
-                is com.programmesport.experience.copilot.SelfNode.Goal -> if (state.goals.any { it.id == n.id }) { val origin = tab; selectFeature("coach"); coachRoadmapId = n.id; coachReturnTab = origin }
-                is com.programmesport.experience.copilot.SelfNode.Session -> trainingRecapId = n.id
-                is com.programmesport.experience.copilot.SelfNode.SetRecord -> trainingRecapId = n.sessionId
-                is com.programmesport.experience.copilot.SelfNode.Activity -> state.activities.firstOrNull { it.id == n.id }?.let { activity = it; modal = "activity-details" }
-                is com.programmesport.experience.copilot.SelfNode.Exercise -> vm.pack.exercises.firstOrNull { it.id == n.id }?.let(showExercise)
+                is com.programmesport.experience.copilot.SelfNode.Goal -> if (state.goals.any { it.id == n.id }) { val origin = tab; selectFeature("coach"); coachRoadmapId = n.id; coachReturnTab = origin } else vm.message.value = "Cet objectif n’existe plus."
+                is com.programmesport.experience.copilot.SelfNode.Session -> if(state.sessions.any { it.id == n.id }) trainingRecapId = n.id else vm.message.value = "Cette séance n’existe plus."
+                is com.programmesport.experience.copilot.SelfNode.SetRecord -> if(state.sessions.any { it.id == n.sessionId && it.actual.any { s -> s.id == n.setId } }) trainingRecapId = n.sessionId else vm.message.value = "Cette série n’existe plus."
+                is com.programmesport.experience.copilot.SelfNode.Activity -> state.activities.firstOrNull { it.id == n.id }?.let { activity = it; modal = "activity-details" } ?: run { vm.message.value = "Cette activité n’existe plus." }
+                is com.programmesport.experience.copilot.SelfNode.Exercise -> vm.pack.exercises.firstOrNull { it.id == n.id }?.let(showExercise) ?: run { vm.message.value = "Cet exercice n’existe plus." }
                 is com.programmesport.experience.copilot.SelfNode.Muscle -> askKeys = n.key
-                is com.programmesport.experience.copilot.SelfNode.Route -> showRoutes(null)
-                is com.programmesport.experience.copilot.SelfNode.Test -> testsOpen = true
+                is com.programmesport.experience.copilot.SelfNode.Route -> if(state.routes.any { it.id == n.id }) {
+                    showRoutes(null); routeOpenSavedRequest++; routeOpenSavedId = n.id
+                } else vm.message.value = "Cet itinéraire n’existe plus."
+                is com.programmesport.experience.copilot.SelfNode.Test -> state.tests.firstOrNull { it.id == n.id }?.let {
+                    testRequest = "result:${it.id}"; testsOpen = true
+                } ?: run { vm.message.value = "Ce résultat de test n’existe plus." }
                 is com.programmesport.experience.copilot.SelfNode.HealthMetric -> openHealthMetric(n.metric)
                 is com.programmesport.experience.copilot.SelfNode.Period -> { goToTab(0); jourView = "thread"; threadFocus = n.from.toString() }
             }
             com.programmesport.experience.copilot.AskAction.OpenPlanning -> { modal = "planning" }
-            is com.programmesport.experience.copilot.AskAction.NotePain -> { pain = null; modal = "pain" }
+            is com.programmesport.experience.copilot.AskAction.NotePain -> { pain = null; painSpotId = null; painZonePrefill = action.zoneFr; modal = "pain" }
             is com.programmesport.experience.copilot.AskAction.OpenTimeline -> { goToTab(0); jourView = "thread"; threadFocus = action.day.toString() }
             com.programmesport.experience.copilot.AskAction.OpenHealthSettings -> selectFeature("assistant-settings")
             com.programmesport.experience.copilot.AskAction.OpenTests -> testsOpen = true
@@ -754,7 +759,9 @@ fun SportApp(
         assistantOriginKey = scene.node.key
         assistantOriginIntent = scene.intents.firstOrNull { it.card == card }?.id
         assistantReturnTab = tab; assistantReturnDetail = detailId
-        val selection = scene.context?.let { c -> runCatching { AssistantContextSelection(c.kind, c.id, c.from, c.until) }.getOrNull() }
+        val reading = scene.intents.firstOrNull { it.card == card && it.kind != com.programmesport.experience.copilot.AskKind.ACTION }?.id
+        val selection = com.programmesport.experience.copilot.CopilotReadings.selection(scene.node, reading)
+            ?: scene.context?.let { c -> runCatching { AssistantContextSelection(c.kind, c.id, c.from, c.until, reading=reading) }.getOrNull() }
         if (selection != null) openAssistantWithContext(prompt, selection) else openAssistantWithPrompt(prompt)
     }
     CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation, LocalAsk provides askOpen,
@@ -966,6 +973,14 @@ fun SportApp(
                             "goal" -> if(state.goals.any { it.id==destination.id }) {
                                 selectFeature("coach");coachRoadmapId=destination.id
                             } else vm.message.value="Cet objectif a été supprimé ou n’est plus disponible."
+                            "exercise", "session", "route", "test" -> com.programmesport.experience.copilot.SelfNode.parse("${destination.kind}:${destination.id}")?.let {
+                                askAct(com.programmesport.experience.copilot.AskAction.Open(it))
+                            }
+                            "timeline" -> runCatching { java.time.LocalDate.parse(destination.id) }.fold(
+                                { askAct(com.programmesport.experience.copilot.AskAction.OpenTimeline(it)) },
+                                { vm.message.value = "Date du Fil invalide." })
+                            "planning" -> modal = "planning"
+                            "pain-form" -> askAct(com.programmesport.experience.copilot.AskAction.NotePain(destination.id))
                             "activity" -> state.activities.firstOrNull { it.id==destination.id }?.let { activity=it;modal="activity-details" }
                                 ?: run { vm.message.value="Cette séance a été supprimée ou n’est plus disponible." }
                             "observation" -> state.observations.firstOrNull { it.id==destination.id }?.let { observation=it;modal="observation" }
@@ -1394,12 +1409,16 @@ fun SportApp(
             }
         "goal" ->
             GoalForm(goal, vm.pack, { modal = null }) { g ->
-                vm.save("goal", g.id, Codec.json.encodeToString(g)) { modal = null }
+                val before = state.goals.firstOrNull { it.id == g.id }
+                if(before?.deadline != null && g.deadline != null && g.deadline!! > before.deadline!! &&
+                    g.copy(deadline=before.deadline,modified=before.modified) == before) {
+                    vm.prepareCapabilityAction(CapabilityRequest.ExtendGoalDeadline(g.id,g.deadline!!)); modal = null
+                } else vm.save("goal", g.id, Codec.json.encodeToString(g)) { modal = null }
             }
         "pain" ->
-            PainForm(pain, { modal = null; painSpotId = null },
-                initialSpot = listOf("front", "back").flatMap(BodyLocation::spots).find { it.id == painSpotId }) { p ->
-                vm.save("pain", p.id, Codec.json.encodeToString(p), p.at) { modal = null; painSpotId = null }
+            PainForm(pain, { modal = null; painSpotId = null; painZonePrefill = null },
+                initialSpot = listOf("front", "back").flatMap(BodyLocation::spots).find { it.id == painSpotId }, initialZone = painZonePrefill) { p ->
+                vm.save("pain", p.id, Codec.json.encodeToString(p), p.at) { modal = null; painSpotId = null; painZonePrefill = null }
             }
         "progress-goal-actions" -> {
             val current = state.goals.firstOrNull { it.id == managingProgressGoal }

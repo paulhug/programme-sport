@@ -21,6 +21,8 @@ data class AssistantWorld(
     val zone: ZoneId,
     /** Les engagements du planning (club, cours) : ce que « cette semaine » doit montrer. Vide = non fourni. */
     val engagements: List<SportEngagement> = emptyList(),
+    val routes: List<RunningRoute> = emptyList(),
+    val objectReader: AssistantObjectReader? = null,
 ) {
     val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings, pack.tests, pack.exercises)
 }

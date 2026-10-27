@@ -105,6 +105,9 @@ class IntelligenceJourneyTest {
         // L'objet reste visible dans le bandeau, la question arrive préremplie et nomme l'objet.
         assertTrue(compose.onAllNodes(hasAnyAncestor(hasTestTag("assistant-origin")) and hasText(title), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty())
         compose.onNodeWithTag("assistant-input").assertTextContains("« $title »", substring = true)
+        compose.onNodeWithTag("assistant-selected-context").assertTextContains(title,substring=true)
+        click("assistant-send"); await("assistant-reply")
+        compose.onNodeWithTag("assistant-reply").assertTextContains(title,substring=true)
         capture("$prefix-copilote-origine")
         click("assistant-origin-back")
         await("ask-sheet"); compose.onNodeWithTag("ask-title", useUnmergedTree = true).assertTextEquals(title)

@@ -240,6 +240,12 @@ private fun AssistantScreenWithSwitch(
     fun openReview(turn: AssistantTurn) {
         scope.launch {
             val selected=CapabilitySelection.deterministic(turn.userText,assistantWorld(state,vm.pack,System.currentTimeMillis()),emptyList())
+            val change=selected?.value as? CapabilityValue.GoalChange
+            if(change!=null) {
+                val request=if(change.operation=="complete_goal") CapabilityRequest.CompleteGoal(change.before.id)
+                    else CapabilityRequest.ExtendGoalDeadline(change.before.id,requireNotNull(change.after.deadline))
+                vm.prepareCapabilityAction(request,turn.id); return@launch
+            }
             val cancellation=selected?.value as? CapabilityValue.PlannedCancellation
             val pause=(selected?.value as? CapabilityValue.Draft)?.proposal?.intents?.singleOrNull() as? AssistantIntent.GoalIdUpdate
             if(cancellation!=null) { vm.prepareCapabilityAction(CapabilityRequest.CancelPlannedActivity(cancellation.activity.id),turn.id); return@launch }
@@ -698,7 +704,7 @@ internal fun ChatThread(
                 onDispose { release() }
             }
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";"health_metric"->"Santé";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
+                turn.selectedContext?.let { Text("Contexte joint · ${when(it.kind) { "goal"->"Objectif";"activity"->"Activité";"health_metric"->"Santé";"exercise"->"Exercice";"muscle"->"Muscle";"set"->"Série";"session"->"Séance";"test"->"Test";"route"->"Itinéraire";else->"Période" }}",style=MaterialTheme.typography.labelSmall) }
                 UserBubble(turn.userText)
                 AssistantBubble(turn, diagnostics, onWhy, onDiagnostic)
                 if (turn.id == lastId && !generating && turn.actions.isNotEmpty()) ActionRow(turn, onAction)

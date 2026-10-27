@@ -80,6 +80,12 @@ object AskComposer {
         is SelfNode.Test -> test(node, w)
         is SelfNode.HealthMetric -> health(node, w)
         is SelfNode.Period -> period(node, w)
+    }.let { scene ->
+        if(scene.intents.isEmpty()) scene else scene.copy(context=when(node) {
+            is SelfNode.Exercise, is SelfNode.Muscle, is SelfNode.Session, is SelfNode.SetRecord, is SelfNode.Test, is SelfNode.Route ->
+                CopilotContext(node.key.substringBefore(':'),node.key.substringAfter(':'))
+            else -> scene.context
+        })
     }
 
     // ── Objectif ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -456,7 +462,7 @@ object AskComposer {
             else { val top = maxOf(a, b).toFloat()
                 LiveCard.Comparison("Durée connue", listOf(Bar("Période précédente", LifeTimeline.durationFr(b.toLong()), (b / top).toFloat(), false),
                     Bar("Cette période", LifeTimeline.durationFr(a.toLong()), (a / top).toFloat(), true)), "Journal · ${now.size + before.size} activités",
-                    noteFr = "Seules les durées connues sont additionnées.") }
+                    refs = (now + before).map { SelfNode.Activity(it.id) }, noteFr = "Seules les durées connues sont additionnées.") }
         }
         return AskScene(n, label.replaceFirstChar { it.uppercase() }, "Période", if (now.isEmpty()) "Sans activité" else "${now.size} activité${plural(now.size)}",
             emptyList(), emptyList(),

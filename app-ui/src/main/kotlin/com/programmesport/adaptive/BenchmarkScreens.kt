@@ -36,6 +36,7 @@ fun BenchmarkHub(
     var batteryAwaitingReturn by rememberSaveable { mutableStateOf(false) }
     val batteryContext = batteryId?.let { id -> batteryItemId?.let { BenchmarkBatteryContext(id, it) } }
     var goalsOpen by rememberSaveable { mutableStateOf(false) }
+    var focusedResult by rememberSaveable { mutableStateOf<String?>(null) }
     var requestedOrigin by rememberSaveable { mutableStateOf<String?>(null) }
     var assessmentOpen by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
@@ -52,7 +53,13 @@ fun BenchmarkHub(
 
     LaunchedEffect(request) {
         val id = request ?: return@LaunchedEffect
-        if (id.startsWith("battery:")) { batteryId = id.removePrefix("battery:"); batteryItemId = null; batteryAwaitingReturn = false; batteriesOpen = true; selected = null }
+        if (id.startsWith("result:")) {
+            val result = state.tests.firstOrNull { it.id == id.removePrefix("result:") }
+            if(result != null && vm.pack.tests.any { it.id == result.protocol && it.guided != null }) {
+                selected = result.protocol; focusedResult = result.id; view = "results"; requestedOrigin = result.protocol
+            } else vm.message.value = "Ce résultat ou son protocole n’est plus disponible."
+        }
+        else if (id.startsWith("battery:")) { batteryId = id.removePrefix("battery:"); batteryItemId = null; batteryAwaitingReturn = false; batteriesOpen = true; selected = null }
         else if (id == "batteries") { batteriesOpen = true; selected = null }
         else if (id == "compose-battery") { batteryCompose = true; batteriesOpen = true; selected = null }
         else if (vm.pack.tests.any { it.id == id && it.guided != null }) { requestedOrigin = id; assessmentOpen = false; goalsOpen = false; selected = id; view = "prepare" }
@@ -296,7 +303,13 @@ fun BenchmarkHub(
                     state.tests.filter { it.protocol == protocol.id }.sortedByDescending { it.at }
                 var visibleCount by rememberSaveable(protocol.id) { mutableIntStateOf(30) }
                 Text("${results.size} relevés · du plus récent au plus ancien", style = MaterialTheme.typography.titleMedium)
-                results.take(visibleCount).forEach { result ->
+                focusedResult?.let { id ->
+                    results.firstOrNull { it.id == id }?.let { result ->
+                        Text("Résultat choisi",style=MaterialTheme.typography.titleMedium)
+                        BenchmarkResultPanel(result,state.tests,protocol,now)
+                    } ?: Text("Le résultat choisi n’est plus disponible.")
+                }
+                results.filterNot { it.id == focusedResult }.take(visibleCount).forEach { result ->
                     BenchmarkResultPanel(result, state.tests, protocol, now)
                     if (state.benchmarks.any { it.id == result.id && it.result != null })
                         Secondary("Corriger ce score · ${date(result.at)}") {

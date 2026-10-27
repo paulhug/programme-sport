@@ -749,8 +749,8 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setGoalStatus(goal: Goal, status: GoalStatus) {
-        if(status==GoalStatus.PAUSED) {
-            prepareCapabilityAction(CapabilityRequest.PauseGoal(goal.id))
+        if(status in setOf(GoalStatus.PAUSED,GoalStatus.COMPLETE)) {
+            prepareCapabilityAction(if(status==GoalStatus.PAUSED) CapabilityRequest.PauseGoal(goal.id) else CapabilityRequest.CompleteGoal(goal.id))
             return
         }
         dismissActionDraft()

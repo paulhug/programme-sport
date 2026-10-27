@@ -24,6 +24,8 @@ internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId
     input = state.input(pack).copy(activities = assistantActivities(state)),
     goals = state.goals,
     programs = state.goalPrograms,
+    routes = state.routes,
+    objectReader = com.programmesport.experience.copilot.CopilotReadings(TodayAnatomy.shared.catalog),
     // Same current journal heads as SportJournalSnapshot; no stale UI planning cache.
     engagements = state.values<SportEngagement>("sport_engagement"),
     activities = assistantActivities(state),

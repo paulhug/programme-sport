@@ -36,5 +36,6 @@ internal fun rememberSelfHost(vm: AppModel, state: Snapshot): SelfHost {
     }
     var last by remember { mutableStateOf<SelfHost?>(null) }
     data.value?.let { last = it }
-    return data.value ?: last ?: SelfHost(null, emptyMap())
+    val ready = data.value ?: last ?: SelfHost(null, emptyMap())
+    return if(state.settings.assistantHealthAccess) ready else ready.copy(world=ready.world?.copy(healthAllowed=false,observations=emptyList()))
 }

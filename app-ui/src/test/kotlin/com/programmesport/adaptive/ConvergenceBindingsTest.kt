@@ -42,6 +42,14 @@ class ConvergenceBindingsTest {
         assertNotNull(direct.effortSeconds);assertTrue(direct.formulaFr.contains("marche"))
         assertEquals(listOf(route.source),direct.sources)
     }
+    @Test fun atlasUsesDeclaredActivityAndNeverBorrowsWalkingDurationForRunningOrCycling() {
+        val course=route().copy(travel=TravelMode.RUN)
+        val run=AtlasEffortBinding.activity(course,360)
+        assertEquals(AtlasActivity.read(AtlasEffortBinding.profile(course),AtlasActivity.Lens(TravelMode.RUN,enteredPaceSecondsPerKm=360)),run)
+        assertNull(AtlasEffortBinding.activity(course).duration.value)
+        assertNotNull(AtlasEffortBinding.activity(course.copy(travel=TravelMode.WALK)).duration.value)
+        assertNull(AtlasEffortBinding.activity(course.copy(travel=TravelMode.BIKE),speedKmh=20.0).duration.value)
+    }
     @Test fun routingProviderDoesNotBecomeElevationProvenanceAndNoMissingValueBecomesZero() {
         val unknown=AtlasEffortBinding.profile(route(imported=false,source="IGN · BD TOPO"))
         assertNull(unknown.effortSeconds);assertTrue(unknown.segments.all {it.effortSeconds==null})
