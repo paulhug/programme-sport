@@ -109,6 +109,12 @@ private fun rememberTick(periodMs: Long = 250L, now: () -> Long): Long {
     return tick
 }
 
+/** La dernière fois que cet exercice a été fait (séance close ou ouverte autre que celle-ci) : un fait du journal. */
+data class PreviousPerformance(val dateFr: String, val setsDone: Int, val lastSetFr: String)
+
+/** Fournie par l'hôte : exercice → sa dernière performance enregistrée. Vide par défaut (aperçus, tests isolés). */
+val LocalPreviousPerformance = compositionLocalOf<(String) -> PreviousPerformance?> { { null } }
+
 /**
  * Mode arène (refonte « Bugatti », 26/10) : la séance se joue toujours sur une scène sombre, quel que soit le thème,
  * comme un écran d'effort — contraste maximal en salle, l'univers braise en lumière d'ambiance. Le reste de
@@ -557,6 +563,21 @@ private fun PerformanceStage(f: Focus.Work, openExercise: (String) -> Unit) {
                         } else Text(p.perSetFr.replaceFirstChar { it.uppercase() }, style = SportType.metric, color = u.onHero)
                         Text(p.loadFr, style = MaterialTheme.typography.bodyLarge, color = u.onHeroMuted)
                     }
+                    // Le fantôme de la dernière fois : ce qui a été fait sur ce même geste, tel que déclaré, sans comparaison inventée.
+                    LocalPreviousPerformance.current(step.exerciseId)?.let { prev ->
+                        Row(Modifier.padding(top = 6.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = .12f))
+                            .padding(horizontal = 12.dp, vertical = 8.dp).semantics(mergeDescendants = true) {
+                                contentDescription = "La dernière fois, ${prev.dateFr} : ${prev.setsDone} série${if (prev.setsDone > 1) "s" else ""}, dernière série ${prev.lastSetFr}"
+                            }.testTag("training-ghost"),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Box(Modifier.size(width = 4.dp, height = 28.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .45f)))
+                            Column {
+                                Text("LA DERNIÈRE FOIS · ${prev.dateFr.uppercase(java.util.Locale.FRENCH)}", style = SportType.overline, color = u.onHeroMuted)
+                                Text("${prev.setsDone} série${if (prev.setsDone > 1) "s" else ""} · ${prev.lastSetFr}", style = MaterialTheme.typography.titleSmall,
+                                    color = u.onHero, maxLines = 2)
+                            }
+                        }
+                    }
                     if (large) TextButton({ openExercise(step.exerciseId) }) { Text("Fiche de l’exercice", color = u.onHero) }
                 }
             }
@@ -750,7 +771,7 @@ private fun MoreDetails(d: SetDraft, change: (SetDraft) -> Unit) {
 
 /** Un anneau de temps : il se vide, il ne décide rien. */
 @Composable
-private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String) {
+private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: String, breathe: Boolean = false) {
     // L'anneau porte la braise de l'univers : du corail au violet, le long du temps restant.
     val hero = universe(Universe.TRAINING).hero
     val track = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .6f)
@@ -762,15 +783,25 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
     val motion = rememberForegroundMotion()
     val breath by androidx.compose.animation.core.rememberInfiniteTransition(label = "ring-breath").animateFloat(.55f, 1f,
         androidx.compose.animation.core.infiniteRepeatable(tween(1000), androidx.compose.animation.core.RepeatMode.Reverse), label = "ring-halo")
-    val halo = if (motion && seconds != null && seconds > 0) breath else .8f
+    // Respiration guidée du repos : 4 s d'inspiration (le halo grandit), 6 s d'expiration (il revient). Visuel seulement.
+    val cycle by androidx.compose.animation.core.rememberInfiniteTransition(label = "rest-breathing").animateFloat(0f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(tween(10_000, easing = androidx.compose.animation.core.LinearEasing)), label = "breathing-cycle")
+    val inhale = cycle < .4f
+    val lung = if (inhale) cycle / .4f else 1f - (cycle - .4f) / .6f
+    val halo = when {
+        breathe -> .35f + .65f * lung
+        motion && seconds != null && seconds > 0 -> breath
+        else -> .8f
+    }
     Box(Modifier.size(ring).semantics(mergeDescendants = true) {
         contentDescription = if (seconds == null) "$label : temps inconnu" else "$label : ${com.programmesport.HumanDuration.seconds(seconds.toLong(), com.programmesport.HumanDuration.Precision.SECONDS)} restantes"
     }.testTag(tag), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 18.dp.toPx()
             val inset = stroke / 2
+            val haloR = size.minDimension * (if (breathe) .40f + .28f * lung else .62f)
             drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(hero[1].copy(alpha = .30f * halo), Color.Transparent),
-                center = center, radius = size.minDimension * .62f), radius = size.minDimension * .62f)
+                center = center, radius = haloR), radius = haloR)
             val arc = Size(size.width - stroke, size.height - stroke)
             drawArc(track, -90f, 360f, false, Offset(inset, inset), arc, style = Stroke(stroke))
             val fraction = if (remainingMs == null || totalSeconds <= 0) 0f else (remainingMs / (totalSeconds * 1000f)).coerceIn(0f, 1f)
@@ -781,7 +812,8 @@ private fun TimeRing(remainingMs: Long?, totalSeconds: Int, label: String, tag: 
         }
         Column(Modifier.padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             FitText(text, SportType.hero.copy(fontSize = 84.sp, lineHeight = 84.sp), Modifier.testTag("$tag-value"), minScale = .4f)
-            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (breathe) (if (inhale) "inspire" else "expire") else label, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -850,7 +882,13 @@ private fun RestFocus(f: Focus.Rest, scene: LiveScene, timers: TimerReader, busy
     Column(Modifier.fillMaxWidth().testTag("training-rest"), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Overline("Repos")
-        f.timer?.let { TimeRing(remaining, it.seconds, "repos", "training-rest-timer") }
+        val motion = rememberForegroundMotion()
+        var breathe by rememberSaveable(scene.sessionId) { mutableStateOf(false) }
+        f.timer?.let { TimeRing(remaining, it.seconds, "repos", "training-rest-timer", breathe = breathe && motion) }
+        // Respiration guidée : proposée seulement si les animations sont permises (elle n'existe que par le mouvement).
+        if (motion && f.timer != null) FilterChip(breathe, { breathe = !breathe },
+            label = { Text(if (breathe) "Respiration guidée · 4 s / 6 s" else "Respirer avec le repos") },
+            modifier = Modifier.testTag("training-rest-breathe"))
         Text(when {
             f.timer == null -> "Repos libre : reprenez quand vous êtes prêt."
             remaining == null -> "Temps inconnu : l'origine du minuteur a changé."

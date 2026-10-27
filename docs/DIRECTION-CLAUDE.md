@@ -112,6 +112,8 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
 | `WeekCockpit` | `TodayModules2027.kt` | Anneaux de la semaine |
 | `TrainingLive2027` (arène), `PerformanceStage`, `heroDose`, `TimeRing`, `LiveButton` | `Training2027.kt` | Séance |
 | `TempoMetronome2027` | `TempoMetronome2027.kt` | Métronome |
+| `PreviousPerformance`, `LocalPreviousPerformance`, `previousPerformances()` | `Training2027.kt`, `Training2027Host.kt` | Fantôme de la dernière fois dans la scène d'effort (P3, fait ; testé par `PreviousPerformanceTest`) |
+| Respiration guidée du repos (`TimeRing(breathe)`, puce `training-rest-breathe`) | `Training2027.kt` | Inspiration de 4 s, expiration de 6 s, visuelle seulement, désactivée par défaut, absente si le mouvement est réduit |
 | `SessionSignature2027`, `RecapHero`, `RecapFigure` | `SessionSignature2027.kt`, `TrainingPages2027.kt` | Bilan |
 | `AssistantOrb2027` | `AssistantOrb2027.kt` | Présence visuelle de l'IA |
 | `TrajectoryDeck`, `HeroFigures`, `TrainingNextHero`, `Place` | `TrainingHome2027.kt` | Entraîner |
@@ -127,7 +129,7 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
   - P0 : contrat du catalogue, comportement de l'orbe incarnée ;
   - P1 : feuille « Demander », appui long universel ;
   - P2 : forme du brief et des cartes vivantes ;
-  - P3 : fantôme de la dernière fois et record en arène ;
+  - P3 : record personnel réel en arène (le fantôme de la dernière fois est fait) ;
   - P5 : Fil du temps ;
   - P7 : forme du Corps numérique ;
   - P10 : Chapitres, galerie, widget.
@@ -191,7 +193,7 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
 
 ## 8. Dernières idées pour la suite (en réserve, par priorité)
 
-1. **La respiration du repos.** Pendant le repos, l'anneau du minuteur guide une respiration lente, visuelle et haptique : inspiration quand l'anneau grandit, expiration quand il revient. Aucune voix. Il récupère mieux qu'en fixant un chrono.
+1. ~~**La respiration du repos.**~~ **Faite** (visuelle). Reste à ajouter : une vibration douce à chaque changement de phase, si les vibrations sont actives.
 2. **L'orbe-humeur.** La couleur de l'orbe suit l'état réel :
    - braise quand une séance est proposée ;
    - sarcelle les jours de repos ;
