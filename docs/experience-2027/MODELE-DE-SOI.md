@@ -1,6 +1,6 @@
 # Modèle de soi — mémoire analytique, P8-A
 
-Moteur en lecture seule. Branche `grokbot/p8a-modele-de-soi-2027`, issue #186, dépendante de la PR #183 (`479bc504`). Aucun écran, aucune écriture, aucune notification, aucun modèle distant. Codex garde le catalogue, les permissions et P4. Claude garde les cartes et le Corps numérique.
+Moteur en lecture seule. Branche `grokbot/p8a-modele-de-soi-2027`, issue #186, dépendante de la PR #183 (`479bc504`). Le code mesuré est `cef8bb7e6c976fe8d39736e9b41d2f2cbd10eab0`. Aucun écran, aucune écriture, aucune notification, aucun modèle distant. Codex garde le catalogue, les permissions et P4. Claude garde les cartes et le Corps numérique.
 
 `SelfModel` ne remplace pas `Coach.build`, `Engine.contribution`, `ObservationAnalytics`, `CoachInsights`, `CoachCoverage`, `CoachPeriodization`, `AnatomicalLoad` (déjà porté par le Coach), `SportPlanner` ni `Deduplication`. Il les interroge et range leurs résultats. `Analytics.forecast` et `Analytics.e1rm` ne sont pas publiés : le premier projette des jours, le second est une estimation, pas une performance mesurée.
 
@@ -86,6 +86,19 @@ Pour Codex (catalogue, cartes vivantes, P4) et Claude (Corps, questions) :
 - `SelfProposal` : famille, constats justificatifs, contraintes à revérifier, confirmation exigée. Pas une autorisation.
 
 Une adoption ultérieure, si Codex la branche sur P4, doit relire le journal. Un ancien constat n'est pas une autorisation.
+
+## Qualification (SHA mesuré `cef8bb7e`)
+
+JDK 17.0.20.1. Gradle 9.6.0. `./gradlew :engine-core:test`. `BUILD SUCCESSFUL`, exit 0, en 26 s. `compileKotlin` et `compileTestKotlin` étaient à jour pour ce SHA. La tâche `test` a été exécutée.
+
+| Catégorie | Résultat |
+| --- | --- |
+| Compilation | Exit 0. Modules `engine-core` seulement : `experience-2027` et `app-ui` ne sont pas modifiés |
+| JVM `engine-core` | **205 suites, 1751 tests, 0 échec, 0 erreur, 0 ignoré**. Dernier XML `2026-10-27T10:18:25.666Z`. `SelfModelTest` 14, horodaté `2026-10-27T10:18:23.641Z` |
+| Robolectric | non lancé |
+| Instrumentation | non lancée |
+
+Sur ce SHA, 4 000 activités synthétiques : `P8a perf activites=4000 ms=178 memoireDeltaOctets=490928`. Le delta est une lecture après GC, bruitée, sans seuil. 178 ms ne justifient pas un cache. Le second appel est égal au premier.
 
 ## Limites
 
