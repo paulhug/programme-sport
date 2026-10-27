@@ -707,6 +707,7 @@ object ExerciseMotions {
         ReverseLunge, StrictPress, HipThrust, FrontPlank, Dips, GobletSquat,
         LegPress, LatPulldown,
         DeadHang, Farmer, BulgarianSplit, DbStepUp,
+        Burpee, BoxJump, BearCrawl, HangingKnee,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up

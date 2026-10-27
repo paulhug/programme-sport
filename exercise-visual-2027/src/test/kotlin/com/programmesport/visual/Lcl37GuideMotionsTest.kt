@@ -38,6 +38,7 @@ class Lcl37GuideMotionsTest {
                 "leg_press", "lat_pulldown",
                 "dead_hang", "farmer",
                 "bulgarian_split", "db_step_up",
+                "burpee", "box_jump", "bear_crawl", "hanging_knee",
             ),
             ExerciseMotions.CANDIDATE_IDS,
         )

@@ -1,0 +1,414 @@
+{
+  "schema": 1,
+  "exerciseId": "box_jump",
+  "nameFr": "Saut sur box",
+  "summaryFr": "Saut bilatéral sur une box : flexion, impulsion, phase aérienne, réception deux pieds, stabilisation. Ce n'est pas un step-up.",
+  "levelFr": "Intermédiaire à avancé",
+  "equipmentFr": [
+    "Box plyométrique stable, hauteur adaptée",
+    "Espace libre devant la box",
+    "Poids du corps — charge additionnelle uniquement si prescrite"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (reps, tempo, charge) prime. Croquis candidat L-CL-44."
+  },
+  "setup": [
+    {
+      "id": "setup-box",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Box stable, hauteur adaptée",
+      "detailFr": "Hauteur que vous recevez à deux pieds sans collapsus. La box du croquis est illustrative.",
+      "whyFr": "Trop haut → réception dangereuse.",
+      "anchor": "BENCH"
+    },
+    {
+      "id": "setup-stance",
+      "topic": "FEET",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Face à la box",
+      "detailFr": "Pieds sous les hanches, flexion légère, bras en arrière.",
+      "whyFr": "Prépare l'impulsion.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 25
+      }
+    },
+    {
+      "id": "setup-not-step",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Saut, pas step-up",
+      "detailFr": "Les deux pieds quittent le sol ensemble.",
+      "whyFr": "Le step-up est un autre exercice.",
+      "anchor": "FOOT"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-load",
+      "topic": "FEET",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Charger les jambes",
+      "detailFr": "Flexion préparatoire hanches/genoux, dos neutre.",
+      "whyFr": "Sans flexion, pas d'impulsion.",
+      "anchor": "KNEE",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.25,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "min": 15,
+        "max": 70
+      }
+    },
+    {
+      "id": "cue-drive",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Extension explosive",
+      "detailFr": "Triple extension, bras vers le haut.",
+      "whyFr": "Produit la phase aérienne.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-flight",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Vol réel",
+      "detailFr": "Aucun appui pendant le vol.",
+      "whyFr": "Sinon ce n'est plus un saut.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-land",
+      "topic": "FEET",
+      "stages": [
+        "LOCKOUT",
+        "TOP_PAUSE"
+      ],
+      "shortFr": "Réception deux pieds",
+      "detailFr": "Deux pieds à plat sur le plateau, genoux amortissent.",
+      "whyFr": "Réception raide = risque.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.8,
+        "a": "HEEL",
+        "b": "BENCH",
+        "min": -20,
+        "max": 30
+      }
+    },
+    {
+      "id": "cue-stable",
+      "topic": "PELVIS",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Stabiliser",
+      "detailFr": "Bassin au-dessus des pieds avant de redescendre.",
+      "whyFr": "Évite la chute.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 0,
+        "max": 20
+      }
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Flexion préparatoire",
+      "detailFr": "Descendre pour charger, dos neutre.",
+      "whyFr": "Prépare l'impulsion.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Debout sur la box",
+      "detailFr": "Extension contrôlée après amorti.",
+      "whyFr": "Marque la fin propre.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "TOP_PAUSE"
+      ],
+      "shortFr": "Pause stable",
+      "detailFr": "Rester un instant stable sur la box.",
+      "whyFr": "Confirme le contrôle.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Souffler à l'impulsion",
+      "detailFr": "Inspiration en flexion, expiration à l'impulsion.",
+      "whyFr": "Synchronise le gainage.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard vers la box",
+      "detailFr": "Puis horizon une fois dessus.",
+      "whyFr": "Aide la trajectoire.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-brace",
+      "topic": "BRACING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Gainage",
+      "detailFr": "Ventre serré à l'impulsion et à la réception.",
+      "whyFr": "Protège le dos.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ECCENTRIC",
+        "LOCKOUT"
+      ],
+      "shortFr": "Dos neutre",
+      "detailFr": "Pas de dos rond en charge ni à la réception.",
+      "whyFr": "Réduit le stress lombaire.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Bras qui accompagnent",
+      "detailFr": "Bras projetés vers le haut à l'impulsion.",
+      "whyFr": "Aide la projection.",
+      "anchor": "SHOULDER"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Box stable, zone libre."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 0.0,
+      "labelFr": "Départ",
+      "cueFr": "Flexion légère, bras en arrière."
+    },
+    {
+      "id": "ph-flex",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.25,
+      "labelFr": "Flexion",
+      "cueFr": "Charge sur l'avant-pied."
+    },
+    {
+      "id": "ph-takeoff",
+      "stage": "CONCENTRIC",
+      "rigAt": 0.4,
+      "labelFr": "Impulsion",
+      "cueFr": "Extension, bras vers le haut."
+    },
+    {
+      "id": "ph-flight",
+      "stage": "CONCENTRIC",
+      "rigAt": 0.6,
+      "labelFr": "Vol",
+      "cueFr": "Sans appui."
+    },
+    {
+      "id": "ph-land",
+      "stage": "LOCKOUT",
+      "rigAt": 0.8,
+      "labelFr": "Réception",
+      "cueFr": "Deux pieds sur le plateau."
+    },
+    {
+      "id": "ph-stand",
+      "stage": "TOP_PAUSE",
+      "rigAt": 1.0,
+      "labelFr": "Stabilisation",
+      "cueFr": "Debout stable."
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Descente",
+      "cueFr": "Step-down contrôlé."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      0.3,
+      0.8
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.2
+    ],
+    "concentricFr": "Explosive à l'impulsion ; amortir à la réception",
+    "topPauseS": [
+      0.5,
+      1.5
+    ],
+    "noteFr": "Repère d'apprentissage. La séance prime."
+  },
+  "errors": [
+    {
+      "id": "err-collapse",
+      "titleFr": "Tronc qui s'effondre",
+      "region": "UPPER_BACK",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "seeFr": "Le buste se plie en avant sur la box.",
+      "riskFr": "Chute.",
+      "fixFr": "Baisser la box ; marquer une pause.",
+      "severity": "REDUCE_LOAD",
+      "fault": "TORSO_COLLAPSE"
+    },
+    {
+      "id": "err-heels",
+      "titleFr": "Réception sur les pointes",
+      "region": "ANKLE",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "seeFr": "Talons décollés.",
+      "riskFr": "Instabilité.",
+      "fixFr": "Viser pieds à plat.",
+      "severity": "CORRECT",
+      "fault": "HEELS_UP"
+    },
+    {
+      "id": "err-step",
+      "titleFr": "Confusion avec le step-up",
+      "region": "FOOT",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "seeFr": "Un pied puis l'autre, sans vol.",
+      "riskFr": "Ce n'est plus un saut.",
+      "fixFr": "Exiger les deux pieds ensemble.",
+      "severity": "CORRECT"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Impulsion franche",
+      "Amorti des genoux"
+    ],
+    "mustNotHurtFr": [
+      "Douleur de genou à la réception",
+      "Douleur aiguë d'Achille"
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:quadriceps": "Extension et amorti.",
+    "muscle:gluteus_maximus": "Impulsion hanche.",
+    "muscle:gastrocnemius": "Impulsion cheville.",
+    "muscle:rectus_abdominis": "Gainage en vol et réception."
+  },
+  "joints": [
+    {
+      "code": "KNEE",
+      "labelFr": "Genou",
+      "attentionFr": "Amortir.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "ANKLE",
+      "labelFr": "Cheville",
+      "attentionFr": "Pieds à plat sur la box.",
+      "anchor": "ANKLE"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Box stable.",
+      "Hauteur progressive."
+    ],
+    "aloneFr": [
+      "Redescendre en step-down."
+    ],
+    "failureFr": [
+      "Arrêter si réceptions désordonnées."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Step-up",
+      "whyFr": "Sans phase aérienne.",
+      "catalogId": "db_step_up"
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Saut poids du corps",
+      "whyFr": "Variante illustrée.",
+      "catalogId": "box_jump"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Saut + pause tempo",
+      "whyFr": "Pause stable sur la box.",
+      "catalogId": null
+    }
+  ],
+  "notApplicable": {
+    "GRIP": "Pas de charge tenue.",
+    "HANDS": "Bras libres pour l'élan.",
+    "WRISTS": "Pas d'appui manuel.",
+    "ELBOWS": "Pas de flexion contrainte.",
+    "SCAPULAE": "Pas d'appui scapulaire.",
+    "EQUIPMENT_VARIANTS": "Pas de machine.",
+    "STOP_SIGNAL": "Douleur = arrêt (safety)."
+  }
+}

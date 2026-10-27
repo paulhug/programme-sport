@@ -1,0 +1,465 @@
+{
+  "schema": 1,
+  "exerciseId": "burpee",
+  "nameFr": "Burpee (pompe + saut)",
+  "summaryFr": "Enchaînement poids du corps : debout → mains au sol → planche → pompe → pieds ramenés → petit saut. Variante représentée : avec pompe et avec saut (distincte du burpee sans pompe ou sans saut).",
+  "levelFr": "Intermédiaire",
+  "equipmentFr": [
+    "Espace libre au sol, surface non glissante",
+    "Poids du corps — aucun lest inventé dans l'illustration",
+    "Lesté uniquement si la séance le prescrit (gilet, etc.)"
+  ],
+  "provenance": {
+    "kind": "SYNTHESIS_UNREVIEWED",
+    "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (reps, tempo, charge) prime. Croquis candidat L-CL-44."
+  },
+  "setup": [
+    {
+      "id": "setup-space",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Sol dégagé",
+      "detailFr": "Assez d'espace devant et derrière pour le saut et l'extension en planche.",
+      "whyFr": "Évite les chocs contre un mur ou un meuble.",
+      "anchor": "FLOOR"
+    },
+    {
+      "id": "setup-stand",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "shortFr": "Debout, pieds sous les hanches",
+      "detailFr": "Pieds à largeur d'épaules ou un peu moins, bras le long du corps.",
+      "whyFr": "Base stable avant la descente.",
+      "anchor": "FOOT",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.0,
+        "a": "HEEL",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 20
+      }
+    },
+    {
+      "id": "setup-variant",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "SETUP"
+      ],
+      "shortFr": "Variante : pompe + saut",
+      "detailFr": "Ce guide montre le burpee avec une pompe complète et un petit saut. Sans pompe ou sans saut = autre variante.",
+      "whyFr": "Ne pas confondre les doses.",
+      "anchor": "CHEST"
+    }
+  ],
+  "cues": [
+    {
+      "id": "cue-hands",
+      "topic": "HANDS",
+      "stages": [
+        "ECCENTRIC",
+        "BOTTOM"
+      ],
+      "shortFr": "Mains plantées, fixes",
+      "detailFr": "Une fois au sol, les mains ne glissent pas pendant planche et pompe.",
+      "whyFr": "Glisser les mains casse l'alignement.",
+      "anchor": "HAND",
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 0.4,
+        "a": "HAND",
+        "b": "FLOOR",
+        "min": -5,
+        "max": 40
+      }
+    },
+    {
+      "id": "cue-plank",
+      "topic": "BRACING",
+      "stages": [
+        "ECCENTRIC",
+        "BOTTOM"
+      ],
+      "shortFr": "Ligne planche",
+      "detailFr": "Corps gainé talons–tête ; bassin ni tombé ni trop haut.",
+      "whyFr": "Le burpee n'est pas un dos rond au sol.",
+      "anchor": "PELVIS",
+      "check": {
+        "kind": "SEGMENT_FROM_VERTICAL",
+        "at": 0.4,
+        "a": "PELVIS",
+        "b": "SHOULDER",
+        "min": 60,
+        "max": 95
+      }
+    },
+    {
+      "id": "cue-push",
+      "topic": "ELBOWS",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Pompe contrôlée",
+      "detailFr": "Poitrine proche du sol, coudes vers l'arrière ; poussée jusqu'à bras tendus avant de ramener les pieds.",
+      "whyFr": "Sans pompe, ce n'est plus la variante représentée.",
+      "anchor": "ELBOW"
+    },
+    {
+      "id": "cue-feet",
+      "topic": "FEET",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Pieds ramenés puis saut",
+      "detailFr": "Pieds reviennent près des mains, puis petit saut vertical bras montés — phase aérienne brève.",
+      "whyFr": "Le saut termine la variante.",
+      "anchor": "FOOT"
+    },
+    {
+      "id": "cue-ecc",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "shortFr": "Descente contrôlée vers le sol",
+      "detailFr": "Plier les hanches et les genoux pour poser les mains, puis envoyer les pieds en planche sans laisser tomber le bassin.",
+      "whyFr": "Une descente précipitée perd le gainage.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-con",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Pompe puis extension",
+      "detailFr": "Pousser au sol, ramener les pieds, puis sauter.",
+      "whyFr": "Ordre de la variante pompe+saut.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "cue-lock",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "shortFr": "Réception du saut",
+      "detailFr": "Retomber souple, genoux amortissent, avant d'enchaîner.",
+      "whyFr": "Réception raide fatigue les genoux.",
+      "anchor": "KNEE"
+    },
+    {
+      "id": "cue-pause",
+      "topic": "PAUSE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Bas de pompe lisible",
+      "detailFr": "Marquer le bas de pompe avant de ramener les pieds.",
+      "whyFr": "Sinon la pompe disparaît.",
+      "anchor": "CHEST"
+    },
+    {
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Respirer sur le cycle",
+      "detailFr": "Inspiration en descente / planche ; expiration sur la pompe et le saut, selon le tempo prescrit.",
+      "whyFr": "L'apnée fatigue inutilement.",
+      "anchor": "ABDOMEN"
+    },
+    {
+      "id": "cue-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "ALL"
+      ],
+      "shortFr": "Regard neutre",
+      "detailFr": "Tête dans l'axe ; ne pas casser la nuque vers le sol en pompe.",
+      "whyFr": "Protège la cervicale.",
+      "anchor": "EYES"
+    },
+    {
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ECCENTRIC",
+        "BOTTOM"
+      ],
+      "shortFr": "Poignets empilés",
+      "detailFr": "Mains à plat, doigts écartés, poignets sous les épaules en planche.",
+      "whyFr": "Poignet cassé charge l'épaule.",
+      "anchor": "WRIST"
+    },
+    {
+      "id": "cue-scap",
+      "topic": "SCAPULAE",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Omoplates stables",
+      "detailFr": "Épaules loin des oreilles en pompe.",
+      "whyFr": "Évite le haussement passif.",
+      "anchor": "SCAPULA"
+    },
+    {
+      "id": "cue-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "BOTTOM"
+      ],
+      "shortFr": "Épaules actives",
+      "detailFr": "Pousser le sol sans laisser les épaules s'affaisser.",
+      "whyFr": "Protège l'articulation.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "id": "cue-back",
+      "topic": "BACK",
+      "stages": [
+        "ECCENTRIC",
+        "BOTTOM"
+      ],
+      "shortFr": "Dos neutre en planche",
+      "detailFr": "Ni dos rond ni cambrure excessive.",
+      "whyFr": "Le gainage passe par le dos.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "id": "cue-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "ECCENTRIC",
+        "BOTTOM"
+      ],
+      "shortFr": "Bassin aligné",
+      "detailFr": "Bassin dans la ligne talons–tête.",
+      "whyFr": "Bassin trop haut ou trop bas = faute.",
+      "anchor": "PELVIS"
+    },
+    {
+      "id": "cue-grip",
+      "topic": "GRIP",
+      "stages": [
+        "ECCENTRIC",
+        "BOTTOM"
+      ],
+      "shortFr": "Prise au sol",
+      "detailFr": "Paumes à plat, doigts écartés.",
+      "whyFr": "Stabilité des appuis.",
+      "anchor": "HAND"
+    },
+    {
+      "id": "cue-traj",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "shortFr": "Pieds puis saut vertical",
+      "detailFr": "Les pieds reviennent sous le bassin avant le saut — pas de glissade latérale.",
+      "whyFr": "Trajectoire propre.",
+      "anchor": "FOOT"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "labelFr": "Installation",
+      "cueFr": "Sol libre, variante pompe+saut confirmée."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 0.0,
+      "labelFr": "Debout",
+      "cueFr": "Pieds sous les hanches, bras le long du corps."
+    },
+    {
+      "id": "ph-hands",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.2,
+      "labelFr": "Mains au sol",
+      "cueFr": "Accroupi, mains plantées devant."
+    },
+    {
+      "id": "ph-plank",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.4,
+      "labelFr": "Planche",
+      "cueFr": "Pieds reculés, ligne gainée."
+    },
+    {
+      "id": "ph-push",
+      "stage": "BOTTOM",
+      "rigAt": 0.55,
+      "labelFr": "Pompe basse",
+      "cueFr": "Poitrine proche du sol."
+    },
+    {
+      "id": "ph-in",
+      "stage": "CONCENTRIC",
+      "rigAt": 0.75,
+      "labelFr": "Pieds ramenés",
+      "cueFr": "Retour en accroupi, mains encore au sol."
+    },
+    {
+      "id": "ph-jump",
+      "stage": "LOCKOUT",
+      "rigAt": 1.0,
+      "labelFr": "Saut",
+      "cueFr": "Petit saut, bras montés."
+    },
+    {
+      "id": "ph-end",
+      "stage": "RACK",
+      "labelFr": "Fin",
+      "cueFr": "Retomber souple, enchaîner ou s'arrêter selon la séance."
+    }
+  ],
+  "tempo": {
+    "eccentricS": [
+      1.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      0.0,
+      0.5
+    ],
+    "concentricFr": "Dynamique contrôlée (pompe puis saut)",
+    "topPauseS": [
+      0.0,
+      0.5
+    ],
+    "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
+  },
+  "errors": [
+    {
+      "id": "err-pike",
+      "titleFr": "Bassin en pointe",
+      "region": "PELVIS",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Le bassin monte, le dos se plie en V.",
+      "riskFr": "Charge les épaules.",
+      "fixFr": "Serrer le ventre, pousser les talons en arrière.",
+      "severity": "CORRECT",
+      "fault": "PIKED_HIPS"
+    },
+    {
+      "id": "err-sag",
+      "titleFr": "Bassin qui tombe",
+      "region": "PELVIS",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Le bas du dos s'affaisse vers le sol.",
+      "riskFr": "Compresse le rachis lombaire.",
+      "fixFr": "Gainage ; réduire l'amplitude de la pompe si besoin.",
+      "severity": "REDUCE_LOAD",
+      "fault": "SAGGING_HIPS"
+    },
+    {
+      "id": "err-rush",
+      "titleFr": "Pompe bâclée",
+      "region": "CHEST",
+      "stages": [
+        "BOTTOM"
+      ],
+      "seeFr": "Les pieds reviennent sans que la poitrine approche du sol.",
+      "riskFr": "Ce n'est plus la variante avec pompe.",
+      "fixFr": "Marquer clairement le bas de pompe.",
+      "severity": "CORRECT"
+    }
+  ],
+  "sensations": {
+    "expectedFr": [
+      "Souffle court en fin de série",
+      "Épaules et pectoraux en pompe",
+      "Cardio élevé"
+    ],
+    "mustNotHurtFr": [
+      "Douleur aiguë d'épaule",
+      "Douleur lombaire en planche",
+      "Douleur de poignet au planté"
+    ]
+  },
+  "muscleRolesFr": {
+    "muscle:pectoralis_major": "Pousse au sol en pompe.",
+    "muscle:triceps_brachii": "Extension des coudes.",
+    "muscle:rectus_abdominis": "Gainage en planche.",
+    "muscle:gluteus_maximus": "Extension à la remontée et au saut.",
+    "muscle:quadriceps": "Extension des genoux au saut."
+  },
+  "joints": [
+    {
+      "code": "WRIST",
+      "labelFr": "Poignet",
+      "attentionFr": "Mains à plat, doigts écartés.",
+      "anchor": "WRIST"
+    },
+    {
+      "code": "SHOULDER",
+      "labelFr": "Épaule",
+      "attentionFr": "Pas de claquement en pompe.",
+      "anchor": "SHOULDER"
+    },
+    {
+      "code": "LUMBAR",
+      "labelFr": "Lombaire",
+      "attentionFr": "Gainage en planche.",
+      "anchor": "LOWER_BACK"
+    }
+  ],
+  "safety": {
+    "setupFr": [
+      "Sol non glissant.",
+      "Espace libre pour le saut."
+    ],
+    "aloneFr": [
+      "Passer à burpee sans pompe si le gainage lâche."
+    ],
+    "failureFr": [
+      "S'arrêter si douleur d'épaule ou de poignet."
+    ]
+  },
+  "variants": [
+    {
+      "kind": "EASIER",
+      "nameFr": "Burpee sans pompe",
+      "whyFr": "Enlever la pompe réduit la charge d'épaule.",
+      "catalogId": null
+    },
+    {
+      "kind": "EASIER",
+      "nameFr": "Burpee sans saut",
+      "whyFr": "Remplacer le saut par une extension debout.",
+      "catalogId": "burpee_step"
+    },
+    {
+      "kind": "BODYWEIGHT",
+      "nameFr": "Burpee poids du corps",
+      "whyFr": "Variante standard illustrée ici.",
+      "catalogId": "burpee"
+    },
+    {
+      "kind": "HARDER",
+      "nameFr": "Burpee lesté",
+      "whyFr": "Gilet seulement si la séance le prescrit (kg non inventés ici).",
+      "catalogId": null
+    }
+  ],
+  "notApplicable": {
+    "GRIP": "Pas de barre ni d'haltère tenus : appuis mains au sol.",
+    "EQUIPMENT_VARIANTS": "Pas de machine dédiée ; variantes poids du corps listées.",
+    "STOP_SIGNAL": "Pas d'erreur listée en STOP : douleur = arrêt personnel (safety)."
+  }
+}
