@@ -1,0 +1,74 @@
+[
+  {
+    "file": "captures/chapitres-clair.png",
+    "sha256": "7f977ae35e3df7bda5c4e8ca275680f574b2b6b1888f2fdc36fb1bc636176321",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/region-clair.png",
+    "sha256": "e3e7388847642b52260e99927e8ba921f664155717ed4c2f8b18e271cf12a193",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/p8-synthetique-clair.png",
+    "sha256": "936310788aba6122e3bf010e2a459b29c2f06825eaa138535f919e70ce2a01fd",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/chapitres-sombre.png",
+    "sha256": "e456b116655f9ebee4c38587cb4344eea0953a9179cb758a79f0d75895dcb96a",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/region-sombre.png",
+    "sha256": "f6a54d88f37ce81df76b15c50d999275c5fa3f78d4d0540030c4df5a97f5bd05",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/p8-synthetique-sombre.png",
+    "sha256": "93e7b5081d0d0dad730af1f2ac8d89809f3abcbbae76b1541afadefd6572956c",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/chapitres-grand.png",
+    "sha256": "fe085e25ae5968ebe3332b0ac6f34646541aba44d064834364f39b2c55aaa81e",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/region-grand.png",
+    "sha256": "74274690602dfd42bc82cebe483b00ddd7a7d4269391c7c92ae8d755de54952f",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/p8-synthetique-grand.png",
+    "sha256": "41a7415f260d5945297a875d7343884de8d79ba6b6b1d87e1f30f5f0c14bc8fd",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/p4-light.png",
+    "sha256": "2c7e4041be12cd41872ea42bc338ee46082a068d6b19db3a0bc56e1dbf0f7ba5",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/p4-dark.png",
+    "sha256": "ed5954c1fac19bb922e0b24e9c742cfd74076d9e2f7493685316ce8e1d576cf7",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  },
+  {
+    "file": "captures/p4-large.png",
+    "sha256": "3d300353b84f3db8b32ea05c172bd0948cb9621d5e5def050d8268c71a452242",
+    "syntheticTestFixture": true,
+    "runtime": "SDK34 Robolectric native; not Galaxy"
+  }
+]

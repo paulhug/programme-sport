@@ -1,0 +1,137 @@
+{
+  "productionSha": "e3d49ea0971db9e9f8de5dc5e8057b5a06cca6fb",
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.ExerciseSheetCaptureTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "3",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:15:13.016Z",
+      "hostname": "19ed94995751",
+      "time": "15.552"
+    },
+    {
+      "name": "com.programmesport.adaptive.PedagogyInventoryPlatformTest",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:16:10.275Z",
+      "hostname": "19ed94995751",
+      "time": "7.732"
+    },
+    {
+      "name": "com.programmesport.adaptive.SelfKnowledgeJourneyTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:16:19.375Z",
+      "hostname": "19ed94995751",
+      "time": "8.888"
+    },
+    {
+      "name": "com.programmesport.adaptive.ChaptersJourneyTest",
+      "tests": "7",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:14:40.296Z",
+      "hostname": "19ed94995751",
+      "time": "31.506"
+    },
+    {
+      "name": "com.programmesport.adaptive.Multisport49JourneyTest",
+      "tests": "3",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:15:44.590Z",
+      "hostname": "19ed94995751",
+      "time": "11.283"
+    },
+    {
+      "name": "com.programmesport.adaptive.DigitalBodyJourneyTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:13:58.879Z",
+      "hostname": "19ed94995751",
+      "time": "26.34"
+    },
+    {
+      "name": "com.programmesport.adaptive.TrainingTourCaptureTest",
+      "tests": "6",
+      "skipped": "0",
+      "failures": "2",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:16:29.412Z",
+      "hostname": "19ed94995751",
+      "time": "84.302"
+    },
+    {
+      "name": "com.programmesport.adaptive.VisualComponentsTest",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "1",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:17:53.823Z",
+      "hostname": "19ed94995751",
+      "time": "6.295"
+    },
+    {
+      "name": "com.programmesport.adaptive.OutdoorDepartureRetentionTest",
+      "tests": "4",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:15:56.721Z",
+      "hostname": "19ed94995751",
+      "time": "12.061"
+    },
+    {
+      "name": "com.programmesport.adaptive.PedagogyResources2027Test",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "1",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:16:18.011Z",
+      "hostname": "19ed94995751",
+      "time": "0.132"
+    },
+    {
+      "name": "com.programmesport.adaptive.HealthIntegrationTest",
+      "tests": "9",
+      "skipped": "0",
+      "failures": "0",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:15:36.763Z",
+      "hostname": "19ed94995751",
+      "time": "6.655"
+    },
+    {
+      "name": "com.programmesport.adaptive.ExperienceConvergenceJourneyTest",
+      "tests": "4",
+      "skipped": "0",
+      "failures": "1",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:15:28.578Z",
+      "hostname": "19ed94995751",
+      "time": "6.927"
+    },
+    {
+      "name": "com.programmesport.adaptive.AnatomyMediaV2Test",
+      "tests": "2",
+      "skipped": "0",
+      "failures": "1",
+      "errors": "0",
+      "timestamp": "2026-10-27T19:14:25.422Z",
+      "hostname": "19ed94995751",
+      "time": "12.928"
+    }
+  ],
+  "trainingTourEnabled": true,
+  "knownGuidedFailures": "dark and light remain paused before recap; issue #201"
+}

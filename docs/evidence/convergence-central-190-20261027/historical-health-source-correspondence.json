@@ -1,0 +1,22 @@
+[
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthReadCache.kt",
+    "sameBytes": true,
+    "sha256": "b800c905f5c5052a3dc60e3201162b15b9bd34a25cc71e1d88c0d316511f832a"
+  },
+  {
+    "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt",
+    "sameBytes": true,
+    "sha256": "00da26cc9812fe360090932e52bd0819bc476be43b8b58b0dd9919a8cc0adff2"
+  },
+  {
+    "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt",
+    "sameBytes": true,
+    "sha256": "5a8bf5ea5f5f11b6460d96299dda07d6713e28f1598f0e63a3c98eae49a2ee11"
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthLongArchive2027Test.kt",
+    "sameBytes": true,
+    "sha256": "4690b1982246f9e4aa0e8962b4861d85b27fb3c94ba7b44d382ed5373a93973f"
+  }
+]

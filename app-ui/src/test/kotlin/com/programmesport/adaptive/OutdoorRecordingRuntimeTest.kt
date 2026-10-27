@@ -115,4 +115,27 @@ class OutdoorRecordingRuntimeTest {
         assertNull(found.second)
         assertEquals(before,r.state.value);assertEquals(ids,r.store.ids());assertEquals(samples,r.store.readJournal(id))
     }
+    @Test fun twoRealRecordedPassagesReachTheRibbonAndGhostWithTheirCanonicalIdentities()=runBlocking {
+        val r=runtime()
+        suspend fun passage():String {
+            start(r)
+            val id=r.state.value.metadata!!.id
+            for(i in 0..10) {r.accept(45.0+i*.0001,6.0,time,4.0,null);next(10)}
+            r.finish();next(60)
+            return id
+        }
+        val reference=passage();val primary=passage()
+        val state=r.state.value;val ids=r.store.ids()
+        val traces=r.atlasTraces("prepared",primary)
+        assertEquals(primary,traces.first!!.metadata.id);assertEquals(reference,traces.second!!.metadata.id)
+        val points=listOf(com.programmesport.GeoPoint(45.0,6.0),com.programmesport.GeoPoint(45.001,6.0))
+        val route=com.programmesport.RunningRoute("prepared","Tracé de test",points.first(),points,111.0,null,null,
+            mode=com.programmesport.RunMode.EASY,computedAt=time.toEpochMilli(),travel=com.programmesport.TravelMode.WALK)
+        val reading=AtlasJourneyBinding.read(route,traces.first,traces.second,time.toEpochMilli())
+        assertEquals(com.programmesport.experience.outdoor.FollowVerdict.SAME_DIRECTION,reading.verdict)
+        assertTrue(reading.followedM>90.0)
+        assertTrue(reading.notesFr.any {primary in it})
+        assertNotNull(reading.ghost);assertTrue(reference in reading.ghost!!.referenceFr)
+        assertEquals(state,r.state.value);assertEquals(ids,r.store.ids())
+    }
 }

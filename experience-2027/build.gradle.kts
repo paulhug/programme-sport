@@ -11,5 +11,6 @@ dependencies {
     api(project(":route-safety-v2")); implementation(project(":map-v2"))
     // Le prototype (sources de test) lit le catalogue réel `/base-fr.json` : dépendance déclarée, comme dans le banc local.
     testImplementation(project(":content"))
+    testImplementation(project(":exercise-visual-2027"))
     testImplementation("junit:junit:4.13.2")
 }

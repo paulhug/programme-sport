@@ -43,6 +43,8 @@ class AtlasActivityJourneyTest {
                 val label="Analyse Atlas · ${when(route.travel) {TravelMode.RUN->"course";TravelMode.WALK->"marche";TravelMode.BIKE->"vélo"}}"
                 compose.awaitOrDump("Atlas ${route.travel}") {compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()}
                 compose.onNodeWithText(label).performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("terrain-ribbon").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("terrain-summary").assertTextContains("Trop peu de points précis pour juger", substring=true)
             }
             assertEquals(snapshot.entries,compose.repositoryFixture {vm.repo.current()})
         } finally {compose.runOnIdle {models.clear()}}
