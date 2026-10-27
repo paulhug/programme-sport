@@ -40,6 +40,7 @@ object SelfModel {
             limits = prepared.limits,
             persisted = PERSISTED,
             writes = WRITES,
+            suggestions = contracts.proposedActions,
         )
     }
 
@@ -49,14 +50,51 @@ object SelfModel {
     fun week(pack: Pack, journal: SelfJournal, now: Long): SelfReview =
         SelfCompute.week(pack, journal, now)
 
-    fun longReview(pack: Pack, journal: SelfJournal, now: Long, from: Long, until: Long): SelfReview =
-        SelfCompute.longReview(pack, journal, now, from, until)
+    fun longReview(
+        pack: Pack,
+        journal: SelfJournal,
+        now: Long,
+        from: Long,
+        until: Long,
+        earlier: SelfJournal? = null,
+    ): SelfReview = SelfCompute.longReview(pack, journal, now, from, until, earlier)
 
     fun revise(pack: Pack, before: SelfJournal, after: SelfJournal, now: Long): SelfRevision =
         SelfDiff.diff(pack, before, after, now)
 
     fun chain(pack: Pack, revisions: List<SelfJournal>, now: Long): List<SelfRevision> =
         revisions.zipWithNext { previous, next -> revise(pack, previous, next, now) }
+
+    /**
+     * Historique de transitions calculé à la demande à partir d'instantanés du journal.
+     * Aucune mémoire durable n'est tenue à côté du journal canonique.
+     */
+    fun chronicle(pack: Pack, snapshots: List<SelfJournal>, now: Long): KnowledgeChronicle =
+        SelfLife.chronicle(pack, snapshots, now)
+
+    /**
+     * [lastConsultedAt] est un paramètre d'appel. Il n'est pas stocké.
+     */
+    fun dayBrief(pack: Pack, journal: SelfJournal, now: Long, lastConsultedAt: Long): DayBrief =
+        SelfLife.dayBrief(pack, journal, now, lastConsultedAt)
+
+    fun sundayReview(pack: Pack, journal: SelfJournal, now: Long): SundayReview =
+        SelfLife.sundayReview(pack, journal, now)
+
+    fun comparePeriods(left: ObservedPeriod, right: ObservedPeriod): ComparisonVerdict =
+        SelfLife.comparePeriods(left, right)
+
+    /**
+     * Appel explicite du simulateur P6, en lecture seule. Aucune adoption, aucune date inventée
+     * sur une proposition du Coach. N'est pas appelé par [read].
+     */
+    fun compareHypotheses(
+        pack: Pack,
+        journal: SelfJournal,
+        now: Long,
+        hypotheses: List<TrajectoryHypothesis>,
+        horizonDays: Int = 7,
+    ): HypothesisComparison = SelfLife.compareHypotheses(pack, journal, now, hypotheses, horizonDays)
 }
 
 /** Seuils nommés. Ce ne sont pas un score. */
@@ -68,6 +106,17 @@ object SelfCriteria {
     const val HABIT_MIN_WEEKS = 3
     const val INTERRUPTION_GAP_DAYS = 14
     const val DISTANCE_COMPATIBLE_RATIO = 1.15
+    /** Points exigés dans chacune des deux périodes pour une comparaison solide. */
+    const val SOLID_MIN_POINTS = CONSTAT_MIN_COMPARABLE
+    /** Rapport maximal des durées de deux périodes comparables (5/4 = 1,25). */
+    const val SOLID_SPAN_RATIO = 1.25
+
+    fun rank(status: EvidenceStatus): Int = when (status) {
+        EvidenceStatus.INSUFFISANT -> 0
+        EvidenceStatus.HYPOTHESE -> 1
+        EvidenceStatus.TENDANCE_CONDITIONNELLE -> 2
+        EvidenceStatus.CONSTAT -> 3
+    }
     /** Même fenêtre que [Deduplication.candidates] : 120 secondes d'écart de début. */
     const val DEDUP_START_MS = 120_000L
     /** Même tolérance de durée que [Deduplication.candidates], en secondes. */
@@ -198,6 +247,7 @@ data class SelfReport(
     val limits: List<String>,
     val persisted: Boolean,
     val writes: Boolean,
+    val suggestions: List<SelfSuggestion> = emptyList(),
 )
 
 data class SelfReview(
@@ -212,6 +262,7 @@ data class SelfReview(
     val refused: Boolean,
     val whyFr: String,
     val scheduled: Boolean = SelfModel.SCHEDULED,
+    val transitions: List<KnowledgeTransition> = emptyList(),
 )
 
 data class FindingDependency(val sourceId: String, val findingIds: List<String>)
@@ -313,6 +364,166 @@ data class SelfContracts(
     val reserves: List<String>,
     val provenance: List<ProvenanceContract>,
     val questions: List<SelfQuestion>,
+    val evolution: List<EvolutionContract> = emptyList(),
+    val contradictions: List<ContradictionContract> = emptyList(),
+    val freshness: List<FreshnessContract> = emptyList(),
+    val declaredLoads: List<DeclaredLoadContract> = emptyList(),
+    val preferences: List<PreferenceContract> = emptyList(),
+    val proposedActions: List<SelfSuggestion> = emptyList(),
+)
+
+enum class TransitionKind {
+    APPEARED,
+    REINFORCED,
+    WEAKENED,
+    CONTRADICTED,
+    RECALCULATED,
+    BECAME_INSUFFICIENT,
+    UNCHANGED,
+}
+
+data class KnowledgeTransition(
+    val step: Int,
+    val method: String,
+    val subject: String,
+    val kind: TransitionKind,
+    val beforeId: String?,
+    val afterId: String?,
+    val beforeStatus: EvidenceStatus?,
+    val afterStatus: EvidenceStatus?,
+    val beforeComparable: Int,
+    val afterComparable: Int,
+    val motivatedBy: List<String>,
+    val evidenceIds: List<String>,
+    val explanationFr: String,
+)
+
+data class KnowledgeChronicle(
+    val transitions: List<KnowledgeTransition>,
+    val dataChanged: Boolean,
+    val reorderOnly: Boolean,
+    val beforeFingerprint: String,
+    val afterFingerprint: String,
+    val persisted: Boolean,
+)
+
+data class ObservedPeriod(
+    val label: String,
+    val from: Long,
+    val until: Long,
+    val protocol: String,
+    val unit: String,
+    val zoneId: String,
+    val confounders: Set<String>,
+    val points: Int,
+    val organizationFr: String,
+)
+
+data class ComparisonVerdict(
+    val solid: Boolean,
+    val status: EvidenceStatus,
+    val limits: List<String>,
+    val sentenceFr: String,
+    val criteriaFr: List<String>,
+)
+
+data class DayBrief(
+    val since: Long,
+    val until: Long,
+    val zoneId: String,
+    val changed: List<SelfFinding>,
+    val decisions: List<SelfSuggestion>,
+    val short: Boolean,
+    val whyFr: String,
+    val persisted: Boolean,
+    val writes: Boolean,
+    val scheduled: Boolean,
+)
+
+data class SundayReview(
+    val periodFrom: Long,
+    val periodUntil: Long,
+    val previousFrom: Long,
+    val previousUntil: Long,
+    val civilFrom: String,
+    val civilUntil: String,
+    val zoneId: String,
+    val comparableToPrevious: Boolean,
+    val recordedActivities: Int,
+    val previousActivities: Int,
+    val qualities: List<String>,
+    val goalIds: List<String>,
+    val availability: List<UsedValue>,
+    val findings: List<SelfFinding>,
+    val whyFr: String,
+    val persisted: Boolean,
+    val writes: Boolean,
+    val scheduled: Boolean,
+)
+
+data class HypothesisComparison(
+    val hypothesisIds: List<String>,
+    val acceptedIds: List<String>,
+    val refusedIds: List<String>,
+    val comparisonCount: Int,
+    val executes: Boolean,
+    val persisted: Boolean,
+    val writes: Boolean,
+    val engine: String,
+    val whyFr: String,
+)
+
+data class SelfSuggestion(
+    val id: String,
+    val family: String,
+    val motiveFr: String,
+    val sources: List<String>,
+    val limits: List<String>,
+    val recheckFr: String,
+    val actionFamily: String,
+    val confirmation: String,
+    val executes: Boolean,
+    val authority: String,
+)
+
+data class EvolutionContract(
+    val step: Int,
+    val method: String,
+    val subject: String,
+    val kind: String,
+    val motivatedBy: List<String>,
+    val explanationFr: String,
+)
+
+data class ContradictionContract(
+    val findingId: String,
+    val subject: String,
+    val kept: Boolean,
+    val whyFr: String,
+)
+
+data class FreshnessContract(
+    val findingId: String,
+    val freshness: FreshnessLevel,
+    val status: EvidenceStatus,
+)
+
+/** Charge déclarée par exercice et par semaine civile. `kilograms` absent n'est pas zéro. */
+data class DeclaredLoadContract(
+    val exerciseId: String,
+    val weekCivil: String,
+    val loadKind: String,
+    val kilograms: Double?,
+    val reps: Int?,
+    val activityId: String,
+)
+
+data class PreferenceContract(
+    val planId: String?,
+    val qualityId: String?,
+    val declaredAt: Long?,
+    val observedHabit: Boolean,
+    val whyFr: String,
 )
 
 internal data class DeclaredZone(val id: ZoneId, val fellBackToUtc: Boolean)
@@ -329,6 +540,11 @@ internal fun declaredZone(settings: Settings): DeclaredZone {
 
 internal fun civilDate(at: Long, zone: ZoneId): String =
     Instant.ofEpochMilli(at).atZone(zone).toLocalDate().toString()
+
+internal fun weekCivil(at: Long, zone: ZoneId): String {
+    val date = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
+    return date.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY)).toString()
+}
 
 internal fun canonicalNumber(value: Double): String =
     if (value.isFinite() && value % 1.0 == 0.0) value.toLong().toString() else value.toString()

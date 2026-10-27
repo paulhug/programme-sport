@@ -103,3 +103,106 @@ Sur ce SHA, 4 000 activités synthétiques : `P8a perf activites=4000 ms=178 mem
 ## Limites
 
 Pas de score de forme. Pas de VO2max, de masse, de poids projeté, de chrono futur. Pas de diagnostic de fatigue, de blessure ou de récupération. Une douleur n'entre que comme restriction déclarée, avec sa période. Les notes, l'avis médical et la fréquence cardiaque ne sont pas recopiés. Au-delà de la fenêtre de consentement, la Santé n'est pas lue. Un inconnu reste absent. Les sorties sans parcours décrit ne dépassent pas une tendance conditionnelle. Deux charges de types différents ne sont pas additionnées. Le décompte d'un journal silencieux n'est pas une inactivité. Aucune mémoire durable à côté du journal. Aucun cache.
+
+## P8-B — croyances révisables
+
+Extension de P8-A, issue #193. Branche `grokbot/p8b-modele-de-soi-2027`, brouillon vers la branche de #187 (`grokbot/p8a-modele-de-soi-2027`, HEAD de départ `25f38a8afda69eef29ae86511e02f032d11901d8`). Le code mesuré est consigné après la qualification. P8-A n'est pas réécrit : `SelfModel`, `SelfContractMaps`, `SelfCompute` et `SelfDiff` sont étendus. `SelfLife` porte le cycle de vie et les boucles. Aucun écran, aucune écriture, aucune notification, aucun cache durable, aucun modèle distant.
+
+La branche de Claude (`claude/ux-entrainement-20261026`, HEAD `0a3e6ee1`, contrats C-10 à C-14 du Corps numérique) n'est pas fusionnée : ce lot ne modifie pas les écrans. Les contrats ci-dessous restent lisibles par ces cartes. La branche de Codex (`codex/experience-convergence-p4-20261027`, `5222326e`) n'est pas reçue et n'est pas modifiée. #183 reste le simulateur, HEAD `479bc504`. L'adaptateur FutureArm reste à Codex.
+
+### Cycle de vie
+
+`SelfModel.chronicle` relit des instantanés fournis par l'appelant. Il ne garde pas d'historique à côté du journal. Les transitions sont regroupées par méthode et sujet, parce que l'identifiant `sf-` change quand les valeurs changent.
+
+| Transition | Sens |
+| --- | --- |
+| `APPEARED` | Le sujet n'existait pas |
+| `REINFORCED` | Rang de statut plus haut, ou même rang avec un effectif comparable plus grand |
+| `WEAKENED` | Rang plus bas, ou effectif comparable plus petit, sans tomber au cas insuffisant ni à la contradiction |
+| `CONTRADICTED` | La cohérence devient `CONTRADICTORY`. La contradiction est conservée |
+| `RECALCULATED` | L'identifiant change, le rang ne change pas |
+| `BECAME_INSUFFICIENT` | Le statut devient `INSUFFISANT`, ou le sujet n'est plus produit |
+| `UNCHANGED` | Même identifiant |
+
+Chaque transition cite les sources qui motivent le changement (`motivatedBy`) et les sources encore en preuve (`evidenceIds`). L'explication est une phrase déterministe. Ce n'est pas un score, et pas une note sur 100.
+
+Même ensemble d'entrées, même résultat, même empreinte. Un simple réordonnancement de lecture a `dataChanged = false` et `reorderOnly = true`. Une correction du journal change l'empreinte et force le recalcul des méthodes dont une source a bougé (`SelfModel.revise`). L'empreinte ignore les notes et les valeurs Santé non lues. L'index de révision est construit une fois : la ligne canonique reste celle de P8-A.
+
+### Comparaison, préférence, causalité
+
+`SelfModel.comparePeriods` ne dit « tu progresses mieux ainsi » que si les six critères tiennent en même temps : durées dans un rapport ≤ 1,25, protocole identique, unité identique, même fuseau déclaré, mêmes confondants connus, au moins 4 observations de chaque côté (`SelfCriteria.SOLID_MIN_POINTS`). Sinon le statut est `INSUFFISANT`, la limite `COMPARISON_NOT_SOLID`, et la phrase est « cette organisation a été observée ». Aucune conversion d'unité. `run_5k` et `run_10k` restent deux sujets.
+
+Une préférence est un choix des réglages (`coachPreferredPlan`, `coachPreferredQuality`, `coachPreferenceAt`). `observedHabit` reste faux. Une famille présente sur trois semaines ISO est une habitude observée, jamais une préférence écrite. Le sommeil ou la récupération n'est lu que si `HealthGate` l'admet, avec la limite `NOT_A_RECOVERY_DIAGNOSIS`. Hors fenêtre, ou si `assistantHealthAccess` est faux, la valeur n'apparaît pas.
+
+### Débrief et boucles
+
+Le débrief d'une séance isolée sans fait supplémentaire reste un seul constat, comme en P8-A. Des constats s'ajoutent seulement quand ils sont démontrés : écart avec une séance comparable (`SESSION_DELTA`, hypothèse, « pas une progression globale »), première exposition à une qualité alors qu'un historique existe déjà (`QUALITY_FIRST`), objectif relié, écart prévu/réalisé, restriction encore ouverte, types de charge non comparables. Une information manquante reste une limite de la séance, avec une valeur absente.
+
+`dayBrief` reçoit l'instant de dernière consultation en paramètre et ne le stocke pas. Sans observation dans la fenêtre : « Rien de nouveau ». `sundayReview` prend la dernière semaine civile terminée le dimanche, ou la semaine en cours si l'appel tombe un dimanche. La semaine précédente n'est comparable que si les deux ont au moins une activité enregistrée, dans le même fuseau. Un budget hebdomadaire absent reste `AVAILABILITY_UNKNOWN`, jamais zéro. Les engagements futurs passent par `SportPlanner.plan(..., commitmentsOnly = true)`. `longReview` accepte un instantané antérieur facultatif et y ajoute les transitions réelles, sans changer le refus de conclure quand rien n'est soutenu.
+
+Aucune de ces lectures n'est planifiée. `scheduled`, `persisted` et `writes` restent faux.
+
+### Proposer sans agir
+
+| Famille de suggestion | Proposition P4 déjà nommée | Motif |
+| --- | --- | --- |
+| `VERIFY_PROGRESSION` | `VERIFY_PROGRESSION` | Relire une série comparable. Pas une progression globale |
+| `REVIEW_GOAL` | `GOAL_REVIEW` | Revoir un objectif trop peu exposé. La famille P8-A reste en place |
+| `REBALANCE_SESSIONS` | `REBALANCE_SESSIONS` | Plusieurs familles observées. Le journal ne change pas |
+| `COMPARE_P6` | `COMPARE_P6` | Les arbitrages restent ceux de `CoachPeriodization`. `SelfModel.compareHypotheses` appelle `TrajectorySimulator` seulement sur demande |
+| `CLARIFY_RESTRICTION` | `RESTRICTION_CHECK` | Restriction déclarée, pas un diagnostic |
+| `REQUEST_TEST` | `REQUEST_TEST` | Observations insuffisantes |
+
+`executes = false`, `confirmation = P4_REQUIRED`, `authority = Codex-P4`. Motif, sources, limites et condition de revérification sont sur `SelfSuggestion`. Aucune date n'est ajoutée à une proposition du Coach. `compareHypotheses` ne adopte pas et n'écrit pas.
+
+### Scénarios avant / après
+
+Instant de référence : mercredi 4 novembre 2026, 09:00, Europe/Paris. Données synthétiques.
+
+| Avant | Après |
+| --- | --- |
+| Un squat, 60 kg × 5 | `HYPOTHESE`, répétition isolée. Le débrief a un seul constat |
+| Quatre squats du 1er septembre au 3 novembre 2026, 50 kg puis +2 kg | `CONSTAT`. L'historique depuis le squat isolé est `REINFORCED` |
+| Le dernier squat passe à 40 kg | `CONTRADICTED`, dernière valeur 60 n'est pas retirée pour garder la hausse : ici la dernière valeur reste 40 kg, effectif 4, `HYPOTHESE` |
+| Le journal de cette série est vidé | `BECAME_INSUFFICIENT`. La phrase dit que la connaissance n'est pas gardée pour rendre le bilan plus positif. `STRENGTH_SERIES` est à recalculer |
+| Deux séances seulement échangées dans la liste | Empreintes égales, `reorderOnly`, transitions `UNCHANGED` |
+| Deux kilos différents | Empreintes différentes |
+| Quatre points, même protocole, même unité, mêmes confondants, durées proches | Phrase « tu progresses mieux ainsi », suivie de « pas une cause » |
+| Effectif 2, confondant d'un seul côté, ou `s/km` contre `min/km` | « organisation observée », `COMPARISON_NOT_SOLID`, la phrase de progrès est absente |
+| Course trois lundis de suite | Habitude de fréquence. Aucune préférence déclarée |
+| Réglage `coachPreferredQuality = grip` en plus de cette habitude | Préférence `grip`, `observedHabit = false`. La course reste une habitude observée |
+| Natation puis premier squat | `QUALITY_FIRST`, hypothèse |
+| Second squat, objectif jambes, série prévue absente, restriction ouverte | Écart de séance, objectif, écart prévu/réalisé, restriction. L'écart n'est pas une progression globale |
+| Dernière consultation le 2 novembre, squat le 3 | Le brief cite le squat récent. Consultation à l'instant de référence : « Rien de nouveau » |
+| Activités le 20 et le 27 octobre | Revue du dimanche, semaine du 26 octobre comparable à la précédente. Budget absent : disponibilité inconnue |
+| 16 squats sur deux ans, instantané antérieur d'un seul squat | La revue longue n'est pas refusée et porte `REINFORCED` |
+| 80, 85, 90 puis 60 kg | Hypothèse contradictoire, le 60 kg reste, `kept = true` |
+| Échéance d'objectif modifiée deux fois | Deux transitions `RECALCULATED` |
+| Import 80 kg et saisie corrigée 70 kg, même `recordId` | Gardé : la corrigée. 80 kg n'entre pas dans la série |
+| Trois copies du même `recordId` | Une seule série, effectif 1 |
+| Squat barre et presse | Qualité jambes, limite `SHARED_QUALITY`, pas une cause |
+| Trou de plus de 14 jours | Interruption comptée, pas un jugement |
+| Douleur déclarée puis résolue | Le constat reste, limite `PERIOD_ENDED` |
+| Dernière série en avril 2026 | Fraîcheur `DATED`, pas un constat |
+| `run_5k` et `run_10k` | Deux sujets. La valeur du 10 km n'entre pas dans le 5 km |
+| Charge au poids du corps | Kilos absents, pas zéro |
+| Sommeil 7,5 h hors fenêtre, puis accès retiré | La valeur n'est pas lue. Dans la fenêtre, `SLEEP_RECORDED` reste une hypothèse, pas un diagnostic |
+
+### Contrats pour le Copilote et le Corps
+
+Ajouts rétrocompatibles, défauts vides pour un ancien appel :
+
+- `EvolutionContract` : transition, sources, explication. Vide tant que l'appelant n'a pas fourni d'instantanés. `SelfContractMaps.evolve` les remplit.
+- `ContradictionContract` : `kept = true`. Une contradiction n'est pas effacée.
+- `FreshnessContract` : fraîcheur et statut de chaque connaissance.
+- `DeclaredLoadContract` : exercice, semaine civile, type de charge, kilos nullables, répétitions, activité. Point de réception C-13, sans nouveau schéma et sans mesure de mobilité.
+- `PreferenceContract` : choix explicite, `observedHabit = false`.
+- `SelfSuggestion` : actions seulement proposées. Aussi exposées sur `SelfReport.suggestions`.
+- `SelfReview.transitions` : transitions de la revue longue quand un instantané antérieur est passé.
+- `RegionContract.physiologicalMeasurement` reste absent.
+
+Les questions restent du français déterministe, sans Gemma. Codex branche ces familles sur le catalogue P0/P8 et sur P4. Claude les affiche dans les cartes vivantes. Ce moteur ne dessine rien et n'envoie rien.
+
+### Qualification
+
+La passe consolidée `:engine-core:test` est consignée dans le commit de documentation qui suit le SHA de code. `experience-2027` et `app-ui` ne sont pas modifiés. Robolectric et l'instrumentation ne sont pas lancés. Pas de cache : une connaissance n'est pas réutilisée d'un appel à l'autre. Le second appel et le réordonnancement doivent égaler le premier.
