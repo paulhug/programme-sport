@@ -79,7 +79,8 @@ internal fun laneColor(l: Lane): Color = when (l) {
 
 private fun bucketWidthDp(s: TimeScale) = when (s) { TimeScale.DAYS -> 20f; TimeScale.WEEKS -> 24f; TimeScale.MONTHS -> 34f; TimeScale.YEARS -> 13f }
 
-internal data class LifeThreadData(val scenes: Map<TimeScale, LifeTimelineScene>, val plans: Map<String, Plan>, val planningReadable: Boolean)
+internal data class LifeThreadData(val scenes: Map<TimeScale, LifeTimelineScene>, val plans: Map<String, Plan>, val planningReadable: Boolean,
+    val conditions: List<ConditionalLine> = emptyList())
 
 /** Hôte : lit le journal et le planning réels, calcule les quatre échelles hors du fil principal. */
 @Composable
@@ -91,6 +92,8 @@ internal fun LifeThread2027(
     preview: (Plan) -> Unit,
     openGoal: (String) -> Unit,
     nowMillis: () -> Long = System::currentTimeMillis,
+    focusRequest: String? = null,
+    consumeFocus: () -> Unit = {},
 ) {
     val sport by vm.sportState.collectAsState()
     val simulation by vm.trajectorySimulation.collectAsState()
@@ -98,6 +101,8 @@ internal fun LifeThread2027(
     // Échelle et période lue vivent au-dessus du calcul : un recalcul (minute qui passe, écriture) ne les perd pas.
     var scaleName by rememberSaveable { mutableStateOf(TimeScale.WEEKS.name) }
     var focusDay by rememberSaveable { mutableStateOf<String?>(null) }
+    // Une lentille ou le brief peut demander une date : le Fil s'y place (en jours), une seule fois.
+    LaunchedEffect(focusRequest) { focusRequest?.let { focusDay = it; scaleName = TimeScale.DAYS.name; consumeFocus() } }
     if (planningOpen) {
         BackHandler { planningOpen = false }
         SportPlanningScreen(vm, { planningOpen = false }, preview, openGoal = { planningOpen = false; openGoal(it) })
@@ -117,7 +122,8 @@ internal fun LifeThread2027(
             }.orEmpty())
         val events = LifeTimeline.events(input)
         val plans = planning?.second?.proposals.orEmpty().mapNotNull { p -> p.proposal.plan?.plan?.let { it.id to it } }.toMap()
-        LifeThreadData(TimeScale.entries.associateWith { LifeTimeline.scene(input, it, events) }, plans, planning != null)
+        LifeThreadData(TimeScale.entries.associateWith { LifeTimeline.scene(input, it, events) }, plans, planning != null,
+            runCatching { LifeTimeline.conditions(planning?.first) }.getOrDefault(emptyList()))
     }
     // Pendant un recalcul, la dernière scène reste affichée : le fil ne clignote pas à chaque minute.
     var last by remember { mutableStateOf<LifeThreadData?>(null) }
@@ -157,7 +163,8 @@ internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: 
             }
         }
         River(scene, focusIndex, motion, { i -> setFocus(scene.buckets[i].start.toString()) }, setScale)
-        Lens(scene, scene.buckets[focusIndex], data.planningReadable, open)
+        Lens(scene, scene.buckets[focusIndex], data.planningReadable, open, data.conditions)
+        Futures(scene, data.conditions)
         Legend()
         Spacer(Modifier.height(24.dp))
     }
@@ -285,15 +292,18 @@ private fun River(scene: LifeTimelineScene, focus: Int, motion: Boolean, select:
                 if (b.unknownDuration > 0) drawCircle(Color.White.copy(alpha = .8f), minOf(w / 2, 3.dp.toPx()), Offset(bx + w / 2, y - 6.dp.toPx()))
                 // Intentions : contours pointillés, à côté des faits (le jour même, les deux coexistent).
                 if (b.intendedTotalSeconds > 0) {
+                    // Prévu (engagement) : contour plein ; proposé (Coach) : contour pointillé, posé au-dessus.
                     var iy = base
-                    scene.lanes.forEach { l ->
-                        val s = b.intendedSeconds[l] ?: 0L
-                        if (s > 0) {
-                            val hh = h(s)
-                            drawRoundRect(laneColor(l).copy(alpha = .14f), Offset(bx, iy - hh), Size(w, hh), r)
-                            drawRoundRect(laneColor(l).copy(alpha = .9f), Offset(bx, iy - hh), Size(w, hh), r,
-                                style = Stroke(1.4.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 4f))))
-                            iy -= hh
+                    listOf(b.plannedSeconds to false, b.proposedSeconds to true).forEach { (part, dashed) ->
+                        scene.lanes.forEach { l ->
+                            val s = part[l] ?: 0L
+                            if (s > 0) {
+                                val hh = h(s)
+                                drawRoundRect(laneColor(l).copy(alpha = if (dashed) .1f else .2f), Offset(bx, iy - hh), Size(w, hh), r)
+                                drawRoundRect(laneColor(l).copy(alpha = .9f), Offset(bx, iy - hh), Size(w, hh), r,
+                                    style = Stroke(1.4.dp.toPx(), pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(5f, 4f)) else null))
+                                iy -= hh
+                            }
                         }
                     }
                 } else if (b.plannedCount + b.proposedCount > 0) drawCircle(GOLD.copy(alpha = .8f), 3.dp.toPx(), Offset(bx + w / 2, base - 6.dp.toPx()), style = Stroke(1.5f))
@@ -354,7 +364,7 @@ private fun DrawScope.diamond(c: Offset, r: Float, color: Color) {
 }
 
 @Composable
-private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean, open: (TimelineRef) -> Unit) {
+private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean, open: (TimelineRef) -> Unit, conditions: List<ConditionalLine> = emptyList()) {
     val (tag, chip) = when (b.temporal) {
         Temporal.PAST -> "past" to "Faits du journal"; Temporal.NOW -> "now" to "Maintenant"
         Temporal.KNOWN_FUTURE -> "future" to "Intentions"; Temporal.FOG -> "fog" to "Au-delà du planning"
@@ -365,7 +375,12 @@ private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean,
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(b.labelFr, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).testTag("timeline-lens-title"))
             }
-            AssistChip({}, { Text(chip) }, Modifier.testTag("timeline-lens-$tag"), enabled = false)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AssistChip({}, { Text(chip) }, Modifier.testTag("timeline-lens-$tag"), enabled = false)
+                LocalAsk.current?.let { ask ->
+                    TextButton({ ask(com.programmesport.experience.copilot.SelfNode.Period(b.start, b.end)) }, modifier = Modifier.testTag("timeline-lens-ask")) { Text("Demander") }
+                }
+            }
             val figures = LifeTimeline.lensFiguresFr(b)
             if (figures.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.semantics(mergeDescendants = true) {}) {
@@ -382,6 +397,15 @@ private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean,
                 Text("Le planning n'a pas pu être lu : le futur reste vide, tes données sont intactes.", style = MaterialTheme.typography.bodySmall)
             val shown = b.events.sortedWith(compareBy<TimelineEvent> { !it.nature.isFact }.thenByDescending { it.at }).take(30)
             shown.forEach { EventCard(it, open) }
+            if (conditions.isNotEmpty() && (b.temporal == Temporal.NOW || b.temporal == Temporal.KNOWN_FUTURE)) Column(
+                Modifier.testTag("timeline-lens-conditions"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("SOUS CONDITIONS", style = SportType.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                conditions.forEach { c ->
+                    Text(c.titleFr, style = MaterialTheme.typography.titleSmall)
+                    Text(c.whyFr, style = MaterialTheme.typography.bodySmall)
+                    c.reasonsFr.take(3).forEach { Text("· $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            }
             if (b.events.size > shown.size) Text("Et ${b.events.size - shown.size} autres : resserre l'échelle pour les voir.", style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -424,15 +448,78 @@ private fun EventCard(e: TimelineEvent, open: (TimelineRef) -> Unit) {
             }
         }
     }
-    val modifier = Modifier.fillMaxWidth().testTag("timeline-event-${e.id}")
+    val world = LocalSelfWorld.current
+    val node: com.programmesport.experience.copilot.SelfNode? = when (val r = e.ref) {
+        is TimelineRef.ActivityRef -> world?.let { com.programmesport.experience.copilot.MorningBrief.nodeOf(r.id, it) } ?: com.programmesport.experience.copilot.SelfNode.Activity(r.id)
+        is TimelineRef.TestRef -> com.programmesport.experience.copilot.SelfNode.Test(r.id)
+        is TimelineRef.GoalRef -> com.programmesport.experience.copilot.SelfNode.Goal(r.id)
+        else -> null
+    }
+    val modifier = Modifier.fillMaxWidth().askable(node, e.titleFr).testTag("timeline-event-${e.id}")
     if (clickable) Surface(onClick = { open(e.ref) }, shape = shape, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier) { body() }
     else Surface(shape = shape, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier.semantics(mergeDescendants = true) {}) { body() }
+}
+
+/**
+ * Les avenirs : la trajectoire telle qu'elle est (prévu, proposé, sous conditions, sur l'horizon réel du planning) et
+ * la place de l'hypothèse. Sans simulateur relié, la colonne « Et si » le dit, sans tracer aucune courbe.
+ */
+@Composable
+private fun Futures(scene: LifeTimelineScene, conditions: List<ConditionalLine>) {
+    val colors = MaterialTheme.colorScheme
+    val ahead = scene.buckets.filter { it.temporal == Temporal.NOW || it.temporal == Temporal.KNOWN_FUTURE }.flatMap { it.events }
+        .filter { !it.nature.isFact && it.nature != Nature.DEADLINE }
+    val planned = ahead.filter { it.nature == Nature.PLANNED }; val proposed = ahead.filter { it.nature == Nature.PROPOSED }
+    fun minutes(l: List<TimelineEvent>) = l.mapNotNull { it.seconds }.sum()
+    Surface(shape = RoundedCornerShape(28.dp), color = colors.surfaceContainerLow, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().testTag("timeline-futures")) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("AVENIRS", style = SportType.overline, color = colors.onSurfaceVariant)
+            Text("Tel qu'il est, jusqu'au ${java.time.format.DateTimeFormatter.ofPattern("d MMMM", java.util.Locale.FRENCH).format(scene.horizon)}",
+                style = MaterialTheme.typography.titleMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.semantics(mergeDescendants = true) {}.testTag("timeline-futures-current")) {
+                FutureFigure("${planned.size}", "prévu" + if (planned.size > 1) "s" else "", minutes(planned))
+                FutureFigure("${proposed.size}", "proposé" + if (proposed.size > 1) "s" else "", minutes(proposed))
+                FutureFigure("${conditions.size}", "sous conditions", null)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                StateSwatch(filled = true, dashed = false); Text("accompli", style = MaterialTheme.typography.labelMedium)
+                StateSwatch(filled = false, dashed = false); Text("prévu", style = MaterialTheme.typography.labelMedium)
+                StateSwatch(filled = false, dashed = true); Text("proposé", style = MaterialTheme.typography.labelMedium)
+            }
+            HorizontalDivider()
+            Text("Et si…", style = MaterialTheme.typography.titleMedium)
+            if (scene.projections.isEmpty()) Text(LifeTimeline.P6_PENDING_FR, style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant, modifier = Modifier.testTag("timeline-futures-pending"))
+            Text("Une hypothèse se lira à côté de la trajectoire actuelle, en fantôme, avec ses écarts expliqués (suspendre un cours, décaler une échéance, restriction temporaire, semaine de voyage, autre budget hebdomadaire). L'adopter passera par une validation.",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun FutureFigure(value: String, label: String, minutes: Long?) {
+    Column {
+        Text(value, style = SportType.metric.copy(fontSize = 30.sp, lineHeight = 32.sp))
+        Text(label + (minutes?.takeIf { it > 0 }?.let { " · ${LifeTimeline.durationFr(it)}" } ?: ""), style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun StateSwatch(filled: Boolean, dashed: Boolean) {
+    val c = Color(0xFFFF9446)
+    Canvas(Modifier.size(width = 14.dp, height = 18.dp)) {
+        val r = CornerRadius(3.dp.toPx())
+        if (filled) drawRoundRect(c, cornerRadius = r)
+        else drawRoundRect(c, cornerRadius = r, style = Stroke(1.5.dp.toPx(), pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(4f, 3f)) else null))
+    }
 }
 
 @Composable
 private fun Legend() {
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Plein : un fait du journal. Contour pointillé : une intention du planning ou du Coach. Perle blanche : une activité sans durée connue, jamais comptée zéro. Losange or : un test. Point braise : une douleur déclarée. Drapeau : une échéance.",
+        Text("Plein : un fait du journal. Contour plein : un engagement prévu. Contour pointillé : une séance proposée par le Coach. Perle blanche : une activité sans durée connue, jamais comptée zéro. Losange or : un test. Point braise : une douleur déclarée. Drapeau : une échéance.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Sommeil et santé rejoindront le fil quand leur lecture longue, dans la fenêtre sécurisée, sera prête.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

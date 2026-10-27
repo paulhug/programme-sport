@@ -525,6 +525,7 @@ fun SportApp(
     var history by rememberSaveable { mutableStateOf(false) }
     // P5 : Jour se lit au présent (« Aujourd'hui ») ou sur toute la vie (« Le Fil »).
     var jourView by rememberSaveable { mutableStateOf("today") }
+    var threadFocus by rememberSaveable { mutableStateOf<String?>(null) }
     // Dernier retour d'un onglet atteint depuis la recherche (Exercices, Santé, Entraînement,
     // Progrès, Profil, Matériel). Posé avant le contenu : un retour interne de cet onglet,
     // enregistré plus tard, passe devant. Le journal ouvert depuis Progrès se referme d'abord.
@@ -715,7 +716,49 @@ fun SportApp(
             openedOutingId=null;measuredReturnActivityId=saved.id;measuredTraceId=null;openTraceRestore=true;modal=null
             if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
         })
-    CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation) {
+    // P1/P2 — le monde de soi, la lentille « Demander » et ses actions (aucune n'écrit : elles ouvrent des écrans).
+    val selfHost = rememberSelfHost(vm, state)
+    var askKeys by rememberSaveable { mutableStateOf("") }
+    val askStack = remember(askKeys) { askKeys.split('\u001F').mapNotNull { com.programmesport.experience.copilot.SelfNode.parse(it.ifEmpty { null }) } }
+    val askOpen: (com.programmesport.experience.copilot.SelfNode) -> Unit = { node -> askKeys = node.key }
+    var assistantOriginKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var assistantOriginIntent by rememberSaveable { mutableStateOf<String?>(null) }
+    var assistantReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
+    var assistantReturnDetail by rememberSaveable { mutableStateOf<String?>(null) }
+    val askAct: (com.programmesport.experience.copilot.AskAction) -> Unit = { action ->
+        askKeys = ""
+        when (action) {
+            is com.programmesport.experience.copilot.AskAction.Open -> when (val n = action.node) {
+                is com.programmesport.experience.copilot.SelfNode.Goal -> if (state.goals.any { it.id == n.id }) { val origin = tab; selectFeature("coach"); coachRoadmapId = n.id; coachReturnTab = origin }
+                is com.programmesport.experience.copilot.SelfNode.Session -> trainingRecapId = n.id
+                is com.programmesport.experience.copilot.SelfNode.SetRecord -> trainingRecapId = n.sessionId
+                is com.programmesport.experience.copilot.SelfNode.Activity -> state.activities.firstOrNull { it.id == n.id }?.let { activity = it; modal = "activity-details" }
+                is com.programmesport.experience.copilot.SelfNode.Exercise -> vm.pack.exercises.firstOrNull { it.id == n.id }?.let(showExercise)
+                is com.programmesport.experience.copilot.SelfNode.Muscle -> askKeys = n.key
+                is com.programmesport.experience.copilot.SelfNode.Route -> showRoutes(null)
+                is com.programmesport.experience.copilot.SelfNode.Test -> testsOpen = true
+                is com.programmesport.experience.copilot.SelfNode.HealthMetric -> openHealthMetric(n.metric)
+                is com.programmesport.experience.copilot.SelfNode.Period -> { goToTab(0); jourView = "thread"; threadFocus = n.from.toString() }
+            }
+            com.programmesport.experience.copilot.AskAction.OpenPlanning -> { modal = "planning" }
+            is com.programmesport.experience.copilot.AskAction.NotePain -> { pain = null; modal = "pain" }
+            is com.programmesport.experience.copilot.AskAction.OpenTimeline -> { goToTab(0); jourView = "thread"; threadFocus = action.day.toString() }
+            com.programmesport.experience.copilot.AskAction.OpenHealthSettings -> selectFeature("assistant-settings")
+            com.programmesport.experience.copilot.AskAction.OpenTests -> testsOpen = true
+            is com.programmesport.experience.copilot.AskAction.PreviewPlan -> selfHost.plans[action.planId]?.let(showPlan)
+                ?: run { vm.message.value = "Cette séance n'est plus proposée." }
+        }
+    }
+    val askHandlers = AskHandlers(askAct) { scene, prompt, card ->
+        askKeys = ""
+        assistantOriginKey = scene.node.key
+        assistantOriginIntent = scene.intents.firstOrNull { it.card == card }?.id
+        assistantReturnTab = tab; assistantReturnDetail = detailId
+        val selection = scene.context?.let { c -> runCatching { AssistantContextSelection(c.kind, c.id, c.from, c.until) }.getOrNull() }
+        if (selection != null) openAssistantWithContext(prompt, selection) else openAssistantWithPrompt(prompt)
+    }
+    CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation, LocalAsk provides askOpen,
+        LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct) {
     Scaffold(
         // Séance immersive : ni barre d'outils ni navigation tant que la séance est ouverte (elle se réduit par son chevron).
         topBar = { if (!(routeOpen && routeOutingVisible) && !liveVisible) {
@@ -801,7 +844,16 @@ fun SportApp(
                 QuickAction2027("Douleur", SportIcons.Protection, "pain") { pain = null; modal = "pain" },
                 QuickAction2027("Assistant", SportIcons.Assistant, "assistant") { goToTab(7) },
             )
-            Dock2027(spaces, primary, goToTab, orb, { startOrResume() }, quick)
+            // L'orbe incarné : l'intention vient du brief (calculé hors fil principal) ; sans lui, le geste de toujours.
+            val generatingAssistant = vm.assistantPending.collectAsState().value != null
+            val brief = remember(selfHost.world) { selfHost.world?.let(com.programmesport.experience.copilot.MorningBrief::compose) }
+            val orbIntent = com.programmesport.experience.copilot.OrbIntents.of(live?.let { (orb as? OrbState.Resume)?.labelFr ?: "" }, brief, generatingAssistant)
+            Dock2027(spaces, primary, goToTab, orb, {
+                when (val t = orbIntent.tap) {
+                    is com.programmesport.experience.copilot.OrbTap.Open -> askAct(t.action)
+                    else -> startOrResume()
+                }
+            }, quick, orbIntent)
         } } },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding), contentAlignment = Alignment.TopCenter) {
@@ -895,7 +947,15 @@ fun SportApp(
                 }
             } else if (assistantOpen) {
                 screenStates.SaveableStateProvider("assistant") {
-                    AssistantScreenConnected(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null; leaveSearchIfClear()}, assistantInitialPrompt,
+                    val originNode = com.programmesport.experience.copilot.SelfNode.parse(assistantOriginKey)
+                    val originScene = remember(originNode, selfHost.world) { originNode?.let { n -> selfHost.world?.let { com.programmesport.experience.copilot.AskComposer.scene(n, it) } } }
+                    val origin = originScene?.let { sc -> AssistantOrigin(sc.titleFr, sc.natureFr, sc.intents.firstOrNull { it.id == assistantOriginIntent }?.card) {
+                        assistantOpen = false; assistantInitialPrompt = ""; assistantInitialContextJson = null
+                        assistantReturnTab?.let { tab = it }; detailId = assistantReturnDetail
+                        assistantOriginKey = null; assistantOriginIntent = null; askKeys = sc.node.key
+                    } }
+                    AssistantScreenConnected(vm,state,{assistantOpen=false; assistantInitialPrompt=""; assistantInitialContextJson=null; assistantOriginKey=null; leaveSearchIfClear()}, assistantInitialPrompt,
+                        origin = origin,
                         // Relais Work C01 : un contexte sauvegardé illisible est abandonné, jamais un plantage à la reprise.
                         initialContext = decodeAssistantContext(assistantInitialContextJson),
                         contextRequestId = assistantContextRequestId, onSessionSwitchAction = dispatchSessionSwitch) { destination ->
@@ -1064,7 +1124,7 @@ fun SportApp(
                                 }
                             else Column(Modifier.fillMaxSize()) {
                                 SpaceTabs(Universe.TODAY, listOf("today" to "Aujourd'hui", "thread" to "Le Fil"), jourView) { jourView = it }
-                                if (jourView == "thread") LifeThread2027(vm, state,
+                                if (jourView == "thread") LifeThread2027(vm, state, focusRequest = threadFocus, consumeFocus = { threadFocus = null },
                                     openActivity = { id ->
                                         if (state.sessions.any { it.id == id && it.finished != null }) trainingRecapId = id
                                         else state.activities.firstOrNull { it.id == id }?.let { activity = it; modal = "activity-details" }
@@ -1417,6 +1477,7 @@ fun SportApp(
                 name = draft?.name.orEmpty(), sport = sport, weekly = false,
                 minutes = null, customMinutes = true))
         }
+        "planning" -> SportPlanningScreen(vm, { modal = null }, { p -> modal = null; chosenPlanJson = Codec.json.encodeToString(p) })
         "reset" ->
             Confirm(
                 "Effacer le journal local ?",
@@ -1426,6 +1487,12 @@ fun SportApp(
             ) {
                 protectedAction.request("Effacer le journal local et ses révisions") {vm.reset();modal=null}
             }
+    }
+    if (askStack.isNotEmpty()) CompositionLocalProvider(LocalAsk provides { n -> askKeys = (askStack.map { it.key } + n.key).joinToString("\u001F") }) {
+        AskSheet(askStack, selfHost.world, askHandlers,
+            push = { n -> askKeys = (askStack.map { it.key } + n.key).joinToString("\u001F") },
+            pop = { askKeys = askStack.dropLast(1).joinToString("\u001F") { it.key } },
+            dismiss = { askKeys = "" })
     }
     prepared?.let { b ->
         Confirm(

@@ -5,6 +5,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
@@ -106,11 +107,18 @@ fun ExerciseDetailScreen(e: Exercise, returnLabel: String, tempo: String? = null
                 TextButton(onBack, Modifier.heightIn(min = 52.dp).testTag("return-from-exercise"),
                     colors = ButtonDefaults.textButtonColors(contentColor = u.onHero)) { Text("← $returnLabel") }
                 Column(Modifier.padding(horizontal = Spacing.pageMargin), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FitText(e.fr, MaterialTheme.typography.headlineLarge, Modifier.semantics { heading() }, color = u.onHero, fontWeight = FontWeight.Bold)
+                    FitText(e.fr, MaterialTheme.typography.headlineLarge, Modifier.askable(com.programmesport.experience.copilot.SelfNode.Exercise(e.id), e.fr)
+                        .semantics { heading() }, color = u.onHero, fontWeight = FontWeight.Bold)
                     Text(e.en, style = MaterialTheme.typography.bodyMedium, color = u.onHeroMuted)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(e.level, Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f)).padding(horizontal = 12.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelLarge, color = u.onHero)
+                        // P1 : la porte visible vers l'intelligence, en plus de l'appui long.
+                        LocalAsk.current?.let { ask ->
+                            Text("✦ Demander", Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .26f))
+                                .clickable(onClickLabel = "Demander à propos de ${e.fr}") { ask(com.programmesport.experience.copilot.SelfNode.Exercise(e.id)) }
+                                .padding(horizontal = 12.dp, vertical = 6.dp).testTag("exercise-ask"), style = MaterialTheme.typography.labelLarge, color = u.onHero)
+                        }
                         if (e.unilateral) Text("Un côté à la fois", Modifier.clip(RoundedCornerShape(50)).background(u.onHero.copy(alpha = .16f))
                             .padding(horizontal = 12.dp, vertical = 6.dp), style = MaterialTheme.typography.labelLarge, color = u.onHero)
                     }

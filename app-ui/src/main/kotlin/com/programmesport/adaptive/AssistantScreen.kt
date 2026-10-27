@@ -74,8 +74,9 @@ fun AssistantScreen(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialP
 internal fun AssistantScreenConnected(vm: AppModel, state: Snapshot, dismiss: () -> Unit, initialPrompt: String = "",
     initialContext: AssistantContextSelection? = null, contextRequestId: Long = 0,
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit,
+    origin: AssistantOrigin? = null,
     navigate: (AssistantNavigation) -> Unit = {}) =
-    AssistantScreenWithSwitch(vm, state, dismiss, initialPrompt, initialContext, contextRequestId, onSessionSwitchAction, navigate)
+    AssistantScreenWithSwitch(vm, state, dismiss, initialPrompt, initialContext, contextRequestId, onSessionSwitchAction, navigate, origin)
 
 @Composable
 private fun AssistantScreenWithSwitch(
@@ -87,7 +88,10 @@ private fun AssistantScreenWithSwitch(
     contextRequestId:Long=0,
     onSessionSwitchAction: (com.programmesport.experience.training.OnDemandAction2027) -> Unit = {},
     navigate: (AssistantNavigation) -> Unit = {},
+    origin: AssistantOrigin? = null,
 ) {
+    // P1 : ouvert depuis un objet, le Copilote garde l'objet visible et le retour vers lui ; Retour Android y ramène aussi.
+    origin?.let { androidx.activity.compose.BackHandler(onBack = it.back) }
     // Ordinary conversations remain shareable. A deliberately attached metric or a health
     // question acquires the same window privacy owner as the source detail, including retries.
     val scope = rememberCoroutineScope()
@@ -316,6 +320,7 @@ private fun AssistantScreenWithSwitch(
             alertCount = conflicts,
             onOpenAlerts = { showAlerts = true },
         )
+        origin?.let { AssistantOriginBanner(it) }
         if (readiness.banner) ReadinessBanner(readiness, { navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = true }
         activeResumePlan?.takeIf { it.kind == AssistantResume.Kind.BOTTOM_NEW_DAY && history.isNotEmpty() }?.let { plan ->
             Text(listOfNotNull(plan.dayMarkerFr, plan.gapFr).joinToString(" · "),
