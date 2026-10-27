@@ -126,11 +126,11 @@
   },
   "turkish_getup": {
    "show": "AUTHORED",
-   "reasonFr": "Posture rédigée (L-CL-38, Grokbot), séquence multi-vues : lever turc en 4 étapes (top couché → assis avant-bras → genou → debout), haltère (pas kettlebell overhead — limite moteur). Relue contre catalogue et démo Code. Revue visuelle, pas une validation biomécanique professionnelle.",
+   "reasonFr": "Posture rédigée (L-CL-38 puis kettlebell L-CL-41), séquence multi-vues : lever turc, kettlebell sous la prise (FrontKit), flanc couché puis avant-bras, main, genou, debout. Revue visuelle, pas une validation biomécanique professionnelle.",
    "issuesFr": [
-    "Étape 0 en vue de dessus (couché) : lecture difficile hors contexte ; étapes 1–3 (assis / genou / debout) plus claires.",
-    "Quatre étapes clés, pas les six du catalogue pédagogique.",
-    "Haltère au lieu de kettlebell sur dos d'avant-bras (limite moteur §1).",
+    "Anse FrontKit : trait jusqu'au centre de la boule, pas la fenêtre ni le fond plat du dessin de profil.",
+    "La boule pend à la verticale mondiale : elle reste sur l'avant-bras seulement tant que le bras chargé est proche de la verticale.",
+    "Cinq images, pas les six du catalogue (glissement de jambe non dessiné).",
     "SYNTHESIS_UNREVIEWED."
    ],
    "shipped047": "none",

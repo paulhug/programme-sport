@@ -71,7 +71,11 @@ class Lcl38ReceptionTest {
         val root38 = File("../docs/evidence/grokbot/croquis-20261025/L-CL-38/rendus-themes")
         val root40 = File("../docs/evidence/grokbot/croquis-20261025/L-CL-40/rendus-themes")
         ids.forEach { id ->
-            val root = if (id in correctedLcl40) root40 else root38
+            val root = when (id) {
+                "turkish_getup" -> File("../docs/evidence/grokbot/croquis-20261025/L-CL-41/rendus-themes")
+                in correctedLcl40 -> root40
+                else -> root38
+            }
             val figure = requireNotNull(IllustrationReview2027.authored(id))
             val steps = figure.spec.sequence?.size ?: figure.spec.frames.size
             listOf(AnatomyTheme.LIGHT to "light", AnatomyTheme.DARK to "dark").forEach { (theme, directory) ->

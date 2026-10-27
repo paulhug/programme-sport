@@ -69,11 +69,25 @@ class Lcl40ReceptionTest {
         assertTrue("far_forearm" in spec.frames[1].contacts)
         assertTrue("far_hand" in spec.frames[2].contacts)
         assertTrue("far_knee" in spec.frames[3].contacts)
-        assertTrue(spec.held.any { it.kind == "dumbbell" })
-        assertTrue(spec.noteFr!!.contains("haltère") || spec.noteFr!!.contains("Haltère"))
+        assertTrue(spec.held.any { it.kind == "kettlebell" })
+        assertTrue(spec.held.none { it.kind == "dumbbell" })
         assertTrue(spec.noteFr!!.contains("kettlebell"))
+        assertFalse(spec.noteFr!!.contains("haltère") || spec.noteFr!!.contains("Haltère"))
         assertTrue(spec.noteFr!!.contains("flanc") || spec.noteFr!!.contains("décubitus"))
         assertTrue(figure.bodies[4].grip(Near.NEAR).y < figure.bodies[4].headPivot.y - 150f)
+        // La boule FrontKit pend sous le poing. Elle doit rester sur l'avant-bras porteur, pas dans la tête.
+        figure.bodies.forEachIndexed { i, b ->
+            val grip = b.grip(Near.NEAR)
+            val ball = grip + V3(0f, AuthoredWorld2027.KB_REACH, 0f)
+            val elbow = b.elbow.getValue(Near.NEAR)
+            val wrist = b.wrist.getValue(Near.NEAR)
+            val along = wrist - elbow
+            val t = (((ball - elbow).let { it.x * along.x + it.y * along.y + it.z * along.z }) / (along.length * along.length)).coerceIn(0f, 1f)
+            val off = (ball - (elbow + along * t)).length
+            assertTrue("étape $i : boule à ${off.toInt()} de l'avant-bras", off <= AuthoredWorld2027.KB_R)
+            assertTrue("étape $i : la boule doit pendre sous la prise", ball.y > grip.y + 40f)
+            assertTrue("étape $i : boule dans la tête", (ball - b.headPivot).length > AuthoredWorld2027.KB_R + 40f)
+        }
     }
 
     @Test fun dbFlyUsesFlankThenTopToShowOpenAndClose() {
@@ -93,8 +107,10 @@ class Lcl40ReceptionTest {
     @Test fun correctedThemeRendersMatchDeliveredEvidence() {
         val anatomy = AnatomyV2.default
         val visual = ExerciseVisual2027(anatomy.taxonomy, anatomy.exercises)
-        val root = File("../docs/evidence/grokbot/croquis-20261025/L-CL-40/rendus-themes")
+        val root40 = File("../docs/evidence/grokbot/croquis-20261025/L-CL-40/rendus-themes")
+        val rootKb = File("../docs/evidence/grokbot/croquis-20261025/L-CL-41/rendus-themes")
         ids.forEach { id ->
+            val root = if (id == "turkish_getup") rootKb else root40
             val figure = requireNotNull(IllustrationReview2027.authored(id))
             val steps = figure.spec.sequence?.size ?: figure.spec.frames.size
             listOf(AnatomyTheme.LIGHT to "light", AnatomyTheme.DARK to "dark").forEach { (theme, directory) ->
