@@ -120,7 +120,7 @@ def main():
         collect_platform_progress(call,a.output,a.classes.split(','))
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
-        if a.classes in {'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude', 'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude'}:
+        if set(a.classes.split(',')) & {'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude', 'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude'}:
             raw=call('shell','run-as',PACKAGE,'cat','files/experience-captures/index.json',check=False)
             if raw.strip().startswith('{'):
                 captures=json.loads(raw)

@@ -38,7 +38,7 @@ class Rig3DTest {
             val r = Invariants3.check(f.pose, f.contacts)
             val tag = "${m.exerciseId} ${fault.name} $ph"
             assertTrue("$tag os ${r.boneErrorMm}", r.boneErrorMm < 0.05f)
-            assertTrue("$tag contact ${r.contactErrorMm}", r.contactErrorMm < 1f)
+            assertTrue("$tag contact ${r.contactErrorMm} (${f.contacts.maxByOrNull { it.errorMm }?.labelFr})", r.contactErrorMm < 1f)
             assertTrue("$tag symétrie ${r.symmetryErrorMm}", r.symmetryErrorMm < 0.5f)
             if (r.breaches.isNotEmpty()) {
                 val said = FaultStudies.beyondFr(m, fault, ph)

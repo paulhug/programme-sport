@@ -78,7 +78,9 @@ object LegPress3D : Motion3D {
         }
         // Dos et bassin au dossier : à la même distance du plan du dossier à toutes les phases.
         val backAt = Vec3.of(LegPress.hip) - pose.front * BACK_DEPTH
-        val backrest = listOf(
+        // The rounded-back fault deliberately lifts the pelvis off the pad. Do not claim a
+        // contact that the illustrated error breaks; hands and soles stay constrained.
+        val backrest = if (fault?.sagittal == com.programmesport.visual.guide.FaultKind.ROUNDED_BACK) emptyList() else listOf(
             onPlane("dos au dossier", pose.pelvis + pose.axis * com.programmesport.visual.Bones.SHOULDER.y - pose.front * BACK_DEPTH, backAt, pose.front),
             onPlane("bassin au dossier", pose.pelvis - pose.front * BACK_DEPTH, backAt, pose.front),
         )

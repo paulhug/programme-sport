@@ -90,6 +90,8 @@ object Readings3D {
                     "Écart entre le genou et l'axe du pied (0° = dans l'axe)", guideFr = "dans l'axe des pointes", joint = Joint3(JointKind.KNEE, R),
                     bestView = NamedView.FRONT, value = it) },
             )
+            "leg_press" -> listOf(kneeFlex(p), trunkThigh(p), ankle(p))
+            "lat_pulldown" -> listOf(elbowFlex(p), trunkThigh(p))
             "bar_row" -> listOf(elbowFlex(p), trunkThigh(p))
             "bar_rdl" -> listOf(kneeFlex(p), trunkThigh(p), elbowFlex(p))
             "deadlift" -> listOf(kneeFlex(p), trunkThigh(p),

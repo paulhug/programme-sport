@@ -334,7 +334,7 @@ class NativeFunctionalConvergenceTest {
         tap("program-catalog-open-${protocol.id}"); capture("04-programs-protocol")
         back()
         tap("nav-progress"); capture("05-progress")
-        tap("nav-health"); waitTag("health-2027-home"); capture("06-health")
+        tap("nav-health"); waitTag("digital-body"); tap("space-tab-health"); waitTag("health-2027-home"); capture("06-health")
         scrollCapture("07-health-sources")
         tap("nav-assistant"); capture("08-assistant")
         back()

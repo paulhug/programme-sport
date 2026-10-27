@@ -105,7 +105,13 @@ object IllustrationReview2027 {
                 id in com.programmesport.visual.guide.Guides.IDS &&
                 com.programmesport.visual.rig3d.Motions3D.of(id) != null && GuideThumbnails.CHOICES.containsKey(id)
         }) { "L-CL-37 : guide incomplet ou admission inattendue" }
-        postureEntries + next.entries
+        val accepted = postureEntries + next.entries
+        val received = json.decodeFromString(IllustrationAdmissions.serializer(), requireNotNull(javaClass.getResourceAsStream("/illustration-guide-admissions-lcl46.json")).use {it.readBytes().decodeToString()})
+        val prior = java.security.MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") {"%02x".format(it)}
+        require(received.sourceSha == "77c807ebc93892436630da0e12f5ca1b607220ab" && received.historicalRegisterSha256 == prior)
+        require(received.entries.keys == setOf("leg_press", "lat_pulldown"))
+        require(received.entries.all { (id,e) -> e.show == IllustrationShow.GUIDE && e.reasonFr.isNotBlank() && e.reviewed.isNotBlank() && id in com.programmesport.visual.guide.Guides.IDS && com.programmesport.visual.rig3d.Motions3D.of(id)!=null && GuideThumbnails.CHOICES.containsKey(id) })
+        accepted + received.entries
     }
 
     /** Lot C (5), deuxième lot (11), lot D1 (8), lot D2 (16) : dans l'ordre de la chaîne. */

@@ -199,8 +199,8 @@ class CandidateGuides3DTest {
         // L-CL-41 : machines passées en candidats (guides check+fault) ; parking MACHINE_STUDIES vidé.
         assertEquals(emptyList<String>(), Motions3D.MACHINE_STUDIES.map { it.exerciseId })
         assertEquals(emptyList<String>(), com.programmesport.visual.ExerciseMotions.CANDIDATE_BLOCKED_IDS)
-        assertTrue(Motions3D.CANDIDATES.any { it.exerciseId == "leg_press" })
-        assertTrue(Motions3D.CANDIDATES.any { it.exerciseId == "lat_pulldown" })
+        assertTrue(Motions3D.ALL.any { it.exerciseId == "leg_press" })
+        assertTrue(Motions3D.ALL.any { it.exerciseId == "lat_pulldown" })
         listOf(LegPress3D, LatPulldown3D).forEach { m ->
             phases.forEach { ph ->
                 val f = m.frame(ph)

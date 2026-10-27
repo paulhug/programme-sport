@@ -39,7 +39,8 @@ class Lcl37GuideMotionsTest {
                 "dead_hang", "farmer",
                 "bulgarian_split", "db_step_up",
                 "burpee", "box_jump", "bear_crawl", "hanging_knee",
-            ),
+                "sled_push", "sled_pull",
+            ).filterNot { it in receivedLcl46 },
             ExerciseMotions.CANDIDATE_IDS,
         )
         assertEquals(emptyList<String>(), ExerciseMotions.CANDIDATE_BLOCKED_IDS)
@@ -59,7 +60,7 @@ class Lcl37GuideMotionsTest {
             assertFalse(id, GuideThumbnails.CANDIDATE_CHOICES.containsKey(id))
         }
         assertEquals(
-            setOf("bench", "back_squat", "deadlift", "pullup", "pushup", "bar_row", "bar_rdl"),
+            setOf("bench", "back_squat", "deadlift", "pullup", "pushup", "bar_row", "bar_rdl") + receivedLcl46,
             GuideThumbnails.CHOICES.keys,
         )
         assertEquals(Guides.IDS.toSet(), GuideThumbnails.CHOICES.keys)

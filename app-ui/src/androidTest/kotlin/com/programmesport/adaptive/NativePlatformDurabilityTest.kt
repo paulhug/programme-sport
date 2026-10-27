@@ -515,7 +515,7 @@ class NativePlatformDurabilityTest {
     @Test fun all201ExerciseSheetsLoadFromTheInstalledApplicationResources() {
         val full = com.programmesport.visual.guide.Guides.IDS.toSet()
         val essential = com.programmesport.experience.pedagogy.EssentialGuides
-        assertEquals(197, essential.IDS.size)
+        assertEquals(193, essential.IDS.size)
         val catalogueOnly = setOf("swim_freestyle")
         assertEquals(ContentPack.load().exercises.map { it.id }.toSet(), full + essential.IDS + catalogueOnly)
         assertTrue(catalogueOnly.intersect(full + essential.IDS).isEmpty())
@@ -525,7 +525,7 @@ class NativePlatformDurabilityTest {
             assertEquals(com.programmesport.experience.pedagogy.PedagogyTier.CATALOGUE, sheet.tier)
             assertTrue(sheet.setup.isNotEmpty() && sheet.execution.isNotEmpty() && sheet.stopFr.isNotBlank())
         }
-        assertEquals(5, full.size)
+        assertEquals(9, full.size)
         assertTrue(full.intersect(essential.IDS.toSet()).isEmpty())
         essential.IDS.forEach { assertEquals(it, essential.of(it)!!.exerciseId) }
         full.forEach { assertNotNull(com.programmesport.visual.guide.Guides.of(it)) }

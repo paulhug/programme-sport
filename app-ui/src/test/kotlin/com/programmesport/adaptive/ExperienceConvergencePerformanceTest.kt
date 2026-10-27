@@ -13,7 +13,7 @@ class ExperienceConvergencePerformanceTest {
     @Test fun boundedPedagogyCacheAndLongRoutePreparationAreMeasuredWithoutTimingThresholds() {
         fun ms(block: () -> Unit): Double { val t=System.nanoTime();block();return (System.nanoTime()-t)/1e6 }
         fun median(block: () -> Unit) = List(5) { ms(block) }.sorted()[2]
-        val indexMs=ms { assertEquals(197, EssentialGuides.IDS.size) }
+        val indexMs=ms { assertEquals(193, EssentialGuides.IDS.size) }
         val coldSheetMs=ms { assertNotNull(EssentialGuides.of("kb_swing")) }
         val warmSheetMs=median { repeat(100) { assertNotNull(EssentialGuides.of("kb_swing")) } }/100
         System.gc()

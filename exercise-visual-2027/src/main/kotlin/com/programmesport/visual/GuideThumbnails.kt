@@ -33,6 +33,10 @@ object GuideThumbnails {
             "Barre au torse, buste penché : le tirage se lit ; bras allongés, ce n'est qu'une charnière."),
         "bar_rdl" to Choice(1f, "Bas",
             "Charnière basse, barre près des jambes : ce qui distingue le RDL d'un simple maintien debout."),
+        "leg_press" to Choice(1f, "Bas",
+            "Presse basse : genoux pliés, dos au dossier, plateau sur sa glissière — le geste de machine se lit."),
+        "lat_pulldown" to Choice(1f, "Bas",
+            "Barre au haut de poitrine, cuisses sous les cales : le tirage vertical se reconnaît."),
     )
 
     /**
@@ -54,12 +58,16 @@ object GuideThumbnails {
             "Corps bas entre les barres, coudes fléchis : le dip se reconnaît ; bras tendus, ce n'est qu'un appui."),
         "goblet_squat" to Choice(1f, "Bas",
             "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
-        "leg_press" to Choice(1f, "Bas",
-            "Presse basse : genoux pliés, dos au dossier, plateau sur sa glissière — le geste de machine se lit."),
-        "lat_pulldown" to Choice(1f, "Bas",
-            "Barre au haut de poitrine, cuisses sous les cales : le tirage vertical se reconnaît."),
         "dead_hang" to Choice(0.5f, "Maintien",
             "Suspension active : bras tendus, pieds hors sol, épaules engagées."),
+        "bear_crawl" to Choice(0.5f, "Pas croisé",
+            "Main et pied opposés avancés, genoux décollés, dos plat."),
+        "hanging_knee" to Choice(1f, "Haut",
+            "Suspendu, genoux montés devant, bras tendus — pas une traction."),
+        "sled_push" to Choice(0.5f, "Appui droit",
+            "Poussée : mains aux montants, tronc incliné, pas alternés, traîneau engagé."),
+        "sled_pull" to Choice(0f, "Main avant",
+            "Traction à la corde : main avancée, mou derrière, genoux souples."),
         "farmer" to Choice(0f, "Appui gauche",
             "Marche farmer : pied gauche devant, un haltère par main, buste droit, charges basses."),
         "bulgarian_split" to Choice(1f, "Bas",
@@ -70,10 +78,6 @@ object GuideThumbnails {
             "Burpee avec pompe : poitrine proche du sol, mains plantées — le cœur du geste."),
         "box_jump" to Choice(0.8f, "Réception",
             "Deux pieds sur la box, genoux souples : distinct du step-up."),
-        "bear_crawl" to Choice(0.5f, "Pas croisé",
-            "Main et pied opposés avancés, genoux décollés, dos plat."),
-        "hanging_knee" to Choice(1f, "Haut",
-            "Suspendu, genoux montés devant, bras tendus — pas une traction."),
     )
 
     /** Rendu léger, carré, sans texte : ce que la liste montre. */

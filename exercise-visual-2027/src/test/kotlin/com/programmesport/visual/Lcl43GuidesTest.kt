@@ -18,7 +18,7 @@ class Lcl43GuidesTest {
 
     @Test
     fun farmerIsARealWalkNotAStatue() {
-        val m = Motions3D.ofCandidate("farmer")!!
+        val m = receivedMotion3D("farmer")!!
         val anklesX = phases.map { ph ->
             val p = m.frame(ph).pose
             p.leg(Side.RIGHT).ankle.x to p.leg(Side.LEFT).ankle.x
@@ -40,7 +40,7 @@ class Lcl43GuidesTest {
 
     @Test
     fun bulgarianKeepsElevatedRearSupportAndFrontPlant() {
-        val m = Motions3D.ofCandidate("bulgarian_split")!!
+        val m = receivedMotion3D("bulgarian_split")!!
         val floor = BulgarianSplit.floorY!!
         val top = BulgarianSplit.benchTop
         phases.forEach { ph ->
@@ -57,7 +57,7 @@ class Lcl43GuidesTest {
 
     @Test
     fun stepUpTransfersSupportOntoBox() {
-        val m = Motions3D.ofCandidate("db_step_up")!!
+        val m = receivedMotion3D("db_step_up")!!
         val top = DbStepUp.boxTop
         // Départ : pied droit sur box, pied gauche au sol (ou en swing).
         val start = m.frame(0f).pose
@@ -82,8 +82,7 @@ class Lcl43GuidesTest {
         assertTrue(Motions3D.LCL42_STUDIES.isEmpty())
         assertTrue(ExerciseMotions.LCL42_2D.isEmpty())
         listOf("farmer", "bulgarian_split", "db_step_up", "dead_hang").forEach { id ->
-            assertTrue(id in ExerciseMotions.CANDIDATE_IDS)
-            assertTrue(Motions3D.ofCandidate(id) != null)
+            assertReceivedGuideStatus(id)
         }
     }
 }

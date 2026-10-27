@@ -697,7 +697,7 @@ object Deadlift : ExerciseMotion {
 
 object ExerciseMotions {
     /** Mouvements avec gréement 3D (parité [com.programmesport.visual.rig3d.Motions3D.ALL]). */
-    val ALL: List<ExerciseMotion> = listOf(BenchPress, PullUp, BackSquat, PushUp, Deadlift, BarRow, BarRdl)
+    val ALL: List<ExerciseMotion> = listOf(BenchPress, PullUp, BackSquat, PushUp, Deadlift, BarRow, BarRdl, LegPress, LatPulldown)
 
     /**
      * Candidats L-CL-37 : 2D disponible, 3D insuffisante ; hors [guide.Guides.IDS].
@@ -705,9 +705,8 @@ object ExerciseMotions {
      */
     val CANDIDATES: List<ExerciseMotion> = listOf(
         ReverseLunge, StrictPress, HipThrust, FrontPlank, Dips, GobletSquat,
-        LegPress, LatPulldown,
-        DeadHang, Farmer, BulgarianSplit, DbStepUp,
-        Burpee, BoxJump, BearCrawl, HangingKnee,
+        DeadHang, Farmer, BulgarianSplit, DbStepUp, Burpee, BoxJump, BearCrawl, HangingKnee,
+        SledPush, SledPull,
     )
     /**
      * Ancien parking L-CL-42 « 2D only » : vide depuis L-CL-43 (bulgarian_split / db_step_up

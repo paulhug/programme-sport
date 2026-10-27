@@ -649,7 +649,7 @@ object PushUp3D : Motion3D {
 }
 
 object Motions3D {
-    val ALL: List<Motion3D> = listOf(Bench3D, PullUp3D, Squat3D, PushUp3D, Deadlift3D, BarRow3D, BarRdl3D)
+    val ALL: List<Motion3D> = listOf(Bench3D, PullUp3D, Squat3D, PushUp3D, Deadlift3D, BarRow3D, BarRdl3D, LegPress3D, LatPulldown3D)
     /**
      * Candidats L-CL-37 (fichier [Lcl37Motions3D]) — **hors** [ALL] pour préserver
      * `Rig3DTest.identitiesMatchTheProfileGuides` (égalité ALL ↔ ExerciseMotions.ALL).
@@ -658,9 +658,8 @@ object Motions3D {
      */
     val CANDIDATES: List<Motion3D> = listOf(
         ReverseLunge3D, StrictPress3D, HipThrust3D, FrontPlank3D, Dips3D, GobletSquat3D,
-        LegPress3D, LatPulldown3D,
-        DeadHang3D, Farmer3D, BulgarianSplit3D, DbStepUp3D,
-        Burpee3D, BoxJump3D, BearCrawl3D, HangingKnee3D,
+        DeadHang3D, Farmer3D, BulgarianSplit3D, DbStepUp3D, Burpee3D, BoxJump3D, BearCrawl3D, HangingKnee3D,
+        SledPush3D, SledPull3D,
     )
     /**
      * Ancien parking L-CL-42 « études » : vide depuis L-CL-43 (bulgarian_split / db_step_up

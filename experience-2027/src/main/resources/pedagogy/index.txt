@@ -20,8 +20,6 @@ wall_pushup
 goblet_squat
 db_rdl
 db_bench
-lat_pulldown
-leg_press
 low_row
 chest_press
 lateral_raise

@@ -29,15 +29,7 @@ class Lcl41MachineGuidesTest {
         assertEquals(emptyList<String>(), ExerciseMotions.CANDIDATE_BLOCKED_IDS)
         assertEquals(emptyList<String>(), Motions3D.MACHINE_STUDIES.map { it.exerciseId })
         ids.forEach { id ->
-            assertTrue(id, id in ExerciseMotions.CANDIDATE_IDS)
-            assertNotNull(id, ExerciseMotions.ofCandidate(id))
-            assertNull(id, ExerciseMotions.of(id))
-            assertNull(id, Guides.of(id))
-            assertTrue(id, id !in Guides.IDS)
-            assertNotNull(id, Motions3D.ofCandidate(id))
-            assertNull(id, Motions3D.of(id))
-            assertNotNull(id, GuideThumbnails.CANDIDATE_CHOICES[id])
-            assertFalse(id, GuideThumbnails.CHOICES.containsKey(id))
+            assertReceivedGuideStatus(id)
         }
     }
 
@@ -45,7 +37,7 @@ class Lcl41MachineGuidesTest {
     fun machineDrawingObeysItsOwnCues() {
         ids.forEach { id ->
             val g = loadGuide(id)
-            val motion = requireNotNull(ExerciseMotions.ofCandidate(id))
+            val motion = requireNotNull(receivedMotion(id))
             val audit = GuideRig.audit(g, motion)
             assertTrue("$id : au moins trois consignes mesurées (got ${audit.size})", audit.size >= 3)
             audit.forEach { (cue, m) ->
@@ -62,7 +54,7 @@ class Lcl41MachineGuidesTest {
     fun machineDeclaredFaultsAreDrawableAndDiffer() {
         ids.forEach { id ->
             val g = loadGuide(id)
-            val motion = requireNotNull(ExerciseMotions.ofCandidate(id))
+            val motion = requireNotNull(receivedMotion(id))
             val drawable = g.errors.filter { it.fault != null }
             assertTrue("$id : au moins une faute dessinable", drawable.isNotEmpty())
             val tl = com.programmesport.visual.explorer.RepTimeline.of(g)

@@ -26,22 +26,14 @@ class Lcl42GuidesTest {
     }
 
     private fun motion(id: String): ExerciseMotion =
-        ExerciseMotions.ofCandidate(id) ?: error("Motion absente : $id")
+        receivedMotion(id) ?: error("Motion absente : $id")
 
     @Test
     fun fourGuidesAreCandidatesNotOfficial() {
         assertEquals(emptyList<String>(), ExerciseMotions.LCL42_2D.map { it.exerciseId })
         assertEquals(emptyList<String>(), Motions3D.LCL42_STUDIES.map { it.exerciseId })
         allIds.forEach { id ->
-            assertTrue(id, id in ExerciseMotions.CANDIDATE_IDS)
-            assertNotNull(id, ExerciseMotions.ofCandidate(id))
-            assertNull(id, ExerciseMotions.of(id))
-            assertNull(id, Guides.of(id))
-            assertTrue(id, id !in Guides.IDS)
-            assertNotNull(id, Motions3D.ofCandidate(id))
-            assertNull(id, Motions3D.of(id))
-            assertNotNull(id, GuideThumbnails.CANDIDATE_CHOICES[id])
-            assertFalse(id, GuideThumbnails.CHOICES.containsKey(id))
+            assertReceivedGuideStatus(id)
         }
     }
 

@@ -1,0 +1,34 @@
+{
+  "sourceSha": "77c807ebc93892436630da0e12f5ca1b607220ab",
+  "historicalRegisterSha256": "9fc31d3691eca388884d06c42b79c98fcacd4d4f698b2240e7766f4ab40cfe3b",
+  "entries": {
+    "leg_press": {
+      "show": "GUIDE",
+      "reasonFr": "Guide reçu après revue L-CL-46 des phases en quatre vues. Les postures et refus historiques restent conservés. Revue graphique technique, pas validation professionnelle.",
+      "issuesFr": [
+        "Départ : Genoux fléchis d'environ 38° seulement : la position basse « jusqu'à la limite où le bassin reste posé » est très sous-représentée, les jambes sont presque tendues",
+        "Départ : Plateau orienté de travers par rapport au rail",
+        "Geste : Le tibia s'allonge d'environ 47 % par rapport au Départ (≈0,24 → ≈0,36) et la cuisse raccourcit (≈0,35 → ≈0,31) : proportions incohérentes entre phases, l'extension est obtenue en étirant le segment",
+        "Geste : Le plateau se déplace surtout à l'horizontale, pas le long du rail à 45°",
+        "Geste : La flèche au genou pointe vers le corps au lieu d'indiquer la poussée du plateau"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "MISLEADING",
+      "reviewed": "Codex, 27 octobre 2026"
+    },
+    "lat_pulldown": {
+      "show": "GUIDE",
+      "reasonFr": "Guide reçu après revue L-CL-46 des phases en quatre vues. Les postures et refus historiques restent conservés. Revue graphique technique, pas validation professionnelle.",
+      "issuesFr": [
+        "Geste : Coude totalement replié (angle ≈ 0°) : l'avant-bras est superposé au bras et le dépasse jusqu'au menton, en traversant l'épaule ; le membre se lit comme un seul segment diagonal",
+        "Geste : Le coude passe derrière le dossier : le bras traverse le dossier du siège",
+        "Geste : Longueur de l'avant-bras incohérente : environ 0,15 au Départ contre 0,22 au Geste (+47 %)",
+        "Geste : La barre finit devant la bouche/le menton, pas au haut de la poitrine comme le disent la légende et la consigne 3 ; la barre passe derrière la tête",
+        "Geste : Les avant-bras ne sont pas verticaux sous la barre comme au bas d'un vrai tirage vertical"
+      ],
+      "shipped047": "legacy",
+      "verdict047": "INCORRECT",
+      "reviewed": "Codex, 27 octobre 2026"
+    }
+  }
+}

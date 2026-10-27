@@ -37,7 +37,7 @@ class PedagogyTest {
         }
         // L'index dit exactement les fichiers présents (quand les sources sont lisibles depuis le banc).
         File("experience-2027/src/main/resources/pedagogy").takeIf { it.isDirectory }?.let { dir ->
-            assertEquals(dir.listFiles()!!.filter { it.extension == "json" }.map { it.nameWithoutExtension }.toSet(), EssentialGuides.IDS.toSet())
+            assertEquals(dir.listFiles()!!.filter { it.extension == "json" }.map { it.nameWithoutExtension }.toSet() - full, EssentialGuides.IDS.toSet())
         }
     }
 
@@ -58,7 +58,7 @@ class PedagogyTest {
         assertEquals(203, pack.exercises.size)
         assertTrue(pack.exercises.any { it.id == "swim_freestyle" })
         assertEquals(203, coverage.entries.size)
-        assertEquals(7, coverage.count(PedagogyTier.FULL))
+        assertEquals(9, coverage.count(PedagogyTier.FULL))
         assertEquals(EssentialGuides.IDS.size, coverage.count(PedagogyTier.ESSENTIAL))
         // Ordre de la méthode : un exercice prescrit passe avant un exercice complexe et chargé non prescrit.
         val firstUnprescribed = coverage.entries.indexOfFirst { !it.prescribed }
@@ -68,8 +68,8 @@ class PedagogyTest {
         assertTrue(next.all { it.tier == PedagogyTier.CATALOGUE })
         assertEquals(next.sortedByDescending { it.priority }.map { it.exercise.id }, next.map { it.exercise.id })
         // Couverture atteinte au lot 8 : chaque exercice du catalogue a au moins une fiche essentielle ; elle ne recule pas.
-        assertEquals(195, EssentialGuides.IDS.size)
-        assertTrue(coverage.summaryFr.startsWith("7 guides complets · ${EssentialGuides.IDS.size} fiches essentielles"))
+        assertEquals(193, EssentialGuides.IDS.size)
+        assertTrue(coverage.summaryFr.startsWith("9 guides complets · ${EssentialGuides.IDS.size} fiches essentielles"))
     }
 
     @Test fun aSheetNeverDropsTheCatalogueCoachingCaution() {
