@@ -13,8 +13,8 @@ import com.programmesport.visual.deg
  * [Prop3] (assise, dossier, plateau, glissières, poulie, câble, barre, cales). Chaque appui est un contact vérifié :
  * soles plaquées sur le plateau incliné, dos et bassin au dossier, cuisses sous les cales, mains sur la barre.
  *
- * **Études moteur**, enregistrées dans [Motions3D.MACHINE_STUDIES] seulement : leurs guides JSON n'ont pas de consigne
- * mesurable, l'admission (2D puis 3D) attend ce contenu (voir [com.programmesport.visual.MachineStudyMotions]).
+ * **Candidats L-CL-41**, enregistrés dans [Motions3D.CANDIDATES] (pas [Motions3D.ALL]) : guides JSON avec consignes
+ * mesurables et faute dessinable (voir [com.programmesport.visual.MachineStudyMotions]). Admission Codex.
  */
 
 /** Contact d'un point avec un plan (point [at], normale unitaire [n]) : sa projection orthogonale sur le plan. */

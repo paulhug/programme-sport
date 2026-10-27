@@ -3,18 +3,17 @@ package com.programmesport.visual
 import com.programmesport.anatomy.DrawOp
 import com.programmesport.anatomy.Fill
 import com.programmesport.visual.guide.Anchor
+import com.programmesport.visual.guide.FaultKind
 import kotlin.math.cos
 import kotlin.math.sqrt
 
 /**
- * Études de machines guidées (lot moteur 3D, 26/10) : presse à cuisses à 45° et tirage vertical, résolues dans le plan
- * de profil pour que le gréement 3D les complète (`rig3d.Machines3D`).
+ * Machines guidées (L-CL-41) : presse à cuisses à 45° et tirage vertical, résolues dans le plan de profil pour que le
+ * gréement 3D les complète (`rig3d.Machines3D`).
  *
- * **Études moteur, pas des candidats** : elles ne sont ni dans [ExerciseMotions.CANDIDATES] ni dans
- * [ExerciseMotions.ALL]. Leurs guides JSON (`leg_press`, `lat_pulldown`) n'ont **aucune consigne mesurable** (`check`)
- * ni faute dessinable (`fault`) : l'audit 2D des candidats (au moins trois consignes mesurées) ne peut pas passer sans
- * un travail de contenu sur ces guides, hors du lot moteur. [ExerciseMotions.CANDIDATE_BLOCKED_IDS] les garde donc,
- * avec ce motif.
+ * **Candidats** : enregistrés dans [ExerciseMotions.CANDIDATES] et [com.programmesport.visual.rig3d.Motions3D.CANDIDATES]
+ * (pas dans `ALL` / `Guides.IDS` — admission Codex). Guides JSON avec consignes mesurables (`check`) et faute
+ * dessinable (`fault`) ; l'audit 2D des candidats s'applique.
  *
  * Géométrie reprise des planches auteur (`poses2027/leg_press.json`, `poses2027/lat_pulldown.json`) : presse à 45°, dos
  * et bassin au dossier, genoux de souples à ≈ 90° ; tirage assis, cuisses sous les cales, buste à peine incliné, barre
@@ -74,6 +73,21 @@ object LegPress : ExerciseMotion {
         ankle = ankleAt(phase), footAngle = foot, knee = { -it.y },
         wrist = handle, handAngle = null, elbow = { it.y },
     )
+
+
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        // Bassin qui décolle / s'arrondit : hanche avance sur la glissière, tronc se plie vers les cuisses.
+        FaultKind.ROUNDED_BACK -> {
+            val lifted = hip + rail * 55f
+            val rounded = trunk - deg(28f)
+            solvePose(
+                hip = lifted, trunk = rounded, neck = rounded + deg(28f), head = rounded + deg(42f),
+                ankle = ankleAt(phase), footAngle = foot, knee = { -it.y },
+                wrist = handle + rail * 55f, handAngle = null, elbow = { it.y },
+            )
+        }
+        else -> null
+    }
 
     override fun tracked(pose: Pose) = pose.ankle(Near.NEAR) + rail * Bones.ANKLE_HEIGHT
     override fun landmark(anchor: Anchor, pose: Pose, at: Float) = when (anchor) {
@@ -153,6 +167,22 @@ object LatPulldown : ExerciseMotion {
             ankle = ankle, footAngle = 0f, knee = { -it.y },
             wrist = wristAt(phase), handAngle = null, elbow = { it.y },
         )
+    }
+
+    override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
+        // Grand basculement arrière (élan du buste) : tronc trop incliné, barre tirée avec le corps.
+        FaultKind.TORSO_COLLAPSE -> {
+            val t = deg(-90f - lerp(28f, 48f, ease(phase)))
+            val sh = shoulder(t); val axis = Vec.dir(t); val front = axis.rot(deg(90f))
+            // Poignets un peu plus bas / avant : l'élan « arrache » la barre.
+            val w = sh + front * 110f - axis * 20f
+            solvePose(
+                hip = hip, trunk = t, neck = t + deg(-12f), head = t + deg(-18f),
+                ankle = ankle, footAngle = 0f, knee = { -it.y },
+                wrist = w, handAngle = null, elbow = { it.y },
+            )
+        }
+        else -> null
     }
 
     override fun tracked(pose: Pose) = pose.wrist(Near.NEAR) - Vec(0f, 18f)

@@ -593,17 +593,19 @@ object Motions3D {
      */
     val CANDIDATES: List<Motion3D> = listOf(
         ReverseLunge3D, StrictPress3D, HipThrust3D, FrontPlank3D, Dips3D, GobletSquat3D,
+        LegPress3D, LatPulldown3D,
     )
     /**
-     * Ids dont la 3D n'est pas jugée fidèle pour une admission stricte : vide depuis le lot moteur 3D (26/10), les six
-     * candidats tiennent les invariants stricts (`CandidateGuides3DTest`). L'admission reste une décision de Codex.
+     * Ids dont la 3D n'est pas jugée fidèle pour une admission stricte : vide depuis le lot moteur 3D (26/10), les
+     * candidats (dont machines L-CL-41) tiennent les invariants stricts (`CandidateGuides3DTest`). L'admission reste
+     * une décision de Codex.
      */
     val CANDIDATE_UNFAITHFUL_3D_IDS: List<String> = emptyList()
     /**
-     * Machines guidées modélisées en 3D (presse à cuisses, tirage vertical) : études moteur hors candidats, leurs guides
-     * n'ayant pas encore de consignes mesurables (voir `MachineStudyMotions`).
+     * Ancien parking « études moteur » : vide depuis L-CL-41 (machines déplacées vers [CANDIDATES] après consignes
+     * mesurables + faute dessinable). Conservé pour ne pas casser les lecteurs du rapport moteur.
      */
-    val MACHINE_STUDIES: List<Motion3D> = listOf(LegPress3D, LatPulldown3D)
+    val MACHINE_STUDIES: List<Motion3D> = emptyList()
     /** Admis seulement — les candidats restent hors projection jusqu'à admission Codex. */
     fun of(exerciseId: String) = ALL.firstOrNull { it.exerciseId == exerciseId }
     fun ofCandidate(exerciseId: String) = CANDIDATES.firstOrNull { it.exerciseId == exerciseId }

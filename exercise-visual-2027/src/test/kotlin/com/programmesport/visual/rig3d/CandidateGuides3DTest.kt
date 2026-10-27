@@ -196,10 +196,12 @@ class CandidateGuides3DTest {
 
     @Test
     fun machinesAreModelledWithEveryPadAndContactHeld() {
-        assertEquals(listOf("leg_press", "lat_pulldown"), Motions3D.MACHINE_STUDIES.map { it.exerciseId })
-        // Études hors candidats : leurs guides n'ont pas de consigne mesurable, le blocage d'admission 2D reste.
-        assertEquals(listOf("leg_press", "lat_pulldown"), com.programmesport.visual.ExerciseMotions.CANDIDATE_BLOCKED_IDS)
-        Motions3D.MACHINE_STUDIES.forEach { m ->
+        // L-CL-41 : machines passées en candidats (guides check+fault) ; parking MACHINE_STUDIES vidé.
+        assertEquals(emptyList<String>(), Motions3D.MACHINE_STUDIES.map { it.exerciseId })
+        assertEquals(emptyList<String>(), com.programmesport.visual.ExerciseMotions.CANDIDATE_BLOCKED_IDS)
+        assertTrue(Motions3D.CANDIDATES.any { it.exerciseId == "leg_press" })
+        assertTrue(Motions3D.CANDIDATES.any { it.exerciseId == "lat_pulldown" })
+        listOf(LegPress3D, LatPulldown3D).forEach { m ->
             phases.forEach { ph ->
                 val f = m.frame(ph)
                 val r = Invariants3.check(f.pose, f.contacts, m.mirrored)

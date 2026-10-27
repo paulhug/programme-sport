@@ -54,6 +54,10 @@ object GuideThumbnails {
             "Corps bas entre les barres, coudes fléchis : le dip se reconnaît ; bras tendus, ce n'est qu'un appui."),
         "goblet_squat" to Choice(1f, "Bas",
             "Squat bas, kettlebell contre la poitrine : charge frontale et profondeur se lisent ensemble."),
+        "leg_press" to Choice(1f, "Bas",
+            "Presse basse : genoux pliés, dos au dossier, plateau sur sa glissière — le geste de machine se lit."),
+        "lat_pulldown" to Choice(1f, "Bas",
+            "Barre au haut de poitrine, cuisses sous les cales : le tirage vertical se reconnaît."),
     )
 
     /** Rendu léger, carré, sans texte : ce que la liste montre. */

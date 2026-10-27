@@ -35,10 +35,11 @@ class Lcl37GuideMotionsTest {
             listOf(
                 "reverse_lunge", "strict_press", "hip_thrust",
                 "front_plank", "dips", "goblet_squat",
+                "leg_press", "lat_pulldown",
             ),
             ExerciseMotions.CANDIDATE_IDS,
         )
-        assertEquals(listOf("leg_press", "lat_pulldown"), ExerciseMotions.CANDIDATE_BLOCKED_IDS)
+        assertEquals(emptyList<String>(), ExerciseMotions.CANDIDATE_BLOCKED_IDS)
         ExerciseMotions.CANDIDATE_IDS.forEach { id ->
             assertNotNull(id, ExerciseMotions.ofCandidate(id))
             assertNull(id, ExerciseMotions.of(id))
@@ -76,6 +77,7 @@ class Lcl37GuideMotionsTest {
         fixed(BarRdl, { it.ankle(Near.NEAR) }, "pieds")
         fixed(GobletSquat, { it.ankle(Near.NEAR) }, "pieds")
         fixed(HipThrust, { it.ankle(Near.NEAR) }, "pieds")
+        fixed(LatPulldown, { it.ankle(Near.NEAR) }, "pieds")
         fixed(Dips, { it.wrist(Near.NEAR) }, "mains sur barres")
         fixed(FrontPlank, { it.wrist(Near.NEAR) }, "avant-bras")
         val h0 = FrontPlank.pose(0f).hip
@@ -175,6 +177,9 @@ class Lcl37GuideMotionsTest {
             val kb = GobletSquat.tracked(gs)
             assertTrue("goblet $p", abs(kb.y - gs.wrist(Near.NEAR).y) in 50f..120f)
             assertTrue("goblet x $p", abs(kb.x - gs.wrist(Near.NEAR).x) < 30f)
+            // Lat pulldown : poignets sur la barre (landmark).
+            val lp = LatPulldown.pose(p)
+            near(lp.wrist(Near.NEAR), LatPulldown.tracked(lp) + Vec(0f, 18f), 1.5f, "lat_pulldown $p")
         }
     }
 
