@@ -19,7 +19,8 @@ import org.junit.Test
  */
 class AtlasRibbonFeedTest {
     private val origin = GeoPoint(45.9, 6.12)
-    private val relief = "Relief synthétique de test. Pas une source IGN."
+    private val relief = IgnRelief.SOURCE_FR
+    private val denial = "Relief synthétique de test. Pas une source IGN."
 
     @Test fun aFinishedChoiceKeepsMeasuredDistanceAndDoesNotInventGeometry() {
         val route = loop("choisie", 12_000.0, 500.0, "sentier")
@@ -30,6 +31,8 @@ class AtlasRibbonFeedTest {
         assertEquals(before.size, feed.points.size)
         assertTrue(feed.searchFinished)
         assertEquals("choisie", feed.chosenId)
+        assertEquals(AtlasRibbonFeed.Selection.CHOSEN, feed.selection)
+        assertTrue(feed.alternativeIds.isEmpty())
         assertTrue(feed.completeItinerary)
         assertTrue(feed.reading.routeM > 10_000.0)
         assertTrue(feed.reading.segments.isNotEmpty())
@@ -104,6 +107,69 @@ class AtlasRibbonFeedTest {
         val known = AtlasRibbonFeed.of(route, relief)
         assertTrue(known.provenanceEstablished)
         assertTrue(known.reading.segments.any { it.gradePercent != null })
+        val denied = AtlasRibbonFeed.of(route, denial)
+        assertFalse(denied.provenanceEstablished)
+        assertTrue(denied.reading.segments.all { it.gradePercent == null })
+        val declared = AtlasRibbonFeed.of(route, "altitude barométrique de l'enregistrement")
+        assertFalse(declared.provenanceEstablished)
+        val noted = route.copy(notes = listOf(IgnRelief.PROFILE_NOTE_FR))
+        val fromNote = AtlasRibbonFeed.of(noted, "sortie.gpx")
+        assertTrue(fromNote.provenanceEstablished)
+        assertEquals(IgnRelief.SOURCE_FR, fromNote.provenanceFr)
+    }
+
+    @Test fun severalReceivedRoutesStayAPreviewUntilOneIsChosen() {
+        val north = loop("nord", 12_000.0, 500.0, "sentier")
+        val east = loop("est", 12_000.0, 480.0, "sentier", bearing = 40.0)
+        val publication = AtlasRun.Desk().pursue(intent(), AtlasChoice.GeometryOrigin.SYNTHETIC, relief) {
+            AtlasRun.Reply(routes = listOf(north, east), stop = RouteVariantSearch.Stop.COMPLETE)
+        }
+        val feed = AtlasRibbonFeed.ofPublication(publication, denial)
+        assertTrue(feed.points == north.points || feed.points == east.points)
+        assertEquals(feed.points.size, if (feed.routeId == north.id) north.points.size else east.points.size)
+        assertFalse(feed.points.size == north.points.size + east.points.size)
+        if (publication.selectedId == null) {
+            assertEquals(AtlasRibbonFeed.Selection.PREVIEW, feed.selection)
+            assertFalse(feed.completeItinerary)
+            assertNull(feed.chosenId)
+            assertTrue(feed.reading.notesFr.any { it.contains("Aperçu") })
+            assertEquals(1, feed.alternativeIds.size)
+        } else {
+            assertEquals(publication.selectedId, feed.routeId)
+            assertEquals(AtlasRibbonFeed.Selection.CHOSEN, feed.selection)
+            assertTrue(feed.alternativeIds.single() != feed.routeId)
+        }
+        val missing = publication.copy(selectedId = "absent", finished = true, phase = AtlasRun.Phase.PUBLISHED)
+        val none = AtlasRibbonFeed.ofPublication(missing, relief)
+        assertTrue(none.points.isEmpty())
+        assertEquals(AtlasRibbonFeed.Selection.NONE, none.selection)
+        assertFalse(none.completeItinerary)
+        assertTrue(none.reading.notesFr.any { it.contains("absent") })
+        assertTrue(none.alternativeIds.contains(north.id))
+    }
+
+    @Test fun aRecordedProviderFixtureIsNotRedrawnAndHasNoInventedSlope() {
+        val text = javaClass.getResourceAsStream("/ign-public-loop.json")!!.bufferedReader().readText()
+        val start = GeoPoint(48.867478, 2.363498)
+        val request = RouteRequest(start, distanceM = 2500.0, seed = 8)
+        val parsed = RouteMath.parseRoute(text, request, 1_700_000_000_000)
+        val publication = AtlasRun.Desk().pursue(
+            AtlasChoice.Intention(AtlasChoice.Discipline.ROAD_RUN, start, distanceM = 2500.0),
+            AtlasChoice.GeometryOrigin.RECORDED_PROVIDER_FIXTURE,
+            null,
+        ) { AtlasRun.Reply(routes = listOf(parsed), stop = RouteVariantSearch.Stop.COMPLETE) }
+        val feed = AtlasRibbonFeed.ofPublication(publication, null)
+        assertSame(parsed.points, feed.points)
+        assertFalse(feed.geometryInvented)
+        assertFalse(feed.provenanceEstablished)
+        assertTrue(feed.reading.segments.all { it.gradePercent == null })
+        if (publication.selectedId == null) {
+            assertEquals(AtlasRibbonFeed.Selection.PREVIEW, feed.selection)
+            assertFalse(feed.completeItinerary)
+        } else {
+            assertEquals(AtlasRibbonFeed.Selection.CHOSEN, feed.selection)
+            assertEquals(parsed.id, feed.routeId)
+        }
     }
 
     @Test fun theGhostUsesThePreviousOutingAndDoesNotInventADeltaOffThePath() {

@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AtlasSegmentEffortTest {
-    private val source = "IGN RGE ALTI, fixture de test. Échantillons, pas une interpolation."
+    private val source = IgnRelief.SOURCE_FR
 
     private fun east(origin: GeoPoint, metres: Double) = RouteMath.destination(origin, metres, 90.0)
 

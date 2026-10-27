@@ -844,7 +844,7 @@ class RouteService(private val get: suspend (String) -> String) {
                 route.notes +
                     if (points == null) "Altitude non renseignée sur une partie du trajet."
                     else
-                        "Dénivelé estimé à partir du relief IGN ; les petites variations peuvent être lissées.",
+                        IgnRelief.PROFILE_NOTE_FR,
         )
         return if (request == null) enriched else RouteDuration.apply(enriched, request)
     }

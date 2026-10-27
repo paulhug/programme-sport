@@ -14,7 +14,7 @@ import org.junit.Test
  */
 class AtlasChoiceTest {
     private val origin = GeoPoint(45.0, 6.0)
-    private val relief = "Relief synthétique de test. Pas une source IGN."
+    private val relief = IgnRelief.SOURCE_FR
 
     @Test fun intentionIsNotTheProviderRequest() {
         val asked = AtlasChoice.Intention(

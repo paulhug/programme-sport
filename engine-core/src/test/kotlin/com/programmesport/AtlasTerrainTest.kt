@@ -19,7 +19,7 @@ import org.junit.Test
  * Les chiffres attendus sont ceux du moteur, pas une mesure de terrain.
  */
 class AtlasTerrainTest {
-    private val source = "Relief synthétique de test. Pas une source IGN."
+    private val source = IgnRelief.SOURCE_FR
 
     private fun east(origin: GeoPoint, metres: Double) = RouteMath.destination(origin, metres, 90.0)
 

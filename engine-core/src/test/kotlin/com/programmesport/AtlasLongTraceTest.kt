@@ -19,7 +19,7 @@ import org.junit.Test
  * La référence est le balayage complet : l'index doit choisir le même segment.
  */
 class AtlasLongTraceTest {
-    private val relief = "Relief synthétique de test. Pas une source IGN."
+    private val relief = IgnRelief.SOURCE_FR
 
     private fun east(origin: GeoPoint, metres: Double) = RouteMath.destination(origin, metres, 90.0)
 

@@ -1,85 +1,123 @@
 # Contrat Atlas P9 — ruban pour l'Explorer
 
-Destinataire : Codex, branche d'intégration `integration/experience-2027`.
-Delta uniquement depuis #196 `46063160cc0f7c47b788d7c01921cd41164efd87`.
-Ne pas rejouer #176, #179, #184, #195 ni #196. Le contrat [ATLAS-P9-INTEGRATION](ATLAS-P9-INTEGRATION.md) reste celui des primitives. Celui-ci ajoute le ruban.
+Destinataire : Codex, PR #209 `codex/integration-experience-190-20261027` @ `e3d49ea0971db9e9f8de5dc5e8057b5a06cca6fb`, base `integration/experience-2027`.
+Delta depuis #210 `8cf6f7070ba972da09eeb1cc257e69c4a34c775e`. Ne pas rejouer #196 ni les lots précédents.
 
-Aucun écran Claude n'est modifié. `TerrainRibbon2027` n'est pas réécrit. Pas de seconde carte, pas de clé, pas de fournisseur, pas d'APK. `experience-2027` sur cette branche ne dépend pas de `engine-core` et ne contient pas `AtlasRibbon.kt`.
+Aucun écran Claude n'est modifié. `TerrainRibbon2027` n'est pas réécrit. Pas de seconde carte, pas de clé, pas de fournisseur, pas d'APK. Cette branche ne touche pas les fichiers Android de #209.
 
-## Classe à raccorder
+## Raccord dans #209
+
+Lire `RouteController.atlasPublication` (déjà rempli par `inquire`). Ne pas ouvrir un second routeur.
+
+```kotlin
+val publication = controller.atlasPublication.value ?: return
+val feed = AtlasRibbonFeed.ofPublication(
+    publication,
+    publication.elevationPhrase,
+    live, liveMarks, previous, previousMarks, now,
+)
+```
+
+Recopier `feed.reading` vers `com.programmesport.experience.outdoor.AtlasReading` (UX Claude `9e118f18`, `AtlasRibbon.kt`). Les noms de champs sont les mêmes. Ne pas copier `AtlasRibbonFeed` dans `experience-2027`.
+
+Avant d'afficher le ruban comme l'itinéraire retenu :
+
+| Condition | Affichage |
+|---|---|
+| `feed.selection == CHOSEN` et `feed.completeItinerary` | itinéraire choisi |
+| `feed.selection == PREVIEW` | aperçu seulement. `notesFr` le dit. `chosenId` est null |
+| `feed.selection == NONE` | rien n'est tracé. `points` est vide |
+| `feed.provenanceEstablished == false` | `gradePercent` est null. Ne pas le remplacer |
+| `feed.ghost?.kind != TIME_DELTA` ou `deltaSeconds == null` | pas d'écart de temps |
+| `feed.interrupted` ou `feed.refusalFr` non vide | montrer ces phrases, ne pas les compléter |
+
+`followedSegmentIds` : tronçons avec `followedM > 1`. `unmatchedSegmentIds` : ni sens prévu ni sens inverse prouvé. Sans trace GPS, toute la route est non prouvée. Ce n'est pas un échec du fournisseur. `observedSeconds` est le seul temps actif mesuré. `estimatedSeconds` reste une estimation.
+
+## Provenance
+
+`AtlasProvenance.establishes` n'accepte plus une phrase libre. Trois phrases, déjà écrites par le moteur :
+
+- `IgnRelief.SOURCE_FR` (ressource `ign_rge_alti_wld`)
+- `CopernicusDem.source(...)`
+- `Terrarium.source(...)`
+
+Refusées : nom de fichier, « relief synthétique », « Pas une source IGN », « altitude barométrique de l'enregistrement », « relief IGN », une fixture, un trou, une contradiction. La pente reste inconnue.
+
+`AtlasRun.reliefPhrase` ne transforme plus un sous-texte « relief IGN » en source. Seule la note exacte `IgnRelief.PROFILE_NOTE_FR` (écrite par `RouteService.withElevation` après une réponse IGN) devient `IgnRelief.SOURCE_FR`. La note vélo « pas du relief IGN » ne le devient pas.
+
+Le moteur ne retélécharge pas la tuile. Il reconnaît la phrase du fournisseur. Les exemples « MNT … » et « altitude barométrique » de [ATLAS-P9-INTEGRATION](ATLAS-P9-INTEGRATION.md) ne suffisent plus.
+
+## Sélection
+
+`ofPublication` n'affiche le premier itinéraire comme choix que si `selectedId` est cet id, `finished` et phase `PUBLISHED`. Sinon :
+
+- pas de `selectedId` et des routes reçues : `selection = PREVIEW`, géométrie du premier reçu, les autres ids dans `alternativeIds`
+- `selectedId` absent de la liste : `selection = NONE`, `points` vide, aucun autre itinéraire n'est promu
+
+`completeItinerary` exige `selection == CHOSEN`, un profil, aucun écart de jambe, `restrictedM == 0`. Un aperçu n'est jamais complet.
+
+## Classe
 
 `com.programmesport.AtlasRibbonFeed`
 
 ```kotlin
 val feed = AtlasRibbonFeed.ofPublication(
-    publication,          // AtlasRun.Publication déjà produite par AtlasRun.Desk ou RouteController.inquire
-    elevationSource,      // phrase de relief, jamais un nom de fichier
-    live,                 // RecordingSummary en cours, ou null
-    liveMarks,
-    previous,             // sortie antérieure réelle, ou null
-    previousMarks,
-    now,
+    publication,
+    elevationSource, // ignorée si elle n'est pas une phrase de fournisseur ; la note IGN exacte de la route suffit
+    live, liveMarks, previous, previousMarks, now,
 )
-// Variante si la géométrie est déjà choisie :
-val one = AtlasRibbonFeed.of(route, elevationSource, publication, live, liveMarks, previous, previousMarks, now)
 ```
-
-Entrée : une publication ou une `RunningRoute` déjà reçue, une phrase d'altitude, deux enregistrements au plus. Aucun réseau n'est ouvert ici.
-
-Sortie : `AtlasRibbonFeed.Feed`. Le champ `reading` a les mêmes noms que `com.programmesport.experience.outdoor.AtlasReading` (`AtlasRibbon.kt`, UX Claude `9e118f18`). Codex recopie ces champs. Il ne redessine pas le ruban.
 
 | `Feed.reading` | `AtlasReading` |
 |---|---|
-| `routeNameFr: String` | idem |
-| `routeM: Double` | distance mesurée du profil, 0 si la géométrie est illisible |
-| `verdict: FollowVerdict` | `SAME_DIRECTION`, `REVERSED`, `NOT_THE_SAME`, `INSUFFICIENT` |
-| `followedM`, `reversedM: Double` | mètres prouvés |
-| `activeSeconds: Int?` | temps actif du suivi, null si non prouvé |
-| `segments: List<RibbonSegment>` | `id`, `fromM`, `toM`, `followedM`, `reversedM`, `activeSeconds`, `gradePercent`, `causesFr` |
-| `notesFr: List<String>` | phrases déjà écrites, y compris recherche non terminée |
-| `ghost: GhostMark?` | `kind`, `atM`, `deltaSeconds`, `messageFr`, `referenceFr` |
+| `routeNameFr`, `routeM` | nom reçu, distance mesurée |
+| `verdict` | `SAME_DIRECTION`, `REVERSED`, `NOT_THE_SAME`, `INSUFFICIENT` |
+| `followedM`, `reversedM`, `activeSeconds` | mètres et temps prouvés |
+| `segments` | `id`, `fromM`, `toM`, `followedM`, `reversedM`, `activeSeconds`, `gradePercent`, `causesFr` |
+| `notesFr` | y compris aperçu, annulation, refus |
+| `ghost` | `kind`, `atM`, `deltaSeconds`, `messageFr`, `referenceFr` |
 
-`RibbonSegment.id` vient de `AtlasContract.idOf` (`route#index#mètre`). `gradePercent` est null tant que `AtlasProvenance.establishes` refuse la phrase. `causesFr` sont des mots, pas les noms de `GeoCause`.
+| Champ | Rôle |
+|---|---|
+| `selection` | `CHOSEN`, `PREVIEW`, `NONE` |
+| `chosenId` | id retenu, null si aperçu ou aucun choix |
+| `alternativeIds` | autres ids reçus |
+| `points` | même liste que la géométrie reçue |
+| `measuredDistanceM` / `statedDistanceM` | mesure du profil / distance annoncée |
+| `observedSeconds` | temps actif mesuré, ou null |
+| `estimatedSeconds` | estimation, avec `estimateFormulaFr` |
+| `provenanceEstablished` | pente affichable seulement si vrai |
+| `followedSegmentIds`, `unmatchedSegmentIds` | parcourus / non prouvés |
+| `refusalFr`, `interrupted` | refus et interruption déjà produits |
+| `restrictedM` | accès restreint |
+| `completeItinerary` | faux par défaut |
+| `writesJournal`, `geometryInvented` | toujours faux |
 
-## Champs autour du ruban — ne pas les inventer dans l'écran
+## Mesures
 
-| Champ | Source | Inconnu |
-|---|---|---|
-| `points` | la liste reçue, même instance | vide. Aucun point ajouté |
-| `searchPhase`, `searchFinished`, `chosenId` | `AtlasRun.Publication` | null / faux si pas de publication |
-| `statedDistanceM` | `RunningRoute.distanceM` | null si aucun itinéraire |
-| `measuredDistanceM` | `AtlasSegmentEffort` | 0 si profil refusé |
-| `estimatedSeconds`, `estimateFormulaFr` | profil, formule de marche | null. Ce n'est pas le temps observé |
-| `observedSeconds` | `AtlasFollow` | null sans trace, ou si le temps actif n'est pas prouvé |
-| `provenanceFr`, `provenanceEstablished` | `AtlasProvenance.establishes` | pente non affichée |
-| `missing` | trous, altitude, trace, accès, recherche | liste vide seulement si rien ne manque |
-| `unmatchedSegmentIds` | tronçons avec `followedM` et `reversedM` ≤ 1 m | toute la route s'il n'y a pas de trace |
-| `restrictedM` | `RouteNetworkRank.restricted` | 0 |
-| `completeItinerary` | voir ci-dessous | **faux** |
-| `writesJournal`, `geometryInvented` | constantes | toujours faux |
+Hôte `hds-lwgxu64er4h1`, `2026-10-27T19:39:10Z`. Pas un Galaxy. L'index spatial de #210 n'est pas modifié : aucun nouveau problème sur le corridor.
 
-`completeItinerary` n'est vrai que si la publication est `finished`, en phase `PUBLISHED`, `selectedId` est cet itinéraire, le profil existe, aucun écart de jambe, et `restrictedM == 0`. Une réponse partielle, annulée, remplacée, refusée, incomplète, ou un fournisseur qui lève une exception, ne devient jamais un itinéraire complet.
+| Scénario | Mesure |
+|---|---|
+| Fantôme hors chemin | 36 ms (le gain #210, 164 693 ms → ~37 ms, est conservé) |
+| Ruban 20 000 points, deux lectures | 369 ms puis 358 ms, 120 tronçons, même géométrie |
+| Localiser 20 000 sommets | 1 355 ms, index 1 112 Ko |
+| Suivre 20 000 points | 1 685 ms, `SAME_DIRECTION` |
 
-## Fantôme
+## Tests
 
-`AtlasGhost.frame` n'est appelé que si la sortie en cours et la sortie antérieure existent. `deltaSeconds` n'est recopié que si `kind == TIME_DELTA` et `estimated == false`. Sinon il est null. Sans trace en cours, le genre est `UNMEASURED` et l'écart est null. `referenceFr` est l'id de la sortie fournie, pas un libellé inventé.
+- `AtlasProvenanceTest` : 3, 0 échec
+- `AtlasRibbonFeedTest` : 10, 0 échec, 0,918 s
+- `AtlasSegmentEffortTest` : 10, 0 échec
+- `AtlasChoiceTest` : 20, 0 échec
+- `AtlasRunTest` : 18, 0 échec
+- `AtlasLongTraceTest` : 12, 0 échec, 4,303 s
+- `AtlasTerrainTest` : 17, 0 échec
+- `RouteController` : non compilé, SDK Android absent
 
-## Test qui fixe le contrat
+## Limites
 
-`com.programmesport.AtlasRibbonFeedTest` — 8 tests, 0 échec, hôte `hds-icwdgdbfc3vx`, `2026-10-27T18:56:18Z`.
-
-Le point à 180 km de `AtlasLongTraceTest.indexedLocateMatchesTheExhaustiveReference` compare l'index au balayage complet. Même segment, même distance latérale.
-
-## Fichiers strictement nécessaires
-
-- `engine-core/src/main/kotlin/com/programmesport/AtlasRibbonFeed.kt`
-- `engine-core/src/main/kotlin/com/programmesport/AtlasSpatial.kt` — le saut vers le rectangle indexé. Même résultat que le balayage.
-- `engine-core/src/test/kotlin/com/programmesport/AtlasRibbonFeedTest.kt`
-- `engine-core/src/test/kotlin/com/programmesport/AtlasLongTraceTest.kt` — un point lointain ajouté à l'égalité index / balayage
-- ce contrat et `docs/atlas/P9-PRODUIT.md`
-
-`AtlasChoice`, `AtlasRun` et `RouteController` ne sont pas réécrits. `RouteController.inquire` reste celui de #196. Il n'est pas recompilé ici : pas de SDK Android.
-
-## Frontière Codex
-
-Brancher `Feed.reading` dans `TerrainRibbon2027` via le type Claude déjà en place. Ne pas copier ce module dans `experience-2027` sous un second nom. Les notes de recherche sont déjà dans `notesFr`. L'état de recherche (`searchFinished`, `completeItinerary`) sert à ne pas présenter un lot partiel comme un itinéraire fini : l'écran de Claude n'a pas ce booléen, il lit les notes.
+- Reconnaître `IgnRelief.SOURCE_FR` ne rejoue pas l'appel IGN.
+- `completeItinerary` ne veut pas dire que la pente est connue.
+- Les temps ci-dessus ne qualifient pas un S21+.
+- #209 n'est pas modifié par cette branche.

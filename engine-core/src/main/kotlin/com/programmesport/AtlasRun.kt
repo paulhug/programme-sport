@@ -228,14 +228,12 @@ object AtlasRun {
         }
     }
 
-    /** Phrase de relief acceptée par le moteur, ou la mention fournie telle quelle. Un fichier n'établit rien. */
+    /** Phrase de relief déjà écrite par un fournisseur, ou la mention fournie telle quelle. Un fichier n'établit rien. */
     fun reliefPhrase(route: RunningRoute, supplied: String?): String? {
-        val ign = route.notes.any { note ->
-            val lower = note.lowercase()
-            "relief ign" in lower || "dénivelé estimé" in lower
-        }
-        if (ign) return "relief IGN"
-        return supplied?.trim()?.takeIf { it.isNotEmpty() }
+        val clean = supplied?.trim()?.takeIf { it.isNotEmpty() }
+        if (clean != null && AtlasProvenance.establishes(clean)) return clean
+        if (route.notes.any { it == IgnRelief.PROFILE_NOTE_FR }) return IgnRelief.SOURCE_FR
+        return clean
     }
 
     fun offersOf(

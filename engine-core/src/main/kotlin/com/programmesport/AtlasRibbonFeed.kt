@@ -49,6 +49,8 @@ object AtlasRibbonFeed {
         val ghost: GhostMark?,
     )
 
+    enum class Selection { CHOSEN, PREVIEW, NONE }
+
     data class Feed(
         val reading: Reading,
         val routeId: String?,
@@ -56,7 +58,10 @@ object AtlasRibbonFeed {
         val points: List<GeoPoint>,
         val searchPhase: AtlasRun.Phase?,
         val searchFinished: Boolean,
+        val selection: Selection,
         val chosenId: String?,
+        /** Autres identifiants reçus. Ils ne remplacent pas [chosenId]. */
+        val alternativeIds: List<String>,
         val statedDistanceM: Double?,
         val measuredDistanceM: Double,
         val estimatedSeconds: Double?,
@@ -65,7 +70,10 @@ object AtlasRibbonFeed {
         val provenanceFr: String?,
         val provenanceEstablished: Boolean,
         val missing: List<String>,
+        val followedSegmentIds: List<String>,
         val unmatchedSegmentIds: List<String>,
+        val refusalFr: List<String>,
+        val interrupted: Boolean,
         val restrictedM: Double,
         val completeItinerary: Boolean,
         val writesJournal: Boolean,
@@ -74,7 +82,8 @@ object AtlasRibbonFeed {
         init {
             require(!writesJournal)
             require(!geometryInvented)
-            require(!completeItinerary || searchFinished)
+            require(!completeItinerary || (searchFinished && selection == Selection.CHOSEN))
+            require(selection != Selection.CHOSEN || (chosenId != null && chosenId == routeId))
         }
     }
 
@@ -87,9 +96,10 @@ object AtlasRibbonFeed {
         previousMarks: List<OutingMark> = emptyList(),
         now: Long = 0L,
     ): Feed {
-        val route = publication.routes.firstOrNull { it.id == publication.selectedId }
-            ?: publication.routes.firstOrNull()
-        if (route == null) return empty(publication)
+        val selected = publication.selectedId
+        val chosen = selected?.let { id -> publication.routes.firstOrNull { it.id == id } }
+        if (selected != null && chosen == null) return absentChoice(publication)
+        val route = chosen ?: publication.routes.firstOrNull() ?: return empty(publication)
         return of(route, elevationSource, publication, live, liveMarks, previous, previousMarks, now)
     }
 
@@ -103,7 +113,7 @@ object AtlasRibbonFeed {
         previousMarks: List<OutingMark> = emptyList(),
         now: Long = 0L,
     ): Feed {
-        val phrase = elevationSource?.trim()?.takeIf { AtlasProvenance.establishes(it) }
+        val phrase = AtlasRun.reliefPhrase(route, elevationSource)?.takeIf { AtlasProvenance.establishes(it) }
         val established = phrase != null
         val restrictedM = route.terrain.filter { RouteNetworkRank.restricted(it.access) }.sumOf { it.distanceM }
         val profile = try {
@@ -146,9 +156,33 @@ object AtlasRibbonFeed {
         }
         var searchFinished = false
         var chosenId: String? = null
+        var selection = Selection.NONE
+        val alternatives = publication?.routes?.map { it.id }?.filter { it != route.id }.orEmpty()
+        val refusals = publication?.report?.refusals?.map { it.textFr }.orEmpty()
+        val interrupted = publication?.phase == AtlasRun.Phase.CANCELLED ||
+            publication?.phase == AtlasRun.Phase.INCOMPLETE ||
+            publication?.stop == RouteVariantSearch.Stop.INTERRUPTED ||
+            publication?.stop == RouteVariantSearch.Stop.BUDGET ||
+            publication?.stop == RouteVariantSearch.Stop.CANCELLED
         if (publication != null) {
             searchFinished = publication.finished
             chosenId = publication.selectedId
+            selection = if (
+                publication.finished &&
+                publication.phase == AtlasRun.Phase.PUBLISHED &&
+                publication.selectedId == route.id
+            ) {
+                Selection.CHOSEN
+            } else {
+                Selection.PREVIEW
+            }
+            if (selection == Selection.PREVIEW) {
+                notes += when {
+                    publication.selectedId == null -> "Aperçu d'un itinéraire reçu. Aucun choix n'est établi."
+                    publication.selectedId != route.id -> "Aperçu. Cet itinéraire n'est pas celui qui a été choisi."
+                    else -> "Cet itinéraire n'est pas publié comme le choix."
+                }
+            }
             if (!publication.finished) {
                 notes += "Recherche non terminée. Les tronçons reçus ne forment pas un itinéraire complet."
             }
@@ -160,6 +194,9 @@ object AtlasRibbonFeed {
                 AtlasRun.Phase.REFUSED -> notes += "Aucun itinéraire reçu n'est retenu."
                 else -> Unit
             }
+            if (alternatives.isNotEmpty()) {
+                notes += "Autres itinéraires reçus, non affichés comme le choix : ${alternatives.joinToString(", ")}."
+            }
         } else {
             missing += "Pas de recherche rattachée. La géométrie seule n'est pas un itinéraire complet du fournisseur."
         }
@@ -169,10 +206,7 @@ object AtlasRibbonFeed {
         }
         follow?.notes?.take(4)?.forEach { notes += it }
         val gapped = profile?.segments?.any { it.gapFr != null } == true || legGap.isNotEmpty()
-        val complete = publication != null &&
-            publication.finished &&
-            publication.phase == AtlasRun.Phase.PUBLISHED &&
-            publication.selectedId == route.id &&
+        val complete = selection == Selection.CHOSEN &&
             profile != null &&
             !gapped &&
             restrictedM == 0.0
@@ -193,7 +227,9 @@ object AtlasRibbonFeed {
             points = route.points,
             searchPhase = publication?.phase,
             searchFinished = searchFinished,
+            selection = selection,
             chosenId = chosenId,
+            alternativeIds = alternatives,
             statedDistanceM = route.distanceM,
             measuredDistanceM = measured,
             estimatedSeconds = profile?.effortSeconds,
@@ -202,7 +238,10 @@ object AtlasRibbonFeed {
             provenanceFr = phrase,
             provenanceEstablished = established,
             missing = missing.distinct(),
+            followedSegmentIds = segments.filter { it.followedM > 1.0 }.map { it.id },
             unmatchedSegmentIds = segments.filter { it.followedM <= 1.0 && it.reversedM <= 1.0 }.map { it.id },
+            refusalFr = refusals,
+            interrupted = interrupted,
             restrictedM = restrictedM,
             completeItinerary = complete,
             writesJournal = false,
@@ -231,7 +270,9 @@ object AtlasRibbonFeed {
             points = emptyList(),
             searchPhase = publication.phase,
             searchFinished = publication.finished,
+            selection = Selection.NONE,
             chosenId = null,
+            alternativeIds = emptyList(),
             statedDistanceM = null,
             measuredDistanceM = 0.0,
             estimatedSeconds = null,
@@ -240,7 +281,54 @@ object AtlasRibbonFeed {
             provenanceFr = null,
             provenanceEstablished = false,
             missing = listOf("Aucun itinéraire reçu."),
+            followedSegmentIds = emptyList(),
             unmatchedSegmentIds = emptyList(),
+            refusalFr = publication.report?.refusals?.map { it.textFr }.orEmpty(),
+            interrupted = publication.phase == AtlasRun.Phase.CANCELLED || publication.phase == AtlasRun.Phase.INCOMPLETE,
+            restrictedM = 0.0,
+            completeItinerary = false,
+            writesJournal = false,
+            geometryInvented = false,
+        )
+    }
+
+    private fun absentChoice(publication: AtlasRun.Publication): Feed {
+        val notes = mutableListOf(
+            "L'identifiant ${publication.selectedId} ne figure pas parmi les itinéraires reçus. Aucun autre n'est promu.",
+        )
+        publication.stopFr?.let { notes += it }
+        publication.report?.refusals?.take(3)?.forEach { notes += it.textFr }
+        return Feed(
+            reading = Reading(
+                routeNameFr = "choix absent",
+                routeM = 0.0,
+                verdict = FollowVerdict.INSUFFICIENT,
+                followedM = 0.0,
+                reversedM = 0.0,
+                activeSeconds = null,
+                segments = emptyList(),
+                notesFr = notes.distinct(),
+                ghost = null,
+            ),
+            routeId = null,
+            points = emptyList(),
+            searchPhase = publication.phase,
+            searchFinished = publication.finished,
+            selection = Selection.NONE,
+            chosenId = null,
+            alternativeIds = publication.routes.map { it.id },
+            statedDistanceM = null,
+            measuredDistanceM = 0.0,
+            estimatedSeconds = null,
+            estimateFormulaFr = null,
+            observedSeconds = null,
+            provenanceFr = null,
+            provenanceEstablished = false,
+            missing = listOf("Le choix annoncé est absent des itinéraires reçus."),
+            followedSegmentIds = emptyList(),
+            unmatchedSegmentIds = emptyList(),
+            refusalFr = publication.report?.refusals?.map { it.textFr }.orEmpty(),
+            interrupted = false,
             restrictedM = 0.0,
             completeItinerary = false,
             writesJournal = false,
