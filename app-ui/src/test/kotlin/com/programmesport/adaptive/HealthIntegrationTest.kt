@@ -470,13 +470,13 @@ class HealthIntegrationTest {
                 preview,
                 mapOf(r.entity to HealthImportChoice(HealthImportAction.LINK, manual.id)),
             )
-            // Reinitializing and completing the guided session can reuse its entity for a new
-            // attempt.
+            // A recreated activity has a new identity; deleted journal identities stay tombstoned.
             repo.delete("activity", manual.id)
             repo.put(
                 "activity",
-                manual.id,
-                Codec.json.encodeToString(manual.copy(at = now + 3600000)),
+                "manual-recreated",
+                Codec.json.encodeToString(manual.copy(id = "manual-recreated", at = now + 3600000)),
+                now + 3600000,
             )
             val saved = repo.backup()
             val current = review(repo, r)

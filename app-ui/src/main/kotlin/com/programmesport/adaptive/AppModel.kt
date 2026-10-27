@@ -1,5 +1,7 @@
 package com.programmesport.adaptive
 
+import com.programmesport.experience.actions.*
+
 import android.app.Application
 import android.net.Uri
 import android.os.SystemClock
@@ -432,19 +434,21 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val healthAuto = (app as SportApplication).healthAuto
     val message = MutableStateFlow<String?>(null)
     val trajectorySimulation = MutableStateFlow<Pair<String,SimulationReport>?>(null)
-    fun simulateTrajectory() = run {
+    fun simulateTrajectory(horizonDays:Int=14) = run {
         val snapshot=repo.sportSnapshot(pack)
         val report=withContext(Dispatchers.Default) {
             TrajectoryBinding.simulate(pack,snapshot,System.currentTimeMillis(),
-                listOf(FewerConditionalProposalsHypothesis("one-less","Une proposition conditionnelle de moins",1)))
+                listOf(FewerConditionalProposalsHypothesis("one-less","Une proposition conditionnelle de moins",1)),horizonDays)
         }
         trajectorySimulation.value=snapshot.revision.toString() to report
     }
 
+    val actionView = MutableStateFlow<ActionView?>(null)
     val actionDraft = MutableStateFlow<ActionDraft?>(null)
     val actionReceipt = MutableStateFlow<ActionReceipt?>(null)
     private var actionPreparation: Job? = null
     fun prepareCapabilityAction(request:CapabilityRequest,turnId:String?=null) {
+        if(actionView.value?.phase in setOf(ActionPhase.WRITING,ActionPhase.UNDOING))return
         dismissActionDraft()
         actionPreparation=viewModelScope.launch {
             try {
@@ -454,35 +458,61 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 }
                 actionDraft.value=prepared
                 actionReceipt.value=null
+                val zone=java.time.ZoneId.of(state.value.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
+                actionView.value=ActionPresentation.prepared(ActionFacts(prepared.capability,prepared.objectFr,
+                    prepared.changes(zone).map {ActionChange(it.labelFr,it.beforeFr,it.afterFr)},prepared.keptFr))
             } catch(e:Exception) {
                 if(e is CancellationException) throw e
                 message.value=e.message?.take(220) ?: "Aperçu indisponible"
             }
         }
     }
-    fun dismissActionDraft() { actionPreparation?.cancel();actionPreparation=null;actionDraft.value=null }
-    fun confirmCapabilityAction(draft:ActionDraft) = run {
-        require(actionDraft.value===draft) { "Cette proposition a été remplacée." }
-        actionDraft.value=null
-        val permit=assistantGateway.approveReviewed(draft.request,false)
-        val receipt=repo.confirmAction(draft,assistantGateway,permit)
-        actionReceipt.value=receipt
-        offerUndo(receipt.undo)
-        message.value=receipt.message
+    fun dismissActionDraft() {
+        if(actionView.value?.phase in setOf(ActionPhase.WRITING,ActionPhase.UNDOING))return
+        actionPreparation?.cancel();actionPreparation=null;actionDraft.value=null;actionView.value=null
+    }
+    fun confirmCapabilityAction(draft:ActionDraft) {
+        var started=false
+        run(onError={reason -> if(started)actionView.value=actionView.value?.let {ActionPresentation.refused(it,reason)} }) {
+            require(actionDraft.value===draft) { "Cette proposition a été remplacée." }
+            started=true
+            actionDraft.value=null
+            actionView.value=actionView.value?.let(ActionPresentation::writing)
+            val permit=assistantGateway.approveReviewed(draft.request,false)
+            val receipt=repo.confirmAction(draft,assistantGateway,permit)
+            actionReceipt.value=receipt
+            actionView.value=actionView.value?.let {ActionPresentation.done(it,receipt.message,repo.undoSecondsLeft(receipt.undo))}
+            offerUndo(receipt.undo)
+            assistantTurns.value++
+        }
     }
 
     val journalUndo = MutableStateFlow<JournalUndo?>(null)
     private fun offerUndo(receipt: JournalUndo) {
         journalUndo.value=receipt
-        viewModelScope.launch { delay(8_000); if(journalUndo.value===receipt)journalUndo.value=null }
+        viewModelScope.launch {
+            while(journalUndo.value===receipt) {
+                val left=repo.undoSecondsLeft(receipt)
+                if(actionReceipt.value?.undo===receipt && actionView.value?.phase==ActionPhase.DONE)
+                    actionView.value=actionView.value?.let {ActionPresentation.tick(it,left)}
+                if(left<=0) {journalUndo.value=null;break}
+                delay(100)
+            }
+        }
     }
     fun dismissJournalUndo(receipt: JournalUndo?) { if(journalUndo.value===receipt)journalUndo.value=null }
-    fun undoJournalChange(receipt: JournalUndo) = run {
-        require(journalUndo.value===receipt) { "Le délai d’annulation est terminé." }
-        repo.undoJournalChange(receipt)
-        actionReceipt.value=null
-        journalUndo.value=null
-        message.value="Action annulée ; les éléments ont été restaurés."
+    fun undoJournalChange(receipt: JournalUndo) {
+        val card=actionReceipt.value?.undo===receipt
+        run(onError={reason -> if(card)actionView.value=actionView.value?.copy(phase=ActionPhase.DONE,undoSecondsLeft=null,refusedFr="Annulation refusée : $reason") }) {
+            require(journalUndo.value===receipt) { "Le délai d’annulation est terminé." }
+            if(card)actionView.value=actionView.value?.let(ActionPresentation::undoing)
+            repo.undoJournalChange(receipt)
+            if(card)actionView.value=actionView.value?.let(ActionPresentation::undone)
+            actionReceipt.value=null
+            journalUndo.value=null
+            assistantTurns.value++
+            if(!card)message.value="Action annulée ; les éléments ont été restaurés."
+        }
     }
 
     val busy = MutableStateFlow(false)

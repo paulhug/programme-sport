@@ -17,7 +17,19 @@ object SimulationFutureAdapter {
         val zone = ZoneId.of(timeline.zoneId)
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val refused = arm.refusedFr
-        val dated = if (refused != null) emptyList() else timeline.items.mapNotNull { item -> seanceDatee(item, today) }
+        val timelineDates=timeline.items.mapNotNull { item -> seanceDatee(item,today) }
+        val dated = if(refused!=null) emptyList() else {
+            val known=timelineDates.map {it.ref to it.at}.toSet()
+            timelineDates + arm.horizonReading.occurrences.filterNot {it.cancelled}.mapNotNull { occurrence ->
+                val ref=TimelineRef.PlannedRef(occurrence.engagementId)
+                if((ref to occurrence.at) in known) null else TimelineEvent(
+                    id="${arm.hypothesisId}:${occurrence.engagementId}:${occurrence.at}",nature=Nature.PLANNED,at=occurrence.at,
+                    day=Instant.ofEpochMilli(occurrence.at).atZone(zone).toLocalDate(),lane=Lane.of(occurrence.sport),
+                    titleFr=arm.horizonReading.recordedEngagements.firstOrNull {it.id==occurrence.engagementId}?.label ?: occurrence.sport,
+                    detailFr="Occurrence déclarée · ${occurrence.elapsedMinutes} min",sourceFr="SportPlanner · engagement déclaré",
+                    ref=ref,seconds=occurrence.elapsedMinutes.toLong()*60,distanceM=null)
+            }
+        }
         val conditional = if (refused != null) emptyList() else {
             check(timeline.items.filter { it.kind == FilItemKind.CONDITIONAL_PROPOSAL }.all { it.day == null && it.at == null })
             arm.conditionalPairs()
@@ -32,6 +44,9 @@ object SimulationFutureAdapter {
             refusedFr = refused,
             provenanceFr = arm.provenance.lineFr,
             calendarGapFr = arm.calendarGapFr,
+            unknown=if(refused!=null)emptyList() else arm.horizonReading.unknown.map {
+                FutureUnknownBand(LocalDate.parse(it.fromDay),LocalDate.parse(it.untilDay),it.textFr)
+            },
         )
     }
 

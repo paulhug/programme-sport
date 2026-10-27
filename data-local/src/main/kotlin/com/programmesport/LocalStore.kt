@@ -605,6 +605,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         return JournalUndo(changed,changed.associate { row -> "${row.kind}:${row.entity}" to requireNotNull(dao.head("${row.kind}:${row.entity}")).id },clock.millis()+8_000)
     }
 
+    /** Same clock and deadline as the canonical undo transaction. No independent UI timer. */
+    fun undoSecondsLeft(receipt:JournalUndo):Int = ((receipt.expiresAt-clock.millis()).coerceAtLeast(0L).let { (it+999)/1000 }).toInt()
+
     suspend fun undoJournalChange(receipt: JournalUndo) = mutex.withLock {
         db.withTransaction {
             require(clock.millis() <= receipt.expiresAt && receipt.before.isNotEmpty()) { "Le délai d’annulation est terminé." }

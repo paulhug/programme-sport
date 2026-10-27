@@ -75,6 +75,8 @@ internal object SelfCompute {
         addAll(qualities(prepared))
         addAll(arbitrations(prepared))
         addAll(admittedHealth(prepared))
+        preference(prepared)?.let { add(it) }
+        addAll(sleep(prepared))
     }
 
     fun debrief(pack: Pack, journal: SelfJournal, now: Long, activityId: String): SelfReview {
@@ -98,10 +100,11 @@ internal object SelfCompute {
             )
             else -> sessionFinding(prepared, activity)
         }
+        val extras = if (duplicate != null || activity == null) emptyList() else notable(prepared, activity).sortedBy { it.id }
         return SelfReview(
             "DEBRIEF", activity?.at ?: now, activity?.at ?: now,
             civilDate(activity?.at ?: now, zone), civilDate(activity?.at ?: now, zone), zone.id,
-            listOf(finding), cautious = finding.sample.repetition == RepetitionLevel.ISOLATED || finding.status != EvidenceStatus.CONSTAT, refused = finding.status == EvidenceStatus.INSUFFISANT,
+            listOf(finding) + extras, cautious = finding.sample.repetition == RepetitionLevel.ISOLATED || finding.status != EvidenceStatus.CONSTAT, refused = finding.status == EvidenceStatus.INSUFFISANT,
             whyFr = "Débrief à la demande de la séance enregistrée. $NOT_A_CAUSE",
         )
     }
@@ -124,8 +127,7 @@ internal object SelfCompute {
         families.forEach { values += UsedValue("family", null, "sport", it) }
         stimulated.forEach { values += UsedValue("quality", null, "quality", it) }
         values += engagements
-        val report = SelfModel.read(pack, journal, now)
-        val trends = report.findings.filter { supported(it) && it.sources.any { source -> source.at != null && source.at in start until end } }
+        val trends = findings(prepared).filter { supported(it) && it.sources.any { source -> source.at != null && source.at in start until end } }
         val limits = mutableListOf("WEEK_IS_NOT_A_PROGRESS")
         if (engagements.none { it.code == "engagement" }) limits += "ENGAGEMENTS_UNKNOWN"
         val finding = finding(
@@ -143,7 +145,7 @@ internal object SelfCompute {
         )
     }
 
-    fun longReview(pack: Pack, journal: SelfJournal, now: Long, from: Long, until: Long): SelfReview {
+    fun longReview(pack: Pack, journal: SelfJournal, now: Long, from: Long, until: Long, earlier: SelfJournal? = null): SelfReview {
         val zone = declaredZone(journal.input.settings).id
         if (from > until) {
             val finding = finding(
@@ -155,6 +157,10 @@ internal object SelfCompute {
             return SelfReview("LONG", from, until, civilDate(from, zone), civilDate(until, zone), zone.id, listOf(finding), true, true, finding.whyFr)
         }
         val report = SelfModel.read(pack, journal, now)
+        val transitions = if (earlier == null) emptyList() else {
+            SelfLife.chronicle(pack, listOf(earlier, journal), now).transitions.filter { it.kind != TransitionKind.UNCHANGED }
+        }
+        val transitionNote = if (transitions.isEmpty()) "" else " Transitions : " + transitions.groupBy { it.kind }.entries.sortedBy { it.key.name }.joinToString(", ") { "${it.key.name}:${it.value.size}" } + "."
         val supported = report.findings.filter { finding ->
             supported(finding) &&
                 finding.sample.repetition in setOf(RepetitionLevel.REPEATED, RepetitionLevel.HABIT) &&
@@ -169,14 +175,16 @@ internal object SelfCompute {
             )
             return SelfReview(
                 "LONG", from, until, civilDate(from, zone), civilDate(until, zone), zone.id,
-                listOf(finding), cautious = true, refused = true, whyFr = finding.whyFr,
+                listOf(finding), cautious = true, refused = true, whyFr = finding.whyFr + transitionNote,
+                transitions = transitions,
             )
         }
         val cautious = supported.none { it.status == EvidenceStatus.CONSTAT }
         return SelfReview(
             "LONG", from, until, civilDate(from, zone), civilDate(until, zone), zone.id, supported, cautious, false,
-            whyFr = if (cautious) "Seules des tendances conditionnelles sont soutenues. Conclusion prudente. $NOT_A_CAUSE"
-            else "Constats soutenus par des séries comparables répétées. $NOT_A_CAUSE",
+            whyFr = (if (cautious) "Seules des tendances conditionnelles sont soutenues. Conclusion prudente. $NOT_A_CAUSE"
+            else "Constats soutenus par des séries comparables répétées. $NOT_A_CAUSE") + transitionNote,
+            transitions = transitions,
         )
     }
 
@@ -380,6 +388,7 @@ internal object SelfCompute {
             }
             coverage?.let { values += UsedValue("coverage", null, "coverage", it.status) }
             goal.baseline?.let { values += UsedValue("baseline_declared", it, goal.unit, goal.id) }
+            goal.deadline?.let { values += UsedValue("deadline", null, "instant", it.toString()) }
             tests.sortedBy { it.at }.forEach { values += UsedValue("test", it.value, prepared.pack.tests.find { protocol -> protocol.id == it.protocol }?.unit ?: goal.unit, it.id) }
             finding(
                 "GOAL_LINK", "goal:${goal.id}", from, until, prepared.zone.id.id, values,
@@ -413,6 +422,7 @@ internal object SelfCompute {
 
     private fun qualities(prepared: Prepared): List<SelfFinding> {
         val needs = prepared.trajectory?.let { CoachInsights.needs(prepared.pack, prepared.journal.input.copy(activities = prepared.activities), it, prepared.now) }.orEmpty()
+        val byId = prepared.activities.associateBy { it.id }
         return prepared.pack.qualities.sortedBy { it.id }.mapNotNull { quality ->
             val exposure = prepared.exposure[quality.id]
             val need = needs.find { it.quality.id == quality.id }
@@ -428,13 +438,15 @@ internal object SelfCompute {
                 fresh == FreshnessLevel.FRESH && spanDays(from, until) >= SelfCriteria.CONSTAT_MIN_SPAN_DAYS -> EvidenceStatus.CONSTAT
                 else -> EvidenceStatus.TENDANCE_CONDITIONNELLE
             }
+            val acts = exposure?.activityIds.orEmpty().mapNotNull { byId[it] }
             val limits = mutableListOf("ENGINE_STIMULUS_NOT_PHYSIOLOGY", "NOT_A_CAUSE")
             if (count < SelfCriteria.TREND_MIN_COMPARABLE) limits += "LITTLE_EXPOSURE"
             if (need?.status == "Récupération prioritaire selon le modèle") limits += "MODEL_BLOCK_NOT_QUOTED"
+            if (acts.map { it.sport }.distinct().size > 1 || acts.flatMap { it.sets.map { set -> set.exercise } }.distinct().size > 1) limits += "SHARED_QUALITY"
             finding(
                 "QUALITY_EXPOSURE", "quality:${quality.id}", from, until, prepared.zone.id.id,
                 listOf(UsedValue("activities", count.toDouble(), "count", null), UsedValue("coach_need", null, "status", need?.status)),
-                exposure?.activityIds.orEmpty().map { SourceRef("activity", it, revisionOf(prepared.entries, it), prepared.activities.find { activity -> activity.id == it }?.at) },
+                exposure?.activityIds.orEmpty().map { SourceRef("activity", it, revisionOf(prepared.entries, it), byId[it]?.at) },
                 sample(count, count, if (count == 0) CoverageLevel.ABSENT else CoverageLevel.PARTIAL, fresh, ComparabilityLevel.MIXED, CoherenceLevel.UNKNOWN, if (count >= SelfCriteria.HABIT_MIN_WEEKS) RepetitionLevel.HABIT else SelfCriteria.repetition(count)),
                 limits, status,
                 "Qualité ${quality.name} : $count activités du journal contribuent selon Engine.contribution. " +
@@ -470,6 +482,152 @@ internal object SelfCompute {
                 "CoachPeriodization",
             )
         }
+
+    private fun preference(prepared: Prepared): SelfFinding? {
+        val settings = prepared.journal.input.settings
+        if (settings.coachPreferredPlan == null && settings.coachPreferredQuality == null) return null
+        val at = settings.coachPreferenceAt ?: prepared.now
+        val values = mutableListOf<UsedValue>()
+        settings.coachPreferredQuality?.let { values += UsedValue("quality", null, "quality", it) }
+        settings.coachPreferredPlan?.let { values += UsedValue("plan", null, "plan", it) }
+        values += UsedValue("observed_habit", null, "flag", "false")
+        return finding(
+            "PREFERENCE_DECLARED", "preference:declared", at, at, prepared.zone.id.id, values,
+            listOf(SourceRef("settings", "coach-preference", null, settings.coachPreferenceAt)),
+            sample(1, 1, CoverageLevel.COMPLETE, FreshnessLevel.FRESH, ComparabilityLevel.NOT_COMPARABLE, CoherenceLevel.COHERENT, RepetitionLevel.ISOLATED),
+            listOf("NOT_A_HABIT", "PREFERENCE_NOT_INFERRED"), EvidenceStatus.CONSTAT,
+            "Préférence explicitement choisie. Une habitude observée ne devient pas une préférence durable et n'est pas écrite dans les réglages.",
+            "settings",
+        )
+    }
+
+    private fun sleep(prepared: Prepared): List<SelfFinding> =
+        prepared.observations.filter { isSleepOrRecovery(it.metric) }.sortedBy { it.id }.map { observation ->
+            finding(
+                "SLEEP_RECORDED", "sleep:${observation.id}", observation.at, observation.at, prepared.zone.id.id,
+                listOf(UsedValue(observation.metric, observation.value, observation.unit, observation.id)),
+                listOf(SourceRef("observation", observation.id, revisionOf(prepared.entries, observation.id), observation.at)),
+                sample(1, 1, CoverageLevel.COMPLETE, freshness(observation.at, prepared.now), ComparabilityLevel.NOT_COMPARABLE, CoherenceLevel.UNKNOWN, RepetitionLevel.ISOLATED),
+                listOf("NOT_A_RECOVERY_DIAGNOSIS", "NOT_A_HABIT", "WINDOW_ADMITTED"), EvidenceStatus.HYPOTHESE,
+                "Sommeil ou récupération enregistré dans la fenêtre autorisée : ${canonicalNumber(observation.value)} ${observation.unit}. Ceci n'est pas un diagnostic de récupération.",
+                "journal",
+            )
+        }
+
+    private fun isSleepOrRecovery(metric: String): Boolean =
+        metric.lowercase() in setOf("sleep", "sleep_hours", "sleep_minutes", "recovery", "recovery_hours", "sommeil")
+
+    private fun notable(prepared: Prepared, activity: Activity): List<SelfFinding> {
+        val out = mutableListOf<SelfFinding>()
+        val previous = previousComparable(prepared, activity)
+        if (previous != null) {
+            val delta = loadDelta(activity, previous)
+            val values = mutableListOf(UsedValue("previous_activity", null, "activity", previous.id))
+            if (delta != null) values += UsedValue("delta_kg", delta, "kg", previous.id)
+            out += finding(
+                "SESSION_DELTA", "session:${activity.id}:delta", activity.at, activity.at, prepared.zone.id.id, values,
+                listOf(SourceRef("activity", activity.id, revisionOf(prepared.entries, activity.id), activity.at), SourceRef("activity", previous.id, revisionOf(prepared.entries, previous.id), previous.at)),
+                sample(2, 2, CoverageLevel.PARTIAL, freshness(activity.at, prepared.now), ComparabilityLevel.MIXED, CoherenceLevel.UNKNOWN, RepetitionLevel.REPEATED),
+                listOf("NOT_A_GLOBAL_PROGRESS", "NOT_A_CAUSE"), EvidenceStatus.HYPOTHESE,
+                "Écart entre deux séances, pas une progression globale. Séance antérieure : ${previous.id}. $NOT_A_CAUSE",
+                "journal",
+            )
+        }
+        val exerciseKeys = activity.sets.map { it.exercise }.toSet()
+        val mine = activity.sets.map { it.load.kind }.toSet()
+        val earlierKinds = prepared.activities
+            .filter { it.id != activity.id && it.at < activity.at }
+            .flatMap { it.sets }
+            .filter { it.exercise in exerciseKeys }
+            .map { it.load.kind }
+            .toSet()
+        if (mine.isNotEmpty() && (earlierKinds - mine).isNotEmpty()) {
+            out += finding(
+                "SESSION_NOT_COMPARABLE", "session:${activity.id}:load-kind", activity.at, activity.at, prepared.zone.id.id,
+                earlierKinds.map { UsedValue("earlier_kind", null, "load", it.name) } + mine.map { UsedValue("kind", null, "load", it.name) },
+                listOf(SourceRef("activity", activity.id, revisionOf(prepared.entries, activity.id), activity.at)),
+                emptySample(), listOf("LOAD_KINDS_DISTINCT", "NOT_COMPARABLE"), EvidenceStatus.INSUFFISANT,
+                "Un enregistrement antérieur du même exercice n'utilise pas le même type de charge. Le résultat n'est pas comparable.",
+                "journal",
+            )
+        }
+        val earlier = prepared.activities.filter { it.id != activity.id && it.at < activity.at && ActivityFacts.isObserved(it) }
+        if (earlier.isNotEmpty()) {
+            val stimulated = prepared.exposure.filter { activity.id in it.value.activityIds }.keys
+            val earlierIds = earlier.map { it.id }.toSet()
+            val first = stimulated.filter { quality ->
+                prepared.exposure[quality]?.activityIds.orEmpty().none { it in earlierIds }
+            }.sorted()
+            first.forEach { quality ->
+                out += finding(
+                    "QUALITY_FIRST", "quality:$quality:first:${activity.id}", activity.at, activity.at, prepared.zone.id.id,
+                    listOf(UsedValue("quality", null, "quality", quality)),
+                    listOf(SourceRef("activity", activity.id, revisionOf(prepared.entries, activity.id), activity.at)),
+                    sample(1, 1, CoverageLevel.PARTIAL, freshness(activity.at, prepared.now), ComparabilityLevel.NOT_COMPARABLE, CoherenceLevel.UNKNOWN, RepetitionLevel.ISOLATED),
+                    listOf("NEW_EXPOSURE", "NOT_A_HABIT", "NOT_A_CAUSE"), EvidenceStatus.HYPOTHESE,
+                    "Première exposition enregistrée à la qualité $quality. Une séance ne prouve pas une progression globale. $NOT_A_CAUSE",
+                    "Engine.contribution",
+                )
+            }
+        }
+        val goals = prepared.journal.input.goals.filter { goal ->
+            (goal.quality != null && activity.id in prepared.exposure[goal.quality]?.activityIds.orEmpty()) || activity.sport == goal.quality
+        }
+        if (goals.isNotEmpty()) {
+            out += finding(
+                "SESSION_GOAL", "session:${activity.id}:goals", activity.at, activity.at, prepared.zone.id.id,
+                goals.map { UsedValue("goal", null, "goal", it.id) },
+                listOf(SourceRef("activity", activity.id, revisionOf(prepared.entries, activity.id), activity.at)) + goals.map { SourceRef("goal", it.id, revisionOf(prepared.entries, it.id), it.modified) },
+                sample(goals.size, goals.size, CoverageLevel.PARTIAL, freshness(activity.at, prepared.now), ComparabilityLevel.MIXED, CoherenceLevel.UNKNOWN, RepetitionLevel.ISOLATED),
+                listOf("NOT_A_PROMISE", "NOT_A_CAUSE"), EvidenceStatus.HYPOTHESE,
+                "Objectifs concernés : ${goals.map { it.id }.sorted().joinToString()}. Aucune promesse.",
+                "Coach.build",
+            )
+        }
+        if (activity.planned.isNotEmpty()) {
+            val done = activity.sets.groupingBy { it.exercise }.eachCount()
+            val gaps = activity.planned.keys.sorted().filter { (done[it] ?: 0) == 0 }
+            if (gaps.isNotEmpty()) {
+                out += finding(
+                    "SESSION_PLAN_GAP", "session:${activity.id}:plan", activity.at, activity.at, prepared.zone.id.id,
+                    gaps.map { key ->
+                        UsedValue("planned", activity.planned[key]?.toDouble(), "prescribed", key)
+                    } + gaps.map { key -> UsedValue("done_sets", (done[key] ?: 0).toDouble(), "count", key) },
+                    listOf(SourceRef("activity", activity.id, revisionOf(prepared.entries, activity.id), activity.at)),
+                    emptySample(), listOf("PLAN_GAP"), EvidenceStatus.CONSTAT,
+                    "Écart entre le prévu et les séries enregistrées pour : ${gaps.joinToString()}.",
+                    "journal",
+                )
+            }
+        }
+        val activePain = prepared.journal.input.pain.filter { pain ->
+            val until = pain.until
+            pain.at <= activity.at && pain.status != "resolved" && (until == null || until > activity.at)
+        }
+        if (activePain.isNotEmpty()) {
+            out += finding(
+                "SESSION_RESTRICTION", "session:${activity.id}:restriction", activity.at, activity.at, prepared.zone.id.id,
+                activePain.flatMap { pain -> pain.rules.sorted().map { UsedValue("rule", null, "rule", it) } },
+                activePain.map { SourceRef("pain", it.id, revisionOf(prepared.entries, it.id), it.at) },
+                sample(activePain.size, activePain.size, CoverageLevel.COMPLETE, freshness(activity.at, prepared.now), ComparabilityLevel.SAME_PROTOCOL, CoherenceLevel.COHERENT, RepetitionLevel.ISOLATED),
+                listOf("NOT_A_DIAGNOSIS", "DECLARED_RESTRICTION_ONLY"), EvidenceStatus.CONSTAT,
+                "Restriction déclarée encore ouverte au moment de la séance : ${activePain.map { it.id }.sorted().joinToString()}. Aucun diagnostic.",
+                "journal",
+            )
+        }
+        return out
+    }
+
+    private fun loadDelta(current: Activity, previous: Activity): Double? {
+        val currentPoint = current.sets.firstOrNull { it.load.kg != null && it.reps != null }
+        val previousPoint = previous.sets.firstOrNull { set ->
+            currentPoint != null && set.exercise == currentPoint.exercise && set.load.kind == currentPoint.load.kind && set.reps == currentPoint.reps && set.load.kg != null
+        }
+        val left = currentPoint?.load?.kg
+        val right = previousPoint?.load?.kg
+        if (left == null || right == null) return null
+        return left - right
+    }
 
     private fun sessionFinding(prepared: Prepared, activity: Activity): SelfFinding {
         val values = mutableListOf<UsedValue>()
@@ -648,22 +806,20 @@ internal object SelfCompute {
     }
 
     private fun cluster(points: List<PacePoint>): List<List<PacePoint>> {
-        val remaining = points.sortedWith(compareBy({ it.distance }, { it.at }, { it.id })).toMutableList()
+        if (points.isEmpty()) return emptyList()
+        val sorted = points.sortedWith(compareBy({ it.distance }, { it.at }, { it.id }))
         val out = mutableListOf<List<PacePoint>>()
-        while (remaining.isNotEmpty()) {
-            val anchor = remaining.removeAt(0)
-            val group = mutableListOf(anchor)
-            val iterator = remaining.iterator()
-            while (iterator.hasNext()) {
-                val candidate = iterator.next()
-                val distances = group.map { it.distance } + candidate.distance
-                if (distances.max() / distances.min() <= SelfCriteria.DISTANCE_COMPATIBLE_RATIO) {
-                    group += candidate
-                    iterator.remove()
-                }
+        var group = mutableListOf(sorted.first())
+        for (index in 1 until sorted.size) {
+            val candidate = sorted[index]
+            val anchor = group.first().distance
+            if (anchor > 0.0 && candidate.distance / anchor <= SelfCriteria.DISTANCE_COMPATIBLE_RATIO) group += candidate
+            else {
+                out += group.sortedBy { it.at }
+                group = mutableListOf(candidate)
             }
-            out += group.sortedBy { it.at }
         }
+        out += group.sortedBy { it.at }
         return out
     }
 

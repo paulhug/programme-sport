@@ -16,7 +16,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     private val fineSessions=java.util.WeakHashMap<HealthFineReadSession,Unit>()
     /** Platform teardown shares the transaction/read gate; it never clears durable facts. */
     internal fun closeResources(closeDatabase: () -> Unit) = synchronized(gate) {
-        fineSessions.keys.toList().forEach { it.close() }; fineSessions.clear(); correctionStampCache=null
+        fineSessions.keys.toList().forEach { it.close() }; fineSessions.clear(); correctionStampCache=null; receiptMemos.clear()
         closeDatabase()
     }
     companion object {
@@ -542,18 +542,23 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     }
     /** One historical page at a time; commit its compact projections atomically. Cancellation
      * between pages can resume without re-decoding already indexed years of raw samples. */
-    fun indexBrowsePage(from:Instant?=null,until:Instant?=null): Boolean = tx {
-        require((from==null)==(until==null))
-        val id=(if(from==null)sql("SELECT pageId FROM browse_pending ORDER BY pageId LIMIT 1") else
-            sql("SELECT p.pageId FROM browse_pending p JOIN revisions r ON r.pageId=p.pageId WHERE r.startSecond<? AND r.endSecond>=? LIMIT 1",until!!.epochSecond+1,from.epochSecond)).use {
-            if(it.moveToFirst())it.getString(0) else null
-        } ?: return@tx false
-        val rows=sql("SELECT id,item FROM revisions WHERE pageId=?",id).use { c->buildList {
+    fun indexBrowsePage(from:Instant?=null,until:Instant?=null): Boolean = indexBrowsePages(from,until,1)>0
+
+    /** One bounded transaction; raw pages are still decoded and released one at a time. */
+    fun indexBrowsePages(from:Instant?=null,until:Instant?=null,maxPages:Int=32,checkActive:()->Unit={}):Int = tx {
+        require((from==null)==(until==null) && maxPages in 1..32)
+        val ids=(if(from==null)sql("SELECT pageId FROM browse_pending ORDER BY pageId LIMIT ?",maxPages) else
+            sql("SELECT DISTINCT p.pageId FROM browse_pending p JOIN revisions r ON r.pageId=p.pageId WHERE r.startSecond<? AND r.endSecond>=? LIMIT ?",until!!.epochSecond+1,from.epochSecond,maxPages)).use { c ->
+            buildList { while(c.moveToNext())add(c.getString(0)) }
+        }
+        for(id in ids) {
+        checkActive()
+        val rows=sql("SELECT id,item FROM revisions WHERE pageId=? AND type IN (${HealthBrowseProjection.summaryTypes.joinToString(",") { "?" }})",
+            *(listOf<Any?>(id)+HealthBrowseProjection.summaryTypes).toTypedArray()).use { c->buildList {
             while(c.moveToNext())add(c.getString(0) to c.getInt(1))
         } }
         // Pages with no summary-bearing records need no JSON decode at all.
-        val eligible=sql("SELECT 1 FROM revisions WHERE pageId=? AND type IN (${HealthBrowseProjection.summaryTypes.joinToString(",") { "?" }}) LIMIT 1",
-            *(listOf<Any?>(id)+HealthBrowseProjection.summaryTypes).toTypedArray()).use { it.moveToFirst() }
+        val eligible=rows.isNotEmpty()
         if(eligible) {
             val decoded=page(id)
             rows.forEach { (revision,item)->
@@ -572,7 +577,8 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         }
         db.execSQL("INSERT OR REPLACE INTO browse_pages VALUES(?,?)",arrayOf<Any?>(id,HealthBrowseProjection.VERSION))
         db.execSQL("DELETE FROM browse_pending WHERE pageId=?",arrayOf<Any?>(id))
-        true
+        }
+        ids.size
     }
     /** Bounded index projection; raw page bytes are never read by a warm overview. */
     /** Window receipt for multi-batch facts. Detect import/correction/restore/delete mid-read.
@@ -586,7 +592,36 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
      * The store gate is released between index pages. Cancellation is checked on each page
      * and every 512 identifiers. Past [ceiling], or if a write lands during the scan, the
      * receipt is withheld: a partial stamp is not published. */
+    private data class ReceiptKey(val from:Instant,val until:Instant,val types:Set<String>,val ceiling:Int,val scoped:Boolean)
+    private data class ReceiptMemo(val version:Pair<Long,Long>,val stamp:String,val count:Long)
+    // Digests only, no health values or raw payload. Both same-connection and external writes invalidate.
+    private val receiptMemos=LinkedHashMap<ReceiptKey,ReceiptMemo>(8,.75f,true)
+    private fun databaseVersion():Pair<Long,Long> =
+        sql("SELECT total_changes()").use {it.moveToFirst();it.getLong(0)} to
+        sql("PRAGMA data_version").use {it.moveToFirst();it.getLong(0)}
     fun streamingProjectionStamp(from:Instant,until:Instant,types:Set<String>,progress:(Long)->Unit={},
+        ceiling:Int=STREAMING_STAMP_CEILING,scopedCorrections:Boolean=false,checkActive:()->Unit):String? {
+        require(from<until && types.isNotEmpty() && types.size<=80 && ceiling in 1..STREAMING_STAMP_CEILING)
+        checkActive()
+        val key=ReceiptKey(from,until,types.toSet(),ceiling,scopedCorrections)
+        val version=synchronized(gate) {prepareWindowIndex();databaseVersion()}
+        val hit=synchronized(gate) {receiptMemos[key]?.takeIf {it.version==version}}
+        if(hit!=null) {
+            checkActive(); if(hit.count>0)progress(hit.count); checkActive()
+            return synchronized(gate) {hit.stamp.takeIf {databaseVersion()==version}}
+        }
+        var count=0L
+        val stamp=scanStreamingProjectionStamp(from,until,types,{count=it;progress(it)},ceiling,scopedCorrections,checkActive) ?: return null
+        checkActive()
+        return synchronized(gate) {
+            if(databaseVersion()!=version)null else {
+                receiptMemos[key]=ReceiptMemo(version,stamp,count)
+                while(receiptMemos.size>8)receiptMemos.remove(receiptMemos.keys.first())
+                stamp
+            }
+        }
+    }
+    private fun scanStreamingProjectionStamp(from:Instant,until:Instant,types:Set<String>,progress:(Long)->Unit={},
         ceiling:Int=STREAMING_STAMP_CEILING,scopedCorrections:Boolean=false,checkActive:()->Unit):String? {
         require(from<until && types.isNotEmpty() && types.size<=80 && ceiling in 1..STREAMING_STAMP_CEILING)
         val digest=java.security.MessageDigest.getInstance("SHA-256")

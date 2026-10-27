@@ -28,35 +28,36 @@ class ActionCardP4JourneyTest {
     }
     private fun preview(request:CapabilityRequest) {
         compose.runOnIdle {vm().prepareCapabilityAction(request)}
-        compose.awaitOrDump("aperçu P4") {compose.onAllNodesWithText("Vérifier la modification").fetchSemanticsNodes().isNotEmpty()}
+        compose.awaitOrDump("aperçu P4") {compose.onAllNodesWithTag("action-card-prepared").fetchSemanticsNodes().isNotEmpty()}
     }
     @Test fun goalPreviewConfirmationReceiptAndRealUndoInApplication() {
         seed();preview(CapabilityRequest.PauseGoal(goal.id))
-        compose.onNodeWithText("Montagne : actif").assertExists()
+        compose.onNode(hasText("Montagne") and hasAnyAncestor(hasTestTag("action-card-prepared"))).assertExists()
+        compose.onNodeWithText("actif").assertExists()
         compose.repositoryFixture {assertEquals(GoalStatus.ACTIVE,Snapshot(vm().repo.current(),true).goals.single().status)}
-        compose.onNodeWithText("Valider").performClick()
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
         compose.awaitOrDump("reçu") {vm().actionReceipt.value!=null}
         compose.repositoryFixture {assertEquals(GoalStatus.PAUSED,Snapshot(vm().repo.current(),true).goals.single().status)}
-        compose.onNodeWithText("Annuler").performClick()
+        compose.onNodeWithTag("action-undo").performScrollTo().performClick()
         compose.awaitOrDump("annulation réelle") {vm().state.value.goals.single().status==GoalStatus.ACTIVE}
     }
     @Test fun completionUsesTheSameReviewedCardAndRealUndo() {
         seed();preview(CapabilityRequest.CompleteGoal(goal.id))
-        compose.onNodeWithText("État : terminé ; autres champs conservés.").assertExists()
+        compose.onNodeWithText("terminé").assertExists()
         compose.repositoryFixture {assertEquals(GoalStatus.ACTIVE,Snapshot(vm().repo.current(),true).goals.single().status)}
-        compose.onNodeWithText("Valider").performClick()
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
         compose.awaitOrDump("reçu terminé") {vm().actionReceipt.value?.capability=="complete_goal"}
         compose.repositoryFixture {assertEquals(GoalStatus.COMPLETE,Snapshot(vm().repo.current(),true).goals.single().status)}
-        compose.onNodeWithText("Annuler").performClick()
+        compose.onNodeWithTag("action-undo").performScrollTo().performClick()
         compose.awaitOrDump("annulation réelle") {vm().state.value.goals.single().status==GoalStatus.ACTIVE}
     }
     @Test fun plannedCancellationDismissesWithoutWriteThenConfirmsThroughSameCard() {
         seed();val canonical=compose.repositoryFixture {vm().repo.activity(activity.id)!!}
         preview(CapabilityRequest.CancelPlannedActivity(activity.id))
-        compose.onNodeWithText("Retour").performClick()
+        compose.onNodeWithTag("action-dismiss").performScrollTo().performClick()
         compose.repositoryFixture {assertEquals(canonical,vm().repo.activity(activity.id))}
         preview(CapabilityRequest.CancelPlannedActivity(activity.id))
-        compose.onNodeWithText("Valider").performClick()
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
         compose.awaitOrDump("reçu annulation") {vm().actionReceipt.value?.capability=="cancel_planned_activity"}
         compose.repositoryFixture {assertEquals(canonical.copy(state=ActivityState.CANCELLED),vm().repo.activity(activity.id))}
     }
@@ -70,8 +71,8 @@ class ActionCardP4JourneyTest {
             val file=java.io.File("build/p4-captures/$label.png");file.parentFile.mkdirs()
             file.outputStream().use {bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
         }
-        compose.onNodeWithText("Valider").assertIsDisplayed()
-        compose.onNodeWithText("Retour").performClick()
+        compose.onNodeWithTag("action-confirm").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("action-dismiss").performScrollTo().performClick()
         compose.repositoryFixture {assertEquals(GoalStatus.ACTIVE,Snapshot(vm().repo.current(),true).goals.single().status)}
     }
     @Test fun reviewLight360() {seed();preview(CapabilityRequest.PauseGoal(goal.id));capture("light-360")}
@@ -80,9 +81,9 @@ class ActionCardP4JourneyTest {
     @Test fun recreationKeepsReviewButNeverWritesBeforeConfirmation() {
         seed();preview(CapabilityRequest.PauseGoal(goal.id))
         compose.activityRule.scenario.recreate()
-        compose.awaitOrDump("aperçu recréé") {compose.onAllNodesWithText("Vérifier la modification").fetchSemanticsNodes().isNotEmpty()}
+        compose.awaitOrDump("aperçu recréé") {compose.onAllNodesWithTag("action-card-prepared").fetchSemanticsNodes().isNotEmpty()}
         compose.repositoryFixture {assertEquals(GoalStatus.ACTIVE,Snapshot(vm().repo.current(),true).goals.single().status)}
-        compose.onNodeWithText("Retour").performClick()
+        compose.onNodeWithTag("action-dismiss").performScrollTo().performClick()
         compose.repositoryFixture {assertEquals(GoalStatus.ACTIVE,Snapshot(vm().repo.current(),true).goals.single().status)}
     }
     @Test fun successiveRequestsOnlyExposeLatestReviewAndDismissedCallbackCannotWrite() {

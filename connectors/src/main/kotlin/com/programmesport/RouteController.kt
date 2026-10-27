@@ -37,6 +37,11 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     private val publicationBoundary = Any()
     private val mutableState = MutableStateFlow(PlannerState())
     val state = mutableState.asStateFlow()
+    private val atlasDesk = AtlasRun.Desk()
+    private val mutableAtlas = MutableStateFlow<AtlasRun.Publication?>(null)
+    /** Lecture Atlas de la dernière demande encore valable. Null tant qu'aucune intention n'a été posée. */
+    val atlasPublication = mutableAtlas.asStateFlow()
+    private var pendingAtlas: Long? = null
     private var job: Job? = null
     private var generation = 0L
     private var retryAction: (() -> Unit)? = null
@@ -287,6 +292,9 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
     }
 
     fun calculate(request: RouteRequest): Unit = synchronized(publicationBoundary) {
+        val atlasId = pendingAtlas
+        pendingAtlas = null
+        if (atlasId == null) atlasDesk.current()?.id?.let { atlasDesk.abandon(it)?.let { publication -> mutableAtlas.value = publication } }
         val keepPrevious = lastRequest?.copy(seed = request.seed) == request
         if (!keepPrevious) clearAlternatives()
         lastRequest = request
@@ -309,42 +317,98 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
                 )
             }
             val routes =
-                service.compute(
-                    request,
-                    onRoutes = {
-                        latest = it
-                        results(token, it, request, published)
-                    },
-                    progress = { label -> update(token) { it.copy(progress = label) } },
-                    onNotice = { label -> update(token) { it.copy(notice = label) } },
-                    onSegments = { segments -> update(token) { it.copy(segments=segments) } },
-                    onAttempt = { attempt ->
-                        val candidate = latest.firstOrNull {
-                            it.name == "Boucle ${attempt.index + 1}"
-                        }
-                        val outcome =
-                            if (
-                                attempt.status == RouteAttemptStatus.FOUND &&
-                                    candidate != null &&
-                                    previous.any { RouteCollection.samePath(it, candidate) }
-                            )
-                                attempt.copy(
-                                    status = RouteAttemptStatus.DUPLICATE,
-                                    detail = "Déjà présent parmi les propositions conservées.",
+                try {
+                    service.compute(
+                        request,
+                        onRoutes = {
+                            latest = it
+                            try {
+                                results(token, it, request, published)
+                            } catch (rejected: IllegalArgumentException) {
+                                if (atlasId != null) {
+                                    val failed = atlasDesk.receive(atlasId, AtlasRun.Reply.failed(rejected))
+                                    if (failed.accepted) publishAtlas(token, failed.publication)
+                                }
+                                throw rejected
+                            }
+                            if (atlasId != null) {
+                                val mid = atlasDesk.receive(atlasId, AtlasRun.Reply(routes = it, partial = true))
+                                if (mid.accepted) publishAtlas(token, mid.publication)
+                            }
+                        },
+                        progress = { label -> update(token) { it.copy(progress = label) } },
+                        onNotice = { label -> update(token) { it.copy(notice = label) } },
+                        onSegments = { segments -> update(token) { it.copy(segments=segments) } },
+                        onAttempt = { attempt ->
+                            val candidate = latest.firstOrNull {
+                                it.name == "Boucle ${attempt.index + 1}"
+                            }
+                            val outcome =
+                                if (
+                                    attempt.status == RouteAttemptStatus.FOUND &&
+                                        candidate != null &&
+                                        previous.any { RouteCollection.samePath(it, candidate) }
                                 )
-                            else attempt
-                        update(token) { s ->
-                            s.copy(
-                                attempts =
-                                    s.attempts.map {
-                                        if (it.index == outcome.index) outcome else it
-                                    }
-                            )
-                        }
-                    },
+                                    attempt.copy(
+                                        status = RouteAttemptStatus.DUPLICATE,
+                                        detail = "Déjà présent parmi les propositions conservées.",
+                                    )
+                                else attempt
+                            update(token) { s ->
+                                s.copy(
+                                    attempts =
+                                        s.attempts.map {
+                                            if (it.index == outcome.index) outcome else it
+                                        }
+                                )
+                            }
+                        },
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (atlasId != null) {
+                        val failed = atlasDesk.receive(atlasId, AtlasRun.Reply.failed(e, latest))
+                        if (failed.accepted) publishAtlas(token, failed.publication)
+                    }
+                    throw e
+                }
+            if (atlasId != null) {
+                val done = atlasDesk.receive(
+                    atlasId,
+                    AtlasRun.Reply(routes = routes, stop = RouteVariantSearch.Stop.COMPLETE),
                 )
+                if (done.accepted) publishAtlas(token, done.publication)
+            }
             results(token, routes, request, published)
         }
+    }
+
+    /**
+     * Intention sportive, puis la recherche déjà portée par [calculate].
+     * Aucune sonde n'est ajoutée. Une réponse dont la demande a été remplacée n'est pas publiée.
+     */
+    fun inquire(
+        intention: AtlasChoice.Intention,
+        geometryOrigin: AtlasChoice.GeometryOrigin = AtlasChoice.GeometryOrigin.RECEIVED_GEOMETRY,
+        elevationSource: String? = null,
+    ): Long = synchronized(publicationBoundary) {
+        val opened = atlasDesk.open(intention, geometryOrigin, elevationSource)
+        mutableAtlas.value = opened
+        val request = opened.projection.request
+        if (!opened.projection.searchable || request == null) {
+            pendingAtlas = null
+            opened.id
+        } else {
+            pendingAtlas = opened.id
+            calculate(request)
+            retryAction = { inquire(intention, geometryOrigin, elevationSource) }
+            opened.id
+        }
+    }
+
+    private fun publishAtlas(token: Long, publication: AtlasRun.Publication): Unit = synchronized(publicationBoundary) {
+        if (token == generation) mutableAtlas.value = publication
     }
 
     fun retry() {
@@ -353,7 +417,9 @@ class RouteController(private val scope: CoroutineScope, private val service: Ro
 
     fun cancel(): Unit = synchronized(publicationBoundary) {
         if (!state.value.loading) return
+        val atlasId = mutableAtlas.value?.id
         stop()
+        if (atlasId != null) atlasDesk.cancel(atlasId)?.let { mutableAtlas.value = it }
         mutate {
             it.copy(
                 loading = false,

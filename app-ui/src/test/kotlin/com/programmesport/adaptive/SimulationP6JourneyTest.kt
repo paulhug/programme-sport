@@ -44,11 +44,11 @@ class SimulationP6JourneyTest {
             val report=vm.trajectorySimulation.value!!.second
             val snapshot=compose.repositoryFixture {vm.repo.sportSnapshot(vm.pack)}
             val direct=TrajectorySimulator.simulate(vm.pack,SimulationRequest(UserTrajectoryFacts(snapshot.input,snapshot.tests,snapshot.engagements),
-                listOf(FewerConditionalProposalsHypothesis("one-less","Une proposition conditionnelle de moins",1)),report.now,14))
+                listOf(FewerConditionalProposalsHypothesis("one-less","Une proposition conditionnelle de moins",1)),report.now,400))
             assertEquals(direct,report)
             compose.runOnIdle {thread.value=true}
-            compose.awaitOrDump("futur dans le Fil") {compose.onAllNodesWithTag("timeline-future-one-less").fetchSemanticsNodes().isNotEmpty()}
-            compose.onNodeWithTag("timeline-future-one-less").assertExists()
+            compose.awaitOrDump("futur dans le Fil") {compose.onAllNodesWithTag("futures-compare").fetchSemanticsNodes().isNotEmpty()}
+            compose.onNodeWithTag("futures-compare").assertExists()
             compose.onNodeWithTag("timeline-futures-pending").assertDoesNotExist()
             assertEquals(before,compose.repositoryFixture {vm.repo.current()})
         } finally {compose.runOnIdle {models.clear()}}

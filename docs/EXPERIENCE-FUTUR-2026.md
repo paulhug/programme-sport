@@ -43,6 +43,7 @@ L'application n'est plus une liste d'écrans. C'est un **instrument** qui lit le
 11. **L'intelligence incarnée (P1/P2)** : un appui long sur tout objet ouvre sa lentille (ce que l'app sait, ce qu'elle ignore, comprendre · expliquer · préparer, réponse du moteur en carte vivante) ; le brief du matin compose ce qui mérite l'attention ; l'orbe dit ce qui est réellement prêt. Détails : [INTELLIGENCE-INCARNEE-P1-P2](INTELLIGENCE-INCARNEE-P1-P2.md).
 
 12. **Le Corps numérique (P7)** : sollicitation (estimée, hachurée), charges (déclarées), mobilité (pratique, jamais mesurée sans test), douleurs (déclarées) ; une fenêtre de temps qu'on remonte et compare ; chaque région raconte son histoire et chaque écran ouvert y ramène. Détails : [CORPS-NUMERIQUE-P7-ET-SURFACES](CORPS-NUMERIQUE-P7-ET-SURFACES.md).
+13. **Les Chapitres (P10)** : chaque année est une couverture avec le relief de ses mois, chaque mois un chapitre de vrais moments (premières fois, records qui battent tout l'antérieur du journal, reprises, objectifs atteints), avec son corps estimé et ses signatures ; « Ce jour-là » rappelle le même jour un mois ou des années plus tôt ; la Galerie est le mur de toutes les signatures ; le Coup d'œil est le widget d'écran d'accueil, sans santé ni douleur. Détails : [CHAPITRES-GALERIE-COUP-D-OEIL-P10](CHAPITRES-GALERIE-COUP-D-OEIL-P10.md).
 
 ## Règles de vérité (non négociables)
 

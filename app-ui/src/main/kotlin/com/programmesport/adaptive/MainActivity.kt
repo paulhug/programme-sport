@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
 package com.programmesport.adaptive
 
 import android.os.Bundle
@@ -676,17 +678,22 @@ fun SportApp(
     val backupNeedsPassword by vm.backupNeedsPassword.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val actionDraft by vm.actionDraft.collectAsStateWithLifecycle()
-    actionDraft?.let { draft ->
-        AlertDialog(onDismissRequest=vm::dismissActionDraft,
-            title={ Text("Vérifier la modification") },
-            text={ Column(Modifier.verticalScroll(rememberScrollState())) { Text(draft.before); Text(draft.after); Text("Source : ${if(draft.capability=="pause_goal") "objectif" else "activité planifiée"} du journal local") } },
-            confirmButton={ TextButton(onClick={vm.confirmCapabilityAction(draft)},enabled=!busy) { Text("Valider") } },
-            dismissButton={ TextButton(onClick=vm::dismissActionDraft) { Text("Retour") } })
+    val actionView by vm.actionView.collectAsStateWithLifecycle()
+    actionView?.let { view ->
+        ModalBottomSheet(onDismissRequest=vm::dismissActionDraft,
+            sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+                ActionCard2027(view,
+                    onConfirm={actionDraft?.let(vm::confirmCapabilityAction)},
+                    onDismiss=vm::dismissActionDraft,
+                    onUndo={vm.actionReceipt.value?.undo?.let(vm::undoJournalChange)})
+            }
+        }
     }
     val journalUndo by vm.journalUndo.collectAsStateWithLifecycle()
     LaunchedEffect(message,journalUndo) {
         message?.let { text ->
-            val receipt=journalUndo
+            val receipt=journalUndo?.takeUnless {vm.actionReceipt.value?.undo===it}
             val result=snackbar.showSnackbar(text,actionLabel=if(receipt!=null) "Annuler" else null,
                 duration=if(receipt!=null) SnackbarDuration.Long else SnackbarDuration.Short)
             if(result==SnackbarResult.ActionPerformed && receipt!=null)vm.undoJournalChange(receipt)
@@ -1154,8 +1161,9 @@ fun SportApp(
                                     pain = null
                                 }
                             else Column(Modifier.fillMaxSize()) {
-                                SpaceTabs(Universe.TODAY, listOf("today" to "Aujourd'hui", "thread" to "Le Fil"), jourView) { jourView = it }
-                                if (jourView == "thread") LifeThread2027(vm, state, focusRequest = threadFocus, consumeFocus = { threadFocus = null },
+                                SpaceTabs(Universe.TODAY, listOf("today" to "Aujourd'hui", "thread" to "Le Fil", "story" to "Chapitres"), jourView) { jourView = it }
+                                if (jourView == "story") Story2027(selfHost.world, remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }, state.live, askAct) { trainingRecapId = it }
+                                else if (jourView == "thread") LifeThread2027(vm, state, focusRequest = threadFocus, consumeFocus = { threadFocus = null },
                                     openActivity = { id ->
                                         if (state.sessions.any { it.id == id && it.finished != null }) trainingRecapId = id
                                         else state.activities.firstOrNull { it.id == id }?.let { activity = it; modal = "activity-details" }

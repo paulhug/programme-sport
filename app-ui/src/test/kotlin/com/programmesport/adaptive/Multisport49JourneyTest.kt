@@ -60,8 +60,15 @@ class Multisport49JourneyTest {
         compose.onNodeWithTag("session-change-start").assertDoesNotExist()
     }
     @Test fun newCrawlDetailsAreAccessibleWithoutAnInventedImage() {
-        compose.setContent {MaterialTheme {ExerciseDetailScreen(pack.exercises.first {it.id=="swim_freestyle"},"Catalogue",pack=pack,onBack={})}}
-        compose.onNodeWithTag("exercise-unillustrated").assertExists()
+        val exercise = pack.exercises.first { it.id == "swim_freestyle" }
+        assertEquals(IllustrationKind.AUTHORED, ExerciseIllustration2027.kind(exercise.id))
+        compose.setContent {MaterialTheme {ExerciseDetailScreen(exercise,"Catalogue",pack=pack,onBack={})}}
+        compose.waitUntil(15_000) {
+            compose.onAllNodes(hasTestTag("exercise-sketch") and hasContentDescription("", substring = true), useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("exercise-sketch").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("exercise-sketch-withdrawn").assertDoesNotExist()
         compose.onNodeWithTag("m3d-entry").assertDoesNotExist()
         compose.onNodeWithTag("exercise-sheet-stop").performScrollTo().assertExists()
     }

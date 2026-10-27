@@ -56,11 +56,11 @@ class OutdoorDepartureRetentionTest {
         compose.onNodeWithTag("place-confirm").performScrollTo().performClick()
         compose.onNodeWithTag("retained-departure").performScrollTo().assertTextContains("12 rue de la Gare", substring = true)
         compose.onNodeWithTag("route-departure-line").performScrollTo().assertTextContains("12 rue de la Gare", substring = true)
-        compose.onNodeWithText("Proposer des boucles").performScrollTo().performClick()
+        compose.onNodeWithText("3 · Générer la boucle").performScrollTo().performClick()
         compose.onNodeWithText("Renseignez une distance en kilomètres").assertExists()
         assertTrue(urls.none { it.contains("itineraire") })
         compose.onNode(hasSetTextAction() and hasText("Distance souhaitée (km)")).performScrollTo().performTextReplacement("5")
-        compose.onNodeWithText("Proposer des boucles").performScrollTo().performClick()
+        compose.onNodeWithText("3 · Générer la boucle").performScrollTo().performClick()
         compose.waitUntil(15_000) { urls.any { it.contains("itineraire") && it.contains("6.78") && it.contains("44.66") } }
         assertTrue(runBlocking { app.repo.current() }.none { it.kind in setOf("route", "activity", "session") })
     }

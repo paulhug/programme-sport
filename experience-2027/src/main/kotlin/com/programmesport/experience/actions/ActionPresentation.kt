@@ -37,6 +37,8 @@ object ActionPresentation {
     const val PROVENANCE_FR = "Lu à l'instant dans ton journal. Si l'objet change avant ta validation, rien ne sera écrit."
 
     fun verbFr(capability: String) = when (capability) {
+        "complete_goal" -> "Terminer l’objectif"
+        "extend_goal_deadline" -> "Prolonger l’échéance"
         "pause_goal" -> "Mettre en pause l'objectif"
         "cancel_planned_activity" -> "Annuler la séance prévue"
         else -> "Appliquer"

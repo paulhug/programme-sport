@@ -61,11 +61,22 @@ class VisualComponentsTest {
             compose.runOnIdle { id = key }
             val kind = ExerciseIllustration2027.kind(key)
             val pictured = kind == IllustrationKind.AUTHORED || kind == IllustrationKind.LEGACY
-            for ((index, frame) in sketch.sequence.withIndex()) {
+            val authored = if (kind == IllustrationKind.AUTHORED) IllustrationReview2027.authored(key)?.spec else null
+            val phaseCount = authored?.let { it.sequence?.size ?: it.frames.size } ?: sketch.sequence.size
+            val authoredLabels = authored?.let {
+                com.programmesport.visual.MovementRhythm2027.labelsFr(
+                    com.programmesport.visual.MovementRhythm2027.of(key, pack.exercises.first { exercise -> exercise.id == key }.type),
+                    phaseCount,
+                )
+            }
+            for (index in 0 until phaseCount) {
+                compose.waitUntil(15_000) {
+                    compose.onAllNodesWithTag("sketch-phase-$index").fetchSemanticsNodes().isNotEmpty()
+                }
                 compose.onNodeWithTag("sketch-phase-$index").performScrollTo().performClick()
                 compose
                     .onNodeWithTag("sketch-caption")
-                    .assertTextContains(frame.text, substring = true)
+                    .assertTextContains(authoredLabels?.get(index) ?: sketch.sequence[index].text, substring = true)
                 if (!pictured) {
                     compose.onNodeWithTag("exercise-sketch-withdrawn").assertExists()
                     continue

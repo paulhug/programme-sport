@@ -122,6 +122,7 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
 | `MorningBrief2027` + `MorningBrief`, `OrbIntents`, `rememberSelfHost` | `Brief2027.kt`, `SelfHost2027.kt`, `Shell2027.kt` | P2 : brief du matin, orbe incarné |
 | `DigitalBody2027`, `RegionSheet` + `DigitalBody` (couches × temps, histoire de région) | `DigitalBody2027.kt`, `experience-2027/.../body/` | P7 Corps numérique ([CORPS-NUMERIQUE-P7-ET-SURFACES](CORPS-NUMERIQUE-P7-ET-SURFACES.md)) |
 | `ActionCard2027`, `FuturesCompare2027`, `TerrainRibbon2027` + `ActionPresentation`, `FutureComparison`, `AtlasRibbon` | `Surfaces2027.kt`, `experience-2027/.../{actions,timeline,outdoor}/` | Forme de P4, P6 et Atlas, prête pour l'intégration de Codex |
+| `Story2027` (livre, chapitre, galerie, coup d'œil), `SignatureArt` + `Chapters`, `Glance` | `Chapters2027.kt`, `SessionSignature2027.kt`, `experience-2027/.../chapters/` | P10 Chapitres, Galerie, Coup d'œil ([CHAPITRES-GALERIE-COUP-D-OEIL-P10](CHAPITRES-GALERIE-COUP-D-OEIL-P10.md)) |
 | `EmptyState` (médaillon) | `DesignSystem.kt` | États vides |
 | Héros de la fiche exercice, frise des étapes | `ExerciseDetails.kt`, `ExerciseSheet2027.kt` | Pédagogie |
 | `TrainingTourCaptureTest` (`TRAINING_TOUR=1`) | `app-ui/src/test/.../TrainingTourCaptureTest.kt` | Captures de référence. Il dessine les dialogues depuis leur vue ; les fenêtres en surimpression ne se capturent pas sous Robolectric |
@@ -137,7 +138,7 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
   - P3 : record personnel réel en arène (le fantôme de la dernière fois est fait) ;
   - P5 : Fil du temps (première version livrée le 27/10 ; suite : bande corps et fantôme P6, quand Codex fournit les capacités CW-UX27-005) ;
   - P7 : forme du Corps numérique (livré le 27/10 : couches, temps, histoire de région ; mobilité mesurée en attente de C-13) ;
-  - P10 : Chapitres, galerie, widget.
+  - P10 : Chapitres, galerie, widget (livré le 27/10 dans Jour ; widget Android, notification et partage en image : contrats C-15 à C-17 de CW-UX27-008).
 - **Écrans restant à repenser dans l'esprit de la refonte :**
   - Explorer (Atlas) ;
   - pages internes de Santé (détail d'une mesure, historique) ;

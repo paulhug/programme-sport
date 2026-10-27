@@ -131,9 +131,23 @@ class AnatomyMediaV2Test {
         for (id in representatives) {
             compose.runOnIdle { exerciseId = id }
             val sketch = ExerciseSketches.getValue(id)
+            val authored = if (ExerciseIllustration2027.kind(id) == IllustrationKind.AUTHORED)
+                com.programmesport.visual.IllustrationReview2027.authored(id)?.spec
+            else null
+            val phaseCount = authored?.let { it.sequence?.size ?: it.frames.size } ?: sketch.sequence.size
+            val authoredLabels = authored?.let {
+                com.programmesport.visual.MovementRhythm2027.labelsFr(
+                    com.programmesport.visual.MovementRhythm2027.of(id, pack.exercises.single { exercise -> exercise.id == id }.type),
+                    phaseCount,
+                )
+            }
             for (index in 0..1) {
+                compose.waitUntil(15_000) {
+                    compose.onAllNodesWithTag("sketch-phase-$index").fetchSemanticsNodes().isNotEmpty()
+                }
                 compose.onNodeWithTag("sketch-phase-$index").performScrollTo().performClick().assertIsSelected()
-                compose.onNodeWithTag("sketch-caption").assertTextContains(sketch.sequence[index].text, substring = true)
+                compose.onNodeWithTag("sketch-caption")
+                    .assertTextContains(authoredLabels?.get(index) ?: sketch.sequence[index].text, substring = true)
                 if (ExerciseIllustration2027.kind(id) in setOf(IllustrationKind.AUTHORED, IllustrationKind.LEGACY)) {
                     compose.onNodeWithTag("exercise-sketch").performScrollTo().assertIsDisplayed()
                     capture("exercise-$id-phase-${index + 1}-light", "exercise-sketch")

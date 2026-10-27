@@ -171,6 +171,6 @@ Déjà fait : arène sombre, chiffre géant, métronome, onde de validation.
 | P7 | Corps numérique : couches et remontée du temps | Claude + Codex | Estimation hachurée, mesure pleine. **Livré le 27/10** ([CORPS-NUMERIQUE-P7-ET-SURFACES](CORPS-NUMERIQUE-P7-ET-SURFACES.md)) ; formes P4, P6 et Atlas prêtes (CW-UX27-007) |
 | P8 | **Modèle de toi et boucles** (débrief, brief, revue, veille) ; niveaux d'autonomie par famille ; journal « Ce que l'IA a fait » | Codex + Claude | Chaque croyance a ses preuves ; chaque action autonome est annulable |
 | P9 | Atlas : effort par tronçon, fantôme | Grok (carte) + Claude | Effort dit estimé ; trace réelle |
-| P10 | Chapitres, galerie, widget | Claude | Données réelles uniquement |
+| P10 | Chapitres, galerie, widget | Claude | Données réelles uniquement. **Livré le 27/10** ([CHAPITRES-GALERIE-COUP-D-OEIL-P10](CHAPITRES-GALERIE-COUP-D-OEIL-P10.md)) ; widget et notification Android : CW-UX27-008 |
 
 Contrôle par Work : chaque lot est reçu sur captures réelles (360 dp, clair, sombre, 200 %), avec tests de parcours et performance mesurée sur S21+. Un écart à ces plans fait l'objet d'une remarque de Claude sur GitHub. Work la transmet à l'agent concerné et corrige avant réception.

@@ -132,10 +132,16 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
             form = false; rowKey = null; move = null; unresolvedMove = null; temporalError = null
         }
     }
+    var simulationHorizon by rememberSaveable { mutableIntStateOf(400) }
     BackHandler(onBack = back)
     Page(scene.titleFr, scene.subtitleFr) {
         Secondary("Retour", back)
-        Secondary("Et si : une proposition conditionnelle de moins", vm::simulateTrajectory)
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            listOf(14,90,400,2000).forEach { days ->
+                FilterChip(simulationHorizon==days,{simulationHorizon=days},{Text("$days jours")},Modifier.testTag("simulation-horizon-$days"))
+            }
+        }
+        Secondary("Et si : une proposition conditionnelle de moins") {vm.simulateTrajectory(simulationHorizon)}
         simulation?.takeIf { it.first==snapshot?.revision.toString() }?.second?.let { report ->
             Panel("Comparaison sur copie — aucune écriture") {
                 report.arms.forEach { arm ->

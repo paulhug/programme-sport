@@ -16,7 +16,10 @@ internal object HealthReadCache {
     @Synchronized fun put(data: HealthDataStore, key: String, result: Any) {
         if (owner.get() !== data) { entries.clear(); owner = WeakReference(data) }
         entries[key] = result
-        while (entries.size > 3) entries.remove(entries.keys.first())
+        // Retain one compact summary while year → month → day uses the other two slots.
+        // The total bound stays three; a newer summary replaces the older summary first.
+        if (key.startsWith("summary:")) entries.keys.filter { it != key && it.startsWith("summary:") }.forEach(entries::remove)
+        while (entries.size > 3) entries.remove(entries.keys.firstOrNull { !it.startsWith("summary:") } ?: entries.keys.first())
     }
     override fun toString() = "HealthReadCache(REDACTED)"
 }

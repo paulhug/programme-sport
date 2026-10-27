@@ -103,11 +103,13 @@ internal object SelfDiff {
     fun diff(pack: Pack, before: SelfJournal, after: SelfJournal, now: Long): SelfRevision {
         val left = SelfModel.read(pack, before, now)
         val right = SelfModel.read(pack, after, now)
-        val beforeIds = trainingIds(before)
-        val afterIds = trainingIds(after)
+        val beforeIndex = IndexedJournal(before)
+        val afterIndex = IndexedJournal(after)
+        val beforeIds = beforeIndex.ids
+        val afterIds = afterIndex.ids
         val disappeared = (beforeIds - afterIds).sorted()
         val appeared = (afterIds - beforeIds).sorted()
-        val modified = beforeIds.intersect(afterIds).filter { canonical(before, it) != canonical(after, it) }.sorted()
+        val modified = beforeIds.intersect(afterIds).filter { beforeIndex.line(it) != afterIndex.line(it) }.sorted()
         val rightById = right.findings.associateBy { it.id }
         val valid = left.findings.map { it.id }.filter { id -> rightById.containsKey(id) }.sorted()
         val touched = (disappeared + modified).toSet()
@@ -125,8 +127,8 @@ internal object SelfDiff {
             .map { it.id }
             .sorted()
         return SelfRevision(
-            beforeFingerprint = fingerprint(before),
-            afterFingerprint = fingerprint(after),
+            beforeFingerprint = beforeIndex.fingerprint(),
+            afterFingerprint = afterIndex.fingerprint(),
             validProofs = valid,
             modified = modified,
             disappeared = disappeared,
@@ -138,53 +140,127 @@ internal object SelfDiff {
         )
     }
 
-    private fun rank(status: EvidenceStatus): Int = when (status) {
-        EvidenceStatus.INSUFFISANT -> 0
-        EvidenceStatus.HYPOTHESE -> 1
-        EvidenceStatus.TENDANCE_CONDITIONNELLE -> 2
-        EvidenceStatus.CONSTAT -> 3
+    fun knowledge(before: List<SelfFinding>, after: List<SelfFinding>, step: Int): List<KnowledgeTransition> {
+        val left = before.associateBy { it.method to it.subject }
+        val right = after.associateBy { it.method to it.subject }
+        val keys = (left.keys + right.keys).sortedWith(compareBy({ it.first }, { it.second }))
+        return keys.map { key -> transition(step, left[key], right[key]) }
     }
 
-    private fun trainingIds(journal: SelfJournal): Set<String> {
-        val gate = HealthGate.gate(journal)
-        return (gate.activities.map { it.id } +
-            gate.observations.map { it.id } +
-            journal.tests.map { it.id } +
-            journal.input.goals.map { it.id } +
-            journal.input.pain.map { it.id }).toSet()
-    }
-
-    private fun canonical(journal: SelfJournal, id: String): String {
-        val gate = HealthGate.gate(journal)
-        val activity = gate.activities.find { it.id == id }
-        if (activity != null) {
-            val sets = activity.sets.sortedBy { it.id }.joinToString(",") { set ->
-                "${set.id}:${set.exercise}:${set.load.kind}:${set.load.kg?.let(::canonicalNumber) ?: "absent"}:${set.reps ?: "absent"}:${set.distanceM?.let(::canonicalNumber) ?: "absent"}:${set.context}"
+    private fun transition(step: Int, before: SelfFinding?, after: SelfFinding?): KnowledgeTransition {
+        val method = after?.method ?: before?.method.orEmpty()
+        val subject = after?.subject ?: before?.subject.orEmpty()
+        val beforeSources = before?.sources?.map { it.id }?.distinct()?.sorted().orEmpty()
+        val afterSources = after?.sources?.map { it.id }?.distinct()?.sorted().orEmpty()
+        val kind = when {
+            before == null && after != null -> TransitionKind.APPEARED
+            before != null && after == null -> TransitionKind.BECAME_INSUFFICIENT
+            after != null && before != null && after.status == EvidenceStatus.INSUFFISANT && before.status != EvidenceStatus.INSUFFISANT ->
+                TransitionKind.BECAME_INSUFFICIENT
+            after != null && before != null &&
+                after.sample.coherence == CoherenceLevel.CONTRADICTORY &&
+                before.sample.coherence != CoherenceLevel.CONTRADICTORY -> TransitionKind.CONTRADICTED
+            after != null && before != null && (
+                SelfCriteria.rank(after.status) > SelfCriteria.rank(before.status) ||
+                    after.sample.comparable > before.sample.comparable
+                ) -> TransitionKind.REINFORCED
+            after != null && before != null && (
+                SelfCriteria.rank(after.status) < SelfCriteria.rank(before.status) ||
+                    after.sample.comparable < before.sample.comparable
+                ) -> TransitionKind.WEAKENED
+            after != null && before != null && before.id != after.id -> TransitionKind.RECALCULATED
+            else -> TransitionKind.UNCHANGED
+        }
+        val motivated = when (kind) {
+            TransitionKind.APPEARED -> afterSources
+            TransitionKind.UNCHANGED -> emptyList()
+            else -> {
+                val changed = ((afterSources.toSet() - beforeSources.toSet()) + (beforeSources.toSet() - afterSources.toSet())).sorted()
+                if (changed.isEmpty()) afterSources.ifEmpty { beforeSources } else changed
             }
-            return "activity|${activity.sport}|${activity.at}|${activity.duration ?: "absent"}|${activity.distanceM?.let(::canonicalNumber) ?: "absent"}|${activity.state}|${activity.corrected}|$sets"
         }
-        val observation = gate.observations.find { it.id == id }
-        if (observation != null) {
-            return "observation|${observation.metric}|${canonicalNumber(observation.value)}|${observation.unit}|${observation.at}"
-        }
-        val test = journal.tests.find { it.id == id }
-        if (test != null) {
-            return "test|${test.protocol}|${canonicalNumber(test.value)}|${test.at}|${test.respected}|${test.warmupDone}|${test.distanceM?.let(::canonicalNumber) ?: "absent"}"
-        }
-        val goal = journal.input.goals.find { it.id == id }
-        if (goal != null) {
-            return "goal|${goal.quality}|${goal.metric}|${goal.target?.let(::canonicalNumber) ?: "absent"}|${goal.deadline ?: "absent"}|${goal.priority}|${goal.status}|${goal.modified}"
-        }
-        val pain = journal.input.pain.find { it.id == id }
-        if (pain != null) {
-            return "pain|${pain.zone}|${pain.side}|${pain.at}|${pain.until ?: "absent"}|${pain.status}|${pain.rules.sorted().joinToString(",")}"
-        }
-        return "absent"
+        val evidence = if (after != null) afterSources else beforeSources
+        return KnowledgeTransition(
+            step, method, subject, kind, before?.id, after?.id, before?.status, after?.status,
+            before?.sample?.comparable ?: 0, after?.sample?.comparable ?: 0, motivated, evidence,
+            explainTransition(kind, subject, before?.status, after?.status, before?.sample?.comparable ?: 0, after?.sample?.comparable ?: 0, motivated),
+        )
     }
 
-    fun fingerprint(journal: SelfJournal): String {
-        val lines = trainingIds(journal).sorted().map { canonical(journal, it) }
-        return sha256(lines.joinToString("\n"))
+    private fun explainTransition(
+        kind: TransitionKind,
+        subject: String,
+        before: EvidenceStatus?,
+        after: EvidenceStatus?,
+        beforeComparable: Int,
+        afterComparable: Int,
+        motivated: List<String>,
+    ): String {
+        val sources = if (motivated.isEmpty()) "aucune source nouvelle" else motivated.joinToString(", ")
+        return when (kind) {
+            TransitionKind.APPEARED ->
+                "La connaissance $subject apparaît, portée par : $sources. Statut ${after ?: "absent"}. Ce n'est pas un score."
+            TransitionKind.REINFORCED ->
+                "La connaissance $subject se renforce : statut $before → $after, effectif comparable $beforeComparable → $afterComparable. Sources du changement : $sources. Le renforcement est un rang de statut plus haut ou un effectif plus grand. Ce n'est pas un score."
+            TransitionKind.WEAKENED ->
+                "La connaissance $subject s'affaiblit : statut $before → $after, effectif comparable $beforeComparable → $afterComparable. Sources du changement : $sources. Ce n'est pas un score."
+            TransitionKind.CONTRADICTED ->
+                "La connaissance $subject est contredite. Statut $before → $after. La contradiction est conservée. Sources : $sources. Ce n'est pas un score."
+            TransitionKind.RECALCULATED ->
+                "La connaissance $subject est recalculée : l'identifiant change parce que les valeurs ou les sources changent, sans changement de rang ($before → $after). Sources : $sources. Ce n'est pas un score."
+            TransitionKind.BECAME_INSUFFICIENT ->
+                "La connaissance $subject passe à insuffisant ou n'est plus produite. Elle n'est pas conservée pour rendre le bilan plus positif. Sources : $sources. Ce n'est pas un score."
+            TransitionKind.UNCHANGED ->
+                "La connaissance $subject est inchangée. Le même ensemble d'entrées produit le même résultat."
+        }
+    }
+
+    private fun rank(status: EvidenceStatus): Int = SelfCriteria.rank(status)
+
+    fun fingerprint(journal: SelfJournal): String = IndexedJournal(journal).fingerprint()
+
+    /**
+     * Index construit une fois. La ligne canonique reste celle de P8-A :
+     * la première fiche de chaque identifiant, jamais une relecture du journal entier.
+     */
+    private class IndexedJournal(journal: SelfJournal) {
+        private val gate = HealthGate.gate(journal)
+        private val activities = firstById(gate.activities) { it.id }
+        private val observations = firstById(gate.observations) { it.id }
+        private val tests = firstById(journal.tests) { it.id }
+        private val goals = firstById(journal.input.goals) { it.id }
+        private val pains = firstById(journal.input.pain) { it.id }
+        val ids: Set<String> = activities.keys + observations.keys + tests.keys + goals.keys + pains.keys
+
+        fun line(id: String): String {
+            activities[id]?.let { activity ->
+                val sets = activity.sets.sortedBy { it.id }.joinToString(",") { set ->
+                    "${set.id}:${set.exercise}:${set.load.kind}:${set.load.kg?.let(::canonicalNumber) ?: "absent"}:${set.reps ?: "absent"}:${set.distanceM?.let(::canonicalNumber) ?: "absent"}:${set.context}"
+                }
+                return "activity|${activity.sport}|${activity.at}|${activity.duration ?: "absent"}|${activity.distanceM?.let(::canonicalNumber) ?: "absent"}|${activity.state}|${activity.corrected}|$sets"
+            }
+            observations[id]?.let { observation ->
+                return "observation|${observation.metric}|${canonicalNumber(observation.value)}|${observation.unit}|${observation.at}"
+            }
+            tests[id]?.let { test ->
+                return "test|${test.protocol}|${canonicalNumber(test.value)}|${test.at}|${test.respected}|${test.warmupDone}|${test.distanceM?.let(::canonicalNumber) ?: "absent"}"
+            }
+            goals[id]?.let { goal ->
+                return "goal|${goal.quality}|${goal.metric}|${goal.target?.let(::canonicalNumber) ?: "absent"}|${goal.deadline ?: "absent"}|${goal.priority}|${goal.status}|${goal.modified}"
+            }
+            pains[id]?.let { pain ->
+                return "pain|${pain.zone}|${pain.side}|${pain.at}|${pain.until ?: "absent"}|${pain.status}|${pain.rules.sorted().joinToString(",")}"
+            }
+            return "absent"
+        }
+
+        fun fingerprint(): String = sha256(ids.sorted().joinToString("\n") { line(it) })
+    }
+
+    private fun <T> firstById(items: List<T>, id: (T) -> String): Map<String, T> {
+        val map = LinkedHashMap<String, T>()
+        items.forEach { item -> map.putIfAbsent(id(item), item) }
+        return map
     }
 
     /** Identifiants et fenêtre seulement. Les valeurs Santé ne sont pas lues. */

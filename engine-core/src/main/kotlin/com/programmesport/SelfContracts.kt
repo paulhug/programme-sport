@@ -72,10 +72,24 @@ internal object SelfContractMaps {
             .map { TrendContract(it.id, it.method, it.status, it.whyFr) }
         val reserves = (prepared.limits + findings.flatMap { it.limits }).distinct().sorted()
         val provenance = findings.map { ProvenanceContract(it.id, it.engine, it.sources.map { source -> source.id }, it.limits) }
-        return SelfContracts(
+        val base = SelfContracts(
             qualities, exercises, frequencies, goals, periods, regions, trends, reserves, provenance, questions(findings, prepared),
         )
+        return base.copy(
+            contradictions = contradictions(findings),
+            freshness = findings.map { FreshnessContract(it.id, it.sample.freshness, it.status) },
+            declaredLoads = declaredLoads(prepared),
+            preferences = preferences(prepared),
+            proposedActions = suggestions(findings),
+        )
     }
+
+    fun evolve(contracts: SelfContracts, chronicle: KnowledgeChronicle): SelfContracts =
+        contracts.copy(
+            evolution = chronicle.transitions
+                .filter { it.kind != TransitionKind.UNCHANGED }
+                .map { EvolutionContract(it.step, it.method, it.subject, it.kind.name, it.motivatedBy, it.explanationFr) },
+        )
 
     fun proposals(findings: List<SelfFinding>, contracts: SelfContracts): List<SelfProposal> {
         val out = mutableListOf<SelfProposal>()
@@ -93,7 +107,128 @@ internal object SelfContractMaps {
         if (thinGoals.isNotEmpty()) {
             out += proposal("GOAL_REVIEW", thinGoals.map { it.id }, listOf("P4_REQUIRED", "NO_PROGRESS_PROMISE"))
         }
+        val progress = findings.filter {
+            it.method in setOf("STRENGTH_SERIES", "RUN_SERIES") &&
+                (it.status == EvidenceStatus.CONSTAT || it.status == EvidenceStatus.TENDANCE_CONDITIONNELLE)
+        }
+        if (progress.isNotEmpty()) {
+            out += proposal("VERIFY_PROGRESSION", progress.map { it.id }, listOf("P4_REQUIRED", "NOT_A_GLOBAL_PROGRESS"))
+        }
+        val families = findings.filter { it.method == "FREQUENCY" }.flatMap { finding -> finding.values.filter { it.code == "family" } }
+        if (families.size >= 2) {
+            out += proposal("REBALANCE_SESSIONS", findings.filter { it.method == "FREQUENCY" }.map { it.id }, listOf("P4_REQUIRED", "OBSERVED_DISTRIBUTION_ONLY"))
+        }
+        val arbitrations = findings.filter { it.method == "GOAL_ARBITRATION" }
+        if (arbitrations.isNotEmpty()) {
+            out += proposal("COMPARE_P6", arbitrations.map { it.id }, listOf("P4_REQUIRED", "NO_COMPETING_PRESCRIPTION"))
+        }
+        val thinEvidence = findings.filter {
+            it.status == EvidenceStatus.INSUFFISANT ||
+                (it.status == EvidenceStatus.HYPOTHESE && it.method in setOf("STRENGTH_SERIES", "RUN_SERIES", "RUN_TEST"))
+        }
+        if (thinEvidence.isNotEmpty()) {
+            out += proposal("REQUEST_TEST", thinEvidence.map { it.id }, listOf("P4_REQUIRED", "INSUFFICIENT_OBSERVATIONS"))
+        }
         return out.map { it.copy(executes = false) }
+    }
+
+    fun suggestions(findings: List<SelfFinding>): List<SelfSuggestion> {
+        val out = mutableListOf<SelfSuggestion>()
+        fun add(family: String, ids: List<String>, motive: String, limits: List<String>, recheck: String) {
+            if (ids.isEmpty()) return
+            val sorted = ids.distinct().sorted()
+            out += SelfSuggestion(
+                id = "sg-" + sha256(family + "|" + sorted.joinToString(",")).take(16),
+                family = family,
+                motiveFr = motive,
+                sources = sorted,
+                limits = limits.distinct().sorted(),
+                recheckFr = recheck,
+                actionFamily = family,
+                confirmation = "P4_REQUIRED",
+                executes = false,
+                authority = "Codex-P4",
+            )
+        }
+        add(
+            "VERIFY_PROGRESSION",
+            findings.filter {
+                it.method in setOf("STRENGTH_SERIES", "RUN_SERIES") &&
+                    (it.status == EvidenceStatus.CONSTAT || it.status == EvidenceStatus.TENDANCE_CONDITIONNELLE)
+            }.map { it.id },
+            "Une série comparable est déjà là. Vérifier la progression est une relecture, pas une preuve de progression globale.",
+            listOf("NOT_A_GLOBAL_PROGRESS", "P4_REQUIRED"),
+            "Même protocole, même type de charge, effectif et fraîcheur à recontrôler.",
+        )
+        add(
+            "REVIEW_GOAL",
+            findings.filter { it.method == "GOAL_LINK" && it.status != EvidenceStatus.CONSTAT }.map { it.id },
+            "Revoir un objectif dont l'exposition ou les tests ne suffisent pas. Aucune promesse de progrès.",
+            listOf("NO_PROGRESS_PROMISE", "P4_REQUIRED"),
+            "Échéance, qualité et activités réellement reliées.",
+        )
+        val familyCount = findings.filter { it.method == "FREQUENCY" }.flatMap { it.values.filter { value -> value.code == "family" } }.size
+        if (familyCount >= 2) {
+            add(
+                "REBALANCE_SESSIONS",
+                findings.filter { it.method == "FREQUENCY" }.map { it.id },
+                "Plusieurs familles ont été observées. Réexaminer la répartition ne change pas le journal.",
+                listOf("OBSERVED_DISTRIBUTION_ONLY", "P4_REQUIRED"),
+                "Les familles comptées sont celles du journal, pas un agenda souhaité.",
+            )
+        }
+        add(
+            "COMPARE_P6",
+            findings.filter { it.method == "GOAL_ARBITRATION" }.map { it.id },
+            "Des objectifs sont déjà arbitrés par CoachPeriodization. Comparer des hypothèses P6 ne crée pas une prescription concurrente.",
+            listOf("NO_COMPETING_PRESCRIPTION", "P4_REQUIRED"),
+            "Relire Coach.build et n'appeler TrajectorySimulator que sur demande.",
+        )
+        add(
+            "CLARIFY_RESTRICTION",
+            findings.filter { it.method == "CONSTRAINT_DECLARED" }.map { it.id },
+            "Clarifier une restriction déclarée. Ce n'est pas un diagnostic.",
+            listOf("NOT_A_DIAGNOSIS", "DECLARED_RESTRICTION_ONLY", "P4_REQUIRED"),
+            "Période, règles déclarées, et savoir si la restriction est échue.",
+        )
+        add(
+            "REQUEST_TEST",
+            findings.filter {
+                it.status == EvidenceStatus.INSUFFISANT ||
+                    (it.status == EvidenceStatus.HYPOTHESE && it.method in setOf("STRENGTH_SERIES", "RUN_SERIES", "RUN_TEST"))
+            }.map { it.id },
+            "Les observations ne suffisent pas. Un nouveau test n'est que proposé.",
+            listOf("INSUFFICIENT_OBSERVATIONS", "P4_REQUIRED"),
+            "Protocole identique, conditions de test, effectif minimal.",
+        )
+        return out
+    }
+
+    private fun contradictions(findings: List<SelfFinding>): List<ContradictionContract> =
+        findings.filter { it.sample.coherence == CoherenceLevel.CONTRADICTORY || "CONTRADICTORY_SERIES" in it.limits }
+            .map { ContradictionContract(it.id, it.subject, kept = true, it.whyFr) }
+
+    private fun declaredLoads(prepared: Prepared): List<DeclaredLoadContract> {
+        val zone = prepared.zone.id
+        return prepared.activities.flatMap { activity ->
+            activity.sets.filter { it.block == Block.MAIN }.map { set ->
+                DeclaredLoadContract(set.exercise, weekCivil(set.at, zone), set.load.kind.name, set.load.kg, set.reps, activity.id)
+            }
+        }.sortedWith(compareBy({ it.weekCivil }, { it.exerciseId }, { it.activityId }, { it.loadKind }))
+    }
+
+    private fun preferences(prepared: Prepared): List<PreferenceContract> {
+        val settings = prepared.journal.input.settings
+        if (settings.coachPreferredPlan == null && settings.coachPreferredQuality == null) return emptyList()
+        return listOf(
+            PreferenceContract(
+                settings.coachPreferredPlan,
+                settings.coachPreferredQuality,
+                settings.coachPreferenceAt,
+                observedHabit = false,
+                "Préférence explicitement choisie. Une habitude observée ne la remplace pas et n'est pas écrite dans les réglages.",
+            ),
+        )
     }
 
     private fun proposal(family: String, findingIds: List<String>, constraints: List<String>): SelfProposal {

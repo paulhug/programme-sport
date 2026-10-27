@@ -46,7 +46,7 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
     }
     withContext(Dispatchers.IO) {
         data.prepareDashboardIndex()
-        while(data.indexBrowsePage(range.from,range.until)) {ensureActive();yield()}
+        while(data.indexBrowsePages(range.from,range.until,checkActive={reader.ensureActive()})>0) {ensureActive();yield()}
     }
     val corrections=withContext(Dispatchers.IO) {data.corrections()}
     data class Key(val series:HealthSeriesId,val day:LocalDate)

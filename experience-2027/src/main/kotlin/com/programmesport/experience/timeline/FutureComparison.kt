@@ -29,7 +29,7 @@ data class ArmReading(
     val conditionalMinutes: Int,
 )
 
-enum class DivergenceKind { REMOVED, ADDED, GOAL, CALENDAR, CONDITIONAL, REFUSED }
+enum class DivergenceKind { REMOVED, ADDED, MODIFIED, GOAL, CALENDAR, CONDITIONAL, REFUSED }
 
 data class Divergence(val kind: DivergenceKind, val textFr: String, val day: LocalDate? = null)
 
@@ -54,14 +54,23 @@ object FutureComparison {
         val out = mutableListOf<Divergence>()
         alt.refusedFr?.let { out += Divergence(DivergenceKind.REFUSED, "Hypothèse refusée : $it") }
         if (alt.refusedFr == null) {
-            fun key(e: TimelineEvent) = Triple(e.day, e.titleFr, e.nature)
+            fun key(e: TimelineEvent):Triple<Long,String,Nature> {
+                val source=when(val ref=e.ref) {is TimelineRef.PlannedRef->ref.engagementId;is TimelineRef.ProposalRef->ref.planId ?: e.id;else->e.id}
+                return Triple(e.at,"${e.day}:$source",e.nature)
+            }
             val baseKeys = base.dated.associateBy(::key); val altKeys = alt.dated.associateBy(::key)
             (baseKeys.keys - altKeys.keys).sortedBy { it.first }.forEach { k ->
-                out += Divergence(DivergenceKind.REMOVED, "Retiré : ${k.second} (${k.third.labelFr.lowercase()}), ${SHORT.format(k.first)}", k.first)
+                out += Divergence(DivergenceKind.REMOVED, "Retiré : ${baseKeys.getValue(k).titleFr} (${k.third.labelFr.lowercase()}), ${SHORT.format(baseKeys.getValue(k).day)}", baseKeys.getValue(k).day)
             }
             (altKeys.keys - baseKeys.keys).sortedBy { it.first }.forEach { k ->
-                out += Divergence(DivergenceKind.ADDED, "Ajouté : ${k.second} (${k.third.labelFr.lowercase()}), ${SHORT.format(k.first)}", k.first)
+                out += Divergence(DivergenceKind.ADDED, "Ajouté : ${altKeys.getValue(k).titleFr} (${k.third.labelFr.lowercase()}), ${SHORT.format(altKeys.getValue(k).day)}", altKeys.getValue(k).day)
             }
+            (baseKeys.keys intersect altKeys.keys).forEach { k ->
+                val before=baseKeys.getValue(k);val after=altKeys.getValue(k)
+                if(before.seconds!=after.seconds) out+=Divergence(DivergenceKind.MODIFIED,
+                    "Dose prévue · ${after.titleFr} : ${before.seconds?.let(LifeTimeline::durationFr) ?: "inconnue"} → ${after.seconds?.let(LifeTimeline::durationFr) ?: "inconnue"}",after.day)
+            }
+            if(base.calendarGapFr!=alt.calendarGapFr) alt.calendarGapFr?.let {out+=Divergence(DivergenceKind.CALENDAR,it)}
             val goalsBase = base.goalsFr.toMap()
             alt.goalsFr.forEach { (goal, status) ->
                 val before = goalsBase[goal]
@@ -70,6 +79,8 @@ object FutureComparison {
             if (base.calendarFr != alt.calendarFr) out += Divergence(DivergenceKind.CALENDAR, "Calendrier lu autrement : ${alt.calendarFr}")
             if (b.conditionalCount != a.conditionalCount) out += Divergence(DivergenceKind.CONDITIONAL,
                 "Propositions sans date : ${b.conditionalCount} → ${a.conditionalCount}")
+            else if(base.conditional.groupingBy {it}.eachCount()!=alt.conditional.groupingBy {it}.eachCount()) out+=Divergence(DivergenceKind.CONDITIONAL,
+                "Propositions sans date modifiées : ${base.conditional.joinToString { "${it.first} (${it.second} min)" }} → ${alt.conditional.joinToString { "${it.first} (${it.second} min)" }}")
         }
         val weeks = (b.weeks.map { it.start } + a.weeks.map { it.start }).distinct().sorted()
         return FutureComparisonScene(b, a, weeks, out)
