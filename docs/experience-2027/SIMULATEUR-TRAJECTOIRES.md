@@ -165,8 +165,14 @@ Consommer `SimulationReport` sans rappeler les moteurs. Afficher deux couches : 
 
 Déclarer une capacité de lecture, par exemple `simulateTrajectory`, dont les arguments sont `SimulationRequest` et dont l'effet est « aucun ». Le résultat à montrer sur une carte est `TrajectoryActionDraft` : `state` vaut `BROUILLON`, `persisted` vaut `false`, `summary` décrit les écarts de comptes. Valider ou annuler n'est pas dans ce module : la carte future devra réappliquer l'hypothèse par les écritures déjà existantes (réglages, engagements, objectifs), jamais en réinjectant le rapport comme un journal. `TrajectorySimulationDigest` peut servir de charge utile lisible. Ne pas exposer de fonction qui écrirait `Input` ou SQLCipher depuis ce rapport.
 
-## Preuves JVM ciblées
+## Preuves
 
-Commande : `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./gradlew :engine-core:test --tests com.programmesport.TrajectorySimulatorTest`
+Les deux passages ont été mesurés sur `52da09909427b148c97b2491e50b8ece436eaa36`. Le commit qui enregistre ces chiffres ne change que ce document. JDK `17.0.20.1` (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`). Gradle `9.6.0`.
 
-Résultat avant le commit de livraison : 13 tests, 0 échec, 0 ignoré, code de sortie 0. JDK 17.0.20.1. Gradle 9.6.0. La qualification du module entier est consignée dans la PR, avec le SHA de tête exact. Robolectric et instrumentation ne sont pas lancés : `app-ui` n'est pas modifié.
+| Catégorie | Commande | Résultat |
+| --- | --- | --- |
+| Compilation | `:domain-model:compileKotlin`, `:content:compileKotlin`, `:engine-core:compileKotlin`, `:engine-core:compileTestKotlin` | Succès. Au passage du module, ces tâches étaient `UP-TO-DATE` : le même arbre avait déjà compilé lors du test ciblé. Code de sortie du build : 0 |
+| JVM ciblé | `./gradlew :engine-core:test --tests com.programmesport.TrajectorySimulatorTest` | 13 tests, 0 échec, 0 erreur, 0 ignoré, code de sortie 0. XML `2026-10-27T00:54:52.985Z` |
+| JVM module `engine-core` | `./gradlew :engine-core:test` | 202 suites, **1718 tests, 0 échec, 0 erreur, 0 ignoré**, code de sortie 0. `BUILD SUCCESSFUL` en 22 s. Dernier XML `2026-10-27T00:57:41.191Z`. `TrajectorySimulatorTest` : 13/13 dans cette même passe |
+| Robolectric | non lancé | `app-ui` n'est pas modifié |
+| Instrumentation | non lancée | aucun écran, aucun appareil |
