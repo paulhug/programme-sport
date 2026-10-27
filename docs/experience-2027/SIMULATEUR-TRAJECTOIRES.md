@@ -283,7 +283,7 @@ L'écart 1730 → 1731 est le test `lesFaitsSuffisentARemplirFutureArmSansDateIn
 
 ## Troisième génération — horizons longs
 
-La branche `grokbot/p6-v3-trajectoires-longues-2027` part de la tête vérifiée de #180, `012605f18ed1aa6cb362c187d7fc714f9d511928`. #165 est restée à `284e8dc3` : aucune fusion supplémentaire. #181 (`5222326e`, Codex) n'est pas reçue. Codex doit recevoir **cette** PR, pas #180 en plus : #180 est déjà dedans.
+La branche `grokbot/p6-v3-trajectoires-longues-2027` part de la tête vérifiée de #180, `012605f18ed1aa6cb362c187d7fc714f9d511928`. Le code mesuré de cette génération est `da6a972906d84338fff12ea689c7a1c393377cda`. #165 est restée à `284e8dc3` : aucune fusion supplémentaire. #181 (`5222326e`, Codex) n'est pas reçue. Codex doit recevoir **la PR #183**, pas #180 en plus : #180 est déjà dedans.
 
 `LifeTimeline.kt` n'est pas modifié. Aucun adaptateur `FutureArm` n'est ajouté.
 
@@ -340,7 +340,21 @@ Le 28 mars 2027 à 18:00 reste couvert par le test v2.
 
 ### Performance
 
-10 000 activités synthétiques sur plusieurs années (trou de juin-juillet 2024, fuseaux Paris et New York, sources importées et manuelles), 3 hypothèses. Aucun cache : le coût mesuré ne justifie pas une réutilisation. Deux appels restent égaux. Les listes d'entrée ne sont pas réécrites.
+Sur `da6a9729`, 10 000 activités synthétiques sur plusieurs années (trou de juin-juillet 2024, fuseaux Paris et New York, sources importées et manuelles), 3 hypothèses. La sortie du test donne `P6v3 perf activites=10000 hypotheses=3 ms=1200 memoireDeltaOctets=135136`. Le delta mémoire est une seule lecture après GC (`totalMemory − freeMemory`), bruitée, sans seuil. 1 200 ms pour ce volume ne justifie pas une réutilisation. Aucun cache. Le second appel est égal au premier. Les listes d'entrée ne sont pas réécrites.
+
+### Qualification (SHA mesuré `da6a9729`)
+
+JDK 17.0.20.1. Gradle 9.6.0. `./gradlew :engine-core:test :experience-2027:test`. `BUILD SUCCESSFUL`, exit 0, en 43 s.
+
+| Catégorie | Résultat |
+| --- | --- |
+| Compilation | Exit 0 dans la même invocation. `experience-2027` : `compileKotlin` et `compileTestKotlin` exécutés, avertissements préexistants seulement. |
+| JVM `engine-core` | **204 suites, 1737 tests, 0 échec, 0 erreur, 0 ignoré**. Fichiers XML écrits à 09:35:11Z. Horodatage du dernier fichier `2026-10-27T09:35:06.371Z`. `TrajectorySimulatorTest` 13, `TrajectorySimulatorV2Test` 13, `TrajectorySimulatorV3Test` 6 |
+| JVM `experience-2027` | **68 suites, 414 tests, 0 échec, 0 erreur, 0 ignoré**. Dernier XML `2026-10-27T09:35:28.722Z`. `FutureArmCorrespondanceTest` 1, `LifeTimelineTest` 6, `CopilotSurfacesTest` 8 |
+| Robolectric | non lancé : `app-ui` n'est pas modifié |
+| Instrumentation | non lancée |
+
+Les six tests v3 couvrent le calendrier civil (heure d'été et d'hiver, fin de mois, fin d'année, fuseau, indisponibilité), la non-mutation de l'entrée, les conflits combinés, la comparaison causale, la performance, la fraîcheur d'adoption et le déterminisme du second appel.
 
 ### Contrats pour Codex
 
