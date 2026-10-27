@@ -149,6 +149,7 @@ class DigitalBodyJourneyTest {
         val layer = "body-layer-MOBILITY"
         assertTrue(customActions(layer).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
         assertTouchableSemantics(layer)
+        compose.awaitOrDump("régions calculées") { compose.onAllNodes(SemanticsMatcher("région") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("body-region-") == true }, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
         val region = firstTag("body-region-")
         assertTrue(customActions(region).map { it.label }.containsAll(listOf("Ouvrir", "Demander")))
         assertTouchableSemantics(region)

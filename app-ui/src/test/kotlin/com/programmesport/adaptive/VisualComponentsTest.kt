@@ -53,7 +53,7 @@ class VisualComponentsTest {
                             pack.exercises.first { it.id == id }.fr,
                             style = MaterialTheme.typography.titleLarge,
                         )
-                        key(id) { SketchCard(ExerciseSketches.getValue(id), id, pack.exercises.first { it.id == id }.fr) }
+                        key(id) { SketchCard(ExerciseSketches.getValue(id), id, pack.exercises.first { it.id == id }.fr, exerciseType = pack.exercises.first { it.id == id }.type) }
                     }
                 }
             }

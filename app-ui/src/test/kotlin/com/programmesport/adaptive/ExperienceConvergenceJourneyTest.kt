@@ -48,7 +48,8 @@ class ExperienceConvergenceJourneyTest {
         val begin=System.nanoTime()
         waitTag("today-epigraph")
         // Coque 2027 : le Corps vivant ouvre l'accueil ; la phrase du jour est plus bas, on y descend comme une personne.
-        compose.onNodeWithTag("today-epigraph").performScrollTo().assertIsDisplayed().performClick()
+        compose.awaitOrDump("phrase visible à 200 %") { compose.onNodeWithTag("today-epigraph").performScrollTo().isDisplayed() }
+        compose.onNodeWithTag("today-epigraph").assertIsDisplayed().performClick()
         waitTag("today-quote-sheet")
         // Actions stay above the citation. The long "Montrée le" list arrives after the sheet
         // opens; the favorite must remain displayed at 200 % once that delayed text exists.

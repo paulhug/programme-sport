@@ -34,8 +34,6 @@ knee_pushup
 hip_hinge
 sit_stand
 double_calf
-bar_rdl
-bar_row
 db_row
 chest_row
 db_press

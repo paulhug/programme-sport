@@ -119,7 +119,7 @@ class AnatomyMediaV2Test {
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(pack.exercises.single { it.id == exerciseId }.fr, style = MaterialTheme.typography.titleLarge)
-                            key(exerciseId) { SketchCard(ExerciseSketches.getValue(exerciseId), exerciseId, pack.exercises.single { it.id == exerciseId }.fr) }
+                            key(exerciseId) { SketchCard(ExerciseSketches.getValue(exerciseId), exerciseId, pack.exercises.single { it.id == exerciseId }.fr, exerciseType = pack.exercises.single { it.id == exerciseId }.type) }
                         }
                     }
                 }

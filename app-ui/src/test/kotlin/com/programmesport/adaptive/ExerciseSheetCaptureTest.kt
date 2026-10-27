@@ -86,7 +86,7 @@ class ExerciseSheetCaptureTest {
         // La planche n'a pas de contrôles rédigés : aucun point clé n'est inventé pour elle.
         compose.onNodeWithTag("sketch-phase-1").performClick()
         compose.onAllNodesWithTag("sketch-key-points", useUnmergedTree = true).assertCountEquals(0)
-        compose.onNodeWithText("2 · Tenir", substring = true).assertExists()
+        compose.onNodeWithTag("sketch-phase-1").assertTextContains("2 · Tenir").assertIsSelected()
         compose.onAllNodesWithText("2 · Geste", substring = true).assertCountEquals(0)
         compose.onNodeWithTag("sketch-rhythm", useUnmergedTree = true).assertExists()
         capture("$prefix-planche-tenue")
