@@ -23,7 +23,7 @@ Un lot partiel reste en phase `SEARCHING`, avec `finished` faux et `selectedId` 
 
 ## Relief
 
-La phrase d'altitude est celle fournie, ou « relief IGN » si les notes du service disent déjà un dénivelé estimé depuis le relief IGN. Un fichier `.gpx` ne devient pas une source. Le cache de profils suit la géométrie et cette phrase : une autre phrase ou d'autres points manquent le cache. Le cache ne fait pas accepter une altitude refusée.
+La phrase d'altitude reçue n'est gardée que si `AtlasProvenance.establishes` la reconnaît. La note exacte `IgnRelief.PROFILE_NOTE_FR` devient `IgnRelief.SOURCE_FR`. Un sous-texte « relief IGN », un fichier ou une phrase libre ne deviennent pas une source. Le cache de profils suit la géométrie et cette phrase.
 
 ## Décisions
 

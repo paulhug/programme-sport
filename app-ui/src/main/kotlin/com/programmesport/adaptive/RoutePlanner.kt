@@ -436,12 +436,12 @@ internal fun RoutePlannerScreen(
     }
     // Une lecture précédente ne doit jamais être présentée comme la nouvelle trace pendant l’IO.
     val visibleMeasuredReading = measuredReading?.takeIf { it.outingId == shownTraceId }
-    val atlasKey=Triple(state.selected,shownTraceId,recordingState)
+    val atlasKey=listOf(state.selected,shownTraceId,recordingState,atlasPublication)
     val atlasTerrain by produceState<Pair<Any,com.programmesport.experience.outdoor.AtlasReading>?>(null,atlasKey) {
         val route=state.selected ?: return@produceState
         value=try {
             val traces=recordingRuntime.atlasTraces(route.id,shownTraceId)
-            withContext(Dispatchers.Default) {atlasKey to AtlasJourneyBinding.read(route,traces.first,traces.second,System.currentTimeMillis())}
+            withContext(Dispatchers.Default) {atlasKey to AtlasJourneyBinding.read(route,traces.first,traces.second,System.currentTimeMillis(),atlasPublication?.takeIf {p->p.routes.any {it.id==route.id}})}
         } catch(cancel:kotlinx.coroutines.CancellationException) {throw cancel}
         catch(error:Exception) {
             atlasKey to com.programmesport.experience.outdoor.AtlasReading(route.name,route.distanceM,

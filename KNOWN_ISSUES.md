@@ -1,3 +1,9 @@
+# CW-UX27-002 — pause puis reprise immédiate : corrigé dans le runtime (27/10, Copilot #201)
+
+Cause racine démontrée : après une commande engagée, `ActiveSessionRuntime.command` rendait la main et l'écran relâchait `busy` **avant** que l'état publié (runtime puis `vm.state`) contienne cette commande. Le geste suivant portait la révision d'avant (`RESUME rendered=WARMUP/0 expected=3b5a113a store=PAUSED/1` → `STALE`). Correction : le runtime ne rend `APPLIED`/`REPLAY` qu'après publication de la révision engagée, et la passerelle écran garde `busy` jusqu'à ce que l'instantané rendu la porte (bornés à 5 s, diagnostics `publication_timeout` / `render_publication_timeout`). Motifs de refus distincts par statut. Aucune donnée perdue ni inventée ; un refus `STALE` légitime (révision réellement dépassée) reste refusé. Non vérifié sur Galaxy physique. Relais [CW-UX27-002](docs/contracts/CLAUDE-WORK-RELAYS.md).
+
+## État antérieur conservé
+
 # Refonte totale 26/10 — pause puis reprise immédiate refusée (préexistant)
 
 Dans une séance guidée, une reprise envoyée juste après la pause peut être refusée (« La commande n'a pas été engagée ; relisez la séance conservée. »). Reproduit à l'identique sur la base `deaa660a` : ce n'est pas une régression de la refonte. Aucune donnée perdue ni inventée. Relais [CW-UX27-002](docs/contracts/CLAUDE-WORK-RELAYS.md).

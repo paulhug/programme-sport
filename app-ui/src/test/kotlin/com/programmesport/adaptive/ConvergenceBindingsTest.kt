@@ -37,14 +37,14 @@ class ConvergenceBindingsTest {
         val points=listOf(GeoPoint(48.0,2.0,100.0),GeoPoint(48.003,2.0,130.0),GeoPoint(48.006,2.0,140.0))
         return RunningRoute("route","Montée",points.first(),points,667.0,null,null,mode=RunMode.EASY,computedAt=1,source=source,imported=imported)
     }
-    private fun trustedProfile(route:RunningRoute)=AtlasEffortBinding.profile(route,"IGN RGE ALTI — fixture synthétique")
-    private fun trustedActivity(route:RunningRoute,pace:Int?=null,speedKmh:Double?=null)=AtlasEffortBinding.activity(route,pace,speedKmh,"IGN RGE ALTI — fixture synthétique")
+    private fun trustedProfile(route:RunningRoute)=AtlasEffortBinding.profile(route,IgnRelief.SOURCE_FR)
+    private fun trustedActivity(route:RunningRoute,pace:Int?=null,speedKmh:Double?=null)=AtlasEffortBinding.activity(route,pace,speedKmh,IgnRelief.SOURCE_FR)
     @Test fun explorerAdapterPreservesEveryEngineSegmentAndItsSource() {
         val route=route()
-        val direct=AtlasSegmentEffort.ofRoute(route,provenance="IGN RGE ALTI — fixture synthétique")
+        val direct=AtlasSegmentEffort.ofRoute(route,provenance=IgnRelief.SOURCE_FR)
         assertEquals(direct,trustedProfile(route))
         assertNotNull(direct.effortSeconds);assertTrue(direct.formulaFr.contains("marche"))
-        assertEquals(listOf("IGN RGE ALTI — fixture synthétique"),direct.sources)
+        assertEquals(listOf(IgnRelief.SOURCE_FR),direct.sources)
     }
     @Test fun atlasUsesDeclaredActivityAndNeverBorrowsWalkingDurationForRunningOrCycling() {
         val course=route().copy(travel=TravelMode.RUN)

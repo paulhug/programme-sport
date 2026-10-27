@@ -1,5 +1,7 @@
 # Contrat d'intégration Atlas P9 — longues traces
 
+Les exemples « MNT … » et « altitude barométrique de l'enregistrement » ne suffisent plus comme preuve d'altitude. Depuis la reprise de #210, seule une phrase `IgnRelief`, `CopernicusDem.source` ou `Terrarium.source` établit le relief. Voir [ATLAS-P9-RUBAN](ATLAS-P9-RUBAN.md).
+
 Destinataire : Codex, pour remplacer dans la convergence #181 le raccord « P9 #176 → Explorer ».
 Cette branche part de #179 (`7e2f8c8f`), pas de #176. #176 reste la règle de marche. Elle ne s'applique pas à la course ni au vélo.
 
@@ -23,7 +25,7 @@ val chain = AtlasContract.integration(
 )
 ```
 
-`elevationSource` est une phrase de relief (« MNT … », « altitude barométrique de l'enregistrement »).
+`elevationSource` doit être une phrase `IgnRelief.SOURCE_FR`, `CopernicusDem.source` ou `Terrarium.source`. Une phrase libre, « MNT » ou « altitude barométrique de l'enregistrement » n'établit pas l'altitude.
 `geometryLabel` peut être `sortie.gpx` ou « trace importée ». `AtlasProvenance.establishes` doit refuser ce libellé. Le passer comme `provenance` de `ofPoints` ignore les altitudes au lieu de les certifier.
 
 `chain.geometryIsElevationProof` est faux.

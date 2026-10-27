@@ -1,0 +1,155 @@
+{
+  "base": "3de7db8bd963ffc20a98abb7da77ba23105b644d",
+  "sources": {
+    "214": "5437a7030842714591a006452ca46c408ef7c45a",
+    "213": "818afd184b1f10fa95d1af81c688c8476d538ebb",
+    "212": "5d09d5fe8c838c70c98d30e494b806b9a7d80ae6"
+  },
+  "qualification": "Strict Gradle offline, TRAINING_TOUR=1, targeted reception; synthetic fixtures, not physical qualification.",
+  "suites": [
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AtlasChoiceTest",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AtlasLongTraceTest",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.SelfModelTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.regional.RegionalMapTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.SelfModelBTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.SelfModelCTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AtlasRibbonFeedTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AtlasTerrainTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AtlasRunTest",
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AtlasProvenanceTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.AtlasSegmentEffortTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.SessionCommandPublicationJourneyTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.TrainingTourCaptureTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.AtlasActivityJourneyTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.OutdoorRecordingRuntimeTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ActiveSessionRuntimeTest",
+      "tests": 54,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.SelfKnowledgeBindingTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.ConvergenceBindingsTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

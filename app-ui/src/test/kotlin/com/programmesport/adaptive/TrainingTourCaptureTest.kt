@@ -77,7 +77,13 @@ class TrainingTourCaptureTest {
             // Métronome du tempo : capturé à l'arrêt (en marche, sa boucle ne laisserait jamais l'interface au repos).
             if (has("training-tempo") && !tempoShot) { tempoShot = true; runCatching { compose.onNodeWithTag("training-tempo").performScrollTo() }; capture("$prefix-seance-tempo") }
         }
-        if (has("training-pause")) { tap("training-pause"); capture("$prefix-pause"); tap("training-resume") }
+        if (has("training-pause")) {
+            tap("training-pause"); capture("$prefix-pause"); tap("training-resume")
+            // CW-UX27-002 : la reprise immédiate est engagée sur la même séance, sans refus.
+            idle()
+            org.junit.Assert.assertNull(vm().message.value)
+            org.junit.Assert.assertNotEquals(com.programmesport.Stage.PAUSED, vm().state.value.live?.stage)
+        }
         tap("training-tools"); capture("$prefix-outils")
         compose.onNodeWithTag("training-finish").performScrollTo().performClick(); compose.waitForIdle()
         capture("$prefix-arret", "training-finish-confirm")

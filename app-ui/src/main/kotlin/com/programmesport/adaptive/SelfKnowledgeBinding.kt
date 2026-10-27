@@ -26,7 +26,12 @@ internal object SelfKnowledgeBinding {
             }
             if(evidence.isEmpty())null else SelfBeliefFinding(f.id,
                 "${f.whyFr}\n${Instant.ofEpochMilli(f.periodFrom).atZone(zone).toLocalDate()} → ${Instant.ofEpochMilli(f.periodUntil).atZone(zone).toLocalDate()} · ${f.engine}",
-                SelfKnowledgeNature.INFERRED,when(f.status) {
+                when(f.nature) {
+                    EpistemicNature.DECLARATION->SelfKnowledgeNature.DECLARED
+                    EpistemicNature.MEASUREMENT->SelfKnowledgeNature.MEASURED
+                    EpistemicNature.ESTIMATION->SelfKnowledgeNature.ESTIMATED
+                    EpistemicNature.DEDUCTION->SelfKnowledgeNature.INFERRED
+                },when(f.status) {
                     EvidenceStatus.CONSTAT->SelfKnowledgeConfidence.SUPPORTED
                     EvidenceStatus.TENDANCE_CONDITIONNELLE->SelfKnowledgeConfidence.CONDITIONAL_TREND
                     EvidenceStatus.HYPOTHESE->SelfKnowledgeConfidence.HYPOTHESIS

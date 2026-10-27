@@ -226,3 +226,84 @@ Sur ce SHA, historiques synthétiques, second appel égal au premier, réordonna
 Lignes exactes : `P8b perf activites=10000 debriefMs=382 weekMs=596 longMs=521 reviseMs=977 readMs=450 memoireDeltaOctets=3723960` et `P8b perf activites=20000 debriefMs=544 weekMs=1146 longMs=1186 reviseMs=2346 readMs=1111 memoireDeltaOctets=8460072`.
 
 L'empreinte de révision indexe le journal une fois. Avant cet index, le recalcul de 20 000 activités relisait chaque fiche dans tout le journal (environ 90 s sur la même machine). Le chiffre retenu est celui de la qualification, 2 346 ms.
+
+## P8-C — mémoire analytique fiable et rapide
+
+Extension de P8-B. Branche `grokbot/p8c-memoire-fiable-2027`, brouillon #212 vers la branche de #194 (`grokbot/p8b-modele-de-soi-2027`, HEAD de départ `fcf8003a0efd86a8792fb25013beb5062674fb05`). Le code mesuré est `75beadeaab699e4ea551b820a8342fe9678742fe`. P8-A et P8-B ne sont pas réécrits. Aucun écran, aucune écriture, aucune notification, aucun cache durable, aucun modèle distant.
+
+#165 a avancé jusqu'à `9e118f188d91b67e30a3d5c1f2bf785ef6e720ca` (P10, chapitres et cartes). Elle n'est pas fusionnée : ce serait importer des écrans dans un moteur. #183 reste `479bc504`. #187 reste `25f38a8a`. #181 (`5222326e`, `codex/experience-convergence-p4-20261027`) n'est pas reçue et n'est pas modifiée. L'adaptateur FutureArm reste à Codex.
+
+### Refus d'horizon
+
+P8-B ramenait sans le dire un horizon hors `1..1096` à 7 jours, et préparait le journal avant ce repli. P8-C refuse avant toute préparation et avant `TrajectorySimulator`. `HypothesisComparison.refusal` vaut `HORIZON_OUT_OF_RANGE`, `simulatorCalled` est faux, les hypothèses sont toutes refusées, `comparisonCount` vaut 0. La phrase nomme l'horizon demandé et la plage `1..1096`, et dit qu'aucun repli n'est appliqué. Un horizon légal, dont 7, appelle toujours le simulateur et n'écrit rien. Si l'appel échoue, le refus est `SIMULATOR_UNAVAILABLE`, distinct du cas d'horizon.
+
+### Nature épistémique
+
+`EpistemicNature` : `DECLARATION`, `MEASUREMENT`, `ESTIMATION`, `DEDUCTION`. Chaque `UsedValue` et chaque `SelfFinding` porte la sienne. `finding` l'attribue selon la méthode et le code. Une mesure (charge, allure, distance, durée, test, santé admise, sommeil admis) reste une mesure même quand le montant est absent. Une déclaration (règle, base, échéance, préférence, budget) n'est pas déduite. Le reste est une déduction, y compris l'indice logiciel d'AnatomicalLoad. `ESTIMATION` n'est jamais produit : un inconnu reste absent, jamais zéro. La clé de valeur inclut la nature, donc les identifiants `sf-` diffèrent de P8-B. Les scénarios verrouillés de `SelfModelTest` et `SelfModelBTest` comparent les statuts, les montants, les limites et les phrases, pas ces identifiants. Ils restent verts.
+
+### Cache en mémoire
+
+`SelfMemory` garde au plus deux rapports. Rien n'est écrit sur disque. `SelfModel.read` l'utilise. `readUncached` recalcule toujours. La clé est l'empreinte SHA-256 du journal déjà calculée par `SelfDiff.fingerprint`, plus les champs que cette empreinte ne couvre pas et qui changent le rapport : contexte, zone, prévu, technique, tare, conditions de test, base d'objectif, instant, fuseau, consentement Santé et fenêtre, réglages lus par le Coach, engagements, révisions, équipement, décisions, séances. Les notes, la fréquence cardiaque et les valeurs Santé non admises sont absentes de la clé : les modifier ne change pas le rapport, et le second appel rend la même instance. Une correction, une suppression, une révocation de l'accès Santé, un changement d'objectif, de fuseau ou de préférence manquent le cache. Le troisième journal distinct chasse le plus ancien.
+
+Le cache n'accélère pas le premier appel. La clé est recalculée à chaque lecture (médiane 18 ms sur 20 000 activités). Un appel chaud de `read` ou de `longReview` retombe vers ce coût. `debrief` et `week` ne passent pas par ce cache : ils recalculent. `revise` de deux journaux tient dans les deux emplacements, donc le second recalcul de la même paire est chaud.
+
+### Ce qui a été accéléré, et ce qui ne l'a pas été
+
+Profil avant modification, même machine, logique `fcf8003a`, 20 000 activités synthétiques, une chauffe puis médiane de 3 : Coach.build 335 ms, AnatomicalLoad 3 ms, Engine.recommend 31 ms, prepare 387 ms, findings 571 ms, empreinte 21 ms, lecture 963 ms, débrief 375 ms, semaine 911 ms, revue longue 931 ms, recalcul 1 897 ms.
+
+Le coût de `findings` venait d'un test d'appartenance sur une liste : pour chaque activité et chaque objectif, `activity.id in activityIds`. À 20 000 activités cela domine. La liste triée reste la citation des sources. L'ensemble dérivé ne sert qu'au test. Le résultat est le même. Après : findings 35 ms (35–39).
+
+Le débrief n'utilise pas la trajectoire du Coach. `prepare(..., coach = false)` n'appelle pas `Coach.build` et n'ajoute pas `COACH_UNAVAILABLE`, puisque le Coach n'était pas demandé. L'exposition des qualités est toujours calculée. Débrief froid : 31 ms (29–34), contre 375 ms avant.
+
+`Coach.build` n'est pas modifié. Sur la qualification il reste le gros du premier appel (médiane 468 ms, 455–475). AnatomicalLoad reste à 4 ms. L'index d'empreinte de P8-B tient (10 ms). Un index des révisions évite de reparcourir les entrées pour chaque source ; sur le jeu à une seule révision, le gain n'est pas séparable du reste.
+
+| Mesure, 20 000 activités | P8-B, un tir, `659b8616` | Avant, médiane n=3, `fcf8003a` | Après, médiane n=3, `75beadea` (min–max) |
+| --- | --- | --- | --- |
+| Débrief | 544 ms | 375 ms | 31 ms (29–34), froid |
+| Semaine | 1 146 ms | 911 ms | 521 ms (515–527), froid |
+| Revue longue | 1 186 ms | 931 ms | 550 ms (544–553) froid ; 18 ms (18–27) chaud |
+| Recalcul | 2 346 ms | 1 897 ms | 1 159 ms (1 157–1 163) froid ; 78 ms (70–79) chaud |
+| Lecture | 1 111 ms | 963 ms | 557 ms (552–568) froid ; 18 ms (17–26) chaud |
+| `findings` | non isolé | 571 ms | 35 ms (35–39) |
+| Mémoire après lecture | +8 460 072 octets | non mesurée | +8 460 976 octets |
+
+La colonne « avant » et la colonne « après » sont la même machine, le même générateur (dates, sports, séries), des identifiants préfixés `c20-` seulement pour ne pas réchauffer le cache du test P8-B qui utilise `n-`. Les médianes d'avant étaient déjà plus basses que les tirs uniques de P8-B, parce que la JVM était chaude. La comparaison utile est avant contre après, pas le tir unique de P8-B contre la médiane d'après.
+
+Le test `grandsHistoriques` de P8-B imprime encore une ligne, mais elle n'est plus un froid pur : `longReview` appelle `read`, donc le `readMs` suivant est un accès au cache, et `revise` retrouve le journal déjà lu. Sur cette qualification : `P8b perf activites=20000 debriefMs=52 weekMs=582 longMs=578 reviseMs=646 readMs=19 memoireDeltaOctets=7861912`. Le 19 ms n'est pas une lecture froide. Les chiffres froids sont ceux du tableau.
+
+### Équivalence
+
+`SelfModel.read` et `readUncached` ont la même projection (méthode, sujet, statut, nature, montants, sources, limites) sur les jeux de 20 000 et 50 000 activités. Le second `read` du même journal est la même instance. Un journal seulement réordonné produit les mêmes constats. `SelfModelTest` (14) et `SelfModelBTest` (11) restent verts, sans assertion retirée.
+
+### Invariants
+
+Donnée isolée : répétition `ISOLATED`, statut `HYPOTHESE`. Trois semaines de course : habitude de fréquence, aucune préférence. Une correction qui casse la monotonie : transition `CONTRADICTED`, explication non vide, `motivatedBy` non vide, contradiction `kept`. Une suppression retire l'identifiant des sources. Un trou n'est pas une régression et ne fabrique pas une allure à zéro. `run_5k` et `run_10k` ne partagent ni valeur ni source. Santé hors fenêtre, accès retiré, ou valeur retenue modifiée : la valeur n'entre dans aucun constat. Semaine du 23 mars 2026 en Europe/Paris et semaine du 2 mars 2026 en America/New_York : la durée n'est pas `7 × 86 400 000` ms (passage à l'heure d'été). Une activité annulée n'est pas une preuve. Un import et une saisie corrigée du même `recordId` : la corrigée est gardée.
+
+### Résistance
+
+`resistanceVingtMilleEtCinquanteMille` construit 20 000 puis 50 000 activités sur plusieurs années, avec un doublon manuel/import, une annulation, des distances absentes, deux fuseaux, deux objectifs, et une révision ajoutée qui doit manquer le cache. Le 50 000 n'est pas ignoré. Il fait une lecture froide, trois lectures chaudes, puis une comparaison au recalcul sans cache. Il ne refait pas cinq recalculs froids : ce serait le même travail, plus long, sans nouveau fait. Sur la qualification : 20 000 froid 643 ms, chaud médiane 19 ms (18–24) ; 50 000 froid 1 646 ms, chaud médiane 45 ms (43–80). La classe `SelfModelCTest` entière a pris 26,9 s.
+
+### Contrats de réception pour Codex
+
+Ajouts en fin de `SelfContracts`, défauts vides. Aucun n'écrit. `read` ne rappelle pas `TrajectorySimulator` ni `SportPlanner` : `EngineReception.used` est faux pour ces deux-là. La couverture est celle déjà produite par `Coach.build` (`CoachCoverage`). La fatigue logicielle est celle d'AnatomicalLoad, `physiologicalMeasurement` reste absent. Une restriction déclarée est une `FatigueReading` de nature `DECLARATION`, sans indice inventé. Les arbitrages sont ceux de `CoachPeriodization`. `ProposalHandoff.executes` est faux : une proposition n'est pas une modification du planning ni du journal. La revue du dimanche reste `SundayReview`.
+
+`debrief` gagne un paramètre interne `coach` sur `prepare`, défaut `true`. Les appelants existants ne changent pas.
+
+### Qualification (SHA mesuré `75beadea`)
+
+JDK 17.0.20.1. Gradle 9.6.0. `./gradlew :engine-core:test`. `compileKotlin` et `compileTestKotlin` étaient à jour pour ce SHA. La tâche `test` a été exécutée une fois. Exit 1, en 57 s, à cause d'un échec hors de ce lot.
+
+| Catégorie | Résultat |
+| --- | --- |
+| Compilation | Exit 0. Module `engine-core` seulement. `experience-2027` et `app-ui` ne sont pas modifiés, donc pas relancés |
+| JVM `engine-core` | **207 suites, 1772 tests, 1 échec, 0 erreur, 0 ignoré**. `SelfModelTest` 14 (`2026-10-27T19:06:11.557Z`). `SelfModelBTest` 11 (`2026-10-27T19:05:39.700Z`, 4,962 s). `SelfModelCTest` 10 (`2026-10-27T19:05:44.665Z`, 26,891 s) |
+| Échec | `RegionalMapTest.partialCorruptAndInterruptedReplacementDoNotBecomeReady` : attendu `CORRUPT`, obtenu `READY` (`2026-10-27T19:06:16.768Z`). Fichier non modifié par P8-C. Le test passe seul sur `75beadea` et sur `fcf8003a`. Non neutralisé, non corrigé ici |
+| Robolectric | non lancé |
+| Instrumentation | non lancée |
+
+P8-B sur `659b8616` comptait 206 suites et 1762 tests. L'écart est la suite `SelfModelCTest`, 10 tests.
+
+### Limites
+
+Le premier appel paie encore `Coach.build`. Le cache ne le saute pas, et il ne couvre ni le débrief ni la semaine. Deux rapports de 50 000 activités sont le plafond mémoire volontaire. L'empreinte de P8-B ignore encore des champs ; la clé P8-C les ajoute, mais une entrée future lue par le moteur et oubliée dans la clé pourrait servir un rapport périmé. `ESTIMATION` existe dans le type pour interdire de s'en servir, pas pour produire une estimation. Aucune prédiction physiologique. L'ordre des constats annexes de la semaine reste celui de `findings`, comme en P8-B : le premier constat de la semaine n'a pas changé. Aucune fusion de #165 ni de #181.
+

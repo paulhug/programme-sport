@@ -1281,14 +1281,40 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun commitSessionCommand(s: Session, command: SessionCommand, owner: SessionOwner, onSaved: () -> Unit) {
         SessionActionSafety.check(s, command.action, state.value.pain, pack)
-        val outcome = activeSession.runtime.command(command, owner)
+        var attachedAtCommit = false
+        val outcome = activeSession.runtime.command(command, owner) { attachedAtCommit = activeSession.runtime.attached(owner) }
         require(outcome in setOf(RuntimeCommandStatus.APPLIED, RuntimeCommandStatus.REPLAY, RuntimeCommandStatus.NO_CHANGE)) {
-            "La commande n’a pas été engagée ; relisez la séance conservée."
+            sessionRefusal(outcome)
         }
         if (command.action.kind in setOf(ActionKind.RESUME, ActionKind.RESET_SESSION) && outcome == RuntimeCommandStatus.APPLIED)
             activeSession.startFromVisibleUi(s.id)
-        if (activeSession.runtime.attached(owner)) onSaved()
+        // The callback belongs to the screen that sent the command (FINISH opens its recap) and
+        // is decided on the committed write, before that screen can leave the composition.
+        if (attachedAtCommit) onSaved()
+        if (outcome != RuntimeCommandStatus.NO_CHANGE) awaitRendered(command.action.session, command.action.id)
         if (command.action.kind in setOf(ActionKind.FINISH, ActionKind.ABORT) && outcome == RuntimeCommandStatus.APPLIED) healthAuto.afterSession()
+    }
+
+    /**
+     * CW-UX27-002. `busy` is the screen's input gate and each next command carries the rendered
+     * revision. Keep the gate closed until the rendered snapshot carries the committed action:
+     * releasing it on the durable write alone let an immediate resume be built from the
+     * pre-pause revision and be refused STALE. Bounded; the write is already durable.
+     */
+    private suspend fun awaitRendered(sessionId: String, actionId: String) {
+        val rendered = withTimeoutOrNull(5_000) {
+            state.first { snap -> snap.sessions.any { it.id == sessionId && actionId in it.actions } }
+        }
+        if (rendered == null) activeSession.runtime.diagnostics.count("render_publication_timeout")
+    }
+
+    private fun sessionRefusal(outcome: RuntimeCommandStatus) = when (outcome) {
+        RuntimeCommandStatus.STALE -> "La séance a changé entre-temps ; la commande n’a pas été engagée. Relisez la séance conservée."
+        RuntimeCommandStatus.CLOSED -> "La séance est déjà close ; la commande n’a pas été engagée."
+        RuntimeCommandStatus.DETACHED -> "Cet écran n’est plus rattaché à la séance ; la commande n’a pas été engagée. Rouvrez la séance."
+        RuntimeCommandStatus.INVALID -> "La commande n’a pas été engagée : elle n’est pas valide pour la séance conservée."
+        RuntimeCommandStatus.WRITE_FAILED -> "La commande n’a pas pu être enregistrée ; la séance conservée est inchangée. Réessayez."
+        else -> "La commande n’a pas été engagée ; relisez la séance conservée."
     }
 
     fun suggestLiveEdit(
@@ -1353,9 +1379,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
                 review.edit,
                 System.currentTimeMillis(),
             )
-            val outcome = activeSession.runtime.command(activeSession.runtime.action(live, ActionKind.EDIT_PLAN,
-                edit = review.edit, journalRevisions = review.revisions), sessionOwner)
+            val command = activeSession.runtime.action(live, ActionKind.EDIT_PLAN, edit = review.edit, journalRevisions = review.revisions)
+            val outcome = activeSession.runtime.command(command, sessionOwner)
             require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; vérifiez l’adaptation." }
+            awaitRendered(live.id, command.action.id)
             if (activeSession.runtime.attached(sessionOwner)) onSaved()
         }
 
@@ -1365,9 +1392,10 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             require(snapshot.live == session) {
                 "La séance a changé ; relisez la dernière adaptation."
             }
-            val outcome = activeSession.runtime.command(activeSession.runtime.action(session, ActionKind.UNDO_PLAN_EDIT,
-                journalRevisions = snapshot.entries.map { it.id }.toSet()), sessionOwner)
+            val command = activeSession.runtime.action(session, ActionKind.UNDO_PLAN_EDIT, journalRevisions = snapshot.entries.map { it.id }.toSet())
+            val outcome = activeSession.runtime.command(command, sessionOwner)
             require(outcome == RuntimeCommandStatus.APPLIED || outcome == RuntimeCommandStatus.REPLAY) { "La séance a changé ; relisez la dernière adaptation." }
+            awaitRendered(session.id, command.action.id)
         }
 
     fun boot(): String =

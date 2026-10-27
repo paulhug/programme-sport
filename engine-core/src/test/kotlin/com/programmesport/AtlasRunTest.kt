@@ -20,7 +20,7 @@ import org.junit.Test
  */
 class AtlasRunTest {
     private val origin = GeoPoint(45.9, 6.12)
-    private val relief = "Relief synthétique de test. Pas une source IGN."
+    private val relief = IgnRelief.SOURCE_FR
 
     @Test fun blockedIntentionNeverCallsTheSearch() {
         val calls = AtomicInteger()

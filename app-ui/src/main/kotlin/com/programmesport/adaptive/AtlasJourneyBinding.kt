@@ -6,19 +6,14 @@ import com.programmesport.experience.outdoor.*
 
 internal data class AtlasTrace(val metadata:OutingMetadata,val summary:RecordingSummary,val marks:List<OutingMark>)
 internal object AtlasJourneyBinding {
-    fun read(route:RunningRoute,primary:AtlasTrace?,reference:AtlasTrace?,now:Long):AtlasReading {
-        val profile=AtlasEffortBinding.profile(route)
+    fun read(route:RunningRoute,primary:AtlasTrace?,reference:AtlasTrace?,now:Long,publication:AtlasRun.Publication?=null):AtlasReading {
         val trace=primary?.takeIf {it.metadata.routeId==route.id}
-        if(trace==null) return AtlasReading(route.name,profile.distanceM,FollowVerdict.INSUFFICIENT,0.0,0.0,null,
-            profile.segments.map {RibbonSegment("${route.id}:${it.index}",it.fromM,it.toM,0.0,0.0,null,null,listOf("Aucune trace liée à cet itinéraire."))},
-            listOf("Géométrie : ${route.source}. Aucun passage prouvé sans trace canonique liée."),null)
-        val report=AtlasFollow.compare(route.points,trace.summary,trace.marks,profile.segments,route.id)
-        val ref=reference?.takeIf {it.metadata.routeId==route.id && it.metadata.id!=trace.metadata.id}
-        val ghost=ref?.let {AtlasGhost.frame(trace.summary,trace.marks,it.summary,it.marks,now)}
-        return AtlasReading(route.name,report.routeM,FollowVerdict.valueOf(report.verdict.name),report.followedM,report.reversedM,
-            report.activeSeconds,report.segments.map {RibbonSegment(it.segmentId,it.fromM,it.toM,it.followedM,it.reversedM,
-                it.activeSeconds,it.gradePercent,if(it.causes.isEmpty())emptyList() else listOf(it.becauseFr))},
-            report.notes+listOf("Trace : ${trace.metadata.title} · ${trace.metadata.id}")+report.doubts.map {it.becauseFr},
-            ghost?.let {GhostMark(GhostKind.valueOf(it.kind.name),it.atDistanceM,it.deltaSeconds,it.messageFr,"${ref!!.metadata.title} · ${it.referenceId}")})
+        val ref=reference?.takeIf {it.metadata.routeId==route.id && it.metadata.id!=trace?.metadata?.id}
+        val feed=AtlasRibbonFeed.of(route,null,publication,trace?.summary,trace?.marks.orEmpty(),ref?.summary,ref?.marks.orEmpty(),now)
+        val r=feed.reading
+        return AtlasReading(r.routeNameFr,r.routeM,FollowVerdict.valueOf(r.verdict.name),r.followedM,r.reversedM,r.activeSeconds,
+            r.segments.map {RibbonSegment(it.id,it.fromM,it.toM,it.followedM,it.reversedM,it.activeSeconds,it.gradePercent,it.causesFr)},
+            (r.notesFr+feed.missing+listOfNotNull(trace?.let {"Trace : ${it.metadata.title} · ${it.metadata.id}"})).distinct(),
+            r.ghost?.let {GhostMark(GhostKind.valueOf(it.kind.name),it.atM,it.deltaSeconds,it.messageFr,it.referenceFr)})
     }
 }
