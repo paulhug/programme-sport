@@ -264,3 +264,19 @@ JDK 17.0.20.1, Gradle 9.6.0. Les tests ciblés ont validé l'arbre devenu `dab91
 | JVM module `experience-2027` | `./gradlew :experience-2027:test` | **67 suites, 406 tests, 0 échec, 0 erreur, 0 ignoré, exit 0**. Dernier XML `2026-10-27T02:21:43.632Z`. `LifeTimelineTest` inclus, contrat P5 inchangé |
 | Robolectric | non lancé | `app-ui` n'est pas modifié |
 | Instrumentation | non lancée | aucun écran, aucun appareil |
+
+## Preuves de l'alignement FutureArm
+
+Mesurées sur `fc9fdd3cbb47f02495219e08d96fe5435e5991a7`, après la fusion de `284e8dc335b42298b83b8a14bf541b24e863a470`. JDK 17.0.20.1. Gradle 9.6.0. Une seule commande : `./gradlew :engine-core:test :experience-2027:test`. `BUILD SUCCESSFUL`, code de sortie 0, en 34 s.
+
+`fb9bab69` n'est pas un SHA mesuré : `lineFr` y était appelé comme une fonction, `:engine-core:compileTestKotlin` a échoué, aucun test n'a tourné. `fc9fdd3c` corrige cet appel.
+
+| Catégorie | Résultat sur `fc9fdd3c` |
+| --- | --- |
+| Compilation | `engine-core:compileKotlin` et `experience-2027:compileKotlin` étaient `UP-TO-DATE` (déjà compilés sur cet arbre). `compileTestKotlin` des deux modules a tourné. Exit 0 |
+| JVM `engine-core` | **203 suites, 1731 tests, 0 échec, 0 erreur, 0 ignoré**. Dernier XML `2026-10-27T07:17:25.914Z`. `TrajectorySimulatorTest` 13, `TrajectorySimulatorV2Test` 13 |
+| JVM `experience-2027` | **68 suites, 414 tests, 0 échec, 0 erreur, 0 ignoré**. Dernier XML `2026-10-27T07:17:04.447Z`. `FutureArmCorrespondanceTest` 1, `LifeTimelineTest` 6. Les 8 tests de `CopilotSurfacesTest` viennent de la fusion Claude et passent |
+| Robolectric | non lancé |
+| Instrumentation | non lancée |
+
+L'écart 1730 → 1731 est le test `lesFaitsSuffisentARemplirFutureArmSansDateInventee`. L'écart 406 → 414 est les 8 tests de Claude (`CopilotSurfacesTest`) : `FilTimelineAdapterTest` est retiré, `FutureArmCorrespondanceTest` le remplace. Aucun test existant n'a été neutralisé. Aucun échec de la base `284e8dc3` à isoler.
