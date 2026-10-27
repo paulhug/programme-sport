@@ -21,6 +21,7 @@ internal object AtlasEffortBinding {
                 TravelMode.BIKE -> com.programmesport.outing.OutdoorKind.BIKE
             },enteredPaceSecondsPerKm=paceSecondsPerKm,enteredSpeedKmh=speedKmh))
     fun profile(route:RunningRoute,elevationSource:String?=null):AtlasSegmentEffort.Profile {
-        return AtlasSegmentEffort.ofRoute(route,provenance=elevationSource)
+        val phrase=AtlasRun.reliefPhrase(route,elevationSource)?.takeIf {AtlasProvenance.establishes(it)}
+        return AtlasSegmentEffort.ofRoute(route,provenance=phrase)
     }
 }

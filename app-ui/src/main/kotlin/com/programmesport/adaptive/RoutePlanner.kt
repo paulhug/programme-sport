@@ -436,12 +436,13 @@ internal fun RoutePlannerScreen(
     }
     // Une lecture précédente ne doit jamais être présentée comme la nouvelle trace pendant l’IO.
     val visibleMeasuredReading = measuredReading?.takeIf { it.outingId == shownTraceId }
-    val atlasKey=Triple(state.selected,shownTraceId,recordingState)
+    val atlasKey=Pair(Triple(state.selected,shownTraceId,recordingState),atlasPublication)
     val atlasTerrain by produceState<Pair<Any,com.programmesport.experience.outdoor.AtlasReading>?>(null,atlasKey) {
-        val route=state.selected ?: return@produceState
+        val route=atlasKey.first.first ?: return@produceState
+        val publication=atlasKey.second?.takeIf { route.id in it.routes.map { it.id } }
         value=try {
-            val traces=recordingRuntime.atlasTraces(route.id,shownTraceId)
-            withContext(Dispatchers.Default) {atlasKey to AtlasJourneyBinding.read(route,traces.first,traces.second,System.currentTimeMillis())}
+            val traces=recordingRuntime.atlasTraces(route.id,atlasKey.first.second)
+            withContext(Dispatchers.Default) {atlasKey to AtlasJourneyBinding.read(route,traces.first,traces.second,System.currentTimeMillis(),publication,true)}
         } catch(cancel:kotlinx.coroutines.CancellationException) {throw cancel}
         catch(error:Exception) {
             atlasKey to com.programmesport.experience.outdoor.AtlasReading(route.name,route.distanceM,
@@ -676,15 +677,35 @@ internal fun RoutePlannerScreen(
                     else "Parcours proposés"
                 ) {
                     state.routes.forEach { r ->
+                        val publication=atlasPublication
+                        val inSearch=publication?.routes?.any { it.id==r.id }==true
+                        val retained=publication!=null && publication.finished && publication.phase==AtlasRun.Phase.PUBLISHED && publication.selectedId==r.id
+                        val onMap=state.selected?.id==r.id
+                        val mark=when {
+                            onMap && retained -> "✓ retenu · "
+                            retained -> "retenu · "
+                            onMap && inSearch -> "✓ aperçu · "
+                            onMap -> "✓ "
+                            inSearch -> "reçu · "
+                            else -> ""
+                        }
                         OutlinedButton(
                             { controller.select(r) },
                             Modifier.fillMaxWidth().heightIn(min = 48.dp),
                         ) {
-                            Text(
-                                "${if(state.selected?.id==r.id) "✓ " else ""}${r.name} · ${number(r.distanceM/1000)} km"
-                            )
+                            Text("$mark${r.name} · ${number(r.distanceM/1000)} km")
                         }
                     }
+                    Text(
+                        when {
+                            atlasPublication?.selectedId!=null && atlasPublication?.finished==true && atlasPublication?.phase==AtlasRun.Phase.PUBLISHED ->
+                                "« retenu » est le choix de l'analyse. Le coche est le parcours de la carte et de la sortie."
+                            atlasPublication!=null ->
+                                "Aperçu des parcours reçus. Tant qu'un parcours n'est pas retenu, il n'est pas un itinéraire complet. Le coche part avec la sortie."
+                            else -> "Touchez un parcours pour l'afficher sur la carte et le prendre au départ."
+                        },
+                        style=MaterialTheme.typography.bodySmall,
+                    )
                     Empty(
                         "${state.routes.size} parcours disponibles. Une boucle automatique essaie 5 orientations ; un parcours par étapes respecte leur ordre. Les tracés distincts des relances s’ajoutent à la liste. Ils restent proposés tant que les paramètres ne changent pas. Enregistrez ceux à conserver après fermeture."
                     )
@@ -704,8 +725,29 @@ internal fun RoutePlannerScreen(
                 val cursor = remember(outdoorScene.profile, inspectedRoutePoint) {
                     outdoorScene.profile?.let { p -> inspectedRoutePoint?.let { com.programmesport.experience.outdoor.OutdoorScenes.nearest(p, it) } }
                 }
-                atlasPublication?.takeIf { publication -> state.selected?.id in publication.routes.map {it.id} }?.let { publication ->
-                    Panel("Choix Atlas") {
+                atlasPublication?.let { publication ->
+                    val ids=publication.routes.map { it.id }
+                    val touches=state.routes.any { it.id in ids } || state.selected?.id in ids
+                    val explain=publication.phase==AtlasRun.Phase.REFUSED || publication.phase==AtlasRun.Phase.CANCELLED ||
+                        publication.phase==AtlasRun.Phase.INCOMPLETE || (publication.routes.isEmpty() && publication.finished)
+                    if(touches || state.loading || explain) Panel("Choix Atlas") {
+                        val selectedId=state.selected?.id
+                        val retained=publication.finished && publication.phase==AtlasRun.Phase.PUBLISHED && publication.selectedId!=null
+                        Text(when {
+                            retained && publication.selectedId==selectedId -> "Retenu par l'analyse et affiché sur la carte. La sortie utilisera cet itinéraire."
+                            retained -> "L'analyse a retenu un autre itinéraire. L'affichage actuel est un aperçu, pas ce choix."
+                            selectedId!=null && selectedId in ids -> "Aperçu coché pour la carte. Aucun choix automatique. La sortie utilisera ce parcours sans le déclarer complet."
+                            publication.routes.isEmpty() -> "Aucun itinéraire reçu. Rien n'est tracé à la place."
+                            else -> "Recherche Atlas. Le parcours affiché ne vient pas de cette demande."
+                        })
+                        when(publication.phase) {
+                            AtlasRun.Phase.CANCELLED -> Text("Recherche annulée. Les parcours déjà reçus restent proposés. Aucune suite n'est inventée.")
+                            AtlasRun.Phase.INCOMPLETE -> Text("Réponse incomplète. Ce n'est pas un itinéraire complet.")
+                            AtlasRun.Phase.REFUSED -> Text("Aucun itinéraire reçu n'est retenu.")
+                            AtlasRun.Phase.SUPERSEDED -> Text("Cette demande a été remplacée.")
+                            AtlasRun.Phase.SEARCHING -> Text("Recherche en cours. L'aperçu n'est pas un choix.")
+                            else -> if(!publication.finished) Text("Recherche non terminée.")
+                        }
                         publication.stopFr?.let { Text(it) }
                         publication.report?.linesFr?.forEach { Text(it) }
                         publication.experience?.let { reading ->

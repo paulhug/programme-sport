@@ -237,6 +237,10 @@ object AtlasSegmentEffort {
                     notes += "Altitude sans provenance : ignorée."
                     Sample(raw.copy(elevation = null), null)
                 }
+                cell != null && cellZ != null && !AtlasProvenance.establishes(cellSrc) -> {
+                    notes += "« $cellSrc » n'est pas une provenance d'altitude. L'échantillon n'est pas retenu."
+                    Sample(raw.copy(elevation = null), null)
+                }
                 cell != null && cellZ != null && pointZ != null && abs(pointZ - cellZ) > AGREE_M -> {
                     notes += "Altitude contradictoire entre le point et le relief : ignorée, sans moyenne."
                     Sample(raw.copy(elevation = null), null)
