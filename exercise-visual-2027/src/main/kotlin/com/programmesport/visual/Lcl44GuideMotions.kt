@@ -73,19 +73,19 @@ object Burpee : ExerciseMotion {
         )
     }
 
-    /** Accroupi mains au sol — hanches pas trop basses (dorsiflexion cheville ≤ 45° en 3D). */
+    /** Accroupi : pieds près des mains. Poignets ciblent le sol ; allonge 3D peut rester un peu courte (réserve). */
     private fun squatHands(): Pose {
-        // Demi-flexion + légère pointe : assez bas pour planter les mains, cheville 3D OK.
-        val ball = Vec(standAnkle.x + 18f, FLOOR)
-        val footAng = deg(18f)
+        // Compromis L-CL-46 : assez bas pour se distinguer de la planche, cheville ≤ 45° aux phases échantillonnées.
+        val ball = Vec(standAnkle.x + 28f, FLOOR)
+        val footAng = deg(20f)
         val ankle = ankleFromBall(ball, footAng)
-        val hip = Vec(ankle.x - 12f, FLOOR - 400f)
-        val trunk = deg(-40f)
+        val hip = Vec(ankle.x - 10f, FLOOR - 355f)
+        val trunk = deg(-36f)
         return solvePose(
             hip = hip, trunk = trunk, neck = trunk + deg(-6f), head = trunk + deg(-8f),
             ankle = ankle, footAngle = footAng, knee = { it.x },
             wrist = wristPlant, handAngle = 0f, elbow = { -it.y },
-            grip = Pose.Grip.FLAT, tucked = false, farOffset = farOffset, armScale = 0.95f,
+            grip = Pose.Grip.FLAT, tucked = false, farOffset = farOffset, armScale = 0.98f,
         )
     }
 
@@ -147,16 +147,18 @@ object Burpee : ExerciseMotion {
 
     private fun solve(phase: Float): Pose {
         val p = phase.coerceIn(0f, 1f)
+        // Aligné sur guides/burpee.json rigAt : 0 debout, 0.2 mains, 0.4 planche,
+        // 0.55 pompe basse, 0.75 pieds ramenés, 1.0 saut. (L-CL-46 : 0.75 était encore planche.)
         return when {
-            // Transitions courtes : on reste sur des poses clés valides le plus longtemps possible.
-            p <= 0.14f -> stand()
+            p <= 0.12f -> stand()
             p <= 0.28f -> squatHands()
-            p <= 0.4f -> morph(squatHands(), plank(0f), ease((p - 0.28f) / 0.12f))
-            p <= 0.55f -> plank(ease((p - 0.4f) / 0.15f))
-            p <= 0.7f -> plank(ease(1f - (p - 0.55f) / 0.15f))
-            p <= 0.78f -> plank(0f)
-            p <= 0.86f -> morph(plank(0f), squatHands(), ease((p - 0.78f) / 0.08f))
-            p <= 0.93f -> squatHands()
+            p <= 0.40f -> morph(squatHands(), plank(0f), ease((p - 0.28f) / 0.12f))
+            p <= 0.55f -> plank(ease((p - 0.40f) / 0.15f))
+            p <= 0.66f -> plank(ease(1f - (p - 0.55f) / 0.11f))
+            p <= 0.70f -> plank(0f)
+            p <= 0.75f -> morph(plank(0f), squatHands(), ease((p - 0.70f) / 0.05f))
+            p <= 0.90f -> squatHands()
+            p <= 0.96f -> morph(squatHands(), jump(), ease((p - 0.90f) / 0.06f))
             else -> jump()
         }
     }

@@ -49,13 +49,13 @@ object Burpee3D : Motion3D {
         val onFloorSupport = base.grip == Pose.Grip.FLAT && abs(base.wrist(Near.NEAR).y - (floor - 16f)) < 30f
         val aerial = !onFloorSupport &&
             base.ankle(Near.NEAR).y < floor - Bones.ANKLE_HEIGHT - 25f &&
-            phase > 0.85f
-        // Pied au sol (debout ou accroupi) → standingFeet ; planche → tucked ; vol → free.
+            phase > 0.90f
+        // L-CL-46 : planche/pompe = tucked ; accroupi mains au sol = standing (≠ tuckedFeet).
         val footOnFloor = abs(base.ankle(Near.NEAR).y - (floor - Bones.ANKLE_HEIGHT)) < 28f
         val feet = when {
             aerial -> freeFeet
-            onFloorSupport -> tuckedFeet
-            footOnFloor -> standingFeet
+            base.tucked -> tuckedFeet
+            footOnFloor || onFloorSupport -> standingFeet
             else -> freeFeet
         }
         val lift = if (feet.free) Vec(0f, 0f) else Vec(0f, Solve3.legLift(base, feet) + 2f)
@@ -74,7 +74,11 @@ object Burpee3D : Motion3D {
         val contacts = buildList {
             if (onFloorSupport) {
                 addAll(Solve3.handsIfPlanted(pose, w, floor - 16f, "au sol"))
-                Side.entries.forEach { s -> addAll(Solve3.toesIfPlanted(pose, s, floor)) }
+                if (base.tucked) {
+                    Side.entries.forEach { s -> addAll(Solve3.toesIfPlanted(pose, s, floor)) }
+                } else {
+                    Side.entries.forEach { s -> addAll(Solve3.footContactsIfPlanted(pose, s, floor, "au sol")) }
+                }
             } else if (!aerial) {
                 Side.entries.forEach { s -> addAll(Solve3.footContactsIfPlanted(pose, s, floor, "au sol")) }
             }
