@@ -69,6 +69,20 @@ class GoalChangesP4Test {
         assertEquals(before,repo.current())
         assertEquals(CapabilityError.INVALID_ARGUMENTS,CapabilityUi.invoke(CapabilityRequest.ExtendGoalDeadline(goal.id,1893456000000L),Snapshot(before,true),pack).error)
     }
+    @Test fun realCopilotCompletionWritesReceiptOnlyAfterValidationAndRestoresConversationOnUndo()=test {repo,_->
+        val reply=interpretAssistant(repo,Snapshot(repo.current(),true),pack,null,"Termine l’objectif ${goal.id}","p4-completion")
+        assertEquals("complete_goal",reply.plan.capability?.capability)
+        assertEquals(goal,Snapshot(repo.current(),true).goals.single())
+        val before=repo.current()
+        val prepared=repo.prepareAction(requireNotNull(reply.plan.capability?.value),reply.turn.id)
+        assertEquals(before,repo.current())
+        val receipt=confirm(repo,prepared)
+        val turn=repo.conversation("p4-completion").single()
+        assertTrue(turn.confirmed);assertTrue(turn.receipt!!.contains(receipt.revision))
+        repo.undoJournalChange(receipt.undo)
+        assertEquals(goal,Snapshot(repo.current(),true).goals.single())
+        assertFalse(repo.conversation("p4-completion").single().confirmed)
+    }
     @Test fun revisedContextAndMissingValidationPreventCompletion()=test {repo,_->
         val prepared=draft(repo,CapabilityRequest.CompleteGoal(goal.id))
         val before=repo.current();refused {repo.confirmAction(prepared,AssistantGateway(),null)};assertEquals(before,repo.current())

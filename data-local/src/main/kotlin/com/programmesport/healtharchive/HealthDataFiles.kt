@@ -29,6 +29,12 @@ object HealthDataFiles {
     private var helper: SQLiteOpenHelper?=null
     private var password: ByteArray?=null
     private var instance: HealthDataStore?=null
+    /** Passive readers must not create an archive or generate key material. */
+    @Synchronized fun openExisting(context: Context): HealthDataStore? {
+        instance?.let { return it }
+        if (!File(context.applicationContext.noBackupFilesDir, NAME).exists()) return null
+        return open(context)
+    }
     @Synchronized fun open(context: Context): HealthDataStore {
         instance?.let { return it }
         val app=context.applicationContext

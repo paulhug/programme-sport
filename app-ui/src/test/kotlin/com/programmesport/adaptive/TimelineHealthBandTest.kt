@@ -33,6 +33,19 @@ class TimelineHealthBandTest {
             assertEquals(before,db.data.current(from,until))
         }
     }
+    @Test fun passiveReaderDoesNotCreateAnArchiveOrKey() {
+        val base=androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        val dir=java.io.File(base.cacheDir,"synthetic-passive-${java.util.UUID.randomUUID()}").apply {mkdirs()}
+        val context=object:android.content.ContextWrapper(base) {
+            override fun getApplicationContext():android.content.Context=this
+            override fun getNoBackupFilesDir():java.io.File=dir
+        }
+        com.programmesport.healtharchive.HealthDataFiles.close()
+        try {
+            assertNull(com.programmesport.healtharchive.HealthDataFiles.openExisting(context))
+            assertTrue(dir.listFiles().orEmpty().isEmpty())
+        } finally {dir.delete()}
+    }
     @Test fun deniedReadNeverOpensArchiveQueries()=runBlocking {
         HealthFactDatabase().use { db ->
             db.reset()

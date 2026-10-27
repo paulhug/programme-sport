@@ -34,12 +34,13 @@ internal suspend fun readTimelineHealth(data:HealthDataStore,through:LocalDate,z
 internal fun TimelineHealthBand(allowed:Boolean,through:LocalDate,zone:ZoneId,revision:Any?,now:Instant) {
     val context=LocalContext.current
     // No retained last-value cache: a changed consent/window immediately hides the preceding read.
-    val key=listOf(allowed,through,zone.id,revision)
+    val key=listOf(allowed,through,zone.id,revision,now.epochSecond / 60)
     val read by produceState<Pair<List<Any?>,TimelineHealthRead>?>(null,key) {
         value=null
         if(allowed) try {
-            val data=withContext(Dispatchers.IO) { HealthDataFiles.open(context) }
-            val result=readTimelineHealth(data,through,zone,now)
+            val data=withContext(Dispatchers.IO) { HealthDataFiles.openExisting(context) }
+            val result=if(data==null) TimelineHealthRead(through.minusDays(6),through,emptyList(),"Aucune archive Santé locale.")
+                else readTimelineHealth(data,through,zone,now)
             ensureActive(); value=key to result
         } catch(c:CancellationException) { throw c }
         catch(t:Throwable) {
