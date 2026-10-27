@@ -364,13 +364,18 @@ class NativeFunctionalConvergenceTest {
             scrollCapture("${19 + index * 2}-pedagogy-cues-$id")
             back(); tap("global-search-close")
         }
-        val absent = model().pack.exercises.first {
-            com.programmesport.visual.IllustrationReview2027.show(it.id) == com.programmesport.visual.IllustrationShow.NONE
-        }
-        tap("find-feature"); field("Que cherchez-vous ?", absent.fr)
-        tap("global-search-hit-exercise-${absent.id}"); waitTag("exercise-sheet")
-        capture("24-pedagogy-declared-limit")
+        val received = model().pack.exercises.single { it.id == "lat_pulldown" }
+        tap("find-feature"); field("Que cherchez-vous ?", received.fr)
+        tap("global-search-hit-exercise-${received.id}"); waitTag("exercise-sheet")
+        waitTag("exercise-explorer")
+        assertNotNull(com.programmesport.visual.guide.Guides.of(received.id))
+        capture("24-pedagogy-received-machine")
         scrollCapture("25-pedagogy-written-cues")
+        back(); closeReturnedSearch()
+        tap("nav-today"); tap("space-tab-story"); waitTag("story")
+        tap("story-view-self"); waitTag("self-knowledge")
+        capture("26-self-knowledge-real-journal")
+
     }
 
     @Test fun programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol() {
