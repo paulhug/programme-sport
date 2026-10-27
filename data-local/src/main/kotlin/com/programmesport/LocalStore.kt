@@ -2228,7 +2228,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             b.entries.sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
         }
         db.withTransaction {
-            // A replacement snapshot cannot silently resurrect a locally deleted entity or
+            // An imported snapshot cannot silently resurrect a locally deleted entity or
             // reinterpret an immutable event ID. Reject the whole restore before any writes.
             val incomingById = ordered.associateBy { it.id }
             val incomingHeads = ordered.groupBy { it.kind to it.entity }.mapValues { it.value.last() }
@@ -2242,11 +2242,22 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 require(incoming == null || incoming.deleted) { "RESTORE_DELETED_ENTITY_CONFLICT" }
                 require(incomingById[local.id] == local.entry()) { "RESTORE_DELETION_HISTORY_REQUIRED" }
             }
+            // Keep unrelated local history and refuse an archive which would discard a
+            // newer head of an entity it also contains (including revoked settings).
+            dao.currentIncludingDeleted().filterNot { it.deleted }.forEach { local ->
+                if ((local.kind to local.entity) in incomingHeads)
+                    require(incomingById[local.id] == local.entry()) { "RESTORE_NEWER_REVISION_CONFLICT" }
+            }
+            val merged = (dao.all().map { it.entry() } + ordered).distinctBy { it.id }
+                .sortedWith(compareBy<Entry> { it.recorded }.thenBy { it.id })
+            require(Journal.validate(merged).isEmpty() &&
+                SportJournalValidation.referenceIssues(merged).isEmpty() &&
+                BenchmarkReducer.journalIssues(merged).isEmpty()) { "RESTORE_MERGED_JOURNAL_CONFLICT" }
             dao.clearMetadata()
             dao.clearHeads()
             dao.clearEvents()
             invalidateHealthCheckpoint()
-            ordered.forEach { e ->
+            merged.forEach { e ->
                 dao.insert(EventRow.from(e))
                 if(!e.deleted) JournalMetadata.from(e.id,e.kind,e.payload)?.let {dao.metadata(it)}
                 dao.head(Head("${e.kind}:${e.entity}", e.id))

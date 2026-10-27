@@ -1,0 +1,20 @@
+{
+  "base": "60955d21",
+  "tests": 3,
+  "failures": 3,
+  "cases": [
+    {
+      "test": "unrelatedArchiveAddsItsFactsWithoutDroppingTheLocalJournalAndIsIdempotent",
+      "failed": true
+    },
+    {
+      "test": "olderSnapshotCannotDiscardANewerCorrection",
+      "failed": true
+    },
+    {
+      "test": "olderBackupCannotUndoTheDeviceHealthRevocation",
+      "failed": true
+    }
+  ],
+  "cause": "Replacement restore discarded local facts or newer heads; guards did not cover live corrections or revoked settings."
+}

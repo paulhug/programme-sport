@@ -24,6 +24,32 @@ class AssistantBoundaryConvergenceTest {
     }
     private fun turn(id: String, thread: String) = AssistantTurn(id, thread, 1000, "Question volontaire", "Réponse ordinaire", "fixture")
 
+    @Test fun provenManualTransportStaysUsableButHealthAndUnknownRawOriginsStayDenied() = test { repo ->
+        val now=1793102400000L
+        repo.put("settings","preferences",Codec.json.encodeToString(Settings(assistantHealthAccess=false)))
+        val manual=Activity("SYNTHETIC-manual", "run", now-1000, "UTC", duration=1200, distanceM=3000.0,
+            sources=listOf(Source(Origin.MANUAL,"SYNTHETIC voluntary",at=now-1000)))
+        repo.saveActivity(manual)
+        repo.saveActivity(manual.copy(id="SYNTHETIC-health",at=now-86400000,
+            sources=listOf(Source(Origin.MEASURED,"SYNTHETIC voluntary",at=now-86400000,dataDomain=SourceDataDomain.HEALTH))))
+        val unknown=manual.copy(id="SYNTHETIC-unknown",rawObservationIds=setOf("unproven-raw-origin"))
+        repo.put("activity",unknown.id,Codec.json.encodeToString(unknown))
+        val before=repo.current();val snapshot=Snapshot(before,true)
+        assertTrue(snapshot.activities.single {it.id==manual.id}.rawObservationIds.isNotEmpty())
+        val world=AssistantModelPrivacy.world(assistantWorld(snapshot,ContentPack.load(),now))
+        assertEquals(listOf(manual.id),world.activities.map {it.id})
+        assertEquals(listOf(manual.id),world.input.activities.map {it.id})
+        assertEquals(before,repo.current())
+        val stored=snapshot.activities.single {it.id==manual.id}
+        repo.saveActivity(stored.copy(at=now-172800000,duration=1500,corrected=true))
+        val corrected=Snapshot(repo.current(),true)
+        val reread=AssistantModelPrivacy.world(assistantWorld(corrected,ContentPack.load(),now))
+        assertEquals(listOf(manual.id),reread.activities.map {it.id})
+        assertEquals(now-172800000,reread.activities.single().at)
+        assertEquals(1500L,reread.activities.single().duration)
+        assertEquals(stored.rawObservationIds,corrected.activities.single {it.id==manual.id}.rawObservationIds)
+    }
+
     @Test fun twoLateCallbacksAndRetryCannotReviveAnyOfTheThreeErasureScopes() = test { repo ->
         for (erase in listOf<suspend () -> Unit>({ repo.deleteConversation("old") }, { repo.deleteCategory("conversations") }, { repo.reset() })) {
             val old = repo.beginAssistantCommit("old")

@@ -1,0 +1,19 @@
+{
+  "note": "P8-D conclusions and typed manual-transport privacy targeted pass. The subsequent correction-of-date extension is covered by the final gate, not these counts.",
+  "suites": [
+    {
+      "suite": "com.programmesport.adaptive.AssistantBoundaryConvergenceTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.programmesport.adaptive.SelfKnowledgeBindingTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

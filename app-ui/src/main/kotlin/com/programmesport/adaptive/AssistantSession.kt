@@ -40,10 +40,26 @@ internal fun assistantWorld(state: Snapshot, pack: Pack, now: Long, zone: ZoneId
 /** Legacy voluntary file records are classified by journal transport metadata, never display names. */
 private fun assistantActivities(state: Snapshot): List<Activity> {
     val files = state.entries.filter { it.kind == "raw_activity" && it.source == "tcx" }.map { it.entity }.toSet()
-    if (files.isEmpty()) return state.activities
+    fun onlyManual(a: Activity) = a.sources.isNotEmpty() &&
+        (a.sources + a.fieldSources.values).all { it.origin == Origin.MANUAL && it.dataDomain == null }
+    val manual = state.entries.filter { it.kind == "raw_activity" && it.source == "manual" }.mapNotNull { entry ->
+        runCatching { Codec.json.decodeFromString<RawActivityObservation>(entry.payload) }.getOrNull()?.takeIf {
+            it.id == entry.entity && it.id == entry.sourceId && it.activity.rawObservationIds.isEmpty() && onlyManual(it.activity)
+        }
+    }.associateBy { it.id }
     fun typed(source: Source) = if (source.dataDomain == null && source.recordId in files)
         source.copy(dataDomain = SourceDataDomain.USER_FILE) else source
-    return state.activities.map { it.copy(sources = it.sources.map(::typed), fieldSources = it.fieldSources.mapValues { (_, v) -> typed(v) }) }
+    return state.activities.map { activity ->
+        // A repository-created manual observation is transport provenance, not a Health grant.
+        // Remove only that proven marker from the ephemeral model copy; canonical entries,
+        // source fields and the drill-down to the original activity remain unchanged.
+        // Identity survives explicit corrections of date, discipline and dose.
+        val provenManual = if (onlyManual(activity)) activity.rawObservationIds.filter { id ->
+            manual[id]?.activity?.let { raw -> raw.id == activity.id } == true
+        }.toSet() else emptySet()
+        activity.copy(sources = activity.sources.map(::typed), fieldSources = activity.fieldSources.mapValues { (_, v) -> typed(v) },
+            rawObservationIds = activity.rawObservationIds - provenManual)
+    }
 }
 
 /**

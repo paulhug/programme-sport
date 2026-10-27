@@ -334,7 +334,7 @@ class NativeFunctionalConvergenceTest {
         tap("program-catalog-open-${protocol.id}"); capture("04-programs-protocol")
         back()
         tap("nav-health"); tap("space-tab-progress"); capture("05-progress")
-        tap("nav-health"); waitTag("digital-body"); tap("space-tab-health"); waitTag("health-2027-home"); capture("06-health")
+        tap("nav-health"); tap("space-tab-digital"); waitTag("digital-body"); capture("27-digital-body"); tap("space-tab-health"); waitTag("health-2027-home"); capture("06-health")
         scrollCapture("07-health-sources")
         tap("nav-assistant"); capture("08-assistant")
         back()
@@ -375,6 +375,25 @@ class NativeFunctionalConvergenceTest {
         tap("nav-today"); tap("space-tab-story"); waitTag("story")
         tap("story-view-self"); waitTag("self-knowledge")
         capture("26-self-knowledge-real-journal")
+        fun nativeShell(command: String) {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use { it.readBytes() }
+        }
+        try {
+            nativeShell("settings put system font_scale 2.0")
+            waitFor("native font 200 percent") { compose.activity.resources.configuration.fontScale >= 1.99f }
+            waitTag("self-knowledge"); capture("28-self-knowledge-200")
+            tap("nav-health"); tap("space-tab-digital"); waitTag("digital-body")
+            nativeShell("cmd uimode night yes")
+            waitFor("native dark body") {
+                (compose.activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+            }
+            waitTag("digital-body"); capture("29-digital-body-dark-200")
+            compose.onNodeWithTag("nav-training").assertIsDisplayed()
+            compose.onNodeWithTag("nav-map").assertIsDisplayed()
+        } finally {
+            nativeShell("settings put system font_scale 1.0")
+            nativeShell("cmd uimode night no")
+        }
 
     }
 
@@ -412,9 +431,12 @@ class NativeFunctionalConvergenceTest {
                 else -> ""
             }
             waitFor("both native RemoteViews populated") { views.all { words(it).contains("20") } }
-            views.forEach { assertFalse(words(it).contains("SYNTHETIC lab")) }
+            views.forEach {
+                assertFalse(words(it).contains("SYNTHETIC lab"))
+                assertFalse(it.findViewById<android.view.View>(R.id.widget_root).contentDescription.isNullOrBlank())
+            }
             // The wide widget returns to the actual Activity's Jour destination.
-            scenarioIntent.action = ActiveSessionNotification.OPEN_TODAY
+            scenarioIntent.action = HomeWidgets.OPEN_TODAY
             compose.runOnIdle { views.last().findViewById<android.view.View>(R.id.widget_root).performClick() }
             waitTag("today-2027")
             tap("space-tab-story"); waitTag("story-book")

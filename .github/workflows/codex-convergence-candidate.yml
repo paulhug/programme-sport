@@ -88,6 +88,7 @@ jobs:
           set -euo pipefail
           ./gradlew :data-local:assembleDebugAndroidTest :app-ui:assembleDebug :app-ui:assembleDebugAndroidTest --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
       - name: Vérifier les trois APK internes requis avant adb
+        id: verified_fixtures
         run: python3 tools/native-durability/verify_fixtures.py --output build/reports/codex-beta-native/fixtures.json
       - name: Préparer le disque et revérifier KVM
         run: |
@@ -173,7 +174,7 @@ jobs:
 
       - name: Conserver les APK internes de recette, jamais une Release
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: success()
+        if: ${{ always() && steps.verified_fixtures.outcome == 'success' }}
         with:
           name: experience-2027-internal-debug-lab
           retention-days: 7

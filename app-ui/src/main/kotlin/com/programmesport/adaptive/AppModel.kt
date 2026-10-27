@@ -1722,7 +1722,12 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         healthAuto.disable()
         // Resolve/import interim metadata before replacing the snapshot; malformed source must survive a failed restore.
         EditorialInterimMigration.migrate(getApplication<Application>(), repo)
-        repo.restore(b)
+        try { repo.restore(b) }
+        catch (error: IllegalArgumentException) {
+            if (error.message == "RESTORE_NEWER_REVISION_CONFLICT")
+                throw IllegalArgumentException("Cette sauvegarde ne contient pas les corrections locales les plus récentes. Le journal a été conservé.", error)
+            throw error
+        }
         invalidateAssistantPresentation()
         prepared.value = null
         health.discardPreview()

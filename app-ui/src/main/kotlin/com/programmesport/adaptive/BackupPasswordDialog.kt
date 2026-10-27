@@ -22,7 +22,7 @@ fun BackupPasswordDialog(
     dismiss: () -> Unit,
     submit: (CharArray) -> Unit,
 ) = ScopedBackupPasswordDialog(create,busy,dismiss,submit,
-    "Saisissez le mot de passe de cette sauvegarde. Le journal sera vérifié avant toute proposition de remplacement.")
+    "Saisissez le mot de passe de cette sauvegarde. Le journal sera vérifié avant tout ajout. Les données locales plus récentes seront conservées.")
 
 @Composable
 internal fun ScopedBackupPasswordDialog(
