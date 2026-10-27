@@ -19,7 +19,9 @@ internal object CapabilityUi {
         val result=invoke(CapabilityRequest.PauseGoal(goal.id),fresh,pack)
         val draft=result.value as? CapabilityValue.Draft ?: error(result.message)
         // Existing atomic confirmation checks the bound expected Goal again inside its transaction.
-        repo.confirmAssistant(draft.proposal,pack)
+        val bound=repo.prepareAction(draft)
+        val gateway=AssistantGateway()
+        repo.confirmAction(bound,gateway,gateway.approveReviewed(bound.request,false))
     }
     fun recommendation(state:Snapshot,pack:Pack,now:Long=System.currentTimeMillis()):CopilotRecommendation =
         CopilotRecommendations.current(assistantWorld(state,pack,now))

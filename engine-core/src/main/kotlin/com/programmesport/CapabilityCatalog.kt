@@ -15,6 +15,7 @@ sealed interface CapabilityRequest {
     data class History(val query:String):CapabilityRequest
     data class Navigate(val kind:String,val id:String?=null):CapabilityRequest
     data class PauseGoal(val id:String):CapabilityRequest
+    data class CancelPlannedActivity(val id:String):CapabilityRequest
 }
 data class CapabilityContext(val world:AssistantWorld,val caller:CapabilityCaller,val userText:String,
     val previous:List<AssistantTurn> = emptyList())
@@ -26,6 +27,7 @@ sealed interface CapabilityValue {
     data class History(val summaries:Map<String,String>):CapabilityValue
     data class Destination(val navigation:AssistantNavigation):CapabilityValue
     data class Draft(val proposal:AssistantProposal):CapabilityValue
+    data class PlannedCancellation(val activity:Activity):CapabilityValue
 }
 data class CapabilityResult(val capability:String,val value:CapabilityValue?=null,val provenance:CapabilityProvenance?=null,
     val error:CapabilityError?=null,val message:String,val actions:List<AssistantAction> = emptyList()) {
@@ -54,6 +56,7 @@ object CapabilityCatalog {
         CapabilityContract("calculate_pace",setOf("question"),CapabilityEffect.CALCULATE,"deux grandeurs valides","calcul local","distance, durée, allure et unités","PaceQuestions"),
         CapabilityContract("read_history",setOf("query"),CapabilityEffect.READ,"requête bornée ; instantané courant","consentement Santé pour mesures/douleurs ; sinon sport filtré","résumés datés et sources","JournalLookup / journal"),
         CapabilityContract("navigate",setOf("kind","id"),CapabilityEffect.NAVIGATE,"destination existante ; référence utilisateur liée pour le modèle","navigation locale","destination validée, pas un reçu d'ouverture","AssistantOrchestrator"),
+        CapabilityContract("cancel_planned_activity",setOf("id"),CapabilityEffect.PREPARE,"activité planifiée existante ; référence explicite","revue requise","brouillon d’annulation, aucune écriture","Journal activity / AssistantGateway"),
         CapabilityContract("pause_goal",setOf("id"),CapabilityEffect.PREPARE,"objectif existant, actif ; demande liée","revue requise pour toute écriture","proposition existante ; zéro écriture","AssistantOrchestrator / AssistantGateway"),
     )
     private val byId=contracts.associateBy {it.id}
@@ -61,6 +64,7 @@ object CapabilityCatalog {
         CapabilityRequest.Goals->"read_goals";CapabilityRequest.Programs->"read_programs"
         is CapabilityRequest.Calculate->"calculate_pace";is CapabilityRequest.History->"read_history"
         is CapabilityRequest.Navigate->"navigate";is CapabilityRequest.PauseGoal->"pause_goal"
+        is CapabilityRequest.CancelPlannedActivity->"cancel_planned_activity"
     }
     private val destinations=setOf("coach","progress","body","profile","programs","goal-projects","tests","routes","goal","program")
     fun execute(request:CapabilityRequest,context:CapabilityContext):CapabilityResult {
@@ -114,6 +118,13 @@ object CapabilityCatalog {
                 }
                 success(CapabilityValue.Destination(nav),"Destination disponible : ${request.kind}.",listOfNotNull(request.id?.let {"${request.kind}:$it"}))
             }
+            is CapabilityRequest.CancelPlannedActivity -> {
+                val activity=world.activities.singleOrNull {it.id==request.id} ?: return fail(CapabilityError.NOT_FOUND,"Activité introuvable.")
+                if(activity.state!=ActivityState.PLANNED)return fail(CapabilityError.UNAVAILABLE,"Cette activité n’est plus planifiée.")
+                if(context.caller==CapabilityCaller.COPILOT && !CapabilitySelection.cancellationMatches(context.userText,request.id,world.activities))
+                    return fail(CapabilityError.AMBIGUOUS,"Précisez l’identifiant de l’activité à annuler.")
+                success(CapabilityValue.PlannedCancellation(activity),"Annulation proposée : ${activity.sport} · ${activity.at}. Rien n’est modifié avant validation.",listOf("activity:${activity.id}"),actions=listOf(AssistantActions.review("Vérifier l’annulation")))
+            }
             is CapabilityRequest.PauseGoal -> {
                 val goal=world.goals.singleOrNull {it.id==request.id} ?: return fail(CapabilityError.NOT_FOUND,"Cet objectif n’existe plus.")
                 if(goal.status !in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN))return fail(CapabilityError.UNAVAILABLE,"Cet objectif n’est pas actif ; aucune pause à préparer.")
@@ -154,6 +165,7 @@ object CapabilityCatalog {
                 "read_history"->CapabilityRequest.History(required("query"))
                 "navigate"->CapabilityRequest.Navigate(required("kind"),args["id"]?.jsonPrimitive?.content)
                 "pause_goal"->CapabilityRequest.PauseGoal(required("id"))
+                "cancel_planned_activity"->CapabilityRequest.CancelPlannedActivity(required("id"))
                 else->return fail(CapabilityError.UNKNOWN_CAPABILITY)
             }
             execute(request,context.copy(caller=CapabilityCaller.COPILOT))

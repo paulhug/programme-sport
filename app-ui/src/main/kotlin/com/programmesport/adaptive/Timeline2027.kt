@@ -93,6 +93,7 @@ internal fun LifeThread2027(
     nowMillis: () -> Long = System::currentTimeMillis,
 ) {
     val sport by vm.sportState.collectAsState()
+    val simulation by vm.trajectorySimulation.collectAsState()
     var planningOpen by rememberSaveable { mutableStateOf(false) }
     // Échelle et période lue vivent au-dessus du calcul : un recalcul (minute qui passe, écriture) ne les perd pas.
     var scaleName by rememberSaveable { mutableStateOf(TimeScale.WEEKS.name) }
@@ -105,13 +106,15 @@ internal fun LifeThread2027(
     var now by remember { mutableLongStateOf(nowMillis()) }
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
     val zoneId = state.settings.timeZoneId ?: ZoneId.systemDefault().id
-    val data = computed(state.entries, sport?.revision, now / 60_000, zoneId) {
+    val data = computed(state.entries, sport?.revision, now / 60_000, zoneId, simulation) {
         val zone = ZoneId.of(zoneId)
         val planning = sport?.let { s -> runCatching { SportPlanningBinding.input(vm.pack, s, now, zoneId) }.getOrNull() }
         val names = vm.pack.tests.associate { it.id to it.name }
         val live = state.live
         val input = TimelineInput(state.activities, state.tests, state.pain, state.goals, planning?.first,
-            live?.let { it.id to it.started }, live?.plan?.name, now, zone, { names[it] ?: it })
+            live?.let { it.id to it.started }, live?.plan?.name, now, zone, { names[it] ?: it }, projections=simulation?.takeIf {it.first==sport?.revision.toString()}?.second?.let { report ->
+                report.arms.firstOrNull()?.let {TrajectoryBinding.projections(report,it)}
+            }.orEmpty())
         val events = LifeTimeline.events(input)
         val plans = planning?.second?.proposals.orEmpty().mapNotNull { p -> p.proposal.plan?.plan?.let { it.id to it } }.toMap()
         LifeThreadData(TimeScale.entries.associateWith { LifeTimeline.scene(input, it, events) }, plans, planning != null)

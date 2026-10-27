@@ -4,8 +4,16 @@ import kotlinx.serialization.json.*
 
 /** Only adapts existing binding rules; it neither writes nor invents a second sports planner. */
 object CapabilitySelection {
-    fun deterministic(text:String,world:AssistantWorld,previous:List<AssistantTurn>):CapabilityResult? {
+    fun cancellationMatches(text:String,id:String,activities:List<Activity> = emptyList()):Boolean {
         val flat=AssistantSignals.flatten(text)
+        return (flat=="annule l activite ${AssistantSignals.flatten(id)}" && text.substringAfterLast(' ').trim()==id) ||
+            (flat=="annule l activite prevue" && activities.filter {it.state==ActivityState.PLANNED}.singleOrNull()?.id==id)
+    }
+    fun deterministic(text:String,world:AssistantWorld,previous:List<AssistantTurn>):CapabilityResult? {
+        val cancellations=world.activities.filter {cancellationMatches(text,it.id,world.activities)}
+        if(cancellations.size==1)return CapabilityCatalog.execute(CapabilityRequest.CancelPlannedActivity(cancellations.single().id),CapabilityContext(world,CapabilityCaller.COPILOT,text,previous))
+        val flat=AssistantSignals.flatten(text)
+        if(flat=="annule l activite prevue") return CapabilityResult("cancel_planned_activity",error=CapabilityError.AMBIGUOUS,message="Précisez une seule activité planifiée à annuler. Rien n’est modifié.")
         val opening=Regex("\\b(?:ouvre|ouvrir|affiche|afficher|accede|va)\\b").containsMatchIn(flat)
         val pausing=Regex("\\b(?:pause|suspens|suspends|suspendre|suspendez|stoppe|stopper|arrete|arreter)\\b").containsMatchIn(flat)
         if(!opening && !pausing)return null

@@ -666,6 +666,14 @@ fun SportApp(
     val prepared by vm.prepared.collectAsStateWithLifecycle()
     val backupNeedsPassword by vm.backupNeedsPassword.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val actionDraft by vm.actionDraft.collectAsStateWithLifecycle()
+    actionDraft?.let { draft ->
+        AlertDialog(onDismissRequest=vm::dismissActionDraft,
+            title={ Text("Vérifier la modification") },
+            text={ Column(Modifier.verticalScroll(rememberScrollState())) { Text(draft.before); Text(draft.after); Text("Source : ${if(draft.capability=="pause_goal") "objectif" else "activité planifiée"} du journal local") } },
+            confirmButton={ TextButton(onClick={vm.confirmCapabilityAction(draft)},enabled=!busy) { Text("Valider") } },
+            dismissButton={ TextButton(onClick=vm::dismissActionDraft) { Text("Retour") } })
+    }
     val journalUndo by vm.journalUndo.collectAsStateWithLifecycle()
     LaunchedEffect(message,journalUndo) {
         message?.let { text ->

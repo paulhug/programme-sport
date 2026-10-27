@@ -235,6 +235,11 @@ private fun AssistantScreenWithSwitch(
 
     fun openReview(turn: AssistantTurn) {
         scope.launch {
+            val selected=CapabilitySelection.deterministic(turn.userText,assistantWorld(state,vm.pack,System.currentTimeMillis()),emptyList())
+            val cancellation=selected?.value as? CapabilityValue.PlannedCancellation
+            val pause=(selected?.value as? CapabilityValue.Draft)?.proposal?.intents?.singleOrNull() as? AssistantIntent.GoalIdUpdate
+            if(cancellation!=null) { vm.prepareCapabilityAction(CapabilityRequest.CancelPlannedActivity(cancellation.activity.id),turn.id); return@launch }
+            if(pause!=null && pause.status==GoalStatus.PAUSED) { vm.prepareCapabilityAction(CapabilityRequest.PauseGoal(pause.id),turn.id); return@launch }
             val proposal = runCatching { assistantProposalFor(vm.repo, state, vm.pack, turn) }.getOrNull()
             if (proposal == null || proposal.intents.isEmpty()) vm.message.value = "Rien à enregistrer pour ce message."
             else review = turn to proposal
@@ -984,7 +989,7 @@ private fun AssistantAlerts(vm: AppModel, state: Snapshot, onComplete: (Activity
             Text("${assistantSportLabel(activity.sport)} · ${date(activity.at)}", style = MaterialTheme.typography.titleSmall)
             Empty("Aucun volume, crédit, fatigue ou progression tant que la réalisation n’est pas confirmée.")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton({ vm.saveActivity(activity.copy(state = ActivityState.CANCELLED)) }, Modifier.weight(1f)) { Text("Annuler") }
+                OutlinedButton({ vm.prepareCapabilityAction(CapabilityRequest.CancelPlannedActivity(activity.id)) }, Modifier.weight(1f)) { Text("Annuler") }
                 Button({ onComplete(activity.copy(state = ActivityState.COMPLETED, at = System.currentTimeMillis())) }, Modifier.weight(1f)) { Text("Réalisée") }
             }
         }

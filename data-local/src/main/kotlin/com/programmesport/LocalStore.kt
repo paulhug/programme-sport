@@ -528,6 +528,69 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         return e
     }
 
+    private suspend fun actionGuards(): Map<String,String> =
+        dao.currentKinds(listOf("settings","pain","session","benchmark","goal","availability","sport_engagement"))
+            .associate { "${it.kind}:${it.entity}" to it.id }
+
+    /** Read-only binding to canonical revisions, shared by the UI and Copilot. */
+    suspend fun prepareAction(value: CapabilityValue, turnId:String?=null): ActionDraft = mutex.withLock {
+        db.withTransaction {
+            val goal = (value as? CapabilityValue.Draft)?.proposal?.intents?.singleOrNull()
+                ?.let { it as? AssistantIntent.GoalIdUpdate }?.takeIf { it.status==GoalStatus.PAUSED }?.expected
+            val activity = (value as? CapabilityValue.PlannedCancellation)?.activity
+            require(activity==null || !AssistantModelPrivacy.containsHealth(activity) || currentSettings().assistantHealthAccess) { "L’accès Santé a été révoqué." }
+            require((goal!=null) xor (activity!=null)) { "Cette capacité ne prépare pas une action P4." }
+            val kind=if(goal!=null) "goal" else "activity"
+            val id=goal?.id ?: requireNotNull(activity).id
+            val row=requireNotNull(dao.head("$kind:$id")) { "Objet introuvable." }
+            require(!row.deleted)
+            if(goal!=null) {
+                require(Codec.json.decodeFromString<Goal>(row.payload)==goal && goal.status in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN)) { "L’objectif a changé." }
+            } else {
+                require(Codec.json.decodeFromString<Activity>(row.payload)==activity && activity?.state==ActivityState.PLANNED) { "L’activité a changé." }
+            }
+            val turn=turnId?.let { requireNotNull(dao.head("assistant_turn:$it")) }
+            require(turn==null || !turn.deleted && !Codec.json.decodeFromString<AssistantTurn>(turn.payload).confirmed) { "Cette proposition a déjà été confirmée." }
+            ActionDraft(if(goal!=null) "pause_goal" else "cancel_planned_activity",id,
+                goal?.let { "${it.name} : ${if(it.status==GoalStatus.MAINTAIN) "maintien" else "actif"}" } ?: "${activity!!.sport} · ${java.time.Instant.ofEpochMilli(activity.at).atZone(ZoneId.of(activity.zone)).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))} (${activity.zone}) : prévue",
+                if(goal!=null) "État : en pause ; autres champs conservés." else "État : annulée ; date, unités, sources et contenu conservés.",
+                "Journal $kind · révision ${row.id}",row.id,actionGuards(),goal,activity,turn)
+        }
+    }
+
+    /** Permit is issued only by the application validation gesture. All checks and write are atomic. */
+    suspend fun confirmAction(draft:ActionDraft, gateway:AssistantGateway, permit:AssistantGateway.Permit?):ActionReceipt = mutex.withLock {
+        require(gateway.consume(draft.request,permit)) { "Confirmation absente, expirée ou déjà utilisée." }
+        db.withTransaction {
+            require(actionGuards()==draft.guards) { "Le contexte, les consentements ou la session ont changé. Relisez un nouvel aperçu." }
+            val kind=if(draft.goal!=null) "goal" else "activity"
+            val row=requireNotNull(dao.head("$kind:${draft.entity}"))
+            require(!row.deleted && row.id==draft.head) { "L’objet a changé depuis l’aperçu." }
+            draft.turn?.let { require(dao.head("assistant_turn:${it.entity}")?.id==it.id) { "La conversation a changé." } }
+            val now=clock.millis()
+            val written=if(draft.goal!=null) {
+                val goal=Codec.json.decodeFromString<Goal>(row.payload)
+                require(goal==draft.goal && goal.status in setOf(GoalStatus.ACTIVE,GoalStatus.MAINTAIN))
+                append(kind,goal.id,Codec.json.encodeToString(goal.copy(status=GoalStatus.PAUSED,modified=now)),goal.created)
+            } else {
+                val activity=Codec.json.decodeFromString<Activity>(row.payload)
+                require(activity==draft.activity && activity.state==ActivityState.PLANNED)
+                require(dao.currentKinds(listOf("session")).none { Codec.json.decodeFromString<Session>(it.payload).finished==null }) { "Une séance est active. Terminez-la avant de modifier la planification." }
+                require(dao.currentKinds(listOf("benchmark")).none { Codec.json.decodeFromString<BenchmarkRun>(it.payload).finished==null }) { "Un test est actif. Terminez-le avant de modifier la planification." }
+                append(kind,activity.id,Codec.json.encodeToString(activity.copy(state=ActivityState.CANCELLED)),activity.at,source=row.source,sourceId=row.sourceId)
+            }
+            val message=if(draft.goal!=null) "Objectif mis en pause" else "Activité planifiée annulée"
+            draft.turn?.let { previous ->
+                val turn=Codec.json.decodeFromString<AssistantTurn>(previous.payload)
+                val action=AssistantAction(if(draft.goal!=null) AssistantActions.OPEN_GOAL else AssistantActions.OPEN_ACTIVITY,"Voir le résultat",draft.entity)
+                val updated=turn.copy(confirmed=true,receipt="$message · révision ${written.id}",
+                    actions=(listOf(action)+turn.actions.filterNot {it.kind==AssistantActions.REVIEW}).distinct())
+                append("assistant_turn",turn.id,Codec.json.encodeToString(updated),turn.at,source=previous.source,sourceId=previous.sourceId)
+            }
+            ActionReceipt(draft.capability,draft.entity,written.id,message,undoReceipt(listOfNotNull(row,draft.turn)))
+        }
+    }
+
     private suspend fun undoReceipt(before: List<EventRow>): JournalUndo {
         val changed=before.filter { dao.head("${it.kind}:${it.entity}")?.id != it.id }
         return JournalUndo(changed,changed.associate { row -> "${row.kind}:${row.entity}" to requireNotNull(dao.head("${row.kind}:${row.entity}")).id },clock.millis()+8_000)

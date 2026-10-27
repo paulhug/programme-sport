@@ -369,6 +369,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun invalidateAssistantPresentation() {
+        dismissActionDraft()
         assistantGeneration++
         assistantLease?.let(repo::closeAssistantCommit)
         assistantLease = null
@@ -430,6 +431,46 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     val health = (app as SportApplication).healthImporter()
     val healthAuto = (app as SportApplication).healthAuto
     val message = MutableStateFlow<String?>(null)
+    val trajectorySimulation = MutableStateFlow<Pair<String,SimulationReport>?>(null)
+    fun simulateTrajectory() = run {
+        val snapshot=repo.sportSnapshot(pack)
+        val report=withContext(Dispatchers.Default) {
+            TrajectoryBinding.simulate(pack,snapshot,System.currentTimeMillis(),
+                listOf(FewerConditionalProposalsHypothesis("one-less","Une proposition conditionnelle de moins",1)))
+        }
+        trajectorySimulation.value=snapshot.revision.toString() to report
+    }
+
+    val actionDraft = MutableStateFlow<ActionDraft?>(null)
+    val actionReceipt = MutableStateFlow<ActionReceipt?>(null)
+    private var actionPreparation: Job? = null
+    fun prepareCapabilityAction(request:CapabilityRequest,turnId:String?=null) {
+        dismissActionDraft()
+        actionPreparation=viewModelScope.launch {
+            try {
+                val prepared=withContext(Dispatchers.IO) {
+                    val result=CapabilityUi.invoke(request,Snapshot(repo.current(),true),pack)
+                    repo.prepareAction(requireNotNull(result.value) {result.message},turnId)
+                }
+                actionDraft.value=prepared
+                actionReceipt.value=null
+            } catch(e:Exception) {
+                if(e is CancellationException) throw e
+                message.value=e.message?.take(220) ?: "Aperçu indisponible"
+            }
+        }
+    }
+    fun dismissActionDraft() { actionPreparation?.cancel();actionPreparation=null;actionDraft.value=null }
+    fun confirmCapabilityAction(draft:ActionDraft) = run {
+        require(actionDraft.value===draft) { "Cette proposition a été remplacée." }
+        actionDraft.value=null
+        val permit=assistantGateway.approveReviewed(draft.request,false)
+        val receipt=repo.confirmAction(draft,assistantGateway,permit)
+        actionReceipt.value=receipt
+        offerUndo(receipt.undo)
+        message.value=receipt.message
+    }
+
     val journalUndo = MutableStateFlow<JournalUndo?>(null)
     private fun offerUndo(receipt: JournalUndo) {
         journalUndo.value=receipt
@@ -439,6 +480,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     fun undoJournalChange(receipt: JournalUndo) = run {
         require(journalUndo.value===receipt) { "Le délai d’annulation est terminé." }
         repo.undoJournalChange(receipt)
+        actionReceipt.value=null
         journalUndo.value=null
         message.value="Action annulée ; les éléments ont été restaurés."
     }
@@ -706,13 +748,15 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         message.value = if (archived) "Objectif archivé" else "Objectif réactivé"
     }
 
-    fun setGoalStatus(goal: Goal, status: GoalStatus) = run {
-        if(status==GoalStatus.PAUSED)CapabilityUi.confirmPause(repo,pack,goal)
-        else repo.setGoalStatus(goal.id, status)
-        message.value = when (status) {
-            GoalStatus.PAUSED -> "Objectif mis en pause"
-            GoalStatus.ACTIVE -> "Objectif réactivé"
-            else -> "Objectif mis à jour"
+    fun setGoalStatus(goal: Goal, status: GoalStatus) {
+        if(status==GoalStatus.PAUSED) {
+            prepareCapabilityAction(CapabilityRequest.PauseGoal(goal.id))
+            return
+        }
+        dismissActionDraft()
+        run {
+            repo.setGoalStatus(goal.id,status)
+            message.value=if(status==GoalStatus.ACTIVE) "Objectif réactivé" else "Objectif mis à jour"
         }
     }
 
