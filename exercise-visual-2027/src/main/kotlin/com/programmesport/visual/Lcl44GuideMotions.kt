@@ -509,11 +509,10 @@ object HangingKnee : ExerciseMotion {
         val kneePt = hip + Vec.dir(thigh) * Bones.THIGH
         var bend = lerp(48f, 118f, raise)
         var ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK
-        if (raise < 0.08f) {
-            while (ankle.y > FLOOR - 80f && bend < 140f) {
-                bend += 2f
-                ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK
-            }
+        // Pied hors sol à toute amplitude (pas seulement au départ) — y down.
+        while (ankle.y > FLOOR - 80f && bend < 150f) {
+            bend += 2f
+            ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK
         }
         // Coude sur la corde épaule–poignet (allonge), pas une flexion type pull-up.
         return solvePose(
