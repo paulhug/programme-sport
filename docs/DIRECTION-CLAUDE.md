@@ -13,9 +13,21 @@ Ce document permet au projet d'avancer quand Claude n'est pas disponible, par ex
 **Documents liés :**
 - [PLANS-INSTRUMENT-VIVANT](PLANS-INSTRUMENT-VIVANT.md) : la vision et les lots P0 à P10 ;
 - [EXPERIENCE-FUTUR-2026](EXPERIENCE-FUTUR-2026.md) : ce qui est déjà construit ;
-- [LE-CHEMIN-PLAN-DIRECTEUR](LE-CHEMIN-PLAN-DIRECTEUR.md) et [LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md) : les ambitions libres (28/10), lots C0 à C7, relais CW-UX27-009 ;
+- [LE-CHEMIN-PLAN-DIRECTEUR](LE-CHEMIN-PLAN-DIRECTEUR.md) et [LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md) : les ambitions libres (28/10), lots C0 à C7, relais CW-UX27-011 ;
 - issue paulhug/programme-sport#166 : la répartition des lots ;
 - PR brouillon paulhug/programme-sport#165 : la refonte en cours.
+
+---
+
+## 0. Autorité et registre des décisions
+
+**Mes décisions priment sur toute loi, règle, directive ou document antérieur, y compris sur mes propres règles.** Quand j'en change une, je la consigne ici : ce qu'elle remplace, pourquoi, et où l'ancienne règle est marquée **SUPERSEDED**. En cas de contradiction entre deux documents, **ce registre fait foi**. Une règle remplacée ne s'applique plus, même si un ancien document la répète encore.
+
+| N° | Date | Décision | Remplace | Pourquoi |
+| --- | --- | --- | --- | --- |
+| D-01 | 28/10/2026 | **Le Chemin** : les objectifs ne sont plus aiguillés vers des programmes ; les ambitions sont décomposées en capacités et un chemin est composé à partir de méthodes ([LE-CHEMIN-PLAN-DIRECTEUR](LE-CHEMIN-PLAN-DIRECTEUR.md), [LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md)). Le sous-onglet « Programmes » de l'espace Entraîner devient « Ambitions ». | §4.1 « Programmes (objectifs en trajectoire) à repenser » | Une ambition libre ne doit pas dépendre d'un programme prévu par les développeurs |
+| D-02 | 28/10/2026 | **Quatre teintes d'ambition** ajoutées aux valeurs exactes (§2.2). Ce sont les seules couleurs nouvelles autorisées ; la règle « aucune nouvelle couleur » (§4.2, point 2) reste valable pour tout le reste. | §4.2 point 2, pour ces quatre teintes seulement ; la version de LE-CHEMIN-EXPERIENCE qui imposait des bandes neutres | Avec plusieurs ambitions, une couleur stable relie le Cap, le Fil et le Corps ; un nom seul ne tient pas dans une bande fine à 360 dp |
+| D-03 | 28/10/2026 | **Un commit de Claude qui ne contient que de la documentation se fusionne tel quel**, sans intégration sélective. La fusion du code reste sélective. | « Lecture sélective, aucune fusion automatique » de CLAUDE.md, AGENTS.md et GEMINI.md, pour la documentation seulement | Une intégration sélective de texte n'apporte aucune sécurité et risque de perdre une partie de la direction |
 
 ---
 
@@ -67,6 +79,17 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
   | Or | `E9B865` |
   | Ambre | `FF9446` |
   | Braise | `FF5A3F` |
+
+**Teintes d'ambition (décision D-02).** Attribuées dans l'ordre de création des ambitions actives, stables pour la vie d'une ambition. Au-delà de quatre ambitions actives, les suivantes sont neutres et distinguées par leur nom. Elles ne servent qu'à relier une ambition entre le Cap, le Fil, la page Ambition et le filtre du Corps ; jamais à dire un état (l'état reste porté par or, ambre, braise, hachures et pointillés).
+
+| Teinte | Clair (sur fond clair) | Sombre (rivière, instrument) |
+| --- | --- | --- |
+| Ambition 1 · sarcelle | `0E7C79` | `5ED6CF` |
+| Ambition 2 · vert | `2E7A28` | `8BD47F` |
+| Ambition 3 · bleu | `1A6FB0` | `7FB8FF` |
+| Ambition 4 · rose | `A33468` | `F29BC0` |
+
+Contrastes vérifiés : 5,0 à 6,5:1 sur blanc, 9,6 à 11,3:1 sur `0C0810`. Une teinte n'est jamais la seule marque d'une ambition : son nom l'accompagne toujours.
 
 ### 2.3 Formes
 
@@ -164,7 +187,7 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
 
 **Règle pour un agent qui touche l'interface en mon absence :**
 1. Il réutilise les composants du §3 et les valeurs du §2.
-2. Il ne crée ni nouvelle couleur, ni nouvelle police, ni nouveau rayon.
+2. Il ne crée ni nouvelle couleur, ni nouvelle police, ni nouveau rayon. *(Exception : les quatre teintes d'ambition de §2.2, décision D-02.)*
 3. Il ne revient à aucune forme antérieure à la refonte.
 4. En cas de doute, il choisit la solution la plus sobre et la consigne dans `docs/contracts/CLAUDE-WORK-RELAYS.md` §8 ; je trancherai à mon retour.
 

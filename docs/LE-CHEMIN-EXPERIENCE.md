@@ -182,7 +182,7 @@ Quand le compositeur établit que le chemin connu n'atteint pas la cible à l'é
 ## 6. Le Fil
 
 - Les **chapitres** de chaque ambition sont des bandes fines sous la rivière, sur le futur ; les **jalons** des petits drapeaux or ; l'**événement** un grand drapeau or nommé.
-- **Aucune couleur nouvelle** (DIRECTION-CLAUDE §4.2) : les bandes d'ambition sont neutres sur la rivière et se distinguent par leur **nom** écrit sur la bande et par leur ordre de priorité (la plus prioritaire en haut). Si l'usage réel montre qu'il faut des teintes distinctes, c'est moi qui les définirai dans la bible.
+- Chaque ambition porte sa **teinte d'ambition** (DIRECTION-CLAUDE §2.2, décision D-02) : sarcelle, vert, bleu, rose, dans l'ordre de création, stable. La bande porte aussi le **nom** de l'ambition ; les bandes sont rangées par priorité (la plus prioritaire en haut). Au-delà de quatre ambitions actives, les suivantes sont neutres. *La version précédente de ce paragraphe, qui imposait des bandes neutres, est SUPERSEDED.*
 - Dans le **brouillard** (au-delà du planning), les bandes restent visibles mais atténuées : un chapitre est une intention de plan, pas une séance.
 - La lentille d'une période mentionne le chapitre de chaque ambition actif à cette date.
 - Une révision en attente se lit comme les avenirs comparés existants : actuel en contour, proposé en fantôme violet de balayage.
@@ -195,14 +195,14 @@ Cinquième couche, à côté de Sollicitation, Charges, Mobilité, Douleurs.
 - **Ce qu'elle montre** : les régions que les ambitions actives exigent ; l'intensité du remplissage dit l'importance (Déterminante, Importante, Utile).
 - **Superposition de l'état** : démontré (or plein), estimé (hachuré), inconnu (contour pointillé).
 - **Nature dite** dans l'en-tête de l'instrument : « Exigences de tes ambitions · ce n'est pas une mesure de ton corps ».
-- **Filtre** par ambition (puces), « Toutes » par défaut.
+- **Filtre** par ambition (puces à la teinte de chaque ambition), « Toutes » par défaut.
 - L'histoire d'une région reçoit une section « **Ce que tes ambitions lui demandent** » : chaque exigence, son ambition, son état.
 
 ---
 
 ## 8. Jour, l'orbe et le brief
 
-**Le Cap** (bande sous le brief) : une ligne par ambition — nom, sceau en petit, chapitre courant, prochain jalon, trajectoire en mots. Toucher → page Ambition. Le « + » en fin de bande ouvre l'Atelier.
+**Le Cap** (bande sous le brief) : une ligne par ambition — pastille de sa teinte, nom, sceau en petit, chapitre courant, prochain jalon, trajectoire en mots. Toucher → page Ambition. Le « + » en fin de bande ouvre l'Atelier.
 
 **Le brief** gagne deux natures, avec les glyphes existants :
 - *Décision en attente* (losange ambre) : « Ton chemin vers la Diagonale peut évoluer » → carte de révision ;
@@ -246,7 +246,7 @@ Cinquième couche, à côté de Sollicitation, Charges, Mobilité, Douleurs.
 
 ## 11. Jetons, scènes et contrats pour l'implémentation
 
-**Jetons** : uniquement les valeurs de DIRECTION-CLAUDE §2 (`Universe2027.kt`, instrument `0C0810`, or `E9B865`, ambre `FF9446`, braise `FF5A3F`, balayage violet `8C7BFF`) et `MaterialTheme.colorScheme.*`. **Aucune nouvelle couleur, police ni rayon.** Le sceau, les pastilles de nature et les bandes se construisent avec ces seules valeurs, la forme portant le sens.
+**Jetons** : uniquement les valeurs de DIRECTION-CLAUDE §2 (`Universe2027.kt`, instrument `0C0810`, or `E9B865`, ambre `FF9446`, braise `FF5A3F`, balayage violet `8C7BFF`) et `MaterialTheme.colorScheme.*`, plus les **quatre teintes d'ambition** de §2.2 (décision D-02). **Aucune autre couleur, ni police, ni rayon.** Le sceau, les pastilles de nature et les bandes se construisent avec ces seules valeurs, la forme portant le sens.
 
 **Scènes pures** dans `experience-2027/.../ambition/` (aucune règle métier, testables en JVM), suivant la convention du kit :
 - `AmbitionAtelierScene` (phrase, temps courant, `UnderstandingScene`, `DemandsScene`, `StateScene`, `PathScene`) ;
@@ -286,7 +286,7 @@ Hôtes Compose dans `app-ui/.../adaptive/Ambition2027.kt`, `AmbitionAtelier2027.
 - Du rouge pour un écart ou une trajectoire insuffisante.
 - Une boîte de dialogue Material pour adopter, réviser ou refuser.
 - Une lentille, une rivière, une carte vivante ou une carte d'action recréées au lieu d'être réutilisées.
-- Une couleur, une police ou un rayon absents de DIRECTION-CLAUDE §2.
+- Une couleur, une police ou un rayon absents de DIRECTION-CLAUDE §2 (teintes d'ambition comprises).
 - Un chiffre d'événement sans source datée.
 
 ---

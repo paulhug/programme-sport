@@ -316,4 +316,4 @@ Si cette démonstration fonctionne, l'application aura franchi la frontière que
 2. Ne pas commencer C2 avant que le corpus C1 soit versionné : il est le juge.
 3. Refuser tout lot qui ajoute un programme préfabriqué ou un test de chaîne `quality == "…"` supplémentaire ; orienter vers le registre des solveurs.
 4. Exiger, pour toute méthode ou fiche défi, une source et une date de vérification ; un chiffre d'événement non sourcé est un défaut bloquant.
-5. Soumettre à Claude la forme de l'ontologie v1 avant intégration (relais CW-UX27-009) ; implémenter C6 strictement selon [LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md), avec revue esthétique de Claude avant réception.
+5. Soumettre à Claude la forme de l'ontologie v1 avant intégration (relais CW-UX27-011) ; implémenter C6 strictement selon [LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md), avec revue esthétique de Claude avant réception.
