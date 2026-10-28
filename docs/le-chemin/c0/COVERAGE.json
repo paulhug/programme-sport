@@ -1,0 +1,3022 @@
+{
+  "schema_version": 1,
+  "proposal_status": "AWAITING_CLAUDE",
+  "runtime_enabled": false,
+  "baseline_android_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
+  "inventory": {
+    "qualities": 10,
+    "exercises": 203,
+    "tests": 15,
+    "sports": 9,
+    "capacities": 42,
+    "registered_existing_owners": 23,
+    "new_versioned_method_records": 0
+  },
+  "statuses": {
+    "COUVERTE": 2,
+    "PARTIELLE": 20,
+    "SANS_METHODE_OU_TEST_FIABLE": 20
+  },
+  "reliability_definition_fr": "Fiabilité opérationnelle bornée : protocole du pack identifié et chaîne logicielle existante. Aucune certification clinique, efficacité scientifique générale ou mesure réelle de la personne n’est affirmée.",
+  "coverage_rule_fr": "COUVERTE exige une méthode existante qualifiée et un protocole qualifié partageant exactement un périmètre. PARTIELLE indique seulement un support incomplet ou indirect. Un exercice, une lecture, un placeur ou une garde seuls ne couvrent jamais une capacité.",
+  "source_sha256": {
+    "build.gradle.kts": "d102540e2df0746d0d0fa342fec727b36263496b2de29a64c0a12cc3739c29d4",
+    "content/src/main/resources/base-fr.json": "a5d8bbf3520ef0b89101a5b582b7ccbd6214157a2c4a0420ad009ca580966c95",
+    "content/src/main/resources/knowledge-fr.json": "6a811ebddca062c78a0920279d6db58f69438c66397c872ea57735a73485f10a",
+    "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt": "750bcbd02c0a1a8185204eea90f5c1d99de471abdf399f4a4aba6c0f7cdd8369",
+    "engine-core/src/main/kotlin/com/programmesport/AquaticLearning.kt": "8b5c68803e04c05b0f146566c44259524440c4c30d8c7d1822a00cf82e93a883",
+    "engine-core/src/main/kotlin/com/programmesport/AssessmentBatteryEngine.kt": "aee38742278219c0cfd19a8d1aee7a5869e8f46239375f4f3794d82b79cdcb6e",
+    "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt": "5a01feaa05cac998dac7ae5b6b3c12880ecac332e15554e3488d85493e2f97e8",
+    "engine-core/src/main/kotlin/com/programmesport/BrickPrograms.kt": "5cce54f88a2b9f75fb524dbbbc5ca883f649310085d8fe33ced7e5acb2d4ec44",
+    "engine-core/src/main/kotlin/com/programmesport/Coach.kt": "daf177ff4f92ba68799ba5f04fa79228a4cff43ab005c058c50fd93876756c6c",
+    "engine-core/src/main/kotlin/com/programmesport/CombatTraining.kt": "28c625a1c330dd35a086c4cfdb6b471f1111065d783ebee01cc352691e35a8fc",
+    "engine-core/src/main/kotlin/com/programmesport/Engine.kt": "f4645ba004b814d0aecaceca8c6c89e17d8a8608ca83eaaa5961fac31fcfd3e6",
+    "engine-core/src/main/kotlin/com/programmesport/FirstAssessment.kt": "7c7e760295bc4d24deace21fc0fde6e5d45c15a3c96655715ef8d2e950c540ff",
+    "engine-core/src/main/kotlin/com/programmesport/GripPrograms.kt": "5e2edcb4c6ee9e26eb977c93b88809f80ede326915448bb1906f2e3de10e1e4b",
+    "engine-core/src/main/kotlin/com/programmesport/HyroxChain.kt": "82fd6068218590aba27cee323c7864827b45678697195a6f68f2dec56607945e",
+    "engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt": "b754b123adbbfb4f146ea3bc7089246fa2b19349a4d60389d2795b28736f6eb2",
+    "engine-core/src/main/kotlin/com/programmesport/LongDistanceCalibration.kt": "30adfe3a9889723be3b139178a0854eb829909f076704a13e39781d069baadef",
+    "engine-core/src/main/kotlin/com/programmesport/MultisportContract.kt": "94539dd156ca7a52f5801d47f15dba366a99a6dd3931ac7154c37046378090eb",
+    "engine-core/src/main/kotlin/com/programmesport/PrescriptionPlanning.kt": "264694c3a8a7dc4730b26330770b3ce7adce30b2f0da1950e8d3c48c007b286e",
+    "engine-core/src/main/kotlin/com/programmesport/RaceFeasibility.kt": "9e77d55732c905c9eb9f4a5cc393dae5e6c27ef345c9d73a097bcce261db1f42",
+    "engine-core/src/main/kotlin/com/programmesport/RunSessionsOnDemand.kt": "d081682ff332143868d40292af1bdee62617f40f090f2e3edd317a5b4641209c",
+    "engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt": "4dc61b84d0af31c7e39f613e4449f8cd238014bf258c85d1cbeba05674af28d4",
+    "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt": "92305203d0d3c823a15d04847fbfef72ab799e8ddb660af50360ddadba18ad9f",
+    "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt": "d79b70fff7127a0b2c9942f5c2760c4a5a74881255a6ae99995fd2e9380099e3",
+    "engine-core/src/main/kotlin/com/programmesport/SwimSchool.kt": "577b4941005ba105bd652409dc8c228c53287e860d69819ed8b58e95560f510b",
+    "engine-core/src/main/kotlin/com/programmesport/TrajectorySimulator.kt": "f9895e1d64062168176036d91608db029df6a237d35be91c27e5addc2217a907",
+    "engine-core/src/main/kotlin/com/programmesport/WorkoutStudio.kt": "54f9b67749054777750eb9739532e37834bffa5d979e0af8e28ec204d215cfaa",
+    "engine-core/src/test/kotlin/com/programmesport/AdaptiveRoadmapEngineTest.kt": "60121ec3203d9dce44d0bbad2de5539271dd37fbc913c9c87e679cc40747e33e",
+    "engine-core/src/test/kotlin/com/programmesport/AquaticLearningTest.kt": "17a24b86a5798fc16ad13a86b1154a422f67a0338cd69586272682c639b4b651",
+    "engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTest.kt": "c177ece1a07bff65d1722fa4b0b7e4ccd05bf3a867804e716ad6b1b39b318625",
+    "engine-core/src/test/kotlin/com/programmesport/AssistantTurnPlannerTest.kt": "bc612ae5074c10316034793a4ce95daf11df1ff2124d7940dffadffe61360094",
+    "engine-core/src/test/kotlin/com/programmesport/BenchmarkTest.kt": "0fddf05d36eaa85b5f5a9afee5e49c07561ffd23504ee08a92e00495fcb3189b",
+    "engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt": "166d8c3d5b26ff05728142c2514ba0b28beb7d93cbebd9f838ec5873ae86af1a",
+    "engine-core/src/test/kotlin/com/programmesport/CombatTrainingTest.kt": "b2c65d38c7478708f5df3d4d6196b4499041ec54e7569df77fb48105a6e6f22d",
+    "engine-core/src/test/kotlin/com/programmesport/EngineTest.kt": "10e57d717bc828286041cb211ec2c32a862e2b3f9537554d0c454184fc0b07bb",
+    "engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt": "f8f4faf2e307948a83bf0c5a7702868518a60d28a236a49a7a633ad676935814",
+    "engine-core/src/test/kotlin/com/programmesport/HyroxProgramsTest.kt": "a1fb8bf198bee7aaf20e30e7e037cb4be4f71d741ab790c0cd6e40e67395f963",
+    "engine-core/src/test/kotlin/com/programmesport/MultisportSessionTypeTest.kt": "454e2c24a0f77efc56975c99af7a98ea9912acf3a6bac814c63b6e1a63458058",
+    "engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt": "73f7bbb920fc05033020fc01aa75381c45e3833696c00f5da8ce4b36e8d97567",
+    "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt": "1db771e307be39dd8d3b8ebe61254a1c9de3487c8159db605c4dbb7f03a4ae3a",
+    "engine-core/src/test/kotlin/com/programmesport/RunningProgramsTest.kt": "ab24487752360c2e76bc0040c90291eff886d031c5de76979cea53ce31478abf",
+    "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt": "42abac9cbbadce2c21b712ccd5ad2c48105fd397e8bb2b0663452568b09793e3",
+    "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt": "733239139a016949fa7e9b702bd403d2e1fc833647c6e2cb3ecaa563d2b6e3c3",
+    "engine-core/src/test/kotlin/com/programmesport/SportConsolidationTest.kt": "405bda3fde0b468894c9ff9e01a421fc36e4188fa0e0f349520881152f806b56",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerCivilTimePolicyTest.kt": "2331629bff09ef10ca48b1a074d38d2867d52f339d12ff3070449d9435ab7ce7",
+    "engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt": "d3b6411a263c38e7335b3e97f9eefa23875d421979510fb7b43bdf338dfcf6bd",
+    "engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt": "615a36483f97bd7d49a4634f23ab3f2a507e3311c73c31a1f8b49e37c7b1a68a",
+    "engine-core/src/test/kotlin/com/programmesport/SwimSchoolTest.kt": "836ce0372b8a98db00a56c30632493b39ca5cc0a3c0cc41cf31237f15afaa184",
+    "engine-core/src/test/kotlin/com/programmesport/TrajectorySimulatorTest.kt": "3f81c312a7411f9a09ada2e86c85fc471d07ad5c54a70d2d98468acf60ce3557",
+    "engine-core/src/test/kotlin/com/programmesport/WorkoutStudioBlocksTest.kt": "540dd76cf85718a78a85df0863efa5552818d88708a3976015fe3e91ef7e320c",
+    "proposals/le-chemin/c0-v1/SolverRegistry.proposal.kt": "85ec4d8f50a6862c8769e4c25284119c1239d2764b6086ef23a97403d6906ccb",
+    "proposals/le-chemin/c0-v1/baseline-android.json": "5abd8e0aaf7f4f3bda9b6024c9a2c2714b64c418f4d5d0785c8face9af9eca56",
+    "proposals/le-chemin/c0-v1/bindings.proposal.json": "c3a7d14f7d163c5b19b70f5484d18c27ec9c45a812a4a9d75ed97ca3d4466637",
+    "proposals/le-chemin/c0-v1/ontology.proposal.json": "9b6c28eeba07e55a70cd68ee11296ee6649043d099a5a9279e383ecb02e38546",
+    "proposals/le-chemin/c0-v1/proposal.schema.json": "c306547120c92039d105fb45730f7525fea58a40678b083a9823cdab44020f3e",
+    "proposals/le-chemin/c0-v1/solver-registry.proposal.json": "3dc619265e45431b374afdf7a5b16c1b04b94e97fde606d855c42733bd348b46",
+    "tools/le_chemin_c0/compile_contract.py": "0d2fd54eaf41a969948ad88ba936f560ec0d33576ba034a000232625d16f1465",
+    "tools/le_chemin_c0/report.py": "ca9bf5334f8e6ccc5eb159101dc58787ed66cf8dcbe3b245a48202e30032402e",
+    "tools/le_chemin_c0/requirements.txt": "756cc9e506ae4ee1a6f6c0507088b5cfc0dc8ba350fb2d2d46f1ffa72033adb6"
+  },
+  "capacities": [
+    {
+      "capacity_id": "composition_respiration.body_composition",
+      "label_fr": "Composition corporelle",
+      "family_id": "composition_respiration",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "composition_respiration.breath_control",
+      "label_fr": "Contrôle respiratoire",
+      "family_id": "composition_respiration",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.swim_school",
+          "capacity_id": "composition_respiration.breath_control",
+          "support_kind": "PROXY",
+          "scope_id": "autonomous_supervised_pool"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "breathing",
+        "swim_freestyle"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "composition_respiration.static_dry_apnea",
+      "label_fr": "Apnée sèche statique encadrée",
+      "family_id": "composition_respiration",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "energy.aerobic_base",
+      "label_fr": "Base aérobie",
+      "family_id": "energy",
+      "status": "COUVERTE",
+      "covered_scope_ids": [
+        "flat_running_performance"
+      ],
+      "method_support": [
+        {
+          "solver_id": "legacy.running_programs",
+          "capacity_id": "energy.aerobic_base",
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "flat_running_performance"
+        },
+        {
+          "solver_id": "legacy.run_on_demand",
+          "capacity_id": "energy.aerobic_base",
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "flat_running_performance"
+        },
+        {
+          "solver_id": "legacy.hyrox_programs",
+          "capacity_id": "energy.aerobic_base",
+          "support_kind": "PROXY",
+          "scope_id": "hybrid_stations"
+        },
+        {
+          "solver_id": "legacy.brick_programs",
+          "capacity_id": "energy.aerobic_base",
+          "support_kind": "PROXY",
+          "scope_id": "multisport_exposure"
+        }
+      ],
+      "assessment_support": [
+        {
+          "test_id": "cooper_720",
+          "capacity_id": "energy.aerobic_base",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "field_running_proxy",
+          "limit_fr": "Contexte terrain distinct des profils sur distance fixe."
+        },
+        {
+          "test_id": "run_5k",
+          "capacity_id": "energy.aerobic_base",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "flat_running_performance",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+        },
+        {
+          "test_id": "run_10k",
+          "capacity_id": "energy.aerobic_base",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "flat_running_performance",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+        },
+        {
+          "test_id": "run_15k",
+          "capacity_id": "energy.aerobic_base",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "flat_running_performance",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+        },
+        {
+          "test_id": "run_21k",
+          "capacity_id": "energy.aerobic_base",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "flat_running_performance",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+        },
+        {
+          "test_id": "run_30k",
+          "capacity_id": "energy.aerobic_base",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "flat_running_performance",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+        },
+        {
+          "test_id": "run_42k",
+          "capacity_id": "energy.aerobic_base",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "flat_running_performance",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+        },
+        {
+          "test_id": "leger_20m",
+          "capacity_id": "energy.aerobic_base",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "field_running_proxy",
+          "limit_fr": "Contexte terrain distinct des profils sur distance fixe."
+        }
+      ],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.feasibility",
+          "role": "FEASIBILITY_READER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "airbike",
+        "bike_easy",
+        "double_under",
+        "knee_march",
+        "rower",
+        "run",
+        "single_under",
+        "skierg",
+        "swim_freestyle",
+        "walk"
+      ],
+      "gap_codes": []
+    },
+    {
+      "capacity_id": "energy.anaerobic_capacity",
+      "label_fr": "Capacité anaérobie",
+      "family_id": "energy",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.hyrox_programs",
+          "capacity_id": "energy.anaerobic_capacity",
+          "support_kind": "PROXY",
+          "scope_id": "hybrid_stations"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "airbike",
+        "arch_hold",
+        "back_extension",
+        "back_squat",
+        "bar_muscleup",
+        "bar_rdl",
+        "battle_rope",
+        "bear_crawl",
+        "box_jump",
+        "box_squat",
+        "broad_jump",
+        "bulgarian_split",
+        "burpee",
+        "burpee_bar",
+        "burpee_box",
+        "burpee_step",
+        "butterfly_pullup",
+        "chest_bar",
+        "chinup",
+        "clean_jerk",
+        "cossack",
+        "crunch",
+        "db_clean",
+        "db_front_squat",
+        "db_hang_clean",
+        "db_lunge",
+        "db_push_jerk",
+        "db_push_press",
+        "db_snatch",
+        "db_step_up",
+        "db_thruster",
+        "deadlift",
+        "diamond_pushup",
+        "dips",
+        "double_under",
+        "farmer",
+        "front_rack_lunge",
+        "front_squat",
+        "ghd_hip_extension",
+        "ghd_situp",
+        "goblet_squat",
+        "good_morning",
+        "handstand",
+        "handstand_walk",
+        "hang_power_clean",
+        "hang_snatch",
+        "hanging_knee",
+        "hollow_hold",
+        "hollow_rock",
+        "hspu",
+        "inverted_row",
+        "kb_american",
+        "kb_clean",
+        "kb_deadlift",
+        "kb_snatch",
+        "kb_swing",
+        "kip_swing",
+        "kipping_pullup",
+        "kipping_toes_bar",
+        "knees_elbows",
+        "l_sit",
+        "medball_clean",
+        "mountain_climber",
+        "neutral_pullup",
+        "overhead_lunge",
+        "overhead_squat",
+        "pike_pushup",
+        "pistol",
+        "power_clean",
+        "power_snatch",
+        "push_jerk",
+        "push_press",
+        "reverse_crunch",
+        "reverse_lunge",
+        "ring_dip",
+        "ring_muscleup",
+        "ring_pushup",
+        "ring_row",
+        "rope_climb",
+        "rower",
+        "shoulder_tap",
+        "single_rdl",
+        "single_under",
+        "situp",
+        "skierg",
+        "slam_ball",
+        "sled_pull",
+        "sled_push",
+        "snatch_balance",
+        "split_jerk",
+        "squat_clean",
+        "squat_snatch",
+        "step_up",
+        "strict_press",
+        "suitcase",
+        "sumo_deadlift",
+        "sumo_high_pull",
+        "sumo_squat",
+        "thruster",
+        "toes_bar",
+        "trap_deadlift",
+        "turkish_getup",
+        "vup",
+        "walking_lunge",
+        "wall_ball",
+        "wall_walk",
+        "zercher_squat"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "energy.anaerobic_power",
+      "label_fr": "Puissance anaérobie",
+      "family_id": "energy",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "box_jump",
+        "broad_jump",
+        "clean_jerk",
+        "db_clean",
+        "db_hang_clean",
+        "db_push_jerk",
+        "db_push_press",
+        "db_snatch",
+        "db_thruster",
+        "hang_power_clean",
+        "hang_snatch",
+        "kb_american",
+        "kb_clean",
+        "kb_snatch",
+        "kb_swing",
+        "medball_clean",
+        "power_clean",
+        "power_snatch",
+        "push_jerk",
+        "push_press",
+        "slam_ball",
+        "snatch_balance",
+        "split_jerk",
+        "squat_clean",
+        "squat_snatch",
+        "sumo_high_pull",
+        "thruster",
+        "wall_ball"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "energy.cardiac_recovery",
+      "label_fr": "Récupération cardiaque après effort",
+      "family_id": "energy",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "energy.max_aerobic_power",
+      "label_fr": "Puissance aérobie maximale",
+      "family_id": "energy",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.running_programs",
+          "capacity_id": "energy.max_aerobic_power",
+          "support_kind": "PROXY",
+          "scope_id": "estimated_running_paces"
+        },
+        {
+          "solver_id": "legacy.run_on_demand",
+          "capacity_id": "energy.max_aerobic_power",
+          "support_kind": "PROXY",
+          "scope_id": "estimated_running_paces"
+        }
+      ],
+      "assessment_support": [
+        {
+          "test_id": "cooper_720",
+          "capacity_id": "energy.max_aerobic_power",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "field_running_proxy",
+          "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire."
+        },
+        {
+          "test_id": "leger_20m",
+          "capacity_id": "energy.max_aerobic_power",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "field_running_proxy",
+          "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire."
+        }
+      ],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "energy.threshold",
+      "label_fr": "Effort autour du seuil",
+      "family_id": "energy",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.running_programs",
+          "capacity_id": "energy.threshold",
+          "support_kind": "PROXY",
+          "scope_id": "estimated_running_paces"
+        },
+        {
+          "solver_id": "legacy.run_on_demand",
+          "capacity_id": "energy.threshold",
+          "support_kind": "PROXY",
+          "scope_id": "estimated_running_paces"
+        }
+      ],
+      "assessment_support": [
+        {
+          "test_id": "run_5k",
+          "capacity_id": "energy.threshold",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "estimated_running_paces",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+        },
+        {
+          "test_id": "run_10k",
+          "capacity_id": "energy.threshold",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "estimated_running_paces",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+        },
+        {
+          "test_id": "run_15k",
+          "capacity_id": "energy.threshold",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "estimated_running_paces",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+        },
+        {
+          "test_id": "run_21k",
+          "capacity_id": "energy.threshold",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "estimated_running_paces",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+        },
+        {
+          "test_id": "run_30k",
+          "capacity_id": "energy.threshold",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "estimated_running_paces",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+        },
+        {
+          "test_id": "run_42k",
+          "capacity_id": "energy.threshold",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "estimated_running_paces",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+        }
+      ],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "energy.ultra_endurance",
+      "label_fr": "Endurance de très longue durée",
+      "family_id": "energy",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.long_distance_calibration",
+          "role": "CALIBRATOR"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.feasibility",
+          "role": "FEASIBILITY_READER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "mechanics.ankle_mobility",
+      "label_fr": "Amplitude de cheville",
+      "family_id": "mechanics",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.engine",
+          "capacity_id": "mechanics.ankle_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "legacy_quality"
+        },
+        {
+          "solver_id": "legacy.session_on_demand",
+          "capacity_id": "mechanics.ankle_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "bounded_current_session"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "ankle"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "mechanics.balance",
+      "label_fr": "Équilibre",
+      "family_id": "mechanics",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "bulgarian_split",
+        "cossack",
+        "db_lunge",
+        "db_step_up",
+        "front_rack_lunge",
+        "handstand",
+        "handstand_walk",
+        "lateral_lunge",
+        "overhead_lunge",
+        "pistol",
+        "reverse_lunge",
+        "single_bridge",
+        "single_rdl",
+        "single_under",
+        "split_squat",
+        "step_up",
+        "walking_lunge",
+        "wall_walk"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "mechanics.hip_mobility",
+      "label_fr": "Amplitude de hanche",
+      "family_id": "mechanics",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.engine",
+          "capacity_id": "mechanics.hip_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "legacy_quality"
+        },
+        {
+          "solver_id": "legacy.session_on_demand",
+          "capacity_id": "mechanics.hip_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "bounded_current_session"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "cossack",
+        "hip90",
+        "hip_stretch",
+        "lateral_lunge",
+        "leg_swing"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "mechanics.impact_tolerance",
+      "label_fr": "Tolérance aux impacts",
+      "family_id": "mechanics",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "box_jump",
+        "broad_jump",
+        "burpee",
+        "burpee_bar",
+        "burpee_box",
+        "burpee_step",
+        "double_under",
+        "run",
+        "single_under"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "mechanics.joint_stability",
+      "label_fr": "Stabilité articulaire",
+      "family_id": "mechanics",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "handstand",
+        "handstand_walk",
+        "pistol",
+        "single_bridge",
+        "single_rdl",
+        "single_under",
+        "wall_walk",
+        "wrist_rocks"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "mechanics.proprioception",
+      "label_fr": "Proprioception",
+      "family_id": "mechanics",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "mechanics.shoulder_mobility",
+      "label_fr": "Amplitude d’épaule",
+      "family_id": "mechanics",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.engine",
+          "capacity_id": "mechanics.shoulder_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "legacy_quality"
+        },
+        {
+          "solver_id": "legacy.session_on_demand",
+          "capacity_id": "mechanics.shoulder_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "bounded_current_session"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "arm_circle",
+        "wall_slide"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "mechanics.thoracic_mobility",
+      "label_fr": "Mobilité thoracique",
+      "family_id": "mechanics",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.engine",
+          "capacity_id": "mechanics.thoracic_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "legacy_quality"
+        },
+        {
+          "solver_id": "legacy.session_on_demand",
+          "capacity_id": "mechanics.thoracic_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "bounded_current_session"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "cat_cow",
+        "thoracic"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "muscle.carry_strength",
+      "label_fr": "Force de portage",
+      "family_id": "muscle",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "farmer",
+        "suitcase"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "muscle.core_stability",
+      "label_fr": "Gainage du tronc",
+      "family_id": "muscle",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.engine",
+          "capacity_id": "muscle.core_stability",
+          "support_kind": "PROXY",
+          "scope_id": "legacy_quality"
+        },
+        {
+          "solver_id": "legacy.session_on_demand",
+          "capacity_id": "muscle.core_stability",
+          "support_kind": "PROXY",
+          "scope_id": "bounded_current_session"
+        }
+      ],
+      "assessment_support": [
+        {
+          "test_id": "plank_120",
+          "capacity_id": "muscle.core_stability",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "front_plank_hold",
+          "limit_fr": "Maintien frontal seulement ; aucune stabilité clinique ou globale inférée."
+        }
+      ],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "arch_hold",
+        "arnold_press",
+        "back_extension",
+        "back_squat",
+        "bar_curl",
+        "bar_muscleup",
+        "bar_rdl",
+        "bar_row",
+        "battle_rope",
+        "bear_crawl",
+        "bird_dog",
+        "box_jump",
+        "box_squat",
+        "bridge",
+        "broad_jump",
+        "bulgarian_split",
+        "burpee",
+        "burpee_bar",
+        "burpee_box",
+        "burpee_step",
+        "butterfly_pullup",
+        "cable_crunch",
+        "cable_curl",
+        "cable_fly",
+        "cable_kickback",
+        "cable_lateral",
+        "calf_seated",
+        "chest_bar",
+        "chest_press",
+        "chest_row",
+        "chinup",
+        "clean_jerk",
+        "close_bench",
+        "cossack",
+        "crunch",
+        "db_bench",
+        "db_clean",
+        "db_fly",
+        "db_front_squat",
+        "db_hang_clean",
+        "db_lunge",
+        "db_press",
+        "db_push_jerk",
+        "db_push_press",
+        "db_rdl",
+        "db_snatch",
+        "db_step_up",
+        "db_thruster",
+        "dead_bug",
+        "deadlift",
+        "diamond_pushup",
+        "dips",
+        "double_calf",
+        "ez_curl",
+        "farmer",
+        "floor_press",
+        "front_plank",
+        "front_rack_lunge",
+        "front_raise",
+        "front_squat",
+        "ghd_hip_extension",
+        "ghd_situp",
+        "goblet_squat",
+        "good_morning",
+        "hack_squat",
+        "hammer_curl",
+        "handstand",
+        "handstand_walk",
+        "hang_power_clean",
+        "hang_snatch",
+        "hanging_knee",
+        "hip_abduction",
+        "hip_adduction",
+        "hip_hinge",
+        "hip_thrust",
+        "hollow_hold",
+        "hollow_rock",
+        "hollow_tuck",
+        "hspu",
+        "incline_bar_bench",
+        "incline_curl",
+        "incline_db_bench",
+        "incline_pushup",
+        "inverted_row",
+        "kb_american",
+        "kb_clean",
+        "kb_deadlift",
+        "kb_snatch",
+        "kb_swing",
+        "kip_swing",
+        "kipping_pullup",
+        "kipping_toes_bar",
+        "knee_pushup",
+        "knees_elbows",
+        "l_sit",
+        "landmine_press",
+        "lateral_lunge",
+        "lateral_raise",
+        "leg_curl",
+        "leg_extension",
+        "leg_press",
+        "lying_leg_curl",
+        "medball_clean",
+        "mountain_climber",
+        "neutral_pullup",
+        "overhead_lunge",
+        "overhead_squat",
+        "overhead_triceps",
+        "pallof",
+        "pec_deck",
+        "pike_pushup",
+        "pistol",
+        "power_clean",
+        "power_snatch",
+        "preacher_curl",
+        "pullover",
+        "pullup",
+        "push_jerk",
+        "push_press",
+        "pushup",
+        "reverse_crunch",
+        "reverse_curl",
+        "reverse_fly",
+        "reverse_lunge",
+        "reverse_pec_deck",
+        "ring_dip",
+        "ring_muscleup",
+        "ring_pushup",
+        "ring_row",
+        "rope_climb",
+        "scap_pushup",
+        "shoulder_machine",
+        "shoulder_tap",
+        "shrug",
+        "side_plank",
+        "single_bridge",
+        "single_rdl",
+        "sit_stand",
+        "situp",
+        "skullcrusher",
+        "slam_ball",
+        "sled_push",
+        "smith_squat",
+        "snatch_balance",
+        "split_jerk",
+        "split_squat",
+        "squat",
+        "squat_clean",
+        "squat_snatch",
+        "step_up",
+        "straight_pulldown",
+        "strict_press",
+        "suitcase",
+        "sumo_deadlift",
+        "sumo_high_pull",
+        "sumo_squat",
+        "tbar_row",
+        "thruster",
+        "toes_bar",
+        "trap_deadlift",
+        "triceps_kickback",
+        "triceps_pushdown",
+        "turkish_getup",
+        "vup",
+        "walking_lunge",
+        "wall_ball",
+        "wall_pushup",
+        "wall_walk",
+        "woodchop",
+        "zercher_squat"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD"
+      ]
+    },
+    {
+      "capacity_id": "muscle.eccentric_tolerance",
+      "label_fr": "Tolérance excentrique",
+      "family_id": "muscle",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "bulgarian_split",
+        "db_step_up",
+        "reverse_lunge",
+        "single_rdl",
+        "split_squat",
+        "step_up"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "muscle.grip_endurance",
+      "label_fr": "Endurance de préhension et suspension",
+      "family_id": "muscle",
+      "status": "COUVERTE",
+      "covered_scope_ids": [
+        "bodyweight_dead_hang"
+      ],
+      "method_support": [
+        {
+          "solver_id": "legacy.grip_programs",
+          "capacity_id": "muscle.grip_endurance",
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "bodyweight_dead_hang"
+        }
+      ],
+      "assessment_support": [
+        {
+          "test_id": "hang_max",
+          "capacity_id": "muscle.grip_endurance",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "bodyweight_dead_hang",
+          "limit_fr": "Suspension au poids du corps, prise et conditions comparables ; pas force dynamométrique."
+        }
+      ],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "bar_curl",
+        "bar_muscleup",
+        "bar_row",
+        "biceps_curl",
+        "butterfly_pullup",
+        "cable_curl",
+        "chest_bar",
+        "chest_row",
+        "chinup",
+        "db_row",
+        "dead_hang",
+        "ez_curl",
+        "face_pull",
+        "farmer",
+        "hammer_curl",
+        "incline_curl",
+        "inverted_row",
+        "kipping_pullup",
+        "lat_pulldown",
+        "low_row",
+        "neutral_pullup",
+        "preacher_curl",
+        "pullup",
+        "reverse_curl",
+        "ring_muscleup",
+        "ring_row",
+        "rope_climb",
+        "scap_pull",
+        "shrug",
+        "sled_pull",
+        "straight_pulldown",
+        "suitcase",
+        "tbar_row",
+        "wrist_curl",
+        "wrist_extension"
+      ],
+      "gap_codes": []
+    },
+    {
+      "capacity_id": "muscle.grip_strength",
+      "label_fr": "Force de préhension",
+      "family_id": "muscle",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.grip_programs",
+          "capacity_id": "muscle.grip_strength",
+          "support_kind": "PROXY",
+          "scope_id": "bodyweight_dead_hang"
+        }
+      ],
+      "assessment_support": [
+        {
+          "test_id": "hang_max",
+          "capacity_id": "muscle.grip_strength",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "bodyweight_dead_hang",
+          "limit_fr": "Secondes ≠ force en N ou kg."
+        }
+      ],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "farmer",
+        "suitcase"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "muscle.hinge_strength",
+      "label_fr": "Force maximale de charnière de hanche",
+      "family_id": "muscle",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.engine",
+          "capacity_id": "muscle.hinge_strength",
+          "support_kind": "PROXY",
+          "scope_id": "legacy_quality"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "back_extension",
+        "bar_rdl",
+        "bridge",
+        "db_rdl",
+        "deadlift",
+        "ghd_hip_extension",
+        "good_morning",
+        "hip_hinge",
+        "hip_thrust",
+        "kb_deadlift",
+        "kb_swing",
+        "single_bridge",
+        "single_rdl",
+        "sumo_deadlift",
+        "trap_deadlift"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "muscle.power",
+      "label_fr": "Puissance musculaire",
+      "family_id": "muscle",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "box_jump",
+        "broad_jump",
+        "clean_jerk",
+        "db_clean",
+        "db_hang_clean",
+        "db_push_jerk",
+        "db_push_press",
+        "db_snatch",
+        "db_thruster",
+        "hang_power_clean",
+        "hang_snatch",
+        "kb_american",
+        "kb_clean",
+        "kb_snatch",
+        "kb_swing",
+        "medball_clean",
+        "power_clean",
+        "power_snatch",
+        "push_jerk",
+        "push_press",
+        "slam_ball",
+        "snatch_balance",
+        "split_jerk",
+        "squat_clean",
+        "squat_snatch",
+        "sumo_high_pull",
+        "thruster",
+        "wall_ball"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "muscle.pull_strength",
+      "label_fr": "Force maximale de tirage",
+      "family_id": "muscle",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.engine",
+          "capacity_id": "muscle.pull_strength",
+          "support_kind": "PROXY",
+          "scope_id": "legacy_quality"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.first_assessment",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "bar_curl",
+        "bar_muscleup",
+        "bar_row",
+        "biceps_curl",
+        "butterfly_pullup",
+        "cable_curl",
+        "chest_bar",
+        "chest_row",
+        "chinup",
+        "db_row",
+        "dead_hang",
+        "ez_curl",
+        "face_pull",
+        "hammer_curl",
+        "incline_curl",
+        "inverted_row",
+        "kipping_pullup",
+        "lat_pulldown",
+        "low_row",
+        "neutral_pullup",
+        "preacher_curl",
+        "pullup",
+        "reverse_curl",
+        "ring_muscleup",
+        "ring_row",
+        "rope_climb",
+        "scap_pull",
+        "shrug",
+        "sled_pull",
+        "straight_pulldown",
+        "swim_freestyle",
+        "tbar_row"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "muscle.push_strength",
+      "label_fr": "Force maximale de poussée",
+      "family_id": "muscle",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.engine",
+          "capacity_id": "muscle.push_strength",
+          "support_kind": "PROXY",
+          "scope_id": "legacy_quality"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "arnold_press",
+        "bench",
+        "cable_fly",
+        "cable_lateral",
+        "chest_press",
+        "close_bench",
+        "db_bench",
+        "db_fly",
+        "db_press",
+        "diamond_pushup",
+        "dips",
+        "floor_press",
+        "front_raise",
+        "handstand",
+        "handstand_walk",
+        "hspu",
+        "incline_bar_bench",
+        "incline_db_bench",
+        "incline_pushup",
+        "knee_pushup",
+        "landmine_press",
+        "lateral_raise",
+        "overhead_triceps",
+        "pec_deck",
+        "pike_pushup",
+        "pullover",
+        "pushup",
+        "reverse_fly",
+        "reverse_pec_deck",
+        "ring_dip",
+        "ring_pushup",
+        "scap_pushup",
+        "shoulder_machine",
+        "skullcrusher",
+        "strict_press",
+        "triceps_kickback",
+        "triceps_pushdown",
+        "wall_pushup",
+        "wall_walk"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "muscle.relative_strength",
+      "label_fr": "Force relative",
+      "family_id": "muscle",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.prescription_planning",
+          "capacity_id": "muscle.relative_strength",
+          "support_kind": "PROXY",
+          "scope_id": "observed_exercise_prescription"
+        }
+      ],
+      "assessment_support": [
+        {
+          "test_id": "pullup_max",
+          "capacity_id": "muscle.relative_strength",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "bodyweight_repetitions",
+          "limit_fr": "Répétitions au poids du corps, pas charge maximale normalisée."
+        },
+        {
+          "test_id": "dips_max",
+          "capacity_id": "muscle.relative_strength",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "bodyweight_repetitions",
+          "limit_fr": "Répétitions au poids du corps, pas charge maximale normalisée."
+        }
+      ],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.first_assessment",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "bar_muscleup",
+        "chest_bar",
+        "chinup",
+        "diamond_pushup",
+        "dips",
+        "hspu",
+        "neutral_pullup",
+        "pike_pushup",
+        "pullup",
+        "pushup",
+        "ring_dip",
+        "ring_muscleup",
+        "ring_pushup"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "muscle.squat_strength",
+      "label_fr": "Force maximale de flexion des jambes",
+      "family_id": "muscle",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.engine",
+          "capacity_id": "muscle.squat_strength",
+          "support_kind": "PROXY",
+          "scope_id": "legacy_quality"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "back_squat",
+        "box_squat",
+        "bulgarian_split",
+        "cossack",
+        "db_front_squat",
+        "db_lunge",
+        "db_step_up",
+        "front_rack_lunge",
+        "front_squat",
+        "goblet_squat",
+        "hack_squat",
+        "lateral_lunge",
+        "leg_press",
+        "overhead_lunge",
+        "overhead_squat",
+        "pistol",
+        "reverse_lunge",
+        "sit_stand",
+        "smith_squat",
+        "split_squat",
+        "squat",
+        "step_up",
+        "sumo_squat",
+        "walking_lunge",
+        "zercher_squat"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "muscle.strength_endurance",
+      "label_fr": "Endurance de force",
+      "family_id": "muscle",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.engine",
+          "capacity_id": "muscle.strength_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "legacy_quality"
+        },
+        {
+          "solver_id": "legacy.hyrox_programs",
+          "capacity_id": "muscle.strength_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "hybrid_stations"
+        },
+        {
+          "solver_id": "legacy.session_on_demand",
+          "capacity_id": "muscle.strength_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "bounded_current_session"
+        },
+        {
+          "solver_id": "legacy.workout_studio",
+          "capacity_id": "muscle.strength_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "user_authored_session"
+        },
+        {
+          "solver_id": "legacy.prescription_planning",
+          "capacity_id": "muscle.strength_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "observed_exercise_prescription"
+        }
+      ],
+      "assessment_support": [
+        {
+          "test_id": "pushup_submax",
+          "capacity_id": "muscle.strength_endurance",
+          "assessment_kind": "PROXY_ONLY",
+          "scope_id": "upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+        },
+        {
+          "test_id": "pullup_max",
+          "capacity_id": "muscle.strength_endurance",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+        },
+        {
+          "test_id": "pushup_max",
+          "capacity_id": "muscle.strength_endurance",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+        },
+        {
+          "test_id": "pushup_120",
+          "capacity_id": "muscle.strength_endurance",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+        },
+        {
+          "test_id": "dips_max",
+          "capacity_id": "muscle.strength_endurance",
+          "assessment_kind": "QUALIFIED_PROTOCOL",
+          "scope_id": "upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+        }
+      ],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "airbike",
+        "arch_hold",
+        "arnold_press",
+        "back_extension",
+        "back_squat",
+        "bar_curl",
+        "bar_muscleup",
+        "bar_rdl",
+        "bar_row",
+        "battle_rope",
+        "bear_crawl",
+        "bench",
+        "biceps_curl",
+        "box_jump",
+        "box_squat",
+        "bridge",
+        "broad_jump",
+        "bulgarian_split",
+        "burpee",
+        "burpee_bar",
+        "burpee_box",
+        "burpee_step",
+        "butterfly_pullup",
+        "cable_curl",
+        "cable_fly",
+        "cable_kickback",
+        "cable_lateral",
+        "calf",
+        "calf_seated",
+        "chest_bar",
+        "chest_press",
+        "chest_row",
+        "chinup",
+        "clean_jerk",
+        "close_bench",
+        "cossack",
+        "crunch",
+        "db_bench",
+        "db_clean",
+        "db_fly",
+        "db_front_squat",
+        "db_hang_clean",
+        "db_lunge",
+        "db_press",
+        "db_push_jerk",
+        "db_push_press",
+        "db_rdl",
+        "db_row",
+        "db_snatch",
+        "db_step_up",
+        "db_thruster",
+        "dead_hang",
+        "deadlift",
+        "diamond_pushup",
+        "dips",
+        "double_calf",
+        "double_under",
+        "ez_curl",
+        "face_pull",
+        "farmer",
+        "floor_press",
+        "front_rack_lunge",
+        "front_raise",
+        "front_squat",
+        "ghd_hip_extension",
+        "ghd_situp",
+        "goblet_squat",
+        "good_morning",
+        "hack_squat",
+        "hammer_curl",
+        "handstand",
+        "handstand_walk",
+        "hang_power_clean",
+        "hang_snatch",
+        "hanging_knee",
+        "hip_abduction",
+        "hip_adduction",
+        "hip_hinge",
+        "hip_thrust",
+        "hollow_hold",
+        "hollow_rock",
+        "hspu",
+        "incline_bar_bench",
+        "incline_curl",
+        "incline_db_bench",
+        "incline_pushup",
+        "inverted_row",
+        "kb_american",
+        "kb_clean",
+        "kb_deadlift",
+        "kb_snatch",
+        "kb_swing",
+        "kip_swing",
+        "kipping_pullup",
+        "kipping_toes_bar",
+        "knee_pushup",
+        "knees_elbows",
+        "l_sit",
+        "landmine_press",
+        "lat_pulldown",
+        "lateral_lunge",
+        "lateral_raise",
+        "leg_curl",
+        "leg_extension",
+        "leg_press",
+        "low_row",
+        "lying_leg_curl",
+        "medball_clean",
+        "mountain_climber",
+        "neutral_pullup",
+        "overhead_lunge",
+        "overhead_squat",
+        "overhead_triceps",
+        "pec_deck",
+        "pike_pushup",
+        "pistol",
+        "power_clean",
+        "power_snatch",
+        "preacher_curl",
+        "pullover",
+        "pullup",
+        "push_jerk",
+        "push_press",
+        "pushup",
+        "reverse_crunch",
+        "reverse_curl",
+        "reverse_fly",
+        "reverse_lunge",
+        "reverse_pec_deck",
+        "ring_dip",
+        "ring_muscleup",
+        "ring_pushup",
+        "ring_row",
+        "rope_climb",
+        "rower",
+        "scap_pull",
+        "scap_pushup",
+        "shoulder_machine",
+        "shoulder_tap",
+        "shrug",
+        "single_bridge",
+        "single_rdl",
+        "single_under",
+        "sit_stand",
+        "situp",
+        "skierg",
+        "skullcrusher",
+        "slam_ball",
+        "sled_pull",
+        "sled_push",
+        "smith_squat",
+        "snatch_balance",
+        "split_jerk",
+        "split_squat",
+        "squat",
+        "squat_clean",
+        "squat_snatch",
+        "step_up",
+        "straight_pulldown",
+        "strict_press",
+        "suitcase",
+        "sumo_deadlift",
+        "sumo_high_pull",
+        "sumo_squat",
+        "swim_freestyle",
+        "tbar_row",
+        "thruster",
+        "toes_bar",
+        "trap_deadlift",
+        "triceps_kickback",
+        "triceps_pushdown",
+        "turkish_getup",
+        "vup",
+        "walking_lunge",
+        "wall_ball",
+        "wall_pushup",
+        "wall_walk",
+        "woodchop",
+        "zercher_squat"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD"
+      ]
+    },
+    {
+      "capacity_id": "skill.climbing",
+      "label_fr": "Habileté d’escalade",
+      "family_id": "skill",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "rope_climb"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "skill.combat",
+      "label_fr": "Habileté de combat",
+      "family_id": "skill",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.combat_training",
+          "role": "SAFETY_GATE"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "combat_shadow"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "skill.cycling",
+      "label_fr": "Habileté cycliste",
+      "family_id": "skill",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "bike_easy"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "skill.hybrid_transitions",
+      "label_fr": "Transitions et enchaînements",
+      "family_id": "skill",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.hyrox_programs",
+          "capacity_id": "skill.hybrid_transitions",
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "personal_hyrox_chain"
+        },
+        {
+          "solver_id": "legacy.brick_programs",
+          "capacity_id": "skill.hybrid_transitions",
+          "support_kind": "QUALIFIED_SCOPED",
+          "scope_id": "personal_multisport_brick"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.hyrox_chain",
+          "role": "NORMALIZER"
+        },
+        {
+          "solver_id": "legacy.multisport_contract",
+          "role": "NORMALIZER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "skill.running",
+      "label_fr": "Habileté de course",
+      "family_id": "skill",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.running_programs",
+          "capacity_id": "skill.running",
+          "support_kind": "PROXY",
+          "scope_id": "running_warmup"
+        },
+        {
+          "solver_id": "legacy.run_on_demand",
+          "capacity_id": "skill.running",
+          "support_kind": "PROXY",
+          "scope_id": "running_warmup"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "run"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "skill.swimming",
+      "label_fr": "Habileté de nage",
+      "family_id": "skill",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.swim_school",
+          "capacity_id": "skill.swimming",
+          "support_kind": "PROXY",
+          "scope_id": "autonomous_supervised_pool"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.aquatic_learning",
+          "role": "PEDAGOGICAL_READER"
+        }
+      ],
+      "exercise_ids": [
+        "swim_freestyle"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "terrain.altitude_tolerance",
+      "label_fr": "Tolérance à l’altitude",
+      "family_id": "terrain",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "terrain.ascent",
+      "label_fr": "Dénivelé positif",
+      "family_id": "terrain",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "terrain.heat_tolerance",
+      "label_fr": "Tolérance à la chaleur",
+      "family_id": "terrain",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "terrain.loaded_carry_endurance",
+      "label_fr": "Endurance en marche chargée",
+      "family_id": "terrain",
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
+      "method_support": [
+        {
+          "solver_id": "legacy.session_on_demand",
+          "capacity_id": "terrain.loaded_carry_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "bounded_current_session"
+        }
+      ],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [
+        "farmer",
+        "suitcase"
+      ],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL"
+      ]
+    },
+    {
+      "capacity_id": "terrain.night",
+      "label_fr": "Évolution de nuit",
+      "family_id": "terrain",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    },
+    {
+      "capacity_id": "terrain.technical_descent",
+      "label_fr": "Descente technique",
+      "family_id": "terrain",
+      "status": "SANS_METHODE_OU_TEST_FIABLE",
+      "covered_scope_ids": [],
+      "method_support": [],
+      "assessment_support": [],
+      "support_only_owners": [
+        {
+          "solver_id": "legacy.coach",
+          "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.sport_planner",
+          "role": "SCHEDULER"
+        },
+        {
+          "solver_id": "legacy.roadmap",
+          "role": "PHASER"
+        },
+        {
+          "solver_id": "legacy.simulator",
+          "role": "SIMULATOR"
+        },
+        {
+          "solver_id": "legacy.benchmark_planning",
+          "role": "ASSESSMENT"
+        },
+        {
+          "solver_id": "legacy.assessment_battery",
+          "role": "ASSESSMENT"
+        }
+      ],
+      "exercise_ids": [],
+      "gap_codes": [
+        "NO_QUALIFIED_SCOPED_METHOD",
+        "NO_QUALIFIED_PACK_PROTOCOL",
+        "NO_EXERCISE_ATTACHMENT"
+      ]
+    }
+  ]
+}

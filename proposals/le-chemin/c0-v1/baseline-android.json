@@ -1,0 +1,15 @@
+{
+  "source_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
+  "pr": "https://github.com/paulhug/programme-sport/pull/209",
+  "native_run": "https://github.com/paulhug/programme-sport/actions/runs/40705661730",
+  "apk_artifact": "https://github.com/paulhug/programme-sport/actions/runs/40705661730/artifacts/12825306495",
+  "apk_sha256": "a7243353e8f4dc62b0056c6d9a812b03a739fbba8ed44481eb9c3ebc3ed55772",
+  "host_passed": 4268,
+  "host_optional_exporter_skipped": 1,
+  "native_cases_passed": 1,
+  "runtime_behavior_change_allowed": false,
+  "pack_path": "content/src/main/resources/base-fr.json",
+  "pack_sha256": "a5d8bbf3520ef0b89101a5b582b7ccbd6214157a2c4a0420ad009ca580966c95",
+  "knowledge_path": "content/src/main/resources/knowledge-fr.json",
+  "knowledge_sha256": "6a811ebddca062c78a0920279d6db58f69438c66397c872ea57735a73485f10a"
+}

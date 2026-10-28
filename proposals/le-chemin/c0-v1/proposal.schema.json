@@ -1,0 +1,616 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:programme-sport:le-chemin:c0:proposal:1",
+  "title": "C0 proposal only — not an application pack schema",
+  "$defs": {
+    "link": {
+      "type": "object",
+      "required": [
+        "capacity_id",
+        "relation",
+        "source_ref"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "capacity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relation": {
+          "enum": [
+            "LEGACY_PROXY",
+            "CURATED_TRANSFER",
+            "CURATED_CONTEXT"
+          ]
+        },
+        "source_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "capacity": {
+      "type": "object",
+      "required": [
+        "id",
+        "family_id",
+        "label_fr",
+        "definition_fr",
+        "indicator_unit_ids",
+        "body_location_ids",
+        "facets",
+        "evidence_note_fr"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z_]+\\.[a-z_]+$"
+        },
+        "family_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label_fr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "definition_fr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "indicator_unit_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "body_location_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "evidence_note_fr": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ontology": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "proposal_status",
+        "ontology_version",
+        "runtime_enabled",
+        "baseline_android_sha",
+        "families",
+        "capacities"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "proposal_status": {
+          "const": "AWAITING_CLAUDE"
+        },
+        "ontology_version": {
+          "const": "0.1-proposal"
+        },
+        "runtime_enabled": {
+          "const": false
+        },
+        "baseline_android_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "families": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label_fr"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label_fr": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "capacities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capacity"
+          }
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "required": [
+        "quality_id",
+        "capacity_ids",
+        "relation",
+        "legacy_parameters",
+        "limit_fr"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "quality_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capacity_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "relation": {
+          "const": "SEMANTIC_COMPATIBILITY_ONLY"
+        },
+        "legacy_parameters": {
+          "type": "object",
+          "required": [
+            "hc",
+            "hf",
+            "softDays",
+            "hardHours"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hc": {
+              "type": "number"
+            },
+            "hf": {
+              "type": "number"
+            },
+            "softDays": {
+              "type": "number"
+            },
+            "hardHours": {
+              "type": "number"
+            }
+          }
+        },
+        "limit_fr": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "required": [
+        "exercise_id",
+        "source_type",
+        "source_transfers",
+        "source_zones",
+        "capacity_links",
+        "source_direct",
+        "source_fatigue"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "exercise_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_transfers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "source_zones": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "capacity_links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "source_direct": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_fatigue": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "assessment_link": {
+      "type": "object",
+      "required": [
+        "capacity_id",
+        "assessment_kind",
+        "scope_id",
+        "limit_fr"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "capacity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assessment_kind": {
+          "enum": [
+            "QUALIFIED_PROTOCOL",
+            "PROXY_ONLY"
+          ]
+        },
+        "scope_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit_fr": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "test": {
+      "type": "object",
+      "required": [
+        "test_id",
+        "source_metric",
+        "source_unit",
+        "source_version",
+        "guided",
+        "capacity_links"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "test_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_metric": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "guided": {
+          "type": "boolean"
+        },
+        "capacity_links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assessment_link"
+          }
+        }
+      }
+    },
+    "sport": {
+      "type": "object",
+      "required": [
+        "sport_id",
+        "source_qualities",
+        "capacity_links",
+        "limitation_fr",
+        "source_direct",
+        "source_fatigue"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sport_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_qualities": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "capacity_links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "limitation_fr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_direct": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_fatigue": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "bindings": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "proposal_status",
+        "quality_compatibility",
+        "exercises",
+        "tests",
+        "sports"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "proposal_status": {
+          "const": "AWAITING_CLAUDE"
+        },
+        "quality_compatibility": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quality"
+          }
+        },
+        "exercises": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exercise"
+          }
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/test"
+          }
+        },
+        "sports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sport"
+          }
+        }
+      }
+    },
+    "support": {
+      "type": "object",
+      "required": [
+        "capacity_id",
+        "support_kind",
+        "scope_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "capacity_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "support_kind": {
+          "enum": [
+            "QUALIFIED_SCOPED",
+            "PROXY",
+            "STRUCTURAL"
+          ]
+        },
+        "scope_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "owner": {
+      "type": "object",
+      "required": [
+        "path",
+        "symbol",
+        "entry_point",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entry_point": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "solver": {
+      "type": "object",
+      "required": [
+        "id",
+        "owner",
+        "role",
+        "counts_as_method",
+        "qualification_test_paths",
+        "supports",
+        "applies_to_all_capacities",
+        "limitations_fr",
+        "adapter_state",
+        "source_revision"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "role": {
+          "enum": [
+            "GENERATOR",
+            "SPECIALIZED_GENERATOR",
+            "PEDAGOGICAL_GENERATOR",
+            "PREPARER",
+            "COMPOSER",
+            "NORMALIZER",
+            "CALIBRATOR",
+            "SAFETY_GATE",
+            "SCHEDULER",
+            "PHASER",
+            "FEASIBILITY_READER",
+            "SIMULATOR",
+            "ASSESSMENT",
+            "PEDAGOGICAL_READER"
+          ]
+        },
+        "counts_as_method": {
+          "type": "boolean"
+        },
+        "qualification_test_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "supports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/support"
+          }
+        },
+        "applies_to_all_capacities": {
+          "type": "boolean"
+        },
+        "limitations_fr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapter_state": {
+          "const": "NOT_IMPLEMENTED"
+        },
+        "source_revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "registry": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "proposal_status",
+        "dispatch_enabled",
+        "method_records",
+        "solvers",
+        "excluded_containers",
+        "inventory_scope_fr"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "proposal_status": {
+          "const": "AWAITING_CLAUDE"
+        },
+        "dispatch_enabled": {
+          "const": false
+        },
+        "method_records": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "solvers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/solver"
+          }
+        },
+        "excluded_containers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "owner",
+              "reason_fr"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason_fr": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "inventory_scope_fr": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
