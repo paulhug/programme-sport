@@ -41,11 +41,14 @@ object AssistantSelectedContext {
                 else Evidence(reading.title, listOf(reading.text), emptyList())
             }
             "period" -> {
+                // Weekly bounds are issued in SundayChapter's declared civil zone.
+                val periodZone=if(selection.reading=="read_week") declaredZone(world.input.settings).id else world.zone
+                fun periodDate(at:Long)=civilDate(at,periodZone)
                 val records=world.activities.filter { it.at in selection.from!!..selection.until!! }
                 val done=records.filter { ActivityFacts.isObserved(it) }
                 val durations=done.mapNotNull { it.duration }
-                Evidence("${date(selection.from!!)} → ${date(selection.until!!)}",buildList {
-                    add("Contexte explicitement choisi : journal sportif du ${date(selection.from!!)} au ${date(selection.until!!)} inclus.")
+                Evidence("${periodDate(selection.from!!)} → ${periodDate(selection.until!!)}",buildList {
+                    add("Contexte explicitement choisi : journal sportif du ${periodDate(selection.from!!)} au ${periodDate(selection.until!!)} inclus.")
                     add("${done.size} activités réalisées ; ${records.size-done.size} activités dans un autre état, non comptées comme réalisées.")
                     if(durations.isNotEmpty())add("Durées renseignées : ${ContextLabels.amount(durations.sum().toDouble(),"s")} sur ${durations.size} activités. Les autres durées sont inconnues.")
                     done.groupingBy { it.sport }.eachCount().toSortedMap().forEach { (sport,count)->add("${ContextLabels.sport(sport)} : $count activités réalisées.") }
@@ -59,6 +62,6 @@ object AssistantSelectedContext {
         if(selection==null)return plan
         val evidence=resolve(selection,world)
         return plan.copy(facts=evidence.facts+plan.facts,actions=(evidence.actions+plan.actions).distinct(),
-            fallback=if(selection.kind!="health_metric" && plan.topic in setOf(AssistantTopic.OTHER,AssistantTopic.SMALL_TALK,AssistantTopic.HISTORY,AssistantTopic.ANALYSIS)) evidence.facts.joinToString("\n") else plan.fallback)
+            fallback=if(selection.kind!="health_metric" && plan.capability?.value !is CapabilityValue.WeekReview && plan.topic in setOf(AssistantTopic.OTHER,AssistantTopic.SMALL_TALK,AssistantTopic.HISTORY,AssistantTopic.ANALYSIS)) evidence.facts.joinToString("\n") else plan.fallback)
     }
 }

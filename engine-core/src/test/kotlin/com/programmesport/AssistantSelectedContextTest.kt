@@ -32,6 +32,31 @@ class AssistantSelectedContextTest {
         assertTrue(evidence.facts.any { "10 min sur 1 activités" in it })
         assertTrue(evidence.facts.none { "9000" in it || "9999" in it })
     }
+    @Test fun explicitWeekReviewKeepsItsReportAndAddsPeriodEvidenceInsteadOfReplacingTheAnswer() {
+        val world=AssistantTestProfile.world()
+        val base=AssistantTurnPlanner.plan("Fais la revue de ma semaine",world)
+        val report=(base.capability!!.value as CapabilityValue.WeekReview).report
+        val context=AssistantContextSelection("period",from=report.facts.periodFrom,until=report.facts.periodUntil-1,reading="read_week")
+        val attached=AssistantSelectedContext.attach(base,context,world)
+        assertEquals(base.fallback,attached.fallback)
+        assertEquals(base.capability,attached.capability)
+        assertTrue(attached.facts.containsAll(base.facts))
+        assertTrue(attached.facts.any {it.startsWith("Contexte explicitement choisi")})
+        assertTrue(attached.proposal.intents.isEmpty())
+    }
+    @Test fun weeklyPeriodUsesTheReportsCivilZoneAcrossDstInsteadOfTheConversationZone() {
+        val original=AssistantTestProfile.world()
+        for(zone in listOf("Europe/Paris",null)) {
+            val settings=original.input.settings.copy(timeZoneId=zone)
+            val world=original.copy(input=original.input.copy(settings=settings),settings=settings,
+                zone=java.time.ZoneOffset.UTC,now=java.time.Instant.parse("2026-10-28T11:00:00Z").toEpochMilli())
+            val report=WeekActions.review(world)
+            val context=AssistantContextSelection("period",from=report.facts.periodFrom,until=report.facts.periodUntil-1,reading="read_week")
+            val evidence=AssistantSelectedContext.resolve(context,world)
+            assertEquals("2026-10-19 → 2026-10-25",evidence.label)
+            assertTrue(evidence.facts.first().contains("du 2026-10-19 au 2026-10-25 inclus"))
+        }
+    }
     @Test fun attachmentSurvivesTurnEncodingAndLegacyTurnsStillDecode() {
         val turn=AssistantTurn("id","thread",1,"Question","Réponse","fixture",selectedContext=AssistantContextSelection("goal","goal-id"))
         assertEquals(turn,Codec.json.decodeFromString<AssistantTurn>(Codec.json.encodeToString(AssistantTurn.serializer(),turn)))
