@@ -179,4 +179,18 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         log='INSTRUMENTATION_STATUS: native_position_checks=45.0,6.0\nINSTRUMENTATION_STATUS: native_position_checks=11111111PRIVATE\n'
         self.assertEqual([],module.case_diagnostics({},log))
 
+    def test_context_window_is_bounded_metadata_without_editor_or_package_payloads(self):
+        import json
+        window=dict(phase='context-await-ime',active_owner='APP',semantic_roots=2,ime_bottom_px=872,
+            ime_visible=True,window_focused=False,decor_attached=True,activity_destroyed=False,
+            insets_present=True,editor_focused=True,input_displayed=True)
+        row=dict(test='copilotContextRecreationAndBothBackStepsRestoreReviewedSection',
+            phase='waiting for review-context-ime-visible',category='AssertionError',context_window=window)
+        self.assertEqual(window,module.functional_body_error(json.dumps(row))['context_window'])
+        self.assertEqual(window,module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_context_window='+json.dumps(window)+'\n')[0]['native_context_windows'][0])
+        for changes in ({'active_owner':'PRIVATE@owner.test'},{'phase':'PRIVATE'},{'semantic_roots':True},
+                        {'ime_bottom_px':-1},{'editor_focused':'PRIVATE'},{'text':'PRIVATE'},
+                        {'active_owner':['PRIVATE']},{'phase':{'PRIVATE':True}}):
+            self.assertIsNone(module.context_window(dict(window,**changes)))
+
 if __name__=='__main__':unittest.main()

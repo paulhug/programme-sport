@@ -79,6 +79,21 @@ def copilot_geometry(raw):
     return raw
 
 
+def context_window(raw):
+    """Fixed focus/IME states only; never package names, editor text or window titles."""
+    if isinstance(raw,str):
+        try:raw=json.loads(raw)
+        except (ValueError,TypeError):return None
+    booleans={'ime_visible','window_focused','decor_attached','activity_destroyed','insets_present','editor_focused','input_displayed'}
+    if not isinstance(raw,dict) or set(raw)!=booleans|{'phase','active_owner','semantic_roots','ime_bottom_px'}:return None
+    if not isinstance(raw['phase'],str) or raw['phase'] not in {'context-before-ime','context-await-ime','context-after-ime-back','context-before-review-back','critical-before-send'}:return None
+    if not isinstance(raw['active_owner'],str) or raw['active_owner'] not in {'APP','IME','OTHER','NONE'}:return None
+    if any(type(raw[key]) is not bool for key in booleans):return None
+    if type(raw['semantic_roots']) is not int or not 0<=raw['semantic_roots']<=32:return None
+    if type(raw['ime_bottom_px']) is not int or not 0<=raw['ime_bottom_px']<=16384:return None
+    return raw
+
+
 def case_diagnostics(result, log):
     """Only technical identities/locations; never exception messages or archive values."""
     rows=[]
@@ -124,6 +139,9 @@ def case_diagnostics(result, log):
     geometries=[copilot_geometry(value) for value in re.findall(r'^INSTRUMENTATION_STATUS: native_copilot_geometry=(\{[^\r\n]+\})\r?$',log,re.MULTILINE)]
     geometries=[value for value in geometries if value is not None]
     if geometries:rows.append(dict(native_copilot_geometry=geometries))
+    windows=[context_window(value) for value in re.findall(r'^INSTRUMENTATION_STATUS: native_context_window=(\{[^\r\n]+\})\r?$',log,re.MULTILINE)]
+    windows=[value for value in windows if value is not None]
+    if windows:rows.append(dict(native_context_windows=windows[-20:]))
     return rows
 
 
@@ -134,7 +152,7 @@ def functional_body_error(raw):
     if not isinstance(data,dict):return None
     if data.get('test') not in {'programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol', 'studioModelCorrectionRecreationAndPerformedWorkRemainCanonical', 'aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate', 'sessionNavigationNotificationActivityRecreationAndActualFinish',
             'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation', 'widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData',
-            'weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity', 'copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical', 'recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn', 'assembledExperienceCapturesForClaude', 'assembledExperienceCriticalCorrectionsForClaude'}:return None
+            'weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity', 'copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical', 'copilotContextRecreationAndBothBackStepsRestoreReviewedSection', 'recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn', 'assembledExperienceCapturesForClaude', 'assembledExperienceCriticalCorrectionsForClaude'}:return None
     if not isinstance(data.get('phase'),str):return None
     valid_phase = re.fullmatch(r'(?:not started|(?:waiting for|ready) [a-z0-9_-]{1,80}|waiting for record-dist-RUN|weekly_review_ready|weekly_keyboard_hidden|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise|native_widget_(?:journal|views|chooser|cleanup))',data['phase'])
     if not isinstance(data.get('category'),str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_$]{0,99}',data['category']):return None
@@ -142,6 +160,8 @@ def functional_body_error(raw):
     if not valid_phase:result['phase']='unclassified'
     geometry=copilot_geometry(data.get('copilot_geometry'))
     if geometry is not None:result['copilot_geometry']=geometry
+    window=context_window(data.get('context_window'))
+    if window is not None:result['context_window']=window
     if type(data.get('scenario_intent_matches')) is bool:
         result['scenario_intent_matches'] = data['scenario_intent_matches']
     if isinstance(data.get('lifecycle_before_recreation'), str) and data['lifecycle_before_recreation'] in {'DESTROYED', 'INITIALIZED', 'CREATED', 'STARTED', 'RESUMED'}:

@@ -17,8 +17,9 @@ spec.loader.exec_module(module)
 class LaunchDiagnosticsTest(unittest.TestCase):
     def test_weekly_ime_receipt_targets_changed_journey_and_keeps_full_orb_receipt_available(self):
         rows=module.suite_plan("experience-week-review")
-        self.assertEqual(1,len(rows))
+        self.assertEqual(2,len(rows))
         self.assertTrue(rows[0][1][-1].endswith("#copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical"))
+        self.assertTrue(rows[1][1][-1].endswith("#copilotContextRecreationAndBothBackStepsRestoreReviewedSection"))
         self.assertIn("weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity",repr(module.suite_plan("experience-captures")))
 
     def test_candidate_integrated_receipts_are_isolated_and_outdoor_is_last(self):

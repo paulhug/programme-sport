@@ -50,6 +50,7 @@ class NativeFunctionalConvergenceTest {
     )
     private var phase="not started"
     private var copilotGeometry:org.json.JSONObject?=null
+    private var contextWindow:org.json.JSONObject?=null
     private var scenarioIntentMatches:Boolean?=null
     private var lifecycleBeforeRecreation:String?=null
     // Inner rule records the body failure before ActivityScenario.close can mask it. Metadata only.
@@ -61,6 +62,7 @@ class NativeFunctionalConvergenceTest {
                 try {stream.write(org.json.JSONObject().put("test",description.methodName).put("phase",phase)
                     .put("category",failure.javaClass.simpleName)
                     .put("copilot_geometry",copilotGeometry)
+                    .put("context_window",contextWindow)
                     .put("scenario_intent_matches",scenarioIntentMatches)
                     .put("lifecycle_before_recreation",lifecycleBeforeRecreation)
                     .put("source_frames",org.json.JSONArray().also { frames ->
@@ -572,10 +574,43 @@ class NativeFunctionalConvergenceTest {
     @Test fun weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity() = receiveWeeklyCopilot(qualifyOrb = true)
 
     /** Reuse the previously qualified orb action; receive only the changed IME and decision boundaries. */
-    @Test fun copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical() = receiveWeeklyCopilot(qualifyOrb = false)
+    @Test fun copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical() = receiveWeeklyCopilot(qualifyOrb = false, imeOnly = true)
 
-    private fun receiveWeeklyCopilot(qualifyOrb:Boolean) {
+    @Test fun copilotContextRecreationAndBothBackStepsRestoreReviewedSection() = receiveWeeklyCopilot(qualifyOrb = false, contextOnly = true)
+
+    private fun receiveWeeklyCopilot(qualifyOrb:Boolean, imeOnly:Boolean=false, contextOnly:Boolean=false) {
         val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
+        val recordedWindows=mutableSetOf<String>()
+        fun sampleWindow(stage:String):org.json.JSONObject {
+            val activity=compose.activity
+            val decor=activity.window.decorView
+            val insets=decor.rootWindowInsets
+            val inputs=compose.onAllNodesWithTag("assistant-input").fetchSemanticsNodes()
+            if(android.os.Build.VERSION.SDK_INT>=33)automation.clearCache()
+            val activePackage=automation.rootInActiveWindow?.packageName?.toString()
+            val keyboardPackage=android.content.ComponentName.unflattenFromString(
+                android.provider.Settings.Secure.getString(activity.contentResolver,
+                    android.provider.Settings.Secure.DEFAULT_INPUT_METHOD).orEmpty())?.packageName
+            val owner=when {
+                activePackage==null -> "NONE"
+                activePackage==activity.packageName -> "APP"
+                activePackage==keyboardPackage -> "IME"
+                else -> "OTHER"
+            }
+            val sample=org.json.JSONObject().put("phase",stage)
+                .put("ime_visible",insets?.isVisible(android.view.WindowInsets.Type.ime())==true)
+                .put("window_focused",decor.hasWindowFocus()).put("decor_attached",decor.isAttachedToWindow)
+                .put("activity_destroyed",activity.isDestroyed).put("insets_present",insets!=null)
+                .put("editor_focused",inputs.singleOrNull()?.config?.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Focused)==true)
+                .put("input_displayed",inputs.size==1 && compose.onNodeWithTag("assistant-input").isDisplayed())
+                .put("active_owner",owner).put("semantic_roots",compose.onAllNodes(isRoot()).fetchSemanticsNodes().size)
+                .put("ime_bottom_px",insets?.getInsets(android.view.WindowInsets.Type.ime())?.bottom ?: 0)
+            contextWindow=sample
+            if(recordedWindows.size<20 && recordedWindows.add(sample.toString())) {
+                InstrumentationRegistry.getInstrumentation().sendStatus(0,android.os.Bundle().apply {putString("native_context_window",sample.toString())})
+            }
+            return sample
+        }
         compose.waitForIdle()
         waitTag("today-2027")
         val vm=model(); val now=System.currentTimeMillis()
@@ -616,34 +651,50 @@ class NativeFunctionalConvergenceTest {
             tap("open-week-review")
         }
         waitTag("week-review-current")
-        tap("week-review-section-1")
-        compose.activityRule.scenario.recreate()
-        waitTag("week-review-current")
-        click("Interroger le Copilote sur cette semaine")
-        waitTag("assistant-input");waitTag("assistant-selected-context")
-        compose.activityRule.scenario.recreate()
-        waitTag("assistant-input");waitTag("assistant-selected-context")
-        // Recreation may restore IME/focus. Establish a known keyboard state and
-        // receive both Android Back contracts rather than assuming it is closed.
-        tap("assistant-input")
-        waitFor("waiting for review-context-ime-visible") {
-            val decor=compose.activity.window.decorView
-            decor.hasWindowFocus() && decor.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true
+        if(!imeOnly) {
+            tap("week-review-section-1")
+            compose.activityRule.scenario.recreate()
+            waitTag("week-review-current")
+            click("Interroger le Copilote sur cette semaine")
+            waitTag("assistant-input");waitTag("assistant-selected-context")
+            compose.activityRule.scenario.recreate()
+            waitTag("assistant-input");waitTag("assistant-selected-context")
+            // Recreation may restore IME/focus. Establish a known keyboard state and
+            // receive both Android Back contracts rather than assuming it is closed.
+            // Focus the actual editor without creating a text-selection popup. Pointer
+            // entry is received independently in the IME/P4 and 200 % review journey.
+            compose.onNodeWithTag("assistant-input")
+                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.RequestFocus) {assertTrue(it())}
+            compose.waitForIdle()
+            sampleWindow("context-before-ime")
+            val editorActivity=compose.activity
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                val editor=requireNotNull(editorActivity.currentFocus)
+                val input=editorActivity.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
+                input.showSoftInput(editor,android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+            }
+            waitFor("waiting for review-context-ime-visible") {
+                val window=sampleWindow("context-await-ime")
+                window.getBoolean("ime_visible") && window.getBoolean("editor_focused") &&
+                    window.getString("active_owner") in setOf("APP","IME")
+            }
+            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            waitFor("waiting for review-context-ime-hidden") {
+                !sampleWindow("context-after-ime-back").getBoolean("ime_visible")
+            }
+            phase="waiting for review-context-ime-idle"
+            automation.waitForIdle(300,5_000)
+            compose.onNodeWithTag("assistant-input").assertTextContains("Fais la revue de ma semaine")
+            compose.onNodeWithTag("assistant-selected-context").assertExists()
+            waitFor("waiting for review-context-window-focused") {sampleWindow("context-before-review-back").getString("active_owner")=="APP"}
+            InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            waitTag("week-review-current")
+            compose.onNodeWithTag("week-review-section-1").performScrollTo().assertTextContains("Ce que l’application a appris · ouvert")
         }
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        waitFor("waiting for review-context-ime-hidden") {
-            compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==false
+        if(!imeOnly) {
+            tap("week-review-section-2")
+            waitTag("week-review-prepare")
         }
-        phase="waiting for review-context-ime-idle"
-        automation.waitForIdle(300,5_000)
-        compose.onNodeWithTag("assistant-input").assertTextContains("Fais la revue de ma semaine")
-        compose.onNodeWithTag("assistant-selected-context").assertExists()
-        waitFor("waiting for review-context-window-focused") {compose.activity.window.decorView.hasWindowFocus()}
-        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-        waitTag("week-review-current")
-        compose.onNodeWithTag("week-review-section-1").performScrollTo().assertTextContains("Ce que l’application a appris · ouvert")
-        tap("week-review-section-2")
-        waitTag("week-review-prepare")
         val instrumentation=InstrumentationRegistry.getInstrumentation()
         fun fontScale(value: String) {
             android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("settings put system font_scale $value")).use { it.readBytes() }
@@ -664,27 +715,38 @@ class NativeFunctionalConvergenceTest {
             }
             instrumentation.waitForIdleSync()
         }
-        try {
-            fontScale("2.0")
-            waitConfiguration("weekly-large") {it.fontScale>=1.99f}
-            waitTag("week-review-current")
-            // Keep actual pointer coverage of the entry at 200 % separate from
-            // the host journey's deterministic semantic entry action.
-            click("Fermer")
-            tap("open-week-review")
-            waitTag("week-review-current")
-            compose.onNodeWithTag("week-review-prepare").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithTag("week-review-section-0").performScrollTo().assertIsDisplayed()
-        } finally {
-            fontScale("1.0")
-            waitConfiguration("weekly-normal") {it.fontScale<=1.01f}
+        if(!imeOnly) {
+            try {
+                fontScale("2.0")
+                waitConfiguration("weekly-large") {it.fontScale>=1.99f}
+                waitTag("week-review-current")
+                // Keep actual pointer coverage of the entry at 200 % separate from
+                // the host journey's deterministic semantic entry action.
+                click("Fermer")
+                tap("open-week-review")
+                waitTag("week-review-current")
+                compose.onNodeWithTag("week-review-prepare").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithTag("week-review-section-0").performScrollTo().assertIsDisplayed()
+            } finally {
+                fontScale("1.0")
+                waitConfiguration("weekly-normal") {it.fontScale<=1.01f}
+            }
+            assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
         }
-        assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
-        click("Fermer")
-        tap("nav-assistant");waitTag("assistant-input")
+        if(contextOnly)return
+        if(imeOnly) {
+            tap("week-review-section-1")
+            click("Interroger le Copilote sur cette semaine")
+            waitTag("assistant-input");waitTag("assistant-selected-context")
+        } else {
+            click("Fermer")
+            tap("nav-assistant");waitTag("assistant-input")
+        }
+        tap("assistant-input")
         compose.onNodeWithTag("assistant-input").assertTextContains("Fais la revue de ma semaine")
         compose.onNodeWithTag("assistant-input").performTextClearance()
         compose.onNodeWithTag("assistant-input").performTextInput("Fais la revue de ma semaine")
+        sampleWindow("critical-before-send")
         tap("assistant-send")
         waitFor("revue déterministe sans modèle") {runBlocking {vm.repo.conversation(vm.assistantConversation.value,10)}.any {it.userText=="Fais la revue de ma semaine"}}
         assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
