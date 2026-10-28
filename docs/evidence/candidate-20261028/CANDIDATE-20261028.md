@@ -1,3 +1,5 @@
+> Suite active : [revue riche et réception P0 #222](WEEK-REVIEW-CANDIDATE.md). Le reçu final et le nouvel APK sont publiés dans #209. Les résultats et APK ci-dessous décrivent la candidate historique avant ce lot ; ils ne qualifient pas la nouvelle interface.
+
 # Candidate centrale du 28 octobre — réception technique par parcours
 
 PR [#209](https://github.com/paulhug/programme-sport/pull/209), branche `codex/integration-experience-190-20261027`. Cible `integration/experience-2027@b940c1b9286a8ce3b9667a289b9efb0685ab4c86` et Claude `9e118f188d91b67e30a3d5c1f2bf785ef6e720ca` revérifiés, inchangés.

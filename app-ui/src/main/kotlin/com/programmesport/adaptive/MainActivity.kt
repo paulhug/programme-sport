@@ -704,7 +704,16 @@ fun SportApp(
     val snackbar = remember { SnackbarHostState() }
     val actionDraft by vm.actionDraft.collectAsStateWithLifecycle()
     val actionView by vm.actionView.collectAsStateWithLifecycle()
-    actionView?.let { view ->
+    val actionReviewHeads by vm.actionReviewHeads.collectAsStateWithLifecycle()
+    val visibleActionHeads = remember(state.entries) { actionVisibleHeads(state.entries) }
+    val staleAction = actionDraft != null && state.loaded && actionReviewHeads != null && actionReviewHeads != visibleActionHeads
+    LaunchedEffect(staleAction) {
+        if (staleAction) {
+            vm.dismissActionDraft()
+            vm.message.value = "Le journal a changé. Ouvrez un nouvel aperçu avant de confirmer."
+        }
+    }
+    actionView?.takeUnless { staleAction }?.let { view ->
         ModalBottomSheet(onDismissRequest=vm::dismissActionDraft,
             sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
@@ -757,6 +766,9 @@ fun SportApp(
             if(!routeOpen) {routeOriginTab=tab;routeOpen=true;tab=3}
         })
     // P1/P2 — le monde de soi, la lentille « Demander » et ses actions (aucune n'écrit : elles ouvrent des écrans).
+    var weekReviewOpen by rememberSaveable { mutableStateOf(false) }
+    var weekReviewSection by rememberSaveable { mutableIntStateOf(0) }
+    var weekReviewSource by rememberSaveable { mutableStateOf(false) }
     val selfHost = rememberSelfHost(vm, state)
     var askKeys by rememberSaveable { mutableStateOf("") }
     val askStack = remember(askKeys) { askKeys.split('\u001F').mapNotNull { com.programmesport.experience.copilot.SelfNode.parse(it.ifEmpty { null }) } }
@@ -819,7 +831,14 @@ fun SportApp(
     }
     CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation, LocalAsk provides askOpen,
         LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct,
-        LocalOpenDigitalBody provides { goToTab(6); bodyView = "digital" }) {
+        LocalOpenDigitalBody provides { goToTab(6); bodyView = "digital" },
+        LocalWeekReview provides { weekReviewSource = false; weekReviewOpen = true }) {
+    val weekSourceOverlay = detailId != null || trainingRecapId != null || modal != null || coachOpen || testsOpen || routeOpen
+    if (weekReviewOpen && !(weekReviewSource && weekSourceOverlay)) WeekReview2027(vm, state, { weekReviewOpen = false },
+        section = weekReviewSection, onSection = { weekReviewSection = it },
+        source = { node -> weekReviewSource = true; askAct(com.programmesport.experience.copilot.AskAction.Open(node)) },
+        planning = { weekReviewSource = true; modal = "planning" },
+        ask = { prompt -> weekReviewOpen = false; openAssistantWithPrompt(prompt) })
     Scaffold(
         // Séance immersive : ni barre d'outils ni navigation tant que la séance est ouverte (elle se réduit par son chevron).
         topBar = { if (!(routeOpen && routeOutingVisible) && !liveVisible) {
@@ -903,6 +922,7 @@ fun SportApp(
                 QuickAction2027(if (live != null) "Reprendre" else "Séance du jour", SportIcons.Resume, "session") { startOrResume() },
                 QuickAction2027("Activité libre", SportIcons.Edit, "activity") { activity = null; modal = "activity" },
                 QuickAction2027("Douleur", SportIcons.Protection, "pain") { pain = null; modal = "pain" },
+                QuickAction2027("Revue de semaine", SportIcons.Today, "week-review") { weekReviewSource = false; weekReviewOpen = true },
                 QuickAction2027("Assistant", SportIcons.Assistant, "assistant") { goToTab(7) },
             )
             // L'orbe incarné : l'intention vient du brief (calculé hors fil principal) ; sans lui, le geste de toujours.

@@ -578,6 +578,43 @@ class NativeFunctionalConvergenceTest {
             vm.repo.put("goal",goal.id,Codec.json.encodeToString(Goal.serializer(),goal),now)
         }
         waitFor("objectif hebdomadaire relu") {vm.state.value.goals.any {it.id=="SYNTHETIC-week-goal"} && vm.state.value.settings.easyPace==390}
+        // Receive the rich read-only surface before the existing Copilot/P4 transaction.
+        tap("open-week-review");waitTag("week-review-current")
+        click("Fermer")
+        // Invoke the actual Android accessibility action, not its Kotlin callback.
+        fun reviewAction(node: android.view.accessibility.AccessibilityNodeInfo?): Pair<android.view.accessibility.AccessibilityNodeInfo, Int>? {
+            if (node == null) return null
+            node.actionList.firstOrNull { it.label?.toString() == "Revue de semaine" }?.let { return node to it.id }
+            for (i in 0 until node.childCount) reviewAction(node.getChild(i))?.let { return it }
+            return null
+        }
+        waitFor("waiting for weekly-accessibility") {
+            reviewAction(InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow) != null
+        }
+        val nativeAction=requireNotNull(reviewAction(InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow))
+        assertTrue(nativeAction.first.performAction(nativeAction.second))
+        waitTag("week-review-current")
+        tap("week-review-section-1")
+        compose.activityRule.scenario.recreate()
+        waitTag("week-review-current")
+        tap("week-review-section-2")
+        waitTag("week-review-prepare")
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        fun fontScale(value: String) {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("settings put system font_scale $value")).use { it.readBytes() }
+        }
+        try {
+            fontScale("2.0")
+            waitFor("waiting for weekly-large") {compose.activity.resources.configuration.fontScale>=1.99f}
+            waitTag("week-review-current")
+            compose.onNodeWithTag("week-review-prepare").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithTag("week-review-section-0").performScrollTo().assertIsDisplayed()
+        } finally {
+            fontScale("1.0")
+            waitFor("waiting for weekly-normal") {compose.activity.resources.configuration.fontScale<=1.01f}
+        }
+        assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
+        click("Fermer")
         tap("nav-assistant");waitTag("assistant-input")
         compose.onNodeWithTag("assistant-input").performTextInput("Fais la revue de ma semaine")
         tap("assistant-send")

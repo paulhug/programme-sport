@@ -116,6 +116,7 @@ internal fun LifeThread2027(
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(60_000); now = nowMillis() } }
     val zoneId = state.settings.timeZoneId ?: ZoneId.systemDefault().id
     val data = computed(state.entries, sport?.revision, now / 60_000, zoneId, simulation) {
+        if (sport == null || actionVisibleHeads(sport!!.entries) != actionVisibleHeads(state.entries)) return@computed null
         val zone = ZoneId.of(zoneId)
         val planning = sport?.let { s -> runCatching { SportPlanningBinding.input(vm.pack, s, now, zoneId) }.getOrNull() }
         val names = vm.pack.tests.associate { it.id to it.name }
@@ -130,10 +131,8 @@ internal fun LifeThread2027(
         LifeThreadData(TimeScale.entries.associateWith { LifeTimeline.scene(input, it, events) }, plans, planning != null,
             runCatching { LifeTimeline.conditions(planning?.first) }.getOrDefault(emptyList()), arms)
     }
-    // Pendant un recalcul, la dernière scène reste affichée : le fil ne clignote pas à chaque minute.
-    var last by remember { mutableStateOf<LifeThreadData?>(null) }
-    data.value?.let { last = it }
-    val ready = (data.value ?: last)?.let { if(simulation?.first != sport?.revision.toString()) it.copy(arms=emptyList()) else it }
+    // Never retain proposed events from a previous journal revision during recomputation.
+    val ready = data.value?.let { if(simulation?.first != sport?.revision.toString()) it.copy(arms=emptyList()) else it }
     if (ready == null) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(data.error ?: "Le fil se tisse…", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.testTag("timeline-loading"))

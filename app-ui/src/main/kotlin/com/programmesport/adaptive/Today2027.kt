@@ -303,6 +303,7 @@ internal fun Today2027(
             TodayHeader(scene.header) { dispatch(TodayEvent.TapWeekTitle) }
             // P2 : ce qui mérite ton attention ce matin, composé par le moteur (ou une seule ligne calme).
             MorningBrief2027(motion)
+            WeekReviewEntry()
             // Voiture du futur (26/10) : l'accueil s'ouvre sur le corps, allumé par les séries réelles des 7 derniers jours.
             LivingBody2027(state.sessions, tick, motion)
             scene.rhythm?.let { WeekCockpit(it, motion) { dispatch(TodayEvent.OpenProgress) } }

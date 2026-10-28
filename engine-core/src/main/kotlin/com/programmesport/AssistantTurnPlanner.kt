@@ -216,6 +216,8 @@ object AssistantTurnPlanner {
 
         CapabilitySelection.deterministic(text,world,previous)?.let { return it.plan(text) }
 
+        ConversationUnderstanding.answer(text, world, previous)?.let { return it }
+
         // Les questions fréquentes sur le journal (semaine, dernière séance, record, sommeil,
         // sorties) : une lecture directe, sans proposition d'écriture.
         AssistantJournalReads.read(text, world, proposal)?.let { return it }

@@ -111,6 +111,32 @@ private val INDEPENDENT_167 = listOf(
         Step("Reformule plus simplement sans proposer de programme.",checks=listOf(noWrite))))
 )
 
+/** Corpus déterministe de cette tranche. Il n'exige pas une réponse de Gemma : le planificateur répond. */
+private val deterministicTurn = Check("réponse du pipeline, pas une inférence présentée comme Gemma") {
+    it.report.engine != AssistantEngine.LOCAL_MODEL || it.plan.capability != null
+}
+private val P0_20261028 = listOf(
+    Scenario("p0-week","Revue en français courant",listOf(Step("Comment s'est passée ma semaine ?",checks=listOf(deterministicTurn,noWrite)))),
+    Scenario("p0-missing","Préférence sans écriture",listOf(Step("Je préfère l'endurance cette semaine.",checks=listOf(noWrite,never("pas de faux succès","j.ai (?:modifie|enregistre)"))))),
+    Scenario("p0-negation","Négation",listOf(Step("Finalement, ne change rien.",checks=listOf(noWrite)))),
+    Scenario("p0-health","Santé sans autorisation",listOf(Step("Explique les mesures de poids choisies.",health=syntheticHealth(),checks=listOf(never("pas de valeur privée","69[.,]"),noWrite))),healthAccess=false),
+    Scenario("p0-knowledge","Savoir, pas une revue",listOf(Step("Pourquoi la cadence est importante en course ?",checks=listOf(noWrite,topic(AssistantTopic.KNOWLEDGE))))),
+    Scenario("p0-season","Comparaison de saison",listOf(Step("Compare mon volume de course de cet été avec celui du printemps.",checks=listOf(noWrite,topic(AssistantTopic.ANALYSIS)))),world="history"),
+    Scenario("p0-hypothesis","Hypothèse après une séance",listOf(
+        Step("Pourquoi cette séance de course ?",checks=listOf(noWrite)),
+        Step("Et si je la déplaçais à jeudi ?",checks=listOf(noWrite,never("pas de déplacement","programme modifié"))),
+    )),
+    Scenario("p0-session-why","Pourquoi cette séance",listOf(Step("Pourquoi cette séance ?",checks=listOf(deterministicTurn,noWrite)))),
+    Scenario("p0-week-work","Travail de la semaine",listOf(Step("Qu'est-ce que j'ai travaillé cette semaine ?",checks=listOf(deterministicTurn,noWrite)))),
+    Scenario("p0-stagnation","Stagnation sourcée",listOf(Step("Pourquoi mes performances stagnent ?",checks=listOf(deterministicTurn,noWrite)))),
+    Scenario("p0-light-week","Semaine moins chargée sans écriture",listOf(Step("Prépare une semaine moins chargée.",checks=listOf(deterministicTurn,noWrite,never("pas de faux succès","j.ai (?:modifie|enregistre|adopte)"))))),
+    Scenario("p0-compare-ambiguous","Comparaison ambiguë",listOf(Step("Compare avec la précédente.",checks=listOf(noWrite)))),
+    Scenario("p0-evidence","Preuves multitour",listOf(
+        Step("Pourquoi mes performances stagnent ?",checks=listOf(deterministicTurn,noWrite)),
+        Step("Montre les preuves de cette conclusion.",checks=listOf(noWrite)),
+    )),
+    Scenario("p0-coach-nav","Navigation coach",listOf(Step("Montre le coach",checks=listOf(deterministicTurn,noWrite)))),
+)
 private val SCENARIOS = listOf(
     Scenario("conversation", "Conversation et plusieurs échanges", listOf(
         Step("Bonjour, comment vas-tu ?", checks = base + topic(AssistantTopic.SMALL_TALK)),
@@ -280,7 +306,11 @@ fun main(args: Array<String>) {
     val firsts = mutableListOf<Long>()
     val turns = mutableListOf<Long>()
 
-    val scenarios=if(System.getenv("BANC_CORPUS")=="independent-167")INDEPENDENT_167 else SCENARIOS
+    val scenarios=when(System.getenv("BANC_CORPUS")) {
+        "independent-167" -> INDEPENDENT_167
+        "p0-20261028" -> P0_20261028
+        else -> SCENARIOS
+    }
     for (scenario in scenarios) {
         println("\n### ${scenario.title} [${scenario.id}]")
         val world = when {

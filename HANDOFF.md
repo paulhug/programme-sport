@@ -1,3 +1,13 @@
+# Convergence suivante — revue riche et P0 #222, 28 octobre 2026
+
+Reprise de #209 à `8e122b03`, sans repartir de main. Réception sélective des sept fichiers #222 ; revue commune Jour/Planning/Copilote/orbe, sources et apprentissages, prescriptions, aperçu et confirmation P4 existants. Retrait des anciennes propositions pendant recalcul et de l'aperçu P4 préparé après correction du journal. Aucun nouveau moteur ni changement sensible.
+
+[Portée, qualification et limites de ce lot](docs/evidence/candidate-20261028/WEEK-REVIEW-CANDIDATE.md) · [procédure Galaxy](docs/evidence/candidate-20261028/RECETTE-PHYSIQUE.md). HEAD, tests finaux, recette KVM et nouvel APK dans le reçu courant de la PR #209. La PR #223 reste non promue : son reçu fournisseur contient encore un échec et un ignoré. Aucun test Galaxy physique revendiqué.
+
+Les preuves ci-dessous sont historiques lorsqu'elles précèdent ce lot.
+
+---
+
 # Convergence centrale — candidate reçue par parcours, 28 octobre 2026
 
 PR brouillon [#209](https://github.com/paulhug/programme-sport/pull/209), branche `codex/integration-experience-190-20261027` ; cible `integration/experience-2027@b940c1b9286a8ce3b9667a289b9efb0685ab4c86`. Claude `9e118f188d91b67e30a3d5c1f2bf785ef6e720ca`, inchangé et revérifié.

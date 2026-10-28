@@ -1026,3 +1026,9 @@ Base #209 `93b2371d`, checkpoint local `60955d21`, cible `integration/experience
 - Ambitions : voix locale existante conservée, saisie « 8 à 60 » vers aperçu/brouillon puis validation, vibration douce de respiration sur les phases actives. Aucun microphone ajouté. Wear OS, revue autonome et rejeu annuel : périmètre exact dans `CANDIDATE-ABSENCE-20261027.md` ; aucune qualification de montre ou de Galaxy revendiquée.
 
 La passe ciblée critique compte 71 tests verts ; les tests P8/protection des sources sont verts après le correctif de provenance. Le gate complet et l’émulateur du SHA figé restent nécessaires avant qualification finale. Les reçus ne doivent pas additionner des suites qui se recoupent.
+
+### Revue riche hebdomadaire — raccord Codex du 28/10
+
+Mandat propriétaire explicite : terminer dans #209 la présentation hebdomadaire auparavant non reçue. Réutilisation de `SignatureSurface`, `Panel`, `FormDialog`, typographies et interactions existantes ; pas de nouvelle palette, police ou rayon. Entrées communes Jour, Planning, Copilote et actions rapides de l'orbe. Sources SundayChapter / WeekIntelligence ; aperçu et confirmation SportPlanner/P4 existants. Retrait des lectures périmées pendant recalcul, et retrait de l'ancien aperçu P4 après changement visible du journal. Réception sélective des sept fichiers #222, traitement déterministe prioritaire conservé.
+
+Questions pour la reprise Claude, exclusivement UX/esthétiques : ordre et densité des trois sections ; hiérarchie entre prescriptions et preuves ; libellé des liens de provenance ; lisibilité de la revue à 200 % ; emplacement de l'entrée hebdomadaire dans Jour et le menu de l'orbe. Les garanties d'écriture et de révision ne sont pas à réarbitrer esthétiquement. Les résultats finaux et l'APK exact sont publiés dans #209 ; aucune certification Galaxy ou TalkBack physique revendiquée.

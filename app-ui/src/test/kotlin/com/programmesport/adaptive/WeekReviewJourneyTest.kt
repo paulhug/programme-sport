@@ -1,0 +1,93 @@
+package com.programmesport.adaptive
+
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
+import com.programmesport.*
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],qualifiers="fr-rFR-w360dp-h800dp",application=TestSportApplication::class)
+class WeekReviewJourneyTest {
+    @get:Rule val compose=createAndroidComposeRule<MainActivity>()
+    private val vm by lazy { ViewModelProvider(compose.activity)[AppModel::class.java] }
+    private val now=System.currentTimeMillis()
+    private val activityAt=java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.of("Europe/Paris")).toLocalDate()
+        .with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.SUNDAY)).minusDays(3)
+        .atTime(12,0).atZone(java.time.ZoneId.of("Europe/Paris")).toInstant().toEpochMilli()
+    private val activity=Activity("SYNTHETIC-review", "walk", activityAt, "Europe/Paris", duration=1234, sources=emptyList())
+    private fun seed() {
+        vm
+        compose.repositoryFixture {
+            vm.repo.reset()
+            vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(easyPace=390,timeZoneId="Europe/Paris",weeklyMinutes=(1..7).associateWith {60},windows=listOf("00:00","23:59"))))
+            vm.repo.put("goal","review-goal",Codec.json.encodeToString(Goal("review-goal","SYNTHETIC course","run","run_5k_seconds",null,"s",1.0,now+60L*86_400_000,GoalStatus.ACTIVE,now,now)))
+            vm.repo.saveActivity(activity)
+        }
+        compose.awaitOrDump("journal revue") {vm.state.value.activities.any {it.id==activity.id}}
+    }
+    private fun open() {
+        compose.onNodeWithTag("open-week-review").performScrollTo().performClick()
+        compose.awaitOrDump("revue actuelle") {compose.onAllNodesWithTag("week-review-current").fetchSemanticsNodes().isNotEmpty()}
+    }
+    @Test fun sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts() {
+        seed();open()
+        compose.onNodeWithText("20 min 34 s",substring=false).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Ouvrir l’activité et sa source").performScrollTo().performClick()
+        compose.onNodeWithText("Fermer").performClick()
+        compose.awaitOrDump("retour à la revue relue") {compose.onAllNodesWithTag("week-review-current").fetchSemanticsNodes().isNotEmpty()}
+        compose.activityRule.scenario.recreate()
+        compose.awaitOrDump("revue recréée") {compose.onAllNodesWithTag("week-review-current").fetchSemanticsNodes().isNotEmpty()}
+        compose.repositoryFixture {vm.repo.saveActivity(activity.copy(duration=4321))}
+        compose.awaitOrDump("correction affichée") {compose.onAllNodesWithText(HumanDuration.seconds(4321L),substring=true).fetchSemanticsNodes().isNotEmpty()}
+        compose.onAllNodesWithText("20 min 34 s",substring=true).assertCountEquals(0)
+        compose.repositoryFixture {assertEquals(4321L,vm.repo.activity(activity.id)?.duration)}
+    }
+    @Test fun changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation() {
+        seed();open()
+        compose.onNodeWithTag("week-review-section-2").performScrollTo().performClick()
+        compose.onNodeWithTag("week-review-prepare").performScrollTo().performClick()
+        compose.awaitOrDump("aperçu avant correction") { vm.actionDraft.value != null }
+        val obsolete=vm.actionDraft.value!!
+        compose.repositoryFixture {vm.repo.saveActivity(activity.copy(duration=4321))}
+        compose.awaitOrDump("ancien aperçu retiré") {vm.actionDraft.value==null && vm.actionView.value==null}
+        compose.onAllNodesWithTag("action-card-prepared").assertCountEquals(0)
+        compose.runOnIdle { vm.confirmCapabilityAction(obsolete) }
+        compose.awaitOrDump("confirmation périmée refusée") {!vm.busy.value}
+        compose.repositoryFixture {
+            assertEquals(4321L,vm.repo.activity(activity.id)?.duration)
+            assertTrue(Snapshot(vm.repo.current(),true).activities.none {it.state==ActivityState.PLANNED})
+        }
+    }
+    private fun prepareAndCapture(label:String) {
+        seed();val before=compose.repositoryFixture {vm.repo.current()};open()
+        compose.onNodeWithTag("week-review-section-1").performScrollTo().performClick()
+        compose.onNodeWithText("Ce que l’application a appris",substring=false).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("week-review-section-2").performScrollTo().performClick()
+        compose.onNodeWithTag("week-review-prepare").performScrollTo().assertIsDisplayed()
+        compose.runOnIdle {
+            val view=requireNotNull(org.robolectric.shadows.ShadowDialog.getLatestDialog()?.window?.decorView)
+            val bitmap=android.graphics.Bitmap.createBitmap(view.width,view.height,android.graphics.Bitmap.Config.ARGB_8888)
+            view.draw(android.graphics.Canvas(bitmap))
+            val file=java.io.File("build/reports/week-review/$label.png");file.parentFile.mkdirs()
+            file.outputStream().use {bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
+        }
+        compose.repositoryFixture {assertEquals(before,vm.repo.current())}
+        compose.onNodeWithTag("week-review-prepare").performClick()
+        compose.awaitOrDump("aperçu P4 réel") {compose.onAllNodesWithTag("action-card-prepared").fetchSemanticsNodes().isNotEmpty()}
+        compose.repositoryFixture {assertEquals(before,vm.repo.current())}
+        compose.onNodeWithTag("action-dismiss").performScrollTo().performClick()
+        compose.repositoryFixture {assertEquals(before,vm.repo.current())}
+    }
+    @Test fun light360PreviewDoesNotWrite()=prepareAndCapture("light-360")
+    @Test @Config(qualifiers="fr-rFR-w360dp-h800dp-night") fun dark360PreviewDoesNotWrite()=prepareAndCapture("dark-360")
+    @Test @Config(fontScale=2f) fun largeTextPreviewDoesNotWrite()=prepareAndCapture("large-360")
+}

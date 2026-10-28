@@ -452,6 +452,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
 
     val actionView = MutableStateFlow<ActionView?>(null)
     val actionDraft = MutableStateFlow<ActionDraft?>(null)
+    val actionReviewHeads = MutableStateFlow<List<String>?>(null)
     val actionReceipt = MutableStateFlow<ActionReceipt?>(null)
     private var actionPreparation: Job? = null
     fun prepareCapabilityAction(request:CapabilityRequest,turnId:String?=null) {
@@ -459,10 +460,13 @@ class AppModel(app: Application) : AndroidViewModel(app) {
         dismissActionDraft()
         actionPreparation=viewModelScope.launch {
             try {
-                val prepared=withContext(Dispatchers.IO) {
-                    val result=CapabilityUi.invoke(request,Snapshot(repo.current(),true),pack)
-                    repo.prepareAction(requireNotNull(result.value) {result.message},turnId,pack)
+                val preparedResult=withContext(Dispatchers.IO) {
+                    val heads=repo.current()
+                    val result=CapabilityUi.invoke(request,Snapshot(heads,true),pack)
+                    repo.prepareAction(requireNotNull(result.value) {result.message},turnId,pack) to actionVisibleHeads(heads)
                 }
+                val prepared=preparedResult.first
+                actionReviewHeads.value=preparedResult.second
                 actionDraft.value=prepared
                 actionReceipt.value=null
                 val zone=java.time.ZoneId.of(state.value.settings.timeZoneId ?: java.time.ZoneId.systemDefault().id)
@@ -476,7 +480,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
     }
     fun dismissActionDraft() {
         if(actionView.value?.phase in setOf(ActionPhase.WRITING,ActionPhase.UNDOING))return
-        actionPreparation?.cancel();actionPreparation=null;actionDraft.value=null;actionView.value=null
+        actionPreparation?.cancel();actionPreparation=null;actionDraft.value=null;actionReviewHeads.value=null;actionView.value=null
     }
     fun confirmCapabilityAction(draft:ActionDraft) {
         var started=false

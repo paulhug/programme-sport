@@ -333,6 +333,7 @@ private fun AssistantScreenWithSwitch(
             alertCount = conflicts,
             onOpenAlerts = { showAlerts = true },
         )
+        WeekReviewEntry()
         origin?.let { AssistantOriginBanner(it) }
         if (readiness.banner) ReadinessBanner(readiness, { navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = true }
         activeResumePlan?.takeIf { it.kind == AssistantResume.Kind.BOTTOM_NEW_DAY && history.isNotEmpty() }?.let { plan ->

@@ -184,6 +184,7 @@ internal fun SportPlanningScreen(vm: AppModel, back: () -> Unit, preview: (Plan)
                 }
             }
         } }
+        WeekReviewEntry()
         CalculatedPlanningActions(busy || budgetSaving) { now=nowMillis();recalculation++ }
         Planning2027(scene,
             onAdd = { editing = null; draft = EngagementDraft(); attempted = false; form = true },
