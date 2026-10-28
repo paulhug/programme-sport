@@ -64,7 +64,7 @@ Archétypes : restent `prov:*` jusqu'au registre C5 (règle 5). `prov:habit_cons
 | `prov:ski_mountaineering` | — (archétype) | pending_c5_archetypes | 5 | non aligné sur C0 |
 | `prov:rowing` | — (archétype) | pending_c5_archetypes | 5 | non aligné sur C0 |
 | `prov:swim_endurance` | — (archétype) | pending_c5_archetypes | 5 | non aligné sur C0 |
-| `prov:habit_consistency` | outcome `HABIT` | aligned | 5 | retiré du sens capacité ; marqueur archétype conservé si seul (minItems) |
+| `prov:habit_consistency` | outcome `HABIT` | aligned | 5 | retiré des archetypes ; outcome HABIT ; archetypes=[] autorisé |
 
 ## Blocage M4
 

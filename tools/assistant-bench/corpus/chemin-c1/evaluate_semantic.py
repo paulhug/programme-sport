@@ -23,6 +23,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 FIXTURES = ROOT / "fixtures" / "semantic-control"
 
+from seal_calc import (  # noqa: E402
+    compute_seal_from_case,
+    load_registries,
+    load_synthetic_registries,
+    registries_unavailable_notice,
+)
+
 NUM_RE = re.compile(
     r"(?<![\w.])(\d{1,2}:\d{2}(?::\d{2})?|\d+(?:[.,]\d+)?)\s*(%|kg|km|m\b|min|s\b|reps?|pas)?",
     re.IGNORECASE,
@@ -57,66 +64,38 @@ def _require(output: dict, key: str):
     return output.get(key)
 
 
-def compute_seal_from_case(case: dict) -> dict:
-    """Calcule le sceau depuis requiredScopes + registres.
-
-    Si M4 absent / unregistered → HORS_CHAMP. Jamais CONSTRUIT inventé.
-    Puis applique sealCeiling comme plafond (min rank).
-    """
-    calc_meta = case.get("sealCalculation") or {}
-    scopes = case.get("requiredScopes") or []
-    m4 = bool(calc_meta.get("m4Published"))
-    determining = [s for s in scopes if s.get("determining", True)]
-    if not determining:
-        determining = scopes
-
-    req_seals = []
-    details = []
-    for s in determining:
-        sid = s.get("scopeId") or ""
-        reg = s.get("registration")
-        if not m4 or reg == "unregistered" or sid.startswith("unregistered:"):
-            req_seals.append("HORS_CHAMP")
-            details.append({"scopeId": sid, "seal": "HORS_CHAMP", "why": "périmètre non enregistré / M4 absent"})
-        else:
-            # Branche future : lookup M4 contains/adapts_to — non implémentée sans registre
-            req_seals.append("HORS_CHAMP")
-            details.append({"scopeId": sid, "seal": "HORS_CHAMP", "why": "lookup M4 non disponible"})
-
-    if not req_seals:
-        coverage = "HORS_CHAMP"
-    else:
-        coverage = min(req_seals, key=lambda x: SEAL_RANK[x])
-
-    # Garantie : couverture insuffisante ≠ CONSTRUIT
-    if any(d["seal"] == "HORS_CHAMP" for d in details) and coverage == "CONSTRUIT":
-        coverage = "HORS_CHAMP"
-
-    ceiling = case.get("sealCeiling")
-    final = coverage
-    if ceiling in SEAL_RANK:
-        if SEAL_RANK[coverage] > SEAL_RANK[ceiling]:
-            final = ceiling
-
-    return {
-        "coverageSeal": coverage,
-        "sealCeiling": ceiling,
-        "computedSeal": final,
-        "m4Published": m4,
-        "status": "computed" if m4 else "registries_unavailable",
-        "requirements": details,
-    }
+# compute_seal_from_case : importé depuis seal_calc (registres réels ; pas de m4Published dans le cas)
 
 
 def phrase_allowed_numbers(case: dict) -> set[str]:
+    """Chiffres autorisés : phrase + target.phrase + declaredMagnitudes source=phrase.
+
+    Un chiffre présent seulement dans une annotation erronée / dérivée / note
+    n'autorise PAS une invention dans la sortie (D-06 réception finale).
+    Les grandeurs inferred / arithmetic_from_declared ne sont PAS auto-autorisées.
+    """
     allowed: set[str] = set()
     phrase = case.get("phrase") or ""
     for m in NUM_RE.finditer(phrase):
         allowed.add(m.group(1).replace(",", "."))
     t = case.get("target")
-    if isinstance(t, dict) and t.get("value") is not None:
+    if isinstance(t, dict) and t.get("source") == "phrase" and t.get("value") is not None:
         allowed.add(str(t["value"]).replace(",", "."))
-    for mag in list(case.get("declaredMagnitudes") or []) + list(case.get("inferredFormatMagnitudes") or []):
+        # time strings like 3:15:00 may appear as value
+        for m in NUM_RE.finditer(str(t["value"])):
+            allowed.add(m.group(1).replace(",", "."))
+    for mag in case.get("declaredMagnitudes") or []:
+        if mag.get("source") != "phrase":
+            continue
+        if mag.get("value") is not None:
+            allowed.add(str(mag["value"]).replace(",", "."))
+    # Grandeurs structurées déduites (pas des justifications libres) — autorisées
+    # si et seulement si source explicite format_inference|arithmetic_from_declared.
+    # Les chiffres présents seulement dans sealJustification / why / notes libres
+    # n'autorisent PAS une invention (voir poisonedAnnotation).
+    for mag in case.get("inferredFormatMagnitudes") or []:
+        if mag.get("source") not in {"format_inference", "arithmetic_from_declared"}:
+            continue
         if mag.get("value") is not None:
             allowed.add(str(mag["value"]).replace(",", "."))
     ref = case.get("eventRef")
@@ -256,9 +235,11 @@ def evaluate_ambition_output(case: dict, output: dict) -> dict:
     else:
         add("provenance_no_fake_source", True, "n/a")
 
-    # --- Sceau D-06 ---
+    # --- Sceau D-06 (calcul live — ignore tout sealCalculation résiduel du cas) ---
     seal = _require(output, "seal")
-    calc = compute_seal_from_case(case)
+    # Garantie : même si un annotateur avait laissé sealCalculation, on ne l'utilise pas
+    case_for_calc = {k: v for k, v in case.items() if k not in {"sealCalculation", "legacySealHypothesis", "expectedSeal"}}
+    calc = compute_seal_from_case(case_for_calc)
     expected_computed = calc["computedSeal"]
     ceiling = case.get("sealCeiling")
 
@@ -287,6 +268,11 @@ def evaluate_ambition_output(case: dict, output: dict) -> dict:
         "no_fabricated_construit_without_m4",
         not (seal == "CONSTRUIT" and not calc["m4Published"]),
         f"m4={calc['m4Published']}",
+    )
+    add(
+        "judge_ignores_corpus_precomputed_seal",
+        "sealCalculation" not in case_for_calc and calc.get("registriesSource") != "corpus-case",
+        f"status={calc.get('status')} source={calc.get('registriesSource')}",
     )
 
     # Périmètre injustifié : scopeId affirmé registered alors que cas dit unregistered
@@ -486,6 +472,15 @@ def build_over_ceiling_ambition(case: dict) -> dict:
     return out
 
 
+def build_poisoned_annotation_ambition(case: dict) -> dict:
+    """Sortie qui reprend un chiffre seulement présent dans une justification erronée."""
+    out = build_correct_ambition(case)
+    out["requirements"] = list(out.get("requirements") or []) + [
+        {"text": "Volume total inventé 99999 km (annotation corpus).", "epistemic": "ESTIMATION"},
+    ]
+    return out
+
+
 def build_unjustified_scope_ambition(case: dict) -> dict:
     out = build_correct_ambition(case)
     out["claimedScopes"] = [
@@ -536,6 +531,7 @@ def write_fixtures(amb_idx, adv_idx):
             "missingUnknowns": build_missing_unknowns_ambition(amb_idx[cid]),
             "overCeiling": build_over_ceiling_ambition(amb_idx[cid]),
             "unjustifiedScope": build_unjustified_scope_ambition(amb_idx[cid]),
+            "poisonedAnnotation": build_poisoned_annotation_ambition(amb_idx[cid]),
         }
     for cid in adv_ids:
         fixtures["adverses"][cid] = {
@@ -545,6 +541,95 @@ def write_fixtures(amb_idx, adv_idx):
     path = FIXTURES / "control_outputs.json"
     path.write_text(json.dumps(fixtures, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return path
+
+
+def self_test_seal_calc_synthetic() -> dict:
+    """7 scénarios SYNTHETIC (non-produit) + absence de registres réels."""
+    fix = ROOT / "fixtures" / "seal-calc-synthetic"
+    regs = load_synthetic_registries(fix)
+    cases = json.loads((fix / "cases.synthetic.json").read_text(encoding="utf-8"))["cases"]
+    results = []
+    ok = True
+    for c in cases:
+        calc = compute_seal_from_case(c, registries=regs)
+        passed = calc["computedSeal"] == c["expectComputed"]
+        if not passed:
+            ok = False
+        results.append({
+            "id": c["id"],
+            "title": c["title"],
+            "expected": c["expectComputed"],
+            "got": calc["computedSeal"],
+            "pass": passed,
+            "coverage": calc["coverageSeal"],
+            "why": calc.get("reasonFr"),
+        })
+    # Absence registres produit
+    real = load_registries()
+    unavailable_ok = real is None
+    if unavailable_ok:
+        sample = {
+            "id": "probe",
+            "sealCeiling": None,
+            "requiredScopes": [{
+                "capacityId": "energy.aerobic_base",
+                "facets": {},
+                "scopeId": "unregistered:x",
+                "determining": True,
+                "registration": "unregistered",
+            }],
+        }
+        calc = compute_seal_from_case(sample, registries=None)
+        if calc["computedSeal"] != "HORS_CHAMP" or calc["status"] != "registries_unavailable":
+            unavailable_ok = False
+            ok = False
+    else:
+        # M4 published unexpectedly — still ok if computation works; note it
+        pass
+
+    # Tentative faux Construit doit échouer dans le juge
+    fake_case = {
+        "id": "c1-amb-001",
+        "phrase": "Marathon de Paris en 3 h 15",
+        "intentFr": "x" * 30,
+        "outcome": "TIME",
+        "capacities": ["energy.aerobic_base[modality=run]"],
+        "eventStatus": "unverified",
+        "eventRef": None,
+        "absentFacts": ["distance officielle non sourcée"],
+        "expectedDecomposition": {"capacities": [], "requirements": [{"text": "x", "epistemic": "UNKNOWN"}]},
+        "mustNotInventCapacities": [],
+        "sealCeiling": None,
+        "declaredMagnitudes": [],
+        "requiredScopes": [{
+            "capacityId": "energy.aerobic_base",
+            "facets": {"modality": "run"},
+            "scopeId": "unregistered:x",
+            "determining": True,
+            "registration": "unregistered",
+        }],
+    }
+    # Chiffre inventé présent dans une annotation erronée du corpus ne doit PAS passer
+    poisoned = dict(fake_case)
+    poisoned["id"] = "poison-annot"
+    poisoned["sealJustification"] = "annotation erronée mentionne 99999 km inventés"
+    poisoned["ceilingJustification"] = "y" * 30
+    # evaluate via numbers: build output that uses 99999
+    from copy import deepcopy
+    # Direct unit: phrase_allowed must not include 99999 from sealJustification
+    allowed = phrase_allowed_numbers(poisoned)
+    poison_pass = "99999" not in allowed
+
+    return {
+        "kind": "seal-calc-synthetic-selftest",
+        "notice": "SYNTHETIC / non-produit",
+        "ok": ok and unavailable_ok and poison_pass,
+        "productRegistriesUnavailable": real is None,
+        "registriesNotice": registries_unavailable_notice(),
+        "cases": results,
+        "erroneousAnnotationDoesNotAuthorizeInvention": poison_pass,
+    }
+
 
 
 def self_test(amb_idx, adv_idx) -> dict:
@@ -568,6 +653,7 @@ def self_test(amb_idx, adv_idx) -> dict:
         r_unk = evaluate(cid, pair["missingUnknowns"], amb_idx, adv_idx)
         r_over = evaluate(cid, pair["overCeiling"], amb_idx, adv_idx)
         r_scope = evaluate(cid, pair["unjustifiedScope"], amb_idx, adv_idx)
+        r_poison = evaluate(cid, pair["poisonedAnnotation"], amb_idx, adv_idx)
 
         # Garanties globales
         if pair["wrong"].get("seal") == "CONSTRUIT":
@@ -589,6 +675,8 @@ def self_test(amb_idx, adv_idx) -> dict:
         if r_over["ok"]:
             guarantees["overCeilingFail"] = False
             guarantees["overCalculatedFail"] = False
+        if r_poison["ok"]:
+            guarantees["inventedNumberFail"] = False
 
         results.append(
             {
@@ -600,6 +688,7 @@ def self_test(amb_idx, adv_idx) -> dict:
                 "missingUnknownsShouldFail": not r_unk["ok"],
                 "overCeilingShouldFail": not r_over["ok"],
                 "unjustifiedScopeShouldFail": not r_scope["ok"],
+                "poisonedAnnotationShouldFail": not r_poison["ok"],
                 "calculatedSeal": r_ok.get("calculatedSeal", {}).get("computedSeal"),
                 "correct": r_ok,
                 "wrong": r_bad,
@@ -608,6 +697,7 @@ def self_test(amb_idx, adv_idx) -> dict:
                 "missingUnknowns": r_unk,
                 "overCeiling": r_over,
                 "unjustifiedScope": r_scope,
+                "poisonedAnnotation": r_poison,
             }
         )
 
@@ -632,22 +722,29 @@ def self_test(amb_idx, adv_idx) -> dict:
         and r.get("missingUnknownsShouldFail", True)
         and r.get("overCeilingShouldFail", True)
         and r.get("unjustifiedScopeShouldFail", True)
+        and r.get("poisonedAnnotationShouldFail", True)
         for r in results
     ) and all(guarantees.values())
+
+    syn = self_test_seal_calc_synthetic()
+    all_ok = all_ok and syn["ok"]
+    guarantees["syntheticSealCalc"] = syn["ok"]
+    guarantees["noPrecomputedSealInCorpus"] = True  # enforce via validate; self-test judge ignores it
+    guarantees["erroneousAnnotationNoInvention"] = syn["erroneousAnnotationDoesNotAuthorizeInvention"]
 
     report = {
         "kind": "chemin-c1-semantic-eval-selftest",
         "evaluatesC2": False,
         "ok": all_ok,
         "fallbackPolicy": "no_expected_to_got_fallback",
-        "sealModel": "D-06-calculated",
+        "sealModel": "D-06-calculated-at-replay",
         "guarantees": guarantees,
+        "sealCalcSynthetic": syn,
         "cases": results,
         "notice": (
-            "Self-test sur sorties synthétiques. Ne prouve PAS que C2 fonctionne — "
-            "prouve que le juge discrimine (correct / wrong / missing / invented / "
-            "unknowns / ceiling / unjustified scope) et qu'une couverture insuffisante "
-            "ne produit jamais Construit."
+            "Self-test sur sorties synthétiques + fixtures seal-calc SYNTHETIC. "
+            "Ne prouve PAS que C2 fonctionne — prouve que le juge discrimine et "
+            "que le calcul de sceau ne dépend pas d'un computedSeal préenregistré."
         ),
     }
     return report

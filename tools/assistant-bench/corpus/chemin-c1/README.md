@@ -20,13 +20,13 @@ Décisions Claude **D-06** / **D-07** (relais **CW-UX27-012**).
 
 ```bash
 python3 tools/assistant-bench/corpus/chemin-c1/validate_corpus.py
-python3 tools/assistant-bench/corpus/chemin-c1/replay.py docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012
+python3 tools/assistant-bench/corpus/chemin-c1/replay.py docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07
 python3 tools/assistant-bench/corpus/chemin-c1/evaluate_semantic.py --self-test \
-  --report docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/SEMANTIC-SELFTEST.json
+  --report docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/SEMANTIC-SELFTEST.json
 ./gradlew --dependency-verification strict :engine-core:test --tests '*CheminC1CorpusReplayTest'
 ```
 
 ## Ontologie
 
 Voir [ontology-alignment.md](ontology-alignment.md). Rapport cas par cas :
-`docs/evidence/chemin-c1-20261028/ALIGN-CW-UX27-012/MIGRATION-CASE-REPORT.md`.
+`docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/MIGRATION-CASE-REPORT.md`.

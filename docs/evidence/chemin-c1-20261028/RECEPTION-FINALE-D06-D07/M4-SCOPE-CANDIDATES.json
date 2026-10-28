@@ -1,0 +1,2516 @@
+{
+  "candidates": [
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
+      "occurrences": 35,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-001",
+        "c1-amb-006",
+        "c1-amb-007",
+        "c1-amb-009",
+        "c1-amb-010",
+        "c1-amb-011",
+        "c1-amb-012",
+        "c1-amb-013"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
+      "occurrences": 18,
+      "capacityIds": [
+        "mechanics.impact_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-001",
+        "c1-amb-006",
+        "c1-amb-007",
+        "c1-amb-009",
+        "c1-amb-011",
+        "c1-amb-012",
+        "c1-amb-013",
+        "c1-amb-050"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=strength",
+      "occurrences": 18,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-030",
+        "c1-amb-031",
+        "c1-amb-032",
+        "c1-amb-034",
+        "c1-amb-035",
+        "c1-amb-037",
+        "c1-amb-039",
+        "c1-amb-088"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.ascent__default__disc=trail",
+      "occurrences": 18,
+      "capacityIds": [
+        "terrain.ascent"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-003",
+        "c1-amb-016",
+        "c1-amb-017",
+        "c1-amb-019",
+        "c1-amb-021",
+        "c1-amb-022",
+        "c1-amb-023",
+        "c1-amb-077"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=general",
+      "occurrences": 15,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-046",
+        "c1-amb-048",
+        "c1-amb-049",
+        "c1-amb-066",
+        "c1-amb-069",
+        "c1-amb-071",
+        "c1-amb-073",
+        "c1-amb-092"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.threshold__modality=run__disc=run",
+      "occurrences": 14,
+      "capacityIds": [
+        "energy.threshold"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-001",
+        "c1-amb-006",
+        "c1-amb-008",
+        "c1-amb-010",
+        "c1-amb-014",
+        "c1-amb-015",
+        "c1-amb-074",
+        "c1-amb-076"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=hybrid",
+      "occurrences": 13,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-024",
+        "c1-amb-025",
+        "c1-amb-026",
+        "c1-amb-027",
+        "c1-amb-028",
+        "c1-amb-029",
+        "c1-amb-081",
+        "c1-amb-097"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=hybrid",
+      "occurrences": 11,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-024",
+        "c1-amb-025",
+        "c1-amb-026",
+        "c1-amb-027",
+        "c1-amb-029",
+        "c1-amb-081",
+        "c1-amb-097",
+        "c1-amb-137"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=trail",
+      "occurrences": 11,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-003",
+        "c1-amb-017",
+        "c1-amb-019",
+        "c1-amb-020",
+        "c1-amb-077",
+        "c1-amb-098",
+        "c1-amb-119",
+        "c1-amb-122"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__modality=swim__disc=swim",
+      "occurrences": 11,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-051",
+        "c1-amb-052",
+        "c1-amb-053",
+        "c1-amb-054",
+        "c1-amb-091",
+        "c1-amb-115",
+        "c1-amb-133",
+        "c1-amb-148"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
+      "occurrences": 11,
+      "capacityIds": [
+        "energy.max_aerobic_power"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-001",
+        "c1-amb-008",
+        "c1-amb-014",
+        "c1-amb-099",
+        "c1-amb-120",
+        "c1-amb-128",
+        "c1-amb-135",
+        "c1-amb-142"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
+      "occurrences": 10,
+      "capacityIds": [
+        "mechanics.hip_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-002",
+        "c1-amb-040",
+        "c1-amb-043",
+        "c1-amb-044",
+        "c1-amb-045",
+        "c1-amb-075",
+        "c1-amb-104",
+        "c1-amb-111"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.push_strength__default__disc=strength",
+      "occurrences": 10,
+      "capacityIds": [
+        "muscle.push_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-033",
+        "c1-amb-035",
+        "c1-amb-036",
+        "c1-amb-037",
+        "c1-amb-038",
+        "c1-amb-039",
+        "c1-amb-112",
+        "c1-amb-123"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.pull_strength__default__disc=strength",
+      "occurrences": 9,
+      "capacityIds": [
+        "muscle.pull_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-030",
+        "c1-amb-035",
+        "c1-amb-036",
+        "c1-amb-038",
+        "c1-amb-095",
+        "c1-amb-117",
+        "c1-amb-118",
+        "c1-amb-121"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
+      "occurrences": 8,
+      "capacityIds": [
+        "muscle.eccentric_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-003",
+        "c1-amb-016",
+        "c1-amb-018",
+        "c1-amb-077",
+        "c1-amb-129",
+        "c1-amb-132",
+        "c1-amb-156",
+        "c1-amb-194"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.grip_endurance__default__disc=hybrid",
+      "occurrences": 8,
+      "capacityIds": [
+        "muscle.grip_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-024",
+        "c1-amb-025",
+        "c1-amb-026",
+        "c1-amb-027",
+        "c1-amb-028",
+        "c1-amb-097",
+        "c1-amb-175",
+        "c1-amb-186"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.squat_strength__default__disc=strength",
+      "occurrences": 8,
+      "capacityIds": [
+        "muscle.squat_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-031",
+        "c1-amb-035",
+        "c1-amb-103",
+        "c1-amb-118",
+        "c1-amb-134",
+        "c1-amb-165",
+        "c1-amb-173",
+        "c1-amb-196"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=swim",
+      "occurrences": 7,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-051",
+        "c1-amb-052",
+        "c1-amb-053",
+        "c1-amb-091",
+        "c1-amb-115",
+        "c1-amb-162",
+        "c1-amb-179"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.cardiac_recovery__default__disc=run",
+      "occurrences": 7,
+      "capacityIds": [
+        "energy.cardiac_recovery"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-001",
+        "c1-amb-009",
+        "c1-amb-012",
+        "c1-amb-125",
+        "c1-amb-155",
+        "c1-amb-166",
+        "c1-amb-185"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.ultra_endurance__default__disc=trail",
+      "occurrences": 7,
+      "capacityIds": [
+        "energy.ultra_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-003",
+        "c1-amb-016",
+        "c1-amb-017",
+        "c1-amb-021",
+        "c1-amb-022",
+        "c1-amb-122",
+        "c1-amb-183"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.ankle_mobility__default__disc=mobility",
+      "occurrences": 7,
+      "capacityIds": [
+        "mechanics.ankle_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-042",
+        "c1-amb-085",
+        "c1-amb-110",
+        "c1-amb-111",
+        "c1-amb-146",
+        "c1-amb-178",
+        "c1-amb-192"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.thoracic_mobility__default__disc=mobility",
+      "occurrences": 7,
+      "capacityIds": [
+        "mechanics.thoracic_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-002",
+        "c1-amb-040",
+        "c1-amb-041",
+        "c1-amb-043",
+        "c1-amb-044",
+        "c1-amb-153",
+        "c1-amb-181"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.grip_strength__default__disc=hybrid",
+      "occurrences": 7,
+      "capacityIds": [
+        "muscle.grip_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-024",
+        "c1-amb-025",
+        "c1-amb-026",
+        "c1-amb-027",
+        "c1-amb-028",
+        "c1-amb-097",
+        "c1-amb-186"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.hybrid_transitions__default__disc=hybrid",
+      "occurrences": 7,
+      "capacityIds": [
+        "skill.hybrid_transitions"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-024",
+        "c1-amb-025",
+        "c1-amb-026",
+        "c1-amb-027",
+        "c1-amb-028",
+        "c1-amb-029",
+        "c1-amb-081"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=bike",
+      "occurrences": 6,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-055",
+        "c1-amb-056",
+        "c1-amb-102",
+        "c1-amb-109",
+        "c1-amb-177",
+        "c1-amb-180"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__modality=bike__disc=bike",
+      "occurrences": 6,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-055",
+        "c1-amb-056",
+        "c1-amb-102",
+        "c1-amb-109",
+        "c1-amb-177",
+        "c1-amb-180"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.anaerobic_capacity__modality=run__disc=run",
+      "occurrences": 6,
+      "capacityIds": [
+        "energy.anaerobic_capacity"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-008",
+        "c1-amb-101",
+        "c1-amb-120",
+        "c1-amb-128",
+        "c1-amb-158",
+        "c1-amb-187"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.joint_stability__default__disc=strength",
+      "occurrences": 6,
+      "capacityIds": [
+        "mechanics.joint_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-033",
+        "c1-amb-039",
+        "c1-amb-088",
+        "c1-amb-114",
+        "c1-amb-150",
+        "c1-amb-173"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.carry_strength__default__disc=hybrid",
+      "occurrences": 6,
+      "capacityIds": [
+        "muscle.carry_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-024",
+        "c1-amb-025",
+        "c1-amb-026",
+        "c1-amb-027",
+        "c1-amb-028",
+        "c1-amb-097"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.hinge_strength__default__disc=strength",
+      "occurrences": 6,
+      "capacityIds": [
+        "muscle.hinge_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-032",
+        "c1-amb-035",
+        "c1-amb-165",
+        "c1-amb-168",
+        "c1-amb-189",
+        "c1-amb-200"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.relative_strength__default__disc=strength",
+      "occurrences": 6,
+      "capacityIds": [
+        "muscle.relative_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-030",
+        "c1-amb-036",
+        "c1-amb-038",
+        "c1-amb-095",
+        "c1-amb-103",
+        "c1-amb-169"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.technical_descent__default__disc=trail",
+      "occurrences": 6,
+      "capacityIds": [
+        "terrain.technical_descent"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-003",
+        "c1-amb-016",
+        "c1-amb-018",
+        "c1-amb-119",
+        "c1-amb-132",
+        "c1-amb-194"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.cardiac_recovery__default__disc=general",
+      "occurrences": 5,
+      "capacityIds": [
+        "energy.cardiac_recovery"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-066",
+        "c1-amb-067",
+        "c1-amb-068",
+        "c1-amb-073",
+        "c1-amb-108"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.carry_strength__default__disc=strength",
+      "occurrences": 5,
+      "capacityIds": [
+        "muscle.carry_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-034",
+        "c1-amb-140",
+        "c1-amb-163",
+        "c1-amb-168",
+        "c1-amb-196"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:composition_respiration.body_composition__default__disc=general",
+      "occurrences": 4,
+      "capacityIds": [
+        "composition_respiration.body_composition"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-046",
+        "c1-amb-047",
+        "c1-amb-048",
+        "c1-amb-049"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
+      "occurrences": 4,
+      "capacityIds": [
+        "mechanics.hip_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-002",
+        "c1-amb-045",
+        "c1-amb-075",
+        "c1-amb-192"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=general",
+      "occurrences": 4,
+      "capacityIds": [
+        "mechanics.hip_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-070",
+        "c1-amb-072",
+        "c1-amb-087",
+        "c1-amb-171"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.proprioception__default__disc=mobility",
+      "occurrences": 4,
+      "capacityIds": [
+        "mechanics.proprioception"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-085",
+        "c1-amb-110",
+        "c1-amb-146",
+        "c1-amb-178"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.shoulder_mobility__default__disc=mobility",
+      "occurrences": 4,
+      "capacityIds": [
+        "mechanics.shoulder_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-041",
+        "c1-amb-043",
+        "c1-amb-159",
+        "c1-amb-181"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.grip_endurance__default__disc=climb",
+      "occurrences": 4,
+      "capacityIds": [
+        "muscle.grip_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-059",
+        "c1-amb-060",
+        "c1-amb-063",
+        "c1-amb-143"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.pull_strength__default__disc=climb",
+      "occurrences": 4,
+      "capacityIds": [
+        "muscle.pull_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-059",
+        "c1-amb-060",
+        "c1-amb-063",
+        "c1-amb-143"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.swimming__default__disc=swim",
+      "occurrences": 4,
+      "capacityIds": [
+        "skill.swimming"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-054",
+        "c1-amb-091",
+        "c1-amb-148",
+        "c1-amb-176"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
+      "occurrences": 4,
+      "capacityIds": [
+        "terrain.loaded_carry_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-003",
+        "c1-amb-021",
+        "c1-amb-022",
+        "c1-amb-183"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.night__default__disc=trail",
+      "occurrences": 4,
+      "capacityIds": [
+        "terrain.night"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-003",
+        "c1-amb-017",
+        "c1-amb-020",
+        "c1-amb-021"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__modality=bike__disc=swim",
+      "occurrences": 3,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-052",
+        "c1-amb-053",
+        "c1-amb-179"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.balance__default__disc=mobility",
+      "occurrences": 3,
+      "capacityIds": [
+        "mechanics.balance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-085",
+        "c1-amb-110",
+        "c1-amb-146"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.balance__default__disc=strength",
+      "occurrences": 3,
+      "capacityIds": [
+        "mechanics.balance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-103",
+        "c1-amb-123",
+        "c1-amb-173"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.impact_tolerance__default__disc=swim",
+      "occurrences": 3,
+      "capacityIds": [
+        "mechanics.impact_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-052",
+        "c1-amb-162",
+        "c1-amb-179"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.joint_stability__default__disc=mobility",
+      "occurrences": 3,
+      "capacityIds": [
+        "mechanics.joint_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-002",
+        "c1-amb-041",
+        "c1-amb-159"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.shoulder_mobility__default__disc=swim",
+      "occurrences": 3,
+      "capacityIds": [
+        "mechanics.shoulder_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-133",
+        "c1-amb-176",
+        "c1-amb-193"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.thoracic_mobility__default__disc=general",
+      "occurrences": 3,
+      "capacityIds": [
+        "mechanics.thoracic_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-070",
+        "c1-amb-072",
+        "c1-amb-171"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.grip_endurance__default__disc=strength",
+      "occurrences": 3,
+      "capacityIds": [
+        "muscle.grip_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-034",
+        "c1-amb-121",
+        "c1-amb-163"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.grip_strength__default__disc=climb",
+      "occurrences": 3,
+      "capacityIds": [
+        "muscle.grip_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-059",
+        "c1-amb-063",
+        "c1-amb-143"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.power__default__disc=strength",
+      "occurrences": 3,
+      "capacityIds": [
+        "muscle.power"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-114",
+        "c1-amb-189",
+        "c1-amb-200"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.pull_strength__default__disc=row",
+      "occurrences": 3,
+      "capacityIds": [
+        "muscle.pull_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-057",
+        "c1-amb-139",
+        "c1-amb-197"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.squat_strength__default__disc=trail",
+      "occurrences": 3,
+      "capacityIds": [
+        "muscle.squat_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-077",
+        "c1-amb-132",
+        "c1-amb-156"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.climbing__default__disc=climb",
+      "occurrences": 3,
+      "capacityIds": [
+        "skill.climbing"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-059",
+        "c1-amb-063",
+        "c1-amb-143"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:composition_respiration.body_composition__default__disc=run",
+      "occurrences": 2,
+      "capacityIds": [
+        "composition_respiration.body_composition"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-050",
+        "c1-amb-076"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:composition_respiration.breath_control__default__disc=general",
+      "occurrences": 2,
+      "capacityIds": [
+        "composition_respiration.breath_control"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-070",
+        "c1-amb-108"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:composition_respiration.breath_control__default__disc=swim",
+      "occurrences": 2,
+      "capacityIds": [
+        "composition_respiration.breath_control"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-051",
+        "c1-amb-091"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
+      "occurrences": 2,
+      "capacityIds": [
+        "composition_respiration.breath_control"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-004",
+        "c1-amb-078"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
+      "occurrences": 2,
+      "capacityIds": [
+        "composition_respiration.static_dry_apnea"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-004",
+        "c1-amb-078"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=row",
+      "occurrences": 2,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-057",
+        "c1-amb-197"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.cardiac_recovery__default__disc=hybrid",
+      "occurrences": 2,
+      "capacityIds": [
+        "energy.cardiac_recovery"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-081",
+        "c1-amb-127"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.max_aerobic_power__default__disc=trail",
+      "occurrences": 2,
+      "capacityIds": [
+        "energy.max_aerobic_power"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-023",
+        "c1-amb-116"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.ankle_mobility__default__disc=general",
+      "occurrences": 2,
+      "capacityIds": [
+        "mechanics.ankle_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-087",
+        "c1-amb-171"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.ankle_mobility__default__disc=trail",
+      "occurrences": 2,
+      "capacityIds": [
+        "mechanics.ankle_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-018",
+        "c1-amb-129"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.balance__default__disc=unmapped:kitesurf",
+      "occurrences": 2,
+      "capacityIds": [
+        "mechanics.balance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-005",
+        "c1-amb-079"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.impact_tolerance__default__disc=bike",
+      "occurrences": 2,
+      "capacityIds": [
+        "mechanics.impact_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-055",
+        "c1-amb-109"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.impact_tolerance__default__disc=hybrid",
+      "occurrences": 2,
+      "capacityIds": [
+        "mechanics.impact_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-137",
+        "c1-amb-152"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.shoulder_mobility__default__disc=strength",
+      "occurrences": 2,
+      "capacityIds": [
+        "mechanics.shoulder_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-117",
+        "c1-amb-140"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=climb",
+      "occurrences": 2,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-059",
+        "c1-amb-063"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=unmapped:kitesurf",
+      "occurrences": 2,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-005",
+        "c1-amb-079"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.grip_strength__default__disc=strength",
+      "occurrences": 2,
+      "capacityIds": [
+        "muscle.grip_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-032",
+        "c1-amb-034"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.grip_strength__default__disc=unmapped:kitesurf",
+      "occurrences": 2,
+      "capacityIds": [
+        "muscle.grip_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-005",
+        "c1-amb-079"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.squat_strength__default__disc=general",
+      "occurrences": 2,
+      "capacityIds": [
+        "muscle.squat_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-047",
+        "c1-amb-087"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=strength",
+      "occurrences": 2,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-134",
+        "c1-amb-168"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=trail",
+      "occurrences": 2,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-023",
+        "c1-amb-116"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:kitesurf__default__disc=unmapped:kitesurf",
+      "occurrences": 2,
+      "capacityIds": [
+        "skill.unmapped:kitesurf"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-005",
+        "c1-amb-079"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.ascent__default__disc=general",
+      "occurrences": 2,
+      "capacityIds": [
+        "terrain.ascent"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-092",
+        "c1-amb-199"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.heat_tolerance__default__disc=run",
+      "occurrences": 2,
+      "capacityIds": [
+        "terrain.heat_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-086",
+        "c1-amb-125"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:composition_respiration.breath_control__default__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "composition_respiration.breath_control"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-166"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=mobility",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-075"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=strength",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-107"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:canoe",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-124"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:course_orientation",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-172"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:football",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-093"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:kitesurf",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-005"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:marche_nordique",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-145"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:marche_urbaine",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-089"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:portage_enfant",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-082"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:raquettes",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-138"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:salsa",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-083"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:ski_rando",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-062"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:sup",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-065"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:tennis",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-106"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__default__disc=unmapped:trek_desert",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-084"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__modality=run__disc=hybrid",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-147"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.aerobic_base__modality=run__disc=strength",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.aerobic_base"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-118"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.anaerobic_capacity__default__disc=hybrid",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.anaerobic_capacity"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-127"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.anaerobic_capacity__default__disc=unmapped:boxe",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.anaerobic_capacity"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-061"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.anaerobic_capacity__default__disc=unmapped:football",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.anaerobic_capacity"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-093"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.anaerobic_capacity__default__disc=unmapped:judo",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.anaerobic_capacity"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-058"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.anaerobic_capacity__default__disc=unmapped:tennis",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.anaerobic_capacity"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-106"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.anaerobic_power__default__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.anaerobic_power"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-101"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.cardiac_recovery__default__disc=swim",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.cardiac_recovery"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-053"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.cardiac_recovery__default__disc=unmapped:apnée",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.cardiac_recovery"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-004"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.cardiac_recovery__default__disc=unmapped:boxe",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.cardiac_recovery"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-061"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.max_aerobic_power__default__disc=general",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.max_aerobic_power"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-067"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.threshold__default__disc=bike",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.threshold"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-177"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.ultra_endurance__default__disc=swim",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.ultra_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-053"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:energy.ultra_endurance__default__disc=unmapped:trek_desert",
+      "occurrences": 1,
+      "capacityIds": [
+        "energy.ultra_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-084"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.ankle_mobility__default__disc=hybrid",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.ankle_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-152"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.ankle_mobility__default__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.ankle_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-080"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.ankle_mobility__default__disc=strength",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.ankle_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-150"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.ankle_mobility__default__disc=unmapped:salsa",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.ankle_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-083"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.balance__default__disc=unmapped:sup",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.balance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-065"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.hip_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-080"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=trail",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.hip_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-151"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.impact_tolerance__default__disc=strength",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.impact_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-114"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.impact_tolerance__default__disc=unmapped:cascade",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.impact_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-090"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.impact_tolerance__default__disc=unmapped:football",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.impact_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-093"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.impact_tolerance__default__disc=unmapped:marche_urbaine",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.impact_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-089"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.joint_stability__default__disc=general",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.joint_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-160"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.joint_stability__default__disc=swim",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.joint_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-193"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.joint_stability__default__disc=trail",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.joint_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-156"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.joint_stability__default__disc=unmapped:parachute",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.joint_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-064"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.joint_stability__default__disc=unmapped:salsa",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.joint_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-083"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.proprioception__default__disc=general",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.proprioception"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-160"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.proprioception__default__disc=trail",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.proprioception"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-020"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.proprioception__default__disc=unmapped:course_orientation",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.proprioception"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-172"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.shoulder_mobility__default__disc=unmapped:marche_nordique",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.shoulder_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-145"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.shoulder_mobility__default__disc=unmapped:tennis",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.shoulder_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-106"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.thoracic_mobility__default__disc=strength",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.thoracic_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-117"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:mechanics.thoracic_mobility__default__disc=swim",
+      "occurrences": 1,
+      "capacityIds": [
+        "mechanics.thoracic_mobility"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-133"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=general",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-136"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=mobility",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-044"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=row",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-139"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-188"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=unmapped:apnée",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-078"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=unmapped:cascade",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-090"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=unmapped:judo",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-058"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=unmapped:marche_nordique",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-145"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=unmapped:parachute",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-064"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=unmapped:portage_enfant",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-082"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=unmapped:ski_alpin",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-198"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.core_stability__default__disc=unmapped:sup",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.core_stability"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-065"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.eccentric_tolerance__default__disc=unmapped:ski_alpin",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.eccentric_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-198"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.eccentric_tolerance__default__disc=unmapped:ski_rando",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.eccentric_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-062"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.grip_endurance__default__disc=unmapped:judo",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.grip_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-058"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.grip_strength__default__disc=unmapped:judo",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.grip_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-058"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.hinge_strength__default__disc=row",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.hinge_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-139"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.hinge_strength__default__disc=trail",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.hinge_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-077"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.power__default__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.power"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-101"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.power__default__disc=unmapped:cascade",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.power"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-090"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.pull_strength__default__disc=general",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.pull_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-047"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.pull_strength__default__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.pull_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-074"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.pull_strength__default__disc=unmapped:canoe",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.pull_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-124"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.push_strength__default__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.push_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-188"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.relative_strength__default__disc=climb",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.relative_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-060"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.relative_strength__default__disc=general",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.relative_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-046"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.relative_strength__default__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.relative_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-074"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.relative_strength__default__disc=unmapped:kitesurf",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.relative_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-079"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.squat_strength__default__disc=hybrid",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.squat_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-147"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.squat_strength__default__disc=mobility",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.squat_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-042"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.squat_strength__default__disc=unmapped:ski_alpin",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.squat_strength"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-198"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=climb",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-143"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=general",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-092"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=mobility",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-075"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=row",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-057"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-135"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=unmapped:boxe",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-061"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=unmapped:canoe",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-124"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=unmapped:judo",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-058"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:muscle.strength_endurance__default__disc=unmapped:raquettes",
+      "occurrences": 1,
+      "capacityIds": [
+        "muscle.strength_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-138"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.combat__default__disc=mobility",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.combat"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-104"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.combat__default__disc=unmapped:boxe",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.combat"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-061"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.combat__default__disc=unmapped:judo",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.combat"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-058"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.hybrid_transitions__default__disc=mobility",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.hybrid_transitions"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-075"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:alpine_ski__default__disc=unmapped:ski_alpin",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:alpine_ski"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-198"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:canoe__default__disc=unmapped:canoe",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:canoe"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-124"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:dance_salsa__default__disc=unmapped:salsa",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:dance_salsa"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-083"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:football__default__disc=unmapped:football",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:football"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-093"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:olympic_lift__default__disc=strength",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:olympic_lift"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-200"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:orienteering__default__disc=unmapped:course_orientation",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:orienteering"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-172"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:parachute__default__disc=unmapped:parachute",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:parachute"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-064"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:rowing__default__disc=row",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:rowing"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-197"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:ski_mountaineering__default__disc=unmapped:ski_rando",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:ski_mountaineering"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-062"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:stand_up_paddle__default__disc=unmapped:sup",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:stand_up_paddle"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-065"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:stunt_cascade__default__disc=unmapped:cascade",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:stunt_cascade"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-090"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:skill.unmapped:tennis__default__disc=unmapped:tennis",
+      "occurrences": 1,
+      "capacityIds": [
+        "skill.unmapped:tennis"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-106"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.altitude_tolerance__default__disc=trail",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.altitude_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-122"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.ascent__default__disc=bike",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.ascent"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-056"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.ascent__default__disc=run",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.ascent"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-135"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.ascent__default__disc=unmapped:portage_enfant",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.ascent"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-082"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.ascent__default__disc=unmapped:raquettes",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.ascent"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-138"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.ascent__default__disc=unmapped:ski_rando",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.ascent"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-062"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.heat_tolerance__default__disc=unmapped:trek_desert",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.heat_tolerance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-084"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=strength",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.loaded_carry_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-107"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=unmapped:marche_urbaine",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.loaded_carry_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-089"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=unmapped:portage_enfant",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.loaded_carry_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-082"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    },
+    {
+      "candidateScopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=unmapped:trek_desert",
+      "occurrences": 1,
+      "capacityIds": [
+        "terrain.loaded_carry_endurance"
+      ],
+      "exampleCaseIds": [
+        "c1-amb-084"
+      ],
+      "status": "unregistered_candidate_for_M4_mapping"
+    }
+  ],
+  "count": 202
+}

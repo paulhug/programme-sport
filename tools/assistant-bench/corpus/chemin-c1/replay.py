@@ -5,6 +5,7 @@ import hashlib, json, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+from seal_calc import compute_seal_from_case, load_registries, registries_unavailable_notice
 
 def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
@@ -29,6 +30,26 @@ def main():
     ambitions=[json.loads(ln) for ln in amb_lines]
     adverses=[json.loads(ln) for ln in adv_lines]
     demo=[a for a in ambitions if "demo5" in a.get("tags",[])]
+    
+    registries = load_registries()
+    seal_results = []
+    for a in ambitions:
+        calc = compute_seal_from_case(a, registries=registries)
+        seal_results.append({
+            "id": a["id"],
+            "computedSeal": calc["computedSeal"],
+            "coverageSeal": calc["coverageSeal"],
+            "sealCeiling": calc["sealCeiling"],
+            "status": calc["status"],
+        })
+    seal_counts = {}
+    for r in seal_results:
+        seal_counts[r["computedSeal"]] = seal_counts.get(r["computedSeal"], 0) + 1
+    # Garantie : aucun CONSTRUIT si registres absents
+    if registries is None and any(r["computedSeal"] == "CONSTRUIT" for r in seal_results):
+        out={"kind":"chemin-c1-replay","ok":False,"error":"CONSTRUIT fabriqué sans M4"}
+        print(json.dumps(out, ensure_ascii=False, indent=2)); sys.exit(1)
+
     # fingerprint stable du corpus
     corpus_fp=sha256_bytes("\n".join(amb_lines+adv_lines).encode("utf-8")+"\n".encode())
     report={
@@ -48,10 +69,14 @@ def main():
         "adverseDispositions": sorted({a["expectedDisposition"] for a in adverses}),
         "adverseCategories": sorted({a["category"] for a in adverses}),
         "provisionalOntology": True,
-        "sealModel": "D-06-sealCeiling-requiredScopes",
-        "m4Published": False,
-        "qc": {k: qc[k] for k in ("ok","outcomes","sealCeilings","adverseCategories","demo5","unregisteredScopeCount","m4Published") if k in qc},
-        "notice": "Rejeu structurel du corpus C1. Ne mesure aucune intelligence C2. CI sans Gemma.",
+        "sealModel": "D-06-calculated-at-replay",
+        "m4Published": bool(registries),
+        "registries": registries_unavailable_notice() if registries is None else {"m4Published": True, "source": registries.get("source")},
+        "sealCountsAtReplay": seal_counts,
+        "sealSample": seal_results[:5],
+        "corpusForbidsPrecomputedSeal": all("sealCalculation" not in a and "legacySealHypothesis" not in a for a in ambitions),
+        "qc": {k: qc[k] for k in ("ok","outcomes","sealCeilings","adverseCategories","demo5","unregisteredScopeCount","m4Published","determiningTrue","determiningFalse") if k in qc},
+        "notice": "Rejeu structurel C1. Sceaux calculés à chaque run (pas préenregistrés). M4 absent → HORS_CHAMP. Pas une intelligence C2.",
     }
     # sortie déterministe (clés triées pour hash du rapport)
     text=json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True)+"\n"

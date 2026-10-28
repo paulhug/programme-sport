@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Contrôle de qualité déterministe du corpus C1 (sans modèle, sans C2).
 
-Aligné D-06 / D-07 (CW-UX27-012) : sealCeiling + requiredScopes, capacités C0,
-pas de expectedSeal manuscrit, M4 absent → unregistered.
+Aligné D-06 / D-07 (réception finale) : sealCeiling + requiredScopes dans le corpus ;
+sceau calculé AU REJEU via seal_calc (jamais legacySealHypothesis / sealCalculation
+préenregistrés). M4 absent → unregistered / HORS_CHAMP.
 """
 from __future__ import annotations
 import json, re, sys
@@ -114,14 +115,23 @@ def check_ambition(a, errors):
                 errors.append(f"{eid}: requiredScopes[{i}] registered avec unregistered:")
             if not sc.get("capacityId"):
                 errors.append(f"{eid}: requiredScopes[{i}].capacityId manquant")
-    calc = a.get("sealCalculation") or {}
-    if calc.get("status") == "registries_unavailable":
-        if calc.get("computedSeal") == "CONSTRUIT":
-            errors.append(f"{eid}: registries_unavailable ne peut pas produire CONSTRUIT")
-        if calc.get("m4Published") is True:
-            errors.append(f"{eid}: m4Published incohérent avec registries_unavailable")
-    if calc.get("computedSeal") not in COMPUTED_SEALS:
-        errors.append(f"{eid}: sealCalculation.computedSeal invalide")
+    # Interdit : résultats de sceau préenregistrés dans le corpus (D-06 réception finale)
+    if "sealCalculation" in a:
+        errors.append(f"{eid}: sealCalculation interdit dans le corpus (calcul au rejeu seulement)")
+    if "legacySealHypothesis" in a:
+        errors.append(f"{eid}: legacySealHypothesis interdit dans le corpus (traçabilité hors attentes)")
+    if "expectedSeal" in a:
+        errors.append(f"{eid}: expectedSeal interdit")
+
+    # Au moins une exigence déterminante
+    scopes = a.get("requiredScopes") or []
+    if scopes and not any(s.get("determining") is True for s in scopes if isinstance(s, dict)):
+        errors.append(f"{eid}: requiredScopes sans aucune exigence determining=true")
+
+    # habit_consistency n'est plus un archétype
+    for x in a.get("archetypes") or []:
+        if x == "prov:habit_consistency":
+            errors.append(f"{eid}: prov:habit_consistency interdit en archetypes (D-07 → outcome HABIT)")
 
     if a.get("eventStatus") not in {"known_sourced", "unverified", "none"}:
         errors.append(f"{eid}: eventStatus")
@@ -183,8 +193,12 @@ def check_ambition(a, errors):
         errors.append(f"{eid}: inferredFormatMagnitudes manquant (liste, éventuellement vide)")
     else:
         for i, m in enumerate(inferred):
-            if m.get("source") != "format_inference":
-                errors.append(f"{eid}: inferredFormatMagnitudes[{i}].source doit être format_inference")
+            src = m.get("source")
+            if src not in {"format_inference", "arithmetic_from_declared"}:
+                errors.append(
+                    f"{eid}: inferredFormatMagnitudes[{i}].source doit être "
+                    f"format_inference|arithmetic_from_declared (got {src!r})"
+                )
 
     # double représentation chrono (time_goal dupliqué)
     time_goals = [m for m in (mags or []) if m.get("role") == "time_goal"]
@@ -384,6 +398,19 @@ def main():
         if (s.get("scopeId") or "").startswith("unregistered:")
     )
 
+    determining_true = sum(
+        1 for a in ambitions for s in (a.get("requiredScopes") or []) if s.get("determining") is True
+    )
+    determining_false = sum(
+        1 for a in ambitions for s in (a.get("requiredScopes") or []) if s.get("determining") is False
+    )
+    if any("sealCalculation" in a or "legacySealHypothesis" in a for a in ambitions):
+        errors.append("corpus contient encore sealCalculation ou legacySealHypothesis")
+    if any(
+        "prov:habit_consistency" in (a.get("archetypes") or []) for a in ambitions
+    ):
+        errors.append("prov:habit_consistency encore présent dans archetypes")
+
     report = {
         "ok": not errors,
         "ambitionCount": len(ambitions),
@@ -392,6 +419,7 @@ def main():
         "sealCeilings": dict(ceilings),
         "unregisteredScopeCount": unreg,
         "m4Published": False,
+        "corpusForbidsPrecomputedSeal": True,
         "adverseCategories": dict(cats),
         "demo5": [a["id"] for a in ambitions if "demo5" in a.get("tags", [])],
         "knownSourcedIds": [a["id"] for a in ambitions if a.get("eventStatus") == "known_sourced"],
@@ -406,7 +434,9 @@ def main():
             "magnitudeTotal": mag_total,
         },
         "semanticFieldsRequired": list(SEMANTIC_FIELDS),
-        "sealModel": "D-06-sealCeiling-requiredScopes",
+        "sealModel": "D-06-calculated-at-replay",
+        "determiningTrue": determining_true,
+        "determiningFalse": determining_false,
         "sealsProvisional": True,
         "evaluatesC2": False,
         "errors": errors,

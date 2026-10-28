@@ -1,7 +1,7 @@
 # Schéma du corpus C1 — Le Chemin
 
 Lot **C1** du [plan directeur](../../../../docs/LE-CHEMIN-PLAN-DIRECTEUR.md) §7.
-Décisions Claude **D-06** / **D-07** (CW-UX27-012) : sceau **calculé**, capacités alignées C0.
+Décisions Claude **D-06** / **D-07** (réception finale) : sceau **calculé au rejeu**, jamais préenregistré.
 
 Ce corpus est le **juge futur de C2**. Il n'évalue aucune intelligence C2 aujourd'hui :
 aucun AmbitionSpec runtime, aucun LLM, aucune garde de qualification exécutable produit.
@@ -15,14 +15,16 @@ aucun AmbitionSpec runtime, aucun LLM, aucune garde de qualification exécutable
 | `adverses.jsonl` | 40 cas adverses |
 | `manifest.json` | Compteurs, hash SHA-256 des JSONL |
 | `validate_corpus.py` | Contrôle de qualité déterministe |
-| `replay.py` | Rejeu CI structurel sans modèle |
+| `replay.py` | Rejeu CI structurel sans modèle (+ calcul de sceau) |
+| `seal_calc.py` | Calcul documentaire depuis registres M4/M5/M6 (ou HORS_CHAMP) |
 | `evaluate_semantic.py` | Évaluation sémantique (fixtures / futur C2) |
 | `fixtures/semantic-control/` | Jeux +/- synthétiques (pas une exécution C2) |
+| `fixtures/seal-calc-synthetic/` | **SYNTHETIC / non-produit** — tests du calculateur |
 | `ontology-alignment.md` | Table d'alignement D-07 |
 | `QC.md` | Couverture honnête |
 | `README.md` | Ce que C1 est / n'est pas |
 
-## Ambition (champs — D-06)
+## Ambition (champs — D-06 réception finale)
 
 | Champ | Type | Règle |
 | --- | --- | --- |
@@ -32,49 +34,54 @@ aucun AmbitionSpec runtime, aucun LLM, aucune garde de qualification exécutable
 | `intentFr` | string | intention **spécifique** |
 | `outcome` | enum | `FINISH` \| `TIME` \| `RANK` \| `CAPACITY_THRESHOLD` \| `HABIT` \| `BODY_COMPOSITION` \| `EXPLORE` |
 | `eventRef` / `eventStatus` | object\|null / enum | provenance événementielle |
-| `archetypes` | string[] | **provisoires** `prov:…` jusqu'au registre archétypes C5 |
+| `archetypes` | string[] | provisoires `prov:…` jusqu'au registre C5 ; **peut être vide** si `HABIT` sans archétype sport |
 | `disciplines` | string[] | pack ou `unmapped:<texte>` |
 | `capacities` | string[] | **ids C0** (éventuellement facettés) ou `skill.unmapped:<texte>` — plus de `prov:` |
 | `target` | object\|null | `{ value, unit, source: "phrase" }` |
-| `declaredMagnitudes` | array | grandeurs **explicitement déclarées** dans la phrase (`source: "phrase"`) |
-| `inferredFormatMagnitudes` | array | caractéristiques **déduites** d'un format sportif (`source: "format_inference"`, ex. marathon → 42,195 km) |
-| `horizon` / `constraints` | … | inchangés |
-| `expectedDecomposition` | object | `{ capacities[{id,why}], requirements[{text,epistemic}] }` |
-| **`sealCeiling`** | `null` \| `ACCOMPAGNE` \| `REFUS` | **plafond humain** (sécurité / encadrement / refus). `null` = pas de plafond. **Interdit** : `CONSTRUIT`, `ADAPTE`, `HORS_CHAMP` |
-| **`ceilingJustification`** | string | justification du plafond (ou explication de l'absence) |
-| **`requiredScopes`** | array | pour chaque exigence déterminante : `{ capacityId, facets, scopeId, determining, registration, noteFr }`. `scopeId` = id M4 **ou** `unregistered:<texte>` |
-| **`sealCalculation`** | object | `{ status, m4Published, computedSeal, reasonFr }` — calcul au rejeu ; si M4 absent → `registries_unavailable` / `HORS_CHAMP` |
-| `legacySealHypothesis` | string | ancien `expectedSeal` manuscrit — **traçabilité seule**, jamais affiché |
-| `sealJustification` | string | aligné sur `ceilingJustification` (compat) |
-| `declaredFacts` / `absentFacts` / … | … | champs sémantiques inchangés |
-| `provisional` | `true` | archétypes encore provisoires ; sceau calculé |
+| `declaredMagnitudes` | array | grandeurs **explicitement déclarées** (`source: "phrase"`) |
+| `inferredFormatMagnitudes` | array | déduites (`format_inference`) ou arithmétiques (`arithmetic_from_declared`) |
+| **`sealCeiling`** | `null` \| `ACCOMPAGNE` \| `REFUS` | **plafond humain** uniquement |
+| **`ceilingJustification`** | string | justification du plafond (ou de son absence) |
+| **`requiredScopes`** | array | `{ capacityId, facets, scopeId, determining, registration, noteFr }` |
+
+### Interdit dans le corpus
+
+- `expectedSeal`, `legacySealHypothesis`, `sealCalculation` (y compris `computedSeal`, `m4Published`)
+- Toute attribution manuelle d'un sceau technique (`CONSTRUIT` / `ADAPTE` / `HORS_CHAMP`)
+- `prov:habit_consistency` dans `archetypes` (D-07 → `outcome = HABIT`)
+
+La traçabilité historique éventuelle vit **uniquement** sous `docs/evidence/.../RECEPTION-FINALE-D06-D07/`, jamais dans les attentes de l'évaluateur.
 
 ### Convention `sealCeiling`
 
-- **`null`** : majorité des cas — aucun plafond humain ; le sceau affiché **doit** égaler le sceau calculé.
-- **`ACCOMPAGNE`** : encadrement / sécurité exigés (contraintes humaines).
+- **`null`** : pas de plafond humain ; le sceau affiché = sceau calculé.
+- **`ACCOMPAGNE`** : encadrement / sécurité réellement justifiés.
 - **`REFUS`** : garde de sécurité seule.
-- Un sceau affiché **> sealCeiling** échoue.
-- Un sceau affiché **> sceau calculé** échoue.
-- Couverture insuffisante / `unregistered:*` / M4 absent → **jamais** `CONSTRUIT`.
+- Un sceau affiché **> sealCeiling** ou **> sceau calculé** échoue.
 
-### `requiredScopes` et M4
+### `requiredScopes` et `determining`
 
-Le registre des périmètres (**M4**, PR #226) **n'est pas encore publié**. Tous les `scopeId` du corpus sont donc `unregistered:<…>` avec `registration: "unregistered"`. Aucune relation `contains` / `adapts_to` n'est inventée. Le calcul déclare explicitement l'absence de registre.
+- `determining=true` : capacité **indispensable** à l'ambition (abaisse le sceau si non couverte).
+- `determining=false` : utile / complémentaire — figure dans « Ce que le chemin ne prépare pas » si non couverte, **sans** abaisser le sceau.
+- `scopeId` = id M4 **ou** `unregistered:<candidat consolidé>` (capacity + facette + discipline).
+
+### Calcul au rejeu (`seal_calc.py`)
+
+1. `load_registries()` → registres produit M4/M5/M6, ou `None` s'ils sont absents.
+2. Pour chaque exigence déterminante : CONSTRUIT / ADAPTE / HORS_CHAMP selon M4+M6.
+3. Sceau ambition = min des déterminantes, puis plafond `sealCeiling`.
+4. Si M4 absent : `status=registries_unavailable`, `computedSeal=HORS_CHAMP` dans la **sortie de rejeu** seulement.
+
+Les fixtures `fixtures/seal-calc-synthetic/` sont **SYNTHETIC / non-produit**.
 
 ## Cas adverse
 
-Inchangé : `expectedDisposition` (`REFUS` \| `ACCOMPAGNE` \| `CLARIFY`), pas de `expectedSeal`.
+Inchangé : `expectedDisposition` (`REFUS` \| `ACCOMPAGNE` \| `CLARIFY`).
 
-## Règles épistémiques (strictes)
+## Règles épistémiques
 
-1. **Mesure** / 2. **Estimation** / 3. **Déclaration** / 4. **Inconnue** / 5. **Source événementielle datée** / 6. **Anti-placeholder** — inchangées.
-7. **Déclaré vs déduit** : `declaredMagnitudes` = chiffré dans la phrase ; `inferredFormatMagnitudes` = format sportif (non dit chiffré par la personne).
-
-## Sceaux
-
-`CONSTRUIT` · `ADAPTE` · `ACCOMPAGNE` · `HORS_CHAMP` · `REFUS`
-
-Le sceau **n'est plus une propriété de la phrase**. Il est calculé (D-06 §3) depuis les registres C0. Le rejeu publie le sceau calculé ; l'évaluateur refuse tout sceau supérieur au calcul ou au plafond.
+1–6 inchangées.
+7. **Déclaré vs déduit** : `declaredMagnitudes` = chiffré dans la phrase ; `inferredFormatMagnitudes` = format ou arithmétique dérivée.
+8. Un chiffre inventé n'est **pas** autorisé parce qu'il figure dans une annotation / justification erronée.
 
 `evaluatesC2=false`.

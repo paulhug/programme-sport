@@ -1,0 +1,110 @@
+{
+  "_notice": "SYNTHETIC-non-product — 7 scénarios discriminants D-06",
+  "cases": [
+    {
+      "id": "syn-01-method-and-test",
+      "title": "méthode + test qualifiés même périmètre → CONSTRUIT possible",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": { "modality": "run" },
+          "scopeId": "syn.aerobic_run_flat",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "CONSTRUIT"
+    },
+    {
+      "id": "syn-02-method-without-test",
+      "title": "méthode seule sans test correspondant → pas CONSTRUIT",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "muscle.power",
+          "facets": {},
+          "scopeId": "syn.method_only",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-03-contains",
+      "title": "relation contains explicite → CONSTRUIT",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {},
+          "scopeId": "syn.aerobic_run_5k",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "CONSTRUIT"
+    },
+    {
+      "id": "syn-04-adapts-to",
+      "title": "adapts_to approuvée → ADAPTE max",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {},
+          "scopeId": "syn.aerobic_run_trail",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "ADAPTE"
+    },
+    {
+      "id": "syn-05-inexistant",
+      "title": "périmètre inexistant → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {},
+          "scopeId": "syn.does_not_exist",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    },
+    {
+      "id": "syn-06-below-ceiling",
+      "title": "couverture CONSTRUIT mais sealCeiling ACCOMPAGNE → plafonné",
+      "sealCeiling": "ACCOMPAGNE",
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {},
+          "scopeId": "syn.aerobic_run_flat",
+          "determining": true,
+          "registration": "registered"
+        }
+      ],
+      "expectComputed": "ACCOMPAGNE"
+    },
+    {
+      "id": "syn-07-fake-construit",
+      "title": "tentative faux Construit (unregistered) → HORS_CHAMP",
+      "sealCeiling": null,
+      "requiredScopes": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {},
+          "scopeId": "unregistered:fake_construit_attempt",
+          "determining": true,
+          "registration": "unregistered"
+        }
+      ],
+      "expectComputed": "HORS_CHAMP"
+    }
+  ]
+}

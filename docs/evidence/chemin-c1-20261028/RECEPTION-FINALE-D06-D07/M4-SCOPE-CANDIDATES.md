@@ -1,0 +1,90 @@
+# Inventaire de candidats de périmètres (mapping futur M4)
+
+**Non officiels.** Préfixe `unregistered:`. À mettre en correspondance avec M4, sans création ici.
+
+Total consolidé : **202** (vs ~583 ids phrase-spécifiques avant).
+
+| candidateScopeId | occ. | capacities |
+| --- | ---: | --- |
+| `unregistered:energy.aerobic_base__modality=run__disc=run` | 35 | `energy.aerobic_base` |
+| `unregistered:mechanics.impact_tolerance__default__disc=run` | 18 | `mechanics.impact_tolerance` |
+| `unregistered:muscle.core_stability__default__disc=strength` | 18 | `muscle.core_stability` |
+| `unregistered:terrain.ascent__default__disc=trail` | 18 | `terrain.ascent` |
+| `unregistered:energy.aerobic_base__default__disc=general` | 15 | `energy.aerobic_base` |
+| `unregistered:energy.threshold__modality=run__disc=run` | 14 | `energy.threshold` |
+| `unregistered:muscle.strength_endurance__default__disc=hybrid` | 13 | `muscle.strength_endurance` |
+| `unregistered:energy.aerobic_base__default__disc=hybrid` | 11 | `energy.aerobic_base` |
+| `unregistered:energy.aerobic_base__default__disc=trail` | 11 | `energy.aerobic_base` |
+| `unregistered:energy.aerobic_base__modality=swim__disc=swim` | 11 | `energy.aerobic_base` |
+| `unregistered:energy.max_aerobic_power__modality=run__disc=run` | 11 | `energy.max_aerobic_power` |
+| `unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility` | 10 | `mechanics.hip_mobility` |
+| `unregistered:muscle.push_strength__default__disc=strength` | 10 | `muscle.push_strength` |
+| `unregistered:muscle.pull_strength__default__disc=strength` | 9 | `muscle.pull_strength` |
+| `unregistered:muscle.eccentric_tolerance__default__disc=trail` | 8 | `muscle.eccentric_tolerance` |
+| `unregistered:muscle.grip_endurance__default__disc=hybrid` | 8 | `muscle.grip_endurance` |
+| `unregistered:muscle.squat_strength__default__disc=strength` | 8 | `muscle.squat_strength` |
+| `unregistered:energy.aerobic_base__default__disc=swim` | 7 | `energy.aerobic_base` |
+| `unregistered:energy.cardiac_recovery__default__disc=run` | 7 | `energy.cardiac_recovery` |
+| `unregistered:energy.ultra_endurance__default__disc=trail` | 7 | `energy.ultra_endurance` |
+| `unregistered:mechanics.ankle_mobility__default__disc=mobility` | 7 | `mechanics.ankle_mobility` |
+| `unregistered:mechanics.thoracic_mobility__default__disc=mobility` | 7 | `mechanics.thoracic_mobility` |
+| `unregistered:muscle.grip_strength__default__disc=hybrid` | 7 | `muscle.grip_strength` |
+| `unregistered:skill.hybrid_transitions__default__disc=hybrid` | 7 | `skill.hybrid_transitions` |
+| `unregistered:energy.aerobic_base__default__disc=bike` | 6 | `energy.aerobic_base` |
+| `unregistered:energy.aerobic_base__modality=bike__disc=bike` | 6 | `energy.aerobic_base` |
+| `unregistered:energy.anaerobic_capacity__modality=run__disc=run` | 6 | `energy.anaerobic_capacity` |
+| `unregistered:mechanics.joint_stability__default__disc=strength` | 6 | `mechanics.joint_stability` |
+| `unregistered:muscle.carry_strength__default__disc=hybrid` | 6 | `muscle.carry_strength` |
+| `unregistered:muscle.hinge_strength__default__disc=strength` | 6 | `muscle.hinge_strength` |
+| `unregistered:muscle.relative_strength__default__disc=strength` | 6 | `muscle.relative_strength` |
+| `unregistered:terrain.technical_descent__default__disc=trail` | 6 | `terrain.technical_descent` |
+| `unregistered:energy.cardiac_recovery__default__disc=general` | 5 | `energy.cardiac_recovery` |
+| `unregistered:muscle.carry_strength__default__disc=strength` | 5 | `muscle.carry_strength` |
+| `unregistered:composition_respiration.body_composition__default__disc=general` | 4 | `composition_respiration.body_composition` |
+| `unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility` | 4 | `mechanics.hip_mobility` |
+| `unregistered:mechanics.hip_mobility__axis=flexion__disc=general` | 4 | `mechanics.hip_mobility` |
+| `unregistered:mechanics.proprioception__default__disc=mobility` | 4 | `mechanics.proprioception` |
+| `unregistered:mechanics.shoulder_mobility__default__disc=mobility` | 4 | `mechanics.shoulder_mobility` |
+| `unregistered:muscle.grip_endurance__default__disc=climb` | 4 | `muscle.grip_endurance` |
+| `unregistered:muscle.pull_strength__default__disc=climb` | 4 | `muscle.pull_strength` |
+| `unregistered:skill.swimming__default__disc=swim` | 4 | `skill.swimming` |
+| `unregistered:terrain.loaded_carry_endurance__default__disc=trail` | 4 | `terrain.loaded_carry_endurance` |
+| `unregistered:terrain.night__default__disc=trail` | 4 | `terrain.night` |
+| `unregistered:energy.aerobic_base__modality=bike__disc=swim` | 3 | `energy.aerobic_base` |
+| `unregistered:mechanics.balance__default__disc=mobility` | 3 | `mechanics.balance` |
+| `unregistered:mechanics.balance__default__disc=strength` | 3 | `mechanics.balance` |
+| `unregistered:mechanics.impact_tolerance__default__disc=swim` | 3 | `mechanics.impact_tolerance` |
+| `unregistered:mechanics.joint_stability__default__disc=mobility` | 3 | `mechanics.joint_stability` |
+| `unregistered:mechanics.shoulder_mobility__default__disc=swim` | 3 | `mechanics.shoulder_mobility` |
+| `unregistered:mechanics.thoracic_mobility__default__disc=general` | 3 | `mechanics.thoracic_mobility` |
+| `unregistered:muscle.grip_endurance__default__disc=strength` | 3 | `muscle.grip_endurance` |
+| `unregistered:muscle.grip_strength__default__disc=climb` | 3 | `muscle.grip_strength` |
+| `unregistered:muscle.power__default__disc=strength` | 3 | `muscle.power` |
+| `unregistered:muscle.pull_strength__default__disc=row` | 3 | `muscle.pull_strength` |
+| `unregistered:muscle.squat_strength__default__disc=trail` | 3 | `muscle.squat_strength` |
+| `unregistered:skill.climbing__default__disc=climb` | 3 | `skill.climbing` |
+| `unregistered:composition_respiration.body_composition__default__disc=run` | 2 | `composition_respiration.body_composition` |
+| `unregistered:composition_respiration.breath_control__default__disc=general` | 2 | `composition_respiration.breath_control` |
+| `unregistered:composition_respiration.breath_control__default__disc=swim` | 2 | `composition_respiration.breath_control` |
+| `unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée` | 2 | `composition_respiration.breath_control` |
+| `unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée` | 2 | `composition_respiration.static_dry_apnea` |
+| `unregistered:energy.aerobic_base__default__disc=row` | 2 | `energy.aerobic_base` |
+| `unregistered:energy.cardiac_recovery__default__disc=hybrid` | 2 | `energy.cardiac_recovery` |
+| `unregistered:energy.max_aerobic_power__default__disc=trail` | 2 | `energy.max_aerobic_power` |
+| `unregistered:mechanics.ankle_mobility__default__disc=general` | 2 | `mechanics.ankle_mobility` |
+| `unregistered:mechanics.ankle_mobility__default__disc=trail` | 2 | `mechanics.ankle_mobility` |
+| `unregistered:mechanics.balance__default__disc=unmapped:kitesurf` | 2 | `mechanics.balance` |
+| `unregistered:mechanics.impact_tolerance__default__disc=bike` | 2 | `mechanics.impact_tolerance` |
+| `unregistered:mechanics.impact_tolerance__default__disc=hybrid` | 2 | `mechanics.impact_tolerance` |
+| `unregistered:mechanics.shoulder_mobility__default__disc=strength` | 2 | `mechanics.shoulder_mobility` |
+| `unregistered:muscle.core_stability__default__disc=climb` | 2 | `muscle.core_stability` |
+| `unregistered:muscle.core_stability__default__disc=unmapped:kitesurf` | 2 | `muscle.core_stability` |
+| `unregistered:muscle.grip_strength__default__disc=strength` | 2 | `muscle.grip_strength` |
+| `unregistered:muscle.grip_strength__default__disc=unmapped:kitesurf` | 2 | `muscle.grip_strength` |
+| `unregistered:muscle.squat_strength__default__disc=general` | 2 | `muscle.squat_strength` |
+| `unregistered:muscle.strength_endurance__default__disc=strength` | 2 | `muscle.strength_endurance` |
+| `unregistered:muscle.strength_endurance__default__disc=trail` | 2 | `muscle.strength_endurance` |
+| `unregistered:skill.unmapped:kitesurf__default__disc=unmapped:kitesurf` | 2 | `skill.unmapped:kitesurf` |
+| `unregistered:terrain.ascent__default__disc=general` | 2 | `terrain.ascent` |
+
+… et 122 autres (voir JSON).

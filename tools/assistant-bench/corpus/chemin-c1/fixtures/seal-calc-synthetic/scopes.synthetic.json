@@ -1,0 +1,59 @@
+{
+  "_notice": "SYNTHETIC-non-product",
+  "scopes": [
+    {
+      "id": "syn.aerobic_run_flat",
+      "capacity_id": "energy.aerobic_base",
+      "definition_fr": "Base aérobie course plat (fixture)",
+      "conditions": { "modality": "run", "protocol_ids": ["syn.proto.cooper"] },
+      "contains": ["syn.aerobic_run_5k"],
+      "adapts_to": [
+        {
+          "scope_id": "syn.aerobic_run_trail",
+          "limitation_fr": "transfert plat→trail non équivalent (D+ / technique)",
+          "status": "APPROVED_BY_CLAUDE"
+        }
+      ],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": ["syn.proto.cooper"]
+    },
+    {
+      "id": "syn.aerobic_run_5k",
+      "capacity_id": "energy.aerobic_base",
+      "definition_fr": "Sous-périmètre 5k inclus dans flat",
+      "conditions": { "modality": "run", "protocol_ids": ["syn.proto.cooper"] },
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": ["syn.proto.cooper"]
+    },
+    {
+      "id": "syn.aerobic_run_trail",
+      "capacity_id": "energy.aerobic_base",
+      "definition_fr": "Trail — cible d'adaptation",
+      "conditions": { "modality": "run" },
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.method_only",
+      "capacity_id": "muscle.power",
+      "definition_fr": "Méthode sans test correspondant",
+      "conditions": {},
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.proxy_scope",
+      "capacity_id": "energy.threshold",
+      "definition_fr": "PROXY + protocole",
+      "conditions": { "protocol_ids": ["syn.proto.threshold"] },
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE",
+      "protocol_ids": ["syn.proto.threshold"]
+    }
+  ]
+}

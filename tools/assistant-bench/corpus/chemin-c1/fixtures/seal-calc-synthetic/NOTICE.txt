@@ -1,0 +1,5 @@
+SYNTHETIC / NON-PRODUIT
+=======================
+Ces fichiers sont des fixtures de test pour seal_calc.py uniquement.
+Ils ne constituent PAS le registre M4/M5/M6 du produit.
+Aucun agent ne doit les traiter comme données C0 publiées.

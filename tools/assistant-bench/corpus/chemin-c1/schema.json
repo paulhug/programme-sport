@@ -58,8 +58,7 @@
         "sealCeiling",
         "ceilingJustification",
         "requiredScopes",
-        "inferredFormatMagnitudes",
-        "sealCalculation"
+        "inferredFormatMagnitudes"
       ],
       "properties": {
         "id": {
@@ -133,7 +132,8 @@
           "items": {
             "$ref": "#/$defs/archetypeId"
           },
-          "minItems": 1
+          "minItems": 0,
+          "description": "Archétypes provisoires jusqu'au registre C5. Peut être vide si outcome=HABIT sans archétype sport (D-07 : habit_consistency n'est pas un archétype)."
         },
         "disciplines": {
           "type": "array",
@@ -407,44 +407,6 @@
           "items": {
             "$ref": "#/$defs/magnitude"
           }
-        },
-        "sealCalculation": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "status",
-            "m4Published",
-            "computedSeal",
-            "reasonFr"
-          ],
-          "properties": {
-            "status": {
-              "enum": [
-                "registries_unavailable",
-                "computed"
-              ]
-            },
-            "m4Published": {
-              "type": "boolean"
-            },
-            "computedSeal": {
-              "enum": [
-                "CONSTRUIT",
-                "ADAPTE",
-                "ACCOMPAGNE",
-                "HORS_CHAMP",
-                "REFUS"
-              ]
-            },
-            "reasonFr": {
-              "type": "string",
-              "minLength": 16
-            }
-          }
-        },
-        "legacySealHypothesis": {
-          "type": "string",
-          "description": "Ancien expectedSeal manuscrit — traçabilité uniquement, jamais affiché comme sceau."
         }
       }
     },
@@ -694,8 +656,10 @@
         "source": {
           "enum": [
             "phrase",
-            "format_inference"
-          ]
+            "format_inference",
+            "arithmetic_from_declared"
+          ],
+          "description": "phrase = déclaré dans la phrase ; format_inference = déduit d'un format sportif ; arithmetic_from_declared = calcul arithmétique depuis des grandeurs déclarées (ex. 8×400 m → 3200 m)."
         },
         "noteFr": {
           "type": "string"

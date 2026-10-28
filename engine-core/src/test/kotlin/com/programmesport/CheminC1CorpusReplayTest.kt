@@ -8,7 +8,8 @@ import org.junit.Test
 
 /**
  * Rejeu structurel du corpus C1 (Le Chemin) — sans modèle, sans AmbitionSpec runtime.
- * D-06 / D-07 (CW-UX27-012) : sealCeiling + requiredScopes ; capacités C0.
+ * D-06 / D-07 (réception finale) : sealCeiling + requiredScopes ; capacités C0.
+ * Aucun sealCalculation / legacySealHypothesis dans le corpus — sceau calculé au rejeu.
  * Ce test est le juge *futur* de C2 : il valide le corpus, pas une intelligence C2.
  */
 class CheminC1CorpusReplayTest {
@@ -68,7 +69,9 @@ class CheminC1CorpusReplayTest {
             assertFalse("expectedSeal interdit D-06", a.containsKey("expectedSeal"))
             assertTrue("sealCeiling requis", a.containsKey("sealCeiling"))
             assertTrue("requiredScopes requis", a.containsKey("requiredScopes"))
-            assertTrue("sealCalculation requis", a.containsKey("sealCalculation"))
+            assertFalse("sealCalculation interdit dans le corpus", a.containsKey("sealCalculation"))
+            assertFalse("legacySealHypothesis interdit dans le corpus", a.containsKey("legacySealHypothesis"))
+            assertFalse("expectedSeal interdit", a.containsKey("expectedSeal"))
             assertTrue("inferredFormatMagnitudes requis", a.containsKey("inferredFormatMagnitudes"))
             val ceilingEl = a["sealCeiling"]
             if (ceilingEl != null && ceilingEl !is JsonNull) {
@@ -77,6 +80,7 @@ class CheminC1CorpusReplayTest {
             }
             val scopes = a.getValue("requiredScopes").jsonArray
             assertTrue(scopes.isNotEmpty())
+            var hasDetermining = false
             scopes.forEach { sc ->
                 val obj = sc.jsonObject
                 val sid = obj.getValue("scopeId").jsonPrimitive.content
@@ -84,12 +88,11 @@ class CheminC1CorpusReplayTest {
                 if (reg == "unregistered") {
                     assertTrue(sid.startsWith("unregistered:"))
                 }
+                if (obj.getValue("determining").jsonPrimitive.boolean) {
+                    hasDetermining = true
+                }
             }
-            val calc = a.getValue("sealCalculation").jsonObject
-            if (calc.getValue("status").jsonPrimitive.content == "registries_unavailable") {
-                assertFalse(calc.getValue("m4Published").jsonPrimitive.boolean)
-                assertNotEquals("CONSTRUIT", calc.getValue("computedSeal").jsonPrimitive.content)
-            }
+            assertTrue("au moins une exigence determining", hasDetermining)
             val intent = a.getValue("intentFr").jsonPrimitive.content
             assertFalse("intent générique", intent.startsWith("Ambition corpus C1"))
             assertTrue(intent.length >= 24)
@@ -107,6 +110,7 @@ class CheminC1CorpusReplayTest {
             }
             a.getValue("archetypes").jsonArray.forEach { id ->
                 val s = id.jsonPrimitive.content
+                assertFalse("habit_consistency n'est pas un archétype", s == "prov:habit_consistency")
                 assertTrue("archétype provisoire: $s", archetypeId.matches(s))
             }
             a.getValue("capacities").jsonArray.forEach { id ->
@@ -161,7 +165,18 @@ class CheminC1CorpusReplayTest {
         val amb120 = ambitions.first { it.getValue("id").jsonPrimitive.content == "c1-amb-120" }
         val mags120 = amb120.getValue("declaredMagnitudes").jsonArray.map { it.jsonObject }
         assertTrue(mags120.any { it.getValue("value").toString().contains("400") })
-        assertTrue(mags120.any { it.getValue("value").toString().contains("3200") || it.getValue("value").toString().contains("8") })
+        assertTrue(mags120.any { it.getValue("value").toString().contains("8") })
+        assertFalse(
+            "3200 m ne doit pas être déclaré phrase",
+            mags120.any { it.getValue("value").toString().contains("3200") },
+        )
+        val inferred120 = amb120.getValue("inferredFormatMagnitudes").jsonArray.map { it.jsonObject }
+        assertTrue(
+            inferred120.any {
+                it.getValue("value").toString().contains("3200") &&
+                    it.getValue("source").jsonPrimitive.content == "arithmetic_from_declared"
+            },
+        )
         assertFalse(
             mags120.any {
                 it.getValue("kind").jsonPrimitive.content == "distance" &&
@@ -233,7 +248,7 @@ class CheminC1CorpusReplayTest {
             put("ambitionCount", ambitions.size)
             put("adverseCount", adverses.size)
             put("totalCount", ambitions.size + adverses.size)
-            put("sealModel", "D-06-sealCeiling-requiredScopes")
+            put("sealModel", "D-06-calculated-at-replay")
             put("m4Published", false)
             put("demo5Ids", buildJsonArray { demo.forEach { add(it.getValue("id").jsonPrimitive.content) } })
             put("demo5Phrases", buildJsonArray { demo.forEach { add(it.getValue("phrase").jsonPrimitive.content) } })
@@ -242,7 +257,7 @@ class CheminC1CorpusReplayTest {
             put("corpusFingerprintSha256", corpusFp)
             put("provisionalOntology", true)
             put("semanticQualified", true)
-            put("notice", "Rejeu structurel du corpus C1 (D-06/D-07). Ne mesure aucune intelligence C2. CI sans Gemma.")
+            put("notice", "Rejeu structurel C1 (réception D-06/D-07). Pas de sceau préenregistré. CI sans Gemma.")
         }
         val out = File("build/reports/chemin-c1").apply { mkdirs() }
         File(out, "replay.json").writeText(Json { prettyPrint = true }.encodeToString(JsonObject.serializer(), report))

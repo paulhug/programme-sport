@@ -1,0 +1,23 @@
+{
+  "_notice": "SYNTHETIC-non-product",
+  "supports": [
+    {
+      "scope_id": "syn.aerobic_run_flat",
+      "support_level": "QUALIFIED_SCOPED",
+      "qualified_tests": ["SynAerobicFlatTest"],
+      "qualified_for_scope": true
+    },
+    {
+      "scope_id": "syn.method_only",
+      "support_level": "QUALIFIED_SCOPED",
+      "qualified_tests": [],
+      "qualified_for_scope": false,
+      "note": "méthode déclarée sans test de périmètre → ne doit PAS produire CONSTRUIT"
+    },
+    {
+      "scope_id": "syn.proxy_scope",
+      "support_level": "PROXY",
+      "has_protocol": true
+    }
+  ]
+}
