@@ -202,7 +202,17 @@ class BackupRestoreReliabilityCampaignTest {
         try {
             val backupStore = HealthDataStore(source.writableDatabase)
             val weight = HealthMixedArchiveFixture.initial.first { it.key.type == "WeightRecord" }
-            put(backupStore, listOf(weight))
+            val dst = HealthMixedArchiveFixture.initial.first { it.key.externalId.contains("dst-") }
+            put(backupStore, listOf(weight, dst))
+            val archivePoint = HealthEpisodes.points(
+                backupStore.current(from, until).records.first { it.raw.key == dst.key }
+            ).first()
+            val archiveCorrection = HealthCorrection.exclude(archivePoint).copy(
+                id = "archive-corr-0000000000000000000000000001",
+                at = "2026-01-01T00:00:00Z",
+            )
+            backupStore.correct(archiveCorrection)
+            backupStore.setting("auto_choice", "SYNTHETIC-ARCHIVE-MUST-NOT-TRAVEL")
             val archive = ByteArrayOutputStream().also {
                 HealthPortableStore.export(backupStore, it, spool, password)
             }.toByteArray()
@@ -213,15 +223,187 @@ class BackupRestoreReliabilityCampaignTest {
                 provenance = weight.provenance.copy(clientRecordVersion = 9, modifiedAt = "2026-10-20T00:00:00Z"),
                 importedAt = "2026-10-20T00:00:00Z",
             )
-            put(local, listOf(newer))
+            put(local, listOf(newer, dst))
+            val localPoint = HealthEpisodes.points(
+                local.current(from, until).records.first { it.raw.key == dst.key }
+            ).first()
+            val localCorrection = HealthCorrection.exclude(localPoint).copy(
+                id = "local-corr-000000000000000000000000000001",
+                at = "2026-10-15T00:00:00Z",
+            )
+            local.correct(localCorrection)
             local.setting("hc_auto_choice", "SYNTHETIC-local-consent")
+            local.setting("auto_choice", "SYNTHETIC-local-auto")
+            val beforeCorrections = local.corrections().history
+            val beforeConsent = local.setting("hc_auto_choice")
+            val beforeAuto = local.setting("auto_choice")
+            val beforeHeads = snapshot(localHelper.writableDatabase)
+
             val report = HealthPortableStore.restore(local, ByteArrayInputStream(archive), password, true)
-            assertTrue(report.retainedLocalHeads >= 1 || report.alreadyKnownRevisions >= 0)
+            // Discriminating: local newer head must be retained (no vacuous || alreadyKnown >= 0).
+            assertTrue("retainedLocalHeads must be >= 1, was ${report.retainedLocalHeads}", report.retainedLocalHeads >= 1)
             assertEquals(newer, local.current(from, until).records.single { it.raw.key == weight.key }.raw)
+            val afterCorrections = local.corrections().history
+            assertTrue(afterCorrections.any { it == localCorrection })
+            assertTrue(afterCorrections.any { it == archiveCorrection })
+            assertEquals(beforeConsent, local.setting("hc_auto_choice"))
+            assertEquals(beforeAuto, local.setting("auto_choice"))
             assertEquals("SYNTHETIC-local-consent", local.setting("hc_auto_choice"))
+            assertEquals("SYNTHETIC-local-auto", local.setting("auto_choice"))
             assertEquals(2, local.history(weight.key).size)
+            assertNotNull(HealthPortableStore.lastRestore(local))
+            assertTrue(beforeHeads.getValue("heads") <= snapshot(localHelper.writableDatabase).getValue("heads"))
+            assertTrue(beforeCorrections.all { it in afterCorrections })
         } finally {
             password.fill('\u0000'); source.close(); localHelper.close(); spool.delete()
+        }
+    }
+
+    @Test
+    fun conflictingCorrectionIdRefusesWholeRestoreAndLeavesLocalIntact() {
+        val source = helper(); val localHelper = helper()
+        val password = "SYNTHETIC campaign recovery phrase".toCharArray()
+        val spool = File(context.noBackupFilesDir, "SYNTHETIC-${UUID.randomUUID()}.parts")
+        try {
+            val sharedId = "conflict-corr-00000000000000000000000001"
+            val backupStore = HealthDataStore(source.writableDatabase)
+            val dst = HealthMixedArchiveFixture.initial.first { it.key.externalId.contains("dst-") }
+            put(backupStore, listOf(dst))
+            val archivePoint = HealthEpisodes.points(
+                backupStore.current(from, until).records.first { it.raw.key == dst.key }
+            ).first()
+            backupStore.correct(HealthCorrection.exclude(archivePoint).copy(id = sharedId, at = "2025-01-01T00:00:00Z"))
+            val archive = ByteArrayOutputStream().also {
+                HealthPortableStore.export(backupStore, it, spool, password)
+            }.toByteArray()
+
+            val local = HealthDataStore(localHelper.writableDatabase)
+            put(local, listOf(dst))
+            val localPoint = HealthEpisodes.points(
+                local.current(from, until).records.first { it.raw.key == dst.key }
+            ).first()
+            // Same id, different personal decision timestamp → content inequality.
+            val localCorrection = HealthCorrection.exclude(localPoint).copy(id = sharedId, at = "2026-06-01T00:00:00Z")
+            local.correct(localCorrection)
+            local.setting("hc_auto_choice", "SYNTHETIC-keep-local")
+            val beforeRecords = local.current(from, until).records
+            val beforeCounts = snapshot(localHelper.writableDatabase)
+            val beforeCorrections = local.corrections().history
+
+            val error = assertThrows(IllegalArgumentException::class.java) {
+                HealthPortableStore.restore(local, ByteArrayInputStream(archive), password, true)
+            }
+            assertEquals("HEALTH_CORRECTION_ID_CONFLICT", error.message)
+            assertEquals(beforeRecords, local.current(from, until).records)
+            assertEquals(beforeCounts, snapshot(localHelper.writableDatabase))
+            assertEquals(beforeCorrections, local.corrections().history)
+            assertEquals("SYNTHETIC-keep-local", local.setting("hc_auto_choice"))
+            assertNull(HealthPortableStore.lastRestore(local))
+            assertFalse(seenTablePresent(localHelper.writableDatabase))
+        } finally {
+            password.fill('\u0000'); source.close(); localHelper.close(); spool.delete()
+        }
+    }
+
+    private fun putMany(data: HealthDataStore, records: List<RawHealthRecord>) {
+        val spec = buildJsonObject { put("legacyArchive", "SYNTHETIC volume campaign") }
+        var run = data.begin(spec, listOf(HealthImportTask("fixture", spec)))
+        val pages = records.chunked(250).ifEmpty { listOf(emptyList()) }
+        pages.forEachIndexed { i, chunk ->
+            val before = run.tasks.single().cursor ?: ArchiveCursor("fixture", run.id, null)
+            val end = i == pages.lastIndex
+            run = data.append(
+                run.id,
+                "fixture",
+                ArchiveBatch(
+                    before,
+                    before.copy(page = before.page + 1, token = if (end) null else "vol-${i + 1}", complete = end),
+                    chunk,
+                    mode = ImportMode.SNAPSHOT,
+                    requestContext = spec,
+                ),
+            )
+        }
+        data.confirm(run.id, true)
+    }
+
+    private fun volumeRecord(n: Int): RawHealthRecord {
+        val t = Instant.parse("2020-01-01T00:00:00Z").plusSeconds(n.toLong() * 3_600)
+        return RawHealthRecord(
+            RecordKey("health_connect", "WeightRecord", "SYNTHETIC-vol-$n"),
+            MeasureTime(t.toString()),
+            Provenance("test.synthetic", deviceId = "SYNTHETIC-VOL", sdkVersion = "SYNTHETIC", modifiedAt = t.toString()),
+            t.toString(),
+            buildJsonObject {
+                put("weight", buildJsonObject {
+                    put("value", 70.0 + (n % 17) * 0.1)
+                    put("unit", "kg")
+                })
+            },
+        )
+    }
+
+    /** Host volume ≥10k: full restitution sample, cancel leaves 0 partial, heap sampled without chrono threshold. */
+    @Test
+    fun tenThousandHostRecordsRestoreCompletelyCancelLeavesNothingAndSamplesHeap() {
+        val source = helper(); val targetHelper = helper("SYNTHETIC-volume-10k-target.db")
+        val password = "SYNTHETIC ten thousand phrase".toCharArray()
+        val spool = File(context.noBackupFilesDir, "SYNTHETIC-vol-${UUID.randomUUID()}.parts")
+        val archive = File(context.noBackupFilesDir, "SYNTHETIC-vol-${UUID.randomUUID()}.pshealth")
+        fun heap() = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()
+        val peak = java.util.concurrent.atomic.AtomicLong()
+        val sampler = java.util.concurrent.Executors.newSingleThreadScheduledExecutor()
+        try {
+            val records = (0 until 10_000).map(::volumeRecord)
+            putMany(HealthDataStore(source.writableDatabase), records)
+            val before = heap(); peak.set(before)
+            sampler.scheduleAtFixedRate(
+                { peak.accumulateAndGet(heap(), ::maxOf) },
+                0, 10, java.util.concurrent.TimeUnit.MILLISECONDS,
+            )
+            archive.outputStream().use { out ->
+                val inventory = HealthPortableStore.export(HealthDataStore(source.writableDatabase), out, spool, password)
+                assertEquals(10_000, inventory.revisions)
+                assertEquals(10_000, inventory.heads)
+            }
+            assertFalse(spool.exists())
+
+            var target = HealthDataStore(targetHelper.writableDatabase)
+            var checks = 0
+            assertThrows(CancellationException::class.java) {
+                archive.inputStream().use { input ->
+                    HealthPortableStore.restore(target, input, password, true) {
+                        if (++checks == 3) throw CancellationException("SYNTHETIC volume cancel")
+                    }
+                }
+            }
+            targetHelper.close()
+            val reopenedTarget = helper("SYNTHETIC-volume-10k-target.db")
+            target = HealthDataStore(reopenedTarget.writableDatabase)
+            assertEquals(0, reopenedTarget.writableDatabase.query("SELECT COUNT(*) FROM revisions").use {
+                it.moveToFirst(); it.getInt(0)
+            })
+            assertNull(HealthPortableStore.lastRestore(target))
+            assertFalse(seenTablePresent(reopenedTarget.writableDatabase))
+
+            val report = archive.inputStream().use { HealthPortableStore.restore(target, it, password, true) }
+            assertEquals(10_000, report.addedRevisions)
+            assertEquals(10_000, report.addedHeads)
+            listOf(0, 4_999, 9_999).forEach { n ->
+                assertEquals(records[n], target.history(records[n].key).single().raw)
+            }
+            assertEquals(10_000, target.current(from, until).records.size)
+            assertNotNull(HealthPortableStore.lastRestore(target))
+            // Memory is observed, not gated by a wall-clock threshold.
+            assertTrue(peak.get() >= before)
+            reopenedTarget.close()
+        } finally {
+            sampler.shutdownNow()
+            password.fill('\u0000')
+            source.close()
+            runCatching { targetHelper.close() }
+            spool.delete(); archive.delete()
+            context.deleteDatabase("SYNTHETIC-volume-10k-target.db")
         }
     }
 }
