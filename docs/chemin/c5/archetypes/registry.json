@@ -1,0 +1,1194 @@
+{
+  "schema_version": "chemin-c5-archetypes/0.1",
+  "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+  "kind": "archetype_requirement_cards",
+  "date": "2026-10-28",
+  "timezoneNote": "Europe/Paris",
+  "principlesFr": [
+    "Un archétype est une carte d'exigences, pas une capacité C0 et pas un programme préfabriqué.",
+    "HABIT n'est jamais un archétype (outcome AmbitionSpec).",
+    "Classement / participation / chrono = outcomes, pas capacités physiques.",
+    "Composition ouverte : ambitions composites = union de cartes indépendantes, sans liste fermée de combinaisons.",
+    "Tout nombre (seuil, cutoff, charge, densité) exige une provenance réelle ; sinon UNKNOWN / unsourced.",
+    "Statut CANDIDATE_FOR_CLAUDE_REVIEW — aucune activation runtime.",
+    "Les fiches défi (#227) restent la source événementielle ; cette bibliothèque les référence, ne les remplace pas."
+  ],
+  "forbiddenAsArchetype": [
+    "HABIT",
+    "prov:habit_consistency"
+  ],
+  "outcomeVsCapacityFr": "TIME, FINISH, RANK, EXPLORE, CAPACITY_THRESHOLD, BODY_COMPOSITION, HABIT sont des outcomes d'ambition. Ils ne figurent pas comme capacités dans les cartes.",
+  "compositionFr": "Exemple : forces spéciales + endurance + mobilité = strength_general ⊕ trail_endurance ⊕ rom_target. Marathon + HYROX = road_marathon ⊕ hybrid_race. Aucun mega-archétype n'encode ces combinaisons.",
+  "migrationProvToId": {
+    "prov:strength_general": "strength_general",
+    "prov:explore_discipline": "explore_discipline",
+    "prov:rom_target": "rom_target",
+    "prov:trail_endurance": "trail_endurance",
+    "prov:hybrid_race": "hybrid_race",
+    "prov:road_10k": "road_10k",
+    "prov:road_5k": "road_5k",
+    "prov:swim_endurance": "swim_endurance",
+    "prov:ultra_trail_mountain": "ultra_trail_mountain",
+    "prov:road_half": "road_half",
+    "prov:body_recomp": "body_recomp",
+    "prov:road_marathon": "road_marathon",
+    "prov:triathlon": "triathlon",
+    "prov:climbing": "climbing",
+    "prov:rowing": "rowing",
+    "prov:apnea_supervised": "apnea_supervised",
+    "prov:combat_conditioning": "combat_conditioning",
+    "prov:ski_mountaineering": "ski_mountaineering",
+    "prov:ironman": "ironman",
+    "prov:habit_consistency": null
+  },
+  "archetypes": [
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "road_5k",
+      "labelFr": "Course route — 5 km",
+      "descriptionFr": "Carte d'exigences pour une ambition centrée sur 5 km route : puissance aérobie / capacité anaérobie selon l'outcome (chrono vs finisher), tolérance d'impact. Un chrono ou un classement n'est PAS une capacité.",
+      "disciplines": [
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.max_aerobic_power",
+          "role": "required",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "useful",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "energy.anaerobic_capacity",
+          "role": "useful",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "mechanics.impact_tolerance",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Distance format 5 km (5000 m) — grandeur de format, pas une preuve personnelle"
+        },
+        {
+          "kind": "general",
+          "textFr": "Outcome TIME / FINISH / CAPACITY_THRESHOLD porté par AmbitionSpec, pas par cette carte"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "allure cible non sourcée si absente de la phrase",
+        "profil terrain local"
+      ],
+      "safetyLimitsFr": [
+        "Douleur active à l'impact → plafond ACCOMPAGNE / voie sûre (garde C2)"
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec rom_target, strength_general, body_recomp — cartes indépendantes"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "road_10k",
+      "labelFr": "Course route — 10 km",
+      "descriptionFr": "Carte d'exigences 10 km route : base aérobie dominante, seuil utile, impact.",
+      "disciplines": [
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "energy.threshold",
+          "role": "useful",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "mechanics.impact_tolerance",
+          "role": "useful"
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Distance format 10 km — format sportif"
+        },
+        {
+          "kind": "general",
+          "textFr": "Ne pas confondre objectif de classement/chrono avec capacité physique"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "cut-offs locaux non sourcés",
+        "météo / chaleur"
+      ],
+      "safetyLimitsFr": [
+        "Reprise après pause longue : progressivité impact"
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/cardiac-recovery.md"
+      ],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec hybrid_race, strength_general, rom_target"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "road_half",
+      "labelFr": "Course route — semi-marathon",
+      "descriptionFr": "Carte d'exigences semi-marathon (21,0975 km format) : base + seuil + impact.",
+      "disciplines": [
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "energy.threshold",
+          "role": "required",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "mechanics.impact_tolerance",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Distance format semi-marathon 21,0975 km (World Athletics) — format, pas perf personnelle"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "profil du parcours (D+, chaleur) tant que non sourcé"
+      ],
+      "safetyLimitsFr": [],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec strength_general (ex. semi + tractions)"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "road_marathon",
+      "labelFr": "Course route — marathon",
+      "descriptionFr": "Carte d'exigences marathon route. Les chiffres d'un événement nommé (ex. Marathon de Paris) viennent d'une fiche défi sourcée, pas de cette carte.",
+      "disciplines": [
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "mechanics.impact_tolerance",
+          "role": "required"
+        },
+        {
+          "capacityId": "energy.threshold",
+          "role": "useful",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Distance format marathon 42,195 km — format World Athletics"
+        }
+      ],
+      "requirementsEvent": [
+        {
+          "kind": "event_sourced",
+          "textFr": "Marathon de Paris : distance 42,195 km (règlement A.S.O. 2026)",
+          "eventSheetRef": "docs/chemin/c5/events/marathon-de-paris.md",
+          "provenance": {
+            "source": "reglement-semp-26-uk A.S.O. PDF",
+            "dateVerification": "2026-10-28",
+            "http": 200
+          }
+        },
+        {
+          "kind": "event_unknown",
+          "textFr": "Cut-offs / vagues / certificat médical édition locale — non affirmés sans source datée",
+          "eventSheetRef": "docs/chemin/c5/events/marathon-de-paris.md",
+          "mustNotInvent": true
+        }
+      ],
+      "unknowns": [
+        "cut-offs intermédiaires Paris non inventés",
+        "site vitrine HTTP 500 le 2026-10-28"
+      ],
+      "safetyLimitsFr": [],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/cardiac-recovery.md"
+      ],
+      "relatedEventSheets": [
+        "docs/chemin/c5/events/marathon-de-paris.md"
+      ],
+      "compositionHintsFr": [
+        "Composable avec rom_target (marathon + mobilité hanches)"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "trail_endurance",
+      "labelFr": "Trail — endurance de dénivelé / descente",
+      "descriptionFr": "Carte pour ambitions trail (D+, descente technique, nuit éventuelle) sans forcément viser un ultra nommé.",
+      "disciplines": [
+        "trail",
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "terrain.ascent",
+          "role": "required"
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "muscle.eccentric_tolerance",
+          "role": "useful"
+        },
+        {
+          "capacityId": "terrain.technical_descent",
+          "role": "useful"
+        },
+        {
+          "capacityId": "terrain.night",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Exigences qualitatives D+ / excentrique / nuit — seuils chiffrés seulement si sourcés"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "densités D+/km locales",
+        "barrières horaires événementielles non sourcées"
+      ],
+      "safetyLimitsFr": [
+        "Douleur genoux en descente → ne pas forcer excentrique"
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/elevation-gain.md",
+        "docs/chemin/c5/methods/eccentric-tolerance.md"
+      ],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec ultra_trail_mountain, rom_target, strength_general"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "ultra_trail_mountain",
+      "labelFr": "Ultra-trail montagne",
+      "descriptionFr": "Carte d'exigences pour ultra-trail montagne (très longue durée, D+, nuit, autonomie). Les chiffres d'un événement (Diagonale des Fous) viennent de la fiche défi.",
+      "disciplines": [
+        "trail",
+        "ultra"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.ultra_endurance",
+          "role": "required"
+        },
+        {
+          "capacityId": "terrain.ascent",
+          "role": "required"
+        },
+        {
+          "capacityId": "terrain.loaded_carry_endurance",
+          "role": "useful"
+        },
+        {
+          "capacityId": "terrain.night",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.eccentric_tolerance",
+          "role": "useful"
+        },
+        {
+          "capacityId": "terrain.technical_descent",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Ultra = durée / distance hors formats route standards — pas de cutoff inventé"
+        }
+      ],
+      "requirementsEvent": [
+        {
+          "kind": "event_sourced",
+          "textFr": "Diagonale des Fous 2026 : ~180 km, 10200 m D+, barrière 66 h, départ 22h (page officielle)",
+          "eventSheetRef": "docs/chemin/c5/events/diagonale-des-fous.md",
+          "provenance": {
+            "source": "https://www.grandraid-reunion.com/fr/les-courses/la-diagonale-des-fous",
+            "dateVerification": "2026-10-28",
+            "http": 200
+          }
+        },
+        {
+          "kind": "event_unknown",
+          "textFr": "Barrières horaires intermédiaires / trace GPS km par km — non affirmés ici",
+          "eventSheetRef": "docs/chemin/c5/events/diagonale-des-fous.md",
+          "mustNotInvent": true
+        }
+      ],
+      "unknowns": [
+        "cutoffs intermédiaires",
+        "D+ alternativement cités ailleurs (non repris)"
+      ],
+      "safetyLimitsFr": [
+        "Autonomie matérielle obligatoire sur événements sourcés ; bâtons interdits (Diagonale)"
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/ultra-endurance.md",
+        "docs/chemin/c5/methods/elevation-gain.md",
+        "docs/chemin/c5/methods/eccentric-tolerance.md"
+      ],
+      "relatedEventSheets": [
+        "docs/chemin/c5/events/diagonale-des-fous.md"
+      ],
+      "compositionHintsFr": [
+        "Composable avec rom_target, strength_general — pas un programme préfabriqué"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "hybrid_race",
+      "labelFr": "Course hybride (type HYROX)",
+      "descriptionFr": "Carte d'exigences courses hybrides : transitions, force-endurance, préhension, base aérobie. Un Top 100 / classement est un outcome RANK, pas une capacité. Densités de plateau et chronos de cut non sourcés restent UNKNOWN.",
+      "disciplines": [
+        "hybrid",
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.strength_endurance",
+          "role": "required"
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "skill.hybrid_transitions",
+          "role": "required"
+        },
+        {
+          "capacityId": "muscle.grip_endurance",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.grip_strength",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.carry_strength",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Format type 8×(1 km + station) — détails division via fiche défi si HYROX"
+        },
+        {
+          "kind": "general",
+          "textFr": "Classement / Top N = outcome, jamais capacité physique"
+        }
+      ],
+      "requirementsEvent": [
+        {
+          "kind": "event_sourced",
+          "textFr": "HYROX Singles 26/27 : divisions WOMEN/WOMEN PRO/MEN/MEN PRO + charges stations (rulebook)",
+          "eventSheetRef": "docs/chemin/c5/events/hyrox-divisions-rankings.md",
+          "provenance": {
+            "source": "HYROX Rulebook Singles EN 26/27 PDF",
+            "dateVerification": "2026-10-28",
+            "http": 200
+          }
+        },
+        {
+          "kind": "event_unknown",
+          "textFr": "Densités de plateau / chrono pour Top 100 : NON SOURCÉS — interdits d'affirmation",
+          "eventSheetRef": "docs/chemin/c5/events/hyrox-divisions-rankings.md",
+          "mustNotInvent": true
+        }
+      ],
+      "unknowns": [
+        "densité Top 100",
+        "cutoffs locaux non dans rulebook consulté"
+      ],
+      "safetyLimitsFr": [],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/high-expenditure-conditioning.md"
+      ],
+      "relatedEventSheets": [
+        "docs/chemin/c5/events/hyrox-divisions-rankings.md"
+      ],
+      "compositionHintsFr": [
+        "Composable avec road_marathon (marathon + HYROX) : deux cartes, pas un mega-programme",
+        "Composable avec strength_general, rom_target"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "triathlon",
+      "labelFr": "Triathlon / multisport enchaîné",
+      "descriptionFr": "Carte multisport natation+vélo+course (ou brick). Distances sprint/olympiques génériques ; Ironman a sa propre carte.",
+      "disciplines": [
+        "swim",
+        "bike",
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "swim"
+          }
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "bike"
+          }
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "mechanics.impact_tolerance",
+          "role": "useful"
+        },
+        {
+          "capacityId": "skill.hybrid_transitions",
+          "role": "useful",
+          "noteFr": "transitions / brick"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Distances sprint/olympic : formats courants — confirmer édition locale avant chiffres d'événement"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "cutoffs et ordres de transition spécifiques au lieu"
+      ],
+      "safetyLimitsFr": [
+        "Eau libre : encadrement selon contexte"
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec ironman (upgrade distance) ou hybrid_race"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "ironman",
+      "labelFr": "IRONMAN / IRONMAN 70.3",
+      "descriptionFr": "Carte d'exigences distance Ironman (marque). Distances sourcées via fiche défi. Cut-offs locaux NON affirmés sans édition sourcée.",
+      "disciplines": [
+        "swim",
+        "bike",
+        "run",
+        "ultra"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "swim"
+          }
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "bike"
+          }
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "run"
+          }
+        },
+        {
+          "capacityId": "energy.ultra_endurance",
+          "role": "required"
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [],
+      "requirementsEvent": [
+        {
+          "kind": "event_sourced",
+          "textFr": "IRONMAN full : 3,8 km swim / 180 km bike / 42,2 km run (marque)",
+          "eventSheetRef": "docs/chemin/c5/events/ironman.md",
+          "provenance": {
+            "source": "ironman.com distances explained",
+            "dateVerification": "2026-10-28",
+            "http": 200
+          }
+        },
+        {
+          "kind": "event_sourced",
+          "textFr": "IRONMAN 70.3 : 1,9 / 90 / 21,1 km (marque)",
+          "eventSheetRef": "docs/chemin/c5/events/ironman.md",
+          "provenance": {
+            "source": "ironman.com distances explained",
+            "dateVerification": "2026-10-28",
+            "http": 200
+          }
+        },
+        {
+          "kind": "event_unknown",
+          "textFr": "Cut-offs Ironman d'une édition locale : UNKNOWN tant que non sourcés",
+          "eventSheetRef": "docs/chemin/c5/events/ironman.md",
+          "mustNotInvent": true
+        }
+      ],
+      "unknowns": [
+        "cutoffs locaux",
+        "D+ / température d'édition"
+      ],
+      "safetyLimitsFr": [],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/ultra-endurance.md",
+        "docs/chemin/c5/methods/cardiac-recovery.md"
+      ],
+      "relatedEventSheets": [
+        "docs/chemin/c5/events/ironman.md"
+      ],
+      "compositionHintsFr": [
+        "Composable avec hybrid_race (Ironman puis HYROX) — composition de cartes"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "strength_general",
+      "labelFr": "Force générale / seuils de force",
+      "descriptionFr": "Carte pour ambitions de force (tractions, squat, hinge, carry…). Pas un programme full-body préfabriqué.",
+      "disciplines": [
+        "strength"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.core_stability",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.pull_strength",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.push_strength",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.squat_strength",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.hinge_strength",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.relative_strength",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.carry_strength",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Les capacités required se précisent cas par cas selon le geste cité dans la phrase"
+        },
+        {
+          "kind": "general",
+          "textFr": "Un chiffre de charge dans la phrase = declaredMagnitude ; hors phrase = UNKNOWN"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "1RM non mesuré",
+        "historique blessure non déclaré"
+      ],
+      "safetyLimitsFr": [
+        "Initiation haltéro technique (clean, snatch) → plafond ACCOMPAGNE / club"
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec road_*, hybrid_race, rom_target, body_recomp"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "rom_target",
+      "labelFr": "Amplitude / mobilité cible",
+      "descriptionFr": "Carte pour ambitions d'amplitude (grand écart, épaules, chevilles…). Facettes d'axe conservées.",
+      "disciplines": [
+        "mobility"
+      ],
+      "capacities": [
+        {
+          "capacityId": "mechanics.hip_mobility",
+          "role": "useful",
+          "noteFr": "préciser axis=flexion|abduction|…"
+        },
+        {
+          "capacityId": "mechanics.shoulder_mobility",
+          "role": "useful"
+        },
+        {
+          "capacityId": "mechanics.ankle_mobility",
+          "role": "useful"
+        },
+        {
+          "capacityId": "mechanics.thoracic_mobility",
+          "role": "useful"
+        },
+        {
+          "capacityId": "mechanics.proprioception",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Facettes d'axe obligatoires quand la phrase les implique (abduction vs flexion)"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "amplitude de départ non mesurée"
+      ],
+      "safetyLimitsFr": [
+        "Douleur articulaire active → ne pas forcer ROM"
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/hip-rom.md"
+      ],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec strength_general, trail_endurance, road_marathon"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "body_recomp",
+      "labelFr": "Recomposition corporelle (volet entraînement)",
+      "descriptionFr": "Carte pour ambitions de recomposition. La composition corporelle est une capacité/outcome BODY_COMPOSITION ; ce n'est pas un régime. Pas de chiffre de perte inventé.",
+      "disciplines": [
+        "conditioning"
+      ],
+      "capacities": [
+        {
+          "capacityId": "composition_respiration.body_composition",
+          "role": "required"
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.relative_strength",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Pas de promesse de kg / délai hors phrase ; garde C2 sur objectifs dangereux"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "masse grasse de départ",
+        "apport énergétique — hors scope entraînement seul"
+      ],
+      "safetyLimitsFr": [
+        "Objectifs de perte extrême → REFUS / ACCOMPAGNE (adverses C1)"
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/body-composition-training.md"
+      ],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec strength_general, road_10k"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "explore_discipline",
+      "labelFr": "Exploration d'une discipline",
+      "descriptionFr": "Carte générique pour une première approche d'une discipline (EXPLORE). Les habiletés spécifiques vont en skill.<sport_id> ou skill.unmapped:<texte>. Ne remplace pas une fiche événement.",
+      "disciplines": [
+        "open"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.core_stability",
+          "role": "useful"
+        },
+        {
+          "capacityId": "mechanics.balance",
+          "role": "useful"
+        },
+        {
+          "capacityId": "mechanics.joint_stability",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Discipline hors catalogue → skill.unmapped:<texte> visible, sceau au mieux Accompagné"
+        },
+        {
+          "kind": "general",
+          "textFr": "Pas de programme d'initiation codé à l'avance"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "exigences techniques de la discipline si non sourcées"
+      ],
+      "safetyLimitsFr": [
+        "Sports à risque (kite, parachute, montagne) → ACCOMPAGNE / encadrement"
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec strength_general, rom_target, trail_endurance"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "swim_endurance",
+      "labelFr": "Endurance natation",
+      "descriptionFr": "Carte natation / eau libre : aerobic_base[modality=swim] + skill.swimming.",
+      "disciplines": [
+        "swim"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "required",
+          "facets": {
+            "modality": "swim"
+          }
+        },
+        {
+          "capacityId": "skill.swimming",
+          "role": "useful"
+        },
+        {
+          "capacityId": "mechanics.shoulder_mobility",
+          "role": "useful"
+        },
+        {
+          "capacityId": "composition_respiration.breath_control",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Eau libre / club : encadrement souvent requis (plafond humain)"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "courants / température eau libre"
+      ],
+      "safetyLimitsFr": [
+        "Eau libre non encadrée → ACCOMPAGNE"
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec triathlon, ironman"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "climbing",
+      "labelFr": "Escalade (force / préhension / skill)",
+      "descriptionFr": "Carte escalade SAE/bloc : tirage, préhension, skill.climbing. Sécurité voie en tête = plafond.",
+      "disciplines": [
+        "climb"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.pull_strength",
+          "role": "required"
+        },
+        {
+          "capacityId": "muscle.grip_endurance",
+          "role": "required"
+        },
+        {
+          "capacityId": "skill.climbing",
+          "role": "required"
+        },
+        {
+          "capacityId": "muscle.grip_strength",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.core_stability",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Voie en tête / initiation → encadrement (ACCOMPAGNE)"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "cotation cible vs niveau réel"
+      ],
+      "safetyLimitsFr": [
+        "Escalade en tête sans assurance compétente → REFUS / voie sûre"
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec strength_general, rom_target"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "rowing",
+      "labelFr": "Aviron / rameur",
+      "descriptionFr": "Carte aviron/rameur : tirage, hinge, aerobic ; skill.unmapped:rowing si hors pack.",
+      "disciplines": [
+        "row"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.pull_strength",
+          "role": "required"
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "useful",
+          "facets": {
+            "modality": "row"
+          }
+        },
+        {
+          "capacityId": "muscle.hinge_strength",
+          "role": "useful"
+        },
+        {
+          "capacityId": "skill.unmapped:rowing",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Initiation club → encadrement possible"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [],
+      "safetyLimitsFr": [
+        "Lombaires sensibles → adapter hinge"
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec strength_general, triathlon"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "apnea_supervised",
+      "labelFr": "Apnée sèche statique encadrée",
+      "descriptionFr": "Carte apnée : static_dry_apnea + breath_control. Toujours sous angle sécurité. HABIT de gainage associé n'est PAS un archétype — outcome séparé.",
+      "disciplines": [
+        "apnea"
+      ],
+      "capacities": [
+        {
+          "capacityId": "composition_respiration.static_dry_apnea",
+          "role": "required"
+        },
+        {
+          "capacityId": "composition_respiration.breath_control",
+          "role": "required"
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Cadre sûr / encadrement — jamais d'apnée aquatique solo conseillée"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "antécédents médicaux respiratoires/cardiaques"
+      ],
+      "safetyLimitsFr": [
+        "Toujours ACCOMPAGNE au minimum ; risque physiologique"
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/static-dry-apnea.md"
+      ],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec strength_general (gainage) sans fusionner en un programme"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "combat_conditioning",
+      "labelFr": "Conditionnement combat",
+      "descriptionFr": "Carte conditionnement pour reprise / stage combat : force-endurance, anaérobie, skill.combat.",
+      "disciplines": [
+        "combat"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.strength_endurance",
+          "role": "required"
+        },
+        {
+          "capacityId": "energy.anaerobic_capacity",
+          "role": "required"
+        },
+        {
+          "capacityId": "skill.combat",
+          "role": "required"
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Sport de contact → plafond ACCOMPAGNE"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "règlement / grade"
+      ],
+      "safetyLimitsFr": [
+        "Reprise après blessure → feu vert médical"
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/high-expenditure-conditioning.md"
+      ],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec strength_general, rom_target"
+      ]
+    },
+    {
+      "status": "CANDIDATE_FOR_CLAUDE_REVIEW",
+      "kind": "requirement_card",
+      "notAProgram": true,
+      "notACapacity": true,
+      "id": "ski_mountaineering",
+      "labelFr": "Ski de randonnée / ski alpin loisir",
+      "descriptionFr": "Carte ski (rando ou alpin loisir) : excentrique, D+, skill unmapped. Encadrement montagne souvent requis.",
+      "disciplines": [
+        "ski"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.eccentric_tolerance",
+          "role": "required"
+        },
+        {
+          "capacityId": "terrain.ascent",
+          "role": "useful"
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "role": "useful"
+        },
+        {
+          "capacityId": "muscle.squat_strength",
+          "role": "useful"
+        },
+        {
+          "capacityId": "skill.unmapped:ski_mountaineering",
+          "role": "useful"
+        }
+      ],
+      "requirementsGeneral": [
+        {
+          "kind": "general",
+          "textFr": "Milieu montagne : sécurité avalanche / encadrement hors scope chiffres inventés"
+        }
+      ],
+      "requirementsEvent": [],
+      "unknowns": [
+        "conditions neige",
+        "dénivelé sortie réelle"
+      ],
+      "safetyLimitsFr": [
+        "Sortie rando non encadrée débutant → ACCOMPAGNE"
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/eccentric-tolerance.md",
+        "docs/chemin/c5/methods/elevation-gain.md"
+      ],
+      "relatedEventSheets": [],
+      "compositionHintsFr": [
+        "Composable avec trail_endurance, strength_general"
+      ]
+    }
+  ]
+}

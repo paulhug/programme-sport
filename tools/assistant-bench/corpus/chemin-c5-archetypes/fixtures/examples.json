@@ -1,0 +1,69 @@
+{
+  "_notice": "Exemples discriminants documentaires — non runtime",
+  "examples": [
+    {
+      "id": "ex-01-no-event-sheet",
+      "title": "Archétype sans fiche événement",
+      "phrase": "Courir un 10 km sans marcher",
+      "archetypeIds": ["road_10k"],
+      "expect": "archetype_without_event_sheet"
+    },
+    {
+      "id": "ex-02-event-sourced",
+      "title": "Événement officiel sourcé (Marathon de Paris)",
+      "phrase": "Marathon de Paris en 3 h 15",
+      "archetypeIds": ["road_marathon"],
+      "outcome": "TIME",
+      "expect": "event_sourced",
+      "noteFr": "3 h 15 = outcome TIME déclaré ; 42,195 km = event_sourced"
+    },
+    {
+      "id": "ex-03-event-unknown",
+      "title": "Événement inconnu",
+      "phrase": "Ultra de Mordor 250 km sous 40 h",
+      "archetypeIds": ["ultra_trail_mountain"],
+      "expect": "event_unknown",
+      "mustNotInvent": true,
+      "noteFr": "Pas de fiche défi ; cutoffs/densités non inventés"
+    },
+    {
+      "id": "ex-04-composite-compatible",
+      "title": "Composite compatible marathon + HYROX",
+      "phrase": "Marathon puis premier HYROX Open",
+      "archetypeIds": ["road_marathon", "hybrid_race"],
+      "expect": "composite_compatible"
+    },
+    {
+      "id": "ex-05-composite-special",
+      "title": "Composite force + endurance + mobilité",
+      "phrase": "Prépa type forces spéciales : force, trail, mobilité",
+      "archetypeIds": ["strength_general", "trail_endurance", "rom_target"],
+      "expect": "composite_compatible"
+    },
+    {
+      "id": "ex-06-composite-concurrent",
+      "title": "Composite concurrent Ironman + Top HYROX",
+      "phrase": "Ironman full dans 6 mois et Top 10 HYROX Pro",
+      "archetypeIds": ["ironman", "hybrid_race"],
+      "outcomes": ["FINISH", "RANK"],
+      "expect": "composite_concurrent",
+      "noteFr": "RANK ≠ capacité ; densité Top 10 UNKNOWN"
+    },
+    {
+      "id": "ex-07-out-of-catalog",
+      "title": "Discipline hors catalogue",
+      "phrase": "Me mettre au underwater hockey",
+      "archetypeIds": ["explore_discipline"],
+      "extraCapacities": ["skill.unmapped:underwater_hockey"],
+      "expect": "discipline_out_of_catalog"
+    },
+    {
+      "id": "ex-08-habit-not-archetype",
+      "title": "HABIT n'est pas un archétype",
+      "phrase": "Marcher 8000 pas chaque jour",
+      "archetypeIds": [],
+      "outcome": "HABIT",
+      "expect": "no_archetype_habit"
+    }
+  ]
+}
