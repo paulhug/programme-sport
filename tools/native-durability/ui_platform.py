@@ -112,7 +112,7 @@ def functional_body_error(raw):
         for frame in frames[:20]:
             if not isinstance(frame, dict): continue
             method, file, line = frame.get('method'), frame.get('file'), frame.get('line')
-            if (isinstance(method, str) and re.fullmatch(r'(?:com\.programmesport|androidx\.test|androidx\.compose\.ui\.test|androidx\.lifecycle)\.[A-Za-z0-9_.$]+', method)
+            if (isinstance(method, str) and re.fullmatch(r'(?:com\.programmesport|androidx\.test|androidx\.compose|androidx\.lifecycle|android\.app)\.[A-Za-z0-9_.$]+', method)
                     and isinstance(file, str) and re.fullmatch(r'[A-Za-z0-9_]+\.(?:kt|java)', file)
                     and type(line) is int and 0 < line <= 100000):
                 safe.append(dict(method=method, file=file, line=line))

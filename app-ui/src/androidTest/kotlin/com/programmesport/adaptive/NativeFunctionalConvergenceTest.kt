@@ -64,7 +64,7 @@ class NativeFunctionalConvergenceTest {
                     .put("source_frames",org.json.JSONArray().also { frames ->
                         failure.stackTrace.filter { frame ->
                             (frame.className.startsWith("com.programmesport.") || frame.className.startsWith("androidx.test.") ||
-                                frame.className.startsWith("androidx.compose.ui.test.") || frame.className.startsWith("androidx.lifecycle.")) &&
+                                frame.className.startsWith("androidx.compose.") || frame.className.startsWith("androidx.lifecycle.") || frame.className.startsWith("android.app.")) &&
                                 frame.fileName?.matches(Regex("[A-Za-z0-9_]+\\.(kt|java)")) == true && frame.lineNumber > 0
                         }.take(20).forEach { frame -> frames.put(org.json.JSONObject()
                             .put("method",frame.className + "." + frame.methodName).put("file",frame.fileName).put("line",frame.lineNumber)) }
@@ -618,15 +618,31 @@ class NativeFunctionalConvergenceTest {
         fun fontScale(value: String) {
             android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("settings put system font_scale $value")).use { it.readBytes() }
         }
+        fun waitConfiguration(tag:String, predicate:(android.content.res.Configuration)->Boolean) {
+            // A configuration transition temporarily has no resumed Activity. Query the
+            // lifecycle monitor atomically on main, rather than ActivityScenario mid-relaunch.
+            waitFor("waiting for $tag") {
+                var ready=false
+                instrumentation.runOnMainSync {
+                    ready=androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                        .filterIsInstance<MainActivity>().any {
+                            !it.isChangingConfigurations && !it.isFinishing && !it.isDestroyed && predicate(it.resources.configuration)
+                        }
+                }
+                ready
+            }
+            instrumentation.waitForIdleSync()
+        }
         try {
             fontScale("2.0")
-            waitFor("waiting for weekly-large") {compose.activity.resources.configuration.fontScale>=1.99f}
+            waitConfiguration("weekly-large") {it.fontScale>=1.99f}
             waitTag("week-review-current")
             compose.onNodeWithTag("week-review-prepare").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("week-review-section-0").performScrollTo().assertIsDisplayed()
         } finally {
             fontScale("1.0")
-            waitFor("waiting for weekly-normal") {compose.activity.resources.configuration.fontScale<=1.01f}
+            waitConfiguration("weekly-normal") {it.fontScale<=1.01f}
         }
         assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
         click("Fermer")
@@ -641,8 +657,19 @@ class NativeFunctionalConvergenceTest {
         compose.waitForIdle()
         fun imeVisible() = compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true
         fun assertComposer(label:String) {
-            waitFor(label) {imeVisible() && compose.onNodeWithTag("assistant-send").isDisplayed() &&
-                compose.onNodeWithTag("assistant-input").isDisplayed()}
+            waitFor(label) {
+                if(!imeVisible() || !compose.onNodeWithTag("assistant-send").isDisplayed() ||
+                    !compose.onNodeWithTag("assistant-input").isDisplayed()) false else {
+                    val thread=compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot()
+                    val keyboardTop=compose.activity.window.decorView.height-
+                        requireNotNull(compose.activity.window.decorView.rootWindowInsets).getInsets(android.view.WindowInsets.Type.ime()).bottom
+                    val rootTop=compose.onRoot().fetchSemanticsNode().boundsInWindow.top
+                    thread.bottom.value-thread.top.value>=24f && listOf("assistant-input","assistant-send").all {tag ->
+                        val bounds=compose.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+                        rootTop+with(compose.density){bounds.bottom.toPx()}<=keyboardTop+1f
+                    }
+                }
+            }
             compose.onNodeWithTag("assistant-send").assertIsDisplayed()
             compose.onNodeWithTag("assistant-input").assertIsDisplayed()
             val transcriptBounds=compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot()
@@ -657,7 +684,7 @@ class NativeFunctionalConvergenceTest {
                     rootTop+with(compose.density){bounds.bottom.toPx()}<=keyboardTop+1f)
             }
         }
-        assertComposer("long weekly reply leaves composer above real IME")
+        assertComposer("waiting for copilot-ime-long")
         InstrumentationRegistry.getInstrumentation().sendStatus(0,android.os.Bundle().apply {
             putString("native_weekly_viewport","111")
         })
@@ -666,40 +693,42 @@ class NativeFunctionalConvergenceTest {
         compose.onNodeWithTag("assistant-input").performTextInput(draft)
         try {
             fontScale("2.0")
-            waitFor("conversation font 200 percent") {compose.activity.resources.configuration.fontScale>=1.99f}
+            waitConfiguration("copilot-font-200") {it.fontScale>=1.99f}
             tap("assistant-input")
-            assertComposer("200 percent and keyboard")
+            assertComposer("waiting for copilot-ime-font-200")
             compose.onNodeWithTag("assistant-input").assertTextContains(draft)
             compose.activityRule.scenario.onActivity {it.requestedOrientation=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE}
-            waitFor("landscape conversation") {compose.activity.resources.configuration.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE}
+            waitConfiguration("copilot-landscape") {it.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE}
             tap("assistant-input")
-            assertComposer("landscape 200 percent and keyboard")
+            assertComposer("waiting for copilot-ime-landscape-200")
             compose.onNodeWithTag("assistant-input").assertTextContains(draft)
             compose.activityRule.scenario.recreate()
             waitTag("assistant-input")
             compose.onNodeWithTag("assistant-input").assertTextContains(draft)
             tap("assistant-input")
-            assertComposer("recreated conversation and keyboard")
+            assertComposer("waiting for copilot-ime-recreated")
             instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
-            waitFor("Android Back dismisses IME") {!imeVisible()}
+            waitFor("waiting for copilot-ime-back") {!imeVisible()}
             compose.onNodeWithTag("assistant-input").assertTextContains(draft)
             assertEquals(durableReply,runBlocking {model().repo.conversation(model().assistantConversation.value,10)}.single())
         } finally {
             fontScale("1.0")
+            waitConfiguration("copilot-font-normal") {it.fontScale<=1.01f}
+            phase="waiting for copilot-portrait-request"
             compose.activityRule.scenario.onActivity {it.requestedOrientation=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT}
-            waitFor("portrait and normal font restored") {compose.activity.resources.configuration.fontScale<=1.01f &&
-                compose.activity.resources.configuration.orientation==android.content.res.Configuration.ORIENTATION_PORTRAIT}
+            waitConfiguration("copilot-portrait") {it.fontScale<=1.01f &&
+                it.orientation==android.content.res.Configuration.ORIENTATION_PORTRAIT}
         }
         compose.onNodeWithTag("assistant-input").performTextClearance()
         tap("assistant-input")
-        assertComposer("portrait composer restored")
+        assertComposer("waiting for copilot-ime-portrait")
         // Actual Android accessibility tree; this is not a physical TalkBack service claim.
         fun accessible(node:android.view.accessibility.AccessibilityNodeInfo?, predicate:(android.view.accessibility.AccessibilityNodeInfo)->Boolean):Boolean {
             node?:return false
             if(predicate(node))return true
             return (0 until node.childCount).any {accessible(node.getChild(it),predicate)}
         }
-        waitFor("editable input and named send in Android accessibility tree") {
+        waitFor("waiting for copilot-ime-accessibility") {
             if(android.os.Build.VERSION.SDK_INT>=33)automation.clearCache()
             val root=automation.rootInActiveWindow
             accessible(root){it.isEditable && it.isVisibleToUser} &&
@@ -713,7 +742,7 @@ class NativeFunctionalConvergenceTest {
         waitTag("action-card-prepared")
         try {
             fontScale("2.0")
-            waitFor("decision preview font 200 percent") {compose.activity.resources.configuration.fontScale>=1.99f}
+            waitConfiguration("copilot-preview-font-200") {it.fontScale>=1.99f}
             compose.onNodeWithTag("action-confirm").performScrollTo().assertIsDisplayed()
             compose.activityRule.scenario.recreate()
             waitTag("action-card-prepared")
@@ -721,7 +750,7 @@ class NativeFunctionalConvergenceTest {
             assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
         } finally {
             fontScale("1.0")
-            waitFor("decision preview font restored") {compose.activity.resources.configuration.fontScale<=1.01f}
+            waitConfiguration("copilot-preview-font-normal") {it.fontScale<=1.01f}
         }
         assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
         tap("action-confirm")
@@ -732,14 +761,14 @@ class NativeFunctionalConvergenceTest {
         compose.onNodeWithTag("action-receipt").assertExists()
         try {
             fontScale("2.0")
-            waitFor("decision receipt font 200 percent") {compose.activity.resources.configuration.fontScale>=1.99f}
+            waitConfiguration("copilot-receipt-font-200") {it.fontScale>=1.99f}
             compose.activityRule.scenario.recreate()
             waitTag("action-card-done")
             compose.onNodeWithTag("action-receipt").assertExists()
             compose.onNodeWithTag("action-close").performScrollTo().assertIsDisplayed()
         } finally {
             fontScale("1.0")
-            waitFor("decision receipt font restored") {compose.activity.resources.configuration.fontScale<=1.01f}
+            waitConfiguration("copilot-receipt-font-normal") {it.fontScale<=1.01f}
         }
         tap("action-close")
         waitFor("reçu fermé avant ouverture de sa séance") {vm.actionView.value==null}

@@ -6,6 +6,16 @@ spec=importlib.util.spec_from_file_location('ui_platform_diagnostics',Path(__fil
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 class PlatformCaseDiagnosticsTest(unittest.TestCase):
+    def test_copilot_transition_keeps_safe_framework_frames_without_payloads(self):
+        import json
+        row=dict(test='weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity',
+            phase='waiting for copilot-ime-landscape-200',category='IllegalArgumentException',message='PRIVATE',
+            source_frames=[dict(method='androidx.compose.foundation.layout.Node.measure',file='Size.kt',line=40),
+                dict(method='android.app.Activity.onCreate',file='Activity.java',line=50)])
+        result=module.functional_body_error(json.dumps(row))
+        self.assertEqual(2,len(result['source_frames']))
+        self.assertNotIn('PRIVATE',str(result))
+
     def test_copilot_ime_receipt_accepts_only_fixed_flags(self):
         result=module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_copilot_ime=11111111\n')
         flags=result[0]['native_copilot_ime'][0]
