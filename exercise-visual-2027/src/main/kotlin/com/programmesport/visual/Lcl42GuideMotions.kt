@@ -374,19 +374,17 @@ object DbStepUp : ExerciseMotion {
                 trail = trailOnFloor; trailFoot = 0f
             }
             p < 0.72f -> {
-                // Swing : dégager le plateau ; X derrière le bord jusqu'à la pose.
+                // Swing : passage bas au-dessus du plateau, pied sous la hanche (pas derrière le bord).
                 val t = (p - 0.32f) / 0.40f
-                val clearY = boxTop - Bones.ANKLE_HEIGHT - 55f
-                val xBehind = lerp(trailOnFloor.x, boxX0 - 8f, t.coerceIn(0f, 1f))
-                val x = if (t < 0.75f) xBehind else lerp(boxX0 - 8f, trailOnBox.x, ((t - 0.75f) / 0.25f).coerceIn(0f, 1f))
+                val clearY = boxTop - Bones.ANKLE_HEIGHT - 40f
+                val x = lerp(trailOnFloor.x, trailOnBox.x, t.coerceIn(0f, 1f))
                 val y = when {
-                    t < 0.45f -> lerp(trailOnFloor.y, clearY, t / 0.45f)
-                    t < 0.75f -> clearY
-                    else -> lerp(clearY, trailOnBox.y, ((t - 0.75f) / 0.25f).coerceIn(0f, 1f))
+                    t < 0.40f -> lerp(trailOnFloor.y, clearY, t / 0.40f)
+                    t < 0.70f -> clearY
+                    else -> lerp(clearY, trailOnBox.y, ((t - 0.70f) / 0.30f).coerceIn(0f, 1f))
                 }
                 trail = Vec(x, y)
-                // Pied quasi plat : dorsiflexion Limits3 ≤ 45°.
-                trailFoot = deg(6f * kotlin.math.sin((t.coerceIn(0f, 1f) * Math.PI).toFloat()))
+                trailFoot = 0f
             }
             else -> {
                 val t = ((p - 0.72f) / 0.28f).coerceIn(0f, 1f)

@@ -225,43 +225,74 @@ object DbStepUp3D : Motion3D {
         var pose = Solve3.pose(base, lift, feet, w, hangElbow, kneePole)
         val floor = motion.floorY!!
         val top = DbStepUp.boxTop
-        val drive = pose.leg(Side.RIGHT)
-        val downBox = top - drive.ball.y
+        val drive0 = pose.leg(Side.RIGHT)
+        val downBox = top - drive0.ball.y
         if (abs(downBox) in 0.05f..8f) {
             pose = pose.map { it + Vec3(0f, downBox, 0f) }
+        }
+        fun flatFoot(hip: Vec3, knee: Vec3, ankle: Vec3, footHint: Vec3): Leg3 {
+            val fdir = Vec3(footHint.x, 0f, footHint.z).let { v ->
+                val nrm = v.length; if (nrm < 1e-3f) Vec3(1f, 0f, 0f) else v * (1f / nrm)
+            }
+            val n = Vec3(0f, 1f, 0f)
+            return Leg3(
+                hip, knee, ankle,
+                ankle + fdir * -Body3D.HEEL_BACK + n * Bones.ANKLE_HEIGHT,
+                ankle + fdir * Body3D.BALL_FRONT + n * Bones.ANKLE_HEIGHT,
+                ankle + fdir * Body3D.TOE_FRONT + n * (Bones.ANKLE_HEIGHT - Body3D.TOE_DROP),
+            )
+        }
+        /**
+         * Pied en swing : dorsiflexion ≈ 35° (Limits3 max 45°).
+         * footDir = tibia tourné de 55° vers l'avant ; plante orientée vers +Y.
+         */
+        fun swingFootClamped(leg: Leg3): Leg3 {
+            val shank = leg.knee - leg.ankle
+            val shankN = if (shank.length < 1e-3f) Vec3(0f, -1f, 0f) else shank.normalized()
+            val preferred = Vec3(leg.footDir.x, 0f, leg.footDir.z).let { v ->
+                val nrm = v.length; if (nrm < 1e-3f) Vec3(1f, 0f, 0f) else v * (1f / nrm)
+            }
+            var axis = shankN cross preferred
+            if (axis.length < 1e-4f) axis = Vec3(0f, 0f, if (leg.ankle.z >= 0f) 1f else -1f) else axis = axis.normalized()
+            val ang = (55.0 * Math.PI / 180.0).toFloat()
+            val cos = kotlin.math.cos(ang); val sin = kotlin.math.sin(ang)
+            val fdir = (shankN * cos + (axis cross shankN) * sin + axis * (axis.dot(shankN) * (1f - cos))).normalized()
+            var n = (axis cross fdir)
+            if (n.length < 1e-4f) n = Vec3(0f, 1f, 0f) else n = n.normalized()
+            if (n.y < 0f) n = n * -1f
+            val ankle = leg.ankle
+            return Leg3(
+                leg.hip, leg.knee, ankle,
+                ankle + fdir * -Body3D.HEEL_BACK + n * Bones.ANKLE_HEIGHT,
+                ankle + fdir * Body3D.BALL_FRONT + n * Bones.ANKLE_HEIGHT,
+                ankle + fdir * Body3D.TOE_FRONT + n * (Bones.ANKLE_HEIGHT - Body3D.TOE_DROP),
+            )
         }
         fun plantTrailFlat(supportY: Float): Pose3D {
             val tr = pose.leg(Side.LEFT)
             val ankleTarget = Vec3(tr.ankle.x, supportY - Bones.ANKLE_HEIGHT, tr.ankle.z)
             val knee = IK3.twoBone(tr.hip, ankleTarget, Bones.THIGH, Bones.SHANK).circle.toward(tr.knee + Vec3(4f, 3f, 0f))
             val reached = knee + (ankleTarget - knee).normalized() * Bones.SHANK
-            val fdir = Vec3(tr.footDir.x, 0f, tr.footDir.z).let { v ->
-                val nrm = v.length; if (nrm < 1e-3f) Vec3(1f, 0f, 0f) else v * (1f / nrm)
-            }
-            val n = Vec3(0f, 1f, 0f)
-            val planted = Leg3(
-                tr.hip, knee, reached,
-                reached + fdir * -Body3D.HEEL_BACK + n * Bones.ANKLE_HEIGHT,
-                reached + fdir * Body3D.BALL_FRONT + n * Bones.ANKLE_HEIGHT,
-                reached + fdir * Body3D.TOE_FRONT + n * (Bones.ANKLE_HEIGHT - Body3D.TOE_DROP),
-            )
-            return pose.copy(legs = pose.legs + (Side.LEFT to planted))
+            return pose.copy(legs = pose.legs + (Side.LEFT to flatFoot(tr.hip, knee, reached, tr.footDir)))
         }
-        val trailAnkle2 = base.ankle(Near.FAR).y
-        val wantFloor = abs(trailAnkle2 - (floor - Bones.ANKLE_HEIGHT)) < 28f
-        val wantBox = abs(trailAnkle2 - (top - Bones.ANKLE_HEIGHT)) < 28f
-        val trail = pose.leg(Side.LEFT)
+        // Phases 2D (avant ease) : sol → swing → box. Plus fiable qu'un seuil sur Y.
+        val wantFloor = phase < 0.30f
+        val wantBox = phase >= 0.74f
+        val trail0 = pose.leg(Side.LEFT)
         pose = when {
-            wantFloor && abs(trail.ball.y - floor) > 0.6f -> plantTrailFlat(floor)
-            wantBox && abs(trail.ball.y - top) > 0.6f -> plantTrailFlat(top)
+            wantFloor && abs(trail0.ball.y - floor) > 0.5f -> plantTrailFlat(floor)
+            wantBox && abs(trail0.ball.y - top) > 0.5f -> plantTrailFlat(top)
+            !wantFloor && !wantBox -> pose.copy(legs = pose.legs + (Side.LEFT to swingFootClamped(trail0)))
             else -> pose
         }
         fun trailContacts(): List<Invariants3.Contact> {
             val l = pose.leg(Side.LEFT)
+            val flatBox = abs(l.ball.y - top) < 0.6f && abs(l.heel.y - top) < 0.6f
+            val flatFloor = abs(l.ball.y - floor) < 0.6f && abs(l.heel.y - floor) < 0.6f
             return when {
-                abs(l.ball.y - top) < 0.6f -> Solve3.footOnSupport(pose, Side.LEFT, top, "sur la box")
-                abs(l.ball.y - floor) < 0.6f -> Solve3.footOnSupport(pose, Side.LEFT, floor, "au sol")
-                else -> emptyList()
+                flatBox -> Solve3.footOnSupport(pose, Side.LEFT, top, "sur la box")
+                flatFloor -> Solve3.footOnSupport(pose, Side.LEFT, floor, "au sol")
+                else -> emptyList() // swing : pas de contact inventé
             }
         }
         fun driveContacts(): List<Invariants3.Contact> {
@@ -270,7 +301,8 @@ object DbStepUp3D : Motion3D {
                 Solve3.footOnSupport(pose, Side.RIGHT, top, "sur la box") else emptyList()
         }
         val shift = if (abs(downBox) in 0.05f..8f) downBox else 0f
-        val contacts = driveContacts() + trailContacts() + Solve3.wristsOn(pose, w, "sur l'haltère")
+        val grips = w.mapValues { (_, v) -> v + Vec3(0f, shift, 0f) }
+        val contacts = driveContacts() + trailContacts() + Solve3.wristsOn(pose, grips, "sur l'haltère")
         val loads = Side.entries.map { s ->
             val wr = pose.arm(s).wrist
             Prop3.Ball(Vec3(wr.x, wr.y + AuthoredWorld2027.DB_HEAD_R, wr.z), AuthoredWorld2027.DB_HEAD_R, Prop3.Role.LOAD)
