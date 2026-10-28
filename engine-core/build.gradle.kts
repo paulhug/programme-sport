@@ -21,3 +21,7 @@ tasks.register<JavaExec>("regionalArchive") {
 
 // Replay recorded synthetic model outputs through application guards in every gate.
 sourceSets.named("test") { resources.srcDir(rootProject.file("docs/evidence/assistant-benchmark")) }
+
+// Corpus C1 (Le Chemin) — rejeu structurel sans modèle.
+sourceSets.named("test") { resources.srcDir(rootProject.file("tools/assistant-bench/corpus")) }
+
