@@ -512,9 +512,19 @@ class NativeFunctionalConvergenceTest {
             listOf(370L to 5000.0,1L to 6000.0).forEachIndexed { i,(days,distance) ->
                 vm.repo.saveActivity(Activity("SYNTHETIC-record-$i","run",now-days*86_400_000,"Europe/Paris",duration=2000,distanceM=distance,
                     sources=listOf(Source(Origin.MANUAL,"SYNTHETIC record fixture",at=now))))
+                // P7 shares solicitation derived from recorded sets, never inferred from a run distance.
+                val at=now-days*86_400_000
+                val id="SYNTHETIC-body-$i"
+                val step=Step("SYNTHETIC-body-step","pushup",Block.MAIN,1,reps=8,rest=0,instruction="SYNTHETIC",purpose="fixture")
+                val plan=Plan("SYNTHETIC-body-plan","SYNTHETIC body fixture","strength",listOf(step))
+                val set=SetResult("SYNTHETIC-body-set-$i",step.id,step.exercise,Block.MAIN,1,at+1000,Load(LoadKind.BODYWEIGHT),reps=8,techniqueOk=true)
+                val session=Session(id,plan,at,null,stage=Stage.COMPLETE,actual=listOf(set),finished=at+60_000)
+                vm.repo.put("session",id,Codec.json.encodeToString(Session.serializer(),session),at)
+                vm.repo.saveActivity(SessionReducer.activity(session,"Europe/Paris").copy(sources=listOf(Source(Origin.MANUAL,"SYNTHETIC body fixture",at=at))))
             }
         }
-        waitFor("deux sources relues") {vm.state.value.activities.size==2}
+        waitFor("quatre sources relues") {vm.state.value.activities.size==4 && vm.state.value.sessions.size==2}
+        val before=runBlocking {vm.repo.current()}
         tap("nav-today");tap("space-tab-story");waitTag("story");tap("story-view-records")
         waitTag("record-dist-RUN");tap("record-dist-RUN")
         waitTag("activity-record-details")
@@ -523,7 +533,20 @@ class NativeFunctionalConvergenceTest {
         compose.waitForIdle()
         waitTag("records-wall")
         tap("nav-health");tap("space-tab-digital");waitTag("digital-body")
-        tap("body-voyage-YEAR");waitTag("body-voyage-label")
+        compose.onNodeWithTag("body-voyage-YEAR").performScrollTo()
+        val bodyScroll = compose.onAllNodes(SemanticsMatcher("vertical body viewport") {
+            it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)!=null
+        } and hasAnyDescendant(hasTestTag("body-voyage-YEAR")))
+        if(bodyScroll.fetchSemanticsNodes().isNotEmpty()) {
+            val viewport=bodyScroll.onFirst().fetchSemanticsNode().boundsInRoot
+            val target=compose.onNodeWithTag("body-voyage-YEAR").fetchSemanticsNode().boundsInRoot
+            bodyScroll.onFirst().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) {
+                it(0f,target.center.y-(viewport.top+viewport.height*.4f))
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("body-voyage-YEAR").assertIsDisplayed().performClick()
+        waitTag("body-voyage-label")
         tap("body-voyage-previous")
         val label=compose.onNodeWithTag("body-voyage-label").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString {it.text}
         tap("body-share");waitTag("body-share-sheet");waitTag("body-share-image")
@@ -535,8 +558,7 @@ class NativeFunctionalConvergenceTest {
         compose.waitForIdle()
         waitTag("body-voyage-label")
         compose.onNodeWithTag("body-voyage-label").assertTextEquals(label)
-        assertEquals(2,runBlocking {Snapshot(vm.repo.current(),true)}.activities.size)
-        assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.sessions.isEmpty())
+        assertEquals(before,runBlocking {vm.repo.current()})
     }
 
     @Test fun weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity() {
@@ -816,9 +838,9 @@ class NativeFunctionalConvergenceTest {
         assertEquals(session.id, current(backgroundModel)!!.id)
         compose.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
         waitTag("training-live")
-        compose.onNodeWithText("Mettre en pause").performClick()
+        click("Mettre en pause")
         compose.waitUntil(60_000) {model().state.value.live?.stage==Stage.PAUSED}
-        compose.onNodeWithText("Reprendre").performClick()
+        click("Reprendre")
         compose.waitUntil(60_000) {model().state.value.live?.stage==Stage.WORK}
         compose.onNodeWithTag("training-reps-plus").performScrollTo().performClick()
         compose.onNodeWithTag("training-validate").performClick()
