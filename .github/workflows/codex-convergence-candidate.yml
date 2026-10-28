@@ -8,6 +8,7 @@ on:
       - '.github/workflows/codex-convergence-candidate.yml'
       - 'tools/native-durability/**'
       - 'app-ui/src/androidTest/**'
+      - 'app-ui/src/main/**'
 env:
   CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[weekly-review]') && 'experience-week-review' || contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
 permissions:
