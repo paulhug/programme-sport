@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 
 package com.programmesport.adaptive
 
@@ -848,9 +848,12 @@ fun SportApp(
             assistantOriginKey = null; assistantOriginIntent = null
             openAssistantWithContext(prompt, selection)
         })
+    // While typing, give the transcript the space occupied by global tools. They
+    // return with the keyboard closed; navigation callbacks and Android Back stay intact.
+    val assistantKeyboardVisible = assistantOpen && detailId == null && !liveVisible && !coachOpen && WindowInsets.isImeVisible
     Scaffold(
         // Séance immersive : ni barre d'outils ni navigation tant que la séance est ouverte (elle se réduit par son chevron).
-        topBar = { if (!(routeOpen && routeOutingVisible) && !liveVisible) {
+        topBar = { if (!(routeOpen && routeOutingVisible) && !liveVisible && !assistantKeyboardVisible) {
             // Cycle 0.38 : le nom de l'application occupait le haut de CHAQUE écran, au-dessus
             // du titre de l'écran lui-même. Une personne qui ouvre l'application sait quelle
             // application elle a ouverte ; ce qu'elle cherche à savoir, c'est où elle est —

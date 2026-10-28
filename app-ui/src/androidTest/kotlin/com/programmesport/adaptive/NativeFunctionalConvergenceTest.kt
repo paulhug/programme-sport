@@ -49,6 +49,7 @@ class NativeFunctionalConvergenceTest {
         },
     )
     private var phase="not started"
+    private var copilotGeometry:org.json.JSONObject?=null
     private var scenarioIntentMatches:Boolean?=null
     private var lifecycleBeforeRecreation:String?=null
     // Inner rule records the body failure before ActivityScenario.close can mask it. Metadata only.
@@ -59,6 +60,7 @@ class NativeFunctionalConvergenceTest {
                 val stream=file.startWrite()
                 try {stream.write(org.json.JSONObject().put("test",description.methodName).put("phase",phase)
                     .put("category",failure.javaClass.simpleName)
+                    .put("copilot_geometry",copilotGeometry)
                     .put("scenario_intent_matches",scenarioIntentMatches)
                     .put("lifecycle_before_recreation",lifecycleBeforeRecreation)
                     .put("source_frames",org.json.JSONArray().also { frames ->
@@ -669,17 +671,33 @@ class NativeFunctionalConvergenceTest {
         fun imeVisible() = compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true
         fun assertComposer(label:String) {
             waitFor(label) {
-                if(!imeVisible() || !compose.onNodeWithTag("assistant-send").isDisplayed() ||
-                    !compose.onNodeWithTag("assistant-input").isDisplayed()) false else {
-                    val thread=compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot()
-                    val keyboardTop=compose.activity.window.decorView.height-
-                        requireNotNull(compose.activity.window.decorView.rootWindowInsets).getInsets(android.view.WindowInsets.Type.ime()).bottom
-                    val rootTop=compose.onRoot().fetchSemanticsNode().boundsInWindow.top
-                    thread.bottom.value-thread.top.value>=24f && listOf("assistant-input","assistant-send").all {tag ->
-                        val bounds=compose.onNodeWithTag(tag).getUnclippedBoundsInRoot()
-                        rootTop+with(compose.density){bounds.bottom.toPx()}<=keyboardTop+1f
-                    }
-                }
+                val activity=compose.activity
+                val decor=activity.window.decorView
+                val ime=imeVisible()
+                val imeBottom=decor.rootWindowInsets?.getInsets(android.view.WindowInsets.Type.ime())?.bottom ?: 0
+                val keyboardTop=decor.height-imeBottom
+                val rootTop=compose.onRoot().fetchSemanticsNode().boundsInWindow.top
+                val thread=compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot()
+                val input=compose.onNodeWithTag("assistant-input").getUnclippedBoundsInRoot()
+                val send=compose.onNodeWithTag("assistant-send").getUnclippedBoundsInRoot()
+                val inputBottom=rootTop+with(compose.density){input.bottom.toPx()}
+                val sendBottom=rootTop+with(compose.density){send.bottom.toPx()}
+                val inputDisplayed=compose.onNodeWithTag("assistant-input").isDisplayed()
+                val sendDisplayed=compose.onNodeWithTag("assistant-send").isDisplayed()
+                val visible=android.graphics.Rect().also(decor::getWindowVisibleDisplayFrame)
+                val location=IntArray(2).also(decor::getLocationOnScreen)
+                copilotGeometry=org.json.JSONObject()
+                    .put("phase",label.removePrefix("waiting for ")).put("ime_visible",ime)
+                    .put("input_displayed",inputDisplayed).put("send_displayed",sendDisplayed)
+                    .put("orientation",activity.resources.configuration.orientation)
+                    .put("font_scale",activity.resources.configuration.fontScale)
+                    .put("decor_height_px",decor.height).put("display_height_px",activity.resources.displayMetrics.heightPixels)
+                    .put("visible_bottom_px",visible.bottom).put("decor_top_on_screen_px",location[1])
+                    .put("ime_bottom_px",imeBottom).put("soft_input_mode",activity.window.attributes.softInputMode)
+                    .put("root_top_px",rootTop).put("thread_height_dp",thread.bottom.value-thread.top.value)
+                    .put("input_bottom_px",inputBottom).put("send_bottom_px",sendBottom)
+                ime && inputDisplayed && sendDisplayed && thread.bottom.value-thread.top.value>=24f &&
+                    inputBottom<=keyboardTop+1f && sendBottom<=keyboardTop+1f
             }
             compose.onNodeWithTag("assistant-send").assertIsDisplayed()
             compose.onNodeWithTag("assistant-input").assertIsDisplayed()
@@ -694,6 +712,7 @@ class NativeFunctionalConvergenceTest {
                 assertTrue("$label / $tag must fit entirely above keyboard",
                     rootTop+with(compose.density){bounds.bottom.toPx()}<=keyboardTop+1f)
             }
+            instrumentation.sendStatus(0,android.os.Bundle().apply {putString("native_copilot_geometry",copilotGeometry.toString())})
         }
         assertComposer("waiting for copilot-ime-long")
         InstrumentationRegistry.getInstrumentation().sendStatus(0,android.os.Bundle().apply {

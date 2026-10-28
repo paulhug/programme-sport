@@ -4,7 +4,7 @@
 The entry point avoids 'platform.py', which shadows Python's standard platform module
 in exception hooks and dependencies when this directory is on sys.path.
 """
-import argparse, hashlib, importlib.util, json, pathlib, re, subprocess
+import argparse, hashlib, importlib.util, json, math, pathlib, re, subprocess
 from phase_costs import collect as collect_phase_costs, collect_fine_history
 from platform_progress import collect as collect_platform_progress
 from external_ui import ExternalUiMonitor
@@ -51,6 +51,21 @@ def thread_samples(raw):
         result.append(dict(test=test,last_phase=phase,elapsed_ms=elapsed,threads=threads))
     return dict(samples=result) if result else None
 
+def copilot_geometry(raw):
+    """Only bounded layout numbers and a fixed phase; never text from the conversation."""
+    if isinstance(raw,str):
+        try:raw=json.loads(raw)
+        except (ValueError,TypeError):return None
+    numbers={'orientation','font_scale','decor_height_px','display_height_px','visible_bottom_px','decor_top_on_screen_px',
+             'ime_bottom_px','soft_input_mode','root_top_px','thread_height_dp','input_bottom_px','send_bottom_px'}
+    booleans={'ime_visible','input_displayed','send_displayed'}
+    if not isinstance(raw,dict) or set(raw)!=numbers|booleans|{'phase'}:return None
+    if raw['phase'] not in {'copilot-ime-long','copilot-ime-font-200','copilot-ime-landscape-200','copilot-ime-recreated','copilot-ime-portrait'}:return None
+    if any(type(raw[k]) is not bool for k in booleans):return None
+    if any(type(raw[k]) not in (int,float) or not math.isfinite(raw[k]) or abs(raw[k])>100000 for k in numbers):return None
+    return raw
+
+
 def case_diagnostics(result, log):
     """Only technical identities/locations; never exception messages or archive values."""
     rows=[]
@@ -88,6 +103,9 @@ def case_diagnostics(result, log):
     if copilot:
         names=('long_reply_ime','font_200_ime','landscape_200_ime','recreation_ime','back_keeps_thread','draft_preserved','reply_preserved','android_accessibility')
         rows.append(dict(native_copilot_ime=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(copilot)]))
+    geometries=[copilot_geometry(value) for value in re.findall(r'^INSTRUMENTATION_STATUS: native_copilot_geometry=(\{[^\r\n]+\})\r?$',log,re.MULTILINE)]
+    geometries=[value for value in geometries if value is not None]
+    if geometries:rows.append(dict(native_copilot_geometry=geometries))
     return rows
 
 
@@ -102,6 +120,8 @@ def functional_body_error(raw):
     if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|(?:waiting for|ready) [a-z0-9_-]{1,80}|waiting for record-dist-RUN|weekly_review_ready|weekly_keyboard_hidden|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise|native_widget_(?:journal|views|chooser|cleanup))',data['phase']):return None
     if not isinstance(data.get('category'),str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_$]{0,99}',data['category']):return None
     result = {key:data[key] for key in ('test','phase','category')}
+    geometry=copilot_geometry(data.get('copilot_geometry'))
+    if geometry is not None:result['copilot_geometry']=geometry
     if type(data.get('scenario_intent_matches')) is bool:
         result['scenario_intent_matches'] = data['scenario_intent_matches']
     if isinstance(data.get('lifecycle_before_recreation'), str) and data['lifecycle_before_recreation'] in {'DESTROYED', 'INITIALIZED', 'CREATED', 'STARTED', 'RESUMED'}:

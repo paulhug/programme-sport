@@ -384,9 +384,10 @@ private fun AssistantScreenWithSwitch(
             onViewport = { vm.assistantViewports.save(conversation, it) },
             onVisibleTurns = { visibleTurns = it },
         ) }
-    }, composer = { maxInputHeight ->
+    }, composer = { maxInputHeight, compact ->
         Composer(
             maxInputHeight = maxInputHeight,
+            compact = compact,
             text = text,
             onTextChange = { text = it.take(4000) },
             generating = generating,
@@ -885,12 +886,12 @@ private fun ErrorBubble(onRetry: () -> Unit) {
 /** IME is consumed by AssistantConversationLayout; the field scrolls its complete draft. */
 @Composable
 internal fun Composer(text: String, onTextChange: (String) -> Unit, generating: Boolean, onSend: () -> Unit, onStop: () -> Unit,
-    maxInputHeight: androidx.compose.ui.unit.Dp = 168.dp) {
+    maxInputHeight: androidx.compose.ui.unit.Dp = 168.dp, compact: Boolean = false) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(
             Modifier.fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = if (compact) 4.dp else 12.dp),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
