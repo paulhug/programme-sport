@@ -645,8 +645,9 @@ class NativeFunctionalConvergenceTest {
                 compose.onNodeWithTag("assistant-input").isDisplayed()}
             compose.onNodeWithTag("assistant-send").assertIsDisplayed()
             compose.onNodeWithTag("assistant-input").assertIsDisplayed()
+            val transcriptBounds=compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot()
             assertTrue("$label / transcript must retain a scrollable viewport",
-                compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot().height.value>=24f)
+                transcriptBounds.bottom.value-transcriptBounds.top.value>=24f)
             val keyboardTop=compose.activity.window.decorView.height-
                 requireNotNull(compose.activity.window.decorView.rootWindowInsets).getInsets(android.view.WindowInsets.Type.ime()).bottom
             val rootTop=compose.onRoot().fetchSemanticsNode().boundsInWindow.top

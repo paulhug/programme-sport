@@ -28,6 +28,8 @@ class AssistantConversationLayoutTest {
 
     @Test fun keyboardLeavesBothControlsVisibleAndFullAnswerReachable()=checkLayout(false)
     @Test fun shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable()=checkLayout(true)
+    @Test fun largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable()=checkLayout(true,260)
+    @Test fun emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport()=checkLayout(true,260,emptyList())
     @Test fun contextHeaderNeverBecomesASavedConversationAnchor() {
         var saved:com.programmesport.AssistantViewport?=null
         var visible=emptySet<String>()
@@ -41,16 +43,16 @@ class AssistantConversationLayoutTest {
         assertTrue(visible.all {it.startsWith("SYNTHETIC-lifecycle-")})
         assertTrue(saved?.anchor in visible)
     }
-    private fun checkLayout(short:Boolean) {
+    private fun checkLayout(short:Boolean,heightDp:Int=if(short)360 else 720,turns:List<AssistantTurn> = history) {
         var draft by mutableStateOf(if(short)"Brouillon complet\n".repeat(60) else "Suite")
         var sent:String?=null
         compose.setContent { MaterialTheme {
             val density=LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density,if(short)2f else 1f)) {
-                Box(Modifier.requiredSize(400.dp,if(short)360.dp else 720.dp).testTag("test-window")) {
+                Box(Modifier.requiredSize(400.dp,heightDp.dp).testTag("test-window")) {
                     AssistantConversationLayout(keyboardInsets=WindowInsets(bottom=if(short)120.dp else 280.dp),
                         navigation={Text("Retour synthétique",Modifier.testTag("test-navigation"))},
-                        conversation={modifier,scrollingNavigation -> ChatThread(history,null,false,"",null,false,false,
+                        conversation={modifier,scrollingNavigation -> ChatThread(turns,null,false,"",null,false,false,
                             {},{},{_,_->},{},{},{},modifier,header={
                                 if(scrollingNavigation)Text("Retour synthétique",Modifier.testTag("test-navigation"))
                                 Text("Contexte intégral",Modifier.height(180.dp).testTag("test-context"))
@@ -68,8 +70,12 @@ class AssistantConversationLayoutTest {
         val imePx=with(compose.density){(if(short)120.dp else 280.dp).toPx()}
         assertTrue(input.bottom<=window.bottom-imePx+1f)
         assertTrue(send.bottom<=window.bottom-imePx+1f)
-        compose.onNodeWithText(answer,substring=false).assertExists()
-        compose.onNodeWithTag("assistant-thread").performScrollToNode(hasTestTag("test-context"))
+        if(turns.isNotEmpty()) {
+            compose.onNodeWithText(answer,substring=false).assertExists()
+            val transcriptBounds=compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot()
+            assertTrue(transcriptBounds.bottom.value-transcriptBounds.top.value>=24f)
+            compose.onNodeWithTag("assistant-thread").performScrollToNode(hasTestTag("test-context"))
+        } else compose.onNodeWithTag("test-context").performScrollTo()
         compose.onNodeWithTag("test-context").assertExists()
         compose.onNodeWithTag("test-navigation").assertExists()
         compose.onNodeWithTag("assistant-send").performClick()
