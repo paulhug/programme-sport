@@ -174,6 +174,8 @@ enum class OrbMood(val descriptionFr: String) {
     RECOMMENDATION("Une séance est prête"),
     PREPARING("Le moteur prépare sa proposition"),
     GENERATING("L'Assistant rédige"),
+    /** Le planning a un avenir mais rien aujourd'hui : un vrai jour de repos (sarcelle), sans pression. */
+    REST("Jour de repos"),
     QUIET("Rien n'attend"),
 }
 
@@ -192,6 +194,29 @@ object OrbIntents {
      * [liveLabel] non nul : une séance est en cours, rien ne passe devant. [brief] null : le moteur calcule encore
      * (PREPARING) — le toucher reste celui de toujours, la préparation ne bloque rien.
      */
+    /**
+     * L'orbe-humeur (DIRECTION-CLAUDE §8.2) : en plus du brief, le planning réel de [world]. Une séance prévue
+     * aujourd'hui compte comme une séance proposée (braise) ; un jour sans rien au planning qui connaît pourtant la suite
+     * est un repos (sarcelle) ; la veille au soir, le toucher montre la séance de demain. Aucun score : seulement ces faits.
+     */
+    fun of(liveLabel: String?, brief: BriefScene?, generating: Boolean, world: SelfWorld?): OrbIntent {
+        val base = of(liveLabel, brief, false)
+        val refined = if (world == null || base.mood !in setOf(OrbMood.QUIET, OrbMood.RECOMMENDATION)) base else {
+            val planned = brief?.items?.firstOrNull { it.nature == BriefNature.PLANNED }
+            val tomorrow = Tomorrow.preview(world)
+            when {
+                base.mood == OrbMood.RECOMMENDATION -> base
+                planned != null -> OrbIntent(OrbMood.RECOMMENDATION, OrbTap.Open(planned.action ?: AskAction.OpenPlanning), "Voir la séance prévue", planned.titleFr)
+                Tomorrow.restDay(world) -> OrbIntent(OrbMood.REST, tomorrow?.let { OrbTap.Open(it.action) } ?: OrbTap.Open(AskAction.OpenPlanning),
+                    if (tomorrow != null) "Voir la séance de demain" else "Voir le planning",
+                    tomorrow?.let { "Demain ${it.whenFr} : ${it.titleFr}" } ?: "Rien de prévu aujourd'hui")
+                tomorrow != null -> OrbIntent(base.mood, OrbTap.Open(tomorrow.action), "Voir la séance de demain", "Demain ${tomorrow.whenFr} : ${tomorrow.titleFr}")
+                else -> base
+            }
+        }
+        return if (generating) refined.copy(mood = OrbMood.GENERATING) else refined
+    }
+
     fun of(liveLabel: String?, brief: BriefScene?, generating: Boolean): OrbIntent {
         if (liveLabel != null) return OrbIntent(OrbMood.LIVE, OrbTap.Resume, "Reprendre la séance", liveLabel)
         val base = when {

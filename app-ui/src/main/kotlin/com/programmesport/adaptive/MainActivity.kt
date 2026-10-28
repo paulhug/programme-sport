@@ -892,7 +892,7 @@ fun SportApp(
             // L'orbe incarné : l'intention vient du brief (calculé hors fil principal) ; sans lui, le geste de toujours.
             val generatingAssistant = vm.assistantPending.collectAsState().value != null
             val brief = remember(selfHost.world) { selfHost.world?.let(com.programmesport.experience.copilot.MorningBrief::compose) }
-            val orbIntent = com.programmesport.experience.copilot.OrbIntents.of(live?.let { (orb as? OrbState.Resume)?.labelFr ?: "" }, brief, generatingAssistant)
+            val orbIntent = com.programmesport.experience.copilot.OrbIntents.of(live?.let { (orb as? OrbState.Resume)?.labelFr ?: "" }, brief, generatingAssistant, selfHost.world)
             Dock2027(spaces, primary, goToTab, orb, {
                 when (val t = orbIntent.tap) {
                     is com.programmesport.experience.copilot.OrbTap.Open -> askAct(t.action)

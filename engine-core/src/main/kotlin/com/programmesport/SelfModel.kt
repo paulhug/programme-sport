@@ -113,6 +113,33 @@ object SelfModel {
     fun sundayReview(pack: Pack, journal: SelfJournal, now: Long): SundayReview =
         SelfLife.sundayReview(pack, journal, now)
 
+    /**
+     * Chapitre du dimanche. Préparé à l'appel, à partir de la date locale.
+     * Aucune écriture, aucune notification, aucun travail en arrière-plan.
+     */
+    fun sundayChapter(pack: Pack, journal: SelfJournal, now: Long): SundayChapterReport =
+        SundayChapter.prepare(pack, journal, now)
+
+    /** Lectures typées de la semaine. Les chiffres sont dans [WeekReading.figures]. */
+    fun weekIntelligence(pack: Pack, journal: SelfJournal, now: Long): WeekIntelligenceReport =
+        WeekIntelligence.read(pack, journal, now)
+
+    /** Mois civils qui ont une source. Les mois vides ne sont pas produits. */
+    fun bodyYears(pack: Pack, journal: SelfJournal, now: Long): BodyYears =
+        JournalNovelties.bodyYears(pack, journal, now)
+
+    /** Projection des mois vers les fenêtres DigitalBody lues sur #165, #207 et #209. Aucune scène. */
+    fun digitalBodyPeriods(pack: Pack, journal: SelfJournal, now: Long): List<DigitalBodyWindowSlot> =
+        DigitalBodyPeriods.adapt(bodyYears(pack, journal, now))
+
+    /** Inventaire déterministe. Un premier repère n'est pas un record battu. */
+    fun recordsWall(pack: Pack, journal: SelfJournal, now: Long): RecordsWall =
+        JournalNovelties.recordsWall(pack, journal, now)
+
+    /** Prochaine intention datée. Vide si le planning n'en a pas. */
+    fun tomorrowPreview(pack: Pack, journal: SelfJournal, now: Long): TomorrowPreview =
+        JournalNovelties.tomorrow(pack, journal, now)
+
     fun comparePeriods(left: ObservedPeriod, right: ObservedPeriod): ComparisonVerdict =
         SelfLife.comparePeriods(left, right)
 

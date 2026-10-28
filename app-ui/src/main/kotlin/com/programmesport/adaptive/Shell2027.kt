@@ -136,16 +136,19 @@ private fun DockItem(space: Space2027, active: Boolean, motion: Boolean, large: 
 @Composable
 private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: List<QuickAction2027> = emptyList(),
     intent: com.programmesport.experience.copilot.OrbIntent? = null, onLong: () -> Unit = {}, onClick: () -> Unit) {
-    // L'orbe incarné (P2) : son halo dit ce qui est réellement prêt. Braise = séance ; or = une séance proposée ;
+    // L'orbe incarné (P2) et l'orbe-humeur (§8.2) : son halo dit ce qui est réellement prêt. Braise = une séance proposée
+    // ou prévue aujourd'hui ; sarcelle = jour de repos (orbe et halo de l'univers Corps) ;
     // ambre = une décision attend ; indigo = l'Assistant rédige ; voile pâle = le moteur prépare (rien ne s'exécute) ;
     // halo bas = rien n'attend. Le geste ne dépend jamais d'un calcul lent : il reste immédiat.
     val mood = intent?.mood
     var radial by remember { mutableStateOf(false) }
-    val u = universe(Universe.TRAINING)
+    // Repos : l'orbe prend la sarcelle de l'univers Corps ; sinon la braise d'Entraîner.
+    val u = universe(if (state is OrbState.Start && mood == com.programmesport.experience.copilot.OrbMood.REST) Universe.HEALTH else Universe.TRAINING)
     val spin = rememberInfiniteTransition(label = "orb")
     val angle by if (motion) spin.animateFloat(0f, 360f, infiniteRepeatable(tween(9000, easing = LinearEasing)), label = "orb-angle")
         else remember { mutableFloatStateOf(0f) }
-    val breath by if (motion) spin.animateFloat(.92f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "orb-breath")
+    // Une décision attend : le halo pulse plus ample (le losange et la description le disent aussi, sans mouvement).
+    val breath by if (motion) spin.animateFloat(if (mood == com.programmesport.experience.copilot.OrbMood.DECISION) .78f else .92f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "orb-breath")
         else remember { mutableFloatStateOf(1f) }
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
@@ -157,7 +160,8 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
     }
     val halo = when (mood) {
         com.programmesport.experience.copilot.OrbMood.DECISION -> Color(0xFFFF9446)
-        com.programmesport.experience.copilot.OrbMood.RECOMMENDATION -> Color(0xFFE9B865)
+        com.programmesport.experience.copilot.OrbMood.RECOMMENDATION -> Color(0xFFFF5A3F)
+        com.programmesport.experience.copilot.OrbMood.REST -> Universes.palette(Universe.HEALTH, true).accent
         com.programmesport.experience.copilot.OrbMood.GENERATING -> Color(0xFF6B5BFF)
         com.programmesport.experience.copilot.OrbMood.PREPARING -> Color.White
         else -> u.hero[1]
@@ -190,6 +194,13 @@ private fun Orb(state: OrbState, motion: Boolean, modifier: Modifier, quick: Lis
                     moveTo(size.width / 2, 0f); lineTo(size.width, size.height / 2); lineTo(size.width / 2, size.height); lineTo(0f, size.height / 2); close()
                 }
                 drawPath(p, Color.White)
+            }
+            state is OrbState.Start && mood == com.programmesport.experience.copilot.OrbMood.REST -> Canvas(Modifier.size(22.dp).testTag("dock-orb-rest")) {
+                // Un croissant : le repos, sans flèche ni appel à l'action.
+                val r = size.minDimension / 2
+                val moon = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(center, r)) }
+                val bite = androidx.compose.ui.graphics.Path().apply { addOval(androidx.compose.ui.geometry.Rect(Offset(center.x + r * .45f, center.y - r * .25f), r * .85f)) }
+                drawPath(androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, moon, bite), Color.White)
             }
             state is OrbState.Start -> Canvas(Modifier.size(24.dp)) {
                 val p = androidx.compose.ui.graphics.Path().apply {
@@ -282,13 +293,17 @@ internal fun AssistantSpark(onClick: () -> Unit) {
 internal fun AmbientBackdrop(world: Universe, modifier: Modifier = Modifier) {
     val u = universe(world)
     val dark = MaterialTheme.colorScheme.background.let { it.red + it.green + it.blue < 1f }
-    val a by animateColorAsState(u.hero[0], tween(700), label = "ambient-a")
-    val b by animateColorAsState(u.hero[2], tween(700), label = "ambient-b")
     val motion = rememberSportMotion()
+    // Jour : la lueur suit le ciel du moment, avec les seules teintes de la bible (aurore, braise d'Entraîner, aurore
+    // sombre). Un réveil par changement de moment, pas de ticker ; ailleurs, la lueur de l'espace.
+    val sky = if (world == Universe.TODAY) rememberSkyMoment() else null
+    val (skyA, skyB) = sky?.let { skyColors(it, dark) } ?: (u.hero[0] to u.hero[2])
+    val a by animateColorAsState(skyA, if (motion) tween(700) else snap(), label = "ambient-a")
+    val b by animateColorAsState(skyB, if (motion) tween(700) else snap(), label = "ambient-b")
     val drift = rememberInfiniteTransition(label = "ambient")
     val t by if (motion) drift.animateFloat(0f, 1f, infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Reverse), label = "ambient-t")
         else remember { mutableFloatStateOf(.5f) }
-    val alpha = if (dark) .34f else .20f
+    val alpha = (if (dark) .34f else .20f) * if (sky == com.programmesport.experience.today.SkyMoment.NIGHT) .75f else 1f
     Canvas(modifier.fillMaxSize()) {
         val w = size.width
         val c1 = Offset(w * (.15f + .25f * t), size.height * .02f)
@@ -296,6 +311,27 @@ internal fun AmbientBackdrop(world: Universe, modifier: Modifier = Modifier) {
         val r = w * .95f
         drawCircle(Brush.radialGradient(listOf(a.copy(alpha = alpha), Color.Transparent), c1, r), r, c1)
         drawCircle(Brush.radialGradient(listOf(b.copy(alpha = alpha * .9f), Color.Transparent), c2, r * .85f), r * .85f, c2)
+    }
+}
+
+@Composable
+private fun rememberSkyMoment(): com.programmesport.experience.today.SkyMoment {
+    var now by remember { mutableStateOf(java.time.LocalTime.now()) }
+    LaunchedEffect(now) {
+        kotlinx.coroutines.delay(com.programmesport.experience.today.SkyMoment.millisUntilNext(now) + 1_000)
+        now = java.time.LocalTime.now()
+    }
+    return com.programmesport.experience.today.SkyMoment.at(now)
+}
+
+/** Les deux lueurs du ciel : uniquement des teintes de héros existantes (Jour, Entraîner), claires ou sombres. */
+internal fun skyColors(sky: com.programmesport.experience.today.SkyMoment, dark: Boolean): Pair<Color, Color> {
+    val today = Universes.palette(Universe.TODAY, dark).hero
+    return when (sky) {
+        com.programmesport.experience.today.SkyMoment.DAWN -> today[0] to today[2]
+        com.programmesport.experience.today.SkyMoment.DAY -> today[1] to today[2]
+        com.programmesport.experience.today.SkyMoment.DUSK -> Universes.palette(Universe.TRAINING, dark).hero[0] to today[0]
+        com.programmesport.experience.today.SkyMoment.NIGHT -> Universes.palette(Universe.TODAY, true).hero.let { it[0] to it[1] }
     }
 }
 

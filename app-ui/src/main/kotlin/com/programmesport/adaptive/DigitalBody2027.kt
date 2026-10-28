@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -24,6 +25,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -42,6 +44,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 /**
  * P7 — LE CORPS NUMÉRIQUE (écran). Un instrument sombre : la figure face et dos, une **couche** (sollicitation, charges,
@@ -74,9 +77,17 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
     var compare by rememberSaveable { mutableStateOf(false) }
     val layer = BodyLayer.valueOf(layerName); val span = BodySpan.valueOf(spanName)
     val first = remember(world) { DigitalBody.firstDay(world) }
-    val window = remember(world, span, untilDay) {
-        val base = BodyWindow.ending(span, world.today, first)
-        untilDay?.let { u -> span.days?.let { d -> val until = LocalDate.parse(u); BodyWindow(span, until, until.minusDays(d)) } } ?: base
+    // Le voyage dans le temps : des périodes civiles réelles ; il ne choisit qu'une fenêtre pour le même moteur.
+    var voyageUnitName by rememberSaveable { mutableStateOf<String?>(null) }
+    var voyageKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val voyageUnit = voyageUnitName?.let(VoyageUnit::valueOf)
+    val periods = remember(world, voyageUnit) { voyageUnit?.let { BodyVoyage.periods(world, it) }.orEmpty() }
+    val voyage = periods.firstOrNull { it.key == voyageKey }
+    val window = remember(world, span, untilDay, voyage) {
+        voyage?.window ?: run {
+            val base = BodyWindow.ending(span, world.today, first)
+            untilDay?.let { u -> span.days?.let { d -> val until = LocalDate.parse(u); BodyWindow(span, until, until.minusDays(d)) } } ?: base
+        }
     }
     val scene by produceState<Pair<BodyLayerScene, NativeDrawOps?>?>(null, world, layer, window, compare, region) {
         value = withContext(Dispatchers.Default) {
@@ -91,6 +102,7 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
         }
     }
     val motion = rememberSportMotion()
+    var sharing by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().testTag("digital-body"), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Surface(shape = RoundedCornerShape(32.dp), color = Ink, contentColor = Color.White, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -143,14 +155,27 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
                             colors = FilterChipDefaults.filterChipColors(labelColor = Color.White.copy(alpha = .8f), selectedContainerColor = Color.White.copy(alpha = .18f), selectedLabelColor = Color.White))
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (voyage == null) {
                     val prev = window.previous(); val next = window.next(world.today)
-                    TextButton({ prev?.let { untilDay = it.until.toString() } }, enabled = prev != null, modifier = Modifier.testTag("body-window-previous")) { Text("‹ Avant", color = if (prev != null) Color.White else Color.White.copy(alpha = .3f)) }
-                    Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.weight(1f).testTag("body-window-label"))
-                    TextButton({ next?.let { untilDay = if (!next.until.isBefore(world.today.plusDays(1))) null else next.until.toString() } }, enabled = next != null,
-                        modifier = Modifier.testTag("body-window-next")) { Text("Après ›", color = if (next != null) Color.White else Color.White.copy(alpha = .3f)) }
+                    val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f
+                    val before: @Composable () -> Unit = { TextButton({ prev?.let { untilDay = it.until.toString() } }, enabled = prev != null, modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-previous")) {
+                        Text("‹ Avant", color = if (prev != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) } }
+                    val after: @Composable () -> Unit = { TextButton({ next?.let { untilDay = if (!next.until.isBefore(world.today.plusDays(1))) null else next.until.toString() } }, enabled = next != null,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("body-window-next")) { Text("Après ›", color = if (next != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) } }
+                    // Grand texte : la période sur sa ligne, les deux gestes dessous (la rangée écrasait le libellé lettre par lettre).
+                    if (large) Column {
+                        Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.testTag("body-window-label"))
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { before(); after() }
+                    } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        before()
+                        Text(window.labelFr, style = MaterialTheme.typography.titleSmall, color = Color.White, modifier = Modifier.weight(1f).testTag("body-window-label"))
+                        after()
+                    }
                 }
-                if (layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BodyVoyageControls(periods, voyageUnit, voyage, motion,
+                    chooseUnit = { u -> voyageUnitName = u?.name; voyageKey = u?.let { BodyVoyage.periods(world, it).lastOrNull()?.key } },
+                    select = { voyageKey = it.key })
+                if (voyage == null && layer != BodyLayer.PAIN && span != BodySpan.ALL) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Switch(compare, { compare = it }, Modifier.testTag("body-compare"))
                     Text("Comparer à la période d'avant", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = .86f))
                 }
@@ -166,11 +191,124 @@ internal fun DigitalBody2027(world: SelfWorld?, region: String?, openRegion: (St
             s.emptyFr?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("body-empty")) }
             s.readings.take(12).forEach { r -> RegionRow(r, layer, r.id == region) { openRegion(r.id) } }
             TextButton({ act(AskAction.OpenTimeline(window.from)) }, modifier = Modifier.testTag("body-open-thread")) { Text("Voir cette période dans le Fil") }
+            val shareText = voyage?.let { BodyVoyage.shareFr(it, s) }
+            if (shareText != null) OutlinedButton({ sharing = true }, Modifier.heightIn(min = 48.dp).testTag("body-share")) { Text("Montrer cette période") }
+            if (sharing && shareText != null && scene?.second != null) BodyShareSheet(shareText, scene!!.second!!, voyage!!.labelFr) { sharing = false }
         }
     }
     region?.let { id ->
         val story = remember(world, id) { DigitalBody.story(world, id) }
         if (story != null) RegionSheet(story, { openRegion(null) }, act, openPlan)
+    }
+}
+
+/**
+ * À travers le temps : mois par mois ou année par année, du premier fait à aujourd'hui. Chaque période est une tuile ;
+ * sa barre dit le nombre de séries, une période vide reste visible (contour pointillé, « sans séance »). Lecture pas à
+ * pas, avancer, reculer, pause ; chaque geste a son action TalkBack.
+ */
+@Composable
+private fun BodyVoyageControls(periods: List<VoyagePeriod>, unit: VoyageUnit?, current: VoyagePeriod?, motion: Boolean,
+    chooseUnit: (VoyageUnit?) -> Unit, select: (VoyagePeriod) -> Unit) {
+    var playing by rememberSaveable { mutableStateOf(false) }
+    val index = periods.indexOf(current)
+    val latestIndex by rememberUpdatedState(index)
+    val latestPeriods by rememberUpdatedState(periods)
+    LaunchedEffect(playing, unit) {
+        while (playing) {
+            kotlinx.coroutines.delay(VOYAGE_STEP_MS)
+            val next = latestIndex + 1
+            if (next !in latestPeriods.indices) { playing = false; break }
+            select(latestPeriods[next])
+        }
+    }
+    LaunchedEffect(unit) { if (unit == null) playing = false }
+    Column(Modifier.fillMaxWidth().testTag("body-voyage"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("À TRAVERS LE TEMPS", style = SportType.overline, color = Color.White.copy(alpha = .72f))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val chip = FilterChipDefaults.filterChipColors(labelColor = Color.White.copy(alpha = .8f), selectedContainerColor = Color.White.copy(alpha = .18f), selectedLabelColor = Color.White)
+            FilterChip(unit == null, { chooseUnit(null) }, { Text("Fenêtre glissante") }, Modifier.testTag("body-voyage-off"), colors = chip)
+            VoyageUnit.entries.forEach { u -> FilterChip(unit == u, { chooseUnit(u) }, { Text(u.labelFr) }, Modifier.testTag("body-voyage-${u.name}"), colors = chip) }
+        }
+        if (unit == null) return@Column
+        if (periods.isEmpty()) { Text("Aucun fait dans le journal : aucune période à parcourir.", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .72f),
+            modifier = Modifier.testTag("body-voyage-empty")); return@Column }
+        val top = periods.maxOf { it.sets }.coerceAtLeast(1)
+        val list = androidx.compose.foundation.lazy.rememberLazyListState()
+        LaunchedEffect(index) { if (index >= 0) { if (motion) list.animateScrollToItem((index - 2).coerceAtLeast(0)) else list.scrollToItem((index - 2).coerceAtLeast(0)) } }
+        androidx.compose.foundation.lazy.LazyRow(state = list, horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().testTag("body-voyage-strip")) {
+            items(periods.size, key = { periods[it].key }) { i ->
+                val p = periods[i]; val on = p == current
+                Surface(onClick = { playing = false; select(p) }, shape = RoundedCornerShape(14.dp),
+                    color = if (on) Ember.copy(alpha = .26f) else Color.White.copy(alpha = .06f),
+                    border = if (p.empty) androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = .3f)) else null,
+                    modifier = Modifier.widthIn(min = 56.dp).heightIn(min = 72.dp).semantics {
+                        role = androidx.compose.ui.semantics.Role.Button
+                        contentDescription = p.descriptionFr
+                        stateDescription = if (on) "affichée" else "non affichée"
+                    }.testTag("body-voyage-period-${p.key}")) {
+                    Column(Modifier.width(IntrinsicSize.Max).padding(6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
+                        Box(Modifier.height(34.dp).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                            if (p.empty) Text("—", color = Color.White.copy(alpha = .5f), style = MaterialTheme.typography.labelSmall)
+                            else Box(Modifier.width(14.dp).fillMaxHeight(p.sets.toFloat() / top).clip(RoundedCornerShape(4.dp)).background(if (on) Ember else Gold.copy(alpha = .8f)))
+                        }
+                        Text(p.shortFr, style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1, softWrap = false)
+                    }
+                }
+            }
+        }
+        // Le nom de la période sur sa propre ligne, les gestes dessous : rien ne s'écrase à 200 %.
+        Text(current?.labelFr ?: "", style = MaterialTheme.typography.titleSmall, color = Color.White,
+            modifier = Modifier.fillMaxWidth().semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }.testTag("body-voyage-label"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            val prev = periods.getOrNull(index - 1); val next = periods.getOrNull(index + 1)
+            TextButton({ playing = false; prev?.let(select) }, enabled = prev != null, modifier = Modifier.heightIn(min = 48.dp).testTag("body-voyage-previous")) {
+                Text("‹ Avant", color = if (prev != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) }
+            TextButton({ playing = !playing }, enabled = next != null || playing, modifier = Modifier.heightIn(min = 48.dp).testTag("body-voyage-play")) {
+                Text(if (playing) "Pause" else "Lire", color = Color.White, maxLines = 1, softWrap = false) }
+            TextButton({ playing = false; next?.let(select) }, enabled = next != null, modifier = Modifier.heightIn(min = 48.dp).testTag("body-voyage-next")) {
+                Text("Après ›", color = if (next != null) Color.White else Color.White.copy(alpha = .3f), maxLines = 1, softWrap = false) }
+        }
+        current?.let { Text(it.descriptionFr, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .72f), modifier = Modifier.testTag("body-voyage-period-detail")) }
+    }
+}
+
+private const val VOYAGE_STEP_MS = 1_600L
+
+/** Montrer une période : l'image exacte, ce qui reste privé, puis le partage du téléphone (même mécanisme que C-17). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BodyShareSheet(text: String, figure: NativeDrawOps, titleFr: String, dismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = rememberCoroutineScope()
+    val image by produceState<android.graphics.Bitmap?>(null, text) {
+        value = withContext(Dispatchers.Default) { runCatching { ChapterShareImage.renderBody(context, figure, text) }.getOrNull() }
+    }
+    var pending by rememberSaveable { mutableStateOf<String?>(null) }
+    val chooser = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
+        pending?.let { ChapterShareImage.finished(context, it) }; pending = null; dismiss()
+    }
+    ModalBottomSheet(onDismissRequest = dismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), modifier = Modifier.testTag("body-share-sheet")) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Ce qui sera montré", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            Surface(shape = RoundedCornerShape(32.dp), color = Ink, modifier = Modifier.fillMaxWidth().aspectRatio(4f / 5f)
+                .semantics { contentDescription = "Image de la période : $text" }.testTag("body-share-card")) {
+                image?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.fillMaxSize().testTag("body-share-image")) }
+                    ?: Box(contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Amber, strokeWidth = 2.dp, modifier = Modifier.size(28.dp)) }
+            }
+            Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("body-share-text"))
+            Text("Reste privé : douleurs, santé, charges et notes. Rien ne part sans ton choix dans le partage du téléphone ; l'image n'est pas enregistrée dans ta galerie.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Button({
+                val bitmap = image ?: return@Button
+                scope.launch {
+                    val name = withContext(Dispatchers.IO) { runCatching { ChapterShareImage.prepare(context, bitmap, "corps") }.getOrNull() } ?: return@launch
+                    pending = name
+                    runCatching { chooser.launch(ChapterShareImage.chooser(context, name, titleFr)) }.onFailure { ChapterShareImage.delete(context, name); pending = null }
+                }
+            }, Modifier.fillMaxWidth().testTag("body-share-send"), enabled = image != null && pending == null) { Text("Partager l'image") }
+            TextButton(dismiss, Modifier.fillMaxWidth().testTag("body-share-cancel")) { Text("Annuler") }
+        }
     }
 }
 

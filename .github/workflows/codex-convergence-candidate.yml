@@ -19,7 +19,8 @@ concurrency:
   cancel-in-progress: ${{ contains(github.event.head_commit.message, '[native-fixtures]') || contains(github.event.head_commit.message, '[experience-reception]') }}
 jobs:
   native:
-    if: github.ref == 'refs/heads/codex/integration-experience-190-20261027'
+    # Checkpoints do not rebuild an unchanged candidate. The final source commit opts in explicitly.
+    if: github.ref == 'refs/heads/codex/integration-experience-190-20261027' && contains(github.event.head_commit.message, '[candidate-qualification]')
     runs-on: ubuntu-24.04
     timeout-minutes: 85
     steps:

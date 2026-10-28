@@ -1,0 +1,37 @@
+{
+  "base": "a99de4875cbcddea97e9f909fdc3758e817a3b5a",
+  "p8e": "a73436d50a3015db41226683ae40fd27dfd034bf",
+  "finition": "ca9995f213b15dc08044f21da713a66105b7d65d",
+  "dependency_verification": "strict",
+  "android_test_compilation": "passed",
+  "status": "targeted initial receipt; canonical overlaps and P4 still in progress",
+  "suites": [
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.SelfModelERestrictionsTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "fc9cc1826dea6c2f5efb2fbab64d73fef30e142c60cbd2ebac1aac5e9991f7d0"
+    },
+    {
+      "module": "engine-core",
+      "suite": "com.programmesport.SelfModelETest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "d8ae861bca610cf48ae67f5c83be2be77ed36cd88b3fe0a1a8f5d3b9aea6c515"
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.chapters.ExperienceFinitionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "302b1942ab1a839039f3543f6aac67d289cc3fbe2a0a20dabf183b07f7de7e71"
+    }
+  ]
+}

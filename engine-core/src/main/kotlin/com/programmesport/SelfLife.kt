@@ -60,9 +60,18 @@ internal object SelfLife {
         return DayBrief(lastConsultedAt, now, report.zoneId, changed, decisions, short, why, persisted = false, writes = false, scheduled = false)
     }
 
-    fun sundayReview(pack: Pack, journal: SelfJournal, now: Long): SundayReview {
-        val prepared = SelfCompute.prepare(pack, journal, now)
+    fun sundayReview(pack: Pack, journal: SelfJournal, now: Long): SundayReview =
+        sundayReviewOf(SelfCompute.prepare(pack, journal, now))
+
+    /**
+     * Même revue que [sundayReview], à partir d'une préparation déjà calculée.
+     * Point de réception P8-E : la revue du dimanche ne relance pas Coach.build.
+     */
+    internal fun sundayReviewOf(prepared: Prepared, findings: List<SelfFinding> = SelfCompute.findings(prepared).sortedBy { it.id }): SundayReview {
         val zone = prepared.zone.id
+        val now = prepared.now
+        val journal = prepared.journal
+        val pack = prepared.pack
         val date = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
         val endSunday = if (date.dayOfWeek == DayOfWeek.SUNDAY) date else date.with(TemporalAdjusters.previous(DayOfWeek.SUNDAY))
         val monday = endSunday.minusDays(6)
@@ -74,7 +83,6 @@ internal object SelfLife {
         val current = observed.filter { it.at in start until end }
         val previous = observed.filter { it.at in previousStart until start }
         val comparable = current.isNotEmpty() && previous.isNotEmpty()
-        val findings = SelfCompute.findings(prepared).sortedBy { it.id }
         val inWindow = findings.filter { finding ->
             finding.sources.any { source -> source.at != null && source.at in start until end }
         }

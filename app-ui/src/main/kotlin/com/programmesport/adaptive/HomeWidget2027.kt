@@ -200,6 +200,12 @@ internal object HomeWidgets {
         }
     }
 
+    /** Le verrou d'application a changé : widgets et notification se redessinent aussitôt, sans attendre le journal. */
+    fun privacyChanged(context: Context) {
+        refresh(context)
+        (context.applicationContext as? SportApplication)?.activeSession?.privacyChanged()
+    }
+
     suspend fun render(app: SportApplication, entries: List<Entry>?) = render.withLock {
         val small = small(app); val wide = wide(app)
         if (small.isEmpty() && wide.isEmpty()) return@withLock

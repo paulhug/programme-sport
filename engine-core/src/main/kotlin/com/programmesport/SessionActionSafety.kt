@@ -12,7 +12,8 @@ object SessionActionSafety {
             require(pain.none { p ->
                 ("zone" in p.rules && BodyLocation.affects(p.zone, e.zones)) ||
                 ("no_run" in p.rules && e.type == "run") || ("no_impact" in p.rules && e.impact) ||
-                ("no_heavy" in p.rules && step.hard) || ("no_overhead" in p.rules && e.overhead)
+                ("no_heavy" in p.rules && step.hard) || ("no_overhead" in p.rules && e.overhead) ||
+                ("no_deep_squat" in p.rules && RestrictionGate.isDeepSquat(e.id))
             }) { "Restriction active : passer cette étape ou terminer la séance." }
         }
     }

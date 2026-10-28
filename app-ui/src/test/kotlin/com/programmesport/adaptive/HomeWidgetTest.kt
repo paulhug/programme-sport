@@ -108,6 +108,26 @@ class HomeWidgetTest {
         assertEquals(HomeWidgets.OPEN_TODAY, click(wide).action)
     }
 
+    @Test fun aDeletedWorkoutLeavesTheWeekAndTogglingTheLockRedrawsAtOnce() {
+        runBlocking {
+            val clock = app.activeSession.runtime.clock.now()
+            val s = SessionReducer.start("s", plan, clock.wall, clock)
+            app.repo.start(s, Decision("d", s.started, plan.id, emptyList()))
+        }
+        commit(ActionKind.VALIDATE, ::set); commit(ActionKind.FINISH)
+        val (small, wide) = widgets()
+        waitFor("séance close comptée") { text(small, R.id.widget_week_count) == "1" }
+        runBlocking { app.repo.deleteWorkout("s") }
+        waitFor("séance supprimée retirée") { text(small, R.id.widget_week_count) == "0" && text(wide, R.id.widget_week) == "Aucune activité cette semaine" }
+        // Le réglage du verrou n'est pas un changement du journal : le rendu suit quand même, aussitôt.
+        app.getSharedPreferences("device-lock", 0).edit().putBoolean("enabled", true).commit()
+        HomeWidgets.privacyChanged(app)
+        waitFor("verrou neutre") { shown(wide, R.id.widget_message) }
+        app.getSharedPreferences("device-lock", 0).edit().putBoolean("enabled", false).commit()
+        HomeWidgets.privacyChanged(app)
+        waitFor("déverrouillé") { !shown(wide, R.id.widget_message) && text(small, R.id.widget_week_count) == "0" }
+    }
+
     @Test fun appLockShowsOnlyANeutralInvitation() {
         runBlocking {
             val clock = app.activeSession.runtime.clock.now()
