@@ -63,6 +63,7 @@ class WeekReviewJourneyTest {
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.awaitOrDump("retour revue depuis copilote") {compose.onAllNodesWithTag("week-review-current").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("week-review-section-1").assertTextContains("Ce que l’application a appris · ouvert")
+        assertEquals("Fais la revue de ma semaine et montre les preuves de tes conclusions",vm.assistantDraft)
         compose.repositoryFixture {assertEquals(1234L,vm.repo.activity(activity.id)?.duration)}
     }
     @Test fun changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation() {
