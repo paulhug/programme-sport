@@ -95,6 +95,9 @@ jobs:
       - name: Préparer le disque et revérifier KVM
         run: |
           set -euo pipefail
+          # Compilation can consume the small margin that was sufficient before boot.
+          # Reuse the same bounded cleanup of unused .NET on this disposable runner.
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT python3 tools/native-durability/prepare_runner_space.py --output build/reports/codex-beta-native/runner-space-post-build.json
           python3 tools/native-durability/prepare_disk.py --gradle-home "$GRADLE_USER_HOME" --output build/reports/codex-beta-native/disk-space.json
           test -c /dev/kvm
           if ! test -r /dev/kvm || ! test -w /dev/kvm; then
