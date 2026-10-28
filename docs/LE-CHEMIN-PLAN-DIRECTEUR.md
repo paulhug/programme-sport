@@ -92,7 +92,7 @@ Une feuille qui se construit sous les yeux de la personne, chaque bloc corrigeab
 | **Copilote** | Le dialogue de compréhension, l'enseignement (« pourquoi des côtes en phase 2 ? »), la négociation. Il parle, il ne prescrit pas. |
 | **Corps numérique** | Les exigences se projettent sur le corps : hanches et ischios pour le grand écart, quadriceps excentriques et chevilles pour le trail. Nouvelle couche « exigences de mes ambitions » : écart entre demandé et démontré, par région. |
 | **Fil du temps** | Le chemin vit à droite d'aujourd'hui, en fantôme : chapitres, jalons, répétitions générales, l'événement. Une révision montre l'ancien et le nouveau tracé. |
-| **Ambitions** (nouvel objet, remplace l'entrée « Programmes d'objectifs ») | Une page par ambition : destination, exigences, preuves acquises, chapitre courant, historique des révisions, sceau de couverture. |
+| **Ambitions** (nouvel objet ; le sous-onglet « Programmes » de l'espace Entraîner devient « Ambitions ») | Une page par ambition : destination, exigences, preuves acquises, chapitre courant, historique des révisions, sceau de couverture. |
 | **Objectifs** | Deviennent les jalons mesurables d'une ambition. Un objectif isolé reste possible : c'est une ambition à un seul jalon. |
 | **Programmes** | Le chemin courant. Les programmes spécialisés existants restent accessibles directement pour qui les veut. |
 | **Simulateur P6** | « Et si je n'avais que trois jours ? », « Et si je repoussais d'un an ? » — appliqué à l'ambition entière. |
@@ -316,4 +316,4 @@ Si cette démonstration fonctionne, l'application aura franchi la frontière que
 2. Ne pas commencer C2 avant que le corpus C1 soit versionné : il est le juge.
 3. Refuser tout lot qui ajoute un programme préfabriqué ou un test de chaîne `quality == "…"` supplémentaire ; orienter vers le registre des solveurs.
 4. Exiger, pour toute méthode ou fiche défi, une source et une date de vérification ; un chiffre d'événement non sourcé est un défaut bloquant.
-5. Soumettre à Claude la forme de l'ontologie v1 avant intégration ; implémenter C6 strictement selon [LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md), avec revue esthétique de Claude avant réception.
+5. Soumettre à Claude la forme de l'ontologie v1 avant intégration (relais CW-UX27-009) ; implémenter C6 strictement selon [LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md), avec revue esthétique de Claude avant réception.

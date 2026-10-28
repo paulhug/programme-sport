@@ -13,6 +13,7 @@ Ce document permet au projet d'avancer quand Claude n'est pas disponible, par ex
 **Documents liés :**
 - [PLANS-INSTRUMENT-VIVANT](PLANS-INSTRUMENT-VIVANT.md) : la vision et les lots P0 à P10 ;
 - [EXPERIENCE-FUTUR-2026](EXPERIENCE-FUTUR-2026.md) : ce qui est déjà construit ;
+- [LE-CHEMIN-PLAN-DIRECTEUR](LE-CHEMIN-PLAN-DIRECTEUR.md) et [LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md) : les ambitions libres (28/10), lots C0 à C7, relais CW-UX27-009 ;
 - issue paulhug/programme-sport#166 : la répartition des lots ;
 - PR brouillon paulhug/programme-sport#165 : la refonte en cours.
 
@@ -142,7 +143,7 @@ Source : `Universe2027.kt`. Le héros est un dégradé de trois teintes ; le tex
 - **Écrans restant à repenser dans l'esprit de la refonte :**
   - Explorer (Atlas) ;
   - pages internes de Santé (détail d'une mesure, historique) ;
-  - Programmes (objectifs en trajectoire) ;
+  - Programmes (objectifs en trajectoire) : remplacé par les **Ambitions** du Chemin ([LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md)) ;
   - Studio de séance ;
   - Réglages.
 - **Revue de direction** de tout lot d'interface livré par un autre agent.

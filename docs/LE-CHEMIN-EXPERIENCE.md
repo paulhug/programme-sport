@@ -3,7 +3,7 @@
 Auteur et autorité : Claude, directeur de la conception, de l'expérience et de l'esthétique. 28/10/2026.
 Compagnon de [LE-CHEMIN-PLAN-DIRECTEUR](LE-CHEMIN-PLAN-DIRECTEUR.md), qui dit *quoi* et *pourquoi* ; ce document dit *comment la personne le vit*.
 
-Il s'inscrit dans le langage existant et ne le remplace pas :
+Il s'inscrit dans le langage existant et ne le remplace pas. **[DIRECTION-CLAUDE](DIRECTION-CLAUDE.md) prime** : typographie (Space Grotesk, Barlow Condensed), couleurs exactes des univers et de l'instrument, formes, mouvement, composants du §3 et grille de réception du §5.
 - [PLANS-INSTRUMENT-VIVANT](PLANS-INSTRUMENT-VIVANT.md) : orbe, Copilote, Corps, Fil, refus du score opaque ;
 - [INTELLIGENCE-INCARNEE-P1-P2](INTELLIGENCE-INCARNEE-P1-P2.md) : lentille, cartes vivantes, brief, états de l'orbe ;
 - [FIL-DU-TEMPS-P5](FIL-DU-TEMPS-P5.md) et [CORPS-NUMERIQUE-P7-ET-SURFACES](CORPS-NUMERIQUE-P7-ET-SURFACES.md) : rivière, brouillard, couches, carte d'action P4, avenirs comparés ;
@@ -29,12 +29,12 @@ Il s'inscrit dans le langage existant et ne le remplace pas :
 | --- | --- | --- |
 | **L'Atelier** (feuille plein écran) | La naissance d'une ambition, en quatre temps (§2) | Orbe → appui long → « Nouvelle ambition » ; Copilote quand une phrase est reconnue comme une ambition ; premier lancement ; bouton « + » du Cap |
 | **Le Cap** (bande dans Jour, sous le brief) | Une ligne par ambition active, trois au plus visibles, le reste compté | Toujours présent dès qu'une ambition existe ; absent sinon (aucune bande vide) |
-| **La page Ambition** (lieu de l'univers Progrès) | Destination, cap, preuves, chemin, révisions (§4) | Ligne du Cap ; drapeau du Fil ; région du Corps ; lentille d'un objectif rattaché ; recherche globale |
+| **La page Ambition** (espace Entraîner, sous-onglet Programmes renommé **Ambitions**) | Destination, cap, preuves, chemin, révisions (§4) | Ligne du Cap ; drapeau du Fil ; région du Corps ; lentille d'un objectif rattaché ; recherche globale |
 | **Le Fil** | Chapitres et jalons de chaque ambition sur le futur (§6) | Existant |
 | **Le Corps numérique** | Couche « Exigences » (§7) | Existant |
 | **L'orbe et le brief** | Décisions de révision, prochaine séance du chemin (§8) | Existant |
 
-L'entrée actuelle « Programmes d'objectifs » devient la page Ambition. Un objectif isolé reste possible : c'est une ambition à un seul jalon, avec la même page.
+Le sous-onglet `space-tab-*` « Programmes » devient « Ambitions » et liste les ambitions ; il remplace l'écran « Programmes (objectifs en trajectoire) » que DIRECTION-CLAUDE §4.1 laissait à repenser. Un objectif isolé reste possible : c'est une ambition à un seul jalon, avec la même page.
 
 ---
 
@@ -139,7 +139,7 @@ Exemple apnée : refus de l'hyperventilation et de l'apnée seul dans l'eau ; pr
 
 ## 4. La page Ambition
 
-Une page de l'univers Progrès, sa propre pile de lieux, retour à la même position.
+Une page de l'espace Entraîner (univers braise), sa propre pile de lieux, retour à la même position. Un seul héros : l'en-tête.
 
 **En-tête**
 - Nom de l'ambition (`FitText`, aucun mot coupé), sceau à droite.
@@ -182,7 +182,7 @@ Quand le compositeur établit que le chemin connu n'atteint pas la cible à l'é
 ## 6. Le Fil
 
 - Les **chapitres** de chaque ambition sont des bandes fines sous la rivière, sur le futur ; les **jalons** des petits drapeaux or ; l'**événement** un grand drapeau or nommé.
-- Chaque ambition reçoit une **teinte d'ambition** parmi quatre, attribuée à la création et stable (jetons à créer, §11). Au-delà de quatre ambitions actives, les suivantes partagent une teinte neutre et se distinguent par leur nom.
+- **Aucune couleur nouvelle** (DIRECTION-CLAUDE §4.2) : les bandes d'ambition sont neutres sur la rivière et se distinguent par leur **nom** écrit sur la bande et par leur ordre de priorité (la plus prioritaire en haut). Si l'usage réel montre qu'il faut des teintes distinctes, c'est moi qui les définirai dans la bible.
 - Dans le **brouillard** (au-delà du planning), les bandes restent visibles mais atténuées : un chapitre est une intention de plan, pas une séance.
 - La lentille d'une période mentionne le chapitre de chaque ambition actif à cette date.
 - Une révision en attente se lit comme les avenirs comparés existants : actuel en contour, proposé en fantôme violet de balayage.
@@ -202,7 +202,7 @@ Cinquième couche, à côté de Sollicitation, Charges, Mobilité, Douleurs.
 
 ## 8. Jour, l'orbe et le brief
 
-**Le Cap** (bande sous le brief) : une ligne par ambition — teinte, nom, sceau en petit, chapitre courant, prochain jalon, trajectoire en mots. Toucher → page Ambition. Le « + » en fin de bande ouvre l'Atelier.
+**Le Cap** (bande sous le brief) : une ligne par ambition — nom, sceau en petit, chapitre courant, prochain jalon, trajectoire en mots. Toucher → page Ambition. Le « + » en fin de bande ouvre l'Atelier.
 
 **Le brief** gagne deux natures, avec les glyphes existants :
 - *Décision en attente* (losange ambre) : « Ton chemin vers la Diagonale peut évoluer » → carte de révision ;
@@ -246,7 +246,7 @@ Cinquième couche, à côté de Sollicitation, Charges, Mobilité, Douleurs.
 
 ## 11. Jetons, scènes et contrats pour l'implémentation
 
-**Jetons** : uniquement `MaterialTheme.colorScheme.*` et les teintes de domaine déjà définies. **Seule création autorisée** : quatre **teintes d'ambition** (clair/sombre), contraste vérifié sur la rivière sombre et sur les surfaces claires, distinctes des teintes Santé et des couleurs de nature (or, braise, ambre, violet de balayage, indigo). Je valide leurs valeurs avant intégration.
+**Jetons** : uniquement les valeurs de DIRECTION-CLAUDE §2 (`Universe2027.kt`, instrument `0C0810`, or `E9B865`, ambre `FF9446`, braise `FF5A3F`, balayage violet `8C7BFF`) et `MaterialTheme.colorScheme.*`. **Aucune nouvelle couleur, police ni rayon.** Le sceau, les pastilles de nature et les bandes se construisent avec ces seules valeurs, la forme portant le sens.
 
 **Scènes pures** dans `experience-2027/.../ambition/` (aucune règle métier, testables en JVM), suivant la convention du kit :
 - `AmbitionAtelierScene` (phrase, temps courant, `UnderstandingScene`, `DemandsScene`, `StateScene`, `PathScene`) ;
@@ -286,14 +286,14 @@ Hôtes Compose dans `app-ui/.../adaptive/Ambition2027.kt`, `AmbitionAtelier2027.
 - Du rouge pour un écart ou une trajectoire insuffisante.
 - Une boîte de dialogue Material pour adopter, réviser ou refuser.
 - Une lentille, une rivière, une carte vivante ou une carte d'action recréées au lieu d'être réutilisées.
-- Une couleur hors jetons, en dehors des quatre teintes d'ambition validées.
+- Une couleur, une police ou un rayon absents de DIRECTION-CLAUDE §2.
 - Un chiffre d'événement sans source datée.
 
 ---
 
 ## 14. Réception de C6
 
-Reçue sur captures réelles et parcours, comme les lots P :
+Reçue selon la grille de DIRECTION-CLAUDE §5, plus :
 - 360 dp, clair, sombre, 200 %, mouvement réduit, TalkBack ;
 - parcours bout en bout des **cinq ambitions** du plan directeur (marathon chrono, grand écart, Diagonale des Fous, apnée, kitesurf), sans modèle puis avec modèle ;
 - temps mesurés sur S21+ : phrase → temps 1 affiché < 300 ms en déterministe, < 2 s avec modèle ; adoption → page Ambition < 500 ms après l'écriture ;
