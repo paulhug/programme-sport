@@ -769,6 +769,7 @@ fun SportApp(
     var weekReviewOpen by rememberSaveable { mutableStateOf(false) }
     var weekReviewSection by rememberSaveable { mutableIntStateOf(0) }
     var weekReviewSource by rememberSaveable { mutableStateOf(false) }
+    var weekReviewAssistant by rememberSaveable { mutableStateOf(false) }
     val selfHost = rememberSelfHost(vm, state)
     var askKeys by rememberSaveable { mutableStateOf("") }
     val askStack = remember(askKeys) { askKeys.split('\u001F').mapNotNull { com.programmesport.experience.copilot.SelfNode.parse(it.ifEmpty { null }) } }
@@ -832,13 +833,13 @@ fun SportApp(
     CompositionLocalProvider(LocalActivityRecordNavigation provides recordNavigation, LocalAsk provides askOpen,
         LocalSelfWorld provides selfHost.world, LocalAskAct provides askAct,
         LocalOpenDigitalBody provides { goToTab(6); bodyView = "digital" },
-        LocalWeekReview provides { weekReviewSource = false; weekReviewOpen = true }) {
+        LocalWeekReview provides { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true }) {
     val weekSourceOverlay = detailId != null || trainingRecapId != null || modal != null || coachOpen || testsOpen || routeOpen
-    if (weekReviewOpen && !(weekReviewSource && weekSourceOverlay)) WeekReview2027(vm, state, { weekReviewOpen = false },
+    if (weekReviewOpen && !(weekReviewAssistant && assistantOpen) && !(weekReviewSource && weekSourceOverlay)) WeekReview2027(vm, state, { weekReviewOpen = false },
         section = weekReviewSection, onSection = { weekReviewSection = it },
         source = { node -> weekReviewSource = true; askAct(com.programmesport.experience.copilot.AskAction.Open(node)) },
         planning = { weekReviewSource = true; modal = "planning" },
-        ask = { prompt -> weekReviewOpen = false; openAssistantWithPrompt(prompt) })
+        ask = { prompt, selection -> weekReviewSource = false; weekReviewAssistant = true; openAssistantWithContext(prompt, selection) })
     Scaffold(
         // Séance immersive : ni barre d'outils ni navigation tant que la séance est ouverte (elle se réduit par son chevron).
         topBar = { if (!(routeOpen && routeOutingVisible) && !liveVisible) {
@@ -922,7 +923,7 @@ fun SportApp(
                 QuickAction2027(if (live != null) "Reprendre" else "Séance du jour", SportIcons.Resume, "session") { startOrResume() },
                 QuickAction2027("Activité libre", SportIcons.Edit, "activity") { activity = null; modal = "activity" },
                 QuickAction2027("Douleur", SportIcons.Protection, "pain") { pain = null; modal = "pain" },
-                QuickAction2027("Revue de semaine", SportIcons.Today, "week-review") { weekReviewSource = false; weekReviewOpen = true },
+                QuickAction2027("Revue de semaine", SportIcons.Today, "week-review") { weekReviewSource = false; weekReviewAssistant = false; weekReviewOpen = true },
                 QuickAction2027("Assistant", SportIcons.Assistant, "assistant") { goToTab(7) },
             )
             // L'orbe incarné : l'intention vient du brief (calculé hors fil principal) ; sans lui, le geste de toujours.

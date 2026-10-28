@@ -51,6 +51,20 @@ class WeekReviewJourneyTest {
         compose.onAllNodesWithText("20 min 34 s",substring=true).assertCountEquals(0)
         compose.repositoryFixture {assertEquals(4321L,vm.repo.activity(activity.id)?.duration)}
     }
+    @Test fun copilotReceivesTheReviewedPeriodAndBackRestoresItsSectionAfterRecreation() {
+        seed();open()
+        compose.onNodeWithTag("week-review-section-1").performScrollTo().performClick()
+        compose.onNodeWithText("Interroger le Copilote sur cette semaine").performScrollTo().performClick()
+        compose.awaitOrDump("copilote avec période") {compose.onAllNodesWithTag("assistant-input").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("assistant-selected-context").assertExists()
+        compose.activityRule.scenario.recreate()
+        compose.awaitOrDump("copilote recréé") {compose.onAllNodesWithTag("assistant-input").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("assistant-selected-context").assertExists()
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.awaitOrDump("retour revue depuis copilote") {compose.onAllNodesWithTag("week-review-current").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("week-review-section-1").assertTextContains("Ce que l’application a appris · ouvert")
+        compose.repositoryFixture {assertEquals(1234L,vm.repo.activity(activity.id)?.duration)}
+    }
     @Test fun changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation() {
         seed();open()
         compose.onNodeWithTag("week-review-section-2").performScrollTo().performClick()

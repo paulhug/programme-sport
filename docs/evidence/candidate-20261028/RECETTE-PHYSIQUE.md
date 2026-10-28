@@ -21,10 +21,10 @@ La source et le nouvel artefact de cette candidate seront ceux du reçu publié 
 
 ### Installer le Debug interne
 
-1. Télécharger l'artefact **experience-2027-internal-debug-lab** du run associé au HEAD livré dans #209, puis extraire **app-debug.apk**. Ne pas installer l'APK `androidTest`.
-2. Vérifier l'empreinte SHA-256 annoncée dans le reçu. Sur PC : `sha256sum app-debug.apk` ; PowerShell : `Get-FileHash app-debug.apk -Algorithm SHA256`.
+1. Télécharger l'artefact **experience-2027-internal-debug-lab** du run associé au HEAD livré dans #209, puis extraire **app-ui-debug.apk**. Ne pas installer l'APK `androidTest`.
+2. Vérifier l'empreinte SHA-256 annoncée dans le reçu. Sur PC : `sha256sum app-ui-debug.apk` ; PowerShell : `Get-FileHash app-ui-debug.apk -Algorithm SHA256`.
 3. Cette variante a l'identifiant **com.programmesport.adaptive.debug**. Elle est séparée de `com.programmesport.adaptive` et de la variante `.preview` : elle ne reprend pas automatiquement leur journal. Si une variante `.debug` contient déjà un journal à conserver, ne pas la désinstaller et ne pas effacer son stockage. Une erreur de certificat doit être signalée ; elle ne se résout pas par un effacement des données personnelles.
-4. Sur Galaxy : ouvrir le fichier APK, autoriser ponctuellement l'installation par l'application de fichiers si Android la demande, installer puis retirer cette autorisation si souhaité. Alternative, sur un Galaxy de recette dont le débogage USB est volontairement autorisé : `adb install -r app-debug.apk`. Ne pas utiliser `adb uninstall` ni `pm clear` pour contourner un refus.
+4. Sur Galaxy : ouvrir le fichier APK, autoriser ponctuellement l'installation par l'application de fichiers si Android la demande, installer puis retirer cette autorisation si souhaité. Alternative, sur un Galaxy de recette dont le débogage USB est volontairement autorisé : `adb install -r app-ui-debug.apk`. Ne pas utiliser `adb uninstall` ni `pm clear` pour contourner un refus.
 5. Premier lancement : vérifier le libellé Debug/la version, choisir les réglages proposés et rester sans import personnel. Le journal vide est normal. Aucun modèle local, GPS ou consentement Santé ne doit être présumé installé/accordé.
 
 ### Parcours dans l'ordre
