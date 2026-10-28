@@ -451,6 +451,8 @@ object AssistantReplyGuard {
 
     private const val PER_KM = "(?:/\\s*km|min\\s*/\\s*km|(?:au|par|du)\\s*(?:km|kilo(?:metre)?)|/\\s*kilo(?:metre)?)\\b"
     /** « 5:15-5:35/km », « entre 5:15 et 5:35 /km » : deux allures, lues avant l'allure seule. */
+    /** « 390 s/km » : la seconde par kilomètre déjà produite par le moteur, pas une minute. */
+    private val PACE_SECONDS = Regex("\\b(\\d{2,4})\\s*s(?:ec(?:ondes?)?)?\\s*/\\s*km\\b")
     private val PACE_RANGE = Regex(
         "\\b(\\d{1,2})[:'](\\d{2})\\s*(?:-|–|a|à|et)\\s*(\\d{1,2})[:'](\\d{2})\\s*$PER_KM",
     )
@@ -483,6 +485,9 @@ object AssistantReplyGuard {
             t = regex.replace(t) { " ".repeat(it.value.length) }
         }
         fun d(s: String) = s.replace(',', '.').toDouble()
+        consume(PACE_SECONDS) { m ->
+            listOf(Atom(AtomKind.PACE_S_PER_KM, m.groupValues[1].toDouble(), m.value.trim(), 1.0))
+        }
         consume(PACE_RANGE) { m ->
             listOf(
                 Atom(AtomKind.PACE_S_PER_KM, (m.groupValues[1].toInt() * 60 + m.groupValues[2].toInt()).toDouble(), m.value.trim(), 1.0),

@@ -46,3 +46,5 @@ réel ; les sept tours de pipeline emploient explicitement un backend synthétiq
 Aucune de ces valeurs n'est une nouvelle inférence Gemma.
 
 Voir [le reçu et les limites](../../docs/evidence/local-brain-167-20261027/RECEPTION.md).
+
+`BANC_CORPUS=p0-20261028` ajoute sept scénarios synthétiques (revue courante, préférence sans écriture, négation, santé refusée, savoir, saison, hypothèse). Sans poids officiels vérifiés, ce corpus n'est pas une inférence Gemma. Le pipeline déterministe correspondant est `ConversationUnderstandingTest`. Le processus `BancAssistant` n'a pas été lancé : il initialise un moteur de modèle avant les scénarios.
