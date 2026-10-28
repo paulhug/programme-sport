@@ -2,10 +2,11 @@
   "schema": 1,
   "exerciseId": "dips",
   "nameFr": "Dips aux barres parallèles",
-  "summaryFr": "Descendre et remonter le corps entre deux barres parallèles : pectoraux et triceps.",
+  "summaryFr": "Descendre et remonter le corps entre deux barres parallèles : pectoraux et triceps. Poids du corps par défaut ; lest = kg totaux prescrits, jamais inventés.",
   "levelFr": "Intermédiaire à avancé",
   "equipmentFr": [
-    "Barres parallèles stables"
+    "Barres parallèles stables",
+    "Poids du corps ; lest (ceinture/gilet) uniquement si la séance le prescrit (kg totaux)"
   ],
   "provenance": {
     "kind": "SYNTHESIS_UNREVIEWED",

@@ -128,28 +128,38 @@ object Burpee : ExerciseMotion {
     }
 
     private fun morph(a: Pose, b: Pose, t: Float): Pose {
-        val hip = lerp(a.hip, b.hip, t)
-        val trunk = lerp(a.trunk, b.trunk, t)
-        // Snap pieds / tucked : mi-transition entre deux appuis sol ; plus tard si on quitte le sol (saut).
         val leavingFloor = a.grip == Pose.Grip.FLAT && b.grip != Pose.Grip.FLAT
-        val useB = t >= if (leavingFloor) 0.75f else 0.5f
+        val footStyleChange = a.tucked != b.tucked
+        // Snap tôt les appuis quand le type de pied change (accroupi↔planche) ou quand on quitte le sol :
+        // un bassin qui migre avec d'anciens pieds produisait des chevilles hors borne (~0.32 / ~0.72 / ~0.92).
+        val snapAt = when {
+            leavingFloor -> 0.22f
+            footStyleChange -> 0.28f
+            else -> 0.5f
+        }
+        val useB = t >= snapAt
+        val hipT = if (footStyleChange || leavingFloor) {
+            // Garde le bassin cohérent avec les pieds choisis (évite l'hyper-dorsiflexion intermédiaire).
+            if (useB) 1f else 0f
+        } else t
+        val hip = lerp(a.hip, b.hip, hipT)
+        val trunk = lerp(a.trunk, b.trunk, if (footStyleChange || leavingFloor) hipT else t)
         val ankle = if (useB) b.ankle(Near.NEAR) else a.ankle(Near.NEAR)
         val foot = if (useB) b.foot.getValue(Near.NEAR) else a.foot.getValue(Near.NEAR)
         val grip = if (useB) b.grip else a.grip
         val tucked = if (useB) b.tucked else a.tucked
-        // L-CL-47 : entre deux appuis FLAT, garder les poignets plantés (pas un lerp qui les lève).
         val wrist = when {
             a.grip == Pose.Grip.FLAT && b.grip == Pose.Grip.FLAT -> wristPlant
-            else -> lerp(a.wrist(Near.NEAR), b.wrist(Near.NEAR), t)
+            else -> lerp(a.wrist(Near.NEAR), b.wrist(Near.NEAR), if (leavingFloor) hipT else t)
         }
         val handAng = if (grip == Pose.Grip.FLAT) 0f else lerp(a.hand.getValue(Near.NEAR), b.hand.getValue(Near.NEAR), t)
         return solvePose(
-            hip = hip, trunk = trunk, neck = lerp(a.neck, b.neck, t), head = lerp(a.head, b.head, t),
+            hip = hip, trunk = trunk, neck = lerp(a.neck, b.neck, hipT), head = lerp(a.head, b.head, hipT),
             ankle = ankle, footAngle = foot,
             knee = { if (abs(trunk) > deg(50f) || tucked) it.y else it.x },
             wrist = wrist, handAngle = handAng, elbow = { -it.y },
             grip = grip, tucked = tucked, farOffset = farOffset,
-            armScale = lerp(a.upperArmScale.getValue(Near.NEAR), b.upperArmScale.getValue(Near.NEAR), t),
+            armScale = lerp(a.upperArmScale.getValue(Near.NEAR), b.upperArmScale.getValue(Near.NEAR), hipT),
         )
     }
 
@@ -342,8 +352,9 @@ object BoxJump : ExerciseMotion {
     override fun sagittal(phase: Float) = solve(phase)
 
     override fun sagittalFault(kind: FaultKind, phase: Float): Pose? = when (kind) {
-        FaultKind.TORSO_COLLAPSE -> solve(1f, collapse = 55f)
-        FaultKind.HEELS_UP -> solve(1f, heels = 28f)
+        // Fautes de réception : toujours sur la box (≥ 0.72), jamais au sol / en vol.
+        FaultKind.TORSO_COLLAPSE -> solve(maxOf(phase, 0.8f), collapse = 55f)
+        FaultKind.HEELS_UP -> solve(maxOf(phase, 0.8f), heels = 28f)
         else -> null
     }
 
@@ -387,19 +398,21 @@ object BearCrawl : ExerciseMotion {
     private fun solve(phase: Float, sagExtra: Float = 0f): Pose {
         val p = phase.coerceIn(0f, 1f)
         val hipX = BASE_X + STRIDE * p
-        // Hanche un peu plus basse + chevilles type pompe (Y=FLOOR-100, foot 70°) :
-        // géométrie déjà validée par PushUp3D (dorsiflexion dans les limites).
-        val hipY = FLOOR - 260f + sagExtra
+        // Bassin assez haut pour tendre les bras sous les épaules (évite la flexion de coude ~70°
+        // mesurée L-CL-47) ; genoux restent décollés (~8–12 cm). Chevilles type pompe.
+        val hipY = FLOOR - 345f + sagExtra
         val hip = Vec(hipX, hipY)
-        val trunk = deg(12f)
+        val trunk = deg(8f)
         val lead = sin((p * 2f * PI).toFloat())
-        val handNearX = hipX + 110f + STRIDE * 0.45f * lead
-        val handFarX = hipX + 110f - STRIDE * 0.45f * lead
-        val footNearX = hipX - 70f - STRIDE * 0.45f * lead
-        val footFarX = hipX - 70f + STRIDE * 0.45f * lead
+        // Mains sous / légèrement devant les épaules (pas entre hanche et épaule).
+        val shoulderReach = 250f
+        val handNearX = hipX + shoulderReach + STRIDE * 0.40f * lead
+        val handFarX = hipX + shoulderReach - STRIDE * 0.40f * lead
+        val footNearX = hipX - 95f - STRIDE * 0.40f * lead
+        val footFarX = hipX - 95f + STRIDE * 0.40f * lead
         val ankleY = FLOOR - 100f
         fun toesAnkle(x: Float, swing: Float): Pair<Vec, Float> {
-            val y = ankleY - 12f * swing
+            val y = ankleY - 14f * swing
             return Vec(x, y) to deg(70f)
         }
         val nearSwing = if (lead < -0.35f) ((-lead - 0.35f) / 0.65f).coerceIn(0f, 1f) else 0f
@@ -408,8 +421,8 @@ object BearCrawl : ExerciseMotion {
         val (ankleF, footF) = toesAnkle(footFarX, farSwing)
         val handNearSwing = if (lead > 0.35f) ((lead - 0.35f) / 0.65f).coerceIn(0f, 1f) else 0f
         val handFarSwing = if (lead < -0.35f) ((-lead - 0.35f) / 0.65f).coerceIn(0f, 1f) else 0f
-        val wNear = Vec(handNearX, FLOOR - 16f - 20f * handNearSwing)
-        val wFar = Vec(handFarX, FLOOR - 16f - 20f * handFarSwing) + FAR
+        val wNear = Vec(handNearX, FLOOR - 16f - 18f * handNearSwing)
+        val wFar = Vec(handFarX, FLOOR - 16f - 18f * handFarSwing) + FAR
         return solveSplitPose(
             hip = hip, trunk = trunk, neck = trunk + deg(4f), head = trunk + deg(6f),
             ankleNear = ankleN, ankleFar = ankleF + FAR,
@@ -418,7 +431,7 @@ object BearCrawl : ExerciseMotion {
             wristNear = wNear, wristFar = wFar,
             handNear = 0f, handFar = 0f,
             elbow = { -it.y },
-            grip = Pose.Grip.FLAT, tucked = true, farOffset = farOffset, armScale = 0.92f,
+            grip = Pose.Grip.FLAT, tucked = true, farOffset = farOffset, armScale = 1f,
         )
     }
 
@@ -484,26 +497,28 @@ object HangingKnee : ExerciseMotion {
      */
     private fun hang(raise: Float, swingDx: Float = 0f, shrug: Float = 0f): Pose {
         val wrist = bar + Vec(0f, 18f)
+        // Épaules ancrées sous la barre (bras tendus) — ne jamais les remonter vers la barre
+        // quand les genoux montent (sinon le dessin devient une traction).
         val shoulder = Vec(bar.x + swingDx - 8f, wrist.y + hangReach - shrug)
         val trunk = deg(-90f)
-        // Bassin accompagne légèrement la montée (antéversion douce).
-        val hip = hipForShoulder(shoulder, trunk) + Vec(swingDx * 0.35f + raise * 12f, -raise * 8f)
-        // Même géométrie DeadHang au départ (thigh=trunk+95, bend minimal pieds hors sol) ;
-        // à raise=1 cuisses remontées (trunk+42) et genoux pliés devant — pas une traction.
-        val thigh = trunk + deg(lerp(95f, 42f, raise))
+        // Bassin qui accompagne : léger décalage avant, sans raccourcir l'allonge bras.
+        val hip = hipForShoulder(shoulder, trunk) + Vec(swingDx * 0.35f + raise * 12f, 0f)
+        // raise=0 : cuisses quasi dans le prolongement du tronc (hang réel, hipFlex ~10–25°) ;
+        // raise=1 : cuisses remontées devant (vers l'horizontale), genoux pliés — pas une traction.
+        val thigh = trunk + deg(lerp(168f, 52f, raise))
         val kneePt = hip + Vec.dir(thigh) * Bones.THIGH
-        var bend = lerp(70f, 125f, raise)
+        var bend = lerp(48f, 118f, raise)
         var ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK
-        if (raise < 0.05f) {
-            while (ankle.y > FLOOR - 80f && bend < 140f) {
-                bend += 2f
-                ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK
-            }
+        // Pied hors sol à toute amplitude (pas seulement au départ) — y down.
+        while (ankle.y > FLOOR - 80f && bend < 150f) {
+            bend += 2f
+            ankle = kneePt + Vec.dir(thigh + deg(bend)) * Bones.SHANK
         }
+        // Coude sur la corde épaule–poignet (allonge), pas une flexion type pull-up.
         return solvePose(
             hip = hip, trunk = trunk, neck = trunk + deg(2f), head = trunk + deg(4f),
             ankle = ankle, footAngle = hangingFoot(kneePt, ankle), knee = { it.x },
-            wrist = wrist, handAngle = deg(-90f), elbow = { it.x },
+            wrist = wrist, handAngle = deg(-90f), elbow = { -kotlin.math.abs(it.x - shoulder.x) },
             farOffset = farOffset,
         )
     }

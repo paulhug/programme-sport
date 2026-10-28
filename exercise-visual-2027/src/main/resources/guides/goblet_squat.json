@@ -2,10 +2,11 @@
   "schema": 1,
   "exerciseId": "goblet_squat",
   "nameFr": "Squat gobelet",
-  "summaryFr": "Squat en tenant une charge contre la poitrine : cuisses et fessiers, buste plus vertical.",
+  "summaryFr": "Squat en tenant une charge contre la poitrine : cuisses et fessiers, buste plus vertical. Un seul engin (KB/haltère) : kg de la pièce, pas « par main ».",
   "levelFr": "Débutant à intermédiaire",
   "equipmentFr": [
-    "Kettlebell ou haltère de masse confirmée"
+    "Kettlebell ou haltère — charge = kg de la pièce tenue à deux mains (selon prescription)",
+    "Sol stable, espace libre devant"
   ],
   "provenance": {
     "kind": "SYNTHESIS_UNREVIEWED",

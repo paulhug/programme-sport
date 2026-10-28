@@ -2,7 +2,7 @@
   "schema": 1,
   "exerciseId": "farmer",
   "nameFr": "Farmer's carry",
-  "summaryFr": "Porter une charge dans chaque main en marchant : prise, posture verticale, pas courts et réguliers. Les charges se lisent toujours en kg par main quand la séance les prescrit.",
+  "summaryFr": "Porter une charge dans chaque main en marchant vers l'avant : prise, posture verticale, petits pas réguliers. Les charges se lisent toujours en kg par main quand la séance les prescrit. En fin de trajet on s'arrête et on pose — on ne revient pas à reculons.",
   "levelFr": "Débutant à intermédiaire",
   "equipmentFr": [
     "Deux haltères (ou farmer handles) de même charge",
@@ -205,8 +205,8 @@
         "ECCENTRIC",
         "CONCENTRIC"
       ],
-      "shortFr": "Petits pas réguliers (pas une course)",
-      "detailFr": "Pas courts et rythmés. Le croquis montre un seul pas de marche — ce n'est pas une animation de cycle de marche.",
+      "shortFr": "Petits pas réguliers vers l'avant",
+      "detailFr": "Pas courts et rythmés, toujours vers l'avant. Le croquis montre un cycle de marche (alternance d'appuis) — pas une course, pas un retour à reculons.",
       "whyFr": "Grands pas font pencher ; le moteur ne simule marche contrôlée fluide.",
       "anchor": "FOOT"
     },
@@ -228,7 +228,7 @@
         "ECCENTRIC"
       ],
       "shortFr": "Poser les charges avec contrôle",
-      "detailFr": "En fin de trajet : s'arrêter, plier les genoux, poser les deux haltères.",
+      "detailFr": "En fin de trajet : s'arrêter, plier les genoux, poser les deux haltères au sol — on ne revient pas en marchant à reculons.",
       "whyFr": "Lâcher d'en haut abîme le sol et les poignets.",
       "anchor": "HAND"
     },
@@ -249,8 +249,8 @@
       "stages": [
         "LOCKOUT"
       ],
-      "shortFr": "Arrêt vertical",
-      "detailFr": "Pieds réunis, buste droit, charges encore tenues avant de poser.",
+      "shortFr": "Arrêt vertical puis poser",
+      "detailFr": "Arrêt vertical en fin de distance : pieds rapprochés, buste droit, charges encore tenues avant de poser.",
       "whyFr": "Marque la fin propre du trajet.",
       "anchor": "PELVIS",
       "check": {
@@ -306,21 +306,21 @@
       "id": "ph-back",
       "stage": "CONCENTRIC",
       "rigAt": 0.5,
-      "labelFr": "Progression",
-      "cueFr": "Même cycle : le bassin a avancé d'un pas, charges basses, buste stable."
+      "labelFr": "Progression avant",
+      "cueFr": "Le bassin avance d'un pas : charges basses, buste stable — toujours vers l'avant."
     },
     {
       "id": "ph-lock",
       "stage": "LOCKOUT",
       "rigAt": 1.0,
-      "labelFr": "Appui gauche (cycle)",
-      "cueFr": "Retour du même appui : le bassin a avancé, les charges restent basses."
+      "labelFr": "Cycle (appui gauche)",
+      "cueFr": "Même rôle d'appui qu'au début du cycle : le bassin a progressé ; continuer ou s'arrêter pour poser."
     },
     {
       "id": "ph-end",
       "stage": "RACK",
       "labelFr": "Fin",
-      "cueFr": "Poser les deux haltères avec contrôle."
+      "cueFr": "S'arrêter, plier les genoux, poser les deux haltères avec contrôle (pas de marche arrière)."
     }
   ],
   "tempo": {
@@ -337,7 +337,7 @@
       0.0,
       1.0
     ],
-    "noteFr": "Dose = distance ou temps × kg/main de la séance. Le croquis illustre prise et posture, pas un cycle de marche moteur."
+    "noteFr": "Dose = distance ou temps × kg/main de la séance. Le croquis illustre un cycle de marche réel (alternance d'appuis), puis la pose des charges."
   },
   "errors": [
     {

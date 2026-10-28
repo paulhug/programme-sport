@@ -2,11 +2,12 @@
   "schema": 1,
   "exerciseId": "hip_thrust",
   "nameFr": "Hip thrust",
-  "summaryFr": "Dos appuyé, pousser le bassin vers le haut jusqu'à aligner épaules-bassin-genoux : fessiers.",
+  "summaryFr": "Dos appuyé, pousser le bassin vers le haut jusqu'à aligner épaules-bassin-genoux : fessiers. Charge optionnelle = kg totaux prescrits ; sinon poids du corps.",
   "levelFr": "Débutant à intermédiaire",
   "equipmentFr": [
-    "Banc stable",
-    "Charge optionnelle confirmée"
+    "Banc stable (appui haut du dos)",
+    "Barre ou haltère optionnel — kg totaux selon prescription ; sinon poids du corps",
+    "Coussin de barre si chargé"
   ],
   "provenance": {
     "kind": "SYNTHESIS_UNREVIEWED",
