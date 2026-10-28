@@ -1,6 +1,7 @@
 package com.programmesport.visual.rig3d
 
 import com.programmesport.visual.AuthoredWorld2027
+import com.programmesport.visual.Bones
 import com.programmesport.visual.BulgarianSplit
 import com.programmesport.visual.DbStepUp
 import com.programmesport.visual.DeadHang
@@ -146,18 +147,39 @@ object BulgarianSplit3D : Motion3D {
         val kneePole = { s: Side, f: Vec3 ->
             if (s == Side.LEFT) Vec3(5f, 2.5f, f.z) else Solve3.kneeFromProfile(base, feet)(s, f)
         }
-        val pose = Solve3.pose(base, lift, feet, w, hangElbow, kneePole)
+        val solved = Solve3.pose(base, lift, feet, w, hangElbow, kneePole)
         val floor = motion.floorY!!
         val top = BulgarianSplit.benchTop
+        // Talons levés (faute) : descendre pour l'avant-pied au sol, puis replanter le dessus
+        // du pied arrière sur le banc (surfaces distinctes — le shift global de Squat3D ne suffit pas).
+        val heelsUp = fault?.releases?.contains("talon") == true
+        val down = if (heelsUp) floor - solved.leg(Side.RIGHT).ball.y else 0f
+        val d = Vec3(0f, down, 0f)
+        val pose = if (down == 0f) solved else {
+            val shifted = solved.map { it + d }
+            val l = shifted.leg(Side.LEFT)
+            val up = Vec3(0f, -down, 0f)
+            val ankleTarget = l.ankle + up
+            val knee = IK3.twoBone(l.hip, ankleTarget, Bones.THIGH, Bones.SHANK).circle.toward(l.knee)
+            val reached = knee + (ankleTarget - knee).normalized() * Bones.SHANK
+            val corr = reached - ankleTarget
+            val planted = Leg3(
+                l.hip, knee, reached,
+                l.heel + up + corr, l.ball + up + corr, l.toe + up + corr,
+            )
+            shifted.copy(legs = shifted.legs + (Side.LEFT to planted))
+        }
+        val grips = w.mapValues { it.value + d }
+        val frontSupport = if (heelsUp) Solve3.FootSupport.BALL else Solve3.FootSupport.FLAT
         val contacts =
-            Solve3.footOnSupport(pose, Side.RIGHT, floor, "au sol") +
+            Solve3.footOnSupport(pose, Side.RIGHT, floor, "au sol", frontSupport) +
                 Solve3.footOnSupport(pose, Side.LEFT, top, "sur le banc", Solve3.FootSupport.DORSUM) +
-                Solve3.wristsOn(pose, w, "sur l'haltère")
+                Solve3.wristsOn(pose, grips, "sur l'haltère")
         val loads = Side.entries.map { s ->
             val wr = pose.arm(s).wrist
             Prop3.Ball(Vec3(wr.x, wr.y + AuthoredWorld2027.DB_HEAD_R, wr.z), AuthoredWorld2027.DB_HEAD_R, Prop3.Role.LOAD)
         }
-        return Frame3(pose, null, contacts, bodyShiftMm = lift.y * UNIT_MM, props = listOf(bench) + loads)
+        return Frame3(pose, null, contacts, bodyShiftMm = (lift.y + down) * UNIT_MM, props = listOf(bench) + loads)
     }
 }
 

@@ -46,11 +46,11 @@ object Burpee3D : Motion3D {
 
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
         val floor = motion.floorY!!
-        // L-CL-47 : toute prise FLAT (accroupi / planche / pompe / morphs) plante les mains —
-        // ne plus exiger que le poignet 2D soit déjà à ≤30 u du sol (allonge parfois courte).
-        val aerial = base.grip != Pose.Grip.FLAT &&
-            base.ankle(Near.NEAR).y < floor - Bones.ANKLE_HEIGHT - 25f &&
-            phase > 0.90f
+        // L-CL-47 : toute prise FLAT (accroupi / planche / pompe / morphs) plante les mains.
+        // Vol : phase tardive OU cheville déjà haute — ne pas inventer d'appui pendant le morph vers le saut.
+        val ankleHigh = base.ankle(Near.NEAR).y < floor - Bones.ANKLE_HEIGHT - 18f
+        val aerial = phase >= 0.93f || (phase > 0.90f && (base.grip != Pose.Grip.FLAT || ankleHigh)) ||
+            (base.grip != Pose.Grip.FLAT && ankleHigh)
         val onFloorSupport = base.grip == Pose.Grip.FLAT && !aerial
         // L-CL-46 : planche/pompe = tucked ; accroupi mains au sol = standing (≠ tuckedFeet).
         val footOnFloor = abs(base.ankle(Near.NEAR).y - (floor - Bones.ANKLE_HEIGHT)) < 28f
@@ -112,30 +112,55 @@ object BoxJump3D : Motion3D {
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
         val floor = motion.floorY!!
         val top = BoxJump.boxTop
-        // Phases du 2D : sol ≤0.4 ; vol [0.4, 0.72) ; box ≥0.72.
-        // Ne pas déduire le vol uniquement de la hauteur de cheville : en fin de trajectoire
-        // l'ankle survole déjà le plateau alors que le pied n'est pas encore planté.
+        // Phases nominales : sol ≤0.4 ; vol [0.4, 0.72) ; box ≥0.72.
+        // En faute (réception), la posture 2D est déjà sur la box même si [phase] est bas :
+        // on lit aussi la hauteur de cheville pour ne pas inventer un contact au sol.
         val p = phase.coerceIn(0f, 1f)
-        val onFloor = p <= 0.4f
-        val onBox = p >= 0.72f
+        val ankleY = base.ankle(Near.NEAR).y
+        val nearBox = abs(ankleY - (top - Bones.ANKLE_HEIGHT)) < 55f
+        val nearFloor = abs(ankleY - (floor - Bones.ANKLE_HEIGHT)) < 55f
+        val onBox = p >= 0.72f || (fault != null && nearBox)
+        val onFloor = !onBox && (p <= 0.4f || (fault != null && nearFloor))
         val aerial = !onFloor && !onBox
         val feet = if (aerial) freeFeet else standingFeet
         val lift = if (feet.free) Vec(0f, 0f) else Vec(0f, Solve3.legLift(base, feet) + 2.5f)
         val w2 = base.wrist(Near.NEAR) + lift
         val shX = base.shoulder.x + lift.x
-        // Poignets jamais derrière l'épaule (bras derrière le tronc).
         val wx = maxOf(w2.x, shX - 5f)
         val w = Side.entries.associateWith { s -> Vec3(wx, w2.y, s.sign * (Body3D.SHOULDER_HALF + 20f)) }
-        val pose = Solve3.pose(base, lift, feet, w, hangElbow, Solve3.kneeFromProfile(base, feet))
-        val contacts = buildList {
-            if (onBox) Side.entries.forEach { s -> addAll(Solve3.footOnSupport(pose, s, top, "sur la box")) }
-            else if (onFloor) Side.entries.forEach { s -> addAll(Solve3.footOnSupport(pose, s, floor, "au sol")) }
+        val solved = Solve3.pose(base, lift, feet, w, hangElbow, Solve3.kneeFromProfile(base, feet))
+        // Talons levés (faute) : descendre le corps pour garder l'avant-pied sur le support (comme Squat3D).
+        val supportY = when {
+            onBox -> top
+            onFloor -> floor
+            else -> null
         }
-        return Frame3(pose, null, contacts, bodyShiftMm = lift.y * UNIT_MM, props = listOf(box))
+        val down = if (supportY != null && fault?.releases?.contains("talon") == true)
+            supportY - Side.entries.maxOf { solved.leg(it).ball.y } else 0f
+        val d = Vec3(0f, down, 0f)
+        val pose = if (down == 0f) solved else solved.map { it + d }
+        val contacts = buildList {
+            if (supportY != null) {
+                val what = if (onBox) "sur la box" else "au sol"
+                val support = if (fault?.releases?.contains("talon") == true) Solve3.FootSupport.BALL else Solve3.FootSupport.FLAT
+                Side.entries.forEach { s -> addAll(Solve3.footOnSupport(pose, s, supportY, what, support)) }
+            }
+        }
+        return Frame3(pose, null, contacts, bodyShiftMm = (lift.y + down) * UNIT_MM, props = listOf(box))
     }
 }
 
 // ─── bear_crawl ──────────────────────────────────────────────────────────────
+
+
+    /** Bras porteurs quasi tendus : coude proche de la corde épaule–poignet (pas une pompe). */
+    private val bearElbow = Solve3.ElbowRule { _, reach, sh, w, t ->
+        val mid = (sh + w) * 0.5f
+        reach.circle.argmin { e ->
+            val towardFloor = if (((e - reach.circle.center) dot t.front) > 0f) 1000f else 0f
+            (e - mid).length + towardFloor
+        }
+    }
 
 object BearCrawl3D : Motion3D {
     override val motion = BearCrawl
@@ -159,7 +184,7 @@ object BearCrawl3D : Motion3D {
             Side.RIGHT to Vec3(wNear.x, if (abs(wNear.y - (floor - 16f)) < 35f) floor - 16f else wNear.y, handHalfFloor),
             Side.LEFT to Vec3(wFar.x, if (abs(wFar.y - (floor - 16f)) < 35f) floor - 16f else wFar.y, -handHalfFloor),
         )
-        val pose = Solve3.pose(base, lift, feet, w, floorElbow, Solve3.kneeFromProfile(base, feet))
+        val pose = Solve3.pose(base, lift, feet, w, bearElbow, Solve3.kneeFromProfile(base, feet))
         val contacts = buildList {
             addAll(Solve3.handsIfPlanted(pose, w, floor - 16f, "au sol"))
             Side.entries.forEach { s -> addAll(Solve3.toesIfPlanted(pose, s, floor)) }
@@ -174,6 +199,8 @@ object HangingKnee3D : Motion3D {
     override val motion = HangingKnee
     private val BAR = HangingKnee.bar
     private val gripHalf = Body3D.SHOULDER_HALF + 20f
+    // Relevé bilatéral : miroir strict (évite le bruit IK pied libre ~0,5 mm hors borne).
+    override val mirrored = JointKind.entries.toSet()
     override val settings = listOf(
         Setting3("grip", "Prise", "${Solve3.cm(gripHalf * 2)} entre les mains, bras tendus",
             "Mains fixes sur la barre — ce n'est pas une traction."),
@@ -198,14 +225,40 @@ object HangingKnee3D : Motion3D {
         }
     }
 
+    /** Miroir sagittal exact (suspension bilatérale). */
+    private fun mirrorPoint(p: Pose3D, v: Vec3): Vec3 {
+        val n = p.right
+        val o = p.pelvis
+        return v - n * (2f * ((v - o) dot n))
+    }
+
+    private fun mirrorLeg(p: Pose3D, right: Leg3): Leg3 {
+        fun m(v: Vec3) = mirrorPoint(p, v)
+        return Leg3(m(right.hip), m(right.knee), m(right.ankle), m(right.heel), m(right.ball), m(right.toe))
+    }
+
+    private fun mirrorArm(p: Pose3D, right: Arm3): Arm3 {
+        fun m(v: Vec3) = mirrorPoint(p, v)
+        return Arm3(m(right.shoulder), m(right.elbow), m(right.wrist), m(right.knuckles))
+    }
+
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
         val w = Side.entries.associateWith { s -> Vec3(BAR.x, BAR.y + 18f, s.sign * gripHalf) }
         val lift = lift(base, gripHalf)
-        val pose = Solve3.pose(base, lift, freeFeet, w, rule, Solve3.kneeFromProfile(base, freeFeet))
+        val solved = Solve3.pose(base, lift, freeFeet, w, rule, Solve3.kneeFromProfile(base, freeFeet))
+        val pose = solved.copy(
+            legs = solved.legs + (Side.LEFT to mirrorLeg(solved, solved.leg(Side.RIGHT))),
+            arms = solved.arms + (Side.LEFT to mirrorArm(solved, solved.arm(Side.RIGHT))),
+        )
+        // Poignets cibles aussi miroirés pour que les contacts restent exacts.
+        val grips = mapOf(
+            Side.RIGHT to w.getValue(Side.RIGHT),
+            Side.LEFT to mirrorPoint(pose, w.getValue(Side.RIGHT)),
+        )
         return Frame3(
             pose,
             Bar3(Vec3(BAR.x, BAR.y, 0f), Vec3.Z, 8f, 330f, plates = false),
-            Solve3.wristsOn(pose, w, "sur la barre fixe"),
+            Solve3.wristsOn(pose, grips, "sur la barre fixe"),
             bodyShiftMm = -lift.y * UNIT_MM,
         )
     }
