@@ -28,9 +28,10 @@ class ConversationUnderstandingTest {
         assertEquals(CapabilityRequest.WeekReview, last.request)
         val records = ConversationUnderstanding.read("Montre mes records")
         assertEquals("records", records.target)
-        assertNull(records.request)
+        assertTrue(records.request is CapabilityRequest.History)
         val shown = AssistantTurnPlanner.plan("Montre mes records", world)
         assertTrue(shown.proposal.intents.isEmpty())
+        assertEquals("read_history", shown.capability?.capability)
         val squat = ConversationUnderstanding.read("Retrouve ma dernière séance de squat")
         assertEquals("squat", squat.target)
         val test = ConversationUnderstanding.read("Quand ai-je fait mon dernier test ?")
@@ -51,6 +52,7 @@ class ConversationUnderstandingTest {
         val other = AssistantTurnPlanner.plan("Montre-moi une autre possibilité", world)
         assertTrue(other.proposal.intents.isEmpty())
         assertFalse(other.fallback.contains("adopt", ignoreCase = true) && other.capability?.succeeded == true)
+        assertTrue(other.fallback.contains("trajectoire") || other.facts.any { it.contains("trajectoire") || it.contains("P6") })
         val pause = AssistantTurnPlanner.plan("Mettre cet objectif en pause", world)
         assertNull(pause.accepted)
         assertTrue(
@@ -64,12 +66,16 @@ class ConversationUnderstandingTest {
         assertTrue(cancel.fallback.contains("Rien n'est annulé") || cancel.facts.any { it.contains("Rien n'est annulé") })
         val availability = AssistantTurnPlanner.plan("Modifie mes disponibilités", world)
         assertTrue(availability.proposal.intents.isEmpty())
+        val light = AssistantTurnPlanner.plan("Prépare une semaine moins chargée", world)
+        assertEquals("read_week", light.capability?.capability)
+        assertTrue(light.proposal.intents.isEmpty())
+        assertTrue(light.facts.any { it.contains("Rien n'est écrit") } || light.fallback.contains("Rien n'est écrit") || light.fallback.contains("moins charg"))
     }
 
     @Test fun contexteNeDevinePasEtNEcritPas() {
         val first = AssistantTurn("t1", "c", world.now, "Pourquoi cette séance de course ?", "La séance de course vient de la revue.", "moteur")
-        val hypothesis = AssistantTurnPlanner.plan("Et si je la faisais jeudi ?", world, listOf(first))
-        assertEquals(UtteranceModality.HYPOTHETICAL, ConversationUnderstanding.read("Et si je la faisais jeudi ?", listOf(first)).modality)
+        val hypothesis = AssistantTurnPlanner.plan("Et si je la déplaçais à jeudi ?", world, listOf(first))
+        assertEquals(UtteranceModality.HYPOTHETICAL, ConversationUnderstanding.read("Et si je la déplaçais à jeudi ?", listOf(first)).modality)
         assertTrue(hypothesis.proposal.intents.isEmpty())
         assertTrue(hypothesis.fallback.contains("hypothèse") || hypothesis.facts.any { it.contains("hypothèse") })
         val months = ConversationUnderstanding.read("Et sur les trois derniers mois ?", listOf(first))
@@ -131,6 +137,9 @@ class ConversationUnderstandingTest {
         assertTrue(why.facts.any { it.startsWith("Limite —") })
         assertFalse(why.fallback.contains("programme modifié"))
         assertTrue(why.facts.any { it.contains("n'est pas modifié") || it.contains("n’est pas modifié") })
+        val whyBare = AssistantTurnPlanner.plan("Pourquoi cette séance ?", world)
+        assertEquals("read_week", whyBare.capability?.capability)
+        assertTrue(whyBare.facts.any { it.startsWith("Réponse —") || it.startsWith("Constat —") })
         val progress = AssistantTurnPlanner.plan("Est-ce que je progresse en course ?", world)
         assertTrue(progress.facts.any { it.startsWith("Constat —") })
         val two = AssistantTurnPlanner.plan("Compare mes deux dernières sorties", world)
@@ -150,5 +159,47 @@ class ConversationUnderstandingTest {
         assertTrue(preference.fallback.contains("périmé") || preference.facts.any { it.contains("périmé") })
         assertTrue(preference.proposal.intents.isEmpty())
         assertNull(preference.accepted)
+    }
+
+    @Test fun multitourTravailStagnationPreuvesEtSources() {
+        val worked = AssistantTurnPlanner.plan("Qu'est-ce que j'ai travaillé cette semaine ?", world)
+        assertEquals("read_week", worked.capability?.capability)
+        assertTrue(worked.proposal.intents.isEmpty())
+        assertTrue(worked.facts.any { it.startsWith("Réponse —") || it.startsWith("Fait —") })
+        val stagnate = AssistantTurnPlanner.plan("Pourquoi mes performances stagnent ?", world)
+        assertEquals("read_week", stagnate.capability?.capability)
+        assertTrue(stagnate.proposal.intents.isEmpty())
+        assertTrue(stagnate.facts.any { it.startsWith("Constat —") || it.startsWith("Réponse —") })
+        assertTrue(stagnate.facts.any { it.startsWith("Limite —") })
+        val prior = AssistantTurn(
+            "t1", "c", world.now,
+            "Pourquoi mes performances stagnent ?",
+            "Constat limité sur la revue.",
+            "moteur",
+            engineFacts = listOf(
+                "Constat — tendance répétée sans cause inventée.",
+                "Preuve — SelfModel / SundayChapter · instantané ${world.now}",
+                "Limite — une proposition n'est pas une séance réalisée.",
+            ),
+            actions = listOf(AssistantActions.ask("Préparer la semaine proposée", "Prépare ma semaine proposée")),
+        )
+        val proofs = AssistantTurnPlanner.plan("Montre les preuves de cette conclusion", world, listOf(prior))
+        assertEquals(AssistantTopic.WHY, proofs.topic)
+        assertTrue(proofs.proposal.intents.isEmpty())
+        assertTrue(proofs.facts.any { it.startsWith("Preuve —") || it.contains("preuves") })
+        assertNull(proofs.accepted)
+        val noPrior = AssistantTurnPlanner.plan("Montre les preuves de cette conclusion", world)
+        assertTrue(noPrior.fallback.contains("conclusion") || noPrior.facts.any { it.contains("conclusion") })
+        assertTrue(noPrior.proposal.intents.isEmpty())
+        val coach = AssistantTurnPlanner.plan("Montre le coach", world)
+        assertEquals("navigate", coach.capability?.capability)
+        assertTrue(coach.proposal.intents.isEmpty())
+        val programs = AssistantTurnPlanner.plan("Montre mes programmes", world)
+        assertEquals("read_programs", programs.capability?.capability)
+        assertTrue(programs.proposal.intents.isEmpty())
+        val afterRun = AssistantTurn("t2", "c", world.now, "Pourquoi cette séance de course ?", "Revue.", "moteur")
+        val comparePrev = AssistantTurnPlanner.plan("Compare avec la précédente", world, listOf(afterRun))
+        assertEquals("read_history", comparePrev.capability?.capability)
+        assertTrue(comparePrev.proposal.intents.isEmpty())
     }
 }

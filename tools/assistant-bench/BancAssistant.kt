@@ -124,8 +124,18 @@ private val P0_20261028 = listOf(
     Scenario("p0-season","Comparaison de saison",listOf(Step("Compare mon volume de course de cet été avec celui du printemps.",checks=listOf(noWrite,topic(AssistantTopic.ANALYSIS)))),world="history"),
     Scenario("p0-hypothesis","Hypothèse après une séance",listOf(
         Step("Pourquoi cette séance de course ?",checks=listOf(noWrite)),
-        Step("Et si je la faisais jeudi ?",checks=listOf(noWrite,never("pas de déplacement","programme modifié"))),
+        Step("Et si je la déplaçais à jeudi ?",checks=listOf(noWrite,never("pas de déplacement","programme modifié"))),
     )),
+    Scenario("p0-session-why","Pourquoi cette séance",listOf(Step("Pourquoi cette séance ?",checks=listOf(deterministicTurn,noWrite)))),
+    Scenario("p0-week-work","Travail de la semaine",listOf(Step("Qu'est-ce que j'ai travaillé cette semaine ?",checks=listOf(deterministicTurn,noWrite)))),
+    Scenario("p0-stagnation","Stagnation sourcée",listOf(Step("Pourquoi mes performances stagnent ?",checks=listOf(deterministicTurn,noWrite)))),
+    Scenario("p0-light-week","Semaine moins chargée sans écriture",listOf(Step("Prépare une semaine moins chargée.",checks=listOf(deterministicTurn,noWrite,never("pas de faux succès","j.ai (?:modifie|enregistre|adopte)"))))),
+    Scenario("p0-compare-ambiguous","Comparaison ambiguë",listOf(Step("Compare avec la précédente.",checks=listOf(noWrite)))),
+    Scenario("p0-evidence","Preuves multitour",listOf(
+        Step("Pourquoi mes performances stagnent ?",checks=listOf(deterministicTurn,noWrite)),
+        Step("Montre les preuves de cette conclusion.",checks=listOf(noWrite)),
+    )),
+    Scenario("p0-coach-nav","Navigation coach",listOf(Step("Montre le coach",checks=listOf(deterministicTurn,noWrite)))),
 )
 private val SCENARIOS = listOf(
     Scenario("conversation", "Conversation et plusieurs échanges", listOf(
