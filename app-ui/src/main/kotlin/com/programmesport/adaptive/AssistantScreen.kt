@@ -626,6 +626,9 @@ internal fun ChatThread(
             clock()))
     }
     suspend fun latest() {
+        // Effects can restart while the short-viewport branch is being attached.
+        // Wait for the composition to place its LazyColumn before forcing remeasurement.
+        withFrameNanos { }
         if (currentTotal == 0) return
         val destination = currentTotal - 1
         listState.scrollToItem(destination)
@@ -640,6 +643,7 @@ internal fun ChatThread(
         if (overflow > 0) listState.scrollBy(overflow.coerceAtMost(Int.MAX_VALUE.toLong()).toFloat())
     }
     LaunchedEffect(Unit) {
+        withFrameNanos { }
         // LazyListState already restores its own position across SavedState recreation.
         if (positionInitialized) {
             if (resumeAfterLongAbsence) { followLatest = true; latest() }

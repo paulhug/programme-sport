@@ -76,12 +76,13 @@ class AssistantConversationLayoutTest {
         assertTrue(saved?.anchor in visible)
     }
     private fun checkLayout(short:Boolean,heightDp:Int=if(short)360 else 720,turns:List<AssistantTurn> = history) {
+        var viewportHeight by mutableStateOf(if(short)720 else heightDp)
         var draft by mutableStateOf(if(short)"Brouillon complet\n".repeat(60) else "Suite")
         var sent:String?=null
         compose.setContent { MaterialTheme {
             val density=LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density,if(short)2f else 1f)) {
-                Box(Modifier.requiredSize(400.dp,heightDp.dp).testTag("test-window")) {
+                Box(Modifier.requiredSize(400.dp,viewportHeight.dp).testTag("test-window")) {
                     AssistantConversationLayout(keyboardInsets=WindowInsets(bottom=if(short)120.dp else 280.dp),
                         navigation={Text("Retour synthétique",Modifier.testTag("test-navigation"))},
                         conversation={modifier,scrollingNavigation -> ChatThread(turns,null,false,"",null,false,false,
@@ -93,6 +94,9 @@ class AssistantConversationLayoutTest {
                 }
             }
         } }
+        compose.waitForIdle()
+        // Exercise the actual navigation/header branch transition, not just a static short layout.
+        if(short) compose.runOnIdle {viewportHeight=heightDp}
         compose.waitForIdle()
         compose.onNodeWithTag("assistant-input").assertIsDisplayed().assertTextContains(draft)
         compose.onNodeWithTag("assistant-send").assertIsDisplayed()
