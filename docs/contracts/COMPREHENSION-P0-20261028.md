@@ -24,7 +24,12 @@ Le JSON de sélection invalide ou à deux outils est refusé en entier par `Capa
 
 ## Qualification
 
-SHA de code à mettre à jour après la suite complète `:engine-core:test --offline`. Module `engine-core` uniquement. Pas de Robolectric dans ce module. Aucun module Android lancé pour cette qualification.
+SHA de code `034cc207461d3991fe40c4a59a3071c4da094cdb`. Module `engine-core` uniquement.
+
+- Compilation Kotlin JVM : à jour sur cet arbre, JDK 17.0.20.1, Gradle 9.6.0.
+- Suite `:engine-core:test --offline` : 226 classes, 1939 tests, 0 échec, 0 ignoré, ~1 min 12 s. Pas de Robolectric dans ce module. Aucun module Android n'a été lancé.
+- `ConversationUnderstandingTest` est le pipeline déterministe. `LocalBrain167ReplayTest`, inclus dans la suite, rejoue des sorties déjà enregistrées : ce n'est pas une inférence Gemma. `BancAssistant` n'a pas été exécuté comme Gemma. Aucun poids n'a été chargé.
+- HEAD Codex #209 vérifié à la passation : `8e122b0358bbd402f9d5c1075015600b7b1db8a9`.
 
 ## Réception Codex
 
