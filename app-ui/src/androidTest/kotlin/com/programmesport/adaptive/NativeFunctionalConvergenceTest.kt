@@ -623,8 +623,25 @@ class NativeFunctionalConvergenceTest {
         waitTag("assistant-input");waitTag("assistant-selected-context")
         compose.activityRule.scenario.recreate()
         waitTag("assistant-input");waitTag("assistant-selected-context")
+        // Recreation may restore IME/focus. Establish a known keyboard state and
+        // receive both Android Back contracts rather than assuming it is closed.
+        tap("assistant-input")
+        waitFor("waiting for review-context-ime-visible") {
+            val decor=compose.activity.window.decorView
+            decor.hasWindowFocus() && decor.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true
+        }
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        waitFor("waiting for review-context-ime-hidden") {
+            compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==false
+        }
+        phase="waiting for review-context-ime-idle"
+        automation.waitForIdle(300,5_000)
+        compose.onNodeWithTag("assistant-input").assertTextContains("Fais la revue de ma semaine")
+        compose.onNodeWithTag("assistant-selected-context").assertExists()
+        waitFor("waiting for review-context-window-focused") {compose.activity.window.decorView.hasWindowFocus()}
         InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         waitTag("week-review-current")
+        compose.onNodeWithTag("week-review-section-1").performScrollTo().assertTextContains("Ce que l’application a appris · ouvert")
         tap("week-review-section-2")
         waitTag("week-review-prepare")
         val instrumentation=InstrumentationRegistry.getInstrumentation()
