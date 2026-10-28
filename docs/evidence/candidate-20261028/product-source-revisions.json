@@ -1,0 +1,14 @@
+{
+  "baseline_source": "89fd3491ade3a2c3ab40baac3b4e9e5b0c5e5c4b",
+  "candidate_source": "9c22eb238c1b6f8767d3581edc170373c8a02927",
+  "all_product_inputs_identical": false,
+  "changed_product_files": [
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/ExerciseExplorer2027.kt"
+  ],
+  "other_main_debug_build_inputs_identical": true,
+  "reason": "Fix reproduced Android custom action limit overflow (45 > 32); preserve every guide target using bounded accessible groups",
+  "targeted_tests": "ExerciseExplorer2027Test: 10 passed, zero failure/error/ignored",
+  "dependency_verification": "strict",
+  "native_reception": "PENDING",
+  "source_sha256": "fe10c07695ae8f2bfe4c32761fab7e5e98ac776dbf5857d8a08133f1c444246c"
+}

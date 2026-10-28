@@ -139,7 +139,12 @@ class NativeOutsideAppTest {
             waitFor("série engagée") { text()?.endsWith("1 série sur $planned") == true }
             commit(ActionKind.PAUSE)
             waitFor("pause") { text()?.startsWith("Séance en pause") == true }
-            commit(ActionKind.RESUME)
+            // Pause intentionally detaches the foreground service. A repository write
+            // alone is not a user resume: exercise the real notification command.
+            val resume=manager.activeNotifications.first { it.id==ActiveSessionNotification.ID }
+                .notification.actions.single().actionIntent
+            assertTrue(resume.isImmutable)
+            resume.send()
             waitFor("reprise") { text()?.startsWith("Séance en pause") == false && text()?.endsWith("1 série sur $planned") == true }
             val open = manager.activeNotifications.first { it.id == ActiveSessionNotification.ID }.notification.contentIntent
             assertTrue(open.isImmutable)

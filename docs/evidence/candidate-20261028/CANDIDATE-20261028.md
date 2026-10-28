@@ -2,7 +2,7 @@
 
 PR #209, branche `codex/integration-experience-190-20261027`, cible `integration/experience-2027@b940c1b9286a8ce3b9667a289b9efb0685ab4c86`. Claude : `9e118f188d91b67e30a3d5c1f2bf785ef6e720ca`, inchangé.
 
-Code produit corrigé : `989b49182ba85ee4022ab327526e52a5804b227e`. Candidate de recette : `8e48db6a4bc82a45f6956b0fdde2e10716c68605`. Les 1 407 fichiers des sources main/debug et des entrées Gradle vérifiées sont identiques entre ces deux versions ; les métadonnées VCS générées peuvent différer. Les changements suivants portent sur les pilotes, les données synthétiques et leur isolation, pas sur les moteurs. Voir `production-source-equivalence.json`.
+Source produit et recette : `9c22eb238c1b6f8767d3581edc170373c8a02927`. Les raccords consolidés proviennent de `989b49182ba85ee4022ab327526e52a5804b227e`. Les 1 407 entrées main/debug/Gradle étaient identiques jusqu’à `8e48db6a` (`production-source-equivalence.json`). Le nouveau correctif d’accessibilité modifie une seule source produit : `ExerciseExplorer2027.kt` ; les autres entrées restent identiques (`product-source-revisions.json`). Les métadonnées VCS générées peuvent différer. Capture/navigation et carte sont reçues sur cette source, run `40658356117` ; seule la notification indépendante reste à recevoir.
 
 ## Fonctions réunies
 
@@ -57,9 +57,9 @@ Le run `40642989313` (`89fd3491`) confirme un crash Java dans la création/prél
 
 L'explorateur répartit maintenant ses cibles par groupes de 24, avec actions « Autres repères » / « Repères précédents » et position annoncée. Il réserve les identifiants nécessaires aux commandes de lecture, sélection et zoom. Aucun repère n'est supprimé : le test compare la liste complète accessible à celle du moteur, doublons de libellés inclus, et ouvre une cible du dernier groupe. Les gestes, figures, guides et empreintes sont conservés. Une répétition d'action provenant d'un ancien nœud est bornée.
 
-Premier passage après correction : **10 tests de l'explorateur verts**. Vérification finale incluant le garde de répétition : **10 tests verts, zéro échec/erreur/ignoré**, et compilation AndroidTest stricte réussie (3 min 37). Réception native encore à effectuer. Cette correction touche réellement une source produit ; l'identité des 1 407 entrées entre `989b4918` et `8e48db6a` n'est donc pas étendue implicitement au prochain APK.
+Premier passage après correction : **10 tests de l'explorateur verts**. Vérification finale incluant le garde de répétition : **10 tests verts, zéro échec/erreur/ignoré**, et compilation AndroidTest stricte réussie (3 min 37). Réception native réussie sur `9c22eb23` : parcours complet de navigation/capture, 29 PNG, zéro échec/ignoré (381,1 s), aucun crash d’accessibilité ni récupération d’ANR du launcher. Cette correction touche réellement une source produit ; l'identité des 1 407 entrées entre `989b4918` et `8e48db6a` n'est donc pas étendue implicitement au prochain APK.
 
-Les piles de la carte et de la notification restent dans `Instrumentation.startActivitySync` et le rendu Android aux échantillons 30/90 s (180 s aussi pour la carte). Ces deux fixtures utilisent maintenant, pour ces seules méthodes, l'horloge Compose existante ; assertions métier et rendu natif restent intacts. Aucun moteur, backend GPU ou horloge du runtime de séance modifié. L'effet de ce raccord reste à vérifier sur émulateur.
+Les piles de la carte et de la notification restent dans `Instrumentation.startActivitySync` et le rendu Android aux échantillons 30/90 s (180 s aussi pour la carte). Ces deux fixtures utilisent maintenant, pour ces seules méthodes, l'horloge Compose existante ; assertions métier et rendu natif restent intacts. Aucun moteur, backend GPU ou horloge du runtime de séance modifié. Le transfert de carte passe ensuite en 17,7 s jusqu’à MAP_TRANSFERS_CHECKED. La notification atteint désormais l’Activity, vérifie 0→1 série et la pause, mais échoue à la reprise : le pilote écrivait directement au dépôt après l’arrêt volontaire du service. Il utilise désormais le vrai PendingIntent « Reprendre », sans changer le runtime ni les assertions. Seul ce cas sera rejoué.
 
 Les captures de fournisseur sous `docs/contracts/previews/finition-20261028/` sont SYNTHETIC/Robolectric, pas des captures de cette candidate installée.
 
@@ -70,14 +70,14 @@ La table distingue les faits déjà reçus des essais encore ouverts ; aucune li
 | Domaine | Preuve et portée |
 |---|---|
 | Installation / premier lancement | APK Debug installé et fixtures lancées sur API34 ; premier lancement personnel et onboarding à vérifier physiquement. |
-| Jour / orbe / navigation | #220 reçu ; Chapitres clair/sombre/200 % corrigés et tests ciblés verts ; 24 captures installées partielles, sans reçu terminal du scénario. |
+| Jour / orbe / navigation | #220 reçu ; Chapitres clair/sombre/200 % corrigés et tests ciblés verts ; 29 captures installées et scénario complet reçus sur `9c22eb23`. |
 | Séance guidée | Runtime complet vert sur `740bc9b3` ; départ depuis l'activité hebdomadaire adoptée vert sur `4aa548d8` ; reçu à nouveau sur `8e48db6a`. |
 | Pause / reprise | Cas natif complet vert sur `740bc9b3`, reprises suivantes perturbées ; reçu à nouveau sur `8e48db6a`. |
 | Notification / retour | Couvert par la séance `740bc9b3` ; notification indépendante encore hors délai au lancement ; retour couvert par séance `8e48db6a`. |
 | Coach / propositions | SportPlanner et prescriptions réutilisés ; tests de contrats et d'adoption ciblés verts ; aucune mesure Gemma physique. |
 | Revue hebdomadaire | Parcours UI Assistant vers revue et préparation P4 vert sur `4aa548d8` ; présentation riche Copilot non reçue. |
 | Validation P4 / relecture | Transaction réelle, PLANNED et provenance vérifiés sur émulateur ; no-write, rollback, ABA et undo éprouvés par tests ciblés. |
-| Atlas / départ / historique | Banc Outdoor 15 exécutions natives vertes sur `740bc9b3` ; création/transfert de carte indépendants encore à recevoir ; pas de GPS physique. |
+| Atlas / départ / historique | Banc Outdoor 15 exécutions natives vertes sur `740bc9b3` ; carte native et transferts reçus sur `9c22eb23` ; pas de GPS physique. |
 | Corps / Chapitres / Records | Calculs canoniques et source vérifiés par tests ciblés ; retour de période et partage Android reçus sur `8e48db6a`. |
 | Widget / partage | AppWidgetHost, chapitre, PNG et sélecteur Android verts sur `740bc9b3` ; confidentialité et URI/purge verts sur `4aa548d8`. |
 | Restauration | Scénario Android aquatique/Outdoor idempotent vert sur `740bc9b3`, uniquement journal jetable. |

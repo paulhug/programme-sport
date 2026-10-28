@@ -1,0 +1,215 @@
+{
+  "samples": [
+    {
+      "test": "sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+      "last_phase": "ACTIVITY_READY",
+      "elapsed_ms": 30092,
+      "threads": [
+        {
+          "role": "TEST_RUNNER",
+          "state": "TIMED_WAITING",
+          "frames": [
+            {
+              "method": "jdk.internal.misc.Unsafe.park",
+              "line": -2
+            },
+            {
+              "method": "java.util.concurrent.locks.LockSupport.parkNanos",
+              "line": 252
+            },
+            {
+              "method": "java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire",
+              "line": 717
+            },
+            {
+              "method": "java.util.concurrent.locks.AbstractQueuedSynchronizer.tryAcquireSharedNanos",
+              "line": 1074
+            },
+            {
+              "method": "java.util.concurrent.CountDownLatch.await",
+              "line": 276
+            },
+            {
+              "method": "androidx.test.core.app.InstrumentationActivityInvoker.startEmptyActivitySync",
+              "line": 575
+            },
+            {
+              "method": "androidx.test.core.app.InstrumentationActivityInvoker.finishActivity",
+              "line": 610
+            },
+            {
+              "method": "androidx.test.core.app.ActivityScenario.moveToState",
+              "line": 682
+            },
+            {
+              "method": "androidx.test.core.app.ActivityScenario.close",
+              "line": 421
+            },
+            {
+              "method": "kotlin.io.CloseableKt.closeFinally",
+              "line": 50
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeOutsideAppTest.sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+              "line": 127
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+              "line": 59
+            },
+            {
+              "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+              "line": 12
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+              "line": 56
+            },
+            {
+              "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+              "line": 17
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+              "line": 80
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunAfters.evaluate",
+              "line": 61
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate",
+              "line": 426
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend",
+              "line": 448
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke",
+              "line": 4
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend",
+              "line": 689
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke",
+              "line": 2
+            },
+            {
+              "method": "androidx.compose.ui.test.EspressoLink.withStrategy",
+              "line": 69
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend",
+              "line": 686
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke",
+              "line": 8
+            },
+            {
+              "method": "androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke",
+              "line": 4
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend",
+              "line": 317
+            },
+            {
+              "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+              "line": 34
+            },
+            {
+              "method": "kotlinx.coroutines.DispatchedTask.run",
+              "line": 100
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test",
+              "line": 24
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test",
+              "line": 99
+            },
+            {
+              "method": "kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend",
+              "line": 326
+            },
+            {
+              "method": "kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith",
+              "line": 34
+            },
+            {
+              "method": "kotlinx.coroutines.DispatchedTask.run",
+              "line": 100
+            },
+            {
+              "method": "kotlinx.coroutines.EventLoopImplBase.processNextEvent",
+              "line": 263
+            },
+            {
+              "method": "kotlinx.coroutines.BlockingCoroutine.joinBlocking",
+              "line": 94
+            },
+            {
+              "method": "kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking",
+              "line": 70
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "android.os.MessageQueue.nativePollOnce",
+              "line": -2
+            },
+            {
+              "method": "android.os.MessageQueue.next",
+              "line": 335
+            },
+            {
+              "method": "android.os.Looper.loopOnce",
+              "line": 162
+            },
+            {
+              "method": "android.os.Looper.loop",
+              "line": 294
+            },
+            {
+              "method": "android.app.ActivityThread.main",
+              "line": 8177
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+              "line": 552
+            },
+            {
+              "method": "com.android.internal.os.ZygoteInit.main",
+              "line": 971
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

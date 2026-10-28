@@ -1,0 +1,62 @@
+{
+  "source_sha": "9c22eb238c1b6f8767d3581edc170373c8a02927",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "experience-navigation-repair",
+  "diagnosticOnly": false,
+  "status": "NOT_COMPLETED",
+  "phase": "INSTRUMENTATION",
+  "emulatorVersion": "37.2.12",
+  "storage": {
+    "freeBeforeAvdBytes": 13536673792,
+    "requiredFreeBytes": 8589934592,
+    "disposablePartitionMb": 2048,
+    "previousDataPartitionBytes": 838860800,
+    "configuredDataPartitionBytes": 2147483648,
+    "explicitOwnedDataPath": true,
+    "initialUserdataImageBytes": 1048576,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1521561600,
+      "logicalBytes": 1585477870,
+      "files": 32
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 13520498688
+  },
+  "bootSeconds": 57.239,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  },
+  "suites": [
+    {
+      "suite": "experience-captures",
+      "timeoutSeconds": 600,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-map",
+      "timeoutSeconds": 240,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-notification",
+      "timeoutSeconds": 180,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failures": [
+    {
+      "suite": "native-notification",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failureCategory": "RuntimeError"
+}

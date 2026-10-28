@@ -1,0 +1,13 @@
+[
+  {
+    "class": null,
+    "test": null,
+    "status": "failed",
+    "failure_category": null,
+    "last_phase": null,
+    "duration_ms": null
+  },
+  {
+    "failed_test_source_locations": []
+  }
+]

@@ -1,0 +1,56 @@
+{
+  "process_crashed": false,
+  "runner_failed": false,
+  "fatal_exception": false,
+  "native_signal": [],
+  "exception_classes": [
+    "java.lang.AssertionError"
+  ],
+  "source_frames": [
+    {
+      "method": "com.programmesport.adaptive.NativeOutsideAppTest.waitFor",
+      "file": "NativeOutsideAppTest.kt",
+      "line": 65
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeOutsideAppTest.waitFor$default",
+      "file": "NativeOutsideAppTest.kt",
+      "line": 62
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeOutsideAppTest.sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+      "file": "NativeOutsideAppTest.kt",
+      "line": 143
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeOutsideAppTest.waitFor",
+      "file": "NativeOutsideAppTest.kt",
+      "line": 65
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeOutsideAppTest.waitFor$default",
+      "file": "NativeOutsideAppTest.kt",
+      "line": 62
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeOutsideAppTest.sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+      "file": "NativeOutsideAppTest.kt",
+      "line": 143
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeOutsideAppTest.waitFor",
+      "file": "NativeOutsideAppTest.kt",
+      "line": 65
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeOutsideAppTest.waitFor$default",
+      "file": "NativeOutsideAppTest.kt",
+      "line": 62
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeOutsideAppTest.sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+      "file": "NativeOutsideAppTest.kt",
+      "line": 143
+    }
+  ]
+}

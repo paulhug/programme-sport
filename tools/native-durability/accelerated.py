@@ -49,11 +49,9 @@ PENDING_K = (
 
 def suite_plan(campaign):
     if campaign == "experience-navigation-repair":
-        # Session and Records/Body received on 8e48db6a; do not rerun unchanged paths.
-        affected = {"experience-captures", "native-map"}
-        rows = [row for row in suite_plan("experience-captures") if row[0] in affected]
+        # Capture and native map received on 9c22eb23; only notification remains.
         base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
-        return rows + [(name, base + ["com.programmesport.adaptive.NativeOutsideAppTest#" + method], 180, False) for name,method in (
+        return [(name, base + ["com.programmesport.adaptive.NativeOutsideAppTest#" + method], 180, False) for name,method in (
             ("native-notification", "sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd"),
         )]
     if campaign == "experience-final":
