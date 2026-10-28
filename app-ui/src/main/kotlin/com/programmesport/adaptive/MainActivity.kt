@@ -837,9 +837,17 @@ fun SportApp(
     val weekSourceOverlay = detailId != null || trainingRecapId != null || modal != null || coachOpen || testsOpen || routeOpen
     if (weekReviewOpen && !(weekReviewAssistant && assistantOpen) && !(weekReviewSource && weekSourceOverlay)) WeekReview2027(vm, state, { weekReviewOpen = false },
         section = weekReviewSection, onSection = { weekReviewSection = it },
-        source = { node -> weekReviewSource = true; askAct(com.programmesport.experience.copilot.AskAction.Open(node)) },
+        source = { node ->
+            weekReviewSource = true
+            if (node is com.programmesport.experience.copilot.SelfNode.Test) assistantOpen = false
+            askAct(com.programmesport.experience.copilot.AskAction.Open(node))
+        },
         planning = { weekReviewSource = true; modal = "planning" },
-        ask = { prompt, selection -> weekReviewSource = false; weekReviewAssistant = true; openAssistantWithContext(prompt, selection) })
+        ask = { prompt, selection ->
+            weekReviewSource = false; weekReviewAssistant = true
+            assistantOriginKey = null; assistantOriginIntent = null
+            openAssistantWithContext(prompt, selection)
+        })
     Scaffold(
         // Séance immersive : ni barre d'outils ni navigation tant que la séance est ouverte (elle se réduit par son chevron).
         topBar = { if (!(routeOpen && routeOutingVisible) && !liveVisible) {
