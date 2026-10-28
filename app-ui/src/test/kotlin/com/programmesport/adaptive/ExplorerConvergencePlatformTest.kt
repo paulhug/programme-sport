@@ -62,7 +62,11 @@ class ExplorerConvergencePlatformTest {
         restore.emulateSavedInstanceStateRestore();ready()
         val after=compose.onNodeWithTag("exercise-explorer-timeline").performScrollTo().fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
         assertEquals(before,after,0.001f)
-        compose.onNodeWithTag("exercise-explorer").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,"En pause"))
+        val restored=compose.onNodeWithTag("exercise-explorer")
+        restored.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription,"En pause · Repères 1 sur 2"))
+        val actions=restored.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
+        assertTrue("The restored explorer must offer Play", "Lire" in actions)
+        assertFalse("The restored explorer must not be playing", "Pause" in actions)
     }
     @Test fun selectionZoomScrubAndParentScrollUseTheActualAndroidHierarchy() {
         compose.setContent { MaterialTheme { ExerciseDetailScreen(ContentPack.load().exercises.first { it.id=="pushup" },"Retour") {} } }
