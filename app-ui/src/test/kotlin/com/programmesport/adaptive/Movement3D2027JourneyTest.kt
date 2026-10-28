@@ -145,7 +145,7 @@ class Movement3D2027JourneyTest {
         show("bench", reduced = true)
         compose.onNodeWithTag("m3d-toggle").performClick()
         compose.onNodeWithTag("m3d-fault-hips_off_bench").performScrollTo().assertTextContains("Fesses qui décollent").performClick()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("m3d-fault-card").fetchSemanticsNodes().isNotEmpty() }
+        compose.awaitOrDump("carte de faute 3D après calcul hors du fil principal", 5_000) { compose.onAllNodesWithTag("m3d-fault-card").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("m3d-view-label").assertTextEquals("Profil")
         compose.onNodeWithTag("m3d-phase-label").assertTextEquals("Phase : Descente")
         compose.onNodeWithTag("m3d-fault-measure", useUnmergedTree = true).assertTextContains("bassin : 8 cm plus haut que selon le guide", substring = true)
