@@ -1,0 +1,1053 @@
+{
+  "classification": "READ_ONLY_C1_STRUCTURAL_COMPATIBILITY_NOT_SEMANTIC_REANNOTATION",
+  "c1_source_sha": "e917de9b16e2d56d6c8bacb8cc1b5991f5c06984",
+  "calculator_sha256": "3e0b15f1de285387efc07af20fb7d51a49bded33026ef4f690dac80561b15868",
+  "source_ambitions_sha256": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+  "scope_count": 47,
+  "case_count": 200,
+  "seal_counts": {
+    "HORS_CHAMP": 200
+  },
+  "cases": [
+    {
+      "case_id": "c1-amb-001",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-002",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-003",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-004",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-005",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-006",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-007",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-008",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-009",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-010",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-011",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-012",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-013",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-014",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-015",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-016",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-017",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-018",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-019",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-020",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-021",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-022",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-023",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-024",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-025",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-026",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-027",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-028",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-029",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-030",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-031",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-032",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-033",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-034",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-035",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-036",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-037",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-038",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-039",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-040",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-041",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-042",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-043",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-044",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-045",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-046",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-047",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-048",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-049",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-050",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-051",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-052",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-053",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-054",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-055",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-056",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-057",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-058",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-059",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-060",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-061",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-062",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-063",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-064",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-065",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-066",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-067",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-068",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-069",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-070",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-071",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-072",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-073",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-074",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-075",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-076",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-077",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-078",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-079",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-080",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-081",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-082",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-083",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-084",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-085",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-086",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-087",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-088",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-089",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-090",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-091",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-092",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-093",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-094",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-095",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-096",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-097",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-098",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-099",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-100",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-101",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-102",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-103",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-104",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-105",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-106",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-107",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-108",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-109",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-110",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-111",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-112",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-113",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-114",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-115",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-116",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-117",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-118",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-119",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-120",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-121",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-122",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-123",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-124",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-125",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-126",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-127",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-128",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-129",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-130",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-131",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-132",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-133",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-134",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-135",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-136",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-137",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-138",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-139",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-140",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-141",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-142",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-143",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-144",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-145",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-146",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-147",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-148",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-149",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-150",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-151",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-152",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-153",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-154",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-155",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-156",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-157",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-158",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-159",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-160",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-161",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-162",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-163",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-164",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-165",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-166",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-167",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-168",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-169",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-170",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-171",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-172",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-173",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-174",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-175",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-176",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-177",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-178",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-179",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-180",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-181",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-182",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-183",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-184",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-185",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-186",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-187",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-188",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-189",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-190",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-191",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-192",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-193",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-194",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-195",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-196",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-197",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-198",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-199",
+      "computed_seal": "HORS_CHAMP"
+    },
+    {
+      "case_id": "c1-amb-200",
+      "computed_seal": "HORS_CHAMP"
+    }
+  ],
+  "synthetic_registry_probes": [
+    {
+      "scope_id": "composition_respiration.breath_control:autonomous_supervised_pool",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.aerobic_base:field_running_proxy:modality_run",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.aerobic_base:hybrid_stations",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.aerobic_base:multisport_exposure",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.aerobic_base:running_feasibility:modality_run",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.anaerobic_capacity:hybrid_stations",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.max_aerobic_power:estimated_running_paces:modality_run",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.max_aerobic_power:field_running_proxy:modality_run",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.ultra_endurance:recent_discipline_exposure",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "energy.ultra_endurance:running_feasibility:modality_run",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "mechanics.ankle_mobility:bounded_current_session",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "mechanics.ankle_mobility:legacy_quality",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "mechanics.hip_mobility:bounded_current_session",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "mechanics.hip_mobility:legacy_quality",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "mechanics.shoulder_mobility:bounded_current_session",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "mechanics.shoulder_mobility:legacy_quality",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "mechanics.thoracic_mobility:bounded_current_session",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "mechanics.thoracic_mobility:legacy_quality",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.core_stability:bounded_current_session",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.core_stability:front_plank_hold",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.core_stability:legacy_quality",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.grip_endurance:bodyweight_dead_hang",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.grip_strength:bodyweight_dead_hang",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.hinge_strength:legacy_quality",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.pull_strength:first_pullup_assessment",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.pull_strength:legacy_quality",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.push_strength:legacy_quality",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.relative_strength:bodyweight_repetitions",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.relative_strength:first_pullup_assessment",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.relative_strength:observed_exercise_prescription",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.squat_strength:legacy_quality",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.strength_endurance:bounded_current_session",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.strength_endurance:hybrid_stations",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.strength_endurance:legacy_quality",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.strength_endurance:observed_exercise_prescription",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "muscle.strength_endurance:user_authored_session",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "skill.combat:non_contact_rounds",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "skill.hybrid_transitions:personal_hyrox_chain",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "skill.hybrid_transitions:personal_multisport_brick",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "skill.hybrid_transitions:typed_multisport_phases",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "skill.running:running_warmup",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "skill.swimming:autonomous_supervised_pool",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "skill.swimming:supervised_aquatic_learning",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    },
+    {
+      "scope_id": "terrain.loaded_carry_endurance:bounded_current_session",
+      "computed_seal": "HORS_CHAMP",
+      "scope_status": "PROPOSED"
+    }
+  ],
+  "c1_modified": false,
+  "runtime_enabled": false,
+  "dispatch_enabled": false
+}
