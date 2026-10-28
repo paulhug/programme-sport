@@ -6,6 +6,18 @@ spec=importlib.util.spec_from_file_location('ui_platform_diagnostics',Path(__fil
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 class PlatformCaseDiagnosticsTest(unittest.TestCase):
+    def test_copilot_geometry_contains_only_fixed_layout_metadata(self):
+        import json
+        row=dict(phase='copilot-ime-landscape-200',ime_visible=True,input_displayed=True,send_displayed=True,
+            orientation=2,font_scale=2.0,decor_height_px=411,display_height_px=411,visible_bottom_px=201,
+            decor_top_on_screen_px=0,ime_bottom_px=210,soft_input_mode=48,root_top_px=0,thread_height_dp=40,
+            input_bottom_px=200,send_bottom_px=198)
+        self.assertEqual(row,module.copilot_geometry(json.dumps(row)))
+        rows=module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_copilot_geometry='+json.dumps(row)+'\n')
+        self.assertEqual(row,rows[0]['native_copilot_geometry'][0])
+        self.assertIsNone(module.copilot_geometry(dict(row,private='PRIVATE')))
+        self.assertIsNone(module.copilot_geometry(dict(row,font_scale=float('nan'))))
+
     def test_focused_copilot_watcher_keeps_its_fixed_phase(self):
         import json
         row=dict(test='copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical',

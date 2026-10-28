@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.*
@@ -30,6 +31,37 @@ class AssistantConversationLayoutTest {
     @Test fun shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable()=checkLayout(true)
     @Test fun largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable()=checkLayout(true,260)
     @Test fun emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport()=checkLayout(true,260,emptyList())
+    @Test fun veryShortKeyboardViewportKeepsWholeDraftAndScrollableReply()=checkLayout(true,236)
+
+    @Test fun conversationRestoresTheCallersWindowAdjustmentWhenLeaving() {
+        var show by mutableStateOf(false)
+        var window:android.view.Window?=null
+        compose.setContent { MaterialTheme {
+            val currentWindow=LocalContext.current.healthActivity()?.window
+            SideEffect {window=currentWindow}
+            if(show)AssistantConversationLayout(keyboardInsets=WindowInsets(bottom=0.dp),
+                navigation={Text("Retour")},conversation={modifier,_ -> Box(modifier) {}},composer={_,_ -> Text("Saisie")})
+            else Text("Origine")
+        } }
+        compose.waitForIdle()
+        val target=requireNotNull(window)
+        val original=target.attributes.softInputMode
+        val before=android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED
+        try {
+            compose.runOnIdle {target.setSoftInputMode(before);show=true}
+            compose.waitForIdle()
+            compose.runOnIdle {
+                assertEquals(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING,
+                    target.attributes.softInputMode and android.view.WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST)
+                assertEquals(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED,
+                    target.attributes.softInputMode and android.view.WindowManager.LayoutParams.SOFT_INPUT_MASK_STATE)
+            }
+            compose.runOnIdle {show=false}
+            compose.waitForIdle()
+            compose.runOnIdle {assertEquals(before,target.attributes.softInputMode)}
+        } finally {compose.runOnIdle {show=false;target.setSoftInputMode(original)}}
+    }
+
     @Test fun contextHeaderNeverBecomesASavedConversationAnchor() {
         var saved:com.programmesport.AssistantViewport?=null
         var visible=emptySet<String>()
@@ -57,7 +89,7 @@ class AssistantConversationLayoutTest {
                                 if(scrollingNavigation)Text("Retour synthétique",Modifier.testTag("test-navigation"))
                                 Text("Contexte intégral",Modifier.height(180.dp).testTag("test-context"))
                             })},
-                        composer={maxHeight -> Composer(draft,{draft=it},false,{sent=draft},{},maxHeight)})
+                        composer={maxHeight,compact -> Composer(draft,{draft=it},false,{sent=draft},{},maxHeight,compact)})
                 }
             }
         } }
