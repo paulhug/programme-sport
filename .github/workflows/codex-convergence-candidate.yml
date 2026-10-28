@@ -9,11 +9,12 @@ on:
       - 'tools/native-durability/**'
       - 'app-ui/src/androidTest/**'
 env:
-  CODEX_NATIVE_CAMPAIGN: experience-captures
+  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
 permissions:
   contents: read
 concurrency:
-  group: codex-convergence-candidate-${{ github.ref }}
+  # Keep the broad receipt intact while requalifying only corrected paths in another disposable runner.
+  group: codex-convergence-candidate-${{ github.ref }}${{ contains(github.event.head_commit.message, '[navigation-repair]') && '-navigation-repair' || '' }}
   # Préserver les preuves, sauf remplacement explicite d'une recette sans APK bibliothèque.
   # Une livraison Experience achevée remplace explicitement le candidat précédent avant consolidation.
   cancel-in-progress: ${{ contains(github.event.head_commit.message, '[native-fixtures]') || contains(github.event.head_commit.message, '[experience-reception]') }}
@@ -35,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CODEX_NATIVE_CAMPAIGN" in
-            experience-final|experience-captures|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
+            experience-final|experience-captures|experience-navigation-repair|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
             *) echo 'Unknown native campaign'; exit 2 ;;
           esac
           mkdir -p build/reports/codex-beta-native
@@ -142,7 +143,7 @@ jobs:
         timeout-minutes: 30
         run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
       - name: Qualifier les parcours intégrés et capturer le relais Claude
-        if: env.CODEX_NATIVE_CAMPAIGN == 'experience-captures' || env.CODEX_NATIVE_CAMPAIGN == 'experience-final'
+        if: env.CODEX_NATIVE_CAMPAIGN == 'experience-captures' || env.CODEX_NATIVE_CAMPAIGN == 'experience-final' || env.CODEX_NATIVE_CAMPAIGN == 'experience-navigation-repair'
         timeout-minutes: 70
         run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites

@@ -61,6 +61,28 @@ class ExperienceFinitionTest {
         assertTrue(r.protocolFr.contains("barre"))
     }
 
+    @Test fun shortDistanceRecordKeepsItsRecordedPrecisionAndUnit() {
+        val first=run("short-first",today.minusDays(2),0.02)
+        val second=run("short-second",today.minusDays(1),0.035)
+        val record=RecordsWall.scene(world(listOf(first,second))).records.single()
+        assertEquals("0,035",record.valueFr)
+        assertEquals("0,02",record.previous.valueFr)
+        assertEquals("km",record.unitFr)
+        assertEquals(35.0,record.history.last().value,0.0)
+    }
+
+    @Test fun unknownTechniqueCannotBecomeARecordOnTheWall() {
+        val pairs=listOf(session("a",today.minusDays(2),60.0),session("b",today.minusDays(1),70.0)).map { (session,activity) ->
+            val unknown=session.actual.map { it.copy(techniqueOk=null) }
+            session.copy(actual=unknown) to activity.copy(sets=unknown)
+        }
+        val acts=pairs.map {it.second};val sessions=pairs.map {it.first}
+        assertTrue(RecordsWall.scene(world(acts,sessions)).records.isEmpty())
+        val withheld=JournalNovelties.recordsWall(acts,sessions,emptyList(),zone).rows.filter {it.kind=="STRENGTH"}
+        assertEquals(4,withheld.size)
+        assertTrue(withheld.all {it.status==RecordStatus.WITHHELD})
+    }
+
     @Test fun distanceAndTestRecordsRespectFamiliesProtocolsAndDirection() {
         val runs = listOf(run("r1", today.minusDays(30), 5.0), run("r2", today.minusDays(20), 4.0), run("r3", today.minusDays(10), 10.5))
         val tests = listOf(

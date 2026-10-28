@@ -26,6 +26,12 @@ class LaunchDiagnosticsTest(unittest.TestCase):
         self.assertTrue(all(0<r[2]<=1200 and not r[3] for r in rows))
         self.assertIn("tools/native-durability/outdoor_receipt.py",rows[-1][1])
 
+    def test_navigation_repair_requalifies_affected_app_paths_without_replaying_outdoor(self):
+        rows=module.suite_plan("experience-navigation-repair")
+        self.assertEqual(["native-week-p4","native-session","native-records-body"],[r[0] for r in rows])
+        self.assertTrue(all(r[2]<=360 and "--classes" in r[1] for r in rows))
+        self.assertNotIn("outdoor_receipt.py",repr(rows))
+
     def test_multisport_convergence_covers_new_storage_journeys_migrations_and_real_outdoor(self):
         rows = module.suite_plan("multisport-convergence")
         self.assertEqual(["converged-storage", "converged-journeys", "converged-migrations", "converged-outdoor"], [row[0] for row in rows])

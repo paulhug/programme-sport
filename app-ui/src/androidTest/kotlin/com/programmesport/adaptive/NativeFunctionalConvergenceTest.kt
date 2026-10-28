@@ -501,7 +501,8 @@ class NativeFunctionalConvergenceTest {
         waitTag("record-dist-RUN");tap("record-dist-RUN")
         waitTag("activity-record-details")
         compose.onNodeWithTag("activity-record-time").assertExists()
-        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.waitForIdle()
         waitTag("records-wall")
         tap("nav-health");tap("space-tab-digital");waitTag("digital-body")
         tap("body-voyage-YEAR");waitTag("body-voyage-label")
@@ -512,7 +513,8 @@ class NativeFunctionalConvergenceTest {
         tap("body-share-cancel");waitTag("body-voyage-label")
         compose.onNodeWithTag("body-voyage-label").assertTextEquals(label)
         tap("body-open-thread");waitTag("timeline")
-        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        compose.waitForIdle()
         waitTag("body-voyage-label")
         compose.onNodeWithTag("body-voyage-label").assertTextEquals(label)
         assertEquals(2,runBlocking {Snapshot(vm.repo.current(),true)}.activities.size)

@@ -27,9 +27,7 @@ object AssistantWelcome {
 
     fun scene(hasJournal: Boolean, healthAccess: Boolean): AssistantWelcomeScene {
         val withData = buildList {
-            add("Fais la revue de ma semaine")
-            if (hasJournal) add("Prépare ma semaine proposée")
-            if (hasJournal) add("Que disent mes séances de ce mois ?")
+            if (hasJournal) add("Fais la revue de ma semaine")
             if (hasJournal) add("Explique-moi ma dernière séance.")
             if (healthAccess) add("Comment évolue ma fréquence cardiaque au repos ?")
         }

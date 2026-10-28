@@ -90,7 +90,7 @@ object RecordsWall {
                         else -> null
                     }
                     val value = requireNotNull(row.value)
-                    val formatted = if (family == RecordFamily.DISTANCE) LifeTimeline.distanceFr(value).removeSuffix(" km") else num(value)
+                    val formatted = if (family == RecordFamily.DISTANCE) java.math.BigDecimal.valueOf(value).movePointLeft(3).stripTrailingZeros().toPlainString().replace('.',',') else num(value)
                     return RecordStep(w.day(row.at), value, formatted, set?.reps?.let { "× $it" }, node, session?.id)
                 }
                 val steps = chain.map(::step)
@@ -101,7 +101,8 @@ object RecordsWall {
                     RecordFamily.TEST -> w.testFr(top.exerciseOrDiscipline)
                 }
                 val id = when (family) {
-                    RecordFamily.LOAD -> "load-${top.exerciseOrDiscipline}-${kind?.name}-${top.protocol}"
+                    RecordFamily.LOAD -> "load-${top.exerciseOrDiscipline}" +
+                        (if(rows.filter {it.kind=="STRENGTH" && it.exerciseOrDiscipline==top.exerciseOrDiscipline}.map {it.protocol}.distinct().size>1) "-${top.protocol}" else "") + "-${kind?.name}"
                     RecordFamily.DISTANCE -> "dist-${top.exerciseOrDiscipline}"
                     RecordFamily.TEST -> "test-${top.exerciseOrDiscipline}" + if(rows.filter {it.kind=="TEST" && it.exerciseOrDiscipline==top.exerciseOrDiscipline}.map {it.protocol}.distinct().size>1) "-${top.protocol}" else ""
                 }

@@ -1,0 +1,45 @@
+{
+  "status": "passed targeted app-ui after correction; final welcome assertion correction awaiting Experience run",
+  "source_base": "740bc9b3aa04950f0370b7450edb49b2fc999774",
+  "counts": {
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "suites": [
+    {
+      "name": "com.programmesport.adaptive.ChaptersJourneyTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "69a413d7edbed316ef40c179064fa3627c368d7eed32ce247b5263157d077a2a"
+    },
+    {
+      "name": "com.programmesport.adaptive.DetailedBodyJourneyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "2051239dc29f7467fa4631591c9e2c4db38b7b10eac30aae8194514acc586298"
+    },
+    {
+      "name": "com.programmesport.adaptive.FutureAdoptionBindingTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "f3be246e035d86bcdb4881093fcf2f5394c9ec565ea8c3bd59a67a7216e99658"
+    },
+    {
+      "name": "com.programmesport.adaptive.WeeklyActionsP4Test",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "449be3de2ab539d4baba825347a63854883dd72a27480d6705dbe4066c1a2529"
+    }
+  ],
+  "android_test_compilation": "passed"
+}

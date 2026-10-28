@@ -1,0 +1,36 @@
+{
+  "source_sha": "740bc9b3aa04950f0370b7450edb49b2fc999774",
+  "dependency_verification": "strict",
+  "android_test_compilation": "passed",
+  "command_log": "final-targeted-28.log",
+  "status": "passed targeted; full/native qualification pending",
+  "suites": [
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.WeeklyActionsP4Test",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "58d634162bdd205a60925e9f550e2dff420c6c575f5d3b73b6d615fd2061c088"
+    },
+    {
+      "module": "app-ui",
+      "suite": "com.programmesport.adaptive.FutureAdoptionBindingTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "ae9e6f74a8c1d1b48bd1bb59435afb9e0b609925c910ed36edac17bc345bdf11"
+    },
+    {
+      "module": "experience-2027",
+      "suite": "com.programmesport.experience.chapters.ExperienceFinitionTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "d938e516b48df5027c2bac1318e0a6643f96073c4054b839885756cbdf2c751d"
+    }
+  ]
+}

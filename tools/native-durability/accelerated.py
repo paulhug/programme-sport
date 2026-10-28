@@ -48,6 +48,9 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "experience-navigation-repair":
+        affected = {"native-week-p4", "native-session", "native-records-body"}
+        return [row for row in suite_plan("experience-captures") if row[0] in affected]
     if campaign == "experience-final":
         return [("experience-captures", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
             "com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude"], 900, False)]
@@ -306,7 +309,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("experience-final", "experience-captures", "full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
+    parser.add_argument("--campaign", choices=("experience-final", "experience-captures", "experience-navigation-repair", "full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()

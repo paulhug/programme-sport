@@ -31,5 +31,11 @@ class FutureAdoptionBindingTest {
         assertEquals(listOf("PLANNED_TARGET"),preview.loads.map {it.origin})
         assertEquals(step.load,planned.targets.single().load)
         assertEquals(entries,sport.entries)
+        val live=SessionReducer.start(planned.id,plans.getValue(planned.id),now)
+        val (whileActive,_)=plannedFuture(pack,sport,listOf(live),now,"Europe/Paris")
+        assertFalse(whileActive.any {it.ref==TimelineRef.ActivityRef(planned.id)})
+        val direct=com.programmesport.experience.timeline.LifeTimeline.events(
+            com.programmesport.experience.timeline.TimelineInput(listOf(planned),live=planned.id to now,nowAt=now,zone=ZoneId.of("Europe/Paris")))
+        assertFalse(direct.any {it.ref==TimelineRef.ActivityRef(planned.id) && !it.nature.isFact})
     }
 }

@@ -88,7 +88,7 @@ class ChaptersJourneyTest {
                 val steps = (listOf(ex) + moves.filter { it.id != ex.id }).take(2 + (k % 3).toInt()).mapIndexed { i, e ->
                     Step("st$i", e.id, if (i == 0) Block.MAIN else if (i % 2 == 0) Block.CORE else Block.MAIN, 3, 8, rest = 120, instruction = "", purpose = "") }
                 val sets = steps.flatMapIndexed { i, st -> (1..(if (i == steps.lastIndex) (k % 4).toInt() else 3)).map { j ->
-                    SetResult("$id-$i-$j", st.id, st.exercise, st.block, j, start + (i * 3 + j) * 240_000L, Load(LoadKind.BAR_TOTAL, kg - i * 5, tare = 20.0), reps = 8) } }
+                    SetResult("$id-$i-$j", st.id, st.exercise, st.block, j, start + (i * 3 + j) * 240_000L, Load(LoadKind.BAR_TOTAL, kg - i * 5, tare = 20.0), reps = 8, techniqueOk = true) } }
                 val plan = Plan("p$k", "Force bas du corps", "strength", steps)
                 model.repo.put("session", id, Codec.json.encodeToString(Session(id, plan, start, null, actual = sets, finished = start + 2_400_000L)))
                 model.repo.put("activity", id, Codec.json.encodeToString(Activity(id, "strength", start, zone.id, 2400, sources = listOf(Source(Origin.MEASURED, "Programme Sport", at = start)), sets = sets)))

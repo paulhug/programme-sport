@@ -546,6 +546,8 @@ fun SportApp(
         }
     }
     var threadFocus by rememberSaveable { mutableStateOf<String?>(null) }
+    var threadReturnTab by rememberSaveable { mutableStateOf<Int?>(null) }
+    var threadReturnView by rememberSaveable { mutableStateOf<String?>(null) }
     // P7 : l'espace Corps s'ouvre sur le Corps numérique ; la région ouverte et son retour survivent aux écrans qu'elle ouvre.
     var bodyView by rememberSaveable { mutableStateOf("digital") }
     var bodyRegion by rememberSaveable { mutableStateOf<String?>(null) }
@@ -569,6 +571,7 @@ fun SportApp(
     // switching tab clears every overlay and detail state. Kept as one function so the bar and
     // the "Plus" sheet cannot drift apart.
     val goToTab: (Int) -> Unit = { target ->
+        threadReturnTab = null; threadReturnView = null
         searchReturn = false
         liveReturnRoute = false
         healthMetricKey = null
@@ -594,6 +597,13 @@ fun SportApp(
         coachReturnTab = null
         settingsOpen = false
         if (target == 2) librarySection = "exercises"
+    }
+    val openTimeline: (java.time.LocalDate) -> Unit = { day ->
+        val origin = if(assistantOpen) 7 else tab
+        val originView = jourView
+        goToTab(0)
+        threadReturnTab = origin; threadReturnView = originView
+        jourView = "thread"; threadFocus = day.toString()
     }
     val selectFeature: (String) -> Unit = { feature ->
         searchReturn = false
@@ -772,11 +782,11 @@ fun SportApp(
                     testRequest = "result:${it.id}"; testsOpen = true
                 } ?: run { vm.message.value = "Ce résultat de test n’existe plus." }
                 is com.programmesport.experience.copilot.SelfNode.HealthMetric -> openHealthMetric(n.metric)
-                is com.programmesport.experience.copilot.SelfNode.Period -> { goToTab(0); jourView = "thread"; threadFocus = n.from.toString() }
+                is com.programmesport.experience.copilot.SelfNode.Period -> openTimeline(n.from)
             }
             com.programmesport.experience.copilot.AskAction.OpenPlanning -> { modal = "planning" }
             is com.programmesport.experience.copilot.AskAction.NotePain -> { pain = null; painSpotId = null; painZonePrefill = action.zoneFr; modal = "pain" }
-            is com.programmesport.experience.copilot.AskAction.OpenTimeline -> { goToTab(0); jourView = "thread"; threadFocus = action.day.toString() }
+            is com.programmesport.experience.copilot.AskAction.OpenTimeline -> openTimeline(action.day)
             com.programmesport.experience.copilot.AskAction.OpenHealthSettings -> selectFeature("assistant-settings")
             com.programmesport.experience.copilot.AskAction.OpenTests -> testsOpen = true
             is com.programmesport.experience.copilot.AskAction.PreviewPlan -> selfHost.plans[action.planId]?.let(showPlan)
@@ -795,6 +805,12 @@ fun SportApp(
     }
     // Retour à la région d'origine : quand l'écran qu'elle a ouvert se referme et que le Corps est de nouveau visible.
     val overlay = detailId != null || trainingRecapId != null || chosenPlanJson != null || modal != null || coachOpen || testsOpen || assistantOpen || liveOpen
+    BackHandler(enabled = threadReturnTab != null && tab == 0 && jourView == "thread" && !overlay) {
+        val origin = requireNotNull(threadReturnTab)
+        val originView = threadReturnView
+        goToTab(origin)
+        if(origin == 0) jourView = originView ?: "today"
+    }
     LaunchedEffect(bodyRegionReturn, overlay, tab, bodyView) {
         val back = bodyRegionReturn ?: return@LaunchedEffect
         if (overlay) return@LaunchedEffect
@@ -1176,7 +1192,7 @@ fun SportApp(
                                     pain = null
                                 }
                             else Column(Modifier.fillMaxSize()) {
-                                SpaceTabs(Universe.TODAY, listOf("today" to "Aujourd'hui", "thread" to "Le Fil", "story" to "Chapitres"), jourView) { jourView = it }
+                                SpaceTabs(Universe.TODAY, listOf("today" to "Aujourd'hui", "thread" to "Le Fil", "story" to "Chapitres"), jourView) { threadReturnTab = null; threadReturnView = null; jourView = it }
                                 if (jourView == "story") Story2027(selfHost.world, remember(vm.pack) { vm.pack.exercises.associateBy { it.id } }, state.live, askAct) { trainingRecapId = it }
                                 else if (jourView == "thread") LifeThread2027(vm, state, focusRequest = threadFocus, consumeFocus = { threadFocus = null },
                                     openActivity = { id ->

@@ -241,7 +241,7 @@ object LifeTimeline {
             out += TimelineEvent("act-${a.id}", Nature.DONE, a.at, day(a.at), Lane.of(a.sport), SportNames.fr(a.sport),
                 parts.joinToString(" · "), sourceFr(a), TimelineRef.ActivityRef(a.id), secs, a.distanceM?.takeIf { it > 0 }, caveat)
         }
-        input.activities.filter(ActivityFacts::isIntent).forEach { a ->
+        input.activities.filter { ActivityFacts.isIntent(it) && it.id != input.live?.first }.forEach { a ->
             val adopted = a.state == ActivityState.PLANNED
             val title = a.sources.firstOrNull { it.recordId?.startsWith("planner:") == true }?.name ?: SportNames.fr(a.sport)
             out += TimelineEvent("intent-${a.id}", if (adopted) Nature.PLANNED else Nature.PROPOSED,

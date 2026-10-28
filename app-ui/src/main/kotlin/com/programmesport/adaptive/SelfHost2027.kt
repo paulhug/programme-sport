@@ -17,7 +17,7 @@ internal fun plannedFuture(pack: com.programmesport.Pack, sport: com.programmesp
     val planning = sport?.let { s -> runCatching { SportPlanningBinding.input(pack, s, now, zoneId) }.getOrNull() }
     val adopted = sport?.entries.orEmpty().filter {it.kind=="activity" && !it.deleted}.map {
         com.programmesport.Codec.json.decodeFromString<com.programmesport.Activity>(it.payload)
-    }.filter(com.programmesport.ActivityFacts::isIntent)
+    }.filter { com.programmesport.ActivityFacts.isIntent(it) && sessions.none { session -> session.id==it.id && session.finished==null } }
     val future = LifeTimeline.events(TimelineInput(adopted, planning = planning?.first, nowAt = now, zone = ZoneId.of(zoneId)))
         .filter { !it.nature.isFact }
         .filterNot { it.nature==com.programmesport.experience.timeline.Nature.PROPOSED && adopted.any {a -> a.state==com.programmesport.ActivityState.PLANNED && a.at==it.at} }
