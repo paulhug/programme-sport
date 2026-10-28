@@ -24,15 +24,15 @@ class WeekReviewJourneyTest {
         .with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.SUNDAY)).minusDays(3)
         .atTime(12,0).atZone(java.time.ZoneId.of("Europe/Paris")).toInstant().toEpochMilli()
     private val activity=Activity("SYNTHETIC-review", "walk", activityAt, "Europe/Paris", duration=1234, sources=emptyList())
-    private fun seed() {
+    private fun seed(includeActivity:Boolean=true) {
         vm
         compose.repositoryFixture {
             vm.repo.reset()
             vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings(easyPace=390,timeZoneId="Europe/Paris",weeklyMinutes=(1..7).associateWith {60},windows=listOf("00:00","23:59"))))
             vm.repo.put("goal","review-goal",Codec.json.encodeToString(Goal("review-goal","SYNTHETIC course","run","run_5k_seconds",null,"s",1.0,now+60L*86_400_000,GoalStatus.ACTIVE,now,now)))
-            vm.repo.saveActivity(activity)
+            if(includeActivity) vm.repo.saveActivity(activity)
         }
-        compose.awaitOrDump("journal revue") {vm.state.value.activities.any {it.id==activity.id}}
+        compose.awaitOrDump("journal revue") {vm.state.value.goals.any {it.id=="review-goal"} && (!includeActivity || vm.state.value.activities.any {it.id==activity.id})}
     }
     private fun open() {
         compose.onNodeWithTag("open-week-review").performScrollTo().performClick()
@@ -73,6 +73,32 @@ class WeekReviewJourneyTest {
             assertEquals(1234L,vm.repo.activity(activity.id)?.duration)
             assertTrue(Snapshot(vm.repo.current(),true).activities.none {it.state==ActivityState.PLANNED})
         }
+    }
+    @Test fun copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview() {
+        seed(includeActivity=false);open()
+        compose.onNodeWithText("Interroger le Copilote sur cette semaine").performScrollTo().performClick()
+        compose.awaitOrDump("copilote avant adoption") {compose.onAllNodesWithTag("assistant-send").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("assistant-send").performClick()
+        compose.awaitOrDump("revue avant adoption") {compose.onAllNodesWithText("Revue sportive.",substring=true).fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithText("Préparer la semaine proposée").performScrollTo().performClick()
+        compose.awaitOrDump("préparation à relire") {compose.onAllNodesWithTag("assistant-action-review").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("assistant-action-review").performScrollTo().performClick()
+        compose.awaitOrDump("aperçu réel") {compose.onAllNodesWithTag("action-card-prepared").fetchSemanticsNodes().isNotEmpty()}
+        compose.repositoryFixture {assertTrue(Snapshot(vm.repo.current(),true).activities.isEmpty())}
+        compose.onNodeWithTag("action-confirm").performScrollTo().performClick()
+        compose.awaitOrDump("activité prévue relue") {vm.state.value.activities.any {it.state==ActivityState.PLANNED}}
+        val planned=compose.repositoryFixture {Snapshot(vm.repo.current(),true).activities.single()}
+        assertTrue(planned.targets.isNotEmpty())
+        compose.awaitOrDump("reçu de confirmation") {compose.onAllNodesWithTag("action-card-done").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("action-receipt").assertExists()
+        compose.onNodeWithTag("action-close").performScrollTo().performClick()
+        compose.awaitOrDump("feuille du reçu fermée") {vm.actionView.value==null}
+        compose.awaitOrDump("lien du reçu") {compose.onAllNodesWithTag("assistant-action-open_activity").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("assistant-action-open_activity").performScrollTo().performClick()
+        compose.awaitOrDump("ouvrir la séance prévue du reçu") {compose.onAllNodesWithTag("activity-start-planned").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("activity-start-planned").performScrollTo().performClick()
+        compose.awaitOrDump("aperçu de démarrage") {compose.onAllNodesWithTag("training-start").fetchSemanticsNodes().isNotEmpty()}
+        compose.repositoryFixture {assertEquals(planned,Snapshot(vm.repo.current(),true).activities.single());assertNull(Snapshot(vm.repo.current(),true).live)}
     }
     @Test fun changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation() {
         seed();open()

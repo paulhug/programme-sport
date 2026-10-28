@@ -644,6 +644,10 @@ class NativeFunctionalConvergenceTest {
         waitFor("adoption relue") {vm.state.value.activities.any {it.state==ActivityState.PLANNED}}
         val planned=runBlocking {Snapshot(vm.repo.current(),true)}.activities.single()
         assertTrue(planned.id.startsWith("week-"));assertTrue(planned.sets.isEmpty())
+        waitTag("action-card-done")
+        compose.onNodeWithTag("action-receipt").assertExists()
+        tap("action-close")
+        waitFor("reçu fermé avant ouverture de sa séance") {vm.actionView.value==null}
         waitTag("assistant-action-open_activity");tap("assistant-action-open_activity")
         waitTag("activity-start-planned");tap("activity-start-planned")
         waitTag("training-start");tap("training-start")
