@@ -1,26 +1,37 @@
-# QC corpus C1 — phase A (cibles / whys / eval)
+# QC corpus C1 — CW-UX27-012 (D-06 / D-07)
 
-**evaluatesC2**: false · **sceaux**: hypothèses provisoires
+**evaluatesC2**: false · **sceau** : calculé (D-06) · **M4** : absent → `unregistered:*` → HORS_CHAMP
 
-## Cibles
+## Sceaux
 
-| | Avant | Après |
-| --- | ---: | ---: |
-| `target=null` | 12 | 140 |
-| `value:""` (faux objet) | 158 | 0 |
-| objectif chiffré | 30 | 60 |
-| cas avec `declaredMagnitudes` | 0 | 113 |
-| magnitudes totales | 0 | 147 |
+| | |
+| --- | ---: |
+| `sealCeiling = null` | 170 |
+| `sealCeiling = ACCOMPAGNE` | 30 |
+| `sealCeiling = REFUS` | 0 |
+| `expectedSeal` restant | **0** |
+| `requiredScopes` unregistered | 583 |
+| `computedSeal` (sans M4) | HORS_CHAMP |
 
-## Sémantique
+## Cibles / magnitudes
 
-- why artificiels « — pour « phrase » » : **0**
-- intents génériques « Ambition corpus C1 » : **0**
-- `known_sourced` : 0
+| | |
+| --- | ---: |
+| `target=null` | 140 |
+| objectif chiffré | 60 |
+| `value:""` | 0 |
+| declaredMagnitudes | 141 |
+| inferredFormatMagnitudes (format sportif) | (marathons etc.) |
 
-## Outcomes / sceaux
+## Bugs corrigés
+
+- `c1-amb-120` : 8×400 m → 400 m × 8 + total 3200 m (plus de 0 m)
+- `c1-amb-057` : une seule représentation du chrono
+- `unknown_acknowledged` : échoue si inconnues absentes de la sortie
+- declared vs inferred format magnitudes
+
+## Outcomes
 
 ```
-outcomes: {"TIME": 13, "CAPACITY_THRESHOLD": 79, "FINISH": 47, "EXPLORE": 16, "HABIT": 37, "RANK": 3, "BODY_COMPOSITION": 5}
-seals: {"CONSTRUIT": 66, "ADAPTE": 102, "ACCOMPAGNE": 30, "HORS_CHAMP": 2}
+TIME 13 · CAPACITY_THRESHOLD 79 · FINISH 47 · EXPLORE 16 · HABIT 37 · RANK 3 · BODY_COMPOSITION 5
 ```

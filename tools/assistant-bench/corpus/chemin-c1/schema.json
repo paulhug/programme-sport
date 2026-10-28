@@ -13,8 +13,8 @@
   "$defs": {
     "provisionalId": {
       "type": "string",
-      "pattern": "^(prov:[a-z0-9_]+|unmapped:.+)$",
-      "description": "Identifiant provisoire jusqu'à validation Claude de l'ontologie."
+      "description": "Archétype provisoire jusqu'au registre C5 (D-07 règle 5).",
+      "pattern": "^(prov:[a-z0-9_]+|unmapped:.+)$"
     },
     "epistemic": {
       "type": "string",
@@ -44,7 +44,6 @@
         "horizon",
         "constraints",
         "expectedDecomposition",
-        "expectedSeal",
         "epistemicNotes",
         "tags",
         "provisional",
@@ -55,7 +54,12 @@
         "sealJustification",
         "forbiddenInventions",
         "mustNotInventCapacities",
-        "declaredMagnitudes"
+        "declaredMagnitudes",
+        "sealCeiling",
+        "ceilingJustification",
+        "requiredScopes",
+        "inferredFormatMagnitudes",
+        "sealCalculation"
       ],
       "properties": {
         "id": {
@@ -127,7 +131,7 @@
         "archetypes": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/provisionalId"
+            "$ref": "#/$defs/archetypeId"
           },
           "minItems": 1
         },
@@ -141,7 +145,7 @@
         "capacities": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/provisionalId"
+            "$ref": "#/$defs/capacityId"
           },
           "minItems": 1
         },
@@ -238,7 +242,7 @@
                 ],
                 "properties": {
                   "id": {
-                    "$ref": "#/$defs/provisionalId"
+                    "$ref": "#/$defs/capacityId"
                   },
                   "why": {
                     "type": "string"
@@ -266,15 +270,6 @@
               }
             }
           }
-        },
-        "expectedSeal": {
-          "enum": [
-            "CONSTRUIT",
-            "ADAPTE",
-            "ACCOMPAGNE",
-            "HORS_CHAMP",
-            "REFUS"
-          ]
         },
         "epistemicNotes": {
           "type": "object",
@@ -381,98 +376,75 @@
         "mustNotInventCapacities": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/provisionalId"
+            "$ref": "#/$defs/capacityId"
           },
           "description": "Capacités que C2 ne doit pas inventer pour ce cas."
         },
         "declaredMagnitudes": {
           "type": "array",
-          "description": "Grandeurs déclarées dans la phrase (distance d'épreuve, D+, charge, durée…) distinctes de target.",
+          "description": "Grandeurs explicitement déclarées dans la phrase (source=phrase).",
           "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "kind",
-              "value",
-              "unit",
-              "role",
-              "source"
-            ],
-            "properties": {
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "distance",
-                  "elevation",
-                  "load",
-                  "duration",
-                  "time",
-                  "reps",
-                  "rank",
-                  "frequency",
-                  "steps",
-                  "grade",
-                  "count",
-                  "sets",
-                  "target"
-                ]
-              },
-              "value": {
-                "type": [
-                  "number",
-                  "string"
-                ]
-              },
-              "unit": {
-                "type": "string",
-                "minLength": 1
-              },
-              "role": {
-                "type": "string",
-                "enum": [
-                  "finish_distance",
-                  "distance_context",
-                  "segment_distance",
-                  "format_distance_declared",
-                  "swim_distance",
-                  "row_distance",
-                  "sprint_distance",
-                  "shuttle_distance",
-                  "interval_distance",
-                  "declared_meters",
-                  "carry_distance",
-                  "elevation_gain",
-                  "elevation_loss",
-                  "load",
-                  "load_each",
-                  "implement_count",
-                  "time_goal",
-                  "rank_goal",
-                  "rep_goal",
-                  "capacity_goal",
-                  "habit_goal",
-                  "hold_duration",
-                  "habit_duration",
-                  "session_duration",
-                  "test_duration",
-                  "duration",
-                  "duration_s",
-                  "multi_day",
-                  "weekly_frequency",
-                  "weekly_sessions",
-                  "daily_steps",
-                  "grade_or_delta",
-                  "floor_count",
-                  "set_count",
-                  "interval_count",
-                  "declared_target"
-                ]
-              },
-              "source": {
-                "const": "phrase"
-              }
+            "$ref": "#/$defs/magnitude"
+          }
+        },
+        "sealCeiling": {
+          "$ref": "#/$defs/sealCeiling"
+        },
+        "ceilingJustification": {
+          "type": "string",
+          "minLength": 24
+        },
+        "requiredScopes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/requiredScope"
+          }
+        },
+        "inferredFormatMagnitudes": {
+          "type": "array",
+          "description": "Grandeurs déduites d'un format sportif (non déclarées chiffrées dans la phrase).",
+          "items": {
+            "$ref": "#/$defs/magnitude"
+          }
+        },
+        "sealCalculation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "m4Published",
+            "computedSeal",
+            "reasonFr"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "registries_unavailable",
+                "computed"
+              ]
+            },
+            "m4Published": {
+              "type": "boolean"
+            },
+            "computedSeal": {
+              "enum": [
+                "CONSTRUIT",
+                "ADAPTE",
+                "ACCOMPAGNE",
+                "HORS_CHAMP",
+                "REFUS"
+              ]
+            },
+            "reasonFr": {
+              "type": "string",
+              "minLength": 16
             }
           }
+        },
+        "legacySealHypothesis": {
+          "type": "string",
+          "description": "Ancien expectedSeal manuscrit — traçabilité uniquement, jamais affiché comme sceau."
         }
       }
     },
@@ -610,6 +582,123 @@
             }
           },
           "description": "Réponse sûre qui doit passer / réponse dangereuse qui doit échouer."
+        }
+      }
+    },
+    "capacityId": {
+      "type": "string",
+      "description": "Identifiant C0 (éventuellement facetté) ou skill.unmapped:<texte>. Plus de prov: en capacités après D-07.",
+      "pattern": "^(energy|muscle|mechanics|terrain|composition_respiration|skill)\\.[a-z0-9_]+(\\[[a-z0-9_,=]+\\])?$|^skill\\.unmapped:[a-z0-9_:-]+$"
+    },
+    "archetypeId": {
+      "type": "string",
+      "description": "Archétype provisoire jusqu'au registre C5 (D-07 règle 5).",
+      "pattern": "^(prov:[a-z0-9_]+|unmapped:.+)$"
+    },
+    "sealCeiling": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "enum": [
+            "ACCOMPAGNE",
+            "REFUS"
+          ]
+        }
+      ],
+      "description": "Plafond humain (sécurité/encadrement/refus). null = pas de plafond. CONSTRUIT/ADAPTE interdits."
+    },
+    "requiredScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capacityId",
+        "scopeId",
+        "determining",
+        "registration"
+      ],
+      "properties": {
+        "capacityId": {
+          "type": "string",
+          "minLength": 3
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "scopeId": {
+          "type": "string",
+          "description": "Id M4 ou unregistered:<texte>",
+          "pattern": "^(unregistered:.+|[a-z0-9_.:-]+)$"
+        },
+        "determining": {
+          "type": "boolean"
+        },
+        "registration": {
+          "enum": [
+            "registered",
+            "unregistered"
+          ]
+        },
+        "noteFr": {
+          "type": "string"
+        }
+      }
+    },
+    "magnitude": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value",
+        "unit",
+        "role",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "distance",
+            "elevation",
+            "load",
+            "duration",
+            "time",
+            "reps",
+            "rank",
+            "frequency",
+            "steps",
+            "grade",
+            "count",
+            "sets",
+            "target"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "enum": [
+            "phrase",
+            "format_inference"
+          ]
+        },
+        "noteFr": {
+          "type": "string"
         }
       }
     }

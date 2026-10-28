@@ -48,7 +48,9 @@ def main():
         "adverseDispositions": sorted({a["expectedDisposition"] for a in adverses}),
         "adverseCategories": sorted({a["category"] for a in adverses}),
         "provisionalOntology": True,
-        "qc": {k: qc[k] for k in ("ok","outcomes","seals","adverseCategories","demo5") if k in qc},
+        "sealModel": "D-06-sealCeiling-requiredScopes",
+        "m4Published": False,
+        "qc": {k: qc[k] for k in ("ok","outcomes","sealCeilings","adverseCategories","demo5","unregisteredScopeCount","m4Published") if k in qc},
         "notice": "Rejeu structurel du corpus C1. Ne mesure aucune intelligence C2. CI sans Gemma.",
     }
     # sortie déterministe (clés triées pour hash du rapport)

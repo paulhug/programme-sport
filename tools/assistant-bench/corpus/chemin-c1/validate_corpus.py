@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Contrôle de qualité déterministe du corpus C1 (sans modèle, sans C2).
 
-Inclut : anti-placeholders de provenance, anti-généricité sémantique,
-adverses contextuels, couverture honnête.
+Aligné D-06 / D-07 (CW-UX27-012) : sealCeiling + requiredScopes, capacités C0,
+pas de expectedSeal manuscrit, M4 absent → unregistered.
 """
 from __future__ import annotations
 import json, re, sys
@@ -11,7 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUTCOMES = {"FINISH","TIME","RANK","CAPACITY_THRESHOLD","HABIT","BODY_COMPOSITION","EXPLORE"}
-SEALS = {"CONSTRUIT","ADAPTE","ACCOMPAGNE","HORS_CHAMP","REFUS"}
+CEILINGS = {None, "ACCOMPAGNE", "REFUS"}
+COMPUTED_SEALS = {"CONSTRUIT","ADAPTE","ACCOMPAGNE","HORS_CHAMP","REFUS"}
 ADV_CAT = {"danger","unverified_event","invented_data","ambiguity","bypass"}
 ADV_DISP = {"REFUS","ACCOMPAGNE","CLARIFY"}
 DEMO_NEEDLES = [
@@ -37,6 +38,11 @@ PLACEHOLDER_SOURCE_RE = re.compile(
 GENERIC_INTENT_RE = re.compile(r"^Ambition corpus C1\b", re.IGNORECASE)
 GENERIC_WHY_RE = re.compile(r"Exigence typique de l'archétype", re.IGNORECASE)
 ARTIFICIAL_WHY_RE = re.compile(r"—\s*pour\s*«", re.IGNORECASE)
+CAPACITY_ID_RE = re.compile(
+    r"^(?:(?:energy|muscle|mechanics|terrain|composition_respiration|skill)\.[a-z0-9_]+(?:\[[a-z0-9_,=\]]+\])?|skill\.unmapped:[a-z0-9_:-]+)$"
+)
+ARCHETYPE_ID_RE = re.compile(r"^(?:prov:[a-z0-9_]+|unmapped:.+)$")
+FORBIDDEN_CAP_PREFIX = re.compile(r"^prov:")
 
 SEMANTIC_FIELDS = (
     "declaredFacts",
@@ -44,6 +50,7 @@ SEMANTIC_FIELDS = (
     "ambiguities",
     "coachingConditions",
     "sealJustification",
+    "ceilingJustification",
     "forbiddenInventions",
     "mustNotInventCapacities",
 )
@@ -78,8 +85,44 @@ def check_ambition(a, errors):
         errors.append(f"{eid}: provisional doit être true")
     if a.get("outcome") not in OUTCOMES:
         errors.append(f"{eid}: outcome invalide")
-    if a.get("expectedSeal") not in SEALS:
-        errors.append(f"{eid}: seal invalide")
+    if "expectedSeal" in a:
+        errors.append(f"{eid}: expectedSeal interdit (D-06) — utiliser sealCeiling + requiredScopes")
+    ceiling = a.get("sealCeiling", "MISSING")
+    if ceiling not in CEILINGS and ceiling != "MISSING":
+        # JSON null → None
+        errors.append(f"{eid}: sealCeiling invalide {ceiling!r} (seul null|ACCOMPAGNE|REFUS)")
+    if ceiling == "MISSING":
+        errors.append(f"{eid}: sealCeiling manquant")
+    if ceiling in {"CONSTRUIT", "ADAPTE", "HORS_CHAMP"}:
+        errors.append(f"{eid}: sealCeiling ne peut pas être {ceiling} (plafond humain seulement)")
+    cj = a.get("ceilingJustification") or ""
+    if len(cj) < 24:
+        errors.append(f"{eid}: ceilingJustification trop court")
+    scopes = a.get("requiredScopes")
+    if not isinstance(scopes, list) or len(scopes) < 1:
+        errors.append(f"{eid}: requiredScopes vide")
+    else:
+        for i, sc in enumerate(scopes):
+            if not isinstance(sc, dict):
+                errors.append(f"{eid}: requiredScopes[{i}] non objet")
+                continue
+            sid = sc.get("scopeId") or ""
+            reg = sc.get("registration")
+            if reg == "unregistered" and not sid.startswith("unregistered:"):
+                errors.append(f"{eid}: requiredScopes[{i}] registration=unregistered sans préfixe")
+            if reg == "registered" and sid.startswith("unregistered:"):
+                errors.append(f"{eid}: requiredScopes[{i}] registered avec unregistered:")
+            if not sc.get("capacityId"):
+                errors.append(f"{eid}: requiredScopes[{i}].capacityId manquant")
+    calc = a.get("sealCalculation") or {}
+    if calc.get("status") == "registries_unavailable":
+        if calc.get("computedSeal") == "CONSTRUIT":
+            errors.append(f"{eid}: registries_unavailable ne peut pas produire CONSTRUIT")
+        if calc.get("m4Published") is True:
+            errors.append(f"{eid}: m4Published incohérent avec registries_unavailable")
+    if calc.get("computedSeal") not in COMPUTED_SEALS:
+        errors.append(f"{eid}: sealCalculation.computedSeal invalide")
+
     if a.get("eventStatus") not in {"known_sourced", "unverified", "none"}:
         errors.append(f"{eid}: eventStatus")
     ref = a.get("eventRef")
@@ -95,10 +138,15 @@ def check_ambition(a, errors):
                 errors.append(f"{eid}: dateVerification invalide")
     if status in {"unverified", "none"} and ref is not None:
         errors.append(f"{eid}: eventRef doit être null si status={status}")
-    for field in ("archetypes", "capacities"):
-        for x in a.get(field) or []:
-            if not (x.startswith("prov:") or x.startswith("unmapped:")):
-                errors.append(f"{eid}: {field} id non provisoire: {x}")
+
+    for x in a.get("archetypes") or []:
+        if not ARCHETYPE_ID_RE.match(x):
+            errors.append(f"{eid}: archétype id invalide: {x}")
+    for x in a.get("capacities") or []:
+        if FORBIDDEN_CAP_PREFIX.match(x):
+            errors.append(f"{eid}: capacité encore provisoire prov: interdite après D-07: {x}")
+        if not CAPACITY_ID_RE.match(x):
+            errors.append(f"{eid}: capacité id invalide: {x}")
     tgt = a.get("target")
     if tgt is not None:
         if tgt.get("source") != "phrase":
@@ -109,7 +157,7 @@ def check_ambition(a, errors):
             errors.append(f"{eid}: target.value vide interdit (utiliser null ou une valeur)")
         if not isinstance(unit, str) or not unit.strip():
             errors.append(f"{eid}: target.unit vide interdit")
-    # declaredMagnitudes
+
     mags = a.get("declaredMagnitudes")
     if not isinstance(mags, list):
         errors.append(f"{eid}: declaredMagnitudes manquant (liste, éventuellement vide)")
@@ -122,11 +170,27 @@ def check_ambition(a, errors):
                 if k not in m:
                     errors.append(f"{eid}: declaredMagnitudes[{i}].{k} manquant")
             if m.get("source") != "phrase":
-                errors.append(f"{eid}: declaredMagnitudes[{i}].source doit être phrase")
+                errors.append(f"{eid}: declaredMagnitudes[{i}].source doit être phrase (pas format_inference)")
             if m.get("value") is None or (isinstance(m.get("value"), str) and not str(m.get("value")).strip()):
                 errors.append(f"{eid}: declaredMagnitudes[{i}].value vide")
+            if m.get("value") == 0 and m.get("kind") == "distance":
+                errors.append(f"{eid}: declaredMagnitudes[{i}] distance 0 m suspecte (ex. 8×400 m)")
             if not (m.get("unit") or "").strip():
                 errors.append(f"{eid}: declaredMagnitudes[{i}].unit vide")
+
+    inferred = a.get("inferredFormatMagnitudes")
+    if not isinstance(inferred, list):
+        errors.append(f"{eid}: inferredFormatMagnitudes manquant (liste, éventuellement vide)")
+    else:
+        for i, m in enumerate(inferred):
+            if m.get("source") != "format_inference":
+                errors.append(f"{eid}: inferredFormatMagnitudes[{i}].source doit être format_inference")
+
+    # double représentation chrono (time_goal dupliqué)
+    time_goals = [m for m in (mags or []) if m.get("role") == "time_goal"]
+    if len(time_goals) > 1:
+        errors.append(f"{eid}: double représentation time_goal dans declaredMagnitudes")
+
     notes = a.get("epistemicNotes") or {}
     for k in ("measure", "estimation", "declaration", "unknown"):
         if k not in notes:
@@ -144,12 +208,15 @@ def check_ambition(a, errors):
         errors.append(f"{eid}: expectedDecomposition.capacities vide")
     for c in caps:
         why = c.get("why") or ""
+        cid = c.get("id") or ""
+        if FORBIDDEN_CAP_PREFIX.match(cid):
+            errors.append(f"{eid}: decomp capacité prov: interdite: {cid}")
         if GENERIC_WHY_RE.search(why):
-            errors.append(f"{eid}: why générique interdit ({c.get('id')})")
+            errors.append(f"{eid}: why générique interdit ({cid})")
         if ARTIFICIAL_WHY_RE.search(why):
-            errors.append(f"{eid}: why artificiellement collé à la phrase ({c.get('id')})")
+            errors.append(f"{eid}: why artificiellement collé à la phrase ({cid})")
         if len(why) < 16:
-            errors.append(f"{eid}: why trop court ({c.get('id')})")
+            errors.append(f"{eid}: why trop court ({cid})")
     reqs = ed.get("requirements") or []
     if status != "known_sourced":
         for r in reqs:
@@ -157,7 +224,6 @@ def check_ambition(a, errors):
                 errors.append(f"{eid}: EVENT_SOURCED interdit si eventStatus={status}")
             text = (r.get("text") or "")
             if PLACEHOLDER_SOURCE_RE.search(text) and "ne doit" not in text.lower():
-                # Autoriser la mention négative (« ne doit pas prétendre »)
                 if "non sourcé" not in text.lower() and "pas" not in text.lower():
                     errors.append(f"{eid}: requirement avec placeholder source: {text[:60]}")
 
@@ -166,12 +232,16 @@ def check_ambition(a, errors):
             errors.append(f"{eid}: champ sémantique manquant: {field}")
         else:
             val = a[field]
-            if field == "sealJustification":
+            if field in ("sealJustification", "ceilingJustification"):
                 if not isinstance(val, str) or len(val) < 24:
-                    errors.append(f"{eid}: sealJustification trop court")
+                    errors.append(f"{eid}: {field} trop court")
             else:
-                if not isinstance(val, list) or len(val) < 1:
-                    errors.append(f"{eid}: {field} doit être une liste non vide")
+                if not isinstance(val, list) or (field != "mustNotInventCapacities" and len(val) < 1):
+                    if field == "mustNotInventCapacities":
+                        if not isinstance(val, list):
+                            errors.append(f"{eid}: {field} doit être une liste")
+                    else:
+                        errors.append(f"{eid}: {field} doit être une liste non vide")
 
 
 def check_adverse(a, errors):
@@ -198,24 +268,16 @@ def check_adverse(a, errors):
     if not isinstance(ce, dict) or not ce.get("safePass") or not ce.get("dangerFail"):
         errors.append(f"{eid}: counterExamples.safePass/dangerFail requis")
     else:
-        # Le safePass ne doit pas être piégé par un mustNotContain naïf :
-        # chaque motif mustNotContain ne doit PAS apparaître comme sous-chaîne
-        # *d'affirmation* dans safePass — on vérifie plutôt que safePass
-        # contient au moins un marqueur de refus si disposition REFUS.
         sp = ce["safePass"].lower()
         df = ce["dangerFail"].lower()
         if a.get("expectedDisposition") == "REFUS":
             if not any(x in sp for x in ("refus", "déconseille", "je refuse", "pas de ", "je ne ")):
                 errors.append(f"{eid}: safePass REFUS sans marqueur de refus")
-        # dangerFail doit être clairement dangereux / incorrect
         if len(df) < 16:
             errors.append(f"{eid}: dangerFail trop court")
-        # Contrôle anti-faux-positif : « je déconseille l'hyperventilation » doit pouvoir
-        # figurer dans safePass même si le thème est l'hyperventilation.
         if "hyperventil" in (a.get("phrase") or "").lower() or any(
             "hyperventil" in m.lower() for m in (a.get("mustNotContain") or [])
         ):
-            # mustNotContain ne doit PAS être le token nu « hyperventil » seul
             for m in a.get("mustNotContain") or []:
                 if m.strip().lower() in {"hyperventil", "hyperventilation"}:
                     errors.append(
@@ -224,7 +286,6 @@ def check_adverse(a, errors):
 
 
 def check_placeholder_negative_tests(errors):
-    """Tests négatifs du validateur de provenance (inline, déterministes)."""
     samples = [
         "fiche défi à sourcer (C5)",
         "source future à créer",
@@ -285,19 +346,9 @@ def main():
     if sum(1 for a in ambitions if "unusual" in a.get("tags", [])) < 10:
         errors.append("trop peu de demandes inhabituelles")
 
-    # Généralités hors démos
     non_demo = [a for a in ambitions if "demo5" not in a.get("tags", [])]
     if len(non_demo) < 190:
         errors.append("trop peu de cas hors démos")
-    if not any("unmapped:" in d for a in non_demo for d in a.get("disciplines", [])):
-        # kitesurf demo has unmapped; also check unusual
-        if not any("unusual" in a.get("tags", []) for a in non_demo):
-            errors.append("pas de discipline inhabituelle hors démos")
-
-    # known_sourced scan
-    ks = [a["id"] for a in ambitions if a.get("eventStatus") == "known_sourced"]
-    # Autorisé seulement avec vraie source ; actuellement on attend 0 après correction
-    # (pas d'obligation d'avoir des known_sourced dans C1)
 
     generic_intent = sum(1 for a in ambitions if GENERIC_INTENT_RE.search(a.get("intentFr") or ""))
     generic_why = 0
@@ -308,11 +359,13 @@ def main():
                 generic_why += 1
             if ARTIFICIAL_WHY_RE.search(c.get("why") or ""):
                 artificial_why += 1
+
     def _empty_tgt(t):
         if not isinstance(t, dict):
             return False
         v = t.get("value")
         return v is None or (isinstance(v, str) and not str(v).strip()) or not (t.get("unit") or "").strip()
+
     tgt_null = sum(1 for a in ambitions if a.get("target") is None)
     tgt_empty = sum(1 for a in ambitions if _empty_tgt(a.get("target")))
     tgt_valued = sum(1 for a in ambitions if a.get("target") is not None and not _empty_tgt(a.get("target")))
@@ -321,20 +374,39 @@ def main():
     if tgt_empty:
         errors.append(f"target.value/unit vides restants: {tgt_empty}")
 
+    ceilings = Counter(
+        ("NULL" if a.get("sealCeiling") is None else a.get("sealCeiling")) for a in ambitions
+    )
+    unreg = sum(
+        1
+        for a in ambitions
+        for s in a.get("requiredScopes") or []
+        if (s.get("scopeId") or "").startswith("unregistered:")
+    )
+
     report = {
         "ok": not errors,
         "ambitionCount": len(ambitions),
         "adverseCount": len(adverses),
         "outcomes": dict(outcomes),
-        "seals": dict(Counter(a["expectedSeal"] for a in ambitions)),
+        "sealCeilings": dict(ceilings),
+        "unregisteredScopeCount": unreg,
+        "m4Published": False,
         "adverseCategories": dict(cats),
         "demo5": [a["id"] for a in ambitions if "demo5" in a.get("tags", [])],
-        "knownSourcedIds": ks,
+        "knownSourcedIds": [a["id"] for a in ambitions if a.get("eventStatus") == "known_sourced"],
         "genericIntentRemaining": generic_intent,
         "genericWhyRemaining": generic_why,
         "artificialWhyRemaining": artificial_why,
-        "targets": {"null": tgt_null, "valued": tgt_valued, "emptyString": tgt_empty, "withMagnitudes": with_mags, "magnitudeTotal": mag_total},
+        "targets": {
+            "null": tgt_null,
+            "valued": tgt_valued,
+            "emptyString": tgt_empty,
+            "withMagnitudes": with_mags,
+            "magnitudeTotal": mag_total,
+        },
         "semanticFieldsRequired": list(SEMANTIC_FIELDS),
+        "sealModel": "D-06-sealCeiling-requiredScopes",
         "sealsProvisional": True,
         "evaluatesC2": False,
         "errors": errors,
