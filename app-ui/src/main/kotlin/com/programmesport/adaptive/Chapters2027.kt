@@ -547,7 +547,7 @@ private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -
                     r.detailFr?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f)) }
                 }
             }
-            Text("Le ${RecordsWallDates.fr(r.day)} · au-dessus de ${r.previous.valueFr} ${r.unitFr} (${RecordsWallDates.fr(r.previous.day)})",
+            Text("Le ${RecordsWallDates.fr(r.day)} · ${if(r.lowerIsBetter) "en dessous de" else "au-dessus de"} ${r.previous.valueFr} ${r.unitFr} (${RecordsWallDates.fr(r.previous.day)})",
                 style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .78f))
             Text(r.sourceFr, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .6f))
             RecordSteps(r)

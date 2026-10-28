@@ -408,7 +408,7 @@ abstract class LocalDatabase : RoomDatabase() {
 }
 
 /** Ephemeral receipt: not serialized, not a backup format, not a general restoration API. */
-class JournalUndo internal constructor(internal val before: List<EventRow>, internal val expected: Map<String,String>, internal val expiresAt: Long)
+class JournalUndo internal constructor(internal val before: List<EventRow>, internal val expected: Map<String,String>, internal val expiresAt: Long, internal val created: List<EventRow> = emptyList())
 
 class Repository(private val db: LocalDatabase, private val clock: Clock = Clock.systemUTC()) : ActiveSessionStore {
     private val mutex = Mutex()
@@ -496,7 +496,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                 old?.source == source &&
                 old.sourceId == sourceId &&
                 old.payload == payload &&
-                !old.deleted
+                old.deleted == deleted
         )
             return old.entry()
         if (sourceId != null && old == null)
@@ -533,8 +533,31 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
             .associate { "${it.kind}:${it.entity}" to it.id }
 
     /** Read-only binding to canonical revisions, shared by the UI and Copilot. */
-    suspend fun prepareAction(value: CapabilityValue, turnId:String?=null): ActionDraft = mutex.withLock {
+    suspend fun prepareAction(value: CapabilityValue, turnId:String?=null, pack:Pack?=null): ActionDraft = mutex.withLock {
         db.withTransaction {
+            val week=(value as? CapabilityValue.WeekPlan)?.proposal
+            val budget=value as? CapabilityValue.WeeklyBudget
+            if(week!=null || budget!=null) {
+                val current=dao.current()
+                val guards=dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }
+                val turn=turnId?.let { requireNotNull(dao.head("assistant_turn:$it")) }
+                require(turn==null || !turn.deleted && !Codec.json.decodeFromString<AssistantTurn>(turn.payload).confirmed) { "Cette proposition a déjà été confirmée." }
+                if(week!=null) {
+                    require(current.map {it.id}.sorted()==week.journalRevisions) { "Le journal a changé : relisez la semaine." }
+                    validateWeek(week,requireNotNull(pack))
+                    return@withTransaction ActionDraft("accept_week","week-${week.from}","Aucune de ces séances n’est adoptée.",
+                        "${week.activities.size} séance(s) prévue(s)","SportPlanner · créneaux et prescriptions calculés ; journal relu", "",guards,
+                        turn=turn,week=week,pack=pack)
+                }
+                val change=requireNotNull(budget)
+                val currentSettings=currentSettings()
+                require(currentSettings==change.before) { "Les réglages ont changé." }
+                val changed=WeeklyBudgets.replace(currentSettings,change.minutes)
+                require(changed.receipt.accepted && changed.receipt.before!=changed.receipt.after) { changed.receipt.reason ?: "Aucune modification de disponibilité." }
+                return@withTransaction ActionDraft("modify_weekly_budget","preferences","Disponibilités actuelles","Disponibilités choisies",
+                    "WeeklyBudgets · réglages courants",dao.head("settings:preferences")?.id.orEmpty(),guards,
+                    turn=turn,settingsBefore=currentSettings,weeklyMinutesAfter=change.minutes?.toMap())
+            }
             val change = value as? CapabilityValue.GoalChange
             val goal = change?.before ?: (value as? CapabilityValue.Draft)?.proposal?.intents?.singleOrNull()
                 ?.let { it as? AssistantIntent.GoalIdUpdate }?.takeIf { it.status==GoalStatus.PAUSED }?.expected
@@ -570,6 +593,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
     suspend fun confirmAction(draft:ActionDraft, gateway:AssistantGateway, permit:AssistantGateway.Permit?):ActionReceipt = mutex.withLock {
         require(gateway.consume(draft.request,permit)) { "Confirmation absente, expirée ou déjà utilisée." }
         db.withTransaction {
+            if(draft.week!=null || draft.settingsBefore!=null) return@withTransaction confirmWeekAction(draft)
             require(actionGuards()==draft.guards) { "Le contexte, les consentements ou la session ont changé. Relisez un nouvel aperçu." }
             val kind=if(draft.goal!=null) "goal" else "activity"
             val row=requireNotNull(dao.head("$kind:${draft.entity}"))
@@ -600,6 +624,69 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         }
     }
 
+    private suspend fun validateWeek(week:WeekAdoption,pack:Pack) {
+        val now=clock.millis()
+        require(week.activities.isNotEmpty() && week.activities.size<=14 && week.activities.map {it.id}.distinct().size==week.activities.size)
+        require(dao.currentKinds(listOf("session")).none {Codec.json.decodeFromString<Session>(it.payload).finished==null}) { "Une séance est active." }
+        require(dao.currentKinds(listOf("benchmark")).none {Codec.json.decodeFromString<BenchmarkRun>(it.payload).finished==null}) { "Un test est actif." }
+        val pains=dao.currentKinds(listOf("pain")).map {Codec.json.decodeFromString<Pain>(it.payload)}
+        val planned=dao.currentKinds(listOf("activity")).map {Codec.json.decodeFromString<Activity>(it.payload)}.filter(ActivityFacts::isIntent)
+        week.activities.forEach { activity ->
+            require(activity.state==ActivityState.PLANNED && activity.at>=now && activity.at in week.from until week.until && activity.targets.isNotEmpty())
+            require(dao.head("activity:${activity.id}")?.deleted!=false) { "Cette séance est déjà prévue." }
+            require(planned.none { it.at==activity.at }) { "Ce créneau comporte déjà une activité prévue." }
+            val plan=Plan(activity.id,"Semaine proposée",activity.sport,activity.targets)
+            activity.targets.forEach { step ->
+                require(step.load.valid()) { "Charge non confirmée." }
+                SessionActionSafety.check(Session(activity.id,plan,activity.at,step.id),
+                    Action("week-safety",activity.id,ActionKind.VALIDATE,activity.at,0,"review"),pains,pack)
+            }
+        }
+    }
+
+    /** Runs inside the same P4 transaction, after the single-use permit was consumed. */
+    private suspend fun confirmWeekAction(draft:ActionDraft):ActionReceipt {
+        require(dao.currentIncludingDeleted().associate { "${it.kind}:${it.entity}" to it.id }==draft.guards) { "Le journal ou les consentements ont changé : relisez la proposition." }
+        val before=mutableListOf<EventRow>()
+        val created=mutableListOf<EventRow>()
+        val written=mutableListOf<Entry>()
+        val week=draft.week
+        if(week!=null) {
+            validateWeek(week,requireNotNull(draft.pack))
+            week.activities.forEach { activity ->
+                val old=dao.head("activity:${activity.id}")
+                if(old!=null) before+=old
+                val row=append("activity",activity.id,Codec.json.encodeToString(activity),activity.at,source="manual",sourceId="week:${week.from}")
+                written+=row
+                if(old==null) created+=requireNotNull(dao.head("${row.kind}:${row.entity}"))
+                check(Codec.json.decodeFromString<Activity>(requireNotNull(dao.head("activity:${activity.id}")).payload)==activity)
+            }
+        } else {
+            val settings=currentSettings()
+            require(settings==draft.settingsBefore) { "Les réglages ont changé." }
+            val changed=WeeklyBudgets.replace(settings,draft.weeklyMinutesAfter)
+            require(changed.receipt.accepted && changed.receipt.before!=changed.receipt.after) { changed.receipt.reason ?: "Aucune modification." }
+            val old=dao.head("settings:preferences")
+            if(old!=null) before+=old
+            val row=append("settings","preferences",Codec.json.encodeToString(changed.settings),clock.millis())
+            written+=row
+            if(old==null) created+=requireNotNull(dao.head("${row.kind}:${row.entity}"))
+            check(WeeklyBudgets.declared(currentSettings().weeklyMinutes)==changed.receipt.after)
+        }
+        val message=if(week!=null) "Semaine adoptée : ${week.activities.size} séance(s) prévue(s), aucune activité réalisée ajoutée." else "Temps disponibles modifiés"
+        draft.turn?.let { previous ->
+            require(dao.head("assistant_turn:${previous.entity}")?.id==previous.id)
+            before+=previous
+            val turn=Codec.json.decodeFromString<AssistantTurn>(previous.payload)
+            written+=append("assistant_turn",turn.id,Codec.json.encodeToString(turn.copy(confirmed=true,receipt=message,
+                actions=((week?.activities.orEmpty().take(3).map { activity ->
+                    AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir la séance prévue du ${java.time.Instant.ofEpochMilli(activity.at).atZone(ZoneId.of(activity.zone)).toLocalDate()}",activity.id)
+                } + AssistantActions.ask("Relire la semaine","Fais la revue de ma semaine")) + turn.actions.filterNot {it.kind==AssistantActions.REVIEW}).distinct())),turn.at,source=previous.source,sourceId=previous.sourceId)
+        }
+        val undo=JournalUndo(before,written.associate { "${it.kind}:${it.entity}" to it.id },clock.millis()+8_000,created)
+        return ActionReceipt(draft.capability,draft.entity,written.first().id,message,undo)
+    }
+
     private suspend fun undoReceipt(before: List<EventRow>): JournalUndo {
         val changed=before.filter { dao.head("${it.kind}:${it.entity}")?.id != it.id }
         return JournalUndo(changed,changed.associate { row -> "${row.kind}:${row.entity}" to requireNotNull(dao.head("${row.kind}:${row.entity}")).id },clock.millis()+8_000)
@@ -610,9 +697,10 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
 
     suspend fun undoJournalChange(receipt: JournalUndo) = mutex.withLock {
         db.withTransaction {
-            require(clock.millis() <= receipt.expiresAt && receipt.before.isNotEmpty()) { "Le délai d’annulation est terminé." }
+            require(clock.millis() <= receipt.expiresAt && (receipt.before.isNotEmpty() || receipt.created.isNotEmpty())) { "Le délai d’annulation est terminé." }
             require(receipt.expected.all { (key,id) -> dao.head(key)?.id==id }) { "Un élément a changé depuis cette action. Aucune donnée n’a été remplacée." }
             receipt.before.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=row.deleted,source=row.source,sourceId=row.sourceId) }
+            receipt.created.forEach { row -> append(row.kind,row.entity,row.payload,row.at,deleted=true,source=row.source,sourceId=row.sourceId) }
         }
     }
 
@@ -1966,6 +2054,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
         session: Session,
         decision: Decision,
         expectedRevisions: Set<String>? = null,
+        expectedPlannedActivity: Activity? = null,
     ) = mutex.withLock {
         db.withTransaction {
             val current = dao.current().map { it.entry() }
@@ -1987,6 +2076,12 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                     .none { Codec.json.decodeFromString<Session>(it.payload).finished == null }
             ) {
                 "Une séance est déjà en cours"
+            }
+            require(dao.head("session:${session.id}")==null) { "Cette séance a déjà été commencée. Consultez son bilan." }
+            expectedPlannedActivity?.let { expected ->
+                val row=requireNotNull(dao.head("activity:${expected.id}"))
+                require(!row.deleted && Codec.json.decodeFromString<Activity>(row.payload)==expected && expected.state==ActivityState.PLANNED &&
+                    session.id==expected.id && session.plan==WeekActions.adoptedPlan(expected)) { "La séance prévue a changé : relisez son aperçu." }
             }
             append("decision", decision.id, Codec.json.encodeToString(decision), decision.at)
             append("session", session.id, Codec.json.encodeToString(session), session.started)
@@ -2063,7 +2158,9 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                                         )
                                         .joinToString(" "),
                             )
-                        else SessionReducer.activity(next, ZoneId.systemDefault().id)
+                        else SessionReducer.activity(next, previousActivity?.zone ?: ZoneId.systemDefault().id).let { performed ->
+                            if(previousActivity?.state==ActivityState.PLANNED) performed.copy(sources=(performed.sources+previousActivity.sources).distinct()) else performed
+                        }
                     append(
                         "activity",
                         activity.id,

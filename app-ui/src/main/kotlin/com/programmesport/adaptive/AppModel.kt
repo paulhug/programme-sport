@@ -461,7 +461,7 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             try {
                 val prepared=withContext(Dispatchers.IO) {
                     val result=CapabilityUi.invoke(request,Snapshot(repo.current(),true),pack)
-                    repo.prepareAction(requireNotNull(result.value) {result.message},turnId)
+                    repo.prepareAction(requireNotNull(result.value) {result.message},turnId,pack)
                 }
                 actionDraft.value=prepared
                 actionReceipt.value=null
@@ -1086,6 +1086,27 @@ class AppModel(app: Application) : AndroidViewModel(app) {
             studioPreparation = template to confirmation
             onReady(plan)
         }
+
+    /** A planned activity becomes the same session/activity identity, never a second journal fact. */
+    fun startAdoptedActivity(id:String, shown:Plan, onError:(String)->Unit={}, onSaved:()->Unit={}) = run(onError) {
+        val snapshot=Snapshot(repo.current(),true)
+        val activity=requireNotNull(snapshot.activities.find {it.id==id}) { "La séance prévue n’existe plus." }
+        val approved=WeekActions.adoptedPlan(activity)
+        require(approved==shown) { "La séance prévue a changé : relisez son aperçu." }
+        val clock=activeSession.runtime.clock.now()
+        approved.steps.forEach { step ->
+            require(pack.exercises.any {it.id==step.exercise}) { "Un exercice n’existe plus dans le catalogue : actualisez la proposition." }
+            require(step.load.valid() && AdjustmentValidation.valid(step)) { "La prescription doit être vérifiée à nouveau." }
+            SessionActionSafety.check(Session(id,approved,clock.wall,step.id),Action("planned-safety",id,ActionKind.VALIDATE,clock.wall,clock.mono,clock.boot),snapshot.pain,pack)
+        }
+        val adoptedAt=activity.sources.mapNotNull {it.at}.maxOrNull()
+        require(adoptedAt==null || snapshot.entries.none {it.kind=="equipment" && it.recorded>adoptedAt}) { "Le matériel a changé depuis cette prescription. Actualisez la proposition avant de commencer." }
+        val session=SessionReducer.start(id,approved,clock.wall,clock)
+        repo.start(session,Decision(UUID.randomUUID().toString(),clock.wall,approved.id,approved.reasons,applied=true),
+            snapshot.entries.map {it.id}.toSet(),expectedPlannedActivity=activity)
+        if(!activeSession.startFromVisibleUi(id)) message.value="Séance enregistrée ; service de fond indisponible."
+        onSaved()
+    }
 
     fun start(plan: Plan, onError: (String) -> Unit = {}, onSaved: () -> Unit = {}) =
         run(onError) {

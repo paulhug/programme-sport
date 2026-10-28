@@ -52,12 +52,21 @@ def suite_plan(campaign):
         return [("experience-captures", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
             "com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude"], 900, False)]
     if campaign == "experience-captures":
-        # Completed ced98101 and 5da3ec45 cases remain evidence. Retry only the
-        # widget/share case after correcting its lazy-list test navigation.
+        # New integrated surfaces and transaction path; each invocation has its own
+        # instrumentation lifecycle and bounded receipt. Outdoor is last because
+        # its process-death fixture deliberately clears its disposable data.
         base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
-        return [(name, base + ["com.programmesport.adaptive." + case], budget, False) for name, case, budget in (
+        rows = [(name, base + ["com.programmesport.adaptive." + case], budget, False) for name, case, budget in (
+            ("native-week-p4", "NativeFunctionalConvergenceTest#weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity", 360),
+            ("native-session", "NativeFunctionalConvergenceTest#sessionNavigationNotificationActivityRecreationAndActualFinish", 360),
+            ("experience-captures", "NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude", 600),
+            ("native-records-body", "NativeFunctionalConvergenceTest#recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn", 300),
+            ("native-outside", "NativeOutsideAppTest", 300),
             ("native-widget-share", "NativeFunctionalConvergenceTest#widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData", 300),
+            ("native-restore", "NativePlatformDurabilityTest#aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts", 300),
+            ("native-map", "NativePlatformDurabilityTest#nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss", 240),
         )]
+        return rows + [("candidate-outdoor", [sys.executable, "tools/native-durability/outdoor_receipt.py"], 1200, False)]
     if campaign == "outdoor-fidelity":
         # Receive ownership, recenter and injected position/lifecycle, once each.
         return suite_plan("position-order")[:1]

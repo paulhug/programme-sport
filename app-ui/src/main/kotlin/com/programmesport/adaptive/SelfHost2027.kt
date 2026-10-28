@@ -6,6 +6,7 @@ import com.programmesport.experience.copilot.SelfWorld
 import com.programmesport.experience.timeline.LifeTimeline
 import com.programmesport.experience.timeline.TimelineInput
 import java.time.ZoneId
+import kotlinx.serialization.decodeFromString
 
 /**
  * Les intentions du planning réel (prévu, proposé) et les plans qu'elles ouvriront, lues comme le Fil du temps. Une
@@ -14,9 +15,13 @@ import java.time.ZoneId
 internal fun plannedFuture(pack: com.programmesport.Pack, sport: com.programmesport.SportJournalSnapshot?, sessions: List<com.programmesport.Session>,
     now: Long, zoneId: String): Pair<List<com.programmesport.experience.timeline.TimelineEvent>, Map<String, Plan>> {
     val planning = sport?.let { s -> runCatching { SportPlanningBinding.input(pack, s, now, zoneId) }.getOrNull() }
-    val future = planning?.let { LifeTimeline.events(TimelineInput(emptyList(), planning = it.first, nowAt = now, zone = ZoneId.of(zoneId))) }.orEmpty()
+    val adopted = sport?.entries.orEmpty().filter {it.kind=="activity" && !it.deleted}.map {
+        com.programmesport.Codec.json.decodeFromString<com.programmesport.Activity>(it.payload)
+    }.filter(com.programmesport.ActivityFacts::isIntent)
+    val future = LifeTimeline.events(TimelineInput(adopted, planning = planning?.first, nowAt = now, zone = ZoneId.of(zoneId)))
         .filter { !it.nature.isFact }
-    val plans = sessions.associate { it.plan.id to it.plan } +
+        .filterNot { it.nature==com.programmesport.experience.timeline.Nature.PROPOSED && adopted.any {a -> a.state==com.programmesport.ActivityState.PLANNED && a.at==it.at} }
+    val plans = adopted.filter {it.state==com.programmesport.ActivityState.PLANNED && it.targets.isNotEmpty()}.associate {it.id to com.programmesport.WeekActions.adoptedPlan(it)} + sessions.associate { it.plan.id to it.plan } +
         planning?.second?.proposals.orEmpty().mapNotNull { p -> p.proposal.plan?.plan?.let { it.id to it } }
     return future to plans
 }

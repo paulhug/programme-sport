@@ -83,6 +83,13 @@ private fun TomorrowCard(t: TomorrowPreview, act: (AskAction) -> Unit) {
             if (t.exercisesFr.isNotEmpty()) Text(t.exercisesFr.joinToString(" · "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("brief-tomorrow-exercises"))
             Text(if (t.equipmentFr.isEmpty()) "Aucun matériel indiqué" else "À préparer : ${t.equipmentFr.joinToString(", ")}",
                 style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-tomorrow-equipment"))
+            t.loads.forEach { load ->
+                val kind=runCatching { com.programmesport.LoadKind.valueOf(load.loadKind) }.getOrNull()
+                val value=if(load.bodyweight) "poids du corps" else if(load.kilograms==null || kind==null) "charge non renseignée" else com.programmesport.Load(kind,load.kilograms).label()
+                Text("${load.reps?.let { "$it répétitions · " }.orEmpty()}$value",style=MaterialTheme.typography.bodyMedium,
+                    modifier=Modifier.testTag("brief-tomorrow-load-${load.stepId}"))
+                Text(load.originFr,style=MaterialTheme.typography.bodySmall,color=colors.onSurfaceVariant)
+            }
             t.reservesFr.forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
             Text(t.sourceFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
             FilledTonalButton({ act(t.action) }, Modifier.heightIn(min = 48.dp).testTag("brief-tomorrow-open")) { Text(t.actionFr) }

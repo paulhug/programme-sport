@@ -9,6 +9,9 @@ enum class CapabilityError { UNKNOWN_CAPABILITY, INVALID_ARGUMENTS, CONSENT_REQU
 data class CapabilityContract(val id:String, val arguments:Set<String>, val effect:CapabilityEffect,
     val preconditions:String, val permission:String, val result:String, val owner:String, val errors:Set<CapabilityError> = CapabilityError.entries.toSet())
 sealed interface CapabilityRequest {
+    data object WeekReview:CapabilityRequest
+    data object AdoptWeek:CapabilityRequest
+    data class ReplaceWeeklyBudget(val minutes:Map<Int,Int>?):CapabilityRequest
     data object Goals:CapabilityRequest
     data object Programs:CapabilityRequest
     data class Calculate(val question:String):CapabilityRequest
@@ -24,6 +27,9 @@ data class CapabilityContext(val world:AssistantWorld,val caller:CapabilityCalle
     val previous:List<AssistantTurn> = emptyList())
 data class CapabilityProvenance(val engine:String,val observedAt:Long,val entities:List<String>,val inputs:List<String>)
 sealed interface CapabilityValue {
+    data class WeekReview(val report:SundayChapterReport):CapabilityValue
+    data class WeekPlan(val proposal:WeekAdoption):CapabilityValue
+    data class WeeklyBudget(val before:Settings,val minutes:Map<Int,Int>?):CapabilityValue
     data class Goals(val rows:List<Goal>):CapabilityValue
     data class Programs(val rows:List<GoalProgram>):CapabilityValue
     data class Calculation(val answer:PaceQuestions.Answer):CapabilityValue
@@ -56,6 +62,9 @@ data class CapabilityResult(val capability:String,val value:CapabilityValue?=nul
 /** Closed executable subset. It owns no database, network, approval callback or mutator. */
 object CapabilityCatalog {
     val contracts=listOf(
+        CapabilityContract("read_week",emptySet(),CapabilityEffect.CALCULATE,"journal courant", "consentements existants", "faits, inconnus, preuves et propositions", "SelfModel / SundayChapter"),
+        CapabilityContract("accept_week",emptySet(),CapabilityEffect.PREPARE,"propositions datées par SportPlanner, charges et allures justifiées", "validation P4", "activités prévues, jamais réalisées", "SportPlanner / journal activity"),
+        CapabilityContract("modify_weekly_budget",setOf("minutes"),CapabilityEffect.PREPARE,"jours et minutes explicitement choisis", "validation P4", "carte de disponibilités avant/après", "WeeklyBudgets / journal settings"),
         CapabilityContract("complete_goal",setOf("id"),CapabilityEffect.PREPARE,"objectif actif ou en maintien", "validation P4", "état exact avant/après", "Journal canonique"),
         CapabilityContract("extend_goal_deadline",setOf("id","deadline"),CapabilityEffect.PREPARE,"échéance existante, date ultérieure", "validation P4", "état exact avant/après", "Journal canonique"),
         CapabilityContract("calculate_object",setOf("kind","id","reading","from","until"),CapabilityEffect.CALCULATE,
@@ -70,6 +79,9 @@ object CapabilityCatalog {
     )
     private val byId=contracts.associateBy {it.id}
     fun id(request:CapabilityRequest):String=when(request) {
+        CapabilityRequest.WeekReview -> "read_week"
+        CapabilityRequest.AdoptWeek -> "accept_week"
+        is CapabilityRequest.ReplaceWeeklyBudget -> "modify_weekly_budget"
         is CapabilityRequest.CompleteGoal->"complete_goal"
         is CapabilityRequest.ExtendGoalDeadline->"extend_goal_deadline"
         is CapabilityRequest.ReadObject->"calculate_object"
@@ -95,6 +107,34 @@ object CapabilityCatalog {
         fun success(value:CapabilityValue,message:String,entities:List<String> = emptyList(),inputs:List<String> = emptyList(),actions:List<AssistantAction> = emptyList()) =
             CapabilityResult(id,value,CapabilityProvenance(contract.owner,world.now,entities,inputs),message=message,actions=actions)
         return when(request) {
+            CapabilityRequest.WeekReview -> {
+                val report=WeekActions.review(world)
+                success(CapabilityValue.WeekReview(report),WeekActions.describe(report),
+                    world.activities.filter { it.at in report.facts.periodFrom until report.facts.periodUntil }.map { "activity:${it.id}" },
+                    actions=listOf(AssistantActions.ask("Préparer la semaine proposée","Prépare ma semaine proposée"),
+                        AssistantActions.ask("Comparer deux hypothèses au planning","Ouvre le planning"),
+                        AssistantAction(AssistantActions.OPEN_WEEKLY_BUDGET,"Modifier mes disponibilités")) + world.activities.filter { ActivityFacts.isObserved(it) && it.at in report.facts.periodFrom until report.facts.periodUntil }.take(5)
+                        .map { AssistantAction(AssistantActions.OPEN_ACTIVITY,"Voir l’activité du ${java.time.Instant.ofEpochMilli(it.at).atZone(world.zone).toLocalDate()}",it.id) })
+            }
+            CapabilityRequest.AdoptWeek -> {
+                if(context.caller==CapabilityCaller.COPILOT && context.userText !in setOf("Prépare ma semaine proposée","Adopte ma semaine proposée"))
+                    return fail(CapabilityError.AMBIGUOUS,"Demandez explicitement de préparer la semaine proposée ; rien n’est écrit.")
+                val prepared=try { WeekActions.prepare(world) } catch(e:IllegalArgumentException) { return fail(CapabilityError.UNAVAILABLE,e.message ?: "Proposition indisponible.") }
+                success(CapabilityValue.WeekPlan(prepared),"${prepared.activities.size} séance(s) prévue(s) à vérifier. Rien n’est encore enregistré.",
+                    prepared.activities.map { "activity:${it.id}" }, prepared.reasons, listOf(AssistantActions.review("Vérifier la semaine")))
+            }
+            is CapabilityRequest.ReplaceWeeklyBudget -> {
+                if(WeeklyBudgets.issues(request.minutes).isNotEmpty())
+                    return fail(CapabilityError.INVALID_ARGUMENTS,"Choisissez des jours et de 10 à 180 minutes par jour.")
+                if(context.caller==CapabilityCaller.COPILOT && !WeekActions.budgetMatches(context.userText,request.minutes))
+                    return fail(CapabilityError.AMBIGUOUS,"Les jours et durées doivent être explicitement choisis.")
+                val change=WeeklyBudgets.replace(world.settings,request.minutes)
+                if(!change.receipt.accepted || change.receipt.before==change.receipt.after)
+                    return fail(CapabilityError.UNAVAILABLE,change.receipt.reason ?: "Les disponibilités sont déjà identiques.")
+                success(CapabilityValue.WeeklyBudget(world.settings,request.minutes?.toMap()),"Disponibilités préparées, validation requise.",
+                    listOf("settings:preferences"),actions=listOf(AssistantActions.review("Vérifier les disponibilités")))
+            }
+
             is CapabilityRequest.CompleteGoal, is CapabilityRequest.ExtendGoalDeadline -> {
                 val target=when(request) { is CapabilityRequest.CompleteGoal -> request.id; is CapabilityRequest.ExtendGoalDeadline -> request.id; else -> error("closed request") }
                 val goal=world.goals.singleOrNull { it.id==target } ?: return fail(CapabilityError.NOT_FOUND,"Objectif introuvable.")
@@ -209,6 +249,9 @@ object CapabilityCatalog {
             val request=when(name) {
                 "calculate_object"->CapabilityRequest.ReadObject(AssistantContextSelection(required("kind"),args["id"]?.jsonPrimitive?.content,
                     args["from"]?.jsonPrimitive?.content?.toLong(),args["until"]?.jsonPrimitive?.content?.toLong(),reading=args["reading"]?.jsonPrimitive?.content))
+                "read_week"->CapabilityRequest.WeekReview
+                "accept_week"->CapabilityRequest.AdoptWeek
+                "modify_weekly_budget"->CapabilityRequest.ReplaceWeeklyBudget(required("minutes").let { if(it=="clear") null else WeekActions.parseBudget(it) })
                 "read_goals"->CapabilityRequest.Goals;"read_programs"->CapabilityRequest.Programs
                 "calculate_pace"->CapabilityRequest.Calculate(required("question").also {require(it==context.userText)})
                 "read_history"->CapabilityRequest.History(required("query"))

@@ -393,6 +393,11 @@ class NativeFunctionalConvergenceTest {
         } finally {
             nativeShell("settings put system font_scale 1.0")
             nativeShell("cmd uimode night no")
+            waitFor("configuration restaurée avant fermeture") {
+                compose.activity.resources.configuration.fontScale < 1.01f &&
+                    (compose.activity.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) != android.content.res.Configuration.UI_MODE_NIGHT_YES
+            }
+            instrumentation.waitForIdleSync()
         }
 
     }
@@ -480,6 +485,79 @@ class NativeFunctionalConvergenceTest {
             host.stopListening(); host.deleteHost(); HomeWidgets.disarm(app)
             ChapterShareImage.purge(app, 0)
         }
+    }
+
+    @Test fun recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn() {
+        waitTag("today-2027")
+        val vm=model(); val now=System.currentTimeMillis()
+        runBlocking {
+            listOf(370L to 5000.0,1L to 6000.0).forEachIndexed { i,(days,distance) ->
+                vm.repo.saveActivity(Activity("SYNTHETIC-record-$i","run",now-days*86_400_000,"Europe/Paris",duration=2000,distanceM=distance,
+                    sources=listOf(Source(Origin.MANUAL,"SYNTHETIC record fixture",at=now))))
+            }
+        }
+        waitFor("deux sources relues") {vm.state.value.activities.size==2}
+        tap("nav-today");tap("space-tab-story");waitTag("story");tap("story-view-records")
+        waitTag("record-dist-RUN");tap("record-dist-RUN")
+        waitTag("activity-record-details")
+        compose.onNodeWithTag("activity-record-time").assertExists()
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        waitTag("records-wall")
+        tap("nav-health");tap("space-tab-digital");waitTag("digital-body")
+        tap("body-voyage-YEAR");waitTag("body-voyage-label")
+        tap("body-voyage-previous")
+        val label=compose.onNodeWithTag("body-voyage-label").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString {it.text}
+        tap("body-share");waitTag("body-share-sheet");waitTag("body-share-image")
+        compose.onNodeWithTag("body-share-text").assertExists()
+        tap("body-share-cancel");waitTag("body-voyage-label")
+        compose.onNodeWithTag("body-voyage-label").assertTextEquals(label)
+        tap("body-open-thread");waitTag("timeline")
+        compose.runOnIdle {compose.activity.onBackPressedDispatcher.onBackPressed()}
+        waitTag("body-voyage-label")
+        compose.onNodeWithTag("body-voyage-label").assertTextEquals(label)
+        assertEquals(2,runBlocking {Snapshot(vm.repo.current(),true)}.activities.size)
+        assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.sessions.isEmpty())
+    }
+
+    @Test fun weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity() {
+        waitTag("today-2027")
+        val vm=model(); val now=System.currentTimeMillis()
+        val settings=Settings(easyPace=390,windows=listOf("00:00","23:59"),timeZoneId="Europe/Paris",
+            weeklyMinutes=(1..7).associateWith {60},assistantHealthAccess=false)
+        runBlocking {
+            vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings.serializer(),settings),now)
+            val goal=Goal("SYNTHETIC-week-goal","SYNTHETIC course hebdomadaire","run","run_5k_seconds",null,"s",1.0,now+60L*86_400_000,GoalStatus.ACTIVE,now,now)
+            vm.repo.put("goal",goal.id,Codec.json.encodeToString(Goal.serializer(),goal),now)
+        }
+        waitFor("objectif hebdomadaire relu") {vm.state.value.goals.any {it.id=="SYNTHETIC-week-goal"} && vm.state.value.settings.easyPace==390}
+        tap("nav-assistant");waitTag("assistant-input")
+        compose.onNodeWithTag("assistant-input").performTextInput("Fais la revue de ma semaine")
+        tap("assistant-send")
+        waitFor("revue déterministe sans modèle") {runBlocking {vm.repo.conversation(vm.assistantConversation.value,10)}.any {it.userText=="Fais la revue de ma semaine"}}
+        assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
+        compose.onNodeWithTag("assistant-input").performTextInput("Prépare ma semaine proposée")
+        tap("assistant-send"); waitTag("assistant-action-review");tap("assistant-action-review")
+        waitTag("action-card-prepared")
+        assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
+        tap("action-confirm")
+        waitFor("adoption relue") {vm.state.value.activities.any {it.state==ActivityState.PLANNED}}
+        val planned=runBlocking {Snapshot(vm.repo.current(),true)}.activities.single()
+        assertTrue(planned.id.startsWith("week-"));assertTrue(planned.sets.isEmpty())
+        waitTag("assistant-action-open_activity");tap("assistant-action-open_activity")
+        waitTag("activity-start-planned");tap("activity-start-planned")
+        waitTag("training-start");tap("training-start")
+        waitTag("training-live")
+        assertEquals(planned.id,current(vm)!!.id)
+        assertEquals(planned.targets,current(vm)!!.plan.steps)
+        tap("training-tools");tap("training-finish-tool");tap("training-finish-confirm")
+        waitTag("training-recap")
+        val after=runBlocking {Snapshot(vm.repo.current(),true)}
+        assertNull(after.live)
+        assertEquals(1,after.activities.count {it.id==planned.id})
+        assertTrue(after.sessions.single {it.id==planned.id}.actual.isEmpty())
+        assertTrue(after.activities.single {it.id==planned.id}.sources.containsAll(planned.sources))
+        assertFalse(after.activities.single {it.id==planned.id}.state==ActivityState.COMPLETED)
+        // Intentionally shortened without invented performance. The full set/pause path is separate.
     }
 
     @Test fun programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol() {

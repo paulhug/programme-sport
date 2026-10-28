@@ -39,7 +39,7 @@ data class WallRecord(
     val previous: RecordStep get() = history[history.size - 2]
     val improvements: Int get() = history.size - 1
     val descriptionFr: String
-        get() = "$titleFr : record de $valueFr $unitFr le ${RecordsWall.DAY.format(day)}, au-dessus de ${previous.valueFr} $unitFr. " +
+        get() = "$titleFr : record de $valueFr $unitFr le ${RecordsWall.DAY.format(day)}, ${if(lowerIsBetter) "en dessous de" else "au-dessus de"} ${previous.valueFr} $unitFr. " +
             "$improvements amélioration${if (improvements > 1) "s" else ""} depuis la première référence du ${RecordsWall.DAY.format(history.first().day)}. $sourceFr."
 }
 
@@ -59,78 +59,75 @@ object RecordsWall {
     const val RULE_FR = "Un record bat toutes les valeurs antérieures du même exercice et de la même façon de charger, de la même famille de sortie, " +
         "ou du même test au protocole respecté. La première valeur n'est qu'une référence, jamais un record."
 
-    private fun num(v: Double) = if (v == Math.rint(v)) v.toLong().toString() else "%.1f".format(FR, v)
-
-    /** Tare inconnue, matériel inconnu ou élastique : la charge déclarée ne se compare pas d'une séance à l'autre. */
-    private val UNCOMPARABLE = setOf(LoadKind.ADDED_UNKNOWN_TARE, LoadKind.EQUIPMENT_UNKNOWN, LoadKind.BAND)
-
-    private fun km(m: Double) = LifeTimeline.distanceFr(m).removeSuffix(" km")
-
-    private fun loadKindFr(k: LoadKind) = when (k) {
-        LoadKind.BODYWEIGHT -> "poids du corps"
-        LoadKind.BAR_TOTAL -> "barre, charge totale"
-        LoadKind.PAIR -> "paire, charge par main"
-        LoadKind.OBJECT -> "objet"
-        LoadKind.MACHINE -> "machine"
-        LoadKind.BODYWEIGHT_PLUS -> "poids du corps lesté"
-        else -> k.name.lowercase(FR).replace('_', ' ')
-    }
+    private fun num(v: Double) = java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString().replace('.',',')
 
     fun scene(w: SelfWorld): RecordsWallScene {
-        val out = loads(w) + distances(w) + tests(w)
-        val sorted = out.sortedWith(compareByDescending<WallRecord> { it.day }.thenBy { it.titleFr })
+        val rows = com.programmesport.JournalNovelties.recordsWall(w.facts, w.sessions, w.tests, w.zone).rows
+        val records = rows.filter { it.status == com.programmesport.RecordStatus.FIRST_MARK || it.status == com.programmesport.RecordStatus.BEATEN }
+            .groupBy { it.kind to it.protocol }.values.mapNotNull { history ->
+                val chain = history.sortedWith(compareBy({ it.at }, { it.sourceId }))
+                if (chain.size < 2 || chain.last().status != com.programmesport.RecordStatus.BEATEN) return@mapNotNull null
+                val first = chain.first()
+                val top = chain.last()
+                val family = when (top.kind) {
+                    "STRENGTH" -> RecordFamily.LOAD
+                    "DISTANCE" -> RecordFamily.DISTANCE
+                    "TEST" -> RecordFamily.TEST
+                    else -> return@mapNotNull null // pace remains available in P8, not mislabeled as distance
+                }
+                val set = w.sessions.flatMap { it.actual }.firstOrNull { it.id == top.sourceId }
+                    ?: w.facts.flatMap { it.sets }.firstOrNull { it.id == top.sourceId }
+                val kind = set?.load?.kind
+                val lane = Lane.entries.firstOrNull { it.name == top.exerciseOrDiscipline }
+                fun step(row: com.programmesport.RecordRow): RecordStep {
+                    val session = w.sessions.firstOrNull { s -> s.finished != null && (s.id == row.sourceId || s.actual.any { it.id == row.sourceId }) }
+                    val activity = w.facts.firstOrNull { a -> a.id == row.sourceId || a.sets.any { it.id == row.sourceId } }
+                    val node = when {
+                        row.kind == "TEST" -> SelfNode.Test(row.sourceId)
+                        session != null && row.kind == "STRENGTH" -> SelfNode.SetRecord(session.id, row.sourceId)
+                        session != null -> SelfNode.Session(session.id)
+                        activity != null -> SelfNode.Activity(activity.id)
+                        else -> null
+                    }
+                    val value = requireNotNull(row.value)
+                    val formatted = if (family == RecordFamily.DISTANCE) LifeTimeline.distanceFr(value).removeSuffix(" km") else num(value)
+                    return RecordStep(w.day(row.at), value, formatted, set?.reps?.let { "× $it" }, node, session?.id)
+                }
+                val steps = chain.map(::step)
+                val last = steps.last()
+                val title = when (family) {
+                    RecordFamily.LOAD -> w.exerciseFr(top.exerciseOrDiscipline)
+                    RecordFamily.DISTANCE -> "Plus longue sortie · ${(lane?.labelFr ?: top.exerciseOrDiscipline).lowercase(FR)}"
+                    RecordFamily.TEST -> w.testFr(top.exerciseOrDiscipline)
+                }
+                val id = when (family) {
+                    RecordFamily.LOAD -> "load-${top.exerciseOrDiscipline}-${kind?.name}-${top.protocol}"
+                    RecordFamily.DISTANCE -> "dist-${top.exerciseOrDiscipline}"
+                    RecordFamily.TEST -> "test-${top.exerciseOrDiscipline}" + if(rows.filter {it.kind=="TEST" && it.exerciseOrDiscipline==top.exerciseOrDiscipline}.map {it.protocol}.distinct().size>1) "-${top.protocol}" else ""
+                }
+                val protocol = when (family) {
+                    RecordFamily.LOAD -> when (kind) {
+                        LoadKind.BAR_TOTAL -> "barre, charge totale"
+                        LoadKind.PAIR -> "paire, charge par main"
+                        LoadKind.MACHINE -> "machine"
+                        LoadKind.BODYWEIGHT -> "poids du corps"
+                        else -> kind?.name?.lowercase(FR).orEmpty()
+                    } + " · " + top.protocol
+                    RecordFamily.DISTANCE -> lane?.labelFr ?: top.exerciseOrDiscipline
+                    RecordFamily.TEST -> "protocole ${w.testFr(top.exerciseOrDiscipline)}"
+                }
+                val lower = top.kind == "TEST" && top.protocol.endsWith("lower:true")
+                WallRecord(id, family, title, protocol, last.valueFr,
+                    when (family) { RecordFamily.DISTANCE -> "km"; RecordFamily.LOAD -> if(top.unit == "repetitions") "répétitions" else "kg"; RecordFamily.TEST -> w.pack?.tests?.find { it.id == top.exerciseOrDiscipline }?.unit.orEmpty() },
+                    last.day, if(lower) "plus bas est meilleur" else last.detailFr,
+                    when(family) { RecordFamily.LOAD -> "Journal · charge déclarée"; RecordFamily.DISTANCE -> "Distance enregistrée"; RecordFamily.TEST -> "Test enregistré · protocole respecté" },
+                    last.node, last.sessionId, steps, lower)
+            }.sortedWith(compareByDescending<WallRecord> { it.day }.thenBy { it.titleFr })
         val empty = when {
-            sorted.isNotEmpty() -> null
-            w.facts.isEmpty() && w.tests.isEmpty() -> "Ton journal est vide : aucun record ne s'invente. Le premier sera une référence, le suivant qui la dépasse un record."
+            records.isNotEmpty() -> null
+            w.facts.isEmpty() && w.tests.isEmpty() && w.sessions.isEmpty() -> "Ton journal est vide : aucun record ne s'invente. Le premier sera une référence, le suivant qui la dépasse un record."
             else -> "Aucun record pour l'instant : chaque exercice, sortie ou test a sa référence, aucune n'a encore été dépassée."
         }
-        return RecordsWallScene(sorted, empty, RULE_FR)
+        return RecordsWallScene(records, empty, RULE_FR)
     }
-
-    private fun improvements(steps: List<RecordStep>, better: (Double, Double) -> Boolean): List<RecordStep> {
-        val out = mutableListOf<RecordStep>()
-        steps.forEach { s -> if (out.isEmpty() || better(s.value, out.last().value)) out += s }
-        return out
-    }
-
-    private fun loads(w: SelfWorld): List<WallRecord> {
-        val sets = w.sessions.filter { it.finished != null }.flatMap { s -> s.actual.filter { it.load.kg != null && it.load.kind !in UNCOMPARABLE }.map { s to it } }.sortedBy { it.second.at }
-        return sets.groupBy { it.second.exercise to it.second.load.kind }.mapNotNull { (key, list) ->
-            val (ex, kind) = key
-            val steps = list.map { (s, r) ->
-                RecordStep(w.day(r.at), r.load.kg!!, num(r.load.kg!!), r.reps?.let { "× $it" }, SelfNode.SetRecord(s.id, r.id), s.id)
-            }
-            val h = improvements(steps) { a, b -> a > b }
-            if (h.size < 2) return@mapNotNull null
-            val top = h.last()
-            WallRecord("load-$ex-${kind.name}", RecordFamily.LOAD, w.exerciseFr(ex), loadKindFr(kind), top.valueFr, "kg", top.day,
-                top.detailFr, "Journal de séance · charge déclarée", top.node, top.sessionId, h)
-        }
-    }
-
-    private fun distances(w: SelfWorld): List<WallRecord> =
-        w.facts.filter { (it.distanceM ?: 0.0) > 0 }.sortedBy { it.at }.groupBy { Lane.of(it.sport) }.mapNotNull { (lane, list) ->
-            val steps = list.map { a ->
-                val guided = w.sessions.any { it.id == a.id && it.finished != null }
-                RecordStep(w.day(a.at), a.distanceM!!, km(a.distanceM!!), null,
-                    if (guided) SelfNode.Session(a.id) else SelfNode.Activity(a.id), a.id.takeIf { guided })
-            }
-            val h = improvements(steps) { a, b -> a > b }
-            if (h.size < 2) return@mapNotNull null
-            val top = h.last()
-            WallRecord("dist-${lane.name}", RecordFamily.DISTANCE, "Plus longue sortie · ${lane.labelFr.lowercase(FR)}", lane.labelFr,
-                top.valueFr, "km", top.day, null, "Distance enregistrée", top.node, top.sessionId, h)
-        }
-
-    private fun tests(w: SelfWorld): List<WallRecord> =
-        w.tests.filter { it.respected }.sortedBy { it.at }.groupBy { it.protocol }.mapNotNull { (p, list) ->
-            val lower = list.first().lowerIsBetter
-            val steps = list.map { t -> RecordStep(w.day(t.at), t.value, num(t.value), null, SelfNode.Test(t.id), null) }
-            val h = improvements(steps) { a, b -> if (lower) a < b else a > b }
-            if (h.size < 2) return@mapNotNull null
-            val top = h.last()
-            val unit = w.pack?.tests?.firstOrNull { it.id == p }?.unit.orEmpty()
-            WallRecord("test-$p", RecordFamily.TEST, w.testFr(p), "protocole ${w.testFr(p)}", top.valueFr, unit, top.day,
-                if (lower) "plus bas est meilleur" else null, "Test enregistré · protocole respecté", top.node, null, h, lower)
-        }
 }

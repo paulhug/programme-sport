@@ -22,7 +22,7 @@ jobs:
     # Checkpoints do not rebuild an unchanged candidate. The final source commit opts in explicitly.
     if: github.ref == 'refs/heads/codex/integration-experience-190-20261027' && contains(github.event.head_commit.message, '[candidate-qualification]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 85
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -141,9 +141,9 @@ jobs:
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-history-baseline' || env.CODEX_NATIVE_CAMPAIGN == 'health-initial-read'
         timeout-minutes: 30
         run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
-      - name: Capturer les parcours réels pour le relais Claude, sans signature
+      - name: Qualifier les parcours intégrés et capturer le relais Claude
         if: env.CODEX_NATIVE_CAMPAIGN == 'experience-captures' || env.CODEX_NATIVE_CAMPAIGN == 'experience-final'
-        timeout-minutes: 20
+        timeout-minutes: 70
         run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()

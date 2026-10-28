@@ -26,8 +26,8 @@ import org.junit.runner.RunWith
 /**
  * Recette native de C-15/C-16/C-17 (#218) : vrais AppWidgetManager/hôte, NotificationManager, FileProvider et service
  * de séance, dans la seule fixture debug jetable. Lancer par
- * `ui_platform.py --classes com.programmesport.adaptive.NativeOutsideAppTest` (le banc accorde au seul paquet de fixture
- * le droit d'attacher un widget, `cmd appwidget grantbind`, sans permission dans le manifeste).
+ * `ui_platform.py --classes com.programmesport.adaptive.NativeOutsideAppTest` (l’identité shell BIND_APPWIDGET est limitée à l’attachement et libérée dans finally ;
+ * aucune permission produit n’est ajoutée au manifeste).
  */
 @RunWith(AndroidJUnit4::class)
 class NativeOutsideAppTest {
@@ -46,8 +46,9 @@ class NativeOutsideAppTest {
         app.getSharedPreferences("device-lock", 0).edit().clear().commit()
     }
     @After fun release() {
-        host?.let { h -> h.appWidgetIds.forEach(h::deleteAppWidgetId); h.stopListening() }
+        host?.let { h -> h.appWidgetIds.forEach(h::deleteAppWidgetId); h.stopListening(); h.deleteHost() }
         app.getSharedPreferences("device-lock", 0).edit().clear().commit()
+        HomeWidgets.disarm(app)
         ChapterShareImage.purge(app, 0)
     }
 
@@ -67,7 +68,9 @@ class NativeOutsideAppTest {
         val manager = AppWidgetManager.getInstance(app)
         val h = host ?: AppWidgetHost(app, 7055).also { host = it; instrumentation.runOnMainSync { it.startListening() } }
         val id = h.allocateAppWidgetId()
-        assertTrue("grantbind requis (banc)", manager.bindAppWidgetIdIfAllowed(id, ComponentName(app, type)))
+        instrumentation.uiAutomation.adoptShellPermissionIdentity(android.Manifest.permission.BIND_APPWIDGET)
+        try { assertTrue("Disposable native host binding", manager.bindAppWidgetIdIfAllowed(id, ComponentName(app, type))) }
+        finally { instrumentation.uiAutomation.dropShellPermissionIdentity() }
         var view: View? = null
         instrumentation.runOnMainSync { view = h.createView(app, id, manager.getAppWidgetInfo(id)) }
         HomeWidgets.refresh(app)

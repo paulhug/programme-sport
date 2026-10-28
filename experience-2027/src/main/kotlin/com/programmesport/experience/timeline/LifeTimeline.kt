@@ -241,6 +241,15 @@ object LifeTimeline {
             out += TimelineEvent("act-${a.id}", Nature.DONE, a.at, day(a.at), Lane.of(a.sport), SportNames.fr(a.sport),
                 parts.joinToString(" · "), sourceFr(a), TimelineRef.ActivityRef(a.id), secs, a.distanceM?.takeIf { it > 0 }, caveat)
         }
+        input.activities.filter(ActivityFacts::isIntent).forEach { a ->
+            val adopted = a.state == ActivityState.PLANNED
+            val title = a.sources.firstOrNull { it.recordId?.startsWith("planner:") == true }?.name ?: SportNames.fr(a.sport)
+            out += TimelineEvent("intent-${a.id}", if (adopted) Nature.PLANNED else Nature.PROPOSED,
+                a.at, day(a.at), Lane.of(a.sport), title,
+                a.duration?.takeIf { it > 0 }?.let { "${durationFr(it)} prévues" } ?: "durée prévue non renseignée",
+                "Journal · ${if(adopted) "séance adoptée" else "proposition non adoptée"}", TimelineRef.ActivityRef(a.id),
+                a.duration?.takeIf { it > 0 }, caveatFr = "Intention, pas activité réalisée")
+        }
         input.live?.let { (id, at) ->
             out += TimelineEvent("live-$id", Nature.LIVE, at, day(at), null, input.liveTitleFr ?: "Séance en cours",
                 "commencée à ${hm(at, z)}", "Journal · en direct", TimelineRef.LiveRef(id))

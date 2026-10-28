@@ -60,6 +60,11 @@ internal object SelfLife {
         return DayBrief(lastConsultedAt, now, report.zoneId, changed, decisions, short, why, persisted = false, writes = false, scheduled = false)
     }
 
+    /**
+     * Réception #209 (`a99de487`) : leur `sundayReview` ré-inline la préparation et
+     * recalcule `findings` sur place. Garder [sundayReviewOf]. Ne pas fusionner les
+     * deux corps : un seul passage de `findings`, celui que le chapitre réutilise.
+     */
     fun sundayReview(pack: Pack, journal: SelfJournal, now: Long): SundayReview =
         sundayReviewOf(SelfCompute.prepare(pack, journal, now))
 
@@ -196,6 +201,16 @@ internal object SelfLife {
             whyFr = "Comparaison demandée des hypothèses ${ids.joinToString(", ").ifEmpty { "aucune" }}. Moteur TrajectorySimulator. Les arbitrages du Coach restent ceux de Coach.build. Aucune date n'est ajoutée à une proposition du Coach. Rien n'est adopté. $NOT_A_CAUSE",
             simulatorCalled = true,
             refusal = null,
+            differences = simulation.comparisons.map { row ->
+                ComparisonDifference(
+                    row.beforeId,
+                    row.afterId,
+                    row.refused,
+                    row.conditionalMinutesAfter - row.conditionalMinutesBefore,
+                    row.conditionalSessionsAfter - row.conditionalSessionsBefore,
+                )
+            },
+            uncertainties = simulation.limits,
         )
     }
 

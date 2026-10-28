@@ -393,3 +393,37 @@ Le premier appel paie `Coach.build`. Une réutilisation paie encore la clé (mé
 ## P8-E — Revue du dimanche
 
 Le chapitre, les lectures de semaine, le mur des records, l'aperçu de demain, l'interpréteur « 8 à 60 » et les contrats de guides sont décrits dans [REVUE-DU-DIMANCHE.md](REVUE-DU-DIMANCHE.md). Le code mesuré est `e4a54721`. Le filtre P8 écarte les restrictions actives, dont `no_deep_squat`, sans modifier `SessionActionSafety` ni `Coach.kt`. Aucune écriture.
+
+## Finalisation
+
+Branche `grokbot/p8-finalisation-intelligence-2027`, empilée sur #219. Code mesuré `774c4483b4bacab0312540f6031bb5e88cefdcc4`. Point de départ vérifié : #219 `a73436d5`, code `e4a54721`, 210 suites et 1789 tests. Rien de cette revue n'est réécrit.
+
+`SundayChapterReport.closure` lit le chapitre déjà ouvert. `WeekClosure` pose sept étapes : journal, analyse, recommandation, comparaison, proposition, intention, validation. Chaque refus a un motif. `executable` reste faux. `sourceDigest` est l'empreinte `SelfMemory.key` plus la semaine civile. `WeekClosure.recheck` marque `JOURNAL_CHANGED` dès que le journal bouge : la proposition n'est plus présentée comme exécutable. `RevisionMotives.between` recalcule depuis deux journaux : disponibilités réduites (un jour retiré redevient inconnu), semaine plus légère, club ajouté, priorité changée, objectif retiré, restriction déclarée, séance annulée ou abandonnée.
+
+Le compromis reprend `CoachRecovery`, `CoachPeriodization` et `Coach.serves`. Chaque objectif actif est servi, réduit ou reporté, avec sa raison. `compositeScore` est faux. La sollicitation anatomique reste une `DEDUCTION` ; une zone absente n'est pas un zéro. Les charges distinguent barre totale, disques à tare inconnue, haltères par main, objet, machine, poids du corps, lest, élastique et matériel inconnu. Le kilogramme vient de l'étape elle-même. La course facile, longue, soutenue, fractionnée, de récupération ou de test ne classe que l'étape `run`, en s/km. Une station Hyrox qui court reste `HYBRID_STATION` et ne crée pas une seconde activité. Une activité enregistrée compte une fois pour son sport. Un fait antérieur à la douleur reste un fait. Les seules alternatives sont les séances du Coach déjà compatibles.
+
+Le second appel du même chapitre, même journal et même instant, ne relance pas `Coach.build`. Mesure imprimée par `IntelligenceClosureTest` : 124 ms puis 0 ms à l'appel ciblé ; 42 ms puis 0 ms dans la suite, JVM déjà chaude. L'aperçu de demain réutilise la préparation ouverte au lieu d'un second `SelfCompute.prepare`. Le cache tient deux chapitres, en mémoire, et tombe quand l'empreinte change, qu'une date datée est franchie, ou que `SelfMemory.clear` est appelé. `Coach.kt` n'est pas modifié : le coût du premier `Coach.build` reste le sien.
+
+Cinq commandes P4 manquent encore. Le moteur les nomme et ne les exécute pas : `AcceptWeek`, `RefuseWeek`, `AdoptTrajectory` (`examineOther` compare sans adopter), `ModifyConstraint`, `RestorePreviousWeek`. Chacune doit revérifier `sourceDigest` avant d'écrire.
+
+#220 (`ca9995f2`) n'est pas modifié. Son `TomorrowPreview` ne porte ni les kilogrammes ni l'origine : l'affichage doit lire `com.programmesport.TomorrowPreview.loads`. Son mur exclut les mêmes charges incomparables. Son voyage du corps montre les périodes vides ; `DigitalBodyPeriods` ne les produit pas.
+
+#209 est maintenant `a99de4875cbcddea97e9f909fdc3758e817a3b5a` (l'ancien `93b2371d` a été forcé). Conflits textuels, non fusionnés :
+
+- `SelfModel.kt` : garder le bloc inséré entre `sundayReview` et `comparePeriods` (`sundayChapter`, `weekIntelligence`, `bodyYears`, `digitalBodyPeriods`, `recordsWall`, `tomorrowPreview`). Leur côté n'a pas ces fonctions.
+- `SelfLife.kt` : garder `sundayReviewOf`. Ne pas ré-inliner `sundayReview` comme sur #209, sinon le chapitre et la revue recalculent `findings` deux fois.
+- `SelfMemory.kt` : #209 ajoute `pack-content` et `session-content` via `Codec.json`, absent ici. À la fusion, garder ces deux lignes puis la suite `pack|id|version`, sans les écrire deux fois.
+
+Qualification sur `774c4483`. JDK 17.0.20.1. Gradle 9.6.0. `./gradlew :engine-core:test --offline`, une fois, exit 0, 58 s. **211 suites, 1792 tests, 0 échec.** Écart avec #219 : `IntelligenceClosureTest` (3). Compilation du module `engine-core` seule. Robolectric et instrumentation non lancés. `experience-2027` non modifié.
+
+GrokBot reprend les guides réservés `burpee`, `bulgarian_split` et `box_jump` (`guideAvailable = false`). Ce passage ne le lance pas.
+
+### Approfondissement
+
+Code mesuré `cb48f6abfd71533620a31c41655e3b6fc028aa76`. Qualification unique : `./gradlew :engine-core:test --offline`, JDK 17.0.20.1, Gradle 9.6.0, exit 0, 1 min 12 s. **212 suites, 1805 tests, 0 échec.** Écart avec `774c4483` : `FinalisationScenariosTest` (13). Robolectric et `experience-2027` non lancés.
+
+Défauts corrigés. Une hausse de charge dont l'ajustement dépasse 100 % sans deux repères comparables est `NOT_RAISED_WITHOUT_ELEMENTS` : le kilogramme reste celui de l'étape, il n'est pas présenté comme justifié. Un pourcentage inférieur à 100 est `LOWERED`. La kettlebell, la poulie (`cable`) et le Smith ou la presse (`smith`, `leg_press`) ont un libellé distinct. Les séries, répétitions, repos et tempo sont ceux de l'étape ; un repos négatif ou zéro série est `doseCoherent = false`. La comparaison P6 gardait les écarts dans `TrajectorySimulator` et les jetait : `HypothesisComparison.differences` et `uncertainties` les exposent, sans adoption. Si la somme des séances dépasse les minutes déclarées, l'objectif servi seulement par une séance qui ne tient pas passe à `DEFERRED`. Il reste dans la liste. La composition corporelle n'apparaît que si un objectif `body_composition` est déclaré. Une mesure Santé révoquée sort du corps, des lectures, des records et de l'aperçu, et change l'empreinte. Une activité prévue, même avec une série de 200 kg, n'entre pas au mur. Natation, combat et Hyrox (course + squat dans la même activité) comptent chacun une fois.
+
+Cinq ans, 520 activités, 260 séries de force : `Coach.build` 36 ms, chapitre 55 ms, second appel 1 ms, recalcul après correction 55 ms, `comparePeriods` 0 ms. Ces temps sont ceux de la suite, JVM déjà chaude. Le second `Engine` de `Coach.kt` ligne 149 n'est pas modifié. La proposition est dans `CoachReception` : le garder quand les templates diffèrent, ne pas le créer quand `relevant` est vide. Le contrat lu par #220 est `CoachReception.COPILOT_CONTRACT_FR`.
+
+#209 reste `a99de487`. Le conflit `SelfModel.kt` est toujours l'insertion entre `sundayReview` et `comparePeriods`, à laquelle s'ajoutent `differences` et `uncertainties` en fin de `HypothesisComparison` (valeurs par défaut). `SelfLife.sundayReviewOf` reste à garder.

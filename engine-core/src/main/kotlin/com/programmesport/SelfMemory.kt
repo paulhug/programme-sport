@@ -6,6 +6,14 @@ package com.programmesport
  * dit jusqu'où ce rapport reste égal à un calcul frais, hors indice logiciel
  * qu'on recalcule. Deux emplacements suffisent pour un avant/après.
  */
+internal data class ChapterSlot(
+    val report: SundayChapterReport,
+    val journalKey: String,
+    val week: String,
+    val anchor: Long,
+    val until: Long,
+)
+
 internal data class MemorySlot(
     val report: SelfReport,
     val anchor: Long,
@@ -24,11 +32,22 @@ internal object SelfMemory {
         private set
     var misses: Int = 0
         private set
+    var chapterHits: Int = 0
+        private set
+    var chapterMisses: Int = 0
+        private set
+
+    private val chapters = object : LinkedHashMap<String, ChapterSlot>(CAPACITY, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ChapterSlot>?) = size > CAPACITY
+    }
 
     fun clear() = synchronized(lock) {
         slots.clear()
+        chapters.clear()
         hits = 0
         misses = 0
+        chapterHits = 0
+        chapterMisses = 0
     }
 
     fun noteHit() = synchronized(lock) { hits += 1 }
@@ -46,11 +65,28 @@ internal object SelfMemory {
 
     fun size(): Int = synchronized(lock) { slots.size }
 
+    fun noteChapterHit() = synchronized(lock) { chapterHits += 1 }
+
+    fun noteChapterMiss() = synchronized(lock) { chapterMisses += 1 }
+
+    /** Chapitre réutilisable tant que l'empreinte et la semaine civile tiennent, et qu'aucun fait daté n'a été franchi. */
+    fun chapter(journalKey: String, week: String, now: Long): SundayChapterReport? = synchronized(lock) {
+        chapters.values.firstOrNull { it.journalKey == journalKey && it.week == week && now >= it.anchor && now < it.until }?.report
+    }
+
+    fun putChapter(journalKey: String, week: String, anchor: Long, until: Long, report: SundayChapterReport): SundayChapterReport = synchronized(lock) {
+        chapters["$journalKey|$week|$anchor"] = ChapterSlot(report, journalKey, week, anchor, until)
+        report
+    }
+
+    fun chapterSize(): Int = synchronized(lock) { chapters.size }
+
     @Suppress("UNUSED_PARAMETER")
     fun key(pack: Pack, journal: SelfJournal, now: Long): String {
         val sb = StringBuilder()
         val settings = journal.input.settings
         val grant = journal.health
+        sb.append("guide-admissions|").append(journal.admittedGuides?.sorted()).append('\n')
         sb.append("pack-content|").append(Codec.json.encodeToString(Pack.serializer(),pack)).append('\n')
         for(session in journal.input.sessions.sortedBy {it.id})
             sb.append("session-content|").append(Codec.json.encodeToString(Session.serializer(),session)).append('\n')

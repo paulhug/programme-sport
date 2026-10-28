@@ -16,8 +16,24 @@ import java.time.ZoneId
  */
 object SundayChapter {
     fun prepare(pack: Pack, journal: SelfJournal, now: Long): SundayChapterReport {
+        val zone = declaredZone(journal.input.settings).id
+        val week = weekCivil(now, zone)
+        val journalKey = SelfMemory.key(pack, journal, now)
+        SelfMemory.chapter(journalKey, week, now)?.let {
+            SelfMemory.noteChapterHit()
+            return it
+        }
+        SelfMemory.noteChapterMiss()
         val opened = WeekIntelligence.open(pack, journal, now)
-        return report(opened)
+        val built = report(opened)
+        return SelfMemory.putChapter(journalKey, week, now, nextBoundary(journal, now, built.review.periodUntil), built)
+    }
+
+    private fun nextBoundary(journal: SelfJournal, now: Long, periodUntil: Long): Long {
+        val times = journal.input.activities.map { it.at } + journal.input.pain.mapNotNull { it.until }
+        val next = times.filter { it > now }.minOrNull()
+        val end = if (periodUntil > now) periodUntil else now + 1
+        return minOf(next ?: end, end, SelfHorizon.exclusiveUntil(journal, now))
     }
 
     internal fun report(opened: OpenedSunday): SundayChapterReport {
@@ -29,8 +45,9 @@ object SundayChapter {
         val learned = learned(opened, facts)
         val split = splitByRestriction(opened, learned)
         val proposal = proposal(opened, split.second)
-        val tomorrow = JournalNovelties.tomorrow(opened.prepared.pack, opened.prepared.journal, opened.prepared.now)
+        val tomorrow = JournalNovelties.tomorrow(opened.prepared, opened.prepared.now)
         val coherence = loadCoherence(proposal, tomorrow)
+        val closure = WeekClosure.from(opened, facts, proposal, tomorrow, coherence)
         val week = WeekIntelligence.from(opened, proposal)
         return SundayChapterReport(
             openedOnSunday = date.dayOfWeek == DayOfWeek.SUNDAY,
@@ -50,6 +67,7 @@ object SundayChapter {
             intents = intents(review),
             tomorrow = tomorrow,
             loadCoherenceFr = coherence,
+            closure = closure,
         )
     }
 
@@ -422,7 +440,7 @@ object SundayChapter {
             high = null
         }
         val bodyweight = step.load.kind == LoadKind.BODYWEIGHT || step.load.kind == LoadKind.BAND
-        val offer = PedagogyContracts.offer(step.exercise)
+        val offer = PedagogyContracts.offer(step.exercise, admittedGuides = prepared.journal.admittedGuides)
         return PrescribedLoad(
             stepId = step.id,
             exerciseId = step.exercise,
@@ -440,6 +458,10 @@ object SundayChapter {
             guideStatus = offer.status?.name,
             guideAvailable = offer.guideAvailable,
             guideWhyFr = offer.whyFr,
+            sets = step.sets,
+            tempo = step.tempo,
+            equipmentId = step.load.equipment,
+            adjustmentPercent = step.adjustment?.percent,
         )
     }
 
@@ -448,7 +470,7 @@ object SundayChapter {
         val rules = RestrictionGate.matching(step, exercise, prepared.journal.input.pain, prepared.now)
         if (rules.isEmpty()) return null
         val bodyweight = step.load.kind == LoadKind.BODYWEIGHT
-        val offer = PedagogyContracts.offer(step.exercise, rules)
+        val offer = PedagogyContracts.offer(step.exercise, rules, prepared.journal.admittedGuides)
         return ExcludedStep(
             stepId = step.id,
             exerciseId = step.exercise,
@@ -459,6 +481,12 @@ object SundayChapter {
             loadOrigin = "COACH_STEP",
             guideStatus = offer.status?.name,
             guideAvailable = offer.guideAvailable,
+            sets = step.sets,
+            reps = step.reps,
+            restSeconds = step.rest,
+            tempo = step.tempo,
+            equipmentId = step.load.equipment,
+            adjustmentPercent = step.adjustment?.percent,
         )
     }
 
@@ -851,6 +879,7 @@ data class SundayChapterReport(
     val intents: List<SundayIntent>,
     val tomorrow: TomorrowPreview,
     val loadCoherenceFr: String,
+    val closure: IntelligenceClosure,
 )
 
 data class SundayFacts(
@@ -948,6 +977,10 @@ data class PrescribedLoad(
     val guideStatus: String?,
     val guideAvailable: Boolean,
     val guideWhyFr: String,
+    val sets: Int = 1,
+    val tempo: String? = null,
+    val equipmentId: String? = null,
+    val adjustmentPercent: Int? = null,
 )
 
 data class ExcludedStep(
@@ -960,6 +993,12 @@ data class ExcludedStep(
     val loadOrigin: String,
     val guideStatus: String?,
     val guideAvailable: Boolean,
+    val sets: Int = 1,
+    val reps: Int? = null,
+    val restSeconds: Int = 0,
+    val tempo: String? = null,
+    val equipmentId: String? = null,
+    val adjustmentPercent: Int? = null,
 )
 
 data class ExcludedProposal(

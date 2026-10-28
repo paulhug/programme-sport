@@ -202,6 +202,7 @@ private fun AssistantScreenWithSwitch(
     var diagnosticTurn by remember { mutableStateOf<AssistantTurn?>(null) }
     var review by remember { mutableStateOf<Pair<AssistantTurn, AssistantProposal>?>(null) }
     var completing by remember { mutableStateOf<Activity?>(null) }
+    var weeklyBudgetReview by remember { mutableStateOf<com.programmesport.experience.planning.WeeklyBudget2027?>(null) }
     val privateDialog = listOfNotNull(whyTurn, diagnosticTurn, review?.first).any(AssistantPrivacyPolicy::privateTurn)
     DisposableEffect(window, privateDialog) {
         val release = if (privateDialog) HealthWindowPrivacy.acquire(window) else ({})
@@ -240,6 +241,8 @@ private fun AssistantScreenWithSwitch(
     fun openReview(turn: AssistantTurn) {
         scope.launch {
             val selected=CapabilitySelection.deterministic(turn.userText,assistantWorld(state,vm.pack,System.currentTimeMillis()),emptyList())
+            if(selected?.value is CapabilityValue.WeekPlan) { vm.prepareCapabilityAction(CapabilityRequest.AdoptWeek,turn.id); return@launch }
+            (selected?.value as? CapabilityValue.WeeklyBudget)?.let { vm.prepareCapabilityAction(CapabilityRequest.ReplaceWeeklyBudget(it.minutes),turn.id); return@launch }
             val change=selected?.value as? CapabilityValue.GoalChange
             if(change!=null) {
                 val request=if(change.operation=="complete_goal") CapabilityRequest.CompleteGoal(change.before.id)
@@ -280,6 +283,10 @@ private fun AssistantScreenWithSwitch(
                     if (decoded == null) vm.closeAssistantOnDemand()
                     else vm.openAssistantOnDemand(conversation, decoded)
                 }
+            }
+            AssistantActions.OPEN_WEEKLY_BUDGET -> scope.launch {
+                val current=vm.repo.weeklyBudgetState()
+                weeklyBudgetReview=com.programmesport.experience.planning.WeeklyBudget2027(current.minutes.orEmpty())
             }
             AssistantActions.OPEN_COACH -> openCatalog("coach")
             AssistantActions.OPEN_GOAL -> openCatalog("goal",action.target)
@@ -387,6 +394,14 @@ private fun AssistantScreenWithSwitch(
         dismiss = { showConversations = false },
         onOpen = { id -> vm.openAssistantConversation(id); text = ""; vm.assistantFailed.value = null; showConversations = false },
     )
+    weeklyBudgetReview?.let { current ->
+        ModalBottomSheet(onDismissRequest={weeklyBudgetReview=null},sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+            WeeklyBudgetSheet2027(current,onSave={ intent ->
+                weeklyBudgetReview=null
+                vm.prepareCapabilityAction(CapabilityRequest.ReplaceWeeklyBudget(intent.budget.minutesByDay.takeIf {it.isNotEmpty()}))
+            },onCancel={weeklyBudgetReview=null},modifier=Modifier.verticalScroll(rememberScrollState()))
+        }
+    }
     if (showAlerts) AlertsSheet(vm, state, { showAlerts = false }) { completing = it; showAlerts = false }
     if (readinessOpen) ReadinessSheet(readiness, { readinessOpen = false; navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = false }
     whyTurn?.let { turn -> WhySheet(turn) { whyTurn = null } }

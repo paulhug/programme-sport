@@ -20,6 +20,14 @@ object CapabilitySelection {
             (flat=="annule l activite prevue" && activities.filter {it.state==ActivityState.PLANNED}.singleOrNull()?.id==id)
     }
     fun deterministic(text:String,world:AssistantWorld,previous:List<AssistantTurn>):CapabilityResult? {
+        val weekly = when {
+            text in setOf("Fais la revue de ma semaine", "Revue de semaine") -> CapabilityRequest.WeekReview
+            text in setOf("Prépare ma semaine proposée", "Adopte ma semaine proposée") -> CapabilityRequest.AdoptWeek
+            text=="Retire mes disponibilités déclarées" -> CapabilityRequest.ReplaceWeeklyBudget(null)
+            text.startsWith("Prépare mes disponibilités : ") -> runCatching { CapabilityRequest.ReplaceWeeklyBudget(WeekActions.parseBudget(text.substringAfter(" : "))) }.getOrNull()
+            else -> null
+        }
+        if(weekly!=null) return CapabilityCatalog.execute(weekly,CapabilityContext(world,CapabilityCaller.COPILOT,text,previous))
         val completion = world.goals.singleOrNull { text == "Termine l’objectif ${it.id}" }?.let { CapabilityRequest.CompleteGoal(it.id) }
         val extension = world.goals.singleOrNull { text.startsWith("Prolonge l’objectif ${it.id} au ") }?.let { goal ->
             runCatching { CapabilityRequest.ExtendGoalDeadline(goal.id,java.time.LocalDate.parse(text.substringAfterLast(" au ")).atStartOfDay(world.zone).toInstant().toEpochMilli()) }.getOrNull()

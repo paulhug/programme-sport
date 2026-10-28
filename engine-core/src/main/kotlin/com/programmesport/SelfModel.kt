@@ -259,6 +259,7 @@ data class SelfJournal(
     val entries: List<Entry> = emptyList(),
     val engagements: List<SportEngagement> = emptyList(),
     val health: HealthReadGrant = HealthReadGrant.absent(),
+    val admittedGuides: Set<String>? = null,
 )
 
 data class UsedValue(
@@ -560,6 +561,16 @@ data class HypothesisComparison(
     /** Faux lorsque l'horizon est illisible : le simulateur n'est pas appelé. */
     val simulatorCalled: Boolean = true,
     val refusal: HypothesisRequestRefusal? = null,
+    val differences: List<ComparisonDifference> = emptyList(),
+    val uncertainties: List<String> = emptyList(),
+)
+
+data class ComparisonDifference(
+    val beforeId: String,
+    val afterId: String,
+    val refused: String?,
+    val minuteDelta: Int,
+    val sessionDelta: Int,
 )
 
 enum class ConclusionKind { PROGRESSION_OBSERVED, STAGNATION, INSUFFICIENT }

@@ -28,14 +28,45 @@ object JournalNovelties {
         tomorrow(SelfCompute.prepare(pack, journal, now, coach = false), now)
 
     internal fun recordsWall(prepared: Prepared): RecordsWall {
-        val zone = prepared.zone.id
-        val rows = mutableListOf<RecordRow>()
-        rows += strengthRecords(prepared, zone)
-        rows += runRecords(prepared, zone)
+        return recordsWall(prepared.activities, prepared.journal.input.sessions, prepared.tests, prepared.zone.id)
+    }
+
+    /** Shared record definition for P8 and its presentation; no reads, Coach call or writes. */
+    fun recordsWall(activities: List<Activity>, sessions: List<Session>, tests: List<TestResult>, zone: ZoneId): RecordsWall {
+        val closed = sessions.filter { it.finished != null }
+        val facts = activities.filter(ActivityFacts::isObserved)
+        val sessionFacts = closed.filter { session -> facts.none { it.id == session.id } }.map { session ->
+            SessionReducer.activity(session, zone.id)
+        }
+        val observed = facts + sessionFacts
+        val rows = strengthRecords(observed, zone) + runRecords(observed, zone) + distanceRecords(observed, zone) + testRecords(tests, zone)
         return RecordsWall(rows.sortedWith(compareBy({ it.exerciseOrDiscipline }, { it.protocol }, { it.at }, { it.sourceId })), false)
     }
 
-    private fun bodyYears(prepared: Prepared): BodyYears {
+    /** Distance families shared with the presentation; incomparable disciplines stay separate. */
+    fun distanceFamily(sport: String): String = when (sport.trim().lowercase()) {
+        "run", "trail", "course" -> "RUN"
+        "walk", "hike", "ruck", "marche", "randonnee", "randonnée" -> "WALK"
+        "bike", "mtb", "velo", "vélo", "cycling" -> "BIKE"
+        "swim", "natation" -> "SWIM"
+        else -> sport.trim().lowercase()
+    }
+
+    private fun distanceRecords(activities: List<Activity>, zone: ZoneId): List<RecordRow> = chain(
+        activities.filter { it.distanceM?.let { d -> d.isFinite() && d > 0 } == true }.map { activity ->
+            Mark("DISTANCE", distanceFamily(activity.sport), "distance|${distanceFamily(activity.sport)}", "m",
+                activity.distanceM, activity.at, activity.id, held = false, comparable = true, higherIsBetter = true)
+        }, zone)
+
+    private fun testRecords(tests: List<TestResult>, zone: ZoneId): List<RecordRow> = chain(
+        tests.map { test ->
+            val admitted = test.respected && test.warmupDone && test.value.isFinite()
+            Mark("TEST", test.protocol, "test|${test.protocol}|${test.version}|lower:${test.lowerIsBetter}", "",
+                test.value.takeIf { admitted }, test.at, test.id, held = !admitted, comparable = admitted,
+                higherIsBetter = !test.lowerIsBetter)
+        }, zone)
+
+    internal fun bodyYears(prepared: Prepared): BodyYears {
         val zone = prepared.zone.id
         val buckets = linkedMapOf<String, MutableList<BodySource>>()
         fun bucket(at: Long): MutableList<BodySource> {
@@ -79,10 +110,10 @@ object JournalNovelties {
         val conversionFactor: Double? = null,
     )
 
-    private fun strengthRecords(prepared: Prepared, zone: ZoneId): List<RecordRow> {
+    private fun strengthRecords(activities: List<Activity>, zone: ZoneId): List<RecordRow> {
         val seen = HashSet<String>()
         val marks = mutableListOf<Mark>()
-        prepared.activities.filter { ActivityFacts.setsAreFacts(it) }.sortedBy { it.id }.forEach { activity ->
+        activities.filter { ActivityFacts.setsAreFacts(it) }.sortedBy { it.id }.forEach { activity ->
             activity.sets.sortedBy { it.id }.forEach { set ->
                 val kg = set.load.kg
                 val reps = set.reps
@@ -108,9 +139,9 @@ object JournalNovelties {
         return chain(marks, zone)
     }
 
-    private fun runRecords(prepared: Prepared, zone: ZoneId): List<RecordRow> {
+    private fun runRecords(activities: List<Activity>, zone: ZoneId): List<RecordRow> {
         val marks = mutableListOf<Mark>()
-        prepared.activities.filter { it.sport == "run" && ActivityFacts.isObserved(it) }.sortedBy { it.at }.forEach { activity ->
+        activities.filter { it.sport == "run" && ActivityFacts.isObserved(it) }.sortedBy { it.at }.forEach { activity ->
             val distance = activity.distanceM
             val duration = activity.duration
             val pace = if (distance != null && duration != null && distance > 0.0 && duration > 0L) duration.toDouble() / (distance / 1000.0) else null
@@ -236,7 +267,7 @@ object JournalNovelties {
         else -> null
     }
 
-    private fun tomorrow(prepared: Prepared, now: Long): TomorrowPreview {
+    internal fun tomorrow(prepared: Prepared, now: Long): TomorrowPreview {
         val zone = prepared.zone.id
         val intents = prepared.journal.input.activities.filter { ActivityFacts.isIntent(it) && it.at >= now }
         val engagements = if (prepared.journal.engagements.isEmpty()) emptyList() else runCatching {
@@ -316,15 +347,20 @@ object JournalNovelties {
         )
     }
 
-    private fun loadsOf(steps: List<Step>, prepared: Prepared, origin: String): List<TomorrowLoad> {
+    private fun loadsOf(steps: List<Step>, prepared: Prepared, origin: String): List<TomorrowLoad> =
+        loadReadings(steps,prepared.pack,prepared.journal.input.pain,prepared.now,origin)
+
+    /** Same typed load/provenance for analytical and Android tomorrow surfaces. */
+    fun loadReadings(steps:List<Step>,pack:Pack?,pains:List<Pain>,now:Long,origin:String):List<TomorrowLoad> {
         val originFr = when (origin) {
             "PLANNED_TARGET" -> "Charge lue sur la cible déjà planifiée. Elle n'est pas recopiée depuis la proposition du Coach."
             "EXISTING_SESSION" -> "Charge lue sur la séance déjà liée au planning. Elle n'est pas recopiée depuis la proposition du Coach."
+            "COACH_STEP" -> "Charge lue sur la proposition du Coach ; elle n’est pas encore engagée."
             else -> "Aucune charge sur cette intention."
         }
         return steps.map { step ->
-            val exercise = prepared.pack.exercises.find { it.id == step.exercise }
-            val rules = RestrictionGate.matching(step, exercise, prepared.journal.input.pain, prepared.now)
+            val exercise = pack?.exercises?.find { it.id == step.exercise }
+            val rules = RestrictionGate.matching(step, exercise, pains, now)
             val bodyweight = step.load.kind == LoadKind.BODYWEIGHT
             TomorrowLoad(
                 stepId = step.id,
@@ -335,6 +371,8 @@ object JournalNovelties {
                 origin = origin,
                 originFr = originFr,
                 incompatibleRules = rules,
+                sets = step.sets, reps = step.reps, restSeconds = step.rest,
+                tempo = step.tempo, equipmentId = step.load.equipment,
             )
         }
     }
@@ -412,6 +450,11 @@ data class TomorrowLoad(
     val origin: String,
     val originFr: String,
     val incompatibleRules: List<String>,
+    val sets: Int? = null,
+    val reps: Int? = null,
+    val restSeconds: Int? = null,
+    val tempo: String? = null,
+    val equipmentId: String? = null,
 )
 
 data class TomorrowPreview(

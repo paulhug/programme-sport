@@ -423,7 +423,7 @@ fun SportApp(
         liveOpen = false
         if (liveReturnRoute) { routeOpen = true; liveReturnRoute = false }
     }
-    val showPlan: (Plan) -> Unit = { chosenPlanJson = Codec.json.encodeToString(it) }
+    val showPlan: (Plan) -> Unit = { p -> chosenPlanJson = Codec.json.encodeToString(p) }
     val showExercise: (Exercise) -> Unit = {
         originTab = tab
         detailId = it.id
@@ -1363,7 +1363,7 @@ fun SportApp(
                     onDismiss = { chosenPlanJson = null; leaveSearchIfClear() },
                     onStart = {
                         startError = null
-                        vm.start(p, onError = { startError = it }) {
+                        val saved: () -> Unit = {
                             chosenPlanJson = null
                             modal = null
                             programsOpen = false
@@ -1373,6 +1373,9 @@ fun SportApp(
                             coachReturnTab = null
                             liveOpen = true
                         }
+                        val plannedId=p.id.takeIf {id -> id.startsWith("week-") || state.activities.any {it.id==id && it.state==ActivityState.PLANNED && it.targets==p.steps}}
+                        if(plannedId!=null) vm.startAdoptedActivity(plannedId,p,onError={startError=it},onSaved=saved)
+                        else vm.start(p,onError={startError=it},onSaved=saved)
                     },
                     exercise = showExercise,
                     route = { showRoutes(p) },
@@ -1419,6 +1422,10 @@ fun SportApp(
             }
         "activity-details" -> activity?.let { saved ->
             ActivityRecordDetails(saved, vm.pack,
+                onStartPlanned=if(saved.state==ActivityState.PLANNED && saved.targets.isNotEmpty()) ({
+                    chosenPlanJson=Codec.json.encodeToString(WeekActions.adoptedPlan(saved))
+                    modal=null
+                }) else null,
                 onCorrect={fresh -> recordNavigation.correct(fresh)},
                 onRemove={vm.deleteWorkout(saved.id) {modal=null;leaveSearchIfClear()}},
                 onOpenTrace={id -> vm.run {

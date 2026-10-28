@@ -29,7 +29,7 @@ object PedagogyContracts {
      * Offre de guide pour une étape. Une restriction active retire l'offre.
      * Un contrat réservé reste non disponible même sans restriction.
      */
-    fun offer(exerciseId: String, incompatibleRules: List<String> = emptyList()): GuideOffer {
+    fun offer(exerciseId: String, incompatibleRules: List<String> = emptyList(), admittedGuides: Set<String>? = null): GuideOffer {
         val contract = forExercise(exerciseId)
         val rules = incompatibleRules.distinct().sorted()
         if (rules.isNotEmpty()) {
@@ -40,6 +40,12 @@ object PedagogyContracts {
                 incompatibleRules = rules,
                 whyFr = "Guide non proposé : incompatible avec ${rules.joinToString(", ")}. Aucune substitution n'est inventée.",
             )
+        }
+        if(contract?.status==PedagogyStatus.RESERVED) return GuideOffer(exerciseId,contract.status,false,emptyList(),contract.availabilityFr)
+        if (admittedGuides != null) {
+            val admitted = exerciseId in admittedGuides
+            return GuideOffer(exerciseId, if(admitted) PedagogyStatus.REGISTERED_PRIOR else contract?.status,
+                admitted, emptyList(), if(admitted) "Guide admis dans la bibliothèque courante." else "Guide non admis dans la bibliothèque courante.")
         }
         if (contract == null) {
             return GuideOffer(
@@ -200,7 +206,7 @@ data class PedagogyContract(
     val sourcePr: Int,
 ) {
     /** Un statut réservé n'est pas un guide receivable. Une dose Hyrox peut exister à côté. */
-    val guideAvailable: Boolean get() = status != PedagogyStatus.RESERVED
+    val guideAvailable: Boolean get() = status == PedagogyStatus.REGISTERED_PRIOR
 
     val availabilityFr: String
         get() = when (status) {

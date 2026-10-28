@@ -23,6 +23,8 @@ data class AssistantWorld(
     val engagements: List<SportEngagement> = emptyList(),
     val routes: List<RunningRoute> = emptyList(),
     val objectReader: AssistantObjectReader? = null,
+    val journalRevisions: List<String> = emptyList(),
+    val admittedGuideIds: Set<String>? = null,
 ) {
     val sources: AthleteSources get() = AthleteSources(goals, programs, activities, observations, pain, tests, settings, pack.tests, pack.exercises)
 }
@@ -79,6 +81,7 @@ object AssistantActions {
     const val REVIEW = "review"
     const val OPEN_GOAL = "open_goal"
     const val OPEN_COACH = "open_coach"
+    const val OPEN_WEEKLY_BUDGET = "open_weekly_budget"
     const val OPEN_ON_DEMAND = "open_on_demand"
     const val OPEN_PROGRAM = "open_program"
     const val OPEN_ACTIVITY = "open_activity"
@@ -88,7 +91,7 @@ object AssistantActions {
     const val ASK = "ask"
     const val CONFIGURE = "configure"
     val savedDestinations = setOf(OPEN_PROGRAM,OPEN_ACTIVITY,OPEN_GOAL,OPEN_OBSERVATION,OPEN_PAIN)
-    val kinds = setOf(REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE)
+    val kinds = setOf(OPEN_WEEKLY_BUDGET, REVIEW, OPEN_GOAL, OPEN_COACH, OPEN_ON_DEMAND, OPEN_PROGRAM, OPEN_ACTIVITY, OPEN_OBSERVATION, OPEN_PAIN, ASK, CONFIGURE)
 
     fun review(label: String) = AssistantAction(REVIEW, label)
     fun ask(label: String, message: String) = AssistantAction(ASK, label, message)

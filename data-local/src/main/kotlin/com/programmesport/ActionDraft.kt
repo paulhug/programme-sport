@@ -15,18 +15,29 @@ class ActionDraft internal constructor(
     internal val activity: Activity? = null,
     internal val turn: EventRow? = null,
     internal val goalAfter: Goal? = null,
+    internal val week: WeekAdoption? = null,
+    internal val pack: Pack? = null,
+    internal val settingsBefore: Settings? = null,
+    internal val weeklyMinutesAfter: Map<Int,Int>? = null,
 ) {
-    val objectFr: String = goal?.name ?: activity?.let {
+    val objectFr: String = if(week!=null) "Semaine proposée" else if(settingsBefore!=null) "Temps disponibles" else goal?.name ?: activity?.let {
         "${it.sport} · ${java.time.Instant.ofEpochMilli(it.at).atZone(java.time.ZoneId.of(it.zone)).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))}"
     }.orEmpty()
-    val keptFr: String = if(goal!=null) "Les autres champs de l’objectif sont conservés." else "Date, unités, sources et contenu conservés."
+    val keptFr: String = if(week!=null) "Les activités réalisées, leurs corrections, les objectifs et les engagements sont conservés. Ces séances seront prévues, jamais réalisées." else if(settingsBefore!=null) "Tous les autres réglages et consentements sont conservés." else if(goal!=null) "Les autres champs de l’objectif sont conservés." else "Date, unités, sources et contenu conservés."
     fun changes(zone:java.time.ZoneId):List<ActionFieldChange> {
         fun date(at:Long?)=at?.let {java.time.Instant.ofEpochMilli(it).atZone(zone).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm",java.util.Locale.FRENCH))} ?: "absente"
+        if(week!=null) return week.activities.map { activity -> ActionFieldChange("Séance prévue", "non enregistrée",
+            "${date(activity.at)} · ${activity.sport} · ${activity.targets.joinToString(" ; ") { it.label() }}") }
+        if(settingsBefore!=null) return (settingsBefore.weeklyMinutes.orEmpty().keys + weeklyMinutesAfter.orEmpty().keys).sorted().map { day ->
+            ActionFieldChange(java.time.DayOfWeek.of(day).getDisplayName(java.time.format.TextStyle.FULL,java.util.Locale.FRENCH),
+                settingsBefore.weeklyMinutes?.get(day)?.let { "$it min" } ?: "non renseigné",
+                weeklyMinutesAfter?.get(day)?.let { "$it min" } ?: "non renseigné")
+        }
         return listOf(if(capability=="extend_goal_deadline") ActionFieldChange("Échéance",date(goal?.deadline),date(goalAfter?.deadline))
         else ActionFieldChange("État",if(goal!=null) {if(goal.status==GoalStatus.MAINTAIN) "maintien" else "actif"} else "prévue",
             when(capability) {"complete_goal"->"terminé";"pause_goal"->"en pause";else->"annulée"}))
     }
     val request = GatewayRequest(AssistantOperation.WRITE_LOCAL,
-        AssistantGateway.digest(listOf(capability,entity,head,guards.toSortedMap(),goal,activity,turn?.id,goalAfter).toString().toByteArray()),DataSensitivity.PERSONAL)
+        AssistantGateway.digest(listOf(capability,entity,head,guards.toSortedMap(),goal,activity,turn?.id,goalAfter,week?.activities,settingsBefore,weeklyMinutesAfter).toString().toByteArray()),DataSensitivity.PERSONAL)
 }
 data class ActionReceipt(val capability:String,val entity:String,val revision:String,val message:String,val undo:JournalUndo)

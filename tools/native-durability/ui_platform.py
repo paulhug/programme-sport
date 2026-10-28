@@ -23,7 +23,7 @@ def case_diagnostics(result, log):
     failed=any(row['status'] not in ('passed',) for row in rows)
     if failed:
         # Kotlin source locations of disposable platform tests only; no arbitrary stack/payload output.
-        pattern=r'\bat (com\.programmesport\.adaptive\.Native(?:PlatformDurability|FunctionalConvergence)Test(?:\$[A-Za-z0-9_$]+)?\.[A-Za-z0-9_$]+)\((Native(?:PlatformDurability|FunctionalConvergence)Test\.kt):([0-9]+)\)'
+        pattern=r'\bat (com\.programmesport\.adaptive\.Native(?:PlatformDurability|FunctionalConvergence|OutsideApp)Test(?:\$[A-Za-z0-9_$]+)?\.[A-Za-z0-9_$]+)\((Native(?:PlatformDurability|FunctionalConvergence|OutsideApp)Test\.kt):([0-9]+)\)'
         locations=[]
         for method,file,line in re.findall(pattern,log):
             frame=dict(method=method,file=file,line=int(line))
@@ -78,7 +78,7 @@ def main():
     p.add_argument('--force-stop',action='store_true')
     p.add_argument('--classes',default='com.programmesport.adaptive.NativePlatformDurabilityTest',help='Targeted platform suite or #method')
     a=p.parse_args();a.output.mkdir(parents=True,exist_ok=True)
-    if any(not re.fullmatch(r'com\.programmesport\.adaptive\.(?:NativePlatformDurabilityTest|NativeFunctionalConvergenceTest)(#\w+)?',x) for x in a.classes.split(',')):
+    if any(not re.fullmatch(r'com\.programmesport\.adaptive\.(?:NativePlatformDurabilityTest|NativeFunctionalConvergenceTest|NativeOutsideAppTest)(#\w+)?',x) for x in a.classes.split(',')):
         raise ValueError('Only the disposable platform suite may run')
     adb=[a.adb,'-P',str(a.server_port),'-s',a.serial]
     def call(*args,check=True,timeout=90):
@@ -109,9 +109,6 @@ def main():
         # Owned disposable emulator only: exactly 360 x 800 dp for the final accessibility receipt.
         call('shell','wm','size','1080x2400')
         call('shell','wm','density','480')
-    if 'NativeOutsideAppTest' in a.classes:
-        # Disposable debug fixture only: lets the test host bind the app's own widgets (no manifest permission).
-        call('shell','cmd','appwidget','grantbind','--package',PACKAGE,'--user','0')
     extra=['-e','nativePlatformFixture','true']
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json')

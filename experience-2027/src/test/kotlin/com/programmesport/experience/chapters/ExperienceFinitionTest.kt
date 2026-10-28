@@ -30,7 +30,7 @@ class ExperienceFinitionTest {
 
     private fun session(id: String, d: LocalDate, kg: Double, kind: LoadKind = LoadKind.BAR_TOTAL, exercise: String = ex): Pair<Session, Activity> {
         val t = at(d)
-        val sets = (1..2).map { SetResult("$id-$it", "st", exercise, Block.MAIN, it, t + it * 60_000L, Load(kind, kg), reps = 5) }
+        val sets = (1..2).map { SetResult("$id-$it", "st", exercise, Block.MAIN, it, t + it * 60_000L, Load(kind, kg), reps = 5, techniqueOk = true) }
         val plan = Plan("p-$id", "Force", "strength", listOf(Step("st", exercise, Block.MAIN, 2, 5, rest = 90, instruction = "", purpose = "")))
         return Session(id, plan, t, null, actual = sets, finished = t + 1_800_000) to Activity(id, "strength", t, zone.id, 1800, sources = src(t), sets = sets)
     }

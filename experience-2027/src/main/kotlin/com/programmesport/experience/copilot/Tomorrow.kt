@@ -23,6 +23,7 @@ data class TomorrowPreview(
     val reservesFr: List<String>,
     val action: AskAction,
     val actionFr: String,
+    val loads: List<com.programmesport.TomorrowLoad> = emptyList(),
 ) {
     val descriptionFr: String
         get() = buildList {
@@ -48,22 +49,30 @@ object Tomorrow {
         val tomorrow = w.today.plusDays(1)
         val e = w.future.filter { it.day == tomorrow && (it.nature == Nature.PLANNED || it.nature == Nature.PROPOSED) }
             .sortedWith(compareBy({ if (it.nature == Nature.PLANNED) 0 else 1 }, { it.at })).firstOrNull() ?: return null
-        val planId = (e.ref as? TimelineRef.ProposalRef)?.planId
+        val planId = when(val ref=e.ref) {
+            is TimelineRef.ProposalRef -> ref.planId
+            is TimelineRef.ActivityRef -> ref.id
+            else -> null
+        }
         val plan = planId?.let { w.plans[it] }
         val steps = plan?.steps.orEmpty()
         val main = (steps.filter { it.block == Block.MAIN } + steps).map { it.exercise }.distinct()
         val exercises = main.take(MAX_EXERCISES).map(w::exerciseFr)
         val equipment = steps.flatMap { s -> w.pack?.exercises?.firstOrNull { it.id == s.exercise }?.equipment.orEmpty() }.distinct()
             .map { id -> w.pack?.equipment?.firstOrNull { it.id == id }?.name ?: id.replace('_', ' ').replaceFirstChar { it.uppercase() } }
+        val loads = com.programmesport.JournalNovelties.loadReadings(steps,w.pack,w.pains,w.now,
+            if(e.ref is TimelineRef.ActivityRef) "PLANNED_TARGET" else "COACH_STEP")
         val reserves = buildList {
             if (plan == null) add("Le planning ne détaille pas encore son contenu")
             else if (main.size > MAX_EXERCISES) add("Et ${main.size - MAX_EXERCISES} autre${if (main.size - MAX_EXERCISES > 1) "s" else ""} exercice${if (main.size - MAX_EXERCISES > 1) "s" else ""}")
             w.activePains().forEach { add("Douleur déclarée (${it.zone}) : le Coach en tient compte") }
+            loads.flatMap {it.incompatibleRules}.distinct().forEach { add("Restriction déclarée : $it. Cette étape doit être revue.") }
+            if(com.programmesport.RestrictionGate.redFlag(w.pains,w.now)) add("Un signal d’alerte déclaré empêche la validation de l’effort.")
             if (e.nature == Nature.PROPOSED) add("Proposée, pas engagée : rien n'est programmé sans ton choix")
         }
         val action = planId?.takeIf { plan != null }?.let { AskAction.PreviewPlan(it) } ?: AskAction.OpenPlanning
         return TomorrowPreview(e.titleFr, HM.format(Instant.ofEpochMilli(e.at).atZone(w.zone)), e.nature.labelFr.lowercase(FR), e.sourceFr,
-            exercises, equipment, reserves, action, if (action is AskAction.PreviewPlan) "Voir la séance" else "Planning")
+            exercises, equipment, reserves, action, if (action is AskAction.PreviewPlan) "Voir la séance" else "Planning", loads)
     }
 
     /** Le planning connaît un avenir (14 jours) mais rien aujourd'hui : un vrai jour de repos, sans pression. */

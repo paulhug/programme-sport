@@ -156,7 +156,7 @@ internal fun activityNeedsReview(activity: Activity) =
 @Composable internal fun ActivityRecordDetails(activity: Activity, pack: Pack? = null,
     onCorrect: ((Activity) -> Unit)? = null, onRemove: (() -> Unit)? = null,
     onOpenTrace: ((String) -> Unit)? = null, onRestoreTrace: (() -> Unit)? = null,
-    dismiss: () -> Unit) {
+    onStartPlanned: (() -> Unit)? = null, dismiss: () -> Unit) {
     if(activity.sources.any { it.recordId?.startsWith("outdoor:")==true }) {
         val navigation=LocalActivityRecordNavigation.current
         OutdoorActivityRecordHost(activity,
@@ -174,6 +174,10 @@ internal fun activityNeedsReview(activity: Activity) =
     val stamp = activityDateLabel(activity)
     FormDialog("Séance et sources", dismiss) {
         SignatureSurface(SignatureTone.CALM, Modifier.testTag("activity-record-details")) {
+            if(activity.state==ActivityState.PLANNED && activity.targets.isNotEmpty() && onStartPlanned!=null) {
+                Text("Cette séance est prévue, pas réalisée. L’aperçu conserve ses charges et ses repos.")
+                Button(onStartPlanned,Modifier.fillMaxWidth().testTag("activity-start-planned")) { Text("Voir la séance prévue") }
+            }
             Overline("Activité " + (ActivityOutcome.of(activity.state.name)?.labelFr ?: ActivityFacts.sentenceFr(activity.state)))
             if (activity.corrected) Text("Corrigée après enregistrement", Modifier.testTag("activity-record-corrected"), style = MaterialTheme.typography.labelLarge)
             Text(sportName(activity.sport), style=MaterialTheme.typography.headlineLarge)

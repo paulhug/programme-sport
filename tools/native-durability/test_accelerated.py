@@ -15,17 +15,16 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
-    def test_candidate_retry_keeps_only_the_remaining_widget_share_case(self):
+    def test_candidate_integrated_receipts_are_isolated_and_outdoor_is_last(self):
         rows = module.suite_plan("experience-captures")
-        self.assertEqual(["native-widget-share"], [r[0] for r in rows])
-        selected = [r[1][r[1].index("--classes")+1] for r in rows]
-        self.assertEqual(1, len(set(selected)))
-        self.assertTrue(all(s.count("#") == 1 for s in selected))
-        self.assertNotIn("nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss", repr(rows))
-        self.assertNotIn("aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts", repr(rows))
-        self.assertNotIn("assembledExperienceCapturesForClaude", repr(rows))
-        self.assertNotIn("sessionNavigationNotificationActivityRecreationAndActualFinish", repr(rows))
-        self.assertTrue(all(r[2] <= 300 and not r[3] for r in rows))
+        self.assertEqual(["native-week-p4", "native-session", "experience-captures", "native-records-body", "native-outside",
+            "native-widget-share", "native-restore", "native-map", "candidate-outdoor"], [r[0] for r in rows])
+        selected = [r[1][r[1].index("--classes")+1] for r in rows[:-1]]
+        self.assertEqual(8,len(set(selected)))
+        self.assertTrue(all("," not in s for s in selected))
+        self.assertIn("NativeOutsideAppTest",selected[-4])
+        self.assertTrue(all(0<r[2]<=1200 and not r[3] for r in rows))
+        self.assertIn("tools/native-durability/outdoor_receipt.py",rows[-1][1])
 
     def test_multisport_convergence_covers_new_storage_journeys_migrations_and_real_outdoor(self):
         rows = module.suite_plan("multisport-convergence")
