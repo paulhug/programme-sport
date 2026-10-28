@@ -1,0 +1,37 @@
+{
+  "source_sha": "73a52bf10d4ae04ebe137f7bf3e6625ccc71ed14",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": true,
+  "campaign": "full",
+  "diagnosticOnly": false,
+  "status": "ENVIRONMENT_READY, NO INSTRUMENTATION",
+  "phase": "BOOT_COMPLETED",
+  "emulatorVersion": "37.2.12",
+  "storage": {
+    "freeBeforeAvdBytes": 14157135872,
+    "requiredFreeBytes": 8589934592,
+    "disposablePartitionMb": 2048,
+    "previousDataPartitionBytes": 838860800,
+    "configuredDataPartitionBytes": 2147483648,
+    "explicitOwnedDataPath": true,
+    "initialUserdataImageBytes": 1048576,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 816795648,
+      "logicalBytes": 880712367,
+      "files": 34
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 14155739136
+  },
+  "bootSeconds": 47.625,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  }
+}

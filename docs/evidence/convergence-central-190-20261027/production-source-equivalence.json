@@ -1,0 +1,82 @@
+{
+  "jvm_qualified_sha": "ced98101f7aedcb3f6e0238e802745c0a804ece4",
+  "comparisons": [
+    {
+      "sha": "5da3ec45156ae2818990a40a907f6138cc3cba1c",
+      "only_changed_scopes": [
+        "docs/",
+        "tools/native-durability/",
+        "app-ui/src/androidTest/"
+      ],
+      "changed_paths": [
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt",
+        "docs/evidence/convergence-central-190-20261027/CANDIDATE-CED98101.md",
+        "docs/evidence/convergence-central-190-20261027/full-candidate-ced98101.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/accelerated.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/checkout.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/environment.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/fixtures.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/index.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/progress.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/receipt.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/timeout.json",
+        "tools/native-durability/accelerated.py",
+        "tools/native-durability/platform_progress.py",
+        "tools/native-durability/test_accelerated.py",
+        "tools/native-durability/test_platform_case_diagnostics.py",
+        "tools/native-durability/ui_platform.py"
+      ],
+      "all_other_tracked_files_identical_to_base": true
+    },
+    {
+      "sha": "73a52bf10d4ae04ebe137f7bf3e6625ccc71ed14",
+      "only_changed_scopes": [
+        "docs/",
+        "tools/native-durability/",
+        "app-ui/src/androidTest/"
+      ],
+      "changed_paths": [
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt",
+        "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt",
+        "docs/evidence/convergence-central-190-20261027/CANDIDATE-CED98101.md",
+        "docs/evidence/convergence-central-190-20261027/full-candidate-ced98101.json",
+        "docs/evidence/convergence-central-190-20261027/lcl37-receipt-completion.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/accelerated.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/checkout.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/disk-space.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/fixtures.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/native-archive-restore/environment.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/native-archive-restore/progress.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/native-archive-restore/results.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/native-map-transfer/environment.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/native-map-transfer/progress.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/native-map-transfer/results.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/native-widget-share/environment.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/native-widget-share/functional-body-error.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/native-widget-share/progress.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/native-widget-share/results.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/preflight/accelerated.json",
+        "docs/evidence/convergence-central-190-20261027/native-5da3ec45/runner-space.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/accelerated.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/checkout.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/environment.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/fixtures.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/index.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/progress.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/receipt.json",
+        "docs/evidence/convergence-central-190-20261027/native-ced98101/timeout.json",
+        "docs/evidence/convergence-central-190-20261027/p8d-targeted-51.json",
+        "tools/native-durability/accelerated.py",
+        "tools/native-durability/platform_progress.py",
+        "tools/native-durability/test_accelerated.py",
+        "tools/native-durability/test_platform_case_diagnostics.py",
+        "tools/native-durability/ui_platform.py"
+      ],
+      "all_other_tracked_files_identical_to_base": true
+    }
+  ],
+  "apk_caveat": "APK bytes differ: generated BuildConfig embeds the source SHA; test APKs and build metadata also differ. This proves tracked production sources and dependencies, not APK byte equality."
+}

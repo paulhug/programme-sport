@@ -1,0 +1,79 @@
+{
+  "classification": "FIVE PASSED NATIVE CASES ACROSS THREE TARGETED RUNS; NOT ONE MIXED COMPLETED RUN",
+  "jvm_qualified_production_sha": "ced98101f7aedcb3f6e0238e802745c0a804ece4",
+  "production_source_equivalence": "production-source-equivalence.json",
+  "cases": [
+    {
+      "source_sha": "ced98101f7aedcb3f6e0238e802745c0a804ece4",
+      "workflow_run": 40602288517,
+      "receipt": "native-ced98101/progress.json",
+      "source_run_complete": false,
+      "case": {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+        "status": "passed",
+        "duration_ms": 119185.56625
+      }
+    },
+    {
+      "source_sha": "ced98101f7aedcb3f6e0238e802745c0a804ece4",
+      "workflow_run": 40602288517,
+      "receipt": "native-ced98101/progress.json",
+      "source_run_complete": false,
+      "case": {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "assembledExperienceCapturesForClaude",
+        "status": "passed",
+        "duration_ms": 180021.703048
+      }
+    },
+    {
+      "source_sha": "5da3ec45156ae2818990a40a907f6138cc3cba1c",
+      "workflow_run": 40606243320,
+      "receipt": "native-5da3ec45/native-map-transfer/results.json",
+      "source_run_complete": true,
+      "case": {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss",
+        "status": "passed",
+        "last_phase": "MAP_TRANSFERS_CHECKED",
+        "duration_ms": 55370.828158
+      }
+    },
+    {
+      "source_sha": "5da3ec45156ae2818990a40a907f6138cc3cba1c",
+      "workflow_run": 40606243320,
+      "receipt": "native-5da3ec45/native-archive-restore/results.json",
+      "source_run_complete": true,
+      "case": {
+        "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+        "test": "aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts",
+        "status": "passed",
+        "last_phase": "FIXTURE_READY",
+        "duration_ms": 25446.024857
+      }
+    },
+    {
+      "source_sha": "73a52bf10d4ae04ebe137f7bf3e6625ccc71ed14",
+      "workflow_run": 40609211249,
+      "receipt": "native-73a52bf1/native-widget-share/results.json",
+      "source_run_complete": true,
+      "case": {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData",
+        "status": "passed",
+        "duration_ms": 63899.675544
+      }
+    }
+  ],
+  "final_widget_run_status": "success",
+  "final_apk": {
+    "role": "application",
+    "octets": 183273165,
+    "sha256": "56cd95b6853a5e593a23055d91afdbbad6574709200b3e7f8ca8daa86f62d530"
+  },
+  "final_apk_artifact": "https://github.com/paulhug/programme-sport/actions/runs/40609211249/artifacts/12782642242",
+  "data": "SYNTHETIC disposable fixtures only",
+  "physical_device_tested": false,
+  "remaining_native_limit": "Initial mixed-class run timed out on map; no reproduction with independent invocations, combined endurance not certified."
+}

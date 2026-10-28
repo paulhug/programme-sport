@@ -40,24 +40,34 @@ Compilation `:app-ui:compileDebugAndroidTestKotlin` réussie dans la même comma
 
 La référence précédente app-ui était de 1 624 tests et douze échecs ; elle reste conservée dans `full-app-ui-93b2371d-baseline.json`. Les compteurs ciblés de réception se recoupent avec cette campagne : ne pas les additionner. Les 1 779 tests moteur annoncés par l'auteur de P8-D restent une preuve fournisseur distincte ; les 51 tests moteur ciblés exécutés ici sont documentés dans la réception.
 
-## Android natif
+## Android natif — qualification par parcours
 
-Recette au même SHA : [run 40602288517](https://github.com/paulhug/programme-sport/actions/runs/40602288517), **incomplète après 900 s**. Deux cas terminés avec succès : séance avec pause/reprise, notification, recréation et bilan ; navigation et 29 captures, dont Corps numérique sombre et police 200 %. Le test du widget échoue en attendant une durée dans les deux tailles alors que le petit affiche un nombre d’activités. La carte reste active jusqu'au timeout ; le cas de restauration suivant n'a pas démarré. Aucun vert global natif revendiqué.
+Cinq identités de tests ont des preuves de réussite sur API 34 / x86_64 / KVM, réparties sur trois passages ciblés. Il ne s'agit **pas** d'une campagne mélangée terminée au dernier SHA. Les sources produit et les dépendances sont identiques à `ced98101` ; seuls tests, harnais et preuves changent. Les octets des APK diffèrent notamment par le SHA source généré et les métadonnées de build : [comparaison des sources suivies](production-source-equivalence.json).
 
-[Métadonnées et captures sélectionnées](native-ced98101/receipt.json). Les 29 captures complètes restent dans [l'artefact de preuves](https://github.com/paulhug/programme-sport/actions/runs/40602288517/artifacts/12780731654), rétention trois jours. La capture de bilan visuel montre une séance volontairement abandonnée ; le cas distinct de séance complète atteste les séries réellement validées. Ne pas confondre ces deux fixtures.
+| Parcours réel | SHA / run | Preuve |
+|---|---|---|
+| Pause/reprise → séries → notification → recréation → bilan | `ced98101` / 40602288517 | Cas terminé avec succès ; passage global ultérieurement incomplet |
+| MainActivity, navigation, bibliothèque, Corps/Chapitres, 29 captures dont sombre/200 % | `ced98101` / 40602288517 | Cas terminé avec succès ; passage global ultérieurement incomplet |
+| Six transferts de la même MapView entre planificateur et sortie, caméra conservée | `5da3ec45` / 40606243320 | Invocation complète, zéro échec et ignoré |
+| Restauration aquatique et documents Outdoor, sans duplication | `5da3ec45` / 40606243320 | Invocation complète, zéro échec et ignoré |
+| Deux widgets natifs → Jour → chapitre → aperçu PNG → sélecteur Android → annulation → retour/recréation | `73a52bf1` / 40609211249 | Invocation complète, zéro échec et ignoré ; fichier effacé et journal exactement inchangé |
 
-[APK Debug interne de laboratoire construit](https://github.com/paulhug/programme-sport/actions/runs/40602288517/artifacts/12780960656), rétention sept jours, application 183 273 165 octets, SHA-256 `007134f184e1c0d4fe181e5767dafc98cb9b71d6b2b79a72e71587e1c7e6fca4`. Il n'est pas certifié par une recette native complète. Pas de signature Preview/production.
+[Reçu consolidé avec les identités exactes et chemins des preuves](integrated-native-receipt.json). Le dernier [run est vert](https://github.com/paulhug/programme-sport/actions/runs/40609211249) et ne rejoue que le partage auparavant inachevé. Le widget est posé dans un vrai AppWidgetHost de laboratoire ; aucun lanceur Samsung physique n'est certifié. Le sélecteur Android est ouvert puis annulé, sans sélectionner de destinataire externe.
 
-Reprise ciblée : widget corrigé selon son vrai contrat, carte avec phases techniques explicites et restauration non exécutée. Chaque cas dispose d'un délai borné indépendant pour conserver ses résultats sans priver le suivant de recette. Les deux cas terminés ne sont pas rejoués. 85 tests du harnais Python passent ; aucune nouvelle campagne JVM complète sur le code produit inchangé.
+Les deux échecs de test du partage étaient des attentes de recette incorrectes : durée attendue dans le compteur d'activités, puis recherche d'un bouton avant composition de sa ligne LazyColumn. Le test parcourt maintenant la vraie liste et conserve ses assertions ; le contrôle de non-écriture couvre tout le partage. Le blocage de carte du premier passage mélangé ne se reproduit pas isolément ; aucune correction de moteur ne se justifie sur cette preuve. L'endurance d'un passage mélangé reste à qualifier. Les reçus rouges/incomplets sont conservés, jamais transformés en reçus verts.
 
-## Limites de recette
+Quatre [captures sélectionnées](native-ced98101/index.json) sont conservées dans ce répertoire. Les 29 captures complètes restent dans [l'artefact initial](https://github.com/paulhug/programme-sport/actions/runs/40602288517/artifacts/12780731654), rétention trois jours. La capture de bilan visuel est une séance volontairement abandonnée ; le test distinct de séance avec séries atteste le vrai bilan réalisé. Ne pas confondre ces fixtures.
 
-Les données du banc et toutes ses captures sont **SYNTHETIC**, jetables et sans rapport avec les données du propriétaire. Aucun appareil physique disponible : fluidité, batterie, GPU, GPS réel, lanceur Samsung, vibrations, voix installée, Gemma Galaxy et TalkBack physique non qualifiés. La cible Santé froide 300 ms n'est pas démontrée ; les mesures hôte antérieures restent distinctes d'une mesure téléphone.
+### APK Debug interne de recette
 
-Aucune fusion, Release publique, installation physique, nouvelle permission sensible, clé ou signature de production/Preview. Les APK Debug internes sont ceux du laboratoire existant.
+[Artefact du build `73a52bf1`](https://github.com/paulhug/programme-sport/actions/runs/40609211249/artifacts/12782642242), conservation sept jours jusqu'au 4 novembre. Application : 183 273 165 octets, SHA-256 `56cd95b6853a5e593a23055d91afdbbad6574709200b3e7f8ca8daa86f62d530`. L'instrumentation vérifie que cet APK exact est installé. L'archive contient aussi son APK de tests. Debug de laboratoire uniquement ; ni Preview ni Release publique.
 
-### Reprise `5da3ec45`
+Les 85 tests du harnais Python et la compilation AndroidTest passent. Aucun rejeu JVM complet pour ces changements de tests et de documentation.
 
-[Run 40606243320](https://github.com/paulhug/programme-sport/actions/runs/40606243320) : **carte native et restauration natives validées**, un cas chacune, zéro échec ni ignoré. Six transferts de la même MapView entre planificateur et sortie, caméra conservée, aucune recréation ; restauration des faits aquatiques et documents Outdoor sans duplication. Le blocage du passage mélangé ne se reproduit pas lors des invocations indépendantes du même test ; aucune correction de moteur ne se justifie sur cette preuve.
+## Limites de recette et relais Claude
 
-Le widget remplit ses deux RemoteViews, ouvre Jour puis le vrai chapitre. Le test échoue ensuite sur un bouton de partage hors des éléments actuellement composés par la LazyColumn. Reprise limitée à ce cas, avec défilement de la liste jusqu'au bouton. Aucune assertion de confidentialité, de non-écriture ou de révocation d'URI supprimée. Sources produit et dépendances inchangées depuis `ced98101` ; compilation AndroidTest et 85 tests de harnais verts. [Reçus natifs séparés](native-5da3ec45/accelerated.json).
+Les données du banc et toutes ses captures sont **SYNTHETIC**, jetables et sans rapport avec les données du propriétaire. Aucun appareil physique disponible : fluidité, batterie, GPU, GPS réel, lanceur Samsung, vibrations, voix installée, Gemma Galaxy et TalkBack physique non qualifiés. Le banc ne contient ni SDK Samsung officiel ni poids Gemma réels. La cible Santé froide 300 ms n'est pas démontrée ; les mesures hôte antérieures restent distinctes d'une mesure téléphone.
+
+La direction artistique est conservée ; les captures constituent le relais de revue de Claude, sans imposer de nouveaux écrans. Les admissions réservées, le compagnon Wear, la capture microphone, la revue hebdomadaire automatique et le rejeu annuel restent explicitement limités dans le contrat des ambitions.
+
+Aucune fusion, Release publique, installation physique, nouvelle permission sensible, modification de schéma/chiffrement, clé ou signature de production/Preview. Les APK Debug internes sont ceux du laboratoire existant.
