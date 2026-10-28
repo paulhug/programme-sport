@@ -3,7 +3,7 @@
 **Branche** : `grokbot/biblio-guides-pedago-20261028`  
 **Base** : convergence [#209](https://github.com/paulhug/programme-sport/pull/209) `8e122b0358bbd402f9d5c1075015600b7b1db8a9`  
 **Provenance** : SYNTHESIS_UNREVIEWED — **proposition d'admission**, pas fusion main.  
-**SHA motion fixes** : `f8a32dd4888f5537ed906a34f386cfa21aec70da`
+**SHA qualifié** : `4f6487aa913620705d6c0870ce835a6048203f59`
 
 ## Objectif
 

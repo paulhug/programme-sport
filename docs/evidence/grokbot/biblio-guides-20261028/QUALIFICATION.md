@@ -1,26 +1,51 @@
 # Qualification — biblio-guides-20261028
 
-- **SHA** : `f8a32dd4888f5537ed906a34f386cfa21aec70da`
-- **Base** : `8e122b0358bbd402f9d5c1075015600b7b1db8a9` (#209)
-- **Commande** : `./gradlew :exercise-visual-2027:test --dependency-verification=strict`
-- **JDK** : 21 (`/home/box/tools/jdk21`)
-- **Résultat** : voir agrégat ci-dessous (rempli à la qualification).
-- **Galaxy / APK** : non exécutés (hors scope).
-- **Inférence** : N/A (guides visuels).
+- **SHA qualifié** : 
+- **Base** :  (#209)
+- **Commande** : > Task :anatomy-v2:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :domain-model:compileKotlin UP-TO-DATE
+> Task :domain-model:compileJava NO-SOURCE
+> Task :domain-model:processResources NO-SOURCE
+> Task :domain-model:classes UP-TO-DATE
+> Task :domain-model:jar UP-TO-DATE
+> Task :anatomy-v2:compileKotlin UP-TO-DATE
+> Task :anatomy-v2:compileJava NO-SOURCE
+> Task :anatomy-v2:processResources UP-TO-DATE
+> Task :anatomy-v2:classes UP-TO-DATE
+> Task :anatomy-v2:jar UP-TO-DATE
+> Task :exercise-visual-2027:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :exercise-visual-2027:compileKotlin UP-TO-DATE
+> Task :exercise-visual-2027:compileJava NO-SOURCE
+> Task :exercise-visual-2027:processResources UP-TO-DATE
+> Task :exercise-visual-2027:classes UP-TO-DATE
+> Task :exercise-visual-2027:jar UP-TO-DATE
+> Task :content:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :content:compileKotlin UP-TO-DATE
+> Task :content:compileJava NO-SOURCE
+> Task :content:processResources UP-TO-DATE
+> Task :content:classes UP-TO-DATE
+> Task :content:jar UP-TO-DATE
+> Task :exercise-visual-2027:compileTestKotlin UP-TO-DATE
+> Task :exercise-visual-2027:compileTestJava NO-SOURCE
+> Task :exercise-visual-2027:processTestResources UP-TO-DATE
+> Task :exercise-visual-2027:testClasses UP-TO-DATE
+> Task :exercise-visual-2027:test UP-TO-DATE
 
-## Seuils
-
-Invariants3 / Limits3 / FaultStudy **non assouplis**.
-
-## Tests ciblés lot
-
-- `BiblioFaultDense20261028` — 5 ids × (101 nominal + fautes × 21)
-- `Lcl44GuidesTest`, `Lcl46GuidesTest` — OK après corrections burpee/hanging
+BUILD SUCCESSFUL in 895ms
+14 actionable tasks: 14 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
+- **JDK** : 21 ()
+- **Galaxy / APK** : non exécutés
 
 ## Agrégat JUnit
 
 - tests=162
-- failures=1
-- errors=0
+- OK=162
 - skipped=1
-- OK=161
+- failures=0
+- errors=0
+
+## Seuils
+
+Invariants3 / Limits3 / FaultStudy **non assouplis**.
