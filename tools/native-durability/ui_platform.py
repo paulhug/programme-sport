@@ -98,7 +98,7 @@ def functional_body_error(raw):
     if not isinstance(data,dict):return None
     if data.get('test') not in {'programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol', 'studioModelCorrectionRecreationAndPerformedWorkRemainCanonical', 'aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate', 'sessionNavigationNotificationActivityRecreationAndActualFinish',
             'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation', 'widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData',
-            'weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity', 'recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn', 'assembledExperienceCapturesForClaude', 'assembledExperienceCriticalCorrectionsForClaude'}:return None
+            'weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity', 'copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical', 'recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn', 'assembledExperienceCapturesForClaude', 'assembledExperienceCriticalCorrectionsForClaude'}:return None
     if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|(?:waiting for|ready) [a-z0-9_-]{1,80}|waiting for record-dist-RUN|weekly_review_ready|weekly_keyboard_hidden|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise|native_widget_(?:journal|views|chooser|cleanup))',data['phase']):return None
     if not isinstance(data.get('category'),str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_$]{0,99}',data['category']):return None
     result = {key:data[key] for key in ('test','phase','category')}
