@@ -651,6 +651,11 @@ class NativeFunctionalConvergenceTest {
             fontScale("2.0")
             waitConfiguration("weekly-large") {it.fontScale>=1.99f}
             waitTag("week-review-current")
+            // Keep actual pointer coverage of the entry at 200 % separate from
+            // the host journey's deterministic semantic entry action.
+            click("Fermer")
+            tap("open-week-review")
+            waitTag("week-review-current")
             compose.onNodeWithTag("week-review-prepare").performScrollTo().assertIsDisplayed()
             compose.onNodeWithTag("week-review-section-0").performScrollTo().assertIsDisplayed()
         } finally {
