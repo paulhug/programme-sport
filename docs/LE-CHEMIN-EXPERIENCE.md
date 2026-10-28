@@ -123,7 +123,7 @@ Un sceau se lit **par sa forme et son mot**, la couleur ne fait que renforcer (l
 | **Accompagné** | Double anneau | « Je prépare ton corps et je suis ta pratique ; l'apprentissage et la sécurité demandent un encadrement. » |
 | **Hors champ** | Cercle barré, neutre | « Je ne sais pas préparer cela de façon fiable. Voici ce que je peux faire. » |
 
-L'ambition porte le sceau de sa capacité déterminante la moins couverte. Toucher le sceau → feuille listant chaque exigence avec son propre sceau et ce qui manque. Le sceau apparaît partout où l'ambition est nommée en grand : Atelier, page Ambition, ligne du Cap (en petit).
+L'ambition porte le sceau de sa capacité déterminante la moins couverte. **Le sceau est calculé depuis les registres de couverture, jamais déclaré par un document ni par le modèle** (décision D-06, [DECISION-CLAUDE-C0-C1](le-chemin/DECISION-CLAUDE-C0-C1.md) §3). Toucher le sceau → feuille listant chaque exigence avec son propre sceau et ce qui manque. Le sceau apparaît partout où l'ambition est nommée en grand : Atelier, page Ambition, ligne du Cap (en petit).
 
 ### Le refus motivé
 
