@@ -567,7 +567,12 @@ class NativeFunctionalConvergenceTest {
         assertEquals(before,runBlocking {vm.repo.current()})
     }
 
-    @Test fun weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity() {
+    @Test fun weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity() = receiveWeeklyCopilot(qualifyOrb = true)
+
+    /** Reuse the previously qualified orb action; receive only the changed IME and decision boundaries. */
+    @Test fun copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical() = receiveWeeklyCopilot(qualifyOrb = false)
+
+    private fun receiveWeeklyCopilot(qualifyOrb:Boolean) {
         val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
         compose.waitForIdle()
         waitTag("today-2027")
@@ -583,25 +588,31 @@ class NativeFunctionalConvergenceTest {
         // Receive the rich read-only surface before the existing Copilot/P4 transaction.
         tap("open-week-review");waitTag("week-review-current")
         click("Fermer")
-        // Invoke the actual Android accessibility action, not its Kotlin callback.
-        fun reviewAction(node: android.view.accessibility.AccessibilityNodeInfo?): Pair<android.view.accessibility.AccessibilityNodeInfo, Int>? {
-            if (node == null) return null
-            node.actionList.firstOrNull { it.label?.toString() == "Revue de semaine" }?.let { return node to it.id }
-            for (i in 0 until node.childCount) reviewAction(node.getChild(i))?.let { return it }
-            return null
+        if(qualifyOrb) {
+            // Invoke the actual Android accessibility action, not its Kotlin callback.
+            fun reviewAction(node: android.view.accessibility.AccessibilityNodeInfo?): Pair<android.view.accessibility.AccessibilityNodeInfo, Int>? {
+                if (node == null) return null
+                node.actionList.firstOrNull { it.label?.toString() == "Revue de semaine" }?.let { return node to it.id }
+                for (i in 0 until node.childCount) reviewAction(node.getChild(i))?.let { return it }
+                return null
+            }
+            waitTag("dock-orb")
+            compose.waitForIdle()
+            var nativeAction:Pair<android.view.accessibility.AccessibilityNodeInfo,Int>?=null
+            waitFor("waiting for weekly-accessibility") {
+                // Synchronize Compose after service connection/dialog dismissal, then read a fresh Android node.
+                compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+                if(android.os.Build.VERSION.SDK_INT>=33) automation.clearCache()
+                nativeAction=reviewAction(automation.rootInActiveWindow)
+                nativeAction!=null
+            }
+            val action=requireNotNull(nativeAction)
+            assertTrue(action.first.performAction(action.second))
+        } else {
+            // MainActivity/Orb semantics are unchanged since the received D candidate.
+            // Keep their complete qualification available in the original method.
+            tap("open-week-review")
         }
-        waitTag("dock-orb")
-        compose.waitForIdle()
-        var nativeAction:Pair<android.view.accessibility.AccessibilityNodeInfo,Int>?=null
-        waitFor("waiting for weekly-accessibility") {
-            // Synchronize Compose after service connection/dialog dismissal, then read a fresh Android node.
-            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
-            if(android.os.Build.VERSION.SDK_INT>=33) automation.clearCache()
-            nativeAction=reviewAction(automation.rootInActiveWindow)
-            nativeAction!=null
-        }
-        val action=requireNotNull(nativeAction)
-        assertTrue(action.first.performAction(action.second))
         waitTag("week-review-current")
         tap("week-review-section-1")
         compose.activityRule.scenario.recreate()

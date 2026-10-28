@@ -6,6 +6,14 @@ spec=importlib.util.spec_from_file_location('ui_platform_diagnostics',Path(__fil
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 class PlatformCaseDiagnosticsTest(unittest.TestCase):
+    def test_focused_copilot_watcher_keeps_its_fixed_phase(self):
+        import json
+        row=dict(test='copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical',
+            phase='waiting for copilot-ime-font-200',category='AssertionError',message='PRIVATE')
+        result=module.functional_body_error(json.dumps(row))
+        self.assertEqual(row['test'],result['test'])
+        self.assertNotIn('PRIVATE',str(result))
+
     def test_copilot_transition_keeps_safe_framework_frames_without_payloads(self):
         import json
         row=dict(test='weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity',
