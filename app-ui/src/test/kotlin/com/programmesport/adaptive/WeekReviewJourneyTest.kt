@@ -63,8 +63,16 @@ class WeekReviewJourneyTest {
         compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.awaitOrDump("retour revue depuis copilote") {compose.onAllNodesWithTag("week-review-current").fetchSemanticsNodes().isNotEmpty()}
         compose.onNodeWithTag("week-review-section-1").assertTextContains("Ce que l’application a appris · ouvert")
-        assertEquals("Fais la revue de ma semaine et montre les preuves de tes conclusions",vm.assistantDraft)
-        compose.repositoryFixture {assertEquals(1234L,vm.repo.activity(activity.id)?.duration)}
+        assertEquals("Fais la revue de ma semaine",vm.assistantDraft)
+        compose.onNodeWithText("Fermer").performClick()
+        compose.onNodeWithTag("nav-assistant").performClick()
+        compose.awaitOrDump("copilote avant envoi") {compose.onAllNodesWithTag("assistant-input").fetchSemanticsNodes().isNotEmpty()}
+        compose.onNodeWithTag("assistant-send").performClick()
+        compose.awaitOrDump("revue sourcée dès le premier tour") {compose.onAllNodesWithText("Revue sportive.",substring=true).fetchSemanticsNodes().isNotEmpty()}
+        compose.repositoryFixture {
+            assertEquals(1234L,vm.repo.activity(activity.id)?.duration)
+            assertTrue(Snapshot(vm.repo.current(),true).activities.none {it.state==ActivityState.PLANNED})
+        }
     }
     @Test fun changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation() {
         seed();open()

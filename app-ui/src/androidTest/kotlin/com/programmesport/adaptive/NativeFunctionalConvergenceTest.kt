@@ -621,7 +621,7 @@ class NativeFunctionalConvergenceTest {
         assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
         click("Fermer")
         tap("nav-assistant");waitTag("assistant-input")
-        compose.onNodeWithTag("assistant-input").assertTextContains("Fais la revue de ma semaine et montre les preuves de tes conclusions")
+        compose.onNodeWithTag("assistant-input").assertTextContains("Fais la revue de ma semaine")
         compose.onNodeWithTag("assistant-input").performTextClearance()
         compose.onNodeWithTag("assistant-input").performTextInput("Fais la revue de ma semaine")
         tap("assistant-send")
