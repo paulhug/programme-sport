@@ -145,7 +145,7 @@ object ConversationUnderstanding {
 
     private fun intent(flat: String): UtteranceIntent = when {
         Regex("\\b(pause|annule|modifie|moins de temps|prefere|autre possibilite|moins charge)\\b").containsMatchIn(flat) -> UtteranceIntent.PREPARE
-        Regex("\\b(retrouve|dernier test|records?)\\b").containsMatchIn(flat) -> UtteranceIntent.HISTORY
+        Regex("\\b(retrouve|dernier test)\\b").containsMatchIn(flat) -> UtteranceIntent.HISTORY
         Regex("\\b(prepare|moins de temps|prefere|autre possibilite|moins charge)\\b").containsMatchIn(flat) -> UtteranceIntent.PROGRAM
         Regex("\\b(ouvre|ouvrir|affiche|afficher|montre (?:moi )?(?:le |la )?(?:coach|planning))\\b").containsMatchIn(flat) -> UtteranceIntent.UNKNOWN
         Regex(
@@ -202,7 +202,7 @@ object ConversationUnderstanding {
         }
         if (anaphoric && target == null)
             return Triple(null, "La cible n'est pas unique. Précisez l'objet. Aucun identifiant n'est deviné.", null)
-        if (target == "records" || intent == UtteranceIntent.HISTORY || time == "three_months" || time == "recent_days")
+        if (intent == UtteranceIntent.HISTORY || time == "three_months" || time == "recent_days")
             return Triple(CapabilityRequest.History(flat), null, null)
         val weekWork = (target == "week" || time == "this_week") &&
             Regex("\\b(travaille|fait|pratique|volume|charge)\\b").containsMatchIn(flat)
