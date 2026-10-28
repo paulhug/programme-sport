@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
@@ -101,7 +102,7 @@ private fun momentColor(k: MomentKind) = when (k) {
     MomentKind.GOAL -> Teal; MomentKind.RETURN -> Ember; MomentKind.BEGINNING -> Violet; MomentKind.FIRST -> Color.White.copy(alpha = .75f)
 }
 
-private data class StoryData(val book: ChapterBook, val reports: Map<String, SessionReport>, val recordSessions: Set<String>)
+private data class StoryData(val book: ChapterBook, val reports: Map<String, SessionReport>, val recordSessions: Set<String>, val wall: RecordsWallScene)
 
 /** Hôte : la vue (chapitres, galerie, coup d'œil) et le chapitre ouvert survivent au retour d'un bilan ou d'une activité. */
 @Composable
@@ -117,14 +118,14 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
                     s.id to TrainingReports.of(s, exercises, DurationView.Elapsed(s.finished!! - s.started), w.zone)
                 }
                 val records = book.years.flatMap { it.months }.flatMap { it.moments }.mapNotNull { (it.node as? SelfNode.SetRecord)?.sessionId }.toSet()
-                StoryData(book, reports, records)
+                StoryData(book, reports, records, RecordsWall.scene(w))
             }.getOrNull()
         }
     }
     BackHandler(enabled = openId != null) { openId = null }
     Column(Modifier.fillMaxSize().testTag("story")) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("chapters" to "Chapitres", "gallery" to "Galerie", "glance" to "Coup d'œil", "self" to "Ce que je sais").forEach { (k, l) ->
+            listOf("chapters" to "Chapitres", "records" to "Records", "gallery" to "Galerie", "glance" to "Coup d'œil", "self" to "Ce que je sais").forEach { (k, l) ->
                 FilterChip(view == k, { view = k; if (k != "chapters") openId = null }, { Text(l) }, Modifier.testTag("story-view-$k"))
             }
         }
@@ -134,6 +135,7 @@ internal fun Story2027(world: SelfWorld?, exercises: Map<String, Exercise>, live
                 Text("Lecture de ton histoire…", Modifier.testTag("story-loading"))
             }
             view == "gallery" -> Gallery2027(d, openRecap)
+            view == "records" -> RecordsWall2027(d, act, openRecap)
             view == "glance" -> Glance2027(remember(world, live) { Glance.snapshot(world, live) })
             view == "self" -> SelfKnowledge2027(
                 world.knowledge ?: SelfKnowledge.empty("Relecture des sources en cours. Aucun constat ancien affiché."),
@@ -488,6 +490,107 @@ private fun ShareSheet(c: Chapter, dismiss: () -> Unit) {
             TextButton(dismiss, Modifier.fillMaxWidth().testTag("chapter-share-cancel")) { Text("Annuler") }
         }
     }
+}
+
+// ── Le mur des records ──────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Le mur des records (DIRECTION-CLAUDE §8.3) : chaque record réel, son chiffre en Barlow géant et son unité à côté, sa
+ * date, ce qu'il a battu, son historique et la signature de sa séance. Toucher ouvre la source ; TalkBack lit la ligne
+ * entière et propose les mêmes gestes en actions.
+ */
+@Composable
+private fun RecordsWall2027(d: StoryData, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
+    val wall = d.wall
+    LazyColumn(Modifier.fillMaxSize().testTag("records-wall"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 120.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("MUR DES RECORDS", style = SportType.overline, color = MaterialTheme.colorScheme.primary)
+                Text(if (wall.records.isEmpty()) "Aucun record pour l'instant" else "${wall.records.size} record${if (wall.records.size > 1) "s" else ""}, chacun prouvé par ton journal",
+                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                Text(wall.ruleFr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("records-rule"))
+            }
+        }
+        wall.emptyFr?.let { e -> item { EmptyCard(e, "records-empty") } }
+        items(wall.records, key = { it.id }) { r -> RecordCard(r, r.sessionId?.let(d.reports::get), act, openRecap) }
+    }
+}
+
+@Composable
+private fun RecordCard(r: WallRecord, report: SessionReport?, act: (AskAction) -> Unit, openRecap: (String) -> Unit) {
+    var history by rememberSaveable(r.id) { mutableStateOf(false) }
+    val openSource = { r.node?.let { act(AskAction.Open(it)) } ?: Unit }
+    // Le chiffre géant garde 88 dp quelle que soit la taille de texte : déjà lisible à bout de bras, il ne déborde jamais.
+    val heroSize = with(androidx.compose.ui.platform.LocalDensity.current) { 88.dp.toSp() }
+    val heroLine = with(androidx.compose.ui.platform.LocalDensity.current) { 84.dp.toSp() }
+    Surface(onClick = openSource, shape = RoundedCornerShape(28.dp), color = Ink, contentColor = Color.White,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            role = Role.Button
+            contentDescription = r.descriptionFr
+            stateDescription = if (history) "Historique ouvert" else "Historique fermé"
+            customActions = listOfNotNull(
+                androidx.compose.ui.semantics.CustomAccessibilityAction("Ouvrir la source") { openSource(); true },
+                report?.let { androidx.compose.ui.semantics.CustomAccessibilityAction("Ouvrir le bilan de la séance") { openRecap(r.sessionId!!); true } },
+                androidx.compose.ui.semantics.CustomAccessibilityAction(if (history) "Masquer l'historique" else "Voir l'historique") { history = !history; true },
+            )
+        }.testTag("record-${r.id}")) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("${r.family.labelFr.uppercase(Locale.FRENCH)} · ${r.protocolFr.uppercase(Locale.FRENCH)}", style = SportType.overline, color = Gold)
+            Text(r.titleFr, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            // Le chiffre en Barlow géant, son unité plus petite à côté ; borné en grand texte pour ne jamais couper.
+            FlowRow(verticalArrangement = Arrangement.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(r.valueFr, style = SportType.hero.copy(fontSize = heroSize, lineHeight = heroLine),
+                    maxLines = 1, softWrap = false, modifier = Modifier.testTag("record-value-${r.id}"))
+                Column(Modifier.padding(bottom = 10.dp)) {
+                    Text(r.unitFr, style = SportType.metricUnit, color = Color.White.copy(alpha = .8f))
+                    r.detailFr?.let { Text(it, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = .8f)) }
+                }
+            }
+            Text("Le ${RecordsWallDates.fr(r.day)} · au-dessus de ${r.previous.valueFr} ${r.unitFr} (${RecordsWallDates.fr(r.previous.day)})",
+                style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = .78f))
+            Text(r.sourceFr, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = .6f))
+            RecordSteps(r)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (report != null) Surface(onClick = { openRecap(r.sessionId!!) }, shape = RoundedCornerShape(18.dp), color = Color.White.copy(alpha = .06f),
+                    modifier = Modifier.size(56.dp).testTag("record-signature-${r.id}")) {
+                    SignatureArt(report, Modifier.fillMaxSize().padding(4.dp), animate = false, rings = false)
+                }
+                TextButton({ history = !history }, Modifier.heightIn(min = 48.dp).testTag("record-history-toggle-${r.id}")) {
+                    Text(if (history) "Masquer l'historique" else "Historique · ${r.improvements} amélioration${if (r.improvements > 1) "s" else ""}", color = Violet)
+                }
+            }
+            if (history) Column(Modifier.testTag("record-history-${r.id}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                r.history.reversed().forEachIndexed { i, step ->
+                    val first = i == r.history.lastIndex
+                    Text("${RecordsWallDates.fr(step.day)} · ${step.valueFr} ${r.unitFr}${step.detailFr?.let { " $it" } ?: ""}${if (first) " · première référence" else ""}",
+                        style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = if (i == 0) 1f else .7f))
+                }
+            }
+        }
+    }
+}
+
+/** Les améliorations successives, de la première référence au record : une marche d'or par amélioration. */
+@Composable
+private fun RecordSteps(r: WallRecord) {
+    val values = r.history.map { it.value }
+    val lo = values.min(); val hi = values.max()
+    Canvas(Modifier.fillMaxWidth().height(28.dp)) {
+        val n = values.size
+        val stepW = size.width / n
+        values.forEachIndexed { i, v ->
+            val f = if (hi == lo) 1f else ((v - lo) / (hi - lo)).toFloat()
+            val h = size.height * (.25f + .75f * if (r.lowerIsBetter) 1f - f else f)
+            drawRoundRect(if (i == n - 1) Gold else Color.White.copy(alpha = if (i == 0) .25f else .45f), Offset(i * stepW + 2f, size.height - h),
+                Size(stepW - 4f, h), CornerRadius(4f))
+        }
+    }
+}
+
+private object RecordsWallDates {
+    private val D = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.FRENCH)
+    fun fr(d: java.time.LocalDate): String = D.format(d)
 }
 
 // ── La Galerie ──────────────────────────────────────────────────────────────────────────────────────────────────────

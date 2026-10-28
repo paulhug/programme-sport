@@ -47,6 +47,14 @@ class AndroidSessionRuntime(private val app: SportApplication) {
         background(SessionBackgroundState.STOPPED)
     })
 
+    /** Verrou d'application modifié : la notification affichée est réécrite (exercice masqué ou rendu), rien d'autre. */
+    internal fun privacyChanged() {
+        val session = runtime.state.value.session ?: return
+        val manager = app.getSystemService(NotificationManager::class.java)
+        if (manager.activeNotifications.none { it.id == ActiveSessionNotification.ID }) return
+        manager.notify(ActiveSessionNotification.ID, ActiveSessionNotification.build(app, session, runtime.clock.now(), ::catalogExerciseFr))
+    }
+
     /** Call only after a user starts/restores the session from a visible Activity. */
     fun startFromVisibleUi(sessionId: String): Boolean {
         runtime.restore()

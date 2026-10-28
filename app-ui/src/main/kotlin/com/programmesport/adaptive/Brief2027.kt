@@ -60,7 +60,32 @@ internal fun MorningBrief2027(motion: Boolean) {
             if (brief.quiet) {
                 brief.lastFactFr?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-quiet")) }
             } else brief.items.forEach { BriefRow(it, motion, act) }
+            // Un vrai jour de repos se dit sans pression ; la veille au soir, la séance de demain se prépare.
+            val rest = remember(world) { Tomorrow.restDay(world) }
+            val tomorrow = remember(world) { Tomorrow.preview(world) }
+            if (rest && brief.items.none { it.nature == BriefNature.PLANNED || it.nature == BriefNature.POSSIBLE })
+                Text("Jour de repos : rien au planning aujourd'hui.", style = MaterialTheme.typography.bodyMedium, color = universe(Universe.HEALTH).accent, modifier = Modifier.testTag("brief-rest"))
+            tomorrow?.let { TomorrowCard(it, act) }
             Text(brief.composedByFr + if (!brief.quiet) " Appui long sur une ligne pour la questionner." else "", style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+        }
+    }
+}
+
+/** La séance de demain : seulement ce que le planning dit, et ce qu'il ne dit pas. Aucune écriture. */
+@Composable
+private fun TomorrowCard(t: TomorrowPreview, act: (AskAction) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(22.dp), color = colors.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = t.descriptionFr }.testTag("brief-tomorrow")) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("DEMAIN · ${t.whenFr} · ${t.natureFr.uppercase(java.util.Locale.FRENCH)}", style = SportType.overline, color = SCAN)
+            Text(t.titleFr, style = MaterialTheme.typography.titleSmall)
+            if (t.exercisesFr.isNotEmpty()) Text(t.exercisesFr.joinToString(" · "), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("brief-tomorrow-exercises"))
+            Text(if (t.equipmentFr.isEmpty()) "Aucun matériel indiqué" else "À préparer : ${t.equipmentFr.joinToString(", ")}",
+                style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, modifier = Modifier.testTag("brief-tomorrow-equipment"))
+            t.reservesFr.forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant) }
+            Text(t.sourceFr, style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            FilledTonalButton({ act(t.action) }, Modifier.heightIn(min = 48.dp).testTag("brief-tomorrow-open")) { Text(t.actionFr) }
         }
     }
 }

@@ -109,6 +109,9 @@ def main():
         # Owned disposable emulator only: exactly 360 x 800 dp for the final accessibility receipt.
         call('shell','wm','size','1080x2400')
         call('shell','wm','density','480')
+    if 'NativeOutsideAppTest' in a.classes:
+        # Disposable debug fixture only: lets the test host bind the app's own widgets (no manifest permission).
+        call('shell','cmd','appwidget','grantbind','--package',PACKAGE,'--user','0')
     extra=['-e','nativePlatformFixture','true']
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json')

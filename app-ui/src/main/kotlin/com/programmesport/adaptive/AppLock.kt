@@ -32,7 +32,7 @@ internal class AppLockModel(application: Application) : AndroidViewModel(applica
     val controller =
         AppLockController(
             runCatching { preferences.getBoolean("enabled", false) }.getOrDefault(true),
-            { enabled -> preferences.edit().putBoolean("enabled", enabled).commit() },
+            { enabled -> preferences.edit().putBoolean("enabled", enabled).commit().also { HomeWidgets.privacyChanged(application) } },
             SystemClock::elapsedRealtime,
         )
 }

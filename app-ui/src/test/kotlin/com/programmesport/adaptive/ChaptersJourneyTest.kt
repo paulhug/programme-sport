@@ -45,7 +45,7 @@ class ChaptersJourneyTest {
         if (System.getenv("CHAPTERS_TOUR") != "1") return
         compose.waitForIdle()
         val out = File(System.getenv("CHAPTERS_OUT") ?: "build/screenshots/chapitres").apply { mkdirs() }
-        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { it.isShowing && has("chapter-share-sheet") }?.window?.decorView
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { it.isShowing && (has("chapter-share-sheet") || has("body-share-sheet")) }?.window?.decorView
         val bitmap = if (dialog != null && dialog.width > 0) Bitmap.createBitmap(dialog.width, dialog.height, Bitmap.Config.ARGB_8888).also {
             it.eraseColor(android.graphics.Color.BLACK); dialog.draw(android.graphics.Canvas(it)) }
             else compose.onAllNodes(isRoot()).onLast().captureToImage().asAndroidBitmap()
@@ -197,12 +197,67 @@ class ChaptersJourneyTest {
     @Test @Config(qualifiers = "fr-rFR-w360dp-h1500dp-night") fun dark() = journey("sombre")
     @Test @Config(fontScale = 2f) fun large() = journey("grand")
 
+    /** Mur des records et Corps à travers le temps, lus dans le même journal de deux ans ; jamais la douleur. */
+    @Test fun recordsWallAndBodyVoyageReadTheSameJournal() = recordsAndVoyage("clair")
+    @Test @Config(qualifiers = "fr-rFR-w360dp-h1500dp-night") fun recordsAndVoyageDark() = recordsAndVoyage("sombre")
+    @Test @Config(fontScale = 2f) fun recordsAndVoyageLarge() = recordsAndVoyage("grand")
+
+    private fun recordsAndVoyage(prefix: String) {
+        seed(full = true)
+        click("story-view-records"); await("records-wall")
+        // Le mur est recalculé à chaque instantané du journal : attendre celui qui contient tout le jeu de données.
+        compose.awaitOrDump("records du journal", 30_000) { runCatching { compose.onNodeWithTag("records-wall").performScrollToNode(hasTestTag("record-test-pushup_max")) }.isSuccess }
+        compose.waitForIdle()
+        val test = compose.onAllNodesWithTag("record-test-pushup_max", useUnmergedTree = true).fetchSemanticsNodes().first { SemanticsActions.CustomActions in it.config }
+        val description = test.config[SemanticsProperties.ContentDescription].joinToString()
+        assertTrue(description, description.contains("record de 31") && description.contains("au-dessus de 24"))
+        assertTrue(customActions("record-test-pushup_max").map { it.label }.containsAll(listOf("Ouvrir la source", "Voir l'historique")))
+        scrollTo("records-wall", hasTestTag("record-dist-RUN"))
+        scrollTo("records-wall", prefix("record-load-"))
+        val load = firstTag("record-load-")
+        assertTrue("la ligne de charge précise sa façon de charger", load.endsWith("-BAR_TOTAL"))
+        scrollTo("records-wall", hasTestTag(load))
+        click("record-history-toggle-${load.removePrefix("record-")}")
+        await("record-history-${load.removePrefix("record-")}")
+        compose.onAllNodesWithText("première référence", substring = true, useUnmergedTree = true).onFirst().assertExists()
+        click("record-signature-${load.removePrefix("record-")}"); await("training-recap")
+        compose.onNodeWithText("Fermer").performScrollTo().performSemanticsAction(SemanticsActions.OnClick); compose.waitForIdle()
+        await("records-wall")
+        scrollTo("records-wall", hasTestTag("records-rule"))
+        capture("$prefix-records")
+        // Le Corps numérique, mois par mois.
+        compose.onNodeWithTag("nav-health").performClick(); compose.waitForIdle()
+        await("digital-body"); await("body-summary")
+        click("body-voyage-MONTH"); await("body-voyage-strip")
+        val label = { compose.onNodeWithTag("body-voyage-label", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text } }
+        val current = label()
+        assertEquals(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.FRENCH).format(today).replaceFirstChar { it.uppercase() }, current)
+        click("body-voyage-previous")
+        compose.awaitOrDump("mois précédent", 10_000) { label() != current }
+        compose.awaitOrDump("figure du mois", 30_000) { has("body-summary") && !has("digital-body-reading") }
+        capture("$prefix-corps-voyage")
+        // La lecture avance puis se met en pause d'un geste.
+        click("body-voyage-play"); click("body-voyage-play")
+        compose.onNodeWithTag("body-voyage-play").assertTextEquals("Lire")
+        await("body-share")
+        click("body-share"); await("body-share-text"); await("body-share-image")
+        capture("$prefix-corps-partage")
+        val shared = compose.onNodeWithTag("body-share-text", useUnmergedTree = true).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString { it.text }
+        assertTrue(shared, shared.startsWith("Corps numérique · ") && shared.contains("estimée"))
+        assertFalse(shared.contains(painZone)); assertFalse(shared.contains("douleur", ignoreCase = true)); assertFalse(shared.contains("kg"))
+        click("body-share-cancel")
+        compose.awaitOrDump("feuille refermée", 10_000) { !has("body-share-sheet") }
+        click("body-voyage-YEAR")
+        compose.awaitOrDump("année en cours", 10_000) { label() == "${today.year}" }
+    }
+
     @Test fun anEmptyJournalWritesNothingAndSaysSo() {
         seed(full = false)
         await("story-empty")
         compose.onNodeWithText("Rien n'est inventé", substring = true, useUnmergedTree = true).assertExists()
         capture("clair-chapitres-vide")
         click("story-view-gallery"); await("gallery-empty")
+        click("story-view-records"); await("records-empty")
         click("story-view-glance"); await("glance-nothing")
         compose.onNodeWithTag("glance-wide").assertExists()
     }

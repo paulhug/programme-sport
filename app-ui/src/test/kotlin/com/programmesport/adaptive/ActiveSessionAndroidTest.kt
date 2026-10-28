@@ -99,6 +99,12 @@ class ActiveSessionAndroidTest {
             val live = app.repo.activeSession()!!
             assertEquals(SessionCommit.APPLIED, app.repo.commitSession(rt.action(live, ActionKind.VALIDATE, result(live, "r1"))))
             waitFor { text()?.endsWith("1 série sur $planned") == true }
+            // Verrou activé pendant la séance : la notification affichée ne nomme plus l'exercice, sans attendre une commande.
+            val exercise = names(app.repo.activeSession()!!.let { l -> l.plan.steps.first { it.id == l.current }.exercise })!!
+            waitFor { text()!!.contains(exercise) }
+            app.getSharedPreferences("device-lock", 0).edit().putBoolean("enabled", true).commit()
+            try { app.activeSession.privacyChanged(); waitFor { text()?.contains(exercise) == false && text()!!.endsWith("1 série sur $planned") } }
+            finally { app.getSharedPreferences("device-lock", 0).edit().clear().commit() }
             assertEquals(SessionCommit.APPLIED, app.repo.commitSession(rt.action(app.repo.activeSession()!!, ActionKind.FINISH)))
             waitFor { text() == null }
             assertNotNull(app.repo.backup().entries.single { it.kind == "activity" })

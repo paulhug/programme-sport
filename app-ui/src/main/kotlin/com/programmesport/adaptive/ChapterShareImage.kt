@@ -54,6 +54,9 @@ internal object ChapterShareImage {
     private const val CHOICE_GRACE_MS = 3_000L
     private const val PAD = 88f
     private val chosen = ConcurrentHashMap.newKeySet<String>()
+    /** Les seules images partageables : un chapitre (C-17) ou une période du Corps numérique (P7, estimation). */
+    val PREFIXES = setOf("chapitre", "corps")
+    val NAME = Regex("(chapitre|corps)-[0-9a-f-]{36}\\.png")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     fun text(c: Chapter): String = Chapters.shareFr(c)
@@ -80,7 +83,7 @@ internal object ChapterShareImage {
     }
 
     /** La plus grande taille où tout le texte tient : aucune ligne n'est coupée ni cachée. */
-    private fun fit(context: Context, text: String, color: Int): StaticLayout {
+    private fun fit(context: Context, text: String, color: Int, maxHeight: Float = HEIGHT - 2 * PAD): StaticLayout {
         val width = (WIDTH - 2 * PAD).toInt()
         val body = runCatching { context.resources.getFont(R.font.space_grotesk_500) }.getOrDefault(Typeface.SANS_SERIF)
         var size = 52f
@@ -93,18 +96,39 @@ internal object ChapterShareImage {
             val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = size; typeface = body }
             val layout = StaticLayout.Builder.obtain(styled, 0, styled.length, paint, width)
                 .setAlignment(Layout.Alignment.ALIGN_NORMAL).setLineSpacing(0f, 1.18f).setIncludePad(false).build()
-            if (layout.height <= HEIGHT - 2 * PAD || size <= 20f) return layout
+            if (layout.height <= maxHeight || size <= 20f) return layout
             size -= 2f
         }
+    }
+
+    /**
+     * L'image d'une période du Corps numérique : la figure **hachurée** (estimation), puis [text] (voir
+     * `BodyVoyage.shareFr`). Fond de l'instrument (`0C0810`), toujours sombre ; aucune donnée de santé ni douleur.
+     */
+    fun renderBody(context: Context, figure: NativeDrawOps, text: String): Bitmap {
+        val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(0xFF0C0810.toInt())
+        val top = PAD; val figH = HEIGHT * .52f
+        canvas.save(); canvas.translate(PAD, top)
+        figure.draw(canvas, WIDTH - 2 * PAD, figH)
+        canvas.restore()
+        val hatch = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x0DFFFFFF; strokeWidth = 2.4f }
+        var x = -figH
+        while (x < WIDTH) { canvas.drawLine(x, top + figH, x + figH, top, hatch); x += 22f }
+        val layout = fit(context, text, 0xFFFFFFFF.toInt(), HEIGHT - figH - 3 * PAD)
+        canvas.save(); canvas.translate(PAD, top + figH + PAD); layout.draw(canvas); canvas.restore()
+        return bitmap
     }
 
     private fun dir(context: Context) = File(context.cacheDir, DIR)
 
     /** Écrit l'image dans le cache privé ; renvoie le nom de fichier (aléatoire, sans titre ni date). */
-    fun prepare(context: Context, image: Bitmap): String {
+    fun prepare(context: Context, image: Bitmap, prefix: String = "chapitre"): String {
+        require(prefix in PREFIXES)
         purge(context, KEEP_MS)
         val dir = dir(context).apply { mkdirs() }
-        val name = "chapitre-${UUID.randomUUID()}.png"
+        val name = "$prefix-${UUID.randomUUID()}.png"
         File(dir, name).outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
         return name
     }
@@ -151,7 +175,7 @@ internal object ChapterShareImage {
 /** Reçoit du sélecteur Android le seul fait qu'une cible a été choisie (jamais laquelle n'est conservée). */
 class ChapterShareChosenReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        intent.getStringExtra(ChapterShareImage.EXTRA_FILE)?.takeIf { it.matches(Regex("chapitre-[0-9a-f-]{36}\\.png")) }
+        intent.getStringExtra(ChapterShareImage.EXTRA_FILE)?.takeIf { it.matches(ChapterShareImage.NAME) }
             ?.let(ChapterShareImage::markChosen)
     }
 }
