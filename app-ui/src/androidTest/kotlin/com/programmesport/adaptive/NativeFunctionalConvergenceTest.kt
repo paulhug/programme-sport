@@ -181,6 +181,7 @@ class NativeFunctionalConvergenceTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val directory = File(compose.activity.filesDir, "experience-captures").apply { mkdirs() }
         val views = org.json.JSONArray()
+        val captureStates = org.json.JSONArray()
         fun capture(name: String) {
             phase = "waiting for $name"
             compose.waitForIdle()
@@ -195,12 +196,20 @@ class NativeFunctionalConvergenceTest {
             try {
                 instrumentation.waitForIdleSync()
                 var captured: android.graphics.Bitmap? = null
-                repeat(5) {
+                repeat(5) { attempt ->
                     if(captured == null) {
                         compose.activityRule.scenario.onActivity { it.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
                         instrumentation.waitForIdleSync()
                         android.os.SystemClock.sleep(200)
+                        var secure = false
+                        var focused = false
+                        compose.activityRule.scenario.onActivity {
+                            secure = it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
+                            focused = it.window.decorView.hasWindowFocus()
+                        }
                         captured = instrumentation.uiAutomation.takeScreenshot()
+                        captureStates.put(org.json.JSONObject().put("name",name).put("attempt",attempt+1)
+                            .put("window_secure",secure).put("activity_focused",focused).put("captured",captured!=null))
                     }
                 }
                 val bitmap = requireNotNull(captured) { "NATIVE_SCREENSHOT_UNAVAILABLE" }
@@ -219,6 +228,7 @@ class NativeFunctionalConvergenceTest {
                     .put("data", "SYNTHETIC disposable fixture; no Samsung connection or Gemma weights")
                     .put("secure_window_restored_after_each_capture", true)
                     .put("font_scale", compose.activity.resources.configuration.fontScale)
+                    .put("native_capture_attempts", captureStates)
                     .put("views", views).toString(2))
             }
         }

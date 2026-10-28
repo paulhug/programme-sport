@@ -42,8 +42,10 @@ class NativeOutsideAppTest {
         val marker = File(app.noBackupFilesDir, "native-durability-disposable")
         check(marker.takeIf { it.exists() }?.readText() == "fixture-only" || !app.getDatabasePath(EncryptedDatabase.NAME).exists()) { "EXISTING_USER_DATABASE_REFUSED" }
         marker.writeText("fixture-only")
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_RESET_REQUESTED)
         runBlocking { app.repo.reset() }
         app.getSharedPreferences("device-lock", 0).edit().clear().commit()
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_READY)
     }
     @After fun release() {
         host?.let { h -> h.appWidgetIds.forEach(h::deleteAppWidgetId); h.stopListening(); h.deleteHost() }
@@ -116,7 +118,9 @@ class NativeOutsideAppTest {
     }
 
     @Test fun sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd() {
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.ACTIVITY_LAUNCH_REQUESTED)
         ActivityScenario.launch(MainActivity::class.java).use {
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.ACTIVITY_READY)
             val manager = app.getSystemService(NotificationManager::class.java)
             fun text() = manager.activeNotifications.firstOrNull { it.id == ActiveSessionNotification.ID }?.notification?.extras?.getString(android.app.Notification.EXTRA_TEXT)
             val s = runBlocking {
@@ -136,7 +140,9 @@ class NativeOutsideAppTest {
             assertTrue(open.isImmutable)
             commit(ActionKind.FINISH)
             waitFor("retirée à la clôture") { text() == null }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.NOTIFICATION_CLEARED)
         }
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.ACTIVITY_CLOSED)
     }
 
     @Test fun sharedImageIsReadableOnlyThroughItsTemporaryUriAndErasedOnCancel() {
