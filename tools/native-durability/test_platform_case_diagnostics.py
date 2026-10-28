@@ -6,6 +6,16 @@ spec=importlib.util.spec_from_file_location('ui_platform_diagnostics',Path(__fil
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 class PlatformCaseDiagnosticsTest(unittest.TestCase):
+    def test_outer_rule_failure_keeps_code_locations_without_payloads(self):
+        import json
+        frames=[dict(method='androidx.test.core.app.ActivityScenario.close',file='ActivityScenario.java',line=400,message='PRIVATE'),
+            dict(method='android.view.WindowManagerGlobal.updateViewLayout',file='WindowManagerGlobal.java',line=250)]
+        rows=module.case_diagnostics({'tests':[dict(status='failed')]},
+            'INSTRUMENTATION_STATUS: native_failure_frames='+json.dumps(frames)+'\n')
+        outer=next(row['native_failure_frames'] for row in rows if 'native_failure_frames' in row)
+        self.assertEqual(2,len(outer))
+        self.assertNotIn('PRIVATE',str(outer))
+
     def test_copilot_geometry_contains_only_fixed_layout_metadata(self):
         import json
         row=dict(phase='copilot-ime-landscape-200',ime_visible=True,input_displayed=True,send_displayed=True,
@@ -71,7 +81,10 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         row = dict(test='widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData', phase='native_widget_views', category='ComposeTimeoutException')
         self.assertEqual(row, module.functional_body_error(json.dumps(row)))
         row['phase'] = 'native_widget_PRIVATE'
-        self.assertIsNone(module.functional_body_error(json.dumps(row)))
+        redacted=module.functional_body_error(json.dumps(row))
+        self.assertEqual('unclassified',redacted['phase'])
+        self.assertNotIn('PRIVATE',str(redacted))
+        self.assertNotIn('@',str(redacted))
 
     def test_failure_keeps_the_exact_case_phase_and_source_line_without_any_message(self):
         row=dict(class_='unused',test='nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation',
@@ -93,7 +106,10 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         row=dict(test='weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity',phase='ready assistant-action-review',category='AssertionError',message='PRIVATE')
         self.assertEqual({'test','phase','category'},set(module.functional_body_error(json.dumps(row))))
         row['phase']='ready private@owner.test'
-        self.assertIsNone(module.functional_body_error(json.dumps(row)))
+        redacted=module.functional_body_error(json.dumps(row))
+        self.assertEqual('unclassified',redacted['phase'])
+        self.assertNotIn('PRIVATE',str(redacted))
+        self.assertNotIn('@',str(redacted))
 
     def test_success_does_not_emit_a_previous_failures_stack(self):
         result=module.case_diagnostics({'tests':[{'status':'passed','test':'case'}]},' at com.programmesport.adaptive.NativePlatformDurabilityTest.old(NativePlatformDurabilityTest.kt:999)')
@@ -125,7 +141,10 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         row=dict(test='sessionNavigationNotificationActivityRecreationAndActualFinish',phase='recreating_session_first',category='AssertionError')
         self.assertEqual(row,module.functional_body_error(json.dumps(row)))
         row['phase']='recreating_session_PRIVATE@example.test'
-        self.assertIsNone(module.functional_body_error(json.dumps(row)))
+        redacted=module.functional_body_error(json.dumps(row))
+        self.assertEqual('unclassified',redacted['phase'])
+        self.assertNotIn('PRIVATE',str(redacted))
+        self.assertNotIn('@',str(redacted))
 
     def test_search_recreation_frames_are_bounded_and_do_not_emit_messages(self):
         import json
@@ -146,10 +165,13 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         self.assertNotIn('PRIVATE', str(module.functional_body_error(json.dumps(row))))
         row['source_frames'] = [good] * 25
         self.assertEqual(20, len(module.functional_body_error(json.dumps(row))['source_frames']))
-    def test_malformed_or_private_functional_watcher_values_are_refused(self):
+    def test_malformed_values_are_refused_and_private_phases_are_redacted(self):
         import json
         row=dict(test='globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation',phase='waiting for private@owner.test',category='AssertionError')
-        self.assertIsNone(module.functional_body_error(json.dumps(row)))
+        redacted=module.functional_body_error(json.dumps(row))
+        self.assertEqual('unclassified',redacted['phase'])
+        self.assertNotIn('PRIVATE',str(redacted))
+        self.assertNotIn('@',str(redacted))
         self.assertIsNone(module.functional_body_error('PRIVATE non-JSON log'))
         self.assertIsNone(module.functional_body_error('[]'))
 

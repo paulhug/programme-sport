@@ -51,6 +51,19 @@ def thread_samples(raw):
         result.append(dict(test=test,last_phase=phase,elapsed_ms=elapsed,threads=threads))
     return dict(samples=result) if result else None
 
+def safe_source_frames(frames):
+    if not isinstance(frames,list):return []
+    safe=[]
+    for frame in frames[:20]:
+        if not isinstance(frame,dict):continue
+        method,file,line=frame.get('method'),frame.get('file'),frame.get('line')
+        if (isinstance(method,str) and re.fullmatch(r'(?:com\.programmesport|androidx|android\.app|android\.view|org\.junit)\.[A-Za-z0-9_.$]+',method)
+                and isinstance(file,str) and re.fullmatch(r'[A-Za-z0-9_]+\.(?:kt|java)',file)
+                and type(line) is int and 0<line<=100000):
+            safe.append(dict(method=method,file=file,line=line))
+    return safe
+
+
 def copilot_geometry(raw):
     """Only bounded layout numbers and a fixed phase; never text from the conversation."""
     if isinstance(raw,str):
@@ -81,6 +94,11 @@ def case_diagnostics(result, log):
             frame=dict(method=method,file=file,line=int(line))
             if frame not in locations:locations.append(frame)
         rows.append(dict(failed_test_source_locations=locations[:20]))
+        outer=[]
+        for encoded in re.findall(r'^INSTRUMENTATION_STATUS: native_failure_frames=(\[[^\r\n]*\])\r?$',log,re.MULTILINE):
+            try:outer.extend(safe_source_frames(json.loads(encoded)))
+            except (ValueError,TypeError):pass
+        if outer:rows.append(dict(native_failure_frames=outer[:20]))
         hints=[name for name,pattern in (
             ('SCROLL_ANCESTOR_MISSING', r'(?:None of the parents|no parent|no scrollable ancestor).*?(?:scroll|ScrollBy)'),
             ('MULTIPLE_SEMANTICS_NODES', r'Expected exactly.*?1.*?node.*?found.*?[2-9]'),
@@ -117,26 +135,19 @@ def functional_body_error(raw):
     if data.get('test') not in {'programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol', 'studioModelCorrectionRecreationAndPerformedWorkRemainCanonical', 'aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate', 'sessionNavigationNotificationActivityRecreationAndActualFinish',
             'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation', 'widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData',
             'weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity', 'copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical', 'recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn', 'assembledExperienceCapturesForClaude', 'assembledExperienceCriticalCorrectionsForClaude'}:return None
-    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|(?:waiting for|ready) [a-z0-9_-]{1,80}|waiting for record-dist-RUN|weekly_review_ready|weekly_keyboard_hidden|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise|native_widget_(?:journal|views|chooser|cleanup))',data['phase']):return None
+    if not isinstance(data.get('phase'),str):return None
+    valid_phase = re.fullmatch(r'(?:not started|(?:waiting for|ready) [a-z0-9_-]{1,80}|waiting for record-dist-RUN|weekly_review_ready|weekly_keyboard_hidden|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise|native_widget_(?:journal|views|chooser|cleanup))',data['phase'])
     if not isinstance(data.get('category'),str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_$]{0,99}',data['category']):return None
     result = {key:data[key] for key in ('test','phase','category')}
+    if not valid_phase:result['phase']='unclassified'
     geometry=copilot_geometry(data.get('copilot_geometry'))
     if geometry is not None:result['copilot_geometry']=geometry
     if type(data.get('scenario_intent_matches')) is bool:
         result['scenario_intent_matches'] = data['scenario_intent_matches']
     if isinstance(data.get('lifecycle_before_recreation'), str) and data['lifecycle_before_recreation'] in {'DESTROYED', 'INITIALIZED', 'CREATED', 'STARTED', 'RESUMED'}:
         result['lifecycle_before_recreation'] = data['lifecycle_before_recreation']
-    frames = data.get('source_frames')
-    if isinstance(frames, list):
-        safe = []
-        for frame in frames[:20]:
-            if not isinstance(frame, dict): continue
-            method, file, line = frame.get('method'), frame.get('file'), frame.get('line')
-            if (isinstance(method, str) and re.fullmatch(r'(?:com\.programmesport|androidx\.test|androidx\.compose|androidx\.lifecycle|android\.app)\.[A-Za-z0-9_.$]+', method)
-                    and isinstance(file, str) and re.fullmatch(r'[A-Za-z0-9_]+\.(?:kt|java)', file)
-                    and type(line) is int and 0 < line <= 100000):
-                safe.append(dict(method=method, file=file, line=line))
-        if safe: result['source_frames'] = safe
+    frames=safe_source_frames(data.get('source_frames'))
+    if frames:result['source_frames']=frames
     return result
 
 

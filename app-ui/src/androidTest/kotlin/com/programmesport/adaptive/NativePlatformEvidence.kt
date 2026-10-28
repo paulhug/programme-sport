@@ -54,7 +54,23 @@ class NativePlatformEvidence : RunListener() {
             catch(_:Exception) { /* Diagnostic failure must not crash the fixture process. */ }
         },"native-fixture-sampler").apply { isDaemon=true;start() }
     }
-    @Synchronized override fun testFailure(failure: Failure) {status="failed";category=failure.exception.javaClass.simpleName;writeProgress()}
+    @Synchronized override fun testFailure(failure: Failure) {
+        status="failed";category=failure.exception.javaClass.simpleName
+        // A rule's teardown can mask the original body failure. Preserve code
+        // identities from that outer exception too, without its message or values.
+        runCatching {
+            val frames=JSONArray()
+            failure.exception.stackTrace.filter { frame ->
+                (frame.className.startsWith("com.programmesport.") || frame.className.startsWith("androidx.") ||
+                    frame.className.startsWith("android.app.") || frame.className.startsWith("android.view.") ||
+                    frame.className.startsWith("org.junit.")) &&
+                    frame.fileName?.matches(Regex("[A-Za-z0-9_]+\\.(kt|java)"))==true && frame.lineNumber>0
+            }.take(20).forEach { frame -> frames.put(JSONObject().put("method",frame.className+"."+frame.methodName)
+                .put("file",frame.fileName).put("line",frame.lineNumber)) }
+            InstrumentationRegistry.getInstrumentation().sendStatus(0,android.os.Bundle().apply {putString("native_failure_frames",frames.toString())})
+        }
+        writeProgress()
+    }
     @Synchronized override fun testAssumptionFailure(failure: Failure) {status="skipped";category="assumption";writeProgress()}
     @Synchronized private fun markPhase(value: Phase) {
         if(current==null)return

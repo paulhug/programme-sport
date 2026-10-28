@@ -40,7 +40,7 @@ internal fun AssistantConversationLayout(
         }
         onDispose {
             // Restore the caller's policy on navigation; a destroyed Activity is already gone.
-            if (previousMode != null && activity?.isDestroyed != true && window != null) {
+            if (previousMode != null && activity?.isDestroyed != true && window != null && window.decorView.isAttachedToWindow) {
                 window.setSoftInputMode(previousMode)
                 // MainActivity otherwise uses platform-default fitting; target 35+
                 // keeps the platform's enforced edge-to-edge policy.
