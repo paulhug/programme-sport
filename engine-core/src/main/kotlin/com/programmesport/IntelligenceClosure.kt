@@ -22,12 +22,13 @@ object WeekClosure {
         val prepared = opened.prepared
         val digest = digestOf(prepared.pack, prepared.journal, prepared.now)
         val trajectory = prepared.trajectory
+        val recordsEarly = JournalNovelties.recordsWall(prepared)
         val compromise = compromise(prepared, proposal, trajectory)
-        val loads = loads(proposal, tomorrow)
-        val runs = runs(proposal)
+        val loads = loads(proposal, tomorrow, recordsEarly)
+        val runs = runs(proposal, recordsEarly)
         val sports = sports(prepared, facts)
         val global = globalLoad(trajectory)
-        val records = JournalNovelties.recordsWall(prepared)
+        val records = recordsEarly
         val body = JournalNovelties.bodyYears(prepared)
         val guards = guards(records, facts)
         val restrictions = restrictions(prepared, facts, proposal)
@@ -49,6 +50,7 @@ object WeekClosure {
             missingP4 = P4_GAPS,
             whySessions = whySessions(proposal),
             copilotNoteFr = COPILOT_NOTE,
+            runLimits = runLimits(runs, recordsEarly),
         )
     }
 
@@ -116,28 +118,71 @@ object WeekClosure {
             }
         }
         val reviewed = trajectory?.recovery.orEmpty().map { it.goal.id }.toSet()
+        val declared = proposal.availability.mapNotNull { if (it.unit == "min") it.amount else null }.sum().takeIf { proposal.availability.any { it.unit == "min" } }
+        val offered = proposal.sessions.sumOf { it.estimatedMinutes }
+        val overflow = declared != null && offered > declared
+        val fitted = fittedPlans(proposal, declared)
+        val adjusted = if (!overflow) fates else fates.map { fate ->
+            if (fate.fate != "SERVED") fate
+            else if (fate.planIds.any { it in fitted }) fate
+            else fate.copy(
+                fate = "DEFERRED",
+                reasonFr = "La somme des séances (${offered} min) dépasse les minutes déclarées (${declared.toInt()}). Cette séance ne tient pas dans la semaine. L'objectif n'est pas retiré.",
+            )
+        }
+        val composition = goals.any { it.quality == "body_composition" || it.metric == "body_composition" }
         return ObjectiveCompromise(
             recoveryReviewedPerGoal = goals.all { it.id in reviewed } || goals.isEmpty(),
             compositeScore = false,
             proseFr = "Chaque objectif passe par CoachRecovery.review et CoachPeriodization.arbitrate. Aucun score composite n'est calculé. Un objectif favorisé ne fait pas disparaître les autres.",
-            fates = fates,
+            fates = adjusted,
+            declaredMinutes = declared,
+            offeredMinutes = offered,
+            overflow = overflow,
+            bodyCompositionDeclared = composition,
+            bodyCompositionInvented = false,
         )
     }
 
-    private fun loads(proposal: WeekProposal, tomorrow: TomorrowPreview): List<LoadAccount> {
+    private fun fittedPlans(proposal: WeekProposal, declared: Double?): Set<String> {
+        if (declared == null) return proposal.sessions.map { it.planId }.toSet()
+        val ordered = proposal.sessions.sortedWith(compareByDescending<ProposedSessionReading> { priorityWeight(it.priority) }.thenBy { it.planId })
+        var left = declared
+        val fit = mutableSetOf<String>()
+        ordered.forEach { session ->
+            if (session.estimatedMinutes <= left) {
+                fit += session.planId
+                left -= session.estimatedMinutes
+            }
+        }
+        return fit
+    }
+
+    private fun priorityWeight(name: String): Double = runCatching { ProgrammingPriority.valueOf(name).weight }.getOrDefault(0.0)
+
+    fun readStep(step: Step, origin: String, place: String = "STEP", comparablePoints: Int = 0): LoadAccount {
+        val bodyweight = step.load.kind == LoadKind.BODYWEIGHT
+        return account(
+            place, step.id, step.exercise, step.load.kind.name, if (bodyweight) null else step.load.kg, bodyweight, origin,
+            step.sets, step.reps, step.rest, step.tempo, step.load.equipment, step.adjustment?.percent, comparablePoints,
+        )
+    }
+
+    private fun loads(proposal: WeekProposal, tomorrow: TomorrowPreview, records: RecordsWall): List<LoadAccount> {
+        fun points(exerciseId: String, kind: String) = records.rows.count { it.exerciseOrDiscipline == exerciseId && it.protocol.contains(kind) && it.validation == "ADMITTED" }
         val out = mutableListOf<LoadAccount>()
         proposal.sessions.forEach { session ->
             session.loads.forEach { load ->
-                out += account("PROPOSAL", session.planId, load.exerciseId, load.loadKind, load.kilograms, load.bodyweight, load.loadOrigin, lowered = false)
+                out += account("PROPOSAL", session.planId, load.exerciseId, load.loadKind, load.kilograms, load.bodyweight, load.loadOrigin, load.sets, load.reps, load.restSeconds, load.tempo, load.equipmentId, load.adjustmentPercent, points(load.exerciseId, load.loadKind))
             }
         }
         proposal.excluded.forEach { item ->
             item.steps.forEach { step ->
-                out += account("EXCLUDED", item.planId, step.exerciseId, step.loadKind, step.kilograms, step.bodyweight, step.loadOrigin, lowered = false)
+                out += account("EXCLUDED", item.planId, step.exerciseId, step.loadKind, step.kilograms, step.bodyweight, step.loadOrigin, step.sets, step.reps, step.restSeconds, step.tempo, step.equipmentId, step.adjustmentPercent, points(step.exerciseId, step.loadKind))
             }
         }
         tomorrow.loads.forEach { load ->
-            out += account("TOMORROW", tomorrow.id ?: "absent", load.exerciseId, load.loadKind, load.kilograms, load.bodyweight, load.origin, lowered = false)
+            out += account("TOMORROW", tomorrow.id ?: "absent", load.exerciseId, load.loadKind, load.kilograms, load.bodyweight, load.origin, load.sets ?: 1, load.reps, load.restSeconds ?: 0, load.tempo, load.equipmentId, null, points(load.exerciseId, load.loadKind))
         }
         return out
     }
@@ -150,46 +195,85 @@ object WeekClosure {
         kilograms: Double?,
         bodyweight: Boolean,
         origin: String,
-        lowered: Boolean,
-    ) = LoadAccount(
-        place = place,
-        ownerId = ownerId,
-        exerciseId = exerciseId,
-        loadKind = kind,
-        kindFr = kindFr(kind),
-        kilograms = kilograms,
-        bodyweight = bodyweight,
-        origin = origin,
-        reason = when {
-            lowered -> "LOWERED"
+        sets: Int,
+        reps: Int?,
+        restSeconds: Int,
+        tempo: String?,
+        equipmentId: String?,
+        adjustmentPercent: Int?,
+        comparablePoints: Int,
+    ): LoadAccount {
+        val raised = adjustmentPercent != null && adjustmentPercent > 100
+        val justified = raised && comparablePoints >= 2
+        val reason = when {
+            adjustmentPercent != null && adjustmentPercent < 100 -> "LOWERED"
+            raised && !justified -> "NOT_RAISED_WITHOUT_ELEMENTS"
+            raised -> "RAISED"
             bodyweight -> "BODYWEIGHT_PRESCRIBED"
             kilograms != null -> "REUSED_FROM_THIS_STEP"
             else -> "LEFT_UNKNOWN"
-        },
-        inferredFromOtherExercise = false,
-    )
+        }
+        return LoadAccount(
+            place = place,
+            ownerId = ownerId,
+            exerciseId = exerciseId,
+            loadKind = kind,
+            kindFr = kindFr(kind, equipmentId),
+            kilograms = kilograms,
+            bodyweight = bodyweight,
+            origin = origin,
+            reason = reason,
+            inferredFromOtherExercise = false,
+            sets = sets,
+            reps = reps,
+            restSeconds = restSeconds,
+            tempo = tempo,
+            equipmentId = equipmentId,
+            doseCoherent = sets >= 1 && restSeconds >= 0 && (reps == null || reps > 0),
+            increaseJustified = !raised || justified,
+        )
+    }
 
-    fun kindFr(kind: String): String = when (kind) {
-        "BAR_TOTAL" -> "barre, charge totale"
-        "ADDED_UNKNOWN_TARE" -> "disques ajoutés, tare inconnue"
-        "PAIR" -> "haltères, kg par main"
-        "OBJECT" -> "objet, kg de cet objet"
-        "MACHINE" -> "machine, kg affichés"
-        "BODYWEIGHT" -> "poids du corps"
-        "BODYWEIGHT_PLUS" -> "lest ajouté au poids du corps"
-        "BAND" -> "résistance inconnue"
-        "EQUIPMENT_UNKNOWN" -> "matériel inconnu, charge inconnue"
+    fun kindFr(kind: String, equipmentId: String? = null): String = when {
+        kind == "OBJECT" && equipmentId == "kettlebell" -> "kettlebell, kg de cet objet"
+        kind == "MACHINE" && equipmentId == "cable" -> "machine à charge variable, kg affichés"
+        kind == "MACHINE" && equipmentId in setOf("smith", "leg_press") -> "machine guidée, kg affichés"
+        kind == "BAR_TOTAL" -> "barre, charge totale"
+        kind == "ADDED_UNKNOWN_TARE" -> "disques ajoutés, tare inconnue"
+        kind == "PAIR" -> "haltères, kg par main"
+        kind == "OBJECT" -> "objet, kg de cet objet"
+        kind == "MACHINE" -> "machine, kg affichés"
+        kind == "BODYWEIGHT" -> "poids du corps"
+        kind == "BODYWEIGHT_PLUS" -> "lest ajouté au poids du corps"
+        kind == "BAND" -> "résistance inconnue"
+        kind == "EQUIPMENT_UNKNOWN" -> "matériel inconnu, charge inconnue"
         else -> "charge non classée"
     }
 
-    private fun runs(proposal: WeekProposal): List<RunAccount> {
+    private fun runLimits(runs: List<RunAccount>, records: RecordsWall): List<String> {
+        val out = mutableListOf<String>()
+        if (runs.any { it.insufficiency == "INSUFFICIENT_REFERENCES" }) out += "INSUFFICIENT_REFERENCES"
+        if (records.rows.any { it.kind == "RUN" && it.status == RecordStatus.NOT_COMPARABLE }) out += "INCOMPARABLE_RECORD"
+        if (runs.any { it.kind != "NOT_A_RUN" && it.kind != "HYBRID_STATION" && it.paceLowSecondsPerKm == null && it.paceHighSecondsPerKm == null }) out += "INACCESSIBLE_GOAL"
+        return out.distinct()
+    }
+
+    private fun runs(proposal: WeekProposal, records: RecordsWall): List<RunAccount> {
         val out = mutableListOf<RunAccount>()
         fun add(planId: String, sport: String, exerciseId: String, low: Int?, high: Int?, source: PrescribedPace) {
             val kind = runKind(planId, sport, exerciseId)
             if (kind == "NOT_A_RUN" && source == PrescribedPace.NOT_A_RUN) return
+            val incomparable = records.rows.any { it.kind == "RUN" && it.status == RecordStatus.NOT_COMPARABLE }
+            val missingPace = low == null && high == null && source != PrescribedPace.NOT_A_RUN
             out += RunAccount(
                 planId, exerciseId, kind, "s/km", low, high, source.name,
-                insufficiency = if (source == PrescribedPace.INSUFFICIENT || (kind != "NOT_A_RUN" && low == null && high == null && source != PrescribedPace.NOT_A_RUN)) "INSUFFICIENT_REFERENCES" else null,
+                insufficiency = when {
+                    source == PrescribedPace.INSUFFICIENT || missingPace -> "INSUFFICIENT_REFERENCES"
+                    incomparable && source != PrescribedPace.STEP -> "INCOMPARABLE_RECORD"
+                    else -> null
+                },
+                paceLowMinutesPerKm = low?.div(60.0),
+                paceHighMinutesPerKm = high?.div(60.0),
             )
         }
         proposal.sessions.forEach { session ->
@@ -353,6 +437,12 @@ object RevisionMotives {
         ) out += RevisionMotive("SESSION_REFUSED", "Une activité a été annulée ou abandonnée. Aucun motif moral n'est ajouté.")
         return out
     }
+
+    fun why(closure: IntelligenceClosure): RevisionMotive = RevisionMotive(
+        "WHY_THIS_SESSION",
+        if (closure.whySessions.isEmpty()) "Le Coach n'a pas de séance à expliquer."
+        else closure.whySessions.joinToString(" ") { "${it.status} ${it.planId} : ${it.whyFr}" },
+    )
 }
 
 data class IntelligenceClosure(
@@ -372,6 +462,7 @@ data class IntelligenceClosure(
     val missingP4: List<P4ContractGap>,
     val whySessions: List<SessionWhy>,
     val copilotNoteFr: String,
+    val runLimits: List<String> = emptyList(),
 )
 
 data class DecisionStage(val name: String, val admitted: Boolean, val motive: String?, val proseFr: String)
@@ -381,6 +472,11 @@ data class ObjectiveCompromise(
     val compositeScore: Boolean,
     val proseFr: String,
     val fates: List<GoalFate>,
+    val declaredMinutes: Double? = null,
+    val offeredMinutes: Int = 0,
+    val overflow: Boolean = false,
+    val bodyCompositionDeclared: Boolean = false,
+    val bodyCompositionInvented: Boolean = false,
 )
 
 data class GoalFate(val goalId: String, val fate: String, val planIds: List<String>, val reasonFr: String)
@@ -396,6 +492,13 @@ data class LoadAccount(
     val origin: String,
     val reason: String,
     val inferredFromOtherExercise: Boolean,
+    val sets: Int = 1,
+    val reps: Int? = null,
+    val restSeconds: Int = 0,
+    val tempo: String? = null,
+    val equipmentId: String? = null,
+    val doseCoherent: Boolean = true,
+    val increaseJustified: Boolean = true,
 )
 
 data class RunAccount(
@@ -407,6 +510,8 @@ data class RunAccount(
     val paceHighSecondsPerKm: Int?,
     val paceSource: String,
     val insufficiency: String?,
+    val paceLowMinutesPerKm: Double? = null,
+    val paceHighMinutesPerKm: Double? = null,
 )
 
 data class SportIdentity(

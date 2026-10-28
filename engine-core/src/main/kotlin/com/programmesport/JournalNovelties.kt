@@ -335,6 +335,11 @@ object JournalNovelties {
                 origin = origin,
                 originFr = originFr,
                 incompatibleRules = rules,
+                sets = step.sets,
+                reps = step.reps,
+                restSeconds = step.rest,
+                tempo = step.tempo,
+                equipmentId = step.load.equipment,
             )
         }
     }
@@ -412,6 +417,11 @@ data class TomorrowLoad(
     val origin: String,
     val originFr: String,
     val incompatibleRules: List<String>,
+    val sets: Int? = null,
+    val reps: Int? = null,
+    val restSeconds: Int? = null,
+    val tempo: String? = null,
+    val equipmentId: String? = null,
 )
 
 data class TomorrowPreview(

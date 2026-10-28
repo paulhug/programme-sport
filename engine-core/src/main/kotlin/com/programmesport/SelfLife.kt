@@ -201,6 +201,16 @@ internal object SelfLife {
             whyFr = "Comparaison demandée des hypothèses ${ids.joinToString(", ").ifEmpty { "aucune" }}. Moteur TrajectorySimulator. Les arbitrages du Coach restent ceux de Coach.build. Aucune date n'est ajoutée à une proposition du Coach. Rien n'est adopté. $NOT_A_CAUSE",
             simulatorCalled = true,
             refusal = null,
+            differences = simulation.comparisons.map { row ->
+                ComparisonDifference(
+                    row.beforeId,
+                    row.afterId,
+                    row.refused,
+                    row.conditionalMinutesAfter - row.conditionalMinutesBefore,
+                    row.conditionalSessionsAfter - row.conditionalSessionsBefore,
+                )
+            },
+            uncertainties = simulation.limits,
         )
     }
 

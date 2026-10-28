@@ -458,6 +458,10 @@ object SundayChapter {
             guideStatus = offer.status?.name,
             guideAvailable = offer.guideAvailable,
             guideWhyFr = offer.whyFr,
+            sets = step.sets,
+            tempo = step.tempo,
+            equipmentId = step.load.equipment,
+            adjustmentPercent = step.adjustment?.percent,
         )
     }
 
@@ -477,6 +481,12 @@ object SundayChapter {
             loadOrigin = "COACH_STEP",
             guideStatus = offer.status?.name,
             guideAvailable = offer.guideAvailable,
+            sets = step.sets,
+            reps = step.reps,
+            restSeconds = step.rest,
+            tempo = step.tempo,
+            equipmentId = step.load.equipment,
+            adjustmentPercent = step.adjustment?.percent,
         )
     }
 
@@ -967,6 +977,10 @@ data class PrescribedLoad(
     val guideStatus: String?,
     val guideAvailable: Boolean,
     val guideWhyFr: String,
+    val sets: Int = 1,
+    val tempo: String? = null,
+    val equipmentId: String? = null,
+    val adjustmentPercent: Int? = null,
 )
 
 data class ExcludedStep(
@@ -979,6 +993,12 @@ data class ExcludedStep(
     val loadOrigin: String,
     val guideStatus: String?,
     val guideAvailable: Boolean,
+    val sets: Int = 1,
+    val reps: Int? = null,
+    val restSeconds: Int = 0,
+    val tempo: String? = null,
+    val equipmentId: String? = null,
+    val adjustmentPercent: Int? = null,
 )
 
 data class ExcludedProposal(
