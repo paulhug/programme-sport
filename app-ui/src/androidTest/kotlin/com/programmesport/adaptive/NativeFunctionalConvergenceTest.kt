@@ -423,14 +423,25 @@ class NativeFunctionalConvergenceTest {
             runBlocking { app.repo.saveActivity(Activity("SYNTHETIC-native-widget-walk", "walk", now - 86_400_000,
                 java.time.ZoneId.systemDefault().id, duration = 1200,
                 sources = listOf(Source(Origin.MANUAL, "SYNTHETIC lab", at = now - 86_400_000)), reviewState = ReviewState.VERIFIED)) }
-            waitFor("fixture journal observed") { model().state.value.activities.any { it.id == "SYNTHETIC-native-widget-walk" } }
+            waitFor("native_widget_journal") { model().state.value.activities.any { it.id == "SYNTHETIC-native-widget-walk" } }
             runBlocking { HomeWidgets.refresh(app)?.join() }
             fun words(v: android.view.View): String = when (v) {
                 is android.widget.TextView -> v.text.toString()
                 is android.view.ViewGroup -> (0 until v.childCount).joinToString(" ") { words(v.getChildAt(it)) }
                 else -> ""
             }
-            waitFor("both native RemoteViews populated") { views.all { words(it).contains("20") } }
+            // The compact widget displays a session count, the wide widget a duration.
+            val expected = runBlocking { GlanceSource.snapshot(app, app.repo.current()) }
+            assertEquals(1, expected.weekCount)
+            fun readViews(): List<String> {
+                var result = emptyList<String>()
+                compose.runOnIdle { result = views.map(::words) }
+                return result
+            }
+            waitFor("native_widget_views") {
+                val rendered = readViews()
+                rendered[0].contains(expected.weekCount.toString()) && rendered[1].contains(expected.weekFr)
+            }
             views.forEach {
                 assertFalse(words(it).contains("SYNTHETIC lab"))
                 assertFalse(it.findViewById<android.view.View>(R.id.widget_root).contentDescription.isNullOrBlank())
@@ -450,11 +461,11 @@ class NativeFunctionalConvergenceTest {
             assertFalse(text.contains("SYNTHETIC lab"))
             tap("chapter-share-image-send")
             // Open the real Android chooser but select no external recipient.
-            waitFor("chooser leaves the Activity resumed state") {
+            waitFor("native_widget_chooser") {
                 !compose.activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
             }
             ui.executeShellCommand("input keyevent KEYCODE_BACK").close()
-            waitFor("cancelled image revoked and erased") {
+            waitFor("native_widget_cleanup") {
                 File(app.cacheDir, ChapterShareImage.DIR).listFiles().isNullOrEmpty()
             }
             waitTag("chapter-page")

@@ -1,0 +1,15 @@
+{
+  "code_sha": "ced98101f7aedcb3f6e0238e802745c0a804ece4",
+  "workflow_run": 40602288517,
+  "status": "INCOMPLETE; not a passed native campaign",
+  "completed_passed_cases": 2,
+  "completed_failed_cases": 1,
+  "blocked_case": "nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss",
+  "starved_case": "aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts",
+  "captures": 29,
+  "data": "SYNTHETIC disposable fixture",
+  "apk_artifact": 12780960656,
+  "evidence_artifact": 12780731654,
+  "evidence_zip_sha256": "47dbf5e7cb0a024527d7eb41766596decc5698362a3cad5b86db29b9c6e7bd79",
+  "physical_device": "NOT TESTED"
+}

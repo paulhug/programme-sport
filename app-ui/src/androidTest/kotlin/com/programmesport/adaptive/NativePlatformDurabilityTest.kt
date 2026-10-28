@@ -36,7 +36,9 @@ class NativePlatformDurabilityTest {
         val marker=File(app.noBackupFilesDir,"native-durability-disposable")
         check(marker.exists() || !app.getDatabasePath(EncryptedDatabase.NAME).exists()) { "EXISTING_USER_DATABASE_REFUSED" }
         marker.writeText("fixture-only")
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_RESET_REQUESTED)
         app.repo.reset()
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.FIXTURE_READY)
     }
     @After fun cleanup() = runBlocking {
         if(::app.isInitialized) {
@@ -536,7 +538,9 @@ class NativePlatformDurabilityTest {
     }
 
     @Test fun nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss() = runBlocking {
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_LAUNCH_REQUESTED)
         val scenario = ActivityScenario.launch(MainActivity::class.java)
+        NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_ACTIVITY_READY)
         val created = NativeMapDiagnostics.created.get()
         val destroyed = NativeMapDiagnostics.destroyed.get()
         var outing by mutableStateOf(false)
@@ -575,19 +579,24 @@ class NativePlatformDurabilityTest {
                     }
                 }
             }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_CONTENT_READY)
             await {
                 scenario.onActivity { a ->
                     find(a.window.decorView)?.let { v -> original=v;v.getMapAsync { map.set(it) } }
                 }
                 map.get() != null
             }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_OBJECT_READY)
             // Wait for the actual local style; a cold JNI start has no fixed duration.
             val styleReady=java.util.concurrent.atomic.AtomicBoolean(false)
             scenario.onActivity { map.get().getStyle { styleReady.set(true) } }
             await { styleReady.get() }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_STYLE_READY)
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_IDLE_READY)
             scenario.onActivity { map.get().moveCamera(org.maplibre.android.camera.CameraUpdateFactory.newLatLngZoom(
                 org.maplibre.android.geometry.LatLng(45.2, 6.2), 12.25)) }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_CAMERA_MOVED)
             repeat(6) { n ->
                 scenario.onActivity { outing = n % 2 == 0 }
                 await {
@@ -609,6 +618,7 @@ class NativePlatformDurabilityTest {
                 assertEquals(destroyed, NativeMapDiagnostics.destroyed.get())
                 assertFalse(GuardedMapResources.online.get())
             }
+            NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_TRANSFERS_CHECKED)
         } finally { scenario.close() }
         assertEquals(destroyed+1, NativeMapDiagnostics.destroyed.get())
     }

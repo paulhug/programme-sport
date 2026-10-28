@@ -15,6 +15,8 @@ import org.junit.runner.notification.RunListener
 /** Metadata only; deliberately omits exception messages and all repository content. */
 class NativePlatformEvidence : RunListener() {
     enum class Phase {
+        FIXTURE_RESET_REQUESTED, FIXTURE_READY,
+        MAP_LAUNCH_REQUESTED, MAP_ACTIVITY_READY, MAP_CONTENT_READY, MAP_OBJECT_READY, MAP_STYLE_READY, MAP_IDLE_READY, MAP_CAMERA_MOVED, MAP_TRANSFERS_CHECKED,
         SERVICE_START_REQUESTED, SERVICE_START_RUNNING,
         SERVICE_REPEAT_START_REQUESTED, SERVICE_REPEAT_START_RUNNING,
         SERVICE_PAUSE_REQUESTED, SERVICE_PAUSED,

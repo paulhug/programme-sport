@@ -6,6 +6,13 @@ spec=importlib.util.spec_from_file_location('ui_platform_diagnostics',Path(__fil
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 class PlatformCaseDiagnosticsTest(unittest.TestCase):
+    def test_widget_failure_keeps_only_fixed_phase_and_source_locations(self):
+        import json
+        row = dict(test='widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData', phase='native_widget_views', category='ComposeTimeoutException')
+        self.assertEqual(row, module.functional_body_error(json.dumps(row)))
+        row['phase'] = 'native_widget_PRIVATE'
+        self.assertIsNone(module.functional_body_error(json.dumps(row)))
+
     def test_failure_keeps_the_exact_case_phase_and_source_line_without_any_message(self):
         row=dict(class_='unused',test='nativeRasterRequestsDoNotBlockCameraAndResumeAfterConsentCancellation',
             status='failed',failure_category='AssertionError',last_phase='RASTER_PIXELS_VISIBLE',duration_ms=42,

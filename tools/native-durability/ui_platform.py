@@ -46,8 +46,8 @@ def functional_body_error(raw):
     except (ValueError,TypeError):return None
     if not isinstance(data,dict):return None
     if data.get('test') not in {'programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol', 'studioModelCorrectionRecreationAndPerformedWorkRemainCanonical', 'aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate', 'sessionNavigationNotificationActivityRecreationAndActualFinish',
-            'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation'}:return None
-    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|waiting for [a-z0-9_-]{1,80}|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise)',data['phase']):return None
+            'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation', 'widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData'}:return None
+    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|waiting for [a-z0-9_-]{1,80}|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise|native_widget_(?:journal|views|chooser|cleanup))',data['phase']):return None
     if not isinstance(data.get('category'),str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_$]{0,99}',data['category']):return None
     result = {key:data[key] for key in ('test','phase','category')}
     if type(data.get('scenario_intent_matches')) is bool:
@@ -117,6 +117,12 @@ def main():
     try:
         log=module.instrument(call,a.output,PACKAGE,command,a.timeout)
     finally:
+        # A timeout still contains useful source locations from earlier failed cases.
+        # Preserve only validated technical identities, never the raw exception payload.
+        partial = a.output/'instrumentation.txt'
+        if partial.is_file():
+            (a.output/'case-diagnostics.json').write_text(json.dumps(
+                case_diagnostics({'tests': [{'status': 'failed'}]}, partial.read_text()), indent=2)+'\n')
         collect_platform_progress(call,a.output,a.classes.split(','))
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
