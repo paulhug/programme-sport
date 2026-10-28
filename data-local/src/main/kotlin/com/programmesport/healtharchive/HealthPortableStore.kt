@@ -105,7 +105,7 @@ object HealthPortableStore {
                 require(!query(db,"SELECT 1 FROM portable_restore_seen WHERE kind=? AND id=?",kind,id).use { it.moveToFirst() }) { "HEALTH_BACKUP_DUPLICATE" }
                 db.execSQL("INSERT INTO portable_restore_seen VALUES(?,?)",arrayOf<Any?>(kind,id))
             }
-            PortableHealthBackup.read(source,password) { stream,_->
+            try { PortableHealthBackup.read(source,password) { stream,_->
                 val input=DataInputStream(stream);val prefix=ByteArray(magic.size);input.readFully(prefix);require(prefix.contentEquals(magic)) { FORMAT }
                 val inventory=json.decodeFromString(HealthBackupInventory.serializer(),text(input,4096));validate(inventory)
                 var run:HealthImportRun?=null
@@ -187,8 +187,7 @@ object HealthPortableStore {
                 checkActive()
                 HealthRestoreReport(inventory,added,known,newHeads,retainedHeads,addedCommands.size)
             }.also { report->
-                db.execSQL("DROP TABLE portable_restore_seen")
                 if(confirmed)data.setting("health_restore_receipt",json.encodeToString(HealthRestoreReceipt.serializer(),HealthRestoreReceipt(Instant.now().toString(),report)))
-            }
+            } } finally { try { db.execSQL("DROP TABLE IF EXISTS portable_restore_seen") } catch(e: Throwable) {} }
         }
 }

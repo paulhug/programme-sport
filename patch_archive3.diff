@@ -1,0 +1,22 @@
+--- data-local/src/test/kotlin/com/programmesport/healtharchive/EncryptedArchiveTest.kt
++++ data-local/src/test/kotlin/com/programmesport/healtharchive/EncryptedArchiveTest.kt
+@@ -87,4 +87,19 @@
+         val outside=Files.createTempFile("untrusted",".tmp");Files.createSymbolicLink(File(d,"000000000000.hpage").toPath(),outside)
+         assertThrows(IllegalArgumentException::class.java){EncryptedArchiveJournal(d,"test"){k}.cursor("hc.weight")}
+     }
++
++    @Test fun largeScaleHistoricalArchivePerformance() {
++        val d=directory();val k=key();val s=EncryptedArchiveJournal(d,"test"){k}
++        val start = System.currentTimeMillis()
++        for (i in 0 until 50) {
++            val records = (0 until 50).map { j ->
++                val r = batch(i.toLong()).upserts.single()
++                r.copy(key=r.key.copy(externalId="TEST-historical-${i}-${j}"),
++                    time=MeasureTime("2020-01-01T00:00:00.123456789Z"))
++            }
++            val batch = batch(i.toLong(), if (i == 0) null else "TEST-token-${i}").copy(upserts=records)
++            s.append(batch)
++        }
++        assertTrue(System.currentTimeMillis() - start < 10000)
++    }
+ }
