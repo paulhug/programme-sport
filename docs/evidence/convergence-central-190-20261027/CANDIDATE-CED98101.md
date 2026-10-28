@@ -42,7 +42,7 @@ La référence précédente app-ui était de 1 624 tests et douze échecs ; elle
 
 ## Android natif
 
-Recette au même SHA : [run 40602288517](https://github.com/paulhug/programme-sport/actions/runs/40602288517), **incomplète après 900 s**. Deux cas terminés avec succès : séance avec pause/reprise, notification, recréation et bilan ; navigation et 29 captures, dont Corps numérique sombre et police 200 %. Le test du widget échoue en attendant une durée dans les deux tailles alors que le petit affiche un nombre de séances. La carte reste active jusqu'au timeout ; le cas de restauration suivant n'a pas démarré. Aucun vert global natif revendiqué.
+Recette au même SHA : [run 40602288517](https://github.com/paulhug/programme-sport/actions/runs/40602288517), **incomplète après 900 s**. Deux cas terminés avec succès : séance avec pause/reprise, notification, recréation et bilan ; navigation et 29 captures, dont Corps numérique sombre et police 200 %. Le test du widget échoue en attendant une durée dans les deux tailles alors que le petit affiche un nombre d’activités. La carte reste active jusqu'au timeout ; le cas de restauration suivant n'a pas démarré. Aucun vert global natif revendiqué.
 
 [Métadonnées et captures sélectionnées](native-ced98101/receipt.json). Les 29 captures complètes restent dans [l'artefact de preuves](https://github.com/paulhug/programme-sport/actions/runs/40602288517/artifacts/12780731654), rétention trois jours. La capture de bilan visuel montre une séance volontairement abandonnée ; le cas distinct de séance complète atteste les séries réellement validées. Ne pas confondre ces deux fixtures.
 
@@ -55,3 +55,9 @@ Reprise ciblée : widget corrigé selon son vrai contrat, carte avec phases tech
 Les données du banc et toutes ses captures sont **SYNTHETIC**, jetables et sans rapport avec les données du propriétaire. Aucun appareil physique disponible : fluidité, batterie, GPU, GPS réel, lanceur Samsung, vibrations, voix installée, Gemma Galaxy et TalkBack physique non qualifiés. La cible Santé froide 300 ms n'est pas démontrée ; les mesures hôte antérieures restent distinctes d'une mesure téléphone.
 
 Aucune fusion, Release publique, installation physique, nouvelle permission sensible, clé ou signature de production/Preview. Les APK Debug internes sont ceux du laboratoire existant.
+
+### Reprise `5da3ec45`
+
+[Run 40606243320](https://github.com/paulhug/programme-sport/actions/runs/40606243320) : **carte native et restauration natives validées**, un cas chacune, zéro échec ni ignoré. Six transferts de la même MapView entre planificateur et sortie, caméra conservée, aucune recréation ; restauration des faits aquatiques et documents Outdoor sans duplication. Le blocage du passage mélangé ne se reproduit pas lors des invocations indépendantes du même test ; aucune correction de moteur ne se justifie sur cette preuve.
+
+Le widget remplit ses deux RemoteViews, ouvre Jour puis le vrai chapitre. Le test échoue ensuite sur un bouton de partage hors des éléments actuellement composés par la LazyColumn. Reprise limitée à ce cas, avec défilement de la liste jusqu'au bouton. Aucune assertion de confidentialité, de non-écriture ou de révocation d'URI supprimée. Sources produit et dépendances inchangées depuis `ced98101` ; compilation AndroidTest et 85 tests de harnais verts. [Reçus natifs séparés](native-5da3ec45/accelerated.json).

@@ -15,12 +15,14 @@ spec.loader.exec_module(module)
 
 
 class LaunchDiagnosticsTest(unittest.TestCase):
-    def test_candidate_retry_is_bounded_per_unfinished_case_and_keeps_storage_after_map(self):
+    def test_candidate_retry_keeps_only_the_remaining_widget_share_case(self):
         rows = module.suite_plan("experience-captures")
-        self.assertEqual(["native-widget-share", "native-map-transfer", "native-archive-restore"], [r[0] for r in rows])
+        self.assertEqual(["native-widget-share"], [r[0] for r in rows])
         selected = [r[1][r[1].index("--classes")+1] for r in rows]
-        self.assertEqual(3, len(set(selected)))
+        self.assertEqual(1, len(set(selected)))
         self.assertTrue(all(s.count("#") == 1 for s in selected))
+        self.assertNotIn("nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss", repr(rows))
+        self.assertNotIn("aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts", repr(rows))
         self.assertNotIn("assembledExperienceCapturesForClaude", repr(rows))
         self.assertNotIn("sessionNavigationNotificationActivityRecreationAndActualFinish", repr(rows))
         self.assertTrue(all(r[2] <= 300 and not r[3] for r in rows))

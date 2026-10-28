@@ -430,7 +430,7 @@ class NativeFunctionalConvergenceTest {
                 is android.view.ViewGroup -> (0 until v.childCount).joinToString(" ") { words(v.getChildAt(it)) }
                 else -> ""
             }
-            // The compact widget displays a session count, the wide widget a duration.
+            // The compact widget displays an activity count, the wide widget a weekly summary.
             val expected = runBlocking { GlanceSource.snapshot(app, app.repo.current()) }
             assertEquals(1, expected.weekCount)
             fun readViews(): List<String> {
@@ -446,6 +446,7 @@ class NativeFunctionalConvergenceTest {
                 assertFalse(words(it).contains("SYNTHETIC lab"))
                 assertFalse(it.findViewById<android.view.View>(R.id.widget_root).contentDescription.isNullOrBlank())
             }
+            val before = runBlocking { app.repo.backup().entries }
             // The wide widget returns to the actual Activity's Jour destination.
             scenarioIntent.action = HomeWidgets.OPEN_TODAY
             compose.runOnIdle { views.last().findViewById<android.view.View>(R.id.widget_root).performClick() }
@@ -455,7 +456,8 @@ class NativeFunctionalConvergenceTest {
             val chapter = "chapter-month-m-$month"
             compose.onNodeWithTag("story-book").performScrollToNode(hasTestTag(chapter))
             tap(chapter); waitTag("chapter-page")
-            compose.onNodeWithTag("chapter-share").performScrollTo().performClick()
+            compose.onNodeWithTag("chapter-page").performScrollToNode(hasTestTag("chapter-share"))
+            tap("chapter-share")
             waitTag("chapter-share-image")
             val text = compose.onNodeWithTag("chapter-share-text").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
             assertFalse(text.contains("SYNTHETIC lab"))
@@ -469,7 +471,7 @@ class NativeFunctionalConvergenceTest {
                 File(app.cacheDir, ChapterShareImage.DIR).listFiles().isNullOrEmpty()
             }
             waitTag("chapter-page")
-            val before = runBlocking { app.repo.backup().entries }
+            assertEquals(before, runBlocking { app.repo.backup().entries })
             compose.activityRule.scenario.recreate()
             waitTag("chapter-page")
             assertEquals(before, runBlocking { app.repo.backup().entries })

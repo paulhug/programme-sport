@@ -52,13 +52,11 @@ def suite_plan(campaign):
         return [("experience-captures", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
             "com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude"], 900, False)]
     if campaign == "experience-captures":
-        # The two completed ced98101 cases/captures remain evidence. Retry only
-        # the failed widget, blocked map and the storage case starved by that block.
+        # Completed ced98101 and 5da3ec45 cases remain evidence. Retry only the
+        # widget/share case after correcting its lazy-list test navigation.
         base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
         return [(name, base + ["com.programmesport.adaptive." + case], budget, False) for name, case, budget in (
             ("native-widget-share", "NativeFunctionalConvergenceTest#widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData", 300),
-            ("native-map-transfer", "NativePlatformDurabilityTest#nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss", 240),
-            ("native-archive-restore", "NativePlatformDurabilityTest#aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts", 240),
         )]
     if campaign == "outdoor-fidelity":
         # Receive ownership, recenter and injected position/lifecycle, once each.

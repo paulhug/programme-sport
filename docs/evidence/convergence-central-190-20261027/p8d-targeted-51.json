@@ -1,0 +1,45 @@
+{
+  "source": "received P8-D delta; sources unchanged since this targeted run",
+  "suites": [
+    {
+      "suite": "com.programmesport.SelfModelTest",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "45d87ce5944ad171a9fd869ab64f3bfdeceb985c37596670600250be6d7f3546"
+    },
+    {
+      "suite": "com.programmesport.SelfModelBTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "b9f844c9109d459de89ddd7c8141297f419e7fe8a8688e4a121838d4742fdfda"
+    },
+    {
+      "suite": "com.programmesport.SelfModelCTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "f74466d0a560758d3ad9b6a193eb8da68cdefc877b7e156363850070a645b0c3"
+    },
+    {
+      "suite": "com.programmesport.SelfModelDTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "f7da1e50c5440efa0e4bef391aed7d439234d043f340da91b9943271d341dda6"
+    },
+    {
+      "suite": "com.programmesport.regional.RegionalMapTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "c445dcca1273d5df8d3cd196bdc729ad02e536f55c9b772050888940cd748604"
+    }
+  ]
+}

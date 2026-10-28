@@ -1,0 +1,15 @@
+{
+  "code_sha": "5da3ec45156ae2818990a40a907f6138cc3cba1c",
+  "reason": "Complete the unresolved Lcl37 register assertion after admission reconciliation; no repeated broad campaign",
+  "dependency_verification": "strict",
+  "suites": [
+    {
+      "suite": "com.programmesport.visual.Lcl37GuideMotionsTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_sha256": "f68308dd95cd676c76ce38ca858bd0f6a77d93c80fcb0c28853704ee970705f0"
+    }
+  ]
+}
