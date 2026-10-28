@@ -16,8 +16,24 @@ import java.time.ZoneId
  */
 object SundayChapter {
     fun prepare(pack: Pack, journal: SelfJournal, now: Long): SundayChapterReport {
+        val zone = declaredZone(journal.input.settings).id
+        val week = weekCivil(now, zone)
+        val journalKey = SelfMemory.key(pack, journal, now)
+        SelfMemory.chapter(journalKey, week, now)?.let {
+            SelfMemory.noteChapterHit()
+            return it
+        }
+        SelfMemory.noteChapterMiss()
         val opened = WeekIntelligence.open(pack, journal, now)
-        return report(opened)
+        val built = report(opened)
+        return SelfMemory.putChapter(journalKey, week, now, nextBoundary(journal, now, built.review.periodUntil), built)
+    }
+
+    private fun nextBoundary(journal: SelfJournal, now: Long, periodUntil: Long): Long {
+        val times = journal.input.activities.map { it.at } + journal.input.pain.mapNotNull { it.until }
+        val next = times.filter { it > now }.minOrNull()
+        val end = if (periodUntil > now) periodUntil else now + 1
+        return minOf(next ?: end, end)
     }
 
     internal fun report(opened: OpenedSunday): SundayChapterReport {
@@ -29,8 +45,9 @@ object SundayChapter {
         val learned = learned(opened, facts)
         val split = splitByRestriction(opened, learned)
         val proposal = proposal(opened, split.second)
-        val tomorrow = JournalNovelties.tomorrow(opened.prepared.pack, opened.prepared.journal, opened.prepared.now)
+        val tomorrow = JournalNovelties.tomorrow(opened.prepared, opened.prepared.now)
         val coherence = loadCoherence(proposal, tomorrow)
+        val closure = WeekClosure.from(opened, facts, proposal, tomorrow, coherence)
         val week = WeekIntelligence.from(opened, proposal)
         return SundayChapterReport(
             openedOnSunday = date.dayOfWeek == DayOfWeek.SUNDAY,
@@ -50,6 +67,7 @@ object SundayChapter {
             intents = intents(review),
             tomorrow = tomorrow,
             loadCoherenceFr = coherence,
+            closure = closure,
         )
     }
 
@@ -851,6 +869,7 @@ data class SundayChapterReport(
     val intents: List<SundayIntent>,
     val tomorrow: TomorrowPreview,
     val loadCoherenceFr: String,
+    val closure: IntelligenceClosure,
 )
 
 data class SundayFacts(

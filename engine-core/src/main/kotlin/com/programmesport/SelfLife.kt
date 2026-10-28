@@ -60,6 +60,11 @@ internal object SelfLife {
         return DayBrief(lastConsultedAt, now, report.zoneId, changed, decisions, short, why, persisted = false, writes = false, scheduled = false)
     }
 
+    /**
+     * Réception #209 (`a99de487`) : leur `sundayReview` ré-inline la préparation et
+     * recalcule `findings` sur place. Garder [sundayReviewOf]. Ne pas fusionner les
+     * deux corps : un seul passage de `findings`, celui que le chapitre réutilise.
+     */
     fun sundayReview(pack: Pack, journal: SelfJournal, now: Long): SundayReview =
         sundayReviewOf(SelfCompute.prepare(pack, journal, now))
 

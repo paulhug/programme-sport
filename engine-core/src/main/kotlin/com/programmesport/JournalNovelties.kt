@@ -35,7 +35,7 @@ object JournalNovelties {
         return RecordsWall(rows.sortedWith(compareBy({ it.exerciseOrDiscipline }, { it.protocol }, { it.at }, { it.sourceId })), false)
     }
 
-    private fun bodyYears(prepared: Prepared): BodyYears {
+    internal fun bodyYears(prepared: Prepared): BodyYears {
         val zone = prepared.zone.id
         val buckets = linkedMapOf<String, MutableList<BodySource>>()
         fun bucket(at: Long): MutableList<BodySource> {
@@ -236,7 +236,7 @@ object JournalNovelties {
         else -> null
     }
 
-    private fun tomorrow(prepared: Prepared, now: Long): TomorrowPreview {
+    internal fun tomorrow(prepared: Prepared, now: Long): TomorrowPreview {
         val zone = prepared.zone.id
         val intents = prepared.journal.input.activities.filter { ActivityFacts.isIntent(it) && it.at >= now }
         val engagements = if (prepared.journal.engagements.isEmpty()) emptyList() else runCatching {
