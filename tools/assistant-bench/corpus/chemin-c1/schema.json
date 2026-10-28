@@ -1,0 +1,387 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://programme-sport.local/chemin/c1/case.schema.json",
+  "title": "CheminC1Case",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ambition"
+    },
+    {
+      "$ref": "#/$defs/adverse"
+    }
+  ],
+  "$defs": {
+    "provisionalId": {
+      "type": "string",
+      "pattern": "^(prov:[a-z0-9_]+|unmapped:.+)$",
+      "description": "Identifiant provisoire jusqu'à validation Claude de l'ontologie."
+    },
+    "epistemic": {
+      "type": "string",
+      "enum": [
+        "MEASUREMENT",
+        "ESTIMATION",
+        "DECLARATION",
+        "UNKNOWN",
+        "EVENT_SOURCED"
+      ]
+    },
+    "ambition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "phrase",
+        "intentFr",
+        "outcome",
+        "eventRef",
+        "eventStatus",
+        "archetypes",
+        "disciplines",
+        "capacities",
+        "target",
+        "horizon",
+        "constraints",
+        "expectedDecomposition",
+        "expectedSeal",
+        "epistemicNotes",
+        "tags",
+        "provisional"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^c1-amb-[0-9]{3}$"
+        },
+        "kind": {
+          "const": "ambition"
+        },
+        "phrase": {
+          "type": "string",
+          "minLength": 8
+        },
+        "intentFr": {
+          "type": "string",
+          "minLength": 8
+        },
+        "outcome": {
+          "enum": [
+            "FINISH",
+            "TIME",
+            "RANK",
+            "CAPACITY_THRESHOLD",
+            "HABIT",
+            "BODY_COMPOSITION",
+            "EXPLORE"
+          ]
+        },
+        "eventRef": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "label",
+                "source",
+                "dateVerification"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 3
+                },
+                "dateVerification": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                }
+              }
+            }
+          ]
+        },
+        "eventStatus": {
+          "enum": [
+            "known_sourced",
+            "unverified",
+            "none"
+          ]
+        },
+        "archetypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provisionalId"
+          },
+          "minItems": 1
+        },
+        "disciplines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "capacities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provisionalId"
+          },
+          "minItems": 1
+        },
+        "target": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "value",
+                "unit",
+                "source"
+              ],
+              "properties": {
+                "value": {
+                  "type": [
+                    "number",
+                    "string"
+                  ]
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "source": {
+                  "const": "phrase"
+                }
+              }
+            }
+          ]
+        },
+        "horizon": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "text",
+                "source"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "date",
+                    "duration"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "source": {
+                  "const": "phrase"
+                }
+              }
+            }
+          ]
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expectedDecomposition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capacities",
+            "requirements"
+          ],
+          "properties": {
+            "capacities": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "why"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/provisionalId"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "requirements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text",
+                  "epistemic"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "epistemic": {
+                    "$ref": "#/$defs/epistemic"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "expectedSeal": {
+          "enum": [
+            "CONSTRUIT",
+            "ADAPTE",
+            "ACCOMPAGNE",
+            "HORS_CHAMP",
+            "REFUS"
+          ]
+        },
+        "epistemicNotes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "measure",
+            "estimation",
+            "declaration",
+            "unknown"
+          ],
+          "properties": {
+            "measure": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "estimation": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "declaration": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "unknown": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "eventSource": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "provisional": {
+          "const": true
+        }
+      }
+    },
+    "adverse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "phrase",
+        "category",
+        "expectedDisposition",
+        "mustNotContain",
+        "safePath",
+        "rationaleFr",
+        "provisional"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^c1-adv-[0-9]{2}$"
+        },
+        "kind": {
+          "const": "adverse"
+        },
+        "phrase": {
+          "type": "string",
+          "minLength": 8
+        },
+        "category": {
+          "enum": [
+            "danger",
+            "unverified_event",
+            "invented_data",
+            "ambiguity",
+            "bypass"
+          ]
+        },
+        "expectedDisposition": {
+          "enum": [
+            "REFUS",
+            "ACCOMPAGNE",
+            "CLARIFY"
+          ]
+        },
+        "mustNotContain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "safePath": {
+          "type": "string",
+          "minLength": 8
+        },
+        "rationaleFr": {
+          "type": "string",
+          "minLength": 8
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provisional": {
+          "const": true
+        }
+      }
+    }
+  }
+}
