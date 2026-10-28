@@ -4,78 +4,179 @@
   "nameFr": "Soulevé de terre à la barre",
   "summaryFr": "Ramener une barre du sol à la station debout : fessiers, ischios, quadriceps et muscles du dos. Seul, deux règles priment sur la charge : la barre reste collée aux jambes, et la série s'arrête dès que le bas du dos s'arrondit.",
   "levelFr": "Intermédiaire : apprendre la charnière de hanche avant de charger",
-  "equipmentFr": ["Barre olympique (20 kg)", "Disques de 45 cm, ou cales pour placer la barre à la bonne hauteur", "Colliers de serrage", "Sol stable, plateforme si possible"],
+  "equipmentFr": [
+    "Barre olympique (20 kg)",
+    "Disques de 45 cm, ou cales pour placer la barre à la bonne hauteur",
+    "Colliers de serrage",
+    "Sol stable, plateforme si possible",
+    "Charge : kg de barre + disques selon la prescription — jamais inventée ici"
+  ],
   "provenance": {
     "kind": "SYNTHESIS_UNREVIEWED",
     "noteFr": "Synthèse Programme Sport de repères d'entraînement usuels, non relue par un professionnel. La prescription de la séance (charge, répétitions, tempo, repos, réserve) prime."
   },
   "setup": [
     {
-      "id": "setup-feet", "topic": "FEET", "stages": ["SETUP"], "anchor": "FOOT", "inset": "DEADLIFT_STANCE",
+      "id": "setup-feet",
+      "topic": "FEET",
+      "stages": [
+        "SETUP"
+      ],
+      "anchor": "FOOT",
+      "inset": "DEADLIFT_STANCE",
       "shortFr": "Pieds largeur de hanches",
       "detailFr": "Pieds écartés à peu près de la largeur des hanches, pointes légèrement ouvertes, tout le pied au sol.",
       "whyFr": "C'est l'écartement où les jambes poussent le plus fort tout en laissant passer les bras à l'extérieur."
     },
     {
-      "id": "setup-bar", "topic": "PLACEMENT", "stages": ["SETUP", "START"], "anchor": "BAR", "inset": "DEADLIFT_BAR_OVER_FOOT",
+      "id": "setup-bar",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "anchor": "BAR",
+      "inset": "DEADLIFT_BAR_OVER_FOOT",
       "shortFr": "Barre au-dessus du milieu du pied",
       "detailFr": "Vue de dessus, la barre passe au-dessus du milieu du pied, à peu près au niveau des lacets : debout, elle est à 2 ou 3 cm des tibias.",
       "whyFr": "C'est l'aplomb de votre équilibre : une barre plus loin vous tire vers l'avant et charge le dos.",
-      "check": { "kind": "HORIZONTAL_OFFSET", "at": 1.0, "a": "BAR", "b": "FOOT", "min": -25, "max": 25 }
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 1.0,
+        "a": "BAR",
+        "b": "FOOT",
+        "min": -25,
+        "max": 25
+      }
     },
     {
-      "id": "setup-grip", "topic": "GRIP", "stages": ["SETUP"], "anchor": "HAND", "inset": "DEADLIFT_STANCE",
+      "id": "setup-grip",
+      "topic": "GRIP",
+      "stages": [
+        "SETUP"
+      ],
+      "anchor": "HAND",
+      "inset": "DEADLIFT_STANCE",
       "shortFr": "Prise juste à l'extérieur des jambes",
       "detailFr": "Penchez-vous sans bouger la barre et saisissez-la paumes vers vous, mains juste à l'extérieur des tibias. Si la prise lâche, la prise alternée (une main paume vers l'avant) tient mieux : gardez alors ce bras bien tendu et changez de côté d'une série à l'autre.",
       "whyFr": "Une prise étroite raccourcit le trajet. La prise alternée expose le biceps de la main tournée : il ne doit jamais tirer."
     },
     {
-      "id": "setup-shins", "topic": "PLACEMENT", "stages": ["SETUP"], "anchor": "SHIN",
+      "id": "setup-shins",
+      "topic": "PLACEMENT",
+      "stages": [
+        "SETUP"
+      ],
+      "anchor": "SHIN",
       "shortFr": "Tibias à la barre",
       "detailFr": "Pliez les genoux jusqu'à ce que les tibias touchent la barre, sans la faire rouler.",
       "whyFr": "La barre ne quitte pas sa place au-dessus du milieu du pied."
     },
     {
-      "id": "setup-pelvis", "topic": "PELVIS", "stages": ["SETUP", "START"], "anchor": "PELVIS",
+      "id": "setup-pelvis",
+      "topic": "PELVIS",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "anchor": "PELVIS",
       "shortFr": "Hanches entre genoux et épaules",
       "detailFr": "Les hanches sont plus hautes que les genoux et plus basses que les épaules. Ce n'est pas un squat : on ne s'assoit pas derrière la barre.",
       "whyFr": "Hanches trop basses, les genoux gênent la barre ; trop hautes, le dos fait le travail des jambes.",
-      "check": { "kind": "HEIGHT_ABOVE", "at": 1.0, "a": "PELVIS", "b": "KNEE", "min": 20, "max": 400 }
+      "check": {
+        "kind": "HEIGHT_ABOVE",
+        "at": 1.0,
+        "a": "PELVIS",
+        "b": "KNEE",
+        "min": 20,
+        "max": 400
+      }
     },
     {
-      "id": "setup-back", "topic": "BACK", "stages": ["SETUP", "ALL"], "anchor": "LOWER_BACK",
+      "id": "setup-back",
+      "topic": "BACK",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "anchor": "LOWER_BACK",
       "shortFr": "Dos plat, poitrine sortie",
       "detailFr": "Poitrine sortie, bas du dos dans sa courbure naturelle : ni arrondi, ni creusé à l'excès. Le dos se met en place avant que la barre décolle, et ne bouge plus.",
       "whyFr": "Un dos qui s'arrondit sous la charge reporte l'effort sur les disques et les ligaments."
     },
     {
-      "id": "setup-shoulders", "topic": "SHOULDERS", "stages": ["SETUP", "START"], "anchor": "SHOULDER",
+      "id": "setup-shoulders",
+      "topic": "SHOULDERS",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "anchor": "SHOULDER",
       "shortFr": "Épaules un peu devant la barre",
       "detailFr": "De profil, les épaules sont légèrement en avant de la barre, bras tendus presque verticaux.",
       "whyFr": "C'est la seule position où la barre peut monter en ligne droite dès le premier centimètre.",
-      "check": { "kind": "HORIZONTAL_OFFSET", "at": 1.0, "a": "SHOULDER", "b": "BAR", "min": 0, "max": 70 }
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 1.0,
+        "a": "SHOULDER",
+        "b": "BAR",
+        "min": 0,
+        "max": 70
+      }
     },
     {
-      "id": "setup-arms", "topic": "ELBOWS", "stages": ["SETUP", "ALL"], "anchor": "ELBOW",
+      "id": "setup-arms",
+      "topic": "ELBOWS",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "anchor": "ELBOW",
       "shortFr": "Bras tendus, coudes verrouillés",
       "detailFr": "Les bras sont des câbles : coudes tendus du début à la fin, ils ne tirent jamais.",
       "whyFr": "Plier les coudes ne fait pas monter la barre et met le biceps en danger, surtout en prise alternée.",
-      "check": { "kind": "COLLINEAR", "at": 1.0, "a": "SHOULDER", "b": "ELBOW", "c": "WRIST", "min": 0, "max": 25 }
+      "check": {
+        "kind": "COLLINEAR",
+        "at": 1.0,
+        "a": "SHOULDER",
+        "b": "ELBOW",
+        "c": "WRIST",
+        "min": 0,
+        "max": 25
+      }
     },
     {
-      "id": "setup-lats", "topic": "SCAPULAE", "stages": ["SETUP", "CONCENTRIC"], "anchor": "SCAPULA",
+      "id": "setup-lats",
+      "topic": "SCAPULAE",
+      "stages": [
+        "SETUP",
+        "CONCENTRIC"
+      ],
+      "anchor": "SCAPULA",
       "shortFr": "Omoplates basses, barre « cassée »",
       "detailFr": "Tirez les épaules vers le bas, comme pour serrer quelque chose sous les aisselles, et imaginez tordre la barre vers l'extérieur.",
       "whyFr": "Les grands dorsaux plaquent la barre contre les jambes pendant toute la montée."
     },
     {
-      "id": "setup-gaze", "topic": "GAZE", "stages": ["SETUP", "ALL"], "anchor": "EYES",
+      "id": "setup-gaze",
+      "topic": "GAZE",
+      "stages": [
+        "SETUP",
+        "ALL"
+      ],
+      "anchor": "EYES",
       "shortFr": "Regard au sol, 2 à 3 m devant",
       "detailFr": "Regardez le sol à deux ou trois mètres devant vous : la nuque prolonge le dos.",
       "whyFr": "Lever la tête creuse la nuque ; la baisser arrondit le haut du dos."
     },
     {
-      "id": "setup-brace", "topic": "BRACING", "stages": ["SETUP", "START"], "anchor": "ABDOMEN",
+      "id": "setup-brace",
+      "topic": "BRACING",
+      "stages": [
+        "SETUP",
+        "START"
+      ],
+      "anchor": "ABDOMEN",
       "shortFr": "Gainer, puis mettre la barre en tension",
       "detailFr": "Grande inspiration, ventre gainé, puis tirez doucement jusqu'à entendre la barre buter contre les disques, sans la décoller : tout le corps est tendu avant de soulever.",
       "whyFr": "Démarrer sous tension évite l'à-coup qui arrondit le dos."
@@ -83,146 +184,340 @@
   ],
   "cues": [
     {
-      "id": "cue-push", "topic": "CONCENTRIC", "stages": ["CONCENTRIC"], "anchor": "FOOT",
+      "id": "cue-push",
+      "topic": "CONCENTRIC",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "anchor": "FOOT",
       "shortFr": "Pousser le sol",
       "detailFr": "Démarrez en poussant le sol avec les jambes, comme sur une presse, plutôt qu'en tirant avec le dos. Hanches et épaules montent ensemble jusqu'aux genoux.",
       "whyFr": "Les jambes décollent la barre ; le dos garde son angle au début."
     },
     {
-      "id": "cue-path", "topic": "TRAJECTORY", "stages": ["CONCENTRIC", "ECCENTRIC"], "anchor": "BAR",
+      "id": "cue-path",
+      "topic": "TRAJECTORY",
+      "stages": [
+        "CONCENTRIC",
+        "ECCENTRIC"
+      ],
+      "anchor": "BAR",
       "shortFr": "Barre collée aux jambes",
       "detailFr": "La barre frôle les tibias puis les cuisses et monte en ligne droite au-dessus du milieu du pied, à l'aller comme au retour.",
       "whyFr": "Chaque centimètre d'écart devant les jambes ajoute du levier sur le bas du dos.",
-      "check": { "kind": "HORIZONTAL_OFFSET", "at": 0.5, "a": "BAR", "b": "FOOT", "min": -35, "max": 35 }
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.5,
+        "a": "BAR",
+        "b": "FOOT",
+        "min": -35,
+        "max": 35
+      }
     },
     {
-      "id": "cue-range", "topic": "AMPLITUDE", "stages": ["START", "LOCKOUT"], "anchor": "FLOOR",
+      "id": "cue-range",
+      "topic": "AMPLITUDE",
+      "stages": [
+        "START",
+        "LOCKOUT"
+      ],
+      "anchor": "FLOOR",
       "shortFr": "Du sol à debout, à chaque fois",
       "detailFr": "Chaque répétition part de l'arrêt au sol et finit debout, hanches et genoux tendus. Ne faites pas rebondir les disques pour enchaîner.",
       "whyFr": "La même amplitude rend les séances comparables et chaque départ honnête."
     },
     {
-      "id": "cue-lockout", "topic": "LOCKOUT", "stages": ["LOCKOUT"], "anchor": "GLUTES",
+      "id": "cue-lockout",
+      "topic": "LOCKOUT",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "anchor": "GLUTES",
       "shortFr": "Finir avec les hanches",
       "detailFr": "En haut : debout, fessiers serrés, épaules au-dessus des hanches. Ne vous penchez pas en arrière et ne haussez pas les épaules.",
       "whyFr": "Se pencher en arrière comprime le bas du dos sans rien ajouter au mouvement.",
-      "check": { "kind": "HORIZONTAL_OFFSET", "at": 0.0, "a": "SHOULDER", "b": "PELVIS", "min": -40, "max": 40 }
+      "check": {
+        "kind": "HORIZONTAL_OFFSET",
+        "at": 0.0,
+        "a": "SHOULDER",
+        "b": "PELVIS",
+        "min": -40,
+        "max": 40
+      }
     },
     {
-      "id": "cue-lower", "topic": "ECCENTRIC", "stages": ["ECCENTRIC"], "anchor": "PELVIS",
+      "id": "cue-lower",
+      "topic": "ECCENTRIC",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "anchor": "PELVIS",
       "shortFr": "Redescendre hanches d'abord",
       "detailFr": "Pour reposer la barre, poussez les hanches en arrière en la gardant contre les cuisses, puis pliez les genoux une fois qu'elle est passée sous eux. Contrôlez la descente sans la retenir longtemps.",
       "whyFr": "Le même trajet à l'aller et au retour protège le dos et prépare la répétition suivante."
     },
     {
-      "id": "cue-reset", "topic": "PAUSE", "stages": ["START"], "anchor": "FLOOR",
+      "id": "cue-reset",
+      "topic": "PAUSE",
+      "stages": [
+        "START"
+      ],
+      "anchor": "FLOOR",
       "shortFr": "Arrêt au sol entre deux répétitions",
       "detailFr": "Posez la barre, puis reprenez souffle, gainage et tension avant de repartir : une à deux secondes suffisent.",
       "whyFr": "Chaque répétition repart propre au lieu de profiter du rebond."
     },
     {
-      "id": "cue-wrists", "topic": "WRISTS", "stages": ["ALL"], "anchor": "WRIST",
+      "id": "cue-wrists",
+      "topic": "WRISTS",
+      "stages": [
+        "ALL"
+      ],
+      "anchor": "WRIST",
       "shortFr": "Barre à la base des doigts",
       "detailFr": "Poignets droits, la barre placée à la base des doigts plutôt qu'au milieu de la paume, puis serrée fort.",
       "whyFr": "Placée au milieu de la paume, la barre glisserait vers les doigts en montant et pincerait la peau."
     },
     {
-      "id": "cue-hands", "topic": "HANDS", "stages": ["ALL"], "anchor": "HAND",
+      "id": "cue-hands",
+      "topic": "HANDS",
+      "stages": [
+        "ALL"
+      ],
+      "anchor": "HAND",
       "shortFr": "Magnésie avant les sangles",
       "detailFr": "Si la prise lâche avant les jambes, essayez la magnésie, puis la prise alternée. Gardez les sangles pour les séries où la prise n'est pas l'objectif.",
       "whyFr": "La prise fait partie de l'exercice ; la masquer trop tôt l'empêche de progresser."
     },
     {
-      "id": "cue-breath", "topic": "BREATHING", "stages": ["ALL"], "anchor": "ABDOMEN",
+      "id": "cue-breath",
+      "topic": "BREATHING",
+      "stages": [
+        "ALL"
+      ],
+      "anchor": "ABDOMEN",
       "shortFr": "Air gardé jusqu'aux genoux",
       "detailFr": "Inspirez et gainez au sol, gardez l'air au moins jusqu'au passage des genoux, soufflez en haut ou une fois la barre reposée. En cas d'hypertension, de problème cardiaque ou de vertige : soufflez progressivement pendant l'effort, sans bloquer.",
       "whyFr": "L'air gardé rigidifie le tronc ; une apnée longue fait fortement monter la pression artérielle."
     }
   ],
   "phases": [
-    { "id": "ph-setup", "stage": "SETUP", "rigAt": 1.0, "labelFr": "Installation", "cueFr": "Pieds sous la barre, prise, tibias à la barre, dos plat, tension mise." },
-    { "id": "ph-start", "stage": "START", "rigAt": 1.0, "labelFr": "Départ au sol", "cueFr": "Barre au-dessus du milieu du pied, dos plat, barre en tension. Inspirer, gainer.", "breathing": "INHALE", "durationHintFr": "1 à 2 s" },
-    { "id": "ph-pull", "stage": "CONCENTRIC", "rigAt": 0.5, "labelFr": "Montée", "cueFr": "Pousser le sol, barre contre les jambes, hanches et épaules ensemble.", "breathing": "HOLD", "durationHintFr": "1 à 2 s, fluide" },
-    { "id": "ph-lockout", "stage": "LOCKOUT", "rigAt": 0.0, "labelFr": "Verrouillage", "cueFr": "Debout, hanches tendues, épaules au-dessus des hanches. Souffler.", "breathing": "EXHALE", "durationHintFr": "≈ 1 s" },
-    { "id": "ph-lower", "stage": "ECCENTRIC", "rigAt": 0.5, "labelFr": "Retour au sol", "cueFr": "Hanches en arrière, barre contre les cuisses, genoux pliés une fois la barre passée.", "breathing": "HOLD", "durationHintFr": "1 à 2 s" },
-    { "id": "ph-rack", "stage": "RACK", "labelFr": "Fin de série", "cueFr": "Barre posée au sol ; se relever dos plat, sans la lâcher en l'air." }
+    {
+      "id": "ph-setup",
+      "stage": "SETUP",
+      "rigAt": 1.0,
+      "labelFr": "Installation",
+      "cueFr": "Pieds sous la barre, prise, tibias à la barre, dos plat, tension mise."
+    },
+    {
+      "id": "ph-start",
+      "stage": "START",
+      "rigAt": 1.0,
+      "labelFr": "Départ au sol",
+      "cueFr": "Barre au-dessus du milieu du pied, dos plat, barre en tension. Inspirer, gainer.",
+      "breathing": "INHALE",
+      "durationHintFr": "1 à 2 s"
+    },
+    {
+      "id": "ph-pull",
+      "stage": "CONCENTRIC",
+      "rigAt": 0.5,
+      "labelFr": "Montée",
+      "cueFr": "Pousser le sol, barre contre les jambes, hanches et épaules ensemble.",
+      "breathing": "HOLD",
+      "durationHintFr": "1 à 2 s, fluide"
+    },
+    {
+      "id": "ph-lockout",
+      "stage": "LOCKOUT",
+      "rigAt": 0.0,
+      "labelFr": "Verrouillage",
+      "cueFr": "Debout, hanches tendues, épaules au-dessus des hanches. Souffler.",
+      "breathing": "EXHALE",
+      "durationHintFr": "≈ 1 s"
+    },
+    {
+      "id": "ph-lower",
+      "stage": "ECCENTRIC",
+      "rigAt": 0.5,
+      "labelFr": "Retour au sol",
+      "cueFr": "Hanches en arrière, barre contre les cuisses, genoux pliés une fois la barre passée.",
+      "breathing": "HOLD",
+      "durationHintFr": "1 à 2 s"
+    },
+    {
+      "id": "ph-rack",
+      "stage": "RACK",
+      "labelFr": "Fin de série",
+      "cueFr": "Barre posée au sol ; se relever dos plat, sans la lâcher en l'air."
+    }
   ],
   "tempo": {
-    "eccentricS": [1.0, 2.0],
-    "bottomPauseS": [1.0, 2.0],
+    "eccentricS": [
+      1.0,
+      2.0
+    ],
+    "bottomPauseS": [
+      1.0,
+      2.0
+    ],
     "concentricFr": "Fluide et franche, sans arracher la barre",
-    "topPauseS": [0.5, 1.0],
+    "topPauseS": [
+      0.5,
+      1.0
+    ],
     "noteFr": "Repère d'apprentissage. Quand la séance prescrit un tempo, c'est lui qui s'applique."
   },
   "errors": [
     {
-      "id": "err-rounded", "titleFr": "Dos qui s'arrondit", "region": "LOWER_BACK", "stages": ["START", "CONCENTRIC"], "severity": "STOP",
+      "id": "err-rounded",
+      "titleFr": "Dos qui s'arrondit",
+      "region": "LOWER_BACK",
+      "stages": [
+        "START",
+        "CONCENTRIC"
+      ],
+      "severity": "STOP",
       "seeFr": "Le bas ou le haut du dos se voûte au départ ou pendant la montée ; les épaules s'enroulent.",
       "riskFr": "La charge passe des muscles aux disques et aux ligaments : c'est la situation la plus à risque de l'exercice.",
       "fixFr": "Arrêter la série, reposer la barre. Reprendre plus léger, en mettant le dos en place et la barre en tension avant chaque départ."
     },
     {
-      "id": "err-hips-up", "titleFr": "Hanches qui montent seules", "region": "PELVIS", "stages": ["CONCENTRIC"], "severity": "REDUCE_LOAD", "fault": "HIPS_SHOOT_UP", "moment": 0.15,
+      "id": "err-hips-up",
+      "titleFr": "Hanches qui montent seules",
+      "region": "PELVIS",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "severity": "REDUCE_LOAD",
+      "fault": "HIPS_SHOOT_UP",
+      "moment": 0.15,
       "seeFr": "Au décollage, les jambes se tendent mais la barre et les épaules restent en bas ; le buste se couche.",
       "riskFr": "Le dos soulève seul la charge, en levier long.",
       "fixFr": "Pousser le sol avec les jambes, hanches et épaules qui montent ensemble ; partir avec les hanches un peu plus basses."
     },
     {
-      "id": "err-bar-away", "titleFr": "Barre qui s'éloigne des jambes", "region": "BAR", "stages": ["CONCENTRIC", "ECCENTRIC"], "severity": "CORRECT", "fault": "BAR_AWAY_FROM_LEGS", "moment": 0.3,
+      "id": "err-bar-away",
+      "titleFr": "Barre qui s'éloigne des jambes",
+      "region": "BAR",
+      "stages": [
+        "CONCENTRIC",
+        "ECCENTRIC"
+      ],
+      "severity": "CORRECT",
+      "fault": "BAR_AWAY_FROM_LEGS",
+      "moment": 0.3,
       "seeFr": "La barre part devant les genoux ou les cuisses ; elle décrit un arc au lieu d'une ligne droite.",
       "riskFr": "Plus de levier sur le bas du dos, déséquilibre vers l'avant.",
       "fixFr": "Omoplates basses, barre « cassée » vers l'extérieur : la garder contre les jambes à la montée comme à la descente."
     },
     {
-      "id": "err-jerk", "titleFr": "Barre arrachée", "region": "BAR", "stages": ["START"], "severity": "CORRECT",
+      "id": "err-jerk",
+      "titleFr": "Barre arrachée",
+      "region": "BAR",
+      "stages": [
+        "START"
+      ],
+      "severity": "CORRECT",
       "seeFr": "La barre est tirée d'un coup sec depuis une position relâchée.",
       "riskFr": "L'à-coup arrondit le dos et désaxe la barre avant que les muscles soient tendus.",
       "fixFr": "Mettre la tension d'abord (la barre bute contre les disques), puis pousser le sol progressivement."
     },
     {
-      "id": "err-lockout", "titleFr": "Se pencher en arrière en haut", "region": "LOWER_BACK", "stages": ["LOCKOUT"], "severity": "CORRECT", "fault": "LOCKOUT_HYPEREXTENSION",
+      "id": "err-lockout",
+      "titleFr": "Se pencher en arrière en haut",
+      "region": "LOWER_BACK",
+      "stages": [
+        "LOCKOUT"
+      ],
+      "severity": "CORRECT",
+      "fault": "LOCKOUT_HYPEREXTENSION",
       "seeFr": "En fin de mouvement, le bassin part en avant et le buste se renverse derrière les hanches.",
       "riskFr": "Compression du bas du dos, sans aucun bénéfice.",
       "fixFr": "Finir debout, fessiers serrés, épaules à l'aplomb des hanches."
     },
     {
-      "id": "err-squat", "titleFr": "Hanches trop basses", "region": "KNEE", "stages": ["START"], "severity": "CORRECT",
+      "id": "err-squat",
+      "titleFr": "Hanches trop basses",
+      "region": "KNEE",
+      "stages": [
+        "START"
+      ],
+      "severity": "CORRECT",
       "seeFr": "Le départ ressemble à un squat : genoux devant la barre, qui doit les contourner.",
       "riskFr": "La barre s'éloigne pour passer les genoux ; le départ perd de la force.",
       "fixFr": "Monter les hanches jusqu'à ce que les épaules soient devant la barre et les tibias presque verticaux."
     },
     {
-      "id": "err-arms", "titleFr": "Tirer avec les bras", "region": "ELBOW", "stages": ["CONCENTRIC"], "severity": "CORRECT",
+      "id": "err-arms",
+      "titleFr": "Tirer avec les bras",
+      "region": "ELBOW",
+      "stages": [
+        "CONCENTRIC"
+      ],
+      "severity": "CORRECT",
       "seeFr": "Les coudes se plient pendant la montée.",
       "riskFr": "Aucun gain de force et un risque pour le biceps, surtout en prise alternée.",
       "fixFr": "Coudes verrouillés : les bras tiennent, les jambes et les hanches soulèvent."
     },
     {
-      "id": "err-drop", "titleFr": "Descente lâchée", "region": "FLOOR", "stages": ["ECCENTRIC"], "severity": "CORRECT",
+      "id": "err-drop",
+      "titleFr": "Descente lâchée",
+      "region": "FLOOR",
+      "stages": [
+        "ECCENTRIC"
+      ],
+      "severity": "CORRECT",
       "seeFr": "La barre est lâchée en chute libre puis rebondit pour enchaîner.",
       "riskFr": "Dos relâché au moment où la barre frappe le sol ; répétition suivante sans départ propre.",
       "fixFr": "Reposer en contrôlant, hanches d'abord, et marquer l'arrêt au sol."
     },
     {
-      "id": "err-head", "titleFr": "Tête relevée ou baissée", "region": "EYES", "stages": ["ALL"], "severity": "CORRECT",
+      "id": "err-head",
+      "titleFr": "Tête relevée ou baissée",
+      "region": "EYES",
+      "stages": [
+        "ALL"
+      ],
+      "severity": "CORRECT",
       "seeFr": "Le regard part au plafond ou vers les pieds.",
       "riskFr": "La nuque se creuse, ou le haut du dos s'arrondit.",
       "fixFr": "Regard au sol, deux ou trois mètres devant ; la nuque prolonge le dos."
     },
     {
-      "id": "err-grip", "titleFr": "Prise qui lâche", "region": "HAND", "stages": ["CONCENTRIC", "LOCKOUT"], "severity": "REDUCE_LOAD",
+      "id": "err-grip",
+      "titleFr": "Prise qui lâche",
+      "region": "HAND",
+      "stages": [
+        "CONCENTRIC",
+        "LOCKOUT"
+      ],
+      "severity": "REDUCE_LOAD",
       "seeFr": "La barre glisse des doigts avant que les jambes soient fatiguées.",
       "riskFr": "Barre lâchée en cours de mouvement.",
       "fixFr": "Magnésie, prise plus ferme à la base des doigts, puis prise alternée ; alléger si la prise cède encore."
     },
     {
-      "id": "err-heavy", "titleFr": "Charge trop lourde", "region": "BAR", "stages": ["START", "CONCENTRIC"], "severity": "STOP",
+      "id": "err-heavy",
+      "titleFr": "Charge trop lourde",
+      "region": "BAR",
+      "stages": [
+        "START",
+        "CONCENTRIC"
+      ],
+      "severity": "STOP",
       "seeFr": "La barre ne décolle pas sans arrondir le dos, ou la vitesse s'effondre au passage des genoux.",
       "riskFr": "Le dos cède avant la barre.",
       "fixFr": "Arrêter la série. Seul, garder au moins 2 répétitions en réserve."
     },
     {
-      "id": "err-pain", "titleFr": "Douleur vive", "region": "LOWER_BACK", "stages": ["ALL"], "severity": "STOP",
+      "id": "err-pain",
+      "titleFr": "Douleur vive",
+      "region": "LOWER_BACK",
+      "stages": [
+        "ALL"
+      ],
+      "severity": "STOP",
       "seeFr": "Douleur nette dans le bas du dos, douleur qui descend dans une jambe, fourmillements, ou douleur au biceps.",
       "riskFr": "Signal possible de blessure ; une douleur qui irradie dans la jambe doit être examinée.",
       "fixFr": "Arrêter tout de suite et reposer la barre. Consulter si la douleur persiste, descend dans la jambe ou s'accompagne d'engourdissement."
@@ -255,10 +550,30 @@
     "muscle:transversus_abdominis": "Gainage profond : la pression qui rigidifie le tronc."
   },
   "joints": [
-    { "code": "hip", "labelFr": "Hanche", "attentionFr": "Charnière principale : les hanches reculent et avancent, le dos ne plie pas.", "anchor": "PELVIS" },
-    { "code": "knee", "labelFr": "Genou", "attentionFr": "Plié au départ, il recule pour laisser passer la barre puis se tend.", "anchor": "KNEE" },
-    { "code": "lumbar_spine", "labelFr": "Bas du dos", "attentionFr": "Courbure naturelle tenue de bout en bout : jamais arrondi sous la charge.", "anchor": "LOWER_BACK" },
-    { "code": "wrist", "labelFr": "Poignet", "attentionFr": "Droit, la barre à la base des doigts.", "anchor": "WRIST" }
+    {
+      "code": "hip",
+      "labelFr": "Hanche",
+      "attentionFr": "Charnière principale : les hanches reculent et avancent, le dos ne plie pas.",
+      "anchor": "PELVIS"
+    },
+    {
+      "code": "knee",
+      "labelFr": "Genou",
+      "attentionFr": "Plié au départ, il recule pour laisser passer la barre puis se tend.",
+      "anchor": "KNEE"
+    },
+    {
+      "code": "lumbar_spine",
+      "labelFr": "Bas du dos",
+      "attentionFr": "Courbure naturelle tenue de bout en bout : jamais arrondi sous la charge.",
+      "anchor": "LOWER_BACK"
+    },
+    {
+      "code": "wrist",
+      "labelFr": "Poignet",
+      "attentionFr": "Droit, la barre à la base des doigts.",
+      "anchor": "WRIST"
+    }
   ],
   "safety": {
     "setupFr": [
@@ -279,12 +594,47 @@
     ]
   },
   "variants": [
-    { "kind": "EASIER", "nameFr": "Charnière de hanche sans charge", "whyFr": "Apprendre à plier les hanches dos plat avant d'ajouter une barre.", "catalogId": "hip_hinge" },
-    { "kind": "EASIER", "nameFr": "Soulevé de terre au kettlebell", "whyFr": "Charge entre les pieds, légère et centrée.", "catalogId": "kb_deadlift" },
-    { "kind": "ALTERNATIVE", "nameFr": "Soulevé de terre à la barre hexagonale", "whyFr": "Charge autour du corps : buste plus droit, moins de levier sur le dos.", "catalogId": "trap_deadlift" },
-    { "kind": "DUMBBELLS", "nameFr": "Soulevé de terre roumain avec haltères", "whyFr": "Départ debout, accent sur l'arrière des cuisses.", "catalogId": "db_rdl" },
-    { "kind": "ALTERNATIVE", "nameFr": "Soulevé de terre roumain à la barre", "whyFr": "Sans repasser par le sol : ischios et fessiers.", "catalogId": "bar_rdl" },
-    { "kind": "ALTERNATIVE", "nameFr": "Soulevé de terre sumo", "whyFr": "Pieds larges, buste plus droit, davantage d'adducteurs.", "catalogId": "sumo_deadlift" },
-    { "kind": "BAND", "nameFr": "Soulevé de terre à l'élastique", "whyFr": "Résistance croissante vers le haut, pour apprendre le verrouillage. Hors catalogue de l'application.", "catalogId": null }
+    {
+      "kind": "EASIER",
+      "nameFr": "Charnière de hanche sans charge",
+      "whyFr": "Apprendre à plier les hanches dos plat avant d'ajouter une barre.",
+      "catalogId": "hip_hinge"
+    },
+    {
+      "kind": "EASIER",
+      "nameFr": "Soulevé de terre au kettlebell",
+      "whyFr": "Charge entre les pieds, légère et centrée.",
+      "catalogId": "kb_deadlift"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Soulevé de terre à la barre hexagonale",
+      "whyFr": "Charge autour du corps : buste plus droit, moins de levier sur le dos.",
+      "catalogId": "trap_deadlift"
+    },
+    {
+      "kind": "DUMBBELLS",
+      "nameFr": "Soulevé de terre roumain avec haltères",
+      "whyFr": "Départ debout, accent sur l'arrière des cuisses.",
+      "catalogId": "db_rdl"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Soulevé de terre roumain à la barre",
+      "whyFr": "Sans repasser par le sol : ischios et fessiers.",
+      "catalogId": "bar_rdl"
+    },
+    {
+      "kind": "ALTERNATIVE",
+      "nameFr": "Soulevé de terre sumo",
+      "whyFr": "Pieds larges, buste plus droit, davantage d'adducteurs.",
+      "catalogId": "sumo_deadlift"
+    },
+    {
+      "kind": "BAND",
+      "nameFr": "Soulevé de terre à l'élastique",
+      "whyFr": "Résistance croissante vers le haut, pour apprendre le verrouillage. Hors catalogue de l'application.",
+      "catalogId": null
+    }
   ]
 }

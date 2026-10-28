@@ -4,32 +4,31 @@
   "entries": {
     "farmer": {
       "show": "GUIDE",
-      "reasonFr": "Réception sélective L-CL-47 : marche et appuis relus sur les planches, couverture des lectures et zones musculaires raccordée. Revue technique synthétique, pas validation professionnelle.",
+      "reasonFr": "Réception finale biblio 2026-10-28 : foulée, appuis et consignes corrigés sur primitives 2D/3D. Revue technique synthétique, pas validation professionnelle. SYNTHESIS_UNREVIEWED.",
       "issuesFr": [
-        "1 Départ : Foulée démesurée : jambes écartées d'environ 70°, pieds séparés de près de la moitié de l'image. C'est une posture de fente ou de grand écart, pas des « petits pas ».",
-        "1 Départ : Pieds légèrement au-dessus de la ligne de sol.",
-        "2 Geste : Même grand écart, jambes simplement inversées : contredit la légende « petits pas réguliers ».",
-        "3 Retour : Flèche vers l'arrière : suggère de marcher à reculons.",
-        "3 Retour : « Revenir au départ en gardant les mêmes appuis » n'a pas de sens pour un porté en marche (la consigne est de s'arrêter et de reposer les charges)."
+        "CORRIGÉ 2026-10-28 — Foulée : séparation max ~22 cm (petits pas), plus de grand écart ~70°.",
+        "CORRIGÉ 2026-10-28 — Appuis : plant 3D (talon/avant-pied au sol, gap < 0,6 u) ; invariants OK sur 0..1.",
+        "CORRIGÉ 2026-10-28 — Consignes : cycle de marche avant ; fin = s'arrêter et poser (plus de « mêmes appuis » / retour à reculons).",
+        "CORRIGÉ 2026-10-28 — Setting3 gait : « Petits pas », explicite « pas un retour à reculons ».",
+        "Reste pédagogique : le croquis illustre un cycle (phase 1 = même rôle d'appui qu'au départ, bassin avancé) — pas une pose des charges séparée en animation."
       ],
       "shipped047": "legacy",
-      "verdict047": "MISLEADING",
-      "reviewed": "Codex, 27 octobre 2026"
+      "verdict047": "CORRECTED",
+      "reviewed": "Grokbot réception finale, 28 octobre 2026 — planches docs/evidence/grokbot/biblio-guides-20261028/"
     },
     "db_step_up": {
       "show": "GUIDE",
-      "reasonFr": "Réception sélective L-CL-47 : marche et appuis relus sur les planches, couverture des lectures et zones musculaires raccordée. Revue technique synthétique, pas validation professionnelle.",
+      "reasonFr": "Réception finale biblio 2026-10-28 : marche basse, appuis, hanche et swing corrigés sur primitives 2D/3D. Revue technique synthétique, pas validation professionnelle. SYNTHESIS_UNREVIEWED.",
       "issuesFr": [
-        "Départ : Genou de la jambe arrière plié à l'envers : il passe en arrière de la ligne hanche–pied (hyperextension d'environ 30°)",
-        "Départ : Bassin au niveau du plateau, au bord de la box : la figure paraît assise sur la box au lieu d'être debout devant",
-        "Départ : Box haute (plateau au-dessus du genou, cuisse avant au-dessus de l'horizontale) alors que la légende annonce une « marche basse »",
-        "Départ : Pied arrière très loin derrière (position de fente) au lieu d'appuis à largeur de bassin",
-        "Geste : Genou de la jambe libre plié à l'envers (environ 40° d'hyperextension)",
-        "Geste : Pied libre suspendu à hauteur du plateau, qui chevauche le bord de la box"
+        "CORRIGÉ 2026-10-28 — Box ~23 cm (BOX_H=120) ; légende « marche basse » alignée.",
+        "CORRIGÉ 2026-10-28 — Pied libre sous la hanche (trailFloorX=500, pas fente) ; genou trail sans hyperextension (Limits3 OK).",
+        "CORRIGÉ 2026-10-28 — Bassin nettement au-dessus du plateau au départ (pelvis–box > 250 mm).",
+        "CORRIGÉ 2026-10-28 — Plant trail sol puis box ; swing dorsi ≤ 35° (Limits3 max 45°) ; pas de chevauchement inventé du bord.",
+        "CORRIGÉ 2026-10-28 — Invariants3 OK densément 0..1 (os, contacts, symétrie, Limits3)."
       ],
       "shipped047": "legacy",
-      "verdict047": "INCORRECT",
-      "reviewed": "Codex, 27 octobre 2026"
+      "verdict047": "CORRECTED",
+      "reviewed": "Grokbot réception finale, 28 octobre 2026 — planches docs/evidence/grokbot/biblio-guides-20261028/"
     }
   }
 }

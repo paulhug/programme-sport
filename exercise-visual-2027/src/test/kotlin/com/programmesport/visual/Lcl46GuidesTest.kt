@@ -95,13 +95,16 @@ class Lcl46GuidesTest {
             }
         }
     }
-    @Test fun burpeeTransitionDefectPreventsAdmission() {
+    @Test fun burpeeTransitionsKeepInvariantsDensely() {
+        // Biblio 2026-10-28 : transitions ~0.25 / ~0.72 corrigées (morph + appuis).
+        // Reste candidat tant que Codex n'a pas admis ; densément OK sans baisser les seuils.
         assertNull(Guides.of("burpee"))
         assertNull(Motions3D.of("burpee"))
         val m = requireNotNull(Motions3D.ofCandidate("burpee"))
-        val f = m.frame(0.32f)
-        val report = Invariants3.check(f.pose, f.contacts, m.mirrored)
-        assertFalse("Known ankle breach must not be hidden by sampling only key poses", report.ok)
-        assertTrue(report.breaches.any { it.value > it.range.max })
+        for (i in 0..100) {
+            val ph = i / 100f
+            val report = Invariants3.check(m.frame(ph).pose, m.frame(ph).contacts, m.mirrored)
+            assertTrue("burpee @$ph : bone=${report.boneErrorMm} contact=${report.contactErrorMm} breaches=${report.breaches}", report.ok)
+        }
     }
 }

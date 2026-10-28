@@ -115,7 +115,7 @@ internal val LocalWeekReview = staticCompositionLocalOf<(() -> Unit)?> { null }
                     }
                 }
                 OutlinedButton({ ask("Fais la revue de ma semaine",
-                    AssistantContextSelection("period", from=report.facts.periodFrom, until=report.facts.periodUntil-1, reading="read_week")) }, Modifier.fillMaxWidth()) {
+                    AssistantContextSelection("period", from=report.facts.periodFrom, until=report.facts.periodUntil-1)) }, Modifier.fillMaxWidth()) {
                     Text("Interroger le Copilote sur cette semaine")
                 }
             }

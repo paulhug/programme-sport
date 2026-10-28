@@ -42,7 +42,7 @@ object AssistantSelectedContext {
             }
             "period" -> {
                 // Weekly bounds are issued in SundayChapter's declared civil zone.
-                val periodZone=if(selection.reading=="read_week") declaredZone(world.input.settings).id else world.zone
+                val periodZone=declaredZone(world.input.settings).id
                 fun periodDate(at:Long)=civilDate(at,periodZone)
                 val records=world.activities.filter { it.at in selection.from!!..selection.until!! }
                 val done=records.filter { ActivityFacts.isObserved(it) }

@@ -19,7 +19,7 @@ Les captures Robolectric clair/sombre/200 % sont des captures de présentation, 
 
 ## Guides et réserves
 
-La PR #223 `9141df71` est apparue pendant ce travail. Son reçu annonce 162 tests, un échec et un ignoré ; ses cinq guides sont encore candidats. Elle n'est pas promue par cette candidate. Les onze guides déjà admis sont préservés. Aucune reprise de ses travaux pédagogiques, ni de P8/P4 déjà reçus.
+La PR #223 est reçue sélectivement depuis `623edb367f540f5af24eca850d2b3815d2d8cf0d` (code qualifié `2fb3e5662cfb56d382fb7c13c314d22a9230f0f0`, 169 réussis, aucun échec, un exporteur facultatif ignoré chez le fournisseur). Corrections farmer/db_step_up, fiches de charge, tests et preuves du fournisseur conservés. Les onze guides admis restent onze ; les cinq autres restent candidats hors registres de production. La réception ne vaut pas validation professionnelle de cette synthèse. Aucun rejeu du travail pédagogique ou de P8/P4. La suite du module sera également qualifiée sur le SHA de convergence livré.
 
 La restauration arbitraire d'une ancienne semaine reste indisponible : seul le reçu courant est annulable selon ses conditions. Wear reste contractuel ; poids Gemma et SDK Samsung officiel ne sont pas déduits d'un Debug standard.
 

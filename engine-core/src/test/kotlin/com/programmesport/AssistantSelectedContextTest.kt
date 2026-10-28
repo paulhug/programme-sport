@@ -36,7 +36,7 @@ class AssistantSelectedContextTest {
         val world=AssistantTestProfile.world()
         val base=AssistantTurnPlanner.plan("Fais la revue de ma semaine",world)
         val report=(base.capability!!.value as CapabilityValue.WeekReview).report
-        val context=AssistantContextSelection("period",from=report.facts.periodFrom,until=report.facts.periodUntil-1,reading="read_week")
+        val context=AssistantContextSelection("period",from=report.facts.periodFrom,until=report.facts.periodUntil-1)
         val attached=AssistantSelectedContext.attach(base,context,world)
         assertEquals(base.fallback,attached.fallback)
         assertEquals(base.capability,attached.capability)
@@ -51,7 +51,7 @@ class AssistantSelectedContextTest {
             val world=original.copy(input=original.input.copy(settings=settings),settings=settings,
                 zone=java.time.ZoneOffset.UTC,now=java.time.Instant.parse("2026-10-28T11:00:00Z").toEpochMilli())
             val report=WeekActions.review(world)
-            val context=AssistantContextSelection("period",from=report.facts.periodFrom,until=report.facts.periodUntil-1,reading="read_week")
+            val context=AssistantContextSelection("period",from=report.facts.periodFrom,until=report.facts.periodUntil-1)
             val evidence=AssistantSelectedContext.resolve(context,world)
             assertEquals("2026-10-19 → 2026-10-25",evidence.label)
             assertTrue(evidence.facts.first().contains("du 2026-10-19 au 2026-10-25 inclus"))
