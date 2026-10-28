@@ -568,6 +568,8 @@ class NativeFunctionalConvergenceTest {
     }
 
     @Test fun weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity() {
+        val automation=InstrumentationRegistry.getInstrumentation().uiAutomation
+        compose.waitForIdle()
         waitTag("today-2027")
         val vm=model(); val now=System.currentTimeMillis()
         val settings=Settings(easyPace=390,windows=listOf("00:00","23:59"),timeZoneId="Europe/Paris",
@@ -588,11 +590,18 @@ class NativeFunctionalConvergenceTest {
             for (i in 0 until node.childCount) reviewAction(node.getChild(i))?.let { return it }
             return null
         }
+        waitTag("dock-orb")
+        compose.waitForIdle()
+        var nativeAction:Pair<android.view.accessibility.AccessibilityNodeInfo,Int>?=null
         waitFor("waiting for weekly-accessibility") {
-            reviewAction(InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow) != null
+            // Synchronize Compose after service connection/dialog dismissal, then read a fresh Android node.
+            compose.onAllNodes(isRoot()).fetchSemanticsNodes()
+            if(android.os.Build.VERSION.SDK_INT>=33) automation.clearCache()
+            nativeAction=reviewAction(automation.rootInActiveWindow)
+            nativeAction!=null
         }
-        val nativeAction=requireNotNull(reviewAction(InstrumentationRegistry.getInstrumentation().uiAutomation.rootInActiveWindow))
-        assertTrue(nativeAction.first.performAction(nativeAction.second))
+        val action=requireNotNull(nativeAction)
+        assertTrue(action.first.performAction(action.second))
         waitTag("week-review-current")
         tap("week-review-section-1")
         compose.activityRule.scenario.recreate()
