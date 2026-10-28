@@ -6,7 +6,7 @@ SYNTHESIS_UNREVIEWED.
 
 - **Cette PR (#223)** : fidélité visuelle + préparation admission. **Ne demande pas** d'interrompre la candidate Android Codex.
 - **Base PR** : `codex/integration-experience-190-20261027` @ `8e122b03…` (figée à l'ouverture).
-- **Drift #209** : HEAD distant a avancé vers `b7474aeb014c8af630f2062b54f494a6102be42a`. **Non rebasé / non mergé** ici — Codex gère le rebase/intégration.
+- **Drift #209** : HEAD distant a avancé vers `eba13d42cd53989108e3e12a18cbd976c6844b4f`. **Non rebasé / non mergé** ici — Codex gère le rebase/intégration.
 - Pas de touch P4 / journal / Santé / Claude / permissions / chiffrement / main / APK / clés.
 
 ## Ce que Codex peut recevoir tout de suite (production sûre)
@@ -52,3 +52,10 @@ Invariants3 + Limits3 + FaultStudy inchangés. Fautes dessinables des 5 candidat
 ## Preuves
 
 `docs/evidence/grokbot/biblio-guides-20261028/` — DECISIONS, QUALIFICATION, apres/, transitions/, faults/.
+
+## Qualification (réception finale)
+
+- Commande : `./gradlew :exercise-visual-2027:test --dependency-verification=strict`
+- Résultat : **169 OK / 0 fail / 1 skipped** (`Candidate3DPreviewTest.sheets` = exporteur facultatif)
+- **SHA code qualifié** : `2fb3e5662cfb56d382fb7c13c314d22a9230f0f0`
+- Détail : `QUALIFICATION.md`
