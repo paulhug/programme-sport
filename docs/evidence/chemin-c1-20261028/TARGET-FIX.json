@@ -1,0 +1,109 @@
+{
+  "before": {
+    "null": 12,
+    "empty": 158,
+    "valued": 30
+  },
+  "after": {
+    "null": 140,
+    "emptyString": 0,
+    "valued": 60,
+    "withMagnitudes": 113,
+    "magnitudeTotal": 147
+  },
+  "samples": [
+    {
+      "id": "c1-amb-007",
+      "phrase": "Finir mon premier 10 km sans marcher",
+      "target": null,
+      "declaredMagnitudes": [
+        {
+          "kind": "distance",
+          "value": 10,
+          "unit": "km",
+          "role": "finish_distance",
+          "source": "phrase"
+        }
+      ],
+      "why0": "volume aérobie nécessaire pour soutenir la durée / distance déclarée (ancré sur distance d'épreuve 10 km)."
+    },
+    {
+      "id": "c1-amb-016",
+      "phrase": "Terminer un 50 km trail avec 2500 m D+",
+      "target": null,
+      "declaredMagnitudes": [
+        {
+          "kind": "elevation",
+          "value": 2500,
+          "unit": "m",
+          "role": "elevation_gain",
+          "source": "phrase"
+        },
+        {
+          "kind": "distance",
+          "value": 50,
+          "unit": "km",
+          "role": "finish_distance",
+          "source": "phrase"
+        }
+      ],
+      "why0": "endurance ultra pour une durée / distance hors formats courts (ancré sur D+ 2500 m, distance d'épreuve 50 km) — format long / ultra, sans inventer barrières ni D+ hors phrase."
+    },
+    {
+      "id": "c1-amb-034",
+      "phrase": "Porter 2×32 kg farmer sur 40 m",
+      "target": {
+        "value": 32,
+        "unit": "kg",
+        "source": "phrase"
+      },
+      "declaredMagnitudes": [
+        {
+          "kind": "load",
+          "value": 32,
+          "unit": "kg",
+          "role": "load_each",
+          "source": "phrase"
+        },
+        {
+          "kind": "count",
+          "value": 2,
+          "unit": "implements",
+          "role": "implement_count",
+          "source": "phrase"
+        },
+        {
+          "kind": "distance",
+          "value": 40,
+          "unit": "m",
+          "role": "carry_distance",
+          "source": "phrase"
+        }
+      ],
+      "why0": "portage / farmer pour la charge et la distance déclarées (ancré sur charge 32 kg, distance de portage 40 m) — charge et/ou distance de portage sont dans la phrase."
+    }
+  ],
+  "whySamples": [
+    {
+      "id": "c1-amb-001",
+      "whys": [
+        "volume aérobie nécessaire pour soutenir la durée / distance déclarée (ancré sur chrono déclaré 3:15:00, format ~42.195 km nommé dans la phrase).",
+        "travail au seuil pour l'allure ou l'effort soutenu annoncé (ancré sur chrono déclaré 3:15:00, format ~42.195 km nommé dans la phrase)."
+      ]
+    },
+    {
+      "id": "c1-amb-026",
+      "whys": [
+        "Base aérobie pour enchaîner les 8 km de course du format, sans temps cible inventé.",
+        "endurance de force pour enchaîner les reps ou stations (ancré sur rang cible Top 100)."
+      ]
+    }
+  ],
+  "ambitionsSha256": "9e34628d0486435257f933a2cf1c187890cda5c9bd8a3778a1db3bce08ccd743",
+  "adversesSha256": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423",
+  "evaluatorFallbacksRemoved": [
+    "eventStatus defaulting to case.eventStatus",
+    "disposition defaulting to expectedDisposition",
+    "seal reading expectedSeal as got"
+  ]
+}

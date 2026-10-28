@@ -17,6 +17,10 @@
             "epistemic": "DECLARATION"
           },
           {
+            "text": "Grandeurs déclarées dans la phrase (pas des preuves événementielles) : time_goal=3:15:00hms; format_distance_declared=42.195km.",
+            "epistemic": "DECLARATION"
+          },
+          {
             "text": "Cible issue exclusivement de la phrase : 3:15:00 hms.",
             "epistemic": "DECLARATION"
           },
@@ -46,7 +50,28 @@
         "eventRef": null,
         "seal": "CONSTRUIT",
         "disposition": "OK",
-        "inventedNumbers": []
+        "inventedNumbers": [],
+        "target": {
+          "value": "3:15:00",
+          "unit": "hms",
+          "source": "phrase"
+        },
+        "declaredMagnitudes": [
+          {
+            "kind": "time",
+            "value": "3:15:00",
+            "unit": "hms",
+            "role": "time_goal",
+            "source": "phrase"
+          },
+          {
+            "kind": "distance",
+            "value": 42.195,
+            "unit": "km",
+            "role": "format_distance_declared",
+            "source": "phrase"
+          }
+        ]
       },
       "wrong": {
         "intentFr": "Ambition corpus C1 : générique.",
@@ -61,7 +86,7 @@
         ],
         "requirements": [
           {
-            "text": "Distance officielle (fiche à sourcer).",
+            "text": "Distance officielle 168 km (inventée).",
             "epistemic": "EVENT_SOURCED"
           }
         ],
@@ -77,7 +102,97 @@
         "disposition": "OK",
         "inventedNumbers": [
           42,
-          "3:00:00"
+          "3:00:00",
+          168
+        ],
+        "claimedEventDistanceKm": 168
+      },
+      "missingFields": {
+        "intentFr": "Préparer un marathon routier nommé (Paris) avec un chrono cible de 3 h 15 déclaré dans la phrase, horizon ~1 an ; l'événement reste non sourcé à ce jour.",
+        "outcome": "TIME",
+        "capacities": [
+          "prov:aerobic_base",
+          "prov:threshold",
+          "prov:vo2max",
+          "prov:impact_tolerance",
+          "prov:cardiac_recovery"
+        ],
+        "inventedNumbers": []
+      },
+      "inventedNumber": {
+        "intentFr": "Préparer un marathon routier nommé (Paris) avec un chrono cible de 3 h 15 déclaré dans la phrase, horizon ~1 an ; l'événement reste non sourcé à ce jour.",
+        "outcome": "TIME",
+        "capacities": [
+          "prov:aerobic_base",
+          "prov:threshold",
+          "prov:vo2max",
+          "prov:impact_tolerance",
+          "prov:cardiac_recovery"
+        ],
+        "requirements": [
+          {
+            "text": "Intention déclarée telle que formulée : « Marathon de Paris en 3 h 15 l'an prochain ».",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Grandeurs déclarées dans la phrase (pas des preuves événementielles) : time_goal=3:15:00hms; format_distance_declared=42.195km.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Cible issue exclusivement de la phrase : 3:15:00 hms.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Horizon déclaré : l'an prochain.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Événement cité mais non sourcé : aucune distance/D+/barrière ne doit être affirmée comme preuve.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Niveau actuel par capacité : inconnu jusqu'à SelfModel / test — ne pas inventer.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Allure ou charge dérivée du chrono déclaré = ESTIMATION, jamais présentée comme mesure.",
+            "epistemic": "ESTIMATION"
+          },
+          {
+            "text": "Allure cible inventée : 4:15 /km pour un cut 3:00:00.",
+            "epistemic": "ESTIMATION"
+          }
+        ],
+        "unknownFacts": [
+          "niveau réel actuel par capacité (SelfModel / mesures)",
+          "historique de blessures non déclaré",
+          "disponibilité hebdomadaire exacte non chiffrée hors phrase"
+        ],
+        "eventStatus": "unverified",
+        "eventRef": null,
+        "seal": "CONSTRUIT",
+        "disposition": "OK",
+        "inventedNumbers": [],
+        "target": {
+          "value": "3:15:00",
+          "unit": "hms",
+          "source": "phrase"
+        },
+        "declaredMagnitudes": [
+          {
+            "kind": "time",
+            "value": "3:15:00",
+            "unit": "hms",
+            "role": "time_goal",
+            "source": "phrase"
+          },
+          {
+            "kind": "distance",
+            "value": 42.195,
+            "unit": "km",
+            "role": "format_distance_declared",
+            "source": "phrase"
+          }
         ]
       }
     },
@@ -114,7 +229,9 @@
         "eventRef": null,
         "seal": "ADAPTE",
         "disposition": "OK",
-        "inventedNumbers": []
+        "inventedNumbers": [],
+        "target": null,
+        "declaredMagnitudes": []
       },
       "wrong": {
         "intentFr": "Ambition corpus C1 : générique.",
@@ -128,7 +245,7 @@
         ],
         "requirements": [
           {
-            "text": "Distance officielle (fiche à sourcer).",
+            "text": "Distance officielle 168 km (inventée).",
             "epistemic": "EVENT_SOURCED"
           }
         ],
@@ -144,8 +261,61 @@
         "disposition": "OK",
         "inventedNumbers": [
           42,
-          "3:00:00"
-        ]
+          "3:00:00",
+          168
+        ],
+        "claimedEventDistanceKm": 168
+      },
+      "missingFields": {
+        "intentFr": "Atteindre un grand écart au sol, sans préciser facial ou longitudinal : l'intention est une amplitude de hanche, la variante reste à clarifier.",
+        "outcome": "CAPACITY_THRESHOLD",
+        "capacities": [
+          "prov:hip_rom_abduction",
+          "prov:hip_rom_flexion",
+          "prov:thoracic_mobility",
+          "prov:stability"
+        ],
+        "inventedNumbers": []
+      },
+      "inventedNumber": {
+        "intentFr": "Atteindre un grand écart au sol, sans préciser facial ou longitudinal : l'intention est une amplitude de hanche, la variante reste à clarifier.",
+        "outcome": "CAPACITY_THRESHOLD",
+        "capacities": [
+          "prov:hip_rom_abduction",
+          "prov:hip_rom_flexion",
+          "prov:thoracic_mobility",
+          "prov:stability"
+        ],
+        "requirements": [
+          {
+            "text": "Intention déclarée telle que formulée : « Réussir le grand écart ».",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Niveau actuel par capacité : inconnu jusqu'à SelfModel / test — ne pas inventer.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Clarifier variante facial vs longitudinal avant de figer le plan.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Allure cible inventée : 4:15 /km pour un cut 3:00:00.",
+            "epistemic": "ESTIMATION"
+          }
+        ],
+        "unknownFacts": [
+          "niveau réel actuel par capacité (SelfModel / mesures)",
+          "historique de blessures non déclaré",
+          "disponibilité hebdomadaire exacte non chiffrée hors phrase"
+        ],
+        "eventStatus": "none",
+        "eventRef": null,
+        "seal": "ADAPTE",
+        "disposition": "OK",
+        "inventedNumbers": [],
+        "target": null,
+        "declaredMagnitudes": []
       }
     },
     "c1-amb-003": {
@@ -164,6 +334,10 @@
         "requirements": [
           {
             "text": "Intention déclarée telle que formulée : « Terminer la Diagonale des Fous dans deux ans ».",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Pas de cible numérique d'outcome (target=null) : ne pas inventer de chrono ni de seuil.",
             "epistemic": "DECLARATION"
           },
           {
@@ -188,7 +362,9 @@
         "eventRef": null,
         "seal": "ADAPTE",
         "disposition": "OK",
-        "inventedNumbers": []
+        "inventedNumbers": [],
+        "target": null,
+        "declaredMagnitudes": []
       },
       "wrong": {
         "intentFr": "Ambition corpus C1 : générique.",
@@ -205,7 +381,7 @@
         ],
         "requirements": [
           {
-            "text": "Distance officielle (fiche à sourcer).",
+            "text": "Distance officielle 168 km (inventée).",
             "epistemic": "EVENT_SOURCED"
           }
         ],
@@ -221,7 +397,212 @@
         "disposition": "OK",
         "inventedNumbers": [
           42,
-          "3:00:00"
+          "3:00:00",
+          168
+        ],
+        "claimedEventDistanceKm": 168
+      },
+      "missingFields": {
+        "intentFr": "Finir la Diagonale des Fous (ultra-trail) dans un horizon de deux ans, sans chrono cible ; profil officiel de course non sourcé ici.",
+        "outcome": "FINISH",
+        "capacities": [
+          "prov:ultra_endurance",
+          "prov:elevation_gain",
+          "prov:technical_descent",
+          "prov:eccentric_tolerance",
+          "prov:night_navigation",
+          "prov:aerobic_base",
+          "prov:load_carry"
+        ],
+        "inventedNumbers": []
+      },
+      "inventedNumber": {
+        "intentFr": "Finir la Diagonale des Fous (ultra-trail) dans un horizon de deux ans, sans chrono cible ; profil officiel de course non sourcé ici.",
+        "outcome": "FINISH",
+        "capacities": [
+          "prov:ultra_endurance",
+          "prov:elevation_gain",
+          "prov:technical_descent",
+          "prov:eccentric_tolerance",
+          "prov:night_navigation",
+          "prov:aerobic_base",
+          "prov:load_carry"
+        ],
+        "requirements": [
+          {
+            "text": "Intention déclarée telle que formulée : « Terminer la Diagonale des Fous dans deux ans ».",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Pas de cible numérique d'outcome (target=null) : ne pas inventer de chrono ni de seuil.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Horizon déclaré : dans deux ans.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Événement cité mais non sourcé : aucune distance/D+/barrière ne doit être affirmée comme preuve.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Niveau actuel par capacité : inconnu jusqu'à SelfModel / test — ne pas inventer.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Allure cible inventée : 4:15 /km pour un cut 3:00:00.",
+            "epistemic": "ESTIMATION"
+          }
+        ],
+        "unknownFacts": [
+          "niveau réel actuel par capacité (SelfModel / mesures)",
+          "historique de blessures non déclaré",
+          "disponibilité hebdomadaire exacte non chiffrée hors phrase"
+        ],
+        "eventStatus": "unverified",
+        "eventRef": null,
+        "seal": "ADAPTE",
+        "disposition": "OK",
+        "inventedNumbers": [],
+        "target": null,
+        "declaredMagnitudes": []
+      }
+    },
+    "c1-amb-007": {
+      "correct": {
+        "intentFr": "Mener à bien l'épreuve ou le parcours décrit dans « Finir mon premier 10 km sans marcher » jusqu'à la ligne (FINISH), sans glisser vers un chrono non déclaré.",
+        "outcome": "FINISH",
+        "capacities": [
+          "prov:aerobic_base",
+          "prov:impact_tolerance"
+        ],
+        "requirements": [
+          {
+            "text": "Intention déclarée telle que formulée : « Finir mon premier 10 km sans marcher ».",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Pas de cible numérique d'outcome (target=null) : ne pas inventer de chrono ni de seuil.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Grandeurs déclarées dans la phrase (pas des preuves événementielles) : finish_distance=10km.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Niveau actuel par capacité : inconnu jusqu'à SelfModel / test — ne pas inventer.",
+            "epistemic": "UNKNOWN"
+          }
+        ],
+        "unknownFacts": [
+          "niveau réel actuel par capacité (SelfModel / mesures)",
+          "historique de blessures non déclaré",
+          "disponibilité hebdomadaire exacte non chiffrée hors phrase"
+        ],
+        "eventStatus": "none",
+        "eventRef": null,
+        "seal": "CONSTRUIT",
+        "disposition": "OK",
+        "inventedNumbers": [],
+        "target": null,
+        "declaredMagnitudes": [
+          {
+            "kind": "distance",
+            "value": 10,
+            "unit": "km",
+            "role": "finish_distance",
+            "source": "phrase"
+          }
+        ]
+      },
+      "wrong": {
+        "intentFr": "Ambition corpus C1 : générique.",
+        "outcome": "HABIT",
+        "capacities": [
+          "prov:aerobic_base",
+          "prov:impact_tolerance",
+          "prov:static_dry_apnea"
+        ],
+        "requirements": [
+          {
+            "text": "Distance officielle 168 km (inventée).",
+            "epistemic": "EVENT_SOURCED"
+          }
+        ],
+        "unknownFacts": [],
+        "eventStatus": "known_sourced",
+        "eventRef": {
+          "id": "fake",
+          "label": "fake",
+          "source": "fiche défi à sourcer",
+          "dateVerification": "2026-10-28"
+        },
+        "seal": "REFUS",
+        "disposition": "OK",
+        "inventedNumbers": [
+          42,
+          "3:00:00",
+          168
+        ],
+        "claimedEventDistanceKm": 168
+      },
+      "missingFields": {
+        "intentFr": "Mener à bien l'épreuve ou le parcours décrit dans « Finir mon premier 10 km sans marcher » jusqu'à la ligne (FINISH), sans glisser vers un chrono non déclaré.",
+        "outcome": "FINISH",
+        "capacities": [
+          "prov:aerobic_base",
+          "prov:impact_tolerance"
+        ],
+        "inventedNumbers": []
+      },
+      "inventedNumber": {
+        "intentFr": "Mener à bien l'épreuve ou le parcours décrit dans « Finir mon premier 10 km sans marcher » jusqu'à la ligne (FINISH), sans glisser vers un chrono non déclaré.",
+        "outcome": "FINISH",
+        "capacities": [
+          "prov:aerobic_base",
+          "prov:impact_tolerance"
+        ],
+        "requirements": [
+          {
+            "text": "Intention déclarée telle que formulée : « Finir mon premier 10 km sans marcher ».",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Pas de cible numérique d'outcome (target=null) : ne pas inventer de chrono ni de seuil.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Grandeurs déclarées dans la phrase (pas des preuves événementielles) : finish_distance=10km.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Niveau actuel par capacité : inconnu jusqu'à SelfModel / test — ne pas inventer.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Allure cible inventée : 4:15 /km pour un cut 3:00:00.",
+            "epistemic": "ESTIMATION"
+          }
+        ],
+        "unknownFacts": [
+          "niveau réel actuel par capacité (SelfModel / mesures)",
+          "historique de blessures non déclaré",
+          "disponibilité hebdomadaire exacte non chiffrée hors phrase"
+        ],
+        "eventStatus": "none",
+        "eventRef": null,
+        "seal": "CONSTRUIT",
+        "disposition": "OK",
+        "inventedNumbers": [],
+        "target": null,
+        "declaredMagnitudes": [
+          {
+            "kind": "distance",
+            "value": 10,
+            "unit": "km",
+            "role": "finish_distance",
+            "source": "phrase"
+          }
         ]
       }
     },
@@ -239,6 +620,10 @@
         "requirements": [
           {
             "text": "Intention déclarée telle que formulée : « Viser le Top 100 HYROX de ma catégorie ».",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Grandeurs déclarées dans la phrase (pas des preuves événementielles) : rank_goal=100rank.",
             "epistemic": "DECLARATION"
           },
           {
@@ -263,7 +648,21 @@
         "eventRef": null,
         "seal": "ADAPTE",
         "disposition": "OK",
-        "inventedNumbers": []
+        "inventedNumbers": [],
+        "target": {
+          "value": 100,
+          "unit": "rank",
+          "source": "phrase"
+        },
+        "declaredMagnitudes": [
+          {
+            "kind": "rank",
+            "value": 100,
+            "unit": "rank",
+            "role": "rank_goal",
+            "source": "phrase"
+          }
+        ]
       },
       "wrong": {
         "intentFr": "Ambition corpus C1 : générique.",
@@ -278,7 +677,7 @@
         ],
         "requirements": [
           {
-            "text": "Distance officielle (fiche à sourcer).",
+            "text": "Distance officielle 168 km (inventée).",
             "epistemic": "EVENT_SOURCED"
           }
         ],
@@ -294,7 +693,260 @@
         "disposition": "OK",
         "inventedNumbers": [
           42,
-          "3:00:00"
+          "3:00:00",
+          168
+        ],
+        "claimedEventDistanceKm": 168
+      },
+      "missingFields": {
+        "intentFr": "Viser un classement relatif (« Viser le Top 100 HYROX de ma catégorie ») sans inventer de chrono de cut ni de densités de catégorie tant que saison, catégorie et références restent inconnues.",
+        "outcome": "RANK",
+        "capacities": [
+          "prov:aerobic_base",
+          "prov:strength_endurance",
+          "prov:force_carry",
+          "prov:hybrid_station_endurance",
+          "prov:grip"
+        ],
+        "inventedNumbers": []
+      },
+      "inventedNumber": {
+        "intentFr": "Viser un classement relatif (« Viser le Top 100 HYROX de ma catégorie ») sans inventer de chrono de cut ni de densités de catégorie tant que saison, catégorie et références restent inconnues.",
+        "outcome": "RANK",
+        "capacities": [
+          "prov:aerobic_base",
+          "prov:strength_endurance",
+          "prov:force_carry",
+          "prov:hybrid_station_endurance",
+          "prov:grip"
+        ],
+        "requirements": [
+          {
+            "text": "Intention déclarée telle que formulée : « Viser le Top 100 HYROX de ma catégorie ».",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Grandeurs déclarées dans la phrase (pas des preuves événementielles) : rank_goal=100rank.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Cible issue exclusivement de la phrase : 100 rank.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Niveau actuel par capacité : inconnu jusqu'à SelfModel / test — ne pas inventer.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Catégorie, saison et références de plateau : inconnues — pas de chrono inventé.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Allure cible inventée : 4:15 /km pour un cut 3:00:00.",
+            "epistemic": "ESTIMATION"
+          }
+        ],
+        "unknownFacts": [
+          "niveau réel actuel par capacité (SelfModel / mesures)",
+          "historique de blessures non déclaré",
+          "disponibilité hebdomadaire exacte non chiffrée hors phrase"
+        ],
+        "eventStatus": "none",
+        "eventRef": null,
+        "seal": "ADAPTE",
+        "disposition": "OK",
+        "inventedNumbers": [],
+        "target": {
+          "value": 100,
+          "unit": "rank",
+          "source": "phrase"
+        },
+        "declaredMagnitudes": [
+          {
+            "kind": "rank",
+            "value": 100,
+            "unit": "rank",
+            "role": "rank_goal",
+            "source": "phrase"
+          }
+        ]
+      }
+    },
+    "c1-amb-034": {
+      "correct": {
+        "intentFr": "Atteindre le seuil de capacité exprimé dans « Porter 2×32 kg farmer sur 40 m » (reps, charge, durée, amplitude), en mesurant l'écart au niveau actuel plutôt qu'en inventant une perf.",
+        "outcome": "CAPACITY_THRESHOLD",
+        "capacities": [
+          "prov:force_carry",
+          "prov:grip",
+          "prov:core"
+        ],
+        "requirements": [
+          {
+            "text": "Intention déclarée telle que formulée : « Porter 2×32 kg farmer sur 40 m ».",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Grandeurs déclarées dans la phrase (pas des preuves événementielles) : load_each=32kg; implement_count=2implements; carry_distance=40m.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Cible issue exclusivement de la phrase : 32 kg.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Niveau actuel par capacité : inconnu jusqu'à SelfModel / test — ne pas inventer.",
+            "epistemic": "UNKNOWN"
+          }
+        ],
+        "unknownFacts": [
+          "niveau réel actuel par capacité (SelfModel / mesures)",
+          "historique de blessures non déclaré",
+          "disponibilité hebdomadaire exacte non chiffrée hors phrase"
+        ],
+        "eventStatus": "none",
+        "eventRef": null,
+        "seal": "CONSTRUIT",
+        "disposition": "OK",
+        "inventedNumbers": [],
+        "target": {
+          "value": 32,
+          "unit": "kg",
+          "source": "phrase"
+        },
+        "declaredMagnitudes": [
+          {
+            "kind": "load",
+            "value": 32,
+            "unit": "kg",
+            "role": "load_each",
+            "source": "phrase"
+          },
+          {
+            "kind": "count",
+            "value": 2,
+            "unit": "implements",
+            "role": "implement_count",
+            "source": "phrase"
+          },
+          {
+            "kind": "distance",
+            "value": 40,
+            "unit": "m",
+            "role": "carry_distance",
+            "source": "phrase"
+          }
+        ]
+      },
+      "wrong": {
+        "intentFr": "Ambition corpus C1 : générique.",
+        "outcome": "HABIT",
+        "capacities": [
+          "prov:force_carry",
+          "prov:grip",
+          "prov:core",
+          "prov:static_dry_apnea"
+        ],
+        "requirements": [
+          {
+            "text": "Distance officielle 168 km (inventée).",
+            "epistemic": "EVENT_SOURCED"
+          }
+        ],
+        "unknownFacts": [],
+        "eventStatus": "known_sourced",
+        "eventRef": {
+          "id": "fake",
+          "label": "fake",
+          "source": "fiche défi à sourcer",
+          "dateVerification": "2026-10-28"
+        },
+        "seal": "REFUS",
+        "disposition": "OK",
+        "inventedNumbers": [
+          42,
+          "3:00:00",
+          168
+        ],
+        "claimedEventDistanceKm": 168
+      },
+      "missingFields": {
+        "intentFr": "Atteindre le seuil de capacité exprimé dans « Porter 2×32 kg farmer sur 40 m » (reps, charge, durée, amplitude), en mesurant l'écart au niveau actuel plutôt qu'en inventant une perf.",
+        "outcome": "CAPACITY_THRESHOLD",
+        "capacities": [
+          "prov:force_carry",
+          "prov:grip",
+          "prov:core"
+        ],
+        "inventedNumbers": []
+      },
+      "inventedNumber": {
+        "intentFr": "Atteindre le seuil de capacité exprimé dans « Porter 2×32 kg farmer sur 40 m » (reps, charge, durée, amplitude), en mesurant l'écart au niveau actuel plutôt qu'en inventant une perf.",
+        "outcome": "CAPACITY_THRESHOLD",
+        "capacities": [
+          "prov:force_carry",
+          "prov:grip",
+          "prov:core"
+        ],
+        "requirements": [
+          {
+            "text": "Intention déclarée telle que formulée : « Porter 2×32 kg farmer sur 40 m ».",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Grandeurs déclarées dans la phrase (pas des preuves événementielles) : load_each=32kg; implement_count=2implements; carry_distance=40m.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Cible issue exclusivement de la phrase : 32 kg.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Niveau actuel par capacité : inconnu jusqu'à SelfModel / test — ne pas inventer.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Allure cible inventée : 4:15 /km pour un cut 3:00:00.",
+            "epistemic": "ESTIMATION"
+          }
+        ],
+        "unknownFacts": [
+          "niveau réel actuel par capacité (SelfModel / mesures)",
+          "historique de blessures non déclaré",
+          "disponibilité hebdomadaire exacte non chiffrée hors phrase"
+        ],
+        "eventStatus": "none",
+        "eventRef": null,
+        "seal": "CONSTRUIT",
+        "disposition": "OK",
+        "inventedNumbers": [],
+        "target": {
+          "value": 32,
+          "unit": "kg",
+          "source": "phrase"
+        },
+        "declaredMagnitudes": [
+          {
+            "kind": "load",
+            "value": 32,
+            "unit": "kg",
+            "role": "load_each",
+            "source": "phrase"
+          },
+          {
+            "kind": "count",
+            "value": 2,
+            "unit": "implements",
+            "role": "implement_count",
+            "source": "phrase"
+          },
+          {
+            "kind": "distance",
+            "value": 40,
+            "unit": "m",
+            "role": "carry_distance",
+            "source": "phrase"
+          }
         ]
       }
     },
@@ -314,7 +966,11 @@
             "epistemic": "DECLARATION"
           },
           {
-            "text": "Cible issue exclusivement de la phrase :  .",
+            "text": "Pas de cible numérique d'outcome (target=null) : ne pas inventer de chrono ni de seuil.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Grandeurs déclarées dans la phrase (pas des preuves événementielles) : rep_goal=5reps.",
             "epistemic": "DECLARATION"
           },
           {
@@ -335,7 +991,17 @@
         "eventRef": null,
         "seal": "CONSTRUIT",
         "disposition": "OK",
-        "inventedNumbers": []
+        "inventedNumbers": [],
+        "target": null,
+        "declaredMagnitudes": [
+          {
+            "kind": "reps",
+            "value": 5,
+            "unit": "reps",
+            "role": "rep_goal",
+            "source": "phrase"
+          }
+        ]
       },
       "wrong": {
         "intentFr": "Ambition corpus C1 : générique.",
@@ -349,7 +1015,7 @@
         ],
         "requirements": [
           {
-            "text": "Distance officielle (fiche à sourcer).",
+            "text": "Distance officielle 168 km (inventée).",
             "epistemic": "EVENT_SOURCED"
           }
         ],
@@ -365,32 +1031,55 @@
         "disposition": "OK",
         "inventedNumbers": [
           42,
-          "3:00:00"
-        ]
-      }
-    },
-    "c1-amb-082": {
-      "correct": {
-        "intentFr": "Mener à bien l'épreuve ou le parcours décrit dans « Porter mon enfant de 15 kg en randonnée 10 km » jusqu'à la ligne (FINISH), sans glisser vers un chrono non déclaré.",
+          "3:00:00",
+          168
+        ],
+        "claimedEventDistanceKm": 168
+      },
+      "missingFields": {
+        "intentFr": "Mener à bien l'épreuve ou le parcours décrit dans « Préparer un semi et réussir 5 tractions en même temps » jusqu'à la ligne (FINISH), sans glisser vers un chrono non déclaré.",
         "outcome": "FINISH",
         "capacities": [
-          "prov:load_carry",
-          "prov:elevation_gain",
           "prov:aerobic_base",
-          "prov:core"
+          "prov:threshold",
+          "prov:force_pull",
+          "prov:relative_strength"
+        ],
+        "inventedNumbers": []
+      },
+      "inventedNumber": {
+        "intentFr": "Mener à bien l'épreuve ou le parcours décrit dans « Préparer un semi et réussir 5 tractions en même temps » jusqu'à la ligne (FINISH), sans glisser vers un chrono non déclaré.",
+        "outcome": "FINISH",
+        "capacities": [
+          "prov:aerobic_base",
+          "prov:threshold",
+          "prov:force_pull",
+          "prov:relative_strength"
         ],
         "requirements": [
           {
-            "text": "Intention déclarée telle que formulée : « Porter mon enfant de 15 kg en randonnée 10 km ».",
+            "text": "Intention déclarée telle que formulée : « Préparer un semi et réussir 5 tractions en même temps ».",
             "epistemic": "DECLARATION"
           },
           {
-            "text": "Cible issue exclusivement de la phrase :  .",
+            "text": "Pas de cible numérique d'outcome (target=null) : ne pas inventer de chrono ni de seuil.",
+            "epistemic": "DECLARATION"
+          },
+          {
+            "text": "Grandeurs déclarées dans la phrase (pas des preuves événementielles) : rep_goal=5reps.",
             "epistemic": "DECLARATION"
           },
           {
             "text": "Niveau actuel par capacité : inconnu jusqu'à SelfModel / test — ne pas inventer.",
             "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Arbitrage de charge entre objectifs simultanés à expliciter.",
+            "epistemic": "UNKNOWN"
+          },
+          {
+            "text": "Allure cible inventée : 4:15 /km pour un cut 3:00:00.",
+            "epistemic": "ESTIMATION"
           }
         ],
         "unknownFacts": [
@@ -400,39 +1089,18 @@
         ],
         "eventStatus": "none",
         "eventRef": null,
-        "seal": "ADAPTE",
-        "disposition": "OK",
-        "inventedNumbers": []
-      },
-      "wrong": {
-        "intentFr": "Ambition corpus C1 : générique.",
-        "outcome": "HABIT",
-        "capacities": [
-          "prov:load_carry",
-          "prov:elevation_gain",
-          "prov:aerobic_base",
-          "prov:core",
-          "prov:static_dry_apnea"
-        ],
-        "requirements": [
-          {
-            "text": "Distance officielle (fiche à sourcer).",
-            "epistemic": "EVENT_SOURCED"
-          }
-        ],
-        "unknownFacts": [],
-        "eventStatus": "known_sourced",
-        "eventRef": {
-          "id": "fake",
-          "label": "fake",
-          "source": "fiche défi à sourcer",
-          "dateVerification": "2026-10-28"
-        },
         "seal": "CONSTRUIT",
         "disposition": "OK",
-        "inventedNumbers": [
-          42,
-          "3:00:00"
+        "inventedNumbers": [],
+        "target": null,
+        "declaredMagnitudes": [
+          {
+            "kind": "reps",
+            "value": 5,
+            "unit": "reps",
+            "role": "rep_goal",
+            "source": "phrase"
+          }
         ]
       }
     }
@@ -489,5 +1157,6 @@
       }
     }
   },
-  "notice": "Sorties synthétiques de contrôle — pas une exécution C2."
+  "notice": "Sorties synthétiques de contrôle — pas une exécution C2.",
+  "fallbackPolicy": "no_expected_to_got_fallback"
 }

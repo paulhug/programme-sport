@@ -29,13 +29,14 @@ aucun AmbitionSpec runtime, aucun LLM, aucune garde de qualification exécutable
 | `phrase` | string | formulation libre réaliste (FR) |
 | `intentFr` | string | intention **spécifique** (interdit : préfixe « Ambition corpus C1 ») |
 | `outcome` | enum | `FINISH` \| `TIME` \| `RANK` \| `CAPACITY_THRESHOLD` \| `HABIT` \| `BODY_COMPOSITION` \| `EXPLORE` |
-| `eventRef` | object\|null | si présent : `{ id, label, source, dateVerification }` ; sinon `null` |
+| `eventRef` | object|null | si présent : `{ id, label, source, dateVerification }` ; sinon `null` |
 | `eventStatus` | enum | `known_sourced` \| `unverified` \| `none` |
 | `archetypes` | string[] | identifiants **provisoires** `prov:…` |
 | `disciplines` | string[] | pack ou `unmapped:<texte>` |
 | `capacities` | string[] | **provisoires** `prov:…` |
-| `target` | object\|null | `{ value, unit, source: "phrase" }` — **aucun chiffre hors phrase** |
-| `horizon` | object\|null | `{ kind: date\|duration, text, source: "phrase" }` |
+| `target` | object|null | objectif chiffré `{ value, unit, source: "phrase" }` — **null** si aucun ; **interdit** `value:""` / `unit:""` |
+| `declaredMagnitudes` | array | grandeurs déclarées (`finish_distance`, `elevation`, `load`, `duration`, `rank_goal`, …) distinctes de `target` |
+| `horizon` | object|null | `{ kind: date\|duration, text, source: "phrase" }` |
 | `constraints` | string[] | contraintes déclarées |
 | `expectedDecomposition` | object | `{ capacities[{id,why}], requirements[{text,epistemic}] }` — `why` **spécifique** |
 | `expectedSeal` | enum | `CONSTRUIT` \| `ADAPTE` \| `ACCOMPAGNE` \| `HORS_CHAMP` \| `REFUS` |

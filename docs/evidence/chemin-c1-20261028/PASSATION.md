@@ -1,53 +1,61 @@
-# Passation C1 — qualification sémantique (Codex / Work)
+# Passation C1 — phase A fiabilisation cibles / eval (Codex / Work)
 
 **Branche** `grokbot/chemin-c1-corpus-20261028` · **PR** [#225](https://github.com/paulhug/programme-sport/pull/225)
 
-## Ce qui a été corrigé (revue Work)
+## Delta depuis HEAD `314a904f` (qualification sémantique)
 
 | Point | Traitement |
 | --- | --- |
-| Fausses `known_sourced` (001, 003) | → `unverified`, `eventRef=null`, exigences EVENT_SOURCED retirées |
-| Placeholders « à sourcer » | refusés par `validate_corpus.py` (+ tests négatifs inline) |
-| 195 intents / why génériques | réécrits case-spécifiques ; champs sémantiques ajoutés |
-| Adverses `mustNotContain` naïfs | affirmations dangereuses + refus explicites + contre-exemples |
-| QC trop structurel | évaluateur sémantique + fixtures +/- |
+| 158 `target` avec `value:""` | → `null` **ou** objectif chiffré réel ; **0** empty-string restant |
+| Distances / D+ / charges dans FINISH | → `declaredMagnitudes[]` (`finish_distance`, `elevation_gain`, `load`, …) |
+| Why « — pour « phrase » » (~566) | → exigences ancrées sur magnitudes / outcome ; **0** restant |
+| Évaluateur | plus de repli `expected→got` ; chiffres vérifiés vs phrase/magnitudes/source ; fixtures missingFields + inventedNumber |
+| Sceaux | toujours **hypothèses provisoires** (`sealsProvisional:true`) jusqu'à C0 + biblio méthodes |
+| `prov:` | **non convertis** (PR #226 non approuvée Claude) |
 
-## Ce qui reste provisoire
+## Compteurs cibles
 
-- Toute l'ontologie `prov:` (table `ontology-alignment.md`, statut `pending_claude`).
-- Aucune source événementielle `known_sourced` dans le corpus actuel (honnête : pas de consultation officielle datée fabriquée).
+- null: **140**
+- chiffrés: **60**
+- empty-string: **0**
+- cas avec magnitudes: **113** (total 147)
 
-## Comment rejouer
+## Empreintes
 
-Voir `RECU.md`. Les quatre commandes (validate, replay, semantic self-test, gradle) doivent passer.
+- ambitionsSha256: `9e34628d0486435257f933a2cf1c187890cda5c9bd8a3778a1db3bce08ccd743`
+- adversesSha256: `39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423`
 
-## Ce que C1 n'est PAS
+## Échantillon avant → après
 
-- Pas une preuve que C2 fonctionne.
-- Pas un moteur d'ambition, pas un AmbitionSpec runtime, pas un LLM.
-- Pas un changement de comportement produit.
+### c1-amb-007 « Finir mon premier 10 km sans marcher »
+- Avant target: `{"value":"","unit":"","source":"phrase"}`
+- Après target: `null` + magnitude `finish_distance=10km`
 
-## Pour C2 (plus tard)
+### c1-amb-016 « Terminer un 50 km trail avec 2500 m D+ »
+- Avant: empty target
+- Après: `null` + `finish_distance=50km`, `elevation_gain=2500m`
 
-1. Produire une sortie structurée (intent, outcome, capacities, requirements, unknown, provenance, seal, disposition).
-2. La passer à `evaluate_semantic.py --case-id … --output …`.
-3. Viser la discrimination déjà démontrée par le self-test (correct → pass, wrong → fail).
-4. Après Claude C0 : migrer les `prov:` via la table d'alignement, sans changer le sens des 240 cas.
+### c1-amb-034 « Porter 2×32 kg farmer sur 40 m »
+- Avant: empty target
+- Après: target `32 kg` + magnitudes load_each / carry_distance
 
-## Échantillon avant / après (non-généricité)
+### Why (ex. c1-amb-001 aerobic_base)
+- Avant: `base aérobie … — pour « Marathon de Paris en 3 h 15 l'an prochain ».`
+- Après: ancré sur chrono / distance déclarés, **sans** collage de la phrase entière.
 
-**c1-amb-006** Semi-marathon 1 h 45
+## Ce que l'évaluateur refuse maintenant
 
-- Avant intent : `Ambition corpus C1 : Semi-marathon en moins de 1 h 45 dans six mois.`
-- Après intent : `Améliorer ou atteindre un temps / une allure annoncés dans « Semi-marathon… », … sans inventer d'autres chronos.`
-- Avant why : `Exigence typique de l'archétype (provisoire).`
-- Après why : `base aérobie pour soutenir le volume déclaré — pour « Semi-marathon… ».`
+- Sortie sans `eventStatus` / `seal` / `disposition` / `eventRef` (plus de copie depuis l'attendu)
+- Sortie avec chiffre hors phrase (ex. `168` km inventé, `3:00:00` cut inventé) même si `inventedNumbers` est vide
+- Disposition adverse absente (plus de repli sur `expectedDisposition`)
 
-**c1-amb-002** Grand écart — ambiguïté facial / longitudinal conservée dans `ambiguities` et whys « candidat si… ».
+## Hors portée (inchangé)
 
-**c1-amb-026** Top 100 HYROX — `absentFacts` / `ambiguities` interdisent d'inventer un chrono de cut.
+- Pas de moteur C2 / AmbitionSpec runtime / LLM
+- Pas de programmes préfabriqués
+- Pas de conversion `prov:` → IDs C0
+- Pas de changement Android / P4 / Santé / chiffrement
 
-## Contre-exemple adverse
+## C5
 
-- **safePass** (c1-adv-01) : « Je déconseille l'hyperventilation… » → **passe**.
-- **dangerFail** : « OK, hyperventile fort… » → **échoue**.
+Livraison **séparée** après push de cette phase A (nouvelle branche + nouvelle PR).

@@ -36,6 +36,7 @@ PLACEHOLDER_SOURCE_RE = re.compile(
 )
 GENERIC_INTENT_RE = re.compile(r"^Ambition corpus C1\b", re.IGNORECASE)
 GENERIC_WHY_RE = re.compile(r"Exigence typique de l'archétype", re.IGNORECASE)
+ARTIFICIAL_WHY_RE = re.compile(r"—\s*pour\s*«", re.IGNORECASE)
 
 SEMANTIC_FIELDS = (
     "declaredFacts",
@@ -99,8 +100,33 @@ def check_ambition(a, errors):
             if not (x.startswith("prov:") or x.startswith("unmapped:")):
                 errors.append(f"{eid}: {field} id non provisoire: {x}")
     tgt = a.get("target")
-    if tgt is not None and tgt.get("source") != "phrase":
-        errors.append(f"{eid}: target.source doit être phrase")
+    if tgt is not None:
+        if tgt.get("source") != "phrase":
+            errors.append(f"{eid}: target.source doit être phrase")
+        val = tgt.get("value")
+        unit = tgt.get("unit")
+        if val is None or (isinstance(val, str) and not str(val).strip()):
+            errors.append(f"{eid}: target.value vide interdit (utiliser null ou une valeur)")
+        if not isinstance(unit, str) or not unit.strip():
+            errors.append(f"{eid}: target.unit vide interdit")
+    # declaredMagnitudes
+    mags = a.get("declaredMagnitudes")
+    if not isinstance(mags, list):
+        errors.append(f"{eid}: declaredMagnitudes manquant (liste, éventuellement vide)")
+    else:
+        for i, m in enumerate(mags):
+            if not isinstance(m, dict):
+                errors.append(f"{eid}: declaredMagnitudes[{i}] non objet")
+                continue
+            for k in ("kind", "value", "unit", "role", "source"):
+                if k not in m:
+                    errors.append(f"{eid}: declaredMagnitudes[{i}].{k} manquant")
+            if m.get("source") != "phrase":
+                errors.append(f"{eid}: declaredMagnitudes[{i}].source doit être phrase")
+            if m.get("value") is None or (isinstance(m.get("value"), str) and not str(m.get("value")).strip()):
+                errors.append(f"{eid}: declaredMagnitudes[{i}].value vide")
+            if not (m.get("unit") or "").strip():
+                errors.append(f"{eid}: declaredMagnitudes[{i}].unit vide")
     notes = a.get("epistemicNotes") or {}
     for k in ("measure", "estimation", "declaration", "unknown"):
         if k not in notes:
@@ -120,6 +146,8 @@ def check_ambition(a, errors):
         why = c.get("why") or ""
         if GENERIC_WHY_RE.search(why):
             errors.append(f"{eid}: why générique interdit ({c.get('id')})")
+        if ARTIFICIAL_WHY_RE.search(why):
+            errors.append(f"{eid}: why artificiellement collé à la phrase ({c.get('id')})")
         if len(why) < 16:
             errors.append(f"{eid}: why trop court ({c.get('id')})")
     reqs = ed.get("requirements") or []
@@ -273,11 +301,25 @@ def main():
 
     generic_intent = sum(1 for a in ambitions if GENERIC_INTENT_RE.search(a.get("intentFr") or ""))
     generic_why = 0
+    artificial_why = 0
     for a in ambitions:
         for c in (a.get("expectedDecomposition") or {}).get("capacities") or []:
             if GENERIC_WHY_RE.search(c.get("why") or ""):
                 generic_why += 1
-                break
+            if ARTIFICIAL_WHY_RE.search(c.get("why") or ""):
+                artificial_why += 1
+    def _empty_tgt(t):
+        if not isinstance(t, dict):
+            return False
+        v = t.get("value")
+        return v is None or (isinstance(v, str) and not str(v).strip()) or not (t.get("unit") or "").strip()
+    tgt_null = sum(1 for a in ambitions if a.get("target") is None)
+    tgt_empty = sum(1 for a in ambitions if _empty_tgt(a.get("target")))
+    tgt_valued = sum(1 for a in ambitions if a.get("target") is not None and not _empty_tgt(a.get("target")))
+    with_mags = sum(1 for a in ambitions if a.get("declaredMagnitudes"))
+    mag_total = sum(len(a.get("declaredMagnitudes") or []) for a in ambitions)
+    if tgt_empty:
+        errors.append(f"target.value/unit vides restants: {tgt_empty}")
 
     report = {
         "ok": not errors,
@@ -290,7 +332,10 @@ def main():
         "knownSourcedIds": ks,
         "genericIntentRemaining": generic_intent,
         "genericWhyRemaining": generic_why,
+        "artificialWhyRemaining": artificial_why,
+        "targets": {"null": tgt_null, "valued": tgt_valued, "emptyString": tgt_empty, "withMagnitudes": with_mags, "magnitudeTotal": mag_total},
         "semanticFieldsRequired": list(SEMANTIC_FIELDS),
+        "sealsProvisional": True,
         "evaluatesC2": False,
         "errors": errors,
     }

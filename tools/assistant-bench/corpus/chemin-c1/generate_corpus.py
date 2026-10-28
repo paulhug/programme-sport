@@ -40,13 +40,14 @@ def main() -> int:
         cap_list = [CAP[c] for c in caps.split(",") if c]
         tag_list = [t for t in tags.split(",") if t]
         target_obj = None
-        if target:
+        if target and target.strip() not in {"", "|"} and "|" in target:
             v, u = target.split("|", 1)
-            try:
-                vv = float(v) if "." in v else int(v)
-            except ValueError:
-                vv = v
-            target_obj = tgt(vv, u)
+            if str(v).strip() and str(u).strip():
+                try:
+                    vv = float(v) if "." in v else int(v)
+                except ValueError:
+                    vv = v
+                target_obj = tgt(vv, u)
         horizon_obj = None
         if horizon:
             k, t = horizon.split("|", 1)

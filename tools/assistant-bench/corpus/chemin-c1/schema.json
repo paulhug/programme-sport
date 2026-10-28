@@ -54,7 +54,8 @@
         "coachingConditions",
         "sealJustification",
         "forbiddenInventions",
-        "mustNotInventCapacities"
+        "mustNotInventCapacities",
+        "declaredMagnitudes"
       ],
       "properties": {
         "id": {
@@ -159,13 +160,20 @@
               ],
               "properties": {
                 "value": {
-                  "type": [
-                    "number",
-                    "string"
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "pattern": "^(?!\\s*$).+"
+                    }
                   ]
                 },
                 "unit": {
-                  "type": "string"
+                  "type": "string",
+                  "minLength": 1
                 },
                 "source": {
                   "const": "phrase"
@@ -376,6 +384,95 @@
             "$ref": "#/$defs/provisionalId"
           },
           "description": "Capacités que C2 ne doit pas inventer pour ce cas."
+        },
+        "declaredMagnitudes": {
+          "type": "array",
+          "description": "Grandeurs déclarées dans la phrase (distance d'épreuve, D+, charge, durée…) distinctes de target.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "value",
+              "unit",
+              "role",
+              "source"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "distance",
+                  "elevation",
+                  "load",
+                  "duration",
+                  "time",
+                  "reps",
+                  "rank",
+                  "frequency",
+                  "steps",
+                  "grade",
+                  "count",
+                  "sets",
+                  "target"
+                ]
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "finish_distance",
+                  "distance_context",
+                  "segment_distance",
+                  "format_distance_declared",
+                  "swim_distance",
+                  "row_distance",
+                  "sprint_distance",
+                  "shuttle_distance",
+                  "interval_distance",
+                  "declared_meters",
+                  "carry_distance",
+                  "elevation_gain",
+                  "elevation_loss",
+                  "load",
+                  "load_each",
+                  "implement_count",
+                  "time_goal",
+                  "rank_goal",
+                  "rep_goal",
+                  "capacity_goal",
+                  "habit_goal",
+                  "hold_duration",
+                  "habit_duration",
+                  "session_duration",
+                  "test_duration",
+                  "duration",
+                  "duration_s",
+                  "multi_day",
+                  "weekly_frequency",
+                  "weekly_sessions",
+                  "daily_steps",
+                  "grade_or_delta",
+                  "floor_count",
+                  "set_count",
+                  "interval_count",
+                  "declared_target"
+                ]
+              },
+              "source": {
+                "const": "phrase"
+              }
+            }
+          }
         }
       }
     },

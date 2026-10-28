@@ -82,6 +82,7 @@ class CheminC1CorpusReplayTest {
             a.getValue("expectedDecomposition").jsonObject.getValue("capacities").jsonArray.forEach { cap ->
                 val why = cap.jsonObject.getValue("why").jsonPrimitive.content
                 assertFalse("why générique", why.contains("Exigence typique de l'archétype"))
+                assertFalse("why artificiel", why.contains("— pour «"))
             }
             val status = a.getValue("eventStatus").jsonPrimitive.content
             val ref = a["eventRef"]
@@ -98,7 +99,13 @@ class CheminC1CorpusReplayTest {
             }
             a["target"]?.takeIf { it !is JsonNull }?.jsonObject?.let { t ->
                 assertEquals("phrase", t.getValue("source").jsonPrimitive.content)
+                val valueEl = t.getValue("value")
+                if (valueEl is JsonPrimitive && valueEl.isString) {
+                    assertTrue("target.value vide interdit", valueEl.content.isNotBlank())
+                }
+                assertTrue("target.unit vide interdit", t.getValue("unit").jsonPrimitive.content.isNotBlank())
             }
+            assertTrue("declaredMagnitudes requis", a.containsKey("declaredMagnitudes"))
         }
 
         // Démos 001 / 003 : plus de fausse known_sourced

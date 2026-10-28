@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "task": ":engine-core:test --tests *CheminC1CorpusReplayTest",
+  "dependencyVerification": "strict",
+  "javaHome": "/home/box/tools/jdk17",
+  "evaluatesC2": false
+}

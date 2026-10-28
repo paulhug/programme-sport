@@ -18,10 +18,26 @@
     "Tenir une minute en apnée",
     "Me mettre au kitesurf cet été"
   ],
-  "ambitionsSha256": "b66adbd1f78471ed26b2ed18e46f45e9d95ac5edbc24ae29673a2257b498befa",
+  "ambitionsSha256": "9e34628d0486435257f933a2cf1c187890cda5c9bd8a3778a1db3bce08ccd743",
   "adversesSha256": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423",
   "provisionalOntology": true,
   "evaluatesC2": false,
   "semanticQualified": true,
-  "notice": "Corpus juge futur de C2 — qualification sémantique. Rejeu structurel + évaluation sémantique sur sorties synthétiques. Ontologie provisoire (prov:). evaluatesC2=false."
+  "notice": "Corpus juge futur de C2 — qualification sémantique. Rejeu structurel + évaluation sémantique sur sorties synthétiques. Ontologie provisoire (prov:). evaluatesC2=false.",
+  "targetFix": {
+    "before": {
+      "null": 12,
+      "empty": 158,
+      "valued": 30
+    },
+    "after": {
+      "null": 140,
+      "emptyString": 0,
+      "valued": 60,
+      "withMagnitudes": 113,
+      "magnitudeTotal": 147
+    }
+  },
+  "sealsProvisional": true,
+  "phase": "A-targets-whys-eval-20261028"
 }

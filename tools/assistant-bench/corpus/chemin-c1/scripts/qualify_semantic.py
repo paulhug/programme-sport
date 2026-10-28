@@ -67,11 +67,18 @@ CAP_WHY = {
 
 def why_for(cap_id: str, phrase: str) -> str:
     base = CAP_WHY.get(cap_id, "capacité provisoire pertinente pour la phrase (ontologie Claude en attente)")
-    # Ancrage court dans la phrase sans recopier tout
-    snippet = phrase.strip()
-    if len(snippet) > 72:
-        snippet = snippet[:69] + "…"
-    return f"{base} — pour « {snippet} »."
+    # Pas de collage « — pour « phrase » » : ancrage sémantique court si motifs utiles
+    low = phrase.lower()
+    tip = []
+    if "d+" in low or "d+" in phrase.lower():
+        tip.append("dénivelé déclaré")
+    if "kg" in low:
+        tip.append("charge déclarée")
+    if "km" in low:
+        tip.append("distance déclarée")
+    if tip:
+        return f"{base} (ancré sur {', '.join(tip)})."
+    return f"{base}."
 
 
 def seal_justification(seal: str, phrase: str, outcome: str, tags: list[str]) -> str:
