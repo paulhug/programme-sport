@@ -2,10 +2,11 @@
   "schema": 1,
   "exerciseId": "reverse_lunge",
   "nameFr": "Fente arrière",
-  "summaryFr": "Reculer un pied et descendre verticalement : cuisse et fessier du côté avant, équilibre du genou.",
+  "summaryFr": "Reculer un pied et descendre verticalement : cuisse et fessier du côté avant, équilibre du genou. Poids du corps par défaut ; si haltères, kg par main prescrits.",
   "levelFr": "Débutant à intermédiaire",
   "equipmentFr": [
-    "Sol non glissant"
+    "Sol non glissant",
+    "Haltères optionnels — kg par main selon prescription ; sinon poids du corps"
   ],
   "provenance": {
     "kind": "SYNTHESIS_UNREVIEWED",

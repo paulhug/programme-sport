@@ -2,10 +2,11 @@
   "schema": 1,
   "exerciseId": "strict_press",
   "nameFr": "Développé militaire barre",
-  "summaryFr": "Pousser une barre des épaules jusqu'à bras tendus au-dessus de la tête, sans élan des jambes.",
+  "summaryFr": "Pousser une barre des épaules jusqu'à bras tendus au-dessus de la tête, sans élan des jambes. Charge = kg totaux de barre prescrits — jamais inventés dans le guide.",
   "levelFr": "Intermédiaire",
   "equipmentFr": [
-    "Barre et disques confirmés"
+    "Barre et disques — charge = kg totaux de barre selon la prescription (jamais inventée)",
+    "Rack ou supports pour le départ aux épaules"
   ],
   "provenance": {
     "kind": "SYNTHESIS_UNREVIEWED",

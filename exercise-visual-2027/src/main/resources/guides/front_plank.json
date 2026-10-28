@@ -2,10 +2,11 @@
   "schema": 1,
   "exerciseId": "front_plank",
   "nameFr": "Gainage sur avant-bras",
-  "summaryFr": "Tenir le corps en planche sur les avant-bras : ventre et flancs empêchent le bassin de tomber.",
+  "summaryFr": "Tenir le corps en planche sur les avant-bras : ventre et flancs empêchent le bassin de tomber. Exercice au poids du corps.",
   "levelFr": "Débutant",
   "equipmentFr": [
-    "Tapis"
+    "Tapis",
+    "Poids du corps (aucun lest inventé)"
   ],
   "provenance": {
     "kind": "SYNTHESIS_UNREVIEWED",

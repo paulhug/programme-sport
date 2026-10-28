@@ -15,7 +15,7 @@ import java.io.File
 /** Planches biblio-guides-20261028. Activer avec BIBLIO_DUMP=1. */
 class BiblioEvidenceDump20261028 {
     private val root = File("../docs/evidence/grokbot/biblio-guides-20261028")
-    private val ids = listOf("bear_crawl", "hanging_knee", "burpee", "bulgarian_split", "box_jump")
+    private val ids = listOf("farmer", "db_step_up", "bear_crawl", "hanging_knee", "burpee", "bulgarian_split", "box_jump")
 
     @Test
     fun dumpPlanches() {
@@ -30,7 +30,7 @@ class BiblioEvidenceDump20261028 {
         val width = 640
 
         for (id in ids) {
-            val m3 = Motions3D.ofCandidate(id)!!
+            val m3 = Motions3D.of(id) ?: Motions3D.ofCandidate(id)!!
             File(apres, "$id-3d-light.svg").writeText(sheet3d(m3, theme, fig))
             val dense = File(transitions, id).apply { mkdirs() }
             for (i in listOf(0, 10, 25, 32, 40, 50, 72, 75, 90, 100)) {
@@ -42,7 +42,7 @@ class BiblioEvidenceDump20261028 {
             }
             val text = javaClass.getResourceAsStream("/guides/$id.json")!!.use { it.readBytes().toString(Charsets.UTF_8) }
             val g = ExerciseGuide2027.parse(text)
-            val m2 = ExerciseMotions.ofCandidate(id)!!
+            val m2 = ExerciseMotions.of(id) ?: ExerciseMotions.ofCandidate(id)!!
             for (e in g.errors.filter { it.fault != null }) {
                 val phase = g.phases.firstOrNull { it.rigAt != null }?.rigAt ?: 0.5f
                 val dir = File(faults, id).apply { mkdirs() }

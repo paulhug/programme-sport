@@ -1,33 +1,54 @@
-# Delta Android — réception Codex (biblio-guides-20261028)
+# Delta Android / Codex — biblio guides PR #223 (réception finale)
 
-**Statut** : proposition. Ne pas merger main sans qualification Codex/Work.  
-**Module touché** : `:exercise-visual-2027` uniquement (pas app-ui, pas P4, pas santé).
+SYNTHESIS_UNREVIEWED.
 
-## Parcours produit (déjà câblé côté app)
+## Coordination
 
-```
-Bibliothèque → Exercice (fiche) → Démonstration → Étapes → Erreurs → Correction → Retour séance
-```
+- **Cette PR (#223)** : fidélité visuelle + préparation admission. **Ne demande pas** d'interrompre la candidate Android Codex.
+- **Base PR** : `codex/integration-experience-190-20261027` @ `8e122b03…` (figée à l'ouverture).
+- **Drift #209** : HEAD distant a avancé vers `b7474aeb014c8af630f2062b54f494a6102be42a`. **Non rebasé / non mergé** ici — Codex gère le rebase/intégration.
+- Pas de touch P4 / journal / Santé / Claude / permissions / chiffrement / main / APK / clés.
 
-Entrées existantes : `TrainingHome2027`, `GuideThumbnail2027`, `ExerciseExplorer2027`, `IllustrationReview2027`.
+## Ce que Codex peut recevoir tout de suite (production sûre)
 
-## Pour admettre les 5 proposés
+1. **Corrections farmer + db_step_up** (déjà dans `Guides.IDS` / `Motions3D.ALL`)  
+   - Fichiers : `Lcl42GuideMotions.kt`, `Lcl42Motions3D.kt`, `guides/{farmer,db_step_up}.json`, `poses2027/{farmer,db_step_up}.json`  
+   - Admissions : `illustration-guide-admissions-lcl47.json` → verdict047=CORRECTED  
+   - Tests : `BiblioFidelityFarmerStepUp20261028`, `Lcl43GuidesTest.stepUpTransfersSupportOntoBox`
 
-Ids : `bear_crawl`, `hanging_knee`, `burpee`, `bulgarian_split`, `box_jump`.
+2. **Fiches différés** (texte only, hors registres ALL) — clarifications charge BW / kg.
 
-1. Déplacer chaque id de `ExerciseMotions.CANDIDATES` → `ALL` **et** `Motions3D.CANDIDATES` → `ALL`.
-2. Ajouter à `Guides.IDS` (ordre stable) + vérifier JSON `/guides/<id>.json`.
-3. `GuideThumbnails` : CHOICES ↔ IDS ; retirer des CANDIDATE_CHOICES.
-4. Chaîne `IllustrationReview2027` : nouvelle entrée admissions (show=GUIDE) **après** lcl47, en documentant les issuesFr Codex éventuelles (ne pas écraser farmer/db_step_up MISLEADING).
-5. `FaultStudyTest` / `Readings3D` / `MuscleZones3D` / `Rig3DTest.identitiesMatchTheProfileGuides` : mettre à jour les comptes.
-6. `ReceivedGuideCohort` / tests L-CL-46 : retirer les ids promus de la cohorte candidats.
+## Proposition d'admission (séparée — cherry-pick Codex)
 
-**Ne pas** baisser les seuils Invariants3 / FaultStudy pour forcer l'admission.
+Les 5 ids suivants sont **candidats** densément OK, **pas** encore dans les registres production :
 
-## Hors scope Grokbot ce lot
+`bear_crawl`, `hanging_knee`, `burpee`, `bulgarian_split`, `box_jump`
 
-Transactions P4, stockage, santé, écrans Claude, campagne native Android, merge main.
+Pour admettre (à la discrétion Codex), déplacer chaque id vers :
 
-## Vérif moteur déjà faite (box)
+- `Guides.IDS`
+- `ExerciseMotions.ALL`
+- `Motions3D.ALL`
+- `GuideThumbnails` (si applicable)
 
-`:exercise-visual-2027:test --dependency-verification=strict` — voir `QUALIFICATION.md`.
+**Aucun commit de promotion registres n'est inclus** dans ce lot : séparation volontaire production vs proposition.
+
+## Compatibilité 11 admis
+
+Les 9 autres admis (bench…lat_pulldown) **non modifiés**. farmer/db_step_up corrigés in-place.  
+`LCL42_STUDIES` / `LCL42_2D` restent vides. `CANDIDATE_UNFAITHFUL_3D_IDS` vide.
+
+## Lectures articulaires / fautes
+
+Invariants3 + Limits3 + FaultStudy inchangés. Fautes dessinables des 5 candidats déjà couvertes (`BiblioFaultDense20261028` historique).
+
+## Hors portée honnête
+
+- 203 exercices : non couverts (qualité > quantité).
+- Nouvelle archi 3D : refusée.
+- Rebase sur #209 HEAD courant : laissé à Codex.
+- APK / signature / main : hors mandat.
+
+## Preuves
+
+`docs/evidence/grokbot/biblio-guides-20261028/` — DECISIONS, QUALIFICATION, apres/, transitions/, faults/.
