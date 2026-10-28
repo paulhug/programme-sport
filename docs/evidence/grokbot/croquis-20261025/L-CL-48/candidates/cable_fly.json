@@ -1,0 +1,93 @@
+{
+ "id": "cable_fly",
+ "view": "front",
+ "held": [
+  {
+   "kind": "handle",
+   "at": "near_hand"
+  },
+  {
+   "kind": "handle",
+   "at": "far_hand"
+  }
+ ],
+ "supports": [
+  {
+   "kind": "pulley",
+   "id": "left",
+   "height": 980,
+   "offset": 430,
+   "depth": -40,
+   "to": "near_hand"
+  },
+  {
+   "kind": "pulley",
+   "id": "right",
+   "height": 980,
+   "offset": -430,
+   "depth": -40,
+   "to": "far_hand"
+  }
+ ],
+ "frames": [
+  {
+   "trunk": 10,
+   "near": {
+    "hip": 28,
+    "knee": 14,
+    "hipAbduction": 6,
+    "shoulderAbduction": 95,
+    "shoulderHorizontal": 8,
+    "elbow": 18,
+    "shoulder": 12
+   },
+   "far": {
+    "hip": 6,
+    "knee": 10,
+    "hipAbduction": 6,
+    "shoulderAbduction": 95,
+    "shoulderHorizontal": 8,
+    "elbow": 18,
+    "shoulder": 12
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "yaw": 14
+  },
+  {
+   "trunk": 10,
+   "near": {
+    "hip": 28,
+    "knee": 14,
+    "hipAbduction": 6,
+    "shoulderAbduction": 90,
+    "shoulderHorizontal": -78,
+    "elbow": 22,
+    "shoulder": 18
+   },
+   "far": {
+    "hip": 6,
+    "knee": 10,
+    "hipAbduction": 6,
+    "shoulderAbduction": 90,
+    "shoulderHorizontal": -78,
+    "elbow": 22,
+    "shoulder": 18
+   },
+   "contacts": [
+    "near_foot",
+    "far_foot"
+   ],
+   "yaw": 14
+  }
+ ],
+ "sequence": [
+  0,
+  1,
+  0
+ ],
+ "thumb": 1,
+ "noteFr": "Départ : debout entre deux poulies hautes, appuis DÉCALÉS (un pied devant, yaw 14° pour lisibilité face), bras ouverts à hauteur de poitrine ; Geste : rapprocher les poignées DEVANT la poitrine (fermeture horizontale, coudes souples) ; Retour : ouvrir avec contrôle. Charge : pile de chaque côté (kilogrammes machine — aucune charge prescrite). Revue visuelle, pas une validation professionnelle. SYNTHESIS_UNREVIEWED."
+}
