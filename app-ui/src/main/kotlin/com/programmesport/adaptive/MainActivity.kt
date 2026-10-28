@@ -1049,11 +1049,13 @@ fun SportApp(
                         // Relais Work C01 : un contexte sauvegardé illisible est abandonné, jamais un plantage à la reprise.
                         initialContext = decodeAssistantContext(assistantInitialContextJson),
                         contextRequestId = assistantContextRequestId, onSessionSwitchAction = dispatchSessionSwitch) { destination ->
+                        // Resolve saved links against the journal visible at the gesture, including a just-confirmed P4 receipt.
+                        val navigationState = vm.state.value
                         when(destination.kind) {
-                            "program" -> if(state.goalPrograms.any { it.id==destination.id }) {
+                            "program" -> if(navigationState.goalPrograms.any { it.id==destination.id }) {
                                 selectFeature("goal-projects");assistantProgramId=destination.id
                             } else vm.message.value="Ce programme a été supprimé ou n’est plus disponible."
-                            "goal" -> if(state.goals.any { it.id==destination.id }) {
+                            "goal" -> if(navigationState.goals.any { it.id==destination.id }) {
                                 selectFeature("coach");coachRoadmapId=destination.id
                             } else vm.message.value="Cet objectif a été supprimé ou n’est plus disponible."
                             "exercise", "session", "route", "test" -> com.programmesport.experience.copilot.SelfNode.parse("${destination.kind}:${destination.id}")?.let {
@@ -1064,11 +1066,11 @@ fun SportApp(
                                 { vm.message.value = "Date du Fil invalide." })
                             "planning" -> modal = "planning"
                             "pain-form" -> askAct(com.programmesport.experience.copilot.AskAction.NotePain(destination.id))
-                            "activity" -> state.activities.firstOrNull { it.id==destination.id }?.let { activity=it;modal="activity-details" }
+                            "activity" -> navigationState.activities.firstOrNull { it.id==destination.id }?.let { activity=it;modal="activity-details" }
                                 ?: run { vm.message.value="Cette séance a été supprimée ou n’est plus disponible." }
-                            "observation" -> state.observations.firstOrNull { it.id==destination.id }?.let { observation=it;modal="observation" }
+                            "observation" -> navigationState.observations.firstOrNull { it.id==destination.id }?.let { observation=it;modal="observation" }
                                 ?: run { vm.message.value="Cette mesure a été supprimée ou n’est plus disponible." }
-                            "pain" -> state.pain.firstOrNull { it.id==destination.id }?.let { pain=it;modal="pain" }
+                            "pain" -> navigationState.pain.firstOrNull { it.id==destination.id }?.let { pain=it;modal="pain" }
                                 ?: run { vm.message.value="Cette déclaration a été supprimée ou n’est plus disponible." }
                             else -> selectFeature(destination.kind)
                         }
