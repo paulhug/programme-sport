@@ -20,6 +20,15 @@ Le JSON de sélection invalide ou à deux outils est refusé en entier par `Capa
 
 `BANC_CORPUS=p0-20261028` ajoute des scénarios synthétiques dans `tools/assistant-bench/BancAssistant.kt` : revue, préférence, négation, santé sans autorisation, savoir, saison, hypothèse. Ce lot n'a pas exécuté Gemma : aucun poids officiel vérifiable n'a été chargé. Les tests JVM `ConversationUnderstandingTest` sont le pipeline déterministe. Le rejeu enregistré reste `LocalBrain167ReplayTest`. Un backend de test n'est pas Gemma. La latence Galaxy reste à qualifier par Codex.
 
+## Qualification
+
+SHA de code `f492e0a53fc82a2bc8ac0366442a9472c8227491`. Module `engine-core` uniquement.
+
+- Compilation Kotlin JVM : à jour sur cet arbre, JDK 17.0.20.1, Gradle 9.6.0.
+- Suite `:engine-core:test --offline` : 226 classes, 1938 tests, 0 échec, 0 ignoré, 1 min 4 s. Pas de Robolectric dans ce module. Aucun module Android n'a été lancé.
+- Avant le resserrement, la même suite s'arrêtait sur 3 tests de `AssistantIntelligenceTest` : la cadence en course et « courir lentement pour progresser » partaient en revue, et la comparaison été/printemps partait en historique.
+- `ConversationUnderstandingTest` est le pipeline déterministe. `LocalBrain167ReplayTest`, inclus dans la suite, rejoue des sorties déjà enregistrées : ce n'est pas une inférence Gemma. `BancAssistant` n'a pas été exécuté. Aucun poids n'a été chargé.
+
 ## Réception Codex
 
 Les cartes lisent `AssistantTurnPlan.capability` comme avant. Aucune nouvelle capacité générique. Aucune nouvelle permission. L'écran n'est pas modifié.
