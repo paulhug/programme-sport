@@ -81,20 +81,27 @@ object Farmer3D : Motion3D {
     override val settings = listOf(
         Setting3("load", "Charge", "Un haltère par main (kg prescrits)",
             "Bras allongés le long du corps ; charge issue de la prescription uniquement."),
-        Setting3("gait", "Marche", "Pas d'environ ${Solve3.cm(55f)}, appuis alternés",
-            "Vue de profil : progression des pas ; vue de face : stabilité latérale du bassin."),
+        Setting3("gait", "Marche", "Petits pas (~${Solve3.cm(99f)} d'écart max), appuis alternés",
+            "Cycle de marche avant : on saisit, on marche, on pose — pas un retour à reculons."),
     )
 
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
         val feet = walkFeet
-        val lift = Vec(0f, Solve3.legLift(base, feet) + 2.5f)
+        val lift = Vec(0f, Solve3.legLift(base, feet) + 1.5f)
         val w2 = base.wrist(Near.NEAR) + lift
         val sh = Vec3.of(base.shoulder + lift, Body3D.SHOULDER_HALF)
         val wy = minOf(w2.y, Solve3.reachY(sh, w2.x, handHalf, above = false))
         val w = Side.entries.associateWith { s -> Vec3(w2.x, wy, s.sign * handHalf) }
-        val pose = Solve3.pose(base, lift, feet, w, hangElbow, Solve3.kneeFromProfile(base, feet))
+        val solved = Solve3.pose(base, lift, feet, w, hangElbow, Solve3.kneeFromProfile(base, feet))
         val floor = motion.floorY!!
-        // Appui : un pied (ou les deux près du double appui) — pas de contact inventé en swing.
+        val plantGap = Side.entries.minOf { s ->
+            val l = solved.leg(s)
+            minOf(abs(l.ball.y - floor), abs(l.heel.y - floor))
+        }
+        val down = if (plantGap in 0.6f..8f) plantGap else 0f
+        val d = Vec3(0f, down, 0f)
+        val pose = if (down == 0f) solved else solved.map { it + d }
+        val grips = w.mapValues { it.value + d }
         fun sideContacts(s: Side): List<Invariants3.Contact> {
             val l = pose.leg(s)
             val heelGap = abs(l.heel.y - floor)
@@ -102,15 +109,15 @@ object Farmer3D : Motion3D {
             return when {
                 heelGap < 0.6f && ballGap < 0.6f -> Solve3.footOnSupport(pose, s, floor, "au sol")
                 ballGap < 0.6f -> Solve3.footOnSupport(pose, s, floor, "au sol", Solve3.FootSupport.BALL)
-                else -> emptyList() // pied en swing : pas de contact inventé
+                else -> emptyList()
             }
         }
-        val contacts = sideContacts(Side.RIGHT) + sideContacts(Side.LEFT) + Solve3.wristsOn(pose, w, "sur l'haltère")
+        val contacts = sideContacts(Side.RIGHT) + sideContacts(Side.LEFT) + Solve3.wristsOn(pose, grips, "sur l'haltère")
         val loads = Side.entries.map { s ->
             val wr = pose.arm(s).wrist
             Prop3.Ball(Vec3(wr.x, wr.y + AuthoredWorld2027.DB_HEAD_R, wr.z), AuthoredWorld2027.DB_HEAD_R, Prop3.Role.LOAD)
         }
-        return Frame3(pose, null, contacts, bodyShiftMm = lift.y * UNIT_MM, props = loads)
+        return Frame3(pose, null, contacts, bodyShiftMm = (lift.y + down) * UNIT_MM, props = loads)
     }
 }
 
@@ -207,34 +214,67 @@ object DbStepUp3D : Motion3D {
     }
 
     override fun frameFrom(base: Pose, phase: Float, fault: Fault3?): Frame3 {
-        val lift = Vec(0f, Solve3.legLift(base, feet) + 2.5f)
+        val lift = Vec(0f, Solve3.legLift(base, feet) + 1.5f)
         val w2 = base.wrist(Near.NEAR) + lift
         val sh = Vec3.of(base.shoulder + lift, Body3D.SHOULDER_HALF)
         val wy = minOf(w2.y, Solve3.reachY(sh, w2.x, handHalf, above = false))
         val w = Side.entries.associateWith { s -> Vec3(w2.x, wy, s.sign * handHalf) }
-        val pose = Solve3.pose(base, lift, feet, w, hangElbow, Solve3.kneeFromProfile(base, feet))
+        val kneePole = { s: Side, f: Vec3 ->
+            Solve3.kneeFromProfile(base, feet)(s, f) + Vec3(4f, 3f, 0f)
+        }
+        var pose = Solve3.pose(base, lift, feet, w, hangElbow, kneePole)
         val floor = motion.floorY!!
         val top = DbStepUp.boxTop
-        // Pied porteur sur la box ; pied libre : contact seulement s'il est réellement posé (sol ou box).
+        val drive = pose.leg(Side.RIGHT)
+        val downBox = top - drive.ball.y
+        if (abs(downBox) in 0.05f..8f) {
+            pose = pose.map { it + Vec3(0f, downBox, 0f) }
+        }
+        fun plantTrailFlat(supportY: Float): Pose3D {
+            val tr = pose.leg(Side.LEFT)
+            val ankleTarget = Vec3(tr.ankle.x, supportY - Bones.ANKLE_HEIGHT, tr.ankle.z)
+            val knee = IK3.twoBone(tr.hip, ankleTarget, Bones.THIGH, Bones.SHANK).circle.toward(tr.knee + Vec3(4f, 3f, 0f))
+            val reached = knee + (ankleTarget - knee).normalized() * Bones.SHANK
+            val fdir = Vec3(tr.footDir.x, 0f, tr.footDir.z).let { v ->
+                val nrm = v.length; if (nrm < 1e-3f) Vec3(1f, 0f, 0f) else v * (1f / nrm)
+            }
+            val n = Vec3(0f, 1f, 0f)
+            val planted = Leg3(
+                tr.hip, knee, reached,
+                reached + fdir * -Body3D.HEEL_BACK + n * Bones.ANKLE_HEIGHT,
+                reached + fdir * Body3D.BALL_FRONT + n * Bones.ANKLE_HEIGHT,
+                reached + fdir * Body3D.TOE_FRONT + n * (Bones.ANKLE_HEIGHT - Body3D.TOE_DROP),
+            )
+            return pose.copy(legs = pose.legs + (Side.LEFT to planted))
+        }
+        val trailAnkle2 = base.ankle(Near.FAR).y
+        val wantFloor = abs(trailAnkle2 - (floor - Bones.ANKLE_HEIGHT)) < 28f
+        val wantBox = abs(trailAnkle2 - (top - Bones.ANKLE_HEIGHT)) < 28f
+        val trail = pose.leg(Side.LEFT)
+        pose = when {
+            wantFloor && abs(trail.ball.y - floor) > 0.6f -> plantTrailFlat(floor)
+            wantBox && abs(trail.ball.y - top) > 0.6f -> plantTrailFlat(top)
+            else -> pose
+        }
         fun trailContacts(): List<Invariants3.Contact> {
             val l = pose.leg(Side.LEFT)
-            val onFloor = abs(l.ball.y - floor) < 0.6f
-            val onBox = abs(l.ball.y - top) < 0.6f
             return when {
-                onBox -> Solve3.footOnSupport(pose, Side.LEFT, top, "sur la box")
-                onFloor -> Solve3.footOnSupport(pose, Side.LEFT, floor, "au sol")
+                abs(l.ball.y - top) < 0.6f -> Solve3.footOnSupport(pose, Side.LEFT, top, "sur la box")
+                abs(l.ball.y - floor) < 0.6f -> Solve3.footOnSupport(pose, Side.LEFT, floor, "au sol")
                 else -> emptyList()
             }
         }
         fun driveContacts(): List<Invariants3.Contact> {
             val l = pose.leg(Side.RIGHT)
-            return if (abs(l.ball.y - top) < 0.6f && abs(l.heel.y - top) < 0.6f) Solve3.footOnSupport(pose, Side.RIGHT, top, "sur la box") else emptyList()
+            return if (abs(l.ball.y - top) < 0.6f && abs(l.heel.y - top) < 0.6f)
+                Solve3.footOnSupport(pose, Side.RIGHT, top, "sur la box") else emptyList()
         }
+        val shift = if (abs(downBox) in 0.05f..8f) downBox else 0f
         val contacts = driveContacts() + trailContacts() + Solve3.wristsOn(pose, w, "sur l'haltère")
         val loads = Side.entries.map { s ->
             val wr = pose.arm(s).wrist
             Prop3.Ball(Vec3(wr.x, wr.y + AuthoredWorld2027.DB_HEAD_R, wr.z), AuthoredWorld2027.DB_HEAD_R, Prop3.Role.LOAD)
         }
-        return Frame3(pose, null, contacts, bodyShiftMm = lift.y * UNIT_MM, props = listOf(box) + loads)
+        return Frame3(pose, null, contacts, bodyShiftMm = (lift.y + shift) * UNIT_MM, props = listOf(box) + loads)
     }
 }

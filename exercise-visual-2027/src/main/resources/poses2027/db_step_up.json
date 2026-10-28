@@ -11,7 +11,7 @@
   "supports": [
     {
       "kind": "box",
-      "height": 140,
+      "height": 120,
       "anchor": "beyond"
     }
   ],
@@ -87,5 +87,5 @@
       "max": 12
     }
   ],
-  "noteFr": "Debout devant une marche basse (27 cm), un haltère dans chaque main ; tout le pied porteur posé sur la marche, l'autre pied au sol sous la hanche ; Geste : debout sur la marche, jambes tendues, buste droit ; Retour au départ, mêmes appuis."
+  "noteFr": "Départ : debout devant une marche basse (~23 cm), un haltère dans chaque main ; tout le pied porteur posé sur la marche, l'autre pied au sol sous la hanche (pas en fente) ; Geste : pousser dans le pied d'appui jusqu'à debout sur la marche, jambes tendues, buste droit ; Retour contrôlé : redescendre le pied libre au sol puis l'appui — sans sauter."
 }

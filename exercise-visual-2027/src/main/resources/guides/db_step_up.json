@@ -5,7 +5,7 @@
   "summaryFr": "Monter sur une box basse en poussant dans le pied d'appui, haltères en main. Charge en kg par main selon la prescription.",
   "levelFr": "Débutant à intermédiaire",
   "equipmentFr": [
-    "Box ou marche basse (~25–30 cm)",
+    "Box ou marche basse (~20–25 cm)",
     "Deux haltères",
     "Charge : kg par main selon la prescription"
   ],
@@ -21,7 +21,7 @@
         "SETUP"
       ],
       "shortFr": "Box basse et stable",
-      "detailFr": "Choisir une hauteur où, pied posé, le genou de la jambe au sol reste au-dessus du plateau. Box anti-dérapante.",
+      "detailFr": "Choisir une hauteur basse (~20–25 cm) où, pied posé, le genou de la jambe au sol reste nettement au-dessus du plateau. Box anti-dérapante. Le pied libre reste sous la hanche (pas en fente lointaine).",
       "whyFr": "Trop haute : élan du tronc et genou saturé.",
       "anchor": "BENCH",
       "check": {
@@ -41,7 +41,7 @@
         "START"
       ],
       "shortFr": "Tout le pied porteur sur la box",
-      "detailFr": "Placer tout le pied d'appui sur la marche (pas seulement les orteils). L'autre pied au sol sous la hanche.",
+      "detailFr": "Placer tout le pied d'appui sur la marche (pas seulement les orteils). L'autre pied au sol sous la hanche, à largeur de bassin — pas derrière en fente.",
       "whyFr": "Un pied à moitié dehors bascule.",
       "anchor": "FOOT"
     },
@@ -267,14 +267,14 @@
       "id": "ph-setup",
       "stage": "SETUP",
       "labelFr": "Installation",
-      "cueFr": "Box stable (~27 cm), haltères en kg par main prescrits."
+      "cueFr": "Box basse stable (~23 cm), haltères en kg par main prescrits."
     },
     {
       "id": "ph-start",
       "stage": "START",
       "rigAt": 0.0,
       "labelFr": "Appui",
-      "cueFr": "Tout le pied porteur sur la marche, l'autre au sol, buste droit."
+      "cueFr": "Tout le pied porteur sur la marche basse, l'autre au sol sous la hanche, buste droit — bassin au-dessus du plateau, pas assis dessus."
     },
     {
       "id": "ph-up",
