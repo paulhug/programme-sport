@@ -1,6 +1,6 @@
 # Finition Android 28/10/2026 — preuves, recette et réception
 
-Branche `copilot/experience-finition-20261028`, issue de la convergence #209 `codex/integration-experience-190-20261027` @ `93b2371d`. Elle contient #218 (C-15/C-16/C-17), reporté sans conflit sur cette base, puis la finition décrite ici. Aucune permission, clé, signature ni modification de `main`.
+Branche `copilot/experience-finition-20261028`, issue de la convergence #209 `codex/integration-experience-190-20261027` @ `5da3ec45`, qui a déjà reçu #218 (C-15/C-16/C-17). Elle n’ajoute que la finition décrite ici. Aucune permission, clé, signature ni modification de `main`.
 
 ## 1. Ce qui est livré
 
@@ -63,7 +63,7 @@ python tools/native-durability/ui_platform.py --serial <émulateur ou S21+> --di
 
 ## 4. Intégration
 
-Le seul commit de #218 est reporté sans conflit sur `93b2371d`. Si #218 est reçu séparément, ne prendre ici que le commit de finition. Fichiers touchés par la finition :
+Un seul commit sur `5da3ec45` (#218 déjà reçu par Codex dans `60955d21`). Fichiers touchés par la finition :
 
 - moteur pur : `experience-2027/.../chapters/RecordsWall.kt`, `body/BodyVoyage.kt`, `copilot/Tomorrow.kt`, `today/SkyMoment.kt`, `copilot/MorningBrief.kt` (humeur `REST`, `OrbIntents.of(…, world)`) ;
 - interface : `Shell2027.kt` (orbe, ciel), `Brief2027.kt` (Demain, repos), `Chapters2027.kt` (Records), `DigitalBody2027.kt` (voyage, partage, 200 %), `MainActivity.kt` (intention de l'orbe), `ChapterShareImage.kt` (préfixe `corps`, rendu de période), `HomeWidget2027.kt`/`AndroidSessionRuntime.kt`/`AppLock.kt` (verrou) ;
