@@ -418,3 +418,13 @@ Qualification sur `774c4483`. JDK 17.0.20.1. Gradle 9.6.0. `./gradlew :engine-co
 
 GrokBot reprend les guides réservés `burpee`, `bulgarian_split` et `box_jump` (`guideAvailable = false`). Ce passage ne le lance pas.
 
+### Approfondissement
+
+Code mesuré `cb48f6abfd71533620a31c41655e3b6fc028aa76`. Qualification unique : `./gradlew :engine-core:test --offline`, JDK 17.0.20.1, Gradle 9.6.0, exit 0, 1 min 12 s. **212 suites, 1805 tests, 0 échec.** Écart avec `774c4483` : `FinalisationScenariosTest` (13). Robolectric et `experience-2027` non lancés.
+
+Défauts corrigés. Une hausse de charge dont l'ajustement dépasse 100 % sans deux repères comparables est `NOT_RAISED_WITHOUT_ELEMENTS` : le kilogramme reste celui de l'étape, il n'est pas présenté comme justifié. Un pourcentage inférieur à 100 est `LOWERED`. La kettlebell, la poulie (`cable`) et le Smith ou la presse (`smith`, `leg_press`) ont un libellé distinct. Les séries, répétitions, repos et tempo sont ceux de l'étape ; un repos négatif ou zéro série est `doseCoherent = false`. La comparaison P6 gardait les écarts dans `TrajectorySimulator` et les jetait : `HypothesisComparison.differences` et `uncertainties` les exposent, sans adoption. Si la somme des séances dépasse les minutes déclarées, l'objectif servi seulement par une séance qui ne tient pas passe à `DEFERRED`. Il reste dans la liste. La composition corporelle n'apparaît que si un objectif `body_composition` est déclaré. Une mesure Santé révoquée sort du corps, des lectures, des records et de l'aperçu, et change l'empreinte. Une activité prévue, même avec une série de 200 kg, n'entre pas au mur. Natation, combat et Hyrox (course + squat dans la même activité) comptent chacun une fois.
+
+Cinq ans, 520 activités, 260 séries de force : `Coach.build` 36 ms, chapitre 55 ms, second appel 1 ms, recalcul après correction 55 ms, `comparePeriods` 0 ms. Ces temps sont ceux de la suite, JVM déjà chaude. Le second `Engine` de `Coach.kt` ligne 149 n'est pas modifié. La proposition est dans `CoachReception` : le garder quand les templates diffèrent, ne pas le créer quand `relevant` est vide. Le contrat lu par #220 est `CoachReception.COPILOT_CONTRACT_FR`.
+
+#209 reste `a99de487`. Le conflit `SelfModel.kt` est toujours l'insertion entre `sundayReview` et `comparePeriods`, à laquelle s'ajoutent `differences` et `uncertainties` en fin de `HypothesisComparison` (valeurs par défaut). `SelfLife.sundayReviewOf` reste à garder.
+
