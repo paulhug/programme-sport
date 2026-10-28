@@ -1,0 +1,211 @@
+{
+  "status": "RECEIVED_IN_SCOPED_PASSES",
+  "single_all_green_run": false,
+  "fixtures": "SYNTHETIC",
+  "physical_galaxy": "NOT_TESTED",
+  "rows": [
+    {
+      "journey": "weekly-p4",
+      "status": "RECEIVED",
+      "source": "native-4aa548d8",
+      "receipt": "native-4aa548d8/native-week-p4/results.json",
+      "application_apk_sha256": "92f393fa9705264069284b3d937ba6966899277916ac288eedec9d60f140e2a7",
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity",
+          "status": "passed",
+          "duration_ms": 83974.658793
+        }
+      ],
+      "external_ui": {}
+    },
+    {
+      "journey": "widget-lock-privacy",
+      "status": "RECEIVED",
+      "source": "native-4aa548d8",
+      "receipt": "native-4aa548d8/native-widget-privacy/results.json",
+      "application_apk_sha256": "92f393fa9705264069284b3d937ba6966899277916ac288eedec9d60f140e2a7",
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeOutsideAppTest",
+          "test": "widgetsFollowTheJournalNeverShowPainAndGoNeutralUnderTheAppLock",
+          "status": "passed",
+          "last_phase": "FIXTURE_READY",
+          "duration_ms": 6903.57419
+        }
+      ],
+      "external_ui": {}
+    },
+    {
+      "journey": "temporary-share-uri",
+      "status": "RECEIVED",
+      "source": "native-4aa548d8",
+      "receipt": "native-4aa548d8/native-share-uri/results.json",
+      "application_apk_sha256": "92f393fa9705264069284b3d937ba6966899277916ac288eedec9d60f140e2a7",
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeOutsideAppTest",
+          "test": "sharedImageIsReadableOnlyThroughItsTemporaryUriAndErasedOnCancel",
+          "status": "passed",
+          "last_phase": "FIXTURE_READY",
+          "duration_ms": 3578.7528
+        }
+      ],
+      "external_ui": {}
+    },
+    {
+      "journey": "widget-chapter-android-chooser",
+      "status": "RECEIVED",
+      "source": "native-740bc9b3",
+      "receipt": "native-740bc9b3/native-widget-share/results.json",
+      "application_apk_sha256": "a869bd5b259a34b78986f5d08948035513c29226772e59386cd68a9bdf306d15",
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData",
+          "status": "passed",
+          "duration_ms": 41937.976849
+        }
+      ],
+      "external_ui": {}
+    },
+    {
+      "journey": "aquatic-outdoor-restoration",
+      "status": "RECEIVED",
+      "source": "native-740bc9b3",
+      "receipt": "native-740bc9b3/native-restore/results.json",
+      "application_apk_sha256": "a869bd5b259a34b78986f5d08948035513c29226772e59386cd68a9bdf306d15",
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts",
+          "status": "passed",
+          "last_phase": "FIXTURE_READY",
+          "duration_ms": 13204.157302
+        }
+      ],
+      "external_ui": {}
+    },
+    {
+      "journey": "session-runtime",
+      "status": "RECEIVED",
+      "source": "native-8e48db6a",
+      "receipt": "native-8e48db6a/native-session/results.json",
+      "application_apk_sha256": "b81ed3e960dbe21c80d0cbb89961e807c0889f6606e199902744b0a790f1dd28",
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+          "status": "passed",
+          "duration_ms": 187620.36613
+        }
+      ],
+      "external_ui": {
+        "owned_emulator_only": true,
+        "launcher_anr_recoveries": 0,
+        "target_error_seen": false,
+        "other_error_seen": false,
+        "reason_kind": null
+      }
+    },
+    {
+      "journey": "native-captures-and-navigation",
+      "status": "RECEIVED",
+      "source": "native-9c22eb23",
+      "receipt": "native-9c22eb23/experience-captures/results.json",
+      "application_apk_sha256": "1ab6034baa32ccdb4f99dccd9c42d1513070ea6e57a203b3c44bfd9955859779",
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "assembledExperienceCapturesForClaude",
+          "status": "passed",
+          "duration_ms": 381122.369054
+        }
+      ],
+      "external_ui": {
+        "owned_emulator_only": true,
+        "launcher_anr_recoveries": 0,
+        "target_error_seen": false,
+        "other_error_seen": false,
+        "reason_kind": null
+      }
+    },
+    {
+      "journey": "records-body-period-return",
+      "status": "RECEIVED",
+      "source": "native-8e48db6a",
+      "receipt": "native-8e48db6a/native-records-body/results.json",
+      "application_apk_sha256": "b81ed3e960dbe21c80d0cbb89961e807c0889f6606e199902744b0a790f1dd28",
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn",
+          "status": "passed",
+          "duration_ms": 64423.461861
+        }
+      ],
+      "external_ui": {
+        "owned_emulator_only": true,
+        "launcher_anr_recoveries": 0,
+        "target_error_seen": false,
+        "other_error_seen": false,
+        "reason_kind": null
+      }
+    },
+    {
+      "journey": "native-map-transfer",
+      "status": "RECEIVED",
+      "source": "native-9c22eb23",
+      "receipt": "native-9c22eb23/native-map/results.json",
+      "application_apk_sha256": "1ab6034baa32ccdb4f99dccd9c42d1513070ea6e57a203b3c44bfd9955859779",
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss",
+          "status": "passed",
+          "last_phase": "MAP_TRANSFERS_CHECKED",
+          "duration_ms": 17651.161669
+        }
+      ],
+      "external_ui": {
+        "owned_emulator_only": true,
+        "launcher_anr_recoveries": 0,
+        "target_error_seen": false,
+        "other_error_seen": false,
+        "reason_kind": null
+      }
+    },
+    {
+      "journey": "native-notification",
+      "status": "RECEIVED",
+      "source": "native-80867250",
+      "receipt": "native-80867250/native-notification/results.json",
+      "application_apk_sha256": "83769fd5540acb2de058009d8d19c7c1a14f38343098ef01f2c0573117ed1d46",
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeOutsideAppTest",
+          "test": "sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+          "status": "passed",
+          "last_phase": "ACTIVITY_CLOSED",
+          "duration_ms": 28757.711902
+        }
+      ],
+      "external_ui": {
+        "owned_emulator_only": true,
+        "launcher_anr_recoveries": 0,
+        "target_error_seen": false,
+        "other_error_seen": false,
+        "reason_kind": null
+      }
+    },
+    {
+      "journey": "outdoor-native-durability",
+      "source": "native-740bc9b3",
+      "status": "RECEIVED",
+      "executions": 15,
+      "distinct_methods": 14,
+      "receipt": "native-740bc9b3/candidate-outdoor/outdoor-strict-receipt.json"
+    }
+  ]
+}

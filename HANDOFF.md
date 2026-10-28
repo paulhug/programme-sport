@@ -1,20 +1,21 @@
-# Convergence centrale — candidate du 28 octobre 2026
+# Convergence centrale — candidate reçue par parcours, 28 octobre 2026
 
-Mandat propriétaire du 28/10 : une seule ligne de convergence, PR brouillon [#209](https://github.com/paulhug/programme-sport/pull/209), branche `codex/integration-experience-190-20261027`, cible `integration/experience-2027@b940c1b9286a8ce3b9667a289b9efb0685ab4c86`. Claude reste `claude/ux-entrainement-20261026@9e118f188d91b67e30a3d5c1f2bf785ef6e720ca`, inchangé.
+PR brouillon [#209](https://github.com/paulhug/programme-sport/pull/209), branche `codex/integration-experience-190-20261027` ; cible `integration/experience-2027@b940c1b9286a8ce3b9667a289b9efb0685ab4c86`. Claude `9e118f188d91b67e30a3d5c1f2bf785ef6e720ca`, inchangé et revérifié.
 
-- **Source produit et recette :** `9c22eb238c1b6f8767d3581edc170373c8a02927`. Raccords issus de `989b4918` ; après la période de pilotes seuls jusqu’à `89fd3491`, une seule source produit est corrigée : l’explorateur débordait la limite Android de 32 actions (45 observées). Pagination accessible sans cible supprimée ; 10 tests verts et AndroidTest strict compilé. Les autres sources main/debug et dépendances sont identiques.
-- **Reçu :** deltas #219 P8-E, #220 finition et #221 cohérence ; P8/Atlas antérieurs, pause/reprise #214, onze guides admis et restauration préservés. Pas de second moteur.
-- **Raccords réels :** revue/préparation/adoption et disponibilités via catalogue partagé UI/Copilote et P4 ; activité prévue datée, aperçu → runtime → même identité au bilan. Records canoniques P8 ; intentions journal vers Fil/Demain/widget. Cache complet conservé et tombstones d'annulation réparés.
-- **Tests :** complet `740bc9b3` : engine 1930 et data 36 verts ; Experience 454 avec 1 échec et app-ui 1657 avec 3 échecs. Corrections : 20 app-ui ciblés puis 456 Experience verts, AndroidTest strict compilé ; 95 tests harnais verts. Pas de campagne app-ui complète verte revendiquée au dernier SHA.
-- **Android :** semaine/P4, confidentialité widgets et URI reçus sur `4aa548d8` ; séance, widget/partage, restauration et Outdoor reçus dans les passages documentés. Séance et Records/Corps reçus à nouveau sur `8e48db6a`, run `40638909377` ; 24 captures partielles sans reçu terminal, carte et notification indépendante hors délai au lancement. Passage global non reçu ; seuls ces trois cas restent à qualifier.
-- **Limites :** présentation riche hebdomadaire Copilot non reçue ; Wear reste un contrat. Aucun téléphone accessible ; pas de mesure Galaxy, Gemma physique, SDK Samsung officiel, GPS réel ou TalkBack physique. Aucun accès ADB au PC du propriétaire.
-- **Prochaine action :** attendre la recette ciblée `40658356117` de `9c22eb23` (capture/carte/notification), consolider son reçu et son APK exact, puis publier les preuves sur cette même PR. Aucune signature Preview/production, permission sensible, modification de schéma/sauvegarde/chiffrement, fusion main ou Release.
+- **Produit :** `9c22eb238c1b6f8767d3581edc170373c8a02927`. **Source APK/recette :** `80867250b4371d5393ff45cc2bd60c5fe02c9ead`, mêmes sources main/debug/Gradle ; le checkpoint suivant ne publie que preuves et relais.
+- **[APK Debug interne](https://github.com/paulhug/programme-sport/actions/runs/40665573803/artifacts/12807176103)** : SHA-256 `83769fd5540acb2de058009d8d19c7c1a14f38343098ef01f2c0573117ed1d46`. Run `40665573803` vert, build strict 14 min 7, notification Android reçue. Pas de Preview/Release ni installation physique.
+- **Raccords :** deltas #219/#220/#221, revue/adoption/disponibilités via catalogue partagé UI/Copilote et P4 ; activité prévue datée → aperçu → runtime → même identité au bilan. Records P8, Fil/Demain/widget cohérents ; cache complet et tombstones d'annulation réparés. Atlas/P8 antérieurs, pause/reprise #214, onze guides et restauration préservés.
+- **Correctif produit avéré :** 45 actions d'accessibilité pour une limite Android de 32 ; groupes accessibles sans cible retirée. Dix tests verts et parcours Android complet reçu. Les derniers raccords ne changent que les fixtures et le contrôle disque du runner.
+- **Tests :** complet `740` : engine 1930 et data 36 verts, Experience 454 avec 1 échec, app-ui 1657 avec 3 échecs. Corrections ciblées : 20 app-ui puis 456 Experience verts ; 10 explorateur verts, AndroidTest strict compilé, 95 harnais verts. Pas de campagne app-ui complète verte au dernier SHA revendiquée.
+- **Android :** 11 lignes de réception sur plusieurs passages ciblés, pas une campagne globale unique : semaine/P4, séance, Records/Corps, 29 captures, carte, notification réelle, widgets/partage/confidentialité, restauration et Outdoor (15 exécutions/14 méthodes).
+- **Limites :** présentation riche hebdomadaire non reçue, Wear contractuel, ancienne semaine restaurable seulement via undo du reçu sous conditions. Aucun téléphone accessible ; pas de mesure Galaxy/GPS/Gemma/Samsung officiel/voix/TalkBack physique. La vue 24 montre l'attente de figure, pas une preuve de fidélité ; densité 200 % à revoir avec Claude.
+- **Suite :** recette physique avec l'APK exact et procédure ci-dessous quand un appareil autorisé sera accessible ; retour Claude sur l'UX. Aucune nouvelle campagne sur code inchangé, signature, permission sensible, modification de schéma/sauvegarde/chiffrement, fusion main ou Release.
 
-[Résultats et limites détaillés](docs/evidence/candidate-20261028/CANDIDATE-20261028.md) · [Contrat hebdomadaire](docs/contracts/WEEK-ACTIONS-RECEPTION-20261028.md) · [Recette physique non exécutée](docs/evidence/candidate-20261028/RECETTE-PHYSIQUE.md).
+[Résultats et réserves](docs/evidence/candidate-20261028/CANDIDATE-20261028.md) · [Reçus consolidés](docs/evidence/candidate-20261028/native-received-scopes.json) · [Contrat P4 hebdomadaire](docs/contracts/WEEK-ACTIONS-RECEPTION-20261028.md) · [Recette physique non exécutée](docs/evidence/candidate-20261028/RECETTE-PHYSIQUE.md).
 
 ---
 
-Les états ci-dessous sont historiques lorsqu'ils sont remplacés par le checkpoint ci-dessus.
+Les états ci-dessous sont historiques lorsqu'ils sont remplacés par ce checkpoint.
 
 # Refonte « instrument vivant » — 26 octobre 2026
 

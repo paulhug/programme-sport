@@ -11,5 +11,8 @@
   "xml_sha256": "faf9eec3a6e711192e1f86aa2c089c473b0f2d7dbfe52cc05027c77217142f79",
   "source_sha256": "fe10c07695ae8f2bfe4c32761fab7e5e98ac776dbf5857d8a08133f1c444246c",
   "log_sha256": "4bf12c9054aa9fc6d035a288f98502011e4ab86c256f819d2ea423391d70b2cd",
-  "native_reception": "PENDING"
+  "native_reception": "RECEIVED",
+  "native_source": "9c22eb238c1b6f8767d3581edc170373c8a02927",
+  "native_run": 40658356117,
+  "native_receipt": "native-9c22eb23/experience-captures/results.json"
 }
