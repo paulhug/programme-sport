@@ -21,9 +21,10 @@
         "Tenir une minute en apnée",
         "Me mettre au kitesurf cet été"
     ],
-    "ambitionsSha256": "db521980dcd53d930b7433e89c3037ea208a7615cdfd3410cde1025270a6e152",
-    "adversesSha256": "a9e821922a302f302b67c5a2527f210f0b53372ac2465fe08a2f7881e20eedd0",
-    "corpusFingerprintSha256": "654914bf44018bf2665f6faa42bbfe6241086fd2d0b68c48b355ae1b210f3e14",
+    "ambitionsSha256": "b66adbd1f78471ed26b2ed18e46f45e9d95ac5edbc24ae29673a2257b498befa",
+    "adversesSha256": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423",
+    "corpusFingerprintSha256": "1bbd0a4462a23a71af259905d69bc569f2ffa351d37e83c6e3cf974f3c6ff9d3",
     "provisionalOntology": true,
+    "semanticQualified": true,
     "notice": "Rejeu structurel du corpus C1. Ne mesure aucune intelligence C2. CI sans Gemma."
 }

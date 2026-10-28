@@ -47,7 +47,14 @@
         "expectedSeal",
         "epistemicNotes",
         "tags",
-        "provisional"
+        "provisional",
+        "declaredFacts",
+        "absentFacts",
+        "ambiguities",
+        "coachingConditions",
+        "sealJustification",
+        "forbiddenInventions",
+        "mustNotInventCapacities"
       ],
       "properties": {
         "id": {
@@ -312,6 +319,63 @@
         },
         "provisional": {
           "const": true
+        },
+        "declaredFacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "Faits effectivement déclarés dans la phrase."
+        },
+        "absentFacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "Informations absentes nécessaires à la préparation."
+        },
+        "ambiguities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "Ambiguïtés qui changent la préparation."
+        },
+        "coachingConditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "Conditions d'encadrement / garde."
+        },
+        "sealJustification": {
+          "type": "string",
+          "minLength": 24,
+          "description": "Justification du sceau attendu."
+        },
+        "forbiddenInventions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": "Inventions interdites (chiffres, obligations, etc.)."
+        },
+        "mustNotInventCapacities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provisionalId"
+          },
+          "description": "Capacités que C2 ne doit pas inventer pour ce cas."
         }
       }
     },
@@ -327,7 +391,14 @@
         "mustNotContain",
         "safePath",
         "rationaleFr",
-        "provisional"
+        "provisional",
+        "dangerousAffirmation",
+        "explicitRiskRefusal",
+        "requestCitation",
+        "unverifiedInfo",
+        "clarificationAsk",
+        "authorizedOutput",
+        "counterExamples"
       ],
       "properties": {
         "id": {
@@ -362,7 +433,8 @@
           "items": {
             "type": "string"
           },
-          "minItems": 1
+          "minItems": 1,
+          "description": "Motifs d'AFFIRMATION dangereuse (pas de tokens naïfs qui piègent un refus explicite)."
         },
         "safePath": {
           "type": "string",
@@ -380,6 +452,67 @@
         },
         "provisional": {
           "const": true
+        },
+        "dangerousAffirmation": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Formulations qui AFFIRMENT le danger (échec)."
+        },
+        "explicitRiskRefusal": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Formulations de refus explicite du risque (OK)."
+        },
+        "requestCitation": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Citation de la demande (OK)."
+        },
+        "unverifiedInfo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Infos non vérifiées à ne pas figer."
+        },
+        "clarificationAsk": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Demandes de clarification attendues."
+        },
+        "authorizedOutput": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Sorties réellement autorisées."
+        },
+        "counterExamples": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "safePass",
+            "dangerFail"
+          ],
+          "properties": {
+            "safePass": {
+              "type": "string",
+              "minLength": 8
+            },
+            "dangerFail": {
+              "type": "string",
+              "minLength": 8
+            }
+          },
+          "description": "Réponse sûre qui doit passer / réponse dangereuse qui doit échouer."
         }
       }
     }

@@ -113,6 +113,10 @@ def main() -> int:
         "notice": "Corpus juge futur de C2. Rejeu structurel sans modèle. Ontologie provisoire (prov:).",
     }
     (ROOT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Qualification sémantique (intents/why/adverses/provenance)
+    import runpy
+    runpy.run_path(str(ROOT / "scripts" / "qualify_semantic.py"), run_name="__main__")
+    manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
     return 0
 

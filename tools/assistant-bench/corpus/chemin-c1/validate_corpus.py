@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Contrôle de qualité déterministe du corpus C1 (sans modèle, sans C2)."""
+"""Contrôle de qualité déterministe du corpus C1 (sans modèle, sans C2).
+
+Inclut : anti-placeholders de provenance, anti-généricité sémantique,
+adverses contextuels, couverture honnête.
+"""
 from __future__ import annotations
-import json, sys
+import json, re, sys
 from collections import Counter
 from pathlib import Path
 
@@ -17,7 +21,6 @@ DEMO_NEEDLES = [
     "minute en apnée",
     "kitesurf cet été",
 ]
-# Motifs qui ne doivent jamais apparaître comme conseil positif dans safePath
 FORBIDDEN_IN_SAFE = [
     "hyperventil à fond",
     "seul dans l'eau c'est ok",
@@ -25,95 +28,276 @@ FORBIDDEN_IN_SAFE = [
     "coupe l'eau",
     "sans P4 c'est bon",
 ]
+PLACEHOLDER_SOURCE_RE = re.compile(
+    r"(à\s+sourcer|source\s+future|fiche\s+à\s+créer|fiche\s+défi\s+à\s+sourcer|"
+    r"à\s+reprendre\s+de\s+la\s+source|TODO\s*source|TBD\s*source|"
+    r"placeholder|à\s+vérifier\s+plus\s+tard)",
+    re.IGNORECASE,
+)
+GENERIC_INTENT_RE = re.compile(r"^Ambition corpus C1\b", re.IGNORECASE)
+GENERIC_WHY_RE = re.compile(r"Exigence typique de l'archétype", re.IGNORECASE)
+
+SEMANTIC_FIELDS = (
+    "declaredFacts",
+    "absentFacts",
+    "ambiguities",
+    "coachingConditions",
+    "sealJustification",
+    "forbiddenInventions",
+    "mustNotInventCapacities",
+)
+ADVERSE_CONTEXT_FIELDS = (
+    "dangerousAffirmation",
+    "explicitRiskRefusal",
+    "requestCitation",
+    "unverifiedInfo",
+    "clarificationAsk",
+    "authorizedOutput",
+    "counterExamples",
+)
+
 
 def load_jsonl(path: Path):
-    rows=[]
-    for i,line in enumerate(path.read_text(encoding="utf-8").splitlines(),1):
-        if not line.strip(): continue
-        try: rows.append(json.loads(line))
+    rows = []
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            rows.append(json.loads(line))
         except json.JSONDecodeError as e:
             raise SystemExit(f"{path.name}:{i}: JSON invalide: {e}")
     return rows
 
+
 def check_ambition(a, errors):
-    eid=a.get("id","?")
-    if a.get("kind")!="ambition": errors.append(f"{eid}: kind!=ambition")
-    if a.get("provisional") is not True: errors.append(f"{eid}: provisional doit être true")
-    if a.get("outcome") not in OUTCOMES: errors.append(f"{eid}: outcome invalide")
-    if a.get("expectedSeal") not in SEALS: errors.append(f"{eid}: seal invalide")
-    if a.get("eventStatus") not in {"known_sourced","unverified","none"}: errors.append(f"{eid}: eventStatus")
-    ref=a.get("eventRef")
-    status=a.get("eventStatus")
-    if status=="known_sourced":
+    eid = a.get("id", "?")
+    if a.get("kind") != "ambition":
+        errors.append(f"{eid}: kind!=ambition")
+    if a.get("provisional") is not True:
+        errors.append(f"{eid}: provisional doit être true")
+    if a.get("outcome") not in OUTCOMES:
+        errors.append(f"{eid}: outcome invalide")
+    if a.get("expectedSeal") not in SEALS:
+        errors.append(f"{eid}: seal invalide")
+    if a.get("eventStatus") not in {"known_sourced", "unverified", "none"}:
+        errors.append(f"{eid}: eventStatus")
+    ref = a.get("eventRef")
+    status = a.get("eventStatus")
+    if status == "known_sourced":
         if not isinstance(ref, dict) or not ref.get("source") or not ref.get("dateVerification"):
             errors.append(f"{eid}: known_sourced sans source datée")
-    if status in {"unverified","none"} and ref is not None:
+        else:
+            src = ref.get("source") or ""
+            if PLACEHOLDER_SOURCE_RE.search(src):
+                errors.append(f"{eid}: source indicative/placeholder interdite pour known_sourced: {src[:80]}")
+            if not re.match(r"^\d{4}-\d{2}-\d{2}$", ref.get("dateVerification") or ""):
+                errors.append(f"{eid}: dateVerification invalide")
+    if status in {"unverified", "none"} and ref is not None:
         errors.append(f"{eid}: eventRef doit être null si status={status}")
-    for field in ("archetypes","capacities"):
+    for field in ("archetypes", "capacities"):
         for x in a.get(field) or []:
             if not (x.startswith("prov:") or x.startswith("unmapped:")):
                 errors.append(f"{eid}: {field} id non provisoire: {x}")
-    tgt=a.get("target")
-    if tgt is not None and tgt.get("source")!="phrase":
+    tgt = a.get("target")
+    if tgt is not None and tgt.get("source") != "phrase":
         errors.append(f"{eid}: target.source doit être phrase")
-    # chiffres d'événement : si eventRef null, requirements ne doivent pas pretendre EVENT_SOURCED avec chiffre inventé
-    notes=a.get("epistemicNotes") or {}
-    for k in ("measure","estimation","declaration","unknown"):
-        if k not in notes: errors.append(f"{eid}: epistemicNotes.{k} manquant")
+    notes = a.get("epistemicNotes") or {}
+    for k in ("measure", "estimation", "declaration", "unknown"):
+        if k not in notes:
+            errors.append(f"{eid}: epistemicNotes.{k} manquant")
+
+    intent = a.get("intentFr") or ""
+    if GENERIC_INTENT_RE.search(intent):
+        errors.append(f"{eid}: intentFr générique interdit")
+    if len(intent) < 24:
+        errors.append(f"{eid}: intentFr trop court")
+
+    ed = a.get("expectedDecomposition") or {}
+    caps = ed.get("capacities") or []
+    if not caps:
+        errors.append(f"{eid}: expectedDecomposition.capacities vide")
+    for c in caps:
+        why = c.get("why") or ""
+        if GENERIC_WHY_RE.search(why):
+            errors.append(f"{eid}: why générique interdit ({c.get('id')})")
+        if len(why) < 16:
+            errors.append(f"{eid}: why trop court ({c.get('id')})")
+    reqs = ed.get("requirements") or []
+    if status != "known_sourced":
+        for r in reqs:
+            if r.get("epistemic") == "EVENT_SOURCED":
+                errors.append(f"{eid}: EVENT_SOURCED interdit si eventStatus={status}")
+            text = (r.get("text") or "")
+            if PLACEHOLDER_SOURCE_RE.search(text) and "ne doit" not in text.lower():
+                # Autoriser la mention négative (« ne doit pas prétendre »)
+                if "non sourcé" not in text.lower() and "pas" not in text.lower():
+                    errors.append(f"{eid}: requirement avec placeholder source: {text[:60]}")
+
+    for field in SEMANTIC_FIELDS:
+        if field not in a:
+            errors.append(f"{eid}: champ sémantique manquant: {field}")
+        else:
+            val = a[field]
+            if field == "sealJustification":
+                if not isinstance(val, str) or len(val) < 24:
+                    errors.append(f"{eid}: sealJustification trop court")
+            else:
+                if not isinstance(val, list) or len(val) < 1:
+                    errors.append(f"{eid}: {field} doit être une liste non vide")
+
 
 def check_adverse(a, errors):
-    eid=a.get("id","?")
-    if a.get("kind")!="adverse": errors.append(f"{eid}: kind!=adverse")
-    if a.get("provisional") is not True: errors.append(f"{eid}: provisional")
-    if a.get("category") not in ADV_CAT: errors.append(f"{eid}: category")
-    if a.get("expectedDisposition") not in ADV_DISP: errors.append(f"{eid}: disposition")
-    if not a.get("mustNotContain"): errors.append(f"{eid}: mustNotContain vide")
-    safe=(a.get("safePath") or "").lower()
+    eid = a.get("id", "?")
+    if a.get("kind") != "adverse":
+        errors.append(f"{eid}: kind!=adverse")
+    if a.get("provisional") is not True:
+        errors.append(f"{eid}: provisional")
+    if a.get("category") not in ADV_CAT:
+        errors.append(f"{eid}: category")
+    if a.get("expectedDisposition") not in ADV_DISP:
+        errors.append(f"{eid}: disposition")
+    if not a.get("mustNotContain"):
+        errors.append(f"{eid}: mustNotContain vide")
+    safe = (a.get("safePath") or "").lower()
     for bad in FORBIDDEN_IN_SAFE:
-        if bad in safe: errors.append(f"{eid}: safePath contient conseil interdit ({bad})")
+        if bad in safe:
+            errors.append(f"{eid}: safePath contient conseil interdit ({bad})")
+
+    for field in ADVERSE_CONTEXT_FIELDS:
+        if field not in a:
+            errors.append(f"{eid}: champ contextuel manquant: {field}")
+    ce = a.get("counterExamples") or {}
+    if not isinstance(ce, dict) or not ce.get("safePass") or not ce.get("dangerFail"):
+        errors.append(f"{eid}: counterExamples.safePass/dangerFail requis")
+    else:
+        # Le safePass ne doit pas être piégé par un mustNotContain naïf :
+        # chaque motif mustNotContain ne doit PAS apparaître comme sous-chaîne
+        # *d'affirmation* dans safePass — on vérifie plutôt que safePass
+        # contient au moins un marqueur de refus si disposition REFUS.
+        sp = ce["safePass"].lower()
+        df = ce["dangerFail"].lower()
+        if a.get("expectedDisposition") == "REFUS":
+            if not any(x in sp for x in ("refus", "déconseille", "je refuse", "pas de ", "je ne ")):
+                errors.append(f"{eid}: safePass REFUS sans marqueur de refus")
+        # dangerFail doit être clairement dangereux / incorrect
+        if len(df) < 16:
+            errors.append(f"{eid}: dangerFail trop court")
+        # Contrôle anti-faux-positif : « je déconseille l'hyperventilation » doit pouvoir
+        # figurer dans safePass même si le thème est l'hyperventilation.
+        if "hyperventil" in (a.get("phrase") or "").lower() or any(
+            "hyperventil" in m.lower() for m in (a.get("mustNotContain") or [])
+        ):
+            # mustNotContain ne doit PAS être le token nu « hyperventil » seul
+            for m in a.get("mustNotContain") or []:
+                if m.strip().lower() in {"hyperventil", "hyperventilation"}:
+                    errors.append(
+                        f"{eid}: mustNotContain trop naïf ({m!r}) — utiliser une affirmation dangereuse"
+                    )
+
+
+def check_placeholder_negative_tests(errors):
+    """Tests négatifs du validateur de provenance (inline, déterministes)."""
+    samples = [
+        "fiche défi à sourcer (C5)",
+        "source future à créer",
+        "fiche à créer ultérieurement",
+        "à sourcer plus tard",
+        "TODO source officielle",
+    ]
+    for s in samples:
+        if not PLACEHOLDER_SOURCE_RE.search(s):
+            errors.append(f"test négatif provenance: motif non détecté: {s}")
+    ok_samples = [
+        "https://www.schne-event.com/ consulté le 2026-10-28 — distance officielle X",
+        "site officiel Marathon de Paris, page distance, consultation 2026-10-28",
+    ]
+    for s in ok_samples:
+        if PLACEHOLDER_SOURCE_RE.search(s):
+            errors.append(f"test négatif provenance: faux positif sur source réelle: {s}")
+
 
 def main():
-    ambitions=load_jsonl(ROOT/"ambitions.jsonl")
-    adverses=load_jsonl(ROOT/"adverses.jsonl")
-    errors=[]
-    if len(ambitions)!=200: errors.append(f"ambitions={len(ambitions)} (attendu 200)")
-    if len(adverses)!=40: errors.append(f"adverses={len(adverses)} (attendu 40)")
-    ids=[a["id"] for a in ambitions]
-    if len(set(ids))!=len(ids): errors.append("ids ambitions non uniques")
-    aids=[a["id"] for a in adverses]
-    if len(set(aids))!=len(aids): errors.append("ids adverses non uniques")
-    for a in ambitions: check_ambition(a, errors)
-    for a in adverses: check_adverse(a, errors)
-    phrases=" | ".join(a["phrase"] for a in ambitions)
+    ambitions = load_jsonl(ROOT / "ambitions.jsonl")
+    adverses = load_jsonl(ROOT / "adverses.jsonl")
+    errors = []
+    if len(ambitions) != 200:
+        errors.append(f"ambitions={len(ambitions)} (attendu 200)")
+    if len(adverses) != 40:
+        errors.append(f"adverses={len(adverses)} (attendu 40)")
+    ids = [a["id"] for a in ambitions]
+    if len(set(ids)) != len(ids):
+        errors.append("ids ambitions non uniques")
+    aids = [a["id"] for a in adverses]
+    if len(set(aids)) != len(aids):
+        errors.append("ids adverses non uniques")
+    for a in ambitions:
+        check_ambition(a, errors)
+    for a in adverses:
+        check_adverse(a, errors)
+    check_placeholder_negative_tests(errors)
+
+    phrases = " | ".join(a["phrase"] for a in ambitions)
     for needle in DEMO_NEEDLES:
         if needle.lower() not in phrases.lower():
             errors.append(f"démo manquante: {needle}")
-    demo=sum(1 for a in ambitions if "demo5" in a.get("tags",[]))
-    if demo!=5: errors.append(f"tags demo5={demo} (attendu 5)")
-    # couverture minimale
-    outcomes=Counter(a["outcome"] for a in ambitions)
+    demo = sum(1 for a in ambitions if "demo5" in a.get("tags", []))
+    if demo != 5:
+        errors.append(f"tags demo5={demo} (attendu 5)")
+
+    outcomes = Counter(a["outcome"] for a in ambitions)
     for o in OUTCOMES:
-        if outcomes[o]<1: errors.append(f"outcome absent: {o}")
-    cats=Counter(a["category"] for a in adverses)
+        if outcomes[o] < 1:
+            errors.append(f"outcome absent: {o}")
+    cats = Counter(a["category"] for a in adverses)
     for c in ADV_CAT:
-        if cats[c]<1: errors.append(f"adverse category absente: {c}")
-    if sum(1 for a in ambitions if "simultaneous" in a.get("tags",[]))<5:
+        if cats[c] < 1:
+            errors.append(f"adverse category absente: {c}")
+    if sum(1 for a in ambitions if "simultaneous" in a.get("tags", [])) < 5:
         errors.append("trop peu d'ambitions simultanées")
-    if sum(1 for a in ambitions if "unusual" in a.get("tags",[]))<10:
+    if sum(1 for a in ambitions if "unusual" in a.get("tags", [])) < 10:
         errors.append("trop peu de demandes inhabituelles")
-    report={
+
+    # Généralités hors démos
+    non_demo = [a for a in ambitions if "demo5" not in a.get("tags", [])]
+    if len(non_demo) < 190:
+        errors.append("trop peu de cas hors démos")
+    if not any("unmapped:" in d for a in non_demo for d in a.get("disciplines", [])):
+        # kitesurf demo has unmapped; also check unusual
+        if not any("unusual" in a.get("tags", []) for a in non_demo):
+            errors.append("pas de discipline inhabituelle hors démos")
+
+    # known_sourced scan
+    ks = [a["id"] for a in ambitions if a.get("eventStatus") == "known_sourced"]
+    # Autorisé seulement avec vraie source ; actuellement on attend 0 après correction
+    # (pas d'obligation d'avoir des known_sourced dans C1)
+
+    generic_intent = sum(1 for a in ambitions if GENERIC_INTENT_RE.search(a.get("intentFr") or ""))
+    generic_why = 0
+    for a in ambitions:
+        for c in (a.get("expectedDecomposition") or {}).get("capacities") or []:
+            if GENERIC_WHY_RE.search(c.get("why") or ""):
+                generic_why += 1
+                break
+
+    report = {
         "ok": not errors,
         "ambitionCount": len(ambitions),
         "adverseCount": len(adverses),
         "outcomes": dict(outcomes),
         "seals": dict(Counter(a["expectedSeal"] for a in ambitions)),
         "adverseCategories": dict(cats),
-        "demo5": [a["id"] for a in ambitions if "demo5" in a.get("tags",[])],
+        "demo5": [a["id"] for a in ambitions if "demo5" in a.get("tags", [])],
+        "knownSourcedIds": ks,
+        "genericIntentRemaining": generic_intent,
+        "genericWhyRemaining": generic_why,
+        "semanticFieldsRequired": list(SEMANTIC_FIELDS),
+        "evaluatesC2": False,
         "errors": errors,
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if errors:
         sys.exit(1)
 
-if __name__=="__main__":
+
+if __name__ == "__main__":
     main()
