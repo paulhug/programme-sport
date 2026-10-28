@@ -669,6 +669,13 @@ class NativeFunctionalConvergenceTest {
         waitFor("weekly_review_ready") {vm.assistantPending.value==null}
         compose.waitForIdle()
         fun imeVisible() = compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true
+        fun composerRootTop():Float {
+            // Text selection handles can add Popup roots. Measure the root owning
+            // this field, rather than assuming the entire application has one root.
+            var node=compose.onNodeWithTag("assistant-input").fetchSemanticsNode()
+            while(node.parent!=null)node=requireNotNull(node.parent)
+            return node.boundsInWindow.top
+        }
         fun assertComposer(label:String) {
             waitFor(label) {
                 val activity=compose.activity
@@ -676,7 +683,7 @@ class NativeFunctionalConvergenceTest {
                 val ime=imeVisible()
                 val imeBottom=decor.rootWindowInsets?.getInsets(android.view.WindowInsets.Type.ime())?.bottom ?: 0
                 val keyboardTop=decor.height-imeBottom
-                val rootTop=compose.onRoot().fetchSemanticsNode().boundsInWindow.top
+                val rootTop=composerRootTop()
                 val thread=compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot()
                 val input=compose.onNodeWithTag("assistant-input").getUnclippedBoundsInRoot()
                 val send=compose.onNodeWithTag("assistant-send").getUnclippedBoundsInRoot()
@@ -706,7 +713,7 @@ class NativeFunctionalConvergenceTest {
                 transcriptBounds.bottom.value-transcriptBounds.top.value>=24f)
             val keyboardTop=compose.activity.window.decorView.height-
                 requireNotNull(compose.activity.window.decorView.rootWindowInsets).getInsets(android.view.WindowInsets.Type.ime()).bottom
-            val rootTop=compose.onRoot().fetchSemanticsNode().boundsInWindow.top
+            val rootTop=composerRootTop()
             for(tag in listOf("assistant-input","assistant-send")) {
                 val bounds=compose.onNodeWithTag(tag).getUnclippedBoundsInRoot()
                 assertTrue("$label / $tag must fit entirely above keyboard",
