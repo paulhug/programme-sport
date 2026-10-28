@@ -28,8 +28,9 @@ class LaunchDiagnosticsTest(unittest.TestCase):
 
     def test_navigation_repair_requalifies_affected_app_paths_without_replaying_outdoor(self):
         rows=module.suite_plan("experience-navigation-repair")
-        self.assertEqual(["native-week-p4","native-session","native-records-body"],[r[0] for r in rows])
-        self.assertTrue(all(r[2]<=360 and "--classes" in r[1] for r in rows))
+        self.assertEqual(["native-week-p4","native-session","experience-captures","native-records-body","native-map","native-widget-privacy","native-notification","native-share-uri"],[r[0] for r in rows])
+        self.assertTrue(all(r[2]<=600 and "--classes" in r[1] for r in rows))
+        self.assertTrue(all(r[1][-1].count("#")==1 for r in rows))
         self.assertNotIn("outdoor_receipt.py",repr(rows))
 
     def test_multisport_convergence_covers_new_storage_journeys_migrations_and_real_outdoor(self):

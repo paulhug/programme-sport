@@ -1,0 +1,23 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 7972,
+  "device_model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 1,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+      "test": "aquaticLearningAndOutdoorDocumentsRestoreOnAndroidWithoutDuplicatingFacts",
+      "status": "passed",
+      "last_phase": "FIXTURE_READY",
+      "duration_ms": 13204.157302
+    }
+  ],
+  "application_apk_sha256": "a869bd5b259a34b78986f5d08948035513c29226772e59386cd68a9bdf306d15",
+  "test_apk_sha256": "36aec69d8a696ce715e632295ba356bb1094d135e9da02888de569f663968d76"
+}

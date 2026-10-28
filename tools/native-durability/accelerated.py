@@ -49,8 +49,14 @@ PENDING_K = (
 
 def suite_plan(campaign):
     if campaign == "experience-navigation-repair":
-        affected = {"native-week-p4", "native-session", "native-records-body"}
-        return [row for row in suite_plan("experience-captures") if row[0] in affected]
+        affected = {"native-week-p4", "native-session", "native-records-body", "experience-captures", "native-map"}
+        rows = [row for row in suite_plan("experience-captures") if row[0] in affected]
+        base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
+        return rows + [(name, base + ["com.programmesport.adaptive.NativeOutsideAppTest#" + method], 180, False) for name,method in (
+            ("native-widget-privacy", "widgetsFollowTheJournalNeverShowPainAndGoNeutralUnderTheAppLock"),
+            ("native-notification", "sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd"),
+            ("native-share-uri", "sharedImageIsReadableOnlyThroughItsTemporaryUriAndErasedOnCancel"),
+        )]
     if campaign == "experience-final":
         return [("experience-captures", [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes",
             "com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude"], 900, False)]

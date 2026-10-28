@@ -23,6 +23,18 @@ class PlatformCaseDiagnosticsTest(unittest.TestCase):
         self.assertEqual(row['test'],result[0]['test']);self.assertEqual(42,result[0]['duration_ms'])
         self.assertEqual(123,result[1]['failed_test_source_locations'][0]['line'])
         self.assertNotIn('PRIVATE',str(result));self.assertNotIn('message',result[0]);self.assertNotIn('payload',result[0])
+    def test_known_failure_hints_do_not_export_the_exception_payload(self):
+        rows=module.case_diagnostics({'tests':[{'status':'failed'}]},'None of the parents contains ScrollBy PRIVATE archive value')
+        self.assertEqual(['SCROLL_ANCESTOR_MISSING'],rows[-1]['failure_hints'])
+        self.assertNotIn('PRIVATE',str(rows))
+
+    def test_weekly_watcher_accepts_the_fixed_ready_phase_without_messages(self):
+        import json
+        row=dict(test='weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity',phase='ready assistant-action-review',category='AssertionError',message='PRIVATE')
+        self.assertEqual({'test','phase','category'},set(module.functional_body_error(json.dumps(row))))
+        row['phase']='ready private@owner.test'
+        self.assertIsNone(module.functional_body_error(json.dumps(row)))
+
     def test_success_does_not_emit_a_previous_failures_stack(self):
         result=module.case_diagnostics({'tests':[{'status':'passed','test':'case'}]},' at com.programmesport.adaptive.NativePlatformDurabilityTest.old(NativePlatformDurabilityTest.kt:999)')
         self.assertEqual(1,len(result))

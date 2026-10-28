@@ -194,8 +194,16 @@ class NativeFunctionalConvergenceTest {
             }
             try {
                 instrumentation.waitForIdleSync()
-                android.os.SystemClock.sleep(300)
-                val bitmap = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                var captured: android.graphics.Bitmap? = null
+                repeat(5) {
+                    if(captured == null) {
+                        compose.activityRule.scenario.onActivity { it.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
+                        instrumentation.waitForIdleSync()
+                        android.os.SystemClock.sleep(200)
+                        captured = instrumentation.uiAutomation.takeScreenshot()
+                    }
+                }
+                val bitmap = requireNotNull(captured) { "NATIVE_SCREENSHOT_UNAVAILABLE" }
                 File(directory, "$name.png").outputStream().use {
                     check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
                 }
@@ -537,8 +545,11 @@ class NativeFunctionalConvergenceTest {
         tap("assistant-send")
         waitFor("revue déterministe sans modèle") {runBlocking {vm.repo.conversation(vm.assistantConversation.value,10)}.any {it.userText=="Fais la revue de ma semaine"}}
         assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
-        compose.onNodeWithTag("assistant-input").performTextInput("Prépare ma semaine proposée")
-        tap("assistant-send"); waitTag("assistant-action-review");tap("assistant-action-review")
+        waitFor("weekly_review_ready") {vm.assistantPending.value==null}
+        compose.activityRule.scenario.onActivity { it.window.insetsController?.hide(android.view.WindowInsets.Type.ime()) }
+        waitFor("weekly_keyboard_hidden") {compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())!=true}
+        click("Préparer la semaine proposée")
+        waitTag("assistant-action-review");tap("assistant-action-review")
         waitTag("action-card-prepared")
         assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
         tap("action-confirm")

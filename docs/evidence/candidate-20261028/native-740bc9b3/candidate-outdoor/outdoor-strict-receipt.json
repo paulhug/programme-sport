@@ -1,0 +1,16 @@
+{
+  "source_sha": "740bc9b3aa04950f0370b7450edb49b2fc999774",
+  "level": "Android instrumentation Outdoor",
+  "complete": true,
+  "execution_count": 15,
+  "distinct_method_count": 14,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "process_death_events": 2,
+  "writer_terminal_success_claimed": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "apk_sha256": {
+    "app-ui-debug.apk": "a869bd5b259a34b78986f5d08948035513c29226772e59386cd68a9bdf306d15",
+    "app-ui-debug-androidTest.apk": "36aec69d8a696ce715e632295ba356bb1094d135e9da02888de569f663968d76"
+  }
+}

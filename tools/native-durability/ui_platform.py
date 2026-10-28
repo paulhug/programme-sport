@@ -29,6 +29,12 @@ def case_diagnostics(result, log):
             frame=dict(method=method,file=file,line=int(line))
             if frame not in locations:locations.append(frame)
         rows.append(dict(failed_test_source_locations=locations[:20]))
+        hints=[name for name,pattern in (
+            ('SCROLL_ANCESTOR_MISSING', r'(?:None of the parents|no parent|no scrollable ancestor).*?(?:scroll|ScrollBy)'),
+            ('MULTIPLE_SEMANTICS_NODES', r'Expected exactly.*?1.*?node.*?found.*?[2-9]'),
+            ('SCREENSHOT_UNAVAILABLE', r'NATIVE_SCREENSHOT_UNAVAILABLE'),
+        ) if re.search(pattern,log,re.IGNORECASE)]
+        if hints: rows.append(dict(failure_hints=hints))
     flags=re.findall(r'^INSTRUMENTATION_STATUS: native_position_checks=([01]{8})\r?$',log,re.MULTILINE)
     if flags:
         names=('camera_matches','projection_matches','marker_matches','style_present','source_present','layer_present','source_matches','controller_matches')
@@ -46,8 +52,9 @@ def functional_body_error(raw):
     except (ValueError,TypeError):return None
     if not isinstance(data,dict):return None
     if data.get('test') not in {'programCatalogDisclosureCreatesOnlyTheChosenGoalAndOpensItsExactProtocol', 'studioModelCorrectionRecreationAndPerformedWorkRemainCanonical', 'aquaticPreparationManualPoolReportAndRecreationKeepHumanEvidenceSeparate', 'sessionNavigationNotificationActivityRecreationAndActualFinish',
-            'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation', 'widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData'}:return None
-    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|waiting for [a-z0-9_-]{1,80}|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise|native_widget_(?:journal|views|chooser|cleanup))',data['phase']):return None
+            'globalSearchKeyboardCanonicalExerciseReturnAndActivityRecreation', 'widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData',
+            'weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity', 'recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn', 'assembledExperienceCapturesForClaude', 'assembledExperienceCriticalCorrectionsForClaude'}:return None
+    if not isinstance(data.get('phase'),str) or not re.fullmatch(r'(?:not started|(?:waiting for|ready) [a-z0-9_-]{1,80}|waiting for record-dist-RUN|weekly_review_ready|weekly_keyboard_hidden|recreating_session_first|recreating_session_with_result|recreating_search|search_recreated_assertions|search_opening_exercise|search_returning_from_exercise|native_widget_(?:journal|views|chooser|cleanup))',data['phase']):return None
     if not isinstance(data.get('category'),str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9_$]{0,99}',data['category']):return None
     result = {key:data[key] for key in ('test','phase','category')}
     if type(data.get('scenario_intent_matches')) is bool:
@@ -102,6 +109,12 @@ def main():
     call('install','-r',str(a.test_apk),timeout=300)
     if module.installed_apk_hash(call,PACKAGE)!=hashlib.sha256(a.apk.read_bytes()).hexdigest() or module.installed_apk_hash(call,PACKAGE+'.test')!=hashlib.sha256(a.test_apk.read_bytes()).hexdigest():
         raise RuntimeError('Installed platform APK differs from the supplied bench APK')
+    # Instrumentation uses a new PID, but old task/windows and services can remain.
+    # Only after refusing user data and checking both APKs, close this owned fixture;
+    # retain its database/Keystore for the durability scenarios (no pm clear).
+    call('shell','am','force-stop',PACKAGE)
+    environment['fixture_process_reset_before_instrumentation']=True
+    (a.output/'environment.json').write_text(json.dumps(environment,indent=2)+'\n')
     # MainActivity requests this permission for an active session. This suite tests service
     # durability, not that interactive permission flow; never grants Health/location access.
     call('shell','pm','grant',PACKAGE,'android.permission.POST_NOTIFICATIONS')
