@@ -1,3 +1,15 @@
+# Candidate Android — clavier du Copilote reçu, 28 octobre 2026
+
+Reprise de #209 depuis d573d71a, sans repartir de main. **Source qualifiée : 6baeba765b9a4a2193d61cd1f967ad2f74bad3b7** ; production corrigée à f8d7a23d, deltas suivants limités au banc et aux fixtures. La longue réponse et le brouillon restent intégraux ; le fil garde sa place avec le vrai clavier, y compris en paysage à 200 % et après recréation. Le défilement attend le placement de sa liste et les ancres restent celles des vrais tours.
+
+**33 tests CI ciblés réussis, 102 contrôles du banc réussis, deux parcours natifs API 34/KVM réussis (2/2, zéro échec, zéro ignoré)** : clavier/P4 puis retour contextuel isolé. Saisie/envoi restent entièrement au-dessus du clavier ; le premier Retour le ferme sans perdre le brouillon, le second retrouve la revue et sa section. Reçu P4, ouverture, démarrage et clôture gardent la même activité sans performance inventée. Les 4 268 contrôles historiques ne sont pas relancés ; les seize autres modules restent identiques à D.
+
+[APK exacte, SHA-256, mesures et preuves](docs/evidence/candidate-20261028/COPILOT-IME.md) · [recette Galaxy : lectures et écritures séparées](docs/evidence/candidate-20261028/RECETTE-PHYSIQUE.md). Galaxy et service TalkBack physique ne sont pas attestés par l’arbre Android ; GPS réel, poids Gemma, SDK Samsung officiel, voix et vibrations restent séparés.
+
+La réception sélective #222 et le delta qualifié #223 sont conservés : onze guides admis et cinq candidats hors registres. Les décisions Claude #228 sont préservées ; C0 reste isolé et non activé, C2 n’est pas commencé. Aucun programme préfabriqué ajouté, changement sensible ou fusion main. Les états ci-dessous sont historiques lorsqu’ils sont remplacés par ce reçu, notamment l’ancien statut de #223.
+
+---
+
 # Convergence suivante — revue riche et P0 #222, 28 octobre 2026
 
 Reprise de #209 à `8e122b03`, sans repartir de main. Réception sélective des sept fichiers #222 ; revue commune Jour/Planning/Copilote/orbe, sources et apprentissages, prescriptions, aperçu et confirmation P4 existants. Retrait des anciennes propositions pendant recalcul et de l'aperçu P4 préparé après correction du journal. Aucun nouveau moteur ni changement sensible.

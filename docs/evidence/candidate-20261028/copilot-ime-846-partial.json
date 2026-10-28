@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "status": "NATIVE_PARTIAL_NOT_FINAL_QUALIFICATION",
+  "source_sha": "846db8bf8b36f80bf9de2faa539c0f4500931d96",
+  "run_id": 40727581680,
+  "job_id": 122955297930,
+  "job_conclusion": "failure",
+  "fixtures": {
+    "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+    "fixtures": [
+      {
+        "role": "library",
+        "octets": 24607105,
+        "sha256": "281542e90c23c7c5aee25372e6f6209a9ae6f99c2f4c0abd331f1a070450f157"
+      },
+      {
+        "role": "application",
+        "octets": 184142905,
+        "sha256": "f184abeb815aa57afd40c22d9ab060e7665dfbd91e0555c2589f41d039316072"
+      },
+      {
+        "role": "application_tests",
+        "octets": 3241009,
+        "sha256": "b144dbae7f4f65e5c63c2c42b68f8b2f8cf4d80d30e9ae855772943dfb9f30e8"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+      "test": "weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity",
+      "status": "failed",
+      "failure_category": "IllegalArgumentException",
+      "last_phase": null,
+      "duration_ms": 128589.256758
+    },
+    {
+      "failed_test_source_locations": []
+    },
+    {
+      "native_weekly_viewport": [
+        {
+          "ime_visible": true,
+          "send_displayed": true,
+          "input_displayed": true
+        }
+      ]
+    }
+  ],
+  "results": {
+    "level": "Android instrumentation",
+    "complete": true,
+    "run_count": 1,
+    "failure_count": 1,
+    "ignored_count": 0,
+    "source_sha": null
+  },
+  "instrumentation": {
+    "source_sha": "846db8bf8b36f80bf9de2faa539c0f4500931d96",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": false,
+    "campaign": "experience-week-review",
+    "diagnosticOnly": false,
+    "status": "NOT_COMPLETED",
+    "phase": "INSTRUMENTATION",
+    "emulatorVersion": "37.2.12",
+    "storage": {
+      "freeBeforeAvdBytes": 13513801728,
+      "requiredFreeBytes": 8589934592,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 1425870848,
+        "logicalBytes": 1489791370,
+        "files": 32
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 13513711616
+    },
+    "bootSeconds": 56.86,
+    "launchDiagnostics": {
+      "exitCode": null,
+      "signals": []
+    },
+    "suites": [
+      {
+        "suite": "native-week-p4",
+        "timeoutSeconds": 720,
+        "status": "FAILED_OR_INCOMPLETE",
+        "category": "CalledProcessError"
+      }
+    ],
+    "failures": [
+      {
+        "suite": "native-week-p4",
+        "category": "CalledProcessError"
+      }
+    ],
+    "failureCategory": "RuntimeError"
+  },
+  "note": "Initial long-reply IME checks passed (111), extended run failed subsequently. Body diagnostics rejected newly introduced free-text phase labels; preserve original failure and fix fixture lifecycle/diagnostics before final qualification."
+}

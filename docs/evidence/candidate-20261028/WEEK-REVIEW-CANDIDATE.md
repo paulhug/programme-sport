@@ -1,5 +1,7 @@
 # Candidate : revue riche et réception P0 #222
 
+Ce document conserve la portée de la réception initiale. Le correctif Android ultérieur, ses SHA, ses résultats ciblés et l’APK courant sont décrits dans [COPILOT-IME.md](COPILOT-IME.md) ; les reçus historiques ci-dessous ne sont pas réattribués à ce correctif.
+
 Convergence reprise sur `codex/integration-experience-190-20261027@8e122b0358bbd402f9d5c1075015600b7b1db8a9`, PR #209. Le HEAD livré, les résultats finaux et le nouvel APK sont publiés dans le reçu de cette PR. L'APK historique `80867250` ne qualifie pas ce nouveau code.
 
 ## Produit

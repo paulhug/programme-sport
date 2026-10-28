@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "status": "HOST_GATE_FAILED_NATIVE_NOT_RUN",
+  "source_sha": "7cdf26b771b73d83a6f5e4f822f457aaf8d1ead8",
+  "run_id": 40765640419,
+  "job_id": 123088924838,
+  "host": {
+    "tests": 33,
+    "passed": 32,
+    "failed": 1,
+    "case": "WeekReviewJourneyTest.largeTextPreviewDoesNotWrite",
+    "category": "AssertionError",
+    "phase": "review_not_open_after_pointer_click",
+    "observed": "Only Today window remained after 15000 ms; no review root appeared."
+  },
+  "native": {
+    "executed": false,
+    "reason": "Host gate failed before native step"
+  },
+  "fixtures": {
+    "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+    "fixtures": [
+      {
+        "role": "library",
+        "octets": 24607105,
+        "sha256": "a3db9b5ee65650a4482aeb3b9ae497d2760bde3ac039a1b3f89da45c48492572"
+      },
+      {
+        "role": "application",
+        "octets": 184142905,
+        "sha256": "3e9f1bd8fac0b034c08fa1fc26b4004092218a669d4a80b3be3a15b23c79adef"
+      },
+      {
+        "role": "application_tests",
+        "octets": 3245193,
+        "sha256": "79aca80a86f1ef3550fdeaf74128ed9436888283f45588f902d598d17b2c8273"
+      }
+    ]
+  },
+  "note": "Production is identical to f8. The host review entry now asserts that its button is displayed and enabled and invokes its real semantic OnClick; report/P4/no-write assertions remain. Actual pointer entry is retained in the native journey. Workflow adds its already-required unit-test inputs to path filtering."
+}

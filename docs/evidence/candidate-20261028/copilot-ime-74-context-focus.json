@@ -1,0 +1,461 @@
+{
+  "schema": 1,
+  "status": "CONTEXT_IME_FOCUS_UNQUALIFIED_NATIVE_NOT_FINAL",
+  "source_sha": "74f6ae08337ddc6a9c00dc93ec279d832f3b4765",
+  "run_id": 40774585068,
+  "attempt": 2,
+  "job_id": 123121090140,
+  "body": {
+    "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+    "phase": "waiting for review-context-ime-visible",
+    "category": "ComposeTimeoutException",
+    "source_frames": [
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 149
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 629
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 575
+      },
+      {
+        "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+        "file": "AndroidJUnit4.java",
+        "line": 162
+      },
+      {
+        "method": "androidx.test.internal.runner.TestExecutor.execute",
+        "file": "TestExecutor.java",
+        "line": 68
+      },
+      {
+        "method": "androidx.test.internal.runner.TestExecutor.execute",
+        "file": "TestExecutor.java",
+        "line": 59
+      },
+      {
+        "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+        "file": "AndroidJUnitRunner.java",
+        "line": 467
+      },
+      {
+        "method": "android.app.Instrumentation$InstrumentationThread.run",
+        "file": "Instrumentation.java",
+        "line": 2402
+      }
+    ]
+  },
+  "cases": [
+    {
+      "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+      "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+      "status": "failed",
+      "failure_category": "ComposeTimeoutException",
+      "last_phase": null,
+      "duration_ms": 179210.977488
+    },
+    {
+      "failed_test_source_locations": [
+        {
+          "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+          "file": "NativeFunctionalConvergenceTest.kt",
+          "line": 149
+        },
+        {
+          "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+          "file": "NativeFunctionalConvergenceTest.kt",
+          "line": 629
+        },
+        {
+          "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+          "file": "NativeFunctionalConvergenceTest.kt",
+          "line": 575
+        }
+      ]
+    },
+    {
+      "native_failure_frames": [
+        {
+          "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+          "file": "NativeFunctionalConvergenceTest.kt",
+          "line": 149
+        },
+        {
+          "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+          "file": "NativeFunctionalConvergenceTest.kt",
+          "line": 629
+        },
+        {
+          "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+          "file": "NativeFunctionalConvergenceTest.kt",
+          "line": 575
+        },
+        {
+          "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+          "file": "FrameworkMethod.java",
+          "line": 59
+        },
+        {
+          "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+          "file": "ReflectiveCallable.java",
+          "line": 12
+        },
+        {
+          "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+          "file": "FrameworkMethod.java",
+          "line": 56
+        },
+        {
+          "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+          "file": "InvokeMethod.java",
+          "line": 17
+        },
+        {
+          "method": "org.junit.rules.TestWatcher$1.evaluate",
+          "file": "TestWatcher.java",
+          "line": 61
+        },
+        {
+          "method": "org.junit.rules.ExternalResource$1.evaluate",
+          "file": "ExternalResource.java",
+          "line": 54
+        },
+        {
+          "method": "org.junit.rules.ExternalResource$1.evaluate",
+          "file": "ExternalResource.java",
+          "line": 54
+        },
+        {
+          "method": "org.junit.runners.ParentRunner$3.evaluate",
+          "file": "ParentRunner.java",
+          "line": 306
+        },
+        {
+          "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+          "file": "BlockJUnit4ClassRunner.java",
+          "line": 100
+        },
+        {
+          "method": "org.junit.runners.ParentRunner.runLeaf",
+          "file": "ParentRunner.java",
+          "line": 366
+        },
+        {
+          "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+          "file": "BlockJUnit4ClassRunner.java",
+          "line": 103
+        },
+        {
+          "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+          "file": "BlockJUnit4ClassRunner.java",
+          "line": 63
+        },
+        {
+          "method": "org.junit.runners.ParentRunner$4.run",
+          "file": "ParentRunner.java",
+          "line": 331
+        },
+        {
+          "method": "org.junit.runners.ParentRunner$1.schedule",
+          "file": "ParentRunner.java",
+          "line": 79
+        },
+        {
+          "method": "org.junit.runners.ParentRunner.runChildren",
+          "file": "ParentRunner.java",
+          "line": 329
+        },
+        {
+          "method": "org.junit.runners.ParentRunner.access$100",
+          "file": "ParentRunner.java",
+          "line": 66
+        },
+        {
+          "method": "org.junit.runners.ParentRunner$2.evaluate",
+          "file": "ParentRunner.java",
+          "line": 293
+        }
+      ]
+    }
+  ],
+  "results": {
+    "level": "Android instrumentation",
+    "complete": true,
+    "run_count": 1,
+    "failure_count": 1,
+    "ignored_count": 0,
+    "source_sha": null
+  },
+  "host": {
+    "schema": 1,
+    "status": "TARGETED_HOST_PASS",
+    "source_sha": "74f6ae08337ddc6a9c00dc93ec279d832f3b4765",
+    "tests": 33,
+    "failures": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "AssistantContextV2JourneyTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "e40aabe2ba5eafaa99d06730644eaf04193ba9881733771e0400cda61c1c6fe3",
+        "cases": [
+          {
+            "name": "switchingThreadsClearsTheOldPendingPresentationAndRejectsItsStaleSend",
+            "seconds": 10.766,
+            "status": "passed"
+          },
+          {
+            "name": "incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests",
+            "seconds": 2.746,
+            "status": "passed"
+          },
+          {
+            "name": "retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage",
+            "seconds": 0.455,
+            "status": "passed"
+          },
+          {
+            "name": "futureOnlyJournalCanAttachAllWithoutInvertingTheWindowOrInventingCompletedWork",
+            "seconds": 0.449,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "AssistantConversationLayoutTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "c40b3a9b5e23d24bbfb8a28e994abb5041178da3f04d944e237e39a340e8e620",
+        "cases": [
+          {
+            "name": "largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable",
+            "seconds": 2.755,
+            "status": "passed"
+          },
+          {
+            "name": "keyboardLeavesBothControlsVisibleAndFullAnswerReachable",
+            "seconds": 0.14,
+            "status": "passed"
+          },
+          {
+            "name": "conversationRestoresTheCallersWindowAdjustmentWhenLeaving",
+            "seconds": 0.101,
+            "status": "passed"
+          },
+          {
+            "name": "emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport",
+            "seconds": 0.16,
+            "status": "passed"
+          },
+          {
+            "name": "contextHeaderNeverBecomesASavedConversationAnchor",
+            "seconds": 0.119,
+            "status": "passed"
+          },
+          {
+            "name": "veryShortKeyboardViewportKeepsWholeDraftAndScrollableReply",
+            "seconds": 0.149,
+            "status": "passed"
+          },
+          {
+            "name": "shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable",
+            "seconds": 0.185,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "AssistantLifecyclePlatformTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "566cf0d00580e383587dffe13425f045566c86d2021b0f3d6d5f19b50cb4f359",
+        "cases": [
+          {
+            "name": "hugeSavedOffsetStaysWithinItsAnchorMessage",
+            "seconds": 0.123,
+            "status": "passed"
+          },
+          {
+            "name": "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+            "seconds": 0.401,
+            "status": "passed"
+          },
+          {
+            "name": "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+            "seconds": 0.385,
+            "status": "passed"
+          },
+          {
+            "name": "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+            "seconds": 0.195,
+            "status": "passed"
+          },
+          {
+            "name": "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible",
+            "seconds": 0.155,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "AssistantThreadPlatformTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "c877a53521d79406cfb6ac7b7c06fbae5131ad2faf7a2e8dd1f5080e6fb16a40",
+        "cases": [
+          {
+            "name": "shortResumeRestoresAnchorRatherThanLatest",
+            "seconds": 0.114,
+            "status": "passed"
+          },
+          {
+            "name": "userReadingHistoryKeepsPositionWhileStreamingContinues",
+            "seconds": 0.2,
+            "status": "passed"
+          },
+          {
+            "name": "visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner",
+            "seconds": 0.099,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "WeekReviewJourneyTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "0c08272efe45f7327d950771e6518c91dc83d3a6dc7cfcb62c8e0f0c60c46952",
+        "cases": [
+          {
+            "name": "changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation",
+            "seconds": 8.986,
+            "status": "passed"
+          },
+          {
+            "name": "sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts",
+            "seconds": 1.615,
+            "status": "passed"
+          },
+          {
+            "name": "copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview",
+            "seconds": 2.227,
+            "status": "passed"
+          },
+          {
+            "name": "copilotReceivesTheReviewedPeriodAndBackRestoresItsSectionAfterRecreation",
+            "seconds": 1.136,
+            "status": "passed"
+          },
+          {
+            "name": "dark360PreviewDoesNotWrite",
+            "seconds": 0.827,
+            "status": "passed"
+          },
+          {
+            "name": "light360PreviewDoesNotWrite",
+            "seconds": 0.959,
+            "status": "passed"
+          },
+          {
+            "name": "largeTextPreviewDoesNotWrite",
+            "seconds": 0.734,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "WeeklyActionsP4Test",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "feb5ce674c1c850e81540c86aa1ad943ff2ffb09ffd296920a73b7a94d16cc87",
+        "cases": [
+          {
+            "name": "weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts",
+            "seconds": 2.751,
+            "status": "passed"
+          },
+          {
+            "name": "adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap",
+            "seconds": 0.228,
+            "status": "passed"
+          },
+          {
+            "name": "lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite",
+            "seconds": 0.211,
+            "status": "passed"
+          },
+          {
+            "name": "correctedPlannedActivityCannotBeStartedFromAnOldPreview",
+            "seconds": 0.166,
+            "status": "passed"
+          },
+          {
+            "name": "secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit",
+            "seconds": 0.292,
+            "status": "passed"
+          },
+          {
+            "name": "anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba",
+            "seconds": 0.277,
+            "status": "passed"
+          },
+          {
+            "name": "budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo",
+            "seconds": 0.098,
+            "status": "passed"
+          }
+        ]
+      }
+    ],
+    "dependency_verification": "strict",
+    "previous_4268": "Retained, not replayed"
+  },
+  "fixtures": {
+    "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+    "fixtures": [
+      {
+        "role": "library",
+        "octets": 24607105,
+        "sha256": "0a9dd22790fa0eff1c818337c4f8257165e243669b9ec08f1a99cff901c9d218"
+      },
+      {
+        "role": "application",
+        "octets": 184142905,
+        "sha256": "2db7b1fac382de30cb5f3bef9a0a4c8e2051c5acf7c5c0203eb9e5a0631725c6"
+      },
+      {
+        "role": "application_tests",
+        "octets": 3247377,
+        "sha256": "8138be4db064df330f44347e6d099b574d0fa2c27f0fca0a32d44ea7764ee3f6"
+      }
+    ]
+  },
+  "external_ui": {
+    "owned_emulator_only": true,
+    "launcher_anr_recoveries": 0,
+    "target_error_seen": false,
+    "other_error_seen": false,
+    "reason_kind": null
+  },
+  "note": "33 CI host cases passed. Native did not satisfy the combined main-window-focus and IME-visible predicate after contextual recreation. No separate booleans were recorded yet. Next revision captures bounded editor/window/IME states and receives critical IME/P4 and context Back as two independent mandatory instrumentations. Production is unchanged."
+}

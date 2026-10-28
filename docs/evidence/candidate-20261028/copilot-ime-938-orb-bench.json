@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "status": "PRIOR_PATH_BENCH_FAILURE_NOT_FINAL_QUALIFICATION",
+  "source_sha": "938e0296ca119590ce35cb1d6fbac1c9f0f17bda",
+  "run_id": 40733031445,
+  "job_id": 122974125836,
+  "job_conclusion": "failure",
+  "body": {
+    "test": "weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity",
+    "phase": "waiting for weekly-accessibility",
+    "category": "ComposeTimeoutException",
+    "source_frames": [
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 147
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 596
+      },
+      {
+        "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+        "file": "AndroidJUnit4.java",
+        "line": 162
+      },
+      {
+        "method": "androidx.test.internal.runner.TestExecutor.execute",
+        "file": "TestExecutor.java",
+        "line": 68
+      },
+      {
+        "method": "androidx.test.internal.runner.TestExecutor.execute",
+        "file": "TestExecutor.java",
+        "line": 59
+      },
+      {
+        "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+        "file": "AndroidJUnitRunner.java",
+        "line": 467
+      },
+      {
+        "method": "android.app.Instrumentation$InstrumentationThread.run",
+        "file": "Instrumentation.java",
+        "line": 2402
+      }
+    ]
+  },
+  "cases": [
+    {
+      "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+      "test": "weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity",
+      "status": "failed",
+      "failure_category": "ComposeTimeoutException",
+      "last_phase": null,
+      "duration_ms": 163239.467293
+    },
+    {
+      "failed_test_source_locations": [
+        {
+          "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+          "file": "NativeFunctionalConvergenceTest.kt",
+          "line": 147
+        },
+        {
+          "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity",
+          "file": "NativeFunctionalConvergenceTest.kt",
+          "line": 596
+        }
+      ]
+    }
+  ],
+  "results": {
+    "level": "Android instrumentation",
+    "complete": true,
+    "run_count": 1,
+    "failure_count": 1,
+    "ignored_count": 0,
+    "source_sha": null
+  },
+  "fixtures": {
+    "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+    "fixtures": [
+      {
+        "role": "library",
+        "octets": 24607105,
+        "sha256": "b713d85bb3fca5110f15f17247810894cff167bbadf2d6a0ac21550798cf9a6b"
+      },
+      {
+        "role": "application",
+        "octets": 184142905,
+        "sha256": "05034335fa2a2201f18d4e70bb7ba28c1349749d0adb9e7ab57c1bb3ef0cfba3"
+      },
+      {
+        "role": "application_tests",
+        "octets": 3245125,
+        "sha256": "667ed67a5fc13404fe57fd4e227aebf5390e495801071369b12ffc52e16876f0"
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 12837675297,
+      "name": "experience-2027-internal-debug-lab",
+      "size_in_bytes": 74251965,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12837675297",
+      "archive_download_url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12837675297/zip",
+      "expired": false,
+      "created_at": "2026-10-28T17:26:35Z",
+      "expires_at": "2026-11-04T17:26:30Z",
+      "updated_at": "2026-10-28T17:26:35Z",
+      "digest": "sha256:2a98e657537f1c18f77f4ca20c72fad962cc55d768f1e21b6ac73202a6d61582",
+      "workflow_run": {
+        "id": 40733031445,
+        "repository_id": 1375828910,
+        "head_repository_id": 1375828910,
+        "head_branch": "codex/integration-experience-190-20261027",
+        "head_sha": "938e0296ca119590ce35cb1d6fbac1c9f0f17bda"
+      }
+    },
+    {
+      "id": 12837481594,
+      "name": "codex-beta-native-evidence",
+      "size_in_bytes": 18796,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12837481594",
+      "archive_download_url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12837481594/zip",
+      "expired": false,
+      "created_at": "2026-10-28T17:26:29Z",
+      "expires_at": "2026-10-31T17:26:28Z",
+      "updated_at": "2026-10-28T17:26:29Z",
+      "digest": "sha256:3c18b2496b99ffc7b738c54f1312949c43369f0a63b7d333a327012f01436e5a",
+      "workflow_run": {
+        "id": 40733031445,
+        "repository_id": 1375828910,
+        "head_repository_id": 1375828910,
+        "head_branch": "codex/integration-experience-190-20261027",
+        "head_sha": "938e0296ca119590ce35cb1d6fbac1c9f0f17bda"
+      }
+    }
+  ],
+  "note": "Timeout waiting for the custom orb accessibility action before the changed conversation journey. Its production code is unchanged; D and 846 passed that action. Preserve this intermittent bench result, keep the full original test, and use a focused IME/rotation/P4 case that reuses the previous qualification. No assertion of the full original test is removed."
+}

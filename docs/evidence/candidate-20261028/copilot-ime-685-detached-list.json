@@ -1,0 +1,494 @@
+{
+  "schema": 1,
+  "status": "DETACHED_LIST_REMEASUREMENT_NOT_FINAL_QUALIFICATION",
+  "source_sha": "68533b29b08bcd27fd32d9f6542186753be78cb6",
+  "run_id": 40756781886,
+  "job_id": 123057711999,
+  "body": {
+    "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+    "phase": "weekly_review_ready",
+    "category": "IllegalArgumentException",
+    "source_frames": [
+      {
+        "method": "androidx.compose.ui.internal.InlineClassHelperKt.throwIllegalArgumentException",
+        "file": "InlineClassHelper.kt",
+        "line": 36
+      },
+      {
+        "method": "androidx.compose.ui.node.LayoutNode.forceRemeasure",
+        "file": "LayoutNode.kt",
+        "line": 1363
+      },
+      {
+        "method": "androidx.compose.foundation.lazy.LazyListState.snapToItemIndexInternal$foundation",
+        "file": "LazyListState.kt",
+        "line": 452
+      },
+      {
+        "method": "androidx.compose.foundation.lazy.LazyListState$scrollToItem$2.invokeSuspend",
+        "file": "LazyListState.kt",
+        "line": 399
+      },
+      {
+        "method": "androidx.compose.foundation.gestures.DefaultScrollableState$scroll$2$1.invokeSuspend",
+        "file": "ScrollableState.kt",
+        "line": 211
+      },
+      {
+        "method": "androidx.compose.foundation.MutatorMutex$mutateWith$2.invokeSuspend",
+        "file": "MutatorMutex.kt",
+        "line": 167
+      },
+      {
+        "method": "androidx.compose.foundation.MutatorMutex.mutateWith",
+        "file": "MutatorMutex.kt",
+        "line": 160
+      },
+      {
+        "method": "androidx.compose.foundation.gestures.DefaultScrollableState$scroll$2.invokeSuspend",
+        "file": "ScrollableState.kt",
+        "line": 208
+      },
+      {
+        "method": "androidx.compose.foundation.gestures.DefaultScrollableState.scroll",
+        "file": "ScrollableState.kt",
+        "line": 207
+      },
+      {
+        "method": "androidx.compose.foundation.lazy.LazyListState.scroll",
+        "file": "LazyListState.kt",
+        "line": 473
+      },
+      {
+        "method": "androidx.compose.foundation.gestures.ScrollableState.scroll$default",
+        "file": "ScrollableState.kt",
+        "line": 53
+      },
+      {
+        "method": "androidx.compose.foundation.lazy.LazyListState.scrollToItem",
+        "file": "LazyListState.kt",
+        "line": 399
+      },
+      {
+        "method": "androidx.compose.foundation.lazy.LazyListState.scrollToItem$default",
+        "file": "LazyListState.kt",
+        "line": 398
+      },
+      {
+        "method": "com.programmesport.adaptive.AssistantScreenKt.ChatThread$latest",
+        "file": "AssistantScreen.kt",
+        "line": 631
+      },
+      {
+        "method": "com.programmesport.adaptive.AssistantScreenKt.access$ChatThread$latest",
+        "file": "AssistantScreen.kt",
+        "line": 1
+      },
+      {
+        "method": "com.programmesport.adaptive.AssistantScreenKt$ChatThread$10$1.invokeSuspend",
+        "file": "AssistantScreen.kt",
+        "line": 696
+      },
+      {
+        "method": "androidx.compose.ui.test.ApplyingContinuationInterceptor$SendApplyContinuation.resumeWith",
+        "file": "ApplyingContinuationInterceptor.kt",
+        "line": 52
+      },
+      {
+        "method": "androidx.compose.runtime.LaunchedEffectImpl.onRemembered",
+        "file": "Effects.kt",
+        "line": 437
+      },
+      {
+        "method": "androidx.compose.runtime.internal.RememberEventDispatcher.dispatchRememberList",
+        "file": "RememberEventDispatcher.kt",
+        "line": 268
+      }
+    ]
+  },
+  "cases": [
+    {
+      "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+      "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+      "status": "failed",
+      "failure_category": "IllegalArgumentException",
+      "last_phase": null,
+      "duration_ms": 106124.297283
+    },
+    {
+      "failed_test_source_locations": []
+    },
+    {
+      "native_failure_frames": [
+        {
+          "method": "androidx.compose.ui.internal.InlineClassHelperKt.throwIllegalArgumentException",
+          "file": "InlineClassHelper.kt",
+          "line": 36
+        },
+        {
+          "method": "androidx.compose.ui.node.LayoutNode.forceRemeasure",
+          "file": "LayoutNode.kt",
+          "line": 1363
+        },
+        {
+          "method": "androidx.compose.foundation.lazy.LazyListState.snapToItemIndexInternal$foundation",
+          "file": "LazyListState.kt",
+          "line": 452
+        },
+        {
+          "method": "androidx.compose.foundation.lazy.LazyListState$scrollToItem$2.invokeSuspend",
+          "file": "LazyListState.kt",
+          "line": 399
+        },
+        {
+          "method": "androidx.compose.foundation.gestures.DefaultScrollableState$scroll$2$1.invokeSuspend",
+          "file": "ScrollableState.kt",
+          "line": 211
+        },
+        {
+          "method": "androidx.compose.foundation.MutatorMutex$mutateWith$2.invokeSuspend",
+          "file": "MutatorMutex.kt",
+          "line": 167
+        },
+        {
+          "method": "androidx.compose.foundation.MutatorMutex.mutateWith",
+          "file": "MutatorMutex.kt",
+          "line": 160
+        },
+        {
+          "method": "androidx.compose.foundation.gestures.DefaultScrollableState$scroll$2.invokeSuspend",
+          "file": "ScrollableState.kt",
+          "line": 208
+        },
+        {
+          "method": "androidx.compose.foundation.gestures.DefaultScrollableState.scroll",
+          "file": "ScrollableState.kt",
+          "line": 207
+        },
+        {
+          "method": "androidx.compose.foundation.lazy.LazyListState.scroll",
+          "file": "LazyListState.kt",
+          "line": 473
+        },
+        {
+          "method": "androidx.compose.foundation.gestures.ScrollableState.scroll$default",
+          "file": "ScrollableState.kt",
+          "line": 53
+        },
+        {
+          "method": "androidx.compose.foundation.lazy.LazyListState.scrollToItem",
+          "file": "LazyListState.kt",
+          "line": 399
+        },
+        {
+          "method": "androidx.compose.foundation.lazy.LazyListState.scrollToItem$default",
+          "file": "LazyListState.kt",
+          "line": 398
+        },
+        {
+          "method": "com.programmesport.adaptive.AssistantScreenKt.ChatThread$latest",
+          "file": "AssistantScreen.kt",
+          "line": 631
+        },
+        {
+          "method": "com.programmesport.adaptive.AssistantScreenKt.access$ChatThread$latest",
+          "file": "AssistantScreen.kt",
+          "line": 1
+        },
+        {
+          "method": "com.programmesport.adaptive.AssistantScreenKt$ChatThread$10$1.invokeSuspend",
+          "file": "AssistantScreen.kt",
+          "line": 696
+        },
+        {
+          "method": "androidx.compose.ui.test.ApplyingContinuationInterceptor$SendApplyContinuation.resumeWith",
+          "file": "ApplyingContinuationInterceptor.kt",
+          "line": 52
+        },
+        {
+          "method": "androidx.compose.runtime.LaunchedEffectImpl.onRemembered",
+          "file": "Effects.kt",
+          "line": 437
+        },
+        {
+          "method": "androidx.compose.runtime.internal.RememberEventDispatcher.dispatchRememberList",
+          "file": "RememberEventDispatcher.kt",
+          "line": 268
+        }
+      ]
+    }
+  ],
+  "results": {
+    "level": "Android instrumentation",
+    "complete": true,
+    "run_count": 1,
+    "failure_count": 1,
+    "ignored_count": 0,
+    "source_sha": null
+  },
+  "host": {
+    "schema": 1,
+    "status": "TARGETED_HOST_PASS",
+    "source_sha": "68533b29b08bcd27fd32d9f6542186753be78cb6",
+    "tests": 33,
+    "failures": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "AssistantContextV2JourneyTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "0c2aee242e6703a8609e2db348f1fd4ca6c9b159c94352e895462693a7def0d1",
+        "cases": [
+          {
+            "name": "switchingThreadsClearsTheOldPendingPresentationAndRejectsItsStaleSend",
+            "seconds": 12.441,
+            "status": "passed"
+          },
+          {
+            "name": "incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests",
+            "seconds": 3.133,
+            "status": "passed"
+          },
+          {
+            "name": "retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage",
+            "seconds": 0.656,
+            "status": "passed"
+          },
+          {
+            "name": "futureOnlyJournalCanAttachAllWithoutInvertingTheWindowOrInventingCompletedWork",
+            "seconds": 0.544,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "AssistantConversationLayoutTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "857d493e4b2ce12c91a501e9276c546614c612326265919fa4dde29c0fe5acd7",
+        "cases": [
+          {
+            "name": "largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable",
+            "seconds": 3.734,
+            "status": "passed"
+          },
+          {
+            "name": "keyboardLeavesBothControlsVisibleAndFullAnswerReachable",
+            "seconds": 0.166,
+            "status": "passed"
+          },
+          {
+            "name": "conversationRestoresTheCallersWindowAdjustmentWhenLeaving",
+            "seconds": 0.136,
+            "status": "passed"
+          },
+          {
+            "name": "emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport",
+            "seconds": 0.244,
+            "status": "passed"
+          },
+          {
+            "name": "contextHeaderNeverBecomesASavedConversationAnchor",
+            "seconds": 0.168,
+            "status": "passed"
+          },
+          {
+            "name": "veryShortKeyboardViewportKeepsWholeDraftAndScrollableReply",
+            "seconds": 0.147,
+            "status": "passed"
+          },
+          {
+            "name": "shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable",
+            "seconds": 0.164,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "AssistantLifecyclePlatformTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "af71365be6d29ddfc5628b34632fd63b94e1d83db6281218f18248303ab4b7ef",
+        "cases": [
+          {
+            "name": "hugeSavedOffsetStaysWithinItsAnchorMessage",
+            "seconds": 0.128,
+            "status": "passed"
+          },
+          {
+            "name": "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+            "seconds": 0.202,
+            "status": "passed"
+          },
+          {
+            "name": "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+            "seconds": 0.535,
+            "status": "passed"
+          },
+          {
+            "name": "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+            "seconds": 0.315,
+            "status": "passed"
+          },
+          {
+            "name": "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible",
+            "seconds": 0.241,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "AssistantThreadPlatformTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "76c5cdc05b2a7733013980028285b304f5e0fa161fa527e5c79becf5011e852d",
+        "cases": [
+          {
+            "name": "shortResumeRestoresAnchorRatherThanLatest",
+            "seconds": 0.095,
+            "status": "passed"
+          },
+          {
+            "name": "userReadingHistoryKeepsPositionWhileStreamingContinues",
+            "seconds": 0.313,
+            "status": "passed"
+          },
+          {
+            "name": "visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner",
+            "seconds": 0.124,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "WeekReviewJourneyTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "5fc4218be0497f567abdd6dc6dfe68152f0f23084e21b8c7f0e779e6e3335974",
+        "cases": [
+          {
+            "name": "changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation",
+            "seconds": 11.248,
+            "status": "passed"
+          },
+          {
+            "name": "sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts",
+            "seconds": 1.976,
+            "status": "passed"
+          },
+          {
+            "name": "copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview",
+            "seconds": 2.459,
+            "status": "passed"
+          },
+          {
+            "name": "copilotReceivesTheReviewedPeriodAndBackRestoresItsSectionAfterRecreation",
+            "seconds": 1.618,
+            "status": "passed"
+          },
+          {
+            "name": "dark360PreviewDoesNotWrite",
+            "seconds": 1.074,
+            "status": "passed"
+          },
+          {
+            "name": "light360PreviewDoesNotWrite",
+            "seconds": 0.851,
+            "status": "passed"
+          },
+          {
+            "name": "largeTextPreviewDoesNotWrite",
+            "seconds": 0.831,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "WeeklyActionsP4Test",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "8ef3adaecf581568bad252222e00a03570657cddc2136f09661d48860341e787",
+        "cases": [
+          {
+            "name": "weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts",
+            "seconds": 3.413,
+            "status": "passed"
+          },
+          {
+            "name": "adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap",
+            "seconds": 0.452,
+            "status": "passed"
+          },
+          {
+            "name": "lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite",
+            "seconds": 0.237,
+            "status": "passed"
+          },
+          {
+            "name": "correctedPlannedActivityCannotBeStartedFromAnOldPreview",
+            "seconds": 0.175,
+            "status": "passed"
+          },
+          {
+            "name": "secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit",
+            "seconds": 0.176,
+            "status": "passed"
+          },
+          {
+            "name": "anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba",
+            "seconds": 0.223,
+            "status": "passed"
+          },
+          {
+            "name": "budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo",
+            "seconds": 0.179,
+            "status": "passed"
+          }
+        ]
+      }
+    ],
+    "dependency_verification": "strict",
+    "previous_4268": "Retained, not replayed"
+  },
+  "fixtures": {
+    "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+    "fixtures": [
+      {
+        "role": "library",
+        "octets": 24607105,
+        "sha256": "226c0f4eb6862a0ef5d7e0fa36efdbf104ec46232075ed963a30f58e7b916485"
+      },
+      {
+        "role": "application",
+        "octets": 184142905,
+        "sha256": "bf43042d9dff2e4cbdca1597620e53130c4a3071558af6c33b0bbb66173ef4fd"
+      },
+      {
+        "role": "application_tests",
+        "octets": 3245077,
+        "sha256": "518a3461836a0ca4fef57d169662b99b0a1f6e389030f1589c521ecae9893d8e"
+      }
+    ]
+  },
+  "local_host_note": {
+    "status": "EARLIER_LOCAL_RED_RETAINED",
+    "case": "WeekReviewJourneyTest.largeTextPreviewDoesNotWrite",
+    "log_sha256": "ba747f8128d7cdf00cccf844182998cf7b88c8d13eacf07680105f38779106b2",
+    "xml_retained": false,
+    "ci_33_passed": true,
+    "later_fix_local_33_passed": true
+  }
+}

@@ -1,0 +1,287 @@
+{
+  "schema": 1,
+  "status": "OUTER_RULE_FAILURE_NOT_FINAL_QUALIFICATION",
+  "source_sha": "9e0b1fa90877dbb362bae37b2e8f6cdf49dd048d",
+  "run_id": 40751604124,
+  "job_id": 123039466583,
+  "cases": [
+    {
+      "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+      "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+      "status": "failed",
+      "failure_category": "IllegalArgumentException",
+      "last_phase": null,
+      "duration_ms": 56965.22546
+    },
+    {
+      "failed_test_source_locations": []
+    }
+  ],
+  "body": null,
+  "results": {
+    "level": "Android instrumentation",
+    "complete": true,
+    "run_count": 1,
+    "failure_count": 1,
+    "ignored_count": 0,
+    "source_sha": null
+  },
+  "host": {
+    "schema": 1,
+    "status": "TARGETED_HOST_PASS",
+    "source_sha": "9e0b1fa90877dbb362bae37b2e8f6cdf49dd048d",
+    "tests": 33,
+    "failures": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "name": "AssistantContextV2JourneyTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "e952bc2ecfbd1f70af765ef52c8071a055a73f0e552179c82152c29190160d6d",
+        "cases": [
+          {
+            "name": "switchingThreadsClearsTheOldPendingPresentationAndRejectsItsStaleSend",
+            "seconds": 13.644,
+            "status": "passed"
+          },
+          {
+            "name": "incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests",
+            "seconds": 4.033,
+            "status": "passed"
+          },
+          {
+            "name": "retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage",
+            "seconds": 0.788,
+            "status": "passed"
+          },
+          {
+            "name": "futureOnlyJournalCanAttachAllWithoutInvertingTheWindowOrInventingCompletedWork",
+            "seconds": 0.606,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "AssistantConversationLayoutTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "3db236e7af6d48362c78bc2212bbde383558abf5e0e9d28c8f7993d111bd7869",
+        "cases": [
+          {
+            "name": "largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable",
+            "seconds": 4.233,
+            "status": "passed"
+          },
+          {
+            "name": "keyboardLeavesBothControlsVisibleAndFullAnswerReachable",
+            "seconds": 0.216,
+            "status": "passed"
+          },
+          {
+            "name": "conversationRestoresTheCallersWindowAdjustmentWhenLeaving",
+            "seconds": 0.121,
+            "status": "passed"
+          },
+          {
+            "name": "emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport",
+            "seconds": 0.273,
+            "status": "passed"
+          },
+          {
+            "name": "contextHeaderNeverBecomesASavedConversationAnchor",
+            "seconds": 0.231,
+            "status": "passed"
+          },
+          {
+            "name": "veryShortKeyboardViewportKeepsWholeDraftAndScrollableReply",
+            "seconds": 0.247,
+            "status": "passed"
+          },
+          {
+            "name": "shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable",
+            "seconds": 0.196,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "AssistantLifecyclePlatformTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "c76e9f02910a02cd07ce80e5e4f9bace92b71e6dea2124ac06aed1590c6727f1",
+        "cases": [
+          {
+            "name": "hugeSavedOffsetStaysWithinItsAnchorMessage",
+            "seconds": 0.212,
+            "status": "passed"
+          },
+          {
+            "name": "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+            "seconds": 0.309,
+            "status": "passed"
+          },
+          {
+            "name": "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+            "seconds": 0.702,
+            "status": "passed"
+          },
+          {
+            "name": "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+            "seconds": 0.359,
+            "status": "passed"
+          },
+          {
+            "name": "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible",
+            "seconds": 0.366,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "AssistantThreadPlatformTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "afb0d7347aa94911d56c79976dd743baad48d454e49e769a3b78b2dfc9e64790",
+        "cases": [
+          {
+            "name": "shortResumeRestoresAnchorRatherThanLatest",
+            "seconds": 0.186,
+            "status": "passed"
+          },
+          {
+            "name": "userReadingHistoryKeepsPositionWhileStreamingContinues",
+            "seconds": 0.462,
+            "status": "passed"
+          },
+          {
+            "name": "visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner",
+            "seconds": 0.144,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "WeekReviewJourneyTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "445bbee1b2347006a58c7a1a3ccb1d278cb91168dae5b5f46d73d9b032e1f896",
+        "cases": [
+          {
+            "name": "changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation",
+            "seconds": 13.886,
+            "status": "passed"
+          },
+          {
+            "name": "sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts",
+            "seconds": 2.223,
+            "status": "passed"
+          },
+          {
+            "name": "copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview",
+            "seconds": 3.236,
+            "status": "passed"
+          },
+          {
+            "name": "copilotReceivesTheReviewedPeriodAndBackRestoresItsSectionAfterRecreation",
+            "seconds": 1.568,
+            "status": "passed"
+          },
+          {
+            "name": "dark360PreviewDoesNotWrite",
+            "seconds": 1.656,
+            "status": "passed"
+          },
+          {
+            "name": "light360PreviewDoesNotWrite",
+            "seconds": 1.043,
+            "status": "passed"
+          },
+          {
+            "name": "largeTextPreviewDoesNotWrite",
+            "seconds": 1.069,
+            "status": "passed"
+          }
+        ]
+      },
+      {
+        "name": "WeeklyActionsP4Test",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_sha256": "2baf01b82e343e6829fa7bdf6a6a76701fb6505c58d676f71b584e9791aa5d99",
+        "cases": [
+          {
+            "name": "weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts",
+            "seconds": 4.11,
+            "status": "passed"
+          },
+          {
+            "name": "adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap",
+            "seconds": 0.432,
+            "status": "passed"
+          },
+          {
+            "name": "lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite",
+            "seconds": 0.325,
+            "status": "passed"
+          },
+          {
+            "name": "correctedPlannedActivityCannotBeStartedFromAnOldPreview",
+            "seconds": 0.243,
+            "status": "passed"
+          },
+          {
+            "name": "secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit",
+            "seconds": 0.24,
+            "status": "passed"
+          },
+          {
+            "name": "anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba",
+            "seconds": 0.284,
+            "status": "passed"
+          },
+          {
+            "name": "budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo",
+            "seconds": 0.278,
+            "status": "passed"
+          }
+        ]
+      }
+    ],
+    "dependency_verification": "strict",
+    "previous_4268": "Retained, not replayed"
+  },
+  "fixtures": {
+    "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+    "fixtures": [
+      {
+        "role": "library",
+        "octets": 24607105,
+        "sha256": "f6b68391834342d43688ef76a809e23a9b128c9384152fb6f83ff116a954c4fa"
+      },
+      {
+        "role": "application",
+        "octets": 184142905,
+        "sha256": "73e0b5615b5a28c41d8741a4c95fd7905d7cb65cdfb383fb8097748b5b741235"
+      },
+      {
+        "role": "application_tests",
+        "octets": 3243473,
+        "sha256": "08d14efbeb47a3f7b6e9c4c73f613297ebbfd4dc9022d513d53faffb186f6c7f"
+      }
+    ]
+  },
+  "note": "33 host cases passed. Native ended early with IllegalArgumentException and no retained body diagnostic. Next revision guards detached-window restoration, redacts unknown phases instead of dropping the whole body record, and captures outer rule code locations without exception messages."
+}

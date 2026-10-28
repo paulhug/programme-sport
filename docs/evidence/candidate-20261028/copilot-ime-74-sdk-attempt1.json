@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "status": "INFRASTRUCTURE_FAILURE_BEFORE_BUILD",
+  "source_sha": "74f6ae08337ddc6a9c00dc93ec279d832f3b4765",
+  "run_id": 40774585068,
+  "attempt": 1,
+  "job_id": 123120398027,
+  "failed_step": "Prepare official Android SDK and emulator",
+  "category": "SDK_SYSTEM_IMAGE_UNKNOWN_ZIP_ARCHIVE",
+  "apk_built": false,
+  "native_executed": false,
+  "note": "sdkmanager reported: Google APIs Intel x86_64 Atom System Image: Error on ZipFile unknown archive. Sources and CI chain checks had passed. Retrying only this job on a fresh disposable runner; no source changes."
+}

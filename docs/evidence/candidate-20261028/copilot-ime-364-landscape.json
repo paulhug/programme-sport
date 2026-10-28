@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "status": "LANDSCAPE_200_FAILURE_NOT_FINAL_QUALIFICATION",
+  "source_sha": "364ecc1a6abf1bed370e5bc1215be68045f9cd6e",
+  "run_id": 40737667531,
+  "job_id": 122990488084,
+  "body": {
+    "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+    "phase": "waiting for copilot-portrait",
+    "category": "ComposeTimeoutException",
+    "source_frames": [
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.waitFor",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 147
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot$assertComposer",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 671
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.receiveWeeklyCopilot",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 714
+      },
+      {
+        "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+        "file": "NativeFunctionalConvergenceTest.kt",
+        "line": 573
+      },
+      {
+        "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+        "file": "AndroidJUnit4.java",
+        "line": 162
+      },
+      {
+        "method": "androidx.test.internal.runner.TestExecutor.execute",
+        "file": "TestExecutor.java",
+        "line": 68
+      },
+      {
+        "method": "androidx.test.internal.runner.TestExecutor.execute",
+        "file": "TestExecutor.java",
+        "line": 59
+      },
+      {
+        "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+        "file": "AndroidJUnitRunner.java",
+        "line": 467
+      },
+      {
+        "method": "android.app.Instrumentation$InstrumentationThread.run",
+        "file": "Instrumentation.java",
+        "line": 2402
+      }
+    ]
+  },
+  "cases": [
+    {
+      "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+      "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+      "status": "failed",
+      "failure_category": "IllegalArgumentException",
+      "last_phase": null,
+      "duration_ms": 266567.007053
+    },
+    {
+      "failed_test_source_locations": []
+    },
+    {
+      "native_weekly_viewport": [
+        {
+          "ime_visible": true,
+          "send_displayed": true,
+          "input_displayed": true
+        }
+      ]
+    }
+  ],
+  "results": {
+    "level": "Android instrumentation",
+    "complete": true,
+    "run_count": 1,
+    "failure_count": 1,
+    "ignored_count": 0,
+    "source_sha": null
+  },
+  "fixtures": {
+    "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+    "fixtures": [
+      {
+        "role": "library",
+        "octets": 24607105,
+        "sha256": "65f1c34fe8908940666166a08f5f096778996077e2e8ef6d99f7bb5d72a48e61"
+      },
+      {
+        "role": "application",
+        "octets": 184142905,
+        "sha256": "9932ef70300a16d342282927cf6e94a7dee1a9a3226a618e2b6c62fad97d5a64"
+      },
+      {
+        "role": "application_tests",
+        "octets": 3241513,
+        "sha256": "9e2251895c603a443b6e9f79e095a1f15ad424d0506dadde4850fc9f3da0ffbf"
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "id": 12839821152,
+      "name": "experience-2027-internal-debug-lab",
+      "size_in_bytes": 74251643,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12839821152",
+      "archive_download_url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12839821152/zip",
+      "expired": false,
+      "created_at": "2026-10-28T18:02:55Z",
+      "expires_at": "2026-11-04T18:02:48Z",
+      "updated_at": "2026-10-28T18:02:55Z",
+      "digest": "sha256:2e9fdc65b725d142a0015a38f5851f8df84ffa441f5152a2f0c84ba6a05193c9",
+      "workflow_run": {
+        "id": 40737667531,
+        "repository_id": 1375828910,
+        "head_repository_id": 1375828910,
+        "head_branch": "codex/integration-experience-190-20261027",
+        "head_sha": "364ecc1a6abf1bed370e5bc1215be68045f9cd6e"
+      }
+    },
+    {
+      "id": 12839486753,
+      "name": "codex-beta-native-evidence",
+      "size_in_bytes": 19669,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12839486753",
+      "archive_download_url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12839486753/zip",
+      "expired": false,
+      "created_at": "2026-10-28T18:02:47Z",
+      "expires_at": "2026-10-31T18:02:46Z",
+      "updated_at": "2026-10-28T18:02:47Z",
+      "digest": "sha256:9971df838cecf245fb113e44297d0153cdebb680481e04d0142623ae56bf548b",
+      "workflow_run": {
+        "id": 40737667531,
+        "repository_id": 1375828910,
+        "head_repository_id": 1375828910,
+        "head_branch": "codex/integration-experience-190-20261027",
+        "head_sha": "364ecc1a6abf1bed370e5bc1215be68045f9cd6e"
+      }
+    }
+  ],
+  "note": "Original ComposeTimeoutException is at assertComposer for landscape 200% (source line714); cleanup updates the last phase to portrait. Ordinary IME and portrait 200% passed before this assertion. Preserve this red result; production correction reserves window space once, restores previous window adjustment on exit and reduces only compact composer margins."
+}

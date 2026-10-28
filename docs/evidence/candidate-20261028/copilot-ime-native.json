@@ -1,0 +1,410 @@
+{
+  "schema": 1,
+  "status": "TARGETED_NATIVE_PASS",
+  "source_sha": "6baeba765b9a4a2193d61cd1f967ad2f74bad3b7",
+  "production_source_sha": "f8d7a23d253baddb9c8d33a92d68c4d464edb9aa",
+  "base_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
+  "run_id": 40779659170,
+  "job_id": 123137805360,
+  "job_conclusion": "success",
+  "native_tests": 2,
+  "native_passed": 2,
+  "native_failed": 0,
+  "native_ignored": 0,
+  "cases": [
+    [
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 225372.696716
+      },
+      {
+        "native_weekly_viewport": [
+          {
+            "ime_visible": true,
+            "send_displayed": true,
+            "input_displayed": true
+          }
+        ]
+      },
+      {
+        "native_copilot_ime": [
+          {
+            "long_reply_ime": true,
+            "font_200_ime": true,
+            "landscape_200_ime": true,
+            "recreation_ime": true,
+            "back_keeps_thread": true,
+            "draft_preserved": true,
+            "reply_preserved": true,
+            "android_accessibility": true
+          }
+        ]
+      },
+      {
+        "native_copilot_geometry": [
+          {
+            "phase": "copilot-ime-long",
+            "ime_visible": true,
+            "input_displayed": true,
+            "send_displayed": true,
+            "orientation": 1,
+            "font_scale": 1,
+            "decor_height_px": 1920,
+            "display_height_px": 1857,
+            "visible_bottom_px": 1857,
+            "decor_top_on_screen_px": 0,
+            "ime_bottom_px": 872,
+            "soft_input_mode": 48,
+            "root_top_px": 0,
+            "thread_height_dp": 238.4762,
+            "input_bottom_px": 1016,
+            "send_bottom_px": 1016
+          },
+          {
+            "phase": "copilot-ime-font-200",
+            "ime_visible": true,
+            "input_displayed": true,
+            "send_displayed": true,
+            "orientation": 1,
+            "font_scale": 2,
+            "decor_height_px": 1920,
+            "display_height_px": 1857,
+            "visible_bottom_px": 1857,
+            "decor_top_on_screen_px": 0,
+            "ime_bottom_px": 872,
+            "soft_input_mode": 48,
+            "root_top_px": 0,
+            "thread_height_dp": 142.85715,
+            "input_bottom_px": 1016,
+            "send_bottom_px": 1016
+          },
+          {
+            "phase": "copilot-ime-landscape-200",
+            "ime_visible": true,
+            "input_displayed": true,
+            "send_displayed": true,
+            "orientation": 2,
+            "font_scale": 2,
+            "decor_height_px": 1080,
+            "display_height_px": 1017,
+            "visible_bottom_px": 1017,
+            "decor_top_on_screen_px": 0,
+            "ime_bottom_px": 686,
+            "soft_input_mode": 48,
+            "root_top_px": 0,
+            "thread_height_dp": 49.52381,
+            "input_bottom_px": 382.99997,
+            "send_bottom_px": 382.99997
+          },
+          {
+            "phase": "copilot-ime-recreated",
+            "ime_visible": true,
+            "input_displayed": true,
+            "send_displayed": true,
+            "orientation": 2,
+            "font_scale": 2,
+            "decor_height_px": 1080,
+            "display_height_px": 1017,
+            "visible_bottom_px": 1017,
+            "decor_top_on_screen_px": 0,
+            "ime_bottom_px": 686,
+            "soft_input_mode": 48,
+            "root_top_px": 0,
+            "thread_height_dp": 49.52381,
+            "input_bottom_px": 382.99997,
+            "send_bottom_px": 382.99997
+          },
+          {
+            "phase": "copilot-ime-portrait",
+            "ime_visible": true,
+            "input_displayed": true,
+            "send_displayed": true,
+            "orientation": 1,
+            "font_scale": 1,
+            "decor_height_px": 1920,
+            "display_height_px": 1857,
+            "visible_bottom_px": 1857,
+            "decor_top_on_screen_px": 0,
+            "ime_bottom_px": 872,
+            "soft_input_mode": 48,
+            "root_top_px": 0,
+            "thread_height_dp": 238.4762,
+            "input_bottom_px": 1016,
+            "send_bottom_px": 1016
+          }
+        ]
+      },
+      {
+        "native_context_windows": [
+          {
+            "phase": "critical-before-send",
+            "ime_visible": false,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "ime_bottom_px": 0
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+        "test": "copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+        "status": "passed",
+        "failure_category": null,
+        "last_phase": null,
+        "duration_ms": 88493.583749
+      },
+      {
+        "native_context_windows": [
+          {
+            "phase": "context-before-ime",
+            "ime_visible": false,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "ime_bottom_px": 0
+          },
+          {
+            "phase": "context-await-ime",
+            "ime_visible": false,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "ime_bottom_px": 0
+          },
+          {
+            "phase": "context-await-ime",
+            "ime_visible": true,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "ime_bottom_px": 872
+          },
+          {
+            "phase": "context-after-ime-back",
+            "ime_visible": false,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "ime_bottom_px": 0
+          },
+          {
+            "phase": "context-before-review-back",
+            "ime_visible": false,
+            "window_focused": true,
+            "decor_attached": true,
+            "activity_destroyed": false,
+            "insets_present": true,
+            "editor_focused": true,
+            "input_displayed": true,
+            "active_owner": "APP",
+            "semantic_roots": 1,
+            "ime_bottom_px": 0
+          }
+        ]
+      }
+    ]
+  ],
+  "results": [
+    {
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "source_sha": null
+    },
+    {
+      "level": "Android instrumentation",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "source_sha": null
+    }
+  ],
+  "external_ui": [
+    {
+      "owned_emulator_only": true,
+      "launcher_anr_recoveries": 0,
+      "target_error_seen": false,
+      "other_error_seen": false,
+      "reason_kind": null
+    },
+    {
+      "owned_emulator_only": true,
+      "launcher_anr_recoveries": 0,
+      "target_error_seen": false,
+      "other_error_seen": false,
+      "reason_kind": null
+    }
+  ],
+  "accelerated": {
+    "source_sha": "6baeba765b9a4a2193d61cd1f967ad2f74bad3b7",
+    "acceleration": "KVM required, no software CPU fallback",
+    "api": 34,
+    "samsungOfficialSdk": false,
+    "realGemmaWeights": false,
+    "Galaxy_physique": "NON TESTÉ",
+    "gpu": "software emulator, no Galaxy GPU claim",
+    "gpuMode": "software",
+    "preflightOnly": false,
+    "campaign": "experience-week-review",
+    "diagnosticOnly": false,
+    "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+    "phase": "INSTRUMENTATION",
+    "emulatorVersion": "37.2.12",
+    "storage": {
+      "freeBeforeAvdBytes": 13143773184,
+      "requiredFreeBytes": 8589934592,
+      "disposablePartitionMb": 2048,
+      "previousDataPartitionBytes": 838860800,
+      "configuredDataPartitionBytes": 2147483648,
+      "explicitOwnedDataPath": true,
+      "initialUserdataImageBytes": 1048576,
+      "ownedBeforeCleanup": {
+        "allocatedBytes": 1538220032,
+        "logicalBytes": 1602133391,
+        "files": 35
+      },
+      "ownedDirectoryRemoved": true,
+      "freeAfterCleanupBytes": 13143654400
+    },
+    "bootSeconds": 61.495,
+    "launchDiagnostics": {
+      "exitCode": null,
+      "signals": []
+    },
+    "suites": [
+      {
+        "suite": "native-week-p4",
+        "timeoutSeconds": 720,
+        "status": "VALIDÉ INSTRUMENTATION"
+      },
+      {
+        "suite": "native-week-context",
+        "timeoutSeconds": 360,
+        "status": "VALIDÉ INSTRUMENTATION"
+      }
+    ],
+    "failures": []
+  },
+  "fixtures": {
+    "classification": "APK_INPUTS_ONLY_NOT_INSTRUMENTATION",
+    "fixtures": [
+      {
+        "role": "library",
+        "octets": 24607105,
+        "sha256": "632fe06f7aacff24df1e5c535b8c8311d0a93bacd3c160c33a28c72b0432404e"
+      },
+      {
+        "role": "application",
+        "octets": 184142905,
+        "sha256": "844fc537d5747fede4a818c8d15981d5143d4d6e2a9d32df6466f73e7cedb0aa"
+      },
+      {
+        "role": "application_tests",
+        "octets": 3251937,
+        "sha256": "344384b4409386ba60d5b6fe0c7b57b617d3a79eac6e37db018d2224fb32df25"
+      }
+    ]
+  },
+  "host_summary": {
+    "tests": 33,
+    "failures": 0,
+    "skipped": 0,
+    "source_sha": "6baeba765b9a4a2193d61cd1f967ad2f74bad3b7",
+    "receipt": "copilot-ime-ci-host.json"
+  },
+  "harness_tests": 102,
+  "artifacts": [
+    {
+      "id": 12858510782,
+      "name": "experience-2027-internal-debug-lab",
+      "size_in_bytes": 74253883,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12858510782",
+      "archive_download_url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12858510782/zip",
+      "expired": false,
+      "created_at": "2026-10-28T22:54:28Z",
+      "expires_at": "2026-11-04T22:54:21Z",
+      "updated_at": "2026-10-28T22:54:28Z",
+      "digest": "sha256:eaa4dcff143bd0835aa0b0410f6295093b92e0db1f7bd9a2bdb75b6915523d2d",
+      "workflow_run": {
+        "id": 40779659170,
+        "repository_id": 1375828910,
+        "head_repository_id": 1375828910,
+        "head_branch": "codex/integration-experience-190-20261027",
+        "head_sha": "6baeba765b9a4a2193d61cd1f967ad2f74bad3b7"
+      }
+    },
+    {
+      "id": 12858416216,
+      "name": "codex-beta-native-evidence",
+      "size_in_bytes": 25160,
+      "url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12858416216",
+      "archive_download_url": "https://api.github.com/repos/paulhug/programme-sport/actions/artifacts/12858416216/zip",
+      "expired": false,
+      "created_at": "2026-10-28T22:54:21Z",
+      "expires_at": "2026-10-31T22:54:20Z",
+      "updated_at": "2026-10-28T22:54:21Z",
+      "digest": "sha256:8c7d85df22acbeaedd567eccd206c2f06c2590524181ac46e3ad2f1d798b3c1c",
+      "workflow_run": {
+        "id": 40779659170,
+        "repository_id": 1375828910,
+        "head_repository_id": 1375828910,
+        "head_branch": "codex/integration-experience-190-20261027",
+        "head_sha": "6baeba765b9a4a2193d61cd1f967ad2f74bad3b7"
+      }
+    }
+  ],
+  "application_apk": {
+    "path": "debug/app-ui-debug.apk",
+    "package": "com.programmesport.adaptive.debug",
+    "role": "application",
+    "octets": 184142905,
+    "sha256": "844fc537d5747fede4a818c8d15981d5143d4d6e2a9d32df6466f73e7cedb0aa",
+    "artifact_id": 12858510782
+  },
+  "scope": {
+    "full_orb_action": "Historical D receipt retained; unchanged entry code, not rerun here",
+    "physical_galaxy": false,
+    "physical_talkback": false,
+    "android_accessibility_tree": true,
+    "real_gemma_weights": false,
+    "official_samsung_sdk": false,
+    "c0_activated": false,
+    "c2_started": false,
+    "main_merged": false
+  }
+}
