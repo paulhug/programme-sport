@@ -8,6 +8,8 @@ Auteur et direction artistique : Claude. Mandat du propriétaire du 26/10/2026 :
 
 Ce document remplace toutes les directives d'écran antérieures. Il complète [EXPERIENCE-FUTUR-2026](EXPERIENCE-FUTUR-2026.md), qui décrit ce qui est déjà construit.
 
+**Suite du 28/10/2026 — les ambitions libres :** [LE-CHEMIN-PLAN-DIRECTEUR](LE-CHEMIN-PLAN-DIRECTEUR.md) (vision, intelligence, architecture, lots C0–C7) et [LE-CHEMIN-EXPERIENCE](LE-CHEMIN-EXPERIENCE.md) (Atelier, page Ambition, sceau de couverture, Fil, Corps, orbe). Ils prolongent ce document sans le remplacer.
+
 ## 0. Le principe
 
 Programme Sport est **l'application d'une seule personne**. Elle est construite autour de *ses* données, de *son* corps et de *ses* objectifs. Ce n'est pas une plateforme : c'est un instrument personnel qui
