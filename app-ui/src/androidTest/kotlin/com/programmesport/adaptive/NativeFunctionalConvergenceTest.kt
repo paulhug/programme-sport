@@ -610,7 +610,8 @@ class NativeFunctionalConvergenceTest {
         waitTag("assistant-input");waitTag("assistant-selected-context")
         compose.activityRule.scenario.recreate()
         waitTag("assistant-input");waitTag("assistant-selected-context")
-        tap("assistant-back");waitTag("week-review-current")
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        waitTag("week-review-current")
         tap("week-review-section-2")
         waitTag("week-review-prepare")
         val instrumentation=InstrumentationRegistry.getInstrumentation()
@@ -709,6 +710,18 @@ class NativeFunctionalConvergenceTest {
         click("Préparer la semaine proposée")
         waitTag("assistant-action-review");tap("assistant-action-review")
         waitTag("action-card-prepared")
+        try {
+            fontScale("2.0")
+            waitFor("decision preview font 200 percent") {compose.activity.resources.configuration.fontScale>=1.99f}
+            compose.onNodeWithTag("action-confirm").performScrollTo().assertIsDisplayed()
+            compose.activityRule.scenario.recreate()
+            waitTag("action-card-prepared")
+            compose.onNodeWithTag("action-confirm").performScrollTo().assertIsDisplayed()
+            assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
+        } finally {
+            fontScale("1.0")
+            waitFor("decision preview font restored") {compose.activity.resources.configuration.fontScale<=1.01f}
+        }
         assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
         tap("action-confirm")
         waitFor("adoption relue") {vm.state.value.activities.any {it.state==ActivityState.PLANNED}}
@@ -716,6 +729,17 @@ class NativeFunctionalConvergenceTest {
         assertTrue(planned.id.startsWith("week-"));assertTrue(planned.sets.isEmpty())
         waitTag("action-card-done")
         compose.onNodeWithTag("action-receipt").assertExists()
+        try {
+            fontScale("2.0")
+            waitFor("decision receipt font 200 percent") {compose.activity.resources.configuration.fontScale>=1.99f}
+            compose.activityRule.scenario.recreate()
+            waitTag("action-card-done")
+            compose.onNodeWithTag("action-receipt").assertExists()
+            compose.onNodeWithTag("action-close").performScrollTo().assertIsDisplayed()
+        } finally {
+            fontScale("1.0")
+            waitFor("decision receipt font restored") {compose.activity.resources.configuration.fontScale<=1.01f}
+        }
         tap("action-close")
         waitFor("reçu fermé avant ouverture de sa séance") {vm.actionView.value==null}
         waitTag("assistant-action-open_activity");tap("assistant-action-open_activity")
