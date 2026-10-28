@@ -51,6 +51,16 @@ Run `40638909377`, source `8e48db6a` : compilation Debug stricte réussie ; séa
 
 Le passage global reste rouge : 24 captures obtenues puis absence de reçu terminal ; carte et notification indépendante hors délai avant création d'Activity. Quatre images inspectées et les JSON bruts sont conservés dans `native-8e48db6a/`. Ne pas déduire un succès de scénario de la seule présence d'une image. La collecte suivante ajoute des codes de fin et des piles de méthodes bornées sans messages ni valeurs ; seuls ces trois cas restent sélectionnés, sans rejouer séance et Corps. Le passage intermédiaire `a682b5b0` a été remplacé ; il n'est pas une preuve de qualification.
 
+### Défaut produit d'accessibilité reproduit et corrigé
+
+Le run `40642989313` (`89fd3491`) confirme un crash Java dans la création/prélecture des nœuds d'accessibilité, distinct des délais de lancement. Le test ajouté pour le guide admis `lat_pulldown` échoue avant correction : **45 actions personnalisées pour une limite Android de 32** (`accessibility-before.json`). Le code du délégué Compose 1.12.1 interdit ce dépassement.
+
+L'explorateur répartit maintenant ses cibles par groupes de 24, avec actions « Autres repères » / « Repères précédents » et position annoncée. Il réserve les identifiants nécessaires aux commandes de lecture, sélection et zoom. Aucun repère n'est supprimé : le test compare la liste complète accessible à celle du moteur, doublons de libellés inclus, et ouvre une cible du dernier groupe. Les gestes, figures, guides et empreintes sont conservés. Une répétition d'action provenant d'un ancien nœud est bornée.
+
+Premier passage après correction : **10 tests de l'explorateur verts**. Vérification finale incluant le garde de répétition : **10 tests verts, zéro échec/erreur/ignoré**, et compilation AndroidTest stricte réussie (3 min 37). Réception native encore à effectuer. Cette correction touche réellement une source produit ; l'identité des 1 407 entrées entre `989b4918` et `8e48db6a` n'est donc pas étendue implicitement au prochain APK.
+
+Les piles de la carte et de la notification restent dans `Instrumentation.startActivitySync` et le rendu Android aux échantillons 30/90 s (180 s aussi pour la carte). Ces deux fixtures utilisent maintenant, pour ces seules méthodes, l'horloge Compose existante ; assertions métier et rendu natif restent intacts. Aucun moteur, backend GPU ou horloge du runtime de séance modifié. L'effet de ce raccord reste à vérifier sur émulateur.
+
 Les captures de fournisseur sous `docs/contracts/previews/finition-20261028/` sont SYNTHETIC/Robolectric, pas des captures de cette candidate installée.
 
 ## Portée des quatorze domaines demandés

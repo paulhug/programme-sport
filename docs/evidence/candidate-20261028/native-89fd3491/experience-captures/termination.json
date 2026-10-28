@@ -1,0 +1,161 @@
+{
+  "process_crashed": true,
+  "runner_failed": false,
+  "fatal_exception": true,
+  "native_signal": [],
+  "exception_classes": [
+    "java.lang.IllegalStateException"
+  ],
+  "source_frames": [
+    {
+      "method": "androidx.core.view.accessibility.AccessibilityNodeProviderCompat$AccessibilityNodeProviderApi19.createAccessibilityNodeInfo",
+      "file": "AccessibilityNodeProviderCompat.java",
+      "line": 52
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfVirtualNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1644
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfVirtualNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1654
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfVirtualNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1654
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfRealNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1553
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfRealNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1549
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfRealNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1549
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfRealNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1549
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchAccessibilityNodeInfos",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1315
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController.findAccessibilityNodeInfoByAccessibilityIdUiThread",
+      "file": "AccessibilityInteractionController.java",
+      "line": 405
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$PrivateHandler.handleMessage",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1719
+    },
+    {
+      "method": "android.os.Handler.dispatchMessage",
+      "file": "Handler.java",
+      "line": 106
+    },
+    {
+      "method": "android.os.Looper.loopOnce",
+      "file": "Looper.java",
+      "line": 205
+    },
+    {
+      "method": "android.os.Looper.loop",
+      "file": "Looper.java",
+      "line": 294
+    },
+    {
+      "method": "android.app.ActivityThread.main",
+      "file": "ActivityThread.java",
+      "line": 8177
+    },
+    {
+      "method": "androidx.core.view.accessibility.AccessibilityNodeProviderCompat$AccessibilityNodeProviderApi19.createAccessibilityNodeInfo",
+      "file": "AccessibilityNodeProviderCompat.java",
+      "line": 52
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfVirtualNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1644
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfVirtualNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1654
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfVirtualNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1654
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfRealNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1553
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfRealNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1549
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfRealNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1549
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchDescendantsOfRealNode",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1549
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$AccessibilityNodePrefetcher.prefetchAccessibilityNodeInfos",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1315
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController.findAccessibilityNodeInfoByAccessibilityIdUiThread",
+      "file": "AccessibilityInteractionController.java",
+      "line": 405
+    },
+    {
+      "method": "android.view.AccessibilityInteractionController$PrivateHandler.handleMessage",
+      "file": "AccessibilityInteractionController.java",
+      "line": 1719
+    },
+    {
+      "method": "android.os.Handler.dispatchMessage",
+      "file": "Handler.java",
+      "line": 106
+    },
+    {
+      "method": "android.os.Looper.loopOnce",
+      "file": "Looper.java",
+      "line": 205
+    },
+    {
+      "method": "android.os.Looper.loop",
+      "file": "Looper.java",
+      "line": 294
+    },
+    {
+      "method": "android.app.ActivityThread.main",
+      "file": "ActivityThread.java",
+      "line": 8177
+    }
+  ]
+}

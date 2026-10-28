@@ -185,6 +185,10 @@ class NativeFunctionalConvergenceTest {
         fun capture(name: String) {
             phase = "waiting for $name"
             compose.waitForIdle()
+            compose.onAllNodesWithTag("exercise-explorer").fetchSemanticsNodes().forEach { node ->
+                val actions=node.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.CustomActions).orEmpty()
+                assertTrue("ANDROID_CUSTOM_ACTION_LIMIT",actions.size<=32)
+            }
             // This rule has already refused user databases and any non-debug package.
             // Only the disposable synthetic fixture can temporarily expose its own window.
             // No production screenshot/privacy setting is modified.

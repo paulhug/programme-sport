@@ -27,6 +27,11 @@ import org.junit.runner.RunWith
 /** Real Activity/Application/service. Only a fresh disposable debug installation is accepted. */
 @RunWith(AndroidJUnit4::class)
 class NativePlatformDurabilityTest {
+    private val composeClock=androidx.compose.ui.test.junit4.createEmptyComposeRule()
+    @get:Rule val mapLaunchClock=org.junit.rules.TestRule { base,description ->
+        if(description.methodName=="nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss")
+            composeClock.apply(base,description) else base
+    }
     private lateinit var app: SportApplication
     @Before fun setup() = runBlocking {
         val instrumentation=InstrumentationRegistry.getInstrumentation()
@@ -580,6 +585,7 @@ class NativePlatformDurabilityTest {
                 }
             }
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_CONTENT_READY)
+            composeClock.waitForIdle()
             await {
                 scenario.onActivity { a ->
                     find(a.window.decorView)?.let { v -> original=v;v.getMapAsync { map.set(it) } }
@@ -599,6 +605,7 @@ class NativePlatformDurabilityTest {
             NativePlatformEvidence.phase(NativePlatformEvidence.Phase.MAP_CAMERA_MOVED)
             repeat(6) { n ->
                 scenario.onActivity { outing = n % 2 == 0 }
+                composeClock.waitForIdle()
                 await {
                     var matched=false
                     scenario.onActivity { a -> matched=find(a.window.decorView) === original &&

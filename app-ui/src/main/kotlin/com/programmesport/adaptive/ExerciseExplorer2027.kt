@@ -164,6 +164,12 @@ private fun ExplorerHost(kit: ExplorerKit) {
         }
     }
     fun dispatch(event: ExplorerEvent) = runtime.dispatch(event)
+    val targets=frame.value?.prepared?.takeIf { it.state==state.content() }
+        ?.let { ex.accessibleTargets(it.scene) }.orEmpty()
+    // Android allocates only 32 custom action IDs per node. Keep room for all
+    // playback/selection/zoom commands and both page actions without dropping targets.
+    val targetPages=targets.chunked(24)
+    var targetPage by remember(ex,targets.map { it.first }) { mutableIntStateOf(0) }
     fun viewport(size: IntSize): AndroidSceneViewport? {
         val vp = ex.viewport(runtime.state.value)
         return AndroidSceneViewport.create(vp.left, vp.top, vp.right, vp.bottom, size.width.toFloat(), size.height.toFloat())
@@ -211,16 +217,17 @@ private fun ExplorerHost(kit: ExplorerKit) {
             }
             .semantics {
                 contentDescription = ex.describe(state)
-                stateDescription = if (state.playing) "Lecture" else "En pause"
+                stateDescription = (if (state.playing) "Lecture" else "En pause") +
+                    if(targetPages.size>1) " · Repères ${targetPage+1} sur ${targetPages.size}" else ""
                 customActions = buildList {
                     if (!state.reducedMotion) add(CustomAccessibilityAction(if (state.playing) "Pause" else "Lire") { dispatch(if (state.playing) ExplorerEvent.Pause else ExplorerEvent.Play); true })
                     add(CustomAccessibilityAction("Étape suivante") { dispatch(ExplorerEvent.NextStep); true })
                     add(CustomAccessibilityAction("Étape précédente") { dispatch(ExplorerEvent.PreviousStep); true })
-                    frame.value?.prepared?.takeIf { it.state == state.content() }?.let { f ->
-                        ex.accessibleTargets(f.scene).forEach { (target, label) ->
-                            add(CustomAccessibilityAction("Voir : $label") { dispatch(ExplorerEvent.SelectTarget(target)); true })
-                        }
+                    targetPages.getOrNull(targetPage).orEmpty().forEach { (target,label) ->
+                        add(CustomAccessibilityAction("Voir : $label") { dispatch(ExplorerEvent.SelectTarget(target)); true })
                     }
+                    if(targetPage>0) add(CustomAccessibilityAction("Repères précédents (${targetPage} sur ${targetPages.size})") { targetPage=(targetPage-1).coerceAtLeast(0);true })
+                    if(targetPage<targetPages.lastIndex) add(CustomAccessibilityAction("Autres repères (${targetPage+2} sur ${targetPages.size})") { targetPage=(targetPage+1).coerceAtMost(targetPages.lastIndex);true })
                     if (state.selection != null) add(CustomAccessibilityAction("Effacer la sélection") { dispatch(ExplorerEvent.ClearSelection); true })
                     val c = ex.viewport(state).let { Point((it.left + it.right) / 2, (it.top + it.bottom) / 2) }
                     add(CustomAccessibilityAction("Zoomer") { dispatch(ExplorerEvent.Pinch(1.5f, c)); true })

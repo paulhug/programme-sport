@@ -1,0 +1,530 @@
+{
+  "samples": [
+    {
+      "test": "sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+      "last_phase": "ACTIVITY_LAUNCH_REQUESTED",
+      "elapsed_ms": 30023,
+      "threads": [
+        {
+          "role": "TEST_RUNNER",
+          "state": "WAITING",
+          "frames": [
+            {
+              "method": "java.lang.Object.wait",
+              "line": -2
+            },
+            {
+              "method": "java.lang.Object.wait",
+              "line": 386
+            },
+            {
+              "method": "java.lang.Object.wait",
+              "line": 524
+            },
+            {
+              "method": "android.app.Instrumentation.startActivitySync",
+              "line": 561
+            },
+            {
+              "method": "androidx.test.core.app.InstrumentationActivityInvoker.startActivity",
+              "line": 422
+            },
+            {
+              "method": "androidx.test.core.app.InstrumentationActivityInvoker.startActivity",
+              "line": 428
+            },
+            {
+              "method": "androidx.test.core.app.ActivityScenario.launchInternal",
+              "line": 367
+            },
+            {
+              "method": "androidx.test.core.app.ActivityScenario.launch",
+              "line": 203
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeOutsideAppTest.sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+              "line": 122
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+              "line": 59
+            },
+            {
+              "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+              "line": 12
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+              "line": 56
+            },
+            {
+              "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+              "line": 17
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+              "line": 80
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunAfters.evaluate",
+              "line": 61
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$3.evaluate",
+              "line": 306
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+              "line": 100
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.runLeaf",
+              "line": 366
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+              "line": 103
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+              "line": 63
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$4.run",
+              "line": 331
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$1.schedule",
+              "line": 79
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.runChildren",
+              "line": 329
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.access$100",
+              "line": 66
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$2.evaluate",
+              "line": 293
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$3.evaluate",
+              "line": 306
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.run",
+              "line": 413
+            },
+            {
+              "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+              "line": 162
+            },
+            {
+              "method": "org.junit.runners.Suite.runChild",
+              "line": 128
+            },
+            {
+              "method": "org.junit.runners.Suite.runChild",
+              "line": 27
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$4.run",
+              "line": 331
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$1.schedule",
+              "line": 79
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.runChildren",
+              "line": 329
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.access$100",
+              "line": 66
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$2.evaluate",
+              "line": 293
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$3.evaluate",
+              "line": 306
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.run",
+              "line": 413
+            },
+            {
+              "method": "org.junit.runner.JUnitCore.run",
+              "line": 137
+            },
+            {
+              "method": "org.junit.runner.JUnitCore.run",
+              "line": 115
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "android.graphics.HardwareRenderer.nSyncAndDrawFrame",
+              "line": -2
+            },
+            {
+              "method": "android.graphics.HardwareRenderer.syncAndDrawFrame",
+              "line": 484
+            },
+            {
+              "method": "android.view.ThreadedRenderer.draw",
+              "line": 816
+            },
+            {
+              "method": "android.view.ViewRootImpl.draw",
+              "line": 4939
+            },
+            {
+              "method": "android.view.ViewRootImpl.performDraw",
+              "line": 4643
+            },
+            {
+              "method": "android.view.ViewRootImpl.performTraversals",
+              "line": 3822
+            },
+            {
+              "method": "android.view.ViewRootImpl.doTraversal",
+              "line": 2465
+            },
+            {
+              "method": "android.view.ViewRootImpl$TraversalRunnable.run",
+              "line": 9305
+            },
+            {
+              "method": "android.view.Choreographer$CallbackRecord.run",
+              "line": 1339
+            },
+            {
+              "method": "android.view.Choreographer$CallbackRecord.run",
+              "line": 1348
+            },
+            {
+              "method": "android.view.Choreographer.doCallbacks",
+              "line": 952
+            },
+            {
+              "method": "android.view.Choreographer.doFrame",
+              "line": 882
+            },
+            {
+              "method": "android.view.Choreographer$FrameDisplayEventReceiver.run",
+              "line": 1322
+            },
+            {
+              "method": "android.os.Handler.handleCallback",
+              "line": 958
+            },
+            {
+              "method": "android.os.Handler.dispatchMessage",
+              "line": 99
+            },
+            {
+              "method": "android.os.Looper.loopOnce",
+              "line": 205
+            },
+            {
+              "method": "android.os.Looper.loop",
+              "line": 294
+            },
+            {
+              "method": "android.app.ActivityThread.main",
+              "line": 8177
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+              "line": 552
+            },
+            {
+              "method": "com.android.internal.os.ZygoteInit.main",
+              "line": 971
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test": "sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+      "last_phase": "ACTIVITY_LAUNCH_REQUESTED",
+      "elapsed_ms": 90175,
+      "threads": [
+        {
+          "role": "TEST_RUNNER",
+          "state": "WAITING",
+          "frames": [
+            {
+              "method": "java.lang.Object.wait",
+              "line": -2
+            },
+            {
+              "method": "java.lang.Object.wait",
+              "line": 386
+            },
+            {
+              "method": "java.lang.Object.wait",
+              "line": 524
+            },
+            {
+              "method": "android.app.Instrumentation.startActivitySync",
+              "line": 561
+            },
+            {
+              "method": "androidx.test.core.app.InstrumentationActivityInvoker.startActivity",
+              "line": 422
+            },
+            {
+              "method": "androidx.test.core.app.InstrumentationActivityInvoker.startActivity",
+              "line": 428
+            },
+            {
+              "method": "androidx.test.core.app.ActivityScenario.launchInternal",
+              "line": 367
+            },
+            {
+              "method": "androidx.test.core.app.ActivityScenario.launch",
+              "line": 203
+            },
+            {
+              "method": "com.programmesport.adaptive.NativeOutsideAppTest.sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+              "line": 122
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod$1.runReflectiveCall",
+              "line": 59
+            },
+            {
+              "method": "org.junit.internal.runners.model.ReflectiveCallable.run",
+              "line": 12
+            },
+            {
+              "method": "org.junit.runners.model.FrameworkMethod.invokeExplosively",
+              "line": 56
+            },
+            {
+              "method": "org.junit.internal.runners.statements.InvokeMethod.evaluate",
+              "line": 17
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunBefores.evaluate",
+              "line": 80
+            },
+            {
+              "method": "androidx.test.internal.runner.junit4.statement.RunAfters.evaluate",
+              "line": 61
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$3.evaluate",
+              "line": 306
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner$1.evaluate",
+              "line": 100
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.runLeaf",
+              "line": 366
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+              "line": 103
+            },
+            {
+              "method": "org.junit.runners.BlockJUnit4ClassRunner.runChild",
+              "line": 63
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$4.run",
+              "line": 331
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$1.schedule",
+              "line": 79
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.runChildren",
+              "line": 329
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.access$100",
+              "line": 66
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$2.evaluate",
+              "line": 293
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$3.evaluate",
+              "line": 306
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.run",
+              "line": 413
+            },
+            {
+              "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+              "line": 162
+            },
+            {
+              "method": "org.junit.runners.Suite.runChild",
+              "line": 128
+            },
+            {
+              "method": "org.junit.runners.Suite.runChild",
+              "line": 27
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$4.run",
+              "line": 331
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$1.schedule",
+              "line": 79
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.runChildren",
+              "line": 329
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.access$100",
+              "line": 66
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$2.evaluate",
+              "line": 293
+            },
+            {
+              "method": "org.junit.runners.ParentRunner$3.evaluate",
+              "line": 306
+            },
+            {
+              "method": "org.junit.runners.ParentRunner.run",
+              "line": 413
+            },
+            {
+              "method": "org.junit.runner.JUnitCore.run",
+              "line": 137
+            },
+            {
+              "method": "org.junit.runner.JUnitCore.run",
+              "line": 115
+            }
+          ]
+        },
+        {
+          "role": "MAIN",
+          "state": "RUNNABLE",
+          "frames": [
+            {
+              "method": "android.graphics.HardwareRenderer.nSyncAndDrawFrame",
+              "line": -2
+            },
+            {
+              "method": "android.graphics.HardwareRenderer.syncAndDrawFrame",
+              "line": 484
+            },
+            {
+              "method": "android.view.ThreadedRenderer.draw",
+              "line": 816
+            },
+            {
+              "method": "android.view.ViewRootImpl.draw",
+              "line": 4939
+            },
+            {
+              "method": "android.view.ViewRootImpl.performDraw",
+              "line": 4643
+            },
+            {
+              "method": "android.view.ViewRootImpl.performTraversals",
+              "line": 3822
+            },
+            {
+              "method": "android.view.ViewRootImpl.doTraversal",
+              "line": 2465
+            },
+            {
+              "method": "android.view.ViewRootImpl$TraversalRunnable.run",
+              "line": 9305
+            },
+            {
+              "method": "android.view.Choreographer$CallbackRecord.run",
+              "line": 1339
+            },
+            {
+              "method": "android.view.Choreographer$CallbackRecord.run",
+              "line": 1348
+            },
+            {
+              "method": "android.view.Choreographer.doCallbacks",
+              "line": 952
+            },
+            {
+              "method": "android.view.Choreographer.doFrame",
+              "line": 882
+            },
+            {
+              "method": "android.view.Choreographer$FrameDisplayEventReceiver.run",
+              "line": 1322
+            },
+            {
+              "method": "android.os.Handler.handleCallback",
+              "line": 958
+            },
+            {
+              "method": "android.os.Handler.dispatchMessage",
+              "line": 99
+            },
+            {
+              "method": "android.os.Looper.loopOnce",
+              "line": 205
+            },
+            {
+              "method": "android.os.Looper.loop",
+              "line": 294
+            },
+            {
+              "method": "android.app.ActivityThread.main",
+              "line": 8177
+            },
+            {
+              "method": "java.lang.reflect.Method.invoke",
+              "line": -2
+            },
+            {
+              "method": "com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run",
+              "line": 552
+            },
+            {
+              "method": "com.android.internal.os.ZygoteInit.main",
+              "line": 971
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

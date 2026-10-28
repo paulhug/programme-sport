@@ -1,0 +1,15 @@
+{
+  "name": "com.programmesport.adaptive.ExerciseExplorer2027Test",
+  "tests": "10",
+  "skipped": "0",
+  "failures": "0",
+  "errors": "0",
+  "time": "25.994",
+  "dependency_verification": "strict",
+  "android_test_compilation": "SUCCESS",
+  "gradle_duration": "3m37s",
+  "xml_sha256": "faf9eec3a6e711192e1f86aa2c089c473b0f2d7dbfe52cc05027c77217142f79",
+  "source_sha256": "fe10c07695ae8f2bfe4c32761fab7e5e98ac776dbf5857d8a08133f1c444246c",
+  "log_sha256": "4bf12c9054aa9fc6d035a288f98502011e4ab86c256f819d2ea423391d70b2cd",
+  "native_reception": "PENDING"
+}

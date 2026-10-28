@@ -8,6 +8,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.programmesport.*
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,6 +44,42 @@ class ExerciseExplorer2027Test {
         compose.onAllNodesWithTag("exercise-explorer").fetchSemanticsNodes().firstOrNull()
             ?.config?.getOrNull(SemanticsActions.CustomActions)
             ?.any { it.label.startsWith("Voir : ") } == true
+
+    @Test fun admittedMachineDoesNotOverflowAndroidAccessibilityActions() {
+        open("lat_pulldown")
+        awaitExplorer()
+        compose.waitUntil(15_000) { figureMatchesState() }
+        val actions=compose.onNodeWithTag("exercise-explorer").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertTrue("Android supports at most 32 custom actions; received ${actions.size}",actions.size<=32)
+        val anatomy=com.programmesport.anatomy.AnatomyV2.default
+        val explorer=com.programmesport.visual.explorer.ExerciseExplorer(
+            com.programmesport.visual.guide.Guides.of("lat_pulldown")!!,
+            com.programmesport.visual.ExerciseMotions.of("lat_pulldown")!!,anatomy.taxonomy,anatomy.exercises)
+        val expected=explorer.accessibleTargets(explorer.scene(com.programmesport.visual.explorer.ExplorerState()))
+            .map { "Voir : ${it.second}" }.sorted()
+        val reached=mutableListOf<String>()
+        var pages=0
+        while(true) {
+            val page=compose.onNodeWithTag("exercise-explorer").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            assertTrue(page.size<=32)
+            reached+=page.filter { it.label.startsWith("Voir : ") }.map { it.label }
+            val next=page.singleOrNull { it.label.startsWith("Autres repères") } ?: break
+            assertTrue(++pages<10)
+            compose.runOnIdle { assertTrue(next.action()) }
+            compose.waitForIdle()
+        }
+        assertEquals("All original targets remain reachable, including duplicate labels",expected,reached.sorted())
+        // A stale accessibility node can repeat its action before the next event is delivered.
+        val staleForward=actions.first { it.label.startsWith("Autres repères") }
+        compose.runOnIdle { assertTrue(staleForward.action());assertTrue(staleForward.action()) }
+        compose.waitForIdle()
+        assertTrue(compose.onNodeWithTag("exercise-explorer").fetchSemanticsNode().config[
+            androidx.compose.ui.semantics.SemanticsProperties.StateDescription].contains("Repères 2 sur 2"))
+        val last=compose.onNodeWithTag("exercise-explorer").fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            .last { it.label.startsWith("Voir : ") }
+        compose.runOnIdle { assertTrue(last.action()) }
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("exercise-explorer-card").fetchSemanticsNodes().isNotEmpty() }
+    }
 
     @Test
     fun guidedExerciseOpensTheExplorerWithStepsLayersAndErrors() {

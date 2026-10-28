@@ -1,0 +1,20 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 8308,
+  "device_model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "complete": false,
+  "run_count": 0,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [],
+  "active_case": {
+    "class": "com.programmesport.adaptive.NativeOutsideAppTest",
+    "test": "sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd",
+    "status": "running",
+    "last_phase": "ACTIVITY_LAUNCH_REQUESTED",
+    "duration_ms": 875.964514
+  }
+}

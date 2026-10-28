@@ -23,7 +23,7 @@ def termination_diagnostics(log):
         native_signal=sorted(set(re.findall(r'\bFatal signal (\d{1,2})\b',log))),
         exception_classes=sorted(set(re.findall(r'\b((?:java|android|androidx|com\.programmesport)\.[A-Za-z0-9_.$]*(?:Error|Exception))\b',log)))[:12],
         source_frames=[dict(method=m,file=f,line=int(n)) for m,f,n in re.findall(
-            r'\bat ((?:com\.programmesport|androidx|android|java|kotlin)\.[A-Za-z0-9_.$]+)\(([A-Za-z0-9_]+\.(?:kt|java)):([0-9]{1,6})\)',log)[:30]])
+            r'\bat ((?:com\.programmesport|androidx|android|java|kotlin)\.[A-Za-z0-9_.$-]+)\(([A-Za-z0-9_.]+\.(?:kt|java)):([0-9]{1,6})\)',log)[:30]])
 
 def thread_samples(raw):
     try:data=json.loads(raw)

@@ -31,6 +31,11 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class NativeOutsideAppTest {
+    private val composeClock=androidx.compose.ui.test.junit4.createEmptyComposeRule()
+    @get:org.junit.Rule val notificationLaunchClock=org.junit.rules.TestRule { base,description ->
+        if(description.methodName=="sessionNotificationShowsCommittedProgressAndLeavesAtTheEnd")
+            composeClock.apply(base,description) else base
+    }
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val app get() = instrumentation.targetContext.applicationContext as SportApplication
     private val plan = ContentPack.load().templates.first { it.id == "foundation" }

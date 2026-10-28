@@ -1,0 +1,72 @@
+{
+  "source_sha": "89fd3491ade3a2c3ab40baac3b4e9e5b0c5e5c4b",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "experience-navigation-repair",
+  "diagnosticOnly": false,
+  "status": "NOT_COMPLETED",
+  "phase": "INSTRUMENTATION",
+  "emulatorVersion": "37.2.12",
+  "storage": {
+    "freeBeforeAvdBytes": 13537353728,
+    "requiredFreeBytes": 8589934592,
+    "disposablePartitionMb": 2048,
+    "previousDataPartitionBytes": 838860800,
+    "configuredDataPartitionBytes": 2147483648,
+    "explicitOwnedDataPath": true,
+    "initialUserdataImageBytes": 1048576,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1495687168,
+      "logicalBytes": 1559600527,
+      "files": 35
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 13524148224
+  },
+  "bootSeconds": 59.173,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  },
+  "suites": [
+    {
+      "suite": "experience-captures",
+      "timeoutSeconds": 600,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-map",
+      "timeoutSeconds": 240,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-notification",
+      "timeoutSeconds": 180,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failures": [
+    {
+      "suite": "experience-captures",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-map",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-notification",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failureCategory": "RuntimeError"
+}

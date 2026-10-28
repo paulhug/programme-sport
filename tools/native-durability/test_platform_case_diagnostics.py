@@ -7,11 +7,12 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 class PlatformCaseDiagnosticsTest(unittest.TestCase):
     def test_process_death_exports_codes_and_frames_without_crash_message(self):
-        log='INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nFATAL EXCEPTION: PRIVATE\njava.lang.OutOfMemoryError: PRIVATE value\n at com.programmesport.adaptive.MainActivity.onCreate(MainActivity.kt:50)\n'
+        log='INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nFATAL EXCEPTION: PRIVATE\njava.lang.OutOfMemoryError: PRIVATE value\n at com.programmesport.adaptive.MainActivity.onCreate(MainActivity.kt:50)\n at androidx.compose.ui.platform.Delegate.create-node(Delegate.android.kt:70)\n'
         result=module.termination_diagnostics(log)
         self.assertTrue(result['process_crashed']);self.assertTrue(result['fatal_exception'])
         self.assertEqual(['java.lang.OutOfMemoryError'],result['exception_classes'])
         self.assertEqual(50,result['source_frames'][0]['line'])
+        self.assertEqual('Delegate.android.kt',result['source_frames'][1]['file'])
         self.assertNotIn('PRIVATE',str(result))
 
     def test_thread_snapshot_rejects_values_and_keeps_only_bounded_code_identities(self):

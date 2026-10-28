@@ -1,0 +1,12 @@
+{
+  "source_sha": "89fd3491ade3a2c3ab40baac3b4e9e5b0c5e5c4b",
+  "fixture": "SYNTHETIC lat_pulldown",
+  "test": "ExerciseExplorer2027Test.admittedMachineDoesNotOverflowAndroidAccessibilityActions",
+  "tests": 1,
+  "failures": 1,
+  "observed_custom_actions": 45,
+  "android_limit": 32,
+  "gradle_dependency_verification": "strict",
+  "duration": "3m14s",
+  "log_sha256": "8271cb1c9fa62bc3d9e297f9ed7c1769d63a634dede1aaa6bbc17b83967a3182"
+}
