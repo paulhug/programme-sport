@@ -161,7 +161,7 @@ class ProposalTest(unittest.TestCase):
 
     def test_safety_gate_cannot_be_promoted_to_prescription_method(self):
         next(s for s in self.data['registry']['solvers'] if s['id']=='legacy.combat_training')['counts_as_method']=True
-        self.invalid('reader/gate/container cannot count as a method')
+        self.invalid('registry:')
 
     def test_c0_does_not_add_dose_methods(self):
         self.data['registry']['method_records']=[{'id':'invented-dose'}]
@@ -184,7 +184,7 @@ class ProposalTest(unittest.TestCase):
         next(s for s in solver['supports'] if s['capacity_id']=='muscle.grip_endurance')['scope_id']='another_scope'
         row=next(c for c in report.coverage(self.data)['capacities'] if c['capacity_id']=='muscle.grip_endurance')
         self.assertEqual('PARTIELLE',row['status'])
-        self.assertIn('METHOD_TEST_SCOPE_MISMATCH',row['gap_codes'])
+        self.invalid('Unknown registered scope')
 
     def test_many_exercises_alone_do_not_qualify_eccentric_tolerance(self):
         row=next(c for c in report.coverage(self.data)['capacities'] if c['capacity_id']=='muscle.eccentric_tolerance')
@@ -193,7 +193,7 @@ class ProposalTest(unittest.TestCase):
 
     def test_hanging_endurance_does_not_qualify_grip_force(self):
         rows={c['capacity_id']:c for c in report.coverage(self.data)['capacities']}
-        self.assertEqual('COUVERTE',rows['muscle.grip_endurance']['status'])
+        self.assertEqual('PARTIELLE',rows['muscle.grip_endurance']['status'])
         self.assertNotEqual('COUVERTE',rows['muscle.grip_strength']['status'])
 
     def test_readers_schedulers_and_gates_are_visible_but_not_methods(self):
@@ -202,6 +202,149 @@ class ProposalTest(unittest.TestCase):
         self.assertFalse(row['method_support'])
         self.assertEqual('SANS_METHODE_OU_TEST_FIABLE',row['status'])
 
+
+    def test_m1_definitions_are_distinct_and_have_no_invented_duration(self):
+        caps={c['id']:c for c in self.data['ontology']['capacities']}
+        texts=[caps[c]['definition_fr'] for c in ('muscle.power','energy.anaerobic_power','energy.anaerobic_capacity')]
+        self.assertEqual(3,len(set(texts)))
+        self.assertTrue(all(not any(char.isdigit() for char in text) for text in texts))
+        self.assertIn('geste isolé',texts[0]);self.assertIn('répété ou non',texts[1]);self.assertIn('prolonger',texts[2])
+
+    def test_skill_aliases_keep_historical_ids(self):
+        for sport,cid in [('run','skill.running'),('bike','skill.cycling'),('swim','skill.swimming'),('climb','skill.climbing'),('combat','skill.combat')]:
+            self.assertEqual(cid,report.resolve_capacity(self.data,'skill.'+sport)['id'])
+
+    def test_versioned_sport_extension_needs_no_engine_change(self):
+        self.assertIsNone(report.resolve_capacity(self.data,'skill.row'))
+        self.data['ontology']['sport_catalogue']['version']='1.1-proposal'
+        self.data['ontology']['sport_catalogue']['extensions'].append('row')
+        self.assertEqual('skill.row',report.resolve_capacity(self.data,'skill.row')['id'])
+        report.validate(self.data)
+
+    def test_unmapped_discipline_remains_unqualified(self):
+        cap=report.resolve_capacity(self.data,'skill.unmapped:parachutisme')
+        self.assertTrue(cap['unqualified']);self.assertIsNone(report.resolve_capacity(self.data,'skill.unmapped:'))
+        edge=self.row('tests','test_id','run_5k')['capacity_links'][0]
+        edge.update(capacity_id=cap['id'],assessment_kind='QUALIFIED_PROTOCOL',facets={})
+        self.invalid('Unknown discipline is unqualified')
+
+    def test_stable_identifier_cannot_be_renamed(self):
+        self.data['ontology']['capacities'][0]['id']='energy.replacement'
+        self.invalid('Stable capacity identifier removed')
+
+    def test_energy_modality_is_not_optional_on_the_capability(self):
+        del self.data['ontology']['capacities'][0]['facets']['modality']
+        self.invalid('Energy modality missing')
+
+    def test_protocol_cannot_claim_a_different_modality(self):
+        row=self.row('tests','test_id','run_5k');row['capacity_links'][0]['facets']['modality']='swim'
+        self.invalid('Protocol scope capability/facet mismatch')
+
+    def test_unknown_modality_is_rejected(self):
+        self.row('sports','sport_id','run')['capacity_links'][0]['facets']={'modality':'invented'}
+        self.invalid('Undeclared facet')
+
+    def test_scope_typo_cannot_create_a_new_scope(self):
+        self.data['registry']['solvers'][0]['supports'][0]['scope_id']='typo'
+        self.invalid('Unknown registered scope')
+
+    def test_approval_cannot_be_invented(self):
+        self.data['scopes']['scopes'][0]['status']='APPROVED_BY_CLAUDE'
+        self.invalid('scopes:')
+
+    def test_contains_cannot_implicitly_transfer_between_modalities(self):
+        sc=self.data['scopes']['scopes'][0]
+        sc['contains']=[{'scope_id':sc['id'],'status':'PROPOSED','justification_fr':'candidate','limitation_fr':'none'}]
+        self.invalid('reflexive')
+
+    def test_relation_requires_justification_and_explicit_status(self):
+        sc=next(sc for sc in self.data['scopes']['scopes'] if sc['adapts_to'])
+        del sc['adapts_to'][0]['justification_fr']
+        self.invalid('scopes:')
+
+    def test_preparer_is_never_a_method(self):
+        sol=next(s for s in self.data['registry']['solvers'] if s['role']=='PREPARER')
+        sol['counts_as_method']=True
+        self.invalid('registry:')
+
+    def test_filename_only_cannot_qualify_scope(self):
+        sol=self.data['registry']['solvers'][0]
+        sol['supports'][0]['support_kind']='QUALIFIED_SCOPED'
+        self.invalid('needs named scope test|registry:')
+
+    def test_arbitrary_named_test_is_not_an_audited_proof(self):
+        edge=self.data['registry']['solvers'][0]['supports'][0]
+        edge['support_kind']='QUALIFIED_SCOPED'
+        edge['qualification_tests']=[dict(id='fake',path='private',name='unrelated',scope_id=edge['scope_id'],capacity_id=edge['capacity_id'],facets=edge['facets'],protocol_ids=[],body_sha256='0'*64,relevance_fr='Claim is not proof')]
+        self.invalid('No audited named scope test')
+
+    def test_scope_protocol_must_link_back_to_the_same_scope(self):
+        self.data['scopes']['scopes'][0]['protocol_ids']=['hang_max']
+        self.invalid('unrelated protocol|missing from scope|not associated')
+
+    def test_proposed_scope_does_not_prove_constructed_even_with_a_claimed_support(self):
+        sol=next(s for s in self.data['registry']['solvers'] if s['id']=='legacy.grip_programs')
+        edge=next(e for e in sol['supports'] if e['capacity_id']=='muscle.grip_endurance')
+        edge['support_kind']='QUALIFIED_SCOPED';edge['qualification_tests']=[{'name':'claimed'}]
+        row=next(c for c in report.coverage(self.data)['capacities'] if c['capacity_id']==edge['capacity_id'])
+        self.assertNotEqual('COUVERTE',row['status']);self.assertIn('SCOPE_APPROVAL_PENDING',row['gap_codes'])
+
+    def test_c1_candidates_are_not_scope_approvals(self):
+        self.assertEqual(202,len(self.data['c1']['candidates']))
+        self.assertTrue(all(c['status']=='PROPOSED' for c in self.data['c1']['candidates']))
+        self.data['c1']['candidates'][0]['status']='APPROVED_BY_CLAUDE'
+        self.invalid('c1:')
+
+    def test_scope_facet_must_match_conditions(self):
+        sc=next(c for c in self.data['scopes']['scopes'] if c['facets'].get('modality')=='run')
+        sc['conditions']['modality']='swim'
+        self.invalid('Scope modality disagrees')
+
+
+    def named_record(self):
+        import re
+        solver=self.data['registry']['solvers'][0];edge=solver['supports'][0]
+        path=solver['qualification_test_paths'][0];text=(report.ROOT/path).read_text()
+        matches=list(re.finditer(r'@Test(?:\([^)]*\))?\s+fun\s+(?:`([^`]+)`|([A-Za-z_][A-Za-z0-9_]*))\s*\(',text))
+        name=matches[0][1] or matches[0][2];body=text[matches[0].start():matches[1].start() if len(matches)>1 else len(text)]
+        return edge,dict(id=path+'#'+name,path=path,name=name,capacity_id=edge['capacity_id'],scope_id=edge['scope_id'],facets=edge['facets'],protocol_ids=[],body_sha256=hashlib.sha256(body.encode()).hexdigest(),relevance_fr='Candidate only, not a reviewed qualification')
+
+    def test_named_test_wrong_scope_cannot_prove_support(self):
+        edge,test=self.named_record();test['scope_id']='other';edge['qualification_tests']=[test]
+        self.invalid('Named test scope/facet mismatch')
+
+    def test_named_test_wrong_protocol_is_rejected(self):
+        edge,test=self.named_record();test['protocol_ids']=['hang_max'];edge['qualification_tests']=[test]
+        self.invalid('Named test protocol mismatch')
+
+    def test_named_test_must_exist_as_an_annotated_test(self):
+        edge,test=self.named_record();test['name']='Invented';edge['qualification_tests']=[test]
+        self.invalid('Named @Test does not exist')
+
+    def test_named_test_body_cannot_be_stale(self):
+        edge,test=self.named_record();test['body_sha256']='0'*64;edge['qualification_tests']=[test]
+        self.invalid('Named test body fingerprint mismatch')
+
+    def test_c1_swimming_cannot_map_to_running_scope(self):
+        c=next(c for c in self.data['c1']['candidates'] if 'energy.aerobic_base' in c['capacityIds'] and 'modality=swim' in c['candidateScopeId'])
+        c['candidate_scope_ids']=['energy.aerobic_base:flat_running_performance:modality_run']
+        self.invalid('C1 modality mismatch|Unknown energetic modality')
+
+    def test_trail_is_not_mapped_to_flat_running_automatically(self):
+        c=next(c for c in self.data['c1']['candidates'] if 'energy.aerobic_base' in c['capacityIds'] and '__disc=trail' in c['candidateScopeId'])
+        self.assertEqual([],c['candidate_scope_ids'])
+        c['candidate_scope_ids']=['energy.aerobic_base:flat_running_performance:modality_run']
+        self.invalid('Unknown energetic modality or distinct discipline')
+
+    def test_proxy_protocol_is_not_exported_as_qualified_for_c1(self):
+        sc=next(sc for sc in self.data['scopes']['scopes'] if sc['capacity_id']=='muscle.grip_strength' and 'hang_max' in sc['associated_protocol_ids'])
+        self.assertNotIn('hang_max',sc['protocol_ids'])
+        sc['protocol_ids'].append('hang_max')
+        self.invalid('unqualified protocol')
+
+    def test_unit_families_are_not_free_strings(self):
+        self.data['ontology']['capacities'][0]['indicator_unit_ids']=['invented']
+        self.invalid('Unknown indicator unit')
 
 class RuntimeBoundaryTest(unittest.TestCase):
     def setUp(self):

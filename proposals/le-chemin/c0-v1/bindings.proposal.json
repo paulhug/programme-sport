@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "proposal_status": "AWAITING_CLAUDE",
+  "proposal_status": "APPROVED_WITH_CHANGES_BY_CLAUDE",
   "quality_compatibility": [
     {
       "quality_id": "pull",
@@ -176,7 +176,10 @@
         {
           "capacity_id": "energy.aerobic_base",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:exercises/walk/transfers/aerobic"
+          "source_ref": "base-fr:exercises/walk/transfers/aerobic",
+          "facets": {
+            "modality": "walk"
+          }
         }
       ],
       "source_direct": [],
@@ -201,12 +204,18 @@
         {
           "capacity_id": "energy.aerobic_base",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:exercises/run/transfers/aerobic"
+          "source_ref": "base-fr:exercises/run/transfers/aerobic",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.aerobic_base",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:exercises/run/transfers/run"
+          "source_ref": "base-fr:exercises/run/transfers/run",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "mechanics.impact_tolerance",
@@ -8746,8 +8755,9 @@
         {
           "capacity_id": "muscle.strength_endurance",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "upper_body_repetition_endurance",
-          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale.",
+          "facets": {}
         }
       ]
     },
@@ -8761,14 +8771,16 @@
         {
           "capacity_id": "muscle.strength_endurance",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "upper_body_repetition_endurance",
-          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale.",
+          "facets": {}
         },
         {
           "capacity_id": "muscle.relative_strength",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "bodyweight_repetitions",
-          "limit_fr": "Répétitions au poids du corps, pas charge maximale normalisée."
+          "scope_id": "muscle.relative_strength:bodyweight_repetitions",
+          "limit_fr": "Répétitions au poids du corps, pas charge maximale normalisée.",
+          "facets": {}
         }
       ]
     },
@@ -8782,8 +8794,9 @@
         {
           "capacity_id": "muscle.strength_endurance",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "upper_body_repetition_endurance",
-          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale.",
+          "facets": {}
         }
       ]
     },
@@ -8797,8 +8810,9 @@
         {
           "capacity_id": "muscle.strength_endurance",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "upper_body_repetition_endurance",
-          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale.",
+          "facets": {}
         }
       ]
     },
@@ -8812,14 +8826,16 @@
         {
           "capacity_id": "muscle.strength_endurance",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "upper_body_repetition_endurance",
-          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale.",
+          "facets": {}
         },
         {
           "capacity_id": "muscle.relative_strength",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "bodyweight_repetitions",
-          "limit_fr": "Répétitions au poids du corps, pas charge maximale normalisée."
+          "scope_id": "muscle.relative_strength:bodyweight_repetitions",
+          "limit_fr": "Répétitions au poids du corps, pas charge maximale normalisée.",
+          "facets": {}
         }
       ]
     },
@@ -8833,14 +8849,16 @@
         {
           "capacity_id": "muscle.grip_endurance",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "bodyweight_dead_hang",
-          "limit_fr": "Suspension au poids du corps, prise et conditions comparables ; pas force dynamométrique."
+          "scope_id": "muscle.grip_endurance:bodyweight_dead_hang",
+          "limit_fr": "Suspension au poids du corps, prise et conditions comparables ; pas force dynamométrique.",
+          "facets": {}
         },
         {
           "capacity_id": "muscle.grip_strength",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "bodyweight_dead_hang",
-          "limit_fr": "Secondes ≠ force en N ou kg."
+          "scope_id": "muscle.grip_strength:bodyweight_dead_hang",
+          "limit_fr": "Secondes ≠ force en N ou kg.",
+          "facets": {}
         }
       ]
     },
@@ -8854,8 +8872,9 @@
         {
           "capacity_id": "muscle.core_stability",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "front_plank_hold",
-          "limit_fr": "Maintien frontal seulement ; aucune stabilité clinique ou globale inférée."
+          "scope_id": "muscle.core_stability:front_plank_hold",
+          "limit_fr": "Maintien frontal seulement ; aucune stabilité clinique ou globale inférée.",
+          "facets": {}
         }
       ]
     },
@@ -8869,14 +8888,20 @@
         {
           "capacity_id": "energy.max_aerobic_power",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "field_running_proxy",
-          "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire."
+          "scope_id": "energy.max_aerobic_power:field_running_proxy:modality_run",
+          "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "field_running_proxy",
-          "limit_fr": "Contexte terrain distinct des profils sur distance fixe."
+          "scope_id": "energy.aerobic_base:field_running_proxy:modality_run",
+          "limit_fr": "Contexte terrain distinct des profils sur distance fixe.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ]
     },
@@ -8890,14 +8915,20 @@
         {
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ]
     },
@@ -8911,14 +8942,20 @@
         {
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ]
     },
@@ -8932,14 +8969,20 @@
         {
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ]
     },
@@ -8953,14 +8996,20 @@
         {
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ]
     },
@@ -8974,14 +9023,20 @@
         {
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ]
     },
@@ -8995,14 +9050,20 @@
         {
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ]
     },
@@ -9016,14 +9077,20 @@
         {
           "capacity_id": "energy.max_aerobic_power",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "field_running_proxy",
-          "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire."
+          "scope_id": "energy.max_aerobic_power:field_running_proxy:modality_run",
+          "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "field_running_proxy",
-          "limit_fr": "Contexte terrain distinct des profils sur distance fixe."
+          "scope_id": "energy.aerobic_base:field_running_proxy:modality_run",
+          "limit_fr": "Contexte terrain distinct des profils sur distance fixe.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ]
     }
@@ -9039,17 +9106,26 @@
         {
           "capacity_id": "energy.aerobic_base",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:sports/run"
+          "source_ref": "base-fr:sports/run",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.max_aerobic_power",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:sports/run"
+          "source_ref": "base-fr:sports/run",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "energy.threshold",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:sports/run"
+          "source_ref": "base-fr:sports/run",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "capacity_id": "skill.running",
@@ -9075,7 +9151,10 @@
         {
           "capacity_id": "energy.aerobic_base",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:sports/walk"
+          "source_ref": "base-fr:sports/walk",
+          "facets": {
+            "modality": "walk"
+          }
         },
         {
           "capacity_id": "terrain.ascent",
@@ -9104,7 +9183,10 @@
         {
           "capacity_id": "energy.aerobic_base",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:sports/bike"
+          "source_ref": "base-fr:sports/bike",
+          "facets": {
+            "modality": "bike"
+          }
         },
         {
           "capacity_id": "muscle.hinge_strength",
@@ -9144,7 +9226,10 @@
         {
           "capacity_id": "energy.aerobic_base",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:sports/swim"
+          "source_ref": "base-fr:sports/swim",
+          "facets": {
+            "modality": "swim"
+          }
         },
         {
           "capacity_id": "muscle.pull_strength",
@@ -9237,12 +9322,18 @@
         {
           "capacity_id": "energy.aerobic_base",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:sports/hyrox"
+          "source_ref": "base-fr:sports/hyrox",
+          "facets": {
+            "modality": "hyrox"
+          }
         },
         {
           "capacity_id": "energy.anaerobic_capacity",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:sports/hyrox"
+          "source_ref": "base-fr:sports/hyrox",
+          "facets": {
+            "modality": "hyrox"
+          }
         },
         {
           "capacity_id": "muscle.hinge_strength",
@@ -9284,7 +9375,10 @@
         {
           "capacity_id": "energy.aerobic_base",
           "relation": "LEGACY_PROXY",
-          "source_ref": "base-fr:sports/ruck"
+          "source_ref": "base-fr:sports/ruck",
+          "facets": {
+            "modality": "ruck"
+          }
         },
         {
           "capacity_id": "muscle.carry_strength",

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "proposal_status": "AWAITING_CLAUDE",
+  "proposal_status": "APPROVED_WITH_CHANGES_BY_CLAUDE",
   "dispatch_enabled": false,
   "method_records": [],
   "solvers": [
@@ -21,52 +21,72 @@
         {
           "capacity_id": "muscle.pull_strength",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.pull_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "muscle.push_strength",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.push_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "muscle.squat_strength",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.squat_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "muscle.hinge_strength",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.hinge_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "muscle.strength_endurance",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.strength_endurance:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "muscle.core_stability",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.core_stability:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "mechanics.hip_mobility",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "mechanics.hip_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "mechanics.shoulder_mobility",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "mechanics.shoulder_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "mechanics.ankle_mobility",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "mechanics.ankle_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "mechanics.thoracic_mobility",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "mechanics.thoracic_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -109,23 +129,37 @@
       "supports": [
         {
           "capacity_id": "energy.aerobic_base",
-          "support_kind": "QUALIFIED_SCOPED",
-          "scope_id": "flat_running_performance"
+          "support_kind": "PROXY",
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "capacity_id": "energy.threshold",
           "support_kind": "PROXY",
-          "scope_id": "estimated_running_paces"
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "capacity_id": "energy.max_aerobic_power",
           "support_kind": "PROXY",
-          "scope_id": "estimated_running_paces"
+          "scope_id": "energy.max_aerobic_power:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "capacity_id": "skill.running",
           "support_kind": "PROXY",
-          "scope_id": "running_warmup"
+          "scope_id": "skill.running:running_warmup",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -149,23 +183,37 @@
       "supports": [
         {
           "capacity_id": "energy.aerobic_base",
-          "support_kind": "QUALIFIED_SCOPED",
-          "scope_id": "flat_running_performance"
+          "support_kind": "PROXY",
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "capacity_id": "energy.threshold",
           "support_kind": "PROXY",
-          "scope_id": "estimated_running_paces"
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "capacity_id": "energy.max_aerobic_power",
           "support_kind": "PROXY",
-          "scope_id": "estimated_running_paces"
+          "scope_id": "energy.max_aerobic_power:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "capacity_id": "skill.running",
           "support_kind": "PROXY",
-          "scope_id": "running_warmup"
+          "scope_id": "skill.running:running_warmup",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -190,13 +238,17 @@
       "supports": [
         {
           "capacity_id": "muscle.grip_endurance",
-          "support_kind": "QUALIFIED_SCOPED",
-          "scope_id": "bodyweight_dead_hang"
+          "support_kind": "PROXY",
+          "scope_id": "muscle.grip_endurance:bodyweight_dead_hang",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "muscle.grip_strength",
           "support_kind": "PROXY",
-          "scope_id": "bodyweight_dead_hang"
+          "scope_id": "muscle.grip_strength:bodyweight_dead_hang",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -220,23 +272,31 @@
       "supports": [
         {
           "capacity_id": "skill.hybrid_transitions",
-          "support_kind": "QUALIFIED_SCOPED",
-          "scope_id": "personal_hyrox_chain"
+          "support_kind": "PROXY",
+          "scope_id": "skill.hybrid_transitions:personal_hyrox_chain",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "energy.anaerobic_capacity",
           "support_kind": "PROXY",
-          "scope_id": "hybrid_stations"
+          "scope_id": "energy.anaerobic_capacity:hybrid_stations",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "muscle.strength_endurance",
           "support_kind": "PROXY",
-          "scope_id": "hybrid_stations"
+          "scope_id": "muscle.strength_endurance:hybrid_stations",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "energy.aerobic_base",
           "support_kind": "PROXY",
-          "scope_id": "hybrid_stations"
+          "scope_id": "energy.aerobic_base:hybrid_stations",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -261,7 +321,9 @@
         {
           "capacity_id": "skill.hybrid_transitions",
           "support_kind": "STRUCTURAL",
-          "scope_id": "personal_hyrox_chain"
+          "scope_id": "skill.hybrid_transitions:personal_hyrox_chain",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -286,13 +348,17 @@
       "supports": [
         {
           "capacity_id": "skill.hybrid_transitions",
-          "support_kind": "QUALIFIED_SCOPED",
-          "scope_id": "personal_multisport_brick"
+          "support_kind": "PROXY",
+          "scope_id": "skill.hybrid_transitions:personal_multisport_brick",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "energy.aerobic_base",
           "support_kind": "PROXY",
-          "scope_id": "multisport_exposure"
+          "scope_id": "energy.aerobic_base:multisport_exposure",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -317,7 +383,9 @@
         {
           "capacity_id": "energy.ultra_endurance",
           "support_kind": "PROXY",
-          "scope_id": "recent_discipline_exposure"
+          "scope_id": "energy.ultra_endurance:recent_discipline_exposure",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -343,37 +411,51 @@
         {
           "capacity_id": "muscle.strength_endurance",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "muscle.strength_endurance:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "muscle.core_stability",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "muscle.core_stability:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "terrain.loaded_carry_endurance",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "terrain.loaded_carry_endurance:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "mechanics.hip_mobility",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "mechanics.hip_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "mechanics.shoulder_mobility",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "mechanics.shoulder_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "mechanics.ankle_mobility",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "mechanics.ankle_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "mechanics.thoracic_mobility",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "mechanics.thoracic_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -398,12 +480,16 @@
         {
           "capacity_id": "skill.swimming",
           "support_kind": "PROXY",
-          "scope_id": "autonomous_supervised_pool"
+          "scope_id": "skill.swimming:autonomous_supervised_pool",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "composition_respiration.breath_control",
           "support_kind": "PROXY",
-          "scope_id": "autonomous_supervised_pool"
+          "scope_id": "composition_respiration.breath_control:autonomous_supervised_pool",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -428,7 +514,9 @@
         {
           "capacity_id": "skill.combat",
           "support_kind": "STRUCTURAL",
-          "scope_id": "non_contact_rounds"
+          "scope_id": "skill.combat:non_contact_rounds",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -453,7 +541,9 @@
         {
           "capacity_id": "skill.hybrid_transitions",
           "support_kind": "STRUCTURAL",
-          "scope_id": "typed_multisport_phases"
+          "scope_id": "skill.hybrid_transitions:typed_multisport_phases",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -470,7 +560,7 @@
         "sha256": "54f9b67749054777750eb9739532e37834bffa5d979e0af8e28ec204d215cfaa"
       },
       "role": "PREPARER",
-      "counts_as_method": true,
+      "counts_as_method": false,
       "qualification_test_paths": [
         "engine-core/src/test/kotlin/com/programmesport/WorkoutStudioBlocksTest.kt"
       ],
@@ -478,7 +568,9 @@
         {
           "capacity_id": "muscle.strength_endurance",
           "support_kind": "PROXY",
-          "scope_id": "user_authored_session"
+          "scope_id": "muscle.strength_endurance:user_authored_session",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -495,7 +587,7 @@
         "sha256": "264694c3a8a7dc4730b26330770b3ce7adce30b2f0da1950e8d3c48c007b286e"
       },
       "role": "PREPARER",
-      "counts_as_method": true,
+      "counts_as_method": false,
       "qualification_test_paths": [
         "engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt"
       ],
@@ -503,12 +595,16 @@
         {
           "capacity_id": "muscle.strength_endurance",
           "support_kind": "PROXY",
-          "scope_id": "observed_exercise_prescription"
+          "scope_id": "muscle.strength_endurance:observed_exercise_prescription",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "muscle.relative_strength",
           "support_kind": "PROXY",
-          "scope_id": "observed_exercise_prescription"
+          "scope_id": "muscle.relative_strength:observed_exercise_prescription",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -572,12 +668,20 @@
         {
           "capacity_id": "energy.aerobic_base",
           "support_kind": "STRUCTURAL",
-          "scope_id": "running_feasibility"
+          "scope_id": "energy.aerobic_base:running_feasibility:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "capacity_id": "energy.ultra_endurance",
           "support_kind": "STRUCTURAL",
-          "scope_id": "running_feasibility"
+          "scope_id": "energy.ultra_endurance:running_feasibility:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -659,12 +763,16 @@
         {
           "capacity_id": "muscle.pull_strength",
           "support_kind": "STRUCTURAL",
-          "scope_id": "first_pullup_assessment"
+          "scope_id": "muscle.pull_strength:first_pullup_assessment",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "capacity_id": "muscle.relative_strength",
           "support_kind": "STRUCTURAL",
-          "scope_id": "first_pullup_assessment"
+          "scope_id": "muscle.relative_strength:first_pullup_assessment",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,
@@ -689,7 +797,9 @@
         {
           "capacity_id": "skill.swimming",
           "support_kind": "STRUCTURAL",
-          "scope_id": "supervised_aquatic_learning"
+          "scope_id": "skill.swimming:supervised_aquatic_learning",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "applies_to_all_capacities": false,

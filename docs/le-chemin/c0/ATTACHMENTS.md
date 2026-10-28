@@ -1,6 +1,6 @@
 # C0 — rattachement exhaustif proposé
 
-**AWAITING_CLAUDE.** Tous les liens ci-dessous sont documentaires. Les liens hérités sont des proxys ; les liens curatés restent non relus. Aucun score ou poids fin n’est déduit. Les paramètres exacts sont conservés dans `bindings.proposal.json`.
+**APPROVED_WITH_CHANGES_BY_CLAUDE.** Tous les liens ci-dessous sont documentaires. Les liens hérités sont des proxys ; les liens curatés restent non relus. Aucun score ou poids fin n’est déduit. Les paramètres exacts sont conservés dans `bindings.proposal.json`.
 
 ## Qualités
 
@@ -277,7 +277,7 @@
 | `legacy.hyrox_programs` | SPECIALIZED_GENERATOR | `HyroxPrograms.build` | oui, selon périmètre et nature du support |
 | `legacy.long_distance_calibration` | CALIBRATOR | `LongDistanceCalibration.calibrate` | non |
 | `legacy.multisport_contract` | NORMALIZER | `MultisportContract.disciplinesContributing` | non |
-| `legacy.prescription_planning` | PREPARER | `PrescriptionPlanning.prepare` | oui, selon périmètre et nature du support |
+| `legacy.prescription_planning` | PREPARER | `PrescriptionPlanning.prepare` | non |
 | `legacy.roadmap` | PHASER | `AdaptiveRoadmapEngine.buildForGoal` | non |
 | `legacy.run_on_demand` | SPECIALIZED_GENERATOR | `RunSessionsOnDemand.build` | oui, selon périmètre et nature du support |
 | `legacy.running_programs` | SPECIALIZED_GENERATOR | `RunningPrograms.build` | oui, selon périmètre et nature du support |
@@ -285,4 +285,4 @@
 | `legacy.simulator` | SIMULATOR | `TrajectorySimulator.simulate` | non |
 | `legacy.sport_planner` | SCHEDULER | `SportPlanner.plan` | non |
 | `legacy.swim_school` | PEDAGOGICAL_GENERATOR | `SwimSchool.prepare` | oui, selon périmètre et nature du support |
-| `legacy.workout_studio` | PREPARER | `WorkoutStudio.prepare` | oui, selon périmètre et nature du support |
+| `legacy.workout_studio` | PREPARER | `WorkoutStudio.prepare` | non |

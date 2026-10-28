@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "proposal_status": "AWAITING_CLAUDE",
-  "ontology_version": "0.1-proposal",
+  "proposal_status": "APPROVED_WITH_CHANGES_BY_CLAUDE",
+  "ontology_version": "1.1-proposal",
   "runtime_enabled": false,
   "baseline_android_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
   "families": [
@@ -41,7 +41,19 @@
         "m"
       ],
       "body_location_ids": [],
-      "facets": {},
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
       "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
     },
     {
@@ -54,7 +66,19 @@
         "m_per_s"
       ],
       "body_location_ids": [],
-      "facets": {},
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
       "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
     },
     {
@@ -67,32 +91,68 @@
         "m_per_s"
       ],
       "body_location_ids": [],
-      "facets": {},
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
       "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
     },
     {
       "id": "energy.anaerobic_power",
       "family_id": "energy",
       "label_fr": "Puissance anaérobie",
-      "definition_fr": "Produire brièvement une puissance élevée ; distinct de la capacité à répéter les efforts.",
+      "definition_fr": "Puissance maximale d’un effort court, répété ou non.",
       "indicator_unit_ids": [
         "W"
       ],
       "body_location_ids": [],
-      "facets": {},
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
       "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
     },
     {
       "id": "energy.anaerobic_capacity",
       "family_id": "energy",
       "label_fr": "Capacité anaérobie",
-      "definition_fr": "Soutenir ou répéter un effort intense de courte durée, dans un protocole identifié.",
+      "definition_fr": "Capacité à prolonger un effort très intense avant de devoir réduire l’intensité.",
       "indicator_unit_ids": [
         "s",
         "J"
       ],
       "body_location_ids": [],
-      "facets": {},
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
       "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
     },
     {
@@ -105,7 +165,19 @@
         "m"
       ],
       "body_location_ids": [],
-      "facets": {},
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
       "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
     },
     {
@@ -118,7 +190,19 @@
         "s"
       ],
       "body_location_ids": [],
-      "facets": {},
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      },
       "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
     },
     {
@@ -229,7 +313,7 @@
       "id": "muscle.power",
       "family_id": "muscle",
       "label_fr": "Puissance musculaire",
-      "definition_fr": "Produire rapidement un travail ; une fiche de saut ou de mouvement explosif ne mesure pas une puissance.",
+      "definition_fr": "Vitesse de production de force d’un geste isolé (saut, lancer, départ).",
       "indicator_unit_ids": [
         "W",
         "m"
@@ -575,7 +659,8 @@
       ],
       "body_location_ids": [],
       "facets": {},
-      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription.",
+      "sport_id": "run"
     },
     {
       "id": "skill.cycling",
@@ -587,7 +672,8 @@
       ],
       "body_location_ids": [],
       "facets": {},
-      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription.",
+      "sport_id": "bike"
     },
     {
       "id": "skill.swimming",
@@ -599,7 +685,8 @@
       ],
       "body_location_ids": [],
       "facets": {},
-      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription.",
+      "sport_id": "swim"
     },
     {
       "id": "skill.climbing",
@@ -611,7 +698,8 @@
       ],
       "body_location_ids": [],
       "facets": {},
-      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription.",
+      "sport_id": "climb"
     },
     {
       "id": "skill.combat",
@@ -623,7 +711,8 @@
       ],
       "body_location_ids": [],
       "facets": {},
-      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
+      "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription.",
+      "sport_id": "combat"
     },
     {
       "id": "skill.hybrid_transitions",
@@ -638,5 +727,36 @@
       "facets": {},
       "evidence_note_fr": "Un transfert proposé n’est ni une mesure de la personne, ni une prescription."
     }
-  ]
+  ],
+  "skill_namespace": {
+    "catalogue_pattern": "skill.<sport_id>",
+    "unknown_pattern": "skill.unmapped:<texte>",
+    "legacy_aliases": {
+      "skill.running": "run",
+      "skill.cycling": "bike",
+      "skill.swimming": "swim",
+      "skill.climbing": "climb",
+      "skill.combat": "combat"
+    },
+    "named_cross_sport": [
+      "skill.hybrid_transitions"
+    ],
+    "unknown_qualification": "UNQUALIFIED",
+    "extension_policy": "VERSIONED_DATA_ONLY"
+  },
+  "sport_catalogue": {
+    "version": "1.0-proposal",
+    "base_ids": [
+      "run",
+      "walk",
+      "bike",
+      "swim",
+      "climb",
+      "hyrox",
+      "ruck",
+      "mobility",
+      "combat"
+    ],
+    "extensions": []
+  }
 }

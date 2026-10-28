@@ -7,6 +7,19 @@ package proposal.lechemin.c0
  */
 data class CapacityId(val value: String)
 data class ScopeId(val value: String)
+data class CapacityRequirement(val capacity: CapacityId, val facets: Map<String, String>, val scope: ScopeId)
+enum class ScopeStatus { PROPOSED, APPROVED_BY_CLAUDE }
+data class ScopeRelation(val target: ScopeId, val status: ScopeStatus, val justification: String, val limitation: String)
+data class ScopeDescriptor(
+    val id: ScopeId, val capacity: CapacityId, val facets: Map<String, String>,
+    val definition: String, val conditions: Map<String, String?>,
+    val protocols: Set<String>, val associatedProtocols: Set<String>, val status: ScopeStatus,
+    val contains: List<ScopeRelation>, val adaptsTo: List<ScopeRelation>,
+)
+data class NamedScopeTest(
+    val path: String, val name: String, val bodySha256: String,
+    val requirement: CapacityRequirement, val protocols: Set<String>, val relevance: String,
+)
 data class SolverId(val value: String)
 
 enum class SupportKind { QUALIFIED_SCOPED, PROXY, STRUCTURAL, UNSUPPORTED }
@@ -35,6 +48,8 @@ data class ScopedSupport(
     val scope: ScopeId,
     val kind: SupportKind,
     val limitations: List<String>,
+    val facets: Map<String, String> = emptyMap(),
+    val qualificationTests: List<NamedScopeTest> = emptyList(),
 )
 
 data class SolverDescriptor(
@@ -45,13 +60,19 @@ data class SolverDescriptor(
     val requiredEvidenceKeys: Set<String>,
     val qualificationReferences: List<String>,
     val method: MethodReference?,
-)
+) {
+    val countsAsMethod: Boolean get() = role in setOf(
+        OwnerRole.GENERATOR, OwnerRole.SPECIALIZED_GENERATOR, OwnerRole.PEDAGOGICAL_GENERATOR)
+}
 
 /** Metadata lookup only; this is neither a dispatcher nor a replacement for Coach. */
 interface ProposedSolverRegistry {
+    val runtimeEnabled: Boolean get() = false
+    val dispatchEnabled: Boolean get() = false
     val ontologyVersion: String
     fun descriptors(): List<SolverDescriptor>
-    fun candidates(capacity: CapacityId, scope: ScopeId): List<SolverDescriptor>
+    fun scopes(): List<ScopeDescriptor>
+    fun candidates(requirement: CapacityRequirement): List<SolverDescriptor>
 }
 
 data class SupportAssessment(

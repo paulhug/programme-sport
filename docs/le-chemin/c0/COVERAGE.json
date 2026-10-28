@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
-  "proposal_status": "AWAITING_CLAUDE",
+  "proposal_status": "APPROVED_WITH_CHANGES_BY_CLAUDE",
   "runtime_enabled": false,
+  "dispatch_enabled": false,
   "baseline_android_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
   "inventory": {
     "qualities": 10,
@@ -10,19 +11,23 @@
     "sports": 9,
     "capacities": 42,
     "registered_existing_owners": 23,
+    "proposed_scopes": 47,
+    "c1_grouping_candidates": 202,
     "new_versioned_method_records": 0
   },
   "statuses": {
-    "COUVERTE": 2,
-    "PARTIELLE": 20,
+    "COUVERTE": 0,
+    "PARTIELLE": 22,
     "SANS_METHODE_OU_TEST_FIABLE": 20
   },
   "reliability_definition_fr": "Fiabilité opérationnelle bornée : protocole du pack identifié et chaîne logicielle existante. Aucune certification clinique, efficacité scientifique générale ou mesure réelle de la personne n’est affirmée.",
-  "coverage_rule_fr": "COUVERTE exige une méthode existante qualifiée et un protocole qualifié partageant exactement un périmètre. PARTIELLE indique seulement un support incomplet ou indirect. Un exercice, une lecture, un placeur ou une garde seuls ne couvrent jamais une capacité.",
+  "coverage_rule_fr": "Un périmètre PROPOSED ne prouve jamais CONSTRUIT. COUVERTE exige une méthode existante qualifiée et un protocole qualifié partageant exactement un périmètre. PARTIELLE indique seulement un support incomplet ou indirect. Un exercice, une lecture, un placeur ou une garde seuls ne couvrent jamais une capacité.",
   "source_sha256": {
     "build.gradle.kts": "d102540e2df0746d0d0fa342fec727b36263496b2de29a64c0a12cc3739c29d4",
     "content/src/main/resources/base-fr.json": "a5d8bbf3520ef0b89101a5b582b7ccbd6214157a2c4a0420ad009ca580966c95",
     "content/src/main/resources/knowledge-fr.json": "6a811ebddca062c78a0920279d6db58f69438c66397c872ea57735a73485f10a",
+    "docs/le-chemin/c0/COVERAGE-BEFORE.json": "f2d46fb6b10a117fdeb18bd094ad5f73c3a070733bfd807ea00d1b5913b66f44",
+    "docs/le-chemin/c0/DECISION-CLAUDE-C0-C1.source.md": "93ee2f09058e85e32c52ca1e56c8b2acf277b197f7cc75eb91b407df3269808f",
     "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt": "750bcbd02c0a1a8185204eea90f5c1d99de471abdf399f4a4aba6c0f7cdd8369",
     "engine-core/src/main/kotlin/com/programmesport/AquaticLearning.kt": "8b5c68803e04c05b0f146566c44259524440c4c30d8c7d1822a00cf82e93a883",
     "engine-core/src/main/kotlin/com/programmesport/AssessmentBatteryEngine.kt": "aee38742278219c0cfd19a8d1aee7a5869e8f46239375f4f3794d82b79cdcb6e",
@@ -69,15 +74,22 @@
     "engine-core/src/test/kotlin/com/programmesport/SwimSchoolTest.kt": "836ce0372b8a98db00a56c30632493b39ca5cc0a3c0cc41cf31237f15afaa184",
     "engine-core/src/test/kotlin/com/programmesport/TrajectorySimulatorTest.kt": "3f81c312a7411f9a09ada2e86c85fc471d07ad5c54a70d2d98468acf60ce3557",
     "engine-core/src/test/kotlin/com/programmesport/WorkoutStudioBlocksTest.kt": "540dd76cf85718a78a85df0863efa5552818d88708a3976015fe3e91ef7e320c",
-    "proposals/le-chemin/c0-v1/SolverRegistry.proposal.kt": "85ec4d8f50a6862c8769e4c25284119c1239d2764b6086ef23a97403d6906ccb",
+    "proposals/le-chemin/c0-v1/SolverRegistry.proposal.kt": "39edbd177e40fc538d1b2e2d9c397df80b4e8e96b513057d1b369b24c047101f",
     "proposals/le-chemin/c0-v1/baseline-android.json": "5abd8e0aaf7f4f3bda9b6024c9a2c2714b64c418f4d5d0785c8face9af9eca56",
-    "proposals/le-chemin/c0-v1/bindings.proposal.json": "c3a7d14f7d163c5b19b70f5484d18c27ec9c45a812a4a9d75ed97ca3d4466637",
-    "proposals/le-chemin/c0-v1/ontology.proposal.json": "9b6c28eeba07e55a70cd68ee11296ee6649043d099a5a9279e383ecb02e38546",
-    "proposals/le-chemin/c0-v1/proposal.schema.json": "c306547120c92039d105fb45730f7525fea58a40678b083a9823cdab44020f3e",
-    "proposals/le-chemin/c0-v1/solver-registry.proposal.json": "3dc619265e45431b374afdf7a5b16c1b04b94e97fde606d855c42733bd348b46",
+    "proposals/le-chemin/c0-v1/bindings.proposal.json": "c74c34ec89be7d74acb674b46c06f00db97a7f4eee70337edbfe3f1d4e3bd9db",
+    "proposals/le-chemin/c0-v1/c1-scope-candidates.source.json": "d166d6196f9e7a0dedc3da11d0dfc42a39ceb11f54b7d6d80c6a3914cdea2554",
+    "proposals/le-chemin/c0-v1/c1-scope-mapping.proposal.json": "0aa1c17fd9a446c2bc7a21e835fab57fdf3a3f3f71d09a910d9df91926530b97",
+    "proposals/le-chemin/c0-v1/ontology.proposal.json": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+    "proposals/le-chemin/c0-v1/proposal.schema.json": "34be82b37502569d50d324ac5443fa55579bf6a5c4ec9fc85d8626a0e8e70e76",
+    "proposals/le-chemin/c0-v1/qualification-audit.proposal.json": "d99db939bc26742a29e809a5fab42f14735baf9272b8c97452d238d72977eb30",
+    "proposals/le-chemin/c0-v1/scope-aliases.proposal.json": "48bf327bd11626a0c7c4d0df99eae4b02480cbaa060a29d3b5a2c6583ebcfe35",
+    "proposals/le-chemin/c0-v1/scopes.proposal.json": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00",
+    "proposals/le-chemin/c0-v1/solver-registry.proposal.json": "40b8571b5f77b97b915d4369444c3269f21ec7300565d92633398046dc532dfd",
+    "tools/le_chemin_c0/check_c1.py": "44d0a82ae3ee862e849665abeff4514e4d6bc17dc3e533bd0d760a1948f6bcb0",
     "tools/le_chemin_c0/compile_contract.py": "0d2fd54eaf41a969948ad88ba936f560ec0d33576ba034a000232625d16f1465",
-    "tools/le_chemin_c0/report.py": "ca9bf5334f8e6ccc5eb159101dc58787ed66cf8dcbe3b245a48202e30032402e",
-    "tools/le_chemin_c0/requirements.txt": "756cc9e506ae4ee1a6f6c0507088b5cfc0dc8ba350fb2d2d46f1ffa72033adb6"
+    "tools/le_chemin_c0/report.py": "6e100f4714dc388938ca6d09483de666ce589fc77351a736e9e15a5e1d840e0c",
+    "tools/le_chemin_c0/requirements.txt": "756cc9e506ae4ee1a6f6c0507088b5cfc0dc8ba350fb2d2d46f1ffa72033adb6",
+    "tools/le_chemin_c0/test_report.py": "1d4e4c8e9040983b28026e57e60bf49a5a549f6d6c9a6a2d960058909f103e49"
   },
   "capacities": [
     {
@@ -132,7 +144,9 @@
           "solver_id": "legacy.swim_school",
           "capacity_id": "composition_respiration.breath_control",
           "support_kind": "PROXY",
-          "scope_id": "autonomous_supervised_pool"
+          "scope_id": "composition_respiration.breath_control:autonomous_supervised_pool",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -167,6 +181,7 @@
         "swim_freestyle"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -216,34 +231,44 @@
       "capacity_id": "energy.aerobic_base",
       "label_fr": "Base aérobie",
       "family_id": "energy",
-      "status": "COUVERTE",
-      "covered_scope_ids": [
-        "flat_running_performance"
-      ],
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
       "method_support": [
         {
           "solver_id": "legacy.running_programs",
           "capacity_id": "energy.aerobic_base",
-          "support_kind": "QUALIFIED_SCOPED",
-          "scope_id": "flat_running_performance"
+          "support_kind": "PROXY",
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.run_on_demand",
           "capacity_id": "energy.aerobic_base",
-          "support_kind": "QUALIFIED_SCOPED",
-          "scope_id": "flat_running_performance"
+          "support_kind": "PROXY",
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.hyrox_programs",
           "capacity_id": "energy.aerobic_base",
           "support_kind": "PROXY",
-          "scope_id": "hybrid_stations"
+          "scope_id": "energy.aerobic_base:hybrid_stations",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.brick_programs",
           "capacity_id": "energy.aerobic_base",
           "support_kind": "PROXY",
-          "scope_id": "multisport_exposure"
+          "scope_id": "energy.aerobic_base:multisport_exposure",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [
@@ -251,57 +276,81 @@
           "test_id": "cooper_720",
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "field_running_proxy",
-          "limit_fr": "Contexte terrain distinct des profils sur distance fixe."
+          "scope_id": "energy.aerobic_base:field_running_proxy:modality_run",
+          "limit_fr": "Contexte terrain distinct des profils sur distance fixe.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_5k",
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_10k",
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_15k",
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_21k",
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_30k",
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_42k",
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "flat_running_performance",
-          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra."
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "limit_fr": "Temps sur distance mesurée ; pas VO₂, seuil lactique ni aptitude trail/ultra.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "leger_20m",
           "capacity_id": "energy.aerobic_base",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "field_running_proxy",
-          "limit_fr": "Contexte terrain distinct des profils sur distance fixe."
+          "scope_id": "energy.aerobic_base:field_running_proxy:modality_run",
+          "limit_fr": "Contexte terrain distinct des profils sur distance fixe.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ],
       "support_only_owners": [
@@ -346,7 +395,10 @@
         "swim_freestyle",
         "walk"
       ],
-      "gap_codes": []
+      "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
+        "NO_QUALIFIED_SCOPED_METHOD"
+      ]
     },
     {
       "capacity_id": "energy.anaerobic_capacity",
@@ -359,7 +411,9 @@
           "solver_id": "legacy.hyrox_programs",
           "capacity_id": "energy.anaerobic_capacity",
           "support_kind": "PROXY",
-          "scope_id": "hybrid_stations"
+          "scope_id": "energy.anaerobic_capacity:hybrid_stations",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -499,6 +553,7 @@
         "zercher_squat"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -624,13 +679,21 @@
           "solver_id": "legacy.running_programs",
           "capacity_id": "energy.max_aerobic_power",
           "support_kind": "PROXY",
-          "scope_id": "estimated_running_paces"
+          "scope_id": "energy.max_aerobic_power:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.run_on_demand",
           "capacity_id": "energy.max_aerobic_power",
           "support_kind": "PROXY",
-          "scope_id": "estimated_running_paces"
+          "scope_id": "energy.max_aerobic_power:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         }
       ],
       "assessment_support": [
@@ -638,15 +701,21 @@
           "test_id": "cooper_720",
           "capacity_id": "energy.max_aerobic_power",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "field_running_proxy",
-          "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire."
+          "scope_id": "energy.max_aerobic_power:field_running_proxy:modality_run",
+          "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "leger_20m",
           "capacity_id": "energy.max_aerobic_power",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "field_running_proxy",
-          "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire."
+          "scope_id": "energy.max_aerobic_power:field_running_proxy:modality_run",
+          "limit_fr": "Performance de terrain ; ni mesure de puissance en watts ni mesure de laboratoire.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ],
       "support_only_owners": [
@@ -677,6 +746,7 @@
       ],
       "exercise_ids": [],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL",
         "NO_EXERCISE_ATTACHMENT"
@@ -693,13 +763,21 @@
           "solver_id": "legacy.running_programs",
           "capacity_id": "energy.threshold",
           "support_kind": "PROXY",
-          "scope_id": "estimated_running_paces"
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.run_on_demand",
           "capacity_id": "energy.threshold",
           "support_kind": "PROXY",
-          "scope_id": "estimated_running_paces"
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
         }
       ],
       "assessment_support": [
@@ -707,43 +785,61 @@
           "test_id": "run_5k",
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_10k",
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_15k",
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_21k",
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_30k",
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         },
         {
           "test_id": "run_42k",
           "capacity_id": "energy.threshold",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "estimated_running_paces",
-          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré."
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "limit_fr": "Allure estimée à partir d’une performance ; aucun seuil physiologique mesuré.",
+          "facets": {
+            "modality": "run"
+          }
         }
       ],
       "support_only_owners": [
@@ -774,6 +870,7 @@
       ],
       "exercise_ids": [],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL",
         "NO_EXERCISE_ATTACHMENT"
@@ -823,6 +920,7 @@
       ],
       "exercise_ids": [],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL",
         "NO_EXERCISE_ATTACHMENT"
@@ -839,13 +937,17 @@
           "solver_id": "legacy.engine",
           "capacity_id": "mechanics.ankle_mobility",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "mechanics.ankle_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.session_on_demand",
           "capacity_id": "mechanics.ankle_mobility",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "mechanics.ankle_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -879,6 +981,7 @@
         "ankle"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -953,13 +1056,17 @@
           "solver_id": "legacy.engine",
           "capacity_id": "mechanics.hip_mobility",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "mechanics.hip_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.session_on_demand",
           "capacity_id": "mechanics.hip_mobility",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "mechanics.hip_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -997,6 +1104,7 @@
         "leg_swing"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -1152,13 +1260,17 @@
           "solver_id": "legacy.engine",
           "capacity_id": "mechanics.shoulder_mobility",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "mechanics.shoulder_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.session_on_demand",
           "capacity_id": "mechanics.shoulder_mobility",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "mechanics.shoulder_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -1193,6 +1305,7 @@
         "wall_slide"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -1208,13 +1321,17 @@
           "solver_id": "legacy.engine",
           "capacity_id": "mechanics.thoracic_mobility",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "mechanics.thoracic_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.session_on_demand",
           "capacity_id": "mechanics.thoracic_mobility",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "mechanics.thoracic_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -1249,6 +1366,7 @@
         "thoracic"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -1307,13 +1425,17 @@
           "solver_id": "legacy.engine",
           "capacity_id": "muscle.core_stability",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.core_stability:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.session_on_demand",
           "capacity_id": "muscle.core_stability",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "muscle.core_stability:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [
@@ -1321,8 +1443,9 @@
           "test_id": "plank_120",
           "capacity_id": "muscle.core_stability",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "front_plank_hold",
-          "limit_fr": "Maintien frontal seulement ; aucune stabilité clinique ou globale inférée."
+          "scope_id": "muscle.core_stability:front_plank_hold",
+          "limit_fr": "Maintien frontal seulement ; aucune stabilité clinique ou globale inférée.",
+          "facets": {}
         }
       ],
       "support_only_owners": [
@@ -1524,6 +1647,7 @@
         "zercher_squat"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD"
       ]
     },
@@ -1578,16 +1702,16 @@
       "capacity_id": "muscle.grip_endurance",
       "label_fr": "Endurance de préhension et suspension",
       "family_id": "muscle",
-      "status": "COUVERTE",
-      "covered_scope_ids": [
-        "bodyweight_dead_hang"
-      ],
+      "status": "PARTIELLE",
+      "covered_scope_ids": [],
       "method_support": [
         {
           "solver_id": "legacy.grip_programs",
           "capacity_id": "muscle.grip_endurance",
-          "support_kind": "QUALIFIED_SCOPED",
-          "scope_id": "bodyweight_dead_hang"
+          "support_kind": "PROXY",
+          "scope_id": "muscle.grip_endurance:bodyweight_dead_hang",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [
@@ -1595,8 +1719,9 @@
           "test_id": "hang_max",
           "capacity_id": "muscle.grip_endurance",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "bodyweight_dead_hang",
-          "limit_fr": "Suspension au poids du corps, prise et conditions comparables ; pas force dynamométrique."
+          "scope_id": "muscle.grip_endurance:bodyweight_dead_hang",
+          "limit_fr": "Suspension au poids du corps, prise et conditions comparables ; pas force dynamométrique.",
+          "facets": {}
         }
       ],
       "support_only_owners": [
@@ -1662,7 +1787,10 @@
         "wrist_curl",
         "wrist_extension"
       ],
-      "gap_codes": []
+      "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
+        "NO_QUALIFIED_SCOPED_METHOD"
+      ]
     },
     {
       "capacity_id": "muscle.grip_strength",
@@ -1675,7 +1803,9 @@
           "solver_id": "legacy.grip_programs",
           "capacity_id": "muscle.grip_strength",
           "support_kind": "PROXY",
-          "scope_id": "bodyweight_dead_hang"
+          "scope_id": "muscle.grip_strength:bodyweight_dead_hang",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [
@@ -1683,8 +1813,9 @@
           "test_id": "hang_max",
           "capacity_id": "muscle.grip_strength",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "bodyweight_dead_hang",
-          "limit_fr": "Secondes ≠ force en N ou kg."
+          "scope_id": "muscle.grip_strength:bodyweight_dead_hang",
+          "limit_fr": "Secondes ≠ force en N ou kg.",
+          "facets": {}
         }
       ],
       "support_only_owners": [
@@ -1718,6 +1849,7 @@
         "suitcase"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -1733,7 +1865,9 @@
           "solver_id": "legacy.engine",
           "capacity_id": "muscle.hinge_strength",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.hinge_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -1781,6 +1915,7 @@
         "trap_deadlift"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -1865,7 +2000,9 @@
           "solver_id": "legacy.engine",
           "capacity_id": "muscle.pull_strength",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.pull_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -1934,6 +2071,7 @@
         "tbar_row"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -1949,7 +2087,9 @@
           "solver_id": "legacy.engine",
           "capacity_id": "muscle.push_strength",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.push_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -2021,6 +2161,7 @@
         "wall_walk"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -2031,34 +2172,33 @@
       "family_id": "muscle",
       "status": "PARTIELLE",
       "covered_scope_ids": [],
-      "method_support": [
-        {
-          "solver_id": "legacy.prescription_planning",
-          "capacity_id": "muscle.relative_strength",
-          "support_kind": "PROXY",
-          "scope_id": "observed_exercise_prescription"
-        }
-      ],
+      "method_support": [],
       "assessment_support": [
         {
           "test_id": "pullup_max",
           "capacity_id": "muscle.relative_strength",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "bodyweight_repetitions",
-          "limit_fr": "Répétitions au poids du corps, pas charge maximale normalisée."
+          "scope_id": "muscle.relative_strength:bodyweight_repetitions",
+          "limit_fr": "Répétitions au poids du corps, pas charge maximale normalisée.",
+          "facets": {}
         },
         {
           "test_id": "dips_max",
           "capacity_id": "muscle.relative_strength",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "bodyweight_repetitions",
-          "limit_fr": "Répétitions au poids du corps, pas charge maximale normalisée."
+          "scope_id": "muscle.relative_strength:bodyweight_repetitions",
+          "limit_fr": "Répétitions au poids du corps, pas charge maximale normalisée.",
+          "facets": {}
         }
       ],
       "support_only_owners": [
         {
           "solver_id": "legacy.coach",
           "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.prescription_planning",
+          "role": "PREPARER"
         },
         {
           "solver_id": "legacy.sport_planner",
@@ -2101,6 +2241,7 @@
         "ring_pushup"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -2116,7 +2257,9 @@
           "solver_id": "legacy.engine",
           "capacity_id": "muscle.squat_strength",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.squat_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -2174,6 +2317,7 @@
         "zercher_squat"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -2189,31 +2333,25 @@
           "solver_id": "legacy.engine",
           "capacity_id": "muscle.strength_endurance",
           "support_kind": "PROXY",
-          "scope_id": "legacy_quality"
+          "scope_id": "muscle.strength_endurance:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.hyrox_programs",
           "capacity_id": "muscle.strength_endurance",
           "support_kind": "PROXY",
-          "scope_id": "hybrid_stations"
+          "scope_id": "muscle.strength_endurance:hybrid_stations",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.session_on_demand",
           "capacity_id": "muscle.strength_endurance",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
-        },
-        {
-          "solver_id": "legacy.workout_studio",
-          "capacity_id": "muscle.strength_endurance",
-          "support_kind": "PROXY",
-          "scope_id": "user_authored_session"
-        },
-        {
-          "solver_id": "legacy.prescription_planning",
-          "capacity_id": "muscle.strength_endurance",
-          "support_kind": "PROXY",
-          "scope_id": "observed_exercise_prescription"
+          "scope_id": "muscle.strength_endurance:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [
@@ -2221,42 +2359,55 @@
           "test_id": "pushup_submax",
           "capacity_id": "muscle.strength_endurance",
           "assessment_kind": "PROXY_ONLY",
-          "scope_id": "upper_body_repetition_endurance",
-          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale.",
+          "facets": {}
         },
         {
           "test_id": "pullup_max",
           "capacity_id": "muscle.strength_endurance",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "upper_body_repetition_endurance",
-          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale.",
+          "facets": {}
         },
         {
           "test_id": "pushup_max",
           "capacity_id": "muscle.strength_endurance",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "upper_body_repetition_endurance",
-          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale.",
+          "facets": {}
         },
         {
           "test_id": "pushup_120",
           "capacity_id": "muscle.strength_endurance",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "upper_body_repetition_endurance",
-          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale.",
+          "facets": {}
         },
         {
           "test_id": "dips_max",
           "capacity_id": "muscle.strength_endurance",
           "assessment_kind": "QUALIFIED_PROTOCOL",
-          "scope_id": "upper_body_repetition_endurance",
-          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale."
+          "scope_id": "muscle.strength_endurance:upper_body_repetition_endurance",
+          "limit_fr": "Variante, amplitude, contexte et respect du protocole obligatoires ; pas force maximale.",
+          "facets": {}
         }
       ],
       "support_only_owners": [
         {
           "solver_id": "legacy.coach",
           "role": "COMPOSER"
+        },
+        {
+          "solver_id": "legacy.workout_studio",
+          "role": "PREPARER"
+        },
+        {
+          "solver_id": "legacy.prescription_planning",
+          "role": "PREPARER"
         },
         {
           "solver_id": "legacy.sport_planner",
@@ -2461,6 +2612,7 @@
         "zercher_squat"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD"
       ]
     },
@@ -2548,6 +2700,7 @@
         "combat_shadow"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -2604,14 +2757,18 @@
         {
           "solver_id": "legacy.hyrox_programs",
           "capacity_id": "skill.hybrid_transitions",
-          "support_kind": "QUALIFIED_SCOPED",
-          "scope_id": "personal_hyrox_chain"
+          "support_kind": "PROXY",
+          "scope_id": "skill.hybrid_transitions:personal_hyrox_chain",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.brick_programs",
           "capacity_id": "skill.hybrid_transitions",
-          "support_kind": "QUALIFIED_SCOPED",
-          "scope_id": "personal_multisport_brick"
+          "support_kind": "PROXY",
+          "scope_id": "skill.hybrid_transitions:personal_multisport_brick",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -2651,6 +2808,8 @@
       ],
       "exercise_ids": [],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
+        "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL",
         "NO_EXERCISE_ATTACHMENT"
       ]
@@ -2666,13 +2825,17 @@
           "solver_id": "legacy.running_programs",
           "capacity_id": "skill.running",
           "support_kind": "PROXY",
-          "scope_id": "running_warmup"
+          "scope_id": "skill.running:running_warmup",
+          "facets": {},
+          "qualification_tests": []
         },
         {
           "solver_id": "legacy.run_on_demand",
           "capacity_id": "skill.running",
           "support_kind": "PROXY",
-          "scope_id": "running_warmup"
+          "scope_id": "skill.running:running_warmup",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -2706,6 +2869,7 @@
         "run"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -2721,7 +2885,9 @@
           "solver_id": "legacy.swim_school",
           "capacity_id": "skill.swimming",
           "support_kind": "PROXY",
-          "scope_id": "autonomous_supervised_pool"
+          "scope_id": "skill.swimming:autonomous_supervised_pool",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -2759,6 +2925,7 @@
         "swim_freestyle"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]
@@ -2897,7 +3064,9 @@
           "solver_id": "legacy.session_on_demand",
           "capacity_id": "terrain.loaded_carry_endurance",
           "support_kind": "PROXY",
-          "scope_id": "bounded_current_session"
+          "scope_id": "terrain.loaded_carry_endurance:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
         }
       ],
       "assessment_support": [],
@@ -2932,6 +3101,7 @@
         "suitcase"
       ],
       "gap_codes": [
+        "SCOPE_APPROVAL_PENDING",
         "NO_QUALIFIED_SCOPED_METHOD",
         "NO_QUALIFIED_PACK_PROTOCOL"
       ]

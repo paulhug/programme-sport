@@ -1,0 +1,39 @@
+............F...F..............F.........
+======================================================================
+FAIL: test_hanging_endurance_does_not_qualify_grip_force (test_report.ProposalTest.test_hanging_endurance_does_not_qualify_grip_force)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport-c0/tools/le_chemin_c0/test_report.py", line 196, in test_hanging_endurance_does_not_qualify_grip_force
+    self.assertEqual('COUVERTE',rows['muscle.grip_endurance']['status'])
+AssertionError: 'COUVERTE' != 'PARTIELLE'
+- COUVERTE
++ PARTIELLE
+
+
+======================================================================
+FAIL: test_matching_protocol_and_method_scopes_are_required (test_report.ProposalTest.test_matching_protocol_and_method_scopes_are_required)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/programme-sport-c0/tools/le_chemin_c0/test_report.py", line 187, in test_matching_protocol_and_method_scopes_are_required
+    self.assertIn('METHOD_TEST_SCOPE_MISMATCH',row['gap_codes'])
+AssertionError: 'METHOD_TEST_SCOPE_MISMATCH' not found in ['SCOPE_APPROVAL_PENDING', 'NO_QUALIFIED_SCOPED_METHOD']
+
+======================================================================
+FAIL: test_safety_gate_cannot_be_promoted_to_prescription_method (test_report.ProposalTest.test_safety_gate_cannot_be_promoted_to_prescription_method)
+----------------------------------------------------------------------
+report.InvalidProposal: registry: False was expected
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/programme-sport-c0/tools/le_chemin_c0/test_report.py", line 164, in test_safety_gate_cannot_be_promoted_to_prescription_method
+    self.invalid('reader/gate/container cannot count as a method')
+  File "/workspace/programme-sport-c0/tools/le_chemin_c0/test_report.py", line 24, in invalid
+    with self.assertRaisesRegex(report.InvalidProposal, message):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "reader/gate/container cannot count as a method" does not match "registry: False was expected"
+
+----------------------------------------------------------------------
+Ran 41 tests in 3.969s
+
+FAILED (failures=3)

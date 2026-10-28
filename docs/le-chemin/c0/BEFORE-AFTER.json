@@ -1,0 +1,25 @@
+{
+  "before_source": "ab790926e31b3d79d4a2328d39203714313b7e07",
+  "before_statuses": {
+    "COUVERTE": 2,
+    "PARTIELLE": 20,
+    "SANS_METHODE_OU_TEST_FIABLE": 20
+  },
+  "after_statuses": {
+    "COUVERTE": 0,
+    "PARTIELLE": 22,
+    "SANS_METHODE_OU_TEST_FIABLE": 20
+  },
+  "changes": [
+    {
+      "capacity_id": "energy.aerobic_base",
+      "before": "COUVERTE",
+      "after": "PARTIELLE"
+    },
+    {
+      "capacity_id": "muscle.grip_endurance",
+      "before": "COUVERTE",
+      "after": "PARTIELLE"
+    }
+  ]
+}
