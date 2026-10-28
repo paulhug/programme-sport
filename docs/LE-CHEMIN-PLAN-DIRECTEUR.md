@@ -11,6 +11,33 @@ Ce document **prolonge** [PLANS-INSTRUMENT-VIVANT](PLANS-INSTRUMENT-VIVANT.md) ;
 
 ---
 
+## L'ambition du propriétaire (sa demande du 28/10/2026, restituée)
+
+Tout ce document répond à cette demande. Un agent qui hésite sur une décision la tranche dans le sens de ces lignes.
+
+**Trois qualités à donner à l'application :**
+1. **Le véritable tout-en-un.** Ne plus avoir besoin de dizaines d'applications pour le sport, la santé, les objectifs, les performances, les programmes, la récupération, la mobilité, l'alimentation ou d'autres capacités. Pas une juxtaposition de fonctions : des fonctions qui communiquent, se complètent et servent une même intelligence.
+2. **Une application qui me connaît réellement.** Elle construit une connaissance profonde de la personne (capacités, progrès, limites, historique, habitudes, disponibilités, contraintes, objectifs) à partir du journal, des mesures autorisées, des tests, des activités, des observations de santé et de ce que la personne dit. Elle ne redemande pas ce qu'elle mesure déjà ; elle distingue mesures, estimations et inconnues ; elle comprend qu'un niveau évolue, qu'un objectif change, qu'une blessure apparaît, que les disponibilités bougent.
+3. **Une application conçue autour de l'intelligence artificielle** — le point le plus important. Pas une application sportive classique avec un chatbot ajouté : une intelligence au cœur, qui comprend, réfléchit, analyse, propose, enseigne, prépare, compare et adapte.
+
+**La métaphore :** ni une calèche plus confortable, ni une meilleure voiture, mais **la première voiture volante** — un changement de paradigme. Une voiture volante n'est pas limitée aux routes tracées par son constructeur : l'utilisateur ne doit pas être enfermé dans quelques dizaines d'objectifs prédéfinis.
+
+**Exprimer librement son ambition**, sans se demander si un bouton a été prévu. Exemples volontairement variés et non exhaustifs : perdre de la graisse ; un renforcement musculaire complet ; soutenir un effort très intense ; une séance à forte dépense énergétique ; viser le Top 100 puis le Top 10 HYROX ; un triathlon ou un Ironman ; terminer la Diagonale des Fous ; le Marathon de Paris avec un chrono précis ; la mobilité générale et le grand écart ; une minute d'apnée dans un cadre sûr ; mieux récupérer après des efforts très intenses, notamment la récupération cardiaque. Demain : une traversée en montagne, l'équilibre, une discipline jamais essayée, un défi inhabituel.
+
+**Ce que la demande exige :**
+- comprendre la nature du défi, identifier les capacités nécessaires, les confronter au niveau réel, aux antécédents, aux disponibilités et aux contraintes, puis construire une vraie stratégie de progression, révisée selon les résultats ;
+- raisonner juste selon le défi : mobilité spécifique et tests pour le grand écart ; participation, chrono et classement distingués (avec références vérifiées) pour HYROX ; précautions et refus des méthodes dangereuses pour un objectif respiratoire ;
+- **l'IA comprend le projet ; les moteurs, les méthodes validées et les données réelles déterminent ce qui est prescrit** ;
+- reconnaître honnêtement ce que l'application sait construire, ce qu'elle peut adapter, ce qui lui manque et ce qui demande un encadrement professionnel ;
+- garder les principes existants : données locales, consentements, preuves, calculs vérifiables, validation des changements ;
+- **pas un catalogue de 500 programmes préfabriqués** : une boîte à outils et une bibliothèque de méthodes qui composent des préparations, pas une frontière ;
+- préserver les fondations déjà construites, ne pas repartir de zéro ;
+- à terme, un assistant personnel polyvalent, sans perdre la qualité et la fiabilité du cœur sportif.
+
+**Ce n'est pas une fonctionnalité « Objectif libre ».** C'est une philosophie de conception : la personne dit où elle veut aller, et l'application mobilise toute son intelligence et ses connaissances vérifiées pour l'aider à construire le chemin.
+
+---
+
 ## 0. En une phrase
 
 > **La personne dit où elle veut aller. L'application comprend ce que ce défi exige, le confronte à ce qu'elle sait réellement de la personne, compose un chemin avec les méthodes vérifiées dont elle dispose, dit honnêtement ce qu'elle ne sait pas faire, puis apprend de chaque séance pour réviser le chemin.**
