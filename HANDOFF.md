@@ -1,3 +1,21 @@
+# Convergence centrale — candidate du 28 octobre 2026
+
+Mandat propriétaire du 28/10 : une seule ligne de convergence, PR brouillon [#209](https://github.com/paulhug/programme-sport/pull/209), branche `codex/integration-experience-190-20261027`, cible `integration/experience-2027@b940c1b9286a8ce3b9667a289b9efb0685ab4c86`. Claude reste `claude/ux-entrainement-20261026@9e118f188d91b67e30a3d5c1f2bf785ef6e720ca`, inchangé.
+
+- **Code produit :** `989b49182ba85ee4022ab327526e52a5804b227e`. **Source de recette :** `8e48db6a4bc82a45f6956b0fdde2e10716c68605`. Les différences suivantes sont des pilotes, fixtures SYNTHETIC et preuves ; sources main/debug et dépendances produit identiques.
+- **Reçu :** deltas #219 P8-E, #220 finition et #221 cohérence ; P8/Atlas antérieurs, pause/reprise #214, onze guides admis et restauration préservés. Pas de second moteur.
+- **Raccords réels :** revue/préparation/adoption et disponibilités via catalogue partagé UI/Copilote et P4 ; activité prévue datée, aperçu → runtime → même identité au bilan. Records canoniques P8 ; intentions journal vers Fil/Demain/widget. Cache complet conservé et tombstones d'annulation réparés.
+- **Tests :** complet `740bc9b3` : engine 1930 et data 36 verts ; Experience 454 avec 1 échec et app-ui 1657 avec 3 échecs. Corrections : 20 app-ui ciblés puis 456 Experience verts, AndroidTest strict compilé ; 95 tests harnais verts. Pas de campagne app-ui complète verte revendiquée au dernier SHA.
+- **Android :** semaine/P4, confidentialité widgets et URI reçus sur `4aa548d8` ; séance, widget/partage, restauration et Outdoor reçus dans les passages documentés. Séance et Records/Corps reçus à nouveau sur `8e48db6a`, run `40638909377` ; 24 captures partielles sans reçu terminal, carte et notification indépendante hors délai au lancement. Passage global non reçu ; seuls ces trois cas restent à qualifier.
+- **Limites :** présentation riche hebdomadaire Copilot non reçue ; Wear reste un contrat. Aucun téléphone accessible ; pas de mesure Galaxy, Gemma physique, SDK Samsung officiel, GPS réel ou TalkBack physique. Aucun accès ADB au PC du propriétaire.
+- **Prochaine action :** consolider le reçu natif terminal et l'APK Debug exact, publier les preuves sur cette même PR. Aucune signature Preview/production, permission sensible, modification de schéma/sauvegarde/chiffrement, fusion main ou Release.
+
+[Résultats et limites détaillés](docs/evidence/candidate-20261028/CANDIDATE-20261028.md) · [Contrat hebdomadaire](docs/contracts/WEEK-ACTIONS-RECEPTION-20261028.md) · [Recette physique non exécutée](docs/evidence/candidate-20261028/RECETTE-PHYSIQUE.md).
+
+---
+
+Les états ci-dessous sont historiques lorsqu'ils sont remplacés par le checkpoint ci-dessus.
+
 # Refonte « instrument vivant » — 26 octobre 2026
 
 Le propriétaire a donné carte blanche totale sur l'expérience. Les gels d'écran et les directives de présentation antérieurs ne s'appliquent plus. Les données, les garanties, la sécurité et le format de sauvegarde restent intacts.

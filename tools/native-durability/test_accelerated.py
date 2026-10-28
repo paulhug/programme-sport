@@ -28,7 +28,7 @@ class LaunchDiagnosticsTest(unittest.TestCase):
 
     def test_navigation_repair_requalifies_affected_app_paths_without_replaying_outdoor(self):
         rows=module.suite_plan("experience-navigation-repair")
-        self.assertEqual(["native-session","experience-captures","native-records-body","native-map","native-notification"],[r[0] for r in rows])
+        self.assertEqual(["experience-captures","native-map","native-notification"],[r[0] for r in rows])
         self.assertTrue(all(r[2]<=600 and "--classes" in r[1] for r in rows))
         self.assertTrue(all(r[1][-1].count("#")==1 for r in rows))
         self.assertNotIn("outdoor_receipt.py",repr(rows))

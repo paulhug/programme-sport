@@ -1,0 +1,23 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 6412,
+  "device_model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 1,
+  "failure_count": 1,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+      "test": "recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn",
+      "status": "failed",
+      "failure_category": "ComposeTimeoutException",
+      "duration_ms": 153306.607457
+    }
+  ],
+  "application_apk_sha256": "71926c41b2cea4a1363aa90e7b00760bb98d235d67666bd42bd544df76eff285",
+  "test_apk_sha256": "d24b5744a5381d30e20360b7a3002ce0b587050c642e5058ac6dc552ddda1322"
+}

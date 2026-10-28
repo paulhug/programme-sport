@@ -6,6 +6,27 @@ spec=importlib.util.spec_from_file_location('ui_platform_diagnostics',Path(__fil
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 class PlatformCaseDiagnosticsTest(unittest.TestCase):
+    def test_process_death_exports_codes_and_frames_without_crash_message(self):
+        log='INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nFATAL EXCEPTION: PRIVATE\njava.lang.OutOfMemoryError: PRIVATE value\n at com.programmesport.adaptive.MainActivity.onCreate(MainActivity.kt:50)\n'
+        result=module.termination_diagnostics(log)
+        self.assertTrue(result['process_crashed']);self.assertTrue(result['fatal_exception'])
+        self.assertEqual(['java.lang.OutOfMemoryError'],result['exception_classes'])
+        self.assertEqual(50,result['source_frames'][0]['line'])
+        self.assertNotIn('PRIVATE',str(result))
+
+    def test_thread_snapshot_rejects_values_and_keeps_only_bounded_code_identities(self):
+        import json
+        data=dict(samples=[dict(test='nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss',
+            last_phase='MAP_LAUNCH_REQUESTED',elapsed_ms=30000,private='PRIVATE',threads=[
+                dict(role='MAIN',state='WAITING',name='PRIVATE',frames=[dict(method='android.app.Instrumentation.waitForIdleSync',line=5,private='PRIVATE'),dict(method='PRIVATE value',line=5)]),
+                dict(role='PRIVATE',state='WAITING',frames=[])])])
+        result=module.thread_samples(json.dumps(data))
+        self.assertEqual(1,len(result['samples'][0]['threads']))
+        self.assertEqual(1,len(result['samples'][0]['threads'][0]['frames']))
+        self.assertNotIn('PRIVATE',str(result))
+        for raw in ('[]','{}','null','{"samples":[null]}'):
+            self.assertIsNone(module.thread_samples(raw))
+
     def test_widget_failure_keeps_only_fixed_phase_and_source_locations(self):
         import json
         row = dict(test='widgetHostAndChapterImageUseRealAndroidAndReturnWithoutSharingPrivateData', phase='native_widget_views', category='ComposeTimeoutException')

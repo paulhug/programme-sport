@@ -1,0 +1,10 @@
+{
+  "product_base": "989b49182ba85ee4022ab327526e52a5804b227e",
+  "candidate_source": "8e48db6a4bc82a45f6956b0fdde2e10716c68605",
+  "scope": "tracked main/debug source sets, Gradle build and dependency verification inputs; generated VCS build metadata may differ",
+  "file_count": 1407,
+  "same_product_inputs": true,
+  "differences": [],
+  "input_manifest_sha256": "59b3a8c7f1b266f4526e681b3117370dadcd9edbe477ec0da6e5d142e1415c26",
+  "validation": "engine-core 1930 and data-local 36 unchanged since 740bc9b3; app-ui navigation/records corrective 20 passed, then the final welcome shortlist was verified by all 456 Experience tests; native qualification pending"
+}

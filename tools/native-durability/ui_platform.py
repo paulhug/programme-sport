@@ -15,6 +15,42 @@ module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 PACKAGE='com.programmesport.adaptive.debug'
 RUNNER=PACKAGE+'.test/androidx.test.runner.AndroidJUnitRunner'
 
+def termination_diagnostics(log):
+    """Only fixed signals and code identities; discard every exception message."""
+    return dict(process_crashed=bool(re.search(r'(?i)process (?:crashed|has died)',log)),
+        runner_failed='INSTRUMENTATION_FAILED' in log,
+        fatal_exception='FATAL EXCEPTION:' in log,
+        native_signal=sorted(set(re.findall(r'\bFatal signal (\d{1,2})\b',log))),
+        exception_classes=sorted(set(re.findall(r'\b((?:java|android|androidx|com\.programmesport)\.[A-Za-z0-9_.$]*(?:Error|Exception))\b',log)))[:12],
+        source_frames=[dict(method=m,file=f,line=int(n)) for m,f,n in re.findall(
+            r'\bat ((?:com\.programmesport|androidx|android|java|kotlin)\.[A-Za-z0-9_.$]+)\(([A-Za-z0-9_]+\.(?:kt|java)):([0-9]{1,6})\)',log)[:30]])
+
+def thread_samples(raw):
+    try:data=json.loads(raw)
+    except (ValueError,TypeError):return None
+    if not isinstance(data,dict) or not isinstance(data.get('samples'),list):return None
+    result=[]
+    for sample in data.get('samples',[])[:3]:
+        if not isinstance(sample,dict):continue
+        test=sample.get('test');phase=sample.get('last_phase');elapsed=sample.get('elapsed_ms')
+        if not isinstance(test,str) or not re.fullmatch(r'[A-Za-z0-9_]{1,150}',test):continue
+        if phase is not None and (not isinstance(phase,str) or not re.fullmatch(r'[A-Z_]{1,80}',phase)):continue
+        if type(elapsed) is not int or not 0<=elapsed<=3600000:continue
+        threads=[]
+        if not isinstance(sample.get('threads'),list):continue
+        for thread in sample['threads'][:4]:
+            if not isinstance(thread,dict) or not isinstance(thread.get('frames'),list):continue
+            if thread.get('role') not in {'MAIN','TEST_RUNNER'} or thread.get('state') not in {'NEW','RUNNABLE','BLOCKED','WAITING','TIMED_WAITING','TERMINATED'}:continue
+            frames=[]
+            for frame in thread.get('frames',[])[:40]:
+                if not isinstance(frame,dict):continue
+                method=frame.get('method');line=frame.get('line')
+                if isinstance(method,str) and re.fullmatch(r'[A-Za-z0-9_.$]{1,300}',method) and type(line) is int and -2<=line<=100000:
+                    frames.append(dict(method=method,line=line))
+            threads.append(dict(role=thread['role'],state=thread['state'],frames=frames))
+        result.append(dict(test=test,last_phase=phase,elapsed_ms=elapsed,threads=threads))
+    return dict(samples=result) if result else None
+
 def case_diagnostics(result, log):
     """Only technical identities/locations; never exception messages or archive values."""
     rows=[]
@@ -134,9 +170,11 @@ def main():
     call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-results.json','files/native-platform-progress.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-functional-body-error.json')
+    call('shell','run-as',PACKAGE,'rm','-f','files/native-platform-thread-samples.json')
     command=['shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER]
     external_ui=ExternalUiMonitor(call,environment,PACKAGE)
     external_ui.start()
+    log=''
     try:
         log=module.instrument(call,a.output,PACKAGE,command,a.timeout)
     finally:
@@ -146,10 +184,20 @@ def main():
         # A timeout still contains useful source locations from earlier failed cases.
         # Preserve only validated technical identities, never the raw exception payload.
         partial = a.output/'instrumentation.txt'
+        if log:partial.write_text(log)
         if partial.is_file():
             (a.output/'case-diagnostics.json').write_text(json.dumps(
                 case_diagnostics({'tests': [{'status': 'failed'}]}, partial.read_text()), indent=2)+'\n')
         collect_platform_progress(call,a.output,a.classes.split(','))
+        diagnostic_log=partial.read_text() if partial.is_file() else log
+        progress=a.output/'progress.json'
+        if progress.is_file():
+            pid=json.loads(progress.read_text()).get('process_pid')
+            if type(pid) is int and pid>0:
+                diagnostic_log+='\n'+call('logcat','-d','-b','crash','--pid',str(pid),check=False,timeout=15)
+        (a.output/'termination.json').write_text(json.dumps(termination_diagnostics(diagnostic_log),indent=2)+'\n')
+        samples=thread_samples(call('shell','run-as',PACKAGE,'cat','files/native-platform-thread-samples.json',check=False))
+        if samples is not None:(a.output/'thread-samples.json').write_text(json.dumps(samples,indent=2)+'\n')
         collect_phase_costs(call,a.output)
         collect_fine_history(call,a.output)
         if set(a.classes.split(',')) & {'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCapturesForClaude', 'com.programmesport.adaptive.NativeFunctionalConvergenceTest#assembledExperienceCriticalCorrectionsForClaude'}:

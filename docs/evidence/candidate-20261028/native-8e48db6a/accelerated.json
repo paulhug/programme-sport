@@ -1,0 +1,82 @@
+{
+  "source_sha": "8e48db6a4bc82a45f6956b0fdde2e10716c68605",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "experience-navigation-repair",
+  "diagnosticOnly": false,
+  "status": "NOT_COMPLETED",
+  "phase": "INSTRUMENTATION",
+  "emulatorVersion": "37.2.12",
+  "storage": {
+    "freeBeforeAvdBytes": 13688279040,
+    "requiredFreeBytes": 8589934592,
+    "disposablePartitionMb": 2048,
+    "previousDataPartitionBytes": 838860800,
+    "configuredDataPartitionBytes": 2147483648,
+    "explicitOwnedDataPath": true,
+    "initialUserdataImageBytes": 1048576,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1478844416,
+      "logicalBytes": 1542757783,
+      "files": 35
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 13674971136
+  },
+  "bootSeconds": 55.257,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  },
+  "suites": [
+    {
+      "suite": "native-session",
+      "timeoutSeconds": 360,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "experience-captures",
+      "timeoutSeconds": 600,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-records-body",
+      "timeoutSeconds": 300,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-map",
+      "timeoutSeconds": 240,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-notification",
+      "timeoutSeconds": 180,
+      "status": "FAILED_OR_INCOMPLETE",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failures": [
+    {
+      "suite": "experience-captures",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-map",
+      "category": "CalledProcessError"
+    },
+    {
+      "suite": "native-notification",
+      "category": "CalledProcessError"
+    }
+  ],
+  "failureCategory": "RuntimeError"
+}

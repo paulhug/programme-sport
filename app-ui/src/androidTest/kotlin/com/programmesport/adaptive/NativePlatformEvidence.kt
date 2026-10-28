@@ -38,9 +38,21 @@ class NativePlatformEvidence : RunListener() {
     private var category: String?=null
     private var current: Description?=null
     private var lastPhase: Phase?=null
+    private var sampler: Thread?=null
+    private var threadSamples=JSONArray()
     @Synchronized override fun testStarted(description: Description) {
         start=SystemClock.elapsedRealtimeNanos();status="passed";category=null
-        current=description;lastPhase=null;active=this;writeProgress()
+        current=description;lastPhase=null;active=this;threadSamples=JSONArray();writeProgress()
+        val epoch=start
+        sampler=Thread({
+            try {
+                for(delay in listOf(30_000L,60_000L,90_000L)) {
+                    Thread.sleep(delay)
+                    sampleThreads(epoch)
+                }
+            } catch(_:InterruptedException) { /* A completed case needs no more samples. */ }
+            catch(_:Exception) { /* Diagnostic failure must not crash the fixture process. */ }
+        },"native-fixture-sampler").apply { isDaemon=true;start() }
     }
     @Synchronized override fun testFailure(failure: Failure) {status="failed";category=failure.exception.javaClass.simpleName;writeProgress()}
     @Synchronized override fun testAssumptionFailure(failure: Failure) {status="skipped";category="assumption";writeProgress()}
@@ -50,6 +62,7 @@ class NativePlatformEvidence : RunListener() {
     }
     private fun writeProgress() = writeEvidence(false,cases.length(),(0 until cases.length()).count {cases.getJSONObject(it).getString("status")=="failed"})
     @Synchronized override fun testFinished(description: Description) {
+        sampler?.interrupt();sampler=null
         cases.put(JSONObject().put("class",description.className).put("test",description.methodName)
             .put("status",status).put("failure_category",category)
             .put("last_phase",lastPhase?.name)
@@ -57,8 +70,36 @@ class NativePlatformEvidence : RunListener() {
         current=null;writeProgress()
     }
     @Synchronized override fun testRunFinished(result: Result) {
+        sampler?.interrupt();sampler=null
         current=null;if(active===this)active=null
         writeEvidence(true,result.runCount,result.failureCount,result.ignoreCount)
+    }
+    /** Stack identities only: never thread names, messages, arguments or repository content. */
+    @Synchronized private fun sampleThreads(epoch: Long) {
+        val description=current ?: return
+        if(start!=epoch)return
+        val threads=JSONArray()
+        Thread.getAllStackTraces().forEach { (thread,stack) ->
+            val role=when {
+                thread===android.os.Looper.getMainLooper().thread -> "MAIN"
+                stack.any { it.className.startsWith("org.junit.") || it.className.startsWith("androidx.test.runner.") } -> "TEST_RUNNER"
+                else -> return@forEach
+            }
+            val frames=JSONArray()
+            stack.take(40).forEach { frame ->
+                val method=frame.className+"."+frame.methodName
+                if(method.matches(Regex("[A-Za-z0-9_.$]+"))) frames.put(JSONObject()
+                    .put("method",method).put("line",frame.lineNumber))
+            }
+            threads.put(JSONObject().put("role",role).put("state",thread.state.name).put("frames",frames))
+        }
+        threadSamples.put(JSONObject().put("test",description.methodName).put("last_phase",lastPhase?.name)
+            .put("elapsed_ms",(SystemClock.elapsedRealtimeNanos()-start)/1_000_000).put("threads",threads))
+        val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val file=AtomicFile(File(app.filesDir,"native-platform-thread-samples.json"))
+        val stream=file.startWrite()
+        try {stream.write(JSONObject().put("samples",threadSamples).toString(2).toByteArray());file.finishWrite(stream)}
+        catch(t:Throwable) {file.failWrite(stream);throw t}
     }
     private fun writeEvidence(complete: Boolean,count: Int,failures: Int,ignored: Int=0) {
         val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext

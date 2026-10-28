@@ -1,0 +1,32 @@
+{
+  "test": "sessionNavigationNotificationActivityRecreationAndActualFinish",
+  "phase": "waiting for training-live",
+  "category": "ComposeTimeoutException",
+  "source_frames": [
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.sessionNavigationNotificationActivityRecreationAndActualFinish",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 795
+    },
+    {
+      "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+      "file": "AndroidJUnit4.java",
+      "line": 162
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 68
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 59
+    },
+    {
+      "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+      "file": "AndroidJUnitRunner.java",
+      "line": 467
+    }
+  ]
+}
