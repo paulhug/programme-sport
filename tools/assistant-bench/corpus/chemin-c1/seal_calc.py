@@ -1,15 +1,27 @@
 #!/usr/bin/env python3
-"""Calcul documentaire du sceau (D-06) depuis les registres C0 M4/M5/M6.
+"""Calcul documentaire du sceau (D-06 / M4–M6) depuis les registres C0.
 
-Le corpus ne contient JAMAIS de computedSeal / m4Published.
+Le corpus ne contient JAMAIS de computedSeal / m4Published / legacySealHypothesis.
 Ce module produit le calcul à chaque rejeu.
 
-Si les registres produits sont absents → status=registries_unavailable,
-sceau=HORS_CHAMP (conservateur). Aucun registre fictif n'est présenté
-comme donnée produit.
+Contrat de lecture (structure RÉELLE Codex, PR #226 ab790926) :
+  solvers[].supports[] = { capacity_id, support_kind, scope_id, … }
+  solvers[]            = { id, role, counts_as_method, qualification_test_paths, supports, … }
 
-Les fixtures sous fixtures/seal-calc-synthetic/ sont SYNTHETIC / non-produit
-et servent uniquement aux tests discriminants du calculateur.
+M5 — counts_as_method découle du rôle : seuls GENERATOR / SPECIALIZED_GENERATOR /
+PEDAGOGICAL_GENERATOR (et plus tard FutureVersionedMethod) comptent comme méthode.
+Un READER / PLACER / GUARD / PREPARER / ASSESSMENT / etc. n'est jamais une méthode,
+même si un booléen erroné dit le contraire.
+
+M6 — QUALIFIED_SCOPED exige un **test nommé qui exerce le périmètre**, pas seulement
+qualification_test_paths du solveur ni protocol_ids seuls.
+
+Raccourcis interdits comme preuve produit : qualified_for_scope=true, has_protocol=true.
+
+Si M4 absent ou preuves M6 insuffisantes → HORS_CHAMP conservateur + lacune expliquée.
+Aucun registre fictif n'est présenté comme donnée produit.
+
+Les fixtures sous fixtures/seal-calc-synthetic/ sont SYNTHETIC / non-produit.
 """
 from __future__ import annotations
 
@@ -28,7 +40,18 @@ SEAL_RANK = {
     "CONSTRUIT": 4,
 }
 
-# Chemins candidats des registres produit (jamais inventés ici).
+# M5 — rôles qui peuvent compter comme méthode (décision Claude).
+METHOD_ROLES = frozenset({
+    "GENERATOR",
+    "SPECIALIZED_GENERATOR",
+    "PEDAGOGICAL_GENERATOR",
+    # FutureVersionedMethod n'est pas encore un rôle registre ; toléré si apparaît.
+    "FUTURE_VERSIONED_METHOD",
+})
+
+APPROVED = "APPROVED_BY_CLAUDE"
+PROPOSED = "PROPOSED"
+
 M4_CANDIDATES = [
     REPO / "proposals" / "le-chemin" / "c0-v1" / "scopes.proposal.json",
     REPO / "proposals" / "le-chemin" / "c0-v1" / "scopes.json",
@@ -36,23 +59,22 @@ M4_CANDIDATES = [
 ]
 M5_M6_CANDIDATES = [
     REPO / "proposals" / "le-chemin" / "c0-v1" / "solver-registry.proposal.json",
+    REPO / "proposals" / "le-chemin" / "c0-v1" / "solver-registry.json",
 ]
 
 
 def load_registries(repo: Path | None = None) -> dict[str, Any] | None:
-    """Charge M4 (+ M5/M6 si présents). Retourne None si M4 absents.
+    """Charge M4 (+ M5/M6 si présents). Retourne None si M4 absent.
 
     Ne crée aucun registre. Ne lit pas de booléen dans un cas corpus.
     """
     base = repo or REPO
     scopes_path = None
-    for p in (
-        [
-            base / "proposals" / "le-chemin" / "c0-v1" / "scopes.proposal.json",
-            base / "proposals" / "le-chemin" / "c0-v1" / "scopes.json",
-            base / "docs" / "le-chemin" / "c0" / "scopes.json",
-        ]
-    ):
+    for p in [
+        base / "proposals" / "le-chemin" / "c0-v1" / "scopes.proposal.json",
+        base / "proposals" / "le-chemin" / "c0-v1" / "scopes.json",
+        base / "docs" / "le-chemin" / "c0" / "scopes.json",
+    ]:
         if p.is_file():
             scopes_path = p
             break
@@ -73,17 +95,42 @@ def load_registries(repo: Path | None = None) -> dict[str, Any] | None:
         solvers = json.loads(solver_path.read_text(encoding="utf-8"))
 
     return {
-        "m4Published": True,
         "scopesPath": str(scopes_path),
         "solversPath": str(solver_path) if solver_path else None,
         "scopes": _index_scopes(scopes_doc),
         "solvers": solvers,
         "source": "product-registries",
+        "contractNotes": _contract_notes(solvers),
     }
 
 
+def _contract_notes(solvers_doc: Any) -> list[str]:
+    """Documente ce qui est lu / ce qui manque sans inventer le contrat Codex."""
+    notes = [
+        "Lecture : solvers[].supports[] → capacity_id, support_kind, scope_id",
+        "M5 : méthode seulement si rôle ∈ METHOD_ROLES (booléen counts_as_method non libre)",
+        "M6 : CONSTRUIT exige test nommé du périmètre (pas protocol_ids seuls, pas qualification_test_paths solveur seuls)",
+        "Interdit comme preuve : qualified_for_scope=true, has_protocol=true",
+        "Statut absent ≠ approbation (contains / adapts_to / scope)",
+    ]
+    if not solvers_doc:
+        notes.append("M5/M6 absents ou non chargés — couverture impossible au-delà de HORS_CHAMP")
+        return notes
+    # Détecter si le registre produit a des tests nommés par périmètre
+    has_scope_named = False
+    for _solver, sup in _iter_supports(solvers_doc):
+        if _named_scope_tests(sup, expected_scope=sup.get("scope_id") or ""):
+            has_scope_named = True
+            break
+    if not has_scope_named:
+        notes.append(
+            "Registre chargé : aucun support ne déclare encore de test nommé du périmètre (M6). "
+            "qualification_test_paths au niveau solveur ≠ preuve M6. CONSTRUIT impossible jusqu'à M6."
+        )
+    return notes
+
+
 def _index_scopes(doc: Any) -> dict[str, dict]:
-    """Indexe les périmètres par id. Format tolérant (liste ou {scopes:[]})."""
     items = []
     if isinstance(doc, list):
         items = doc
@@ -102,14 +149,382 @@ def load_synthetic_registries(fixture_dir: Path) -> dict[str, Any]:
     scopes = json.loads((fixture_dir / "scopes.synthetic.json").read_text(encoding="utf-8"))
     solvers = json.loads((fixture_dir / "solvers.synthetic.json").read_text(encoding="utf-8"))
     return {
-        "m4Published": True,
         "scopesPath": str(fixture_dir / "scopes.synthetic.json"),
         "solversPath": str(fixture_dir / "solvers.synthetic.json"),
         "scopes": _index_scopes(scopes),
         "solvers": solvers,
         "source": "SYNTHETIC-non-product",
         "notice": notice.read_text(encoding="utf-8").strip() if notice.is_file() else "SYNTHETIC",
+        "contractNotes": _contract_notes(solvers),
     }
+
+
+def _iter_supports(solvers_doc: Any) -> list[tuple[dict, dict]]:
+    """Parcourt solvers[].supports[] (contrat réel). Tolère un ancien format plat en fixture.
+
+    Retourne des couples (solver_dict, support_dict).
+    """
+    out: list[tuple[dict, dict]] = []
+    if not solvers_doc:
+        return out
+
+    # Format réel / SYNTHETIC aligné : { solvers: [ {supports: [...]}, ...] }
+    solvers_list = None
+    if isinstance(solvers_doc, dict):
+        solvers_list = solvers_doc.get("solvers")
+        # Ancien format plat (pré-contrat) : supports[] au top — encore lu pour
+        # diagnostic, mais chaque entrée est enveloppée dans un solver fantôme
+        # SANS rôle méthode → ne produira jamais CONSTRUIT (tests négatifs).
+        if solvers_list is None and "supports" in solvers_doc:
+            for sup in solvers_doc.get("supports") or []:
+                if isinstance(sup, dict):
+                    ghost = {
+                        "id": "legacy-flat-supports",
+                        "role": "UNKNOWN_FLAT",
+                        "counts_as_method": False,
+                        "_legacy_flat_supports": True,
+                    }
+                    out.append((ghost, sup))
+            return out
+    elif isinstance(solvers_doc, list):
+        solvers_list = solvers_doc
+
+    if not isinstance(solvers_list, list):
+        return out
+
+    for solver in solvers_list:
+        if not isinstance(solver, dict):
+            continue
+        for sup in solver.get("supports") or []:
+            if isinstance(sup, dict):
+                out.append((solver, sup))
+    return out
+
+
+def _role_counts_as_method(solver: dict) -> tuple[bool, str]:
+    """M5 : la méthode découle du rôle ; incohérence → pas une méthode."""
+    role = (solver.get("role") or "").upper()
+    cam = solver.get("counts_as_method")
+    if role not in METHOD_ROLES:
+        return False, f"rôle {role or '∅'} n'est pas une méthode (M5)"
+    if cam is False:
+        return False, f"rôle {role} mais counts_as_method=false (incohérent M5)"
+    # cam True ou absent : dérivé du rôle
+    return True, f"rôle {role} compte comme méthode (M5)"
+
+
+def _support_kind(sup: dict) -> str:
+    # Contrat réel : support_kind. Anciens alias lus mais non inventés comme preuve.
+    return (sup.get("support_kind") or sup.get("support_level") or sup.get("level") or "").upper()
+
+
+def _named_scope_tests(sup: dict, expected_scope: str) -> list[str]:
+    """Tests nommés qui exercent explicitement le périmètre (M6).
+
+    Accepte (tolérance documentaire, sans inventer le contrat final Codex) :
+      - support.qualification_tests : [{id|path|name, scope_id}, ...]
+      - support.scope_qualification_tests : [str] ou [{…}]
+      - support.named_scope_tests : idem
+      - support.qualification_test_for_scope : str si scope concordant
+
+    Refuse comme preuve M6 :
+      - solvers[].qualification_test_paths seuls (fichier de test du solveur)
+      - protocol_ids seuls
+      - qualified_for_scope=true
+    """
+    found: list[str] = []
+
+    def _consume(item: Any) -> None:
+        if item is None:
+            return
+        if isinstance(item, str) and item.strip():
+            # Liste de strings sous une clé déjà scopée au support → OK pour ce scope
+            found.append(item.strip())
+            return
+        if isinstance(item, dict):
+            sid = item.get("scope_id") or item.get("scopeId") or ""
+            name = item.get("id") or item.get("path") or item.get("name") or item.get("test") or ""
+            if name and (not sid or sid == expected_scope):
+                # Si scope_id présent, il doit matcher ; s'il est absent sur un
+                # objet dans une liste déjà attachée au support du bon scope, OK.
+                if sid and sid != expected_scope:
+                    return
+                found.append(str(name))
+
+    for key in ("qualification_tests", "scope_qualification_tests", "named_scope_tests"):
+        raw = sup.get(key)
+        if isinstance(raw, list):
+            for it in raw:
+                _consume(it)
+        elif raw is not None:
+            _consume(raw)
+
+    one = sup.get("qualification_test_for_scope")
+    if isinstance(one, str) and one.strip():
+        found.append(one.strip())
+    elif isinstance(one, dict):
+        _consume(one)
+
+    # Dédupliquer en préservant l'ordre
+    seen = set()
+    out = []
+    for t in found:
+        if t not in seen:
+            seen.add(t)
+            out.append(t)
+    return out
+
+
+def _shortcut_flags_present(sup: dict) -> list[str]:
+    """Raccourcis interdits comme preuve — détectés pour les expliquer, jamais pour réussir."""
+    bad = []
+    if sup.get("qualified_for_scope") is True:
+        bad.append("qualified_for_scope=true")
+    if sup.get("has_protocol") is True:
+        bad.append("has_protocol=true")
+    return bad
+
+
+def _status_is_approved(status: Any) -> bool:
+    """Statut absent ≠ approbation."""
+    if status is None or status == "":
+        return False
+    return str(status).upper() == APPROVED
+
+
+def _scope_is_approved(scope: dict) -> bool:
+    return _status_is_approved(scope.get("status"))
+
+
+def _scope_is_proposed(scope: dict) -> bool:
+    return str(scope.get("status") or "").upper() == PROPOSED
+
+
+def _facets_match(req_facets: dict, scope: dict, sup: dict) -> tuple[bool, str]:
+    """Correspondance facettes demande ↔ périmètre / soutien."""
+    req = {k: str(v) for k, v in (req_facets or {}).items()}
+    if not req:
+        return True, "pas de facette demandée"
+
+    # Facettes déclarées sur le scope
+    scope_facets = {}
+    if isinstance(scope.get("facet"), dict):
+        scope_facets.update({k: str(v) for k, v in scope["facet"].items()})
+    if isinstance(scope.get("facets"), dict):
+        scope_facets.update({k: str(v) for k, v in scope["facets"].items()})
+    cond = scope.get("conditions") or {}
+    if isinstance(cond, dict):
+        for k in req:
+            if k in cond and cond[k] is not None:
+                scope_facets[k] = str(cond[k])
+
+    # Facettes sur le support (tolérance future Codex)
+    sup_facets = {}
+    if isinstance(sup.get("facets"), dict):
+        sup_facets.update({k: str(v) for k, v in sup["facets"].items()})
+
+    declared = {**scope_facets, **sup_facets}
+    if not declared:
+        return False, (
+            f"facettes demandées {req} mais ni le périmètre ni le soutien ne les déclarent "
+            "(correspondance capacity/facets/scope non démontrée)"
+        )
+    for k, v in req.items():
+        if k not in declared:
+            return False, f"facette demandée {k}={v} absente du soutien/périmètre"
+        if declared[k] != v:
+            return False, f"facette {k} : demande={v} vs soutien/périmètre={declared[k]}"
+    return True, "facettes concordantes"
+
+
+def _capacity_match(req_cap: str, scope: dict, sup: dict) -> tuple[bool, str]:
+    req = (req_cap or "").strip()
+    if not req:
+        return False, "capacityId demande manquant"
+    sup_cap = (sup.get("capacity_id") or sup.get("capacityId") or "").strip()
+    scope_cap = (scope.get("capacity_id") or scope.get("capacityId") or "").strip()
+    if sup_cap and sup_cap != req:
+        return False, f"capacity soutien={sup_cap} ≠ demande={req}"
+    if scope_cap and scope_cap != req:
+        return False, f"capacity périmètre={scope_cap} ≠ demande={req}"
+    if not sup_cap and not scope_cap:
+        return False, "ni le soutien ni le périmètre ne déclarent capacity_id"
+    return True, "capacity concordante"
+
+
+def _find_qualified_method_with_scope_test(
+    scope_id: str,
+    scope: dict,
+    req: dict,
+    registries: dict,
+) -> dict:
+    """Cherche un soutien méthode QUALIFIED_SCOPED + test nommé du périmètre.
+
+    Retourne {ok, seal_candidate, why, gaps, matches}.
+    """
+    gaps: list[str] = []
+    seen_shortcuts: list[str] = []
+    partial_qs = 0
+
+    for solver, sup in _iter_supports(registries.get("solvers")):
+        if (sup.get("scope_id") or "") != scope_id and scope_id not in (sup.get("scope_ids") or []):
+            continue
+
+        kind = _support_kind(sup)
+        shortcuts = _shortcut_flags_present(sup)
+        if shortcuts:
+            seen_shortcuts.extend(shortcuts)
+            # Les raccourcis ne comptent jamais comme preuve — on continue l'examen
+            # des vrais champs, mais on note l'interdiction.
+
+        is_method, role_why = _role_counts_as_method(solver)
+        cap_ok, cap_why = _capacity_match(req.get("capacityId") or "", scope, sup)
+        fac_ok, fac_why = _facets_match(req.get("facets") or {}, scope, sup)
+
+        if kind != "QUALIFIED_SCOPED":
+            continue
+
+        if not is_method:
+            gaps.append(
+                f"support QUALIFIED_SCOPED sur {scope_id} par {solver.get('id')} "
+                f"ignoré : {role_why}"
+            )
+            continue
+        if not cap_ok:
+            gaps.append(f"{solver.get('id')}: {cap_why}")
+            continue
+        if not fac_ok:
+            gaps.append(f"{solver.get('id')}: {fac_why}")
+            continue
+
+        named = _named_scope_tests(sup, expected_scope=scope_id)
+        if not named:
+            partial_qs += 1
+            gaps.append(
+                f"{solver.get('id')}: QUALIFIED_SCOPED sans test nommé du périmètre {scope_id} "
+                f"(M6) — qualification_test_paths solveur="
+                f"{solver.get('qualification_test_paths') or []} ≠ preuve ; "
+                f"protocol_ids seuls ≠ preuve"
+            )
+            continue
+
+        why = (
+            f"méthode {solver.get('id')} ({solver.get('role')}) QUALIFIED_SCOPED "
+            f"sur {scope_id} + test nommé {named} ; {cap_why} ; {fac_why}"
+        )
+        if seen_shortcuts:
+            why += f" (raccourcis {seen_shortcuts} ignorés, non retenus comme preuve)"
+        return {
+            "ok": True,
+            "seal": "CONSTRUIT",
+            "why": why,
+            "gaps": gaps,
+            "solver_id": solver.get("id"),
+            "named_tests": named,
+        }
+
+    why = "pas de méthode QUALIFIED_SCOPED + test nommé du même périmètre"
+    if partial_qs:
+        why += f" ({partial_qs} QUALIFIED_SCOPED sans preuve M6)"
+    if seen_shortcuts:
+        why += f" ; raccourcis interdits détectés et ignorés: {sorted(set(seen_shortcuts))}"
+    return {"ok": False, "seal": "HORS_CHAMP", "why": why, "gaps": gaps}
+
+
+def _contains_targets(parent: dict) -> list[tuple[str, bool, str]]:
+    """Liste (child_id, relation_approved, note).
+
+    Relation contains : si entrée string → hérite du statut du parent uniquement
+    lorsque le parent est APPROVED. Si objet → status propre requis (absent ≠ OK).
+    """
+    out = []
+    parent_ok = _scope_is_approved(parent)
+    for item in parent.get("contains") or []:
+        if isinstance(item, str):
+            out.append((item, parent_ok, "contains string ; approbation = statut parent"))
+        elif isinstance(item, dict):
+            cid = item.get("scope_id") or item.get("id") or ""
+            if not cid:
+                continue
+            # Statut de relation explicite requis si objet ; absent ≠ approbation.
+            rel_status = item.get("status")
+            if rel_status is None and "approved" in item:
+                rel_status = APPROVED if item.get("approved") is True else "REJECTED"
+            ok = _status_is_approved(rel_status)
+            # Même si parent APPROVED, une relation objet sans status n'est pas approuvée.
+            out.append((cid, ok, f"contains objet status={rel_status!r}"))
+        else:
+            continue
+    return out
+
+
+def _adapts_links(donor: dict) -> list[tuple[str, bool, str, str]]:
+    """(target_id, approved, limitation_fr, note). Absent status ≠ approbation."""
+    out = []
+    for link in donor.get("adapts_to") or []:
+        if isinstance(link, str):
+            # String seule : pas de statut démontré → non approuvée
+            out.append((link, False, "", "adapts_to string sans status → non approuvée"))
+        elif isinstance(link, dict):
+            tid = link.get("scope_id") or link.get("id") or ""
+            if not tid:
+                continue
+            ok = _status_is_approved(link.get("status"))
+            lim = link.get("limitation_fr") or link.get("limitation") or ""
+            out.append((tid, ok, lim, f"adapts_to status={link.get('status')!r}"))
+        else:
+            continue
+    return out
+
+
+def _find_proxy_with_protocol(
+    scope_id: str,
+    scope: dict,
+    req: dict,
+    registries: dict,
+) -> dict:
+    """ADAPTE : générateur PROXY (rôle méthode) + protocole qualifié du même périmètre.
+
+    has_protocol=true est ignoré. protocol_ids sur le périmètre APPROVED comptent
+    comme déclaration de protocole (pas comme preuve CONSTRUIT).
+    """
+    protocols = list((scope.get("conditions") or {}).get("protocol_ids") or [])
+    protocols += list(scope.get("protocol_ids") or [])
+    protocols = [p for p in protocols if p]
+
+    for solver, sup in _iter_supports(registries.get("solvers")):
+        if (sup.get("scope_id") or "") != scope_id and scope_id not in (sup.get("scope_ids") or []):
+            continue
+        if _support_kind(sup) != "PROXY":
+            continue
+        is_method, role_why = _role_counts_as_method(solver)
+        if not is_method:
+            continue
+        cap_ok, cap_why = _capacity_match(req.get("capacityId") or "", scope, sup)
+        if not cap_ok:
+            continue
+        fac_ok, fac_why = _facets_match(req.get("facets") or {}, scope, sup)
+        if not fac_ok:
+            continue
+        # Preuves protocole : ids sur périmètre, ou liste explicite sur le support
+        # (pas le booléen has_protocol).
+        sup_protocols = [
+            p for p in (sup.get("protocol_ids") or [])
+            if isinstance(p, str) and p.strip()
+        ]
+        named = _named_scope_tests(sup, expected_scope=scope_id)
+        if not protocols and not sup_protocols and not named:
+            continue
+        evidence = named or sup_protocols or protocols
+        return {
+            "ok": True,
+            "seal": "ADAPTE",
+            "why": (
+                f"générateur PROXY {solver.get('id')} + protocole/test {evidence} "
+                f"sur {scope_id} ; {cap_why} ; {fac_why} ; {role_why}"
+            ),
+        }
+    return {"ok": False, "why": "pas de PROXY méthode + protocole du même périmètre"}
 
 
 def _lookup_requirement_seal(scope_req: dict, registries: dict[str, Any]) -> dict:
@@ -117,115 +532,133 @@ def _lookup_requirement_seal(scope_req: dict, registries: dict[str, Any]) -> dic
     sid = scope_req.get("scopeId") or ""
     reg = scope_req.get("registration")
     scopes = registries.get("scopes") or {}
+    gaps: list[str] = []
 
     if reg == "unregistered" or sid.startswith("unregistered:"):
         return {
             "scopeId": sid,
             "seal": "HORS_CHAMP",
             "why": "périmètre non enregistré (unregistered) → HORS_CHAMP",
+            "gaps": ["scope unregistered"],
         }
     if sid not in scopes:
         return {
             "scopeId": sid,
             "seal": "HORS_CHAMP",
             "why": "périmètre inexistant dans M4 → HORS_CHAMP",
+            "gaps": ["scope absent du registre"],
         }
 
     scope = scopes[sid]
-    status = (scope.get("status") or "").upper()
-    # Soutien QUALIFIED_SCOPED + protocole sur le périmètre (ou contains)
-    if _has_qualified_support(sid, scope, registries, via="exact"):
+
+    if _scope_is_proposed(scope):
+        return {
+            "scopeId": sid,
+            "seal": "HORS_CHAMP",
+            "why": "périmètre status=PROPOSED — qualification refusée (D-04/M4)",
+            "gaps": ["scope PROPOSED"],
+        }
+    if not _scope_is_approved(scope):
+        return {
+            "scopeId": sid,
+            "seal": "HORS_CHAMP",
+            "why": (
+                f"périmètre status={scope.get('status')!r} — absent ou non APPROVED_BY_CLAUDE "
+                "(statut absent ≠ approbation)"
+            ),
+            "gaps": [f"scope status={scope.get('status')!r}"],
+        }
+
+    # 1) CONSTRUIT exact
+    direct = _find_qualified_method_with_scope_test(sid, scope, scope_req, registries)
+    gaps.extend(direct.get("gaps") or [])
+    if direct.get("ok"):
         return {
             "scopeId": sid,
             "seal": "CONSTRUIT",
-            "why": "soutien QUALIFIED_SCOPED + protocole sur le périmètre demandé",
+            "why": direct["why"],
+            "gaps": gaps,
+            "via": "exact",
         }
 
+    # 2) CONSTRUIT via contains approuvée
     for parent_id, parent in scopes.items():
-        contains = parent.get("contains") or []
-        if sid in contains and _has_qualified_support(parent_id, parent, registries, via="contains"):
-            return {
-                "scopeId": sid,
-                "seal": "CONSTRUIT",
-                "why": f"périmètre parent {parent_id} contains {sid} avec soutien qualifié",
-            }
+        if _scope_is_proposed(parent) or not _scope_is_approved(parent):
+            continue
+        for child_id, rel_ok, rel_note in _contains_targets(parent):
+            if child_id != sid:
+                continue
+            if not rel_ok:
+                gaps.append(
+                    f"contains {parent_id}→{sid} non approuvée ({rel_note}) — ignorée"
+                )
+                continue
+            parent_hit = _find_qualified_method_with_scope_test(
+                parent_id, parent, scope_req, registries
+            )
+            gaps.extend(parent_hit.get("gaps") or [])
+            if parent_hit.get("ok"):
+                return {
+                    "scopeId": sid,
+                    "seal": "CONSTRUIT",
+                    "why": (
+                        f"parent {parent_id} contains {sid} (approuvé) avec "
+                        f"{parent_hit['why']}"
+                    ),
+                    "gaps": gaps,
+                    "via": "contains",
+                }
 
-    # adapts_to → ADAPTE max
-    for other_id, other in scopes.items():
-        for link in other.get("adapts_to") or []:
-            target = link.get("scope_id") if isinstance(link, dict) else link
-            approved = True
-            if isinstance(link, dict):
-                approved = (link.get("status") or "APPROVED_BY_CLAUDE") == "APPROVED_BY_CLAUDE"
-            if target == sid and approved and _has_qualified_support(other_id, other, registries, via="adapts_to"):
-                lim = link.get("limitation_fr") if isinstance(link, dict) else ""
+    # 3) ADAPTE via adapts_to approuvée
+    for donor_id, donor in scopes.items():
+        if _scope_is_proposed(donor) or not _scope_is_approved(donor):
+            continue
+        for tid, approved, lim, note in _adapts_links(donor):
+            if tid != sid:
+                continue
+            if not approved:
+                gaps.append(f"adapts_to {donor_id}→{sid} {note} — non retenue")
+                continue
+            donor_hit = _find_qualified_method_with_scope_test(
+                donor_id, donor, scope_req, registries
+            )
+            # Pour ADAPTE, un PROXY+protocole sur le donneur suffit aussi
+            if not donor_hit.get("ok"):
+                proxy = _find_proxy_with_protocol(donor_id, donor, scope_req, registries)
+                if proxy.get("ok"):
+                    donor_hit = proxy
+            if donor_hit.get("ok"):
                 return {
                     "scopeId": sid,
                     "seal": "ADAPTE",
-                    "why": f"adapts_to depuis {other_id}" + (f" — {lim}" if lim else ""),
+                    "why": (
+                        f"adapts_to depuis {donor_id} (approuvé)"
+                        + (f" — {lim}" if lim else "")
+                        + f" ; base: {donor_hit['why']}"
+                    ),
+                    "gaps": gaps,
+                    "via": "adapts_to",
                 }
 
-    # PROXY historique + protocole même périmètre → ADAPTE
-    if _has_proxy_with_protocol(sid, scope, registries):
+    # 4) ADAPTE PROXY + protocole même périmètre
+    proxy = _find_proxy_with_protocol(sid, scope, scope_req, registries)
+    if proxy.get("ok"):
         return {
             "scopeId": sid,
             "seal": "ADAPTE",
-            "why": "générateur PROXY + protocole qualifié du même périmètre",
+            "why": proxy["why"],
+            "gaps": gaps,
+            "via": "proxy",
         }
 
-    _ = status  # réservé documentation
     return {
         "scopeId": sid,
         "seal": "HORS_CHAMP",
-        "why": "aucune chaîne QUALIFIED_SCOPED / contains / adapts_to / PROXY+protocole",
+        "why": direct.get("why")
+        or "aucune chaîne QUALIFIED_SCOPED+test / contains approuvée / adapts_to approuvée / PROXY+protocole",
+        "gaps": gaps,
+        "via": None,
     }
-
-
-def _support_entries(registries: dict[str, Any]) -> list[dict]:
-    solvers = registries.get("solvers")
-    if not solvers:
-        return []
-    if isinstance(solvers, dict):
-        return list(solvers.get("supports") or solvers.get("entries") or solvers.get("solvers") or [])
-    if isinstance(solvers, list):
-        return solvers
-    return []
-
-
-def _has_qualified_support(scope_id: str, scope: dict, registries: dict, via: str) -> bool:
-    """QUALIFIED_SCOPED + test nommé qui exerce ce périmètre (M6)."""
-    for entry in _support_entries(registries):
-        if not isinstance(entry, dict):
-            continue
-        if entry.get("scope_id") != scope_id and scope_id not in (entry.get("scope_ids") or []):
-            continue
-        level = (entry.get("support_level") or entry.get("level") or "").upper()
-        if level != "QUALIFIED_SCOPED":
-            continue
-        # M6 : un test qui exerce ce périmètre
-        tests = entry.get("qualified_tests") or entry.get("protocol_ids") or []
-        scope_protocols = (scope.get("conditions") or {}).get("protocol_ids") or scope.get("protocol_ids") or []
-        if tests or scope_protocols:
-            return True
-        # synthetic: flag explicit
-        if entry.get("qualified_for_scope") is True:
-            return True
-    return False
-
-
-def _has_proxy_with_protocol(scope_id: str, scope: dict, registries: dict) -> bool:
-    for entry in _support_entries(registries):
-        if not isinstance(entry, dict):
-            continue
-        if entry.get("scope_id") != scope_id and scope_id not in (entry.get("scope_ids") or []):
-            continue
-        level = (entry.get("support_level") or entry.get("level") or "").upper()
-        if level != "PROXY":
-            continue
-        protocols = (scope.get("conditions") or {}).get("protocol_ids") or scope.get("protocol_ids") or []
-        if protocols or entry.get("has_protocol") is True:
-            return True
-    return False
 
 
 def compute_seal_from_case(
@@ -244,8 +677,6 @@ def compute_seal_from_case(
 
     scopes = case.get("requiredScopes") or []
     determining = [s for s in scopes if s.get("determining") is True]
-    # Si aucune exigence marquée déterminante : on ne invente pas — couverture HORS_CHAMP
-    # (pas de repli « toutes les capacités » qui forcerait un faux déterminant).
     useful = [s for s in scopes if s.get("determining") is False]
 
     details = []
@@ -260,20 +691,25 @@ def compute_seal_from_case(
                     "seal": "HORS_CHAMP",
                     "why": "registres M4/M5/M6 absents (load_registries→None)",
                     "determining": bool(s.get("determining")),
+                    "gaps": ["M4 absent"],
                 }
             )
             if s.get("determining") is True or not determining:
                 req_seals.append("HORS_CHAMP")
         coverage = "HORS_CHAMP"
         status = "registries_unavailable"
-        m4 = False
         reason = (
             "Registre des périmètres M4 non publié. "
             "Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé."
         )
+        reg_source = None
+        contract_notes = [
+            "M4 absent — branchement réel en attente ; pas de faux Construit",
+        ]
     else:
-        m4 = True
         status = "computed"
+        reg_source = registries.get("source")
+        contract_notes = list(registries.get("contractNotes") or [])
         targets = determining if determining else []
         for s in targets:
             d = _lookup_requirement_seal(s, registries)
@@ -283,14 +719,17 @@ def compute_seal_from_case(
         for s in useful:
             d = _lookup_requirement_seal(s, registries)
             d["determining"] = False
-            d["note"] = "non déterminante — figure dans « Ce que le chemin ne prépare pas » si non couverte"
+            d["note"] = (
+                "non déterminante — figure dans « Ce que le chemin ne prépare pas » "
+                "si non couverte ; n'abaisse pas le sceau"
+            )
             details.append(d)
         if not req_seals:
             coverage = "HORS_CHAMP"
             reason = "aucune exigence déterminante ; sceau HORS_CHAMP par défaut"
         else:
             coverage = min(req_seals, key=lambda x: SEAL_RANK[x])
-            reason = f"min des exigences déterminantes = {coverage} (source={registries.get('source')})"
+            reason = f"min des exigences déterminantes = {coverage} (source={reg_source})"
 
     # Garantie : une HORS_CHAMP déterminante empêche CONSTRUIT
     if any(d.get("determining") and d["seal"] == "HORS_CHAMP" for d in details):
@@ -304,19 +743,25 @@ def compute_seal_from_case(
         final = ceiling
         reason += f" ; plafonné par sealCeiling={ceiling}"
 
-    # REFUS ceiling domine
     if ceiling == "REFUS":
         final = "REFUS"
+
+    # Invariant produit : jamais de Construit si couverture insuffisante
+    if final == "CONSTRUIT" and coverage != "CONSTRUIT":
+        final = coverage
+        reason += " ; invariant: pas de Construit si couverture < CONSTRUIT"
 
     return {
         "coverageSeal": coverage,
         "sealCeiling": ceiling,
         "computedSeal": final,
-        "m4Published": m4,
         "status": status,
         "reasonFr": reason,
         "requirements": details,
-        "registriesSource": None if registries is None else registries.get("source"),
+        "registriesSource": reg_source,
+        "contractNotes": contract_notes,
+        # m4Published dérivé du chargement — jamais lu depuis le cas
+        "m4Published": registries is not None,
     }
 
 
@@ -325,8 +770,18 @@ def registries_unavailable_notice() -> dict:
         "m4Published": False,
         "status": "registries_unavailable",
         "pathsTried": [str(p) for p in M4_CANDIDATES],
+        "solverPathsTried": [str(p) for p in M5_M6_CANDIDATES],
         "messageFr": (
-            "M4 absent sur la base / PR #226 (ontology+solvers sans scopes). "
-            "Branchement réel en attente. Aucun registre fictif produit."
+            "M4 absent sur la base / PR #226 (ontology+solvers sans scopes.proposal.json). "
+            "Branchement réel en attente. Aucun registre fictif produit. "
+            "Le calculateur lit déjà solvers[].supports[] (capacity_id, support_kind, scope_id) "
+            "et applique M5/M6 dès que M4 sera publié."
         ),
+        "contractReadyFor": [
+            "solvers[].supports[]",
+            "support_kind QUALIFIED_SCOPED|PROXY|STRUCTURAL|UNSUPPORTED",
+            "M5 rôles méthode",
+            "M6 tests nommés du périmètre",
+            "refus PROPOSED / contains non approuvée / adapts_to sans status",
+        ],
     }

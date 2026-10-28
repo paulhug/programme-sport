@@ -4,8 +4,9 @@
     {
       "id": "syn.aerobic_run_flat",
       "capacity_id": "energy.aerobic_base",
-      "definition_fr": "Base aérobie course plat (fixture)",
+      "facets": { "modality": "run" },
       "conditions": { "modality": "run", "protocol_ids": ["syn.proto.cooper"] },
+      "definition_fr": "Base aérobie course plat (fixture)",
       "contains": ["syn.aerobic_run_5k"],
       "adapts_to": [
         {
@@ -20,8 +21,9 @@
     {
       "id": "syn.aerobic_run_5k",
       "capacity_id": "energy.aerobic_base",
-      "definition_fr": "Sous-périmètre 5k inclus dans flat",
+      "facets": { "modality": "run" },
       "conditions": { "modality": "run", "protocol_ids": ["syn.proto.cooper"] },
+      "definition_fr": "Sous-périmètre 5k inclus dans flat",
       "contains": [],
       "adapts_to": [],
       "status": "APPROVED_BY_CLAUDE",
@@ -30,8 +32,9 @@
     {
       "id": "syn.aerobic_run_trail",
       "capacity_id": "energy.aerobic_base",
-      "definition_fr": "Trail — cible d'adaptation",
+      "facets": { "modality": "run" },
       "conditions": { "modality": "run" },
+      "definition_fr": "Trail — cible d'adaptation",
       "contains": [],
       "adapts_to": [],
       "status": "APPROVED_BY_CLAUDE"
@@ -39,8 +42,18 @@
     {
       "id": "syn.method_only",
       "capacity_id": "muscle.power",
-      "definition_fr": "Méthode sans test correspondant",
+      "definition_fr": "Méthode sans test nommé du périmètre",
       "conditions": {},
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.protocol_ids_only",
+      "capacity_id": "energy.threshold",
+      "definition_fr": "protocol_ids présents sans test nommé → pas CONSTRUIT",
+      "conditions": { "protocol_ids": ["syn.proto.threshold"] },
+      "protocol_ids": ["syn.proto.threshold"],
       "contains": [],
       "adapts_to": [],
       "status": "APPROVED_BY_CLAUDE"
@@ -48,12 +61,141 @@
     {
       "id": "syn.proxy_scope",
       "capacity_id": "energy.threshold",
-      "definition_fr": "PROXY + protocole",
+      "definition_fr": "PROXY + protocole déclaré",
       "conditions": { "protocol_ids": ["syn.proto.threshold"] },
       "contains": [],
       "adapts_to": [],
       "status": "APPROVED_BY_CLAUDE",
       "protocol_ids": ["syn.proto.threshold"]
+    },
+    {
+      "id": "syn.shortcut_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Appât raccourcis booléens",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.reader_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Appât lecteur (pas une méthode)",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.guard_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Appât garde sécurité",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.preparer_bait",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Appât PREPARER avec counts_as_method incohérent",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.proposed_scope",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Périmètre PROPOSED — qualification refusée",
+      "contains": [],
+      "adapts_to": [],
+      "status": "PROPOSED"
+    },
+    {
+      "id": "syn.contains_unapproved_parent",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Parent avec contains objet non approuvée",
+      "contains": [
+        {
+          "scope_id": "syn.contains_child_unapproved",
+          "status": "PROPOSED"
+        }
+      ],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.contains_child_unapproved",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Enfant via contains non approuvée",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.adapts_unapproved_donor",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Donneur adapts_to sans status",
+      "contains": [],
+      "adapts_to": [
+        {
+          "scope_id": "syn.adapts_target_no_status",
+          "limitation_fr": "lien sans status — ne doit pas compter"
+        }
+      ],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.adapts_target_no_status",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Cible adapts_to non approuvée",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.capacity_mismatch",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Scope aerobic mais soutien muscle.power",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.facet_swim",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "swim" },
+      "conditions": { "modality": "swim" },
+      "definition_fr": "Aerobic swim — facette swim",
+      "contains": [],
+      "adapts_to": [],
+      "status": "APPROVED_BY_CLAUDE"
+    },
+    {
+      "id": "syn.status_absent",
+      "capacity_id": "energy.aerobic_base",
+      "facets": { "modality": "run" },
+      "conditions": { "modality": "run" },
+      "definition_fr": "Aucun champ status — absent ≠ approbation",
+      "contains": [],
+      "adapts_to": []
     }
   ]
 }

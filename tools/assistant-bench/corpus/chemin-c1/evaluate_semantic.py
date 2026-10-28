@@ -544,7 +544,7 @@ def write_fixtures(amb_idx, adv_idx):
 
 
 def self_test_seal_calc_synthetic() -> dict:
-    """7 scénarios SYNTHETIC (non-produit) + absence de registres réels."""
+    """Scénarios SYNTHETIC (non-produit) contrat M5/M6 + absence de registres réels."""
     fix = ROOT / "fixtures" / "seal-calc-synthetic"
     regs = load_synthetic_registries(fix)
     cases = json.loads((fix / "cases.synthetic.json").read_text(encoding="utf-8"))["cases"]
@@ -553,6 +553,10 @@ def self_test_seal_calc_synthetic() -> dict:
     for c in cases:
         calc = compute_seal_from_case(c, registries=regs)
         passed = calc["computedSeal"] == c["expectComputed"]
+        if c.get("expectUsefulListed"):
+            useful = [r for r in calc.get("requirements") or [] if r.get("determining") is False]
+            if not useful:
+                passed = False
         if not passed:
             ok = False
         results.append({
@@ -563,6 +567,8 @@ def self_test_seal_calc_synthetic() -> dict:
             "pass": passed,
             "coverage": calc["coverageSeal"],
             "why": calc.get("reasonFr"),
+            "determiningCount": sum(1 for r in calc.get("requirements") or [] if r.get("determining")),
+            "usefulCount": sum(1 for r in calc.get("requirements") or [] if r.get("determining") is False),
         })
     # Absence registres produit
     real = load_registries()

@@ -68,9 +68,12 @@ La traçabilité historique éventuelle vit **uniquement** sous `docs/evidence/.
 ### Calcul au rejeu (`seal_calc.py`)
 
 1. `load_registries()` → registres produit M4/M5/M6, ou `None` s'ils sont absents.
-2. Pour chaque exigence déterminante : CONSTRUIT / ADAPTE / HORS_CHAMP selon M4+M6.
-3. Sceau ambition = min des déterminantes, puis plafond `sealCeiling`.
-4. Si M4 absent : `status=registries_unavailable`, `computedSeal=HORS_CHAMP` dans la **sortie de rejeu** seulement.
+2. Lecture **contrat réel** : `solvers[].supports[]` avec `capacity_id`, `support_kind`, `scope_id`.
+3. **M5** : seuls `GENERATOR` / `SPECIALIZED_GENERATOR` / `PEDAGOGICAL_GENERATOR` comptent comme méthode (un lecteur, placeur, garde, préparateur… non).
+4. **M6** : `CONSTRUIT` seulement si méthode `QUALIFIED_SCOPED` **et** test **nommé du périmètre**. `protocol_ids` seuls et `qualification_test_paths` solveur seuls ≠ preuve. Raccourcis `qualified_for_scope` / `has_protocol` ignorés.
+5. Refus : scope `PROPOSED` ; `contains` non approuvée ; `adapts_to` sans status démontré (absent ≠ approbation). Correspondance capacity + facettes + scope exigée.
+6. Sceau ambition = min des **déterminantes**, puis plafond `sealCeiling`. Les utiles non couvertes n'abaissent pas le sceau.
+7. Si M4 absent : `status=registries_unavailable`, `computedSeal=HORS_CHAMP` dans la **sortie de rejeu** seulement.
 
 Les fixtures `fixtures/seal-calc-synthetic/` sont **SYNTHETIC / non-produit**.
 

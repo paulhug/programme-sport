@@ -1,0 +1,6 @@
+{
+  "ok": true,
+  "task": ":engine-core:test --tests com.programmesport.CheminC1CorpusReplayTest",
+  "javaHome": "/home/box/tools/jdk17",
+  "build": "SUCCESSFUL"
+}

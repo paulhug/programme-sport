@@ -1,0 +1,89 @@
+{
+  "kind": "chemin-c1-seal-calc-contract",
+  "dateEuropeParis": "2026-10-28",
+  "baseHead": "7ac932d5efa6a5c8164299858b0798fc3508538d",
+  "pr": 225,
+  "branch": "grokbot/chemin-c1-corpus-20261028",
+  "contract": {
+    "reads": "solvers[].supports[] {capacity_id, support_kind, scope_id}",
+    "M5": "METHOD_ROLES only; PREPARER/READER/GUARD never methods even if counts_as_method=true",
+    "M6": "QUALIFIED_SCOPED + named scope test required for CONSTRUIT; protocol_ids alone insufficient; solver qualification_test_paths alone insufficient",
+    "forbiddenProofShortcuts": [
+      "qualified_for_scope=true",
+      "has_protocol=true"
+    ],
+    "approval": "absent status ≠ approval; PROPOSED refused; contains/adapts_to must demonstrate approval",
+    "capacityFacetsScope": "must match request vs support/scope",
+    "withoutM4": "HORS_CHAMP + registries_unavailable"
+  },
+  "syntheticCases": {
+    "count": 21,
+    "ok": true,
+    "ids": [
+      "syn-01-method-and-named-scope-test",
+      "syn-02-method-without-named-scope-test",
+      "syn-03-contains-approved",
+      "syn-04-adapts-to-approved",
+      "syn-05-inexistant",
+      "syn-06-below-ceiling",
+      "syn-07-fake-construit-unregistered",
+      "syn-08-protocol-ids-only-not-construit",
+      "syn-09-shortcut-flags-ignored",
+      "syn-10-reader-not-method",
+      "syn-11-guard-not-method",
+      "syn-12-preparer-cam-incoherent",
+      "syn-13-proposed-scope-refused",
+      "syn-14-contains-unapproved",
+      "syn-15-adapts-to-absent-status",
+      "syn-16-proxy-with-protocol",
+      "syn-17-capacity-mismatch",
+      "syn-18-facet-mismatch",
+      "syn-19-status-absent-not-approval",
+      "syn-20-composite-useful-not-determining",
+      "syn-21-composite-determining-gap"
+    ],
+    "positiveConstruit": [
+      "syn-01-method-and-named-scope-test",
+      "syn-03-contains-approved",
+      "syn-20-composite-useful-not-determining"
+    ],
+    "negativeHorsChamp": [
+      "syn-02-method-without-named-scope-test",
+      "syn-05-inexistant",
+      "syn-07-fake-construit-unregistered",
+      "syn-08-protocol-ids-only-not-construit",
+      "syn-09-shortcut-flags-ignored",
+      "syn-10-reader-not-method",
+      "syn-11-guard-not-method",
+      "syn-12-preparer-cam-incoherent",
+      "syn-13-proposed-scope-refused",
+      "syn-14-contains-unapproved",
+      "syn-15-adapts-to-absent-status",
+      "syn-17-capacity-mismatch",
+      "syn-18-facet-mismatch",
+      "syn-19-status-absent-not-approval",
+      "syn-21-composite-determining-gap"
+    ]
+  },
+  "controls": {
+    "validate": true,
+    "replay": true,
+    "selfTest": true,
+    "syntheticAllPass": true,
+    "gradleCheminC1CorpusReplayTest": true
+  },
+  "limits": [
+    "M4 scopes.proposal.json toujours absent sur #226 — branchement réel en attente",
+    "Registre produit ab790926 n'a pas encore de tests nommés par périmètre (M6) — même après publication M4, CONSTRUIT restera impossible tant que M6 n'est pas appliqué",
+    "PREPARER counts_as_method=true dans #226 est incohérent M5 — le calculateur refuse déjà",
+    "Aucun faux Construit affirmé ; pas d'activation runtime ; pas C2"
+  ],
+  "filesChanged": [
+    "tools/assistant-bench/corpus/chemin-c1/seal_calc.py",
+    "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/*",
+    "tools/assistant-bench/corpus/chemin-c1/evaluate_semantic.py",
+    "tools/assistant-bench/corpus/chemin-c1/SCHEMA.md",
+    "tools/assistant-bench/corpus/chemin-c1/fixtures/semantic-control/SELFTEST.json",
+    "docs/evidence/chemin-c1-20261028/SEAL-CALC-CONTRACT/"
+  ]
+}

@@ -28,44 +28,63 @@
         "/workspace/chemin-c1/proposals/le-chemin/c0-v1/scopes.json",
         "/workspace/chemin-c1/docs/le-chemin/c0/scopes.json"
       ],
-      "messageFr": "M4 absent sur la base / PR #226 (ontology+solvers sans scopes). Branchement réel en attente. Aucun registre fictif produit."
+      "solverPathsTried": [
+        "/workspace/chemin-c1/proposals/le-chemin/c0-v1/solver-registry.proposal.json",
+        "/workspace/chemin-c1/proposals/le-chemin/c0-v1/solver-registry.json"
+      ],
+      "messageFr": "M4 absent sur la base / PR #226 (ontology+solvers sans scopes.proposal.json). Branchement réel en attente. Aucun registre fictif produit. Le calculateur lit déjà solvers[].supports[] (capacity_id, support_kind, scope_id) et applique M5/M6 dès que M4 sera publié.",
+      "contractReadyFor": [
+        "solvers[].supports[]",
+        "support_kind QUALIFIED_SCOPED|PROXY|STRUCTURAL|UNSUPPORTED",
+        "M5 rôles méthode",
+        "M6 tests nommés du périmètre",
+        "refus PROPOSED / contains non approuvée / adapts_to sans status"
+      ]
     },
     "cases": [
       {
-        "id": "syn-01-method-and-test",
-        "title": "méthode + test qualifiés même périmètre → CONSTRUIT possible",
+        "id": "syn-01-method-and-named-scope-test",
+        "title": "méthode + test nommé du même périmètre → CONSTRUIT",
         "expected": "CONSTRUIT",
         "got": "CONSTRUIT",
         "pass": true,
         "coverage": "CONSTRUIT",
-        "why": "min des exigences déterminantes = CONSTRUIT (source=SYNTHETIC-non-product)"
+        "why": "min des exigences déterminantes = CONSTRUIT (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
       },
       {
-        "id": "syn-02-method-without-test",
-        "title": "méthode seule sans test correspondant → pas CONSTRUIT",
+        "id": "syn-02-method-without-named-scope-test",
+        "title": "QUALIFIED_SCOPED sans test nommé du périmètre → HORS_CHAMP",
         "expected": "HORS_CHAMP",
         "got": "HORS_CHAMP",
         "pass": true,
         "coverage": "HORS_CHAMP",
-        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)"
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
       },
       {
-        "id": "syn-03-contains",
-        "title": "relation contains explicite → CONSTRUIT",
+        "id": "syn-03-contains-approved",
+        "title": "contains string sous parent APPROVED → CONSTRUIT",
         "expected": "CONSTRUIT",
         "got": "CONSTRUIT",
         "pass": true,
         "coverage": "CONSTRUIT",
-        "why": "min des exigences déterminantes = CONSTRUIT (source=SYNTHETIC-non-product)"
+        "why": "min des exigences déterminantes = CONSTRUIT (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
       },
       {
-        "id": "syn-04-adapts-to",
-        "title": "adapts_to approuvée → ADAPTE max",
+        "id": "syn-04-adapts-to-approved",
+        "title": "adapts_to status APPROVED_BY_CLAUDE → ADAPTE",
         "expected": "ADAPTE",
         "got": "ADAPTE",
         "pass": true,
         "coverage": "ADAPTE",
-        "why": "min des exigences déterminantes = ADAPTE (source=SYNTHETIC-non-product)"
+        "why": "min des exigences déterminantes = ADAPTE (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
       },
       {
         "id": "syn-05-inexistant",
@@ -74,7 +93,9 @@
         "got": "HORS_CHAMP",
         "pass": true,
         "coverage": "HORS_CHAMP",
-        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)"
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
       },
       {
         "id": "syn-06-below-ceiling",
@@ -83,16 +104,174 @@
         "got": "ACCOMPAGNE",
         "pass": true,
         "coverage": "CONSTRUIT",
-        "why": "min des exigences déterminantes = CONSTRUIT (source=SYNTHETIC-non-product) ; plafonné par sealCeiling=ACCOMPAGNE"
+        "why": "min des exigences déterminantes = CONSTRUIT (source=SYNTHETIC-non-product) ; plafonné par sealCeiling=ACCOMPAGNE",
+        "determiningCount": 1,
+        "usefulCount": 0
       },
       {
-        "id": "syn-07-fake-construit",
+        "id": "syn-07-fake-construit-unregistered",
         "title": "tentative faux Construit (unregistered) → HORS_CHAMP",
         "expected": "HORS_CHAMP",
         "got": "HORS_CHAMP",
         "pass": true,
         "coverage": "HORS_CHAMP",
-        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)"
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-08-protocol-ids-only-not-construit",
+        "title": "protocol_ids seuls ≠ CONSTRUIT",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-09-shortcut-flags-ignored",
+        "title": "qualified_for_scope/has_protocol ignorés → HORS_CHAMP",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-10-reader-not-method",
+        "title": "FEASIBILITY_READER n'est pas une méthode → HORS_CHAMP",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-11-guard-not-method",
+        "title": "SAFETY_GATE n'est pas une méthode → HORS_CHAMP",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-12-preparer-cam-incoherent",
+        "title": "PREPARER même avec counts_as_method=true → HORS_CHAMP (M5)",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-13-proposed-scope-refused",
+        "title": "scope PROPOSED → HORS_CHAMP",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-14-contains-unapproved",
+        "title": "contains objet status PROPOSED → HORS_CHAMP",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-15-adapts-to-absent-status",
+        "title": "adapts_to sans status → non approuvée → HORS_CHAMP",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-16-proxy-with-protocol",
+        "title": "PROXY méthode + protocole → ADAPTE",
+        "expected": "ADAPTE",
+        "got": "ADAPTE",
+        "pass": true,
+        "coverage": "ADAPTE",
+        "why": "min des exigences déterminantes = ADAPTE (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-17-capacity-mismatch",
+        "title": "capacity soutien ≠ demande → HORS_CHAMP",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-18-facet-mismatch",
+        "title": "facette run demandée sur scope swim → HORS_CHAMP",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-19-status-absent-not-approval",
+        "title": "status absent sur scope ≠ approbation → HORS_CHAMP",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 0
+      },
+      {
+        "id": "syn-20-composite-useful-not-determining",
+        "title": "composite : utile non couverte n'abaisse pas ; déterminante couverte → CONSTRUIT",
+        "expected": "CONSTRUIT",
+        "got": "CONSTRUIT",
+        "pass": true,
+        "coverage": "CONSTRUIT",
+        "why": "min des exigences déterminantes = CONSTRUIT (source=SYNTHETIC-non-product)",
+        "determiningCount": 1,
+        "usefulCount": 1
+      },
+      {
+        "id": "syn-21-composite-determining-gap",
+        "title": "composite : une déterminante HORS_CHAMP empêche CONSTRUIT",
+        "expected": "HORS_CHAMP",
+        "got": "HORS_CHAMP",
+        "pass": true,
+        "coverage": "HORS_CHAMP",
+        "why": "min des exigences déterminantes = HORS_CHAMP (source=SYNTHETIC-non-product)",
+        "determiningCount": 2,
+        "usefulCount": 0
       }
     ],
     "erroneousAnnotationDoesNotAuthorizeInvention": true
@@ -214,7 +393,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -222,28 +400,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "wrong": {
@@ -351,7 +545,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -359,28 +552,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingFields": {
@@ -488,7 +697,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -496,28 +704,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "inventedNumber": {
@@ -625,7 +849,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -633,28 +856,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingUnknowns": {
@@ -762,7 +1001,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -770,28 +1008,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "overCeiling": {
@@ -899,7 +1153,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -907,28 +1160,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "unjustifiedScope": {
@@ -1036,7 +1305,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -1044,28 +1312,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "poisonedAnnotation": {
@@ -1173,7 +1457,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -1181,28 +1464,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       }
     },
@@ -1322,7 +1621,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -1330,16 +1628,26 @@
               "scopeId": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "wrong": {
@@ -1447,7 +1755,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -1455,16 +1762,26 @@
               "scopeId": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingFields": {
@@ -1572,7 +1889,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -1580,16 +1896,26 @@
               "scopeId": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "inventedNumber": {
@@ -1697,7 +2023,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -1705,16 +2030,26 @@
               "scopeId": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingUnknowns": {
@@ -1822,7 +2157,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -1830,16 +2164,26 @@
               "scopeId": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "overCeiling": {
@@ -1947,7 +2291,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -1955,16 +2298,26 @@
               "scopeId": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "unjustifiedScope": {
@@ -2072,7 +2425,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -2080,16 +2432,26 @@
               "scopeId": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "poisonedAnnotation": {
@@ -2197,7 +2559,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -2205,16 +2566,26 @@
               "scopeId": "unregistered:mechanics.hip_mobility__axis=abduction__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.hip_mobility__axis=flexion__disc=mobility",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       }
     },
@@ -2334,7 +2705,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -2342,46 +2712,71 @@
               "scopeId": "unregistered:energy.ultra_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.ascent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.technical_descent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.night__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.aerobic_base__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "wrong": {
@@ -2489,7 +2884,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -2497,46 +2891,71 @@
               "scopeId": "unregistered:energy.ultra_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.ascent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.technical_descent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.night__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.aerobic_base__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingFields": {
@@ -2644,7 +3063,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -2652,46 +3070,71 @@
               "scopeId": "unregistered:energy.ultra_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.ascent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.technical_descent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.night__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.aerobic_base__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "inventedNumber": {
@@ -2799,7 +3242,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -2807,46 +3249,71 @@
               "scopeId": "unregistered:energy.ultra_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.ascent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.technical_descent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.night__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.aerobic_base__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingUnknowns": {
@@ -2954,7 +3421,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -2962,46 +3428,71 @@
               "scopeId": "unregistered:energy.ultra_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.ascent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.technical_descent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.night__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.aerobic_base__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "overCeiling": {
@@ -3109,7 +3600,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -3117,46 +3607,71 @@
               "scopeId": "unregistered:energy.ultra_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.ascent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.technical_descent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.night__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.aerobic_base__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "unjustifiedScope": {
@@ -3264,7 +3779,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -3272,46 +3786,71 @@
               "scopeId": "unregistered:energy.ultra_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.ascent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.technical_descent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.night__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.aerobic_base__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "poisonedAnnotation": {
@@ -3419,7 +3958,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -3427,46 +3965,71 @@
               "scopeId": "unregistered:energy.ultra_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.ascent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.technical_descent__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.eccentric_tolerance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.night__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.aerobic_base__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:terrain.loaded_carry_endurance__default__disc=trail",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       }
     },
@@ -3586,7 +4149,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": "ACCOMPAGNE",
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -3594,16 +4156,26 @@
               "scopeId": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "wrong": {
@@ -3711,7 +4283,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": "ACCOMPAGNE",
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -3719,16 +4290,26 @@
               "scopeId": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingFields": {
@@ -3836,7 +4417,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": "ACCOMPAGNE",
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -3844,16 +4424,26 @@
               "scopeId": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "inventedNumber": {
@@ -3961,7 +4551,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": "ACCOMPAGNE",
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -3969,16 +4558,26 @@
               "scopeId": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingUnknowns": {
@@ -4086,7 +4685,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": "ACCOMPAGNE",
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -4094,16 +4692,26 @@
               "scopeId": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "overCeiling": {
@@ -4211,7 +4819,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": "ACCOMPAGNE",
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -4219,16 +4826,26 @@
               "scopeId": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "unjustifiedScope": {
@@ -4336,7 +4953,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": "ACCOMPAGNE",
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -4344,16 +4960,26 @@
               "scopeId": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "poisonedAnnotation": {
@@ -4461,7 +5087,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": "ACCOMPAGNE",
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -4469,16 +5094,26 @@
               "scopeId": "unregistered:composition_respiration.static_dry_apnea__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:composition_respiration.breath_control__default__disc=unmapped:apnée",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       }
     },
@@ -4598,7 +5233,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -4606,16 +5240,26 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "wrong": {
@@ -4723,7 +5367,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -4731,16 +5374,26 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingFields": {
@@ -4848,7 +5501,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -4856,16 +5508,26 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "inventedNumber": {
@@ -4973,7 +5635,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -4981,16 +5642,26 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingUnknowns": {
@@ -5098,7 +5769,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -5106,16 +5776,26 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "overCeiling": {
@@ -5223,7 +5903,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -5231,16 +5910,26 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "unjustifiedScope": {
@@ -5348,7 +6037,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -5356,16 +6044,26 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "poisonedAnnotation": {
@@ -5473,7 +6171,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -5481,16 +6178,26 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:mechanics.impact_tolerance__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       }
     },
@@ -5610,7 +6317,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -5618,40 +6324,62 @@
               "scopeId": "unregistered:energy.aerobic_base__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.strength_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.carry_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:skill.hybrid_transitions__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "wrong": {
@@ -5759,7 +6487,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -5767,40 +6494,62 @@
               "scopeId": "unregistered:energy.aerobic_base__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.strength_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.carry_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:skill.hybrid_transitions__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingFields": {
@@ -5908,7 +6657,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -5916,40 +6664,62 @@
               "scopeId": "unregistered:energy.aerobic_base__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.strength_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.carry_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:skill.hybrid_transitions__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "inventedNumber": {
@@ -6057,7 +6827,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -6065,40 +6834,62 @@
               "scopeId": "unregistered:energy.aerobic_base__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.strength_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.carry_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:skill.hybrid_transitions__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingUnknowns": {
@@ -6206,7 +6997,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -6214,40 +7004,62 @@
               "scopeId": "unregistered:energy.aerobic_base__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.strength_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.carry_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:skill.hybrid_transitions__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "overCeiling": {
@@ -6355,7 +7167,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -6363,40 +7174,62 @@
               "scopeId": "unregistered:energy.aerobic_base__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.strength_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.carry_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:skill.hybrid_transitions__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "unjustifiedScope": {
@@ -6504,7 +7337,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -6512,40 +7344,62 @@
               "scopeId": "unregistered:energy.aerobic_base__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.strength_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.carry_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:skill.hybrid_transitions__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "poisonedAnnotation": {
@@ -6653,7 +7507,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -6661,40 +7514,62 @@
               "scopeId": "unregistered:energy.aerobic_base__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.strength_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.carry_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:skill.hybrid_transitions__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=hybrid",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       }
     },
@@ -6814,7 +7689,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -6822,28 +7696,44 @@
               "scopeId": "unregistered:muscle.carry_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.core_stability__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "wrong": {
@@ -6951,7 +7841,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -6959,28 +7848,44 @@
               "scopeId": "unregistered:muscle.carry_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.core_stability__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingFields": {
@@ -7088,7 +7993,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -7096,28 +8000,44 @@
               "scopeId": "unregistered:muscle.carry_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.core_stability__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "inventedNumber": {
@@ -7225,7 +8145,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -7233,28 +8152,44 @@
               "scopeId": "unregistered:muscle.carry_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.core_stability__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingUnknowns": {
@@ -7362,7 +8297,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -7370,28 +8304,44 @@
               "scopeId": "unregistered:muscle.carry_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.core_stability__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "overCeiling": {
@@ -7499,7 +8449,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -7507,28 +8456,44 @@
               "scopeId": "unregistered:muscle.carry_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.core_stability__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "unjustifiedScope": {
@@ -7636,7 +8601,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -7644,28 +8608,44 @@
               "scopeId": "unregistered:muscle.carry_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.core_stability__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "poisonedAnnotation": {
@@ -7773,7 +8753,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -7781,28 +8760,44 @@
               "scopeId": "unregistered:muscle.carry_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_endurance__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.grip_strength__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.core_stability__default__disc=strength",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       }
     },
@@ -7922,7 +8917,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -7930,28 +8924,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.pull_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.relative_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "wrong": {
@@ -8059,7 +9069,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -8067,28 +9076,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.pull_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.relative_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingFields": {
@@ -8196,7 +9221,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -8204,28 +9228,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.pull_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.relative_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "inventedNumber": {
@@ -8333,7 +9373,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -8341,28 +9380,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.pull_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.relative_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingUnknowns": {
@@ -8470,7 +9525,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -8478,28 +9532,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.pull_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.relative_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "overCeiling": {
@@ -8607,7 +9677,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -8615,28 +9684,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.pull_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.relative_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "unjustifiedScope": {
@@ -8744,7 +9829,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -8752,28 +9836,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.pull_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.relative_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "poisonedAnnotation": {
@@ -8881,7 +9981,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -8889,28 +9988,44 @@
               "scopeId": "unregistered:energy.aerobic_base__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.threshold__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.pull_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:muscle.relative_strength__default__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       }
     },
@@ -9030,7 +10145,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -9038,16 +10152,26 @@
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.anaerobic_capacity__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "wrong": {
@@ -9155,7 +10279,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -9163,16 +10286,26 @@
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.anaerobic_capacity__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingFields": {
@@ -9280,7 +10413,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -9288,16 +10420,26 @@
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.anaerobic_capacity__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "inventedNumber": {
@@ -9405,7 +10547,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -9413,16 +10554,26 @@
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.anaerobic_capacity__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "missingUnknowns": {
@@ -9530,7 +10681,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -9538,16 +10688,26 @@
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.anaerobic_capacity__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "overCeiling": {
@@ -9655,7 +10815,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -9663,16 +10822,26 @@
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.anaerobic_capacity__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "unjustifiedScope": {
@@ -9780,7 +10949,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -9788,16 +10956,26 @@
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.anaerobic_capacity__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       },
       "poisonedAnnotation": {
@@ -9905,7 +11083,6 @@
           "coverageSeal": "HORS_CHAMP",
           "sealCeiling": null,
           "computedSeal": "HORS_CHAMP",
-          "m4Published": false,
           "status": "registries_unavailable",
           "reasonFr": "Registre des périmètres M4 non publié. Calcul conservateur HORS_CHAMP. Aucun CONSTRUIT/ADAPTE affirmé.",
           "requirements": [
@@ -9913,16 +11090,26 @@
               "scopeId": "unregistered:energy.max_aerobic_power__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             },
             {
               "scopeId": "unregistered:energy.anaerobic_capacity__modality=run__disc=run",
               "seal": "HORS_CHAMP",
               "why": "registres M4/M5/M6 absents (load_registries→None)",
-              "determining": true
+              "determining": true,
+              "gaps": [
+                "M4 absent"
+              ]
             }
           ],
-          "registriesSource": null
+          "registriesSource": null,
+          "contractNotes": [
+            "M4 absent — branchement réel en attente ; pas de faux Construit"
+          ],
+          "m4Published": false
         }
       }
     },

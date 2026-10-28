@@ -30,3 +30,7 @@ python3 tools/assistant-bench/corpus/chemin-c1/evaluate_semantic.py --self-test 
 
 Voir [ontology-alignment.md](ontology-alignment.md). Rapport cas par cas :
 `docs/evidence/chemin-c1-20261028/RECEPTION-FINALE-D06-D07/MIGRATION-CASE-REPORT.md`.
+
+## Contrat calculateur (D-06 / M5 / M6)
+
+`seal_calc.py` lit `solvers[].supports[]` (`capacity_id`, `support_kind`, `scope_id`). CONSTRUIT exige méthode + test nommé du périmètre. Sans M4 → HORS_CHAMP. Fixtures SYNTHETIC sous `fixtures/seal-calc-synthetic/` (non-produit).
