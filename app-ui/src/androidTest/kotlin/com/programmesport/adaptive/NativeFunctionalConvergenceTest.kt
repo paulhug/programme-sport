@@ -556,6 +556,12 @@ class NativeFunctionalConvergenceTest {
         waitFor("revue déterministe sans modèle") {runBlocking {vm.repo.conversation(vm.assistantConversation.value,10)}.any {it.userText=="Fais la revue de ma semaine"}}
         assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
         waitFor("weekly_review_ready") {vm.assistantPending.value==null}
+        compose.waitForIdle()
+        val viewport = listOf(compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true,
+            compose.onNodeWithTag("assistant-send").isDisplayed(), compose.onNodeWithTag("assistant-input").isDisplayed())
+        InstrumentationRegistry.getInstrumentation().sendStatus(0,android.os.Bundle().apply {
+            putString("native_weekly_viewport",viewport.joinToString("") { if(it) "1" else "0" })
+        })
         compose.activityRule.scenario.onActivity { it.window.insetsController?.hide(android.view.WindowInsets.Type.ime()) }
         waitFor("weekly_keyboard_hidden") {compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())!=true}
         click("Préparer la semaine proposée")

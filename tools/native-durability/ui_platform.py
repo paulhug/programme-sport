@@ -43,6 +43,10 @@ def case_diagnostics(result, log):
     if precision:
         names=('rendered_hit','exact_1e7_degree_match','within_25cm')
         rows.append(dict(native_marker_precision=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(precision)]))
+    viewport=re.findall(r'^INSTRUMENTATION_STATUS: native_weekly_viewport=([01]{3})\r?$',log,re.MULTILINE)
+    if viewport:
+        names=('ime_visible','send_displayed','input_displayed')
+        rows.append(dict(native_weekly_viewport=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(viewport)]))
     return rows
 
 
