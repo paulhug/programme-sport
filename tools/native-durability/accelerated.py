@@ -50,7 +50,7 @@ PENDING_K = (
 def suite_plan(campaign):
     if campaign == "experience-week-review":
         base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
-        return [("native-week-p4", base + ["com.programmesport.adaptive.NativeFunctionalConvergenceTest#weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity"], 480, False)]
+        return [("native-week-p4", base + ["com.programmesport.adaptive.NativeFunctionalConvergenceTest#weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity"], 720, False)]
     if campaign == "experience-navigation-repair":
         # Capture and native map received on 9c22eb23; only notification remains.
         base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]

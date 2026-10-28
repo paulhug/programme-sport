@@ -40,3 +40,20 @@ La source et le nouvel artefact de cette candidate seront ceux du reçu publié 
 9. **Grand texte, voix, vibrations, TalkBack.** Dans les réglages Android, agrandir le texte à 200 %, puis parcourir revue, diff, reçu, séance et dock ; aucun bouton essentiel ne doit devenir inaccessible. Activer TalkBack et contrôler les titres, l'ordre du focus, les liens de preuve et les actions personnalisées de l'orbe. Tester la voix de guidage française si elle est installée et activée, puis les vibrations selon les réglages existants ; la commande vocale n'est pas requise. Rétablir les réglages de recette à la fin.
 
 **Sans risque pour le journal existant :** consultation, revue, ouverture de preuves, navigation, aperçu P4 refermé et partage annulé n'écrivent aucun fait sportif. Sur une installation Debug distincte et vide, les écritures de recette restent dans son propre journal. Confirmer P4, démarrer/clôturer une séance, importer, corriger ou restaurer modifie ce journal : réserver ces essais aux données de test. Ne pas confondre une nouvelle installation Debug isolée et une mise à jour d'une ancienne Debug déjà utilisée.
+
+## Complément Galaxy — clavier et conversation (candidate corrigée)
+
+Ce complément se rapporte au nouveau reçu `COPILOT-IME.md`, qui remplace l’APK historique pour ces essais. Relever le SHA source, le SHA-256 APK, le modèle Galaxy, Android/One UI, le clavier et la taille de police. Garder la qualification précédente comme historique.
+
+### Lectures, brouillons non envoyés et aperçus refermés
+
+- Depuis Jour, ouvrir la revue puis « Interroger le Copilote sur cette semaine ». Vérifier le contexte joint ; retour Android : retrouver la revue et sa section. Le contexte est accessible en remontant le fil.
+- Ouvrir un fil de test contenant une longue réponse. Toucher la saisie, garder le clavier ouvert : saisie et bouton Envoyer visibles ensemble. Parcourir toute la réponse, son début, sa fin et ses liens ; revenir au bas. Le clavier ne doit ni supprimer ni raccourcir le texte.
+- Saisir un brouillon multiligne sans l’envoyer. Passer en paysage puis portrait, à 100 % et 200 %. Le champ défile intérieurement et garde son texte ; le fil reste défilant et la navigation est accessible en remontant dans une petite hauteur. Masquer le clavier par Retour : rester dans la conversation, sans envoi. Un autre Retour doit retrouver l’origine habituelle.
+- Recréer l’activité de test par rotation ou avec l’option développeur « Ne pas conserver les activités » après l’avoir explicitement activée pour cette recette ; revenir au fil, au brouillon et à la lecture. Rétablir cette option ensuite. Cela ne qualifie pas une mort forcée du processus.
+- Avec TalkBack réellement activé : parcourir réponse, liens, contexte, saisie et Envoyer ; vérifier les noms, l’ordre du focus et l’activation des retours. Le contrôle automatique de l’arbre Android ne remplace pas cette recette du service TalkBack Samsung.
+- Depuis une proposition existante, ouvrir le diff, faire défiler à 200 %, tourner l’écran et refermer. Aucune confirmation, séance démarrée ou import dans ce parcours de lecture. Les réglages de recette modifiés doivent être rétablis.
+
+### Écritures — journal synthétique jetable uniquement
+
+L’envoi d’une question sauvegarde une conversation : utiliser le journal de test pour obtenir la longue revue avec « Fais la revue de ma semaine ». Préparer P4, relire le diff, confirmer volontairement, lire puis fermer le reçu, ouvrir l’activité prévue et la démarrer/clôturer seulement dans ce journal. Vérifier une identité canonique unique et aucune performance fabriquée. Import, correction et restauration restent également réservés à ce journal. Ne jamais effacer une ancienne installation Debug pour contourner un certificat incompatible.

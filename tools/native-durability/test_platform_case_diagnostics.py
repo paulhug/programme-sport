@@ -6,6 +6,14 @@ spec=importlib.util.spec_from_file_location('ui_platform_diagnostics',Path(__fil
 module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
 
 class PlatformCaseDiagnosticsTest(unittest.TestCase):
+    def test_copilot_ime_receipt_accepts_only_fixed_flags(self):
+        result=module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_copilot_ime=11111111\n')
+        flags=result[0]['native_copilot_ime'][0]
+        self.assertEqual(8,len(flags))
+        self.assertTrue(all(flags.values()))
+        self.assertTrue(flags['landscape_200_ime'])
+        self.assertEqual([],module.case_diagnostics({},'INSTRUMENTATION_STATUS: native_copilot_ime=11111111PRIVATE\n'))
+
     def test_process_death_exports_codes_and_frames_without_crash_message(self):
         log='INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nFATAL EXCEPTION: PRIVATE\njava.lang.OutOfMemoryError: PRIVATE value\n at com.programmesport.adaptive.MainActivity.onCreate(MainActivity.kt:50)\n at androidx.compose.ui.platform.Delegate.create-node(Delegate.android.kt:70)\n'
         result=module.termination_diagnostics(log)

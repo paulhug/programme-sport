@@ -1,0 +1,78 @@
+package com.programmesport.adaptive
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.programmesport.AssistantTurn
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+/** Bounded production layout with deterministic IME insets; real IME is qualified separately. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk=[34],qualifiers="fr-rFR-w411dp-h891dp",application=TestSportApplication::class)
+class AssistantConversationLayoutTest {
+    @get:Rule val compose=createComposeRule()
+    private val answer="Début intégral. "+"Réponse longue conservée. ".repeat(180)+"FIN INTÉGRALE"
+    private val history=listOf(AssistantTurn("SYNTHETIC-ime","SYNTHETIC",0,"Question",answer,"test"))
+
+    @Test fun keyboardLeavesBothControlsVisibleAndFullAnswerReachable()=checkLayout(false)
+    @Test fun shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable()=checkLayout(true)
+    @Test fun contextHeaderNeverBecomesASavedConversationAnchor() {
+        var saved:com.programmesport.AssistantViewport?=null
+        var visible=emptySet<String>()
+        compose.setContent { MaterialTheme {
+            ChatThread(lifecycleTurns(),null,false,"",null,true,false,{},{},{_,_->},{},{},{},
+                Modifier.fillMaxSize(),resumeViewport=com.programmesport.AssistantViewport("SYNTHETIC-lifecycle-5",0,40,false,1000),
+                onViewport={saved=it},onVisibleTurns={visible=it},header={Text("Contexte joint")})
+        } }
+        compose.waitForIdle()
+        assertTrue(visible.contains("SYNTHETIC-lifecycle-5"))
+        assertTrue(visible.all {it.startsWith("SYNTHETIC-lifecycle-")})
+        assertTrue(saved?.anchor in visible)
+    }
+    private fun checkLayout(short:Boolean) {
+        var draft by mutableStateOf(if(short)"Brouillon complet\n".repeat(60) else "Suite")
+        var sent:String?=null
+        compose.setContent { MaterialTheme {
+            val density=LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density,if(short)2f else 1f)) {
+                Box(Modifier.requiredSize(400.dp,if(short)360.dp else 720.dp).testTag("test-window")) {
+                    AssistantConversationLayout(keyboardInsets=WindowInsets(bottom=if(short)120.dp else 280.dp),
+                        navigation={Text("Retour synthétique",Modifier.testTag("test-navigation"))},
+                        conversation={modifier,scrollingNavigation -> ChatThread(history,null,false,"",null,false,false,
+                            {},{},{_,_->},{},{},{},modifier,header={
+                                if(scrollingNavigation)Text("Retour synthétique",Modifier.testTag("test-navigation"))
+                                Text("Contexte intégral",Modifier.height(180.dp).testTag("test-context"))
+                            })},
+                        composer={maxHeight -> Composer(draft,{draft=it},false,{sent=draft},{},maxHeight)})
+                }
+            }
+        } }
+        compose.waitForIdle()
+        compose.onNodeWithTag("assistant-input").assertIsDisplayed().assertTextContains(draft)
+        compose.onNodeWithTag("assistant-send").assertIsDisplayed()
+        val window=compose.onNodeWithTag("test-window").fetchSemanticsNode().boundsInRoot
+        val input=compose.onNodeWithTag("assistant-input").fetchSemanticsNode().boundsInRoot
+        val send=compose.onNodeWithTag("assistant-send").fetchSemanticsNode().boundsInRoot
+        val imePx=with(compose.density){(if(short)120.dp else 280.dp).toPx()}
+        assertTrue(input.bottom<=window.bottom-imePx+1f)
+        assertTrue(send.bottom<=window.bottom-imePx+1f)
+        compose.onNodeWithText(answer,substring=false).assertExists()
+        compose.onNodeWithTag("assistant-thread").performScrollToNode(hasTestTag("test-context"))
+        compose.onNodeWithTag("test-context").assertExists()
+        compose.onNodeWithTag("test-navigation").assertExists()
+        compose.onNodeWithTag("assistant-send").performClick()
+        compose.runOnIdle {assertEquals(draft,sent)}
+    }
+}

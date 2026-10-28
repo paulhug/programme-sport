@@ -84,6 +84,10 @@ def case_diagnostics(result, log):
     if viewport:
         names=('ime_visible','send_displayed','input_displayed')
         rows.append(dict(native_weekly_viewport=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(viewport)]))
+    copilot=re.findall(r'^INSTRUMENTATION_STATUS: native_copilot_ime=([01]{8})\r?$',log,re.MULTILINE)
+    if copilot:
+        names=('long_reply_ime','font_200_ime','landscape_200_ime','recreation_ime','back_keeps_thread','draft_preserved','reply_preserved','android_accessibility')
+        rows.append(dict(native_copilot_ime=[dict(zip(names,(bit=='1' for bit in value))) for value in dict.fromkeys(copilot)]))
     return rows
 
 

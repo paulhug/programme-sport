@@ -320,7 +320,7 @@ private fun AssistantScreenWithSwitch(
     val conflicts = state.activities.count { it.reviewState == ReviewState.TO_REVIEW } +
         state.activities.count { it.state == ActivityState.PLANNED }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    val navigation: @Composable () -> Unit = {
         AssistantTopBar(
             subtitle = readiness.chipFr,
             onSubtitle = { readinessOpen = true },
@@ -333,14 +333,8 @@ private fun AssistantScreenWithSwitch(
             alertCount = conflicts,
             onOpenAlerts = { showAlerts = true },
         )
-        WeekReviewEntry()
-        origin?.let { AssistantOriginBanner(it) }
-        if (readiness.banner) ReadinessBanner(readiness, { navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = true }
-        activeResumePlan?.takeIf { it.kind == AssistantResume.Kind.BOTTOM_NEW_DAY && history.isNotEmpty() }?.let { plan ->
-            Text(listOfNotNull(plan.dayMarkerFr, plan.gapFr).joinToString(" · "),
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).testTag("assistant-resume-day"),
-                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    }
+    AssistantConversationLayout(navigation = navigation, conversation = { threadModifier, scrollingNavigation ->
         key(conversation) { ChatThread(
             history = history,
             pendingUserText = pendingUserText,
@@ -358,7 +352,29 @@ private fun AssistantScreenWithSwitch(
             onWhy = { whyTurn = it },
             onDiagnostic = { diagnosticTurn = it },
             onSuggestion = { send(it) },
-            modifier = Modifier.weight(1f),
+            modifier = threadModifier,
+            header = {
+                if (scrollingNavigation) navigation()
+                WeekReviewEntry()
+                origin?.let { AssistantOriginBanner(it) }
+                if (readiness.banner) ReadinessBanner(readiness, { navigate(AssistantNavigation("assistant-settings")) }) { readinessOpen = true }
+                activeResumePlan?.takeIf { it.kind == AssistantResume.Kind.BOTTOM_NEW_DAY && history.isNotEmpty() }?.let { plan ->
+                    Text(listOfNotNull(plan.dayMarkerFr, plan.gapFr).joinToString(" · "),
+                        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp).testTag("assistant-resume-day"),
+                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    TextButton({choosingContext=true},enabled=!generating,modifier=Modifier.testTag("assistant-add-context")) { Text(if(selectedContext==null) "+ Contexte" else "Changer") }
+                    selectedContext?.let { selection->
+                        val label=AssistantSelectedContext.resolve(selection,assistantWorld(state,vm.pack,System.currentTimeMillis())).label
+                        Text(label,Modifier.weight(1f).testTag("assistant-selected-context"),style=MaterialTheme.typography.labelMedium,maxLines=2)
+                        TextButton({contextJson=null},enabled=!generating) { Text("Retirer") }
+                    }
+                }
+                if (initialContext?.healthMetric != null) TextButton(dismiss, Modifier.testTag("assistant-return-health")) {
+                    Text("Retour à la mesure et à sa source")
+                }
+            },
             welcome = com.programmesport.experience.assistant.AssistantWelcome.scene(
                 hasJournal = state.activities.isNotEmpty() || state.goals.isNotEmpty(), healthAccess = settings.assistantHealthAccess),
             returnToReading = returnToReading,
@@ -368,25 +384,16 @@ private fun AssistantScreenWithSwitch(
             onViewport = { vm.assistantViewports.save(conversation, it) },
             onVisibleTurns = { visibleTurns = it },
         ) }
-        Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),verticalAlignment=Alignment.CenterVertically) {
-            TextButton({choosingContext=true},enabled=!generating,modifier=Modifier.testTag("assistant-add-context")) { Text(if(selectedContext==null) "+ Contexte" else "Changer") }
-            selectedContext?.let { selection->
-                val label=AssistantSelectedContext.resolve(selection,assistantWorld(state,vm.pack,System.currentTimeMillis())).label
-                Text(label,Modifier.weight(1f).testTag("assistant-selected-context"),style=MaterialTheme.typography.labelMedium,maxLines=2)
-                TextButton({contextJson=null},enabled=!generating) { Text("Retirer") }
-            }
-        }
-        if (initialContext?.healthMetric != null) TextButton(dismiss, Modifier.testTag("assistant-return-health")) {
-            Text("Retour à la mesure et à sa source")
-        }
+    }, composer = { maxInputHeight ->
         Composer(
+            maxInputHeight = maxInputHeight,
             text = text,
             onTextChange = { text = it.take(4000) },
             generating = generating,
             onSend = { val toSend = text.trim(); if (toSend.isNotBlank()) { text = ""; send(toSend) } },
             onStop = vm::stopAssistant,
         )
-    }
+    })
 
     if(choosingContext) AssistantContextPicker(state,{choosingContext=false}) { contextJson=Codec.json.encodeToString(it);choosingContext=false }
     if (showConversations) ConversationListSheet(
@@ -574,12 +581,14 @@ internal fun ChatThread(
     /** Le tour où l'on lisait avant une reprise un autre jour : un bouton y ramène. */
     returnToReading: String? = null,
     onResumePlan: (AssistantResume.Plan) -> Unit = {},
+    header: (@Composable () -> Unit)? = null,
 ) {
     if (history.isEmpty() && !generating && pendingUserText == null && failedText == null) {
         Column(
             modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
         ) {
+            header?.invoke()
             // Assistant 2027 : généraliste d'abord ; les données ensuite, comme un choix (AssistantWelcome).
             SignatureSurface(SignatureTone.AURORA) {
                 AssistantOrb2027(Modifier.size(112.dp))
@@ -594,7 +603,9 @@ internal fun ChatThread(
     }
     val listState = rememberLazyListState()
     val trailing = (if (pendingUserText != null) 1 else 0) + (if (generating) 1 else 0) + (if (failedText != null) 1 else 0)
-    val total = history.size + trailing + (if (moreOlderAvailable) 1 else 0)
+    val headerCount = if (header != null) 1 else 0
+    val leadingCount = headerCount + if (moreOlderAvailable) 1 else 0
+    val total = history.size + trailing + leadingCount
     var followLatest by rememberSaveable { mutableStateOf(resumeViewport?.atBottom != false) }
     var positionInitialized by rememberSaveable { mutableStateOf(false) }
     val dragged by listState.interactionSource.collectIsDraggedAsState()
@@ -636,7 +647,7 @@ internal fun ChatThread(
         val marker = resumeViewport?.takeIf(AssistantViewportPolicy::valid)
         val at = marker?.anchor?.let { id -> history.indexOfFirst { it.id == id }.takeIf { it >= 0 } }
         if (at != null) {
-            val index = at + if (moreOlderAvailable) 1 else 0
+            val index = at + leadingCount
             listState.scrollToItem(index)
             withFrameNanos { }
             // Offsets refer to one item, never an arbitrary distance through the transcript.
@@ -656,7 +667,7 @@ internal fun ChatThread(
                         java.time.Instant.ofEpochMilli(clock()).atZone(java.time.ZoneId.systemDefault()), followLatest, listState.layoutInfo.visibleItemsInfo.isNotEmpty())
                     if (plan.kind == AssistantResume.Kind.BOTTOM_NEW_DAY) {
                         onResumePlan(plan)
-                        offerReturn = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key is String }?.key as? String
+                        offerReturn = listState.layoutInfo.visibleItemsInfo.firstOrNull { item -> currentHistory.any { it.id == item.key } }?.key as? String
                         followLatest = true; scope.launch { latest() }
                     }
                     pausedAt = null
@@ -673,14 +684,14 @@ internal fun ChatThread(
             if (dragging) { followLatest = false; userScroll = true }
             if (userScroll && !scrolling && !dragging) { followLatest = !listState.canScrollForward; userScroll = false }
             if (info.visibleItemsInfo.isNotEmpty()) {
-                reportVisible(info.visibleItemsInfo.mapNotNull { it.key as? String }.toSet())
+                reportVisible(info.visibleItemsInfo.mapNotNull { item -> (item.key as? String)?.takeIf { id -> currentHistory.any { it.id == id } } }.toSet())
                 val at = clock()
                 if (positionInitialized && !scrolling && at - lastCheckpoint >= 1000) { checkpoint(); lastCheckpoint = at }
             }
         }
     }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
-    LaunchedEffect(total, streamed.length / 40, imeBottom) {
+    LaunchedEffect(total, streamed.length / 40, imeBottom, listState.layoutInfo.viewportSize) {
         if (positionInitialized && followLatest && !dragged && !listState.isScrollInProgress) latest()
     }
     val lastId = history.lastOrNull()?.id
@@ -694,7 +705,7 @@ internal fun ChatThread(
             onClick = {
                 offerReturn = null; followLatest = false
                 scope.launch {
-                    val target = index + if (moreOlderAvailable) 1 else 0
+                    val target = index + leadingCount
                     if (motion) listState.animateScrollToItem(target) else listState.scrollToItem(target)
                 }
             },
@@ -708,6 +719,7 @@ internal fun ChatThread(
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
+        if (header != null) item(key = "conversation-context") { Column { header() } }
         if (moreOlderAvailable) item(key = "load-older") {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 TextButton({ followLatest = false; onLoadOlder() }) { Text("Messages plus anciens") }
@@ -870,16 +882,14 @@ private fun ErrorBubble(onRetry: () -> Unit) {
     }
 }
 
-/**
- * targetSdk 37 impose l'affichage bord à bord : la fenêtre ne se redimensionne plus pour le
- * clavier, et c'est à la barre de saisie de consommer `WindowInsets.ime` elle-même.
- */
+/** IME is consumed by AssistantConversationLayout; the field scrolls its complete draft. */
 @Composable
-private fun Composer(text: String, onTextChange: (String) -> Unit, generating: Boolean, onSend: () -> Unit, onStop: () -> Unit) {
+internal fun Composer(text: String, onTextChange: (String) -> Unit, generating: Boolean, onSend: () -> Unit, onStop: () -> Unit,
+    maxInputHeight: androidx.compose.ui.unit.Dp = 168.dp) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Row(
             Modifier.fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+                .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -887,7 +897,7 @@ private fun Composer(text: String, onTextChange: (String) -> Unit, generating: B
             OutlinedTextField(
                 value = text,
                 onValueChange = onTextChange,
-                modifier = Modifier.weight(1f).testTag("assistant-input"),
+                modifier = Modifier.weight(1f).heightIn(max = maxInputHeight).testTag("assistant-input"),
                 placeholder = { Text("Poser une question…") },
                 shape = RoundedCornerShape(28.dp),
                 minLines = 1,

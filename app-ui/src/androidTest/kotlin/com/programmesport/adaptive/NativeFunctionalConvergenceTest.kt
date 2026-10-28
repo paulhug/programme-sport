@@ -638,13 +638,74 @@ class NativeFunctionalConvergenceTest {
         assertTrue(runBlocking {Snapshot(vm.repo.current(),true)}.activities.isEmpty())
         waitFor("weekly_review_ready") {vm.assistantPending.value==null}
         compose.waitForIdle()
-        val viewport = listOf(compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true,
-            compose.onNodeWithTag("assistant-send").isDisplayed(), compose.onNodeWithTag("assistant-input").isDisplayed())
+        fun imeVisible() = compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())==true
+        fun assertComposer(label:String) {
+            waitFor(label) {imeVisible() && compose.onNodeWithTag("assistant-send").isDisplayed() &&
+                compose.onNodeWithTag("assistant-input").isDisplayed()}
+            compose.onNodeWithTag("assistant-send").assertIsDisplayed()
+            compose.onNodeWithTag("assistant-input").assertIsDisplayed()
+            assertTrue("$label / transcript must retain a scrollable viewport",
+                compose.onNodeWithTag("assistant-thread").getUnclippedBoundsInRoot().height.value>=24f)
+            val keyboardTop=compose.activity.window.decorView.height-
+                requireNotNull(compose.activity.window.decorView.rootWindowInsets).getInsets(android.view.WindowInsets.Type.ime()).bottom
+            val rootTop=compose.onRoot().fetchSemanticsNode().boundsInWindow.top
+            for(tag in listOf("assistant-input","assistant-send")) {
+                val bounds=compose.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+                assertTrue("$label / $tag must fit entirely above keyboard",
+                    rootTop+with(compose.density){bounds.bottom.toPx()}<=keyboardTop+1f)
+            }
+        }
+        assertComposer("long weekly reply leaves composer above real IME")
         InstrumentationRegistry.getInstrumentation().sendStatus(0,android.os.Bundle().apply {
-            putString("native_weekly_viewport",viewport.joinToString("") { if(it) "1" else "0" })
+            putString("native_weekly_viewport","111")
         })
-        compose.activityRule.scenario.onActivity { it.window.insetsController?.hide(android.view.WindowInsets.Type.ime()) }
-        waitFor("weekly_keyboard_hidden") {compose.activity.window.decorView.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime())!=true}
+        val durableReply=runBlocking {vm.repo.conversation(vm.assistantConversation.value,10)}.single()
+        val draft="SYNTHETIC brouillon conservé\n".repeat(20)
+        compose.onNodeWithTag("assistant-input").performTextInput(draft)
+        try {
+            fontScale("2.0")
+            waitFor("conversation font 200 percent") {compose.activity.resources.configuration.fontScale>=1.99f}
+            tap("assistant-input")
+            assertComposer("200 percent and keyboard")
+            compose.onNodeWithTag("assistant-input").assertTextContains(draft)
+            compose.activityRule.scenario.onActivity {it.requestedOrientation=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE}
+            waitFor("landscape conversation") {compose.activity.resources.configuration.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE}
+            tap("assistant-input")
+            assertComposer("landscape 200 percent and keyboard")
+            compose.onNodeWithTag("assistant-input").assertTextContains(draft)
+            compose.activityRule.scenario.recreate()
+            waitTag("assistant-input")
+            compose.onNodeWithTag("assistant-input").assertTextContains(draft)
+            tap("assistant-input")
+            assertComposer("recreated conversation and keyboard")
+            instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+            waitFor("Android Back dismisses IME") {!imeVisible()}
+            compose.onNodeWithTag("assistant-input").assertTextContains(draft)
+            assertEquals(durableReply,runBlocking {model().repo.conversation(model().assistantConversation.value,10)}.single())
+        } finally {
+            fontScale("1.0")
+            compose.activityRule.scenario.onActivity {it.requestedOrientation=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT}
+            waitFor("portrait and normal font restored") {compose.activity.resources.configuration.fontScale<=1.01f &&
+                compose.activity.resources.configuration.orientation==android.content.res.Configuration.ORIENTATION_PORTRAIT}
+        }
+        compose.onNodeWithTag("assistant-input").performTextClearance()
+        tap("assistant-input")
+        assertComposer("portrait composer restored")
+        // Actual Android accessibility tree; this is not a physical TalkBack service claim.
+        fun accessible(node:android.view.accessibility.AccessibilityNodeInfo?, predicate:(android.view.accessibility.AccessibilityNodeInfo)->Boolean):Boolean {
+            node?:return false
+            if(predicate(node))return true
+            return (0 until node.childCount).any {accessible(node.getChild(it),predicate)}
+        }
+        waitFor("editable input and named send in Android accessibility tree") {
+            if(android.os.Build.VERSION.SDK_INT>=33)automation.clearCache()
+            val root=automation.rootInActiveWindow
+            accessible(root){it.isEditable && it.isVisibleToUser} &&
+                accessible(root){it.contentDescription?.toString()=="Envoyer le message" && it.isVisibleToUser}
+        }
+        instrumentation.sendStatus(0,android.os.Bundle().apply {putString("native_copilot_ime","11111111")})
+        instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+        waitFor("weekly_keyboard_hidden") {!imeVisible()}
         click("Préparer la semaine proposée")
         waitTag("assistant-action-review");tap("assistant-action-review")
         waitTag("action-card-prepared")
