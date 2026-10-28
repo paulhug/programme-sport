@@ -1,0 +1,23 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 7892,
+  "device_model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "complete": true,
+  "run_count": 1,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [
+    {
+      "class": "com.programmesport.adaptive.NativeOutsideAppTest",
+      "test": "sharedImageIsReadableOnlyThroughItsTemporaryUriAndErasedOnCancel",
+      "status": "passed",
+      "last_phase": "FIXTURE_READY",
+      "duration_ms": 3578.7528
+    }
+  ],
+  "application_apk_sha256": "92f393fa9705264069284b3d937ba6966899277916ac288eedec9d60f140e2a7",
+  "test_apk_sha256": "98ac0094ca65bdc8346746d481f01cf6914ec1caf66d422d9424b6f991efd7b1"
+}

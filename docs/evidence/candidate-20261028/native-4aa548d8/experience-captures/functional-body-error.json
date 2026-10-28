@@ -1,0 +1,42 @@
+{
+  "test": "assembledExperienceCapturesForClaude",
+  "phase": "waiting for 01-today",
+  "category": "IllegalArgumentException",
+  "source_frames": [
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.captureExperience$scrollCapture",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 255
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.captureExperience",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 348
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.assembledExperienceCapturesForClaude",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 177
+    },
+    {
+      "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+      "file": "AndroidJUnit4.java",
+      "line": 162
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 68
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 59
+    },
+    {
+      "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+      "file": "AndroidJUnitRunner.java",
+      "line": 467
+    }
+  ]
+}

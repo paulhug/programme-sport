@@ -1,0 +1,16 @@
+{
+  "scope": "runner GitHub hébergé jetable, seul /usr/share/dotnet inutilisé",
+  "beforeBytes": {
+    "workspace": 7837315072,
+    "temporary": 7837315072
+  },
+  "afterBytes": {
+    "workspace": 14005092352,
+    "temporary": 14005092352
+  },
+  "requiredFreeBytes": 8589934592,
+  "dotnetRemoved": true,
+  "ready": true,
+  "androidSdkTouched": false,
+  "userDataTouched": false
+}

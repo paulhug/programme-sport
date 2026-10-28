@@ -1,0 +1,16 @@
+{
+  "api": "34",
+  "abi": "x86_64",
+  "model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "emulator": "1",
+  "Galaxy_physique": "NON TEST\u00c9",
+  "animation_scales": {
+    "animator_duration_scale": "null",
+    "window_animation_scale": "1.0",
+    "transition_animation_scale": "1.0"
+  },
+  "notification_permission": "POST_NOTIFICATIONS granted only to disposable debug fixture",
+  "bluetooth_setting": "1",
+  "fixture_process_reset_before_instrumentation": true
+}

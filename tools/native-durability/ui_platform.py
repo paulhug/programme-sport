@@ -7,6 +7,7 @@ in exception hooks and dependencies when this directory is on sys.path.
 import argparse, hashlib, importlib.util, json, pathlib, re, subprocess
 from phase_costs import collect as collect_phase_costs, collect_fine_history
 from platform_progress import collect as collect_platform_progress
+from external_ui import ExternalUiMonitor
 
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('durability',pathlib.Path(__file__).with_name('run.py'))
@@ -110,7 +111,10 @@ def main():
     (a.output/'environment.json').write_text(json.dumps(environment,indent=2)+'\n')
     if 'package:'+PACKAGE+'\n' not in existing or module.installed_apk_hash(call,PACKAGE)!=hashlib.sha256(a.apk.read_bytes()).hexdigest():
         call('install','-r',str(a.apk),timeout=600)
-    call('install','-r',str(a.test_apk),timeout=300)
+    test_package=PACKAGE+'.test'
+    test_installed=call('shell','pm','list','packages',test_package)
+    if 'package:'+test_package+'\n' not in test_installed or module.installed_apk_hash(call,test_package)!=hashlib.sha256(a.test_apk.read_bytes()).hexdigest():
+        call('install','-r',str(a.test_apk),timeout=300)
     if module.installed_apk_hash(call,PACKAGE)!=hashlib.sha256(a.apk.read_bytes()).hexdigest() or module.installed_apk_hash(call,PACKAGE+'.test')!=hashlib.sha256(a.test_apk.read_bytes()).hexdigest():
         raise RuntimeError('Installed platform APK differs from the supplied bench APK')
     # Instrumentation uses a new PID, but old task/windows and services can remain.
@@ -131,9 +135,14 @@ def main():
     call('shell','run-as',PACKAGE,'rm','-f','files/native-health-phases.json','files/native-health-fine-metrics.json')
     call('shell','run-as',PACKAGE,'rm','-f','files/native-functional-body-error.json')
     command=['shell','am','instrument','-w','-r','-e','listener','com.programmesport.adaptive.NativePlatformEvidence','-e','class',a.classes,*extra,RUNNER]
+    external_ui=ExternalUiMonitor(call,environment,PACKAGE)
+    external_ui.start()
     try:
         log=module.instrument(call,a.output,PACKAGE,command,a.timeout)
     finally:
+        external_ui.stop()
+        environment['external_ui']=external_ui.metadata
+        (a.output/'environment.json').write_text(json.dumps(environment,indent=2)+'\n')
         # A timeout still contains useful source locations from earlier failed cases.
         # Preserve only validated technical identities, never the raw exception payload.
         partial = a.output/'instrumentation.txt'
@@ -170,6 +179,9 @@ def main():
     result.update({'application_apk_sha256':hashlib.sha256(a.apk.read_bytes()).hexdigest(),'test_apk_sha256':hashlib.sha256(a.test_apk.read_bytes()).hexdigest()})
     (a.output/'results.json').write_text(json.dumps(result,indent=2)+'\n')
     print('NATIVE_PLATFORM_CASES '+json.dumps(case_diagnostics(result,log),ensure_ascii=False),flush=True)
+    print('NATIVE_EXTERNAL_UI '+json.dumps(external_ui.metadata),flush=True)
+    if external_ui.metadata['target_error_seen'] or external_ui.metadata['other_error_seen']:
+        raise RuntimeError('An unhandled application error dialog invalidates the native receipt')
     module.classify(result)
     module.validate_selection(result,a.classes.split(','))
     if a.force_stop:

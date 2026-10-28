@@ -1,0 +1,37 @@
+{
+  "test": "recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn",
+  "phase": "waiting for digital-body",
+  "category": "AssertionError",
+  "source_frames": [
+    {
+      "method": "androidx.compose.ui.test.AssertionsKt.assertIsDisplayed",
+      "file": "Assertions.kt",
+      "line": 34
+    },
+    {
+      "method": "com.programmesport.adaptive.NativeFunctionalConvergenceTest.recordsOpenTheirCanonicalSourceAndBodyPeriodSurvivesShareAndThreadReturn",
+      "file": "NativeFunctionalConvergenceTest.kt",
+      "line": 548
+    },
+    {
+      "method": "androidx.test.ext.junit.runners.AndroidJUnit4.run",
+      "file": "AndroidJUnit4.java",
+      "line": 162
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 68
+    },
+    {
+      "method": "androidx.test.internal.runner.TestExecutor.execute",
+      "file": "TestExecutor.java",
+      "line": 59
+    },
+    {
+      "method": "androidx.test.runner.AndroidJUnitRunner.onStart",
+      "file": "AndroidJUnitRunner.java",
+      "line": 467
+    }
+  ]
+}

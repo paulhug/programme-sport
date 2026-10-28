@@ -196,20 +196,23 @@ class NativeFunctionalConvergenceTest {
             try {
                 instrumentation.waitForIdleSync()
                 var captured: android.graphics.Bitmap? = null
-                repeat(5) { attempt ->
+                repeat(10) { attempt ->
                     if(captured == null) {
                         compose.activityRule.scenario.onActivity { it.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE) }
                         instrumentation.waitForIdleSync()
-                        android.os.SystemClock.sleep(200)
+                        android.os.SystemClock.sleep(500)
                         var secure = false
                         var focused = false
                         compose.activityRule.scenario.onActivity {
                             secure = it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
                             focused = it.window.decorView.hasWindowFocus()
                         }
-                        captured = instrumentation.uiAutomation.takeScreenshot()
+                        val activePackage=instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()
+                        val ownedWindow=activePackage==compose.activity.packageName ||
+                            (focused && activePackage=="com.google.android.inputmethod.latin")
+                        captured = if(ownedWindow) instrumentation.uiAutomation.takeScreenshot() else null
                         captureStates.put(org.json.JSONObject().put("name",name).put("attempt",attempt+1)
-                            .put("window_secure",secure).put("activity_focused",focused).put("captured",captured!=null))
+                            .put("window_secure",secure).put("activity_focused",focused).put("owned_window",ownedWindow).put("captured",captured!=null))
                     }
                 }
                 val bitmap = requireNotNull(captured) { "NATIVE_SCREENSHOT_UNAVAILABLE" }
@@ -247,13 +250,12 @@ class NativeFunctionalConvergenceTest {
         }
         fun scrollCapture(name: String) {
             // Real touch scroll on the Activity; no replacement composable or injected UI.
-            val size = compose.activity.resources.displayMetrics
-            val now = android.os.SystemClock.uptimeMillis()
-            val x = size.widthPixels * .5f
-            for (step in 0..12) {
-                val action = when (step) { 0 -> android.view.MotionEvent.ACTION_DOWN; 12 -> android.view.MotionEvent.ACTION_UP; else -> android.view.MotionEvent.ACTION_MOVE }
-                instrumentation.sendPointerSync(android.view.MotionEvent.obtain(now, now + step * 24L, action,
-                    x, size.heightPixels * (.72f - step * .035f), 0).also { it.source = android.view.InputDevice.SOURCE_TOUCHSCREEN })
+            phase="waiting for capture-window"
+            compose.waitUntil(30_000) {
+                instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString()==compose.activity.packageName
+            }
+            compose.onAllNodes(isRoot()).onLast().performTouchInput {
+                swipeUp(startY=height*.72f,endY=height*.3f,durationMillis=300)
             }
             capture(name)
         }
@@ -533,17 +535,17 @@ class NativeFunctionalConvergenceTest {
         compose.waitForIdle()
         waitTag("records-wall")
         tap("nav-health");tap("space-tab-digital");waitTag("digital-body")
-        compose.onNodeWithTag("body-voyage-YEAR").performScrollTo()
-        val bodyScroll = compose.onAllNodes(SemanticsMatcher("vertical body viewport") {
-            it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)!=null
+        compose.onNodeWithTag("body-voyage").performScrollTo()
+        val bodyScroll = compose.onAllNodes(SemanticsMatcher("horizontal body period selector") {
+            it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange)!=null
         } and hasAnyDescendant(hasTestTag("body-voyage-YEAR")))
         if(bodyScroll.fetchSemanticsNodes().isNotEmpty()) {
-            val viewport=bodyScroll.onFirst().fetchSemanticsNode().boundsInRoot
-            val target=compose.onNodeWithTag("body-voyage-YEAR").fetchSemanticsNode().boundsInRoot
             bodyScroll.onFirst().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) {
-                it(0f,target.center.y-(viewport.top+viewport.height*.4f))
+                it(10000f,0f)
             }
         }
+        compose.waitForIdle()
+        compose.onNodeWithTag("body-voyage-YEAR").performScrollTo()
         compose.waitForIdle()
         compose.onNodeWithTag("body-voyage-YEAR").assertIsDisplayed().performClick()
         waitTag("body-voyage-label")

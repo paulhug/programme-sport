@@ -1,0 +1,20 @@
+{
+  "level": "Android instrumentation",
+  "api": 34,
+  "abi": "x86_64",
+  "process_pid": 7093,
+  "device_model": "sdk_gphone64_x86_64",
+  "hardware": "ranchu",
+  "complete": false,
+  "run_count": 0,
+  "failure_count": 0,
+  "ignored_count": 0,
+  "tests": [],
+  "active_case": {
+    "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+    "test": "nativeMapMovesBetweenPlannerAndOutingWithoutRecreationOrCameraLoss",
+    "status": "running",
+    "last_phase": "MAP_LAUNCH_REQUESTED",
+    "duration_ms": 391.77042
+  }
+}
