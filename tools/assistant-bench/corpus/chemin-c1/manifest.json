@@ -1,0 +1,26 @@
+{
+  "corpus": "chemin-c1",
+  "lot": "C1",
+  "ambitionCount": 200,
+  "adverseCount": 40,
+  "totalCount": 240,
+  "demo5Ids": [
+    "c1-amb-001",
+    "c1-amb-002",
+    "c1-amb-003",
+    "c1-amb-004",
+    "c1-amb-005"
+  ],
+  "demo5Phrases": [
+    "Marathon de Paris en 3 h 15 l'an prochain",
+    "Réussir le grand écart",
+    "Terminer la Diagonale des Fous dans deux ans",
+    "Tenir une minute en apnée",
+    "Me mettre au kitesurf cet été"
+  ],
+  "ambitionsSha256": "db521980dcd53d930b7433e89c3037ea208a7615cdfd3410cde1025270a6e152",
+  "adversesSha256": "a9e821922a302f302b67c5a2527f210f0b53372ac2465fe08a2f7881e20eedd0",
+  "provisionalOntology": true,
+  "evaluatesC2": false,
+  "notice": "Corpus juge futur de C2. Rejeu structurel sans modèle. Ontologie provisoire (prov:)."
+}
