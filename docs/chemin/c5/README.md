@@ -39,6 +39,11 @@ Lot **C5** du [plan directeur](../LE-CHEMIN-PLAN-DIRECTEUR.md) §7.
 | `ironman.md` | known_sourced (distances marque) |
 | `hyrox-divisions-rankings.md` | known_sourced (rulebook Singles 26/27) |
 
-## Alignement ontologie
+## Alignement ontologie / sceaux (D-06)
 
-Tous les IDs restent `prov:` jusqu'à validation Claude. Table d'alignement : voir corpus C1 `ontology-alignment.md` (branche C1) — **non modifiée ici**.
+Les fiches sont **documentaires** : elles ne prouvent pas qu'une méthode est qualifiée, testée ou activable.
+**Aucun sceau technique** (`CONSTRUIT`/`ADAPTE`) n'est écrit à la main dans les fiches (D-06).
+Les ids de capacités peuvent citer la forme C0 (D-07) à titre documentaire ; pas d'activation runtime.
+Table d'alignement corpus : branche C1 `ontology-alignment.md`.
+
+Qualification CW-UX27-012 : correction PubMed 20309785 ; compléments ultra / high-expenditure ; retrait `expectedSealHint`.

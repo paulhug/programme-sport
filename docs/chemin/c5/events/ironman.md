@@ -38,3 +38,7 @@
 
 - Cut-offs, D+, température, ordre des transitions : **spécifiques à chaque course** — non inventés ici.  
 - Une ambition « Ironman 70.3 dans 14 mois » reste `unverified` pour le *lieu* tant que l'édition locale n'est pas sourcée ; les distances de format ci-dessus sont celles de la marque.
+
+## Sceau (D-06)
+
+Fiche défi documentaire uniquement. **Aucun sceau technique** n'est attribué par cette fiche. Le sceau d'une ambition citant cet événement se calcule depuis C0 × exigences ; les chiffres d'événement sans source datée restent bloquants.

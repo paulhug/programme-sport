@@ -35,7 +35,7 @@
 
 - Ultra endurance, D+, tolérance excentrique / descentes, nuit (départ 22h), autonomie matériel obligatoire (lampe, 1,5 L, coupe-pluie soudée, etc. — liste sur la page).  
 - Bâtons **interdits** (règle page).  
-- Sceau typique attendu côté C1 : ACCOMPAGNE / ADAPTE selon SelfModel — **hypothèse**, pas un moteur.
+- **D-06** : aucun sceau technique déclaré par cette fiche. Le sceau se calcule depuis les registres C0 (exigences déterminantes × couverture) ; un plafond humain éventuel relève de la sécurité/encadrement. Aujourd'hui M4 absent → exigences ultra/D+/nuit restent `unregistered` / HORS_CHAMP côté calcul.
 
 ## Limites
 

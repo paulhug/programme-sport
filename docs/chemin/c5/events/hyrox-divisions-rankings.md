@@ -49,3 +49,7 @@ Classements Pro / Open et règles World Championship : voir sections qualificati
 
 - Ambition « Top 100 HYROX » : rang sans chrono inventé ; catégorie + saison requises.  
 - `prov:` non convertis tant que C0 non approuvée.
+
+## Sceau (D-06)
+
+Fiche défi documentaire uniquement. **Aucun sceau technique** n'est attribué par cette fiche. Le sceau d'une ambition citant cet événement se calcule depuis C0 × exigences ; les chiffres d'événement sans source datée restent bloquants.

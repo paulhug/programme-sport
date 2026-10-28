@@ -8,6 +8,7 @@
 | dateVerification | **2026-10-28** |
 | evidenceLevel | **B** (études expérimentales downhill / effet de séance répétée) |
 | provisionalOntology | true |
+| qualificationStatus | **documentaire** — ne prouve pas méthode qualifiée / testée / activable (D-06) |
 
 ## Intention
 

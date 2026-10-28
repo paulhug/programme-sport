@@ -8,6 +8,7 @@
 | dateVerification | **2026-10-28** |
 | evidenceLevel | **B/C** (études d'intervalles en côte ; spécificité de pente) |
 | provisionalOntology | true |
+| qualificationStatus | **documentaire** — ne prouve pas méthode qualifiée / testée / activable (D-06) |
 
 ## Intention
 

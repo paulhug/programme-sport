@@ -8,6 +8,7 @@
 | dateVerification | **2026-10-28** |
 | evidenceLevel | **B** (méta concurrent training ; consensus activité / adiposité) |
 | provisionalOntology | true |
+| qualificationStatus | **documentaire** — ne prouve pas méthode qualifiée / testée / activable (D-06) |
 
 ## Intention
 

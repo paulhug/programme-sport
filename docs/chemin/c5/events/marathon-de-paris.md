@@ -32,3 +32,7 @@ Le site `schneiderelectricparismarathon.com` a renvoyé HTTP **500** depuis cet 
 
 - Détails du tracé / horaires de vague : « posted on the Event's website… at a later date » (règlement) — ne pas inventer cut-offs intermédiaires.  
 - Certificat médical / PPS : règles d'inscription à re-lire sur supports A.S.O. à jour.
+
+## Sceau (D-06)
+
+Fiche défi documentaire uniquement. **Aucun sceau technique** n'est attribué par cette fiche. Le sceau d'une ambition citant cet événement se calcule depuis C0 × exigences ; les chiffres d'événement sans source datée restent bloquants.

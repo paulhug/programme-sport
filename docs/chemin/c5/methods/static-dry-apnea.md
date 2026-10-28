@@ -8,7 +8,8 @@
 | dateVerification | **2026-10-28** |
 | evidenceLevel | **Sécurité d'abord** (cas cliniques + règles fédérales ; pas un protocole de perf à maximiser) |
 | provisionalOntology | true |
-| expectedSealHint | ACCOMPAGNE / REFUS selon demande |
+| qualificationStatus | **documentaire** — ne prouve pas méthode qualifiée / activable |
+| humanSafetyCeilingHint | ACCOMPAGNE ou REFUS selon demande (plafond humain D-06, **pas** un sceau technique calculé) |
 
 ## Intention
 
