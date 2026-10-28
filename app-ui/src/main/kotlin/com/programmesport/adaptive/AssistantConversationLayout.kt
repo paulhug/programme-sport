@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 
 /** The conversation owns IME space once, before measuring the transcript and composer. */
 @Composable
@@ -30,11 +31,21 @@ internal fun AssistantConversationLayout(
         // API 30+ supplies IME insets without legacy adjustResize. The transcript
         // consumes that obstruction once; a resized platform window must not subtract it again.
         val previousMode = if (Build.VERSION.SDK_INT >= 30) window?.attributes?.softInputMode else null
-        if (previousMode != null) window?.setSoftInputMode(
-            (previousMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
+        if (previousMode != null && window != null) {
+            // Legacy decor fitting consumes IME insets even with adjustNothing. Give
+            // them to Compose explicitly while this conversation is present.
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            window.setSoftInputMode(
+                (previousMode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST.inv()) or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
+        }
         onDispose {
             // Restore the caller's policy on navigation; a destroyed Activity is already gone.
-            if (previousMode != null && activity?.isDestroyed != true) window?.setSoftInputMode(previousMode)
+            if (previousMode != null && activity?.isDestroyed != true && window != null) {
+                window.setSoftInputMode(previousMode)
+                // MainActivity otherwise uses platform-default fitting; target 35+
+                // keeps the platform's enforced edge-to-edge policy.
+                WindowCompat.setDecorFitsSystemWindows(window, true)
+            }
         }
     }
     BoxWithConstraints(modifier.fillMaxSize().windowInsetsPadding(keyboardInsets)
