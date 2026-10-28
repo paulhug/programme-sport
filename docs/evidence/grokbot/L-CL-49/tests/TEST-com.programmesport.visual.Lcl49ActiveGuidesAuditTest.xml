@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.visual.Lcl49ActiveGuidesAuditTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-28T23:17:51.864Z" hostname="grok-bot-vm-478409253" time="0.007">
+  <properties/>
+  <testcase name="historicalReviewMarksThemAsCorrectedInLcl23Lcl24" classname="com.programmesport.visual.Lcl49ActiveGuidesAuditTest" time="0.0"/>
+  <testcase name="threeTargetsRemainInOfficialAdmissionRegisters" classname="com.programmesport.visual.Lcl49ActiveGuidesAuditTest" time="0.001"/>
+  <testcase name="backSquatBarSitsOnTrapsBelowC7WithRackAndDistinctStandDescentBottom" classname="com.programmesport.visual.Lcl49ActiveGuidesAuditTest" time="0.002"/>
+  <testcase name="pullupHangChinAboveWithoutNeckHyperextensionOrSupinatedElbows" classname="com.programmesport.visual.Lcl49ActiveGuidesAuditTest" time="0.001"/>
+  <testcase name="deadliftLabelsMatchFloorToLockoutKinematicsWithoutSquatStartOrNeckExtension" classname="com.programmesport.visual.Lcl49ActiveGuidesAuditTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
