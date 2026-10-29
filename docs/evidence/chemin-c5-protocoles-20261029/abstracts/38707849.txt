@@ -1,0 +1,58 @@
+1. Int J Sports Phys Ther. 2024 May 1;19(5):591-608. doi: 10.26603/001c.116332. 
+eCollection 2024.
+
+Preparation For Flight: The Physical Profile of Pre-Professional and 
+Professional Circus Artists in the United States.
+
+Greenspan SJ(1)(2), Stuckey MI(3).
+
+Author information:
+(1)Physical Therapy Samuel Merritt University.
+(2)Artletic Science.
+(3)Centre de recherche, d'innovation et de transfert en arts du cirque École 
+nationale de cirque.
+
+BACKGROUND: Established norms for fitness and performance measures are lacking 
+in circus arts. These would assist healthcare professionals and coaches to 
+screen for readiness to participate in training or performance, determine 
+post-injury return to performance, and develop targeted conditioning programs.
+PURPOSE: The purpose of this research was to establish norms for trunk and 
+extremity physical exam and performance measures in circus artists by 
+professional status, assigned sex at birth (ASAB), and age.
+STUDY DESIGN: Descriptive laboratory study.
+METHODS: Circus artists (n=201; ages 13-69y; 172 females ASAB, 29 males ASAB) 
+from 10 cities across the United States underwent a baseline physical 
+examination including shoulder, hip and trunk measures of passive (PROM) and 
+active (AROM) range of motion, measures of flexibility (shoulder and hip), 
+strength (manual muscle tests, grip strength), cardiovascular fitness (3 
+minute-step test), balance (single limb and handstand), and performance, 
+(pull-ups, and the closed kinetic chain upper extremity stability test 
+[CKCUEST]). ANOVAs were used to determine between group differences by age and 
+T-tests to discern differences by ASAB or professional status.
+RESULTS: Differences existed by professional status for shoulder external 
+rotation PROM, hip PROM, hip flexibility, shoulder and abdominal strength, and 
+cardiovascular fitness. Sex differences were seen in active scapular upward 
+rotation, hip and shoulder PROM and flexibility, hip and grip strength, and for 
+functional performance measures (pull-ups, CKCUEST). Differences by age were 
+limited to active scapular upward rotation, shoulder PROM, flexibility and 
+strength, cardiovascular fitness, and balance. Overall, professionals 
+outperformed pre-professionals for lower abdominal strength, pull-ups, handstand 
+balance, cardiovascular fitness, hamstring, and straddle flexibility. Generally, 
+males ASAB demonstrated greater shoulder flexibility and upper body functional 
+strength while females ASAB had greater hip and lumbar flexibility and hip 
+strength. No measures showed consistent declines with increasing age, though 
+some showed differences between adolescents and adults.
+CONCLUSION: These normative values for physical characteristics and functional 
+performance in pre-professional and professional circus artists may be used to 
+guide screening for readiness to participate in advanced training or 
+performance, return to performance after injury, and the development of targeted 
+strength and conditioning programs.
+LEVEL OF EVIDENCE: 3.
+
+© The Author(s).
+
+DOI: 10.26603/001c.116332
+PMCID: PMC11065775
+PMID: 38707849
+
+Conflict of interest statement: The authors report no conflicts of interest.

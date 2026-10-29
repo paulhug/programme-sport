@@ -1,0 +1,22 @@
+{
+  "noteFr": "Mutations appliquées à une copie des fiches réelles ; chacune doit déclencher le code d'erreur indiqué.",
+  "cases": [
+    {"name": "statut inconnu", "protocol": 0, "set": {"status": "VALIDE"}, "expect": "E_STATUS"},
+    {"name": "sans source", "protocol": 0, "set": {"sourceIds": []}, "expect": "E_NO_SOURCE"},
+    {"name": "source inexistante", "protocol": 0, "set": {"sourceIds": ["src:inventee2099"]}, "expect": "E_SOURCE_UNKNOWN"},
+    {"name": "date absente", "protocol": 0, "set": {"verifiedAt": ""}, "expect": "E_DATE"},
+    {"name": "champ numérique", "protocol": 0, "set": {"angle": 120}, "expect": "E_NUMERIC_FIELD"},
+    {"name": "clé de seuil", "protocol": 0, "set": {"seuilProgression": "voir texte"}, "expect": "E_FORBIDDEN_KEY"},
+    {"name": "nombre non cité", "protocol": 0, "set": {"grandeur": "Angle cible de 150 °"}, "expect": "E_UNQUOTED_NUMBER"},
+    {"name": "citation inventée", "protocol": 0, "quote": {"sourceId": "src:cejudo2015", "locator": "Résumé", "text": "The front split test showed an ICC of 0.99"}, "expect": "E_QUOTE_NOT_IN_EVIDENCE"},
+    {"name": "citation sans localisation", "protocol": 0, "quote": {"sourceId": "src:cejudo2015", "locator": "", "text": "Fifty healthy recreational athletes participated in this study."}, "expect": "E_QUOTE_LOCATOR"},
+    {"name": "terme médical", "protocol": 0, "set": {"grandeur": "Score de santé de la hanche"}, "expect": "E_MEDICAL_TERM"},
+    {"name": "rattachement non proposition", "protocol": 0, "capacity": {"statut": "OFFICIEL"}, "expect": "E_NOT_PROPOSAL"},
+    {"name": "inscrit dans la matrice", "protocol": 0, "capacity": {"inscritDansMatrice236": true}, "expect": "E_WIRED_FLAG"},
+    {"name": "facette hors catalogue C0", "protocol": 0, "capacity": {"facetsProposal": {"axis": "grand_ecart"}}, "expect": "E_FACET_NOT_IN_C0"},
+    {"name": "facette de modalité créée pour la montée (CL-05)", "protocolId": "proto:asc-iirt", "capacity": {"facetsProposal": {"modality": "run"}}, "expect": "E_CL05_FACET"},
+    {"name": "reproductible sans citation de fiabilité", "protocolId": "proto:hip-straddle-cirque", "set": {"status": "PROTOCOLE_REPRODUCTIBLE"}, "expect": "E_REPRO_NO_RELIABILITY_QUOTE"},
+    {"name": "lacune résolue malgré décision en attente", "gap": 0, "gapSet": {"statut": "résolue"}, "expect": "E_GAP_RESOLVED_PENDING"},
+    {"name": "conclusion gonflée", "conclusion": 1, "conclusionSet": {"conclusion": "CANDIDAT_SUFFISAMMENT_DECRIT", "candidatsPrincipaux": ["proto:asc-iirt"]}, "expect": "E_CONCL_INFLATED"}
+  ]
+}

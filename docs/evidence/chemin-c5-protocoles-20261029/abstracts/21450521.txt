@@ -1,0 +1,40 @@
+1. J Sci Med Sport. 2011 Jul;14(4):352-7. doi: 10.1016/j.jsams.2011.02.012. Epub 
+2011 Mar 29.
+
+Reliability of different models to assess heart rate recovery after submaximal 
+bicycle exercise.
+
+Arduini A(1), Gomez-Cabrera MC, Romagnoli M.
+
+Author information:
+(1)Department of Physiology, University of Valencia, Spain. 
+alessandro.arduini@uv.es
+
+OBJECTIVES: Different models to assess HR recovery have been developed but 
+knowledge of their reliability is poor at different submaximal exercise 
+intensities and recovery durations. Our aim was to determine the reliability of 
+HR recovery after a test on a cycle ergometer.
+DESIGN: Twenty-one healthy individuals performed a submaximal exercise at 65% 
+and 80% HR(max) followed by passive recovery. The exercise was repeated (retest) 
+within 2 weeks to assess reliability.
+METHOD: HR recovery was assessed by 8 models, based on monoexponential kinetics 
+or absolute recovery (recovered HR at fix time points). Intraclass correlation 
+coefficient (ICC) and standard error of measurement (SEM, %SEM) were used to 
+address reliability of measurements.
+RESULTS: We found that: (1) assessment of HR recovery after 80% HR(max) exercise 
+leads to more reliable values than after 65% HR(max) exercise (mean ICC: 0.827 
+vs. 0.747); (2) a longer recovery time increases the absolute consistency of the 
+measurement (%SEM: 26.7 at 60s, 19.5 at 120s and 16.3 at 180s, irrespective of 
+model or exercise intensity); (3) T30(min) is more reliable than T30 (ICC: 0.691 
+vs. 0.528; %SEM: 28.5 vs. 70.8) for the calculation of the fast component of HR 
+recovery (HR kinetics calculated over ≤ 60s) after exercise.
+CONCLUSIONS: A good sensitivity of measurement--large ICC and small SEM--is 
+obtained for analysis of HR recovery after submaximal exercises on the cycle 
+ergometer, especially for internal workloads of 80% HR(max). At this workload, 
+consistency of results increases for recoveries of longer duration.
+
+Copyright © 2011 Sports Medicine Australia. Published by Elsevier Ltd. All 
+rights reserved.
+
+DOI: 10.1016/j.jsams.2011.02.012
+PMID: 21450521 [Indexed for MEDLINE]

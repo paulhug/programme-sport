@@ -1,0 +1,40 @@
+1. Eur J Sport Sci. 2020 Nov;20(10):1339-1345. doi:
+10.1080/17461391.2020.1712480.  Epub 2020 Jan 25.
+
+Changes in spatio-temporal gait parameters and vertical speed during an extreme 
+mountain ultra-marathon.
+
+Jeker D(1), Falbriard M(2), Vernillo G(3)(4), Meyer F(1), Savoldelli A(4), 
+Degache F(5), Schena F(4)(6), Aminian K(2), Millet GP(1).
+
+Author information:
+(1)Institute of Sport Sciences, University of Lausanne, Lausanne, Switzerland.
+(2)Laboratory of Movement Analysis and Measurement, Ecole Polytechnique Federale 
+de Lausanne (EPFL), Lausanne, Switzerland.
+(3)Human Performance Laboratory, Faculty of Kinesiology, University of Calgary, 
+Calgary, Canada.
+(4)CeRiSM, Research Centre 'Sport, Mountain and Health', University of Verona, 
+Rovereto, Italy.
+(5)School of Health Sciences, University of Applied Science and Arts Western 
+Switzerland, Lausanne, Switzerland.
+(6)Department of Neurosciences, Biomedicine and Movement Sciences, University of 
+Verona, Verona, Italy.
+
+The aim of the present study was to investigate the effects of altitude and 
+distance on uphill vertical speed (VS) and the main spatio-temporal gait 
+parameters during an extreme mountain ultra-marathon. The VS, stride height (SH) 
+and stride frequency (SF) of 27 runners were measured with an inertial sensor at 
+the shank for two different altitude ranges (low 1300-2000 m vs high 
+2400-3200 m) of 10 mountains passes distributed over a 220 km course. There was 
+a significant interaction (F(4,52) = 4.04, p < 0.01) for the effect of altitude 
+and distance on VS. During the first passes, the mean VS was faster at lower 
+altitudes, but this difference disappeared at a quarter of the race length, 
+suggesting that neuromuscular fatigue influenced the uphill velocity to a larger 
+extent than the oxygen delivery. The average VS, SH and SF were 547 ± 135 m/h, 
+0.23 ± 0.05 m and 0.66 ± 0.09 Hz. The individual VS change for each uphill 
+portions was more strongly correlated with the changes in SH (r = 0.80, 
+P < 0.001, n = 321) than SF (r = 0.43, P < 0.001, n = 321). This suggests a 
+large effect of the knee extensors strength loss on the diminution of VS.
+
+DOI: 10.1080/17461391.2020.1712480
+PMID: 31914356 [Indexed for MEDLINE]
