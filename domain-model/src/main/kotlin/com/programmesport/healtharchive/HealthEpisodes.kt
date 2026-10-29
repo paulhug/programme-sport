@@ -94,7 +94,7 @@ object HealthEpisodes {
                 val parsed = instant(candidate + "00Z") ?: return instant(text)
                 prefix = candidate; minute = parsed
             }
-            return minute!!.plusSeconds(seconds.toLong()).plusNanos(nanos.toLong())
+            return Instant.ofEpochSecond(minute!!.epochSecond+seconds,nanos.toLong())
         }
     }
     private fun metric(field: String, type: String): String? = when(field) {
@@ -183,18 +183,20 @@ object HealthEpisodes {
                             walk(value,"$path.$field",at,to,series || field in setOf("SERIES_DATA","samples","log","route","deltas"))
                     }
                 }
-                is JsonArray -> element.forEachIndexed { i,e ->
-                    val point=e as? JsonObject
-                    val quantity=point?.get("beatsPerMinute") as? JsonObject
+                is JsonArray -> {
+                    val common=series && path=="fields.samples" && raw.key.type=="HeartRateRecord"
+                    element.forEachIndexed { i,e ->
+                    val point=if(common)e as? JsonObject else null
+                    val quantity=if(point!=null && point.size==2)point["beatsPerMinute"] as? JsonObject else null
+                    val time=if(quantity?.containsKey("unit")==true && point!=null)point["time"] as? JsonPrimitive else null
                     // Exact common HC shape. All extra fields, alternate clocks,
                     // nested quantities or other record kinds retain the generic walk.
-                    if(series && path=="fields.samples" && raw.key.type=="HeartRateRecord" &&
-                        point!=null && point.size==2 && point["time"] is JsonPrimitive &&
-                        quantity?.containsKey("unit")==true) {
-                        val explicit=times.read(text(point,"time"))
+                    if(quantity!=null && time!=null) {
+                        val explicit=times.read(time.contentOrNull)
                         val at=explicit ?: start
                         each("$path[$i].beatsPerMinute","heart_rate",at,if(explicit!=null)at else end,quantity,false)
                     } else walk(e,"$path[$i]",start,end,series)
+                }
                 }
                 else -> Unit
             }

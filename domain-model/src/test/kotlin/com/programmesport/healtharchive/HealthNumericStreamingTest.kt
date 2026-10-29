@@ -10,6 +10,29 @@ import java.security.MessageDigest
 import java.time.*
 
 class HealthNumericStreamingTest {
+    @Test fun oneInstantConstructionKeepsTheJdkClockAtEverySupportedFractionAndEpoch() {
+        val minutes=listOf("0000-01-01T00:00:","1969-12-31T23:59:","1970-01-01T00:00:",
+            "2024-02-29T12:34:","2026-10-25T00:59:","9999-12-31T23:59:")
+        val stamps=buildList {
+            minutes.forEach {minute->listOf("00","01","59").forEach {second->
+                add(minute+second+"Z")
+                for(digits in 1..9)add(minute+second+"."+"123456789".take(digits)+"Z")
+            }}
+            // These forms deliberately retain the full JDK parser fallback.
+            addAll(listOf("2016-12-31T23:59:60Z","2026-10-25T24:00:00Z",
+                "2026-10-25T10:00:00.123456789+02:00","+10000-01-01T00:00:00Z"))
+        }
+        val source=records().first()
+        val raw=source.raw.copy(fields=buildJsonObject {putJsonArray("samples") {stamps.forEach {stamp->
+            add(buildJsonObject {put("time",stamp);put("beatsPerMinute",quantity("70.125","bpm"))})
+        }}})
+        val actual=HealthEpisodes.points(source.copy(raw=raw))
+        assertEquals(stamps.size,actual.size)
+        stamps.zip(actual).forEach {(stamp,point)->
+            assertEquals(Instant.parse(stamp),point.start)
+            assertEquals(point.start,point.end)
+        }
+    }
     @Test fun acceptedIdentityKeepsEveryEvidenceGateForAliasesSignsAndSummaries() {
         val source=records().first();val raw=source.raw;val at=Instant.parse(raw.time.start)
         val identity=HealthMetricExplorer.PointSource(source.revision,raw.key,source.revisionInfo,

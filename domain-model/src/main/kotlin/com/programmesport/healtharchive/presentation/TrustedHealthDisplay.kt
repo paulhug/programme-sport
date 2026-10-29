@@ -86,10 +86,11 @@ object TrustedHealthDisplay {
         internal var evidenceRule:String?=null;private set
         fun read(raw:JsonObject):Boolean {
             value=null;unit=null;original=null;sourceUnit=null;evidenceRule=null
-            if(raw["value"]==JsonNull && raw["sourceNonFinite"]==null)return false
+            val rawValue=raw["value"]
+            if(rawValue==JsonNull && raw["sourceNonFinite"]==null)return false
             val suppliedUnit=(raw["unit"] as? JsonPrimitive)?.contentOrNull
-            val supplied=(raw["value"] as? JsonPrimitive)?.contentOrNull
-            val iso=(raw["iso8601"] as? JsonPrimitive)?.contentOrNull
+            val supplied=(rawValue as? JsonPrimitive)?.contentOrNull
+            val iso=if(suppliedUnit=="duration")(raw["iso8601"] as? JsonPrimitive)?.contentOrNull else null
             if(suppliedUnit=="duration" && iso!=null) {
                 val d=try {Duration.parse(iso.take(120))} catch(_:RuntimeException) {return false}
                 if(iso.length>120 || d.isNegative)return false
