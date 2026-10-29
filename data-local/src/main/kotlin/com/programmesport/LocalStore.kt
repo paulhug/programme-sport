@@ -2150,6 +2150,11 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                         if (session.finished != null && previousActivity != null)
                             previousActivity.copy(
                                 sets = next.actual,
+                                // A finished-step reset changes the outcome too. Preserve personal
+                                // metadata while publishing the same state as the session reducer.
+                                state = if (action.kind == ActionKind.RESET_STEP)
+                                    SessionReducer.activity(next, previousActivity.zone).state
+                                else previousActivity.state,
                                 corrected = true,
                                 notes =
                                     listOfNotNull(

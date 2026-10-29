@@ -1,3 +1,13 @@
+# Convergence fonctionnelle — qualification en cours, 29 octobre 2026
+
+Base `95cfb4d37dc90b779d91297971fcefbfca2d8d2e`. Deux correctifs démontrés : RESET_STEP d’une séance clôturée republie PARTIAL/ABANDONED au lieu de conserver COMPLETED ; retour à la mesure Santé rattaché à la navigation pour survivre à une longue explication. Aucun changement de règle sportive, schéma, chiffrement ou permission.
+
+Fixture commune six mois, commandes réelles, consentement Santé, Outdoor en revue, restauration répétée, contention SQLite et lecture de 1 095 600 points. [Reçu et limites](docs/evidence/functional-convergence-20261029/RECEPTION.md). La qualification native du code publié doit être reçue séparément ; aucune preuve historique réattribuée.
+
+C0/C1/C5 documentaires préservés, #237/#238 non reçues, M4 PROPOSED, soutiens M6 PROXY, runtime/dispatch false, adaptateurs NOT_IMPLEMENTED, **C2 fermé**. PHANTOM-02 et SEC-O2 restent ouverts ; aucune APK utilisateur nouvelle.
+
+---
+
 # Convergence #209 — C5 candidat reçu, 29 octobre 2026
 
 Base `70d70d494f3f51ae64fab1155ff69f67597ba556`. C5 #236 `64fc1b4b` reçu après revue indépendante sur #227 `858c50b7` : **CANDIDATE / NON QUALIFIÉE**, huit dossiers de recherche, aucun moteur opérationnel. 24 tests C5 et 74 fixtures négatives reproduits ; C0/C1/M6 restent verts. Formulation d’équivalence scientifique restreinte et trois titres bibliographiques corrigés ; conditions C0 complètes jointes au contrôle sans réécrire les instantanés épinglés.

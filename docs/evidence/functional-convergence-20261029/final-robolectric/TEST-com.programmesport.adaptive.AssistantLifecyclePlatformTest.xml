@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantLifecyclePlatformTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-29T11:55:13.588Z" hostname="5fc793d85e98" time="0.848">
+  <properties/>
+  <testcase name="hugeSavedOffsetStaysWithinItsAnchorMessage" classname="com.programmesport.adaptive.AssistantLifecyclePlatformTest" time="0.088"/>
+  <testcase name="olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen" classname="com.programmesport.adaptive.AssistantLifecyclePlatformTest" time="0.122"/>
+  <testcase name="savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker" classname="com.programmesport.adaptive.AssistantLifecyclePlatformTest" time="0.354"/>
+  <testcase name="closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState" classname="com.programmesport.adaptive.AssistantLifecyclePlatformTest" time="0.128"/>
+  <testcase name="shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible" classname="com.programmesport.adaptive.AssistantLifecyclePlatformTest" time="0.152"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

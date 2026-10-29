@@ -28,6 +28,22 @@ C1_SOURCE = '02a564a877c1bf650bccaf195a3b42562f21d14b'
 C5_CONTEXT = REPORT_DIR / 'C5-RECEPTION-CONTEXT.json'
 C5_BASELINE = '70d70d494f3f51ae64fab1155ff69f67597ba556'
 C5_SOURCE = '64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3'
+FUNCTIONAL_CONTEXT = REPORT_DIR / 'FUNCTIONAL-CONVERGENCE-CONTEXT.json'
+FUNCTIONAL_BASELINE = '95cfb4d37dc90b779d91297971fcefbfca2d8d2e'
+FUNCTIONAL_EVIDENCE = 'docs/evidence/functional-convergence-20261029/'
+FUNCTIONAL_FILES = {
+    'tools/le_chemin_c0/test_functional_reception.py',
+    'data-local/src/main/kotlin/com/programmesport/LocalStore.kt',
+    'app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergenceRepositoryTest.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergencePrivacyTest.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/HealthContentionConvergenceTest.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseConvergenceBenchmarkTest.kt',
+    'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt',
+    '.github/workflows/codex-convergence-candidate.yml',
+    'tools/native-durability/accelerated.py', 'tools/native-durability/ui_platform.py',
+    'tools/native-durability/shared/FunctionalConvergenceFixture.kt',
+}
 C5_PREFIXES = ('docs/chemin/c5/', 'tools/assistant-bench/corpus/chemin-c5-preuves/',
                'docs/evidence/chemin-c5-20261028/', 'docs/evidence/chemin-c5-preuves-20261029/',
                'docs/evidence/c5-reception-20261029/')
@@ -151,9 +167,26 @@ def runtime_protection(root, historical):
             c5_changed.update(git(root, 'ls-files', '--others', '--exclude-standard').splitlines())
             c5_files = {'HANDOFF.md', 'tools/le_chemin_c0/report.py', str(C5_CONTEXT),
                         'docs/le-chemin/c0/COVERAGE.json', 'docs/le-chemin/c0/COVERAGE.md'}
-            unexpected = sorted(p for p in c5_changed if p not in c5_files and not p.startswith(C5_PREFIXES))
+            functional = None
+            functional_files = set()
+            if (root/FUNCTIONAL_CONTEXT).is_file():
+                functional = json.loads((root/FUNCTIONAL_CONTEXT).read_text())
+                require(functional['receiving_baseline_sha'] == FUNCTIONAL_BASELINE and
+                        functional['c0_runtime_enabled'] is False and functional['c2'] == 'CLOSED',
+                        'Unreviewed functional convergence context')
+                require(git(root, 'merge-base', C5_BASELINE, FUNCTIONAL_BASELINE) == C5_BASELINE,
+                        'Functional convergence must preserve C5 reception')
+                hashes = functional['reviewed_files_sha256']
+                require(set(hashes) == FUNCTIONAL_FILES, 'Unreviewed functional file inventory')
+                for p, h in hashes.items():
+                    require((root/p).is_file() and digest(root/p) == h, 'Functional fingerprint mismatch: '+p)
+                functional_files = set(hashes)
+                c5_files.add(str(FUNCTIONAL_CONTEXT))
+            extra_prefixes = (FUNCTIONAL_EVIDENCE,) if functional is not None else ()
+            unexpected = sorted(p for p in c5_changed if p not in c5_files and p not in functional_files
+                                and not p.startswith(C5_PREFIXES + extra_prefixes))
             require(not unexpected, 'Protected Android/runtime or existing C0/C1 file changed: '+', '.join(unexpected))
-            prefixes += C5_PREFIXES
+            prefixes += C5_PREFIXES + extra_prefixes
         tests=receipt['additional_test_files_sha256']
         require(set(tests)=={'engine-core/src/test/kotlin/com/programmesport/CheminC1CorpusReplayTest.kt',
                             'engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt'},
@@ -170,12 +203,16 @@ def runtime_protection(root, historical):
             require((root/p).read_bytes()==source,'C1 corpus cannot be migrated by reception: '+p)
         changed=set(git(root,'diff','--name-only',C1_BASELINE).splitlines())
         changed.update(git(root,'ls-files','--others','--exclude-standard').splitlines())
-        unexpected=sorted(p for p in changed if not p.startswith(prefixes) and p not in tests and p not in builds and p!='HANDOFF.md')
+        unexpected=sorted(p for p in changed if not p.startswith(prefixes) and p not in tests and p not in builds
+                          and p not in (functional_files if (root/C5_CONTEXT).is_file() else set()) and p!='HANDOFF.md')
         require(not unexpected,'Protected Android/runtime or existing file changed: '+', '.join(unexpected))
         return {'baseline_sha':C1_BASELINE,'historical_baseline_sha':historical,'c1_source_sha':C1_SOURCE,
                 'protected_changes':unexpected,'additional_test_files_sha256':tests,'test_build_files_sha256':builds,
                 **({'c5_reception': c5, 'c5_protected_changes': []} if (root/C5_CONTEXT).is_file() else {}),
-                'policy':'C1/M6 documentary reception only; all runtime and original C0 proposal bytes preserved.'}
+                **({'functional_convergence': functional} if (root/FUNCTIONAL_CONTEXT).is_file() else {}),
+                'policy': ('C0/C1/C5 documentary data preserved; only the explicitly fingerprinted functional delta is allowed.'
+                           if (root/FUNCTIONAL_CONTEXT).is_file() else
+                           'C1/M6 documentary reception only; all runtime and original C0 proposal bytes preserved.')}
     proof = integration_runtime(root, context)
     proof['preexisting_changes_since_historical'] = git(root, 'diff', '--name-only', historical, INTEGRATION_BASELINE).splitlines()
     return proof
@@ -425,6 +462,7 @@ def coverage(data, root=ROOT):
     if (root/INTEGRATION_CONTEXT).is_file(): paths.add(str(INTEGRATION_CONTEXT))
     if (root/C1_CONTEXT).is_file(): paths.add(str(C1_CONTEXT))
     if (root/C5_CONTEXT).is_file(): paths.add(str(C5_CONTEXT))
+    if (root/FUNCTIONAL_CONTEXT).is_file(): paths.add(str(FUNCTIONAL_CONTEXT))
     paths.update(str(PROPOSAL/name) for name in sorted(p.name for p in (root/PROPOSAL).glob('*.json')))
     for solver in registry['solvers']:
         paths.add(solver['owner']['path']);paths.update(solver['qualification_test_paths'])
@@ -505,7 +543,8 @@ def main(argv=None):
             require(path.is_file() and path.read_text()==text,'Stale generated report: '+str(path))
     report=json.loads(outputs['COVERAGE.json'])
     print(json.dumps({'inventory':report['inventory'],'statuses':report['statuses'],
-                     'protected_runtime':'C0_UNCHANGED_AGAINST_RECEIVING_BASE' if (ROOT/INTEGRATION_CONTEXT).is_file() else 'UNCHANGED',
+                     'protected_runtime':('C0_DOCUMENTARY_PRESERVED_WITH_REVIEWED_FUNCTIONAL_DELTA' if (ROOT/FUNCTIONAL_CONTEXT).is_file() else
+                         'C0_UNCHANGED_AGAINST_RECEIVING_BASE' if (ROOT/INTEGRATION_CONTEXT).is_file() else 'UNCHANGED'),
                      'runtime_protection':protection},ensure_ascii=False))
     return 0
 

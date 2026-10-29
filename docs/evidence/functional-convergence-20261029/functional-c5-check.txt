@@ -1,0 +1,1 @@
+C5 reception OK: pinned snapshots, actual C0/C1, 47 PROPOSED scopes, 74 negative fixtures, 8 UNKNOWN; no qualification

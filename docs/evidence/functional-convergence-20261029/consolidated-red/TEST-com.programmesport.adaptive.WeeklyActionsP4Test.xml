@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.WeeklyActionsP4Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-29T11:49:01.992Z" hostname="5fc793d85e98" time="1.298">
+  <properties/>
+  <testcase name="weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.468"/>
+  <testcase name="adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.176"/>
+  <testcase name="lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.149"/>
+  <testcase name="correctedPlannedActivityCannotBeStartedFromAnOldPreview" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.176"/>
+  <testcase name="secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.13"/>
+  <testcase name="anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.113"/>
+  <testcase name="budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.079"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

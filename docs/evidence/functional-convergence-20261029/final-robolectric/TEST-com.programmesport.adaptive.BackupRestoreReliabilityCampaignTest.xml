@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-29T11:55:15.379Z" hostname="5fc793d85e98" time="15.866">
+  <properties/>
+  <testcase name="tenThousandHostRecordsRestoreCompletelyCancelLeavesNothingAndSamplesHeap" classname="com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest" time="9.09"/>
+  <testcase name="localNewerHeadAndPersonalDecisionWinWhileConsentStaysLocal" classname="com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest" time="1.214"/>
+  <testcase name="conflictingCorrectionIdRefusesWholeRestoreAndLeavesLocalIntact" classname="com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest" time="1.082"/>
+  <testcase name="transactionalRefusalsPreservePriorLocalDataAndDoNotMaskPrimaryCause" classname="com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest" time="2.35"/>
+  <testcase name="multiYearRoundTripPreservesRevisionsDeletionsCorrectionsAndDstOffsets" classname="com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest" time="1.615"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

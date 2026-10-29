@@ -48,6 +48,13 @@ PENDING_K = (
 
 
 def suite_plan(campaign):
+    if campaign == "functional-convergence":
+        base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
+        return suite_plan("experience-week-review") + [
+            ("native-journal-correction", base + ["com.programmesport.adaptive.NativeFunctionalConvergenceTest#journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity"], 300, False),
+            ("native-health-return", base + ["com.programmesport.adaptive.NativeFunctionalConvergenceTest#healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog"], 360, False),
+            ("native-dense-health", base + ["com.programmesport.adaptive.NativePlatformDurabilityTest#nativeCipherMillionFinePointsRevisitAndReopenExactly"], 1200, True),
+        ]
     if campaign == "experience-week-review":
         base = [sys.executable, "tools/native-durability/ui_platform.py", "--disposable-install", "--classes"]
         return [
@@ -318,7 +325,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight-only", action="store_true",
                         help="Prove emulator boot before building; runs no instrumentation")
-    parser.add_argument("--campaign", choices=("experience-week-review", "experience-final", "experience-captures", "experience-navigation-repair", "full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
+    parser.add_argument("--campaign", choices=("functional-convergence", "experience-week-review", "experience-final", "experience-captures", "experience-navigation-repair", "full", "pending-K", "pending-Q", "beta", "platform", "position-order", "functional", "journal-order", "pedagogy-resources", "multisport-convergence", "health-history-baseline", "reliability-consolidated", "assistant-integration", "health-initial-read", "assistant-repair", "outdoor-fidelity"), default="full")
     parser.add_argument("--diagnostic-only",action="store_true",help="Surcouche de test : aucun verdict de qualification du HEAD")
     args = parser.parse_args()
     args.output = args.output.resolve()

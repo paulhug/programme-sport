@@ -11,7 +11,7 @@ on:
       - 'app-ui/src/test/**'
       - 'app-ui/src/main/**'
 env:
-  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[weekly-review]') && 'experience-week-review' || contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
+  CODEX_NATIVE_CAMPAIGN: ${{ contains(github.event.head_commit.message, '[functional-convergence]') && 'functional-convergence' || contains(github.event.head_commit.message, '[weekly-review]') && 'experience-week-review' || contains(github.event.head_commit.message, '[navigation-repair]') && 'experience-navigation-repair' || 'experience-captures' }}
 permissions:
   contents: read
 concurrency:
@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$CODEX_NATIVE_CAMPAIGN" in
-            experience-week-review|experience-final|experience-captures|experience-navigation-repair|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
+            functional-convergence|experience-week-review|experience-final|experience-captures|experience-navigation-repair|beta|journal-order|pedagogy-resources|multisport-convergence|health-history-baseline|reliability-consolidated|assistant-integration|health-initial-read|assistant-repair|outdoor-fidelity) ;;
             *) echo 'Unknown native campaign'; exit 2 ;;
           esac
           mkdir -p build/reports/codex-beta-native
@@ -95,17 +95,17 @@ jobs:
         id: verified_fixtures
         run: python3 tools/native-durability/verify_fixtures.py --output build/reports/codex-beta-native/fixtures.json
       - name: Recevoir les tests hôte ciblés du Copilote et des décisions
-        if: env.CODEX_NATIVE_CAMPAIGN == 'experience-week-review'
+        if: env.CODEX_NATIVE_CAMPAIGN == 'experience-week-review' || env.CODEX_NATIVE_CAMPAIGN == 'functional-convergence'
         timeout-minutes: 12
         run: |
           set -euo pipefail
           test -x "$JAVA_HOME_21_X64/bin/java"
           export SPORT_TEST_JAVA_HOME="$JAVA_HOME_21_X64"
-          ./gradlew :app-ui:testDebugUnitTest --tests '*AssistantConversationLayoutTest' --tests '*AssistantLifecyclePlatformTest' --tests '*AssistantThreadPlatformTest' --tests '*AssistantContextV2*' --tests '*WeekReview*' --tests '*WeeklyActionsP4Test' --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
+          ./gradlew :app-ui:testDebugUnitTest --tests '*AssistantConversationLayoutTest' --tests '*AssistantLifecyclePlatformTest' --tests '*AssistantThreadPlatformTest' --tests '*AssistantContextV2*' --tests '*WeekReview*' --tests '*WeeklyActionsP4Test' --tests '*FunctionalConvergenceRepositoryTest' --max-workers=2 --dependency-verification=strict --no-daemon --no-build-cache --console=plain
           python3 - <<'PYHOST'
           import hashlib,json,os,xml.etree.ElementTree as ET
           from pathlib import Path
-          expected={'AssistantConversationLayoutTest','AssistantLifecyclePlatformTest','AssistantThreadPlatformTest','AssistantContextV2JourneyTest','WeekReviewJourneyTest','WeeklyActionsP4Test'}
+          expected={'FunctionalConvergenceRepositoryTest','AssistantConversationLayoutTest','AssistantLifecyclePlatformTest','AssistantThreadPlatformTest','AssistantContextV2JourneyTest','WeekReviewJourneyTest','WeeklyActionsP4Test'}
           suites=[]
           for path in sorted(Path('app-ui/build/test-results/testDebugUnitTest').glob('TEST-*.xml')):
               root=ET.fromstring(path.read_bytes())
@@ -184,7 +184,7 @@ jobs:
         # Collect the independent weekly native proof even when its host gate is red.
         # The failed host step still makes the job fail; unverified APKs never run.
         if: >-
-          (!cancelled() && steps.verified_fixtures.conclusion == 'success' && env.CODEX_NATIVE_CAMPAIGN == 'experience-week-review') ||
+          (!cancelled() && steps.verified_fixtures.conclusion == 'success' && (env.CODEX_NATIVE_CAMPAIGN == 'experience-week-review' || env.CODEX_NATIVE_CAMPAIGN == 'functional-convergence')) ||
           (success() && (env.CODEX_NATIVE_CAMPAIGN == 'experience-captures' || env.CODEX_NATIVE_CAMPAIGN == 'experience-final' || env.CODEX_NATIVE_CAMPAIGN == 'experience-navigation-repair'))
         timeout-minutes: 70
         run: python3 tools/native-durability/accelerated.py --campaign "$CODEX_NATIVE_CAMPAIGN" --output build/reports/codex-beta-native

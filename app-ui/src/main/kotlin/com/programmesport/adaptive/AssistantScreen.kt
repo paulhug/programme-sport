@@ -333,6 +333,11 @@ private fun AssistantScreenWithSwitch(
             alertCount = conflicts,
             onOpenAlerts = { showAlerts = true },
         )
+        // Returning to the source is navigation, not conversation content. Keep the
+        // existing action available when a long answer disposes the lazy header.
+        if (initialContext?.healthMetric != null) TextButton(dismiss, Modifier.testTag("assistant-return-health")) {
+            Text("Retour à la mesure et à sa source")
+        }
     }
     AssistantConversationLayout(navigation = navigation, conversation = { threadModifier, scrollingNavigation ->
         key(conversation) { ChatThread(
@@ -370,9 +375,6 @@ private fun AssistantScreenWithSwitch(
                         Text(label,Modifier.weight(1f).testTag("assistant-selected-context"),style=MaterialTheme.typography.labelMedium,maxLines=2)
                         TextButton({contextJson=null},enabled=!generating) { Text("Retirer") }
                     }
-                }
-                if (initialContext?.healthMetric != null) TextButton(dismiss, Modifier.testTag("assistant-return-health")) {
-                    Text("Retour à la mesure et à sa source")
                 }
             },
             welcome = com.programmesport.experience.assistant.AssistantWelcome.scene(

@@ -1,0 +1,1 @@
+{"supports": 5, "proofs": 12, "promotions": 0, "status": "CANDIDAT NON APPROUVE"}

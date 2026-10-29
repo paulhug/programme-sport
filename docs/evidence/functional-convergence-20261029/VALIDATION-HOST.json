@@ -1,0 +1,396 @@
+{
+  "robolectric": {
+    "tests": 56,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "suite": "com.programmesport.adaptive.AssistantConversationLayoutTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "6bf717715516d1a3c446f1494d8065f78241aa87bb69e543ab63c79b67e98b62",
+        "cases": [
+          "largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable",
+          "keyboardLeavesBothControlsVisibleAndFullAnswerReachable",
+          "conversationRestoresTheCallersWindowAdjustmentWhenLeaving",
+          "emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport",
+          "contextHeaderNeverBecomesASavedConversationAnchor",
+          "veryShortKeyboardViewportKeepsWholeDraftAndScrollableReply",
+          "shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "3a1a71baef67118dbbeaff47ebbe4431f32fe584df2fab630d89b9555964491c",
+        "cases": [
+          "hugeSavedOffsetStaysWithinItsAnchorMessage",
+          "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+          "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+          "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+          "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "61cd4547122d189191c1f43f8a0710d2e1e3c44b494ce4330c4dfbabd062ef62",
+        "cases": [
+          "shortResumeRestoresAnchorRatherThanLatest",
+          "userReadingHistoryKeepsPositionWhileStreamingContinues",
+          "visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "15f9814d592e607cbc8ab88a50553190f266348c17505c1a6042ccd2541a8bc1",
+        "cases": [
+          "tenThousandHostRecordsRestoreCompletelyCancelLeavesNothingAndSamplesHeap",
+          "localNewerHeadAndPersonalDecisionWinWhileConsentStaysLocal",
+          "conflictingCorrectionIdRefusesWholeRestoreAndLeavesLocalIntact",
+          "transactionalRefusalsPreservePriorLocalDataAndDoNotMaskPrimaryCause",
+          "multiYearRoundTripPreservesRevisionsDeletionsCorrectionsAndDstOffsets"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.FunctionalConvergencePrivacyTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "aa8184b5abf8e72d925607af6189867a4f63c6ffae564b4ed68bcca205c05b2f",
+        "cases": [
+          "theSameJournalConsentControlsNewHealthReadsAfterCorrectionAndRevocation"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.FunctionalConvergenceRepositoryTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "dc600dfeb6fd7a1674d1d16c26aedc2645b470d11cb9cf736d73279665cbd58f",
+        "cases": [
+          "editingAResultDoesNotReviveAnActivityExplicitlyCancelledInTheJournal",
+          "correctionDowngradesCompletedToPartialThenAbandonedWithoutChangingIdentity",
+          "correctionInvalidatesReviewedWeekAndCannotConfirmStaleP4",
+          "outdoorReviewAndRestoreKeepTheSameFactsWithoutPromotingAnUnverifiedOuting"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.HealthAssistantJourney152Test",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "493fa11a878e12d041b7189f42b21f477f2c90fe4221cac5810eef2768477c9d",
+        "cases": [
+          "twoYearsKeepHolesSeparateSourcesLateCorrectionsAndRevokedConsent",
+          "historyTransfersItsSourceAndPeriodAndReturnsToTheSameCursor"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.HealthContentionConvergenceTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "0f3e58aaff32750efd2599f6b3f8e416b8f74e3098c2b432f016e5bc4b63c099",
+        "cases": [
+          "anExternalWriterRefusesAtomicallyThenTheArchiveReopensIntact"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.HealthRestoreCleanupTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "79af501656c433ea075244f7d6157f18718ba6cf7a8d1ec4af857bcdd7b16cb0",
+        "cases": [
+          "cancellationStaysPrimaryWhenCleanupAlsoFails",
+          "cleanupFailureAfterSuccessfulReadRollsBackReceiptAndDoesNotClaimSuccess"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.OutdoorRestorePublicationTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "d5a292dbe305d5c90063f93b8178e883393d70e5286ec4311b93e53fbc4b7c86",
+        "cases": [
+          "symlinkAtTheDestinationIsNeverReplacedNorFollowed",
+          "concurrentRestoresOfOneIdentityPublishExactlyOneReadableJournal"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "6fc7b4602ab66f3ceaa0f4e649593511720030e77897a7ee471f3e3b8a0a0bb2",
+        "cases": [
+          "failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen[34]",
+          "collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal[34]",
+          "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen[34]",
+          "erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions[34]",
+          "failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen",
+          "collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal",
+          "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen",
+          "erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "bd6ded764c733fc11e5e268f151ed7098b8f700a1786797f84ec3bef0370566a",
+        "cases": [
+          "multiYearEncryptedRoundTripPreservesLifeAndSurvivesReopen",
+          "journalRefusalsPreservePriorLifeForConflictSchemaAndWrongPassword"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.WeekReviewJourneyTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "aa7f70dbff272ae63845b0f59af459ac3efe725d9f88ca82abe18b8d9fde6d8d",
+        "cases": [
+          "changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation",
+          "sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts",
+          "copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview",
+          "copilotReceivesTheReviewedPeriodAndBackRestoresItsSectionAfterRecreation",
+          "dark360PreviewDoesNotWrite",
+          "light360PreviewDoesNotWrite",
+          "largeTextPreviewDoesNotWrite"
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.WeeklyActionsP4Test",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "b22d00ef67e2d650c101ef3eb033cb58399c59b9ea1ba224de367360e000a3a8",
+        "cases": [
+          "weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts",
+          "adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap",
+          "lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite",
+          "correctedPlannedActivityCannotBeStartedFromAnOldPreview",
+          "secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit",
+          "anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba",
+          "budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo"
+        ]
+      }
+    ]
+  },
+  "data-local": {
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "suite": "com.programmesport.healtharchive.ReviewedHealthPagesTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "b0848922a7249608dafa74fafc5308db86463ef608e075e45394dabb65f5ebba",
+        "cases": [
+          "noWriteWithoutConfirmation",
+          "browsingPagesNeverRewritesEncryptedArchiveOrLosesLaterRecords",
+          "wrongKeyFailsWithoutReplacingCiphertext",
+          "deletionRequiresConfirmationAndIsVerifiableAfterReopen",
+          "pathTraversalAndSymlinksFailClosed",
+          "repeatedConfirmationAndChangedQueryCannotOverwritePages",
+          "reopenPreservesContextAndCursorAndFineValues",
+          "explicitPageLimitDoesNotDiscardConfirmedHistory"
+        ]
+      }
+    ]
+  },
+  "engine": {
+    "tests": 52,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "suite": "com.programmesport.LiveSessionEditingTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "3a907a27ed5c462525bfbebbe3132b37c5e515324ef93d430b3ed5af9e9d5c3a",
+        "cases": [
+          "reviewRejectsUnconfirmedLoadRestrictionsAndMissingRunningPace",
+          "reorderChangesOnlyFutureOrderAndRespectsCompletedPositionsBlocksAndDependencies",
+          "latestAdaptationUndoRestoresTimerOrderAndActualWithoutErasingAudit",
+          "replacementAfterFirstSetPreservesActualOriginalDoseAndRestThenReplaysExactly",
+          "demandingRunningCannotBypassSpacingWhenTheEasyPaceIsUnknownOrFaster",
+          "malformedUndoCannotRewriteTheTargetOfARecordedSetFromABackup",
+          "removeKeepsPartialWorkAndAdditionDoesNotFabricateStimulusOrRestoreRetiredStepsOnReset"
+        ]
+      },
+      {
+        "suite": "com.programmesport.SelfModelERestrictionsTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "d7366beb58c12516fdec58210e18f1dc10ee8939a6f15879cc4897b6296b2f09",
+        "cases": [
+          "predicatsIdentiquesAuMoteurPlusLeSquatProfond",
+          "apercuCiteChaqueRestrictionEtGardeLaChargePlanifiee",
+          "zoneEtSignalDAlerteSurLaProposition"
+        ]
+      },
+      {
+        "suite": "com.programmesport.SelfModelETest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "8688ea05a61f4a5b9b924520f3e2458d5f383c90b781a3f6349c579a5b0342d1",
+        "cases": [
+          "restrictionEcarteLaCourseEtDeuxTrajectoiresNeSontPasAdoptees",
+          "guidesReservesEtProposes",
+          "voixHuitASoixante",
+          "murDesRecordsCorpsEtDemain",
+          "allureAbsenteNestPasRemplacee",
+          "semaineVideNestPasInactiveEtChangementDHeure",
+          "dimancheSynthetiqueRevuePropositionEtActions"
+        ]
+      },
+      {
+        "suite": "com.programmesport.SessionTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "079915f7b4e2d8f85cf51a89c272d929bd9ffd2c3c69da40495557ce95a9a3aa",
+        "cases": [
+          "fullSessionNeedsAnExplicitFinish",
+          "pauseFreezesTimerUntilExplicitResume",
+          "validationIsIdempotent",
+          "timerCannotValidateAnything",
+          "serializedSessionResumesWithoutFabricatingResults",
+          "actualRirIsNeverCopiedFromTheTarget",
+          "monotonicTimeWinsOverWallClockEdits",
+          "rebootIsExplicitlyUnknownRatherThanWallClockFallback",
+          "earlyStopOnlyCountsValidatedSteps",
+          "cannotLogInRestState",
+          "occupiedStepCanBeReturnedTo",
+          "differentSessionActionIsRejected"
+        ]
+      },
+      {
+        "suite": "com.programmesport.SessionTimeTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "82216b286372a4563214974887a4222921b3310db4c0536e07e32331162b5739",
+        "cases": [
+          "corruptAndFutureTimingSchemasAreRejected",
+          "longBackgroundHasNoTransitionsOrFabricatedResults",
+          "regressionAndUnknownOriginAreExplicit",
+          "totalAndStagesUseMonotonicTimeThroughCivilClockChanges",
+          "finishStopsDurationAndKeepsMeasuredActivity",
+          "workTimerAndStageChangeStayUnderReducerAuthority",
+          "legacyHasUnknownTotalWithoutInvalidatingItsKnownTimer",
+          "uncertaintyStaysDurableAcrossNewAnchorsAndFinish",
+          "pauseAndResumePreserveSubsecondTimerExactly",
+          "extensionPreservesFractionAndClampsWithoutOverflow",
+          "rebootNeverUsesCivilClockAsElapsedDuration",
+          "accumulatorOverflowIsUnknownNotNegative",
+          "pausedKnownRemainderSurvivesRebootButRunningUnknownDoesNotBecomeKnown"
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportReceptionLoopTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "sha256": "f5f4c043e7191ccacb90f3c0df389c7daacb4385c5f63354a1db7f0f9616d559",
+        "cases": [
+          "etape9 - materiel indisponible douleur et reference manquante produisent des refus honnetes coherents",
+          "etape7 - arret de plusieurs semaines puis reprise prudente sans dette de seances",
+          "etape6 - correction d'activite remplace la contribution sans double comptage",
+          "etape1 - batterie de depart partielle reste honnete et nourrit l'historique des tests",
+          "etape4 - force au poids du corps progresse sur les expositions comparables",
+          "etape8 - facade boucle complete avec decisions coherentes sur le meme journal",
+          "etape2 - coach arbitre deux objectifs simultanes sans empiler de programmes",
+          "etape5 - engagement club contraint le planning sans creer d'activite ni de dette",
+          "etape10 - triathlon phases et transitions coherentes avec le journal",
+          "etape3 - seance prescrite puis realisee alimente charge recuperation et progression"
+        ]
+      }
+    ]
+  },
+  "production_files": [
+    {
+      "path": "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "before_sha256": "31338619d4147cca6fcb8453a21e72ece429d725c39d78206290d1e1a7587e7f",
+      "after_sha256": "6474e6076abaa6e06ac11411badfd2407f938970f768b524a94c612c0f1cb60e"
+    },
+    {
+      "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
+      "before_sha256": "483996c654b86095ceba55bf6d3de4963808daa5b392924ce176fc9780248648",
+      "after_sha256": "ce8a819b6fccda876a30af5d41ecc1ce89719b162f57bd50d7c0a75931c66375"
+    }
+  ],
+  "source_worktree_base": "95cfb4d37dc90b779d91297971fcefbfca2d8d2e",
+  "source_inputs_sha256": {
+    ".github/workflows/codex-convergence-candidate.yml": "88b15428cbe6ee4a49e419430e3ce28adb3cbab8c5dfb58b56f2105a859b149d",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "8a99833797a0273399f4785e29d5220bdcd7bafa5aae5c12a7eeaa623985db39",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt": "6474e6076abaa6e06ac11411badfd2407f938970f768b524a94c612c0f1cb60e",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergencePrivacyTest.kt": "68388b5834ca043dbc73e7b99a91d6f068b8580e5ea1b59742ac9170914f50cd",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergenceRepositoryTest.kt": "b70abdb1d22d9067a4d6b0c2e52bc78c7d67d2b85af84fabd589c769024620db",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthContentionConvergenceTest.kt": "91a222769bcfcb9727fa3ff5f013e9c028a7bab2fcbb23283f297f3ccbf6b42b",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseConvergenceBenchmarkTest.kt": "7a2f0b2acef6b7663f68fb4759664c56b109a3b1f607944c2dde992f485d3343",
+    "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "ce8a819b6fccda876a30af5d41ecc1ce89719b162f57bd50d7c0a75931c66375",
+    "tools/le_chemin_c0/test_functional_reception.py": "af6c5dc821990b7a567406d95d6e7edc3b975f8dafa7e87de54983c1c6dc8a78",
+    "tools/native-durability/accelerated.py": "04f325055f12d7a3a9df9c00a48cdffd30574924dd4483c65a1482b1eb65b063",
+    "tools/native-durability/shared/FunctionalConvergenceFixture.kt": "889495f95e3abe1d0d2e7b68f6369d98e3640c68dfae4d652cef824d4dc01445",
+    "tools/native-durability/ui_platform.py": "4c608492b942ebfaf68292548ac33b255c6e7c72a1a4814c45a99032b68e3a95"
+  },
+  "jdk_build": "17",
+  "jdk_robolectric": "21",
+  "gradle": "9.6.0",
+  "dependency_verification": "strict",
+  "samsung_sdk_used_locally": false,
+  "native_status": "COMPILED_ONLY_PENDING_CI",
+  "apk_user_publication": false,
+  "C2": "CLOSED",
+  "PHANTOM_02": "OPEN_NOT_REPRODUCED",
+  "SEC_O2": "UNCHANGED",
+  "python_tests": {
+    "C0": 74,
+    "C1_contracts": 8,
+    "C5": 24,
+    "native_bench_simulated": 102
+  },
+  "dense_benchmark": "health-dense.json"
+}

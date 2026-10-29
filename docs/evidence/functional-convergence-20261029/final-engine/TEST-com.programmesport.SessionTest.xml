@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.SessionTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-29T11:45:27.112Z" hostname="5fc793d85e98" time="0.109">
+  <properties/>
+  <testcase name="fullSessionNeedsAnExplicitFinish" classname="com.programmesport.SessionTest" time="0.007"/>
+  <testcase name="pauseFreezesTimerUntilExplicitResume" classname="com.programmesport.SessionTest" time="0.005"/>
+  <testcase name="validationIsIdempotent" classname="com.programmesport.SessionTest" time="0.004"/>
+  <testcase name="timerCannotValidateAnything" classname="com.programmesport.SessionTest" time="0.022"/>
+  <testcase name="serializedSessionResumesWithoutFabricatingResults" classname="com.programmesport.SessionTest" time="0.005"/>
+  <testcase name="actualRirIsNeverCopiedFromTheTarget" classname="com.programmesport.SessionTest" time="0.015"/>
+  <testcase name="monotonicTimeWinsOverWallClockEdits" classname="com.programmesport.SessionTest" time="0.004"/>
+  <testcase name="rebootIsExplicitlyUnknownRatherThanWallClockFallback" classname="com.programmesport.SessionTest" time="0.023"/>
+  <testcase name="earlyStopOnlyCountsValidatedSteps" classname="com.programmesport.SessionTest" time="0.005"/>
+  <testcase name="cannotLogInRestState" classname="com.programmesport.SessionTest" time="0.008"/>
+  <testcase name="occupiedStepCanBeReturnedTo" classname="com.programmesport.SessionTest" time="0.004"/>
+  <testcase name="differentSessionActionIsRejected" classname="com.programmesport.SessionTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

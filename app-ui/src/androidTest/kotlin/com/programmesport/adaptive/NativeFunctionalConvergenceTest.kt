@@ -3,6 +3,9 @@ package com.programmesport.adaptive
 import android.content.Intent
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.*
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.getOrNull
@@ -571,7 +574,87 @@ class NativeFunctionalConvergenceTest {
         assertEquals(before,runBlocking {vm.repo.current()})
     }
 
+    @Test fun journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity() {
+        val vm=model()
+        val fixture=FunctionalConvergenceFixture
+        val id=runBlocking {
+            fixture.seed(vm.repo,vm.pack)
+            val session=fixture.closed(vm.repo,vm.pack)
+            val action=Action("SYNTHETIC-native-reset",session.id,ActionKind.RESET_STEP,fixture.now,0,"SYNTHETIC",target=session.actual.first().step)
+            assertEquals(SessionCommit.APPLIED,vm.repo.commitSession(SessionCommand(action,SessionRevision.of(session))))
+            val heads=vm.repo.current()
+            assertEquals(SessionCommit.REPLAY,vm.repo.commitSession(SessionCommand(action,SessionRevision.of(session))))
+            assertEquals(heads,vm.repo.current())
+            assertEquals(ActivityState.PARTIAL,vm.repo.activity(session.id)!!.state)
+            session.id
+        }
+        waitFor("corrected-journal") {vm.state.value.activities.any {it.id==id && it.state==ActivityState.PARTIAL}}
+        compose.activityRule.scenario.recreate()
+        waitFor("corrected-journal-recreated") {model().state.value.activities.any {it.id==id && it.state==ActivityState.PARTIAL}}
+        runBlocking {
+            val snapshot=Snapshot(model().repo.current(),true)
+            assertEquals(1,snapshot.activities.count {it.id==id})
+            assertEquals(2,snapshot.goals.size)
+            assertFalse(snapshot.settings.assistantHealthAccess)
+            assertEquals(snapshot.sessions.single {it.id==id}.actual,snapshot.activities.single {it.id==id}.sets)
+        }
+    }
+
     @Test fun weeklyCopilotReviewAdoptionAndGuidedStartKeepOneCanonicalActivity() = receiveWeeklyCopilot(qualifyOrb = true)
+
+    @Test fun healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog() {
+        val vm=model()
+        val f=FunctionalConvergenceFixture
+        val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val data=com.programmesport.healtharchive.HealthDataFiles.open(app)
+        val from=f.instant.atZone(f.zone).toLocalDate().minusMonths(6)
+        val through=f.instant.atZone(f.zone).toLocalDate()
+        val raw=com.programmesport.healtharchive.RawHealthRecord(
+            com.programmesport.healtharchive.RecordKey("health_connect","WeightRecord","SYNTHETIC-native-health"),
+            com.programmesport.healtharchive.MeasureTime(from.atTime(10,0).atZone(f.zone).toInstant().toString()),
+            com.programmesport.healtharchive.Provenance("synthetic.convergence",deviceId="SYNTHETIC",sdkVersion="SYNTHETIC"),f.instant.toString(),
+            kotlinx.serialization.json.buildJsonObject {
+                put("weight",kotlinx.serialization.json.buildJsonObject {
+                    put("value",kotlinx.serialization.json.JsonPrimitive(70));put("unit",kotlinx.serialization.json.JsonPrimitive("kg"))
+                })
+            })
+        runBlocking {
+            f.seed(vm.repo,vm.pack)
+            val spec=kotlinx.serialization.json.buildJsonObject {put("legacyArchive",kotlinx.serialization.json.JsonPrimitive("SYNTHETIC"))}
+            val run=data.begin(spec,listOf(com.programmesport.healtharchive.HealthImportTask("synthetic",spec)))
+            val cursor=com.programmesport.healtharchive.ArchiveCursor("synthetic",run.id,null)
+            data.append(run.id,"synthetic",com.programmesport.healtharchive.ArchiveBatch(cursor,cursor.copy(page=1,complete=true),listOf(raw),requestContext=spec))
+            data.confirm(run.id,true)
+        }
+        val sourceKey=com.programmesport.healtharchive.HealthMetricExplorer.sourceKey(raw)
+        val metricKey=com.programmesport.experience.health.SeriesKey("weight","kg",sourceKey)
+        var selection by androidx.compose.runtime.mutableStateOf<AssistantContextSelection?>(null)
+        compose.activityRule.scenario.onActivity {activity->activity.setContent {MaterialTheme {
+            val holder=androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            val state by vm.state.collectAsState()
+            if(selection==null) holder.SaveableStateProvider("health") {
+                HealthHistoryHost2027(data,metricKey,from to through,f.zone,through,0,{_,_->},{},onAssistant={_,s->selection=s})
+            } else holder.SaveableStateProvider("assistant") {
+                AssistantScreen(vm,state,{selection=null},"Explique cette période.",selection,1)
+            }
+        }}}
+        waitTag("health-history-chart")
+        compose.onNodeWithTag("health-history-explain").performScrollTo().performClick()
+        repeat(4) {
+            val before=vm.assistantTurns.value
+            compose.onNodeWithTag("assistant-input").performTextReplacement("Explique cette période.")
+            compose.onNodeWithTag("assistant-send").performClick()
+            waitFor("health-turn") {vm.assistantPending.value==null && vm.assistantTurns.value>before}
+        }
+        compose.onAllNodesWithText("Voir pourquoi").onLast().performScrollTo().performClick()
+        compose.onNodeWithText("Pourquoi cette réponse").assertExists()
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.Dismiss)).onFirst()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.Dismiss) {it()}
+        compose.onNodeWithTag("assistant-return-health").assertIsDisplayed().performClick()
+        waitTag("health-history-chart")
+        assertNull(selection)
+        runBlocking {assertFalse(Snapshot(vm.repo.current(),true).settings.assistantHealthAccess)}
+    }
 
     /** Reuse the previously qualified orb action; receive only the changed IME and decision boundaries. */
     @Test fun copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical() = receiveWeeklyCopilot(qualifyOrb = false, imeOnly = true)

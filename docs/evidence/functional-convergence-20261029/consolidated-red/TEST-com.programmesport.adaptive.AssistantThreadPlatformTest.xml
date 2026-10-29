@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantThreadPlatformTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-29T11:47:53.290Z" hostname="5fc793d85e98" time="0.276">
+  <properties/>
+  <testcase name="shortResumeRestoresAnchorRatherThanLatest" classname="com.programmesport.adaptive.AssistantThreadPlatformTest" time="0.066"/>
+  <testcase name="userReadingHistoryKeepsPositionWhileStreamingContinues" classname="com.programmesport.adaptive.AssistantThreadPlatformTest" time="0.149"/>
+  <testcase name="visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner" classname="com.programmesport.adaptive.AssistantThreadPlatformTest" time="0.059"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
