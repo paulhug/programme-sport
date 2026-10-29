@@ -1,0 +1,386 @@
+1. Diving Hyperb Med. 2021 Jun 30;51(2):210-215. doi: 10.28920/dhm51.2.210-215.
+
+Prolonged syncope with multifactorial pulmonary oedema related to dry apnoea 
+training: Safety concerns in unsupervised dry static apnoea.
+
+Valdivia-Valdivia JM(1)(2)(3), Räisänen-Sokolowski A(4)(5), Lindholm P(6).
+
+Author information:
+(1)Neurosurgery Department, St. Joseph's Hospital, Tampa FL, USA.
+(2)International Association for Development of Apnea (AIDA International) - 
+Medical and Science Committee, Zurich, Switzerland.
+(3)Corresponding author: Professor Peter Lindholm, Department of Emergency 
+Medicine, University of California San Diego, San Diego CA, USA, 
+plindholm@health.ucsd.edu.
+(4)Pathology, Helsinki University and Helsinki University Hospital, Helsinki, 
+Finland.
+(5)The Centre for Military Medicine, The Finnish Defense Forces, Helsinki, 
+Finland.
+(6)Department of Emergency Medicine, University of California San Diego, San 
+Diego CA, USA.
+
+Many competitive breath-hold divers use dry apnoea routines to improve their 
+tolerance to hypoxia and hypercapnia, varying the amount of prior 
+hyperventilation and lung volume. When hyperventilating and exhaling to residual 
+volume prior to starting a breath-hold, hypoxia is reached quickly and without 
+too much discomfort from respiratory drive. Cerebral hypoxia with loss of 
+consciousness (LOC) can easily result. Here, we report on a case where an 
+unsupervised diver used a nose clip that is thought to have interfered with his 
+resumption of breathing after LOC. Consequently, he suffered an extended period 
+of severe hypoxia, with poor ventilation and recovery. He also held his breath 
+on empty lungs; thus, trying to inhale created an intrathoracic sub-atmospheric 
+pressure. Upon imaging at the hospital, severe intralobular pulmonary oedema was 
+noted, with similarities to images presented in divers suffering from pulmonary 
+barotrauma of descent (squeeze, immersion pulmonary oedema). Describing the 
+physiological phenomena observed in this case highlights the risks associated 
+with unsupervised exhalatory breath-holding after hyperventilation as a training 
+practice in competitive freediving.
+
+Copyright: This article is the copyright of the authors who grant Diving and 
+Hyperbaric Medicine a non-exclusive licence to publish the article in electronic 
+and other forms.
+
+DOI: 10.28920/dhm51.2.210-215
+PMCID: PMC8352716
+PMID: 34157738 [Indexed for MEDLINE]
+
+Conflict of interest statement: Conflict of interest and funding: nil
+
+
+2. J Appl Physiol (1985). 2016 Feb 1;120(3):370-5. doi: 
+10.1152/japplphysiol.00546.2015. Epub 2015 Nov 25.
+
+Energetics of vertical kilometer foot races; is steeper cheaper?
+
+Giovanelli N(1), Ortiz AL(2), Henninger K(2), Kram R(2).
+
+Author information:
+(1)Department of Medical and Biological Sciences, University of Udine, Udine, 
+Italy; School of Sport Sciences, University of Udine, Udine, Italy; and 
+Locomotion Laboratory, Integrative Physiology Department, University of 
+Colorado, Boulder, Colorado nicola.giovanelli@uniud.it.
+(2)Locomotion Laboratory, Integrative Physiology Department, University of 
+Colorado, Boulder, Colorado.
+
+Vertical kilometer foot races consist of a 1,000-m elevation gain in <5,000 m of 
+overall distance, and the inclines of the fastest courses are ∼30°. Previous 
+uphill locomotion studies have focused on much shallower angles. We aimed to 
+quantify the metabolic costs of walking and running on very steep angles and to 
+biomechanically distinguish walking from running. Fifteen runners (10 male, 5 
+female, 32.9 ± 7.5 yr, 1.75 ± 0.09 m, 64.3 ± 9.1 kg) walked and ran for 5 min at 
+seven different angles (9.4, 15.8, 20.4, 24.8, 30.0, 35.0, and 39.2°) all at a 
+fixed vertical velocity (0.35 m/s). We measured the metabolic rates and 
+calculated the vertical costs of walking (Cwvert) and running (Crvert). Using 
+video analysis, we determined stride frequency, stride length, and duty factor 
+(fraction of stride that each foot is in ground contact). At all angles other 
+than 9.4°, Cwvert was cheaper than Crvert (average -8.45 ± 1.05%; P < 0.001). 
+Further, broad minima for both Cwvert and Crvert existed between 20.4 and 35.0° 
+(average Cwvert 44.17 ± 0.41 J·kg(-1)·m(-1) and average Crvert 48.46 ± 0.35 
+J·kg(-1)·m(-1)). At all angles and speeds tested, both walking and running 
+involved having at least one foot on the ground at all times. However, in 
+walking, stride frequency and stride length were ∼28% slower and longer, 
+respectively, than in running. In conclusion, we found that there is a range of 
+angles for which energy expenditure is minimized. At the vertical velocity 
+tested, on inclines steeper than 15.8°, athletes can reduce their energy 
+expenditure by walking rather than running.
+
+Copyright © 2016 the American Physiological Society.
+
+DOI: 10.1152/japplphysiol.00546.2015
+PMID: 26607247 [Indexed for MEDLINE]
+
+
+3. J Appl Physiol (1985). 2009 Jan;106(1):284-92. doi: 
+10.1152/japplphysiol.90991.2008. Epub 2008 Oct 30.
+
+The physiology and pathophysiology of human breath-hold diving.
+
+Lindholm P(1), Lundgren CE.
+
+Author information:
+(1)Department of Physiology and Pharmacology, Karolinska Insitutet, Stockholm, 
+Sweden. peter.lindholm@ki.se
+
+This is a brief overview of physiological reactions, limitations, and 
+pathophysiological mechanisms associated with human breath-hold diving. 
+Breath-hold duration and ability to withstand compression at depth are the two 
+main challenges that have been overcome to an amazing degree as evidenced by the 
+current world records in breath-hold duration at 10:12 min and depth of 214 m. 
+The quest for even further performance enhancements continues among competitive 
+breath-hold divers, even if absolute physiological limits are being approached 
+as indicated by findings of pulmonary edema and alveolar hemorrhage postdive. 
+However, a remarkable, and so far poorly understood, variation in individual 
+disposition for such problems exists. Mortality connected with breath-hold 
+diving is primarily concentrated to less well-trained recreational divers and 
+competitive spearfishermen who fall victim to hypoxia. Particularly vulnerable 
+are probably also individuals with preexisting cardiac problems and possibly, 
+essentially healthy divers who may have suffered severe alternobaric vertigo as 
+a complication to inadequate pressure equilibration of the middle ears. The 
+specific topics discussed include the diving response and its expression by the 
+cardiovascular system, which exhibits hypertension, bradycardia, oxygen 
+conservation, arrhythmias, and contraction of the spleen. The respiratory system 
+is challenged by compression of the lungs with barotrauma of descent, 
+intrapulmonary hemorrhage, edema, and the effects of glossopharyngeal 
+insufflation and exsufflation. Various mechanisms associated with hypoxia and 
+loss of consciousness are discussed, including hyperventilation, ascent 
+blackout, fasting, and excessive postexercise O(2) consumption. The potential 
+for high nitrogen pressure in the lungs to cause decompression sickness and N(2) 
+narcosis is also illuminated.
+
+DOI: 10.1152/japplphysiol.90991.2008
+PMID: 18974367 [Indexed for MEDLINE]
+
+
+4. Med Sci Sports Exerc. 2024 Oct 1;56(10):2076-2091. doi: 
+10.1249/MSS.0000000000003520.
+
+Physical Activity and Excess Body Weight and Adiposity for Adults. American 
+College of Sports Medicine Consensus Statement.
+
+Jakicic JM(1), Apovian CM(2), Barr-Anderson DJ(3), Courcoulas AP(4), Donnelly 
+JE(1), Ekkekakis P(5), Hopkins M(6), Lambert EV, Napolitano MA(7), Volpe SL(8).
+
+Author information:
+(1)University of Kansas Medical Center, Kansas City, KS.
+(2)Brigham and Women's Hospital, Boston, MA.
+(3)University of Minnesota, Minneapolis, MN.
+(4)University of Pittsburgh School of Medicine, Pittsburgh, PA.
+(5)Michigan State University, East Lansing, MI.
+(6)University of Leeds, UNITED KINGDOM.
+(7)George Washington University, Washington, DC.
+(8)Virginia Polytechnic Institute and State University, Blacksburg, VA.
+
+Excessive body weight and adiposity contribute to many adverse health concerns. 
+The American College of Sports Medicine (ACSM) recognizes that the condition of 
+excess body weight and adiposity is complex, with numerous factors warranting 
+consideration. The ACSM published a position stand on this topic in 2001 with an 
+update in 2009, and a consensus paper on the role of physical activity in the 
+prevention of weight gain in 2019. This current consensus paper serves as an 
+additional update to those prior ACSM position and consensus papers. The ACSM 
+supports the inclusion of physical activity in medical treatments 
+(pharmacotherapy, metabolic and bariatric surgery) of excess weight and 
+adiposity, as deemed to be medically appropriate, and provides perspectives on 
+physical activity within these therapies. For weight loss and prevention of 
+weight gain, the effects may be most prevalent when physical activity is 
+progressed in an appropriate manner to at least 150 min·wk-1 of 
+moderate-intensity physical activity, and these benefits occur in a 
+dose-response manner. High-intensity interval training does not appear to be 
+superior to moderate-to-vigorous physical activity for body weight regulation, 
+and light-intensity physical activity may also be an alternative approach 
+provided it is of sufficient energy expenditure. Evidence does not support that 
+any one single mode of physical activity is superior to other modes for the 
+prevention of weight gain or weight loss, and to elicit holistic health benefits 
+beyond the effects on body weight and adiposity, multimodal physical activity 
+should be recommended. The interaction between energy expenditure and energy 
+intake is complex, and the effects of exercise on the control of appetite are 
+variable between individuals. Physical activity interventions should be 
+inclusive and tailored for sex, self-identified gender, race, ethnicity, 
+socioeconomic status, age, and developmental level. Intervention approaches can 
+also include different forms, channels, and methods to support physical 
+activity.
+
+Copyright © 2024 by the American College of Sports Medicine.
+
+DOI: 10.1249/MSS.0000000000003520
+PMID: 39277776 [Indexed for MEDLINE]
+
+
+5. PLoS One. 2014 Jan 8;9(1):e83867. doi: 10.1371/journal.pone.0083867.
+eCollection  2014.
+
+Health and exercise-related medical issues among 1,212 ultramarathon runners: 
+baseline findings from the Ultrarunners Longitudinal TRAcking (ULTRA) Study.
+
+Hoffman MD(1), Krishnan E(2).
+
+Author information:
+(1)Department of Physical Medicine & Rehabilitation, Department of Veterans 
+Affairs, Northern California Health Care System, and University of California 
+Davis Medical Center, Sacramento, California, United States of America.
+(2)Department of Medicine, Stanford University School of Medicine, Palo Alto, 
+California, United States of America.
+
+Regular exercise is associated with substantial health benefits; however, little 
+is known about the health impact of extreme levels of exercise. This study 
+examined the prevalence of chronic diseases, health-care utilization, and risk 
+factors for exercise-related injuries among ultramarathon runners. 
+Retrospective, self-reported enrollment data from an ongoing longitudinal 
+observational study of 1,212 active ultramarathon runners were analyzed. The 
+most prevalent chronic medical conditions were allergies/hay fever (25.1%) and 
+exercise-induced asthma (13.0%), but there was a low prevalence of serious 
+medical issues including cancers (4.5%), coronary artery disease (0.7%), seizure 
+disorders (0.7%), diabetes (0.7%), and human immunodeficiency virus (HIV) 
+infection (0.2%). In the year preceding enrollment, most (64.6%) reported an 
+exercise-related injury that resulted in lost training days (median of 14 days), 
+but little nonattendance of work or school due to illness, injury, or 
+exercise-related medical conditions (medians of 0 days for each). The knee was 
+the most common area of exercise-related injury. Prior year incidence of stress 
+fractures was 5.5% with most (44.5%) involving the foot. Ultramarathon runners 
+who sustained exercise-related injuries were younger (p<0.001) and less 
+experienced (p<0.01) than those without injury. Stress fractures were more 
+common (p<0.01) among women than men. We conclude that, compared with the 
+general population, ultramarathon runners appear healthier and report fewer 
+missed work or school days due to illness or injury. Ultramarathon runners have 
+a higher prevalence of asthma and allergies than the general population, and the 
+prevalence of serious medical issues was nontrivial and should be recognized by 
+those providing medical care to these individuals. Ultramarathon runners, 
+compared with shorter distance runners, have a similar annual incidence of 
+exercise-related injuries but higher proportion of stress fractures involving 
+the foot, and it is the younger and less experienced ultramarathoners who appear 
+most at risk for injury.
+
+DOI: 10.1371/journal.pone.0083867
+PMCID: PMC3885517
+PMID: 24416176 [Indexed for MEDLINE]
+
+Conflict of interest statement: Competing Interests: The authors have declared 
+that no competing interests exist.
+
+
+6. Front Physiol. 2026 Jul 8;17:1847569. doi: 10.3389/fphys.2026.1847569. 
+eCollection 2026.
+
+Longitudinal performance development in PRO and ELITE HYROX competitions across 
+the first seven competitive seasons.
+
+Rappelt L(1), Wiedenmann T(1), Held S(2), Heinke L(3), Micke F(2), Wicker P(4), 
+Donath L(1).
+
+Author information:
+(1)Department of Applied Exercise Science, German Sport University Cologne, 
+Cologne, Germany.
+(2)Department of Sport and Management, IST University of Applied Sciences, 
+Düsseldorf, Germany.
+(3)Department of Movement and Training Science, University of Wuppertal, 
+Wuppertal, Germany.
+(4)Department of Sports Science, Bielefeld University, Bielefeld, Germany.
+
+INTRODUCTION: HYROX is a rapidly growing fitness format combining 8 km of 
+running with 8 standardized workout stations. Despite its rapid growth, 
+empirical evidence on performance correlates of success remains scarce. The 
+purpose of this study is to investigate overall performance and its evolution as 
+well as the specific contributions of the different components of individual 
+performance in HYROX PRO and ELITE races.
+METHODS: The analysis is based on publicly available data about race results 
+(females: n = 11,842; males: n = 27,854) from individual PRO and ELITE 
+competitions from the first seven seasons (2018/19-2024/25). Empirical 
+cumulative distribution functions were used to derive season-specific percentile 
+curves of PRO results. Changes in discipline performance were assessed for the 
+top 100 results per season. Discipline importance was further examined using 
+rank-based reshuffling metrics and quantile regression models. ELITE performance 
+trends, performance convergence and Top-5 retention were additionally analyzed.
+RESULTS: Between seasons 4-7, male and female PRO performances improved by ~8-10 
+min at the median, with larger gains at the 25th-75th percentiles than at the 
+90th percentile. In the Top 100, total race time improved by ~13 min (≈19%) in 
+males and ~17min (≈21%) in females between seasons 1-7. These improvements were 
+largely associated with faster running (males: ~8 min; females: ~10 min), which 
+consistently accounted for ~50% of total race time and showed a low discrepancy 
+between discipline-specific and overall rankings. Strength-determined stations 
+exhibited greater rank reshuffling and stronger quantile-dependent effects, 
+indicating larger absolute increases in total race time among slower performers. 
+ELITE median performance improved from 01:06:24 to 00:57:17 h in males and from 
+01:11:09 to 01:03:22 h in females, while the coefficient of variation declined 
+from >10% to <5%, indicating increasing competitive density.
+DISCUSSION: HYROX has rapidly evolved into a highly competitive, sport in which 
+overall performance is most strongly associated with running performance, 
+alongside meaningful contributions from the strength-based stations.
+
+Copyright © 2026 Rappelt, Wiedenmann, Held, Heinke, Micke, Wicker and Donath.
+
+DOI: 10.3389/fphys.2026.1847569
+PMCID: PMC13409289
+PMID: 42524284
+
+Conflict of interest statement: The author(s) declared that this work was 
+conducted in the absence of any commercial or financial relationships that could 
+be construed as a potential conflict of interest. The author LD declared that 
+they were an editorial board member of Frontiers, at the time of submission. 
+This had no impact on the peer review process and the final decision.
+
+
+7. J Sports Med Phys Fitness. 2026 Oct;66(10):1087-1094. doi: 
+10.23736/S0022-4707.26.17926-2. Epub 2026 May 26.
+
+Where am I struggling? Detailed benchmarks for every workout and category in 
+Hyrox© competition.
+
+Fernández-Navarrete I(1)(2), Ruiz-Alias SA(3)(4), García-Pinillos F(3)(4)(5).
+
+Author information:
+(1)Department of Physical Education and Sports, Faculty of Sport Sciences, 
+University of Granada, Granada, Spain - ivannavarrete@correo.ugr.es.
+(2)Sport and Health University Research Center (iMUDS), University of Granada, 
+Granada, Spain - ivannavarrete@correo.ugr.es.
+(3)Department of Physical Education and Sports, Faculty of Sport Sciences, 
+University of Granada, Granada, Spain.
+(4)Sport and Health University Research Center (iMUDS), University of Granada, 
+Granada, Spain.
+(5)Department of Physical Education, Sports and Recreation, Universidad de La 
+Frontera, Temuco, Chile.
+
+BACKGROUND: A new high-intensity functional training and competition modality, 
+known as Hyrox©, has recently gained popularity. To support training design and 
+competition analysis, this study aims to establish normative performance 
+standards across various categories, including individual, doubles, and relay 
+events. Furthermore, the study seeks to enable detailed analysis of strengths 
+and weaknesses in each segment by utilizing normative data.
+METHODS: A total of 186,411 race results were extracted from the official 
+ranking database, covering results from its inception up to the 2023/2024 
+season.
+RESULTS: Descriptive data of each category are presented in terms of mean and 
+percentiles 10th to 90th to define the shifts in Hyrox© performance.
+CONCLUSIONS: These tables have been developed to analyze the strengths and 
+weaknesses of each section. This could support training design and competition 
+planning for this fitness modality.
+
+DOI: 10.23736/S0022-4707.26.17926-2
+PMID: 42189569 [Indexed for MEDLINE]
+
+
+8. Int J Sports Physiol Perform. 2026 Sep 3:1-8. doi: 10.1123/ijspp.2026-0098. 
+Online ahead of print.
+
+Relative Running Intensity and Pacing During an Official HYROX PRO MEN 
+Competition: The HYScience Study.
+
+Gutiérrez-Hellín J(1), Alonso-Domínguez S(1), Gil-Cabrera J(2), Arazola-López 
+D(3)(4), Sainz-Pérez M(5), Larnaudie-Faura C(1), Matias-López M(1), Martín-Gómez 
+FJ(2), Franco-Andrés A(1), Del Coso J(1)(6).
+
+Author information:
+(1)Faculty of Health Science, Institute of Health and Sport Sciences,Universidad 
+Francisco de Vitoria, Madrid, Spain.
+(2)Department of Sports Sciences, Faculty of Medicine, Health and 
+Sports,Universidad Europea de Madrid, Madrid, Spain.
+(3)HYROX Spain, Madrid, Spain.
+(4)Hybrid Program Fit, Madrid, Spain.
+(5)HYPRO Hybrid Club and Hyprogram, Madrid, Spain.
+(6)Sport Sciences Research Centre,Rey Juan Carlos University, Madrid, Spain.
+
+PURPOSE: This study quantified running pace and relative exercise intensity 
+during a HYROX PRO MEN event by integrating laboratory-derived aerobic markers 
+with competition data.
+METHODS: Twenty-four male HYROX PRO MEN athletes (race time: 69:58 [5:05] min:s) 
+completed a maximal incremental treadmill test to determine second ventilatory 
+threshold (VT2), maximal aerobic speed (vVO2max), and maximal oxygen uptake 
+(VO2max). Within 10 days, participants competed in the official HYROX Madrid 
+2025 event. Running speed was calculated for each of the eight 1-km segments and 
+the Roxzone, as well as for the total running component, defined as the combined 
+distance of run 1 to 8 and the Roxzone (8.70 km), and expressed in absolute 
+terms (kilometers per hour) and relative to VT2 and vVO2max.
+RESULTS: During laboratory testing, athletes reached a VO2max of 51.56 
+(5.00) mL·kg-1·min-1 (95% CI, 49.56 to 53.56), with VT2 and vVO2max occurring at 
+16.41 (0.87) km·h-1 (95% CI, 16.06 to 16.76), and 18.08 (0.81) km·h-1 (95% CI, 
+17.76 to 18.40), respectively. Competition running speed declined from 16.13 
+(0.97) km·h-1 (95% CI, 15.74 to 16.52) in run 1 to 13.58 (1.02) km·h-1 (95% CI, 
+13.17 to 13.99) in run 8, with the lowest speed in the Roxzone (10.52 
+[1.18] km·h-1; 95% CI, 10.05 to 10.99). Mean intensity, calculated across the 8 
+running segments and the Roxzone, corresponded to 84.13% (5.54%) of VT2 (95% CI, 
+82.66 to 87.10) and 76.33% (4.05%) of vVO2max (95% CI, 75.31 to 78.55).
+CONCLUSIONS: Running in HYROX PRO MEN is performed at submaximal intensities 
+relative to VT2 and vVO2max and declines progressively across segments. 
+Sustaining a higher relative intensity appears central to shorter total running 
+time.
+
+DOI: 10.1123/ijspp.2026-0098
+PMID: 42697540

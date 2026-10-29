@@ -1,0 +1,1274 @@
+[
+  {
+    "path": "docs/chemin/c5/CONSULTATION-LOG.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "a195c79e7cb68356ea2fd92a717e32d5e61658dfc5fb9b4629351bac9e611bee",
+    "receivedSha256": "a195c79e7cb68356ea2fd92a717e32d5e61658dfc5fb9b4629351bac9e611bee",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/README.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "ca6f241e720108d6b790e36d1f30a4b144d61bc5c3adf1d05eac94ccca13ee0d",
+    "receivedSha256": "5e579ec95c971b0a31a22dad48437a3bbf36d8852d68ec7b10094600488f6be5",
+    "receivedVerbatim": false,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/SYNTHESIS_UNREVIEWED.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "f7ea580ea447f3bb69f1640d9d6fb6bbc38ffb87d58dfcd5ef3f0e37d1c8f933",
+    "receivedSha256": "cf69944753c31516093dcad2077cebb5e0e145273f2905cb48cbdea40349a2b3",
+    "receivedVerbatim": false,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/events/diagonale-des-fous.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "6d469dfac37281d3294d341fe47c291f7243a0b9367d506a4488c617b9526682",
+    "receivedSha256": "6d469dfac37281d3294d341fe47c291f7243a0b9367d506a4488c617b9526682",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/events/hyrox-divisions-rankings.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "4ce960b0261072e0ee37b73971a5930f4b7dbb5d89764e14d71b088acda2aa99",
+    "receivedSha256": "4ce960b0261072e0ee37b73971a5930f4b7dbb5d89764e14d71b088acda2aa99",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/events/ironman.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7a649e71a716f128724e9bbfd48a2c6ade8cf51a8c83959cad3fd2df5a805b41",
+    "receivedSha256": "7a649e71a716f128724e9bbfd48a2c6ade8cf51a8c83959cad3fd2df5a805b41",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/events/marathon-de-paris.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "382d7b212ea01b3995175b3f8d48d11445da67c52604d92535ba46580704ad4c",
+    "receivedSha256": "382d7b212ea01b3995175b3f8d48d11445da67c52604d92535ba46580704ad4c",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/methods/body-composition-training.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "64f1d236d77228582e92155cd064b1d3992549dcf49290b7f063d2038de2f2c5",
+    "receivedSha256": "09129e99d4f515d0713b0839fab6574ab0c449650528fbd720a8b901b9cde496",
+    "receivedVerbatim": false,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/methods/cardiac-recovery.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7d0463e2359e5c4a66ceeaf15e87f144d84d1478ae372963244835791cb83706",
+    "receivedSha256": "7d0463e2359e5c4a66ceeaf15e87f144d84d1478ae372963244835791cb83706",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/methods/eccentric-tolerance.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "0d2e88c97ea69b72af3169df8e1a0ed6be15ad1900b29f3f7bb6fb7b433c3e9a",
+    "receivedSha256": "0d2e88c97ea69b72af3169df8e1a0ed6be15ad1900b29f3f7bb6fb7b433c3e9a",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/methods/elevation-gain.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "593249226da506ac4d5d6940826dc1848789e1550294d080f4b5dd47b46734a7",
+    "receivedSha256": "593249226da506ac4d5d6940826dc1848789e1550294d080f4b5dd47b46734a7",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/methods/high-expenditure-conditioning.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "f4aa29e18bda832e3ac9f0f22d2a86da0700a3142328441c59771f0fadf8d6a6",
+    "receivedSha256": "540da3abbafb7e45163703afd2896b6918454640a170b808be64c6cdeeff8f23",
+    "receivedVerbatim": false,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/methods/hip-rom.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "678a607f174e67f27fccc3e1e57f4c44e2dffd3c97a48d2976797a9c7033d96e",
+    "receivedSha256": "678a607f174e67f27fccc3e1e57f4c44e2dffd3c97a48d2976797a9c7033d96e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/methods/static-dry-apnea.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "4fbbc8224062ca3259a94b6b48824b6dc290b43f0d72e3d10040b2b8bef90302",
+    "receivedSha256": "6a17997d816c616b2850d6f156e0923877a9c5ace05bb7266fed462b0d732018",
+    "receivedVerbatim": false,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/methods/ultra-endurance.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "da8d476af0e2dbd67602345adfe0dc26f98f68fcbcdca3af7848bbe250908458",
+    "receivedSha256": "da8d476af0e2dbd67602345adfe0dc26f98f68fcbcdca3af7848bbe250908458",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/chemin/c5/preuves/AVANT-APRES.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7e8fcd037c343e55cecc71320d916020e602050c8b13ba5f37724a790b64a06d",
+    "receivedSha256": "7e8fcd037c343e55cecc71320d916020e602050c8b13ba5f37724a790b64a06d",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/CORRECTIONS.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "02c031a8421cb840b30c7b44a8042404795aec51e9b3aa2d4a49674d87bd20fa",
+    "receivedSha256": "02c031a8421cb840b30c7b44a8042404795aec51e9b3aa2d4a49674d87bd20fa",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/DECISIONS-CLAUDE.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "23e38a845a310837945e0a2cab73c01d3a758f457b0a9bdc626d3263d48ff862",
+    "receivedSha256": "23e38a845a310837945e0a2cab73c01d3a758f457b0a9bdc626d3263d48ff862",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/EVIDENCE-TABLE.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "6646b382778cf306998fedf83eeeb91bd27e4eb0ae45cee08339c234c954af29",
+    "receivedSha256": "6646b382778cf306998fedf83eeeb91bd27e4eb0ae45cee08339c234c954af29",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/MATRIX.csv",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "ea73d9f3da78576b98617b8f811ca83b1181c1eae11fd09ec82ce804e86ce870",
+    "receivedSha256": "ea73d9f3da78576b98617b8f811ca83b1181c1eae11fd09ec82ce804e86ce870",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/MATRIX.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "c7dc0aa65b548b2730befb5741939a722046db48a5bb6f92c08a7849dd0c82e2",
+    "receivedSha256": "c7dc0aa65b548b2730befb5741939a722046db48a5bb6f92c08a7849dd0c82e2",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/MATRIX.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "4999ac035ebca3495d135b698d3b493d53914b4d3f682228be5fb18b64a93b94",
+    "receivedSha256": "4999ac035ebca3495d135b698d3b493d53914b4d3f682228be5fb18b64a93b94",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/NON-QUALIFIES.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "b23e87fefaeeb07b58edf00d47533885c221d02a2c4f781dc9982ad9b618dac9",
+    "receivedSha256": "b23e87fefaeeb07b58edf00d47533885c221d02a2c4f781dc9982ad9b618dac9",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/README.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "8b36548922652ab7e026b7389d09ed5077220e502f624f6c925e9830a6d637c5",
+    "receivedSha256": "3c85a45d77bc735569481e1ba4cadcb30433e0df09d793728af2374e16abf714",
+    "receivedVerbatim": false,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/SUMMARY.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "6993f2930f40a58f1a0db2d279f94892d0c5bdfcacd9cc6a76742cd83608bddf",
+    "receivedSha256": "6993f2930f40a58f1a0db2d279f94892d0c5bdfcacd9cc6a76742cd83608bddf",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/events.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "4a187069d6e838606a19f210fdd62ed6cbd21cb65f97a5c1ec91ec27af5a1b59",
+    "receivedSha256": "4a187069d6e838606a19f210fdd62ed6cbd21cb65f97a5c1ec91ec27af5a1b59",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/link-reviews.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "4a97244cd056028a8eb7bfd235b904ca3c768744339ef3974efce8e77e494005",
+    "receivedSha256": "4a97244cd056028a8eb7bfd235b904ca3c768744339ef3974efce8e77e494005",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/methods.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7020371ef8a7ab68585526a73878c184a5c6fe7da95c960e55d25b9522d5e5a8",
+    "receivedSha256": "01439754dda0d45dc05e62626dad0ff42b3ab0c48b851b2590bf8bcd4c6c5cad",
+    "receivedVerbatim": false,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/protocol-bindings.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "db30c267d789961467d8277f413070022826b271d660f956ebcffa9d36bd5c18",
+    "receivedSha256": "db30c267d789961467d8277f413070022826b271d660f956ebcffa9d36bd5c18",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/chemin/c5/preuves/references.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "354390a03087210ef9b33f752549465e9ac80ea0c9064d1386bee889b23f91fa",
+    "receivedSha256": "95a0f80e9905c48529833a83a8a3f5f2f17a32706bf170c69d7d66abbab8ad69",
+    "receivedVerbatim": false,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-20261028/CONSULTATION-LOG.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "fe2054465b343db769e1232a075007729d008b5e1c6cabb1e9107fedf36928b6",
+    "receivedSha256": "fe2054465b343db769e1232a075007729d008b5e1c6cabb1e9107fedf36928b6",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/evidence/chemin-c5-20261028/QUAL-CW-UX27-012/CONSULTATION-LOG.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "40afcfd10e1f5af3719d04dbb807935a278cc43ff4cca4ceee59e089c30b38e6",
+    "receivedSha256": "40afcfd10e1f5af3719d04dbb807935a278cc43ff4cca4ceee59e089c30b38e6",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/evidence/chemin-c5-20261028/QUAL-CW-UX27-012/CONSULTED-AT.txt",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "6cb81f2452bbe3f10a9d74d9d0e165f06301276cc9086bad5140ff7063dc2f30",
+    "receivedSha256": "6cb81f2452bbe3f10a9d74d9d0e165f06301276cc9086bad5140ff7063dc2f30",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/evidence/chemin-c5-20261028/QUAL-CW-UX27-012/PASSATION.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "a2e3244b9575b61c11f526a5c6dfd91189db8a82d744f8279579412938262a28",
+    "receivedSha256": "a2e3244b9575b61c11f526a5c6dfd91189db8a82d744f8279579412938262a28",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/evidence/chemin-c5-20261028/QUAL-CW-UX27-012/hip-rom.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "02866f0757b328919325bd1a85d3a573c164385ad73933c04e7e75f764da79ef",
+    "receivedSha256": "02866f0757b328919325bd1a85d3a573c164385ad73933c04e7e75f764da79ef",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/evidence/chemin-c5-20261028/QUAL-CW-UX27-012/pubmed-20309785-esummary.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "f407325c70287647655aa759aca882087daf0f47dcedc4a990fe77db5972768c",
+    "receivedSha256": "f407325c70287647655aa759aca882087daf0f47dcedc4a990fe77db5972768c",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/evidence/chemin-c5-20261028/RECU.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7dd18f2922525a6cdc0f654037bc4d5e07aa288ed037df6c007751ea9f63d71c",
+    "receivedSha256": "7dd18f2922525a6cdc0f654037bc4d5e07aa288ed037df6c007751ea9f63d71c",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/evidence/chemin-c5-20261028/SYNTHESIS_UNREVIEWED.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "f7ea580ea447f3bb69f1640d9d6fb6bbc38ffb87d58dfcd5ef3f0e37d1c8f933",
+    "receivedSha256": "f7ea580ea447f3bb69f1640d9d6fb6bbc38ffb87d58dfcd5ef3f0e37d1c8f933",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/evidence/chemin-c5-20261028/inventory.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "ae0586f0ce799c3ad101ae22f47ada107fe7cd722565d55030b3d5a7ca2261f0",
+    "receivedSha256": "ae0586f0ce799c3ad101ae22f47ada107fe7cd722565d55030b3d5a7ca2261f0",
+    "receivedVerbatim": true,
+    "presentInHistorical227": true
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/RECU.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "917ba652103264146fd0f608b7c991e94a8f2b5e6a6b03c4625d5893db45bd85",
+    "receivedSha256": "917ba652103264146fd0f608b7c991e94a8f2b5e6a6b03c4625d5893db45bd85",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/events/diagonale-barrieres-2026.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "8ba01e1304e7ede467a11b600bccf4dab80989962f3cec3ed19e33a000fc63bd",
+    "receivedSha256": "8ba01e1304e7ede467a11b600bccf4dab80989962f3cec3ed19e33a000fc63bd",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/events/diagonale-page.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "0aaff8820a95d5aeceab6975ea74fe255dd76f9f71c7716027e7bb3d1cce0b1a",
+    "receivedSha256": "0aaff8820a95d5aeceab6975ea74fe255dd76f9f71c7716027e7bb3d1cce0b1a",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/events/hyrox.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "6308c09cd3e673a1ef70a4ed89dc140203e953e2c9dc559af5fe37b197504505",
+    "receivedSha256": "6308c09cd3e673a1ef70a4ed89dc140203e953e2c9dc559af5fe37b197504505",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/events/ironman.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "489f79c17117ba8a36d2402cce5f3686ae718324e392a784042f1e7822565b5e",
+    "receivedSha256": "489f79c17117ba8a36d2402cce5f3686ae718324e392a784042f1e7822565b5e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/events/marathon-paris.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "b1cb83561ecf62b330d8baf985265d0b3521c0842d6f4fe1114942c614a5d7c4",
+    "receivedSha256": "b1cb83561ecf62b330d8baf985265d0b3521c0842d6f4fe1114942c614a5d7c4",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC10363065.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "5b668436f41c6646b10f0788425b9c350985921d038a550ec14872c6fc4bc6c1",
+    "receivedSha256": "5b668436f41c6646b10f0788425b9c350985921d038a550ec14872c6fc4bc6c1",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC11129977.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "dba3121d0bd74e7105c745751db72c962e41724cc95aa64209a255c4c318bb7e",
+    "receivedSha256": "dba3121d0bd74e7105c745751db72c962e41724cc95aa64209a255c4c318bb7e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC11989159.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "2220aa1f579f93391ca3019982722cf7120b434317beecb595f393711cab9ee4",
+    "receivedSha256": "2220aa1f579f93391ca3019982722cf7120b434317beecb595f393711cab9ee4",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC12305623.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "217675ab8a222aa39850acc4699206aea4a6124052ca929eeca0d95bc3bd33ff",
+    "receivedSha256": "217675ab8a222aa39850acc4699206aea4a6124052ca929eeca0d95bc3bd33ff",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC9189713.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "a9dfde46ec8644cd926b87579b95713d9d6007a7498e474ff0397d7fb3cc70b3",
+    "receivedSha256": "a9dfde46ec8644cd926b87579b95713d9d6007a7498e474ff0397d7fb3cc70b3",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/aida-dan.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "262cab7a44923925da88558e48bd689e88b4f52c85e8221e2bd841299ddbb058",
+    "receivedSha256": "262cab7a44923925da88558e48bd689e88b4f52c85e8221e2bd841299ddbb058",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/valdivia2021-dhm.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "30290f2087d5d79fb89cf64200e8e0d91b6ee7ea38c3a0a84a9357b990b0620a",
+    "receivedSha256": "30290f2087d5d79fb89cf64200e8e0d91b6ee7ea38c3a0a84a9357b990b0620a",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/inventory.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "c99c95567698a5a26676bd5520f000223aee909189c862c48334dcdc9b0fc22c",
+    "receivedSha256": "c99c95567698a5a26676bd5520f000223aee909189c862c48334dcdc9b0fc22c",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8",
+    "receivedSha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b",
+    "receivedSha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-3.txt",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "91d5fc7e76ae579032dcd2f9bdc6a31ef7818d00c089d3096e546b9c449844d7",
+    "receivedSha256": "91d5fc7e76ae579032dcd2f9bdc6a31ef7818d00c089d3096e546b9c449844d7",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d",
+    "receivedSha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c",
+    "receivedSha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "docs/evidence/chemin-c5-preuves-20261029/validator-run.txt",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "8fb667020de68169a1e4a01a2934b7859126044cd3371a7013591988b8530dda",
+    "receivedSha256": "8fb667020de68169a1e4a01a2934b7859126044cd3371a7013591988b8530dda",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/build_matrix.py",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "77ff589ccec20d246d5e03cdd00f3d43d4e07035513dbbfdca9057c68f92cfae",
+    "receivedSha256": "77ff589ccec20d246d5e03cdd00f3d43d4e07035513dbbfdca9057c68f92cfae",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/build_snapshots.py",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "239fbe9c0618c5360bfd062cb2ace4df96577d6fd184a1a177d1cab27c07cf85",
+    "receivedSha256": "239fbe9c0618c5360bfd062cb2ace4df96577d6fd184a1a177d1cab27c07cf85",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/build_summary.py",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "4ff2e5bd550e1da9250b193d0e16eaaa59736469aa9d6af63fe47576d26ebe3c",
+    "receivedSha256": "4ff2e5bd550e1da9250b193d0e16eaaa59736469aa9d6af63fe47576d26ebe3c",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/bad-class.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "fbde8b123876232268e5f94eef3ac6258775bb99e6f6817d1d65b844251e52f7",
+    "receivedSha256": "fbde8b123876232268e5f94eef3ac6258775bb99e6f6817d1d65b844251e52f7",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/bad-facet.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "06a79785106640145cf5b6547b70f6597f87a08b8a63f247d7ba4773b6fd8fcb",
+    "receivedSha256": "06a79785106640145cf5b6547b70f6597f87a08b8a63f247d7ba4773b6fd8fcb",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/dose-active.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "b7fda074a5e6b8c9e122fd6380ee69f84b3dfbfc21b22ababc8f8846fb9c1baf",
+    "receivedSha256": "b7fda074a5e6b8c9e122fd6380ee69f84b3dfbfc21b22ababc8f8846fb9c1baf",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/dose-field.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "468f3dac4abcc8f294e7c06c84f4df890accb1bad41c56086807a8b4a9458de9",
+    "receivedSha256": "468f3dac4abcc8f294e7c06c84f4df890accb1bad41c56086807a8b4a9458de9",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/dose-sheet-unmarked.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "ebbdad4930b453165b08a56073679570e72598cc5af7fd3773cf516969edab5f",
+    "receivedSha256": "ebbdad4930b453165b08a56073679570e72598cc5af7fd3773cf516969edab5f",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/dup-claim-id.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "88631c2e4bb26ef2274a16729077db9955a273adbb91324f27cbd68438bfc06c",
+    "receivedSha256": "88631c2e4bb26ef2274a16729077db9955a273adbb91324f27cbd68438bfc06c",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/dup-id.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "472029b369d3ea03c2ed1f64b37a49f1548a92664c5dc52749975720f7a16194",
+    "receivedSha256": "472029b369d3ea03c2ed1f64b37a49f1548a92664c5dc52749975720f7a16194",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/erreur-without-correction.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "3f20fddeb0d58ea6cd19415d20968cc6488707b7dcfe238cf9117a150f3cbb67",
+    "receivedSha256": "3f20fddeb0d58ea6cd19415d20968cc6488707b7dcfe238cf9117a150f3cbb67",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/event-sheet-unsourced-number.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "6f435614f0b8b4ff589d07adceb3532eec39359018d02dfcfbb149844a7b7b2b",
+    "receivedSha256": "6f435614f0b8b4ff589d07adceb3532eec39359018d02dfcfbb149844a7b7b2b",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/figure-bad-kind.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "a66c8e9483c18f6e9aa1e25d02d3f56f9ab564c9598d374240ef0233af1a055f",
+    "receivedSha256": "a66c8e9483c18f6e9aa1e25d02d3f56f9ab564c9598d374240ef0233af1a055f",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/figure-no-source.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "9c5f7e48a1f967584994b140efb7942d32f32b424a73c01ae0e29c00844cd3f4",
+    "receivedSha256": "9c5f7e48a1f967584994b140efb7942d32f32b424a73c01ae0e29c00844cd3f4",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/figure-no-validity.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "ff1ac42d6b77e52833cc0c8a2718db9e1bec65e31306d4f9187a1130d17739f3",
+    "receivedSha256": "ff1ac42d6b77e52833cc0c8a2718db9e1bec65e31306d4f9187a1130d17739f3",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/figure-source-500.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "091fd8369b6d4ccb21a400c265fec73a1d0103c6cfa503166083cf612d1dcc92",
+    "receivedSha256": "091fd8369b6d4ccb21a400c265fec73a1d0103c6cfa503166083cf612d1dcc92",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/figure-unknown-with-value.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "aea35e5216196f1077f7279cb76b47899eaaca5de13f7903fded99e83f9e0763",
+    "receivedSha256": "aea35e5216196f1077f7279cb76b47899eaaca5de13f7903fded99e83f9e0763",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/item-unsourced.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "bb657d79a07fb22337d828b2c847084b3db8aed9ae84ed6c62ce6b9955e44477",
+    "receivedSha256": "bb657d79a07fb22337d828b2c847084b3db8aed9ae84ed6c62ce6b9955e44477",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/link-approved.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "2292454f8c7bfae0771e5dcb700ac7d73cf5ebedfdceeb0f43a8f043231e9718",
+    "receivedSha256": "2292454f8c7bfae0771e5dcb700ac7d73cf5ebedfdceeb0f43a8f043231e9718",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/matrix-contradiction.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "59d33f87482274f980593be005d410b9d218ad6e28a54c7362f2fa50371d8662",
+    "receivedSha256": "59d33f87482274f980593be005d410b9d218ad6e28a54c7362f2fa50371d8662",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/method-no-date.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7c4d057b2792eb8727279aee2ab9bc7052340cbefa23b50405025c4285864e46",
+    "receivedSha256": "7c4d057b2792eb8727279aee2ab9bc7052340cbefa23b50405025c4285864e46",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/missing-limits.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "2de20126c1720e190b151d0a651d80fefbee6ab5ea317ed2fb414df1b26482dd",
+    "receivedSha256": "2de20126c1720e190b151d0a651d80fefbee6ab5ea317ed2fb414df1b26482dd",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/missing-prereq.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "197cc36994262ad087bcfd780a48d6dc76efb71704b966b97c328f0b07660994",
+    "receivedSha256": "197cc36994262ad087bcfd780a48d6dc76efb71704b966b97c328f0b07660994",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/missing-ref-date.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "1d3d76ddae0d8d75b4db6edffafd46dd57a94f13bb9e3d92dfad09139776e1c1",
+    "receivedSha256": "1d3d76ddae0d8d75b4db6edffafd46dd57a94f13bb9e3d92dfad09139776e1c1",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/missing-ref-doi.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "20474bf813d8af3dab463af1c6109f7ca5cb843d6b859612633264e3535d4be7",
+    "receivedSha256": "20474bf813d8af3dab463af1c6109f7ca5cb843d6b859612633264e3535d4be7",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/missing-safety.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "a9717d8e97e7a6206c23e856dd4a62f64681cbf1b393d8341d4e077339cb372f",
+    "receivedSha256": "a9717d8e97e7a6206c23e856dd4a62f64681cbf1b393d8341d4e077339cb372f",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/protocol-no-limits.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "9edf7fa3803cf5128e5a132cc12695e5d25c0e85d7818c826aa8572758a1f5e1",
+    "receivedSha256": "9edf7fa3803cf5128e5a132cc12695e5d25c0e85d7818c826aa8572758a1f5e1",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/qualification-status.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "239f99938582ea5556a9dab5bc3180ccd3ebad5e0a3ac297a2b4ac859d2deb04",
+    "receivedSha256": "239f99938582ea5556a9dab5bc3180ccd3ebad5e0a3ac297a2b4ac859d2deb04",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/qualification-text.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7f73b983eeb10ce9ec3787e277a32d11d22af487f5abd253443dddb4f941c06f",
+    "receivedSha256": "7f73b983eeb10ce9ec3787e277a32d11d22af487f5abd253443dddb4f941c06f",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/seal-ceiling-construit.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "496dfb6649061e8c8ed3b8697e190978faff239a468516661bf99f404f63edfb",
+    "receivedSha256": "496dfb6649061e8c8ed3b8697e190978faff239a468516661bf99f404f63edfb",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/seal-json.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "fe8d30e6138214598c5bf51d74df98b295b025634cadd669bd7caeabc2ba638d",
+    "receivedSha256": "fe8d30e6138214598c5bf51d74df98b295b025634cadd669bd7caeabc2ba638d",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/seal-md.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "f4c5efc911afc3dc0bada766b77a9b9365315d9612d9030ef94f5d2ce3e534ce",
+    "receivedSha256": "f4c5efc911afc3dc0bada766b77a9b9365315d9612d9030ef94f5d2ce3e534ce",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-archetype-axis-unknown-exact.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7fbfe93e9319c83369a834091d602eedbd07b65f0d3655756fbbab9a99f3ef17",
+    "receivedSha256": "7fbfe93e9319c83369a834091d602eedbd07b65f0d3655756fbbab9a99f3ef17",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-c1-proposal-dropped.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "b17891a8b4c75edeec83ecafbe5869d3af1ca9ea97831dafcbbf7f945c762a09",
+    "receivedSha256": "b17891a8b4c75edeec83ecafbe5869d3af1ca9ea97831dafcbbf7f945c762a09",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-class-mismatch.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "9450bf52581ef5e82f396d8b99279164fb40bba9957dba312d2fa62e57d96dd9",
+    "receivedSha256": "9450bf52581ef5e82f396d8b99279164fb40bba9957dba312d2fa62e57d96dd9",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-facet-absent-as-all.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "3616fbdf6003a6edc5c4a613495322e9107c7ad65b6ebd79b3236caf0d283991",
+    "receivedSha256": "3616fbdf6003a6edc5c4a613495322e9107c7ad65b6ebd79b3236caf0d283991",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-facet-absent-as-hyrox.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "cdc15b2caeb267bdea32c9254d1136a45016b3803952aa23d4d8f34fdd24b39e",
+    "receivedSha256": "cdc15b2caeb267bdea32c9254d1136a45016b3803952aa23d4d8f34fdd24b39e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-flexion-binding-abduction.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "e149a877c514bb859c38b0ba7865bd8e27e914224653162262a5f4ecdabec9db",
+    "receivedSha256": "e149a877c514bb859c38b0ba7865bd8e27e914224653162262a5f4ecdabec9db",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-flexion-protocol-on-abduction.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7c6b0ecf5b24ffc7dacaf2a3089176d76382ab8fed0caa4ce883a579b1d6a3db",
+    "receivedSha256": "7c6b0ecf5b24ffc7dacaf2a3089176d76382ab8fed0caa4ce883a579b1d6a3db",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-flexion-vs-abduction.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "6088d59b15c46dd0d4371aa540667bd5526697d3534aa574b992a71432d21e01",
+    "receivedSha256": "6088d59b15c46dd0d4371aa540667bd5526697d3534aa574b992a71432d21e01",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-legacy-list-false-exact.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "ece4d8323b78eadc41300969f729f03c3a6d4075e06c888da847953d6e78981e",
+    "receivedSha256": "ece4d8323b78eadc41300969f729f03c3a6d4075e06c888da847953d6e78981e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-link-dropped.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "60345177332f621392b174f5b8e8bbec8c66b00acc8899fafb328b3fc9d8598b",
+    "receivedSha256": "60345177332f621392b174f5b8e8bbec8c66b00acc8899fafb328b3fc9d8598b",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-method-link-as-qualified.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "6428589723402950eaffc2da3d08ab92894c7e8828765af2e86ebf3bb973e98c",
+    "receivedSha256": "6428589723402950eaffc2da3d08ab92894c7e8828765af2e86ebf3bb973e98c",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-no-protocol-undeclared.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "32feb393bed9af585bf47650f0ac262c50e381833aaf883cc186cdfc604be59a",
+    "receivedSha256": "32feb393bed9af585bf47650f0ac262c50e381833aaf883cc186cdfc604be59a",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-proposal-as-approved.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "cd1fba37c88402723ec3fa4715ad7e0afe9fdbc33299afdfde1270f285e9820b",
+    "receivedSha256": "cd1fba37c88402723ec3fa4715ad7e0afe9fdbc33299afdfde1270f285e9820b",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-protocol-blanket-copy.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7ca92f1241075ce6f5af2bd06baf48f2c753133b95ae17ce45c191686be00b72",
+    "receivedSha256": "7ca92f1241075ce6f5af2bd06baf48f2c753133b95ae17ce45c191686be00b72",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-protocol-blanket-rows.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "a5767dba6717e26804b970c63703793a854e780bc5939bc0c4c09ddfb046f853",
+    "receivedSha256": "a5767dba6717e26804b970c63703793a854e780bc5939bc0c4c09ddfb046f853",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-protocol-unbound.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "837667cfa3e9e29f1b9050a0527cfb8d0660ecf0bc6cc1a44207a501f1413913",
+    "receivedSha256": "837667cfa3e9e29f1b9050a0527cfb8d0660ecf0bc6cc1a44207a501f1413913",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-review-upgrade.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "4661f73dd30d2ace9f667386296e28761588f8300b14d613a44b088b0645868c",
+    "receivedSha256": "4661f73dd30d2ace9f667386296e28761588f8300b14d613a44b088b0645868c",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-row-counts-mismatch.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "ddf068e7879b212808dc36e9823713eadac62b32d71f080725b7f2f54c60f854",
+    "receivedSha256": "ddf068e7879b212808dc36e9823713eadac62b32d71f080725b7f2f54c60f854",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-row-facet-dropped.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "a1be49ab4ce304cfe92df3c2071c840d85d313735dbd4a64f9d22345c20de7b5",
+    "receivedSha256": "a1be49ab4ce304cfe92df3c2071c840d85d313735dbd4a64f9d22345c20de7b5",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-run-protocol-justified-but-exact.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "2981725b847e6c741376d3bed477905be07ebf521b214f85414e929579fd95e1",
+    "receivedSha256": "2981725b847e6c741376d3bed477905be07ebf521b214f85414e929579fd95e1",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-run-protocol-modality-omitted.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "1756bf29f498f92b9060f9a5ef129468e5a8806c8347ef850ed8ecf08d53f224",
+    "receivedSha256": "1756bf29f498f92b9060f9a5ef129468e5a8806c8347ef850ed8ecf08d53f224",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-run-protocol-on-swim.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "60d2a3b05555b74a759f20970522adf5268413189ad41aab3048eebe187ccab2",
+    "receivedSha256": "60d2a3b05555b74a759f20970522adf5268413189ad41aab3048eebe187ccab2",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-run-vs-swim.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "1d234ede2a626bf595538de8854636a5f58ce6887df70634741ce579f063e56e",
+    "receivedSha256": "1d234ede2a626bf595538de8854636a5f58ce6887df70634741ce579f063e56e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-scope-candidate-as-approved.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "032f27afaab8ce333f453b84621b9e820b82e18ad196d72fca20f234239c7e88",
+    "receivedSha256": "032f27afaab8ce333f453b84621b9e820b82e18ad196d72fca20f234239c7e88",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-scope-status-approved.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "bdea6ed13f5f7de8adef2fb1efc933260f10367e1dc2abd620b2ffda3fd1bf3b",
+    "receivedSha256": "bdea6ed13f5f7de8adef2fb1efc933260f10367e1dc2abd620b2ffda3fd1bf3b",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-snapshot-field-dropped.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "5ad614a8c583c57d69008648fea286f18e197ef85dc649d6ad32fd569c9dbe13",
+    "receivedSha256": "5ad614a8c583c57d69008648fea286f18e197ef85dc649d6ad32fd569c9dbe13",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-snapshot-tampered.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "d680a7c433b809312cbd8b87e2217beca533ec4bd9f1b3177dd9d9683399614e",
+    "receivedSha256": "d680a7c433b809312cbd8b87e2217beca533ec4bd9f1b3177dd9d9683399614e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-summary-block-edited.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "d9fb5df93817616b5681b9d43fb859d0bf6374f7ebc52ab5ba9d8465342778b5",
+    "receivedSha256": "d9fb5df93817616b5681b9d43fb859d0bf6374f7ebc52ab5ba9d8465342778b5",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-summary-json-mismatch.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "fb129509658467ab5eb8b37a8079102e81f03a0d4134ec86236637f501b8c008",
+    "receivedSha256": "fb129509658467ab5eb8b37a8079102e81f03a0d4134ec86236637f501b8c008",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-summary-text-mismatch.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7d0283a12429ebb117733f196e95c6ac2c1770977401ac8056f8d76d41e117cf",
+    "receivedSha256": "7d0283a12429ebb117733f196e95c6ac2c1770977401ac8056f8d76d41e117cf",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-supposed-relation-as-proof.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "101bcda7cc23e2f53460c44fcafde335aba8518311fedd9ea0dec830498782f7",
+    "receivedSha256": "101bcda7cc23e2f53460c44fcafde335aba8518311fedd9ea0dec830498782f7",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-transfer-as-proof.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "95cd96ed0c2348cdf4e7a32411a6fea0ad7e129bad18c552cbd4043e51241b27",
+    "receivedSha256": "95cd96ed0c2348cdf4e7a32411a6fea0ad7e129bad18c552cbd4043e51241b27",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-unknown-estimated.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "4627deabfb5bb4b5265bef796d48ac339fbc285bb2aab7940d86f89db778f297",
+    "receivedSha256": "4627deabfb5bb4b5265bef796d48ac339fbc285bb2aab7940d86f89db778f297",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sem-unknown-promoted.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "cfa76527eae55435e87e0bc26d0533fac9f0c6d5749ea5d30e75aa024e383bbb",
+    "receivedSha256": "cfa76527eae55435e87e0bc26d0533fac9f0c6d5749ea5d30e75aa024e383bbb",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sheet-citation-mismatch.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "90f2824f6732f3e6179e87cda3027ea03727a451056ea2c0e58414d609520545",
+    "receivedSha256": "90f2824f6732f3e6179e87cda3027ea03727a451056ea2c0e58414d609520545",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sheet-id-contradiction.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "f90094e4c78c14bfad1645e17873749517b65b2e3c1c6cc6b151a0076c7b7fca",
+    "receivedSha256": "f90094e4c78c14bfad1645e17873749517b65b2e3c1c6cc6b151a0076c7b7fca",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sheet-prov-undeclared.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "b51a4ba165932248881287b5078c6fbf6e8e3ee45c4cfacc036d40ba63bb4192",
+    "receivedSha256": "b51a4ba165932248881287b5078c6fbf6e8e3ee45c4cfacc036d40ba63bb4192",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/sheet-unknown-pmid.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "f21a912868dd67344cabaa20365ef93111ee4415e1dbb562bcac7443594e4be8",
+    "receivedSha256": "f21a912868dd67344cabaa20365ef93111ee4415e1dbb562bcac7443594e4be8",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/unknown-archetype.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "849d0bf723819da3a74e49410f2d839c7eddc303e146af39122d24506fc698be",
+    "receivedSha256": "849d0bf723819da3a74e49410f2d839c7eddc303e146af39122d24506fc698be",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/unknown-c1.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "0e5cae83e66a0dea2ad17d26e53b9fec6f605140b7e67ba8ba59b25bafea6274",
+    "receivedSha256": "0e5cae83e66a0dea2ad17d26e53b9fec6f605140b7e67ba8ba59b25bafea6274",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/unknown-capacity.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "83cb015a42a7bb90b9a7632f4a203a466ee8b46c57095e4ec76396a942cb80cf",
+    "receivedSha256": "83cb015a42a7bb90b9a7632f4a203a466ee8b46c57095e4ec76396a942cb80cf",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/unknown-cl.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "fad07c73851efe57f7d5c88d1269b91576dbed719492887c7b1e406e1791e041",
+    "receivedSha256": "fad07c73851efe57f7d5c88d1269b91576dbed719492887c7b1e406e1791e041",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/unknown-proposal.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "cd0aa0e9d3eefc48a9a1afd4d2ecceb4b2cab876d2fdda5ae0dec25f6f4de7f7",
+    "receivedSha256": "cd0aa0e9d3eefc48a9a1afd4d2ecceb4b2cab876d2fdda5ae0dec25f6f4de7f7",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/unknown-ref.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "7bbb04fc5277557a49079a38f1a2c4a66b8828fc303f68b197e168b173e88ab9",
+    "receivedSha256": "7bbb04fc5277557a49079a38f1a2c4a66b8828fc303f68b197e168b173e88ab9",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/negative/unverified-support.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "18996d79961860579c2aff8d81c8f5b060ad574660d2f082cf64fa5b628007ba",
+    "receivedSha256": "18996d79961860579c2aff8d81c8f5b060ad574660d2f082cf64fa5b628007ba",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/events/fixture-race.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "058ed32a603e7f4d45f3a7c818c486c2a08fa1ff6e9b924ba1e1a5cb7b7dda2e",
+    "receivedSha256": "058ed32a603e7f4d45f3a7c818c486c2a08fa1ff6e9b924ba1e1a5cb7b7dda2e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/methods/fixture-hip.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "01acf2b1a308bfee25c69b9afc08a1d8703a3b7d51eb28b46b68cb62e05eb747",
+    "receivedSha256": "01acf2b1a308bfee25c69b9afc08a1d8703a3b7d51eb28b46b68cb62e05eb747",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/preuves/MATRIX.csv",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "ed45dd773a0edc5b27aceb0a9c8921de8b5dd048d6bcacddb381b907b445f83a",
+    "receivedSha256": "ed45dd773a0edc5b27aceb0a9c8921de8b5dd048d6bcacddb381b907b445f83a",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/preuves/MATRIX.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "e852ae68e5f007d1a5d29a724c62001244822670ec2dc72fa0e88663e4e3fda0",
+    "receivedSha256": "e852ae68e5f007d1a5d29a724c62001244822670ec2dc72fa0e88663e4e3fda0",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/preuves/MATRIX.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "e6c72bca34f73cc5cceb6135b03e7e102d05e5b5ccc363977a623915a516a21e",
+    "receivedSha256": "e6c72bca34f73cc5cceb6135b03e7e102d05e5b5ccc363977a623915a516a21e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/preuves/README.md",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "cfe7976c1c6c9483de9daafb9c528d357788682a663cd3fd41e3947e7628a425",
+    "receivedSha256": "cfe7976c1c6c9483de9daafb9c528d357788682a663cd3fd41e3947e7628a425",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/preuves/SUMMARY.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "657c23ee121283eeca5d03aea671ce84cd4861470fd0ec412449f5534ecaf8de",
+    "receivedSha256": "657c23ee121283eeca5d03aea671ce84cd4861470fd0ec412449f5534ecaf8de",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/preuves/events.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "5c8285328afd1488243e80d706976c74831b3d8d24c92fa72903e456f86585e9",
+    "receivedSha256": "5c8285328afd1488243e80d706976c74831b3d8d24c92fa72903e456f86585e9",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/preuves/link-reviews.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "b840dfa4fcd43add531ad7341046be3f4ebbbd01e576c3ee148cb46d592aeb2e",
+    "receivedSha256": "b840dfa4fcd43add531ad7341046be3f4ebbbd01e576c3ee148cb46d592aeb2e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/preuves/methods.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "4be0fc32b6296d7ea203046e1b81aac9955ca709190b4e7473810e3e816f4084",
+    "receivedSha256": "4be0fc32b6296d7ea203046e1b81aac9955ca709190b4e7473810e3e816f4084",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/preuves/protocol-bindings.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "8e5dabde4ea535cf3979369279c6ecb22e546c171ac8818088c4e3a358214ac1",
+    "receivedSha256": "8e5dabde4ea535cf3979369279c6ecb22e546c171ac8818088c4e3a358214ac1",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/docs/chemin/c5/preuves/references.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "980593f555977a36e732896988eb5c996986582df3f28deb89fac3bcae8ca567",
+    "receivedSha256": "980593f555977a36e732896988eb5c996986582df3f28deb89fac3bcae8ca567",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/snapshot/PROVENANCE.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "bff41b73af71ab63698c7a76a64567d8f4bf9dcce249973238fabe8c8b8ac2cc",
+    "receivedSha256": "bff41b73af71ab63698c7a76a64567d8f4bf9dcce249973238fabe8c8b8ac2cc",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/snapshot/archetypes.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "f44a9c728f7d0640e00f35a55baf53ba1dc65b71c266cf06590cb5555796a67e",
+    "receivedSha256": "f44a9c728f7d0640e00f35a55baf53ba1dc65b71c266cf06590cb5555796a67e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/snapshot/c0-capacities.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "38606e6a9f19ddf4a0c28b3debb1dd6f8b410cd765508e75f2272b66924c6934",
+    "receivedSha256": "38606e6a9f19ddf4a0c28b3debb1dd6f8b410cd765508e75f2272b66924c6934",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/fixtures/valid/snapshot/c1-rows.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "f5a7c9c6a253cb32e8c3e07760e65d192a58cfa5d422d3b8758bf60bbf81813e",
+    "receivedSha256": "f5a7c9c6a253cb32e8c3e07760e65d192a58cfa5d422d3b8758bf60bbf81813e",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/semantics.py",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "cc12aca45464873abb782f2230eb0902b0db3b9c68857ceb9f13695a72187b2c",
+    "receivedSha256": "cc12aca45464873abb782f2230eb0902b0db3b9c68857ceb9f13695a72187b2c",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/snapshot/PROVENANCE.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "e74e6e915c95045196f5312de8429a0e81ea78f924e981143570d02ea3da4d24",
+    "receivedSha256": "e74e6e915c95045196f5312de8429a0e81ea78f924e981143570d02ea3da4d24",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/snapshot/archetypes.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "56f4f40ea0b5adde691a2e30bd2272b639a046c4c2b95895a2e7f980e0f0b85a",
+    "receivedSha256": "56f4f40ea0b5adde691a2e30bd2272b639a046c4c2b95895a2e7f980e0f0b85a",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/snapshot/c0-capacities.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "f11d5f3136c814be95646ab407eaafd62fd42c22cdbf94e7705849b8b84d72b2",
+    "receivedSha256": "f11d5f3136c814be95646ab407eaafd62fd42c22cdbf94e7705849b8b84d72b2",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/snapshot/c1-rows.json",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "4c3db7b75ae916061ff4e8ddb99e3c21719b713d8c159814d3b3cc3ddf286293",
+    "receivedSha256": "4c3db7b75ae916061ff4e8ddb99e3c21719b713d8c159814d3b3cc3ddf286293",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/test_c5_preuves.py",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "ab51ac923e5b8b4551e565989f4543aeb74a3759dd2083845f1ebd192eec8165",
+    "receivedSha256": "ab51ac923e5b8b4551e565989f4543aeb74a3759dd2083845f1ebd192eec8165",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  },
+  {
+    "path": "tools/assistant-bench/corpus/chemin-c5-preuves/validate_c5_preuves.py",
+    "sourceSha": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "sourceSha256": "c9837234206360ac9cb6ab39ce2e5d951ce676e5636c33369ec261ba2eb42cfc",
+    "receivedSha256": "c9837234206360ac9cb6ab39ce2e5d951ce676e5636c33369ec261ba2eb42cfc",
+    "receivedVerbatim": true,
+    "presentInHistorical227": false
+  }
+]

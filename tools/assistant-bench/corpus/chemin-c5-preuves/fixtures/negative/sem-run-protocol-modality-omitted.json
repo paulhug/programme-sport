@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Protocole de course rattaché sans sa modalité à une capacité à facette modalité",
+  "expectCode": "E_PROTOCOL_MODALITY",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/protocol-bindings.json",
+      "op": "set",
+      "path": [
+        "bindings",
+        1,
+        "facets"
+      ],
+      "value": {}
+    }
+  ]
+}

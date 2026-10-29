@@ -1,0 +1,119 @@
+# Exécution 2026-10-29 11:32 Europe/Paris — consolidation sémantique
+
+Branche de travail sur #236 (base d6ab288a). Seules les commandes ci-dessous ont été exécutées dans cette mise à jour ; les résultats C1 (#235 test_c0_alignment.py) et Gradle CheminC1CorpusReplayTest de la description initiale n'ont pas été rejoués.
+
+## build_snapshots.py --check
+OK snapshots (check)
+→ code de sortie 0
+
+## build_snapshots.py --verify-pins
+OK épingles (sources inchangées)
+→ code de sortie 0
+
+## build_matrix.py --check
+OK matrice 14 lignes (check)
+→ code de sortie 0
+
+## build_summary.py --check
+OK résumé généré (check)
+→ code de sortie 0
+
+## build_matrix.py --check --root fixtures/valid --snapshot fixtures/valid/snapshot
+OK matrice 3 lignes (check)
+→ code de sortie 0
+
+## build_summary.py --check --root fixtures/valid
+OK résumé généré (check)
+→ code de sortie 0
+
+## validate_c5_preuves.py
+AVERTISSEMENT W_ARCHETYPE_FACET #230 rowing: energy.aerobic_base modality=row hors C0 (décision CL-06 réservée à Claude ; correction de données proposée dans #237)
+OK — 0 erreur(s), 1 avertissement(s)
+→ code de sortie 0
+
+## validate_c5_preuves.py --root fixtures/valid --snapshot fixtures/valid/snapshot
+OK — 0 erreur(s), 0 avertissement(s)
+→ code de sortie 0
+
+## test_c5_preuves.py
+test_negation_is_not_a_claim (__main__.FixtureTests.test_negation_is_not_a_claim) ... ok
+test_negative_fixtures (__main__.FixtureTests.test_negative_fixtures) ... ok
+test_safety_ceiling_allowed (__main__.FixtureTests.test_safety_ceiling_allowed) ... ok
+test_valid_fixture_passes (__main__.FixtureTests.test_valid_fixture_passes) ... ok
+test_original_227_sheets_are_rejected (__main__.RealFilesTests.test_original_227_sheets_are_rejected)
+Les fiches #227 d'origine (avant corrections) doivent être rejetées. ... ok
+test_real_dossier_passes (__main__.RealFilesTests.test_real_dossier_passes) ... ok
+test_snapshots_and_matrix_up_to_date (__main__.RealFilesTests.test_snapshots_and_matrix_up_to_date) ... ok
+test_eight_unknown_preserved (__main__.RealSemanticTests.test_eight_unknown_preserved) ... ok
+test_fourteen_rows_all_with_protocol_status (__main__.RealSemanticTests.test_fourteen_rows_all_with_protocol_status) ... ok
+test_hyrox_row_has_no_false_exact (__main__.RealSemanticTests.test_hyrox_row_has_no_false_exact) ... ok
+test_no_blanket_protocols (__main__.RealSemanticTests.test_no_blanket_protocols) ... ok
+test_no_flexion_protocol_on_abduction (__main__.RealSemanticTests.test_no_flexion_protocol_on_abduction) ... ok
+test_pinned_sources_verified_and_modification_detected (__main__.RealSemanticTests.test_pinned_sources_verified_and_modification_detected) ... ok
+test_scopes_and_proposals_never_exact (__main__.RealSemanticTests.test_scopes_and_proposals_never_exact) ... ok
+test_snapshot_file_modification_detected (__main__.RealSemanticTests.test_snapshot_file_modification_detected) ... ok
+test_summary_text_guard (__main__.RealSemanticTests.test_summary_text_guard) ... ok
+test_summary_up_to_date (__main__.RealSemanticTests.test_summary_up_to_date) ... ok
+test_supposed_rows_have_no_exact (__main__.RealSemanticTests.test_supposed_rows_have_no_exact) ... ok
+test_absent_facet_is_not_hyrox (__main__.SemanticsTests.test_absent_facet_is_not_hyrox) ... ok
+test_discipline_transfer (__main__.SemanticsTests.test_discipline_transfer) ... ok
+test_flexion_is_not_abduction (__main__.SemanticsTests.test_flexion_is_not_abduction) ... ok
+test_review_never_upgrades (__main__.SemanticsTests.test_review_never_upgrades) ... ok
+test_run_is_not_swim_or_bike (__main__.SemanticsTests.test_run_is_not_swim_or_bike) ... ok
+test_supposed_relation_is_not_proof (__main__.SemanticsTests.test_supposed_relation_is_not_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.601s
+
+OK
+→ code de sortie 0
+
+## Fixtures négatives
+74 fichiers (40 historiques + 34 contre-tests sémantiques sem-*), tous vérifiés par test_negative_fixtures.
+
+## SHA-256 des fichiers générés et des outils
+c7dc0aa65b548b2730befb5741939a722046db48a5bb6f92c08a7849dd0c82e2  docs/chemin/c5/preuves/MATRIX.json
+ea73d9f3da78576b98617b8f811ca83b1181c1eae11fd09ec82ce804e86ce870  docs/chemin/c5/preuves/MATRIX.csv
+4999ac035ebca3495d135b698d3b493d53914b4d3f682228be5fb18b64a93b94  docs/chemin/c5/preuves/MATRIX.md
+6993f2930f40a58f1a0db2d279f94892d0c5bdfcacd9cc6a76742cd83608bddf  docs/chemin/c5/preuves/SUMMARY.json
+db30c267d789961467d8277f413070022826b271d660f956ebcffa9d36bd5c18  docs/chemin/c5/preuves/protocol-bindings.json
+4a97244cd056028a8eb7bfd235b904ca3c768744339ef3974efce8e77e494005  docs/chemin/c5/preuves/link-reviews.json
+7020371ef8a7ab68585526a73878c184a5c6fe7da95c960e55d25b9522d5e5a8  docs/chemin/c5/preuves/methods.json
+4a187069d6e838606a19f210fdd62ed6cbd21cb65f97a5c1ec91ec27af5a1b59  docs/chemin/c5/preuves/events.json
+7e8fcd037c343e55cecc71320d916020e602050c8b13ba5f37724a790b64a06d  docs/chemin/c5/preuves/AVANT-APRES.md
+cc12aca45464873abb782f2230eb0902b0db3b9c68857ceb9f13695a72187b2c  tools/assistant-bench/corpus/chemin-c5-preuves/semantics.py
+77ff589ccec20d246d5e03cdd00f3d43d4e07035513dbbfdca9057c68f92cfae  tools/assistant-bench/corpus/chemin-c5-preuves/build_matrix.py
+4ff2e5bd550e1da9250b193d0e16eaaa59736469aa9d6af63fe47576d26ebe3c  tools/assistant-bench/corpus/chemin-c5-preuves/build_summary.py
+239fbe9c0618c5360bfd062cb2ace4df96577d6fd184a1a177d1cab27c07cf85  tools/assistant-bench/corpus/chemin-c5-preuves/build_snapshots.py
+c9837234206360ac9cb6ab39ce2e5d951ce676e5636c33369ec261ba2eb42cfc  tools/assistant-bench/corpus/chemin-c5-preuves/validate_c5_preuves.py
+ab51ac923e5b8b4551e565989f4543aeb74a3759dd2083845f1ebd192eec8165  tools/assistant-bench/corpus/chemin-c5-preuves/test_c5_preuves.py
+e74e6e915c95045196f5312de8429a0e81ea78f924e981143570d02ea3da4d24  tools/assistant-bench/corpus/chemin-c5-preuves/snapshot/PROVENANCE.json
+56f4f40ea0b5adde691a2e30bd2272b639a046c4c2b95895a2e7f980e0f0b85a  tools/assistant-bench/corpus/chemin-c5-preuves/snapshot/archetypes.json
+f11d5f3136c814be95646ab407eaafd62fd42c22cdbf94e7705849b8b84d72b2  tools/assistant-bench/corpus/chemin-c5-preuves/snapshot/c0-capacities.json
+4c3db7b75ae916061ff4e8ddb99e3c21719b713d8c159814d3b3cc3ddf286293  tools/assistant-bench/corpus/chemin-c5-preuves/snapshot/c1-rows.json
+
+# Exécution précédente (#236 @ d6ab288a, 2026-10-29 10:56 Europe/Paris) — conservée telle quelle, NON rejouée ici
+
+## Fiches #227 d'origine (858c50b7) avant réécriture — extrait du validateur
+    ERREUR E_DOSE_ACTIVE docs/chemin/c5/methods/hip-rom.md: dose citée sans marqueur NON_PRESCRIPTIF
+    ERREUR E_DOSE_ACTIVE docs/chemin/c5/methods/eccentric-tolerance.md: dose citée sans marqueur NON_PRESCRIPTIF
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/eccentric-tolerance.md: identifiant de ref:coratella2024 cité sans son premier auteur « Coratella »
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/eccentric-tolerance.md: identifiant de ref:coratella2024 cité sans son premier auteur « Coratella »
+    ERREUR E_DOSE_ACTIVE docs/chemin/c5/methods/elevation-gain.md: dose citée sans marqueur NON_PRESCRIPTIF
+    ERREUR E_DOSE_ACTIVE docs/chemin/c5/methods/ultra-endurance.md: dose citée sans marqueur NON_PRESCRIPTIF
+    ERREUR E_ID_CONTRADICTION docs/chemin/c5/methods/ultra-endurance.md: capacité terrain.technical_descent citée mais absente des candidats du registre
+    ERREUR E_ID_CONTRADICTION docs/chemin/c5/methods/ultra-endurance.md: capacité terrain.ascent citée mais absente des candidats du registre
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/static-dry-apnea.md: identifiant de ref:pernett2023 cité sans son premier auteur « Pernett »
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/static-dry-apnea.md: identifiant de ref:pernett2023 cité sans son premier auteur « Pernett »
+    ERREUR E_DOSE_ACTIVE docs/chemin/c5/methods/body-composition-training.md: dose citée sans marqueur NON_PRESCRIPTIF
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/body-composition-training.md: identifiant de ref:khalafi2025 cité sans son premier auteur « Khalafi »
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/body-composition-training.md: identifiant de ref:khalafi2025 cité sans son premier auteur « Khalafi »
+    ERREUR E_ID_CONTRADICTION docs/chemin/c5/events/marathon-de-paris.md: id event:marathon_de_paris absent de la fiche
+    ERREUR E_ID_CONTRADICTION docs/chemin/c5/events/ironman.md: id event:ironman absent de la fiche
+    ERREUR E_ID_CONTRADICTION docs/chemin/c5/events/hyrox-divisions-rankings.md: id event:hyrox absent de la fiche
+    ÉCHEC — 59 erreur(s), 1 avertissement(s)
+    (+ 35 E_EVENT_SHEET_UNSOURCED_NUMBER, 8 E_METHOD_NO_DATE)
+
+## Contrôles C1 (#235 @ 02a564a8, worktree détaché)
+test_c0_alignment.py : Ran 12 tests — OK
+Gradle :engine-core:test --tests CheminC1CorpusReplayTest : tests=1 failures=0 errors=0

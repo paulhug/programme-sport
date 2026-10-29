@@ -1,0 +1,19 @@
+{
+  "descriptionFr": "Exigence candidate glissée dans la liste historique des correspondances exactes",
+  "expectCode": "E_FALSE_EXACT",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "c1RequirementIds"
+      ],
+      "value": [
+        "c1-amb-900#0",
+        "c1-amb-901#0"
+      ]
+    }
+  ]
+}

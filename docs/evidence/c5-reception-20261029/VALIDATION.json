@@ -1,0 +1,78 @@
+{
+  "receiving_baseline_sha": "70d70d494f3f51ae64fab1155ff69f67597ba556",
+  "status": "CANDIDATE_NON_QUALIFIEE",
+  "runtime_enabled": false,
+  "dispatch_enabled": false,
+  "c2": "CLOSED",
+  "python_tests": {
+    "C0": 73,
+    "C1_real_format": 12,
+    "C1_contracts": 8,
+    "C5_upstream": 24,
+    "C5_reception_boundary": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "c5_negative_fixture_subcases": 74,
+  "negative_fixture_failures": 0,
+  "c5_validator": {
+    "errors": 0,
+    "warnings": 1,
+    "warning": "W_ARCHETYPE_FACET: modality=row, CL-06 pending; no ontology change"
+  },
+  "synthetic_seal_scenarios": 35,
+  "old_divergences_reproduced": 7,
+  "received_divergences": 0,
+  "jvm": {
+    "suite": "com.programmesport.CheminC1CorpusReplayTest",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "xml_sha256": "b5ce28e52ef6e0b4c9c5cead531dd9e8f1386994de09aebbed233f1edb7a8d58",
+    "cases": [
+      "replayCorpusStructureWithoutModel"
+    ]
+  },
+  "runtime_main_tree_ids_unchanged": {
+    "anatomy-v2/src/main": "096140f7c5517b249626faa1481bed0d0a0719b4",
+    "app-ui/src/main": "fd5f7634cc8d67283d75bec9f2ecb1598e134bcb",
+    "connectors/src/main": "60473a1721044cce1920836acb044c8f2fa20fe6",
+    "content/src/main": "49fd33a74757a35666356292b53e71ae63c8e080",
+    "data-local/src/main": "2ce431bb32cde95b88212fe8bbe26b256eae1ced",
+    "domain-model/src/main": "38834b8c6ca7b456c7eb84250ecf6614fe408d09",
+    "editorial-2027/src/main": "a42cbec408e22043a515a593bb8a1c04c331894a",
+    "engine-core/src/main": "34a5799338fbb91ac5934c2c3edec1f679d37720",
+    "exercise-media-v2/src/main": "7a58c0f7869f7fc5bc4ba657a53571c71d359de5",
+    "exercise-visual-2027/src/main": "33dae539ebf5ab785bbd3f4ca8c208d6922cbf99",
+    "experience-2027/src/main": "9402e7e3b62c444639d362c993a362e479a30a61",
+    "map-v2/src/main": "55d819cc1faa7640cc3bb80d0272b74a844eb867",
+    "media-factory-v2/src/main": "167ca63d52e78527eb565218bc0b858a041bd627",
+    "navigation-v2/src/main": "b8956782bc3b57606608a15fb8a92ef4ada5c16e",
+    "outdoor-follow/src/main": "f6af48111835b2f2a0e48ecd5f08373f3720aa32",
+    "route-export-v2/src/main": "bf065d649c8b9b12e330477d11e4ea51504ce324",
+    "route-safety-v2/src/main": "64114dc34806e6d934b4dd09c20783643a151e01",
+    "tools/lab-compatibility/candidates/outdoor/898250b182d6eca743da22ed91353784ea2c120d/engine-core/src/main": "a0f7577b913387f88b1e8c74ceaf7033082041a1",
+    "tools/lab-compatibility/candidates/outdoor/898250b182d6eca743da22ed91353784ea2c120d/osm-topology-lab/src/main": "d6be7b7768b7a0e9d4ce4caed2da01d83f5927a6",
+    "tools/lab-compatibility/candidates/place/241a9839d8717c3674d9f440bd3e6814845ba57e/osm-topology-lab/src/main": "4df6fa1b704db99e189e40bbfe8b18a5f26ec1ff",
+    "tools/lab-compatibility/candidates/place/6a23db1b245e9edca48c0ae6d4fc53e3122eb106/osm-topology-lab/src/main": "c1965d637856796b4b081e46e0635eb39387bf04",
+    "tools/lab-compatibility/candidates/place/ebc86ba7eafa22b52d8e7361f0f7f065dd5ad8e7/osm-topology-lab/src/main": "f583fa8fec39bd047b3319c3b7ad7fc98df87e7a",
+    "tools/lab-compatibility/candidates/sport/4fdfc507456f1790282ae7d38deef9e4769dfd5b/engine-core/src/main": "c9d83b34a63c90c0bb359be59bf93f8f69503904",
+    "tools/lab-compatibility/candidates/sport/76ff971f7ae1f82de21acbf6332e0cf2e8f36f7c/engine-core/src/main": "a5cf64817e015e4ba5be729b8ca9bf161a12097c",
+    "tools/lab-compatibility/candidates/sport/881530f13a49f7563c0cc949b82688b51b01a980/engine-core/src/main": "ef730b18dd037c7543be22719de067d1e5674c8a"
+  },
+  "runtime_file_count_unchanged": 1371,
+  "runtime_build_changes": [],
+  "previous_campaigns": "Not rerun or reattributed: source/runtime/build identical to receiving base. C5 has no Gradle runtime integration.",
+  "native_tests_executed": 0,
+  "apk_built": false,
+  "galaxy_sqlcipher_qualification": false,
+  "inputs_sha256": {
+    "engine-core/src/test/kotlin/com/programmesport/CheminC1CorpusReplayTest.kt": "5888d1149502baeeb831fa21745fc692eed7bfa485eb352cc1d6b0d1ecc4430d",
+    "engine-core/build.gradle.kts": "22bd9b1053485b6d8869ea7cffaf8e9ff02919e27efe8e288ed650fbd27069ed",
+    "tools/le_chemin_c0/report.py": "7f45d78705f730e8eb944f3a8ea522274183892601cc3f86c84e4229754c600b",
+    "tools/assistant-bench/corpus/chemin-c5-preuves/review_reception.py": "8787a866457e37a1b588134d43fb0c8c1414b46ae7ae7f33e443e3c99816f1e2",
+    "tools/assistant-bench/corpus/chemin-c5-preuves/test_reception.py": "96814aa46747aa32f2d1ab2568afed2045501760102b7632bc4bcf620e517091"
+  }
+}

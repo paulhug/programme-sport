@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "facetsProposal C1 abandonnée dans la matrice",
+  "expectCode": "E_FACET_DROPPED",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        2,
+        "c1Links",
+        1,
+        "facetsProposal"
+      ],
+      "value": {}
+    }
+  ]
+}

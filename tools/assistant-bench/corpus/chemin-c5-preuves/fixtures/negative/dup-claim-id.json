@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Identifiant d'affirmation dupliqué",
+  "expectCode": "E_DUP_ID",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "claims",
+        1,
+        "id"
+      ],
+      "value": "fx-c01"
+    }
+  ]
+}

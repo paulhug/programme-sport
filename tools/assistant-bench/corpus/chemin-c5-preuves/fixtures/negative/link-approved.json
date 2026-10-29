@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Lien matrice marqué APPROUVE",
+  "expectCode": "E_LINK_STATUS",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "linkStatus"
+      ],
+      "value": "APPROUVE"
+    }
+  ]
+}

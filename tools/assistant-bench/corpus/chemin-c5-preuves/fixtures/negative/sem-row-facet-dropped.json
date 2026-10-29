@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Facette axis de la ligne abandonnée",
+  "expectCode": "E_FACET_DROPPED",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "facets"
+      ],
+      "value": {}
+    }
+  ]
+}

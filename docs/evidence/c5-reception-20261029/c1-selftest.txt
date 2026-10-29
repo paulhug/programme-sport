@@ -1,0 +1,3 @@
+Sortie intégrale du self-test conservée dans C1-SELFTEST.json.
+SHA-256 : 151a45084a606ba8fffb974e29fe359c5e59459a13bd1f892815abf1b3c7e69f
+La commande a réussi ; sorties synthétiques uniquement, aucun C2 évalué.

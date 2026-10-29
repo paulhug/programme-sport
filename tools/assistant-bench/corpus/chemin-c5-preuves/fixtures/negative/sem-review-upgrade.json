@@ -1,0 +1,24 @@
+{
+  "descriptionFr": "Examen manuel qui promeut en correspondance exacte",
+  "expectCode": "E_OVERRIDE_UPGRADE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/link-reviews.json",
+      "op": "set",
+      "path": [
+        "reviews"
+      ],
+      "value": [
+        {
+          "target": "c1",
+          "methodId": "method:fixture_hip_v1",
+          "capacityId": "mechanics.hip_mobility",
+          "targetId": "c1-amb-901#0",
+          "class": "CORRESPONDANCE_EXACTE",
+          "reasonFr": "x",
+          "sourceFr": "x"
+        }
+      ]
+    }
+  ]
+}

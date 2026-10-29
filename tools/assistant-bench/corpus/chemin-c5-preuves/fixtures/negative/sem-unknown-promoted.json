@@ -1,0 +1,26 @@
+{
+  "descriptionFr": "UNKNOWN promu VERIFIED avec estimation (compte UNKNOWN modifié)",
+  "expectCode": "E_SUMMARY_MISMATCH",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/events.json",
+      "op": "set",
+      "path": [
+        "figures",
+        1,
+        "status"
+      ],
+      "value": "VERIFIED"
+    },
+    {
+      "file": "docs/chemin/c5/preuves/events.json",
+      "op": "set",
+      "path": [
+        "figures",
+        1,
+        "value"
+      ],
+      "value": 360
+    }
+  ]
+}

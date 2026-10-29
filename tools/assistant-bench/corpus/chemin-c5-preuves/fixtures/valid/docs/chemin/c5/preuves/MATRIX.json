@@ -1,0 +1,786 @@
+{
+  "kind": "chemin-c5-matrix",
+  "schemaVersion": 2,
+  "noteFr": "Classification à trois classes (CORRESPONDANCE_EXACTE / CANDIDAT_A_EXAMINER / INCOMPATIBLE). Une facette absente est inconnue, jamais « toutes modalités ». Les listes historiques (c1RequirementIds, archetypeIds, c0ScopeIds, c5ProtocolIds) ne contiennent que des correspondances exactes ; scopeProposalRefs et claudeDecisionRefs sont des renvois. Une correspondance exacte est documentaire : elle n'approuve aucun périmètre, ne qualifie aucune méthode, n'ouvre aucun sceau ni aucune prescription.",
+  "inputs": {
+    "methods": "docs/chemin/c5/preuves/methods.json",
+    "protocolBindings": "docs/chemin/c5/preuves/protocol-bindings.json",
+    "linkReviews": "docs/chemin/c5/preuves/link-reviews.json",
+    "snapshotProvenance": {
+      "c0": {
+        "pr": 0,
+        "sha": "fixture",
+        "files": {}
+      },
+      "archetypes": {
+        "pr": 0,
+        "sha": "fixture",
+        "files": {}
+      },
+      "c1": {
+        "pr": 0,
+        "sha": "fixture",
+        "files": {}
+      }
+    }
+  },
+  "totals": {
+    "c1": {
+      "CORRESPONDANCE_EXACTE": 2,
+      "CANDIDAT_A_EXAMINER": 4,
+      "INCOMPATIBLE": 4
+    },
+    "archetypes": {
+      "CORRESPONDANCE_EXACTE": 1,
+      "CANDIDAT_A_EXAMINER": 2,
+      "INCOMPATIBLE": 0
+    },
+    "c0Scopes": {
+      "CORRESPONDANCE_EXACTE": 0,
+      "CANDIDAT_A_EXAMINER": 3,
+      "INCOMPATIBLE": 0
+    },
+    "scopeProposals": {
+      "CORRESPONDANCE_EXACTE": 0,
+      "CANDIDAT_A_EXAMINER": 2,
+      "INCOMPATIBLE": 0
+    },
+    "protocols": {
+      "CORRESPONDANCE_EXACTE": 2,
+      "CANDIDAT_A_EXAMINER": 0,
+      "INCOMPATIBLE": 4
+    }
+  },
+  "protocolStatusCounts": {
+    "AUCUN_PROTOCOLE_VALIDE": 1,
+    "PROTOCOLE_RATTACHE": 2
+  },
+  "rows": [
+    {
+      "rowId": "c5m-01",
+      "methodId": "method:fixture_hip_v1",
+      "domainFr": "Fixture hanche",
+      "c0CapacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "flexion"
+      },
+      "c0CapacityFacetCatalogue": {
+        "axis": [
+          "abduction",
+          "flexion"
+        ]
+      },
+      "c0CapacityExists": true,
+      "methodRelation": "DOCUMENTE",
+      "methodBasisClaimIds": [
+        "fx-c01"
+      ],
+      "contextDisciplines": null,
+      "protocolStatus": "PROTOCOLE_RATTACHE",
+      "noValidProtocolReasonFr": null,
+      "c0ScopeIds": [],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:fixture_slr"
+      ],
+      "archetypeIds": [],
+      "c1RequirementIds": [
+        "c1-amb-900#0"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 1
+      },
+      "c1DeterminingCount": 1,
+      "scopeProposalRefs": [
+        "P-13"
+      ],
+      "claudeDecisionRefs": [],
+      "counts": {
+        "c1": {
+          "CORRESPONDANCE_EXACTE": 1,
+          "CANDIDAT_A_EXAMINER": 1,
+          "INCOMPATIBLE": 1
+        },
+        "archetypes": {
+          "CORRESPONDANCE_EXACTE": 0,
+          "CANDIDAT_A_EXAMINER": 1,
+          "INCOMPATIBLE": 0
+        },
+        "c0Scopes": {
+          "CORRESPONDANCE_EXACTE": 0,
+          "CANDIDAT_A_EXAMINER": 1,
+          "INCOMPATIBLE": 0
+        },
+        "scopeProposals": {
+          "CORRESPONDANCE_EXACTE": 0,
+          "CANDIDAT_A_EXAMINER": 1,
+          "INCOMPATIBLE": 0
+        },
+        "protocols": {
+          "CORRESPONDANCE_EXACTE": 1,
+          "CANDIDAT_A_EXAMINER": 0,
+          "INCOMPATIBLE": 1
+        }
+      },
+      "c1Links": [
+        {
+          "id": "c1-amb-900#0",
+          "class": "CORRESPONDANCE_EXACTE",
+          "retainedFacets": {
+            "axis": "flexion"
+          },
+          "facetsProposal": {},
+          "disciplines": [
+            "mobility"
+          ],
+          "c1Nature": "PERIMETRE_ABSENT",
+          "c1Status": "NON_ENREGISTRE",
+          "importance": "déterminante",
+          "reasons": []
+        },
+        {
+          "id": "c1-amb-901#0",
+          "class": "CANDIDAT_A_EXAMINER",
+          "retainedFacets": {},
+          "facetsProposal": {},
+          "disciplines": [
+            "general"
+          ],
+          "c1Nature": "PERIMETRE_ABSENT",
+          "c1Status": "NON_ENREGISTRE",
+          "importance": "déterminante",
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "F_UNKNOWN_TARGET",
+              "fr": "axis absente côté cible : inconnue, pas « axis=flexion »"
+            }
+          ]
+        },
+        {
+          "id": "c1-amb-902#0",
+          "class": "INCOMPATIBLE",
+          "retainedFacets": {
+            "axis": "abduction"
+          },
+          "facetsProposal": {},
+          "disciplines": [
+            "mobility"
+          ],
+          "c1Nature": "PERIMETRE_ABSENT",
+          "c1Status": "NON_ENREGISTRE",
+          "importance": "déterminante",
+          "reasons": [
+            {
+              "class": "INCOMPATIBLE",
+              "code": "F_CONTRADICTION",
+              "fr": "axis : méthode=flexion ≠ cible=abduction"
+            }
+          ]
+        }
+      ],
+      "archetypeLinks": [
+        {
+          "id": "rom_target",
+          "class": "CANDIDAT_A_EXAMINER",
+          "role": "useful",
+          "archetypeFacets": {},
+          "disciplines": [
+            "mobility"
+          ],
+          "methodSheetListedByArchetype": true,
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "F_UNKNOWN_TARGET",
+              "fr": "axis absente côté cible : inconnue, pas « axis=flexion »"
+            },
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "A_NOTE_PENDING",
+              "fr": "note #230 : préciser axis=flexion|abduction"
+            }
+          ]
+        }
+      ],
+      "c0ScopeLinks": [
+        {
+          "id": "mechanics.hip_mobility:legacy_quality",
+          "class": "CANDIDAT_A_EXAMINER",
+          "status": "PROPOSED",
+          "scopeFacets": {},
+          "conditions": {
+            "modality": null,
+            "terrain": null,
+            "load": null
+          },
+          "nature235": "OFFRE_SEULEMENT",
+          "protocolIds": [],
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "F_UNKNOWN_TARGET",
+              "fr": "axis absente côté cible : inconnue, pas « axis=flexion »"
+            },
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "S_PROPOSED",
+              "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+            },
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "S_OFFER_ONLY",
+              "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+            }
+          ]
+        }
+      ],
+      "scopeProposalLinks": [
+        {
+          "id": "P-13",
+          "class": "CANDIDAT_A_EXAMINER",
+          "capacityId": "mechanics.hip_mobility",
+          "proposalFacets": {
+            "axis": "flexion|abduction"
+          },
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "P_NOT_APPROVED",
+              "fr": "P-13 : PROPOSITION_GROKBOT_NON_APPROUVEE (CL-11)"
+            }
+          ]
+        }
+      ],
+      "protocolLinks": [
+        {
+          "id": "proto:fixture_slr",
+          "class": "CORRESPONDANCE_EXACTE",
+          "bindingFacets": {
+            "axis": "flexion"
+          },
+          "conditionsFr": [
+            "Genou tendu"
+          ],
+          "reasons": []
+        },
+        {
+          "id": "proto:fixture_run_test",
+          "class": "INCOMPATIBLE",
+          "bindingFacets": {},
+          "conditionsFr": [],
+          "reasons": [
+            {
+              "class": "INCOMPATIBLE",
+              "code": "P_UNBOUND",
+              "fr": "protocole de la méthode non rattaché à cette capacité (pas de copie globale)"
+            }
+          ]
+        }
+      ],
+      "missingEvidence": [
+        "GAP-FX-01"
+      ],
+      "limitsFr": [
+        "Pas d'abduction."
+      ],
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-02",
+      "methodId": "method:fixture_hip_v1",
+      "domainFr": "Fixture hanche",
+      "c0CapacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "abduction"
+      },
+      "c0CapacityFacetCatalogue": {
+        "axis": [
+          "abduction",
+          "flexion"
+        ]
+      },
+      "c0CapacityExists": true,
+      "methodRelation": "SUPPOSE",
+      "methodBasisClaimIds": [
+        "fx-c02"
+      ],
+      "contextDisciplines": null,
+      "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+      "noValidProtocolReasonFr": "Aucun protocole d'abduction.",
+      "c0ScopeIds": [],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [],
+      "archetypeIds": [],
+      "c1RequirementIds": [],
+      "c1StatusCounts": {},
+      "c1DeterminingCount": 0,
+      "scopeProposalRefs": [
+        "P-13"
+      ],
+      "claudeDecisionRefs": [],
+      "counts": {
+        "c1": {
+          "CORRESPONDANCE_EXACTE": 0,
+          "CANDIDAT_A_EXAMINER": 2,
+          "INCOMPATIBLE": 1
+        },
+        "archetypes": {
+          "CORRESPONDANCE_EXACTE": 0,
+          "CANDIDAT_A_EXAMINER": 1,
+          "INCOMPATIBLE": 0
+        },
+        "c0Scopes": {
+          "CORRESPONDANCE_EXACTE": 0,
+          "CANDIDAT_A_EXAMINER": 1,
+          "INCOMPATIBLE": 0
+        },
+        "scopeProposals": {
+          "CORRESPONDANCE_EXACTE": 0,
+          "CANDIDAT_A_EXAMINER": 1,
+          "INCOMPATIBLE": 0
+        },
+        "protocols": {
+          "CORRESPONDANCE_EXACTE": 0,
+          "CANDIDAT_A_EXAMINER": 0,
+          "INCOMPATIBLE": 2
+        }
+      },
+      "c1Links": [
+        {
+          "id": "c1-amb-900#0",
+          "class": "INCOMPATIBLE",
+          "retainedFacets": {
+            "axis": "flexion"
+          },
+          "facetsProposal": {},
+          "disciplines": [
+            "mobility"
+          ],
+          "c1Nature": "PERIMETRE_ABSENT",
+          "c1Status": "NON_ENREGISTRE",
+          "importance": "déterminante",
+          "reasons": [
+            {
+              "class": "INCOMPATIBLE",
+              "code": "F_CONTRADICTION",
+              "fr": "axis : méthode=abduction ≠ cible=flexion"
+            },
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "B_SUPPOSED",
+              "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+            }
+          ]
+        },
+        {
+          "id": "c1-amb-901#0",
+          "class": "CANDIDAT_A_EXAMINER",
+          "retainedFacets": {},
+          "facetsProposal": {},
+          "disciplines": [
+            "general"
+          ],
+          "c1Nature": "PERIMETRE_ABSENT",
+          "c1Status": "NON_ENREGISTRE",
+          "importance": "déterminante",
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "F_UNKNOWN_TARGET",
+              "fr": "axis absente côté cible : inconnue, pas « axis=abduction »"
+            },
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "B_SUPPOSED",
+              "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+            }
+          ]
+        },
+        {
+          "id": "c1-amb-902#0",
+          "class": "CANDIDAT_A_EXAMINER",
+          "retainedFacets": {
+            "axis": "abduction"
+          },
+          "facetsProposal": {},
+          "disciplines": [
+            "mobility"
+          ],
+          "c1Nature": "PERIMETRE_ABSENT",
+          "c1Status": "NON_ENREGISTRE",
+          "importance": "déterminante",
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "B_SUPPOSED",
+              "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+            }
+          ]
+        }
+      ],
+      "archetypeLinks": [
+        {
+          "id": "rom_target",
+          "class": "CANDIDAT_A_EXAMINER",
+          "role": "useful",
+          "archetypeFacets": {},
+          "disciplines": [
+            "mobility"
+          ],
+          "methodSheetListedByArchetype": true,
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "F_UNKNOWN_TARGET",
+              "fr": "axis absente côté cible : inconnue, pas « axis=abduction »"
+            },
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "B_SUPPOSED",
+              "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+            },
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "A_NOTE_PENDING",
+              "fr": "note #230 : préciser axis=flexion|abduction"
+            }
+          ]
+        }
+      ],
+      "c0ScopeLinks": [
+        {
+          "id": "mechanics.hip_mobility:legacy_quality",
+          "class": "CANDIDAT_A_EXAMINER",
+          "status": "PROPOSED",
+          "scopeFacets": {},
+          "conditions": {
+            "modality": null,
+            "terrain": null,
+            "load": null
+          },
+          "nature235": "OFFRE_SEULEMENT",
+          "protocolIds": [],
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "F_UNKNOWN_TARGET",
+              "fr": "axis absente côté cible : inconnue, pas « axis=abduction »"
+            },
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "B_SUPPOSED",
+              "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+            },
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "S_PROPOSED",
+              "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+            },
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "S_OFFER_ONLY",
+              "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+            }
+          ]
+        }
+      ],
+      "scopeProposalLinks": [
+        {
+          "id": "P-13",
+          "class": "CANDIDAT_A_EXAMINER",
+          "capacityId": "mechanics.hip_mobility",
+          "proposalFacets": {
+            "axis": "flexion|abduction"
+          },
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "P_NOT_APPROVED",
+              "fr": "P-13 : PROPOSITION_GROKBOT_NON_APPROUVEE (CL-11)"
+            }
+          ]
+        }
+      ],
+      "protocolLinks": [
+        {
+          "id": "proto:fixture_slr",
+          "class": "INCOMPATIBLE",
+          "bindingFacets": {
+            "axis": "flexion"
+          },
+          "conditionsFr": [
+            "Genou tendu"
+          ],
+          "reasons": [
+            {
+              "class": "INCOMPATIBLE",
+              "code": "P_MEASURES_OTHER_FACET",
+              "fr": "le protocole mesure axis=flexion, la ligne porte axis=abduction"
+            },
+            {
+              "class": "INCOMPATIBLE",
+              "code": "F_CONTRADICTION",
+              "fr": "axis : méthode=abduction ≠ cible=flexion"
+            }
+          ]
+        },
+        {
+          "id": "proto:fixture_run_test",
+          "class": "INCOMPATIBLE",
+          "bindingFacets": {},
+          "conditionsFr": [],
+          "reasons": [
+            {
+              "class": "INCOMPATIBLE",
+              "code": "P_UNBOUND",
+              "fr": "protocole de la méthode non rattaché à cette capacité (pas de copie globale)"
+            }
+          ]
+        }
+      ],
+      "missingEvidence": [
+        "GAP-FX-01"
+      ],
+      "limitsFr": [
+        "Pas d'abduction."
+      ],
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-03",
+      "methodId": "method:fixture_hip_v1",
+      "domainFr": "Fixture hanche",
+      "c0CapacityId": "energy.anaerobic_capacity",
+      "facets": {
+        "modality": "run"
+      },
+      "c0CapacityFacetCatalogue": {
+        "modality": [
+          "run",
+          "bike",
+          "swim",
+          "hyrox"
+        ]
+      },
+      "c0CapacityExists": true,
+      "methodRelation": "DOCUMENTE",
+      "methodBasisClaimIds": [
+        "fx-c03"
+      ],
+      "contextDisciplines": [
+        "run"
+      ],
+      "protocolStatus": "PROTOCOLE_RATTACHE",
+      "noValidProtocolReasonFr": null,
+      "c0ScopeIds": [],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:fixture_run_test"
+      ],
+      "archetypeIds": [
+        "road_5k"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-910#0"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 1
+      },
+      "c1DeterminingCount": 1,
+      "scopeProposalRefs": [],
+      "claudeDecisionRefs": [],
+      "counts": {
+        "c1": {
+          "CORRESPONDANCE_EXACTE": 1,
+          "CANDIDAT_A_EXAMINER": 1,
+          "INCOMPATIBLE": 2
+        },
+        "archetypes": {
+          "CORRESPONDANCE_EXACTE": 1,
+          "CANDIDAT_A_EXAMINER": 0,
+          "INCOMPATIBLE": 0
+        },
+        "c0Scopes": {
+          "CORRESPONDANCE_EXACTE": 0,
+          "CANDIDAT_A_EXAMINER": 1,
+          "INCOMPATIBLE": 0
+        },
+        "scopeProposals": {
+          "CORRESPONDANCE_EXACTE": 0,
+          "CANDIDAT_A_EXAMINER": 0,
+          "INCOMPATIBLE": 0
+        },
+        "protocols": {
+          "CORRESPONDANCE_EXACTE": 1,
+          "CANDIDAT_A_EXAMINER": 0,
+          "INCOMPATIBLE": 1
+        }
+      },
+      "c1Links": [
+        {
+          "id": "c1-amb-910#0",
+          "class": "CORRESPONDANCE_EXACTE",
+          "retainedFacets": {
+            "modality": "run"
+          },
+          "facetsProposal": {},
+          "disciplines": [
+            "run"
+          ],
+          "c1Nature": "PERIMETRE_ABSENT",
+          "c1Status": "NON_ENREGISTRE",
+          "importance": "déterminante",
+          "reasons": []
+        },
+        {
+          "id": "c1-amb-911#0",
+          "class": "INCOMPATIBLE",
+          "retainedFacets": {},
+          "facetsProposal": {
+            "modality": "hyrox"
+          },
+          "disciplines": [
+            "hybrid"
+          ],
+          "c1Nature": "PERIMETRE_ABSENT",
+          "c1Status": "NON_ENREGISTRE",
+          "importance": "déterminante",
+          "reasons": [
+            {
+              "class": "INCOMPATIBLE",
+              "code": "F_PROPOSAL_CONTRADICTION",
+              "fr": "modality : facette proposée hyrox ≠ méthode run"
+            },
+            {
+              "class": "INCOMPATIBLE",
+              "code": "D_TRANSFER_UNJUSTIFIED",
+              "fr": "discipline hybrid hors contexte étudié (run) : transfert non justifié"
+            }
+          ]
+        },
+        {
+          "id": "c1-amb-912#0",
+          "class": "INCOMPATIBLE",
+          "retainedFacets": {
+            "modality": "swim"
+          },
+          "facetsProposal": {},
+          "disciplines": [
+            "swim"
+          ],
+          "c1Nature": "PERIMETRE_ABSENT",
+          "c1Status": "NON_ENREGISTRE",
+          "importance": "déterminante",
+          "reasons": [
+            {
+              "class": "INCOMPATIBLE",
+              "code": "F_CONTRADICTION",
+              "fr": "modality : méthode=run ≠ cible=swim"
+            },
+            {
+              "class": "INCOMPATIBLE",
+              "code": "D_TRANSFER_UNJUSTIFIED",
+              "fr": "discipline swim hors contexte étudié (run) : transfert non justifié"
+            }
+          ]
+        },
+        {
+          "id": "c1-amb-913#0",
+          "class": "CANDIDAT_A_EXAMINER",
+          "retainedFacets": {},
+          "facetsProposal": {},
+          "disciplines": [
+            "run"
+          ],
+          "c1Nature": "PERIMETRE_ABSENT",
+          "c1Status": "NON_ENREGISTRE",
+          "importance": "déterminante",
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "F_UNKNOWN_TARGET",
+              "fr": "modality absente côté cible : inconnue, pas « modality=run »"
+            }
+          ]
+        }
+      ],
+      "archetypeLinks": [
+        {
+          "id": "road_5k",
+          "class": "CORRESPONDANCE_EXACTE",
+          "role": "required",
+          "archetypeFacets": {
+            "modality": "run"
+          },
+          "disciplines": [
+            "run"
+          ],
+          "methodSheetListedByArchetype": false,
+          "reasons": []
+        }
+      ],
+      "c0ScopeLinks": [
+        {
+          "id": "energy.anaerobic_capacity:fixture_sprint",
+          "class": "CANDIDAT_A_EXAMINER",
+          "status": "PROPOSED",
+          "scopeFacets": {
+            "modality": "run"
+          },
+          "conditions": {
+            "modality": "run",
+            "terrain": null,
+            "load": null
+          },
+          "nature235": "DEMANDE_MESURE",
+          "protocolIds": [],
+          "reasons": [
+            {
+              "class": "CANDIDAT_A_EXAMINER",
+              "code": "S_PROPOSED",
+              "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+            }
+          ]
+        }
+      ],
+      "scopeProposalLinks": [],
+      "protocolLinks": [
+        {
+          "id": "proto:fixture_slr",
+          "class": "INCOMPATIBLE",
+          "bindingFacets": {},
+          "conditionsFr": [],
+          "reasons": [
+            {
+              "class": "INCOMPATIBLE",
+              "code": "P_UNBOUND",
+              "fr": "protocole de la méthode non rattaché à cette capacité (pas de copie globale)"
+            }
+          ]
+        },
+        {
+          "id": "proto:fixture_run_test",
+          "class": "CORRESPONDANCE_EXACTE",
+          "bindingFacets": {
+            "modality": "run"
+          },
+          "conditionsFr": [
+            "Piste"
+          ],
+          "reasons": []
+        }
+      ],
+      "missingEvidence": [
+        "GAP-FX-01"
+      ],
+      "limitsFr": [
+        "Pas d'abduction."
+      ],
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    }
+  ]
+}

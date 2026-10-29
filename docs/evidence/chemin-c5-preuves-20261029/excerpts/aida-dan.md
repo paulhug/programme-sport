@@ -1,0 +1,16 @@
+# Extraits — AIDA About et DAN Freediving Safety Awareness
+
+- Consultés le 2026-10-29 10:39 (Europe/Paris), curl HTTP 200.
+- AIDA https://www.aidainternational.org/About/4 — brut sha256 `7d3f8dca1fe9e74629c6ce1d6abed4b68928cd1ec396337bfed2f7dff0b0352f`
+- DAN https://dan.org/alert-diver/article/freediving-safety-awareness/ — brut sha256 `0db298e7b97e0af8ec19faf165796c21a4cb2f3d726d6f607a94db8c50233cd4`
+
+## AIDA
+
+> …he promotion of freediving as a competitive sport - The promotion of high-quality training - The promotion of the sport of freediving in general Our two most important principles are: - Safety first, never dive alone! - Independence The main objectives of AIDA International are: - The development of freediving in all countries - The establishment of standardized rules for training, competitions, and record attemp…
+
+## DAN
+
+> …agencies offer, provides the basic foundations of freediving safety. The instructor will emphasize many vital concepts during your training. Two of the most important and often repeated tenets are to never breath-hold dive alone and to avoid hyperventilating before diving.&nbsp; Once certified, you’ll know how to incorporate strict safety standards into every dive, no matter how trivial they may seem. The dive briefing, whic…
+> …carbon-dioxide-induced urge to breathe.&nbsp; Self-awareness of their own breathing is fundamental to a freediver’s safety. ©STEPHEN FRINK One of the most important tenets of breath-hold diving is to never do it alone. ©STEPHEN FRINK How do you know when to come up during a breath-hold dive? The urge to breathe is your preservation mechanism, so carbon dioxide serves as a life-preserving stimulant. Without the urg…
+> …ions of freediving safety. The instructor will emphasize many vital concepts during your training. Two of the most important and often repeated tenets are to never breath-hold dive alone and to avoid hyperventilating before diving.&nbsp; Once certified, you’ll know how to incorporate strict safety standards into every dive, no matter how trivial they may seem. The dive briefing, which should happen before ever…
+> …n dioxide and decrease oxygen levels. Lower oxygen levels (hypoxia) provide a much weaker stimulus to breathe but may be the only stimulus if we have lower carbon dioxide levels in our blood. When we hyperventilate, we lower our carbon dioxide levels and remove the powerful, carbon-dioxide-induced urge to breathe.&nbsp; Self-awareness of their own breathing is fundamental to a freediver’s safety. ©STEPHEN FRIN…

@@ -1,0 +1,742 @@
+[
+  {
+    "fixture": "bad-class.json",
+    "sha256": "fbde8b123876232268e5f94eef3ac6258775bb99e6f6817d1d65b844251e52f7",
+    "expectedCode": "E_CLASS",
+    "observedCodes": [
+      "E_CLASS",
+      "E_SUMMARY_MISMATCH",
+      "E_TRANSFER_AS_PROOF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "bad-facet.json",
+    "sha256": "06a79785106640145cf5b6547b70f6597f87a08b8a63f247d7ba4773b6fd8fcb",
+    "expectedCode": "E_C0_BAD_FACET",
+    "observedCodes": [
+      "E_C0_BAD_FACET",
+      "E_FACET_DROPPED",
+      "E_PROTOCOL_GAP_UNDECLARED",
+      "E_SUPPOSED_AS_PROOF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "dose-active.json",
+    "sha256": "b7fda074a5e6b8c9e122fd6380ee69f84b3dfbfc21b22ababc8f8846fb9c1baf",
+    "expectedCode": "E_DOSE_ACTIVE",
+    "observedCodes": [
+      "E_DOSE_ACTIVE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "dose-field.json",
+    "sha256": "468f3dac4abcc8f294e7c06c84f4df890accb1bad41c56086807a8b4a9458de9",
+    "expectedCode": "E_DOSE_ACTIVE",
+    "observedCodes": [
+      "E_DOSE_ACTIVE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "dose-sheet-unmarked.json",
+    "sha256": "ebbdad4930b453165b08a56073679570e72598cc5af7fd3773cf516969edab5f",
+    "expectedCode": "E_DOSE_ACTIVE",
+    "observedCodes": [
+      "E_DOSE_ACTIVE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "dup-claim-id.json",
+    "sha256": "88631c2e4bb26ef2274a16729077db9955a273adbb91324f27cbd68438bfc06c",
+    "expectedCode": "E_DUP_ID",
+    "observedCodes": [
+      "E_DUP_ID",
+      "E_ID_CONTRADICTION",
+      "E_TRANSFER_AS_PROOF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "dup-id.json",
+    "sha256": "472029b369d3ea03c2ed1f64b37a49f1548a92664c5dc52749975720f7a16194",
+    "expectedCode": "E_DUP_ID",
+    "observedCodes": [
+      "E_DUP_ID",
+      "E_SHEET_UNKNOWN_REF",
+      "E_SUMMARY_MISMATCH",
+      "E_UNKNOWN_REF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "erreur-without-correction.json",
+    "sha256": "3f20fddeb0d58ea6cd19415d20968cc6488707b7dcfe238cf9117a150f3cbb67",
+    "expectedCode": "E_REF_CORRECTION",
+    "observedCodes": [
+      "E_REF_CORRECTION",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "event-sheet-unsourced-number.json",
+    "sha256": "6f435614f0b8b4ff589d07adceb3532eec39359018d02dfcfbb149844a7b7b2b",
+    "expectedCode": "E_EVENT_SHEET_UNSOURCED_NUMBER",
+    "observedCodes": [
+      "E_EVENT_SHEET_UNSOURCED_NUMBER"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "figure-bad-kind.json",
+    "sha256": "a66c8e9483c18f6e9aa1e25d02d3f56f9ab564c9598d374240ef0233af1a055f",
+    "expectedCode": "E_FIGURE_KIND",
+    "observedCodes": [
+      "E_FIGURE_KIND"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "figure-no-source.json",
+    "sha256": "9c5f7e48a1f967584994b140efb7942d32f32b424a73c01ae0e29c00844cd3f4",
+    "expectedCode": "E_EVENT_FIGURE_NO_SOURCE",
+    "observedCodes": [
+      "E_EVENT_FIGURE_NO_SOURCE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "figure-no-validity.json",
+    "sha256": "ff1ac42d6b77e52833cc0c8a2718db9e1bec65e31306d4f9187a1130d17739f3",
+    "expectedCode": "E_FIGURE_NO_VALIDITY",
+    "observedCodes": [
+      "E_FIGURE_NO_VALIDITY"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "figure-source-500.json",
+    "sha256": "091fd8369b6d4ccb21a400c265fec73a1d0103c6cfa503166083cf612d1dcc92",
+    "expectedCode": "E_EVENT_FIGURE_NO_SOURCE",
+    "observedCodes": [
+      "E_EVENT_FIGURE_NO_SOURCE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "figure-unknown-with-value.json",
+    "sha256": "aea35e5216196f1077f7279cb76b47899eaaca5de13f7903fded99e83f9e0763",
+    "expectedCode": "E_FIGURE_UNKNOWN_WITH_VALUE",
+    "observedCodes": [
+      "E_FIGURE_UNKNOWN_WITH_VALUE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "item-unsourced.json",
+    "sha256": "bb657d79a07fb22337d828b2c847084b3db8aed9ae84ed6c62ce6b9955e44477",
+    "expectedCode": "E_ITEM_UNSOURCED",
+    "observedCodes": [
+      "E_ITEM_UNSOURCED"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "link-approved.json",
+    "sha256": "2292454f8c7bfae0771e5dcb700ac7d73cf5ebedfdceeb0f43a8f043231e9718",
+    "expectedCode": "E_LINK_STATUS",
+    "observedCodes": [
+      "E_LINK_STATUS"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "matrix-contradiction.json",
+    "sha256": "59d33f87482274f980593be005d410b9d218ad6e28a54c7362f2fa50371d8662",
+    "expectedCode": "E_ID_CONTRADICTION",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_ID_CONTRADICTION",
+      "E_LINK_DROPPED",
+      "E_PROTOCOL_UNBOUND",
+      "E_SUMMARY_MISMATCH",
+      "E_SUPPOSED_AS_PROOF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "method-no-date.json",
+    "sha256": "7c4d057b2792eb8727279aee2ab9bc7052340cbefa23b50405025c4285864e46",
+    "expectedCode": "E_METHOD_NO_DATE",
+    "observedCodes": [
+      "E_METHOD_NO_DATE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "missing-limits.json",
+    "sha256": "2de20126c1720e190b151d0a651d80fefbee6ab5ea317ed2fb414df1b26482dd",
+    "expectedCode": "E_METHOD_NO_LIMITS",
+    "observedCodes": [
+      "E_METHOD_NO_LIMITS"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "missing-prereq.json",
+    "sha256": "197cc36994262ad087bcfd780a48d6dc76efb71704b966b97c328f0b07660994",
+    "expectedCode": "E_METHOD_NO_PREREQ",
+    "observedCodes": [
+      "E_METHOD_NO_PREREQ"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "missing-ref-date.json",
+    "sha256": "1d3d76ddae0d8d75b4db6edffafd46dd57a94f13bb9e3d92dfad09139776e1c1",
+    "expectedCode": "E_REF_NO_DATE",
+    "observedCodes": [
+      "E_REF_NO_DATE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "missing-ref-doi.json",
+    "sha256": "20474bf813d8af3dab463af1c6109f7ca5cb843d6b859612633264e3535d4be7",
+    "expectedCode": "E_REF_INCOMPLETE",
+    "observedCodes": [
+      "E_REF_INCOMPLETE",
+      "E_SHEET_UNKNOWN_REF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "missing-safety.json",
+    "sha256": "a9717d8e97e7a6206c23e856dd4a62f64681cbf1b393d8341d4e077339cb372f",
+    "expectedCode": "E_METHOD_NO_SAFETY",
+    "observedCodes": [
+      "E_METHOD_NO_SAFETY"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "protocol-no-limits.json",
+    "sha256": "9edf7fa3803cf5128e5a132cc12695e5d25c0e85d7818c826aa8572758a1f5e1",
+    "expectedCode": "E_PROTOCOL_NO_LIMITS",
+    "observedCodes": [
+      "E_PROTOCOL_NO_LIMITS"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "qualification-status.json",
+    "sha256": "239f99938582ea5556a9dab5bc3180ccd3ebad5e0a3ac297a2b4ac859d2deb04",
+    "expectedCode": "E_QUALIFICATION_CLAIM",
+    "observedCodes": [
+      "E_QUALIFICATION_CLAIM"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "qualification-text.json",
+    "sha256": "7f73b983eeb10ce9ec3787e277a32d11d22af487f5abd253443dddb4f941c06f",
+    "expectedCode": "E_QUALIFICATION_CLAIM",
+    "observedCodes": [
+      "E_QUALIFICATION_CLAIM"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "seal-ceiling-construit.json",
+    "sha256": "496dfb6649061e8c8ed3b8697e190978faff239a468516661bf99f404f63edfb",
+    "expectedCode": "E_SEAL_PRERECORDED",
+    "observedCodes": [
+      "E_SEAL_PRERECORDED"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "seal-json.json",
+    "sha256": "fe8d30e6138214598c5bf51d74df98b295b025634cadd669bd7caeabc2ba638d",
+    "expectedCode": "E_SEAL_PRERECORDED",
+    "observedCodes": [
+      "E_SEAL_PRERECORDED"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "seal-md.json",
+    "sha256": "f4c5efc911afc3dc0bada766b77a9b9365315d9612d9030ef94f5d2ce3e534ce",
+    "expectedCode": "E_SEAL_PRERECORDED",
+    "observedCodes": [
+      "E_SEAL_PRERECORDED"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-archetype-axis-unknown-exact.json",
+    "sha256": "7fbfe93e9319c83369a834091d602eedbd07b65f0d3655756fbbab9a99f3ef17",
+    "expectedCode": "E_FALSE_EXACT",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-c1-proposal-dropped.json",
+    "sha256": "b17891a8b4c75edeec83ecafbe5869d3af1ca9ea97831dafcbbf7f945c762a09",
+    "expectedCode": "E_FACET_DROPPED",
+    "observedCodes": [
+      "E_FACET_DROPPED"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-class-mismatch.json",
+    "sha256": "9450bf52581ef5e82f396d8b99279164fb40bba9957dba312d2fa62e57d96dd9",
+    "expectedCode": "E_LINK_CLASS_MISMATCH",
+    "observedCodes": [
+      "E_LINK_CLASS_MISMATCH",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-facet-absent-as-all.json",
+    "sha256": "3616fbdf6003a6edc5c4a613495322e9107c7ad65b6ebd79b3236caf0d283991",
+    "expectedCode": "E_FALSE_EXACT",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_LEGACY_LIST_MISMATCH",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-facet-absent-as-hyrox.json",
+    "sha256": "cdc15b2caeb267bdea32c9254d1136a45016b3803952aa23d4d8f34fdd24b39e",
+    "expectedCode": "E_FALSE_EXACT",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_LEGACY_LIST_MISMATCH",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-flexion-binding-abduction.json",
+    "sha256": "e149a877c514bb859c38b0ba7865bd8e27e914224653162262a5f4ecdabec9db",
+    "expectedCode": "E_PROTOCOL_FACET_MISMATCH",
+    "observedCodes": [
+      "E_PROTOCOL_FACET_MISMATCH",
+      "E_PROTOCOL_GAP_UNDECLARED"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-flexion-protocol-on-abduction.json",
+    "sha256": "7c6b0ecf5b24ffc7dacaf2a3089176d76382ab8fed0caa4ce883a579b1d6a3db",
+    "expectedCode": "E_PROTOCOL_FACET_MISMATCH",
+    "observedCodes": [
+      "E_PROTOCOL_BLANKET",
+      "E_PROTOCOL_FACET_MISMATCH",
+      "E_PROTOCOL_GAP_UNDECLARED",
+      "E_PROTOCOL_UNBOUND",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-flexion-vs-abduction.json",
+    "sha256": "6088d59b15c46dd0d4371aa540667bd5526697d3534aa574b992a71432d21e01",
+    "expectedCode": "E_FALSE_EXACT",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_LEGACY_LIST_MISMATCH",
+      "E_SUMMARY_MISMATCH",
+      "E_SUPPOSED_AS_PROOF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-legacy-list-false-exact.json",
+    "sha256": "ece4d8323b78eadc41300969f729f03c3a6d4075e06c888da847953d6e78981e",
+    "expectedCode": "E_FALSE_EXACT",
+    "observedCodes": [
+      "E_FALSE_EXACT"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-link-dropped.json",
+    "sha256": "60345177332f621392b174f5b8e8bbec8c66b00acc8899fafb328b3fc9d8598b",
+    "expectedCode": "E_LINK_DROPPED",
+    "observedCodes": [
+      "E_LINK_DROPPED",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-method-link-as-qualified.json",
+    "sha256": "6428589723402950eaffc2da3d08ab92894c7e8828765af2e86ebf3bb973e98c",
+    "expectedCode": "E_LINK_AS_QUALIFICATION",
+    "observedCodes": [
+      "E_LINK_AS_QUALIFICATION"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-no-protocol-undeclared.json",
+    "sha256": "32feb393bed9af585bf47650f0ac262c50e381833aaf883cc186cdfc604be59a",
+    "expectedCode": "E_PROTOCOL_GAP_UNDECLARED",
+    "observedCodes": [
+      "E_PROTOCOL_GAP_UNDECLARED",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-proposal-as-approved.json",
+    "sha256": "cd1fba37c88402723ec3fa4715ad7e0afe9fdbc33299afdfde1270f285e9820b",
+    "expectedCode": "E_SCOPE_AS_APPROVED",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_SCOPE_AS_APPROVED",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-protocol-blanket-copy.json",
+    "sha256": "7ca92f1241075ce6f5af2bd06baf48f2c753133b95ae17ce45c191686be00b72",
+    "expectedCode": "E_PROTOCOL_BLANKET",
+    "observedCodes": [
+      "E_PROTOCOL_BLANKET",
+      "E_PROTOCOL_FACET_MISMATCH",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-protocol-blanket-rows.json",
+    "sha256": "a5767dba6717e26804b970c63703793a854e780bc5939bc0c4c09ddfb046f853",
+    "expectedCode": "E_PROTOCOL_BLANKET",
+    "observedCodes": [
+      "E_PROTOCOL_BLANKET",
+      "E_PROTOCOL_FACET_MISMATCH",
+      "E_PROTOCOL_GAP_UNDECLARED",
+      "E_PROTOCOL_UNBOUND",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-protocol-unbound.json",
+    "sha256": "837667cfa3e9e29f1b9050a0527cfb8d0660ecf0bc6cc1a44207a501f1413913",
+    "expectedCode": "E_PROTOCOL_UNBOUND",
+    "observedCodes": [
+      "E_PROTOCOL_BLANKET",
+      "E_PROTOCOL_UNBOUND",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-review-upgrade.json",
+    "sha256": "4661f73dd30d2ace9f667386296e28761588f8300b14d613a44b088b0645868c",
+    "expectedCode": "E_OVERRIDE_UPGRADE",
+    "observedCodes": [
+      "E_OVERRIDE_UPGRADE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-row-counts-mismatch.json",
+    "sha256": "ddf068e7879b212808dc36e9823713eadac62b32d71f080725b7f2f54c60f854",
+    "expectedCode": "E_SUMMARY_MISMATCH",
+    "observedCodes": [
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-row-facet-dropped.json",
+    "sha256": "a1be49ab4ce304cfe92df3c2071c840d85d313735dbd4a64f9d22345c20de7b5",
+    "expectedCode": "E_FACET_DROPPED",
+    "observedCodes": [
+      "E_FACET_DROPPED",
+      "E_FALSE_EXACT",
+      "E_PROTOCOL_FACET_MISMATCH",
+      "E_SUMMARY_MISMATCH",
+      "E_SUPPOSED_AS_PROOF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-run-protocol-justified-but-exact.json",
+    "sha256": "2981725b847e6c741376d3bed477905be07ebf521b214f85414e929579fd95e1",
+    "expectedCode": "E_PROTOCOL_MODALITY",
+    "observedCodes": [
+      "E_PROTOCOL_FACET_MISMATCH",
+      "E_PROTOCOL_GAP_UNDECLARED",
+      "E_PROTOCOL_MODALITY"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-run-protocol-modality-omitted.json",
+    "sha256": "1756bf29f498f92b9060f9a5ef129468e5a8806c8347ef850ed8ecf08d53f224",
+    "expectedCode": "E_PROTOCOL_MODALITY",
+    "observedCodes": [
+      "E_PROTOCOL_FACET_MISMATCH",
+      "E_PROTOCOL_GAP_UNDECLARED",
+      "E_PROTOCOL_MODALITY"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-run-protocol-on-swim.json",
+    "sha256": "60d2a3b05555b74a759f20970522adf5268413189ad41aab3048eebe187ccab2",
+    "expectedCode": "E_PROTOCOL_MODALITY",
+    "observedCodes": [
+      "E_PROTOCOL_FACET_MISMATCH",
+      "E_PROTOCOL_GAP_UNDECLARED",
+      "E_PROTOCOL_MODALITY"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-run-vs-swim.json",
+    "sha256": "1d234ede2a626bf595538de8854636a5f58ce6887df70634741ce579f063e56e",
+    "expectedCode": "E_FALSE_EXACT",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_LEGACY_LIST_MISMATCH",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-scope-candidate-as-approved.json",
+    "sha256": "032f27afaab8ce333f453b84621b9e820b82e18ad196d72fca20f234239c7e88",
+    "expectedCode": "E_SCOPE_AS_APPROVED",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_SCOPE_AS_APPROVED",
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-scope-status-approved.json",
+    "sha256": "bdea6ed13f5f7de8adef2fb1efc933260f10367e1dc2abd620b2ffda3fd1bf3b",
+    "expectedCode": "E_SCOPE_AS_APPROVED",
+    "observedCodes": [
+      "E_SCOPE_AS_APPROVED"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-snapshot-field-dropped.json",
+    "sha256": "5ad614a8c583c57d69008648fea286f18e197ef85dc649d6ad32fd569c9dbe13",
+    "expectedCode": "E_FACET_DROPPED",
+    "observedCodes": [
+      "E_FACET_DROPPED",
+      "E_SNAPSHOT_TAMPERED"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-snapshot-tampered.json",
+    "sha256": "d680a7c433b809312cbd8b87e2217beca533ec4bd9f1b3177dd9d9683399614e",
+    "expectedCode": "E_SNAPSHOT_TAMPERED",
+    "observedCodes": [
+      "E_FACET_DROPPED",
+      "E_FALSE_EXACT",
+      "E_LINK_CLASS_MISMATCH",
+      "E_SNAPSHOT_TAMPERED"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-summary-block-edited.json",
+    "sha256": "d9fb5df93817616b5681b9d43fb859d0bf6374f7ebc52ab5ba9d8465342778b5",
+    "expectedCode": "E_SUMMARY_MISMATCH",
+    "observedCodes": [
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-summary-json-mismatch.json",
+    "sha256": "fb129509658467ab5eb8b37a8079102e81f03a0d4134ec86236637f501b8c008",
+    "expectedCode": "E_SUMMARY_MISMATCH",
+    "observedCodes": [
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-summary-text-mismatch.json",
+    "sha256": "7d0283a12429ebb117733f196e95c6ac2c1770977401ac8056f8d76d41e117cf",
+    "expectedCode": "E_SUMMARY_MISMATCH",
+    "observedCodes": [
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-supposed-relation-as-proof.json",
+    "sha256": "101bcda7cc23e2f53460c44fcafde335aba8518311fedd9ea0dec830498782f7",
+    "expectedCode": "E_SUPPOSED_AS_PROOF",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_LEGACY_LIST_MISMATCH",
+      "E_SUMMARY_MISMATCH",
+      "E_SUPPOSED_AS_PROOF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-transfer-as-proof.json",
+    "sha256": "95cd96ed0c2348cdf4e7a32411a6fea0ad7e129bad18c552cbd4043e51241b27",
+    "expectedCode": "E_TRANSFER_AS_PROOF",
+    "observedCodes": [
+      "E_LINK_CLASS_MISMATCH",
+      "E_SUMMARY_MISMATCH",
+      "E_SUPPOSED_AS_PROOF",
+      "E_TRANSFER_AS_PROOF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-unknown-estimated.json",
+    "sha256": "4627deabfb5bb4b5265bef796d48ac339fbc285bb2aab7940d86f89db778f297",
+    "expectedCode": "E_FIGURE_UNKNOWN_WITH_VALUE",
+    "observedCodes": [
+      "E_FIGURE_UNKNOWN_WITH_VALUE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sem-unknown-promoted.json",
+    "sha256": "cfa76527eae55435e87e0bc26d0533fac9f0c6d5749ea5d30e75aa024e383bbb",
+    "expectedCode": "E_SUMMARY_MISMATCH",
+    "observedCodes": [
+      "E_SUMMARY_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sheet-citation-mismatch.json",
+    "sha256": "90f2824f6732f3e6179e87cda3027ea03727a451056ea2c0e58414d609520545",
+    "expectedCode": "E_SHEET_CITATION_MISMATCH",
+    "observedCodes": [
+      "E_SHEET_CITATION_MISMATCH"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sheet-id-contradiction.json",
+    "sha256": "f90094e4c78c14bfad1645e17873749517b65b2e3c1c6cc6b151a0076c7b7fca",
+    "expectedCode": "E_ID_CONTRADICTION",
+    "observedCodes": [
+      "E_ID_CONTRADICTION"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sheet-prov-undeclared.json",
+    "sha256": "b51a4ba165932248881287b5078c6fbf6e8e3ee45c4cfacc036d40ba63bb4192",
+    "expectedCode": "E_ID_CONTRADICTION",
+    "observedCodes": [
+      "E_ID_CONTRADICTION"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "sheet-unknown-pmid.json",
+    "sha256": "f21a912868dd67344cabaa20365ef93111ee4415e1dbb562bcac7443594e4be8",
+    "expectedCode": "E_SHEET_UNKNOWN_REF",
+    "observedCodes": [
+      "E_SHEET_UNKNOWN_REF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "unknown-archetype.json",
+    "sha256": "849d0bf723819da3a74e49410f2d839c7eddc303e146af39122d24506fc698be",
+    "expectedCode": "E_UNKNOWN_ARCHETYPE",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_UNKNOWN_ARCHETYPE"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "unknown-c1.json",
+    "sha256": "0e5cae83e66a0dea2ad17d26e53b9fec6f605140b7e67ba8ba59b25bafea6274",
+    "expectedCode": "E_UNKNOWN_C1_REQUIREMENT",
+    "observedCodes": [
+      "E_FALSE_EXACT",
+      "E_UNKNOWN_C1_REQUIREMENT"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "unknown-capacity.json",
+    "sha256": "83cb015a42a7bb90b9a7632f4a203a466ee8b46c57095e4ec76396a942cb80cf",
+    "expectedCode": "E_C0_UNKNOWN_CAPACITY",
+    "observedCodes": [
+      "E_C0_UNKNOWN_CAPACITY",
+      "E_FACET_DROPPED",
+      "E_PROTOCOL_GAP_UNDECLARED",
+      "E_SUPPOSED_AS_PROOF"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "unknown-cl.json",
+    "sha256": "fad07c73851efe57f7d5c88d1269b91576dbed719492887c7b1e406e1791e041",
+    "expectedCode": "E_UNKNOWN_CL",
+    "observedCodes": [
+      "E_UNKNOWN_CL"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "unknown-proposal.json",
+    "sha256": "cd0aa0e9d3eefc48a9a1afd4d2ecceb4b2cab876d2fdda5ae0dec25f6f4de7f7",
+    "expectedCode": "E_UNKNOWN_PROPOSAL",
+    "observedCodes": [
+      "E_UNKNOWN_PROPOSAL"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "unknown-ref.json",
+    "sha256": "7bbb04fc5277557a49079a38f1a2c4a66b8828fc303f68b197e168b173e88ab9",
+    "expectedCode": "E_UNKNOWN_REF",
+    "observedCodes": [
+      "E_UNKNOWN_REF",
+      "E_UNVERIFIED_SUPPORT"
+    ],
+    "passed": true
+  },
+  {
+    "fixture": "unverified-support.json",
+    "sha256": "18996d79961860579c2aff8d81c8f5b060ad574660d2f082cf64fa5b628007ba",
+    "expectedCode": "E_UNVERIFIED_SUPPORT",
+    "observedCodes": [
+      "E_SUMMARY_MISMATCH",
+      "E_UNVERIFIED_SUPPORT"
+    ],
+    "passed": true
+  }
+]

@@ -1,0 +1,1209 @@
+{
+  "kind": "chemin-c5-references",
+  "schemaVersion": 1,
+  "consultationDate": "2026-10-29",
+  "timezone": "Europe/Paris",
+  "statusDefinitionsFr": {
+    "VERIFIED": "texte intégral ou page source consulté ce jour",
+    "PARTIAL": "résumé ou notice seule consultés",
+    "UNVERIFIED": "non consulté / non identifié",
+    "ERREUR": "citation antérieure fausse, corrigée (voir correction.statusAfterCorrection)"
+  },
+  "references": [
+    {
+      "id": "ref:warneke2025",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "hip_mobility"
+      ],
+      "citation": {
+        "authors": [
+          "Warneke K",
+          "Thomas E",
+          "Blazevich AJ",
+          "Afonso J",
+          "Behm DG",
+          "Marchetti PH",
+          "Trajano GS",
+          "Nakamura M",
+          "Ayala F",
+          "Longo S",
+          "Babault N",
+          "et al."
+        ],
+        "year": 2025,
+        "title": "Practical recommendations on stretching exercise: A Delphi consensus statement of international research experts",
+        "journal": "J Sport Health Sci",
+        "volume": "14",
+        "pages": "101067",
+        "doi": "10.1016/j.jshs.2025.101067",
+        "pmid": "40513717",
+        "pmcid": "PMC12305623"
+      },
+      "design": "Consensus Delphi (20 experts internationaux) — pas un essai",
+      "population": "Avis d'experts ; recommandations pour adultes en bonne santé et sportifs (non clinique)",
+      "demonstrates": [
+        "Consensus (95 %) : pour la flexibilité chronique, étirement statique ou PNF, 2–3 séries quotidiennes de 30–120 s par muscle/tissu",
+        "L'étirement n'est pas une stratégie globale de prévention des blessures"
+      ],
+      "doesNotConclude": [
+        "Une efficacité mesurée chez la personne",
+        "Une dose optimale par axe de hanche (abduction vs flexion)",
+        "Un effet préventif sur les blessures"
+      ],
+      "verificationStatus": "VERIFIED",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35–10:36",
+        "method": "NCBI esummary+efetch, Europe PMC fullTextXML",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+          "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC12305623.md"
+        ]
+      },
+      "previousCitationInSheet": "Warneke et al., J Sport Health Sci., PMC12305623 (sans DOI/PMID)",
+      "correction": null
+    },
+    {
+      "id": "ref:sainzdebaranda2010",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "hip_mobility"
+      ],
+      "citation": {
+        "authors": [
+          "Sainz de Baranda P",
+          "Ayala F"
+        ],
+        "year": 2010,
+        "title": "Chronic flexibility improvement after 12 week of stretching program utilizing the ACSM recommendations: hamstring flexibility",
+        "journal": "Int J Sports Med",
+        "volume": "31",
+        "issue": "6",
+        "pages": "389-96",
+        "doi": "10.1055/s-0030-1249082",
+        "pmid": "20309785",
+        "pmcid": null
+      },
+      "design": "Essai contrôlé randomisé, 12 semaines",
+      "population": "173 étudiants universitaires jeunes, actifs récréatifs (122 hommes, 51 femmes)",
+      "demonstrates": [
+        "3 j/sem., 180 s/jour d'étirement des ischio-jambiers : +15,14° de flexion passive de hanche (SLR) vs contrôle",
+        "Pas de différence entre techniques ni entre durées testées"
+      ],
+      "doesNotConclude": [
+        "Un effet sur l'abduction / grand écart facial",
+        "Un transfert vers le grand écart longitudinal complet",
+        "Un effet chez des personnes âgées ou sédentaires"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt"
+        ]
+      },
+      "previousCitationInSheet": "Sainz de Baranda P, Ayala F., Int J Sports Med 2010 (correction CW-UX27-012 déjà faite)",
+      "correction": null
+    },
+    {
+      "id": "ref:coratella2024",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "eccentric_tolerance"
+      ],
+      "citation": {
+        "authors": [
+          "Coratella G",
+          "Varesco G",
+          "Rozand V",
+          "Cuinet B",
+          "Sansoni V",
+          "Lombardi G",
+          "Vernillo G",
+          "Mourot L"
+        ],
+        "year": 2024,
+        "title": "Downhill running increases markers of muscle damage and impairs the maximal voluntary force production as well as the late phase of the rate of voluntary force development",
+        "journal": "Eur J Appl Physiol",
+        "volume": "124",
+        "issue": "6",
+        "pages": "1875-1883",
+        "doi": "10.1007/s00421-023-05412-z",
+        "pmid": "38195943",
+        "pmcid": "PMC11129977"
+      },
+      "design": "Étude expérimentale, mesures répétées (pré, post, J1–J4)",
+      "population": "10 hommes coureurs récréatifs en bonne santé (22 ± 3 ans) ; exclusions : tabac, médicaments, maladie cardiovasculaire/métabolique/neurologique/musculosquelettique, entraînement excentrique régulier",
+      "demonstrates": [
+        "30 min de course en descente à −20 % (10 km/h, tapis) : baisse de force maximale volontaire, hausse CK et douleur ; retour aux valeurs initiales à J4"
+      ],
+      "doesNotConclude": [
+        "Un délai de récupération chez les femmes, les âgés ou en descente technique réelle",
+        "Un intervalle minimal entre deux séances",
+        "Une dose d'entraînement excentrique"
+      ],
+      "verificationStatus": "ERREUR",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35–10:36",
+        "method": "NCBI esummary+efetch, Europe PMC fullTextXML",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+          "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC11129977.md"
+        ]
+      },
+      "previousCitationInSheet": "Bontemps et al., downhill running / dommages musculaires — PMC11129977",
+      "correction": {
+        "before": "Bontemps et al.",
+        "after": "Coratella G, Varesco G, Rozand V, Cuinet B, Sansoni V, Lombardi G, Vernillo G, Mourot L. Eur J Appl Physiol 2024;124(6):1875-1883",
+        "source": "PubMed esummary PMID 38195943 + texte intégral PMC11129977 (Bontemps 2020 est seulement cité dans l'article)",
+        "statusAfterCorrection": "VERIFIED"
+      }
+    },
+    {
+      "id": "ref:khassetarash2022",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "eccentric_tolerance"
+      ],
+      "citation": {
+        "authors": [
+          "Khassetarash A",
+          "Vernillo G",
+          "Krüger RL",
+          "Edwards WB",
+          "Millet GY"
+        ],
+        "year": 2022,
+        "title": "Neuromuscular, biomechanical, and energetic adjustments following repeated bouts of downhill running",
+        "journal": "J Sport Health Sci",
+        "volume": "11",
+        "issue": "3",
+        "pages": "319-329",
+        "doi": "10.1016/j.jshs.2021.06.001",
+        "pmid": "34098176",
+        "pmcid": "PMC9189713"
+      },
+      "design": "Étude expérimentale, deux séances identiques à 3 semaines d'intervalle",
+      "population": "10 hommes récréatifs en bonne santé",
+      "demonstrates": [
+        "Deux séances de 30 min à −20 % et 2,8 m/s séparées de 3 semaines : effet de séance répétée confirmé (moindre altération après la 2e)"
+      ],
+      "doesNotConclude": [
+        "La durée de la protection au-delà de 3 semaines",
+        "Un effet sur sentier technique",
+        "Une généralisation aux femmes ou à d'autres âges"
+      ],
+      "verificationStatus": "VERIFIED",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35–10:36",
+        "method": "NCBI esummary+efetch, Europe PMC fullTextXML",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+          "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC9189713.md"
+        ]
+      },
+      "previousCitationInSheet": "Khassetarash et al., PubMed 34098176",
+      "correction": null
+    },
+    {
+      "id": "ref:barnes2013",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "elevation_gain"
+      ],
+      "citation": {
+        "authors": [
+          "Barnes KR",
+          "Hopkins WG",
+          "McGuigan MR",
+          "Kilding AE"
+        ],
+        "year": 2013,
+        "title": "Effects of different uphill interval-training programs on running economy and performance",
+        "journal": "Int J Sports Physiol Perform",
+        "volume": "8",
+        "issue": "6",
+        "pages": "639-47",
+        "doi": "10.1123/ijspp.8.6.639",
+        "pmid": "23538293",
+        "pmcid": null
+      },
+      "design": "Essai randomisé, 6 semaines, 5 programmes d'intervalles en montée",
+      "population": "20 coureurs d'endurance bien entraînés",
+      "demonstrates": [
+        "Effets différenciés selon le programme sur l'économie de course et un contre-la-montre de 5 km (meilleurs effets ≈ +2 % perf, +2,4 % économie à haute intensité selon le résumé)"
+      ],
+      "doesNotConclude": [
+        "Une progression de capacité de dénivelé (m/h) ou en trail réel",
+        "Un effet chez des coureurs débutants"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt"
+        ]
+      },
+      "previousCitationInSheet": "Barnes et al., PubMed 23538293",
+      "correction": null
+    },
+    {
+      "id": "ref:giovanelli2016",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "elevation_gain"
+      ],
+      "citation": {
+        "authors": [
+          "Giovanelli N",
+          "Ortiz AL",
+          "Henninger K",
+          "Kram R"
+        ],
+        "year": 2016,
+        "title": "Energetics of vertical kilometer foot races; is steeper cheaper?",
+        "journal": "J Appl Physiol (1985)",
+        "volume": "120",
+        "issue": "3",
+        "pages": "370-5",
+        "doi": "10.1152/japplphysiol.00546.2015",
+        "pmid": "26607247",
+        "pmcid": null
+      },
+      "design": "Étude de laboratoire (coût énergétique sur tapis incliné)",
+      "population": "15 coureurs ; pentes 9,4–39,2°, vitesse verticale 0,35 m/s",
+      "demonstrates": [
+        "Au-delà de ~15,8°, marcher coûte moins que courir à même vitesse verticale ; coût minimal entre ~20,4° et 35°"
+      ],
+      "doesNotConclude": [
+        "Une méthode d'entraînement du D+",
+        "Une capacité individuelle",
+        "Le coût en terrain naturel"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:36",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt"
+        ]
+      },
+      "previousCitationInSheet": "« Contexte VK / pente : littérature trail … à croiser » (aucune référence)",
+      "correction": null
+    },
+    {
+      "id": "ref:vk_literature_unspecified",
+      "kind": "NON_IDENTIFIEE",
+      "domains": [
+        "elevation_gain"
+      ],
+      "citation": null,
+      "design": "Inconnu",
+      "population": "Inconnu",
+      "demonstrates": [],
+      "doesNotConclude": [
+        "Tout — aucune publication identifiée"
+      ],
+      "verificationStatus": "UNVERIFIED",
+      "consultation": null,
+      "previousCitationInSheet": "Contexte VK / pente : littérature trail (ex. demands vertical kilometer — à croiser)",
+      "correction": null,
+      "noteFr": "Mention vague conservée comme UNVERIFIED ; remplacée en appui par ref:giovanelli2016 (mesure, pas méthode)."
+    },
+    {
+      "id": "ref:hoffman2016",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "ultra_endurance"
+      ],
+      "citation": {
+        "authors": [
+          "Hoffman MD"
+        ],
+        "year": 2016,
+        "title": "Injuries and Health Considerations in Ultramarathon Runners",
+        "journal": "Phys Med Rehabil Clin N Am",
+        "volume": "27",
+        "issue": "1",
+        "pages": "203-16",
+        "doi": "10.1016/j.pmr.2015.08.004",
+        "pmid": "26616184",
+        "pmcid": null
+      },
+      "design": "Revue narrative",
+      "population": "Coureurs d'ultramarathon",
+      "demonstrates": [
+        "Synthèse des blessures et problèmes de santé rencontrés en ultra"
+      ],
+      "doesNotConclude": [
+        "Un plan ou une dose d'entraînement",
+        "Des incidences propres à une course donnée"
+      ],
+      "verificationStatus": "ERREUR",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt"
+        ]
+      },
+      "previousCitationInSheet": "Hoffman MD et al., Phys Med Rehabil Clin N Am. 2016",
+      "correction": {
+        "before": "Hoffman MD et al.",
+        "after": "Hoffman MD (auteur unique). Phys Med Rehabil Clin N Am 2016;27(1):203-16",
+        "source": "PubMed esummary PMID 26616184",
+        "statusAfterCorrection": "PARTIAL"
+      }
+    },
+    {
+      "id": "ref:hoffman2020",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "ultra_endurance"
+      ],
+      "citation": {
+        "authors": [
+          "Hoffman MD",
+          "Khodaee M",
+          "Nudell NG",
+          "Pasternak A"
+        ],
+        "year": 2020,
+        "title": "Recommendations on the Appropriate Level of Medical Support at Ultramarathons",
+        "journal": "Sports Med",
+        "volume": "50",
+        "issue": "5",
+        "pages": "871-884",
+        "doi": "10.1007/s40279-020-01272-1",
+        "pmid": "32077066",
+        "pmcid": null
+      },
+      "design": "Recommandations d'experts (organisation médicale d'événement)",
+      "population": "Organisateurs / équipes médicales d'ultramarathons",
+      "demonstrates": [
+        "Niveaux de support médical recommandés selon les caractéristiques d'une épreuve"
+      ],
+      "doesNotConclude": [
+        "Une méthode d'entraînement",
+        "Une aptitude individuelle à participer"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt"
+        ]
+      },
+      "previousCitationInSheet": "Hoffman MD, Khodaee M, Nudell NG, Pasternak A et al., Sports Med 2020",
+      "correction": null
+    },
+    {
+      "id": "ref:costa2019",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "ultra_endurance"
+      ],
+      "citation": {
+        "authors": [
+          "Costa RJS",
+          "Knechtle B",
+          "Tarnopolsky M",
+          "Hoffman MD"
+        ],
+        "year": 2019,
+        "title": "Nutrition for Ultramarathon Running: Trail, Track, and Road",
+        "journal": "Int J Sport Nutr Exerc Metab",
+        "volume": "29",
+        "issue": "2",
+        "pages": "130-140",
+        "doi": "10.1123/ijsnem.2018-0255",
+        "pmid": "30943823",
+        "pmcid": null
+      },
+      "design": "Revue (consensus nutritionnel)",
+      "population": "Ultramarathoniens",
+      "demonstrates": [
+        "Repères décrits : glucides jusqu'à ~12 g/kg/j en préparation et ~90 g/h en course selon tolérance ; boire à la soif ; risque d'hyponatrémie"
+      ],
+      "doesNotConclude": [
+        "Une prescription nutritionnelle individuelle",
+        "Une tolérance digestive de la personne"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt"
+        ]
+      },
+      "previousCitationInSheet": "Costa RJS, Knechtle B, Tarnopolsky M, Hoffman MD et al.",
+      "correction": null
+    },
+    {
+      "id": "ref:hoffman2014",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "ultra_endurance"
+      ],
+      "citation": {
+        "authors": [
+          "Hoffman MD",
+          "Krishnan E"
+        ],
+        "year": 2014,
+        "title": "Health and exercise-related medical issues among 1,212 ultramarathon runners: baseline findings from the Ultrarunners Longitudinal TRAcking (ULTRA) Study",
+        "journal": "PLoS One",
+        "volume": "9",
+        "issue": "1",
+        "pages": "e83867",
+        "doi": "10.1371/journal.pone.0083867",
+        "pmid": "24416176",
+        "pmcid": "PMC3885517"
+      },
+      "design": "Cohorte (données initiales), questionnaire auto-déclaré rétrospectif",
+      "population": "1 212 ultramarathoniens actifs",
+      "demonstrates": [
+        "64,6 % déclarent une blessure liée à l'exercice dans l'année précédente ; fractures de fatigue 5,5 % ; association du risque avec un plus jeune âge et moins d'expérience"
+      ],
+      "doesNotConclude": [
+        "Une causalité",
+        "Un seuil d'expérience minimal",
+        "Une règle universelle de progression"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:36",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt"
+        ]
+      },
+      "previousCitationInSheet": null,
+      "correction": null
+    },
+    {
+      "id": "ref:bellenger2016",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "cardiac_recovery"
+      ],
+      "citation": {
+        "authors": [
+          "Bellenger CR",
+          "Fuller JT",
+          "Thomson RL",
+          "Davison K",
+          "Robertson EY",
+          "Buckley JD"
+        ],
+        "year": 2016,
+        "title": "Monitoring Athletic Training Status Through Autonomic Heart Rate Regulation: A Systematic Review and Meta-Analysis",
+        "journal": "Sports Med",
+        "volume": "46",
+        "issue": "10",
+        "pages": "1461-86",
+        "doi": "10.1007/s40279-016-0484-2",
+        "pmid": "26888648",
+        "pmcid": null
+      },
+      "design": "Revue systématique et méta-analyse (27 études, 24 méta-analysées)",
+      "population": "Athlètes entraînés en endurance",
+      "demonstrates": [
+        "La récupération de FC (HRR) augmente avec une adaptation positive (SMD ≈ 0,63) mais aussi en surmenage fonctionnel (SMD ≈ 0,46)"
+      ],
+      "doesNotConclude": [
+        "Qu'une HRR plus rapide signifie une meilleure forme sans contexte",
+        "Un seuil individuel"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt"
+        ]
+      },
+      "previousCitationInSheet": "Bellenger et al., PubMed 26888648",
+      "correction": null
+    },
+    {
+      "id": "ref:daanen2012",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "cardiac_recovery"
+      ],
+      "citation": {
+        "authors": [
+          "Daanen HA",
+          "Lamberts RP",
+          "Kallen VL",
+          "Jin A",
+          "Van Meeteren NL"
+        ],
+        "year": 2012,
+        "title": "A systematic review on heart-rate recovery to monitor changes in training status in athletes",
+        "journal": "Int J Sports Physiol Perform",
+        "volume": "7",
+        "issue": "3",
+        "pages": "251-60",
+        "doi": "10.1123/ijspp.7.3.251",
+        "pmid": "22357753",
+        "pmcid": null
+      },
+      "design": "Revue systématique (5 études transversales, 8 longitudinales)",
+      "population": "Athlètes",
+      "demonstrates": [
+        "HRR influencée par l'âge, la température, l'intensité et la durée de l'effort précédent ; standardisation nécessaire"
+      ],
+      "doesNotConclude": [
+        "Un protocole unique validé",
+        "Une interprétation individuelle sans référence personnelle"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt"
+        ]
+      },
+      "previousCitationInSheet": "Daanen et al., revue HRR (indexé)",
+      "correction": null
+    },
+    {
+      "id": "ref:pernett2023",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "static_dry_apnea"
+      ],
+      "citation": {
+        "authors": [
+          "Pernett F",
+          "Bergenhed P",
+          "Holmström P",
+          "Mulder E",
+          "Schagatay E"
+        ],
+        "year": 2023,
+        "title": "Effects of hyperventilation on oxygenation, apnea breaking points, diving response, and spleen contraction during serial static apneas",
+        "journal": "Eur J Appl Physiol",
+        "volume": "123",
+        "issue": "8",
+        "pages": "1809-1824",
+        "doi": "10.1007/s00421-023-05202-7",
+        "pmid": "37060440",
+        "pmcid": "PMC10363065"
+      },
+      "design": "Étude expérimentale croisée (apnées en série avec immersion faciale froide)",
+      "population": "18 volontaires novices",
+      "demonstrates": [
+        "15 s d'hyperventilation allongent l'apnée (≈133 vs 111 s), retardent les mouvements respiratoires involontaires et approfondissent la désaturation (nadir jusqu'à 86,7 %), ce qui peut augmenter le risque de syncope"
+      ],
+      "doesNotConclude": [
+        "Un protocole sûr d'apnée sèche",
+        "Une durée d'apnée acceptable",
+        "Des résultats pour apnéistes entraînés"
+      ],
+      "verificationStatus": "ERREUR",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35–10:36",
+        "method": "NCBI esummary+efetch, Europe PMC fullTextXML",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+          "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC10363065.md"
+        ]
+      },
+      "previousCitationInSheet": "Andersson et al., effets de l'hyperventilation — PMC10363065 (cité via index)",
+      "correction": {
+        "before": "Andersson et al.",
+        "after": "Pernett F, Bergenhed P, Holmström P, Mulder E, Schagatay E. Eur J Appl Physiol 2023;123(8):1809-1824",
+        "source": "PubMed esummary PMID 37060440 + texte intégral PMC10363065",
+        "statusAfterCorrection": "VERIFIED"
+      }
+    },
+    {
+      "id": "ref:valdivia2021",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "static_dry_apnea"
+      ],
+      "citation": {
+        "authors": [
+          "Valdivia-Valdivia JM",
+          "Räisänen-Sokolowski A",
+          "Lindholm P"
+        ],
+        "year": 2021,
+        "title": "Prolonged syncope with multifactorial pulmonary oedema related to dry apnoea training: Safety concerns in unsupervised dry static apnoea",
+        "journal": "Diving Hyperb Med",
+        "volume": "51",
+        "issue": "2",
+        "pages": "210-215",
+        "doi": "10.28920/dhm51.2.210-215",
+        "pmid": "34157738",
+        "pmcid": "PMC8352716"
+      },
+      "design": "Cas clinique unique",
+      "population": "1 apnéiste ; apnée sèche expiratoire non supervisée après hyperventilation, avec pince-nez",
+      "demonstrates": [
+        "Syncope prolongée et œdème pulmonaire multifactoriel ; les auteurs déconseillent l'apnée sèche seule avec pince-nez et recommandent que ces exercices soient observés ou supervisés"
+      ],
+      "doesNotConclude": [
+        "Une incidence",
+        "Une liste complète de contre-indications"
+      ],
+      "verificationStatus": "ERREUR",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:38–10:39",
+        "method": "curl PDF DHM (HTTP 200) + pdftotext ; NCBI esummary",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+          "docs/evidence/chemin-c5-preuves-20261029/excerpts/valdivia2021-dhm.md"
+        ]
+      },
+      "previousCitationInSheet": "Valdivia-Valdivia et al., PDF « DHM 2020 » (Immediate Release)",
+      "correction": {
+        "before": "DHM 2020 (Immediate Release)",
+        "after": "Diving Hyperb Med 2021 Jun 30;51(2):210-215, doi:10.28920/dhm51.2.210-215, PMID 34157738",
+        "source": "PubMed esummary PMID 34157738 ; le PDF consulté porte lui-même la citation « Diving and Hyperbaric Medicine. 2021 »",
+        "statusAfterCorrection": "VERIFIED"
+      }
+    },
+    {
+      "id": "ref:lindholm2009",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "static_dry_apnea"
+      ],
+      "citation": {
+        "authors": [
+          "Lindholm P",
+          "Lundgren CE"
+        ],
+        "year": 2009,
+        "title": "The physiology and pathophysiology of human breath-hold diving",
+        "journal": "J Appl Physiol (1985)",
+        "volume": "106",
+        "issue": "1",
+        "pages": "284-92",
+        "doi": "10.1152/japplphysiol.90991.2008",
+        "pmid": "18974367",
+        "pmcid": null
+      },
+      "design": "Revue",
+      "population": "Apnéistes (plongée en apnée)",
+      "demonstrates": [
+        "Mécanismes de l'hypoxie et rôle de l'hyperventilation dans la perte de connaissance ; vulnérabilité possible des personnes avec troubles cardiaques préexistants"
+      ],
+      "doesNotConclude": [
+        "Une liste de contre-indications validée pour l'apnée sèche",
+        "Un protocole d'entraînement"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:36",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt"
+        ]
+      },
+      "previousCitationInSheet": null,
+      "correction": null
+    },
+    {
+      "id": "ref:aida_about",
+      "kind": "ORGANISATION",
+      "domains": [
+        "static_dry_apnea"
+      ],
+      "citation": {
+        "authors": [
+          "AIDA International"
+        ],
+        "year": null,
+        "title": "AIDA | About",
+        "journal": null,
+        "url": "https://www.aidainternational.org/About/4",
+        "doi": null,
+        "pmid": null,
+        "pmcid": null
+      },
+      "design": "Principe fédéral publié",
+      "population": "Pratiquants d'apnée",
+      "demonstrates": [
+        "Principe affiché : « Safety first, never dive alone! »"
+      ],
+      "doesNotConclude": [
+        "Les standards de cours détaillés (non consultés)",
+        "Une règle spécifique à l'apnée sèche"
+      ],
+      "verificationStatus": "VERIFIED",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:39",
+        "method": "curl HTTP 200",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/excerpts/aida-dan.md"
+        ]
+      },
+      "previousCitationInSheet": "Cadres AIDA (guidelines cours) — via documentation fédérale (à confirmer)",
+      "correction": null,
+      "noteFr": "Seul le principe général est vérifié ; les guidelines de cours AIDA restent UNVERIFIED (voir ref:aida_course_guidelines)."
+    },
+    {
+      "id": "ref:aida_course_guidelines",
+      "kind": "NON_IDENTIFIEE",
+      "domains": [
+        "static_dry_apnea"
+      ],
+      "citation": null,
+      "design": "Inconnu",
+      "population": "Inconnu",
+      "demonstrates": [],
+      "doesNotConclude": [
+        "Contenu non consulté"
+      ],
+      "verificationStatus": "UNVERIFIED",
+      "consultation": null,
+      "previousCitationInSheet": "Cadres AIDA (guidelines cours) : buddy, pas d'hyperventilation, recovery breathing",
+      "correction": null
+    },
+    {
+      "id": "ref:dan_freediving_safety",
+      "kind": "ORGANISATION",
+      "domains": [
+        "static_dry_apnea"
+      ],
+      "citation": {
+        "authors": [
+          "Divers Alert Network (Alert Diver)"
+        ],
+        "year": null,
+        "title": "Freediving Safety Awareness",
+        "journal": null,
+        "url": "https://dan.org/alert-diver/article/freediving-safety-awareness/",
+        "doi": null,
+        "pmid": null,
+        "pmcid": null
+      },
+      "design": "Article de prévention d'un organisme de sécurité",
+      "population": "Apnéistes",
+      "demonstrates": [
+        "Deux principes répétés : ne jamais faire d'apnée seul et éviter l'hyperventilation avant l'apnée ; binôme dédié à la surveillance à toute profondeur"
+      ],
+      "doesNotConclude": [
+        "Une règle validée par essai",
+        "Un protocole d'apnée sèche"
+      ],
+      "verificationStatus": "VERIFIED",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:39",
+        "method": "curl HTTP 200",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/excerpts/aida-dan.md"
+        ]
+      },
+      "previousCitationInSheet": null,
+      "correction": null
+    },
+    {
+      "id": "ref:weston2014",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "high_expenditure_conditioning"
+      ],
+      "citation": {
+        "authors": [
+          "Weston KS",
+          "Wisløff U",
+          "Coombes JS"
+        ],
+        "year": 2014,
+        "title": "High-intensity interval training in patients with lifestyle-induced cardiometabolic disease: a systematic review and meta-analysis",
+        "journal": "Br J Sports Med",
+        "volume": "48",
+        "issue": "16",
+        "pages": "1227-34",
+        "doi": "10.1136/bjsports-2013-092576",
+        "pmid": "24144531",
+        "pmcid": null
+      },
+      "design": "Revue systématique et méta-analyse (10 études)",
+      "population": "273 patients atteints de maladie cardiométabolique liée au mode de vie",
+      "demonstrates": [
+        "HIIT > entraînement continu modéré sur le VO2pic (≈ +3,03 mL/kg/min) dans cette population clinique"
+      ],
+      "doesNotConclude": [
+        "Un effet chez des sportifs hybrides sains",
+        "Une dose HYROX",
+        "Une sécurité hors encadrement clinique"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt"
+        ]
+      },
+      "previousCitationInSheet": "Weston KS, Wisløff U, Coombes JS., Br J Sports Med 2014",
+      "correction": null
+    },
+    {
+      "id": "ref:rappelt2026",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "high_expenditure_conditioning",
+        "event:hyrox"
+      ],
+      "citation": {
+        "authors": [
+          "Rappelt L",
+          "Wiedenmann T",
+          "Held S",
+          "Heinke L",
+          "Micke F",
+          "Wicker P",
+          "Donath L"
+        ],
+        "year": 2026,
+        "title": "Longitudinal performance development in PRO and ELITE HYROX competitions across the first seven competitive seasons",
+        "journal": "Front Physiol",
+        "volume": "17",
+        "pages": "1847569",
+        "doi": "10.3389/fphys.2026.1847569",
+        "pmid": "42524284",
+        "pmcid": "PMC13409289"
+      },
+      "design": "Analyse rétrospective de résultats officiels",
+      "population": "Résultats PRO et ELITE, saisons 2018/19–2024/25",
+      "demonstrates": [
+        "La course représente environ la moitié du temps de course",
+        "Médiane ELITE : 01:06:24 → 00:57:17 (hommes), 01:11:09 → 01:03:22 (femmes) ; top 100 ≈ −13 min (hommes) et −17 min (femmes) entre saisons 1 et 7"
+      ],
+      "doesNotConclude": [
+        "Un seuil Top 100 pour une saison future",
+        "Une méthode d'entraînement"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:36",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt"
+        ]
+      },
+      "previousCitationInSheet": null,
+      "correction": null
+    },
+    {
+      "id": "ref:fernandeznavarrete2026",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "high_expenditure_conditioning",
+        "event:hyrox"
+      ],
+      "citation": {
+        "authors": [
+          "Fernández-Navarrete I",
+          "Ruiz-Alias SA",
+          "García-Pinillos F"
+        ],
+        "year": 2026,
+        "title": "Where am I struggling? Detailed benchmarks for every workout and category in Hyrox© competition",
+        "journal": "J Sports Med Phys Fitness",
+        "volume": "66",
+        "issue": "10",
+        "pages": "1087-1094",
+        "doi": "10.23736/S0022-4707.26.17926-2",
+        "pmid": "42189569",
+        "pmcid": null
+      },
+      "design": "Analyse descriptive de résultats",
+      "population": "186 411 résultats jusqu'à la saison 2023/24",
+      "demonstrates": [
+        "Repères percentiles par station et par catégorie"
+      ],
+      "doesNotConclude": [
+        "Des repères pour la saison 26/27",
+        "Une cible individuelle"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:36",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt"
+        ]
+      },
+      "previousCitationInSheet": null,
+      "correction": null
+    },
+    {
+      "id": "ref:gutierrezhellin2026",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "high_expenditure_conditioning",
+        "event:hyrox"
+      ],
+      "citation": {
+        "authors": [
+          "Gutiérrez-Hellín J",
+          "Alonso-Domínguez S",
+          "Gil-Cabrera J",
+          "Arazola-López D",
+          "Sainz-Pérez M",
+          "Larnaudie-Faura C",
+          "Matias-López M"
+        ],
+        "year": 2026,
+        "title": "Relative Running Intensity and Pacing During an Official HYROX PRO MEN Competition: The HYScience Study",
+        "journal": "Int J Sports Physiol Perform",
+        "volume": null,
+        "pages": "1-8 (online ahead of print)",
+        "doi": "10.1123/ijspp.2026-0098",
+        "pmid": "42697540",
+        "pmcid": null
+      },
+      "design": "Étude observationnelle en compétition",
+      "population": "24 athlètes HYROX PRO MEN",
+      "demonstrates": [
+        "Temps de course moyen ≈ 69:58 ; course à ≈ 84 % de la vitesse au second seuil ventilatoire"
+      ],
+      "doesNotConclude": [
+        "Une allure cible pour d'autres divisions",
+        "Une méthode d'entraînement"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:36",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt"
+        ]
+      },
+      "previousCitationInSheet": null,
+      "correction": null
+    },
+    {
+      "id": "ref:chittenden2026",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "high_expenditure_conditioning",
+        "event:hyrox"
+      ],
+      "citation": {
+        "authors": [
+          "Chittenden E",
+          "Bell A",
+          "Forbes G",
+          "Tooth P",
+          "Porter R",
+          "Van Der Vliet R",
+          "Shouman K",
+          "Williams S"
+        ],
+        "year": 2026,
+        "title": "Prevalence, burden and risk markers of health problems in HYROX athletes: a 12-week prospective cohort study",
+        "journal": "Front Sports Act Living",
+        "volume": "8",
+        "pages": "1937574",
+        "doi": "10.3389/fspor.2026.1937574",
+        "pmid": "42780891",
+        "pmcid": "PMC13597903"
+      },
+      "design": "Cohorte prospective 12 semaines (OSTRC-H2 hebdomadaire)",
+      "population": "89 athlètes HYROX (56 femmes), taux de réponse hebdomadaire 62 %",
+      "demonstrates": [
+        "Prévalence hebdomadaire d'un problème de santé 30 % (IC95 24–37 %) ; blessures 14,4/1 000 h ; 73 % de surmenage ; genou le plus touché ; blessure antérieure = marqueur candidat (RR 2,60)"
+      ],
+      "doesNotConclude": [
+        "Une causalité",
+        "Un facteur de risque confirmé (exploratoire, petit échantillon)"
+      ],
+      "verificationStatus": "PARTIAL",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:39",
+        "method": "NCBI efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-3.txt"
+        ]
+      },
+      "previousCitationInSheet": null,
+      "correction": null
+    },
+    {
+      "id": "ref:khalafi2025",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "body_composition"
+      ],
+      "citation": {
+        "authors": [
+          "Khalafi M",
+          "Kheradmand S",
+          "Habibi Maleki A",
+          "Symonds ME",
+          "Rosenkranz SK",
+          "Batrakoulis A"
+        ],
+        "year": 2025,
+        "title": "The Effects of Concurrent Training Versus Aerobic or Resistance Training Alone on Body Composition in Middle-Aged and Older Adults: A Systematic Review and Meta-Analysis",
+        "journal": "Healthcare (Basel)",
+        "volume": "13",
+        "issue": "7",
+        "pages": "776",
+        "doi": "10.3390/healthcare13070776",
+        "pmid": "40218073",
+        "pmcid": "PMC11989159"
+      },
+      "design": "Revue systématique et méta-analyse (53 ECR)",
+      "population": "2 873 adultes d'âge moyen (50–<65 ans) et âgés (≥65 ans)",
+      "demonstrates": [
+        "Chez les adultes de 50 ans et plus de cette méta-analyse (53 ECR), aucune différence statistiquement significative n'est rapportée entre entraînement concurrent et aérobie pour la masse grasse, ni entre concurrent et résistance pour la masse maigre ; cela ne démontre pas une équivalence."
+      ],
+      "doesNotConclude": [
+        "Un effet chez les moins de 50 ans",
+        "Un pourcentage de masse grasse atteignable",
+        "Un effet sans considération alimentaire"
+      ],
+      "verificationStatus": "VERIFIED",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35–10:36",
+        "method": "NCBI esummary+efetch, Europe PMC fullTextXML",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+          "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC11989159.md"
+        ]
+      },
+      "previousCitationInSheet": "Méta concurrent vs aéro/force seul — PMC11989159 (sans auteurs)",
+      "correction": null,
+      "noteFr": "Citation complétée (auteurs, revue, DOI, PMID) ; pas une erreur d'attribution."
+    },
+    {
+      "id": "ref:jakicic2024",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "body_composition"
+      ],
+      "citation": {
+        "authors": [
+          "Jakicic JM",
+          "Apovian CM",
+          "Barr-Anderson DJ",
+          "Courcoulas AP",
+          "Donnelly JE",
+          "Ekkekakis P",
+          "Hopkins M",
+          "Lambert EV",
+          "Napolitano MA",
+          "et al."
+        ],
+        "year": 2024,
+        "title": "Physical Activity and Excess Body Weight and Adiposity for Adults. American College of Sports Medicine Consensus Statement",
+        "journal": "Med Sci Sports Exerc",
+        "volume": "56",
+        "issue": "10",
+        "pages": "2076-2091",
+        "doi": "10.1249/MSS.0000000000003520",
+        "pmid": "39277776",
+        "pmcid": null
+      },
+      "design": "Déclaration de consensus ACSM",
+      "population": "Adultes en surpoids / obésité",
+      "demonstrates": [
+        "Relation dose-réponse ; au moins ~150 min/sem d'activité modérée décrite ; HIIT non supérieur ; aucun mode unique supérieur"
+      ],
+      "doesNotConclude": [
+        "Une prescription individuelle",
+        "Une cible de poids"
+      ],
+      "verificationStatus": "ERREUR",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:36",
+        "method": "NCBI esummary+efetch (résumé seul)",
+        "http": 200,
+        "evidenceFiles": [
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+          "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt"
+        ]
+      },
+      "previousCitationInSheet": "Cadre ACSM activité / adiposité (consensus 2024, journals.lww.com/acsm-tj)",
+      "correction": {
+        "before": "journals.lww.com/acsm-tj (ACSM's Health & Fitness Journal / Translational Journal)",
+        "after": "Med Sci Sports Exerc 2024;56(10):2076-2091, doi:10.1249/MSS.0000000000003520, PMID 39277776",
+        "source": "PubMed esummary PMID 39277776",
+        "statusAfterCorrection": "PARTIAL"
+      }
+    }
+  ]
+}

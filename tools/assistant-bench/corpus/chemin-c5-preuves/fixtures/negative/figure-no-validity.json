@@ -1,0 +1,15 @@
+{
+  "descriptionFr": "Chiffre sans période de validité",
+  "expectCode": "E_FIGURE_NO_VALIDITY",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/events.json",
+      "op": "delete",
+      "path": [
+        "figures",
+        0,
+        "validity"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "descriptionFr": "Archétype sans axe présenté comme exact (lien vers la fiche méthode ≠ correspondance)",
+  "expectCode": "E_FALSE_EXACT",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "archetypeLinks",
+        0,
+        "class"
+      ],
+      "value": "CORRESPONDANCE_EXACTE"
+    },
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "archetypeIds"
+      ],
+      "value": [
+        "rom_target"
+      ]
+    }
+  ]
+}

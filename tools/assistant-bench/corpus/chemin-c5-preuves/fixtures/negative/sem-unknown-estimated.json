@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Valeur UNKNOWN remplacée par une estimation",
+  "expectCode": "E_FIGURE_UNKNOWN_WITH_VALUE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/events.json",
+      "op": "set",
+      "path": [
+        "figures",
+        1,
+        "value"
+      ],
+      "value": 360
+    }
+  ]
+}

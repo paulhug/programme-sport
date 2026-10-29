@@ -1,0 +1,1260 @@
+{
+  "receivingBase": "70d70d494f3f51ae64fab1155ff69f67597ba556",
+  "sources": {
+    "227": "858c50b799e23fa30b7050e6c123ef83965a5b28",
+    "236": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
+    "230": "f15076f22c700d32da5782c390b7e544d49e4bab",
+    "237": "e2c318a620a2d53f94dda195d1e9818cfa9a996f",
+    "226": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "235": "02a564a877c1bf650bccaf195a3b42562f21d14b"
+  },
+  "status": "CANDIDATE_NON_QUALIFIEE",
+  "preservedC0C1FilesSha256": {
+    "proposals/le-chemin/c0-v1/SolverRegistry.proposal.kt": "39edbd177e40fc538d1b2e2d9c397df80b4e8e96b513057d1b369b24c047101f",
+    "proposals/le-chemin/c0-v1/baseline-android.json": "5abd8e0aaf7f4f3bda9b6024c9a2c2714b64c418f4d5d0785c8face9af9eca56",
+    "proposals/le-chemin/c0-v1/bindings.proposal.json": "c74c34ec89be7d74acb674b46c06f00db97a7f4eee70337edbfe3f1d4e3bd9db",
+    "proposals/le-chemin/c0-v1/c1-scope-candidates.source.json": "d166d6196f9e7a0dedc3da11d0dfc42a39ceb11f54b7d6d80c6a3914cdea2554",
+    "proposals/le-chemin/c0-v1/c1-scope-mapping.proposal.json": "0aa1c17fd9a446c2bc7a21e835fab57fdf3a3f3f71d09a910d9df91926530b97",
+    "proposals/le-chemin/c0-v1/ontology.proposal.json": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+    "proposals/le-chemin/c0-v1/proposal.schema.json": "34be82b37502569d50d324ac5443fa55579bf6a5c4ec9fc85d8626a0e8e70e76",
+    "proposals/le-chemin/c0-v1/qualification-audit.proposal.json": "d99db939bc26742a29e809a5fab42f14735baf9272b8c97452d238d72977eb30",
+    "proposals/le-chemin/c0-v1/scope-aliases.proposal.json": "48bf327bd11626a0c7c4d0df99eae4b02480cbaa060a29d3b5a2c6583ebcfe35",
+    "proposals/le-chemin/c0-v1/scopes.proposal.json": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00",
+    "proposals/le-chemin/c0-v1/solver-registry.proposal.json": "40b8571b5f77b97b915d4369444c3269f21ec7300565d92633398046dc532dfd",
+    "tools/assistant-bench/corpus/chemin-c1/QC.md": "3020e4321b607d420672f6c9d2d98c402f85a82e07a9703f7a38cf989bae7cf4",
+    "tools/assistant-bench/corpus/chemin-c1/README.md": "b6a64e12046a42bc5a25327ec649d89a90c93eedc2e9f8cf70c1515197cbcf59",
+    "tools/assistant-bench/corpus/chemin-c1/RECEPTION-STATUS.json": "4945e4a9224f454947e2561c4d00b731f42ffee0e226dedc102a1cc290762960",
+    "tools/assistant-bench/corpus/chemin-c1/SCHEMA.md": "b098fa44d80f6b2612ed33e028964ef365c7fd27cb3768a75078e5c533f0ac02",
+    "tools/assistant-bench/corpus/chemin-c1/adverses.jsonl": "39de5f94ce0c976ae347e48dcbfba9b5b6e16ae42dd41603aef6d3a03920e423",
+    "tools/assistant-bench/corpus/chemin-c1/ambitions.jsonl": "bdea514ec2ac540c6a37ae5eff22cf4f6548a572a03ee0419b3494304df5b44c",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.csv": "f828fd447bfa401a45eef88ece19f77a1e0110ff07834fc8f6e9a0400314f253",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.json": "98f3b53136e01b92c275a5c0555c888a723bb9e5638bec64ffd73513375a7e51",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.md": "39d2803e8271b8a290edb83f204dd749f84a314c7a20f2544c3b1b21abb7fdfe",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/build_alignment.py": "6f52eb3cbad7d13a01f4c4c7177d4e852c6b9b3e4bb84ca3f040829d3298e766",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/decisions.py": "8d396b53760c0dde8489e87b402c68cbbb6916cf6a1692555d309adb6a37a5b3",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/replay_c0_snapshot.py": "b4ce997b5b830e449c679f9618325f6348242ab60cb3e1231d1423b9ea4e3978",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/PROVENANCE.json": "a2d6f0ec86592e68d0978fea447aab51499fa01a84713d110843d55ae5b1f975",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/c1-scope-mapping.proposal.json": "0aa1c17fd9a446c2bc7a21e835fab57fdf3a3f3f71d09a910d9df91926530b97",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/ontology.proposal.json": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/qualification-audit.proposal.json": "d99db939bc26742a29e809a5fab42f14735baf9272b8c97452d238d72977eb30",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/scopes.proposal.json": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/snapshot-c0-4b9a9944/proposals/le-chemin/c0-v1/solver-registry.proposal.json": "40b8571b5f77b97b915d4369444c3269f21ec7300565d92633398046dc532dfd",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/test_c0_alignment.py": "179b9d1a83e3bbd8035e753c87834d4c449054b433267f88eb04fcb075440725",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/test_reception_contract.py": "c46808f0ca36f38a0ddc48ec1f4f3946dd1af762f5b39d037695dff1cac6e957",
+    "tools/assistant-bench/corpus/chemin-c1/c0-alignment/validate_alignment.py": "4407cd0638cd4485b2d1c44c385ffe574bcaac2e9f9679daaba49909b6a01449",
+    "tools/assistant-bench/corpus/chemin-c1/evaluate_semantic.py": "4ef54b743355b156ae3da236ce93824d8b637a5f531372705ab82dabd0e78531",
+    "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/NOTICE.txt": "d797e386636583c07b98f3d003e5a078c22f5b9a4b698a7aca62174fe7118655",
+    "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/cases.synthetic.json": "f31059a443cda412f3cf9db9a53643006b9f1b86886a20ad1c6845887c66f95f",
+    "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/qualification-audit.synthetic.json": "8f7b51453e2f299c7a185c3bbce16f2e12a112d7a62041ec7dc5def1cb68d5d4",
+    "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/scopes.synthetic.json": "8909e0ed5a41d13a6066c1da767cb3921c27777b76c6aff6de54a58b3e5207d7",
+    "tools/assistant-bench/corpus/chemin-c1/fixtures/seal-calc-synthetic/solvers.synthetic.json": "383396b2b75b63fa33534c41cd1a2b2d7213237d2ff4609e339fbbaf7e90f497",
+    "tools/assistant-bench/corpus/chemin-c1/fixtures/semantic-control/SELFTEST.json": "151a45084a606ba8fffb974e29fe359c5e59459a13bd1f892815abf1b3c7e69f",
+    "tools/assistant-bench/corpus/chemin-c1/fixtures/semantic-control/control_outputs.json": "ce15192059db67a3911ef8bc0c4ebcaf1bb9ea91a555e131a8340865ff794dea",
+    "tools/assistant-bench/corpus/chemin-c1/manifest.json": "e960a52390bfb54b7e2a67a3f90f44216ad345465659a4fe9c393b14cdf79ff5",
+    "tools/assistant-bench/corpus/chemin-c1/ontology-alignment.md": "16c1416b74ffeae7587d5109e53d97b259e4d1ac4b0cd13c9da96cbcbded00ea",
+    "tools/assistant-bench/corpus/chemin-c1/replay.py": "5695bbd266960d462da434e935f10512c95c280595ed45d2c3e48119c29a73f4",
+    "tools/assistant-bench/corpus/chemin-c1/schema.json": "45b656e8291e24d90efee6170a7d536216a779146a683ed53d59e155df24fabb",
+    "tools/assistant-bench/corpus/chemin-c1/seal_calc.py": "d35ac3807a38c003d32d762e224bf245e0721be8fb609bddb615f376905c10db",
+    "tools/assistant-bench/corpus/chemin-c1/validate_corpus.py": "d9b6f987e19a7f014b2155011df0df348a6ee56349429535302a541f01df5b63"
+  },
+  "scopeLinksWithCompleteConditions": [
+    {
+      "rowId": "c5m-01",
+      "methodId": "method:hip_rom_v1",
+      "scopeId": "mechanics.hip_mobility:bounded_current_session",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "F_UNKNOWN_TARGET",
+          "fr": "axis absente côté cible : inconnue, pas « axis=flexion »"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_OFFER_ONLY",
+          "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+        }
+      ],
+      "actualScope": {
+        "id": "mechanics.hip_mobility:bounded_current_session",
+        "capacity_id": "mechanics.hip_mobility",
+        "facets": {},
+        "definition_fr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "bounded_current_session"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-01",
+      "methodId": "method:hip_rom_v1",
+      "scopeId": "mechanics.hip_mobility:legacy_quality",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "F_UNKNOWN_TARGET",
+          "fr": "axis absente côté cible : inconnue, pas « axis=flexion »"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_OFFER_ONLY",
+          "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+        }
+      ],
+      "actualScope": {
+        "id": "mechanics.hip_mobility:legacy_quality",
+        "capacity_id": "mechanics.hip_mobility",
+        "facets": {},
+        "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "legacy_quality"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-02",
+      "methodId": "method:hip_rom_v1",
+      "scopeId": "mechanics.hip_mobility:bounded_current_session",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "F_UNKNOWN_TARGET",
+          "fr": "axis absente côté cible : inconnue, pas « axis=abduction »"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_OFFER_ONLY",
+          "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+        }
+      ],
+      "actualScope": {
+        "id": "mechanics.hip_mobility:bounded_current_session",
+        "capacity_id": "mechanics.hip_mobility",
+        "facets": {},
+        "definition_fr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "bounded_current_session"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-02",
+      "methodId": "method:hip_rom_v1",
+      "scopeId": "mechanics.hip_mobility:legacy_quality",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "F_UNKNOWN_TARGET",
+          "fr": "axis absente côté cible : inconnue, pas « axis=abduction »"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_OFFER_ONLY",
+          "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+        }
+      ],
+      "actualScope": {
+        "id": "mechanics.hip_mobility:legacy_quality",
+        "capacity_id": "mechanics.hip_mobility",
+        "facets": {},
+        "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "legacy_quality"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-06",
+      "methodId": "method:ultra_endurance_v1",
+      "scopeId": "energy.ultra_endurance:recent_discipline_exposure",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "F_UNKNOWN_BOTH",
+          "fr": "modality non renseignée des deux côtés (inconnue, pas « toutes »)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_OFFER_ONLY",
+          "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+        }
+      ],
+      "actualScope": {
+        "id": "energy.ultra_endurance:recent_discipline_exposure",
+        "capacity_id": "energy.ultra_endurance",
+        "facets": {},
+        "definition_fr": "Calibrage à partir des expositions récentes de la discipline, pas qualification universelle de longue durée.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "recent_discipline_exposure"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-06",
+      "methodId": "method:ultra_endurance_v1",
+      "scopeId": "energy.ultra_endurance:running_feasibility:modality_run",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "F_UNKNOWN_METHOD",
+          "fr": "modality non renseignée côté méthode (cible modality=run)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_OFFER_ONLY",
+          "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+        }
+      ],
+      "actualScope": {
+        "id": "energy.ultra_endurance:running_feasibility:modality_run",
+        "capacity_id": "energy.ultra_endurance",
+        "facets": {
+          "modality": "run"
+        },
+        "definition_fr": "Lecture de faisabilité en course ; ce lecteur n’est pas une méthode de préparation.",
+        "conditions": {
+          "modality": "run",
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "running_feasibility"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-10",
+      "methodId": "method:static_dry_apnea_v1",
+      "scopeId": "composition_respiration.breath_control:autonomous_supervised_pool",
+      "class": "INCOMPATIBLE",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "INCOMPATIBLE",
+          "code": "R_MANUAL_REVIEW",
+          "fr": "Périmètre de pratique en piscine ; la méthode porte sur l'apnée sèche (transfert vers l'eau = HYPOTHÈSE apn-c04 ; CL-03)."
+        }
+      ],
+      "actualScope": {
+        "id": "composition_respiration.breath_control:autonomous_supervised_pool",
+        "capacity_id": "composition_respiration.breath_control",
+        "facets": {},
+        "definition_fr": "Pratique autonome en piscine dans le cadre supervisé déjà exigé par le code ; aucune certification aquatique.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "autonomous_supervised_pool"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-11",
+      "methodId": "method:high_expenditure_v1",
+      "scopeId": "energy.anaerobic_capacity:hybrid_stations",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "F_UNKNOWN_TARGET",
+          "fr": "modality absente côté cible : inconnue, pas « modality=hyrox »"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        }
+      ],
+      "actualScope": {
+        "id": "energy.anaerobic_capacity:hybrid_stations",
+        "capacity_id": "energy.anaerobic_capacity",
+        "facets": {},
+        "definition_fr": "Contexte de stations hybrides personnel ; les exigences de chaque station ne sont pas interchangeables.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "hybrid_stations"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-12",
+      "methodId": "method:high_expenditure_v1",
+      "scopeId": "skill.hybrid_transitions:personal_hyrox_chain",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        }
+      ],
+      "actualScope": {
+        "id": "skill.hybrid_transitions:personal_hyrox_chain",
+        "capacity_id": "skill.hybrid_transitions",
+        "facets": {},
+        "definition_fr": "Enchaînement HYROX personnel préparé ; aucune équivalence avec une compétition complète.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "personal_hyrox_chain"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-12",
+      "methodId": "method:high_expenditure_v1",
+      "scopeId": "skill.hybrid_transitions:personal_multisport_brick",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        }
+      ],
+      "actualScope": {
+        "id": "skill.hybrid_transitions:personal_multisport_brick",
+        "capacity_id": "skill.hybrid_transitions",
+        "facets": {},
+        "definition_fr": "Enchaînement personnel de disciplines ; chaque phase et transition garde ses limites.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "personal_multisport_brick"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-12",
+      "methodId": "method:high_expenditure_v1",
+      "scopeId": "skill.hybrid_transitions:typed_multisport_phases",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        }
+      ],
+      "actualScope": {
+        "id": "skill.hybrid_transitions:typed_multisport_phases",
+        "capacity_id": "skill.hybrid_transitions",
+        "facets": {},
+        "definition_fr": "Phases multisports typées et ordonnées ; pas de qualification par simple composition.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "typed_multisport_phases"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-13",
+      "methodId": "method:high_expenditure_v1",
+      "scopeId": "muscle.strength_endurance:bounded_current_session",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_OFFER_ONLY",
+          "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+        }
+      ],
+      "actualScope": {
+        "id": "muscle.strength_endurance:bounded_current_session",
+        "capacity_id": "muscle.strength_endurance",
+        "facets": {},
+        "definition_fr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "bounded_current_session"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-13",
+      "methodId": "method:high_expenditure_v1",
+      "scopeId": "muscle.strength_endurance:hybrid_stations",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        }
+      ],
+      "actualScope": {
+        "id": "muscle.strength_endurance:hybrid_stations",
+        "capacity_id": "muscle.strength_endurance",
+        "facets": {},
+        "definition_fr": "Contexte de stations hybrides personnel ; les exigences de chaque station ne sont pas interchangeables.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "hybrid_stations"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-13",
+      "methodId": "method:high_expenditure_v1",
+      "scopeId": "muscle.strength_endurance:legacy_quality",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_OFFER_ONLY",
+          "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+        }
+      ],
+      "actualScope": {
+        "id": "muscle.strength_endurance:legacy_quality",
+        "capacity_id": "muscle.strength_endurance",
+        "facets": {},
+        "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "legacy_quality"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-13",
+      "methodId": "method:high_expenditure_v1",
+      "scopeId": "muscle.strength_endurance:observed_exercise_prescription",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_OFFER_ONLY",
+          "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+        }
+      ],
+      "actualScope": {
+        "id": "muscle.strength_endurance:observed_exercise_prescription",
+        "capacity_id": "muscle.strength_endurance",
+        "facets": {},
+        "definition_fr": "Lecture/normalisation de la prescription d’exercice observée, sans méthode autonome de progression.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "observed_exercise_prescription"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-13",
+      "methodId": "method:high_expenditure_v1",
+      "scopeId": "muscle.strength_endurance:upper_body_repetition_endurance",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        }
+      ],
+      "actualScope": {
+        "id": "muscle.strength_endurance:upper_body_repetition_endurance",
+        "capacity_id": "muscle.strength_endurance",
+        "facets": {},
+        "definition_fr": "Répétitions du haut du corps selon chaque protocole identifié ; traction, pompes et dips restent distincts.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [
+          "pullup_max",
+          "pushup_max",
+          "pushup_120",
+          "dips_max"
+        ],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "upper_body_repetition_endurance"
+        ],
+        "associated_protocol_ids": [
+          "dips_max",
+          "pullup_max",
+          "pushup_120",
+          "pushup_max",
+          "pushup_submax"
+        ]
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    },
+    {
+      "rowId": "c5m-13",
+      "methodId": "method:high_expenditure_v1",
+      "scopeId": "muscle.strength_endurance:user_authored_session",
+      "class": "CANDIDAT_A_EXAMINER",
+      "reasons": [
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "B_SUPPOSED",
+          "fr": "relation méthode↔capacité supposée (TRANSFERT/HYPOTHÈSE) : pas une preuve"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_PROPOSED",
+          "fr": "périmètre PROPOSED : conditions non approuvées (M4, Claude)"
+        },
+        {
+          "class": "CANDIDAT_A_EXAMINER",
+          "code": "S_OFFER_ONLY",
+          "fr": "périmètre côté offre seulement selon #235 (CL-01)"
+        }
+      ],
+      "actualScope": {
+        "id": "muscle.strength_endurance:user_authored_session",
+        "capacity_id": "muscle.strength_endurance",
+        "facets": {},
+        "definition_fr": "Séance rédigée par la personne ; un conteneur ou une validation de forme ne qualifie pas une méthode.",
+        "conditions": {
+          "modality": null,
+          "terrain": null,
+          "load": null,
+          "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+        },
+        "protocol_ids": [],
+        "status": "PROPOSED",
+        "contains": [],
+        "adapts_to": [],
+        "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+        "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+        "legacy_scope_ids": [
+          "user_authored_session"
+        ],
+        "associated_protocol_ids": []
+      },
+      "snapshotOmittedConditionKeys": [
+        "population_limits_fr"
+      ]
+    }
+  ],
+  "warningFr": "L’instantané #236 omet population_limits_fr et limitations_fr. Ce complément les conserve sans changer les instantanés ni approuver les conditions.",
+  "protocolGapRows": [
+    "c5m-02",
+    "c5m-03",
+    "c5m-04",
+    "c5m-05",
+    "c5m-06",
+    "c5m-07",
+    "c5m-08",
+    "c5m-10",
+    "c5m-11",
+    "c5m-12",
+    "c5m-13",
+    "c5m-14"
+  ],
+  "unknownFigureIds": [
+    "diag26-checkpoint-eliminatory",
+    "diag27-all",
+    "mdp27-course",
+    "mdp27-time-limit",
+    "mdp27-medical",
+    "im-generic-cutoffs",
+    "hx-top100-threshold",
+    "hx-doubles-relay"
+  ],
+  "matrixTotals": {
+    "c1": {
+      "CORRESPONDANCE_EXACTE": 32,
+      "CANDIDAT_A_EXAMINER": 88,
+      "INCOMPATIBLE": 51
+    },
+    "archetypes": {
+      "CORRESPONDANCE_EXACTE": 4,
+      "CANDIDAT_A_EXAMINER": 18,
+      "INCOMPATIBLE": 7
+    },
+    "c0Scopes": {
+      "CORRESPONDANCE_EXACTE": 0,
+      "CANDIDAT_A_EXAMINER": 16,
+      "INCOMPATIBLE": 1
+    },
+    "scopeProposals": {
+      "CORRESPONDANCE_EXACTE": 0,
+      "CANDIDAT_A_EXAMINER": 4,
+      "INCOMPATIBLE": 5
+    },
+    "protocols": {
+      "CORRESPONDANCE_EXACTE": 2,
+      "CANDIDAT_A_EXAMINER": 9,
+      "INCOMPATIBLE": 4
+    }
+  },
+  "evidenceInventoryVerified": [
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC10363065.md",
+      "sha256": "5b668436f41c6646b10f0788425b9c350985921d038a550ec14872c6fc4bc6c1"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC11129977.md",
+      "sha256": "dba3121d0bd74e7105c745751db72c962e41724cc95aa64209a255c4c318bb7e"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC11989159.md",
+      "sha256": "2220aa1f579f93391ca3019982722cf7120b434317beecb595f393711cab9ee4"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC12305623.md",
+      "sha256": "217675ab8a222aa39850acc4699206aea4a6124052ca929eeca0d95bc3bd33ff"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC9189713.md",
+      "sha256": "a9dfde46ec8644cd926b87579b95713d9d6007a7498e474ff0397d7fb3cc70b3"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/aida-dan.md",
+      "sha256": "262cab7a44923925da88558e48bd689e88b4f52c85e8221e2bd841299ddbb058"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/valdivia2021-dhm.md",
+      "sha256": "30290f2087d5d79fb89cf64200e8e0d91b6ee7ea38c3a0a84a9357b990b0620a"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/events/diagonale-barrieres-2026.md",
+      "sha256": "8ba01e1304e7ede467a11b600bccf4dab80989962f3cec3ed19e33a000fc63bd"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/events/diagonale-page.md",
+      "sha256": "0aaff8820a95d5aeceab6975ea74fe255dd76f9f71c7716027e7bb3d1cce0b1a"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/events/hyrox.md",
+      "sha256": "6308c09cd3e673a1ef70a4ed89dc140203e953e2c9dc559af5fe37b197504505"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/events/ironman.md",
+      "sha256": "489f79c17117ba8a36d2402cce5f3686ae718324e392a784042f1e7822565b5e"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/events/marathon-paris.md",
+      "sha256": "b1cb83561ecf62b330d8baf985265d0b3521c0842d6f4fe1114942c614a5d7c4"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt",
+      "sha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-3.txt",
+      "sha256": "91d5fc7e76ae579032dcd2f9bdc6a31ef7818d00c089d3096e546b9c449844d7"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c"
+    }
+  ],
+  "referenceEvidenceFiles": [
+    {
+      "referenceId": "ref:warneke2025",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:warneke2025",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:warneke2025",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC12305623.md",
+      "sha256": "217675ab8a222aa39850acc4699206aea4a6124052ca929eeca0d95bc3bd33ff"
+    },
+    {
+      "referenceId": "ref:sainzdebaranda2010",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:sainzdebaranda2010",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:coratella2024",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:coratella2024",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:coratella2024",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC11129977.md",
+      "sha256": "dba3121d0bd74e7105c745751db72c962e41724cc95aa64209a255c4c318bb7e"
+    },
+    {
+      "referenceId": "ref:khassetarash2022",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:khassetarash2022",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:khassetarash2022",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC9189713.md",
+      "sha256": "a9dfde46ec8644cd926b87579b95713d9d6007a7498e474ff0397d7fb3cc70b3"
+    },
+    {
+      "referenceId": "ref:barnes2013",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:barnes2013",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:giovanelli2016",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c"
+    },
+    {
+      "referenceId": "ref:giovanelli2016",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt",
+      "sha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b"
+    },
+    {
+      "referenceId": "ref:hoffman2016",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:hoffman2016",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:hoffman2020",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:hoffman2020",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:costa2019",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:costa2019",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:hoffman2014",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c"
+    },
+    {
+      "referenceId": "ref:hoffman2014",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt",
+      "sha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b"
+    },
+    {
+      "referenceId": "ref:bellenger2016",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:bellenger2016",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:daanen2012",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:daanen2012",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:pernett2023",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:pernett2023",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:pernett2023",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC10363065.md",
+      "sha256": "5b668436f41c6646b10f0788425b9c350985921d038a550ec14872c6fc4bc6c1"
+    },
+    {
+      "referenceId": "ref:valdivia2021",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c"
+    },
+    {
+      "referenceId": "ref:valdivia2021",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/valdivia2021-dhm.md",
+      "sha256": "30290f2087d5d79fb89cf64200e8e0d91b6ee7ea38c3a0a84a9357b990b0620a"
+    },
+    {
+      "referenceId": "ref:lindholm2009",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c"
+    },
+    {
+      "referenceId": "ref:lindholm2009",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt",
+      "sha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b"
+    },
+    {
+      "referenceId": "ref:aida_about",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/aida-dan.md",
+      "sha256": "262cab7a44923925da88558e48bd689e88b4f52c85e8221e2bd841299ddbb058"
+    },
+    {
+      "referenceId": "ref:dan_freediving_safety",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/aida-dan.md",
+      "sha256": "262cab7a44923925da88558e48bd689e88b4f52c85e8221e2bd841299ddbb058"
+    },
+    {
+      "referenceId": "ref:weston2014",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:weston2014",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:rappelt2026",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c"
+    },
+    {
+      "referenceId": "ref:rappelt2026",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt",
+      "sha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b"
+    },
+    {
+      "referenceId": "ref:fernandeznavarrete2026",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c"
+    },
+    {
+      "referenceId": "ref:fernandeznavarrete2026",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt",
+      "sha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b"
+    },
+    {
+      "referenceId": "ref:gutierrezhellin2026",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c"
+    },
+    {
+      "referenceId": "ref:gutierrezhellin2026",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt",
+      "sha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b"
+    },
+    {
+      "referenceId": "ref:chittenden2026",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-3.txt",
+      "sha256": "91d5fc7e76ae579032dcd2f9bdc6a31ef7818d00c089d3096e546b9c449844d7"
+    },
+    {
+      "referenceId": "ref:khalafi2025",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "referenceId": "ref:khalafi2025",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "referenceId": "ref:khalafi2025",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/excerpts/PMC11989159.md",
+      "sha256": "2220aa1f579f93391ca3019982722cf7120b434317beecb595f393711cab9ee4"
+    },
+    {
+      "referenceId": "ref:jakicic2024",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/esummary-2.json",
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c"
+    },
+    {
+      "referenceId": "ref:jakicic2024",
+      "path": "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt",
+      "sha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b"
+    }
+  ]
+}

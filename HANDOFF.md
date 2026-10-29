@@ -1,3 +1,13 @@
+# Convergence #209 — C5 candidat reçu, 29 octobre 2026
+
+Base `70d70d494f3f51ae64fab1155ff69f67597ba556`. C5 #236 `64fc1b4b` reçu après revue indépendante sur #227 `858c50b7` : **CANDIDATE / NON QUALIFIÉE**, huit dossiers de recherche, aucun moteur opérationnel. 24 tests C5 et 74 fixtures négatives reproduits ; C0/C1/M6 restent verts. Formulation d’équivalence scientifique restreinte et trois titres bibliographiques corrigés ; conditions C0 complètes jointes au contrôle sans réécrire les instantanés épinglés.
+
+Les 19 archétypes #230 restent des instantanés candidats au SHA `f15076f2`. Les trois fichiers de #237 `e2c318a6` sont examinés mais non reçus ; `modality=row` et réépinglage attendent Claude. Tous les fichiers runtime/build Android sont identiques à 70d70d49 ; aucune APK ni qualification native nouvelle. C0/C1 antérieurs préservés, M4 PROPOSED, soutiens M6 PROXY, runtime/dispatch false, adaptateurs NOT_IMPLEMENTED, **C2 fermé**.
+
+[Reçu C5, empreintes, tests, revue scientifique et décisions Claude](docs/evidence/c5-reception-20261029/RECEPTION.md). Le commit portant ce reçu est le HEAD de réception, publié sur #209. Les reçus précédents ci-dessous gardent leur SHA et leurs limites.
+
+---
+
 # Convergence #209 — C1 candidat et audit technique M6, 29 octobre 2026
 
 Base `113079b5ad381051a399ffa9f5827168daf31aef`. C1 #225 `e917de9b` + seul delta empilé #235 `02a564a8` reçus sélectivement, **CANDIDAT NON APPROUVÉ**. Corpus 200/40 et 583 exigences inchangés/unregistered ; 27 ALIGNE et 35 A_REVOIR sont des annotations candidates, pas des décisions. C0 #226 reste identique, 47 périmètres et une relation PROPOSED, cinq soutiens PROXY.

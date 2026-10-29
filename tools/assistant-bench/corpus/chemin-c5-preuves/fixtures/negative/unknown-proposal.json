@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Proposition P inexistante (P-16)",
+  "expectCode": "E_UNKNOWN_PROPOSAL",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "scopeProposalRefs"
+      ],
+      "value": [
+        "P-16"
+      ]
+    }
+  ]
+}

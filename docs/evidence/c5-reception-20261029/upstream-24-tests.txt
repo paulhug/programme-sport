@@ -1,0 +1,30 @@
+test_negation_is_not_a_claim (__main__.FixtureTests.test_negation_is_not_a_claim) ... ok
+test_negative_fixtures (__main__.FixtureTests.test_negative_fixtures) ... ok
+test_safety_ceiling_allowed (__main__.FixtureTests.test_safety_ceiling_allowed) ... ok
+test_valid_fixture_passes (__main__.FixtureTests.test_valid_fixture_passes) ... ok
+test_original_227_sheets_are_rejected (__main__.RealFilesTests.test_original_227_sheets_are_rejected)
+Les fiches #227 d'origine (avant corrections) doivent être rejetées. ... ok
+test_real_dossier_passes (__main__.RealFilesTests.test_real_dossier_passes) ... ok
+test_snapshots_and_matrix_up_to_date (__main__.RealFilesTests.test_snapshots_and_matrix_up_to_date) ... ok
+test_eight_unknown_preserved (__main__.RealSemanticTests.test_eight_unknown_preserved) ... ok
+test_fourteen_rows_all_with_protocol_status (__main__.RealSemanticTests.test_fourteen_rows_all_with_protocol_status) ... ok
+test_hyrox_row_has_no_false_exact (__main__.RealSemanticTests.test_hyrox_row_has_no_false_exact) ... ok
+test_no_blanket_protocols (__main__.RealSemanticTests.test_no_blanket_protocols) ... ok
+test_no_flexion_protocol_on_abduction (__main__.RealSemanticTests.test_no_flexion_protocol_on_abduction) ... ok
+test_pinned_sources_verified_and_modification_detected (__main__.RealSemanticTests.test_pinned_sources_verified_and_modification_detected) ... ok
+test_scopes_and_proposals_never_exact (__main__.RealSemanticTests.test_scopes_and_proposals_never_exact) ... ok
+test_snapshot_file_modification_detected (__main__.RealSemanticTests.test_snapshot_file_modification_detected) ... ok
+test_summary_text_guard (__main__.RealSemanticTests.test_summary_text_guard) ... ok
+test_summary_up_to_date (__main__.RealSemanticTests.test_summary_up_to_date) ... ok
+test_supposed_rows_have_no_exact (__main__.RealSemanticTests.test_supposed_rows_have_no_exact) ... ok
+test_absent_facet_is_not_hyrox (__main__.SemanticsTests.test_absent_facet_is_not_hyrox) ... ok
+test_discipline_transfer (__main__.SemanticsTests.test_discipline_transfer) ... ok
+test_flexion_is_not_abduction (__main__.SemanticsTests.test_flexion_is_not_abduction) ... ok
+test_review_never_upgrades (__main__.SemanticsTests.test_review_never_upgrades) ... ok
+test_run_is_not_swim_or_bike (__main__.SemanticsTests.test_run_is_not_swim_or_bike) ... ok
+test_supposed_relation_is_not_proof (__main__.SemanticsTests.test_supposed_relation_is_not_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.653s
+
+OK

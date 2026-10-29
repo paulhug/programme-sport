@@ -1,0 +1,7 @@
+test_c5_cannot_change_previously_received_c1 (__main__.ReceptionBoundaryTests.test_c5_cannot_change_previously_received_c1) ... ok
+test_c5_cannot_change_runtime_or_build (__main__.ReceptionBoundaryTests.test_c5_cannot_change_runtime_or_build) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.298s
+
+OK

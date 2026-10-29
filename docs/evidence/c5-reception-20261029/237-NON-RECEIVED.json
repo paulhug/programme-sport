@@ -1,0 +1,26 @@
+{
+  "sourceSha": "e2c318a620a2d53f94dda195d1e9818cfa9a996f",
+  "status": "EN_ATTENTE_CLAUDE_NON_RECU",
+  "files": [
+    {
+      "path": "docs/chemin/c5/archetypes/CORRECTIONS-20261029.md",
+      "sha256": "1e5805f8ae1d3137b60edb7b27c6370b21988a015568c03aa02a2c4aebbec05e",
+      "received": false
+    },
+    {
+      "path": "docs/chemin/c5/archetypes/registry.json",
+      "sha256": "4c4bf3a0abe6328a5cee1579408c279fa3f01f180c1d20728e6215d33bdf3068",
+      "received": false
+    },
+    {
+      "path": "tools/assistant-bench/corpus/chemin-c5-archetypes/test_corrections_20261029.py",
+      "sha256": "aaa180d9c1d37a8228989ea2d87fd8b97dd012287854329276fa114788595545",
+      "received": false
+    }
+  ],
+  "notesFr": [
+    "Revue du delta de trois fichiers seulement ; pas de réception du registre #230 ni de son correctif #237.",
+    "Barrière marathon2026 vs UNKNOWN2027, double source Diagonale, séparation flexion/abduction et exposition de row sont des corrections candidates.",
+    "Aucune décision sur modality=row ; aucun réépinglage de la matrice. Les cinq tests de #237 ne sont pas exécutés ni crédités à ce lot."
+  ]
+}

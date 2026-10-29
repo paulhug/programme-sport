@@ -1,0 +1,9 @@
+9e118f188d91b67e30a3d5c1f2bf785ef6e720ca	refs/heads/claude/ux-entrainement-20261026
+70d70d494f3f51ae64fab1155ff69f67597ba556	refs/heads/codex/integration-experience-190-20261027
+e917de9b16e2d56d6c8bacb8cc1b5991f5c06984	refs/pull/225/head
+4b9a99442e4a4a98406ca097a882d9b85ac0419f	refs/pull/226/head
+858c50b799e23fa30b7050e6c123ef83965a5b28	refs/pull/227/head
+f15076f22c700d32da5782c390b7e544d49e4bab	refs/pull/230/head
+02a564a877c1bf650bccaf195a3b42562f21d14b	refs/pull/235/head
+64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3	refs/pull/236/head
+e2c318a620a2d53f94dda195d1e9818cfa9a996f	refs/pull/237/head

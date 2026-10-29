@@ -1,0 +1,19 @@
+{
+  "descriptionFr": "Relation DOCUMENTE appuyée seulement sur une HYPOTHÈSE (source partielle/corrigée)",
+  "expectCode": "E_TRANSFER_AS_PROOF",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "c0Candidates",
+        1,
+        "basis",
+        "relation"
+      ],
+      "value": "DOCUMENTE"
+    }
+  ]
+}

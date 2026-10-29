@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Méthode sans prérequis",
+  "expectCode": "E_METHOD_NO_PREREQ",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "prerequisites"
+      ],
+      "value": []
+    }
+  ]
+}

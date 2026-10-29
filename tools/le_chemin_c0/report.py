@@ -25,6 +25,12 @@ C0_SOURCE = '4b9a99442e4a4a98406ca097a882d9b85ac0419f'
 C1_CONTEXT = REPORT_DIR / 'C1-M6-RECEPTION-CONTEXT.json'
 C1_BASELINE = '113079b5ad381051a399ffa9f5827168daf31aef'
 C1_SOURCE = '02a564a877c1bf650bccaf195a3b42562f21d14b'
+C5_CONTEXT = REPORT_DIR / 'C5-RECEPTION-CONTEXT.json'
+C5_BASELINE = '70d70d494f3f51ae64fab1155ff69f67597ba556'
+C5_SOURCE = '64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3'
+C5_PREFIXES = ('docs/chemin/c5/', 'tools/assistant-bench/corpus/chemin-c5-preuves/',
+               'docs/evidence/chemin-c5-20261028/', 'docs/evidence/chemin-c5-preuves-20261029/',
+               'docs/evidence/c5-reception-20261029/')
 BACKUP_SOURCE = 'b84738e372ca1f64a667f64a17612f98c031dd11'
 RECEPTION_DOCS = 'docs/evidence/convergence-c0-backup-20261029/'
 PROTOCOL_UNITS = {'secondes':'s', 'répétitions':'rep', 'mètres':'m', 'navettes':'count'}
@@ -134,6 +140,20 @@ def runtime_protection(root, historical):
         prefixes=ALLOWED+('tools/assistant-bench/corpus/chemin-c1/',
             'docs/evidence/chemin-c1-20261028/', 'docs/evidence/chemin-c1-20261029-convergence-c0/',
             'docs/evidence/c1-m6-reception-20261029/')
+        if (root/C5_CONTEXT).is_file():
+            c5 = json.loads((root/C5_CONTEXT).read_text())
+            require(c5 == {'receiving_baseline_sha': C5_BASELINE, 'source_sha': C5_SOURCE,
+                           'status': 'CANDIDATE_NON_QUALIFIEE', 'runtime_enabled': False,
+                           'dispatch_enabled': False}, 'Unreviewed C5 reception context')
+            require(git(root, 'merge-base', C1_BASELINE, C5_BASELINE) == C1_BASELINE,
+                    'C5 base does not preserve C1 reception')
+            c5_changed = set(git(root, 'diff', '--name-only', C5_BASELINE).splitlines())
+            c5_changed.update(git(root, 'ls-files', '--others', '--exclude-standard').splitlines())
+            c5_files = {'HANDOFF.md', 'tools/le_chemin_c0/report.py', str(C5_CONTEXT),
+                        'docs/le-chemin/c0/COVERAGE.json', 'docs/le-chemin/c0/COVERAGE.md'}
+            unexpected = sorted(p for p in c5_changed if p not in c5_files and not p.startswith(C5_PREFIXES))
+            require(not unexpected, 'Protected Android/runtime or existing C0/C1 file changed: '+', '.join(unexpected))
+            prefixes += C5_PREFIXES
         tests=receipt['additional_test_files_sha256']
         require(set(tests)=={'engine-core/src/test/kotlin/com/programmesport/CheminC1CorpusReplayTest.kt',
                             'engine-core/src/test/kotlin/com/programmesport/M6ExistingSolversEvidenceTest.kt'},
@@ -154,6 +174,7 @@ def runtime_protection(root, historical):
         require(not unexpected,'Protected Android/runtime or existing file changed: '+', '.join(unexpected))
         return {'baseline_sha':C1_BASELINE,'historical_baseline_sha':historical,'c1_source_sha':C1_SOURCE,
                 'protected_changes':unexpected,'additional_test_files_sha256':tests,'test_build_files_sha256':builds,
+                **({'c5_reception': c5, 'c5_protected_changes': []} if (root/C5_CONTEXT).is_file() else {}),
                 'policy':'C1/M6 documentary reception only; all runtime and original C0 proposal bytes preserved.'}
     proof = integration_runtime(root, context)
     proof['preexisting_changes_since_historical'] = git(root, 'diff', '--name-only', historical, INTEGRATION_BASELINE).splitlines()
@@ -403,6 +424,7 @@ def coverage(data, root=ROOT):
     paths.update({'docs/le-chemin/c0/COVERAGE-BEFORE.json','docs/le-chemin/c0/DECISION-CLAUDE-C0-C1.source.md'})
     if (root/INTEGRATION_CONTEXT).is_file(): paths.add(str(INTEGRATION_CONTEXT))
     if (root/C1_CONTEXT).is_file(): paths.add(str(C1_CONTEXT))
+    if (root/C5_CONTEXT).is_file(): paths.add(str(C5_CONTEXT))
     paths.update(str(PROPOSAL/name) for name in sorted(p.name for p in (root/PROPOSAL).glob('*.json')))
     for solver in registry['solvers']:
         paths.add(solver['owner']['path']);paths.update(solver['qualification_test_paths'])

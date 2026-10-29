@@ -1,0 +1,11 @@
+{
+  "descriptionFr": "Fiche citant une capacité non déclarée",
+  "expectCode": "E_ID_CONTRADICTION",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/methods/fixture-hip.md",
+      "op": "append_text",
+      "value": "\nVoir `terrain.ascent`.\n"
+    }
+  ]
+}

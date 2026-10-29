@@ -1,0 +1,161 @@
+{
+  "kind": "chemin-c5-methods-evidence",
+  "methods": [
+    {
+      "id": "method:fixture_hip_v1",
+      "domainFr": "Fixture hanche",
+      "sheet": "docs/chemin/c5/methods/fixture-hip.md",
+      "provIds": [
+        "prov:rom_target"
+      ],
+      "c0Candidates": [
+        {
+          "capacityId": "mechanics.hip_mobility",
+          "facets": {
+            "axis": "flexion"
+          },
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "fx-c01"
+            ],
+            "noteFr": "Flexion mesurée."
+          },
+          "contextDisciplines": null
+        },
+        {
+          "capacityId": "mechanics.hip_mobility",
+          "facets": {
+            "axis": "abduction"
+          },
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "fx-c02"
+            ],
+            "noteFr": "Abduction supposée."
+          },
+          "contextDisciplines": null
+        },
+        {
+          "capacityId": "energy.anaerobic_capacity",
+          "facets": {
+            "modality": "run"
+          },
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "fx-c03"
+            ],
+            "noteFr": "Course mesurée."
+          },
+          "contextDisciplines": [
+            "run"
+          ]
+        }
+      ],
+      "evidenceLevel": "B",
+      "refIds": [
+        "ref:alpha2020",
+        "ref:gamma2021"
+      ],
+      "claims": [
+        {
+          "id": "fx-c01",
+          "kind": "MESURE",
+          "textFr": "Gain de flexion mesuré.",
+          "refIds": [
+            "ref:alpha2020"
+          ],
+          "studyDose": {
+            "textFr": "3 × 30 s",
+            "prescriptiveStatus": "NON_PRESCRIPTIF"
+          }
+        },
+        {
+          "id": "fx-c02",
+          "kind": "HYPOTHÈSE",
+          "textFr": "Transfert à l'abduction.",
+          "refIds": [
+            "ref:gamma2021"
+          ]
+        },
+        {
+          "id": "fx-c03",
+          "kind": "MESURE",
+          "textFr": "Test de course court mesuré.",
+          "refIds": [
+            "ref:alpha2020"
+          ]
+        }
+      ],
+      "prerequisites": [
+        {
+          "textFr": "Axis clarifié.",
+          "refIds": [
+            "ref:alpha2020"
+          ]
+        }
+      ],
+      "safetyRules": [
+        {
+          "textFr": "Pas de douleur.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-FX-02"
+        }
+      ],
+      "measurementProtocols": [
+        {
+          "id": "proto:fixture_slr",
+          "kind": "MESURE",
+          "nameFr": "SLR",
+          "refIds": [
+            "ref:alpha2020"
+          ],
+          "limitsFr": [
+            "Flexion seulement"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "axis": "flexion"
+          }
+        },
+        {
+          "id": "proto:fixture_run_test",
+          "kind": "MESURE",
+          "nameFr": "Test de course court",
+          "refIds": [
+            "ref:alpha2020"
+          ],
+          "limitsFr": [
+            "Course seulement"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "modality": "run"
+          }
+        }
+      ],
+      "limitsFr": [
+        "Population jeune"
+      ],
+      "dataNeededBeforePrescription": [
+        "Angle mesuré"
+      ],
+      "blockingGaps": [
+        {
+          "id": "GAP-FX-01",
+          "textFr": "Pas d'abduction."
+        },
+        {
+          "id": "GAP-FX-02",
+          "textFr": "Sécurité non sourcée.",
+          "blocking": false
+        }
+      ],
+      "dateVerification": "2026-10-29",
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    }
+  ]
+}

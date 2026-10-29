@@ -1,0 +1,1264 @@
+{
+  "kind": "chemin-c5-methods-evidence",
+  "schemaVersion": 1,
+  "dateVerification": "2026-10-29",
+  "classificationFr": {
+    "MESURE": "observé/mesuré dans la population étudiée",
+    "MÉTHODE": "recommandation ou protocole décrit par la source",
+    "TRANSFERT_SUPPOSÉ": "application supposée à une autre population, terrain ou capacité",
+    "HYPOTHÈSE": "affirmation sans appui suffisant"
+  },
+  "methods": [
+    {
+      "id": "method:hip_rom_v1",
+      "domainFr": "Mobilité de hanche",
+      "sheet": "docs/chemin/c5/methods/hip-rom.md",
+      "provIds": [
+        "prov:hip_rom_*"
+      ],
+      "c0Candidates": [
+        {
+          "capacityId": "mechanics.hip_mobility",
+          "facets": {
+            "axis": "flexion"
+          },
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "hip-c01",
+              "hip-c02"
+            ],
+            "noteFr": "Gain de flexion mesuré (SLR) et méthode d'étirement documentée pour l'axe flexion uniquement."
+          },
+          "contextDisciplines": null
+        },
+        {
+          "capacityId": "mechanics.hip_mobility",
+          "facets": {
+            "axis": "abduction"
+          },
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "hip-c04"
+            ],
+            "noteFr": "Abduction : HYPOTHÈSE seulement ; aucune mesure d'abduction vérifiée."
+          },
+          "contextDisciplines": null
+        }
+      ],
+      "evidenceLevel": "B",
+      "refIds": [
+        "ref:warneke2025",
+        "ref:sainzdebaranda2010"
+      ],
+      "claims": [
+        {
+          "id": "hip-c01",
+          "kind": "MÉTHODE",
+          "textFr": "L'étirement statique ou PNF répété augmente l'amplitude chronique (consensus d'experts).",
+          "refIds": [
+            "ref:warneke2025"
+          ],
+          "studyDose": {
+            "textFr": "2–3 séries quotidiennes de 30–120 s par muscle/tissu (consensus Delphi)",
+            "prescriptiveStatus": "NON_PRESCRIPTIF",
+            "originFr": "dose décrite par la source, jamais appliquée"
+          }
+        },
+        {
+          "id": "hip-c02",
+          "kind": "MESURE",
+          "textFr": "Chez 173 jeunes étudiants actifs, 12 semaines d'étirement des ischio-jambiers augmentent la flexion passive de hanche (SLR) de ≈15° vs contrôle, sans différence entre techniques.",
+          "refIds": [
+            "ref:sainzdebaranda2010"
+          ],
+          "studyDose": {
+            "textFr": "3 j/sem., 180 s/jour pendant 12 semaines (protocole de l'essai)",
+            "prescriptiveStatus": "NON_PRESCRIPTIF",
+            "originFr": "dose décrite par la source, jamais appliquée"
+          }
+        },
+        {
+          "id": "hip-c03",
+          "kind": "TRANSFERT_SUPPOSÉ",
+          "textFr": "Un gain de SLR (ischio-jambiers) contribuerait au grand écart longitudinal.",
+          "refIds": [
+            "ref:sainzdebaranda2010"
+          ]
+        },
+        {
+          "id": "hip-c04",
+          "kind": "HYPOTHÈSE",
+          "textFr": "Les mêmes modalités amélioreraient l'abduction (grand écart facial).",
+          "refIds": [
+            "ref:warneke2025"
+          ]
+        }
+      ],
+      "prerequisites": [
+        {
+          "textFr": "Clarifier l'axis visé (flexion ou abduction) et le côté avant toute lecture.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-HIP-02"
+        },
+        {
+          "textFr": "Échauffement léger avant étirements prolongés.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-HIP-03"
+        }
+      ],
+      "safetyRules": [
+        {
+          "textFr": "L'étirement n'est pas une stratégie globale de prévention des blessures : ne pas le présenter comme protecteur.",
+          "refIds": [
+            "ref:warneke2025"
+          ]
+        },
+        {
+          "textFr": "Douleur articulaire aiguë ou inflammation : orientation, pas de séance.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-HIP-03"
+        },
+        {
+          "textFr": "Ne pas forcer dans la douleur.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-HIP-03"
+        }
+      ],
+      "measurementProtocols": [
+        {
+          "id": "proto:slr_passive_bilateral",
+          "kind": "MESURE",
+          "nameFr": "Straight-leg raise passif bilatéral (flexion de hanche)",
+          "refIds": [
+            "ref:sainzdebaranda2010"
+          ],
+          "limitsFr": [
+            "Mesure la flexion de hanche genou tendu (ischio-jambiers) seulement",
+            "Instrument et fiabilité inter-opérateur non vérifiés dans ce dossier",
+            "Aucun protocole équivalent vérifié pour l'abduction"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "axis": "flexion"
+          }
+        }
+      ],
+      "limitsFr": [
+        "Population de l'essai : jeunes adultes actifs ; aucune donnée vérifiée pour âgés, sédentaires ou pratiquants avancés",
+        "Consensus Delphi = avis d'experts, pas mesure d'efficacité"
+      ],
+      "dataNeededBeforePrescription": [
+        "Angle mesuré par axis et par côté avec protocole standardisé",
+        "Source vérifiée pour l'abduction",
+        "Décision P-13 (amplitude mesurée par axis) et périmètre C0 qualifié",
+        "Tolérance/douleur déclarée de la personne"
+      ],
+      "blockingGaps": [
+        {
+          "id": "GAP-HIP-01",
+          "textFr": "Aucune source vérifiée sur l'abduction / grand écart facial."
+        },
+        {
+          "id": "GAP-HIP-02",
+          "textFr": "Aucun protocole de mesure qualifié en C0 : les périmètres hip_mobility sont côté offre (legacy_quality, bounded_current_session) ; P-13 non approuvé."
+        },
+        {
+          "id": "GAP-HIP-03",
+          "textFr": "Prérequis et règles de sécurité (échauffement, douleur) non sourcés.",
+          "blocking": false
+        }
+      ],
+      "dateVerification": "2026-10-29",
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "id": "method:eccentric_tolerance_v1",
+      "domainFr": "Tolérance excentrique",
+      "sheet": "docs/chemin/c5/methods/eccentric-tolerance.md",
+      "provIds": [
+        "prov:eccentric_tolerance",
+        "prov:technical_descent"
+      ],
+      "c0Candidates": [
+        {
+          "capacityId": "muscle.eccentric_tolerance",
+          "facets": {},
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "ecc-c01",
+              "ecc-c02"
+            ],
+            "noteFr": "Mesures en descente sur tapis chez des coureurs récréatifs ; contexte course/trail seulement."
+          },
+          "contextDisciplines": [
+            "trail",
+            "run"
+          ]
+        },
+        {
+          "capacityId": "terrain.technical_descent",
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "ecc-c03"
+            ],
+            "noteFr": "Transfert tapis → descente technique : TRANSFERT_SUPPOSÉ."
+          },
+          "contextDisciplines": [
+            "trail"
+          ]
+        }
+      ],
+      "evidenceLevel": "B",
+      "refIds": [
+        "ref:coratella2024",
+        "ref:khassetarash2022"
+      ],
+      "claims": [
+        {
+          "id": "ecc-c01",
+          "kind": "MESURE",
+          "textFr": "30 min de descente à −20 % sur tapis provoquent une baisse de force, une hausse de CK et de douleur, revenues à la normale à J4 (10 hommes récréatifs).",
+          "refIds": [
+            "ref:coratella2024"
+          ],
+          "studyDose": {
+            "textFr": "30 min à −20 %, 10 km/h, une séance (protocole expérimental)",
+            "prescriptiveStatus": "NON_PRESCRIPTIF",
+            "originFr": "dose décrite par la source, jamais appliquée"
+          }
+        },
+        {
+          "id": "ecc-c02",
+          "kind": "MESURE",
+          "textFr": "Une seconde séance identique 3 semaines plus tard altère moins la fonction (effet de séance répétée).",
+          "refIds": [
+            "ref:khassetarash2022"
+          ],
+          "studyDose": {
+            "textFr": "2 × 30 min à −20 %, 2,8 m/s, à 3 semaines d'intervalle",
+            "prescriptiveStatus": "NON_PRESCRIPTIF",
+            "originFr": "dose décrite par la source, jamais appliquée"
+          }
+        },
+        {
+          "id": "ecc-c03",
+          "kind": "TRANSFERT_SUPPOSÉ",
+          "textFr": "L'effet protecteur observé sur tapis s'appliquerait aux descentes techniques de trail.",
+          "refIds": [
+            "ref:khassetarash2022"
+          ]
+        },
+        {
+          "id": "ecc-c04",
+          "kind": "HYPOTHÈSE",
+          "textFr": "La protection dure plusieurs semaines au-delà de 3 semaines ; un espacement ≥ 7 j serait nécessaire.",
+          "refIds": [
+            "ref:khassetarash2022"
+          ]
+        }
+      ],
+      "prerequisites": [
+        {
+          "textFr": "Profils inclus dans les études : adultes sains sans maladie cardiovasculaire, métabolique, neurologique ou musculosquelettique (critère d'inclusion, pas règle de sécurité validée).",
+          "refIds": [
+            "ref:coratella2024"
+          ]
+        },
+        {
+          "textFr": "Base de course préalable.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-ECC-03"
+        }
+      ],
+      "safetyRules": [
+        {
+          "textFr": "Douleur antérieure de genou ou tendinopathie non stabilisée : clarification avant toute descente dure.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-ECC-03"
+        },
+        {
+          "textFr": "Ne pas inventer de seuil CK : la CK n'est pas mesurable par l'app.",
+          "refIds": [
+            "ref:coratella2024"
+          ]
+        }
+      ],
+      "measurementProtocols": [
+        {
+          "id": "proto:mvic_ck_doms_lab",
+          "kind": "MESURE",
+          "nameFr": "Force isométrique maximale du quadriceps + CK + douleur (laboratoire)",
+          "refIds": [
+            "ref:coratella2024",
+            "ref:khassetarash2022"
+          ],
+          "limitsFr": [
+            "Matériel de laboratoire ; non reproductible dans l'app",
+            "Hommes jeunes seulement",
+            "Aucun équivalent de terrain validé consulté"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {}
+        }
+      ],
+      "limitsFr": [
+        "n = 10 par étude, hommes uniquement",
+        "Tapis à pente constante ≠ sentier technique"
+      ],
+      "dataNeededBeforePrescription": [
+        "Protocole de terrain validé (douleur, performance en descente)",
+        "Données femmes / plus de 40 ans",
+        "Périmètre C0 pour muscle.eccentric_tolerance (aucun aujourd'hui)"
+      ],
+      "blockingGaps": [
+        {
+          "id": "GAP-ECC-01",
+          "textFr": "Aucune donnée vérifiée hors hommes jeunes sur tapis ; aucun espacement entre séances sourcé."
+        },
+        {
+          "id": "GAP-ECC-02",
+          "textFr": "Aucun protocole de mesure de terrain ni périmètre C0 pour muscle.eccentric_tolerance / terrain.technical_descent."
+        },
+        {
+          "id": "GAP-ECC-03",
+          "textFr": "Prérequis (base de course) et règle genou/tendon non sourcés.",
+          "blocking": false
+        }
+      ],
+      "dateVerification": "2026-10-29",
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "id": "method:elevation_gain_v1",
+      "domainFr": "Dénivelé",
+      "sheet": "docs/chemin/c5/methods/elevation-gain.md",
+      "provIds": [
+        "prov:elevation_gain"
+      ],
+      "c0Candidates": [
+        {
+          "capacityId": "terrain.ascent",
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "ele-c02"
+            ],
+            "noteFr": "GAP-ELE-01 : aucune étude vérifiée ne mesure un gain de capacité en montée après la méthode ; ele-c01/ele-c03 décrivent l'économie de course, pas cette capacité."
+          },
+          "contextDisciplines": [
+            "trail",
+            "run"
+          ]
+        }
+      ],
+      "evidenceLevel": "C",
+      "refIds": [
+        "ref:barnes2013",
+        "ref:giovanelli2016",
+        "ref:vk_literature_unspecified"
+      ],
+      "claims": [
+        {
+          "id": "ele-c01",
+          "kind": "MESURE",
+          "textFr": "Chez 20 coureurs bien entraînés, 6 semaines d'intervalles en montée améliorent économie et 5 km selon le programme.",
+          "refIds": [
+            "ref:barnes2013"
+          ],
+          "studyDose": {
+            "textFr": "6 semaines, 5 programmes d'intervalles en montée comparés",
+            "prescriptiveStatus": "NON_PRESCRIPTIF",
+            "originFr": "dose décrite par la source, jamais appliquée"
+          }
+        },
+        {
+          "id": "ele-c02",
+          "kind": "TRANSFERT_SUPPOSÉ",
+          "textFr": "Ces intervalles amélioreraient la capacité à accumuler du D+ en trail.",
+          "refIds": [
+            "ref:barnes2013"
+          ]
+        },
+        {
+          "id": "ele-c03",
+          "kind": "MESURE",
+          "textFr": "Au-delà de ~15,8°, marcher coûte moins que courir à même vitesse verticale ; coût minimal ~20,4–35°.",
+          "refIds": [
+            "ref:giovanelli2016"
+          ]
+        },
+        {
+          "id": "ele-c04",
+          "kind": "HYPOTHÈSE",
+          "textFr": "Une progression hebdomadaire de D+ sans doublement brutal limite le risque.",
+          "refIds": [
+            "ref:vk_literature_unspecified"
+          ]
+        }
+      ],
+      "prerequisites": [
+        {
+          "textFr": "Base aérobie préalable.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-ELE-03"
+        }
+      ],
+      "safetyRules": [
+        {
+          "textFr": "Pathologies Achille / mollet / lombaires en charge : clarification.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-ELE-03"
+        },
+        {
+          "textFr": "Ne pas inventer le D+ d'une épreuve : chiffres uniquement depuis les fiches défi sourcées.",
+          "refIds": [
+            "ref:giovanelli2016"
+          ]
+        }
+      ],
+      "measurementProtocols": [
+        {
+          "id": "proto:vertical_speed_lab",
+          "kind": "MESURE",
+          "nameFr": "Vitesse verticale et coût énergétique sur tapis incliné",
+          "refIds": [
+            "ref:giovanelli2016"
+          ],
+          "limitsFr": [
+            "Laboratoire, 0,35 m/s imposé ; pas un test de capacité individuelle",
+            "Terrain naturel non mesuré"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "modality": "run"
+          }
+        },
+        {
+          "id": "proto:uphill_timed_field",
+          "kind": "HYPOTHÈSE",
+          "nameFr": "Montée chronométrée sur pente connue (piste de test)",
+          "refIds": [
+            "ref:vk_literature_unspecified"
+          ],
+          "limitsFr": [
+            "Aucune validation consultée",
+            "Pente « 10–12 % » de l'ancienne fiche non sourcée (retirée)"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "modality": "run"
+          }
+        }
+      ],
+      "limitsFr": [
+        "Barnes mesure 5 km et économie, pas le D+",
+        "Giovanelli mesure l'énergétique, pas une méthode"
+      ],
+      "dataNeededBeforePrescription": [
+        "Étude d'intervention mesurant une capacité de D+ (m/h ou temps sur montée)",
+        "Décisions CL-05 et P-02 (facette modalité / distance+dénivelé)",
+        "Périmètre C0 pour terrain.ascent (aucun aujourd'hui)"
+      ],
+      "blockingGaps": [
+        {
+          "id": "GAP-ELE-01",
+          "textFr": "Aucune étude vérifiée ne mesure un gain de capacité en dénivelé après une méthode."
+        },
+        {
+          "id": "GAP-ELE-02",
+          "textFr": "terrain.ascent sans périmètre C0 ; CL-05 / P-02 en attente."
+        },
+        {
+          "id": "GAP-ELE-03",
+          "textFr": "Prérequis et contre-indications non sourcés.",
+          "blocking": false
+        }
+      ],
+      "dateVerification": "2026-10-29",
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "id": "method:ultra_endurance_v1",
+      "domainFr": "Endurance très longue durée",
+      "sheet": "docs/chemin/c5/methods/ultra-endurance.md",
+      "provIds": [
+        "prov:ultra_endurance"
+      ],
+      "c0Candidates": [
+        {
+          "capacityId": "energy.ultra_endurance",
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "ult-c05"
+            ],
+            "noteFr": "GAP-ULT-01 : aucune intervention d'entraînement ultra vérifiée ; les mesures portent sur blessures/nutrition/assistance."
+          },
+          "contextDisciplines": [
+            "trail",
+            "ultra"
+          ]
+        },
+        {
+          "capacityId": "terrain.night",
+          "facets": {},
+          "basis": {
+            "relation": "NON_DOCUMENTE",
+            "claimIds": [],
+            "noteFr": "Aucune affirmation sourcée sur la capacité nocturne ; exposition seulement."
+          },
+          "contextDisciplines": [
+            "trail",
+            "ultra"
+          ]
+        }
+      ],
+      "evidenceLevel": "C",
+      "refIds": [
+        "ref:hoffman2016",
+        "ref:hoffman2020",
+        "ref:costa2019",
+        "ref:hoffman2014"
+      ],
+      "claims": [
+        {
+          "id": "ult-c01",
+          "kind": "MESURE",
+          "textFr": "Dans une cohorte de 1 212 ultramarathoniens, 64,6 % déclarent une blessure dans l'année ; risque associé à un plus jeune âge et à moins d'expérience (association auto-déclarée).",
+          "refIds": [
+            "ref:hoffman2014"
+          ]
+        },
+        {
+          "id": "ult-c02",
+          "kind": "MÉTHODE",
+          "textFr": "Repères nutritionnels de revue : glucides élevés selon tolérance, boire à la soif, vigilance hyponatrémie.",
+          "refIds": [
+            "ref:costa2019"
+          ],
+          "studyDose": {
+            "textFr": "jusqu'à ~12 g/kg/j de glucides en préparation et ~90 g/h en course selon tolérance (revue)",
+            "prescriptiveStatus": "NON_PRESCRIPTIF",
+            "originFr": "dose décrite par la source, jamais appliquée"
+          }
+        },
+        {
+          "id": "ult-c03",
+          "kind": "MÉTHODE",
+          "textFr": "Niveaux de soutien médical d'une épreuve d'ultra (côté organisation, pas entraînement).",
+          "refIds": [
+            "ref:hoffman2020"
+          ]
+        },
+        {
+          "id": "ult-c04",
+          "kind": "HYPOTHÈSE",
+          "textFr": "Un horizon de 12–24 mois serait nécessaire pour un ultra montagne.",
+          "refIds": [
+            "ref:hoffman2014"
+          ]
+        },
+        {
+          "id": "ult-c05",
+          "kind": "TRANSFERT_SUPPOSÉ",
+          "textFr": "Un plan de préparation 180 km se déduirait des revues blessures/nutrition.",
+          "refIds": [
+            "ref:hoffman2016"
+          ]
+        }
+      ],
+      "prerequisites": [
+        {
+          "textFr": "Expérience de course longue : l'inexpérience est associée à plus de blessures (association, pas seuil).",
+          "refIds": [
+            "ref:hoffman2014"
+          ]
+        },
+        {
+          "textFr": "Dépistage médical si facteurs de risque.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-ULT-03"
+        }
+      ],
+      "safetyRules": [
+        {
+          "textFr": "Boire à la soif ; risque d'hyponatrémie en cas de surhydratation.",
+          "refIds": [
+            "ref:costa2019"
+          ]
+        },
+        {
+          "textFr": "Fractures de fatigue et blessures fréquentes : surveiller, ne pas prescrire de volume.",
+          "refIds": [
+            "ref:hoffman2014",
+            "ref:hoffman2016"
+          ]
+        }
+      ],
+      "measurementProtocols": [
+        {
+          "id": "proto:long_run_duration_log",
+          "kind": "MESURE",
+          "nameFr": "Journal des sorties longues (durée, D+, nuit)",
+          "refIds": [
+            "ref:hoffman2014"
+          ],
+          "limitsFr": [
+            "Aucun protocole de mesure de capacité ultra validé consulté",
+            "Exposition déclarée ≠ capacité"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "modality": "run"
+          }
+        }
+      ],
+      "limitsFr": [
+        "Revues et épidémiologie ; aucune étude d'intervention d'entraînement",
+        "Données auto-déclarées"
+      ],
+      "dataNeededBeforePrescription": [
+        "Étude d'intervention d'entraînement ultra (non trouvée)",
+        "Historique d'exposition de la personne (durée, D+, nuit)",
+        "Périmètre C0 côté demande pour energy.ultra_endurance (CL-01 : périmètres existants côté offre)"
+      ],
+      "blockingGaps": [
+        {
+          "id": "GAP-ULT-01",
+          "textFr": "Aucune étude d'intervention d'entraînement ultra vérifiée : la méthode repose sur des revues et des associations."
+        },
+        {
+          "id": "GAP-ULT-02",
+          "textFr": "Aucun protocole de mesure de capacité ultra ni périmètre C0 côté demande (CL-01)."
+        },
+        {
+          "id": "GAP-ULT-03",
+          "textFr": "Dépistage médical et horizon de préparation non sourcés.",
+          "blocking": false
+        }
+      ],
+      "dateVerification": "2026-10-29",
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "id": "method:cardiac_recovery_v1",
+      "domainFr": "Récupération cardiaque",
+      "sheet": "docs/chemin/c5/methods/cardiac-recovery.md",
+      "provIds": [
+        "prov:cardiac_recovery"
+      ],
+      "c0Candidates": [
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "car-c03"
+            ],
+            "noteFr": "La FCR est documentée comme mesure (car-c01/car-c02) ; son amélioration comme objectif reste une HYPOTHÈSE (car-c03)."
+          },
+          "contextDisciplines": null
+        }
+      ],
+      "evidenceLevel": "B",
+      "refIds": [
+        "ref:bellenger2016",
+        "ref:daanen2012"
+      ],
+      "claims": [
+        {
+          "id": "car-c01",
+          "kind": "MESURE",
+          "textFr": "La HRR augmente avec une adaptation positive mais aussi en surmenage fonctionnel (méta-analyse, athlètes d'endurance).",
+          "refIds": [
+            "ref:bellenger2016"
+          ]
+        },
+        {
+          "id": "car-c02",
+          "kind": "MESURE",
+          "textFr": "La HRR dépend de l'âge, de la température et de l'intensité/durée de l'effort précédent ; standardisation requise.",
+          "refIds": [
+            "ref:daanen2012"
+          ]
+        },
+        {
+          "id": "car-c03",
+          "kind": "HYPOTHÈSE",
+          "textFr": "Améliorer la HRR comme objectif d'entraînement en soi.",
+          "refIds": [
+            "ref:bellenger2016"
+          ]
+        },
+        {
+          "id": "car-c04",
+          "kind": "TRANSFERT_SUPPOSÉ",
+          "textFr": "Une montre grand public mesurerait la HRR avec une précision suffisante.",
+          "refIds": [
+            "ref:daanen2012"
+          ]
+        }
+      ],
+      "prerequisites": [
+        {
+          "textFr": "Protocole standardisé (même intensité, durée, mode, délai de mesure).",
+          "refIds": [
+            "ref:daanen2012"
+          ]
+        }
+      ],
+      "safetyRules": [
+        {
+          "textFr": "Ne pas interpréter une HRR seule : ambiguïté adaptation / surmenage.",
+          "refIds": [
+            "ref:bellenger2016"
+          ]
+        },
+        {
+          "textFr": "Ne remplace pas un avis cardiologique.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-CAR-03"
+        }
+      ],
+      "measurementProtocols": [
+        {
+          "id": "proto:hrr_submax_standardized",
+          "kind": "MESURE",
+          "nameFr": "Effort sous-maximal standardisé puis HRR à 60 s",
+          "refIds": [
+            "ref:daanen2012",
+            "ref:bellenger2016"
+          ],
+          "limitsFr": [
+            "Facteurs de confusion : âge, température, effort préalable",
+            "Paramètres exacts (intensité, posture, capteur) non fixés",
+            "Aucun seuil universel"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {}
+        }
+      ],
+      "limitsFr": [
+        "Populations d'athlètes d'endurance",
+        "Indicateur de suivi, pas diagnostic"
+      ],
+      "dataNeededBeforePrescription": [
+        "Protocole HRR fixé et sourcé (intensité, durée, posture, délai)",
+        "Référence individuelle répétée",
+        "Fiabilité du capteur",
+        "Périmètre C0 pour energy.cardiac_recovery (aucun aujourd'hui)"
+      ],
+      "blockingGaps": [
+        {
+          "id": "GAP-CAR-01",
+          "textFr": "Aucun protocole HRR précis choisi et sourcé ; interprétation ambiguë (adaptation vs surmenage)."
+        },
+        {
+          "id": "GAP-CAR-02",
+          "textFr": "Aucun périmètre C0 ni fiabilité capteur vérifiée."
+        },
+        {
+          "id": "GAP-CAR-03",
+          "textFr": "Règle « avis cardiologique » non sourcée (règle produit).",
+          "blocking": false
+        }
+      ],
+      "dateVerification": "2026-10-29",
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "id": "method:static_dry_apnea_v1",
+      "domainFr": "Apnée statique à sec encadrée",
+      "sheet": "docs/chemin/c5/methods/static-dry-apnea.md",
+      "provIds": [
+        "prov:static_dry_apnea",
+        "prov:breath_control"
+      ],
+      "c0Candidates": [
+        {
+          "capacityId": "composition_respiration.static_dry_apnea",
+          "facets": {},
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "apn-c03"
+            ],
+            "noteFr": "Cadre de pratique supervisée de l'apnée statique à sec (MÉTHODE apn-c03)."
+          },
+          "contextDisciplines": [
+            "unmapped:apnée",
+            "apnea"
+          ]
+        },
+        {
+          "capacityId": "composition_respiration.breath_control",
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "apn-c04"
+            ],
+            "noteFr": "Transfert sec → eau / contrôle respiratoire : HYPOTHÈSE (apn-c04)."
+          },
+          "contextDisciplines": [
+            "unmapped:apnée",
+            "apnea"
+          ]
+        }
+      ],
+      "evidenceLevel": "SECURITE",
+      "humanSafetyCeilingHint": "ACCOMPAGNE",
+      "refIds": [
+        "ref:pernett2023",
+        "ref:valdivia2021",
+        "ref:lindholm2009",
+        "ref:aida_about",
+        "ref:dan_freediving_safety",
+        "ref:aida_course_guidelines"
+      ],
+      "claims": [
+        {
+          "id": "apn-c01",
+          "kind": "MESURE",
+          "textFr": "L'hyperventilation prolonge l'apnée mais retarde l'alerte respiratoire et approfondit la désaturation (18 novices, immersion faciale froide).",
+          "refIds": [
+            "ref:pernett2023"
+          ]
+        },
+        {
+          "id": "apn-c02",
+          "kind": "MESURE",
+          "textFr": "Cas unique de syncope prolongée avec œdème pulmonaire après apnée sèche non supervisée, hyperventilation et pince-nez.",
+          "refIds": [
+            "ref:valdivia2021"
+          ]
+        },
+        {
+          "id": "apn-c03",
+          "kind": "MÉTHODE",
+          "textFr": "Principes de sécurité publiés : jamais seul, pas d'hyperventilation, binôme dédié.",
+          "refIds": [
+            "ref:aida_about",
+            "ref:dan_freediving_safety"
+          ]
+        },
+        {
+          "id": "apn-c04",
+          "kind": "HYPOTHÈSE",
+          "textFr": "Une progression de temps d'apnée sèche encadrée serait transférable à l'apnée en eau.",
+          "refIds": [
+            "ref:lindholm2009"
+          ]
+        }
+      ],
+      "prerequisites": [
+        {
+          "textFr": "Encadrement : apnée sèche observée ou supervisée, jamais seul.",
+          "refIds": [
+            "ref:valdivia2021",
+            "ref:aida_about",
+            "ref:dan_freediving_safety"
+          ]
+        },
+        {
+          "textFr": "Encadrant formé (qualification exacte non vérifiée).",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-APN-01"
+        }
+      ],
+      "safetyRules": [
+        {
+          "textFr": "REFUS : jamais d'apnée seul, a fortiori jamais seul dans l'eau.",
+          "refIds": [
+            "ref:aida_about",
+            "ref:dan_freediving_safety"
+          ]
+        },
+        {
+          "textFr": "REFUS : pas d'hyperventilation avant l'apnée.",
+          "refIds": [
+            "ref:pernett2023",
+            "ref:dan_freediving_safety",
+            "ref:lindholm2009"
+          ]
+        },
+        {
+          "textFr": "Pas de pince-nez en apnée sèche non supervisée.",
+          "refIds": [
+            "ref:valdivia2021"
+          ]
+        },
+        {
+          "textFr": "Troubles cardiaques préexistants : vulnérabilité décrite, hors champ app.",
+          "refIds": [
+            "ref:lindholm2009"
+          ]
+        },
+        {
+          "textFr": "Grossesse, épilepsie, autres pathologies : hors champ (liste non sourcée).",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-APN-02"
+        }
+      ],
+      "measurementProtocols": [
+        {
+          "id": "proto:dry_static_supervised_time",
+          "kind": "MESURE",
+          "nameFr": "Temps d'apnée sèche statique en séance encadrée (déclaration)",
+          "refIds": [
+            "ref:valdivia2021"
+          ],
+          "limitsFr": [
+            "Aucun protocole de test validé consulté",
+            "Le protocole de Pernett comporte une immersion faciale : pas une apnée sèche",
+            "Jamais de test solo"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {}
+        }
+      ],
+      "limitsFr": [
+        "Un cas clinique ne donne pas d'incidence",
+        "Étude expérimentale sur novices"
+      ],
+      "dataNeededBeforePrescription": [
+        "Cadre d'encadrement vérifié (formation, ratio)",
+        "Liste de contre-indications médicales sourcée",
+        "Décision Claude sur le plafond humain (ACCOMPAGNE / REFUS)"
+      ],
+      "blockingGaps": [
+        {
+          "id": "GAP-APN-01",
+          "textFr": "Cadre d'encadrement (qui supervise, quelle formation) non vérifié : guidelines AIDA de cours non consultées."
+        },
+        {
+          "id": "GAP-APN-02",
+          "textFr": "Contre-indications médicales non sourcées au-delà du risque cardiaque."
+        }
+      ],
+      "dateVerification": "2026-10-29",
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "id": "method:high_expenditure_v1",
+      "domainFr": "Conditionnement à forte dépense",
+      "sheet": "docs/chemin/c5/methods/high-expenditure-conditioning.md",
+      "provIds": [],
+      "c0Candidates": [
+        {
+          "capacityId": "energy.anaerobic_capacity",
+          "facets": {
+            "modality": "hyrox"
+          },
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "hex-c02",
+              "hex-c05"
+            ],
+            "noteFr": "Bénéfice HIIT mesuré chez des patients cardiométaboliques ; transfert aux pratiquants hybrides supposé (hex-c02, hex-c05)."
+          },
+          "contextDisciplines": [
+            "hybrid"
+          ]
+        },
+        {
+          "capacityId": "skill.hybrid_transitions",
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "hex-c05"
+            ],
+            "noteFr": "Aucune mesure des transitions ; HYPOTHÈSE (hex-c05)."
+          },
+          "contextDisciplines": [
+            "hybrid"
+          ]
+        },
+        {
+          "capacityId": "muscle.strength_endurance",
+          "facets": {},
+          "basis": {
+            "relation": "SUPPOSE",
+            "claimIds": [
+              "hex-c05"
+            ],
+            "noteFr": "Circuits de stations : HYPOTHÈSE (hex-c05)."
+          },
+          "contextDisciplines": [
+            "hybrid"
+          ]
+        }
+      ],
+      "evidenceLevel": "C",
+      "refIds": [
+        "ref:weston2014",
+        "ref:rappelt2026",
+        "ref:fernandeznavarrete2026",
+        "ref:gutierrezhellin2026",
+        "ref:chittenden2026"
+      ],
+      "claims": [
+        {
+          "id": "hex-c01",
+          "kind": "MESURE",
+          "textFr": "HIIT > entraînement continu modéré sur le VO2pic chez 273 patients cardiométaboliques.",
+          "refIds": [
+            "ref:weston2014"
+          ]
+        },
+        {
+          "id": "hex-c02",
+          "kind": "TRANSFERT_SUPPOSÉ",
+          "textFr": "Le bénéfice HIIT s'appliquerait à des pratiquants hybrides sains.",
+          "refIds": [
+            "ref:weston2014"
+          ]
+        },
+        {
+          "id": "hex-c03",
+          "kind": "MESURE",
+          "textFr": "En HYROX, la course représente environ la moitié du temps (PRO/ELITE) ; PRO MEN courent à ≈84 % de VT2.",
+          "refIds": [
+            "ref:rappelt2026",
+            "ref:gutierrezhellin2026"
+          ]
+        },
+        {
+          "id": "hex-c04",
+          "kind": "MESURE",
+          "textFr": "Problèmes de santé fréquents chez les athlètes HYROX, surtout de surmenage ; blessure antérieure = marqueur candidat.",
+          "refIds": [
+            "ref:chittenden2026"
+          ]
+        },
+        {
+          "id": "hex-c05",
+          "kind": "HYPOTHÈSE",
+          "textFr": "Des circuits work:rest de type stations amélioreraient le temps HYROX.",
+          "refIds": [
+            "ref:fernandeznavarrete2026"
+          ]
+        }
+      ],
+      "prerequisites": [
+        {
+          "textFr": "Blessure antérieure : marqueur candidat de gravité cumulée ; recueillir l'historique.",
+          "refIds": [
+            "ref:chittenden2026"
+          ]
+        },
+        {
+          "textFr": "Base aérobie et échauffement.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-HEX-03"
+        }
+      ],
+      "safetyRules": [
+        {
+          "textFr": "Charge de course dominante et blessures de surmenage (genou, jambe) : surveiller la charge de course.",
+          "refIds": [
+            "ref:chittenden2026",
+            "ref:rappelt2026"
+          ]
+        },
+        {
+          "textFr": "Douleur ou retour de blessure sans feu vert : pas de séance dense.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-HEX-03"
+        }
+      ],
+      "measurementProtocols": [
+        {
+          "id": "proto:hyrox_station_benchmarks",
+          "kind": "MESURE",
+          "nameFr": "Comparaison d'un chrono par station aux percentiles publiés",
+          "refIds": [
+            "ref:fernandeznavarrete2026"
+          ],
+          "limitsFr": [
+            "Résultats jusqu'à 2023/24 ; charges/règles peuvent différer en 26/27",
+            "Statistique de population, pas cible individuelle"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {
+            "modality": "hyrox"
+          }
+        }
+      ],
+      "limitsFr": [
+        "Méta HIIT en population clinique",
+        "Études HYROX descriptives, pas d'intervention"
+      ],
+      "dataNeededBeforePrescription": [
+        "Étude d'intervention chez pratiquants hybrides sains",
+        "Historique de blessures",
+        "Décisions CL-10 / P-17 (format HYROX officiel vs personnel)",
+        "Périmètres C0 côté demande (hybrid_stations est côté offre, CL-01)"
+      ],
+      "blockingGaps": [
+        {
+          "id": "GAP-HEX-01",
+          "textFr": "Aucune étude d'intervention vérifiée chez des pratiquants hybrides sains."
+        },
+        {
+          "id": "GAP-HEX-02",
+          "textFr": "Aucun protocole C0 qualifié pour anaerobic_capacity / hybrid_transitions ; CL-10 / P-17 en attente."
+        },
+        {
+          "id": "GAP-HEX-03",
+          "textFr": "Prérequis base aérobie / douleur non sourcés.",
+          "blocking": false
+        }
+      ],
+      "dateVerification": "2026-10-29",
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "id": "method:body_composition_training_v1",
+      "domainFr": "Composition corporelle (volet entraînement)",
+      "sheet": "docs/chemin/c5/methods/body-composition-training.md",
+      "provIds": [
+        "prov:body_composition"
+      ],
+      "c0Candidates": [
+        {
+          "capacityId": "composition_respiration.body_composition",
+          "facets": {},
+          "basis": {
+            "relation": "DOCUMENTE",
+            "claimIds": [
+              "bc-c01",
+              "bc-c02"
+            ],
+            "noteFr": "Effets mesurés et méthode documentée ; population limitée (bc-c03, transfert à d'autres âges supposé)."
+          },
+          "contextDisciplines": null
+        }
+      ],
+      "evidenceLevel": "B",
+      "refIds": [
+        "ref:khalafi2025",
+        "ref:jakicic2024"
+      ],
+      "claims": [
+        {
+          "id": "bc-c01",
+          "kind": "MESURE",
+          "textFr": "Chez les adultes de 50 ans et plus de cette méta-analyse (53 ECR), aucune différence statistiquement significative n'est rapportée entre entraînement concurrent et aérobie pour la masse grasse, ni entre concurrent et résistance pour la masse maigre ; cela ne démontre pas une équivalence.",
+          "refIds": [
+            "ref:khalafi2025"
+          ]
+        },
+        {
+          "id": "bc-c02",
+          "kind": "MÉTHODE",
+          "textFr": "Activité physique selon une relation dose-réponse ; aucun mode unique supérieur ; HIIT non supérieur (consensus ACSM).",
+          "refIds": [
+            "ref:jakicic2024"
+          ],
+          "studyDose": {
+            "textFr": "au moins ~150 min/sem d'activité modérée (consensus ACSM)",
+            "prescriptiveStatus": "NON_PRESCRIPTIF",
+            "originFr": "dose décrite par la source, jamais appliquée"
+          }
+        },
+        {
+          "id": "bc-c03",
+          "kind": "TRANSFERT_SUPPOSÉ",
+          "textFr": "Les résultats de la méta (≥50 ans) s'appliqueraient aux adultes plus jeunes.",
+          "refIds": [
+            "ref:khalafi2025"
+          ]
+        },
+        {
+          "id": "bc-c04",
+          "kind": "HYPOTHÈSE",
+          "textFr": "L'entraînement seul atteindrait un pourcentage de masse grasse cible.",
+          "refIds": [
+            "ref:jakicic2024"
+          ]
+        }
+      ],
+      "prerequisites": [
+        {
+          "textFr": "Point de départ mesuré ou déclaré par la personne, jamais inventé.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-BC-03"
+        }
+      ],
+      "safetyRules": [
+        {
+          "textFr": "Objectif de poids extrême ou trouble du comportement alimentaire : orientation, pas de programme.",
+          "sourceStatus": "NON_SOURCE",
+          "gapId": "GAP-BC-03"
+        },
+        {
+          "textFr": "Aucun mode d'exercice unique n'est supérieur : ne pas promettre un résultat par modalité.",
+          "refIds": [
+            "ref:jakicic2024"
+          ]
+        }
+      ],
+      "measurementProtocols": [
+        {
+          "id": "proto:body_comp_user_measures",
+          "kind": "MESURE",
+          "nameFr": "Mesures choisies par la personne (tour de taille, balance)",
+          "refIds": [
+            "ref:khalafi2025"
+          ],
+          "limitsFr": [
+            "Fiabilité des outils grand public non vérifiée dans ce dossier",
+            "Méthodes de mesure des ECR non détaillées ici"
+          ],
+          "c0ProtocolIds": [],
+          "measuresFacets": {}
+        }
+      ],
+      "limitsFr": [
+        "Méta limitée aux ≥50 ans",
+        "Consensus pour adultes en surpoids/obésité"
+      ],
+      "dataNeededBeforePrescription": [
+        "Source sur la fiabilité des mesures grand public",
+        "Données pour les moins de 50 ans",
+        "Périmètre C0 pour body_composition (aucun aujourd'hui)"
+      ],
+      "blockingGaps": [
+        {
+          "id": "GAP-BC-01",
+          "textFr": "Fiabilité des mesures grand public (balance, tour de taille) non sourcée."
+        },
+        {
+          "id": "GAP-BC-02",
+          "textFr": "Méta vérifiée limitée aux 50 ans et plus ; aucun périmètre C0."
+        },
+        {
+          "id": "GAP-BC-03",
+          "textFr": "Règles TCA / point de départ non sourcées (règles produit).",
+          "blocking": false
+        }
+      ],
+      "dateVerification": "2026-10-29",
+      "qualificationStatus": "NON_QUALIFIE",
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    }
+  ]
+}

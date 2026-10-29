@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Ligne de matrice contredisant les candidats de la méthode",
+  "expectCode": "E_ID_CONTRADICTION",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "c0CapacityId"
+      ],
+      "value": "terrain.ascent"
+    }
+  ]
+}

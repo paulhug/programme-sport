@@ -1,0 +1,1 @@
+{"requirements": 583, "scenarios": 35, "old_divergences": 7, "received_divergences": 0, "actual_replays": 3, "status": "CANDIDAT NON APPROUVE"}

@@ -1,0 +1,867 @@
+{
+  "kind": "chemin-c5-summary",
+  "noteFr": "Généré par build_summary.py depuis les registres ; ne pas éditer à la main.",
+  "references": {
+    "total": 26,
+    "byStatus": {
+      "VERIFIED": 5,
+      "PARTIAL": 14,
+      "UNVERIFIED": 2,
+      "ERREUR": 5
+    },
+    "erreurAfterCorrection": {
+      "PARTIAL": 2,
+      "VERIFIED": 3
+    }
+  },
+  "methods": {
+    "total": 8,
+    "c0Candidates": 14,
+    "claims": {
+      "MESURE": 14,
+      "MÉTHODE": 5,
+      "TRANSFERT_SUPPOSÉ": 7,
+      "HYPOTHÈSE": 8
+    },
+    "candidateRelations": {
+      "DOCUMENTE": 4,
+      "NON_DOCUMENTE": 1,
+      "SUPPOSE": 9
+    }
+  },
+  "events": {
+    "total": 4,
+    "figures": 61,
+    "figuresByStatus": {
+      "VERIFIED": 44,
+      "CORRIGE": 9,
+      "UNKNOWN": 8
+    },
+    "perEvent": [
+      {
+        "eventId": "event:diagonale_des_fous_2026",
+        "total": 14,
+        "VERIFIED": 10,
+        "CORRIGE": 2,
+        "UNKNOWN": 2
+      },
+      {
+        "eventId": "event:marathon_de_paris",
+        "total": 15,
+        "VERIFIED": 8,
+        "CORRIGE": 4,
+        "UNKNOWN": 3
+      },
+      {
+        "eventId": "event:ironman",
+        "total": 15,
+        "VERIFIED": 12,
+        "CORRIGE": 2,
+        "UNKNOWN": 1
+      },
+      {
+        "eventId": "event:hyrox",
+        "total": 17,
+        "VERIFIED": 14,
+        "CORRIGE": 1,
+        "UNKNOWN": 2
+      }
+    ],
+    "unknownFigures": [
+      {
+        "id": "diag26-checkpoint-eliminatory",
+        "eventId": "event:diagonale_des_fous_2026",
+        "labelFr": "Caractère éliminatoire de chaque point"
+      },
+      {
+        "id": "diag27-all",
+        "eventId": "event:diagonale_des_fous_2026",
+        "labelFr": "Édition 2027 (date, parcours, barrières)"
+      },
+      {
+        "id": "mdp27-course",
+        "eventId": "event:marathon_de_paris",
+        "labelFr": "Parcours 2027"
+      },
+      {
+        "id": "mdp27-time-limit",
+        "eventId": "event:marathon_de_paris",
+        "labelFr": "Temps maximal 2027"
+      },
+      {
+        "id": "mdp27-medical",
+        "eventId": "event:marathon_de_paris",
+        "labelFr": "Justificatif médical 2027"
+      },
+      {
+        "id": "im-generic-cutoffs",
+        "eventId": "event:ironman",
+        "labelFr": "Barrières génériques IRONMAN / 70.3 applicables à toute épreuve"
+      },
+      {
+        "id": "hx-top100-threshold",
+        "eventId": "event:hyrox",
+        "labelFr": "Temps seuil Top 100 (saison 26/27)"
+      },
+      {
+        "id": "hx-doubles-relay",
+        "eventId": "event:hyrox",
+        "labelFr": "Charges Doubles / Relay"
+      }
+    ]
+  },
+  "perMethod": [
+    {
+      "methodId": "method:hip_rom_v1",
+      "refs": {
+        "VERIFIED": 1,
+        "PARTIAL": 1,
+        "UNVERIFIED": 0,
+        "ERREUR": 0
+      },
+      "errorsCorrected": [],
+      "claims": {
+        "MESURE": 1,
+        "MÉTHODE": 1,
+        "TRANSFERT_SUPPOSÉ": 1,
+        "HYPOTHÈSE": 1
+      },
+      "protocols": {
+        "MESURE": 1
+      },
+      "mainGap": "GAP-HIP-01 Aucune source vérifiée sur l'abduction / grand écart facial."
+    },
+    {
+      "methodId": "method:eccentric_tolerance_v1",
+      "refs": {
+        "VERIFIED": 1,
+        "PARTIAL": 0,
+        "UNVERIFIED": 0,
+        "ERREUR": 1
+      },
+      "errorsCorrected": [
+        "ref:coratella2024→VERIFIED"
+      ],
+      "claims": {
+        "MESURE": 2,
+        "MÉTHODE": 0,
+        "TRANSFERT_SUPPOSÉ": 1,
+        "HYPOTHÈSE": 1
+      },
+      "protocols": {
+        "MESURE": 1
+      },
+      "mainGap": "GAP-ECC-01 Aucune donnée vérifiée hors hommes jeunes sur tapis ; aucun espacement entre séances sourcé."
+    },
+    {
+      "methodId": "method:elevation_gain_v1",
+      "refs": {
+        "VERIFIED": 0,
+        "PARTIAL": 2,
+        "UNVERIFIED": 1,
+        "ERREUR": 0
+      },
+      "errorsCorrected": [],
+      "claims": {
+        "MESURE": 2,
+        "MÉTHODE": 0,
+        "TRANSFERT_SUPPOSÉ": 1,
+        "HYPOTHÈSE": 1
+      },
+      "protocols": {
+        "HYPOTHÈSE": 1,
+        "MESURE": 1
+      },
+      "mainGap": "GAP-ELE-01 Aucune étude vérifiée ne mesure un gain de capacité en dénivelé après une méthode."
+    },
+    {
+      "methodId": "method:ultra_endurance_v1",
+      "refs": {
+        "VERIFIED": 0,
+        "PARTIAL": 3,
+        "UNVERIFIED": 0,
+        "ERREUR": 1
+      },
+      "errorsCorrected": [
+        "ref:hoffman2016→PARTIAL"
+      ],
+      "claims": {
+        "MESURE": 1,
+        "MÉTHODE": 2,
+        "TRANSFERT_SUPPOSÉ": 1,
+        "HYPOTHÈSE": 1
+      },
+      "protocols": {
+        "MESURE": 1
+      },
+      "mainGap": "GAP-ULT-01 Aucune étude d'intervention d'entraînement ultra vérifiée : la méthode repose sur des revues et des associations."
+    },
+    {
+      "methodId": "method:cardiac_recovery_v1",
+      "refs": {
+        "VERIFIED": 0,
+        "PARTIAL": 2,
+        "UNVERIFIED": 0,
+        "ERREUR": 0
+      },
+      "errorsCorrected": [],
+      "claims": {
+        "MESURE": 2,
+        "MÉTHODE": 0,
+        "TRANSFERT_SUPPOSÉ": 1,
+        "HYPOTHÈSE": 1
+      },
+      "protocols": {
+        "MESURE": 1
+      },
+      "mainGap": "GAP-CAR-01 Aucun protocole HRR précis choisi et sourcé ; interprétation ambiguë (adaptation vs surmenage)."
+    },
+    {
+      "methodId": "method:static_dry_apnea_v1",
+      "refs": {
+        "VERIFIED": 2,
+        "PARTIAL": 1,
+        "UNVERIFIED": 1,
+        "ERREUR": 2
+      },
+      "errorsCorrected": [
+        "ref:pernett2023→VERIFIED",
+        "ref:valdivia2021→VERIFIED"
+      ],
+      "claims": {
+        "MESURE": 2,
+        "MÉTHODE": 1,
+        "TRANSFERT_SUPPOSÉ": 0,
+        "HYPOTHÈSE": 1
+      },
+      "protocols": {
+        "MESURE": 1
+      },
+      "mainGap": "GAP-APN-01 Cadre d'encadrement (qui supervise, quelle formation) non vérifié : guidelines AIDA de cours non consultées."
+    },
+    {
+      "methodId": "method:high_expenditure_v1",
+      "refs": {
+        "VERIFIED": 0,
+        "PARTIAL": 5,
+        "UNVERIFIED": 0,
+        "ERREUR": 0
+      },
+      "errorsCorrected": [],
+      "claims": {
+        "MESURE": 3,
+        "MÉTHODE": 0,
+        "TRANSFERT_SUPPOSÉ": 1,
+        "HYPOTHÈSE": 1
+      },
+      "protocols": {
+        "MESURE": 1
+      },
+      "mainGap": "GAP-HEX-01 Aucune étude d'intervention vérifiée chez des pratiquants hybrides sains."
+    },
+    {
+      "methodId": "method:body_composition_training_v1",
+      "refs": {
+        "VERIFIED": 1,
+        "PARTIAL": 0,
+        "UNVERIFIED": 0,
+        "ERREUR": 1
+      },
+      "errorsCorrected": [
+        "ref:jakicic2024→PARTIAL"
+      ],
+      "claims": {
+        "MESURE": 1,
+        "MÉTHODE": 1,
+        "TRANSFERT_SUPPOSÉ": 1,
+        "HYPOTHÈSE": 1
+      },
+      "protocols": {
+        "MESURE": 1
+      },
+      "mainGap": "GAP-BC-01 Fiabilité des mesures grand public (balance, tour de taille) non sourcée."
+    }
+  ],
+  "matrix": {
+    "rows": 14,
+    "linkTotals": {
+      "c1": {
+        "CORRESPONDANCE_EXACTE": 32,
+        "CANDIDAT_A_EXAMINER": 88,
+        "INCOMPATIBLE": 51
+      },
+      "archetypes": {
+        "CORRESPONDANCE_EXACTE": 4,
+        "CANDIDAT_A_EXAMINER": 18,
+        "INCOMPATIBLE": 7
+      },
+      "c0Scopes": {
+        "CORRESPONDANCE_EXACTE": 0,
+        "CANDIDAT_A_EXAMINER": 16,
+        "INCOMPATIBLE": 1
+      },
+      "scopeProposals": {
+        "CORRESPONDANCE_EXACTE": 0,
+        "CANDIDAT_A_EXAMINER": 4,
+        "INCOMPATIBLE": 5
+      },
+      "protocols": {
+        "CORRESPONDANCE_EXACTE": 2,
+        "CANDIDAT_A_EXAMINER": 9,
+        "INCOMPATIBLE": 4
+      }
+    },
+    "protocolStatus": {
+      "AUCUN_PROTOCOLE_VALIDE": 12,
+      "PROTOCOLE_RATTACHE": 2
+    },
+    "rowStatus": [
+      {
+        "rowId": "c5m-01",
+        "methodId": "method:hip_rom_v1",
+        "capacityId": "mechanics.hip_mobility",
+        "facets": {
+          "axis": "flexion"
+        },
+        "facetCatalogue": [
+          "axis"
+        ],
+        "methodRelation": "DOCUMENTE",
+        "protocolStatus": "PROTOCOLE_RATTACHE",
+        "validProtocolIds": [
+          "proto:slr_passive_bilateral"
+        ],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 16,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 4
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 2,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 1,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          }
+        }
+      },
+      {
+        "rowId": "c5m-02",
+        "methodId": "method:hip_rom_v1",
+        "capacityId": "mechanics.hip_mobility",
+        "facets": {
+          "axis": "abduction"
+        },
+        "facetCatalogue": [
+          "axis"
+        ],
+        "methodRelation": "SUPPOSE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 4,
+            "INCOMPATIBLE": 16
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 2,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 1
+          }
+        }
+      },
+      {
+        "rowId": "c5m-03",
+        "methodId": "method:eccentric_tolerance_v1",
+        "capacityId": "muscle.eccentric_tolerance",
+        "facets": {},
+        "facetCatalogue": [],
+        "methodRelation": "DOCUMENTE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 8,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 2
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 2,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 1
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          }
+        }
+      },
+      {
+        "rowId": "c5m-04",
+        "methodId": "method:eccentric_tolerance_v1",
+        "capacityId": "terrain.technical_descent",
+        "facets": {},
+        "facetCatalogue": [],
+        "methodRelation": "SUPPOSE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 6,
+            "INCOMPATIBLE": 0
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 2,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 1
+          }
+        }
+      },
+      {
+        "rowId": "c5m-05",
+        "methodId": "method:elevation_gain_v1",
+        "capacityId": "terrain.ascent",
+        "facets": {},
+        "facetCatalogue": [],
+        "methodRelation": "SUPPOSE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 21,
+            "INCOMPATIBLE": 4
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 2,
+            "INCOMPATIBLE": 1
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 1
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 2,
+            "INCOMPATIBLE": 0
+          }
+        }
+      },
+      {
+        "rowId": "c5m-06",
+        "methodId": "method:ultra_endurance_v1",
+        "capacityId": "energy.ultra_endurance",
+        "facets": {},
+        "facetCatalogue": [
+          "modality"
+        ],
+        "methodRelation": "SUPPOSE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 7,
+            "INCOMPATIBLE": 2
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 2,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 2,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          }
+        }
+      },
+      {
+        "rowId": "c5m-07",
+        "methodId": "method:ultra_endurance_v1",
+        "capacityId": "terrain.night",
+        "facets": {},
+        "facetCatalogue": [],
+        "methodRelation": "NON_DOCUMENTE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 4,
+            "INCOMPATIBLE": 0
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 2,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          }
+        }
+      },
+      {
+        "rowId": "c5m-08",
+        "methodId": "method:cardiac_recovery_v1",
+        "capacityId": "energy.cardiac_recovery",
+        "facets": {},
+        "facetCatalogue": [
+          "modality"
+        ],
+        "methodRelation": "SUPPOSE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 17,
+            "INCOMPATIBLE": 0
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 5,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          }
+        }
+      },
+      {
+        "rowId": "c5m-09",
+        "methodId": "method:static_dry_apnea_v1",
+        "capacityId": "composition_respiration.static_dry_apnea",
+        "facets": {},
+        "facetCatalogue": [],
+        "methodRelation": "DOCUMENTE",
+        "protocolStatus": "PROTOCOLE_RATTACHE",
+        "validProtocolIds": [
+          "proto:dry_static_supervised_time"
+        ],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 2,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 1,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 1,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          }
+        }
+      },
+      {
+        "rowId": "c5m-10",
+        "methodId": "method:static_dry_apnea_v1",
+        "capacityId": "composition_respiration.breath_control",
+        "facets": {},
+        "facetCatalogue": [],
+        "methodRelation": "SUPPOSE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 4,
+            "INCOMPATIBLE": 3
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 1
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 1
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 1
+          }
+        }
+      },
+      {
+        "rowId": "c5m-11",
+        "methodId": "method:high_expenditure_v1",
+        "capacityId": "energy.anaerobic_capacity",
+        "facets": {
+          "modality": "hyrox"
+        },
+        "facetCatalogue": [
+          "modality"
+        ],
+        "methodRelation": "SUPPOSE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 11
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 2
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 2
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          }
+        }
+      },
+      {
+        "rowId": "c5m-12",
+        "methodId": "method:high_expenditure_v1",
+        "capacityId": "skill.hybrid_transitions",
+        "facets": {},
+        "facetCatalogue": [],
+        "methodRelation": "SUPPOSE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 8,
+            "INCOMPATIBLE": 0
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 1
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 3,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 1
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 1
+          }
+        }
+      },
+      {
+        "rowId": "c5m-13",
+        "methodId": "method:high_expenditure_v1",
+        "capacityId": "muscle.strength_endurance",
+        "facets": {},
+        "facetCatalogue": [],
+        "methodRelation": "SUPPOSE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 17,
+            "INCOMPATIBLE": 9
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 1
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 6,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 1
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          }
+        }
+      },
+      {
+        "rowId": "c5m-14",
+        "methodId": "method:body_composition_training_v1",
+        "capacityId": "composition_respiration.body_composition",
+        "facets": {},
+        "facetCatalogue": [],
+        "methodRelation": "DOCUMENTE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 6,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 1,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          }
+        }
+      }
+    ]
+  },
+  "protocolBindings": {
+    "total": 11,
+    "byClass": {
+      "CANDIDAT_A_EXAMINER": 9,
+      "CORRESPONDANCE_EXACTE": 2
+    },
+    "noValidProtocolDeclarations": 12
+  }
+}

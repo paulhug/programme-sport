@@ -1,0 +1,35 @@
+{
+  "lot": "C5",
+  "consultationDateEuropeParis": "2026-10-28",
+  "evaluatesC2": false,
+  "provisionalOntology": true,
+  "methods": [
+    "body-composition-training.md",
+    "cardiac-recovery.md",
+    "eccentric-tolerance.md",
+    "elevation-gain.md",
+    "high-expenditure-conditioning.md",
+    "hip-rom.md",
+    "static-dry-apnea.md",
+    "ultra-endurance.md"
+  ],
+  "events": [
+    "diagonale-des-fous.md",
+    "hyrox-divisions-rankings.md",
+    "ironman.md",
+    "marathon-de-paris.md"
+  ],
+  "consultationFailures": [
+    {
+      "url": "https://www.schneiderelectricparismarathon.com/fr/marathon-engage/infos-faciles-a-comprendre",
+      "http": 500,
+      "date": "2026-10-28",
+      "fallback": "storage-aso.lequipe.fr reglement PDF 200"
+    }
+  ],
+  "unsourcedOnPurpose": [
+    "HYROX Top100 plateau densities",
+    "Ironman local race cutoffs/D+",
+    "Diagonale intermediate aid-station cutoffs (PDF not fully ingested)"
+  ]
+}

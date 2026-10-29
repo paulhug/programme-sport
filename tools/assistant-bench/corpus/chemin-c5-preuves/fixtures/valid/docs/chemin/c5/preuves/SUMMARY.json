@@ -1,0 +1,249 @@
+{
+  "kind": "chemin-c5-summary",
+  "noteFr": "Généré par build_summary.py depuis les registres ; ne pas éditer à la main.",
+  "references": {
+    "total": 2,
+    "byStatus": {
+      "VERIFIED": 1,
+      "PARTIAL": 0,
+      "UNVERIFIED": 0,
+      "ERREUR": 1
+    },
+    "erreurAfterCorrection": {
+      "PARTIAL": 1
+    }
+  },
+  "methods": {
+    "total": 1,
+    "c0Candidates": 3,
+    "claims": {
+      "MESURE": 2,
+      "MÉTHODE": 0,
+      "TRANSFERT_SUPPOSÉ": 0,
+      "HYPOTHÈSE": 1
+    },
+    "candidateRelations": {
+      "DOCUMENTE": 2,
+      "SUPPOSE": 1
+    }
+  },
+  "events": {
+    "total": 1,
+    "figures": 2,
+    "figuresByStatus": {
+      "VERIFIED": 1,
+      "CORRIGE": 0,
+      "UNKNOWN": 1
+    },
+    "perEvent": [
+      {
+        "eventId": "event:fixture_race",
+        "total": 2,
+        "VERIFIED": 1,
+        "CORRIGE": 0,
+        "UNKNOWN": 1
+      }
+    ],
+    "unknownFigures": [
+      {
+        "id": "fx-limit",
+        "eventId": "event:fixture_race",
+        "labelFr": "Temps maximal"
+      }
+    ]
+  },
+  "perMethod": [
+    {
+      "methodId": "method:fixture_hip_v1",
+      "refs": {
+        "VERIFIED": 1,
+        "PARTIAL": 0,
+        "UNVERIFIED": 0,
+        "ERREUR": 1
+      },
+      "errorsCorrected": [
+        "ref:gamma2021→PARTIAL"
+      ],
+      "claims": {
+        "MESURE": 2,
+        "MÉTHODE": 0,
+        "TRANSFERT_SUPPOSÉ": 0,
+        "HYPOTHÈSE": 1
+      },
+      "protocols": {
+        "MESURE": 2
+      },
+      "mainGap": "GAP-FX-01 Pas d'abduction."
+    }
+  ],
+  "matrix": {
+    "rows": 3,
+    "linkTotals": {
+      "c1": {
+        "CORRESPONDANCE_EXACTE": 2,
+        "CANDIDAT_A_EXAMINER": 4,
+        "INCOMPATIBLE": 4
+      },
+      "archetypes": {
+        "CORRESPONDANCE_EXACTE": 1,
+        "CANDIDAT_A_EXAMINER": 2,
+        "INCOMPATIBLE": 0
+      },
+      "c0Scopes": {
+        "CORRESPONDANCE_EXACTE": 0,
+        "CANDIDAT_A_EXAMINER": 3,
+        "INCOMPATIBLE": 0
+      },
+      "scopeProposals": {
+        "CORRESPONDANCE_EXACTE": 0,
+        "CANDIDAT_A_EXAMINER": 2,
+        "INCOMPATIBLE": 0
+      },
+      "protocols": {
+        "CORRESPONDANCE_EXACTE": 2,
+        "CANDIDAT_A_EXAMINER": 0,
+        "INCOMPATIBLE": 4
+      }
+    },
+    "protocolStatus": {
+      "AUCUN_PROTOCOLE_VALIDE": 1,
+      "PROTOCOLE_RATTACHE": 2
+    },
+    "rowStatus": [
+      {
+        "rowId": "c5m-01",
+        "methodId": "method:fixture_hip_v1",
+        "capacityId": "mechanics.hip_mobility",
+        "facets": {
+          "axis": "flexion"
+        },
+        "facetCatalogue": [
+          "axis"
+        ],
+        "methodRelation": "DOCUMENTE",
+        "protocolStatus": "PROTOCOLE_RATTACHE",
+        "validProtocolIds": [
+          "proto:fixture_slr"
+        ],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 1,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 1
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 1,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 1
+          }
+        }
+      },
+      {
+        "rowId": "c5m-02",
+        "methodId": "method:fixture_hip_v1",
+        "capacityId": "mechanics.hip_mobility",
+        "facets": {
+          "axis": "abduction"
+        },
+        "facetCatalogue": [
+          "axis"
+        ],
+        "methodRelation": "SUPPOSE",
+        "protocolStatus": "AUCUN_PROTOCOLE_VALIDE",
+        "validProtocolIds": [],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 2,
+            "INCOMPATIBLE": 1
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 2
+          }
+        }
+      },
+      {
+        "rowId": "c5m-03",
+        "methodId": "method:fixture_hip_v1",
+        "capacityId": "energy.anaerobic_capacity",
+        "facets": {
+          "modality": "run"
+        },
+        "facetCatalogue": [
+          "modality"
+        ],
+        "methodRelation": "DOCUMENTE",
+        "protocolStatus": "PROTOCOLE_RATTACHE",
+        "validProtocolIds": [
+          "proto:fixture_run_test"
+        ],
+        "counts": {
+          "c1": {
+            "CORRESPONDANCE_EXACTE": 1,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 2
+          },
+          "archetypes": {
+            "CORRESPONDANCE_EXACTE": 1,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "c0Scopes": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 1,
+            "INCOMPATIBLE": 0
+          },
+          "scopeProposals": {
+            "CORRESPONDANCE_EXACTE": 0,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 0
+          },
+          "protocols": {
+            "CORRESPONDANCE_EXACTE": 1,
+            "CANDIDAT_A_EXAMINER": 0,
+            "INCOMPATIBLE": 1
+          }
+        }
+      }
+    ]
+  },
+  "protocolBindings": {
+    "total": 2,
+    "byClass": {
+      "CORRESPONDANCE_EXACTE": 2
+    },
+    "noValidProtocolDeclarations": 1
+  }
+}

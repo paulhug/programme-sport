@@ -1,0 +1,4 @@
+OK snapshots (check)
+OK épingles (sources inchangées)
+OK matrice 14 lignes (check)
+OK résumé généré (check)

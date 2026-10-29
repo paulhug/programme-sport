@@ -1,0 +1,83 @@
+{
+  "kind": "chemin-c5-references",
+  "references": [
+    {
+      "id": "ref:alpha2020",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "hip_mobility"
+      ],
+      "citation": {
+        "authors": [
+          "Alpha A",
+          "Beta B"
+        ],
+        "year": 2020,
+        "title": "Fixture study",
+        "journal": "J Fixture",
+        "doi": "10.1234/fixture.1",
+        "pmid": "11111111",
+        "pmcid": null
+      },
+      "design": "Essai contrôlé",
+      "population": "20 adultes",
+      "demonstrates": [
+        "Gain de flexion mesuré"
+      ],
+      "doesNotConclude": [
+        "Abduction"
+      ],
+      "verificationStatus": "VERIFIED",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35",
+        "method": "fixture",
+        "http": 200,
+        "evidenceFiles": []
+      },
+      "previousCitationInSheet": null,
+      "correction": null
+    },
+    {
+      "id": "ref:gamma2021",
+      "kind": "SCIENTIFIQUE",
+      "domains": [
+        "hip_mobility"
+      ],
+      "citation": {
+        "authors": [
+          "Gamma G"
+        ],
+        "year": 2021,
+        "title": "Fixture review",
+        "journal": "J Fixture",
+        "doi": "10.1234/fixture.2",
+        "pmid": "22222222",
+        "pmcid": null
+      },
+      "design": "Revue",
+      "population": "Adultes",
+      "demonstrates": [
+        "Synthèse"
+      ],
+      "doesNotConclude": [
+        "Dose"
+      ],
+      "verificationStatus": "ERREUR",
+      "consultation": {
+        "date": "2026-10-29",
+        "timeEuropeParis": "10:35",
+        "method": "fixture",
+        "http": 200,
+        "evidenceFiles": []
+      },
+      "previousCitationInSheet": "Delta et al.",
+      "correction": {
+        "before": "Delta et al.",
+        "after": "Gamma G",
+        "source": "PubMed esummary",
+        "statusAfterCorrection": "PARTIAL"
+      }
+    }
+  ]
+}

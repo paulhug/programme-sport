@@ -1,0 +1,2 @@
+AVERTISSEMENT W_ARCHETYPE_FACET #230 rowing: energy.aerobic_base modality=row hors C0 (décision CL-06 réservée à Claude ; correction de données proposée dans #237)
+OK — 0 erreur(s), 1 avertissement(s)

@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Plafond humain détourné en sceau CONSTRUIT",
+  "expectCode": "E_SEAL_PRERECORDED",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "humanSafetyCeilingHint"
+      ],
+      "value": "CONSTRUIT"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "descriptionFr": "Ligne sans protocole valide et sans déclaration explicite",
+  "expectCode": "E_PROTOCOL_GAP_UNDECLARED",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/protocol-bindings.json",
+      "op": "set",
+      "path": [
+        "noValidProtocol"
+      ],
+      "value": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Protocole de mesure sans limites",
+  "expectCode": "E_PROTOCOL_NO_LIMITS",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "measurementProtocols",
+        0,
+        "limitsFr"
+      ],
+      "value": []
+    }
+  ]
+}

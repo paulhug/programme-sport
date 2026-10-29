@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Exigence C1 de même capacité supprimée en silence",
+  "expectCode": "E_LINK_DROPPED",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "delete",
+      "path": [
+        "rows",
+        0,
+        "c1Links",
+        1
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "kind": "c5-snapshot-provenance",
+  "noteFr": "Instantané d'identifiants en lecture seule ; aucune carte ni fiche copiée.",
+  "pins": {
+    "c0": {
+      "pr": 226,
+      "sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+      "files": {
+        "proposals/le-chemin/c0-v1/ontology.proposal.json": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+        "proposals/le-chemin/c0-v1/scopes.proposal.json": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00"
+      }
+    },
+    "archetypes": {
+      "pr": 230,
+      "sha": "f15076f22c700d32da5782c390b7e544d49e4bab",
+      "files": {
+        "docs/chemin/c5/archetypes/registry.json": "94ceac57cbe29bfc5f8a171aa8a63a6ff27750e8fc990c42c7dcdb9ed19dd4e1"
+      }
+    },
+    "c1": {
+      "pr": 235,
+      "sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+      "files": {
+        "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.json": "98f3b53136e01b92c275a5c0555c888a723bb9e5638bec64ffd73513375a7e51"
+      }
+    }
+  },
+  "snapshotFilesSha256": {
+    "c0-capacities.json": "f11d5f3136c814be95646ab407eaafd62fd42c22cdbf94e7705849b8b84d72b2",
+    "archetypes.json": "56f4f40ea0b5adde691a2e30bd2272b639a046c4c2b95895a2e7f980e0f0b85a",
+    "c1-rows.json": "4c3db7b75ae916061ff4e8ddb99e3c21719b713d8c159814d3b3cc3ddf286293"
+  }
+}

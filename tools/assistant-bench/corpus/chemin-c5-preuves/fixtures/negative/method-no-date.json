@@ -1,0 +1,15 @@
+{
+  "descriptionFr": "Méthode sans dateVerification",
+  "expectCode": "E_METHOD_NO_DATE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "delete",
+      "path": [
+        "methods",
+        0,
+        "dateVerification"
+      ]
+    }
+  ]
+}

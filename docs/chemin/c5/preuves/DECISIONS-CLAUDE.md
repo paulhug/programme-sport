@@ -1,0 +1,17 @@
+# Décisions demandées à Claude (C5 — dossier de preuves)
+
+Ces décisions portent sur le fond ; elles ne re-tranchent aucune proposition `P-xx` ni décision `CL-xx` de C1 (#235), elles y renvoient. Aucun détail réversible (nommage, mise en forme) n'est soumis à arbitrage.
+
+| N° | Décision demandée | Recommandation GrokBot | Renvois |
+| --- | --- | --- | --- |
+| C5-D-01 | Adopter la règle de preuve : une affirmation `MESURE` ou `MÉTHODE` exige au moins une référence VERIFIED ou PARTIAL (ERREUR seulement si corrigée) ; `TRANSFERT_SUPPOSÉ` et `HYPOTHÈSE` ne peuvent jamais alimenter une prescription automatique. | Adopter (déjà appliquée par le validateur). | D-06 |
+| C5-D-02 | Apnée : retenir `ACCOMPAGNE` comme **plafond humain de sécurité** pour toute ambition d'apnée (jamais seul, pas d'hyperventilation, pas d'apnée dans l'eau hors encadrement), indépendamment du sceau calculé. | Adopter ; les sources vérifiées (Valdivia 2021, Pernett 2023, AIDA, DAN) convergent. | CL-03 (pool `breath_control`) |
+| C5-D-03 | Récupération cardiaque : choisir un protocole HRR unique (effort standardisé + fenêtre de mesure) **ou** retirer `energy.cardiac_recovery` des cibles mesurables tant que `GAP-CAR-01` est ouvert. | Retirer des cibles mesurables jusqu'à source de protocole ; garder comme indicateur de suivi. | CL-11 |
+| C5-D-04 | Grand écart facial (abduction) : lancer une recherche complémentaire ciblée **ou** déclarer l'abduction hors bibliothèque v1 (`GAP-HIP-01`). | Recherche complémentaire avant toute exigence `axis=abduction`. | P-13, CL-01 |
+| C5-D-05 | HYROX : traiter « Top 100 » et Doubles/Relay comme non cibles tant que les seuils 26/27 et le rulebook Doubles ne sont pas consultés (UNKNOWN). | Adopter. | P-17, CL-10 |
+| C5-D-06 | Accepter ou refuser la PR #237 (corrections de données de #230 : barrière marathon datée, D+ Diagonale double source, axes `rom_target` distincts, `rowing` exposé) ; trancher séparément `modality: row` (ajout à C0 ou retrait). | Relire #237 ; CL-06 reste ouverte. | CL-06, P-13 |
+| C5-D-07 | Adopter la règle sémantique de la matrice : une facette absente est inconnue (jamais « toutes modalités ») ; trois classes `CORRESPONDANCE_EXACTE` / `CANDIDAT_A_EXAMINER` / `INCOMPATIBLE` ; un lien exact exige facettes C0 identiques, relation `DOCUMENTE`, aucune nature C1 en attente et discipline dans le contexte. | Adopter (appliquée par `semantics.py` et le validateur). | CL-05 |
+| C5-D-08 | 12 lignes sur 14 n'ont aucun protocole valide (`protocol-bindings.json`, `noValidProtocol`). Pour chacune : demander une recherche de protocole ciblée **ou** accepter la ligne comme non mesurable en v1. | Décision ligne par ligne ; aucun protocole inventé ici. | CL-11 (HRR), P-13 (abduction) |
+| C5-D-09 | Confirmer les deux examens manuels de `link-reviews.json` (Tabata `c1-amb-127#0` ≠ stations hybrides ; périmètre `breath_control` en piscine incompatible avec la méthode d'apnée à sec). | Confirmer ; ces examens ne font que rétrograder. | CL-03, #235 |
+| C5-D-10 | Ligne `c5m-11` (`energy.anaerobic_capacity`, `modality=hyrox`) : aucune exigence C1 n'a la facette hyrox (0 exacte, 11 incompatibles). Garder la ligne comme candidat de recherche **ou** la retirer tant que P-15/P-17 ne sont pas tranchées. | Garder en candidat, sans exigence rattachée. | P-15, P-17, CL-10 |
+| C5-D-11 | Réépingler l'instantané #230 après une éventuelle fusion de #237 (la matrice de #236 reste sur `f15076f2` jusque-là). | À faire seulement après décision C5-D-06. | — |
