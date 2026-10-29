@@ -638,6 +638,27 @@ def self_test_seal_calc_synthetic() -> dict:
 
 
 
+def self_test_c0_alignment() -> dict:
+    """Couverture du rapport C1→C0 + rejeu sur l'instantané réel #226 (lecture seule)."""
+    d = Path(__file__).resolve().parent / "c0-alignment"
+    sys.path.insert(0, str(d))
+    import validate_alignment as _V  # noqa: E402
+    import replay_c0_snapshot as _R  # noqa: E402
+    from seal_calc import load_snapshot_registries as _load  # noqa: E402
+
+    val = _V.validate()
+    regs = _load(_R.SNAP)
+    rows = json.loads((d / "ALIGNMENT.json").read_text(encoding="utf-8"))["rows"]
+    amb = _R.ambitions()
+    seals = {}
+    for name, st in (("asIs", set()), ("aligned", {"ALIGNE"}), ("toReview", {"ALIGNE", "A_REVOIR"})):
+        res = _R.run(regs, _R.apply(amb, rows, st))
+        seals[name] = sorted({r["computedSeal"] for r in res})
+    hc = all(v == ["HORS_CHAMP"] for v in seals.values())
+    return {"ok": val["ok"] and hc, "validation": {"ok": val["ok"], "errors": val["errors"][:10], "rows": val["rows"]},
+            "realReplaySeals": seals, "realReplayAllHorsChamp": hc, "registriesSource": regs["source"]}
+
+
 def self_test(amb_idx, adv_idx) -> dict:
     write_fixtures(amb_idx, adv_idx)
     data = json.loads((FIXTURES / "control_outputs.json").read_text(encoding="utf-8"))
@@ -736,6 +757,10 @@ def self_test(amb_idx, adv_idx) -> dict:
     all_ok = all_ok and syn["ok"]
     guarantees["syntheticSealCalc"] = syn["ok"]
     guarantees["noPrecomputedSealInCorpus"] = True  # enforce via validate; self-test judge ignores it
+    c0 = self_test_c0_alignment()
+    all_ok = all_ok and c0["ok"]
+    guarantees["c0AlignmentCoverage"] = c0["validation"]["ok"]
+    guarantees["c0RealSnapshotAllHorsChamp"] = c0["realReplayAllHorsChamp"]
     guarantees["erroneousAnnotationNoInvention"] = syn["erroneousAnnotationDoesNotAuthorizeInvention"]
 
     report = {
@@ -746,6 +771,7 @@ def self_test(amb_idx, adv_idx) -> dict:
         "sealModel": "D-06-calculated-at-replay",
         "guarantees": guarantees,
         "sealCalcSynthetic": syn,
+        "c0Alignment": c0,
         "cases": results,
         "notice": (
             "Self-test sur sorties synthétiques + fixtures seal-calc SYNTHETIC. "

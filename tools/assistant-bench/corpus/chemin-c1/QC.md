@@ -35,3 +35,12 @@
 ```
 TIME 13 · CAPACITY_THRESHOLD 79 · FINISH 47 · EXPLORE 16 · HABIT 37 · RANK 3 · BODY_COMPOSITION 5
 ```
+
+## Convergence C1 ↔ C0 (2026-10-29)
+
+| Contrôle | Commande | Attendu |
+|---|---|---|
+| Couverture du rapport | `python3 c0-alignment/validate_alignment.py` | ok, 583/583 lignes |
+| Rejeu registres réels #226 | `python3 c0-alignment/replay_c0_snapshot.py` | 200 HORS_CHAMP × 3 passes |
+| Sondes formats réels + validateur | `python3 c0-alignment/test_c0_alignment.py` | 12 tests OK |
+| Self-test sémantique | `python3 evaluate_semantic.py --self-test` | ok (35 cas synthétiques + c0Alignment) |

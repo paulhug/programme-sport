@@ -1,0 +1,347 @@
+{
+  "kind": "old-vs-new-seal-calc",
+  "oldSource": "git show e917de9b:tools/assistant-bench/corpus/chemin-c1/seal_calc.py",
+  "fixtures": "fixtures/seal-calc-synthetic (SYNTHETIC, séparées des registres réels)",
+  "newAllOk": true,
+  "casesTotal": 35,
+  "oldDivergences": [
+    {
+      "id": "syn-22-file-name-string-not-construit",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-23-path-only-object-not-construit",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-24-named-test-not-in-audit",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-26-qualified-without-scope-protocol",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-27-unfaceted-demand-vs-faceted-scope",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-32-approved-cross-modality-adapts",
+      "expected": "ADAPTE",
+      "old": "HORS_CHAMP",
+      "new": "ADAPTE",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-35-non-contract-key-refused",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "syn-01-method-and-named-scope-test",
+      "expected": "CONSTRUIT",
+      "old": "CONSTRUIT",
+      "new": "CONSTRUIT",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-02-method-without-named-scope-test",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-03-contains-approved",
+      "expected": "CONSTRUIT",
+      "old": "CONSTRUIT",
+      "new": "CONSTRUIT",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-04-adapts-to-approved",
+      "expected": "ADAPTE",
+      "old": "ADAPTE",
+      "new": "ADAPTE",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-05-inexistant",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-06-below-ceiling",
+      "expected": "ACCOMPAGNE",
+      "old": "ACCOMPAGNE",
+      "new": "ACCOMPAGNE",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-07-fake-construit-unregistered",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-08-protocol-ids-only-not-construit",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-09-shortcut-flags-ignored",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-10-reader-not-method",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-11-guard-not-method",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-12-preparer-cam-incoherent",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-13-proposed-scope-refused",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-14-contains-unapproved",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-15-adapts-to-absent-status",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-16-proxy-with-protocol",
+      "expected": "ADAPTE",
+      "old": "ADAPTE",
+      "new": "ADAPTE",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-17-capacity-mismatch",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-18-facet-mismatch",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-19-status-absent-not-approval",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-20-composite-useful-not-determining",
+      "expected": "CONSTRUIT",
+      "old": "CONSTRUIT",
+      "new": "CONSTRUIT",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-21-composite-determining-gap",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-22-file-name-string-not-construit",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-23-path-only-object-not-construit",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-24-named-test-not-in-audit",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-25-named-test-wrong-scope",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-26-qualified-without-scope-protocol",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-27-unfaceted-demand-vs-faceted-scope",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-28-proxy-protocol-on-proposed-scope",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-29-accompagne-ceiling-not-coverage",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-30-prerecorded-seal-ignored",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-31-associated-protocol-not-qualified",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-32-approved-cross-modality-adapts",
+      "expected": "ADAPTE",
+      "old": "HORS_CHAMP",
+      "new": "ADAPTE",
+      "oldWrong": true,
+      "newOk": true
+    },
+    {
+      "id": "syn-33-proposed-adapts-to-refused",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-34-adapts-to-changes-capacity",
+      "expected": "HORS_CHAMP",
+      "old": "HORS_CHAMP",
+      "new": "HORS_CHAMP",
+      "oldWrong": false,
+      "newOk": true
+    },
+    {
+      "id": "syn-35-non-contract-key-refused",
+      "expected": "HORS_CHAMP",
+      "old": "CONSTRUIT",
+      "new": "HORS_CHAMP",
+      "oldWrong": true,
+      "newOk": true
+    }
+  ]
+}
