@@ -2,7 +2,7 @@
 
 - Branche : `grokbot/chemin-c5-preuves-20261029`, empilée sur `grokbot/chemin-c5-recherches-20261028` (#227 @ `858c50b7`).
 - Provenance figée : #226 `4b9a9944`, #230 `f15076f2`, #235 `02a564a8` (voir `tools/assistant-bench/corpus/chemin-c5-preuves/snapshot/PROVENANCE.json`).
-- #209 a avancé de `9592afcb` à `113079b5` ; aucune dépendance de ce dossier envers #209.
+- #209 a avancé de `9592afcb` à `113079b5`, puis à `70d70d49` (vérifié le 2026-10-29, +1 commit « feat(integration): receive candidate C1 and audit M6 solver evidence ») ; aucune dépendance de ce dossier envers #209.
 
 ## Contenu
 

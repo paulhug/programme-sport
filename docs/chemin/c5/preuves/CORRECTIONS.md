@@ -34,11 +34,17 @@
 | hip-rom | « ROM aiguë : ≥2×5–30 s » présentée comme recommandation | Décrit comme dose de l'étude/consensus, NON_PRESCRIPTIF. |
 | toutes | ids `prov:` en en-tête, `capacityIds` C0 mêlés | `c0Candidates` explicites + `provIds` historiques ; le README n'affirme plus « pas de conversion prov: » mais « correspondance documentaire, non activée ». |
 
-## Propositions de correction pour #230 (non appliquées, #230 non modifiée)
+## Corrections pour #230 (PR séparée #237, non fusionnée)
 
-| Carte #230 @ f15076f2 | Constat | Proposition |
+Appliquées sur la branche `grokbot/chemin-c5-archetypes-corrections-20261029`, créée depuis la tête `f15076f2` de #230, PR #237 dirigée vers la branche de #230 (pas `main`). Données, textes et tests documentaires seulement. L'instantané de #236 reste épinglé sur `f15076f2` : il ne change que si Claude fusionne #237 puis demande un nouvel épinglage.
+
+| Carte #230 @ f15076f2 | Constat | Correction dans #237 |
 | --- | --- | --- |
-| `rowing` | `energy.aerobic_base` facette `modality: row` absente des valeurs C0 (#226) | Renvoyer à **CL-06** (ajout de `row` à C0 ou retrait de la facette) ; avertissement `W_ARCHETYPE_FACET` du validateur. |
-| `road_marathon` | Barrière non datée | 6 h = édition 2026 (règlement A.S.O.) ; édition 2027 UNKNOWN (`mdp27-time-limit`). |
-| `ultra_trail_mountain` | « ~180 km, 10200 m » | Page officielle : 180 km / 10 200 m D+ ; PDF barrières : 180,8 km / 10 191 m D+ / 10 154 m D− (`diag26-*-pdf`). Citer les deux avec leur source. |
-| `rom_target` | `mechanics.hip_mobility` sans facette `axis` | Observation : relève de **P-13** (axis flexion | abduction) ; aucune décision prise ici. |
+| `rowing` | `energy.aerobic_base` facette `modality: row` absente des valeurs C0 (#226) | Facette **inchangée** ; écart exposé dans `unknowns` et renvoyé à **CL-06** (décision Claude). Le validateur C5 garde l'avertissement `W_ARCHETYPE_FACET`. |
+| `road_marathon` | Barrière non datée | 6 h = édition 2026 (règlement A.S.O.) ; édition 2027 UNKNOWN (`mdp27-time-limit`), sans report des 6 h. |
+| `ultra_trail_mountain` | « ~180 km, 10200 m » | Deux entrées sourcées : page officielle 180 km / 10 200 m D+ (arrondis) ; PDF barrières 180,8 km / 10 191 m D+ / 10 154 m D− (`diag26-*-pdf`). |
+| `rom_target` | `mechanics.hip_mobility` sans facette `axis` | Flexion et abduction déclarées distinctes ; aucune facette ajoutée ; P-13 non approuvée. |
+
+## Corrections sémantiques de la matrice (2026-10-29)
+
+Voir `AVANT-APRES.md` : facette absente ≠ toutes les modalités, trois classes de lien, rattachement explicite des protocoles, comptes générés depuis les registres (8 UNKNOWN, et non 6 comme l'annonçait la description initiale de #236).
