@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Chiffre UNKNOWN portant une valeur inventée",
+  "expectCode": "E_FIGURE_UNKNOWN_WITH_VALUE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/events.json",
+      "op": "set",
+      "path": [
+        "figures",
+        1,
+        "value"
+      ],
+      "value": 6
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Méthode sans limites",
+  "expectCode": "E_METHOD_NO_LIMITS",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "limitsFr"
+      ],
+      "value": []
+    }
+  ]
+}

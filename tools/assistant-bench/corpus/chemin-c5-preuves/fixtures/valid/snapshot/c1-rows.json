@@ -1,0 +1,127 @@
+{
+  "kind": "c5-snapshot-c1-rows",
+  "scopeProposals": [
+    {
+      "id": "P-13",
+      "capacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "flexion|abduction"
+      },
+      "scopeSuffix": "measured_range_by_axis",
+      "status": "PROPOSITION_GROKBOT_NON_APPROUVEE"
+    }
+  ],
+  "claudeDecisionIds": [
+    "CL-11"
+  ],
+  "rows": [
+    {
+      "rowId": "c1-amb-900#0",
+      "ambitionId": "c1-amb-900",
+      "importance": "déterminante",
+      "retainedCapacityId": "mechanics.hip_mobility",
+      "retainedFacets": {
+        "axis": "flexion"
+      },
+      "facetsProposal": {},
+      "disciplines": [
+        "mobility"
+      ],
+      "status": "NON_ENREGISTRE",
+      "nature": "PERIMETRE_ABSENT",
+      "missingConditionOrProofFr": "Périmètre d'amplitude par axe à proposer (P-13)."
+    },
+    {
+      "rowId": "c1-amb-901#0",
+      "ambitionId": "c1-amb-901",
+      "importance": "déterminante",
+      "retainedCapacityId": "mechanics.hip_mobility",
+      "retainedFacets": {},
+      "facetsProposal": {},
+      "disciplines": [
+        "general"
+      ],
+      "status": "NON_ENREGISTRE",
+      "nature": "PERIMETRE_ABSENT",
+      "missingConditionOrProofFr": "Aucun périmètre côté demande."
+    },
+    {
+      "rowId": "c1-amb-902#0",
+      "ambitionId": "c1-amb-902",
+      "importance": "déterminante",
+      "retainedCapacityId": "mechanics.hip_mobility",
+      "retainedFacets": {
+        "axis": "abduction"
+      },
+      "facetsProposal": {},
+      "disciplines": [
+        "mobility"
+      ],
+      "status": "NON_ENREGISTRE",
+      "nature": "PERIMETRE_ABSENT",
+      "missingConditionOrProofFr": "Périmètre d'amplitude par axe à proposer (P-13)."
+    },
+    {
+      "rowId": "c1-amb-910#0",
+      "ambitionId": "c1-amb-910",
+      "importance": "déterminante",
+      "retainedCapacityId": "energy.anaerobic_capacity",
+      "retainedFacets": {
+        "modality": "run"
+      },
+      "facetsProposal": {},
+      "disciplines": [
+        "run"
+      ],
+      "status": "NON_ENREGISTRE",
+      "nature": "PERIMETRE_ABSENT",
+      "missingConditionOrProofFr": "Aucun périmètre côté demande."
+    },
+    {
+      "rowId": "c1-amb-911#0",
+      "ambitionId": "c1-amb-911",
+      "importance": "déterminante",
+      "retainedCapacityId": "energy.anaerobic_capacity",
+      "retainedFacets": {},
+      "facetsProposal": {
+        "modality": "hyrox"
+      },
+      "disciplines": [
+        "hybrid"
+      ],
+      "status": "NON_ENREGISTRE",
+      "nature": "PERIMETRE_ABSENT",
+      "missingConditionOrProofFr": "Aucun périmètre côté demande."
+    },
+    {
+      "rowId": "c1-amb-912#0",
+      "ambitionId": "c1-amb-912",
+      "importance": "déterminante",
+      "retainedCapacityId": "energy.anaerobic_capacity",
+      "retainedFacets": {
+        "modality": "swim"
+      },
+      "facetsProposal": {},
+      "disciplines": [
+        "swim"
+      ],
+      "status": "NON_ENREGISTRE",
+      "nature": "PERIMETRE_ABSENT",
+      "missingConditionOrProofFr": "Aucun périmètre côté demande."
+    },
+    {
+      "rowId": "c1-amb-913#0",
+      "ambitionId": "c1-amb-913",
+      "importance": "déterminante",
+      "retainedCapacityId": "energy.anaerobic_capacity",
+      "retainedFacets": {},
+      "facetsProposal": {},
+      "disciplines": [
+        "run"
+      ],
+      "status": "NON_ENREGISTRE",
+      "nature": "PERIMETRE_ABSENT",
+      "missingConditionOrProofFr": "Aucun périmètre côté demande."
+    }
+  ]
+}

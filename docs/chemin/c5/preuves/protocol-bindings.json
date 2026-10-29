@@ -1,0 +1,247 @@
+{
+  "kind": "chemin-c5-protocol-bindings",
+  "schemaVersion": 1,
+  "noteFr": "Rattachement explicite protocole ↔ capacité ↔ facettes ↔ conditions. Un protocole n'est jamais copié sur toutes les capacités d'une méthode. CORRESPONDANCE_EXACTE = même capacité et mêmes facettes, sans qualification technique ni approbation ; CANDIDAT_A_EXAMINER n'est jamais affiché comme rattaché. Aucun protocole n'est inventé.",
+  "bindings": [
+    {
+      "protocolId": "proto:slr_passive_bilateral",
+      "methodId": "method:hip_rom_v1",
+      "capacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "flexion"
+      },
+      "class": "CORRESPONDANCE_EXACTE",
+      "conditionsFr": [
+        "Genou tendu, passif, bilatéral",
+        "Instrument et fiabilité non vérifiés dans ce dossier"
+      ],
+      "reasonFr": "Le SLR mesure la flexion de hanche (ischio-jambiers) : même capacité, même axe.",
+      "basisClaimIds": [
+        "hip-c02"
+      ]
+    },
+    {
+      "protocolId": "proto:mvic_ck_doms_lab",
+      "methodId": "method:eccentric_tolerance_v1",
+      "capacityId": "muscle.eccentric_tolerance",
+      "facets": {},
+      "class": "CANDIDAT_A_EXAMINER",
+      "conditionsFr": [
+        "Laboratoire (dynamomètre, dosage CK)",
+        "Hommes jeunes récréatifs seulement"
+      ],
+      "reasonFr": "Marqueurs de dommage musculaire en laboratoire : non reproductible dans l'app, pas une mesure de tolérance individuelle sur le terrain.",
+      "basisClaimIds": [
+        "ecc-c01"
+      ]
+    },
+    {
+      "protocolId": "proto:vertical_speed_lab",
+      "methodId": "method:elevation_gain_v1",
+      "capacityId": "terrain.ascent",
+      "facets": {},
+      "class": "CANDIDAT_A_EXAMINER",
+      "conditionsFr": [
+        "Tapis incliné, vitesse verticale imposée 0,35 m/s"
+      ],
+      "reasonFr": "Coût énergétique en montée imposée : pas un test de capacité individuelle ; modalité non fixée (CL-05).",
+      "basisClaimIds": [
+        "ele-c03"
+      ]
+    },
+    {
+      "protocolId": "proto:uphill_timed_field",
+      "methodId": "method:elevation_gain_v1",
+      "capacityId": "terrain.ascent",
+      "facets": {},
+      "class": "CANDIDAT_A_EXAMINER",
+      "conditionsFr": [
+        "Pente connue, piste de test"
+      ],
+      "reasonFr": "Protocole sans validation consultée (référence UNVERIFIED) ; modalité non fixée (CL-05).",
+      "basisClaimIds": []
+    },
+    {
+      "protocolId": "proto:long_run_duration_log",
+      "methodId": "method:ultra_endurance_v1",
+      "capacityId": "energy.ultra_endurance",
+      "facets": {
+        "modality": "run"
+      },
+      "class": "CANDIDAT_A_EXAMINER",
+      "conditionsFr": [
+        "Déclaration de la personne (durée, D+)"
+      ],
+      "reasonFr": "Journal d'exposition en course : exposition déclarée ≠ capacité ; la ligne n'a pas de modalité fixée.",
+      "basisClaimIds": [
+        "ult-c01"
+      ]
+    },
+    {
+      "protocolId": "proto:long_run_duration_log",
+      "methodId": "method:ultra_endurance_v1",
+      "capacityId": "terrain.night",
+      "facets": {
+        "modality": "run"
+      },
+      "class": "CANDIDAT_A_EXAMINER",
+      "conditionsFr": [
+        "Déclaration de sorties de nuit"
+      ],
+      "reasonFr": "Exposition nocturne déclarée ≠ capacité nocturne ; terrain.night n'a pas de facette modalité dans C0.",
+      "basisClaimIds": []
+    },
+    {
+      "protocolId": "proto:hrr_submax_standardized",
+      "methodId": "method:cardiac_recovery_v1",
+      "capacityId": "energy.cardiac_recovery",
+      "facets": {},
+      "class": "CANDIDAT_A_EXAMINER",
+      "conditionsFr": [
+        "Intensité, posture et capteur non fixés"
+      ],
+      "reasonFr": "HRR à 60 s documentée comme mesure, mais modalité et paramètres non fixés : non exploitable tel quel.",
+      "basisClaimIds": [
+        "car-c01",
+        "car-c02"
+      ]
+    },
+    {
+      "protocolId": "proto:dry_static_supervised_time",
+      "methodId": "method:static_dry_apnea_v1",
+      "capacityId": "composition_respiration.static_dry_apnea",
+      "facets": {},
+      "class": "CORRESPONDANCE_EXACTE",
+      "conditionsFr": [
+        "Séance encadrée uniquement, jamais solo",
+        "Temps déclaré ; aucun protocole de test validé consulté"
+      ],
+      "reasonFr": "Temps d'apnée statique à sec en séance encadrée : même capacité. Correspondance sémantique seulement, pas un protocole qualifié.",
+      "basisClaimIds": [
+        "apn-c03"
+      ]
+    },
+    {
+      "protocolId": "proto:hyrox_station_benchmarks",
+      "methodId": "method:high_expenditure_v1",
+      "capacityId": "energy.anaerobic_capacity",
+      "facets": {
+        "modality": "hyrox"
+      },
+      "class": "CANDIDAT_A_EXAMINER",
+      "conditionsFr": [
+        "Percentiles de population jusqu'à 2023/24"
+      ],
+      "reasonFr": "Chrono de station = performance composite de population, pas une mesure individuelle de capacité anaérobie.",
+      "basisClaimIds": [
+        "hex-c03"
+      ]
+    },
+    {
+      "protocolId": "proto:hyrox_station_benchmarks",
+      "methodId": "method:high_expenditure_v1",
+      "capacityId": "muscle.strength_endurance",
+      "facets": {
+        "modality": "hyrox"
+      },
+      "class": "CANDIDAT_A_EXAMINER",
+      "conditionsFr": [
+        "Percentiles de population jusqu'à 2023/24"
+      ],
+      "reasonFr": "Stations de force-endurance (traîneau, fentes, wall balls) : statistique de population, pas une cible individuelle ; muscle.strength_endurance n'a pas de facette modalité dans C0.",
+      "basisClaimIds": [
+        "hex-c03"
+      ]
+    },
+    {
+      "protocolId": "proto:body_comp_user_measures",
+      "methodId": "method:body_composition_training_v1",
+      "capacityId": "composition_respiration.body_composition",
+      "facets": {},
+      "class": "CANDIDAT_A_EXAMINER",
+      "conditionsFr": [
+        "Outils grand public choisis par la personne"
+      ],
+      "reasonFr": "Proxy anthropométrique (tour de taille, balance) : fiabilité non vérifiée, méthodes des ECR non détaillées.",
+      "basisClaimIds": []
+    }
+  ],
+  "noValidProtocol": [
+    {
+      "methodId": "method:hip_rom_v1",
+      "capacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "abduction"
+      },
+      "reasonFr": "Le SLR mesure la flexion ; aucun protocole d'abduction vérifié (GAP-HIP)."
+    },
+    {
+      "methodId": "method:eccentric_tolerance_v1",
+      "capacityId": "muscle.eccentric_tolerance",
+      "facets": {},
+      "reasonFr": "Seul protocole disponible : laboratoire (candidat) ; aucun protocole de terrain validé (GAP-ECC-02)."
+    },
+    {
+      "methodId": "method:eccentric_tolerance_v1",
+      "capacityId": "terrain.technical_descent",
+      "facets": {},
+      "reasonFr": "Aucun protocole ne mesure la descente technique ; le protocole de laboratoire n'y est pas rattaché (GAP-ECC-02)."
+    },
+    {
+      "methodId": "method:elevation_gain_v1",
+      "capacityId": "terrain.ascent",
+      "facets": {},
+      "reasonFr": "Deux protocoles candidats seulement (laboratoire, terrain non validé) ; modalité non fixée (CL-05)."
+    },
+    {
+      "methodId": "method:ultra_endurance_v1",
+      "capacityId": "energy.ultra_endurance",
+      "facets": {},
+      "reasonFr": "Le journal d'exposition est un candidat : exposition ≠ capacité, modalité de la ligne non fixée."
+    },
+    {
+      "methodId": "method:ultra_endurance_v1",
+      "capacityId": "terrain.night",
+      "facets": {},
+      "reasonFr": "Aucun protocole de capacité nocturne ; journal d'exposition candidat seulement."
+    },
+    {
+      "methodId": "method:cardiac_recovery_v1",
+      "capacityId": "energy.cardiac_recovery",
+      "facets": {},
+      "reasonFr": "Paramètres de l'HRR non fixés (intensité, posture, capteur, modalité)."
+    },
+    {
+      "methodId": "method:static_dry_apnea_v1",
+      "capacityId": "composition_respiration.breath_control",
+      "facets": {},
+      "reasonFr": "Le temps d'apnée sèche ne mesure pas le contrôle respiratoire en eau (apn-c04 HYPOTHÈSE ; CL-03)."
+    },
+    {
+      "methodId": "method:high_expenditure_v1",
+      "capacityId": "energy.anaerobic_capacity",
+      "facets": {
+        "modality": "hyrox"
+      },
+      "reasonFr": "Percentiles de stations = statistique de population, pas une mesure individuelle (candidat seulement)."
+    },
+    {
+      "methodId": "method:high_expenditure_v1",
+      "capacityId": "skill.hybrid_transitions",
+      "facets": {},
+      "reasonFr": "Aucun protocole ne mesure les transitions ; les chronos de station n'en rendent pas compte."
+    },
+    {
+      "methodId": "method:high_expenditure_v1",
+      "capacityId": "muscle.strength_endurance",
+      "facets": {},
+      "reasonFr": "Percentiles de stations : candidat seulement ; aucune mesure individuelle de force-endurance."
+    },
+    {
+      "methodId": "method:body_composition_training_v1",
+      "capacityId": "composition_respiration.body_composition",
+      "facets": {},
+      "reasonFr": "Mesures grand public non vérifiées (candidat seulement)."
+    }
+  ]
+}

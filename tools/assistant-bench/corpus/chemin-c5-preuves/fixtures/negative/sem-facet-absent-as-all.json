@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Facette absente ({}) traitée comme « toutes modalités » (exacte)",
+  "expectCode": "E_FALSE_EXACT",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        2,
+        "c1Links",
+        3,
+        "class"
+      ],
+      "value": "CORRESPONDANCE_EXACTE"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "c5-snapshot-c0-capacities",
+  "capacities": [
+    {
+      "id": "mechanics.hip_mobility",
+      "facets": {
+        "axis": [
+          "abduction",
+          "flexion"
+        ]
+      }
+    },
+    {
+      "id": "terrain.ascent",
+      "facets": {}
+    },
+    {
+      "id": "energy.anaerobic_capacity",
+      "facets": {
+        "modality": [
+          "run",
+          "bike",
+          "swim",
+          "hyrox"
+        ]
+      }
+    }
+  ],
+  "scopes": [
+    {
+      "id": "mechanics.hip_mobility:legacy_quality",
+      "capacityId": "mechanics.hip_mobility",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "fixture"
+    },
+    {
+      "id": "energy.anaerobic_capacity:fixture_sprint",
+      "capacityId": "energy.anaerobic_capacity",
+      "status": "PROPOSED",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_MESURE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "fixture sprint"
+    }
+  ]
+}

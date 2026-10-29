@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Exigence en nage présentée comme exacte pour une ligne en course",
+  "expectCode": "E_FALSE_EXACT",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        2,
+        "c1Links",
+        2,
+        "class"
+      ],
+      "value": "CORRESPONDANCE_EXACTE"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "descriptionFr": "Référence scientifique sans DOI ni PMID",
+  "expectCode": "E_REF_INCOMPLETE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/references.json",
+      "op": "set",
+      "path": [
+        "references",
+        0,
+        "citation",
+        "doi"
+      ],
+      "value": null
+    },
+    {
+      "file": "docs/chemin/c5/preuves/references.json",
+      "op": "set",
+      "path": [
+        "references",
+        0,
+        "citation",
+        "pmid"
+      ],
+      "value": null
+    }
+  ]
+}

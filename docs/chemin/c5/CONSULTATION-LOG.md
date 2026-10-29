@@ -34,3 +34,21 @@ Aucun `dateVerification` n'est antérieur à cette consultation. Aucune date inv
 | pubmed.ncbi.nlm.nih.gov HTML | 403/captcha via WebFetch ; curl partiel | E-utilities utilisés comme source de vérité |
 
 Date complément : **2026-10-28 ~18:00 Europe/Paris**.
+
+## Dossier de preuves — 2026-10-29 (Europe/Paris)
+
+Détail complet (URL, code HTTP, heure, empreintes) : `preuves/references.json`, `preuves/events.json` et `docs/evidence/chemin-c5-preuves-20261029/`.
+
+| URL / outil | HTTP | Heure | Notes |
+| --- | ---: | --- | --- |
+| NCBI E-utilities esummary/efetch (24 PMID) | 200 | 10:35–10:39 | Source de vérité bibliographique ; 5 citations #227 corrigées |
+| Europe PMC fullTextXML (PMC12305623, PMC11129977, PMC9189713, PMC10363065, PMC11989159) | 200 | 10:36 | Textes intégraux lus ; extraits versionnés |
+| PDF DHM Valdivia-Valdivia (Diving Hyperb Med 2021;51(2)) | 200 | 10:38 | Année corrigée 2020 → 2021 |
+| https://www.aidainternational.org/About/4 | 200 | 10:39 | « Safety first, never dive alone! » |
+| https://dan.org/alert-diver/article/freediving-safety-awareness/ | 200 | 10:39 | Jamais seul, pas d'hyperventilation |
+| Page + PDF descriptif + PDF barrières Diagonale 2026 | 200 | 10:37 | D+ 10 191 m (PDF) vs 10 200 m (page) |
+| Règlement A.S.O. 2026 (PDF) | 200 | 10:36 | Temps maximal 6 h (édition 2026) |
+| Ancien site grand public 2026 | 500 | 10:36 | Échec, non utilisé |
+| https://www.asicsmarathondeparis.com/fr/faq · /fr/reglement-tirage-au-sort | 200 | 10:37 | Édition 2027 (4 avril 2027, Cadence Running United) |
+| IRONMAN Competition Rules 2026 (PDF) · AIG IRONMAN California 2026 (PDF) · article distances | 200 | 10:38 | Barrières propres à chaque épreuve |
+| https://hyrox.com/rulebook/ | 429 | 10:39 | Limitation (200 le 2026-10-28) ; rulebook Singles 26/27 lu sur l'hôte hyroxfinland (200, 10:36) |

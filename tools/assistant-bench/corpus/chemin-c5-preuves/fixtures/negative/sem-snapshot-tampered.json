@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Source épinglée modifiée dans l'instantané",
+  "expectCode": "E_SNAPSHOT_TAMPERED",
+  "patch": [
+    {
+      "file": "snapshot/c1-rows.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "retainedFacets"
+      ],
+      "value": {
+        "axis": "abduction"
+      }
+    }
+  ]
+}

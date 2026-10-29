@@ -1,0 +1,19 @@
+{
+  "descriptionFr": "Règle de sécurité ni sourcée ni déclarée NON_SOURCE",
+  "expectCode": "E_ITEM_UNSOURCED",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "safetyRules",
+        0
+      ],
+      "value": {
+        "textFr": "Règle sans source"
+      }
+    }
+  ]
+}

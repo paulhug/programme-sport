@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Référence vérifiée sans date de consultation",
+  "expectCode": "E_REF_NO_DATE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/references.json",
+      "op": "delete",
+      "path": [
+        "references",
+        0,
+        "consultation",
+        "date"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "descriptionFr": "Sceau ADAPTÉ préenregistré dans une fiche",
+  "expectCode": "E_SEAL_PRERECORDED",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/methods/fixture-hip.md",
+      "op": "append_text",
+      "value": "\n| sceau | ADAPTÉ |\n"
+    }
+  ]
+}

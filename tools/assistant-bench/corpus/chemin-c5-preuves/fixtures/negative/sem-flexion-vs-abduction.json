@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Exigence en flexion présentée comme exacte pour une ligne abduction",
+  "expectCode": "E_FALSE_EXACT",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        1,
+        "c1Links",
+        0,
+        "class"
+      ],
+      "value": "CORRESPONDANCE_EXACTE"
+    }
+  ]
+}

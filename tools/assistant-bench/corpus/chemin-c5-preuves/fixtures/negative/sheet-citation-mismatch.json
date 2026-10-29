@@ -1,0 +1,12 @@
+{
+  "descriptionFr": "PMID attribué au mauvais auteur dans la fiche",
+  "expectCode": "E_SHEET_CITATION_MISMATCH",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/methods/fixture-hip.md",
+      "op": "replace_text",
+      "old": "**Alpha A, Beta B**",
+      "value": "**Bontemps et al.**"
+    }
+  ]
+}

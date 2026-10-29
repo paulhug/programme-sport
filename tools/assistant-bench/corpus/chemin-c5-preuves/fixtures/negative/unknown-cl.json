@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Décision CL inexistante (CL-13)",
+  "expectCode": "E_UNKNOWN_CL",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "claudeDecisionRefs"
+      ],
+      "value": [
+        "CL-13"
+      ]
+    }
+  ]
+}

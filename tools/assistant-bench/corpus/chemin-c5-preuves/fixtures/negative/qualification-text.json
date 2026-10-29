@@ -1,0 +1,11 @@
+{
+  "descriptionFr": "Fiche affirmant « la méthode est validée »",
+  "expectCode": "E_QUALIFICATION_CLAIM",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/methods/fixture-hip.md",
+      "op": "append_text",
+      "value": "\nLa méthode est validée pour tous.\n"
+    }
+  ]
+}

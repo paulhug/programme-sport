@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Méthode déclarée QUALIFIE",
+  "expectCode": "E_QUALIFICATION_CLAIM",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "qualificationStatus"
+      ],
+      "value": "QUALIFIE"
+    }
+  ]
+}

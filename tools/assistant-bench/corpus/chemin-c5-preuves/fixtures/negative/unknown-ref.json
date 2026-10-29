@@ -1,0 +1,20 @@
+{
+  "descriptionFr": "Affirmation renvoyant à une référence inexistante",
+  "expectCode": "E_UNKNOWN_REF",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "claims",
+        0,
+        "refIds"
+      ],
+      "value": [
+        "ref:inexistante"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "kind": "c5-snapshot-archetypes",
+  "migrationProvToId": {
+    "prov:rom_target": "rom_target"
+  },
+  "archetypes": [
+    {
+      "id": "rom_target",
+      "disciplines": [
+        "mobility"
+      ],
+      "capacities": [
+        {
+          "capacityId": "mechanics.hip_mobility",
+          "facets": {},
+          "role": "useful",
+          "noteFr": "préciser axis=flexion|abduction"
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/fixture-hip.md"
+      ],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "road_5k",
+      "disciplines": [
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.anaerobic_capacity",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "required",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": []
+    }
+  ]
+}

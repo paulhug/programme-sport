@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Capacité C0 inexistante",
+  "expectCode": "E_C0_UNKNOWN_CAPACITY",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "c0Candidates",
+        0,
+        "capacityId"
+      ],
+      "value": "mechanics.splits"
+    }
+  ]
+}

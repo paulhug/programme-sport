@@ -1,0 +1,63 @@
+{
+  "descriptionFr": "Protocole recopié sur toutes les capacités de la méthode (même raison)",
+  "expectCode": "E_PROTOCOL_BLANKET",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/protocol-bindings.json",
+      "op": "set",
+      "path": [
+        "bindings"
+      ],
+      "value": [
+        {
+          "protocolId": "proto:fixture_slr",
+          "methodId": "method:fixture_hip_v1",
+          "capacityId": "mechanics.hip_mobility",
+          "facets": {
+            "axis": "flexion"
+          },
+          "class": "CORRESPONDANCE_EXACTE",
+          "conditionsFr": [
+            "Genou tendu"
+          ],
+          "reasonFr": "Le SLR mesure la flexion.",
+          "basisClaimIds": [
+            "fx-c01"
+          ]
+        },
+        {
+          "protocolId": "proto:fixture_slr",
+          "methodId": "method:fixture_hip_v1",
+          "capacityId": "mechanics.hip_mobility",
+          "facets": {
+            "axis": "abduction"
+          },
+          "class": "CORRESPONDANCE_EXACTE",
+          "conditionsFr": [
+            "Genou tendu"
+          ],
+          "reasonFr": "Le SLR mesure la flexion.",
+          "basisClaimIds": [
+            "fx-c01"
+          ]
+        },
+        {
+          "protocolId": "proto:fixture_run_test",
+          "methodId": "method:fixture_hip_v1",
+          "capacityId": "energy.anaerobic_capacity",
+          "facets": {
+            "modality": "run"
+          },
+          "class": "CORRESPONDANCE_EXACTE",
+          "conditionsFr": [
+            "Piste"
+          ],
+          "reasonFr": "Test de course pour une capacité en course.",
+          "basisClaimIds": [
+            "fx-c03"
+          ]
+        }
+      ]
+    }
+  ]
+}

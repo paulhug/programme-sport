@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Lien archétype→fiche méthode présenté comme méthode qualifiée",
+  "expectCode": "E_LINK_AS_QUALIFICATION",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "archetypeLinks",
+        0,
+        "methodQualified"
+      ],
+      "value": true
+    }
+  ]
+}

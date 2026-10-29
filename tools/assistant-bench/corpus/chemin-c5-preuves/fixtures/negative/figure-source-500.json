@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Chiffre de défi appuyé sur une source non consultée (HTTP 500)",
+  "expectCode": "E_EVENT_FIGURE_NO_SOURCE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/events.json",
+      "op": "set",
+      "path": [
+        "figures",
+        0,
+        "sourceId"
+      ],
+      "value": "src:fixture_down"
+    }
+  ]
+}

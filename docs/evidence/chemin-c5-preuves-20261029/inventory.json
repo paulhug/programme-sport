@@ -1,0 +1,346 @@
+{
+  "date": "2026-10-29",
+  "timezone": "Europe/Paris",
+  "raw": [
+    {
+      "file": "PMC10363065.txt",
+      "bytes": 49189,
+      "sha256": "45549874ad9d817d8a15fecd22481b78adc7a0c398244387b4ca90978b07389a",
+      "committed": false
+    },
+    {
+      "file": "PMC10363065.xml",
+      "bytes": 131101,
+      "sha256": "55310e941915af34c92a05cb87bcd1e81ec08b8dcc8fa3f85380cbef0bf23e0d",
+      "committed": false
+    },
+    {
+      "file": "PMC11129977.txt",
+      "bytes": 35908,
+      "sha256": "8e06416b6b8a3ba7127c6519cef0fd1d961a6e5414e7c8898d26f3ccd6d89049",
+      "committed": false
+    },
+    {
+      "file": "PMC11129977.xml",
+      "bytes": 77877,
+      "sha256": "cb8e51cad52660ed044db8cf2e1b5e1e5ebfab0bdc1849bf966a998eb1eb5fb4",
+      "committed": false
+    },
+    {
+      "file": "PMC11989159.txt",
+      "bytes": 119893,
+      "sha256": "48f19108db0957d2c32573800ba2dd0ea8ec1a4831fde794f737ab27ee132057",
+      "committed": false
+    },
+    {
+      "file": "PMC11989159.xml",
+      "bytes": 351731,
+      "sha256": "396a42c177c8902d14a6f6568c8ae6bce1edb4be3a6efae7032075d20653cb30",
+      "committed": false
+    },
+    {
+      "file": "PMC12305623.txt",
+      "bytes": 79906,
+      "sha256": "b943c1fd28e67b21ac050d199c15bb832ac4f71cdf7d8e36f67193bebae0bd16",
+      "committed": false
+    },
+    {
+      "file": "PMC12305623.xml",
+      "bytes": 179260,
+      "sha256": "b1ec47c300568d547e3f8ab47f000be89820494b01458943e571e9418eea2363",
+      "committed": false
+    },
+    {
+      "file": "PMC9189713.txt",
+      "bytes": 52737,
+      "sha256": "bc1fd83c5aacf4bbf85c93a18d58e8e198ab0be57c1ed41d0166946ecbf79413",
+      "committed": false
+    },
+    {
+      "file": "PMC9189713.xml",
+      "bytes": 148430,
+      "sha256": "32c088a4633491281c23be4efe17c983e1a67443591565707409bd73298025c4",
+      "committed": false
+    },
+    {
+      "file": "amp_faq",
+      "bytes": 207003,
+      "sha256": "a8918ddca2d9eab6cf23e142778a9e9f1279ff12c8fdb8c7584a93ff17bf125f",
+      "committed": false
+    },
+    {
+      "file": "amp_faq.txt",
+      "bytes": 12833,
+      "sha256": "4bb70e1c1422749ee76b3930c5608d8d06c419e14ff313a2cf4087eb1b8767ed",
+      "committed": false
+    },
+    {
+      "file": "amp_reglement-tirage-au-sort",
+      "bytes": 245326,
+      "sha256": "db382777afc7f670fa11b2e9d280d693170578ae3f6139a32f8e80355edc3904",
+      "committed": false
+    },
+    {
+      "file": "amp_reglement-tirage-au-sort.txt",
+      "bytes": 52116,
+      "sha256": "7902a9e0ba5d2ab24e5f4df34a844b9c5eb1c4c5ed733f35867b4d701bb4fe71",
+      "committed": false
+    },
+    {
+      "file": "aso.txt",
+      "bytes": 88087,
+      "sha256": "87428d4d41619a3e8a4d5152fa40786d9383e5f5bdd53999b0d4023db2dae99a",
+      "committed": false
+    },
+    {
+      "file": "barr.txt",
+      "bytes": 10432,
+      "sha256": "67eccb4157346f896167c6f899b74ab976b494e0f6d1d266330efbbbcdbb42da",
+      "committed": false
+    },
+    {
+      "file": "desc.txt",
+      "bytes": 25033,
+      "sha256": "7f3d10a707f927c53c2bf027e7b2dc74e27946249374b6ea8a0d23aa260f6d9e",
+      "committed": false
+    },
+    {
+      "file": "descraw.txt",
+      "bytes": 17837,
+      "sha256": "dfe003b882b5043e649369c13cc728b23ea2854b918bd31da6dd63ba55d0a421",
+      "committed": false
+    },
+    {
+      "file": "dhm.pdf",
+      "bytes": 2669867,
+      "sha256": "993439e6463221a40c3b007aca02f5a2acdc57706bf29eb6d5343135d28d6102",
+      "committed": false
+    },
+    {
+      "file": "dhm.txt",
+      "bytes": 17469,
+      "sha256": "09d083fb527645dabf697df9528cf70c472a65458ecbdfb14badf420e277d22b",
+      "committed": false
+    },
+    {
+      "file": "diag.txt",
+      "bytes": 9851,
+      "sha256": "c4aa7be7d84657f96f4a32c35885cc721ca7abe456410937525094a8fb8cae95",
+      "committed": false
+    },
+    {
+      "file": "efetch.txt",
+      "bytes": 35278,
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8",
+      "committed": false
+    },
+    {
+      "file": "efetch2.txt",
+      "bytes": 21295,
+      "sha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b",
+      "committed": false
+    },
+    {
+      "file": "efetch3.txt",
+      "bytes": 2844,
+      "sha256": "91d5fc7e76ae579032dcd2f9bdc6a31ef7818d00c089d3096e546b9c449844d7",
+      "committed": false
+    },
+    {
+      "file": "esummary.json",
+      "bytes": 24963,
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d",
+      "committed": false
+    },
+    {
+      "file": "esummary2.json",
+      "bytes": 15349,
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c",
+      "committed": false
+    },
+    {
+      "file": "gr_diag_2026_av_barrieres_horaires.pdf",
+      "bytes": 1684744,
+      "sha256": "eecca69c0ff5212950d08928f891296374b7b553ecd9e26ed04caa4fcefec0ab",
+      "committed": false
+    },
+    {
+      "file": "gr_diagonale_des_fous_2026okdesc.pdf",
+      "bytes": 197749,
+      "sha256": "a885f42ae145bf1c5e136bed3e9a51a6045903a5ce6d415eff5ca55eba394c1c",
+      "committed": false
+    },
+    {
+      "file": "gr_reglement",
+      "bytes": 63006,
+      "sha256": "4f3fd0c93c7dc807d4c28a702392709ff5c340e671b9e5b459fda87f4cc21c5e",
+      "committed": false
+    },
+    {
+      "file": "hyrox.txt",
+      "bytes": 116357,
+      "sha256": "a4e8c3af0c06a9c74408f5639f0526d4ea9f103b42424aa440e570e917136785",
+      "committed": false
+    },
+    {
+      "file": "idconv.json",
+      "bytes": 781,
+      "sha256": "fe05d1e480bdf0f541f178e3a1b5bfc2a1bd788bb0b3745047a45b8d415d3cf2",
+      "committed": false
+    },
+    {
+      "file": "im_cal.pdf",
+      "bytes": 31878613,
+      "sha256": "b8040e7b20986ba261decb646282fd335b1ebe4293430d81a18d3f0fa09bcf18",
+      "committed": false
+    },
+    {
+      "file": "im_cal.txt",
+      "bytes": 116159,
+      "sha256": "724745403b3e74c3049bd8679ef04e61d2aa2bd7de5584d503058e5316bc0b2f",
+      "committed": false
+    },
+    {
+      "file": "im_rules.pdf",
+      "bytes": 469407,
+      "sha256": "3fbc986b41f56ee3fcfa4d747435767263743e445020c174fd06f258588bce21",
+      "committed": false
+    },
+    {
+      "file": "im_rules.txt",
+      "bytes": 83368,
+      "sha256": "e2325eda64a6455c22eec9175f72b4ee9c4033113a351fe25ae2e10621a6269a",
+      "committed": false
+    },
+    {
+      "file": "ironman.txt",
+      "bytes": 16781,
+      "sha256": "85c4da4f351892640ef6798731cd65cb15a909cc00aa6351234db4bcf5f6133c",
+      "committed": false
+    },
+    {
+      "file": "raw_0cdfc819",
+      "bytes": 779276,
+      "sha256": "2ff75f81344de84d6ca00e2464b8830ae87fd69ac168e1478f68dc0acd31ecc7",
+      "committed": false
+    },
+    {
+      "file": "raw_1cd76565",
+      "bytes": 43232,
+      "sha256": "98e7a85b349e2311b527ad7a813b2c01657c67ab4f99ed633baef3924b25389d",
+      "committed": false
+    },
+    {
+      "file": "raw_215fe837",
+      "bytes": 564,
+      "sha256": "634b309b4f98a394a1e1b4c81ed6748baf6561ed16b6c96b22085dff1ccfca65",
+      "committed": false
+    },
+    {
+      "file": "raw_6287a099",
+      "bytes": 1332499,
+      "sha256": "4a70e5d20f9c0cf507f1459e89dadc14ad21551dcf702b3a67d2232e28183b34",
+      "committed": false
+    },
+    {
+      "file": "raw_ec5d8205",
+      "bytes": 684899,
+      "sha256": "9fceda46e329a58c593226e2e6706be4e3d461502942b0139dfe64b0438bc829",
+      "committed": false
+    },
+    {
+      "file": "raw_f6d85c33",
+      "bytes": 320,
+      "sha256": "3814c30fac3230d298f66aa7a5c5577cb5d58d5e636bef6a20bc5313df3439af",
+      "committed": false
+    },
+    {
+      "file": "w_1eb534",
+      "bytes": 25552,
+      "sha256": "7d3f8dca1fe9e74629c6ce1d6abed4b68928cd1ec396337bfed2f7dff0b0352f",
+      "committed": false
+    },
+    {
+      "file": "w_215fe8",
+      "bytes": 564,
+      "sha256": "634b309b4f98a394a1e1b4c81ed6748baf6561ed16b6c96b22085dff1ccfca65",
+      "committed": false
+    },
+    {
+      "file": "w_d12cd9",
+      "bytes": 440974,
+      "sha256": "0db298e7b97e0af8ec19faf165796c21a4cb2f3d726d6f607a94db8c50233cd4",
+      "committed": false
+    }
+  ],
+  "committed": [
+    {
+      "file": "excerpts/PMC10363065.md",
+      "sha256": "5b668436f41c6646b10f0788425b9c350985921d038a550ec14872c6fc4bc6c1"
+    },
+    {
+      "file": "excerpts/PMC11129977.md",
+      "sha256": "dba3121d0bd74e7105c745751db72c962e41724cc95aa64209a255c4c318bb7e"
+    },
+    {
+      "file": "excerpts/PMC11989159.md",
+      "sha256": "2220aa1f579f93391ca3019982722cf7120b434317beecb595f393711cab9ee4"
+    },
+    {
+      "file": "excerpts/PMC12305623.md",
+      "sha256": "217675ab8a222aa39850acc4699206aea4a6124052ca929eeca0d95bc3bd33ff"
+    },
+    {
+      "file": "excerpts/PMC9189713.md",
+      "sha256": "a9dfde46ec8644cd926b87579b95713d9d6007a7498e474ff0397d7fb3cc70b3"
+    },
+    {
+      "file": "excerpts/aida-dan.md",
+      "sha256": "262cab7a44923925da88558e48bd689e88b4f52c85e8221e2bd841299ddbb058"
+    },
+    {
+      "file": "excerpts/valdivia2021-dhm.md",
+      "sha256": "30290f2087d5d79fb89cf64200e8e0d91b6ee7ea38c3a0a84a9357b990b0620a"
+    },
+    {
+      "file": "events/diagonale-barrieres-2026.md",
+      "sha256": "8ba01e1304e7ede467a11b600bccf4dab80989962f3cec3ed19e33a000fc63bd"
+    },
+    {
+      "file": "events/diagonale-page.md",
+      "sha256": "0aaff8820a95d5aeceab6975ea74fe255dd76f9f71c7716027e7bb3d1cce0b1a"
+    },
+    {
+      "file": "events/hyrox.md",
+      "sha256": "6308c09cd3e673a1ef70a4ed89dc140203e953e2c9dc559af5fe37b197504505"
+    },
+    {
+      "file": "events/ironman.md",
+      "sha256": "489f79c17117ba8a36d2402cce5f3686ae718324e392a784042f1e7822565b5e"
+    },
+    {
+      "file": "events/marathon-paris.md",
+      "sha256": "b1cb83561ecf62b330d8baf985265d0b3521c0842d6f4fe1114942c614a5d7c4"
+    },
+    {
+      "file": "pubmed/efetch-1.txt",
+      "sha256": "46d2b09d73fe9915414d967734c07af5c4797bd5818bdfcb439603632c7c86d8"
+    },
+    {
+      "file": "pubmed/efetch-2.txt",
+      "sha256": "00dacfc9fe3ba1525d43d3bff3a770ff06f4c5f0edec1217e5e9ded1510e542b"
+    },
+    {
+      "file": "pubmed/efetch-3.txt",
+      "sha256": "91d5fc7e76ae579032dcd2f9bdc6a31ef7818d00c089d3096e546b9c449844d7"
+    },
+    {
+      "file": "pubmed/esummary-1.json",
+      "sha256": "20730d35aba23c3ad2a8abb1c7f700bd10845545ba1f4ea8f3a1e86c2bad798d"
+    },
+    {
+      "file": "pubmed/esummary-2.json",
+      "sha256": "60dd49681e9872ddd6eb2c6ac948df80f165fa45a9b1be4416ad00b1fe08911c"
+    }
+  ]
+}

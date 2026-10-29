@@ -1,0 +1,15 @@
+{
+  "descriptionFr": "Instantané C1 sans facetsProposal",
+  "expectCode": "E_FACET_DROPPED",
+  "patch": [
+    {
+      "file": "snapshot/c1-rows.json",
+      "op": "delete",
+      "path": [
+        "rows",
+        0,
+        "facetsProposal"
+      ]
+    }
+  ]
+}

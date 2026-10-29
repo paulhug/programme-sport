@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Comptes de ligne contredisant les liens",
+  "expectCode": "E_SUMMARY_MISMATCH",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "counts",
+        "c1",
+        "CORRESPONDANCE_EXACTE"
+      ],
+      "value": 3
+    }
+  ]
+}

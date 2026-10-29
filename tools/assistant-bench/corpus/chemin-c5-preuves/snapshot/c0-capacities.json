@@ -1,0 +1,1056 @@
+{
+  "kind": "c5-snapshot-c0-capacities",
+  "runtimeEnabled": false,
+  "proposalStatus": "APPROVED_WITH_CHANGES_BY_CLAUDE",
+  "capacities": [
+    {
+      "id": "energy.aerobic_base",
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      }
+    },
+    {
+      "id": "energy.threshold",
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      }
+    },
+    {
+      "id": "energy.max_aerobic_power",
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      }
+    },
+    {
+      "id": "energy.anaerobic_power",
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      }
+    },
+    {
+      "id": "energy.anaerobic_capacity",
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      }
+    },
+    {
+      "id": "energy.ultra_endurance",
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      }
+    },
+    {
+      "id": "energy.cardiac_recovery",
+      "facets": {
+        "modality": [
+          "run",
+          "walk",
+          "bike",
+          "swim",
+          "climb",
+          "hyrox",
+          "ruck",
+          "mobility",
+          "combat"
+        ]
+      }
+    },
+    {
+      "id": "muscle.pull_strength",
+      "facets": {
+        "pattern": [
+          "vertical",
+          "horizontal",
+          "accessory"
+        ]
+      }
+    },
+    {
+      "id": "muscle.push_strength",
+      "facets": {
+        "pattern": [
+          "vertical",
+          "horizontal",
+          "accessory"
+        ]
+      }
+    },
+    {
+      "id": "muscle.squat_strength",
+      "facets": {}
+    },
+    {
+      "id": "muscle.hinge_strength",
+      "facets": {}
+    },
+    {
+      "id": "muscle.carry_strength",
+      "facets": {}
+    },
+    {
+      "id": "muscle.relative_strength",
+      "facets": {}
+    },
+    {
+      "id": "muscle.power",
+      "facets": {}
+    },
+    {
+      "id": "muscle.strength_endurance",
+      "facets": {}
+    },
+    {
+      "id": "muscle.eccentric_tolerance",
+      "facets": {}
+    },
+    {
+      "id": "muscle.core_stability",
+      "facets": {}
+    },
+    {
+      "id": "muscle.grip_strength",
+      "facets": {}
+    },
+    {
+      "id": "muscle.grip_endurance",
+      "facets": {}
+    },
+    {
+      "id": "mechanics.impact_tolerance",
+      "facets": {}
+    },
+    {
+      "id": "mechanics.hip_mobility",
+      "facets": {
+        "axis": [
+          "abduction",
+          "flexion",
+          "extension",
+          "rotation"
+        ]
+      }
+    },
+    {
+      "id": "mechanics.shoulder_mobility",
+      "facets": {
+        "axis": [
+          "flexion",
+          "abduction",
+          "rotation"
+        ]
+      }
+    },
+    {
+      "id": "mechanics.ankle_mobility",
+      "facets": {}
+    },
+    {
+      "id": "mechanics.thoracic_mobility",
+      "facets": {}
+    },
+    {
+      "id": "mechanics.joint_stability",
+      "facets": {}
+    },
+    {
+      "id": "mechanics.balance",
+      "facets": {}
+    },
+    {
+      "id": "mechanics.proprioception",
+      "facets": {}
+    },
+    {
+      "id": "terrain.ascent",
+      "facets": {}
+    },
+    {
+      "id": "terrain.technical_descent",
+      "facets": {}
+    },
+    {
+      "id": "terrain.loaded_carry_endurance",
+      "facets": {}
+    },
+    {
+      "id": "terrain.heat_tolerance",
+      "facets": {}
+    },
+    {
+      "id": "terrain.altitude_tolerance",
+      "facets": {}
+    },
+    {
+      "id": "terrain.night",
+      "facets": {}
+    },
+    {
+      "id": "composition_respiration.body_composition",
+      "facets": {}
+    },
+    {
+      "id": "composition_respiration.static_dry_apnea",
+      "facets": {}
+    },
+    {
+      "id": "composition_respiration.breath_control",
+      "facets": {}
+    },
+    {
+      "id": "skill.running",
+      "facets": {}
+    },
+    {
+      "id": "skill.cycling",
+      "facets": {}
+    },
+    {
+      "id": "skill.swimming",
+      "facets": {}
+    },
+    {
+      "id": "skill.climbing",
+      "facets": {}
+    },
+    {
+      "id": "skill.combat",
+      "facets": {}
+    },
+    {
+      "id": "skill.hybrid_transitions",
+      "facets": {}
+    }
+  ],
+  "scopes": [
+    {
+      "id": "composition_respiration.breath_control:autonomous_supervised_pool",
+      "capacityId": "composition_respiration.breath_control",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_CONTEXTE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Pratique autonome en piscine dans le cadre supervisé déjà exigé par le code ; aucune certification aquatique."
+    },
+    {
+      "id": "energy.aerobic_base:field_running_proxy:modality_run",
+      "capacityId": "energy.aerobic_base",
+      "status": "PROPOSED",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_MESURE",
+      "protocolIds": [],
+      "associatedProtocolIds": [
+        "cooper_720",
+        "leger_20m"
+      ],
+      "definitionFr": "Test de terrain en course (navettes ou distance sur temps fixé) ; indicateur indirect, ni watts ni laboratoire."
+    },
+    {
+      "id": "energy.aerobic_base:flat_running_performance:modality_run",
+      "capacityId": "energy.aerobic_base",
+      "status": "PROPOSED",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run",
+        "terrain": "flat",
+        "load": null
+      },
+      "nature235": "DEMANDE_MESURE",
+      "protocolIds": [
+        "run_5k",
+        "run_10k",
+        "run_15k",
+        "run_21k",
+        "run_30k",
+        "run_42k"
+      ],
+      "associatedProtocolIds": [
+        "run_10k",
+        "run_15k",
+        "run_21k",
+        "run_30k",
+        "run_42k",
+        "run_5k"
+      ],
+      "definitionFr": "Temps sur distance mesurée en course plate. Chaque distance et sa version de protocole restent distinctes."
+    },
+    {
+      "id": "energy.aerobic_base:hybrid_stations",
+      "capacityId": "energy.aerobic_base",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_CONTEXTE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Contexte de stations hybrides personnel ; les exigences de chaque station ne sont pas interchangeables."
+    },
+    {
+      "id": "energy.aerobic_base:multisport_exposure",
+      "capacityId": "energy.aerobic_base",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Expositions multisports décrites par les données existantes, sans transfert implicite entre sports."
+    },
+    {
+      "id": "energy.aerobic_base:running_feasibility:modality_run",
+      "capacityId": "energy.aerobic_base",
+      "status": "PROPOSED",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Lecture de faisabilité en course ; ce lecteur n’est pas une méthode de préparation."
+    },
+    {
+      "id": "energy.anaerobic_capacity:hybrid_stations",
+      "capacityId": "energy.anaerobic_capacity",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_CONTEXTE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Contexte de stations hybrides personnel ; les exigences de chaque station ne sont pas interchangeables."
+    },
+    {
+      "id": "energy.max_aerobic_power:estimated_running_paces:modality_run",
+      "capacityId": "energy.max_aerobic_power",
+      "status": "PROPOSED",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Allures estimées de course à partir d’une référence ; aucun seuil physiologique mesuré."
+    },
+    {
+      "id": "energy.max_aerobic_power:field_running_proxy:modality_run",
+      "capacityId": "energy.max_aerobic_power",
+      "status": "PROPOSED",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_MESURE",
+      "protocolIds": [],
+      "associatedProtocolIds": [
+        "cooper_720",
+        "leger_20m"
+      ],
+      "definitionFr": "Test de terrain en course (navettes ou distance sur temps fixé) ; indicateur indirect, ni watts ni laboratoire."
+    },
+    {
+      "id": "energy.threshold:estimated_running_paces:modality_run",
+      "capacityId": "energy.threshold",
+      "status": "PROPOSED",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [
+        "run_10k",
+        "run_15k",
+        "run_21k",
+        "run_30k",
+        "run_42k",
+        "run_5k"
+      ],
+      "definitionFr": "Allures estimées de course à partir d’une référence ; aucun seuil physiologique mesuré."
+    },
+    {
+      "id": "energy.ultra_endurance:recent_discipline_exposure",
+      "capacityId": "energy.ultra_endurance",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Calibrage à partir des expositions récentes de la discipline, pas qualification universelle de longue durée."
+    },
+    {
+      "id": "energy.ultra_endurance:running_feasibility:modality_run",
+      "capacityId": "energy.ultra_endurance",
+      "status": "PROPOSED",
+      "facets": {
+        "modality": "run"
+      },
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Lecture de faisabilité en course ; ce lecteur n’est pas une méthode de préparation."
+    },
+    {
+      "id": "mechanics.ankle_mobility:bounded_current_session",
+      "capacityId": "mechanics.ankle_mobility",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes."
+    },
+    {
+      "id": "mechanics.ankle_mobility:legacy_quality",
+      "capacityId": "mechanics.ankle_mobility",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés."
+    },
+    {
+      "id": "mechanics.hip_mobility:bounded_current_session",
+      "capacityId": "mechanics.hip_mobility",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes."
+    },
+    {
+      "id": "mechanics.hip_mobility:legacy_quality",
+      "capacityId": "mechanics.hip_mobility",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés."
+    },
+    {
+      "id": "mechanics.shoulder_mobility:bounded_current_session",
+      "capacityId": "mechanics.shoulder_mobility",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes."
+    },
+    {
+      "id": "mechanics.shoulder_mobility:legacy_quality",
+      "capacityId": "mechanics.shoulder_mobility",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés."
+    },
+    {
+      "id": "mechanics.thoracic_mobility:bounded_current_session",
+      "capacityId": "mechanics.thoracic_mobility",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes."
+    },
+    {
+      "id": "mechanics.thoracic_mobility:legacy_quality",
+      "capacityId": "mechanics.thoracic_mobility",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés."
+    },
+    {
+      "id": "muscle.core_stability:bounded_current_session",
+      "capacityId": "muscle.core_stability",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes."
+    },
+    {
+      "id": "muscle.core_stability:front_plank_hold",
+      "capacityId": "muscle.core_stability",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_MESURE",
+      "protocolIds": [
+        "plank_120"
+      ],
+      "associatedProtocolIds": [
+        "plank_120"
+      ],
+      "definitionFr": "Temps de maintien en gainage frontal, conditions du protocole du pack ; aucune stabilité clinique globale."
+    },
+    {
+      "id": "muscle.core_stability:legacy_quality",
+      "capacityId": "muscle.core_stability",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés."
+    },
+    {
+      "id": "muscle.grip_endurance:bodyweight_dead_hang",
+      "capacityId": "muscle.grip_endurance",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": "bodyweight"
+      },
+      "nature235": "DEMANDE_MESURE",
+      "protocolIds": [
+        "hang_max"
+      ],
+      "associatedProtocolIds": [
+        "hang_max"
+      ],
+      "definitionFr": "Suspension continue au poids du corps ; prise et conditions doivent rester comparables. Ne mesure pas une force dynamométrique."
+    },
+    {
+      "id": "muscle.grip_strength:bodyweight_dead_hang",
+      "capacityId": "muscle.grip_strength",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": "bodyweight"
+      },
+      "nature235": "INCOHERENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [
+        "hang_max"
+      ],
+      "definitionFr": "Suspension continue au poids du corps ; prise et conditions doivent rester comparables. Ne mesure pas une force dynamométrique."
+    },
+    {
+      "id": "muscle.hinge_strength:legacy_quality",
+      "capacityId": "muscle.hinge_strength",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés."
+    },
+    {
+      "id": "muscle.pull_strength:first_pullup_assessment",
+      "capacityId": "muscle.pull_strength",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_MESURE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Évaluation initiale liée à la première traction, sans équivalence avec une charge maximale."
+    },
+    {
+      "id": "muscle.pull_strength:legacy_quality",
+      "capacityId": "muscle.pull_strength",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés."
+    },
+    {
+      "id": "muscle.push_strength:legacy_quality",
+      "capacityId": "muscle.push_strength",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés."
+    },
+    {
+      "id": "muscle.relative_strength:bodyweight_repetitions",
+      "capacityId": "muscle.relative_strength",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_MESURE",
+      "protocolIds": [],
+      "associatedProtocolIds": [
+        "dips_max",
+        "pullup_max"
+      ],
+      "definitionFr": "Répétitions au poids du corps ; ne mesure ni charge maximale ni force normalisée."
+    },
+    {
+      "id": "muscle.relative_strength:first_pullup_assessment",
+      "capacityId": "muscle.relative_strength",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_MESURE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Évaluation initiale liée à la première traction, sans équivalence avec une charge maximale."
+    },
+    {
+      "id": "muscle.relative_strength:observed_exercise_prescription",
+      "capacityId": "muscle.relative_strength",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Lecture/normalisation de la prescription d’exercice observée, sans méthode autonome de progression."
+    },
+    {
+      "id": "muscle.squat_strength:legacy_quality",
+      "capacityId": "muscle.squat_strength",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés."
+    },
+    {
+      "id": "muscle.strength_endurance:bounded_current_session",
+      "capacityId": "muscle.strength_endurance",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes."
+    },
+    {
+      "id": "muscle.strength_endurance:hybrid_stations",
+      "capacityId": "muscle.strength_endurance",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_CONTEXTE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Contexte de stations hybrides personnel ; les exigences de chaque station ne sont pas interchangeables."
+    },
+    {
+      "id": "muscle.strength_endurance:legacy_quality",
+      "capacityId": "muscle.strength_endurance",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés."
+    },
+    {
+      "id": "muscle.strength_endurance:observed_exercise_prescription",
+      "capacityId": "muscle.strength_endurance",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Lecture/normalisation de la prescription d’exercice observée, sans méthode autonome de progression."
+    },
+    {
+      "id": "muscle.strength_endurance:upper_body_repetition_endurance",
+      "capacityId": "muscle.strength_endurance",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_MESURE",
+      "protocolIds": [
+        "pullup_max",
+        "pushup_max",
+        "pushup_120",
+        "dips_max"
+      ],
+      "associatedProtocolIds": [
+        "dips_max",
+        "pullup_max",
+        "pushup_120",
+        "pushup_max",
+        "pushup_submax"
+      ],
+      "definitionFr": "Répétitions du haut du corps selon chaque protocole identifié ; traction, pompes et dips restent distincts."
+    },
+    {
+      "id": "muscle.strength_endurance:user_authored_session",
+      "capacityId": "muscle.strength_endurance",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Séance rédigée par la personne ; un conteneur ou une validation de forme ne qualifie pas une méthode."
+    },
+    {
+      "id": "skill.combat:non_contact_rounds",
+      "capacityId": "skill.combat",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_CONTEXTE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Rounds personnels sans contact ; ni apprentissage de combat ni habilitation au contact."
+    },
+    {
+      "id": "skill.hybrid_transitions:personal_hyrox_chain",
+      "capacityId": "skill.hybrid_transitions",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_CONTEXTE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Enchaînement HYROX personnel préparé ; aucune équivalence avec une compétition complète."
+    },
+    {
+      "id": "skill.hybrid_transitions:personal_multisport_brick",
+      "capacityId": "skill.hybrid_transitions",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_CONTEXTE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Enchaînement personnel de disciplines ; chaque phase et transition garde ses limites."
+    },
+    {
+      "id": "skill.hybrid_transitions:typed_multisport_phases",
+      "capacityId": "skill.hybrid_transitions",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_CONTEXTE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Phases multisports typées et ordonnées ; pas de qualification par simple composition."
+    },
+    {
+      "id": "skill.running:running_warmup",
+      "capacityId": "skill.running",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Préparation/normalisation de l’échauffement de course, pas méthode couvrant une aptitude complète."
+    },
+    {
+      "id": "skill.swimming:autonomous_supervised_pool",
+      "capacityId": "skill.swimming",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_CONTEXTE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Pratique autonome en piscine dans le cadre supervisé déjà exigé par le code ; aucune certification aquatique."
+    },
+    {
+      "id": "skill.swimming:supervised_aquatic_learning",
+      "capacityId": "skill.swimming",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "DEMANDE_CONTEXTE",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Apprentissage aquatique dans le cadre humain confirmé requis par les gardes existantes."
+    },
+    {
+      "id": "terrain.loaded_carry_endurance:bounded_current_session",
+      "capacityId": "terrain.loaded_carry_endurance",
+      "status": "PROPOSED",
+      "facets": {},
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null
+      },
+      "nature235": "OFFRE_SEULEMENT",
+      "protocolIds": [],
+      "associatedProtocolIds": [],
+      "definitionFr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes."
+    }
+  ]
+}

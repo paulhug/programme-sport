@@ -1,0 +1,49 @@
+{
+  "kind": "chemin-c5-protocol-bindings",
+  "schemaVersion": 1,
+  "noteFr": "Fixture.",
+  "bindings": [
+    {
+      "protocolId": "proto:fixture_slr",
+      "methodId": "method:fixture_hip_v1",
+      "capacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "flexion"
+      },
+      "class": "CORRESPONDANCE_EXACTE",
+      "conditionsFr": [
+        "Genou tendu"
+      ],
+      "reasonFr": "Le SLR mesure la flexion.",
+      "basisClaimIds": [
+        "fx-c01"
+      ]
+    },
+    {
+      "protocolId": "proto:fixture_run_test",
+      "methodId": "method:fixture_hip_v1",
+      "capacityId": "energy.anaerobic_capacity",
+      "facets": {
+        "modality": "run"
+      },
+      "class": "CORRESPONDANCE_EXACTE",
+      "conditionsFr": [
+        "Piste"
+      ],
+      "reasonFr": "Test de course pour une capacité en course.",
+      "basisClaimIds": [
+        "fx-c03"
+      ]
+    }
+  ],
+  "noValidProtocol": [
+    {
+      "methodId": "method:fixture_hip_v1",
+      "capacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "abduction"
+      },
+      "reasonFr": "Aucun protocole d'abduction."
+    }
+  ]
+}

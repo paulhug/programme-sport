@@ -1,0 +1,647 @@
+1. J Sport Health Sci. 2025 Dec;14:101067. doi: 10.1016/j.jshs.2025.101067. Epub 
+2025 Jun 11.
+
+Practical recommendations on stretching exercise: A Delphi consensus statement 
+of international research experts.
+
+Warneke K(1), Thomas E(2), Blazevich AJ(3), Afonso J(4), Behm DG(5), Marchetti 
+PH(6), Trajano GS(7), Nakamura M(8), Ayala F(9), Longo S(10), Babault N(11), 
+Freitas SR(12), Costa PB(13), Konrad A(14), Nordez A(15), Nelson A(16), Zech 
+A(17), Kay AD(18), Donti O(19), Wilke J(20).
+
+Author information:
+(1)Department of Human Movement Science and Exercise Physiology, Friedrich 
+Schiller University Jena, Jena 07745, Germany; Institute of Human Movement 
+Science, Sport and Health, University of Graz, Graz 8010, Austria; Institute of 
+Sports Science, University of Klagenfurt, Klagenfurt am Wörthersee 9020, 
+Austria. Electronic address: Konstantin.Warneke@uni-jena.de.
+(2)Sport and Exercise Sciences Research Unit, Department of Psychology, 
+Educational Science and Human Movement, University of Palermo, Palermo 90144, 
+Italy.
+(3)School of Medical and Health Sciences, Edith Cowan University, Joondalup, WA 
+6014, Australia.
+(4)Centre of Research, Education, Innovation, and Intervention in Sport 
+(CIFI(2)D), Faculty of Sport, University of Porto, Porto 4200-450, Portugal.
+(5)School of Human Kinetics and Recreation, Memorial University of Newfoundland, 
+St. John's, Newfoundland and Labrador, St. Johns, A1C 5S7, Canada.
+(6)Resistance Training Laboratory, Department of Kinesiology, California State 
+University, Northridge, CA 91330-8287, USA.
+(7)School of Exercise and Nutrition Science, Queensland University of Technology 
+(QUT), Brisbane, QLD 4059, Australia.
+(8)Faculty of Rehabilitation Sciences, Nishi Kyushu University, Saga 842-8585, 
+Japan.
+(9)Sports and Musculoskeletal System Research Group (RAQUIS), Department of 
+Physical Activity and Sport, Faculty of Sport Sciences, Regional Campus of 
+International Excellence "Campus Mare Nostrum", University of Murcia, Murcia 
+30720, Spain.
+(10)Department of Biomedical Sciences for Health, Università degli Studi di 
+Milano, Milan 20133, Italy.
+(11)Cognition action and sensorimotor plasticity (INSERM U1093 CAPS), Université 
+Bourgogne Europe, UFR des Sciences du sport, Dijon 21000, France.
+(12)Neuromuscular Research Lab, Faculty of Human Kinetics, University of Lisbon, 
+Cruz Quebrada 1495-751, Portugal.
+(13)Exercise Physiology Laboratory, Department of Kinesiology, California State 
+University, Fullerton, CA 92831, USA.
+(14)Institute of Human Movement Science, Sport and Health, University of Graz, 
+Graz 8010, Austria.
+(15)Nantes Université, Movement - Interactions - Performance (MIP) UR4334, 
+Nantes 44000, France.
+(16)School of Kinesiology, Louisiana State University, Baton Rouge, LA 70803, 
+USA.
+(17)Department of Human Movement Science and Exercise Physiology, Friedrich 
+Schiller University Jena, Jena 07745, Germany; Institute of Sport Science, 
+University of Hamburg, Hamburg 20148, Germany.
+(18)Centre for Physical Activity and Life Sciences, University of Northampton, 
+Northamptonshire, NN1 5PH, UK.
+(19)School of Physical Education and Sport Science, National & Kapodistrian 
+University of Athens, Athens 17237, Greece.
+(20)Institute of Sports Science, University of Klagenfurt, Klagenfurt am 
+Wörthersee 9020, Austria; Department of Neuromotorics and Movement, University 
+of Bayreuth, Bayreuth 95444, Germany.
+
+BACKGROUND: Stretching has wide appeal, but there seems to exist some mismatch 
+between its purported applications and what the evidence shows. There is 
+compelling evidence for some stretching applications, but for others, the 
+evidence seems heterogeneous or unsupportive. The discrepancies even affect some 
+systematic reviews, possibly due to heterogeneous eligibility criteria and 
+search strategies. This consensus paper seeks to unify the divergent findings on 
+stretching and its implications for both athletic performance and clinical 
+practices by delivering evidence-based recommendations.
+METHODS: A panel of 20 experts with a blend of practical experience and 
+scholarly knowledge was assembled. The panel meticulously reviewed existing 
+systematic reviews, defined key terminologies (e.g., consensus definitions for 
+different stretching modes), and crafted guidelines using a Delphi consensus 
+approach (minimum required agreement: 80%). The analysis focused on 8 topics, 
+including stretching's acute and chronic (long-term) effects on range of motion, 
+strength performance, muscle hypertrophy, stiffness, injury prevention, muscle 
+recovery, posture correction, and cardiovascular health.
+RESULTS: There was consensus that chronic and acute stretching (a) improves 
+range of motion (although alternatives exist) and (b) reduces muscle stiffness 
+(which may not always be desirable); the panel also agreed that chronic 
+stretching (c) may promote vascular health, but more research is warranted. In 
+contrast, consensus was found that stretch training does not (a) contribute 
+substantively to muscle growth, (b) serve as an all-encompassing injury 
+prevention strategy, (c) improve posture, or (d) acutely enhance post-exercise 
+recovery.
+CONCLUSION: These recommendations provide guidance for athletes and 
+practitioners, highlighting research gaps that should be addressed to more 
+comprehensively understand the full scope of stretching effects.
+
+Copyright © 2025. Production and hosting by Elsevier B.V.
+
+DOI: 10.1016/j.jshs.2025.101067
+PMCID: PMC12305623
+PMID: 40513717 [Indexed for MEDLINE]
+
+Conflict of interest statement: Competing interests The authors declare that 
+they have no competing interests.
+
+
+2. Int J Sports Med. 2010 Jun;31(6):389-96. doi: 10.1055/s-0030-1249082. Epub
+2010  Mar 22.
+
+Chronic flexibility improvement after 12 week of stretching program utilizing 
+the ACSM recommendations: hamstring flexibility.
+
+Sainz de Baranda P(1), Ayala F.
+
+Author information:
+(1)University of Castilla la Mancha, Faculty of Sport and Physical Education, 
+Toledo, Spain.
+
+The ACSM flexibility training recommendations emphasize proper stretching of 
+muscles supporting the major joints, but there is a little evidence to support 
+this recommendation in terms of effectiveness, and which stretching parameters 
+(technique and single stretch duration) are more adequate. A randomized 
+controlled clinical trial design was use to investigate whether the ACSM 
+flexibility training recommendation parameters improve hip flexion range of 
+motion. A total of 173 subjects, 122 men (21.3+/-2.5 years; 176.33+/-8.35 cm; 
+74.42+/-10.80 kg) and 51 women (20.7+/-1.6 years; 163.43+/-6.57 cm; 60.12+/-7.88 
+kg), classified as recreationally active young adult university students were 
+randomly assigned to 1 of 7 groups: 1 control group (no stretching) or 1 of 6 
+stretching groups. All stretching groups performed 12 weeks of flexibility 
+training with a consistent stretch daily dose (180 s) and frequency (3 days per 
+week) parameters and different stretch technique (passive or active) and single 
+stretch duration (15, 30, or 45 s). Hip flexion passive range of motion (PROM) 
+was determined through the bilateral straight-leg raise test before, during (at 
+4 and 8 weeks), and after the program (12 weeks). All stretching groups 
+performed hip flexion PROM after flexibility training. A significant improvement 
+was identified in mean PROM for each stretching group, but no significant 
+differences were found between stretch technique and single stretch duration 
+(p>0.05). The control group's mean PROM decreased (Delta PROM: -0.08 degrees, 
+95% confidence interval [CI]=-2.3 to 5.3), whereas all stretching groups 
+increased PROM (Delta PROM: 15.14 degrees, 95% CI=10.19 to 23.56) in hip flexion 
+after 12 weeks of stretching (p<0.05). The present study suggests that the 
+current ACSM flexibility training recommendations are effective for improving 
+hip flexion ROM in recreationally active young adults.
+
+DOI: 10.1055/s-0030-1249082
+PMID: 20309785 [Indexed for MEDLINE]
+
+
+3. Eur J Appl Physiol. 2024 Jun;124(6):1875-1883. doi:
+10.1007/s00421-023-05412-z.  Epub 2024 Jan 10.
+
+Downhill running increases markers of muscle damage and impairs the maximal 
+voluntary force production as well as the late phase of the rate of voluntary 
+force development.
+
+Coratella G(#)(1), Varesco G(#)(2)(3), Rozand V(2), Cuinet B(4), Sansoni V(5), 
+Lombardi G(5)(6), Vernillo G(7), Mourot L(4).
+
+Author information:
+(1)Department of Biomedical Sciences for Health, Università Degli Studi Di 
+Milano, Milan, Italy.
+(2)Université Jean Monnet Saint-Etienne, Inter-University Laboratory of Human 
+Movement Biology, 42023, Saint-Etienne, France.
+(3)Laboratory Movement-Interactions-Performance, MIP Lab, UR 4334, Nantes 
+Université, F-44000, Nantes, France.
+(4)Prognostic Factors and Regulatory Factors of Cardiac and Vascular Pathologies 
+(EA3920), Exercise Performance Health Innovation (EPHI) Platform, University of 
+Franche-Comté, Besançon, France.
+(5)Laboratory of Experimental Biochemistry and Molecular Biology, IRCCS 
+Instituto Ortopedico Galeazzi, 20157, Milan, Italy.
+(6)Department of Athletics, Strength and Conditioning, Poznań University of 
+Physical Education, 61-871, Poznań, Poland.
+(7)Department of Biomedical Sciences for Health, Università Degli Studi Di 
+Milano, Milan, Italy. gianluca.vernillo@gmail.com.
+(#)Contributed equally
+
+PURPOSE: To examined the time-course of the early and late phase of the rate of 
+voluntary force development (RVFD) and muscle damage markers after downhill 
+running.
+METHODS: Ten recreational runners performed a 30-min downhill run at 10 km h-1 
+and -20% (-11.3°) on a motorized treadmill. At baseline and each day up to 
+4 days RVFD, knee extensors maximum voluntary isometric force (MVIC), serum 
+creatine kinase (CK) concentration, quadriceps swelling, and soreness were 
+assessed. The early (0-50 ms) and late (100-200 ms) phase of the RVFD, as well 
+as the force developed at 50 and 200 ms, were also determined.
+RESULTS: MVIC showed moderate decrements (p < 0.05) and recovered after 4 days 
+(p > 0.05). Force at 50 ms and the early phase were not impaired (p > 0.05). 
+Conversely, force at 200 ms and the late phase showed moderate decrements 
+(p < 0.05) and recovered after 3 and 4 days, respectively (p > 0.05). CK 
+concentration, quadriceps swelling, and soreness increased (p < 0.05) were 
+overall fully resolved after 4 days (p > 0.05).
+CONCLUSION: Downhill running affected the knee extensors RVFD late but not early 
+phase. The RVFD late phase may be used as an additional marker of muscle damage 
+in trail running.
+
+© 2024. The Author(s).
+
+DOI: 10.1007/s00421-023-05412-z
+PMCID: PMC11129977
+PMID: 38195943 [Indexed for MEDLINE]
+
+Conflict of interest statement: The authors have no conflicts of interest to 
+declare.
+
+
+4. J Sport Health Sci. 2022 May;11(3):319-329. doi: 10.1016/j.jshs.2021.06.001. 
+Epub 2021 Jun 21.
+
+Neuromuscular, biomechanical, and energetic adjustments following repeated bouts 
+of downhill running.
+
+Khassetarash A(1), Vernillo G(2), Krüger RL(1), Edwards WB(1), Millet GY(3).
+
+Author information:
+(1)Human Performance Laboratory, Faculty of Kinesiology, University of Calgary, 
+Calgary T2N 1N4, Canada.
+(2)Human Performance Laboratory, Faculty of Kinesiology, University of Calgary, 
+Calgary T2N 1N4, Canada; Department of Biomedical Sciences for Health, 
+University of Milan, Milan 20133, Italy.
+(3)Human Performance Laboratory, Faculty of Kinesiology, University of Calgary, 
+Calgary T2N 1N4, Canada; Inter-university Laboratory of Human Movement Biology, 
+UJM-Saint-Etienne, Université de Lyon, Saint-Etienne 42023, France; Institut 
+Universitaire de France (IUF), Paris 75231, France. Electronic address: 
+guillaume.millet@univ-st-etienne.fr.
+
+PURPOSE: This study used downhill running as a model to investigate the repeated 
+bout effect (RBE) on neuromuscular performance, running biomechanics, and 
+metabolic cost of running.
+METHODS: Ten healthy recreational male runners performed two 30-min bouts of 
+downhill running (DR1 and DR2) at a -20% slope and 2.8 m/s 3 weeks apart. 
+Neuromuscular fatigue, level running biomechanics during slow and fast running, 
+and running economy parameters were recorded immediately before and after the 
+downhill bouts, and at 24 h, 48 h, 72 h, 96 h, and 168 h thereafter (i.e., 
+follow-up days).
+RESULTS: An RBE was confirmed by attenuated muscle soreness and serum creatine 
+kinase rise after DR2 compared to DR1. An RBE was also observed in maximum 
+voluntary contraction (MVC) force loss and voluntary activation where DR2 
+resulted in attenuated MVC force loss and voluntary activation immediately after 
+the run and during follow-up days. The downhill running protocol significantly 
+influenced level running biomechanics; an RBE was observed in which center of 
+mass excursion and, therefore, lower-extremity compliance were greater during 
+follow-up days after DR1 compared to DR2. The observed changes in level running 
+biomechanics did not influence the energy cost of running.
+CONCLUSION: This study demonstrated evidence of adaptation in neural drive as 
+well as biomechanical changes with the RBE after DR. The higher neural drive 
+resulted in attenuated MVC force loss after the second bout. It can be concluded 
+that the RBE after downhill running manifests as changes to global and central 
+fatigue parameters and running biomechanics without substantially altering the 
+energy cost of running.
+
+Copyright © 2021. Production and hosting by Elsevier B.V.
+
+DOI: 10.1016/j.jshs.2021.06.001
+PMCID: PMC9189713
+PMID: 34098176 [Indexed for MEDLINE]
+
+
+5. Int J Sports Physiol Perform. 2013 Nov;8(6):639-47. doi:
+10.1123/ijspp.8.6.639.  Epub 2013 Mar 26.
+
+Effects of different uphill interval-training programs on running economy and 
+performance.
+
+Barnes KR(1), Hopkins WG, McGuigan MR, Kilding AE.
+
+Author information:
+(1)Sports Performance Research Inst New Zealand, Auckland University of 
+Technology, Auckland, New Zealand.
+
+PURPOSE: Runners use uphill running as a movement-specific form of resistance 
+training to enhance performance. However, the optimal parameters for prescribing 
+intervals are unknown. The authors adopted a dose-response design to investigate 
+the effects of various uphill interval-training programs on physiological and 
+performance measures.
+METHODS: Twenty well-trained runners performed an incremental treadmill test to 
+determine aerobic and biomechanical measures, a series of jumps on a force plate 
+to determine neuromuscular measures, and a 5-km time trial. Runners were then 
+randomly assigned to 1 of 5 uphill interval-training programs. After 6 wk all 
+tests were repeated. To identify the optimal training program for each measure, 
+each runner's percentage change was modeled as a quadratic function of the rank 
+order of the intensity of training. Uncertainty in the optimal training and in 
+the corresponding effect on the given measure was estimated as 90% confidence 
+limits using bootstrapping.
+RESULTS: There was no clear optimum for time-trial performance, and the mean 
+improvement over all intensities was 2.0% (confidence limits ±0.6%). The highest 
+intensity was clearly optimal for running economy (improvement of 2.4% ± 1.4%) 
+and for all neuromuscular measures, whereas other aerobic measures were optimal 
+near the middle intensity. There were no consistent optima for biomechanical 
+measures.
+CONCLUSIONS: These findings support anecdotal reports for incorporating uphill 
+interval training in the training programs of distance runners to improve 
+physiological parameters relevant to running performance. Until more data are 
+obtained, runners can assume that any form of high-intensity uphill interval 
+training will benefit 5-km time-trial performance.
+
+DOI: 10.1123/ijspp.8.6.639
+PMID: 23538293 [Indexed for MEDLINE]
+
+
+6. Phys Med Rehabil Clin N Am. 2016 Feb;27(1):203-16. doi: 
+10.1016/j.pmr.2015.08.004.
+
+Injuries and Health Considerations in Ultramarathon Runners.
+
+Hoffman MD(1).
+
+Author information:
+(1)Department of Physical Medicine & Rehabilitation, Department of Veterans 
+Affairs, Northern California Health Care System, and University of California 
+Davis Medical Center, Sacramento, CA, USA. Electronic address: 
+mdhoffman@ucdavis.edu.
+
+Ultramarathon runners are a relatively small and unique group of distance 
+runners with somewhat different medical issues than other distance runners. This 
+article outlines some of those differences so that clinicians caring for these 
+runners in the clinic or at competitions might be better prepared.
+
+Published by Elsevier Inc.
+
+DOI: 10.1016/j.pmr.2015.08.004
+PMID: 26616184 [Indexed for MEDLINE]
+
+
+7. Sports Med. 2020 May;50(5):871-884. doi: 10.1007/s40279-020-01272-1.
+
+Recommendations on the Appropriate Level of Medical Support at Ultramarathons.
+
+Hoffman MD(1)(2), Khodaee M(3), Nudell NG(4)(5)(6), Pasternak A(7)(8).
+
+Author information:
+(1)Physical Medicine and Rehabilitation Service (117), Department of Veterans 
+Affairs, Sacramento VA Medical Center, Northern California Health Care System, 
+10535 Hospital Way, Sacramento, CA, 95655-1200, USA. mdhoffman@ucdavis.edu.
+(2)Department Physical Medicine and Rehabilitation, University of California 
+Davis Medical Center, Sacramento, CA, USA. mdhoffman@ucdavis.edu.
+(3)Division of Sports Medicine, Department of Family Medicine and Orthopedics, 
+University of Colorado School of Medicine, Denver, CO, USA.
+(4)UCHealth EMS, Ft. Collins, CO, USA.
+(5)The Paramedic Foundation, Duluth, MN, USA.
+(6)American Paramedic Association, St. Cloud, MN, USA.
+(7)Silver Sage Sports and Fitness Lab, Reno, NV, USA.
+(8)Department of Family and Community Medicine, University of Nevada Reno School 
+of Medicine, Reno, NV, USA.
+
+Participation in ultramarathons continues to grow, especially among older 
+individuals and among younger runners who may have less running and wilderness 
+experience than many past participants. While ultramarathons tend to have 
+relatively few serious medical issues, adverse medical incidents do occur. These 
+factors make it increasingly important that appropriate safety precautions and 
+medical support are defined and implemented at these events to enhance the 
+safety of participants, spectators, and volunteers. This document establishes 
+the minimum recommended level of medical support that should be available at 
+ultramarathons based on current knowledge and the experience of the authors. It 
+offers a balance that is intended to avoid excessive stress on the local medical 
+system while also precluding undue burden on events to provide medical support 
+beyond that which is practical. We propose a three-level classification system 
+to define the extent of medical services, personnel, systems, supplies, and 
+equipment in place and recommend the level of medical support based on event 
+size, distance/duration, remoteness, and environmental conditions that may be 
+encountered during the event. This document also outlines the recommended 
+education and training of medical providers and discusses other medical and 
+logistical considerations related to the provision of medical support at 
+ultramarathons. We suggest that ultramarathon organizers review and adopt these 
+recommendations to enhance safety and reduce the risk of adverse events to 
+participants.
+
+DOI: 10.1007/s40279-020-01272-1
+PMID: 32077066 [Indexed for MEDLINE]
+
+
+8. Int J Sport Nutr Exerc Metab. 2019 Mar 1;29(2):130-140. doi: 
+10.1123/ijsnem.2018-0255. Epub 2019 Apr 3.
+
+Nutrition for Ultramarathon Running: Trail, Track, and Road.
+
+Costa RJS(1), Knechtle B(2), Tarnopolsky M(3), Hoffman MD(4)(5)(6).
+
+Author information:
+(1)1 Monash University.
+(2)2 University of Zurich.
+(3)3 McMaster University.
+(4)4 Veteran Affairs Northern California Health Care System.
+(5)5 University of California Davis Medical Center.
+(6)6 Ultra Sports Science Foundation.
+
+Ultramarathon running events and participation numbers have increased 
+progressively over the past three decades. Besides the exertion of prolonged 
+running with or without a loaded pack, such events are often associated with 
+challenging topography, environmental conditions, acute transient lifestyle 
+discomforts, and/or event-related health complications. These factors create a 
+scenario for greater nutritional needs, while predisposing ultramarathon runners 
+to multiple nutritional intake barriers. The current review aims to explore the 
+physiological and nutritional demands of ultramarathon running and provide 
+general guidance on nutritional requirements for ultramarathon training and 
+competition, including aspects of race nutrition logistics. Research outcomes 
+suggest that daily dietary carbohydrates (up to 12 g·kg-1·day-1) and 
+multiple-transportable carbohydrate intake (∼90 g·hr-1 for running distances 
+≥3 hr) during exercise support endurance training adaptations and enhance 
+real-time endurance performance. Whether these intake rates are tolerable during 
+ultramarathon competition is questionable from a practical and gastrointestinal 
+perspective. Dietary protocols, such as glycogen manipulation or 
+low-carbohydrate high-fat diets, are currently popular among ultramarathon 
+runners. Despite the latter dietary manipulation showing increased total fat 
+oxidation rates during submaximal exercise, the role in enhancing ultramarathon 
+running performance is currently not supported. Ultramarathon runners may 
+develop varying degrees of both hypohydration and hyperhydration (with 
+accompanying exercise-associated hyponatremia), dependent on event duration, and 
+environmental conditions. To avoid these two extremes, euhydration can generally 
+be maintained through "drinking to thirst." A well practiced and individualized 
+nutrition strategy is required to optimize training and competition performance 
+in ultramarathon running events, whether they are single stage or multistage.
+
+DOI: 10.1123/ijsnem.2018-0255
+PMID: 30943823 [Indexed for MEDLINE]
+
+
+9. Sports Med. 2016 Oct;46(10):1461-86. doi: 10.1007/s40279-016-0484-2.
+
+Monitoring Athletic Training Status Through Autonomic Heart Rate Regulation: A 
+Systematic Review and Meta-Analysis.
+
+Bellenger CR(1), Fuller JT(2), Thomson RL(2), Davison K(2), Robertson EY(3), 
+Buckley JD(2).
+
+Author information:
+(1)Alliance for Research in Exercise, Nutrition and Activity (ARENA), Sansom 
+Institute for Health Research, University of South Australia, GPO Box 2471, 
+Adelaide, SA, 5001, Australia. clint.bellenger@mymail.unisa.edu.au.
+(2)Alliance for Research in Exercise, Nutrition and Activity (ARENA), Sansom 
+Institute for Health Research, University of South Australia, GPO Box 2471, 
+Adelaide, SA, 5001, Australia.
+(3)South Australian Sports Institute, Adelaide, SA, Australia.
+
+BACKGROUND: Autonomic regulation of heart rate (HR) as an indicator of the 
+body's ability to adapt to an exercise stimulus has been evaluated in many 
+studies through HR variability (HRV) and post-exercise HR recovery (HRR). 
+Recently, HR acceleration has also been investigated.
+OBJECTIVE: The aim of this systematic literature review and meta-analysis was to 
+evaluate the effect of negative adaptations to endurance training (i.e., a 
+period of overreaching leading to attenuated performance) and positive 
+adaptations (i.e., training leading to improved performance) on autonomic HR 
+regulation in endurance-trained athletes.
+METHODS: We searched Ovid MEDLINE, Embase, CINAHL, SPORTDiscus, PubMed, and 
+Academic Search Premier databases from inception until April 2015. Included 
+articles examined the effects of endurance training leading to increased or 
+decreased exercise performance on four measures of autonomic HR regulation: 
+resting and post-exercise HRV [vagal-related indices of the root-mean-square 
+difference of successive normal R-R intervals (RMSSD), high frequency power 
+(HFP) and the standard deviation of instantaneous beat-to-beat R-R interval 
+variability (SD1) only], and post-exercise HRR and HR acceleration.
+RESULTS: Of the 5377 records retrieved, 27 studies were included in the 
+systematic review and 24 studies were included in the meta-analysis. Studies 
+inducing increases in performance showed small increases in resting RMSSD 
+[standardised mean difference (SMD) = 0.58; P < 0.001], HFP (SMD = 0.55; 
+P < 0.001) and SD1 (SMD = 0.23; P = 0.16), and moderate increases in 
+post-exercise RMSSD (SMD = 0.60; P < 0.001), HFP (SMD = 0.90; P < 0.04), SD1 
+(SMD = 1.20; P = 0.04), and post-exercise HRR (SMD = 0.63; P = 0.002). A large 
+increase in HR acceleration (SMD = 1.34) was found in the single study assessing 
+this parameter. Studies inducing decreases in performance showed a small 
+increase in resting RMSSD (SMD = 0.26; P = 0.01), but trivial changes in resting 
+HFP (SMD = 0.04; P = 0.77) and SD1 (SMD = 0.04; P = 0.82). Post-exercise RMSSD 
+(SMD = 0.64; P = 0.04) and HFP (SMD = 0.49; P = 0.18) were increased, as was HRR 
+(SMD = 0.46; P < 0.001), while HR acceleration was decreased (SMD = -0.48; 
+P < 0.001).
+CONCLUSIONS: Increases in vagal-related indices of resting and post-exercise 
+HRV, post-exercise HRR, and HR acceleration are evident when positive adaptation 
+to training has occurred, allowing for increases in performance. However, 
+increases in post-exercise HRV and HRR also occur in response to overreaching, 
+demonstrating that additional measures of training tolerance may be required to 
+determine whether training-induced changes in these parameters are related to 
+positive or negative adaptations. Resting HRV is largely unaffected by 
+overreaching, although this may be the result of methodological issues that 
+warrant further investigation. HR acceleration appears to decrease in response 
+to overreaching training, and thus may be a potential indicator of 
+training-induced fatigue.
+
+DOI: 10.1007/s40279-016-0484-2
+PMID: 26888648 [Indexed for MEDLINE]
+
+
+10. Int J Sports Physiol Perform. 2012 Sep;7(3):251-60. doi:
+10.1123/ijspp.7.3.251.  Epub 2012 Feb 15.
+
+A systematic review on heart-rate recovery to monitor changes in training status 
+in athletes.
+
+Daanen HA(1), Lamberts RP, Kallen VL, Jin A, Van Meeteren NL.
+
+Author information:
+(1)TNO Behavioral and Societal Sciences, Soesterberg, The Netherlands.
+
+Heart-rate recovery (HRR) has been proposed as a marker of autonomic function 
+and training status in athletes. The authors performed a systematic review of 
+studies that examined HRR after training. Five cross-sectional studies and 8 
+studies investigating changes over time (longitudinal) met our criteria. Three 
+out of 5 cross-sectional studies observed a faster HRR in trained compared with 
+untrained subjects, while 2 articles showed no change as a result of training. 
+Most longitudinal studies observed a corresponding increase in HRR and power 
+output (training status). Although confounding factors such as age, ambient 
+temperature, and the intensity and duration of the exercise period preceding HRR 
+make it difficult to compare these studies, the available studies indicated that 
+HRR was related to training status. Therefore, the authors conclude that HRR has 
+the potential to become a valuable tool to monitor changes in training status in 
+athletes and less well-trained subjects, but more studies and better 
+standardization are required to match this potential.
+
+DOI: 10.1123/ijspp.7.3.251
+PMID: 22357753 [Indexed for MEDLINE]
+
+
+11. Eur J Appl Physiol. 2023 Aug;123(8):1809-1824. doi:
+10.1007/s00421-023-05202-7.  Epub 2023 Apr 15.
+
+Effects of hyperventilation on oxygenation, apnea breaking points, diving 
+response, and spleen contraction during serial static apneas.
+
+Pernett F(1), Bergenhed P(2), Holmström P(2), Mulder E(2), Schagatay E(2)(3).
+
+Author information:
+(1)Environmental Physiology Group, Department of Health Sciences, Mid Sweden 
+University, Östersund, Sweden. frank.pernett@miun.se.
+(2)Environmental Physiology Group, Department of Health Sciences, Mid Sweden 
+University, Östersund, Sweden.
+(3)Swedish Winter Sports Research Centre, Östersund, Sweden.
+
+PURPOSE: Hyperventilation is considered a major risk factor for hypoxic blackout 
+during breath-hold diving, as it delays the apnea breaking point. However, 
+little is known about how it affects oxygenation, the diving response, and 
+spleen contraction during serial breath-holding.
+METHODS: 18 volunteers with little or no experience in freediving performed two 
+series of 5 apneas with cold facial immersion to maximal duration at 2-min 
+intervals. In one series, apnea was preceded by normal breathing and in the 
+other by 15 s of hyperventilation. End-tidal oxygen and end-tidal carbon dioxide 
+were measured before and after every apnea, and peripheral oxygen saturation, 
+heart rate, breathing movements, and skin blood flow were measured continuously. 
+Spleen dimensions were measured every 15 s.
+RESULTS: Apnea duration was longer after hyperventilation (133 vs 111 s). 
+Hyperventilation reduced pre-apnea end-tidal CO2 (17.4 vs 29.0 mmHg) and 
+post-apnea end-tidal CO2 (38.5 vs 40.3 mmHg), and delayed onset of involuntary 
+breathing movements (112 vs 89 s). End-tidal O2 after apnea was lower in the 
+hyperventilation trial (83.4 vs 89.4 mmHg) and so was the peripheral oxygen 
+saturation nadir after apnea (90.6 vs 93.6%). During hyperventilation, the nadir 
+peripheral oxygen saturation was lower in the last apnea than in the first 
+(94.0% vs 86.7%). There were no differences in diving response or spleen volume 
+reduction between conditions or across series.
+CONCLUSIONS: Serial apneas  revealed a previously undescribed aspect of 
+hyperventilation; a progressively increased desaturation across the series, not 
+observed after normal breathing and could heighten the risk of a blackout.
+
+© 2023. The Author(s).
+
+DOI: 10.1007/s00421-023-05202-7
+PMCID: PMC10363065
+PMID: 37060440 [Indexed for MEDLINE]
+
+Conflict of interest statement: The authors of this manuscript report no 
+conflict of interest. This manuscript has been approved by all the authors.
+
+
+12. Br J Sports Med. 2014 Aug;48(16):1227-34. doi: 10.1136/bjsports-2013-092576. 
+Epub 2013 Oct 21.
+
+High-intensity interval training in patients with lifestyle-induced 
+cardiometabolic disease: a systematic review and meta-analysis.
+
+Weston KS(1), Wisløff U(2), Coombes JS(1).
+
+Author information:
+(1)School of Human Movement Studies, The University of Queensland, St Lucia, 
+Brisbane, Queensland, Australia.
+(2)Department of Circulation and Medical Imaging, Faculty of Medicine, KG Jebsen 
+Center of Exercise in Medicine at Norwegian University of Science and 
+Technology, Trondheim, Norway.
+
+BACKGROUND/AIM: Cardiorespiratory fitness (CRF) is a strong determinant of 
+morbidity and mortality. In athletes and the general population, it is 
+established that high-intensity interval training (HIIT) is superior to 
+moderate-intensity continuous training (MICT) in improving CRF. This is a 
+systematic review and meta-analysis to quantify the efficacy and safety of HIIT 
+compared to MICT in individuals with chronic cardiometabolic lifestyle diseases.
+METHODS: The included studies were required to have a population sample of 
+chronic disease, where poor lifestyle is considered as a main contributor to the 
+disease. The procedural quality of the studies was assessed by use of a modified 
+Physiotherapy Evidence Base Database (PEDro) scale. A meta-analysis compared the 
+mean difference (MD) of preintervention versus postintervention CRF (VO2peak) 
+between HIIT and MICT.
+RESULTS: 10 studies with 273 patients were included in the meta-analysis. 
+Participants had coronary artery disease, heart failure, hypertension, metabolic 
+syndrome and obesity. There was a significantly higher increase in the VO2peak 
+after HIIT compared to MICT (MD 3.03 mL/kg/min, 95% CI 2.00 to 4.07), equivalent 
+to 9.1%.
+CONCLUSIONS: HIIT significantly increases CRF by almost double that of MICT in 
+patients with lifestyle-induced chronic diseases.
+
+Published by the BMJ Publishing Group Limited. For permission to use (where not 
+already granted under a licence) please go to 
+http://group.bmj.com/group/rights-licensing/permissions.
+
+DOI: 10.1136/bjsports-2013-092576
+PMID: 24144531 [Indexed for MEDLINE]
+
+
+13. Healthcare (Basel). 2025 Mar 31;13(7):776. doi: 10.3390/healthcare13070776.
+
+The Effects of Concurrent Training Versus Aerobic or Resistance Training Alone 
+on Body Composition in Middle-Aged and Older Adults: A Systematic Review and 
+Meta-Analysis.
+
+Khalafi M(1), Kheradmand S(2), Habibi Maleki A(3), Symonds ME(4), Rosenkranz 
+SK(5), Batrakoulis A(6)(7).
+
+Author information:
+(1)Department of Sport Sciences, Faculty of Humanities, University of Kashan, 
+Kashan 87317-53153, Iran.
+(2)Department of Exercise Physiology, Faculty of Sport Sciences, University of 
+Mazandaran, Babolsar 47416-13534, Iran.
+(3)Physiology Research Center, Iran University of Medical Sciences, Tehran 
+14496-14535, Iran.
+(4)Centre for Perinatal Research, Academic Unit of Population and Lifespan 
+Sciences, School of Medicine, University of Nottingham, Nottingham NG7 2UH, UK.
+(5)Department of Kinesiology and Nutrition Sciences, University of Nevada Las 
+Vegas, Las Vegas, NV 89154, USA.
+(6)Department of Physical Education and Sport Science, Democritus University of 
+Thrace, 69100 Komotini, Greece.
+(7)Department of Physical Education and Sport Science, University of Thessaly, 
+42100 Trikala, Greece.
+
+Introduction and Aim: The beneficial effects of aerobic training (AT) on 
+preventing excess fat mass, and of resistance training (RT) on skeletal muscle 
+adaptation, are well established. However, the effects of concurrent training 
+(CT) compared to AT or RT alone on body composition in middle-aged and older 
+adults are less understood, and therefore, the focus of this meta-analysis. 
+Methods: Three databases, including PubMed, Web of Science, and Scopus, were 
+searched from inception to March 2024. Randomized trials were included if they 
+compared CT versus either AT or RT, and included body composition measures such 
+as fat mass, body fat percentage, waist circumference, visceral fat mass, lean 
+body mass (LBM), muscle mass/volume, or muscle or muscle fiber cross-sectional 
+area (CSA), in middle-aged (50 to <65 years) and older adults (≥65 years). 
+Weighted mean differences (WMD) or standardized mean differences (SMD) and 95% 
+confidence intervals (CIs) were calculated using random effects models. Results: 
+A total of 53 studies involving 2873 participants were included. Overall, CT 
+increased body weight and LBM significantly more, trending toward significantly 
+larger increases in muscle mass and CSA, compared with AT alone. However, there 
+were no significant differences between CT and RT alone, for body weight, BMI, 
+body fat percentage, fat mass, waist circumference, or visceral fat mass. 
+Conclusions: CT is as effective as AT for decreasing body fat measures and as 
+effective as RT for increasing muscle mass in middle-aged and older adults, and 
+it should be recommended accordingly.
+
+DOI: 10.3390/healthcare13070776
+PMCID: PMC11989159
+PMID: 40218073
+
+Conflict of interest statement: The authors declare no conflicts of interest.

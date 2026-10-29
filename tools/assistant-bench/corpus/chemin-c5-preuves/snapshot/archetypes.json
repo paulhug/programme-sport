@@ -1,0 +1,814 @@
+{
+  "kind": "c5-snapshot-archetypes",
+  "migrationProvToId": {
+    "prov:strength_general": "strength_general",
+    "prov:explore_discipline": "explore_discipline",
+    "prov:rom_target": "rom_target",
+    "prov:trail_endurance": "trail_endurance",
+    "prov:hybrid_race": "hybrid_race",
+    "prov:road_10k": "road_10k",
+    "prov:road_5k": "road_5k",
+    "prov:swim_endurance": "swim_endurance",
+    "prov:ultra_trail_mountain": "ultra_trail_mountain",
+    "prov:road_half": "road_half",
+    "prov:body_recomp": "body_recomp",
+    "prov:road_marathon": "road_marathon",
+    "prov:triathlon": "triathlon",
+    "prov:climbing": "climbing",
+    "prov:rowing": "rowing",
+    "prov:apnea_supervised": "apnea_supervised",
+    "prov:combat_conditioning": "combat_conditioning",
+    "prov:ski_mountaineering": "ski_mountaineering",
+    "prov:ironman": "ironman",
+    "prov:habit_consistency": null
+  },
+  "archetypes": [
+    {
+      "id": "road_5k",
+      "disciplines": [
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.max_aerobic_power",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.anaerobic_capacity",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.impact_tolerance",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "road_10k",
+      "disciplines": [
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.threshold",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.impact_tolerance",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/cardiac-recovery.md"
+      ],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "road_half",
+      "disciplines": [
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.threshold",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.impact_tolerance",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "road_marathon",
+      "disciplines": [
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.impact_tolerance",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.threshold",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/cardiac-recovery.md"
+      ],
+      "relatedEventSheets": [
+        "docs/chemin/c5/events/marathon-de-paris.md"
+      ]
+    },
+    {
+      "id": "trail_endurance",
+      "disciplines": [
+        "trail",
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "terrain.ascent",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.eccentric_tolerance",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "terrain.technical_descent",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "terrain.night",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/elevation-gain.md",
+        "docs/chemin/c5/methods/eccentric-tolerance.md"
+      ],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "ultra_trail_mountain",
+      "disciplines": [
+        "trail",
+        "ultra"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.ultra_endurance",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "terrain.ascent",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "terrain.loaded_carry_endurance",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "terrain.night",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.eccentric_tolerance",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "terrain.technical_descent",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/ultra-endurance.md",
+        "docs/chemin/c5/methods/elevation-gain.md",
+        "docs/chemin/c5/methods/eccentric-tolerance.md"
+      ],
+      "relatedEventSheets": [
+        "docs/chemin/c5/events/diagonale-des-fous.md"
+      ]
+    },
+    {
+      "id": "hybrid_race",
+      "disciplines": [
+        "hybrid",
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.strength_endurance",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "skill.hybrid_transitions",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.grip_endurance",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.grip_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.carry_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/high-expenditure-conditioning.md"
+      ],
+      "relatedEventSheets": [
+        "docs/chemin/c5/events/hyrox-divisions-rankings.md"
+      ]
+    },
+    {
+      "id": "triathlon",
+      "disciplines": [
+        "swim",
+        "bike",
+        "run"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "swim"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "bike"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.impact_tolerance",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "skill.hybrid_transitions",
+          "facets": {},
+          "role": "useful",
+          "noteFr": "transitions / brick"
+        }
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "ironman",
+      "disciplines": [
+        "swim",
+        "bike",
+        "run",
+        "ultra"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "swim"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "bike"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "run"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.ultra_endurance",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/ultra-endurance.md",
+        "docs/chemin/c5/methods/cardiac-recovery.md"
+      ],
+      "relatedEventSheets": [
+        "docs/chemin/c5/events/ironman.md"
+      ]
+    },
+    {
+      "id": "strength_general",
+      "disciplines": [
+        "strength"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.core_stability",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.pull_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.push_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.squat_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.hinge_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.relative_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.carry_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "rom_target",
+      "disciplines": [
+        "mobility"
+      ],
+      "capacities": [
+        {
+          "capacityId": "mechanics.hip_mobility",
+          "facets": {},
+          "role": "useful",
+          "noteFr": "préciser axis=flexion|abduction|…"
+        },
+        {
+          "capacityId": "mechanics.shoulder_mobility",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.ankle_mobility",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.thoracic_mobility",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.proprioception",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/hip-rom.md"
+      ],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "body_recomp",
+      "disciplines": [
+        "conditioning"
+      ],
+      "capacities": [
+        {
+          "capacityId": "composition_respiration.body_composition",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.relative_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/body-composition-training.md"
+      ],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "explore_discipline",
+      "disciplines": [
+        "open"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.core_stability",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.balance",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.joint_stability",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "swim_endurance",
+      "disciplines": [
+        "swim"
+      ],
+      "capacities": [
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "swim"
+          },
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "skill.swimming",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "mechanics.shoulder_mobility",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "composition_respiration.breath_control",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "climbing",
+      "disciplines": [
+        "climb"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.pull_strength",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.grip_endurance",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "skill.climbing",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.grip_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.core_stability",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "rowing",
+      "disciplines": [
+        "row"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.pull_strength",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {
+            "modality": "row"
+          },
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.hinge_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "skill.unmapped:rowing",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "apnea_supervised",
+      "disciplines": [
+        "apnea"
+      ],
+      "capacities": [
+        {
+          "capacityId": "composition_respiration.static_dry_apnea",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "composition_respiration.breath_control",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/static-dry-apnea.md"
+      ],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "combat_conditioning",
+      "disciplines": [
+        "combat"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.strength_endurance",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.anaerobic_capacity",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "skill.combat",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.cardiac_recovery",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/high-expenditure-conditioning.md"
+      ],
+      "relatedEventSheets": []
+    },
+    {
+      "id": "ski_mountaineering",
+      "disciplines": [
+        "ski"
+      ],
+      "capacities": [
+        {
+          "capacityId": "muscle.eccentric_tolerance",
+          "facets": {},
+          "role": "required",
+          "noteFr": null
+        },
+        {
+          "capacityId": "terrain.ascent",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "energy.aerobic_base",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "muscle.squat_strength",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        },
+        {
+          "capacityId": "skill.unmapped:ski_mountaineering",
+          "facets": {},
+          "role": "useful",
+          "noteFr": null
+        }
+      ],
+      "relatedMethodSheets": [
+        "docs/chemin/c5/methods/eccentric-tolerance.md",
+        "docs/chemin/c5/methods/elevation-gain.md"
+      ],
+      "relatedEventSheets": []
+    }
+  ]
+}

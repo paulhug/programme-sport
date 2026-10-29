@@ -12,14 +12,14 @@ Lot **C5** du [plan directeur](../LE-CHEMIN-PLAN-DIRECTEUR.md) §7.
 
 - Pas de moteur C2 / AmbitionSpec runtime / LLM produit.
 - Pas de programmes préfabriqués.
-- Pas de conversion des identifiants `prov:` (C0 #226 non approuvée).
+- Pas d'activation des identifiants C0 : les `prov:` restent des ids historiques, leur correspondance C0 est documentaire (C0 #226 non approuvée).
 - Pas de modification de code Android / solveurs.
 
 ## Inventaire
 
 ### Méthodes (`methods/`)
 
-| Fichier | Capacité provisoire |
+| Fichier | Capacité provisoire (id historique) |
 | --- | --- |
 | `hip-rom.md` | `prov:hip_rom_*` |
 | `eccentric-tolerance.md` | `prov:eccentric_tolerance` |
@@ -38,6 +38,10 @@ Lot **C5** du [plan directeur](../LE-CHEMIN-PLAN-DIRECTEUR.md) §7.
 | `marathon-de-paris.md` | known_sourced (règlement A.S.O. PDF) ; site vitrine HTTP 500 |
 | `ironman.md` | known_sourced (distances marque) |
 | `hyrox-divisions-rankings.md` | known_sourced (rulebook Singles 26/27) |
+
+## Dossier de preuves (2026-10-29)
+
+Les fiches ont été réécrites à partir du dossier [`preuves/`](preuves/README.md) : références corrigées et datées, affirmations classées, doses `NON_PRESCRIPTIF`, chiffres de défi identifiés et sourcés. Validateur : `tools/assistant-bench/corpus/chemin-c5-preuves/`.
 
 ## Alignement ontologie / sceaux (D-06)
 
