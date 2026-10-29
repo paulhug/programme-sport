@@ -14,15 +14,20 @@ class HealthMetricPathSet {
     private var fallback:HashSet<String>?=null
     fun add(path:String):Boolean {
         fallback?.let {return it.add(path)}
-        val hash=path.hashCode()
-        var index=(hash xor (hash ushr 16)) and (slots.size-1)
+        // Avalanche the structured decimal array indices; low String-hash bits
+        // otherwise cluster before this table is half full. Equality stays exact.
+        var hash=path.hashCode()
+        hash=(hash xor (hash ushr 16))*0x85ebca6b.toInt()
+        hash=(hash xor (hash ushr 13))*0xc2b2ae35.toInt()
+        hash=hash xor (hash ushr 16)
+        var index=hash and (slots.size-1)
         var probes=0
         while(true) {
             val previous=slots[index]
             if(previous==path)return false
             if(previous==null) {
                 if(count>=slots.size/2) {
-                    if(slots.size>=32_768)return useFallback().add(path)
+                    if(slots.size>=65_536)return useFallback().add(path)
                     val old=slots;slots=arrayOfNulls(old.size*2);count=0
                     old.forEach {if(it!=null)add(it)}
                     return add(path)
@@ -30,7 +35,10 @@ class HealthMetricPathSet {
                 slots[index]=path;count++;return true
             }
             if(++probes>=16)return useFallback().add(path)
-            index=(index+1) and (slots.size-1)
+            // Triangular probing covers a power-of-two table without the long
+            // primary clusters of linear probing. Hostile equal hashes still
+            // switch to the JDK set after the same fixed 16-probe budget.
+            index=(index+probes) and (slots.size-1)
         }
     }
     private fun useFallback():HashSet<String> {

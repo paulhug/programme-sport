@@ -13,6 +13,10 @@ class HealthNumericStreamingTest {
     @Test fun requestPathSetMatchesJdkSetAcrossGrowthDuplicatesAndRecordClears() {
         val actual=HealthMetricPathSet();val expected=HashSet<String>()
         val random=java.util.Random(20261029)
+        // A source larger than the compact slot table must retain every identity.
+        repeat(50_000) {val path="fields.route[$it].altitude";assertEquals(expected.add(path),actual.add(path))}
+        expected.forEach {assertFalse(actual.add(it))}
+        actual.clear();expected.clear()
         repeat(8) {record->
             repeat(25_000) {
                 val path="fields.samples[${random.nextInt(18_000)}].metric-$record"

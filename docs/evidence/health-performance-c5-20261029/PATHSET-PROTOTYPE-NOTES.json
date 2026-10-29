@@ -1,0 +1,12 @@
+{
+  "source_sha": "cd9440bc0bc2ee005d838e781e0de06df1883177",
+  "classification": "FUNCTIONALLY_CORRECT_HOST_PROTOTYPE_PERFORMANCE_REJECTED",
+  "before_source": "2472bbedaee25819c0fd93a9e0ce185a4dd588d4",
+  "before_first_ms": 2353.83,
+  "prototype_first_ms": 2493.95,
+  "probe_300_fallback_at": 229,
+  "probe_18260_fallback_at": 229,
+  "reason": "Low-bit clustering forced early JDK fallback, reconstructing the same entries. Mixed hash and triangular probing must be measured separately.",
+  "native": "Not executed for this prototype",
+  "assertions": "Unchanged; domain112 and dense1 passed. No claim of native speedup."
+}
