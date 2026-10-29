@@ -266,6 +266,27 @@
           }
         },
         {
+          "kind": "event_sourced",
+          "textFr": "Marathon de Paris 2026 (49e édition, 12/04/2026, déjà courue) : temps maximal 6 h — valeur de l'édition 2026 uniquement",
+          "eventSheetRef": "docs/chemin/c5/events/marathon-de-paris.md",
+          "provenance": {
+            "source": "https://storage-aso.lequipe.fr/ASO/publicEvents_mar/reglement-semp-26-uk-250422.pdf",
+            "dateVerification": "2026-10-29",
+            "http": 200
+          }
+        },
+        {
+          "kind": "event_unknown",
+          "textFr": "Marathon de Paris 2027 (50e édition, 04/04/2027) : temps maximal UNKNOWN — non établi par la FAQ officielle 2027 consultée le 2026-10-29 ; ne pas reporter les 6 h de 2026",
+          "eventSheetRef": "docs/chemin/c5/events/marathon-de-paris.md",
+          "provenance": {
+            "source": "https://www.asicsmarathondeparis.com/fr/faq",
+            "dateVerification": "2026-10-29",
+            "http": 200
+          },
+          "mustNotInvent": true
+        },
+        {
           "kind": "event_unknown",
           "textFr": "Cut-offs / vagues / certificat médical édition locale — non affirmés sans source datée",
           "eventSheetRef": "docs/chemin/c5/events/marathon-de-paris.md",
@@ -274,7 +295,8 @@
       ],
       "unknowns": [
         "cut-offs intermédiaires Paris non inventés",
-        "site vitrine HTTP 500 le 2026-10-28"
+        "site vitrine HTTP 500 le 2026-10-28",
+        "temps maximal 2027 UNKNOWN (6 h = édition 2026 seulement)"
       ],
       "safetyLimitsFr": [],
       "relatedMethodSheets": [
@@ -394,11 +416,21 @@
       "requirementsEvent": [
         {
           "kind": "event_sourced",
-          "textFr": "Diagonale des Fous 2026 : ~180 km, 10200 m D+, barrière 66 h, départ 22h (page officielle)",
+          "textFr": "Diagonale des Fous 2026 (page officielle, valeurs arrondies de la page) : 180 km, 10 200 m D+, barrière 66 h, départ 22h",
           "eventSheetRef": "docs/chemin/c5/events/diagonale-des-fous.md",
           "provenance": {
             "source": "https://www.grandraid-reunion.com/fr/les-courses/la-diagonale-des-fous",
             "dateVerification": "2026-10-28",
+            "http": 200
+          }
+        },
+        {
+          "kind": "event_sourced",
+          "textFr": "Diagonale des Fous 2026 (PDF organisateur « barrières horaires », version avant course) : 180,8 km, 10 191 m D+, 10 154 m D− à l'arrivée La Redoute",
+          "eventSheetRef": "docs/chemin/c5/events/diagonale-des-fous.md",
+          "provenance": {
+            "source": "https://www.grandraid-reunion.com/IMG/pdf/diag_2026_av_barrieres_horaires.pdf",
+            "dateVerification": "2026-10-29",
             "http": 200
           }
         },
@@ -411,7 +443,7 @@
       ],
       "unknowns": [
         "cutoffs intermédiaires",
-        "D+ alternativement cités ailleurs (non repris)"
+        "deux jeux de valeurs officielles coexistent (page arrondie : 180 km / 10 200 m D+ ; PDF : 180,8 km / 10 191 m D+ / 10 154 m D−) — chacune citée avec sa source, aucune retenue comme valeur unique"
       ],
       "safetyLimitsFr": [
         "Autonomie matérielle obligatoire sur événements sourcés ; bâtons interdits (Diagonale)"
@@ -747,7 +779,7 @@
         {
           "capacityId": "mechanics.hip_mobility",
           "role": "useful",
-          "noteFr": "préciser axis=flexion|abduction|…"
+          "noteFr": "axis non fixé par l'archétype : flexion (ex. SLR) et abduction (ex. grand écart facial) sont deux exigences distinctes, jamais fusionnées ; aucune facette nouvelle ; P-13 (#235) non approuvée"
         },
         {
           "capacityId": "mechanics.shoulder_mobility",
@@ -774,7 +806,8 @@
       ],
       "requirementsEvent": [],
       "unknowns": [
-        "amplitude de départ non mesurée"
+        "amplitude de départ non mesurée",
+        "axe de mobilité de hanche visé (flexion ou abduction) — à préciser ; un protocole de flexion ne vaut pas pour l'abduction"
       ],
       "safetyLimitsFr": [
         "Douleur articulaire active → ne pas forcer ROM"
@@ -1028,7 +1061,9 @@
         }
       ],
       "requirementsEvent": [],
-      "unknowns": [],
+      "unknowns": [
+        "energy.aerobic_base modality=row absente des valeurs C0 (#226) — décision réservée à Claude (CL-06 : ajouter row à C0 ou retirer la facette) ; non tranchée ici"
+      ],
       "safetyLimitsFr": [
         "Lombaires sensibles → adapter hinge"
       ],
