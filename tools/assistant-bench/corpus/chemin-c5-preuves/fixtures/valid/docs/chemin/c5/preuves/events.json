@@ -1,0 +1,60 @@
+{
+  "kind": "chemin-c5-events-evidence",
+  "sources": [
+    {
+      "id": "src:fixture",
+      "url": "https://example.org/reglement",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:36:00+01:00",
+      "roleFr": "fixture",
+      "evidenceFiles": []
+    },
+    {
+      "id": "src:fixture_down",
+      "url": "https://example.org/down",
+      "http": 500,
+      "consultedAt": "2026-10-29T10:36:00+01:00",
+      "roleFr": "échec",
+      "evidenceFiles": []
+    }
+  ],
+  "events": [
+    {
+      "id": "event:fixture_race",
+      "sheet": "docs/chemin/c5/events/fixture-race.md",
+      "archetypeIds": [
+        "rom_target"
+      ],
+      "provArchetypes": [
+        "prov:rom_target"
+      ],
+      "dateVerification": "2026-10-29"
+    }
+  ],
+  "figures": [
+    {
+      "id": "fx-distance",
+      "eventId": "event:fixture_race",
+      "labelFr": "Distance",
+      "value": 42.195,
+      "unit": "km",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:fixture",
+      "consultedAt": "2026-10-29T10:36:00+01:00",
+      "validity": "Édition fixture",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "fx-limit",
+      "eventId": "event:fixture_race",
+      "labelFr": "Temps maximal",
+      "value": null,
+      "unit": "h",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:fixture",
+      "consultedAt": "2026-10-29T10:36:00+01:00",
+      "validity": "Édition fixture",
+      "status": "UNKNOWN"
+    }
+  ]
+}

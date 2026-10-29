@@ -1,0 +1,20 @@
+{
+  "descriptionFr": "Facette hors C0 (modality=row)",
+  "expectCode": "E_C0_BAD_FACET",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "c0Candidates",
+        0,
+        "facets"
+      ],
+      "value": {
+        "axis": "row"
+      }
+    }
+  ]
+}

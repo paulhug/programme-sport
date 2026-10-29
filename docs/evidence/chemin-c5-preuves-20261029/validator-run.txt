@@ -1,0 +1,50 @@
+# Exécution 2026-10-29 10:56 Europe/Paris
+
+## build_snapshots.py --check
+OK snapshots (check)
+
+## build_matrix.py --check
+OK matrice 14 lignes (check)
+
+## validate_c5_preuves.py (fichiers réels corrigés)
+AVERTISSEMENT W_ARCHETYPE_FACET #230 rowing: energy.aerobic_base modality=row hors C0 (correction proposée, voir CORRECTIONS.md)
+OK — 0 erreur(s), 1 avertissement(s)
+
+## test_c5_preuves.py
+test_negation_is_not_a_claim (__main__.FixtureTests.test_negation_is_not_a_claim) ... ok
+test_negative_fixtures (__main__.FixtureTests.test_negative_fixtures) ... ok
+test_safety_ceiling_allowed (__main__.FixtureTests.test_safety_ceiling_allowed) ... ok
+test_valid_fixture_passes (__main__.FixtureTests.test_valid_fixture_passes) ... ok
+test_original_227_sheets_are_rejected (__main__.RealFilesTests.test_original_227_sheets_are_rejected)
+Les fiches #227 d'origine (avant corrections) doivent être rejetées. ... ok
+test_real_dossier_passes (__main__.RealFilesTests.test_real_dossier_passes) ... ok
+test_snapshots_and_matrix_up_to_date (__main__.RealFilesTests.test_snapshots_and_matrix_up_to_date) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.243s
+
+OK
+
+## Fiches #227 d'origine (858c50b7) avant réécriture — extrait du validateur
+    ERREUR E_DOSE_ACTIVE docs/chemin/c5/methods/hip-rom.md: dose citée sans marqueur NON_PRESCRIPTIF
+    ERREUR E_DOSE_ACTIVE docs/chemin/c5/methods/eccentric-tolerance.md: dose citée sans marqueur NON_PRESCRIPTIF
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/eccentric-tolerance.md: identifiant de ref:coratella2024 cité sans son premier auteur « Coratella »
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/eccentric-tolerance.md: identifiant de ref:coratella2024 cité sans son premier auteur « Coratella »
+    ERREUR E_DOSE_ACTIVE docs/chemin/c5/methods/elevation-gain.md: dose citée sans marqueur NON_PRESCRIPTIF
+    ERREUR E_DOSE_ACTIVE docs/chemin/c5/methods/ultra-endurance.md: dose citée sans marqueur NON_PRESCRIPTIF
+    ERREUR E_ID_CONTRADICTION docs/chemin/c5/methods/ultra-endurance.md: capacité terrain.technical_descent citée mais absente des candidats du registre
+    ERREUR E_ID_CONTRADICTION docs/chemin/c5/methods/ultra-endurance.md: capacité terrain.ascent citée mais absente des candidats du registre
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/static-dry-apnea.md: identifiant de ref:pernett2023 cité sans son premier auteur « Pernett »
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/static-dry-apnea.md: identifiant de ref:pernett2023 cité sans son premier auteur « Pernett »
+    ERREUR E_DOSE_ACTIVE docs/chemin/c5/methods/body-composition-training.md: dose citée sans marqueur NON_PRESCRIPTIF
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/body-composition-training.md: identifiant de ref:khalafi2025 cité sans son premier auteur « Khalafi »
+    ERREUR E_SHEET_CITATION_MISMATCH docs/chemin/c5/methods/body-composition-training.md: identifiant de ref:khalafi2025 cité sans son premier auteur « Khalafi »
+    ERREUR E_ID_CONTRADICTION docs/chemin/c5/events/marathon-de-paris.md: id event:marathon_de_paris absent de la fiche
+    ERREUR E_ID_CONTRADICTION docs/chemin/c5/events/ironman.md: id event:ironman absent de la fiche
+    ERREUR E_ID_CONTRADICTION docs/chemin/c5/events/hyrox-divisions-rankings.md: id event:hyrox absent de la fiche
+    ÉCHEC — 59 erreur(s), 1 avertissement(s)
+    (+ 35 E_EVENT_SHEET_UNSOURCED_NUMBER, 8 E_METHOD_NO_DATE)
+
+## Contrôles C1 (#235 @ 02a564a8, worktree détaché)
+test_c0_alignment.py : Ran 12 tests — OK
+Gradle :engine-core:test --tests CheminC1CorpusReplayTest : tests=1 failures=0 errors=0

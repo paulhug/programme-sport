@@ -1,0 +1,767 @@
+{
+  "kind": "chemin-c5-matrix",
+  "schemaVersion": 1,
+  "noteFr": "Liens de recherche candidats seulement : aucun n'approuve un périmètre, n'ouvre un sceau ni n'active une prescription.",
+  "inputs": {
+    "methods": "docs/chemin/c5/preuves/methods.json",
+    "snapshotProvenance": {
+      "c0": {
+        "pr": 226,
+        "sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+        "files": {
+          "proposals/le-chemin/c0-v1/ontology.proposal.json": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+          "proposals/le-chemin/c0-v1/scopes.proposal.json": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00"
+        }
+      },
+      "archetypes": {
+        "pr": 230,
+        "sha": "f15076f22c700d32da5782c390b7e544d49e4bab",
+        "files": {
+          "docs/chemin/c5/archetypes/registry.json": "94ceac57cbe29bfc5f8a171aa8a63a6ff27750e8fc990c42c7dcdb9ed19dd4e1"
+        }
+      },
+      "c1": {
+        "pr": 235,
+        "sha": "02a564a877c1bf650bccaf195a3b42562f21d14b",
+        "files": {
+          "tools/assistant-bench/corpus/chemin-c1/c0-alignment/ALIGNMENT.json": "98f3b53136e01b92c275a5c0555c888a723bb9e5638bec64ffd73513375a7e51"
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "rowId": "c5m-01",
+      "methodId": "method:hip_rom_v1",
+      "domainFr": "Mobilité de hanche",
+      "c0CapacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "flexion"
+      },
+      "c0CapacityExists": true,
+      "c0ScopeIds": [
+        "mechanics.hip_mobility:bounded_current_session",
+        "mechanics.hip_mobility:legacy_quality"
+      ],
+      "c0ScopeStatuses": [
+        "PROPOSED"
+      ],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:slr_passive_bilateral"
+      ],
+      "archetypeIds": [
+        "rom_target"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-002#1",
+        "c1-amb-040#0",
+        "c1-amb-043#0",
+        "c1-amb-044#0",
+        "c1-amb-045#0",
+        "c1-amb-070#2",
+        "c1-amb-072#0",
+        "c1-amb-075#1",
+        "c1-amb-080#2",
+        "c1-amb-087#2",
+        "c1-amb-104#0",
+        "c1-amb-111#0",
+        "c1-amb-151#1",
+        "c1-amb-153#0",
+        "c1-amb-171#1",
+        "c1-amb-181#0"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 16
+      },
+      "c1DeterminingCount": 16,
+      "scopeProposalRefs": [
+        "P-13"
+      ],
+      "claudeDecisionRefs": [
+        "CL-01",
+        "CL-11"
+      ],
+      "missingEvidence": [
+        "GAP-HIP-01",
+        "GAP-HIP-02"
+      ],
+      "limitsFr": [
+        "Aucune source vérifiée sur l'abduction / grand écart facial.",
+        "Aucun protocole de mesure qualifié en C0 : les périmètres hip_mobility sont côté offre (legacy_quality, bounded_current_session) ; P-13 non approuvé."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-02",
+      "methodId": "method:hip_rom_v1",
+      "domainFr": "Mobilité de hanche",
+      "c0CapacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "abduction"
+      },
+      "c0CapacityExists": true,
+      "c0ScopeIds": [
+        "mechanics.hip_mobility:bounded_current_session",
+        "mechanics.hip_mobility:legacy_quality"
+      ],
+      "c0ScopeStatuses": [
+        "PROPOSED"
+      ],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:slr_passive_bilateral"
+      ],
+      "archetypeIds": [
+        "rom_target"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-002#0",
+        "c1-amb-045#1",
+        "c1-amb-075#0",
+        "c1-amb-192#0"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 4
+      },
+      "c1DeterminingCount": 4,
+      "scopeProposalRefs": [
+        "P-13"
+      ],
+      "claudeDecisionRefs": [
+        "CL-01",
+        "CL-11"
+      ],
+      "missingEvidence": [
+        "GAP-HIP-01",
+        "GAP-HIP-02"
+      ],
+      "limitsFr": [
+        "Aucune source vérifiée sur l'abduction / grand écart facial.",
+        "Aucun protocole de mesure qualifié en C0 : les périmètres hip_mobility sont côté offre (legacy_quality, bounded_current_session) ; P-13 non approuvé."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-03",
+      "methodId": "method:eccentric_tolerance_v1",
+      "domainFr": "Tolérance excentrique",
+      "c0CapacityId": "muscle.eccentric_tolerance",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [],
+      "c0ScopeStatuses": [],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:mvic_ck_doms_lab"
+      ],
+      "archetypeIds": [
+        "ski_mountaineering",
+        "trail_endurance",
+        "ultra_trail_mountain"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-003#3",
+        "c1-amb-016#3",
+        "c1-amb-018#1",
+        "c1-amb-062#2",
+        "c1-amb-077#1",
+        "c1-amb-129#1",
+        "c1-amb-132#0",
+        "c1-amb-156#1",
+        "c1-amb-194#1",
+        "c1-amb-198#1"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 10
+      },
+      "c1DeterminingCount": 10,
+      "scopeProposalRefs": [],
+      "claudeDecisionRefs": [],
+      "missingEvidence": [
+        "GAP-ECC-01",
+        "GAP-ECC-02"
+      ],
+      "limitsFr": [
+        "Aucune donnée vérifiée hors hommes jeunes sur tapis ; aucun espacement entre séances sourcé.",
+        "Aucun protocole de mesure de terrain ni périmètre C0 pour muscle.eccentric_tolerance / terrain.technical_descent."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-04",
+      "methodId": "method:eccentric_tolerance_v1",
+      "domainFr": "Tolérance excentrique",
+      "c0CapacityId": "terrain.technical_descent",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [],
+      "c0ScopeStatuses": [],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:mvic_ck_doms_lab"
+      ],
+      "archetypeIds": [
+        "trail_endurance",
+        "ultra_trail_mountain"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-003#2",
+        "c1-amb-016#2",
+        "c1-amb-018#0",
+        "c1-amb-119#2",
+        "c1-amb-132#1",
+        "c1-amb-194#2"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 6
+      },
+      "c1DeterminingCount": 6,
+      "scopeProposalRefs": [],
+      "claudeDecisionRefs": [],
+      "missingEvidence": [
+        "GAP-ECC-01",
+        "GAP-ECC-02"
+      ],
+      "limitsFr": [
+        "Aucune donnée vérifiée hors hommes jeunes sur tapis ; aucun espacement entre séances sourcé.",
+        "Aucun protocole de mesure de terrain ni périmètre C0 pour muscle.eccentric_tolerance / terrain.technical_descent."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-05",
+      "methodId": "method:elevation_gain_v1",
+      "domainFr": "Dénivelé",
+      "c0CapacityId": "terrain.ascent",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [],
+      "c0ScopeStatuses": [],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:vertical_speed_lab",
+        "proto:uphill_timed_field"
+      ],
+      "archetypeIds": [
+        "ski_mountaineering",
+        "trail_endurance",
+        "ultra_trail_mountain"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-003#1",
+        "c1-amb-016#1",
+        "c1-amb-017#1",
+        "c1-amb-019#0",
+        "c1-amb-021#1",
+        "c1-amb-022#2",
+        "c1-amb-023#0",
+        "c1-amb-056#1",
+        "c1-amb-062#0",
+        "c1-amb-077#0",
+        "c1-amb-082#1",
+        "c1-amb-092#0",
+        "c1-amb-098#0",
+        "c1-amb-116#0",
+        "c1-amb-119#1",
+        "c1-amb-122#1",
+        "c1-amb-129#2",
+        "c1-amb-135#0",
+        "c1-amb-138#0",
+        "c1-amb-151#0",
+        "c1-amb-164#1",
+        "c1-amb-167#0",
+        "c1-amb-183#2",
+        "c1-amb-194#0",
+        "c1-amb-199#0"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 25
+      },
+      "c1DeterminingCount": 25,
+      "scopeProposalRefs": [
+        "P-02"
+      ],
+      "claudeDecisionRefs": [
+        "CL-05",
+        "CL-11"
+      ],
+      "missingEvidence": [
+        "GAP-ELE-01",
+        "GAP-ELE-02"
+      ],
+      "limitsFr": [
+        "Aucune étude vérifiée ne mesure un gain de capacité en dénivelé après une méthode.",
+        "terrain.ascent sans périmètre C0 ; CL-05 / P-02 en attente."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-06",
+      "methodId": "method:ultra_endurance_v1",
+      "domainFr": "Endurance très longue durée",
+      "c0CapacityId": "energy.ultra_endurance",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [
+        "energy.ultra_endurance:recent_discipline_exposure",
+        "energy.ultra_endurance:running_feasibility:modality_run"
+      ],
+      "c0ScopeStatuses": [
+        "PROPOSED"
+      ],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:long_run_duration_log"
+      ],
+      "archetypeIds": [
+        "ironman",
+        "ultra_trail_mountain"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-003#0",
+        "c1-amb-016#0",
+        "c1-amb-017#0",
+        "c1-amb-021#0",
+        "c1-amb-022#0",
+        "c1-amb-053#2",
+        "c1-amb-084#1",
+        "c1-amb-122#0",
+        "c1-amb-183#1"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 9
+      },
+      "c1DeterminingCount": 9,
+      "scopeProposalRefs": [],
+      "claudeDecisionRefs": [
+        "CL-01"
+      ],
+      "missingEvidence": [
+        "GAP-ULT-01",
+        "GAP-ULT-02"
+      ],
+      "limitsFr": [
+        "Aucune étude d'intervention d'entraînement ultra vérifiée : la méthode repose sur des revues et des associations.",
+        "Aucun protocole de mesure de capacité ultra ni périmètre C0 côté demande (CL-01)."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-07",
+      "methodId": "method:ultra_endurance_v1",
+      "domainFr": "Endurance très longue durée",
+      "c0CapacityId": "terrain.night",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [],
+      "c0ScopeStatuses": [],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:long_run_duration_log"
+      ],
+      "archetypeIds": [
+        "trail_endurance",
+        "ultra_trail_mountain"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-003#4",
+        "c1-amb-017#2",
+        "c1-amb-020#0",
+        "c1-amb-021#3"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 4
+      },
+      "c1DeterminingCount": 4,
+      "scopeProposalRefs": [],
+      "claudeDecisionRefs": [
+        "CL-01"
+      ],
+      "missingEvidence": [
+        "GAP-ULT-01",
+        "GAP-ULT-02"
+      ],
+      "limitsFr": [
+        "Aucune étude d'intervention d'entraînement ultra vérifiée : la méthode repose sur des revues et des associations.",
+        "Aucun protocole de mesure de capacité ultra ni périmètre C0 côté demande (CL-01)."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-08",
+      "methodId": "method:cardiac_recovery_v1",
+      "domainFr": "Récupération cardiaque",
+      "c0CapacityId": "energy.cardiac_recovery",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [],
+      "c0ScopeStatuses": [],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:hrr_submax_standardized"
+      ],
+      "archetypeIds": [
+        "apnea_supervised",
+        "combat_conditioning",
+        "ironman",
+        "road_10k",
+        "road_marathon"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-001#4",
+        "c1-amb-004#2",
+        "c1-amb-009#2",
+        "c1-amb-012#2",
+        "c1-amb-053#4",
+        "c1-amb-061#2",
+        "c1-amb-066#0",
+        "c1-amb-067#0",
+        "c1-amb-068#0",
+        "c1-amb-073#0",
+        "c1-amb-081#2",
+        "c1-amb-108#1",
+        "c1-amb-125#2",
+        "c1-amb-127#2",
+        "c1-amb-155#2",
+        "c1-amb-166#1",
+        "c1-amb-185#1"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 17
+      },
+      "c1DeterminingCount": 5,
+      "scopeProposalRefs": [],
+      "claudeDecisionRefs": [],
+      "missingEvidence": [
+        "GAP-CAR-01",
+        "GAP-CAR-02"
+      ],
+      "limitsFr": [
+        "Aucun protocole HRR précis choisi et sourcé ; interprétation ambiguë (adaptation vs surmenage).",
+        "Aucun périmètre C0 ni fiabilité capteur vérifiée."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-09",
+      "methodId": "method:static_dry_apnea_v1",
+      "domainFr": "Apnée statique à sec encadrée",
+      "c0CapacityId": "composition_respiration.static_dry_apnea",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [],
+      "c0ScopeStatuses": [],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:dry_static_supervised_time"
+      ],
+      "archetypeIds": [
+        "apnea_supervised"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-004#0",
+        "c1-amb-078#0"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 2
+      },
+      "c1DeterminingCount": 2,
+      "scopeProposalRefs": [],
+      "claudeDecisionRefs": [
+        "CL-03"
+      ],
+      "missingEvidence": [
+        "GAP-APN-01",
+        "GAP-APN-02"
+      ],
+      "limitsFr": [
+        "Cadre d'encadrement (qui supervise, quelle formation) non vérifié : guidelines AIDA de cours non consultées.",
+        "Contre-indications médicales non sourcées au-delà du risque cardiaque."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-10",
+      "methodId": "method:static_dry_apnea_v1",
+      "domainFr": "Apnée statique à sec encadrée",
+      "c0CapacityId": "composition_respiration.breath_control",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [
+        "composition_respiration.breath_control:autonomous_supervised_pool"
+      ],
+      "c0ScopeStatuses": [
+        "PROPOSED"
+      ],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:dry_static_supervised_time"
+      ],
+      "archetypeIds": [
+        "apnea_supervised",
+        "swim_endurance"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-004#1",
+        "c1-amb-051#2",
+        "c1-amb-070#0",
+        "c1-amb-078#1",
+        "c1-amb-091#2",
+        "c1-amb-108#0",
+        "c1-amb-166#0"
+      ],
+      "c1StatusCounts": {
+        "A_REVOIR": 1,
+        "NON_ENREGISTRE": 6
+      },
+      "c1DeterminingCount": 5,
+      "scopeProposalRefs": [],
+      "claudeDecisionRefs": [
+        "CL-03"
+      ],
+      "missingEvidence": [
+        "GAP-APN-01",
+        "GAP-APN-02"
+      ],
+      "limitsFr": [
+        "Cadre d'encadrement (qui supervise, quelle formation) non vérifié : guidelines AIDA de cours non consultées.",
+        "Contre-indications médicales non sourcées au-delà du risque cardiaque."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-11",
+      "methodId": "method:high_expenditure_v1",
+      "domainFr": "Conditionnement à forte dépense",
+      "c0CapacityId": "energy.anaerobic_capacity",
+      "facets": {
+        "modality": "hyrox"
+      },
+      "c0CapacityExists": true,
+      "c0ScopeIds": [
+        "energy.anaerobic_capacity:hybrid_stations"
+      ],
+      "c0ScopeStatuses": [
+        "PROPOSED"
+      ],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:hyrox_station_benchmarks"
+      ],
+      "archetypeIds": [
+        "combat_conditioning"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-058#4",
+        "c1-amb-061#0",
+        "c1-amb-093#1",
+        "c1-amb-106#2",
+        "c1-amb-127#0"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 5
+      },
+      "c1DeterminingCount": 5,
+      "scopeProposalRefs": [
+        "P-15",
+        "P-17"
+      ],
+      "claudeDecisionRefs": [
+        "CL-01",
+        "CL-10",
+        "CL-11"
+      ],
+      "missingEvidence": [
+        "GAP-HEX-01",
+        "GAP-HEX-02"
+      ],
+      "limitsFr": [
+        "Aucune étude d'intervention vérifiée chez des pratiquants hybrides sains.",
+        "Aucun protocole C0 qualifié pour anaerobic_capacity / hybrid_transitions ; CL-10 / P-17 en attente."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-12",
+      "methodId": "method:high_expenditure_v1",
+      "domainFr": "Conditionnement à forte dépense",
+      "c0CapacityId": "skill.hybrid_transitions",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [
+        "skill.hybrid_transitions:personal_hyrox_chain",
+        "skill.hybrid_transitions:personal_multisport_brick",
+        "skill.hybrid_transitions:typed_multisport_phases"
+      ],
+      "c0ScopeStatuses": [
+        "PROPOSED"
+      ],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:hyrox_station_benchmarks"
+      ],
+      "archetypeIds": [
+        "hybrid_race",
+        "triathlon"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-024#3",
+        "c1-amb-025#3",
+        "c1-amb-026#3",
+        "c1-amb-027#3",
+        "c1-amb-028#2",
+        "c1-amb-029#2",
+        "c1-amb-075#4",
+        "c1-amb-081#0"
+      ],
+      "c1StatusCounts": {
+        "ALIGNE": 1,
+        "A_REVOIR": 7
+      },
+      "c1DeterminingCount": 8,
+      "scopeProposalRefs": [
+        "P-15",
+        "P-17"
+      ],
+      "claudeDecisionRefs": [
+        "CL-01",
+        "CL-10",
+        "CL-11"
+      ],
+      "missingEvidence": [
+        "GAP-HEX-01",
+        "GAP-HEX-02"
+      ],
+      "limitsFr": [
+        "Aucune étude d'intervention vérifiée chez des pratiquants hybrides sains.",
+        "Aucun protocole C0 qualifié pour anaerobic_capacity / hybrid_transitions ; CL-10 / P-17 en attente."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-13",
+      "methodId": "method:high_expenditure_v1",
+      "domainFr": "Conditionnement à forte dépense",
+      "c0CapacityId": "muscle.strength_endurance",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [
+        "muscle.strength_endurance:bounded_current_session",
+        "muscle.strength_endurance:hybrid_stations",
+        "muscle.strength_endurance:legacy_quality",
+        "muscle.strength_endurance:observed_exercise_prescription",
+        "muscle.strength_endurance:upper_body_repetition_endurance",
+        "muscle.strength_endurance:user_authored_session"
+      ],
+      "c0ScopeStatuses": [
+        "PROPOSED"
+      ],
+      "c0ProtocolIds": [
+        "dips_max",
+        "pullup_max",
+        "pushup_120",
+        "pushup_max"
+      ],
+      "c5ProtocolIds": [
+        "proto:hyrox_station_benchmarks"
+      ],
+      "archetypeIds": [
+        "combat_conditioning",
+        "hybrid_race"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-023#2",
+        "c1-amb-024#1",
+        "c1-amb-025#1",
+        "c1-amb-026#1",
+        "c1-amb-027#1",
+        "c1-amb-028#0",
+        "c1-amb-029#1",
+        "c1-amb-057#1",
+        "c1-amb-058#0",
+        "c1-amb-061#1",
+        "c1-amb-075#2",
+        "c1-amb-081#1",
+        "c1-amb-092#2",
+        "c1-amb-097#0",
+        "c1-amb-116#2",
+        "c1-amb-124#1",
+        "c1-amb-127#1",
+        "c1-amb-134#1",
+        "c1-amb-135#2",
+        "c1-amb-137#0",
+        "c1-amb-138#2",
+        "c1-amb-143#3",
+        "c1-amb-147#1",
+        "c1-amb-168#2",
+        "c1-amb-175#0",
+        "c1-amb-186#0"
+      ],
+      "c1StatusCounts": {
+        "ALIGNE": 1,
+        "A_REVOIR": 7,
+        "NON_ENREGISTRE": 18
+      },
+      "c1DeterminingCount": 26,
+      "scopeProposalRefs": [
+        "P-15",
+        "P-17"
+      ],
+      "claudeDecisionRefs": [
+        "CL-01",
+        "CL-10",
+        "CL-11"
+      ],
+      "missingEvidence": [
+        "GAP-HEX-01",
+        "GAP-HEX-02"
+      ],
+      "limitsFr": [
+        "Aucune étude d'intervention vérifiée chez des pratiquants hybrides sains.",
+        "Aucun protocole C0 qualifié pour anaerobic_capacity / hybrid_transitions ; CL-10 / P-17 en attente."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    },
+    {
+      "rowId": "c5m-14",
+      "methodId": "method:body_composition_training_v1",
+      "domainFr": "Composition corporelle (volet entraînement)",
+      "c0CapacityId": "composition_respiration.body_composition",
+      "facets": {},
+      "c0CapacityExists": true,
+      "c0ScopeIds": [],
+      "c0ScopeStatuses": [],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:body_comp_user_measures"
+      ],
+      "archetypeIds": [
+        "body_recomp"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-046#0",
+        "c1-amb-047#0",
+        "c1-amb-048#0",
+        "c1-amb-049#0",
+        "c1-amb-050#0",
+        "c1-amb-076#0"
+      ],
+      "c1StatusCounts": {
+        "NON_ENREGISTRE": 6
+      },
+      "c1DeterminingCount": 0,
+      "scopeProposalRefs": [],
+      "claudeDecisionRefs": [],
+      "missingEvidence": [
+        "GAP-BC-01",
+        "GAP-BC-02"
+      ],
+      "limitsFr": [
+        "Fiabilité des mesures grand public (balance, tour de taille) non sourcée.",
+        "Méta vérifiée limitée aux 50 ans et plus ; aucun périmètre C0."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    }
+  ]
+}

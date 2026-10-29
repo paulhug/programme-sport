@@ -1,0 +1,27 @@
+{
+  "kind": "c5-snapshot-c0-capacities",
+  "capacities": [
+    {
+      "id": "mechanics.hip_mobility",
+      "facets": {
+        "axis": [
+          "abduction",
+          "flexion"
+        ]
+      }
+    },
+    {
+      "id": "terrain.ascent",
+      "facets": {}
+    }
+  ],
+  "scopes": [
+    {
+      "id": "mechanics.hip_mobility:legacy_quality",
+      "capacityId": "mechanics.hip_mobility",
+      "status": "PROPOSED",
+      "protocolIds": [],
+      "definitionFr": "fixture"
+    }
+  ]
+}

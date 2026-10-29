@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Classe d'affirmation inconnue",
+  "expectCode": "E_CLASS",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "claims",
+        0,
+        "kind"
+      ],
+      "value": "PREUVE"
+    }
+  ]
+}

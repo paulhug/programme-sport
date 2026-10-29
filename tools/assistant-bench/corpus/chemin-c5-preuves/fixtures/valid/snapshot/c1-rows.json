@@ -1,0 +1,29 @@
+{
+  "kind": "c5-snapshot-c1-rows",
+  "scopeProposals": [
+    {
+      "id": "P-13",
+      "capacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "flexion|abduction"
+      },
+      "scopeSuffix": "measured_range_by_axis",
+      "status": "PROPOSITION_GROKBOT_NON_APPROUVEE"
+    }
+  ],
+  "claudeDecisionIds": [
+    "CL-11"
+  ],
+  "rows": [
+    {
+      "rowId": "c1-amb-900#0",
+      "ambitionId": "c1-amb-900",
+      "importance": "déterminante",
+      "retainedCapacityId": "mechanics.hip_mobility",
+      "retainedFacets": {
+        "axis": "flexion"
+      },
+      "status": "NON_ENREGISTRE"
+    }
+  ]
+}

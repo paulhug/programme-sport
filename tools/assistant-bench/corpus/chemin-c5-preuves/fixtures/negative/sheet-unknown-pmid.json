@@ -1,0 +1,11 @@
+{
+  "descriptionFr": "PMID absent du registre",
+  "expectCode": "E_SHEET_UNKNOWN_REF",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/methods/fixture-hip.md",
+      "op": "append_text",
+      "value": "\nVoir PMID [33333333](https://pubmed.ncbi.nlm.nih.gov/33333333/).\n"
+    }
+  ]
+}

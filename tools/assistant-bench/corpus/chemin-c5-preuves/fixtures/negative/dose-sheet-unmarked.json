@@ -1,0 +1,12 @@
+{
+  "descriptionFr": "Fiche citant une dose sans marqueur NON_PRESCRIPTIF",
+  "expectCode": "E_DOSE_ACTIVE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/methods/fixture-hip.md",
+      "op": "replace_text",
+      "old": "NON_PRESCRIPTIF",
+      "value": "dose"
+    }
+  ]
+}

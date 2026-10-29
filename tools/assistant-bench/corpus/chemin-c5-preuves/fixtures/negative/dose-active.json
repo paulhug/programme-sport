@@ -1,0 +1,19 @@
+{
+  "descriptionFr": "Dose d'étude marquée PRESCRIPTIF",
+  "expectCode": "E_DOSE_ACTIVE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/methods.json",
+      "op": "set",
+      "path": [
+        "methods",
+        0,
+        "claims",
+        0,
+        "studyDose",
+        "prescriptiveStatus"
+      ],
+      "value": "PRESCRIPTIF"
+    }
+  ]
+}

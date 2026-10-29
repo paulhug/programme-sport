@@ -1,0 +1,11 @@
+{
+  "descriptionFr": "Ligne chiffrée de fiche défi sans identifiant de chiffre",
+  "expectCode": "E_EVENT_SHEET_UNSOURCED_NUMBER",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/events/fixture-race.md",
+      "op": "append_text",
+      "value": "| Barrière | 66 h |\n"
+    }
+  ]
+}

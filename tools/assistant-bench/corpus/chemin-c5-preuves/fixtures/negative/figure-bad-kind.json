@@ -1,0 +1,16 @@
+{
+  "descriptionFr": "Chiffre sans type RÈGLEMENT_GÉNÉRAL / ÉDITION / STATISTIQUE",
+  "expectCode": "E_FIGURE_KIND",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/events.json",
+      "op": "set",
+      "path": [
+        "figures",
+        0,
+        "kind"
+      ],
+      "value": "OFFICIEL"
+    }
+  ]
+}

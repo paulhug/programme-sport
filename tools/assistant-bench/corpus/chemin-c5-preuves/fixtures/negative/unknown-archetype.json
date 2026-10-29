@@ -1,0 +1,18 @@
+{
+  "descriptionFr": "Archétype inexistant dans la matrice",
+  "expectCode": "E_UNKNOWN_ARCHETYPE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/MATRIX.json",
+      "op": "set",
+      "path": [
+        "rows",
+        0,
+        "archetypeIds"
+      ],
+      "value": [
+        "grand_ecart"
+      ]
+    }
+  ]
+}

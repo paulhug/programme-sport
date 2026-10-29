@@ -1,0 +1,1101 @@
+{
+  "kind": "chemin-c5-events-evidence",
+  "schemaVersion": 1,
+  "dateVerification": "2026-10-29",
+  "timezone": "Europe/Paris",
+  "kindDefinitionsFr": {
+    "RÈGLEMENT_GÉNÉRAL": "règle de format ou de série, valable au-delà d'une édition",
+    "ÉDITION_PARTICULIÈRE": "valeur d'une édition datée",
+    "STATISTIQUE_CLASSEMENT": "valeur tirée de résultats ou classements"
+  },
+  "sources": [
+    {
+      "id": "src:grr_page_diag",
+      "url": "https://www.grandraid-reunion.com/fr/les-courses/la-diagonale-des-fous",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:36:54+01:00",
+      "roleFr": "Page officielle Diagonale 2026 (organisateur)",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/diagonale-page.md"
+      ]
+    },
+    {
+      "id": "src:grr_pdf_barrieres",
+      "url": "https://www.grandraid-reunion.com/IMG/pdf/diag_2026_av_barrieres_horaires.pdf",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:37:07+01:00",
+      "roleFr": "PDF organisateur « barrières horaires » 2026 (version avant course)",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/diagonale-barrieres-2026.md"
+      ]
+    },
+    {
+      "id": "src:grr_pdf_descriptif",
+      "url": "https://www.grandraid-reunion.com/IMG/pdf/diagonale_des_fous_2026okdesc.pdf",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:37:07+01:00",
+      "roleFr": "PDF organisateur descriptif de parcours 2026",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/diagonale-barrieres-2026.md"
+      ]
+    },
+    {
+      "id": "src:aso_reglement_2026",
+      "url": "https://storage-aso.lequipe.fr/ASO/publicEvents_mar/reglement-semp-26-uk-250422.pdf",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "roleFr": "Règlement A.S.O. édition 2026 (version du 22/04/2025)",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/marathon-paris.md"
+      ]
+    },
+    {
+      "id": "src:amp_faq_2027",
+      "url": "https://www.asicsmarathondeparis.com/fr/faq",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:37:55+01:00",
+      "roleFr": "FAQ officielle ASICS Marathon de Paris 2027",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/marathon-paris.md"
+      ]
+    },
+    {
+      "id": "src:amp_tirage_2027",
+      "url": "https://www.asicsmarathondeparis.com/fr/reglement-tirage-au-sort",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:37:57+01:00",
+      "roleFr": "Règlement du tirage au sort 2027 (version du 10/09/2026)",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/marathon-paris.md"
+      ]
+    },
+    {
+      "id": "src:semp_site_2026",
+      "url": "https://www.schneiderelectricparismarathon.com/fr/marathon-engage/infos-faciles-a-comprendre",
+      "http": 500,
+      "consultedAt": "2026-10-29T10:36:57+01:00",
+      "roleFr": "Ancien site grand public 2026 — échec HTTP 500",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/marathon-paris.md"
+      ]
+    },
+    {
+      "id": "src:im_distances",
+      "url": "https://ironman.com/stories/intro-triathlon/ironman-distances-explained-how-pick-your-perfect-race",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "roleFr": "Article de marque IRONMAN (distances)",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/ironman.md"
+      ]
+    },
+    {
+      "id": "src:im_rules_2026",
+      "url": "https://ironman.com/sites/default/files/2026-02/2026%20IRONMAN%20Competition%20Rules_Final_V2.pdf",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:38:30+01:00",
+      "roleFr": "IRONMAN Competition Rules 2026 (PDF « Final V2 », répertoire 2026-02 ; date d'entrée en vigueur non extraite)",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/ironman.md"
+      ]
+    },
+    {
+      "id": "src:im_cal_aig_2026",
+      "url": "https://ironman.com/sites/default/files/2026-09/2026%20IRONMAN%20California%20Athlete%20Guide%20rs.pdf",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:38:33+01:00",
+      "roleFr": "Athlete Guide IRONMAN California 2026 (exemple d'édition)",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/ironman.md"
+      ]
+    },
+    {
+      "id": "src:hyrox_rulebook_2627",
+      "url": "https://hyroxfinland.com/wp-content/uploads/2026/09/2627_HYROX_RulebookSingles_EN_15092026-v2.pdf",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "roleFr": "Rulebook HYROX Singles 26/27 (EN, 15/09/2026, hébergé par HYROX Finland)",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/hyrox.md"
+      ]
+    },
+    {
+      "id": "src:hyrox_rulebook_index",
+      "url": "https://hyrox.com/rulebook/",
+      "http": 429,
+      "consultedAt": "2026-10-29T10:39:06+01:00",
+      "roleFr": "Index officiel — HTTP 429 le 2026-10-29 (200 le 2026-10-28)",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/events/hyrox.md"
+      ]
+    },
+    {
+      "id": "src:pubmed_rappelt2026",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42524284/",
+      "http": 200,
+      "consultedAt": "2026-10-29T10:36:47+01:00",
+      "roleFr": "Rappelt et al. 2026 (ref:rappelt2026), résumé",
+      "evidenceFiles": [
+        "docs/evidence/chemin-c5-preuves-20261029/pubmed/efetch-2.txt"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "event:diagonale_des_fous_2026",
+      "sheet": "docs/chemin/c5/events/diagonale-des-fous.md",
+      "archetypeIds": [
+        "ultra_trail_mountain"
+      ],
+      "provArchetypes": [
+        "prov:ultra_trail_mountain"
+      ],
+      "dateVerification": "2026-10-29"
+    },
+    {
+      "id": "event:marathon_de_paris",
+      "legacyIds": [
+        "event:marathon_de_paris_2026"
+      ],
+      "sheet": "docs/chemin/c5/events/marathon-de-paris.md",
+      "archetypeIds": [
+        "road_marathon"
+      ],
+      "provArchetypes": [
+        "prov:road_marathon"
+      ],
+      "dateVerification": "2026-10-29"
+    },
+    {
+      "id": "event:ironman",
+      "legacyIds": [
+        "event:ironman_full_distance",
+        "event:ironman_70_3"
+      ],
+      "sheet": "docs/chemin/c5/events/ironman.md",
+      "archetypeIds": [
+        "ironman",
+        "triathlon"
+      ],
+      "provArchetypes": [
+        "prov:ironman",
+        "prov:triathlon"
+      ],
+      "dateVerification": "2026-10-29"
+    },
+    {
+      "id": "event:hyrox",
+      "legacyIds": [
+        "event:hyrox_divisions_rankings_2627"
+      ],
+      "sheet": "docs/chemin/c5/events/hyrox-divisions-rankings.md",
+      "archetypeIds": [
+        "hybrid_race"
+      ],
+      "provArchetypes": [
+        "prov:hybrid_race"
+      ],
+      "dateVerification": "2026-10-29"
+    }
+  ],
+  "figures": [
+    {
+      "id": "diag26-start",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Départ",
+      "value": "2026-10-15 22:00, Ravine Blanche, Saint-Pierre",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_page_diag",
+      "consultedAt": "2026-10-29T10:36:54+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "diag26-distance-page",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Distance (page, arrondie)",
+      "value": 180,
+      "unit": "km",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_page_diag",
+      "consultedAt": "2026-10-29T10:36:54+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "diag26-dplus-page",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "D+ (page, arrondi)",
+      "value": 10200,
+      "unit": "m",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_page_diag",
+      "consultedAt": "2026-10-29T10:36:54+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "diag26-distance-pdf",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Distance à l'arrivée La Redoute (PDF barrières)",
+      "value": 180.8,
+      "unit": "km",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_pdf_barrieres",
+      "consultedAt": "2026-10-29T10:37:07+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "diag26-dplus-pdf",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "D+ cumulé à l'arrivée (PDF barrières)",
+      "value": 10191,
+      "unit": "m",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_pdf_barrieres",
+      "consultedAt": "2026-10-29T10:37:07+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "CORRIGE",
+      "before": "« 10 191 m » attribué à « d'autres sites, non primaires » et non repris",
+      "noteFr": "Le chiffre figure dans le PDF de l'organisateur ; la page arrondit à 10 200 m."
+    },
+    {
+      "id": "diag26-dminus-pdf",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "D− cumulé à l'arrivée (PDF barrières)",
+      "value": 10154,
+      "unit": "m",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_pdf_barrieres",
+      "consultedAt": "2026-10-29T10:37:07+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "diag26-limit",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Barrière horaire globale",
+      "value": 66,
+      "unit": "h",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_page_diag",
+      "consultedAt": "2026-10-29T10:36:54+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "VERIFIED",
+      "quote": "Barrière horaire : 66h max"
+    },
+    {
+      "id": "diag26-finish-close",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Fermeture arrivée La Redoute",
+      "value": "dimanche 16h00",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_pdf_barrieres",
+      "consultedAt": "2026-10-29T10:37:07+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "VERIFIED",
+      "noteFr": "Cohérent avec 66 h après un départ jeudi 22h."
+    },
+    {
+      "id": "diag26-checkpoint-closures",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Heures de fermeture par point (PDF barrières)",
+      "value": [
+        {
+          "pointFr": "CP1 Domaine Vidot",
+          "km": 14.0,
+          "fermeture": "ven 01h30"
+        },
+        {
+          "pointFr": "CP2 Notre Dame de la Paix",
+          "km": 33.4,
+          "fermeture": "ven 07h00"
+        },
+        {
+          "pointFr": "CP3 Nez de Bœuf",
+          "km": 45.4,
+          "fermeture": "ven 10h30"
+        },
+        {
+          "pointFr": "CP4 Mare à Boue",
+          "km": 55.6,
+          "fermeture": "ven 13h00"
+        },
+        {
+          "pointFr": "CP6 Croisée Coteau Kerveguen",
+          "km": 67.6,
+          "fermeture": "ven 17h30"
+        },
+        {
+          "pointFr": "CP7 Gîte de Bélouve",
+          "km": 76.4,
+          "fermeture": "ven 21h00"
+        },
+        {
+          "pointFr": "BV1 Hell-Bourg",
+          "km": 80.6,
+          "fermeture": "sam 01h00"
+        },
+        {
+          "pointFr": "CP8 Plaine des Merles",
+          "km": 93.8,
+          "fermeture": "sam 06h00"
+        },
+        {
+          "pointFr": "CP9 Départ Sentier Scout",
+          "km": 96.0,
+          "fermeture": "sam 07h00"
+        },
+        {
+          "pointFr": "CP10 Grand Place les bas",
+          "km": 107.8,
+          "fermeture": "sam 11h30"
+        },
+        {
+          "pointFr": "CP11 Roche Plate",
+          "km": 116.4,
+          "fermeture": "sam 16h30"
+        },
+        {
+          "pointFr": "CP12 Maïdo Tête Dure",
+          "km": 123.9,
+          "fermeture": "sam 20h30"
+        },
+        {
+          "pointFr": "BV2 Ilet Savannah",
+          "km": 140.5,
+          "fermeture": "dim 00h15"
+        },
+        {
+          "pointFr": "CP13 Chemin Ratinaud-Kalla",
+          "km": 147.9,
+          "fermeture": "dim 03h00"
+        },
+        {
+          "pointFr": "CP14 La Possession",
+          "km": 155.1,
+          "fermeture": "dim 06h30"
+        },
+        {
+          "pointFr": "CP15 Grande Chaloupe",
+          "km": 164.5,
+          "fermeture": "dim 09h00"
+        },
+        {
+          "pointFr": "CP16 Colorado",
+          "km": 173.8,
+          "fermeture": "dim 13h30"
+        },
+        {
+          "pointFr": "ARR La Redoute",
+          "km": 180.8,
+          "fermeture": "dim 16h00"
+        }
+      ],
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_pdf_barrieres",
+      "consultedAt": "2026-10-29T10:37:07+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "CORRIGE",
+      "before": "« Barrières horaires intermédiaires : non toutes extraites »"
+    },
+    {
+      "id": "diag26-checkpoint-eliminatory",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Caractère éliminatoire de chaque point",
+      "value": null,
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_pdf_descriptif",
+      "consultedAt": "2026-10-29T10:37:07+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "UNKNOWN",
+      "noteFr": "Le descriptif mentionne 14 fois « Barrière horaire éliminatoire au pointage » mais la mise en page ne permet pas d'associer chaque mention à un point avec certitude."
+    },
+    {
+      "id": "diag26-price",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Prix d'inscription (page)",
+      "value": 260,
+      "unit": "EUR",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_page_diag",
+      "consultedAt": "2026-10-29T10:36:54+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "diag26-capacity",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Participants maximum",
+      "value": 3000,
+      "unit": "personnes",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_page_diag",
+      "consultedAt": "2026-10-29T10:36:54+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "diag26-poles",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Bâtons",
+      "value": "interdits",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:grr_page_diag",
+      "consultedAt": "2026-10-29T10:36:54+01:00",
+      "validity": "Édition 2026 (15–18/10/2026), déjà courue au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "diag27-all",
+      "eventId": "event:diagonale_des_fous_2026",
+      "labelFr": "Édition 2027 (date, parcours, barrières)",
+      "value": null,
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": null,
+      "consultedAt": null,
+      "validity": "Édition 2027",
+      "status": "UNKNOWN",
+      "noteFr": "Non publiée/consultée au 2026-10-29."
+    },
+    {
+      "id": "mdp-distance",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Distance",
+      "value": 42.195,
+      "unit": "km",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:aso_reglement_2026",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Règle World Athletics des courses sur route, citée par le règlement 2026",
+      "status": "VERIFIED",
+      "quote": "The Event course is 42,195 km long, in accordance with the World Athletics road race regulations."
+    },
+    {
+      "id": "mdp26-date",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Date et édition 2026",
+      "value": "49e édition, 2026-04-12",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:aso_reglement_2026",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Édition 2026 (12/04/2026), déjà courue",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "mdp26-organiser",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Organisateur 2026",
+      "value": "Amaury Sport Organisation (A.S.O.)",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:aso_reglement_2026",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Édition 2026 (12/04/2026), déjà courue",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "mdp26-time-limit",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Temps maximal 2026",
+      "value": 6,
+      "unit": "h",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:aso_reglement_2026",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Édition 2026 (12/04/2026), déjà courue",
+      "status": "CORRIGE",
+      "quote": "participants will have a maximum time of 6 (six) hours from the last participant crossing the start line",
+      "before": "« ne pas inventer cut-offs » (aucune limite affirmée) ; carte #230 road_marathon : cut-offs event_unknown"
+    },
+    {
+      "id": "mdp26-age",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Âge minimal 2026",
+      "value": "né en 2006 au plus tard",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:aso_reglement_2026",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Édition 2026 (12/04/2026), déjà courue",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "mdp26-medical",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Justificatif 2026",
+      "value": "licence FFA (ou fédération listée) valide, ou numéro PPS de moins de 3 mois ; certificat de moins d'un an si le PPS invite à consulter",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:aso_reglement_2026",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Édition 2026 (12/04/2026), déjà courue",
+      "status": "CORRIGE",
+      "before": "« Certificat médical / PPS : à re-lire »"
+    },
+    {
+      "id": "mdp26-bibs",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Retrait des dossards 2026",
+      "value": "9, 10 et 11 avril 2026",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:aso_reglement_2026",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Édition 2026 (12/04/2026), déjà courue",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "mdp27-date",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Date et édition 2027",
+      "value": "50e édition, 2027-04-04 (ASICS Marathon de Paris)",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:amp_faq_2027",
+      "consultedAt": "2026-10-29T10:37:55+01:00",
+      "validity": "Édition 2027 (04/04/2027), informations au 2026-10-29",
+      "status": "CORRIGE",
+      "before": "Fiche limitée à l'édition 2026 (A.S.O.), sans mention du changement"
+    },
+    {
+      "id": "mdp27-organiser",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Organisateur 2027",
+      "value": "Cadence Running United",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:amp_faq_2027",
+      "consultedAt": "2026-10-29T10:37:55+01:00",
+      "validity": "Édition 2027 (04/04/2027), informations au 2026-10-29",
+      "status": "CORRIGE",
+      "before": "A.S.O. présenté comme organisateur sans période de validité"
+    },
+    {
+      "id": "mdp27-age",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Âge minimal 2027",
+      "value": "né au plus tard le 31/12/2007",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:amp_faq_2027",
+      "consultedAt": "2026-10-29T10:37:55+01:00",
+      "validity": "Édition 2027 (04/04/2027), informations au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "mdp27-price",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Tarif Grand Public 2027",
+      "value": 169,
+      "unit": "EUR",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:amp_tirage_2027",
+      "consultedAt": "2026-10-29T10:37:57+01:00",
+      "validity": "Édition 2027 (04/04/2027), informations au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "mdp27-lottery",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Période d'inscription au tirage 2027",
+      "value": "2026-09-08 14h00 → 2026-09-30 23h59 (heure de Paris)",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:amp_tirage_2027",
+      "consultedAt": "2026-10-29T10:37:57+01:00",
+      "validity": "Édition 2027 (04/04/2027), informations au 2026-10-29",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "mdp27-course",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Parcours 2027",
+      "value": null,
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:amp_faq_2027",
+      "consultedAt": "2026-10-29T10:37:55+01:00",
+      "validity": "Édition 2027 (04/04/2027), informations au 2026-10-29",
+      "status": "UNKNOWN",
+      "quote": "Le parcours de l'édition 2027 sera dévoilé ultérieurement"
+    },
+    {
+      "id": "mdp27-time-limit",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Temps maximal 2027",
+      "value": null,
+      "unit": "h",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:amp_faq_2027",
+      "consultedAt": "2026-10-29T10:37:55+01:00",
+      "validity": "Édition 2027 (04/04/2027), informations au 2026-10-29",
+      "status": "UNKNOWN",
+      "noteFr": "Le 6 h de 2026 ne doit pas être reporté sur 2027 (nouvel organisateur, règlement course 2027 non publié)."
+    },
+    {
+      "id": "mdp27-medical",
+      "eventId": "event:marathon_de_paris",
+      "labelFr": "Justificatif médical 2027",
+      "value": null,
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:amp_faq_2027",
+      "consultedAt": "2026-10-29T10:37:55+01:00",
+      "validity": "Édition 2027 (04/04/2027), informations au 2026-10-29",
+      "status": "UNKNOWN",
+      "quote": "Vous devrez respecter les conditions prévues par la réglementation applicable à l'édition 2027."
+    },
+    {
+      "id": "im-full-swim",
+      "eventId": "event:ironman",
+      "labelFr": "IRONMAN — Natation",
+      "value": 3.8,
+      "unit": "km",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_distances",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Format de série IRONMAN (article consulté 2026-10-29)",
+      "status": "VERIFIED",
+      "quote": "2.4 mi (3.8 km)"
+    },
+    {
+      "id": "im-full-bike",
+      "eventId": "event:ironman",
+      "labelFr": "IRONMAN — Vélo",
+      "value": 180,
+      "unit": "km",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_distances",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Format de série IRONMAN (article consulté 2026-10-29)",
+      "status": "VERIFIED",
+      "quote": "112 mi (180 km)"
+    },
+    {
+      "id": "im-full-run",
+      "eventId": "event:ironman",
+      "labelFr": "IRONMAN — Course",
+      "value": 42.2,
+      "unit": "km",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_distances",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Format de série IRONMAN (article consulté 2026-10-29)",
+      "status": "VERIFIED",
+      "quote": "26.2 mi (42.2 km)"
+    },
+    {
+      "id": "im-full-total",
+      "eventId": "event:ironman",
+      "labelFr": "IRONMAN — Total",
+      "value": 226.3,
+      "unit": "km",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_distances",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Format de série IRONMAN (article consulté 2026-10-29)",
+      "status": "CORRIGE",
+      "quote": "140.6 mi (226.3 km)",
+      "before": "« ~226 km »"
+    },
+    {
+      "id": "im703-swim",
+      "eventId": "event:ironman",
+      "labelFr": "IRONMAN 70.3 — Natation",
+      "value": 1.9,
+      "unit": "km",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_distances",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Format de série IRONMAN (article consulté 2026-10-29)",
+      "status": "VERIFIED",
+      "quote": "1.2 mi (1.9 km)"
+    },
+    {
+      "id": "im703-bike",
+      "eventId": "event:ironman",
+      "labelFr": "IRONMAN 70.3 — Vélo",
+      "value": 90,
+      "unit": "km",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_distances",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Format de série IRONMAN (article consulté 2026-10-29)",
+      "status": "VERIFIED",
+      "quote": "56 mi (90 km)"
+    },
+    {
+      "id": "im703-run",
+      "eventId": "event:ironman",
+      "labelFr": "IRONMAN 70.3 — Course",
+      "value": 21.1,
+      "unit": "km",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_distances",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Format de série IRONMAN (article consulté 2026-10-29)",
+      "status": "VERIFIED",
+      "quote": "13.1 mi (21.1 km)"
+    },
+    {
+      "id": "im703-total",
+      "eventId": "event:ironman",
+      "labelFr": "IRONMAN 70.3 — Total",
+      "value": 113.1,
+      "unit": "km",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_distances",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Format de série IRONMAN (article consulté 2026-10-29)",
+      "status": "CORRIGE",
+      "quote": "70.3 mi (113.1 km)",
+      "before": "« ~113 km »"
+    },
+    {
+      "id": "im-rules-cutoffs-per-event",
+      "eventId": "event:ironman",
+      "labelFr": "Barrières horaires",
+      "value": "fixées par l'Athlete Information Guide de chaque épreuve",
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_rules_2026",
+      "consultedAt": "2026-10-29T10:38:30+01:00",
+      "validity": "Competition Rules 2026 (saison 2026 ; date d'entrée en vigueur exacte non extraite)",
+      "status": "VERIFIED",
+      "quote": "Swim course cut-off times will be stated in the Event-specific Athlete Information Guide."
+    },
+    {
+      "id": "im-rules-min-age",
+      "eventId": "event:ironman",
+      "labelFr": "Âge minimal IRONMAN et 70.3",
+      "value": 18,
+      "unit": "ans",
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_rules_2026",
+      "consultedAt": "2026-10-29T10:38:30+01:00",
+      "validity": "Competition Rules 2026 (saison 2026 ; date d'entrée en vigueur exacte non extraite)",
+      "status": "VERIFIED",
+      "quote": "The minimum age requirement for IRONMAN and IRONMAN 70.3 Events is 18 years of age unless otherwise stated"
+    },
+    {
+      "id": "im-rules-racing-age",
+      "eventId": "event:ironman",
+      "labelFr": "Âge de catégorie",
+      "value": "âge au 31 décembre de l'année de l'épreuve",
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_rules_2026",
+      "consultedAt": "2026-10-29T10:38:30+01:00",
+      "validity": "Competition Rules 2026 (saison 2026 ; date d'entrée en vigueur exacte non extraite)",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "im-cal26-total",
+      "eventId": "event:ironman",
+      "labelFr": "Limite totale (IRONMAN California 2026)",
+      "value": 17,
+      "unit": "h",
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:im_cal_aig_2026",
+      "consultedAt": "2026-10-29T10:38:33+01:00",
+      "validity": "IRONMAN California, 18/10/2026 (une édition)",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "im-cal26-swim",
+      "eventId": "event:ironman",
+      "labelFr": "Limite natation (IRONMAN California 2026)",
+      "value": "2 h 20",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:im_cal_aig_2026",
+      "consultedAt": "2026-10-29T10:38:33+01:00",
+      "validity": "IRONMAN California, 18/10/2026 (une édition)",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "im-cal26-bike",
+      "eventId": "event:ironman",
+      "labelFr": "Limite natation + T1 + vélo (IRONMAN California 2026)",
+      "value": "10 h 30",
+      "unit": null,
+      "kind": "ÉDITION_PARTICULIÈRE",
+      "sourceId": "src:im_cal_aig_2026",
+      "consultedAt": "2026-10-29T10:38:33+01:00",
+      "validity": "IRONMAN California, 18/10/2026 (une édition)",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "im-generic-cutoffs",
+      "eventId": "event:ironman",
+      "labelFr": "Barrières génériques IRONMAN / 70.3 applicables à toute épreuve",
+      "value": null,
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:im_rules_2026",
+      "consultedAt": "2026-10-29T10:38:30+01:00",
+      "validity": "Competition Rules 2026 (saison 2026 ; date d'entrée en vigueur exacte non extraite)",
+      "status": "UNKNOWN",
+      "noteFr": "L'article de marque écrit « typically 8 hours 30 » (70.3) et « 17 hours » (full) ; ce sont des valeurs indicatives, le règlement renvoie au guide de chaque épreuve."
+    },
+    {
+      "id": "hx-format",
+      "eventId": "event:hyrox",
+      "labelFr": "Format",
+      "value": "8 × (1 km de course + 1 station), ordre fixe ; 8 km au total",
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "hx-divisions",
+      "eventId": "event:hyrox",
+      "labelFr": "Divisions Singles",
+      "value": "WOMEN, WOMEN PRO, MEN, MEN PRO",
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "hx-skierg",
+      "eventId": "event:hyrox",
+      "labelFr": "SkiErg",
+      "value": {
+        "WOMEN": "1000 m",
+        "MEN / WOMEN PRO": "1000 m",
+        "MEN PRO": "1000 m"
+      },
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED",
+      "noteFr": "Charges de luge incluant la luge."
+    },
+    {
+      "id": "hx-sledpush",
+      "eventId": "event:hyrox",
+      "labelFr": "Sled Push 4 × 12,5 m",
+      "value": {
+        "WOMEN": "102 kg",
+        "MEN / WOMEN PRO": "152 kg",
+        "MEN PRO": "202 kg"
+      },
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED",
+      "noteFr": "Charges de luge incluant la luge."
+    },
+    {
+      "id": "hx-sledpull",
+      "eventId": "event:hyrox",
+      "labelFr": "Sled Pull 4 × 12,5 m",
+      "value": {
+        "WOMEN": "78 kg",
+        "MEN / WOMEN PRO": "103 kg",
+        "MEN PRO": "153 kg"
+      },
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED",
+      "noteFr": "Charges de luge incluant la luge."
+    },
+    {
+      "id": "hx-bbj",
+      "eventId": "event:hyrox",
+      "labelFr": "Burpee Broad Jumps",
+      "value": {
+        "WOMEN": "80 m",
+        "MEN / WOMEN PRO": "80 m",
+        "MEN PRO": "80 m"
+      },
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED",
+      "noteFr": "Charges de luge incluant la luge."
+    },
+    {
+      "id": "hx-row",
+      "eventId": "event:hyrox",
+      "labelFr": "Rowing",
+      "value": {
+        "WOMEN": "1000 m",
+        "MEN / WOMEN PRO": "1000 m",
+        "MEN PRO": "1000 m"
+      },
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED",
+      "noteFr": "Charges de luge incluant la luge."
+    },
+    {
+      "id": "hx-farmers",
+      "eventId": "event:hyrox",
+      "labelFr": "Farmers Carry 200 m",
+      "value": {
+        "WOMEN": "2 × 16 kg",
+        "MEN / WOMEN PRO": "2 × 24 kg",
+        "MEN PRO": "2 × 32 kg"
+      },
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED",
+      "noteFr": "Charges de luge incluant la luge."
+    },
+    {
+      "id": "hx-lunges",
+      "eventId": "event:hyrox",
+      "labelFr": "Sandbag Lunges 100 m",
+      "value": {
+        "WOMEN": "10 kg",
+        "MEN / WOMEN PRO": "20 kg",
+        "MEN PRO": "30 kg"
+      },
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED",
+      "noteFr": "Charges de luge incluant la luge."
+    },
+    {
+      "id": "hx-wallballs",
+      "eventId": "event:hyrox",
+      "labelFr": "Wall Balls 100 rép.",
+      "value": {
+        "WOMEN": "4 kg",
+        "MEN / WOMEN PRO": "6 kg",
+        "MEN PRO": "9 kg"
+      },
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED",
+      "noteFr": "Charges de luge incluant la luge."
+    },
+    {
+      "id": "hx-age-groups",
+      "eventId": "event:hyrox",
+      "labelFr": "Groupes d'âge",
+      "value": "U24 (16–24), puis tranches de 5 ans de 25–29 à 85–89",
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "CORRIGE",
+      "before": "« Tranches officielles type Under 24 (16–24), puis 25–29 … (détail PDF) »"
+    },
+    {
+      "id": "hx-age-rule",
+      "eventId": "event:hyrox",
+      "labelFr": "Détermination du groupe d'âge",
+      "value": "âge le jour de la course ; 60+ qualifiés pour les Worlds via Open uniquement",
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "hx-ranking",
+      "eventId": "event:hyrox",
+      "labelFr": "Classement",
+      "value": "temps le plus rapide par division puis par groupe d'âge ; seul le meilleur temps compte si deux participations",
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": "src:hyrox_rulebook_2627",
+      "consultedAt": "2026-10-29T10:36:56+01:00",
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "hx-stat-run-share",
+      "eventId": "event:hyrox",
+      "labelFr": "Part de la course dans le temps total (PRO/ELITE)",
+      "value": "≈ 50 %",
+      "unit": null,
+      "kind": "STATISTIQUE_CLASSEMENT",
+      "sourceId": "src:pubmed_rappelt2026",
+      "consultedAt": "2026-10-29T10:36:47+01:00",
+      "validity": "Saisons 2018/19–2024/25 (Rappelt et al. 2026)",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "hx-stat-elite-median",
+      "eventId": "event:hyrox",
+      "labelFr": "Médiane ELITE, saison 1 → saison 7",
+      "value": {
+        "hommes": "01:06:24 → 00:57:17",
+        "femmes": "01:11:09 → 01:03:22"
+      },
+      "unit": null,
+      "kind": "STATISTIQUE_CLASSEMENT",
+      "sourceId": "src:pubmed_rappelt2026",
+      "consultedAt": "2026-10-29T10:36:47+01:00",
+      "validity": "Saisons 2018/19–2024/25 (Rappelt et al. 2026)",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "hx-top100-threshold",
+      "eventId": "event:hyrox",
+      "labelFr": "Temps seuil Top 100 (saison 26/27)",
+      "value": null,
+      "unit": null,
+      "kind": "STATISTIQUE_CLASSEMENT",
+      "sourceId": null,
+      "consultedAt": null,
+      "validity": "Saison 26/27",
+      "status": "UNKNOWN",
+      "noteFr": "Aucun classement 26/27 consulté ; ne pas déduire d'un chrono passé."
+    },
+    {
+      "id": "hx-doubles-relay",
+      "eventId": "event:hyrox",
+      "labelFr": "Charges Doubles / Relay",
+      "value": null,
+      "unit": null,
+      "kind": "RÈGLEMENT_GÉNÉRAL",
+      "sourceId": null,
+      "consultedAt": null,
+      "validity": "Saison 26/27 (rulebook Singles du 15/09/2026)",
+      "status": "UNKNOWN",
+      "noteFr": "Rulebooks Doubles / Relay non consultés."
+    }
+  ]
+}

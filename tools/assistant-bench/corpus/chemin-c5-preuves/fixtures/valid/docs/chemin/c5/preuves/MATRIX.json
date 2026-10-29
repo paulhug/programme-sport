@@ -1,0 +1,39 @@
+{
+  "kind": "chemin-c5-matrix",
+  "rows": [
+    {
+      "rowId": "c5m-01",
+      "methodId": "method:fixture_hip_v1",
+      "c0CapacityId": "mechanics.hip_mobility",
+      "facets": {
+        "axis": "flexion"
+      },
+      "c0ScopeIds": [
+        "mechanics.hip_mobility:legacy_quality"
+      ],
+      "c0ProtocolIds": [],
+      "c5ProtocolIds": [
+        "proto:fixture_slr"
+      ],
+      "archetypeIds": [
+        "rom_target"
+      ],
+      "c1RequirementIds": [
+        "c1-amb-900#0"
+      ],
+      "scopeProposalRefs": [
+        "P-13"
+      ],
+      "claudeDecisionRefs": [
+        "CL-11"
+      ],
+      "missingEvidence": [
+        "GAP-FX-01"
+      ],
+      "limitsFr": [
+        "Pas d'abduction."
+      ],
+      "linkStatus": "CANDIDAT_RECHERCHE"
+    }
+  ]
+}

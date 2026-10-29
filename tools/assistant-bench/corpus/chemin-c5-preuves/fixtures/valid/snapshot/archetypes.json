@@ -1,0 +1,20 @@
+{
+  "kind": "c5-snapshot-archetypes",
+  "migrationProvToId": {
+    "prov:rom_target": "rom_target"
+  },
+  "archetypes": [
+    {
+      "id": "rom_target",
+      "capacities": [
+        {
+          "capacityId": "mechanics.hip_mobility",
+          "facets": {},
+          "role": "useful"
+        }
+      ],
+      "relatedMethodSheets": [],
+      "relatedEventSheets": []
+    }
+  ]
+}

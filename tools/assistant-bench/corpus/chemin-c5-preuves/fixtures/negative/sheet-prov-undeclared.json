@@ -1,0 +1,11 @@
+{
+  "descriptionFr": "Fiche citant un prov: non déclaré",
+  "expectCode": "E_ID_CONTRADICTION",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/methods/fixture-hip.md",
+      "op": "append_text",
+      "value": "\nAncien id `prov:hip_rom_splits`.\n"
+    }
+  ]
+}

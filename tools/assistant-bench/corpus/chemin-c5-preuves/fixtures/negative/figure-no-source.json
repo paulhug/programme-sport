@@ -1,0 +1,15 @@
+{
+  "descriptionFr": "Chiffre de défi sans source",
+  "expectCode": "E_EVENT_FIGURE_NO_SOURCE",
+  "patch": [
+    {
+      "file": "docs/chemin/c5/preuves/events.json",
+      "op": "delete",
+      "path": [
+        "figures",
+        0,
+        "sourceId"
+      ]
+    }
+  ]
+}
