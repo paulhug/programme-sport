@@ -6,6 +6,7 @@ BASE='639134f661fec5709cd2462e1b89d66a48dd8a03'
 FILES=(
  'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFineHistoryFixture.kt',
  'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt',
+ 'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt',
  'tools/native-durability/accelerated.py','tools/native-durability/ui_platform.py',
  'tools/native-durability/phase_costs.py','tools/native-durability/test_phases.py',
 )

@@ -862,6 +862,12 @@ class NativeFunctionalConvergenceTest {
         }
         fun assertComposer(label:String) {
             waitFor(label) {
+                // Pending can clear before the persisted turn reaches ChatThread.
+                // waitUntil does not retry a failed fetchOneOrThrow. First wait for
+                // unique measured nodes; every real-IME/viewport assertion remains.
+                if(listOf("assistant-thread","assistant-input","assistant-send").any {tag->
+                    compose.onAllNodesWithTag(tag).fetchSemanticsNodes(atLeastOneRootRequired=false).size!=1
+                })return@waitFor false
                 val activity=compose.activity
                 val decor=activity.window.decorView
                 val ime=imeVisible()

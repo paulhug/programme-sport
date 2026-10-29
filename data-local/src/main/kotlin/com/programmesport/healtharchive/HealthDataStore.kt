@@ -378,7 +378,13 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         check(detailFrom!=null || bytes<=64L*1024*1024) { "HEALTH_VIEW_BYTE_LIMIT" }
         // One decode per page, no per-record SQL query or repeated parsing of large provider pages.
         val result=mutableMapOf<String,VersionedHealthRecord>();var projectedBytes=0L
-        locations.groupBy { it.page }.forEach { (id,items)->
+        // Metadata IN queries have no request order. Decode in requested-page order:
+        // the trailing shared page must remain in the bounded two-page session.
+        // The public result below still follows ids exactly, including revisions.
+        val requestedOrder=ids.withIndex().associate {it.value to it.index}
+        locations.groupBy { it.page }.entries.sortedBy {entry->
+            entry.value.minOf {requestedOrder.getValue(it.revision)}
+        }.forEach { (id,items)->
             val decoded=page(id,session)
             items.forEach {
                 val raw=decoded.upserts[it.item]

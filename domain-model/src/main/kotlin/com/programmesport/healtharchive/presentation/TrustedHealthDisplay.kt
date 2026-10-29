@@ -100,7 +100,7 @@ object TrustedHealthDisplay {
             val r=suppliedUnit?.let(::rule) ?: return false
             val n=supplied?.let(::number) ?: return false
             if(r.canonical=="s" && n.signum()<0)return false
-            value=n.multiply(r.factor);unit=r.canonical;original=n;sourceUnit=suppliedUnit;evidenceRule=r.evidenceRule
+            value=if(r.factor==BigDecimal.ONE)n else n.multiply(r.factor);unit=r.canonical;original=n;sourceUnit=suppliedUnit;evidenceRule=r.evidenceRule
             return true
         }
     }

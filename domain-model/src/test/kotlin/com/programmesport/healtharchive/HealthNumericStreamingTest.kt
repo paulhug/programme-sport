@@ -94,4 +94,41 @@ class HealthNumericStreamingTest {
             assertEquals(expected,HealthEpisodes.stableId(key))
         }
     }
+    @Test fun commonHeartSamplesMatchTheGenericWalkerIncludingMalformedAndNestedForms() {
+        val base=records().first()
+        fun q(unit:String="bpm")=buildJsonObject {put("value","70.125");put("unit",unit)}
+        val clock="2025-10-26T00:30:00.123456789Z"
+        val extras=listOf<JsonElement>(
+            buildJsonObject {put("time",clock);put("beatsPerMinute",q())},
+            buildJsonObject {put("time",JsonNull);put("beatsPerMinute",q())},
+            buildJsonObject {put("time",true);put("beatsPerMinute",q())},
+            buildJsonObject {put("timestamp",clock);put("beatsPerMinute",q())},
+            buildJsonObject {put("time",clock);put("beatsPerMinute",q("unknown"))},
+            buildJsonObject {put("time",clock);put("beatsPerMinute",buildJsonObject {put("heartRate",q())})},
+            buildJsonObject {putJsonArray("time") {add(buildJsonObject {put("heartRate",q())})};put("beatsPerMinute",q())},
+            JsonNull,JsonPrimitive(42)
+        )
+        extras.forEach {extra->
+            val samples=base.raw.fields.getValue("samples").jsonArray+extra
+            fun record(generic:Boolean):VersionedHealthRecord {
+                val elements=samples.map {e->if(generic && e is JsonObject)
+                    JsonObject(e+("_force_generic_walk" to JsonNull)) else e}
+                return base.copy(raw=base.raw.copy(fields=JsonObject(base.raw.fields+("samples" to JsonArray(elements)))))
+            }
+            // An inert extra scalar defeats the exact-shape branch but cannot add
+            // an observation. This exercises the separate generic traversal.
+            val expected=HealthEpisodes.points(record(true))
+            assertTrue(expected.isNotEmpty())
+            assertEquals(expected,HealthEpisodes.points(record(false)))
+        }
+    }
+    @Test fun identityUnitNormalizationPreservesTheDeclaredDecimalScale() {
+        val reader=TrustedHealthDisplay.NumericQuantityReader()
+        for(text in listOf("1E+3","-0.000","+00012.3400",".5","0E-12","9999999999999999999999999999999999999999")) {
+            val expected=BigDecimal(text)
+            assertTrue(reader.read(buildJsonObject {put("value",text);put("unit","bpm")}))
+            assertEquals(expected,reader.value);assertEquals(expected.scale(),reader.value!!.scale())
+        }
+    }
+
 }

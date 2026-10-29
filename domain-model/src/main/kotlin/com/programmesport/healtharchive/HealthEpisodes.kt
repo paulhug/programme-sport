@@ -183,7 +183,19 @@ object HealthEpisodes {
                             walk(value,"$path.$field",at,to,series || field in setOf("SERIES_DATA","samples","log","route","deltas"))
                     }
                 }
-                is JsonArray -> element.forEachIndexed { i,e -> walk(e,"$path[$i]",start,end,series) }
+                is JsonArray -> element.forEachIndexed { i,e ->
+                    val point=e as? JsonObject
+                    val quantity=point?.get("beatsPerMinute") as? JsonObject
+                    // Exact common HC shape. All extra fields, alternate clocks,
+                    // nested quantities or other record kinds retain the generic walk.
+                    if(series && path=="fields.samples" && raw.key.type=="HeartRateRecord" &&
+                        point!=null && point.size==2 && point["time"] is JsonPrimitive &&
+                        quantity?.containsKey("unit")==true) {
+                        val explicit=times.read(text(point,"time"))
+                        val at=explicit ?: start
+                        each("$path[$i].beatsPerMinute","heart_rate",at,if(explicit!=null)at else end,quantity,false)
+                    } else walk(e,"$path[$i]",start,end,series)
+                }
                 else -> Unit
             }
         }

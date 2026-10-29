@@ -162,6 +162,8 @@ HEALTH_FILES = {
     'tools/native-durability/compare_health.py',
     'tools/native-durability/prepare_health_baseline.py',
     'tools/native-durability/test_health_comparison.py',
+    'app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt',
+    'app-ui/src/test/kotlin/com/programmesport/adaptive/HealthPageOrderConvergenceTest.kt',
 }
 
 def health_runtime_protection(root, historical):
