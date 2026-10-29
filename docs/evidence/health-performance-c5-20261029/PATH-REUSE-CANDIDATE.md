@@ -1,5 +1,7 @@
 # Réutilisation des chemins — candidat JDK à mesurer
 
+**Historique expérimental, retiré du runtime livré.** Décision et mesures : [EXPERIMENTS-REJECTED.md](EXPERIMENTS-REJECTED.md) ; état final [RECEPTION.md](RECEPTION.md).
+
 La table spécialisée 5559 est fonctionnellement exacte et réduit des allocations, mais son premier résultat hôte profilé passe de 2 353,83 à 2 618,86 ms ; médiane de reconstruction 1 918,53 → 1 852,73 ms. Le faible échantillonnage JFR ne prouve pas un gain CPU : la nouvelle méthode de sondage occupe 20 des 51 échantillons du pliage, contre 17 des 50 dans HashSet auparavant. Elle n'est donc pas retenue telle quelle pour la production finale. Ses résultats restent conservés sous PATHSET-TABLE-* ; aucun gain natif revendiqué.
 
 Le candidat suivant garde le HashMap JDK, son égalité exacte des String et ses protections contre les collisions. Une identité d'époque propre à chaque record remplace la suppression et la reconstruction de toutes les entrées. Les chemins réutilisés ont une nouvelle appartenance logique ; deux chemins identiques du même record restent un doublon, ceux de deux records distincts restent deux observations.

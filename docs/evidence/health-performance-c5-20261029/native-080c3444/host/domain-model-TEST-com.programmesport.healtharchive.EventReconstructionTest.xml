@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.EventReconstructionTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-10-29T19:51:14.182Z" hostname="runnervm48cm3" time="0.367">
+  <properties/>
+  <testcase name="actualProjectionTransportCopyKeepsOneEventAndTwoOriginalRecords" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.109"/>
+  <testcase name="heartRateAloneIsUnknownButCoincidentStepsAndCardioChangeSupportCautiousMovement" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.013"/>
+  <testcase name="machineDistanceEnrichesWatchActivityWithoutCreatingAnotherSession" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.016"/>
+  <testcase name="richEvidenceQueryDoesNotTreatPartialNightOrUnknownPaceAsComparable" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.038"/>
+  <testcase name="sameNightFromTwoChannelsNeverDoublesSleepAndAssociatedPhysiologySurvives" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.024"/>
+  <testcase name="personalActivityClassIsExplicitInComparabilityAndConflictStopsComparison" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.019"/>
+  <testcase name="comparisonMethodSurvivesReimportButSeparatesKnownDeviceAndMapperChanges" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.004"/>
+  <testcase name="declaredMethodsSeparateSeriesEvenWhenHcProvidesNoDeviceId" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.007"/>
+  <testcase name="adjacentIntervalsAndConflictingSportDoNotCollapse" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.008"/>
+  <testcase name="lateComplementAndReconstructionAreDeterministicFromRawSources" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.046"/>
+  <testcase name="completeNightsFromDifferentDeclaredSensorsUseSeparateReferences" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.004"/>
+  <testcase name="nestedSessionWithoutSourceDatesCannotBecomeAComparableEffort" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.004"/>
+  <testcase name="aSensorChangeCannotManufactureAHeartRateTrendButRepeatedSameMethodCan" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.056"/>
+  <testcase name="equipmentIsNotAutomaticallyATreadmillAndImpossibleValuesAreNotCanonical" classname="com.programmesport.healtharchive.EventReconstructionTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

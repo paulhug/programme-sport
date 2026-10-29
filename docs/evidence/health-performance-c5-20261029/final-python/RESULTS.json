@@ -1,0 +1,63 @@
+{
+  "source_sha": "22eb37a5082c2a02afc4240d0747f24bfcdbfa82",
+  "exit_code": 0,
+  "tests": {
+    "C0": 76,
+    "C1": 20,
+    "C5": 26,
+    "C5_protocoles": 52,
+    "native_harness_simulation": 107
+  },
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "protocol_forgeries": 19,
+  "protocol_positive_controls": 3,
+  "files": [
+    {
+      "file": "c0-report.txt",
+      "sha256": "ab3b7b98da0b6aaa6991ffe2a4129cb2c63b3bb40f7d6856f51c81dffb67c303",
+      "bytes": 13221
+    },
+    {
+      "file": "c0-tests.txt",
+      "sha256": "ebe893aa395394a606c16d6ed374dd74871effa413284fcc97b31a885362e88c",
+      "bytes": 175
+    },
+    {
+      "file": "c1-tests.txt",
+      "sha256": "32485ae791c8a9137e1ea5dc5dbdf8df515bbdf3a6db7e791e612b41ad85ae95",
+      "bytes": 119
+    },
+    {
+      "file": "c5-tests.txt",
+      "sha256": "621a1d84118106a9fd166d959017db729ecc7ffaf020d5d97677e47b59b85757",
+      "bytes": 125
+    },
+    {
+      "file": "protocol-validation.txt",
+      "sha256": "628efda0611bd587e89c071cd3b400c3284b1ccdd4ce13fa97888ab2fe732e45",
+      "bytes": 170
+    },
+    {
+      "file": "protocol-tests.txt",
+      "sha256": "72912a2f0c64f2fb54e220b882ab0064edeaa82a8d6545df0115e07040992521",
+      "bytes": 11294
+    },
+    {
+      "file": "protocol-forgeries.txt",
+      "sha256": "953ba27dab1f577bf6839d2d84633c6935a9b57a525c3e0af27f0102a981de36",
+      "bytes": 16
+    },
+    {
+      "file": "protocol-manifest.txt",
+      "sha256": "2382dcb22fc0be0bc68e98919e4cf9fb5cf4d0706aeb74b23f9a56a022c4977d",
+      "bytes": 33
+    },
+    {
+      "file": "harness-tests.txt",
+      "sha256": "d16add8a47771e9b83ec778bd2bfc93bb76aa0e5e3de873e41e55229fd62623d",
+      "bytes": 4187
+    }
+  ]
+}

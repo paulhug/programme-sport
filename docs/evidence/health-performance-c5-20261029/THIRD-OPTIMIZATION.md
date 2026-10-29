@@ -1,5 +1,7 @@
 # Troisième optimisation — identités exactes sans entrée par point
 
+**Historique expérimental, retiré du runtime livré.** Décision et mesures : [EXPERIMENTS-REJECTED.md](EXPERIMENTS-REJECTED.md) ; état final [RECEPTION.md](RECEPTION.md).
+
 Le profil hôte du runtime eae, pilote 2472 (un test dense réussi), conserve 50 échantillons CPU dans le pliage : 17 incluent HashSet.add / HashMap.putVal. Les allocations échantillonnées inclusives attribuent 65 480 400 octets aux entrées HashMap dans ce chemin. Échantillonnage JFR de faible effectif, pas une mesure CPU ART ni une preuve de gain natif. L'agrégat uniquement est conservé, sans environnement ou données du JFR brut.
 
 Le pliage utilisait déjà un set réutilisé entre records, mais clear supprimait ses entrées : chaque point reconstruisait un nœud. Supprimer la déduplication serait incorrect : des structures JSON distinctes peuvent produire le même chemin textuel. La nouvelle collection conserve l'égalité exacte de String et la même réponse add/clear.

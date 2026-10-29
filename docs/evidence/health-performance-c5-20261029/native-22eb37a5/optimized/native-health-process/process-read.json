@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "complete": true,
+  "source_sha": "22eb37a5082c2a02afc4240d0747f24bfcdbfa82",
+  "openMs": 559,
+  "readMs": 8184,
+  "points": 1096199,
+  "sources": 2,
+  "originalExact": true,
+  "profile": {
+    "STAMP": {
+      "count": 63,
+      "nanos": 754599668
+    },
+    "OVERLAP_READ": {
+      "count": 0,
+      "nanos": 0
+    },
+    "PAGE_METADATA": {
+      "count": 0,
+      "nanos": 0
+    },
+    "PAGE_BYTES": {
+      "count": 0,
+      "nanos": 0
+    },
+    "PAGE_HASH": {
+      "count": 0,
+      "nanos": 0
+    },
+    "PAGE_DECODE": {
+      "count": 0,
+      "nanos": 0
+    },
+    "PAGE_HIT": {
+      "count": 0,
+      "nanos": 0
+    },
+    "PAGE_MISS": {
+      "count": 0,
+      "nanos": 0
+    },
+    "DECODED_BYTES": {
+      "count": 0,
+      "nanos": 0
+    },
+    "RECORD_FOLD": {
+      "count": 0,
+      "nanos": 0
+    },
+    "POINTS": {
+      "count": 0,
+      "nanos": 0
+    },
+    "CACHE_READ": {
+      "count": 1,
+      "nanos": 8775806
+    },
+    "CACHE_DECODE": {
+      "count": 1,
+      "nanos": 1390847466
+    },
+    "CACHE_BUILD": {
+      "count": 0,
+      "nanos": 0
+    },
+    "CACHE_SAVE": {
+      "count": 0,
+      "nanos": 0
+    }
+  }
+}

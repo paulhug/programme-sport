@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthPortableRecoveryTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-29T20:00:05.650Z" hostname="runnervm48cm3" time="12.926">
+  <properties/>
+  <testcase name="cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen[34]" classname="com.programmesport.adaptive.HealthPortableRecoveryTest" time="2.837"/>
+  <testcase name="cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen" classname="com.programmesport.adaptive.HealthPortableRecoveryTest" time="6.125"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

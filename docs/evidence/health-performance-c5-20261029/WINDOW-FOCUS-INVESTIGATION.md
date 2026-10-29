@@ -1,5 +1,7 @@
 # Qualification eae — réception partielle et investigation
 
+Note : ce document conserve l’investigation à eae. Le pilote 2472 et la campagne 080 ont ensuite réussi sans intervention système ; la cause de la perte de focus reste inconnue. Le reçu final distingue leurs résultats de ceux du code qualifié.
+
 Run 40925965042, code eae67fb9, témoin 639134f6 avec sept overlays de test seulement. 170 cas hôte réussis, 0 échec/erreur/ignoré. Natif témoin 2/2 ; candidat 4/6, les deux parcours Copilote échouent par timeout. Les fichiers complets reçus sont conservés sous native-eae, ZIP SHA-256 bb222d042ba28a5a37a5b2c133e6f2387edf1d3973e8bd93ee3b2b1d85f7043b (82 678 octets). Aucune qualification complète revendiquée, comparateur final non exécuté.
 
 Les deux reçus montrent une fenêtre Activity non focalisée, un éditeur Compose focalisé, une fenêtre active OTHER et un clavier absent. Le champ et Envoyer sont affichés dans le cas IME ; ce timeout ne démontre pas une troncature de layout. La précondition ajoutée après 342 évite le fetch prématuré, mais ne résout pas cette perte de focus réelle du banc.

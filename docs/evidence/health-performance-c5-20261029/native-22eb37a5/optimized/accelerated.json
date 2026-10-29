@@ -1,0 +1,70 @@
+{
+  "source_sha": "22eb37a5082c2a02afc4240d0747f24bfcdbfa82",
+  "acceleration": "KVM required, no software CPU fallback",
+  "api": 34,
+  "samsungOfficialSdk": false,
+  "realGemmaWeights": false,
+  "Galaxy_physique": "NON TESTÉ",
+  "gpu": "software emulator, no Galaxy GPU claim",
+  "gpuMode": "software",
+  "preflightOnly": false,
+  "campaign": "health-performance",
+  "diagnosticOnly": false,
+  "status": "VALIDÉ INSTRUMENTATION, PAS GALAXY",
+  "phase": "INSTRUMENTATION",
+  "emulatorVersion": "37.2.13",
+  "storage": {
+    "freeBeforeAvdBytes": 13113417728,
+    "requiredFreeBytes": 8589934592,
+    "disposablePartitionMb": 2048,
+    "previousDataPartitionBytes": 838860800,
+    "configuredDataPartitionBytes": 2147483648,
+    "explicitOwnedDataPath": true,
+    "initialUserdataImageBytes": 1048576,
+    "ownedBeforeCleanup": {
+      "allocatedBytes": 1686921216,
+      "logicalBytes": 1750834571,
+      "files": 35
+    },
+    "ownedDirectoryRemoved": true,
+    "freeAfterCleanupBytes": 13113114624
+  },
+  "bootSeconds": 61.516,
+  "launchDiagnostics": {
+    "exitCode": null,
+    "signals": []
+  },
+  "suites": [
+    {
+      "suite": "native-dense-health",
+      "timeoutSeconds": 1200,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-health-process",
+      "timeoutSeconds": 300,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-week-p4",
+      "timeoutSeconds": 720,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-week-context",
+      "timeoutSeconds": 360,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-journal-correction",
+      "timeoutSeconds": 300,
+      "status": "VALIDÉ INSTRUMENTATION"
+    },
+    {
+      "suite": "native-health-return",
+      "timeoutSeconds": 360,
+      "status": "VALIDÉ INSTRUMENTATION"
+    }
+  ],
+  "failures": []
+}

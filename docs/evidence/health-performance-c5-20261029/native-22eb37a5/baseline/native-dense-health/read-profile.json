@@ -1,0 +1,605 @@
+{
+  "schema": 4,
+  "synthetic": true,
+  "complete": true,
+  "readings": {
+    "coldYear": {
+      "STAMP": {
+        "count": 122,
+        "nanos": 688828184
+      },
+      "OVERLAP_READ": {
+        "count": 115,
+        "nanos": 17020519133
+      },
+      "PAGE_METADATA": {
+        "count": 256,
+        "nanos": 37297373
+      },
+      "PAGE_BYTES": {
+        "count": 194,
+        "nanos": 2020520858
+      },
+      "PAGE_HASH": {
+        "count": 194,
+        "nanos": 393310627
+      },
+      "PAGE_DECODE": {
+        "count": 194,
+        "nanos": 13270172378
+      },
+      "PAGE_HIT": {
+        "count": 62,
+        "nanos": 0
+      },
+      "PAGE_MISS": {
+        "count": 194,
+        "nanos": 0
+      },
+      "DECODED_BYTES": {
+        "count": 127294578,
+        "nanos": 0
+      },
+      "RECORD_FOLD": {
+        "count": 3652,
+        "nanos": 19176419089
+      },
+      "POINTS": {
+        "count": 1095600,
+        "nanos": 0
+      },
+      "CACHE_READ": {
+        "count": 1,
+        "nanos": 833334
+      },
+      "CACHE_DECODE": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_BUILD": {
+        "count": 5,
+        "nanos": 37128442590
+      },
+      "CACHE_SAVE": {
+        "count": 1,
+        "nanos": 336963911
+      }
+    },
+    "coldRebuild1": {
+      "STAMP": {
+        "count": 122,
+        "nanos": 673057105
+      },
+      "OVERLAP_READ": {
+        "count": 115,
+        "nanos": 16765457047
+      },
+      "PAGE_METADATA": {
+        "count": 256,
+        "nanos": 38461171
+      },
+      "PAGE_BYTES": {
+        "count": 194,
+        "nanos": 2151597994
+      },
+      "PAGE_HASH": {
+        "count": 194,
+        "nanos": 400300061
+      },
+      "PAGE_DECODE": {
+        "count": 194,
+        "nanos": 12987872577
+      },
+      "PAGE_HIT": {
+        "count": 62,
+        "nanos": 0
+      },
+      "PAGE_MISS": {
+        "count": 194,
+        "nanos": 0
+      },
+      "DECODED_BYTES": {
+        "count": 127294578,
+        "nanos": 0
+      },
+      "RECORD_FOLD": {
+        "count": 3652,
+        "nanos": 16170898334
+      },
+      "POINTS": {
+        "count": 1095600,
+        "nanos": 0
+      },
+      "CACHE_READ": {
+        "count": 1,
+        "nanos": 650243
+      },
+      "CACHE_DECODE": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_BUILD": {
+        "count": 5,
+        "nanos": 33636231630
+      },
+      "CACHE_SAVE": {
+        "count": 1,
+        "nanos": 295521959
+      }
+    },
+    "coldRebuild2": {
+      "STAMP": {
+        "count": 122,
+        "nanos": 603743489
+      },
+      "OVERLAP_READ": {
+        "count": 115,
+        "nanos": 16178741710
+      },
+      "PAGE_METADATA": {
+        "count": 256,
+        "nanos": 35379112
+      },
+      "PAGE_BYTES": {
+        "count": 194,
+        "nanos": 2136585361
+      },
+      "PAGE_HASH": {
+        "count": 194,
+        "nanos": 396534468
+      },
+      "PAGE_DECODE": {
+        "count": 194,
+        "nanos": 12508883325
+      },
+      "PAGE_HIT": {
+        "count": 62,
+        "nanos": 0
+      },
+      "PAGE_MISS": {
+        "count": 194,
+        "nanos": 0
+      },
+      "DECODED_BYTES": {
+        "count": 127294578,
+        "nanos": 0
+      },
+      "RECORD_FOLD": {
+        "count": 3652,
+        "nanos": 15785436340
+      },
+      "POINTS": {
+        "count": 1095600,
+        "nanos": 0
+      },
+      "CACHE_READ": {
+        "count": 1,
+        "nanos": 715625
+      },
+      "CACHE_DECODE": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_BUILD": {
+        "count": 5,
+        "nanos": 32559383560
+      },
+      "CACHE_SAVE": {
+        "count": 1,
+        "nanos": 276918163
+      }
+    },
+    "warmMonth": {
+      "STAMP": {
+        "count": 2,
+        "nanos": 835799
+      },
+      "OVERLAP_READ": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_METADATA": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_BYTES": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_HASH": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_DECODE": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_HIT": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_MISS": {
+        "count": 0,
+        "nanos": 0
+      },
+      "DECODED_BYTES": {
+        "count": 0,
+        "nanos": 0
+      },
+      "RECORD_FOLD": {
+        "count": 0,
+        "nanos": 0
+      },
+      "POINTS": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_READ": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_DECODE": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_BUILD": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_SAVE": {
+        "count": 0,
+        "nanos": 0
+      }
+    },
+    "reopenYears": {
+      "STAMP": {
+        "count": 62,
+        "nanos": 523609122
+      },
+      "OVERLAP_READ": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_METADATA": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_BYTES": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_HASH": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_DECODE": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_HIT": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_MISS": {
+        "count": 0,
+        "nanos": 0
+      },
+      "DECODED_BYTES": {
+        "count": 0,
+        "nanos": 0
+      },
+      "RECORD_FOLD": {
+        "count": 0,
+        "nanos": 0
+      },
+      "POINTS": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_READ": {
+        "count": 1,
+        "nanos": 7960205
+      },
+      "CACHE_DECODE": {
+        "count": 1,
+        "nanos": 572172944
+      },
+      "CACHE_BUILD": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_SAVE": {
+        "count": 0,
+        "nanos": 0
+      }
+    },
+    "reopenNarrowYear": {
+      "STAMP": {
+        "count": 14,
+        "nanos": 47676380
+      },
+      "OVERLAP_READ": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_METADATA": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_BYTES": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_HASH": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_DECODE": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_HIT": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_MISS": {
+        "count": 0,
+        "nanos": 0
+      },
+      "DECODED_BYTES": {
+        "count": 0,
+        "nanos": 0
+      },
+      "RECORD_FOLD": {
+        "count": 0,
+        "nanos": 0
+      },
+      "POINTS": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_READ": {
+        "count": 1,
+        "nanos": 7697065
+      },
+      "CACHE_DECODE": {
+        "count": 1,
+        "nanos": 483786391
+      },
+      "CACHE_BUILD": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_SAVE": {
+        "count": 0,
+        "nanos": 0
+      }
+    },
+    "reopenDay": {
+      "STAMP": {
+        "count": 2,
+        "nanos": 1623950
+      },
+      "OVERLAP_READ": {
+        "count": 1,
+        "nanos": 18342097
+      },
+      "PAGE_METADATA": {
+        "count": 1,
+        "nanos": 165539
+      },
+      "PAGE_BYTES": {
+        "count": 1,
+        "nanos": 2346827
+      },
+      "PAGE_HASH": {
+        "count": 1,
+        "nanos": 630295
+      },
+      "PAGE_DECODE": {
+        "count": 1,
+        "nanos": 12638679
+      },
+      "PAGE_HIT": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_MISS": {
+        "count": 1,
+        "nanos": 0
+      },
+      "DECODED_BYTES": {
+        "count": 110142,
+        "nanos": 0
+      },
+      "RECORD_FOLD": {
+        "count": 2,
+        "nanos": 6098252
+      },
+      "POINTS": {
+        "count": 600,
+        "nanos": 0
+      },
+      "CACHE_READ": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_DECODE": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_BUILD": {
+        "count": 0,
+        "nanos": 0
+      },
+      "CACHE_SAVE": {
+        "count": 0,
+        "nanos": 0
+      }
+    },
+    "afterAppendYears": {
+      "STAMP": {
+        "count": 64,
+        "nanos": 502344672
+      },
+      "OVERLAP_READ": {
+        "count": 1,
+        "nanos": 12628091
+      },
+      "PAGE_METADATA": {
+        "count": 1,
+        "nanos": 88455
+      },
+      "PAGE_BYTES": {
+        "count": 1,
+        "nanos": 1911355
+      },
+      "PAGE_HASH": {
+        "count": 1,
+        "nanos": 321099
+      },
+      "PAGE_DECODE": {
+        "count": 1,
+        "nanos": 7812629
+      },
+      "PAGE_HIT": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_MISS": {
+        "count": 1,
+        "nanos": 0
+      },
+      "DECODED_BYTES": {
+        "count": 55244,
+        "nanos": 0
+      },
+      "RECORD_FOLD": {
+        "count": 2,
+        "nanos": 10981109
+      },
+      "POINTS": {
+        "count": 600,
+        "nanos": 0
+      },
+      "CACHE_READ": {
+        "count": 1,
+        "nanos": 7983649
+      },
+      "CACHE_DECODE": {
+        "count": 1,
+        "nanos": 441254335
+      },
+      "CACHE_BUILD": {
+        "count": 1,
+        "nanos": 28651252
+      },
+      "CACHE_SAVE": {
+        "count": 1,
+        "nanos": 340657351
+      }
+    },
+    "afterCorrectionYears": {
+      "STAMP": {
+        "count": 64,
+        "nanos": 620590130
+      },
+      "OVERLAP_READ": {
+        "count": 2,
+        "nanos": 294257571
+      },
+      "PAGE_METADATA": {
+        "count": 5,
+        "nanos": 1005887
+      },
+      "PAGE_BYTES": {
+        "count": 5,
+        "nanos": 59568862
+      },
+      "PAGE_HASH": {
+        "count": 5,
+        "nanos": 8353758
+      },
+      "PAGE_DECODE": {
+        "count": 5,
+        "nanos": 210186604
+      },
+      "PAGE_HIT": {
+        "count": 0,
+        "nanos": 0
+      },
+      "PAGE_MISS": {
+        "count": 5,
+        "nanos": 0
+      },
+      "DECODED_BYTES": {
+        "count": 2746122,
+        "nanos": 0
+      },
+      "RECORD_FOLD": {
+        "count": 62,
+        "nanos": 520594426
+      },
+      "POINTS": {
+        "count": 18600,
+        "nanos": 0
+      },
+      "CACHE_READ": {
+        "count": 1,
+        "nanos": 8104837
+      },
+      "CACHE_DECODE": {
+        "count": 1,
+        "nanos": 479552818
+      },
+      "CACHE_BUILD": {
+        "count": 1,
+        "nanos": 825089738
+      },
+      "CACHE_SAVE": {
+        "count": 1,
+        "nanos": 373227742
+      }
+    }
+  },
+  "timingsMs": {
+    "coldYear": 38463,
+    "coldRebuild1": 34834,
+    "coldRebuild2": 33675,
+    "warmMonth": 16,
+    "reopenYears": 2321,
+    "reopenNarrowYear": 819,
+    "reopenDay": 30,
+    "afterAppendYears": 2400,
+    "afterCorrectionYears": 3347,
+    "revoked": 1
+  },
+  "queryPlans": {
+    "sqliteVersion": "3.53.4",
+    "cipherVersion": "4.19.0 community",
+    "plans": {
+      "overlap": [
+        "SEARCH r USING INDEX revisions_type_time (type=? AND startSecond<?)",
+        "SEARCH h USING INDEX sqlite_autoindex_heads_1 (recordKey=?)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "stamp": [
+        "SEARCH r USING INDEX revisions_type_time (type=? AND startSecond<?)",
+        "SEARCH h USING INDEX sqlite_autoindex_heads_1 (recordKey=?)",
+        "CORRELATED SCALAR SUBQUERY 2",
+        "CO-ROUTINE (subquery-1)",
+        "SEARCH revisions USING INDEX revisions_key (recordKey=?)",
+        "SCAN (subquery-1)",
+        "USE TEMP B-TREE FOR ORDER BY"
+      ],
+      "chunks": [
+        "SEARCH chunks USING INDEX sqlite_autoindex_chunks_1 (pageId=?)"
+      ]
+    }
+  },
+  "revocationArchiveOpens": 0,
+  "revocationMatchesDeniedBaseline": true,
+  "revocationStatusFactCount": 2,
+  "sampledPeakPssKb": 226456,
+  "sampledPeakJavaHeapBytes": 145066784
+}

@@ -1,3 +1,19 @@
+# Santé dense et C5 reçus — 29 octobre 2026
+
+**Code qualifié `22eb37a5082c2a02afc4240d0747f24bfcdbfa82`**, base reçue `7e16754f`. Parcours numérique sans preuves d’affichage par point, ordre de pages demandé, empreinte canonique en flux et suppression de lectures/conversions répétées. Douze chemins runtime changés (onze modifiés/un profil opt-in ajouté), 1 360 main identiques ; LocalStore.kt et AssistantScreen.kt inchangés. Originaux, deux sources, précision, consentements, corrections, curseurs et limites préservés ; aucun schéma/format/KDF/permission/paramètre de signature modifié.
+
+SQLCipher/ART API34/KVM, même runner et pilote, 1 095 600 points : **première lecture 38463 → 27463 ms (−28.6 %)**. Objectif −30 % non atteint ; dette initiale reste ouverte. Médiane des trois reconstructions 34834 → 24778 ms, distincte de la première lecture. Ingestion/confirmation, génération synthétique comprise : 192816 → 191663 ms ; pas une mesure isolée d’IO. Les anciennes paires restent historiques, sans comparaison causale entre runners.
+
+**172 cas hôte réussis (138 JVM/34 Robolectric), 281 Python, deux natifs témoins et six natifs courants réussis**, zéro échec/erreur/ignoré dans la campagne reçue. Les échecs antérieurs et prototypes retirés restent archivés. Recréation, vrai clavier/200 %/rotation/Retour/P4, journal et retour Santé reçus au même SHA. Compilation AndroidTest distinguée des exécutions ; aucun APK utilisateur livré.
+
+#238 `2bfdcee8a0522ccd9ccb3bf8516f326178372eaa` reçu : 58 ajouts exacts, 33 fiches, trois dossiers, 18 lacunes (0 résolue/8 réduites/10 bloquantes), 66 ancres, **CANDIDATE / NON QUALIFIÉE**. #237/row séparés ; C0/C1 documentaires, 47 M4 PROPOSED, relation candidate, cinq M6 PROXY, runtime/dispatch false, adaptateurs NOT_IMPLEMENTED, **C2 fermé**. Claude conserve l’admission des méthodes et les décisions M4/C5P-D-01 à D-04.
+
+PHANTOM-02 ouvert sans reproduction causale, SEC-O2 inchangée. Galaxy/TalkBack réel/SDK Samsung et restauration SQLCipher physique non qualifiés par ces six cas ; archives indépendantes. [Reçu, mesures, inventaire, empreintes et reproduction](docs/evidence/health-performance-c5-20261029/RECEPTION.md). [Recette Galaxy : lectures et écritures isolées](docs/evidence/functional-convergence-20261029/RECETTE-GALAXY.md). Aucun merge main, Release, nouvelle clé manuelle ou modification des branches sources.
+
+Le commit portant ce reçu est le HEAD documentaire final ; il ne change pas le code qualifié ci-dessus. Les reçus suivants gardent leurs anciens SHA et limites, y compris les anciens statuts « #238 non reçue » désormais remplacés.
+
+---
+
 # Convergence fonctionnelle reçue — 29 octobre 2026
 
 Code `45c9dee648bf89d3fb71b26353718d7caf405830`, base `95cfb4d3`. Deux corrections démontrées : RESET_STEP publie PARTIAL/ABANDONED sans ressusciter CANCELLED ; le retour à la source Santé survit à la longue conversation. 1 369 des 1 371 fichiers runtime identiques à la base, aucun build Android/schéma/chiffrement/permission modifié.

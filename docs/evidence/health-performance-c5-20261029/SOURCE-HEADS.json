@@ -1,0 +1,44 @@
+{
+  "verified_at_utc": "2026-10-29T21:25:20.186853+00:00",
+  "moment": "Before documentary commit; target code qualified at this exact SHA",
+  "target_branch": "codex/integration-experience-190-20261027",
+  "target_pr": 209,
+  "target_head": "22eb37a5082c2a02afc4240d0747f24bfcdbfa82",
+  "c5_pr": 238,
+  "c5_head": "2bfdcee8a0522ccd9ccb3bf8516f326178372eaa",
+  "claude_branch": "ccr-2063f853-zxv9rl",
+  "claude_head": "ab208a6a96abd25227a1131aac3fb052b511f230",
+  "authority_files": [
+    {
+      "path": "docs/DIRECTION-CLAUDE.md",
+      "sha256": "e883583b8f118c67c7c4d97e99760356ba62a2a461cc7ef3adf1732c229927f2",
+      "identical_to_claude": true
+    },
+    {
+      "path": "docs/PLANS-INSTRUMENT-VIVANT.md",
+      "sha256": "93836d685ab84acb3f5a1b1183efd326e727d2e14e0c74787e14ecbb928d42fe",
+      "identical_to_claude": true
+    },
+    {
+      "path": "docs/LE-CHEMIN-PLAN-DIRECTEUR.md",
+      "sha256": "364da356ff9996fd257fcf0b98ef08496764560f8e46210b771e58c414359854",
+      "identical_to_claude": true
+    },
+    {
+      "path": "docs/LE-CHEMIN-EXPERIENCE.md",
+      "sha256": "96e42f5091f703946946205f3c3a194eb2a522ab331ae31951b827a219be169e",
+      "identical_to_claude": true
+    },
+    {
+      "path": "docs/WORK-INTEGRATOR-2027.md",
+      "sha256": "fe1957af076f4db26b0681258da48dd052baba6b89182181a1a9ac0a795875f6",
+      "identical_to_claude": true
+    },
+    {
+      "path": "docs/contracts/CLAUDE-WORK-RELAYS.md",
+      "sha256": "c1fcd59760b5611b4c121940bb35ba4119a7496742ed65709936a11c0e1296c0",
+      "identical_to_claude": true
+    }
+  ],
+  "source_branches_modified": false
+}

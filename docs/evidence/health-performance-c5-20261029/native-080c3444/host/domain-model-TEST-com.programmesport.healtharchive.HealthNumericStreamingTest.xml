@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.HealthNumericStreamingTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-29T19:51:15.200Z" hostname="runnervm48cm3" time="0.163">
+  <properties/>
+  <testcase name="numericStreamHasExactlyTheEvidenceStreamValuesAndProvenance" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.025"/>
+  <testcase name="identityUnitNormalizationPreservesTheDeclaredDecimalScale" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.001"/>
+  <testcase name="discoveryCatalogMatchesHistoricalEvidenceSampling" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.011"/>
+  <testcase name="acceptedIdentityKeepsEveryEvidenceGateForAliasesSignsAndSummaries" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.006"/>
+  <testcase name="reusableNormalizerCannotReuseAnEarlierNumberAfterInvalidInput" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.0"/>
+  <testcase name="commonHeartSamplesMatchTheGenericWalkerIncludingMalformedAndNestedForms" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.018"/>
+  <testcase name="deferredDayWitnessesPreserveOrderTiesNanosecondsAndExactSums" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.017"/>
+  <testcase name="stableSourceIdentifierMatchesHistoricalSha256Formatting" classname="com.programmesport.healtharchive.HealthNumericStreamingTest" time="0.081"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

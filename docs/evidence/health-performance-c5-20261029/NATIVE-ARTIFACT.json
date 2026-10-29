@@ -1,0 +1,10 @@
+{
+  "source_sha": "22eb37a5082c2a02afc4240d0747f24bfcdbfa82",
+  "run": 40949032052,
+  "job": 123712642937,
+  "artifact_id": 12934735279,
+  "zip_sha256": "e296dfd106022f6eb51af822086a3e4f9322e5dcc7f242eec8fa3bf439204e59",
+  "zip_bytes": 82555,
+  "classification": "INTERNAL_DEBUG_EVIDENCE_NOT_USER_APK",
+  "permanent_copy": "docs/evidence/health-performance-c5-20261029/native-22eb37a5"
+}

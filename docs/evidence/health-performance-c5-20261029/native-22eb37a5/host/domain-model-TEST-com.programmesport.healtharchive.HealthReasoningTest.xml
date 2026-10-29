@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.healtharchive.HealthReasoningTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-10-29T20:34:00.365Z" hostname="runnervm48cm3" time="0.034">
+  <properties/>
+  <testcase name="activeIntentAndUnassignedCardioAllowTentativeEffortWithoutInventingExercise" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.015"/>
+  <testcase name="editedPrescriptionRemainsPlannedAndRestUsesTheVersionAtValidation" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.002"/>
+  <testcase name="isolatedPoorPerformanceLowHrvHighHeartRateAndLongRestRemainObservations" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.002"/>
+  <testcase name="longerRestIsAnObservedClickIntervalNotFatigue" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.004"/>
+  <testcase name="absentClickAllowsEffortHypothesisButNeverInventsRepetitions" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.001"/>
+  <testcase name="trailAndTreadmillCannotManufactureComparableTrend" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.0"/>
+  <testcase name="lowConfidenceDoesNotSilenceAnObservation" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.001"/>
+  <testcase name="contraryObservedSportDoesNotBecomePlannedRun" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.001"/>
+  <testcase name="convergentSingleEventAllowsExplicitlyTentativeHypothesis" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.001"/>
+  <testcase name="recurrentPerformanceDeclineAndRpeCanSupportHypothesisWithoutParalysis" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.0"/>
+  <testcase name="lateObservationRebuildsTimelineWithoutChangingPlanOrRecord" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.003"/>
+  <testcase name="reproducibleImprovementProducesTrendWithoutClaimingPermanentLevel" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.001"/>
+  <testcase name="repeatedLowerHeartRateAtComparablePaceProducesTrend" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.0"/>
+  <testcase name="annotationPreventsInventedPhysiologicalCause" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.0"/>
+  <testcase name="tenDuplicateImportsDontBecomeTenIndependentObservations" classname="com.programmesport.healtharchive.HealthReasoningTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

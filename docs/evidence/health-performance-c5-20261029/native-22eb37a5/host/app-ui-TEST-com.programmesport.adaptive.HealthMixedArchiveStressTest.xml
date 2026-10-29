@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthMixedArchiveStressTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-29T20:45:25Z" hostname="runnervm48cm3" time="10.495">
+  <properties/>
+  <testcase name="realisticArchiveRetainsEveryFactAndMeasuresReadersInAlternatingOrder" classname="com.programmesport.adaptive.HealthMixedArchiveStressTest" time="10.49"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

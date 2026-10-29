@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthFineSessionPerformanceTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-29T19:59:53.873Z" hostname="runnervm48cm3" time="2.578">
+  <properties/>
+  <testcase name="repeatedFineWindowsKeepExactRecordsAndReducePageReadsWithoutAnIndexMigration" classname="com.programmesport.adaptive.HealthFineSessionPerformanceTest" time="2.506"/>
+  <testcase name="twoPageLimitEvictsOldestAndChangedManifestCannotUseCachedContent" classname="com.programmesport.adaptive.HealthFineSessionPerformanceTest" time="0.032"/>
+  <testcase name="sessionCannotLeakAcrossStoresRevisionsClearOrClose" classname="com.programmesport.adaptive.HealthFineSessionPerformanceTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

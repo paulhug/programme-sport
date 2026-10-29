@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "production_sha": "639134f661fec5709cd2462e1b89d66a48dd8a03",
+  "test_driver_sha": "080c34449aeda625b4eda3c9c0b2a8a84f48b70a",
+  "test_driver_sha256": {
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFineHistoryFixture.kt": "6b6b4275ca0823c5710680f8e4fac0c7d53c1fc6a2c5f1cc42eb2ac4c3b67e0e",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt": "5dd0576a467cdc0ab356fb16a9256f75f7fdd59ddbb1c2c31d6c90ea3b663839",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "1450c263a20b210a984d6feffedbff56db917b0c4ff4fa2b8cc2ce68c224851c",
+    "tools/native-durability/accelerated.py": "1b159ace337b0dea4611b40fc1d6301c654d404267082b5e8f62aa88054e2b3e",
+    "tools/native-durability/ui_platform.py": "55e69322985895e426e312b344e6cda3b970ecc6b9702c58222b8c764188dfb9",
+    "tools/native-durability/phase_costs.py": "103e2f7a8f221d43d438982744fdec8c03c090ed02fec8ce153d3bbcb6a09cc2",
+    "tools/native-durability/test_phases.py": "56d55e82926ca3253fdd2110fc37f03b4b18c1afdaff1630ed79b094bee3bf09"
+  },
+  "runtime_diff": [],
+  "classification": "BASELINE_PRODUCTION_WITH_CURRENT_TEST_ONLY_OVERLAY"
+}

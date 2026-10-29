@@ -30,3 +30,32 @@ Le scénario discriminant de pages est également rejoué en contrôle local : r
 Si le répertoire personnel du lanceur est en lecture seule, configurer uniquement le `user.home` du JVM de test vers un répertoire jetable inscriptible et `robolectric.offline=true` avec `robolectric.dependency.dir` contenant les JAR Android instrumentés existants et vérifiés. Les erreurs initiales de boucle locale et de verrou Robolectric sont conservées séparément ; elles ne démontrent pas le défaut des pages. Ne pas remplacer le SDK ni modifier les tests pour ces erreurs de lanceur.
 
 Pas de KVM local dans cet environnement ; ne pas remplacer cette qualification par un SDK inventé ou un émulateur logiciel présenté comme comparable. Les APK Debug sont des entrées de laboratoire, jamais une distribution utilisateur. Archives Sport/Santé/Outdoor séparées, aucune transaction globale. Galaxy et TalkBack réels restent à qualifier selon la recette physique antérieure ; lectures seules sur journal réel, import/correction/confirmation/restauration uniquement sur journal de test isolé.
+
+Après réception, vérifier le manifeste du dossier sans dépendance supplémentaire, depuis la racine du dépôt :
+
+```sh
+python3 - <<'PY'
+import hashlib, json
+from pathlib import Path
+root = Path('docs/evidence/health-performance-c5-20261029')
+manifest = json.loads((root / 'MANIFEST.json').read_text())
+expected = {row['path']: row for row in manifest['entries']}
+actual = {str(p.relative_to(root)) for p in root.rglob('*') if p.is_file() and p != root / 'MANIFEST.json'}
+assert set(expected) == actual
+for relative, row in expected.items():
+    path = root / relative
+    assert not path.is_symlink()
+    content = path.read_bytes()
+    assert len(content) == row['bytes']
+    assert hashlib.sha256(content).hexdigest() == row['sha256'], relative
+print('Manifest verified:', len(expected), 'files')
+PY
+```
+
+Le manifeste vérifie l'intégrité de la copie, pas une signature ou une qualification matérielle supplémentaire. Pour rejouer uniquement le calcul du comparatif sur les reçus permanents, sans réexécuter Android :
+
+```sh
+python3 tools/native-durability/compare_health.py --root docs/evidence/health-performance-c5-20261029/native-22eb37a5
+```
+
+Le comparateur doit reproduire le JSON conservé à l'identique. Une nouvelle exécution native sur un autre runner constitue une nouvelle paire, à épingler séparément ; ne pas remplacer silencieusement les mesures de ce reçu.

@@ -3,7 +3,7 @@
   "source_sha": "2bfdcee8a0522ccd9ccb3bf8516f326178372eaa",
   "stacked_on_pr": 236,
   "source_parent": "64fc1b4bdee965bd9f3afdf8c0ff5397bc3f15e3",
-  "receiver_source_sha": "eae67fb9c47935978ebf596482f5b88a4ad6b2a1",
+  "receiver_source_sha": "22eb37a5082c2a02afc4240d0747f24bfcdbfa82",
   "status": "CANDIDATE_NON_QUALIFIEE_DOCUMENTARY_ONLY",
   "counts": {
     "protocols": 33,
@@ -394,5 +394,6 @@
     "C5P-D-03",
     "C5P-D-04",
     "47 M4 PROPOSED scopes and candidate adapts_to relation"
-  ]
+  ],
+  "first_receiving_checkpoint": "639134f661fec5709cd2462e1b89d66a48dd8a03"
 }

@@ -1,0 +1,192 @@
+{
+  "source_sha": "22eb37a5082c2a02afc4240d0747f24bfcdbfa82",
+  "run": 40949032052,
+  "job": 123712642937,
+  "baseline_passed": 2,
+  "current_passed": 6,
+  "failures": 0,
+  "ignored": 0,
+  "cases": {
+    "optimized/native-week-p4/results.json": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 7503,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "copilotImeRotationRecreationAndDecisionKeepControlsAndJournalCanonical",
+          "status": "passed",
+          "duration_ms": 147668.001539
+        }
+      ],
+      "application_apk_sha256": "e8b136266284366db1ba60de6204a3fb42477e682fee8c2bf09e2682fa802163",
+      "test_apk_sha256": "0ba12bfe8fe422745d25ee79657c765c574e2841e3a74aaaff9966661aced3ac"
+    },
+    "optimized/native-week-context/results.json": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 8424,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "copilotContextRecreationAndBothBackStepsRestoreReviewedSection",
+          "status": "passed",
+          "duration_ms": 77432.793687
+        }
+      ],
+      "application_apk_sha256": "e8b136266284366db1ba60de6204a3fb42477e682fee8c2bf09e2682fa802163",
+      "test_apk_sha256": "0ba12bfe8fe422745d25ee79657c765c574e2841e3a74aaaff9966661aced3ac"
+    },
+    "optimized/native-journal-correction/results.json": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 8921,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "journalCorrectionAfterSixMonthsRecreatesWithoutAFalseCompletedActivity",
+          "status": "passed",
+          "duration_ms": 19811.295907
+        }
+      ],
+      "application_apk_sha256": "e8b136266284366db1ba60de6204a3fb42477e682fee8c2bf09e2682fa802163",
+      "test_apk_sha256": "0ba12bfe8fe422745d25ee79657c765c574e2841e3a74aaaff9966661aced3ac"
+    },
+    "optimized/native-health-return/results.json": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 9165,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativeFunctionalConvergenceTest",
+          "test": "healthSourceReturnSurvivesARealConversationAndItsEvidenceDialog",
+          "status": "passed",
+          "duration_ms": 44207.174208
+        }
+      ],
+      "application_apk_sha256": "e8b136266284366db1ba60de6204a3fb42477e682fee8c2bf09e2682fa802163",
+      "test_apk_sha256": "0ba12bfe8fe422745d25ee79657c765c574e2841e3a74aaaff9966661aced3ac"
+    },
+    "optimized/native-health-process/results.json": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 7275,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeCipherFineHistoryReopensInAFreshProcessExactly",
+          "status": "passed",
+          "last_phase": "FIXTURE_READY",
+          "duration_ms": 14647.541301
+        }
+      ],
+      "application_apk_sha256": "e8b136266284366db1ba60de6204a3fb42477e682fee8c2bf09e2682fa802163",
+      "test_apk_sha256": "0ba12bfe8fe422745d25ee79657c765c574e2841e3a74aaaff9966661aced3ac"
+    },
+    "optimized/native-dense-health/results.json": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 3960,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+          "status": "passed",
+          "last_phase": "FIXTURE_READY",
+          "duration_ms": 288033.660947
+        }
+      ],
+      "application_apk_sha256": "e8b136266284366db1ba60de6204a3fb42477e682fee8c2bf09e2682fa802163",
+      "test_apk_sha256": "0ba12bfe8fe422745d25ee79657c765c574e2841e3a74aaaff9966661aced3ac"
+    },
+    "baseline/native-health-process/results.json": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 7525,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeCipherFineHistoryReopensInAFreshProcessExactly",
+          "status": "passed",
+          "last_phase": "FIXTURE_READY",
+          "duration_ms": 14532.126332
+        }
+      ],
+      "application_apk_sha256": "3b2eaaf495d5691f4f0a18c5769dab6017cf9db639c0c91d0fd70af15a2bbde1",
+      "test_apk_sha256": "87f71184e3444c8de464396e8a5bad21e102c7421724d0af08be575f3879d8d1"
+    },
+    "baseline/native-dense-health/results.json": {
+      "level": "Android instrumentation",
+      "api": 34,
+      "abi": "x86_64",
+      "process_pid": 4100,
+      "device_model": "sdk_gphone64_x86_64",
+      "hardware": "ranchu",
+      "complete": true,
+      "run_count": 1,
+      "failure_count": 0,
+      "ignored_count": 0,
+      "tests": [
+        {
+          "class": "com.programmesport.adaptive.NativePlatformDurabilityTest",
+          "test": "nativeCipherMillionFinePointsRevisitAndReopenExactly",
+          "status": "passed",
+          "last_phase": "FIXTURE_READY",
+          "duration_ms": 320954.909577
+        }
+      ],
+      "application_apk_sha256": "3b2eaaf495d5691f4f0a18c5769dab6017cf9db639c0c91d0fd70af15a2bbde1",
+      "test_apk_sha256": "87f71184e3444c8de464396e8a5bad21e102c7421724d0af08be575f3879d8d1"
+    }
+  },
+  "original_scope": "All aggregate point counts/two sources; exact representative original records and nanos checked, not 3652 original JSON objects individually compared."
+}
