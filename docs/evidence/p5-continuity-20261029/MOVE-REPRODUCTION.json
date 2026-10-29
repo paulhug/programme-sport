@@ -1,0 +1,13 @@
+{
+  "baseline": "1c5c8d429a2cf3338a528d8d8c6e7c2735119e45",
+  "scope": "Controlled uncommitted P5 source before/after one-line date fix, not a global baseline qualification",
+  "file": "experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt",
+  "before_sha256": "b3a901af035a9cf5d2d350dbbfd3c3787d3cc4262ecdac1c1216f88229bfb0a3",
+  "after_sha256": "fcb03e9ba9f73e58aca53c1541d9a578983b9f6e45841fcd3737c10f6df0f267",
+  "old_line": "\"plan-${r.key}\", Nature.PLANNED, r.startAt, d.date,",
+  "new_line": "\"plan-${r.key}\", Nature.PLANNED, r.startAt, day(r.startAt),",
+  "test": "movedBeyondTheShortHorizonIsNeverCountedOnItsOriginalDay",
+  "test_file_sha256": "a6895c7cf0ad98c4c8ec1baff1ab59873c56b806e3299c0d25ab850f97cf9ef7",
+  "before_tests": 9,
+  "before_failures": 1
+}

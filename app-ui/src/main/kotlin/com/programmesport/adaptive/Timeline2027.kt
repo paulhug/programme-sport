@@ -121,8 +121,9 @@ internal fun LifeThread2027(
         val planning = sport?.let { s -> runCatching { SportPlanningBinding.input(vm.pack, s, now, zoneId) }.getOrNull() }
         val names = vm.pack.tests.associate { it.id to it.name }
         val live = state.live
+        val commitments=sport?.let { s -> runCatching { SportPlanningBinding.commitments(vm.pack,s,now,zoneId) }.getOrNull() }
         val input = TimelineInput(state.activities, state.tests, state.pain, state.goals, planning?.first,
-            live?.let { it.id to it.started }, live?.plan?.name, now, zone, { names[it] ?: it })
+            live?.let { it.id to it.started }, live?.plan?.name, now, zone, { names[it] ?: it }, commitments=commitments)
         val arms = simulation?.takeIf { it.first == sport?.revision.toString() }?.second?.let { report ->
             sport?.let { snapshot -> SimulationFutureAdapter.read(report, UserTrajectoryFacts(snapshot.input, snapshot.tests, snapshot.engagements), now) }
         }.orEmpty()
@@ -139,10 +140,10 @@ internal fun LifeThread2027(
         }
         return
     }
-    LifeThreadScreen(ready, TimeScale.valueOf(scaleName), focusDay, { scaleName = it.name }, { focusDay = it }, healthBand = {
+    LifeThreadScreen(ready, TimeScale.valueOf(scaleName), focusDay, { scaleName = it.name }, { focusDay = it }, healthBand = { bucket ->
         val zone = ZoneId.of(zoneId)
-        val day = focusDay?.let(java.time.LocalDate::parse) ?: java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-        TimelineHealthBand(state.settings.assistantHealthAccess,day,zone,state.entries,java.time.Instant.ofEpochMilli(now))
+        val day = bucket.end.minusDays(1)
+        TimelineHealthBand(state.settings.assistantHealthAccess,day,zone,state.entries,java.time.Instant.ofEpochMilli(now),from=bucket.start)
     }) { ref ->
         when (ref) {
             is TimelineRef.ActivityRef -> openActivity(ref.id)
@@ -157,7 +158,7 @@ internal fun LifeThread2027(
 
 @Composable
 internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: String?, setScale: (TimeScale) -> Unit,
-    setFocus: (String) -> Unit, healthBand: (@Composable () -> Unit)? = null, open: (TimelineRef) -> Unit) {
+    setFocus: (String) -> Unit, healthBand: (@Composable (Bucket) -> Unit)? = null, open: (TimelineRef) -> Unit) {
     val scene = data.scenes.getValue(scale)
     // La période lue garde sa date au changement d'échelle.
     val focusIndex = (focusDay?.let { scene.bucketOf(java.time.LocalDate.parse(it)) } ?: -1).takeIf { it >= 0 } ?: scene.nowIndex.coerceAtLeast(0)
@@ -172,7 +173,7 @@ internal fun LifeThreadScreen(data: LifeThreadData, scale: TimeScale, focusDay: 
         }
         River(scene, focusIndex, motion, { i -> setFocus(scene.buckets[i].start.toString()) }, setScale)
         Lens(scene, scene.buckets[focusIndex], data.planningReadable, open, data.conditions)
-        healthBand?.invoke()
+        healthBand?.invoke(scene.buckets[focusIndex])
         Futures(scene, data.conditions, data.arms)
         Legend()
         Spacer(Modifier.height(24.dp))
@@ -403,7 +404,7 @@ private fun Lens(scene: LifeTimelineScene, b: Bucket, planningReadable: Boolean,
             if (b.doneSeconds.isNotEmpty()) LaneBar(scene, b)
             if (b.isEmpty) Text(LifeTimeline.emptyLensFr(b), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("timeline-lens-empty"))
             if (!planningReadable && b.temporal != Temporal.PAST)
-                Text("Le planning n'a pas pu être lu : le futur reste vide, tes données sont intactes.", style = MaterialTheme.typography.bodySmall)
+                Text("Une partie du planning n'a pas pu être lue : aucun créneau inconnu n'est inventé, tes données sont intactes.", style = MaterialTheme.typography.bodySmall)
             val shown = b.events.sortedWith(compareBy<TimelineEvent> { !it.nature.isFact }.thenByDescending { it.at }).take(30)
             shown.forEach { EventCard(it, open) }
             if (conditions.isNotEmpty() && (b.temporal == Temporal.NOW || b.temporal == Temporal.KNOWN_FUTURE)) Column(
@@ -531,7 +532,7 @@ private fun Legend() {
     Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Plein : un fait du journal. Contour plein : un engagement prévu. Contour pointillé : une séance proposée par le Coach. Perle blanche : une activité sans durée connue, jamais comptée zéro. Losange or : un test. Point braise : une douleur déclarée. Drapeau : une échéance.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("Sommeil et santé rejoindront le fil quand leur lecture longue, dans la fenêtre sécurisée, sera prête.",
+        Text("La bande Santé lit les mesures reçues sur la période visée, avec ton autorisation et leurs sources séparées. Un jour sans mesure reste inconnu.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

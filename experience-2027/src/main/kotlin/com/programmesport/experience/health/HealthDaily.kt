@@ -117,11 +117,13 @@ class DailyComposer(private val zone: ZoneId) {
     /** Agrégats journaliers de Work (flux sur les mesures fines) : moyenne ou somme, toujours un calcul. */
     fun fromAggregates(key: SeriesKey, aggregates: List<HealthMetricDayAggregate>, from: LocalDate, through: LocalDate, now: Instant,
                        limited: Boolean = false, previous: List<HealthMetricDayAggregate> = emptyList(), titleFr: String? = null,
-                       historyStart: LocalDate? = null): DailyScene {
+                       historyStart: LocalDate? = null, dailyValuesLatest: Boolean = false, emptySourceFr: String? = null): DailyScene {
         val first = aggregates.firstOrNull()?.latest
         val spec = HealthCatalog.spec(key.metric, first?.family, first?.label)
         // Un jour d'une seule mesure n'est pas un calcul : c'est cette mesure.
         fun figure(a: HealthMetricDayAggregate) = when {
+            dailyValuesLatest && spec.nature == MetricNature.DAILY_VALUE -> DayFigure(a.latest.value,
+                if(a.count==1L) DayValueKind.OBSERVED else DayValueKind.LATEST_OF_DAY,a.count,a.latest)
             spec.summable -> DayFigure(a.quantity?.verifiedTotal ?: a.sum,
                 if(a.quantity?.verifiedTotal!=null) DayValueKind.SUM_OF_INTERVALS else DayValueKind.RECEIVED_UNVERIFIED, a.count, a.latest,a.quantity)
             a.count == 1L -> DayFigure(a.latest.value, DayValueKind.OBSERVED, 1, a.latest)
@@ -129,7 +131,7 @@ class DailyComposer(private val zone: ZoneId) {
         }
         val days = aggregates.filter { it.day in from..through }.associate { it.day to figure(it) }
         val prior = previous.filter { it.day < from && (!spec.summable || it.quantity?.verifiedTotal!=null) }.sortedBy { it.day }.map { figure(it).value }
-        return build(key, spec, titleFr ?: spec.shortFr, first?.source ?: "Source inconnue", first?.unit ?: key.unit, from, through, now, days, prior, limited, historyStart)
+        return build(key, spec, titleFr ?: spec.shortFr, first?.source ?: emptySourceFr ?: "Source inconnue", first?.unit ?: key.unit, from, through, now, days, prior, limited, historyStart)
     }
 
     private data class DayFigure(val value: BigDecimal, val kind: DayValueKind, val count: Long, val evidence: HealthDashboardValue,

@@ -1293,4 +1293,131 @@ class NativeFunctionalConvergenceTest {
         compose.onNode(hasText("Que cherchez-vous ?") and hasSetTextAction()).performTextReplacement("développée coucher")
         waitTag("global-search-hit-exercise-bench")
     }
+    @Test fun timelineP5ReadsCivilHistoryAndDeclaredFutureWithoutWritingTheJournal() {
+        val vm=model()
+        val app=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        val zone=java.time.ZoneId.of("Europe/Paris")
+        val now=java.time.Instant.now()
+        val today=now.atZone(zone).toLocalDate()
+        val from=today.minusYears(5).plusDays(1)
+        var data=com.programmesport.healtharchive.HealthDataFiles.open(app)
+        check(data.bounds()==null) {"EXISTING_HEALTH_ARCHIVE_REFUSED"}
+        val types=com.programmesport.healtharchive.HealthImportSource.UNKNOWN
+        val spec=kotlinx.serialization.json.buildJsonObject {put("legacyArchive",kotlinx.serialization.json.JsonPrimitive("SYNTHETIC-P5"))}
+        val records=buildList {
+            var day=from
+            while(day<=today) {
+                for(source in 0..1) add(com.programmesport.healtharchive.RawHealthRecord(
+                    com.programmesport.healtharchive.RecordKey("health_connect","StepsRecord","SYNTHETIC-P5-$source-$day"),
+                    com.programmesport.healtharchive.MeasureTime(day.atStartOfDay(zone).toInstant().toString(),day.plusDays(1).atStartOfDay(zone).toInstant().toString()),
+                    com.programmesport.healtharchive.Provenance("synthetic.p5.$source",sdkVersion="SYNTHETIC"),now.toString(),
+                    kotlinx.serialization.json.buildJsonObject {put("count",kotlinx.serialization.json.buildJsonObject {
+                        put("value",kotlinx.serialization.json.JsonPrimitive(100+source));put("unit",kotlinx.serialization.json.JsonPrimitive("count"))
+                    })}))
+                day=day.plusDays(1)
+            }
+            for((type,field,unit) in listOf(Triple("RestingHeartRateRecord","beatsPerMinute","bpm"),
+                Triple("HeartRateVariabilityRmssdRecord","heartRateVariabilityMillis","ms"),Triple("SleepSessionRecord","duration","s"))) {
+                val start=today.atStartOfDay(zone).toInstant()
+                add(com.programmesport.healtharchive.RawHealthRecord(
+                    com.programmesport.healtharchive.RecordKey("health_connect",type,"SYNTHETIC-P5-$type"),
+                    com.programmesport.healtharchive.MeasureTime(start.toString(),start.plusSeconds(900).toString()),
+                    com.programmesport.healtharchive.Provenance("synthetic.p5.0",sdkVersion="SYNTHETIC"),now.toString(),
+                    kotlinx.serialization.json.buildJsonObject {put(field,kotlinx.serialization.json.buildJsonObject {
+                        put("value",kotlinx.serialization.json.JsonPrimitive(if(unit=="s")900 else 42));put("unit",kotlinx.serialization.json.JsonPrimitive(unit))
+                    })}))
+            }
+        }
+        val settings=Settings(timeZoneId=zone.id,assistantHealthAccess=true)
+        try {
+            val run=data.begin(spec,listOf(com.programmesport.healtharchive.HealthImportTask("p5",spec)),source=types)
+            var cursor=com.programmesport.healtharchive.ArchiveCursor("p5",run.id,null)
+            records.chunked(250).forEachIndexed {i,rows ->
+                val complete=(i+1)*250>=records.size
+                val next=cursor.copy(page=cursor.page+1,complete=complete,token=if(complete)null else "p5-$i")
+                data.append(run.id,"p5",com.programmesport.healtharchive.ArchiveBatch(cursor,next,rows,requestContext=spec));cursor=next
+            }
+            data.confirm(run.id,true)
+            var coldMs=0L;var warmMs=0L
+            runBlocking {
+                vm.repo.put("settings","preferences",Codec.json.encodeToString(Settings.serializer(),settings))
+                for(i in 0 until 2000) {
+                    val at=from.plusDays(i.toLong()*java.time.temporal.ChronoUnit.DAYS.between(from,today)/2000).atTime(9,0).atZone(zone).toInstant().toEpochMilli()
+                    val a=Activity("SYNTHETIC-p5-$i",if(i%2==0)"run" else "strength",at,zone.id,1800,
+                        sources=listOf(Source(Origin.MANUAL,"SYNTHETIC journal",at=at)))
+                    vm.repo.put("activity",a.id,Codec.json.encodeToString(Activity.serializer(),a))
+                }
+                vm.repo.saveSportEngagement(SportEngagement("SYNTHETIC-p5-club","SYNTHETIC club","swim",SportEngagement.Recurrence.RECURRENT,
+                    dayIso=today.dayOfWeek.value,startMinute=18*60,minutes=60,zoneId=zone.id,untilAt=today.plusDays(120).atStartOfDay(zone).toInstant().toEpochMilli()))
+                val start=System.nanoTime()
+                val cold=readTimelineHealth(data,today,zone,now,from=from)
+                coldMs=(System.nanoTime()-start)/1_000_000
+                assertEquals(5,cold.scenes.size)
+                assertEquals(setOf("steps","sleep_duration","resting_heart_rate","hrv_rmssd"),cold.scenes.map {it.key.metric}.toSet())
+                val warmStart=System.nanoTime()
+                assertEquals(cold,readTimelineHealth(data,today,zone,now,from=from))
+                warmMs=(System.nanoTime()-warmStart)/1_000_000
+                assertEquals(records.size,cold.scenes.sumOf {it.slots.filterIsInstance<com.programmesport.experience.health.DaySlot.Present>().size})
+            }
+            waitFor("P5 journal loaded") {model().state.value.activities.size==2000 && model().state.value.settings.assistantHealthAccess}
+            val journalBefore=runBlocking {vm.repo.current()}
+            tap("nav-today");tap("space-tab-thread");waitTag("timeline-river");waitTag("timeline-health")
+            waitFor("P5 health complete") {compose.onAllNodesWithText("Lecture locale · sources séparées").fetchSemanticsNodes().isNotEmpty()}
+            for(scale in com.programmesport.experience.timeline.TimeScale.entries) {
+                compose.onNodeWithTag("timeline-scale-${scale.name}").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+                waitFor("P5 scale ${scale.name}") {compose.onAllNodesWithTag("timeline-scale-${scale.name}").fetchSemanticsNodes().singleOrNull()?.config?.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Selected)==true}
+            }
+            fun periodAction(label:String)=compose.runOnIdle {
+                val node=compose.onNodeWithTag("timeline-river").fetchSemanticsNode()
+                assertTrue(node.config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].first {it.label==label}.action())
+            }
+            repeat(2) {periodAction("Période suivante");compose.waitForIdle()}
+            waitFor("P5 declared future beyond 14 days") {
+                compose.onAllNodesWithText("Engagement récurrent déclaré",substring=true).fetchSemanticsNodes().isNotEmpty()
+            }
+            periodAction("Revenir à maintenant");compose.waitForIdle()
+            waitFor("P5 current health restored") {compose.onAllNodesWithText("Lecture locale · sources séparées").fetchSemanticsNodes().isNotEmpty()}
+            val instrumentation=InstrumentationRegistry.getInstrumentation()
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand("settings put system font_scale 2.0")).use {it.readBytes()}
+            waitFor("P5 font 200") {
+                var ready=false
+                instrumentation.runOnMainSync {
+                    ready=androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).any {it.resources.configuration.fontScale>=1.99f}
+                }
+                ready
+            }
+            waitTag("timeline-river")
+            compose.activityRule.scenario.onActivity {it.requestedOrientation=android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE}
+            waitFor("P5 landscape") {
+                var ready=false
+                instrumentation.runOnMainSync {
+                    ready=androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                        .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED).any {it.resources.configuration.orientation==android.content.res.Configuration.ORIENTATION_LANDSCAPE}
+                }
+                ready
+            }
+            waitTag("timeline-river")
+            compose.activityRule.scenario.recreate();waitTag("timeline-river")
+            compose.onNodeWithTag("timeline-scale-YEARS").assertIsSelected()
+            assertEquals(journalBefore,runBlocking {model().repo.current()})
+            // A new archive handle must replace the closed reader while the Fil stays open.
+            com.programmesport.healtharchive.HealthDataFiles.close()
+            data=requireNotNull(com.programmesport.healtharchive.HealthDataFiles.openExisting(app))
+            waitFor("P5 archive reopened on the same screen") {compose.onAllNodesWithText("Lecture locale · sources séparées").fetchSemanticsNodes().isNotEmpty()}
+            // Refuse a vacuous deletion check: the current, measured window must be visible first.
+            waitFor("P5 measured window before deletion") {compose.onAllNodesWithText("Lecture locale · sources séparées").fetchSemanticsNodes().isNotEmpty()}
+            // A deletion committed through the canonical archive invalidates the visible band.
+            data.clear(true)
+            waitFor("P5 deletion reflected") {compose.onAllNodesWithText("Aucune mesure reçue sur cette période.").fetchSemanticsNodes().isNotEmpty()}
+            runBlocking {model().repo.put("settings","preferences",Codec.json.encodeToString(Settings.serializer(),settings.copy(assistantHealthAccess=false)))}
+            waitFor("P5 consent revoked") {compose.onAllNodesWithText("Lecture Santé désactivée dans les réglages Assistant. Le Fil sportif reste disponible.").fetchSemanticsNodes().isNotEmpty()}
+            assertTrue(compose.onAllNodesWithText("Lecture locale · sources séparées").fetchSemanticsNodes().isEmpty())
+            println("P5_NATIVE_METRICS coldMs=$coldMs warmMs=$warmMs records=${records.size} activities=2000; SQLCipher ART, not Galaxy")
+        } finally {
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("settings put system font_scale 1.0")).use {it.readBytes()}
+            data.clear(true)
+        }
+    }
+
 }

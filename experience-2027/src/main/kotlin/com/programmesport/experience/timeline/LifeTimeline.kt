@@ -168,6 +168,7 @@ data class TimelineInput(
     val zone: ZoneId,
     val testNameFr: (String) -> String = { it },
     val projections: List<TimelineProjection> = emptyList(),
+    val commitments: PlanningInput2027? = null,
 )
 
 /**
@@ -211,7 +212,7 @@ object LifeTimeline {
         PlanningAgenda.scene(p).unplaced?.let { listOf(ConditionalLine(it.countFr, it.whyFr, it.reasonsFr)) }
     }.orEmpty()
 
-    const val FOG_FR = "Au-delà de l'horizon du planning, rien n'est encore posé : seules tes échéances sont là."
+    const val FOG_FR = "Au-delà des propositions du planning, seuls tes engagements déclarés et tes échéances sont connus."
     const val EMPTY_FR = "Rien d'enregistré sur cette période."
     const val UNKNOWN_DURATION_FR = "durée non renseignée"
     private val FR = Locale.FRENCH
@@ -267,19 +268,20 @@ object LifeTimeline {
             out += TimelineEvent("goal-${g.id}", Nature.DEADLINE, at, day(at), null, g.name, "échéance de l'objectif",
                 "Objectif", TimelineRef.GoalRef(g.id))
         }
-        input.planning?.let { plan ->
+        listOfNotNull(input.planning,input.commitments?.copy(proposals=emptyList())).forEachIndexed { planIndex,plan ->
             val today = day(input.nowAt)
             val sportOf = plan.engagements.associate { it.id to it.sport }
             val minutesOf = plan.engagements.associate { it.id to it.minutes }
             val proposalOf = plan.proposals.associateBy { "proposal-${it.slot.dayAt}-${it.slot.startMinute}" }
             PlanningAgenda.scene(plan).days.forEach { d ->
                 if (d.date.isBefore(today)) return@forEach
+                if(planIndex>0 && d.date<today.plusDays(input.planning?.horizonDays?.toLong() ?: 0L))return@forEach
                 d.rows.forEach { r ->
                     when (r) {
                         is PlannedRow -> if (r.state != PlannedState.CANCELLED && r.startAt >= input.nowAt) out += TimelineEvent(
-                            "plan-${r.key}", Nature.PLANNED, r.startAt, d.date, Lane.of(sportOf[r.engagementId]), r.titleFr,
-                            listOfNotNull(r.timeFr, r.detailFr).joinToString(" · ") + if (r.state == PlannedState.CONTRADICTORY) " · en conflit" else "",
-                            "Planning", TimelineRef.PlannedRef(r.engagementId), minutesOf[r.engagementId]?.let { it * 60L })
+                            "plan-${r.key}", Nature.PLANNED, r.startAt, day(r.startAt), Lane.of(sportOf[r.engagementId]), r.titleFr,
+                            listOfNotNull(r.timeFr, r.natureFr, r.detailFr).joinToString(" · ") + if (r.state == PlannedState.CONTRADICTORY) " · en conflit" else "",
+                            if(r.recurrent) "Engagement récurrent déclaré" else "Rendez-vous déclaré", TimelineRef.PlannedRef(r.engagementId), minutesOf[r.engagementId]?.let { it * 60L })
                         is ProposedRow -> if (r.startAt >= input.nowAt) {
                             val p = proposalOf[r.key]
                             out += TimelineEvent("prop-${r.key}", Nature.PROPOSED, r.startAt, d.date, Lane.of(p?.proposal?.sport), r.titleFr,
@@ -291,7 +293,7 @@ object LifeTimeline {
                 }
             }
         }
-        return out.sortedBy { it.at }
+        return out.distinctBy { it.id }.sortedBy { it.at }
     }
 
     fun scene(input: TimelineInput, scale: TimeScale, events: List<TimelineEvent> = events(input)): LifeTimelineScene {
@@ -299,7 +301,7 @@ object LifeTimeline {
         val horizonDays = input.planning?.horizonDays?.toLong() ?: 1L
         val horizon = today.plusDays(horizonDays - 1)
         val firstFact = events.filter { it.nature.isFact }.minOfOrNull { it.day }
-        val lastDeadline = events.filter { it.nature == Nature.DEADLINE && it.day.isAfter(today) }.maxOfOrNull { it.day }
+        val lastDeadline = events.filter { (it.nature == Nature.DEADLINE || it.nature == Nature.PLANNED) && it.day.isAfter(today) }.maxOfOrNull { it.day }
         // Fenêtre : du premier fait (ou un court passé quand le journal est vide) jusqu'à l'horizon,
         // prolongée jusqu'à la dernière échéance (bornée à 3 ans pour ne pas dessiner un désert).
         val minPast = when (scale) { TimeScale.DAYS -> 13L; TimeScale.WEEKS -> 7L * 7; TimeScale.MONTHS -> 150L; TimeScale.YEARS -> 330L }
@@ -320,7 +322,7 @@ object LifeTimeline {
             val temporal = when {
                 !today.isBefore(s) && today.isBefore(e) -> Temporal.NOW
                 e.isAfter(today).not() -> Temporal.PAST
-                s.isAfter(horizon) -> Temporal.FOG
+                s.isAfter(horizon) && evs.none { it.nature==Nature.PLANNED } -> Temporal.FOG
                 else -> Temporal.KNOWN_FUTURE
             }
             Bucket(s, e, label(s, e, scale), tick(s, scale), temporal,

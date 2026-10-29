@@ -10,42 +10,81 @@ import androidx.compose.ui.unit.dp
 import com.programmesport.experience.health.*
 import com.programmesport.healtharchive.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collectLatest
 import java.time.*
 
 internal data class TimelineHealthRead(val from:LocalDate,val through:LocalDate,val scenes:List<DailyScene>,val status:String) {
     override fun toString()="TimelineHealthRead(REDACTED)"
 }
 
-/** Seven civil days only. Reuses the encrypted archive, correction receipts and source-specific daily composer. */
-internal suspend fun readTimelineHealth(data:HealthDataStore,through:LocalDate,zone:ZoneId,now:Instant,allowed:Boolean=true):TimelineHealthRead {
-    val from=through.minusDays(6)
-    if(!allowed)return TimelineHealthRead(from,through,emptyList(),"Lecture Santé désactivée.")
-    val read=readDashboard(data,from,through,zone)
-    if(read.limited)return TimelineHealthRead(from,through,emptyList(),"Lecture incomplète : aucune valeur présentée.")
+/** Window adapter over the existing compact discovery and bounded fine/monthly readers. */
+internal suspend fun readTimelineHealth(data:HealthDataStore,through:LocalDate,zone:ZoneId,now:Instant,
+    allowed:Boolean=true,from:LocalDate=through.minusDays(6)):TimelineHealthRead = withContext(Dispatchers.Default) {
+    fun empty(message:String)=TimelineHealthRead(from,through,emptyList(),message)
+    if(!allowed)return@withContext empty("Lecture Santé désactivée.")
+    require(!from.isAfter(through) && java.time.temporal.ChronoUnit.DAYS.between(from,through)<=366*5)
+    val range=HealthMetricRange(from.atStartOfDay(zone).toInstant(),through.plusDays(1).atStartOfDay(zone).toInstant())
+    val owner=currentCoroutineContext()
+    suspend fun stamp()=withContext(Dispatchers.IO) {data.streamingProjectionStamp(range.from,range.until,HealthBrowseProjection.dashboardTypes) {owner.ensureActive()}}
+    val receipt=stamp() ?: return@withContext empty("Lecture interrompue : archive modifiée.")
+    val summary=readHealthSummary(data,range,zone,HealthSummaryResolution.YEAR)
+    if(summary.limited || summary.retryRequired)return@withContext empty("Lecture incomplète : aucune valeur présentée.")
     val wanted=setOf("sleep_duration","resting_heart_rate","steps","hrv_rmssd")
-    val keys=read.values.filter {it.metric in wanted}.map(SeriesKey::of).distinct()
-    val scenes=withContext(Dispatchers.Default) { keys.map { key ->
-        DailyComposer(zone).fromValues(key,read.values,from,through,now,intervalObservations=read.intervalObservations,factWindow=read.factWindow)
-    } }
-    return TimelineHealthRead(from,through,scenes,if(scenes.isEmpty()) "Aucune mesure reçue sur ces sept jours." else "Lecture locale · sources séparées")
+    val keys=(summary.descriptors.map {SeriesKey(it.metric,it.unit,it.sourceKey)} +
+        summary.buckets.map {SeriesKey(it.series.metric,it.series.unit,it.series.sourceKey)} +
+        summary.intervalSeries.keys.map {SeriesKey(it.metric,it.unit,it.sourceKey)})
+        .filter {it.metric in wanted}.distinct()
+    val scenes=mutableListOf<DailyScene>()
+    var unattributedIntervals=false
+    for(group in keys.groupBy {it.metric to it.unit}.values) {
+        ensureActive()
+        val key=group.first()
+        var sources=emptyMap<String,HealthMetricAggregationRead>()
+        val read=readHealthMetricAggregation(data,key.metric,key.unit,key.sourceKey,range,zone,onSources={sources=it},recordTypes=summary.metricTypes[key.metric]?.takeIf {it.isNotEmpty()} ?: return@withContext empty("Lecture incomplète : aucune valeur présentée."))
+        if(read.limited || read.retryRequired)return@withContext empty("Lecture incomplète : aucune valeur présentée.")
+        for((source,result) in sources) {
+            if(result.limited || result.retryRequired)return@withContext empty("Lecture incomplète : aucune valeur présentée.")
+            val intervalSource=summary.intervalSeries[HealthSeriesId(key.metric,key.unit,source)]
+            if(result.days.isEmpty() && intervalSource==null)continue
+            if(result.days.isEmpty())unattributedIntervals=true
+            if((scenes.size+1)* (java.time.temporal.ChronoUnit.DAYS.between(from,through)+1)>16_384)
+                return@withContext empty("Lecture trop dense : ouvrez une période plus courte.")
+            scenes+=DailyComposer(zone).fromAggregates(key.copy(sourceKey=source),result.days,from,through,now,dailyValuesLatest=true,emptySourceFr=intervalSource)
+        }
+    }
+    ensureActive()
+    if(receipt!=stamp())return@withContext empty("Lecture interrompue : archive modifiée.")
+    TimelineHealthRead(from,through,scenes,if(scenes.isEmpty()) "Aucune mesure reçue sur cette période." else if(unattributedIntervals) "Lecture locale · intervalles reçus sans valeur quotidienne déductible · sources séparées" else "Lecture locale · sources séparées")
 }
 
 @Composable
-internal fun TimelineHealthBand(allowed:Boolean,through:LocalDate,zone:ZoneId,revision:Any?,now:Instant) {
+internal fun TimelineHealthBand(allowed:Boolean,through:LocalDate,zone:ZoneId,revision:Any?,now:Instant,from:LocalDate=through.minusDays(6)) {
     val context=LocalContext.current
     // No retained last-value cache: a changed consent/window immediately hides the preceding read.
-    val key=listOf(allowed,through,zone.id,revision,now.epochSecond / 60)
+    val key=listOf(allowed,from,through,zone.id,revision,now.epochSecond / 60)
     val read by produceState<Pair<List<Any?>,TimelineHealthRead>?>(null,key) {
         value=null
         if(allowed) try {
-            val data=withContext(Dispatchers.IO) { HealthDataFiles.openExisting(context) }
-            val result=if(data==null) TimelineHealthRead(through.minusDays(6),through,emptyList(),"Aucune archive Santé locale.")
-                else readTimelineHealth(data,through,zone,now)
-            ensureActive(); value=key to result
+            withContext(Dispatchers.IO) { HealthDataFiles.openExisting(context) }
+            HealthDataFiles.archives.collectLatest { data ->
+                value=null
+                if(data==null) value=key to TimelineHealthRead(from,through,emptyList(),"Aucune archive Santé locale.")
+                else data.changes.collectLatest { generation ->
+                    value=null
+                    val result=try {readTimelineHealth(data,through,zone,now,from=from)}
+                        catch(c:CancellationException) {throw c}
+                        catch(t:Throwable) {
+                            if(com.programmesport.ScreenFailures.fatal(t))throw t
+                            TimelineHealthRead(from,through,emptyList(),"Archive Santé indisponible.")
+                        }
+                    ensureActive()
+                    if(data.changes.value==generation)value=key to result
+                }
+            }
         } catch(c:CancellationException) { throw c }
         catch(t:Throwable) {
             if(com.programmesport.ScreenFailures.fatal(t))throw t
-            value=key to TimelineHealthRead(through.minusDays(6),through,emptyList(),"Archive Santé indisponible.")
+            value=key to TimelineHealthRead(from,through,emptyList(),"Archive Santé indisponible.")
         }
     }
     DisposableEffect(allowed,context) {
@@ -54,7 +93,7 @@ internal fun TimelineHealthBand(allowed:Boolean,through:LocalDate,zone:ZoneId,re
     }
     Surface(Modifier.fillMaxWidth().padding(horizontal=16.dp).testTag("timeline-health"),shape=MaterialTheme.shapes.large) {
         Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-            Text("Santé · ${through.minusDays(6)} → $through",style=MaterialTheme.typography.titleMedium)
+            Text("Santé · $from → $through",style=MaterialTheme.typography.titleMedium)
             val current=read?.takeIf {allowed && it.first==key}?.second
             Text(if(!allowed) "Lecture Santé désactivée dans les réglages Assistant. Le Fil sportif reste disponible." else current?.status ?: "Lecture Santé…")
             current?.scenes?.forEach { scene ->

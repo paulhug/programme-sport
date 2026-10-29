@@ -33,12 +33,19 @@ internal object HealthMetricPersistentCache {
         fun restore()=HealthDashboardValue(metric,family,label,BigDecimal(value),unit,Instant.parse(at),revision,source,path,sourceKey,
             recordKey,until?.let(Instant::parse),current?.let {HealthRevisionInfo(it,revised)},HealthPointDecision.valueOf(decision),observationKey)
     }
+    @Serializable private data class Quantity(val from:String,val until:String,val observations:Int,
+        val total:String?,val issues:List<String>,val covered:Boolean) {
+        constructor(q:HealthIntervalTotal):this(q.from.toString(),q.until.toString(),q.observations,
+            q.verifiedTotal?.toString(),q.issues.map {it.name},q.receivedIntervalsCoverWindow)
+        fun restore(series:HealthSeriesId)=HealthIntervalTotal(series,Instant.parse(from),Instant.parse(until),
+            observations,total?.let(::BigDecimal),issues.map {HealthQuantityIssue.valueOf(it)}.toSet(),covered)
+    }
     @Serializable private data class Day(val day:String,val from:String,val until:String,val count:Long,val sum:String,
-        val minimum:Value,val maximum:Value,val latest:Value) {
+        val minimum:Value,val maximum:Value,val latest:Value,val quantity:Quantity?=null) {
         constructor(d:HealthMetricDayAggregate):this(d.day.toString(),d.from.toString(),d.until.toString(),d.count,d.sum.toString(),
-            Value(d.minimum),Value(d.maximum),Value(d.latest))
+            Value(d.minimum),Value(d.maximum),Value(d.latest),d.quantity?.let(::Quantity))
         fun restore()=HealthMetricDayAggregate(LocalDate.parse(day),Instant.parse(from),Instant.parse(until),count,BigDecimal(sum),
-            minimum.restore(),maximum.restore(),latest.restore())
+            minimum.restore(),maximum.restore(),latest.restore(),quantity?.restore(HealthSeriesId(latest.metric,latest.unit,latest.sourceKey)))
     }
     @Serializable private data class Counts(val metric:String,val unit:String,val sourceKey:String,val excluded:Int,val restored:Int) {
         constructor(c:HealthSeriesExclusions):this(c.series.metric,c.series.unit,c.series.sourceKey,c.excluded,c.restored)
@@ -61,8 +68,15 @@ internal object HealthMetricPersistentCache {
             days.forEach {d->
                 require(d.from>=range.from && d.until<=range.until && d.count>0 && d.minimum.value<=d.maximum.value)
                 require(d.sum>=d.minimum.value*BigDecimal(d.count) && d.sum<=d.maximum.value*BigDecimal(d.count))
+                if(metric=="steps") {
+                    val q=requireNotNull(d.quantity)
+                    require(q.from==d.from && q.until==d.until && q.observations.toLong()==d.count)
+                    require(q.verifiedTotal==null || (q.issues.isEmpty() && q.verifiedTotal==d.sum))
+                } else require(d.quantity==null)
                 listOf(d.minimum,d.maximum,d.latest).forEach {v->
-                    require(v.metric==metric && v.unit==unit && v.sourceKey==source && v.at>=d.from && v.at<d.until)
+                    require(v.metric==metric && v.unit==unit && v.sourceKey==source && v.at<d.until)
+                    if(metric=="steps")require(v.at>=d.from || v.until?.let {it>d.from && it>v.at}==true)
+                    else require(v.at>=d.from)
                 }
             }
             val counts=r.counts.map {it.restore()}
@@ -74,8 +88,9 @@ internal object HealthMetricPersistentCache {
     /** Exact local months are independent after a daily append, provider revision or correction.
      * The caller also holds/checks a whole-window receipt, so no mixed snapshot is published. */
     suspend fun readOrBuild(data:HealthDataStore,metric:String,unit:String,range:HealthMetricRange,zone:ZoneId,
-        types:Set<String>,onInvalidated:()->Unit = {},profile:HealthReadProfile?=null,
+        types:Set<String>,onInvalidated:()->Unit = {},profile:HealthReadProfile?=null,typeScope:String?=null,
         build:suspend (List<HealthMetricRange>)->List<Map<String,HealthMetricAggregationRead>>?):Map<String,HealthMetricAggregationRead>? {
+        val expectedRule=ruleVersion+(if(metric=="steps")"/received-interval-proof-1" else "")+typeScope?.let {"/types:$it"}.orEmpty()
         val prefix="2|$metric|$unit|${zone.id}|"
         val stored=profile.measure(HealthReadProfile.Phase.CACHE_READ) {optional {withContext(Dispatchers.IO) {data.settingsSnapshot(names.toSet())}}.orEmpty()}
         var saved:Saved?=null
@@ -88,7 +103,7 @@ internal object HealthMetricPersistentCache {
                 }
                 try {profile.measure(HealthReadProfile.Phase.CACHE_DECODE) {Codec.json.decodeFromString<Saved>(plain.decodeToString(throwOnInvalidSequence=true))}}
                 finally {plain.fill(0)}
-            }?.takeIf {it.version==2 && it.rule==ruleVersion && it.metric==metric && it.unit==unit && it.zone==zone.id && it.months.size<=1201}
+            }?.takeIf {it.version==2 && it.rule==expectedRule && it.metric==metric && it.unit==unit && it.zone==zone.id && it.months.size<=1201}
             if(saved!=null)break
         }
         val frames=saved?.months.orEmpty().toMutableMap()
@@ -172,7 +187,7 @@ internal object HealthMetricPersistentCache {
             val excluded=counts.filterKeys {it.sourceKey==source}.map {(series,c)->HealthSeriesExclusions(series,c.first,c.second)}
             HealthMetricAggregationRead(days.sortedBy {it.day},false,HealthExclusionCounts(excluded,true),names)
         }
-        if(changed)profile.measure(HealthReadProfile.Phase.CACHE_SAVE) {write(data,Saved(rule=ruleVersion,metric=metric,unit=unit,zone=zone.id,months=frames))}
+        if(changed)profile.measure(HealthReadProfile.Phase.CACHE_SAVE) {write(data,Saved(rule=expectedRule,metric=metric,unit=unit,zone=zone.id,months=frames))}
         return result
     }
 

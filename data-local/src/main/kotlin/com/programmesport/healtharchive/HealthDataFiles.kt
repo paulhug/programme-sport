@@ -29,6 +29,9 @@ object HealthDataFiles {
     private var helper: SQLiteOpenHelper?=null
     private var password: ByteArray?=null
     private var instance: HealthDataStore?=null
+    private val mutableArchives=kotlinx.coroutines.flow.MutableStateFlow<HealthDataStore?>(null)
+    /** Handle lifecycle only, never a copy of decrypted observations. */
+    val archives:kotlinx.coroutines.flow.StateFlow<HealthDataStore?> = mutableArchives
     /** Passive readers must not create an archive or generate key material. */
     @Synchronized fun openExisting(context: Context): HealthDataStore? {
         instance?.let { return it }
@@ -55,7 +58,7 @@ object HealthDataFiles {
             opening=h
             val database=h.writableDatabase // Authentication must succeed before publishing the instance.
             helper=h;password=secret
-            return HealthDataStore(database).also { instance=it }
+            return HealthDataStore(database).also { instance=it;mutableArchives.value=it }
         } catch(t: Throwable) { opening?.close();secret.fill(0);throw t }
     }
     private fun loadKey(context: Context, exists: Boolean): ByteArray {
@@ -95,7 +98,7 @@ object HealthDataFiles {
         try {
             val current = instance
             if(current != null) current.closeResources { helper?.close() } else helper?.close()
-        } finally { helper=null;instance=null;password?.fill(0);password=null }
+        } finally { helper=null;instance=null;mutableArchives.value=null;password?.fill(0);password=null }
     }
     /** Existing full reset is already explicitly confirmed. Verify removal; flash erasure is not promised. */
     @Synchronized fun purge(context: Context) {

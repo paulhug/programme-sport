@@ -110,10 +110,12 @@ private fun metricRecordTypes(metric: String): Set<String> = when (metric) {
 internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: String, unit: String,
     sourceKey: String, range: HealthMetricRange, zone: ZoneId,
     onSources: ((Map<String, HealthMetricAggregationRead>) -> Unit)? = null,
-    profile:HealthReadProfile?=null, progress: (LocalDate) -> Unit = {}): HealthMetricAggregationRead = withContext(Dispatchers.Default) {
+    profile:HealthReadProfile?=null, recordTypes:Set<String>?=null, progress: (LocalDate) -> Unit = {}): HealthMetricAggregationRead = withContext(Dispatchers.Default) {
     if (Duration.between(range.from, range.until) > Duration.ofDays(36600))
         return@withContext HealthMetricAggregationRead(emptyList(), true)
-    val types = metricRecordTypes(metric)
+    val types = recordTypes ?: metricRecordTypes(metric)
+    require(types.isNotEmpty() && types.all {it in HealthBrowseProjection.dashboardTypes})
+    val typeScope=recordTypes?.sorted()?.joinToString(",")
     val readingContext = currentCoroutineContext()
     suspend fun stamp() = withContext(Dispatchers.IO) {
         profile.measure(HealthReadProfile.Phase.STAMP) {data.streamingProjectionStamp(range.from, range.until, types) { readingContext.ensureActive() }}
@@ -121,7 +123,7 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     val receipt = stamp() ?: return@withContext HealthMetricAggregationRead(emptyList(), true, retryRequired = true)
     // One bounded entry owns every source calculated by this pass. Source switches must
     // not evict each other and restart a million-point fold when there are >3 producers.
-    val cacheKey = "fine-sources:${HealthMetricPersistentCache.ruleVersion}:$metric:$unit:$range:$zone:$receipt"
+    val cacheKey = "fine-sources:${HealthMetricPersistentCache.ruleVersion}:$metric:$unit:$range:$zone:$receipt" + typeScope?.let { ":types=$it" }.orEmpty()
     @Suppress("UNCHECKED_CAST")
     val cachedSources = HealthReadCache.get(data,cacheKey) as? Map<String,HealthMetricAggregationRead>
     cachedSources?.get(sourceKey)?.let { cached ->
@@ -136,8 +138,8 @@ internal suspend fun readHealthMetricAggregation(data: HealthDataStore, metric: 
     var invalidated = false
     val fineSession = data.fineReadSession(profile)
     val retained = try {
-        if (metric !in HealthIntervalTotals.metrics && Duration.between(range.from,range.until) > Duration.ofHours(25)) {
-            HealthMetricPersistentCache.readOrBuild(data,metric,unit,range,zone,types,onInvalidated={invalidated=true},profile=profile) { part ->
+        if ((metric !in HealthIntervalTotals.metrics || metric=="steps") && Duration.between(range.from,range.until) > Duration.ofHours(25)) {
+            HealthMetricPersistentCache.readOrBuild(data,metric,unit,range,zone,types,onInvalidated={invalidated=true},profile=profile,typeScope=typeScope) { part ->
                 foldHealthMetricSources(data,metric,unit,sourceKey,part,zone,types,fineSession,progress)
             }
         } else foldHealthMetricSources(data,metric,unit,sourceKey,listOf(range),zone,types,fineSession,progress)?.single()

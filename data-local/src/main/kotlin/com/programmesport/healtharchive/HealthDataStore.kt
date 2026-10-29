@@ -10,6 +10,9 @@ import kotlinx.serialization.json.*
 /** SQLCipher in production. Each transaction commits the raw chunks AND its exact resume cursor.
  * Pending reads are never returned by current(). All source revisions remain auditable. */
 class HealthDataStore(private val db: SupportSQLiteDatabase) {
+    private val mutableChanges = kotlinx.coroutines.flow.MutableStateFlow(0L)
+    /** Committed source/correction/restore changes only; derived cache writes do not invalidate readers. */
+    val changes: kotlinx.coroutines.flow.StateFlow<Long> = mutableChanges
     private var dashboardPrepared = false
     private var windowIndexPrepared = false
     private var correctionStampCache: Pair<String,Map<String,ByteArray>>? = null
@@ -17,7 +20,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     /** Platform teardown shares the transaction/read gate; it never clears durable facts. */
     internal fun closeResources(closeDatabase: () -> Unit) = synchronized(gate) {
         fineSessions.keys.toList().forEach { it.close() }; fineSessions.clear(); correctionStampCache=null; receiptMemos.clear()
-        closeDatabase()
+        try { closeDatabase() } finally { mutableChanges.value += 1 }
     }
     companion object {
         private val gate = Any()
@@ -122,14 +125,15 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         }
     }
     private fun save(r: HealthImportRun) { val encoded=runText(r);check(encoded.toByteArray().size<=1_500_000) { "HEALTH_IMPORT_TASK_LIMIT" };db.execSQL("INSERT OR REPLACE INTO imports(id,payload,status) VALUES(?,?,?)", arrayOf<Any?>(r.id,encoded,r.status.name)) }
-    private fun <T> tx(commit: Boolean = true, block: () -> T): T = synchronized(gate) {
+    private fun <T> tx(commit: Boolean = true, notifyReaders: Boolean = false, block: () -> T): T = synchronized(gate) {
         db.beginTransaction()
         try { block().also { if(commit) db.setTransactionSuccessful() } } finally { db.endTransaction() }
+            .also { if(commit && notifyReaders && !db.inTransaction()) mutableChanges.value += 1 }
     }
     private fun <T> importTx(stage: HealthImportStage,block: ()->T): T =
         try { tx(block=block) } catch(t: Throwable) { throw healthStorageFailure(t,stage) }
     /** Portable restore validation and merge use the same encrypted transaction as imports. */
-    internal fun <T> portableTransaction(commit:Boolean,block:(SupportSQLiteDatabase)->T):T = tx(commit) { block(db) }
+    internal fun <T> portableTransaction(commit:Boolean,block:(SupportSQLiteDatabase)->T):T = tx(commit, notifyReaders=true) { block(db) }
     internal fun portablePage(id:String):ArchiveBatch = page(id)
     internal fun finishPortableRun(id:String) {
         val run=requireNotNull(run(id));check(run.status==HealthImportStatus.REVIEW)
@@ -431,7 +435,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
     fun confirm(id: String, userConfirmed: Boolean): HealthImportReport {
         require(userConfirmed) { "HEALTH_CONFIRMATION_REQUIRED" };return apply(id,true)
     }
-    private fun apply(id: String, commit: Boolean): HealthImportReport = tx(commit) {
+    private fun apply(id: String, commit: Boolean): HealthImportReport = tx(commit, notifyReaders=commit) {
         val r=requireNotNull(run(id));check(r.status==HealthImportStatus.REVIEW || r.status==HealthImportStatus.CONFIRMED)
         if(r.status==HealthImportStatus.CONFIRMED)return@tx requireNotNull(r.report)
         val hcExpected=r.request["hcExpected"] as? JsonObject
@@ -943,7 +947,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         val encoded=setting("personal_corrections") ?: return@synchronized HealthCorrections()
         HealthCorrections(json.decodeFromString(kotlinx.serialization.builtins.ListSerializer(HealthCorrection.serializer()),encoded))
     }
-    fun correct(command: HealthCorrection) = tx {
+    fun correct(command: HealthCorrection) = tx(notifyReaders=true) {
         command.validate()
         val previous=corrections().history
         val existing=previous.firstOrNull { it.id==command.id }
@@ -987,12 +991,12 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         }
     }
     /** Read/modify/write of one control setting shares the archive transaction gate. */
-    fun updateSetting(name: String, update: (String?) -> String?): String? = tx {
+    fun updateSetting(name: String, update: (String?) -> String?): String? = tx(notifyReaders=name=="personal_corrections") {
         val value = update(setting(name))
         setting(name, value)
         value
     }
-    fun setting(name: String, value: String?) = tx {
+    fun setting(name: String, value: String?) = tx(notifyReaders=name=="personal_corrections") {
         require(name.matches(Regex("[a-z_.]{1,80}")))
         if(value==null)db.execSQL("DELETE FROM settings WHERE name=?",arrayOf<Any?>(name))
         else { require(value.length<=1_000_000);db.execSQL("INSERT OR REPLACE INTO settings VALUES(?,?)",arrayOf<Any?>(name,value)) }
@@ -1017,7 +1021,7 @@ class HealthDataStore(private val db: SupportSQLiteDatabase) {
         if(item.run!=null)save(requireNotNull(item.run).copy(status=HealthImportStatus.CANCELLED,tasks=emptyList()))
         else db.execSQL("UPDATE imports SET status='CANCELLED' WHERE id=?",arrayOf<Any?>(id))
     }
-    fun clear(userConfirmed: Boolean) = tx {
+    fun clear(userConfirmed: Boolean) = tx(notifyReaders=true) {
         require(userConfirmed)
         (listOfNotNull(if(hasCoverageIndex)"coverage_producers" else null) + listOf("browse_records","browse_pages","browse_pending","heads","revisions","links","chunks","pages","imports","pending_keys","derivations","settings")).forEach { db.execSQL("DELETE FROM $it") }
         setting("raw_bytes","0")

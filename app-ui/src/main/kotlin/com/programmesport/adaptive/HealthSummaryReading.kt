@@ -18,7 +18,8 @@ internal data class HealthSummaryRead(val buckets:List<HealthSummaryBucket>,val 
     val limited:Boolean,val range:HealthMetricRange,val resolution:HealthSummaryResolution,
     val recordsScanned:Long=0,val episodes:List<HealthEpisode> = emptyList(),val exclusions:HealthExclusionCounts=HealthExclusionCounts(emptyList(),false,HealthObservationScope.SCALAR_HEADERS),
     val readingScopes:Map<HealthSeriesId,Set<HealthImportReadingScope>> = emptyMap(),
-    val unknownReadingScopes:Set<HealthSeriesId> = emptySet(),val retryRequired:Boolean=false) {
+    val unknownReadingScopes:Set<HealthSeriesId> = emptySet(),val retryRequired:Boolean=false,
+    val metricTypes:Map<String,Set<String>> = emptyMap(),val intervalSeries:Map<HealthSeriesId,String> = emptyMap()) {
     override fun toString()="HealthSummaryRead(REDACTED)"
 }
 
@@ -53,6 +54,8 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
     data class Stats(var count:Long,var sum:BigDecimal,var min:HealthDashboardValue,var max:HealthDashboardValue,var latest:HealthDashboardValue,var first:HealthDashboardValue)
     val buckets=linkedMapOf<Key,Stats>()
     val descriptors=linkedMapOf<String,HealthMetricDescriptor>()
+    val metricTypes=linkedMapOf<String,MutableSet<String>>()
+    val intervalSeries=linkedMapOf<HealthSeriesId,String>()
     val exclusions=linkedMapOf<HealthSeriesId,Pair<Int,Int>>()
     val scopes=linkedMapOf<HealthSeriesId,MutableSet<HealthImportReadingScope>>()
     val unknownScopes=linkedSetOf<HealthSeriesId>()
@@ -86,11 +89,22 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
                     search==null || HealthDashboard.matches(search,"${descriptor.label} ${descriptor.family} ${descriptor.source}",descriptor.at,zone)
                 }.forEach {descriptor ->
                     recordScope(HealthSeriesId(descriptor.metric,descriptor.unit,descriptor.sourceKey),pageScopes[record.revision])
+                    metricTypes.getOrPut(descriptor.metric) {linkedSetOf()}.add(record.raw.key.type)
                     val old=descriptors[descriptor.key]
                     if(old==null || descriptor.at>old.at)descriptors[descriptor.key]=descriptor
                 }
                 if(descriptors.size>2000)return@withContext refused()
-                val observations=HealthDashboard.values(record,corrections,includeExcluded=true).filter {range.contains(it.at) && (search==null || HealthDashboard.matches(search,"${it.label} ${it.family} ${it.source}",it.at,zone))}
+                val allObservations=HealthDashboard.values(record,corrections,includeExcluded=true)
+                for(v in allObservations) {
+                    if(v.personalDecision!=HealthPointDecision.EXCLUDED && v.metric in HealthIntervalTotals.metrics && v.at<range.until && v.until?.let {it>range.from}==true &&
+                        (search==null || HealthDashboard.matches(search,"${v.label} ${v.family} ${v.source}",v.at,zone))) {
+                        intervalSeries.putIfAbsent(HealthSeriesId.of(v),v.source)
+                        metricTypes.getOrPut(v.metric) {linkedSetOf()}.add(record.raw.key.type)
+                    }
+                }
+                if(intervalSeries.size>2000)return@withContext refused()
+                val observations=allObservations.filter {range.contains(it.at) && (search==null || HealthDashboard.matches(search,"${it.label} ${it.family} ${it.source}",it.at,zone))}
+                observations.forEach {metricTypes.getOrPut(it.metric) {linkedSetOf()}.add(record.raw.key.type)}
                 if(includeReadingScopes) observations.forEach { value -> recordScope(HealthSeriesId(value.metric,value.unit,value.sourceKey),pageScopes[record.revision]) }
                 values+=observations.size
                 if(values>20_000_000)return@withContext refused()
@@ -131,7 +145,7 @@ internal suspend fun readHealthSummary(data:HealthDataStore,range:HealthMetricRa
         HealthSummaryBucket(k.series,s.latest.family,maxOf(first,k.day),minOf(last,end),s.count,s.sum,s.min,s.max,s.latest,s.first)
     },descriptors.values.toList(),false,range,resolution,scanned,episodes,
         HealthExclusionCounts(exclusions.map {(s,c)->HealthSeriesExclusions(s,c.first,c.second)},search==null || search.isBlank(),HealthObservationScope.SCALAR_HEADERS),
-        scopes.mapValues { it.value.toSet() },unknownScopes.toSet())
+        scopes.mapValues { it.value.toSet() },unknownScopes.toSet(),metricTypes=metricTypes.mapValues {it.value.toSet()},intervalSeries=intervalSeries.toMap())
     if(result.buckets.size<=2048 && result.descriptors.size<=256 && result.episodes.size<=256) HealthReadCache.put(data,cacheKey,result)
     result
 }

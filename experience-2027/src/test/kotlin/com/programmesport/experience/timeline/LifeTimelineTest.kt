@@ -123,4 +123,62 @@ class LifeTimelineTest {
         assertEquals("km", figs["10,5"])
         assertEquals("durée non renseignée", b.events.single { it.id == "act-b" }.detailFr)
     }
+    @Test fun extendedCommitmentsDoNotExtendCoachProposalsOrFillUnknownPeriods() {
+        val short=PlanningFixture.input
+        val far=short.occurrences.first { !it.cancelled }.copy(startAt=at("2027-06-08T18:00"),movedTo=null)
+        val long=short.copy(occurrences=short.occurrences+far,horizonDays=1096)
+        val base=TimelineInput(emptyList(),planning=short,nowAt=now,zone=zone)
+        val extended=base.copy(commitments=long)
+        val events=LifeTimeline.events(extended)
+        assertEquals(LifeTimeline.events(base).count {it.nature==Nature.PROPOSED},events.count {it.nature==Nature.PROPOSED})
+        assertEquals(events.size,events.map {it.id}.distinct().size)
+        assertEquals(1,events.count {it.at==far.startAt && it.nature==Nature.PLANNED})
+        assertTrue(events.none {it.nature.isFact})
+        for(scale in TimeScale.entries) {
+            val scene=LifeTimeline.scene(extended,scale)
+            val bucket=scene.buckets.single {it.contains(LocalDate.parse("2027-06-08"))}
+            assertEquals(Temporal.KNOWN_FUTURE,bucket.temporal)
+            assertTrue(scene.buckets.any {it.temporal==Temporal.FOG})
+            assertEquals(LocalDate.of(2026,11,2),scene.horizon)
+        }
+    }
+
+    @Test fun fiveYearJournalKeepsAllTwoThousandFactsAtEveryScale() {
+        val today=java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val first=today.minusYears(5)
+        val days=java.time.temporal.ChronoUnit.DAYS.between(first,today)
+        val activities=(0 until 2000).map {i ->
+            act("SYNTHETIC-five-$i",if(i%2==0)"run" else "strength",
+                first.plusDays(i.toLong()*days/2000).atTime(9,0).atZone(zone).toInstant().toEpochMilli(),
+                duration=if(i%10==0)null else 1800,origin=Origin.MANUAL)
+        }
+        val input=TimelineInput(activities,nowAt=now,zone=zone)
+        val eventStart=System.nanoTime()
+        val events=LifeTimeline.events(input)
+        println("P5_JVM_TIMELINE_EVENTS computeNanos=${System.nanoTime()-eventStart} activities=2000; shared by four scales, not Galaxy")
+        for(scale in TimeScale.entries) {
+            val start=System.nanoTime();val scene=LifeTimeline.scene(input,scale,events)
+            val nanos=System.nanoTime()-start
+            assertEquals(2000,scene.buckets.sumOf {it.factCount})
+            assertEquals(200,scene.buckets.sumOf {it.unknownDuration})
+            assertEquals(1800L*1800,scene.buckets.sumOf {it.doneTotalSeconds})
+            println("P5_JVM_TIMELINE scale=$scale computeNanos=$nanos buckets=${scene.buckets.size} activities=2000; not Galaxy")
+        }
+    }
+
+    @Test fun movedBeyondTheShortHorizonIsNeverCountedOnItsOriginalDay() {
+        val short=PlanningFixture.input
+        val origin=short.occurrences.first { !it.cancelled }
+        val target=at("2027-02-08T18:00")
+        val occurrence=origin.copy(movedTo=origin.copy(startAt=target,movedTo=null))
+        val plan=short.copy(occurrences=listOf(occurrence),proposals=emptyList())
+        val input=TimelineInput(emptyList(),planning=plan,commitments=plan.copy(horizonDays=1096),nowAt=now,zone=zone)
+        val event=LifeTimeline.events(input).single {it.nature==Nature.PLANNED}
+        assertEquals(LocalDate.parse("2027-02-08"),event.day)
+        assertEquals(target,event.at)
+        val scene=LifeTimeline.scene(input,TimeScale.MONTHS)
+        assertEquals(1,scene.buckets.single {it.contains(event.day)}.plannedCount)
+        assertTrue(scene.buckets.filterNot {it.contains(event.day)}.all {it.plannedCount==0})
+    }
+
 }

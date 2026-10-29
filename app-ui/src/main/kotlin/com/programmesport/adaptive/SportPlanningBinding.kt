@@ -20,6 +20,16 @@ internal object SportPlanningBinding {
         })
     private fun occurrence(e: SportPlanner.EngagementOccurrence): Occurrence2027 = Occurrence2027(
         e.engagementId, e.label, e.sport, e.startAt, e.minutes, e.cancelled, e.movedTo?.let(::occurrence))
+    /** Read-only extended horizon; the existing planner owns recurrence, exceptions and DST. */
+    fun commitments(pack:Pack,snapshot:SportJournalSnapshot,now:Long,zoneId:String,horizonDays:Int=1096):PlanningInput2027 {
+        val active=snapshot.engagements.filter {it.status==SportEngagement.Status.ACTIVE}
+        // Refuse the entire long read instead of truncating declared occurrences.
+        require(active.size<=32 && active.sumOf {it.exceptions.size}<=1024) {"P5_COMMITMENT_READ_LIMIT"}
+        val input=snapshot.input.copy(settings=snapshot.input.settings.copy(timeZoneId=zoneId))
+        val plan=SportPlanner.plan(pack,input,snapshot.engagements,now,horizonDays,commitmentsOnly=true)
+        return PlanningInput2027(snapshot.engagements.map(::experience),plan.occurrences.map(::occurrence),
+            emptyList(),plan.discarded,emptyList(),now,zoneId,horizonDays)
+    }
     /** Relit le vrai moteur avant une écriture, sans altérer le journal ni choisir un décalage UTC. */
     fun unresolvedChange(pack: Pack, snapshot: SportJournalSnapshot, updated: List<SportEngagement>,
         intent: PlanningIntent, now: Long, zoneId: String): String? {

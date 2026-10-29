@@ -1,0 +1,55 @@
+{
+  "base_sha": "1c5c8d429a2cf3338a528d8d8c6e7c2735119e45",
+  "classification": "LOCAL_FINAL_WINDOW_AND_TIMELINE_TESTS_AT_EXACT_PRODUCTION_BYTES_NOT_A_NATIVE_RECEIPT",
+  "phases": [
+    {
+      "module": "experience-2027",
+      "tests": 9,
+      "suites": [
+        {
+          "name": "com.programmesport.experience.timeline.LifeTimelineTest",
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "sha256": "da16f290e9daba42e9ab64b50676d427aba13f5064d13d380d55c60e47d8f173"
+        }
+      ]
+    },
+    {
+      "module": "app-ui",
+      "tests": 12,
+      "suites": [
+        {
+          "name": "com.programmesport.adaptive.TimelineHealthBandTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "sha256": "6993df065f008ca5a5a9e2ff58691263e5cb71d07d1e068bd2579b976ccd97e9"
+        },
+        {
+          "name": "com.programmesport.adaptive.TimelineP5ContinuityTest",
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "sha256": "231449cfa91220c312a8e255a1cfa4cfef5ee510348f84fa5f6015cbfa0340af"
+        }
+      ]
+    }
+  ],
+  "androidtest": "Compilation successful, no local instrumentation; /dev/kvm absent",
+  "production_sha256": {
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt": "54f16e416bfdb43516909f17058609580202d78e4f0472d77b55be359063e410",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricReading.kt": "0fb9bd1de854cd1cb6d8fbe54360b2f6b8f20ad9fba69f3b818522352f06405c",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthSummaryReading.kt": "9ee59ca354f53f7962d634052fbea852ad06f088cc8a4ec9d8c73cd626f3b74f",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/SportPlanningBinding.kt": "ce2f7e6983f4c9d6025e0d0a0d50be2d8d6e0da021cca7da329b40420db0afec",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/Timeline2027.kt": "a2ffa9c6515a7fea4d85dda6cd49729498c94ad4d1224b1f7c825ae8024d3530",
+    "app-ui/src/main/kotlin/com/programmesport/adaptive/TimelineHealthBand.kt": "b81fe37c705b986bfaf314cfb711751b88bebed4673878f088bcd25e0a219de3",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataFiles.kt": "72802cb65b9ab52cf334b18594266af4132a8cad19d4c425f90e962d9e6c2e6a",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthDataStore.kt": "47e82674fb7a1306d3181c5da46325cd8bd68521617c606aaaf21d7f69124627",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/health/HealthDaily.kt": "99044901a6a52ec172e18fc84c54cc7f275ae0b0d87172df00061fb8d149a810",
+    "experience-2027/src/main/kotlin/com/programmesport/experience/timeline/LifeTimeline.kt": "fcb03e9ba9f73e58aca53c1541d9a578983b9f6e45841fcd3737c10f6df0f267"
+  }
+}
