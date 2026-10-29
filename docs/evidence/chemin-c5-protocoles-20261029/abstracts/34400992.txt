@@ -1,0 +1,43 @@
+1. J Hum Kinet. 2021 Jul 28;79:123-133. doi: 10.2478/hukin-2021-0066. eCollection
+ 2021 Jul.
+
+Outdoor Uphill Exercise Testing for Trail Runners, a More Suitable Method?
+
+Schöffl I(1)(2), Jasinski D(3), Ehrlich B(4), Dittrich S(1), Schöffl V(2)(4).
+
+Author information:
+(1)Department of Pediatric Cardiology, University Hospital Erlangen-Nuremberg, 
+Loschgestrasse 15, 91054 Erlangen, Germany.
+(2)School of Clinical and Applied Sciences, Leeds Beckett University, Leeds LS1 
+3HE, Great Britain.
+(3)Department of Cardiology, Klinikum Bamberg, Buger Str. 80, 90649 Bamberg, 
+Germany.
+(4)Section of Sportsmedicine and Sports Orthopaedics, Department of Orthopedic 
+and Trauma Surgery, Klinikum Bamberg, Buger Str. 80, 90649 Bamberg, Germany.
+
+There is extensive knowledge about uphill running on a treadmill, although 
+paucity regarding the influence of uphill trail running on exercise capacity in 
+runners. The purpose of this study was to compare an uphill field test with a 
+treadmill test with 1% inclination especially considering cardiopulmonary 
+exercise variables. The difference in those tests between a group of trail 
+runners and a group of road runners was tested for establishing a test 
+specifically for trail runners. Ten male endurance road runners and ten male 
+trail runners performed one maximal incremental treadmill test with 1% 
+inclination and a maximal incremental field test on a hill at 16% inclination 
+which they were instructed to run up four times for three minutes, each time 
+with a higher pace. A mobile cardiopulmonary exercise testing unit was used to 
+measure ventilation. There were no significant differences between trail runners 
+and road runners. The equivalence factor was comparable between both groups. 
+V˙O2peak was comparable for both test protocols. However, there was a 
+significant difference between the two test protocols regarding lactate 
+concentration, the respiratory exchange ratio, running cost, heart rate, 
+Breathing reserve, and O2pulse. The greater lactate concentration and running 
+cost recorded uphill indicate a higher energy demand during trail running than 
+level road running.
+
+© 2021 Isabelle Schöffl, Dominik Jasinski, Benedikt Ehrlich, Sven Dittrich, 
+Volker Schöffl, published by Sciendo.
+
+DOI: 10.2478/hukin-2021-0066
+PMCID: PMC8336550
+PMID: 34400992

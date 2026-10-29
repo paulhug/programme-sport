@@ -1,0 +1,32 @@
+1. Int J Environ Res Public Health. 2021 Jun 30;18(13):7002. doi: 
+10.3390/ijerph18137002.
+
+Assessment of Maximal Aerobic Capacity in Ski Mountaineering: A Laboratory-Based 
+Study.
+
+Menz V(1), Niedermeier M(1), Stehle R(1), Mugele H(1), Faulhaber M(1).
+
+Author information:
+(1)Department of Sport Science, University of Innsbruck, 6020 Innsbruck, 
+Austria.
+
+This study aims to evaluate the agreement in maximum oxygen consumption 
+(V˙O2max) between a running protocol and a ski mountaineering (SKIMO) protocol. 
+Eighteen (eleven males, seven females) ski mountaineers (age: 25 ± 3 years) 
+participated in the study. V˙O2max, maximum heart rate (HRmax), and maximum 
+blood lactate concentration (BLAmax) were determined in an incremental uphill 
+running test and an incremental SKIMO-equipment-specific test. V˙O2max did not 
+differ between the SKIMO and uphill running protocols (p = 0.927; mean 
+difference -0.07 ± 3.3 mL/min/kg), nor did HRmax (p = 0.587, mean difference 
+-0.7 ± 5.1 bpm). A significant correlation was found between V˙O2max SKIMO and 
+V˙O2max running (p ≤ 0.001; ICC = 0.862 (95% CI: 0.670-0.946)). The coefficient 
+of variation was 4.4% (95% CI: 3.3-6.5). BLAmax was significantly lower for 
+SKIMO compared to running (12.0 ± 14.1%; p = 0.002). This study demonstrates 
+that V˙O2max determined with a traditional uphill running protocol demonstrates 
+good agreement with an equipment-specific SKIMO protocol.
+
+DOI: 10.3390/ijerph18137002
+PMCID: PMC8297253
+PMID: 34208925 [Indexed for MEDLINE]
+
+Conflict of interest statement: The authors declare no conflict of interest.

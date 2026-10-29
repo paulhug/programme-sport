@@ -1,0 +1,41 @@
+1. Clin Physiol Funct Imaging. 2012 Jul;32(4):296-304. doi: 
+10.1111/j.1475-097X.2012.01125.x. Epub 2012 Feb 23.
+
+Reliability of heart rate measures used to assess post-exercise parasympathetic 
+reactivation.
+
+Dupuy O(1), Mekary S, Berryman N, Bherer L, Audiffren M, Bosquet L.
+
+Author information:
+(1)Department of Kinesiology, University of Montreal, Montreal, Qc, Canada.
+
+PURPOSE: Postexercise HRR (heart rate recovery) and HRV (heart rate variability) 
+are commonly used to asses non-invasive cardiac autonomic regulation and more 
+particularly reactivation parasympathetic function. Unfortunately, the 
+reliability of postexercise HRR and HRV remains poorly quantified and is still 
+lacking. The aim of this study was to examine absolute and relative reliability 
+of HRR and HRV indices used to assess postexercise cardiac parasympathetic 
+reactivation.
+METHODS: We studied 30 healthy men, who underwent 10-minute heart rate recording 
+after cessation of maximal and submaximal intensity exercises. Each condition of 
+testing was repeated twice within 5 ± 2 days after the first one. Standard 
+indexes of HRR and HRV were computed from heart rate and RR intervals.
+RESULTS: We found no significant bias between repeated measures. Relative 
+reliability was assessed with the intraclass coefficient correlation (ICC) and 
+absolute reliability with the standard error measurement (SEM) and coefficient 
+of variation (CV). A large range for ICC was observed for both indexes of HRR 
+and HRV (0.12 <ICC<0.87 and 0.14 <ICC<0.97, respectively). The same 
+heterogeneity was observed for absolute reliability (5% <CV<72% for HRR 
+parameters and 24% <CV<141% for HRV parameters).
+CONCLUSION: According to our results, ∆60 (the absolute difference between heart 
+rate immediately at the end of exercise and after 60 s) and HFnu (High Frequency 
+expressed in normalized unit; that is, in a percentage of LF+HF) represent the 
+most reliable parameters. In conclusion, we found that the measures used to 
+asses cardiac parasympathetic reactivation were characterized by large random 
+variations and their reliability remains moderate.
+
+© 2012 The Authors Clinical Physiology and Functional Imaging © 2012 
+Scandinavian Society of Clinical Physiology and Nuclear Medicine.
+
+DOI: 10.1111/j.1475-097X.2012.01125.x
+PMID: 22681607 [Indexed for MEDLINE]

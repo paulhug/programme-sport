@@ -1,0 +1,32 @@
+1. Int J Sports Physiol Perform. 2022 Mar 22;17(7):1037-1043. doi: 
+10.1123/ijspp.2021-0274. Print 2022 Jul 1.
+
+Pole Walking Is Faster but Not Cheaper During Steep Uphill Walking.
+
+Giovanelli N, Mari L, Patini A, Lazzer S.
+
+PURPOSE: The aim of this study was to compare pole walking (PW) and walking 
+without poles (W) on a steep uphill mountain path (1.3 km, 433 m of elevation 
+gain) at 2 different intensities: a maximal effort that would simulate a 
+vertical kilometer intensity and a lower intensity (80% of maximal) simulating 
+an ultratrail race.
+METHODS: On the first day, we tested the participants in the laboratory to 
+determine their maximal physiological parameters, respiratory compensation 
+point, and gas exchange threshold. Then, they completed 4 uphill tests along a 
+mountain path on 4 separate days, 2 at their maximum effort (PWmax and Wmax, 
+randomized order) and 2 at 80% of the mean vertical velocity maintained during 
+the first 2 trials (PW80 and W80, randomized order). We collected metabolic 
+data, heart rate, blood lactate concentration, and rating of perceived exertion 
+at the end of each trial. We also collected rating of perceived exertion at 
+every 100 m of elevation gain during PW80 and W80.
+RESULTS: Participants completed the maximal effort faster with poles versus 
+without poles (18:51 [03:12] vs 19:19 [03:01] in min:s, P = .013, d = 0.08, 
+small). Twelve of the 15 participants (80%) improved their performance when they 
+used poles. During PW80 and W80, none of the physiological or biomechanical 
+parameters were different.
+CONCLUSION: In the examined condition, athletes should use poles during steep 
+uphill maximal efforts to obtain the best performance. Conversely, during 
+submaximal effort, the use of poles does not provide advantages in uphill PW.
+
+DOI: 10.1123/ijspp.2021-0274
+PMID: 35316790 [Indexed for MEDLINE]

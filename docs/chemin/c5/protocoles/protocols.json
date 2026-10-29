@@ -1,0 +1,1866 @@
+{
+  "kind": "c5-protocoles",
+  "schemaVersion": 1,
+  "verifiedAt": "2026-10-29",
+  "allowedStatuses": [
+    "PROTOCOLE_ETUDIE",
+    "PROTOCOLE_REPRODUCTIBLE",
+    "PROPOSITION_NON_VERIFIEE",
+    "ABSENCE_DE_PREUVE"
+  ],
+  "noteFr": "Fiches de protocoles candidats. Les rattachements capacité/facettes sont des PROPOSITIONS non inscrites dans la matrice #236. Les nombres n'apparaissent que dans des citations littérales localisées ; ils décrivent des conditions d'étude ou une erreur de mesure, jamais une cible ni un seuil de progression.",
+  "protocols": [
+    {
+      "id": "proto:hip-abd-pha-goniometre",
+      "rowId": "c5m-02",
+      "capacityProposal": {
+        "capacityId": "mechanics.hip_mobility",
+        "facetsProposal": {
+          "axis": "abduction"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Abduction passive de hanche, genou tendu, décubitus dorsal (PHA), goniomètre à long bras",
+      "dimension": "AMPLITUDE_PASSIVE",
+      "modaliteEtudiee": "examen clinique",
+      "status": "PROTOCOLE_REPRODUCTIBLE",
+      "sourceIds": [
+        "src:cejudo2015"
+      ],
+      "natureEtude": "Fiabilité inter-sessions, quatre sessions",
+      "population": "Sportifs récréatifs sains, étudiants universitaires (hommes et femmes)",
+      "grandeur": "Angle d'abduction passive de la hanche testée, jambe tendue",
+      "unite": "degré (°)",
+      "equipement": [
+        "goniomètre flexible à long bras",
+        "table d'examen",
+        "support lombaire standardisant la lordose (Lumbosant)"
+      ],
+      "conditions": [
+        "Deux kinésithérapeutes expérimentés : un mesure, un assistant stabilise le bassin",
+        "Jambe controlatérale pendante hors de la table, genou fléchi ; jambe testée tendue",
+        "Mouvement lent et progressif réalisé par l'assistant ; rotation du membre évitée",
+        "Critère d'arrêt : résistance ferme perçue, début de rotation du bassin palpable, ou étirement fort mais tolérable juste avant la douleur",
+        "Repos entre essais ; essai supplémentaire si les deux essais divergent ; pas d'échauffement préalable"
+      ],
+      "fiabilite": {
+        "resumeFr": "Fiabilité inter-sessions bonne à excellente chez des sportifs récréatifs ; erreur de mesure documentée (SEM, MDC95). Ces valeurs décrivent l'erreur de mesure, pas un objectif.",
+        "quotes": [
+          {
+            "sourceId": "src:cejudo2015",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "the SEM and MDC95 were 2.1° and 5.9° and 2.2° and 6.2° for the measures obtained from the PHA and PHA90°, respectively, with %SEM scores lower than 5% and ICC scores higher than 0.90"
+          },
+          {
+            "sourceId": "src:cejudo2015",
+            "locator": "Texte intégral PMC, Methods",
+            "text": "The endpoint for each test was determined by one or more of these three criteria: (a) the examiner's perception of firm resistance, (b) the palpable onset of pelvic rotation, and (c) the participant feeling a strong but tolerable stretch, slightly before the occurrence of pain."
+          },
+          {
+            "sourceId": "src:cejudo2015",
+            "locator": "Texte intégral PMC, Discussion (limites)",
+            "text": "The age distribution of participants was relatively narrow, and the generalizability to the broader population could not be ascertained."
+          }
+        ],
+        "indicateurVise": "HIP_ABD"
+      },
+      "limites": [
+        "Population jeune, saine, récréative : généralisation non établie (limite déclarée par les auteurs)",
+        "Critère d'arrêt mixte : mélange de butée mécanique perçue par l'examinateur et de tolérance du sujet (critère c) ; l'amplitude mesurée n'est donc pas une amplitude strictement passive",
+        "Goniomètre : angle intersegmentaire, susceptible de surestimer l'amplitude vraie (voir src:nussbaumer2010)",
+        "Fiabilité intra-examinateur entre sessions ; pas de donnée inter-examinateurs dans cette étude"
+      ],
+      "inconnues": [
+        "Fiabilité inter-examinateurs",
+        "Fiabilité en auto-mesure sans assistant",
+        "Lien avec la performance de grand écart facial"
+      ],
+      "prerequisAvantUsageApp": [
+        "Décision de Claude sur le périmètre (amplitude passive mesurée par un tiers)",
+        "Examinateur et assistant formés, même examinateur entre sessions",
+        "Aucune conversion de l'erreur de mesure en seuil de progression",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hip-abd-pha90-inclinometre",
+      "rowId": "c5m-02",
+      "capacityProposal": {
+        "capacityId": "mechanics.hip_mobility",
+        "facetsProposal": {
+          "axis": "abduction"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Abduction passive de hanche à hanche fléchie (PHA 90°), inclinomètre à bras télescopique",
+      "dimension": "AMPLITUDE_PASSIVE",
+      "modaliteEtudiee": "examen clinique",
+      "status": "PROTOCOLE_REPRODUCTIBLE",
+      "sourceIds": [
+        "src:cejudo2015"
+      ],
+      "natureEtude": "Fiabilité inter-sessions, quatre sessions",
+      "population": "Sportifs récréatifs sains, étudiants universitaires (hommes et femmes)",
+      "grandeur": "Angle entre l'axe longitudinal de la face antérieure du membre et la verticale, hanche fléchie",
+      "unite": "degré (°)",
+      "equipement": [
+        "inclinomètre ISOMED à bras télescopique",
+        "table d'examen",
+        "support lombaire (Lumbosant)"
+      ],
+      "conditions": [
+        "Hanche testée fléchie, genou fléchi confortablement",
+        "Inclinomètre calibré sur le plan vertical avant chaque mesure",
+        "L'assistant appuie sur l'hémibassin controlatéral et maintient le membre controlatéral sur la table",
+        "Même critère d'arrêt mixte que le test PHA"
+      ],
+      "fiabilite": {
+        "resumeFr": "Même étude et mêmes indicateurs que PHA ; erreur de mesure documentée.",
+        "quotes": [
+          {
+            "sourceId": "src:cejudo2015",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "the SEM and MDC95 were 2.1° and 5.9° and 2.2° and 6.2° for the measures obtained from the PHA and PHA90°, respectively, with %SEM scores lower than 5% and ICC scores higher than 0.90"
+          },
+          {
+            "sourceId": "src:cejudo2015",
+            "locator": "Texte intégral PMC, légende figure 2 (Notes)",
+            "text": "any limitation in the hip abduction movement is mainly attributed to the monoarticular adductor muscles and not the ligaments"
+          }
+        ],
+        "indicateurVise": "HIP_ABD"
+      },
+      "limites": [
+        "Position hanche fléchie : correspond à une position assise jambes écartées plutôt qu'au grand écart facial debout ou au sol bassin en extension (rapprochement non démontré)",
+        "Le texte écrit une fois « PHE 90° » pour l'inclinomètre (coquille probable, non tranchée)",
+        "Mêmes limites de population et de critère d'arrêt que PHA"
+      ],
+      "inconnues": [
+        "Fiabilité inter-examinateurs",
+        "Transférabilité à d'autres populations"
+      ],
+      "prerequisAvantUsageApp": [
+        "Décision de Claude sur la pertinence d'une position hanche fléchie pour la capacité visée",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hip-abd-passive-goniometre-ets",
+      "rowId": "c5m-02",
+      "capacityProposal": {
+        "capacityId": "mechanics.hip_mobility",
+        "facetsProposal": {
+          "axis": "abduction"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Abduction passive de hanche, goniomètre manuel comparé à un suivi électromagnétique",
+      "dimension": "AMPLITUDE_PASSIVE",
+      "modaliteEtudiee": "examen clinique",
+      "status": "PROTOCOLE_REPRODUCTIBLE",
+      "sourceIds": [
+        "src:nussbaumer2010"
+      ],
+      "natureEtude": "Validité concurrente et fiabilité test-retest intra-évaluateur, deux sessions",
+      "population": "Patients avec conflit fémoro-acétabulaire et témoins sains appariés",
+      "grandeur": "Amplitude passive d'abduction de hanche",
+      "unite": "degré (°)",
+      "equipement": [
+        "goniomètre conventionnel",
+        "système de suivi électromagnétique (référence)"
+      ],
+      "conditions": [
+        "Mesures simultanées goniomètre et suivi électromagnétique",
+        "Détails de positionnement non lus (résumé seulement)"
+      ],
+      "fiabilite": {
+        "resumeFr": "Fiabilité test-retest bonne ; seule l'abduction et la rotation interne ont une bonne validité concurrente ; le goniomètre surestime l'amplitude.",
+        "quotes": [
+          {
+            "sourceId": "src:nussbaumer2010",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "good concurrent validity was only achieved for hip abduction and internal rotation, with intraclass correlation coefficients (ICC) of 0.94 and 0.88, respectively"
+          },
+          {
+            "sourceId": "src:nussbaumer2010",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "Test-retest reliability was good with ICCs higher 0.90, except for hip adduction (0.82-0.84)"
+          },
+          {
+            "sourceId": "src:nussbaumer2010",
+            "locator": "Résumé PubMed, CONCLUSIONS",
+            "text": "goniometer-based assessments considerably overestimate hip joint ROM by measuring intersegmental angles"
+          }
+        ],
+        "indicateurVise": "HIP_ABD",
+        "portee": {
+          "sourceId": "src:nussbaumer2010",
+          "citation": "hip abduction"
+        }
+      },
+      "limites": [
+        "Petits effectifs ; population en partie clinique (conflit fémoro-acétabulaire) : hors périmètre sportif",
+        "Résumé seulement : conditions détaillées non vérifiées"
+      ],
+      "inconnues": [
+        "Position exacte du sujet et critère d'arrêt",
+        "Erreur absolue (SEM/MDC) pour l'abduction"
+      ],
+      "prerequisAvantUsageApp": [
+        "Lecture du texte intégral pour fixer les conditions",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hip-abd-passive-inter-examinateurs",
+      "rowId": "c5m-02",
+      "capacityProposal": {
+        "capacityId": "mechanics.hip_mobility",
+        "facetsProposal": {
+          "axis": "abduction"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Abduction passive de hanche en décubitus dorsal, accord entre examinateurs",
+      "dimension": "AMPLITUDE_PASSIVE",
+      "modaliteEtudiee": "examen clinique",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:prather2010"
+      ],
+      "natureEtude": "Fiabilité intra- et inter-évaluateurs, séance unique",
+      "population": "Adultes asymptomatiques",
+      "grandeur": "Amplitude passive d'abduction de hanche en décubitus dorsal",
+      "unite": "degré (°)",
+      "equipement": [
+        "non précisé dans le résumé"
+      ],
+      "conditions": [
+        "Deux examinateurs en aveugle (kinésithérapeutes et médecins)"
+      ],
+      "fiabilite": {
+        "resumeFr": "Fiabilité intra-évaluateur excellente pour l'ensemble des amplitudes, mais l'abduction en décubitus dorsal fait partie des mesures les moins fiables entre examinateurs.",
+        "quotes": [
+          {
+            "sourceId": "src:prather2010",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "Intrarater agreement was excellent for all hip ROM measurements, with intraclass correlation coefficients (ICCs) ranging from 0.76 to 0.97"
+          },
+          {
+            "sourceId": "src:prather2010",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "The least reliable measurements were supine hip abduction (ICC 0.34) and supine external rotation (ICC 0.18)."
+          }
+        ]
+      },
+      "limites": [
+        "Preuve contraire à l'usage multi-examinateurs : comparer des mesures prises par des personnes différentes n'est pas soutenu"
+      ],
+      "inconnues": [
+        "Instrument et critère d'arrêt (résumé seulement)"
+      ],
+      "prerequisAvantUsageApp": [
+        "Toute comparaison dans le temps exige le même examinateur",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hip-abd-active-smartphone",
+      "rowId": "c5m-02",
+      "capacityProposal": {
+        "capacityId": "mechanics.hip_mobility",
+        "facetsProposal": {
+          "axis": "abduction"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Abduction active de hanche, application smartphone (PT Goniometer) comparée au goniomètre universel",
+      "dimension": "AMPLITUDE_ACTIVE",
+      "modaliteEtudiee": "examen clinique",
+      "status": "PROTOCOLE_REPRODUCTIBLE",
+      "sourceIds": [
+        "src:sarac2022"
+      ],
+      "natureEtude": "Fiabilité intra/inter-observateurs et validité concurrente",
+      "population": "Jeunes adultes sains, jambe dominante",
+      "grandeur": "Amplitude active d'abduction de hanche",
+      "unite": "degré (°)",
+      "equipement": [
+        "application smartphone PT Goniometer",
+        "goniomètre universel"
+      ],
+      "conditions": [
+        "Mesures réalisées par deux kinésithérapeutes",
+        "Position du sujet non précisée dans le résumé"
+      ],
+      "fiabilite": {
+        "resumeFr": "Fiabilité excellente pour l'ensemble des mouvements mesurés ; erreur minimale détectable rapportée.",
+        "quotes": [
+          {
+            "sourceId": "src:sarac2022",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "The PTG demonstrated excellent inter-observer and intra-observer reliability (ICC > 0.90) for all measured hip movements."
+          },
+          {
+            "sourceId": "src:sarac2022",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "The minimum detectable change (MDC95) was ranged from 3.29° to 5.1° for the intra-observer reliability, and from 2.55° to 3.21° for the inter-observer reliability."
+          },
+          {
+            "sourceId": "src:sarac2022",
+            "locator": "Résumé PubMed, METHODS",
+            "text": "Two physiotherapists performed active hip flexion, abduction, internal rotation and external rotation ROM measurements of dominant legs of the participants by using PTG and UG"
+          }
+        ],
+        "indicateurVise": "HIP_ABD",
+        "portee": {
+          "sourceId": "src:sarac2022",
+          "citation": "active hip flexion, abduction, internal rotation and external rotation ROM measurements"
+        }
+      },
+      "limites": [
+        "Une seule étude, petite population jeune et saine",
+        "Les valeurs MDC95 sont données pour l'ensemble des mouvements, pas isolément pour l'abduction",
+        "Mesure par des kinésithérapeutes, pas en auto-mesure"
+      ],
+      "inconnues": [
+        "Position, consigne et critère de fin du mouvement actif",
+        "Fiabilité en auto-mesure"
+      ],
+      "prerequisAvantUsageApp": [
+        "Lecture du texte intégral",
+        "Décision de Claude sur l'intérêt de l'amplitude active pour la capacité",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hip-abd-active-danseurs",
+      "rowId": "c5m-02",
+      "capacityProposal": {
+        "capacityId": "mechanics.hip_mobility",
+        "facetsProposal": {
+          "axis": "abduction"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Abduction active de hanche gauche/droite chez des danseurs non professionnels",
+      "dimension": "AMPLITUDE_ACTIVE",
+      "modaliteEtudiee": "danse",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:valenti2011"
+      ],
+      "natureEtude": "Étude descriptive sans données de fiabilité",
+      "population": "Danseurs de ballet non professionnels",
+      "grandeur": "Amplitude active d'abduction, comparaison gauche/droite",
+      "unite": "degré (°)",
+      "equipement": [
+        "non précisé dans le résumé"
+      ],
+      "conditions": [
+        "Non décrites dans le résumé"
+      ],
+      "fiabilite": {
+        "resumeFr": "Aucune donnée de fiabilité.",
+        "quotes": [
+          {
+            "sourceId": "src:valenti2011",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "There was a small difference between the right and left sides of the hip in relation to the movements of flexion and abduction"
+          }
+        ]
+      },
+      "limites": [
+        "Très petit effectif, aucune fiabilité ; preuve faible"
+      ],
+      "inconnues": [
+        "Instrument et conditions"
+      ],
+      "prerequisAvantUsageApp": [
+        "Ne pas utiliser seul",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hip-abd-passive-descriptif-danse",
+      "rowId": "c5m-02",
+      "capacityProposal": {
+        "capacityId": "mechanics.hip_mobility",
+        "facetsProposal": {
+          "axis": "abduction"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Amplitude passive d'abduction de hanche, données transversales chez des danseuses enfants et adolescentes",
+      "dimension": "AMPLITUDE_PASSIVE",
+      "modaliteEtudiee": "danse",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:steinberg2006"
+      ],
+      "natureEtude": "Étude transversale descriptive",
+      "population": "Danseuses et non-danseuses enfants et adolescentes",
+      "grandeur": "Amplitude passive d'abduction de hanche",
+      "unite": "degré (°)",
+      "equipement": [
+        "non précisé dans le résumé"
+      ],
+      "conditions": [
+        "Non décrites dans le résumé"
+      ],
+      "fiabilite": {
+        "resumeFr": "Pas de donnée de fiabilité dans le résumé ; données descriptives par âge.",
+        "quotes": [
+          {
+            "sourceId": "src:steinberg2006",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "For hip abduction, range of motion decreased with age in dancers and remained constant in the nondancers."
+          }
+        ]
+      },
+      "limites": [
+        "Population pédiatrique, transversale ; la recommandation d'entraînement des auteurs n'est pas reprise"
+      ],
+      "inconnues": [
+        "Méthode de mesure",
+        "Fiabilité"
+      ],
+      "prerequisAvantUsageApp": [
+        "Hors population adulte : non transposable sans décision",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hip-tolerance-etirement",
+      "rowId": "c5m-02",
+      "capacityProposal": {
+        "capacityId": "mechanics.hip_mobility",
+        "facetsProposal": {
+          "axis": "abduction"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Tolérance à l'étirement des adducteurs (distincte de l'amplitude)",
+      "dimension": "TOLERANCE",
+      "modaliteEtudiee": "sans objet",
+      "status": "ABSENCE_DE_PREUVE",
+      "sourceIds": [
+        "src:weppler2010",
+        "src:cejudo2015",
+        "srch:hip-split"
+      ],
+      "natureEtude": "Revue narrative (cadre conceptuel) ; aucun protocole de mesure de la tolérance des adducteurs ouvert dans cette session",
+      "population": "Sans objet",
+      "grandeur": "Non définie",
+      "unite": "Non définie",
+      "equipement": [],
+      "conditions": [],
+      "fiabilite": {
+        "resumeFr": "Aucune donnée de fiabilité : aucun protocole identifié. La revue indique que les gains d'extensibilité à court terme relèvent surtout d'une sensation modifiée.",
+        "quotes": [
+          {
+            "sourceId": "src:weppler2010",
+            "locator": "Résumé PubMed",
+            "text": "Most of these studies suggest that increases in muscle extensibility observed after a single stretching session and after short-term (3- to 8-week) stretching programs are due to modified sensation."
+          },
+          {
+            "sourceId": "src:weppler2010",
+            "locator": "Résumé PubMed",
+            "text": "The biomechanical effects of long-term (>8 weeks) and chronic stretching programs have not yet been evaluated."
+          }
+        ]
+      },
+      "limites": [
+        "Une variation d'amplitude mesurée peut refléter la tolérance plutôt qu'un changement mécanique",
+        "Le critère d'arrêt de Cejudo 2015 inclut la tolérance du sujet"
+      ],
+      "inconnues": [
+        "Protocole de mesure de la tolérance (par exemple sensation au point d'arrêt) pour les adducteurs"
+      ],
+      "prerequisAvantUsageApp": [
+        "Recherche complémentaire ; ne pas inférer une tolérance d'une amplitude",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hip-straddle-cirque",
+      "rowId": "c5m-02",
+      "capacityProposal": {
+        "capacityId": "mechanics.hip_mobility",
+        "facetsProposal": {
+          "axis": "abduction"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Test « straddle flexibility » (écart jambes) chez des artistes de cirque",
+      "dimension": "PERFORMANCE_TECHNIQUE",
+      "modaliteEtudiee": "arts du cirque",
+      "status": "PROPOSITION_NON_VERIFIEE",
+      "sourceIds": [
+        "src:greenspan2024"
+      ],
+      "natureEtude": "Étude descriptive ; test créé par l'autrice, standardisé pour l'étude, non validé",
+      "population": "Artistes de cirque pré-professionnels et professionnels",
+      "grandeur": "Angle d'écart (straddle)",
+      "unite": "degré (°)",
+      "equipement": [
+        "non localisé dans le texte consulté"
+      ],
+      "conditions": [
+        "Mode opératoire non localisé dans le texte HTML consulté"
+      ],
+      "fiabilite": {
+        "resumeFr": "Test explicitement non validé par les auteurs ; aucune fiabilité publiée dans la source.",
+        "quotes": [
+          {
+            "sourceId": "src:greenspan2024",
+            "locator": "Texte intégral PMC, Discussion (limites)",
+            "text": "The straddle flexibility, pull-ups on trapeze, and handstand balance tests were created by SG and standardized for the study but have not been validated"
+          }
+        ]
+      },
+      "limites": [
+        "Test non validé",
+        "Mode opératoire non retrouvé",
+        "Population très spécifique"
+      ],
+      "inconnues": [
+        "Procédure exacte",
+        "Fiabilité",
+        "Équivalence avec le grand écart facial"
+      ],
+      "prerequisAvantUsageApp": [
+        "Validation indépendante requise ; ne pas utiliser en l'état",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hip-grand-ecart-facial-performance",
+      "rowId": "c5m-02",
+      "capacityProposal": {
+        "capacityId": "mechanics.hip_mobility",
+        "facetsProposal": {
+          "axis": "abduction"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Grand écart facial comme performance technique",
+      "dimension": "PERFORMANCE_TECHNIQUE",
+      "modaliteEtudiee": "sans objet",
+      "status": "ABSENCE_DE_PREUVE",
+      "sourceIds": [
+        "srch:hip-split"
+      ],
+      "natureEtude": "Recherche documentaire sans résultat pertinent",
+      "population": "Sans objet",
+      "grandeur": "Non définie",
+      "unite": "Non définie",
+      "equipement": [],
+      "conditions": [],
+      "fiabilite": {
+        "resumeFr": "Aucun test validé de grand écart facial identifié dans cette session.",
+        "quotes": []
+      },
+      "limites": [
+        "L'absence de résultat dans PubMed n'est pas une preuve d'inexistence ; recherche non exhaustive (pas de base SPORTDiscus)"
+      ],
+      "inconnues": [
+        "Existence d'un test validé dans la littérature non indexée PubMed"
+      ],
+      "prerequisAvantUsageApp": [
+        "Décision de Claude : garder la dimension ouverte ou la retirer du périmètre",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-cout-pentes-extremes",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Coût énergétique de la marche et de la course sur tapis à pentes extrêmes",
+      "dimension": "COUT_ENERGETIQUE_LABO",
+      "modaliteEtudiee": "marche et course sur tapis",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:minetti2002"
+      ],
+      "natureEtude": "Expérimentation en laboratoire",
+      "population": "Coureurs",
+      "grandeur": "Coût énergétique par unité de masse et de distance",
+      "unite": "J·kg⁻¹·m⁻¹",
+      "equipement": [
+        "tapis inclinable",
+        "calorimétrie indirecte"
+      ],
+      "conditions": [
+        "Tapis incliné en montée et en descente, plusieurs vitesses"
+      ],
+      "fiabilite": {
+        "resumeFr": "Pas de fiabilité test-retest rapportée ; décrit une propriété énergétique moyenne, pas une capacité individuelle.",
+        "quotes": [
+          {
+            "sourceId": "src:minetti2002",
+            "locator": "Résumé PubMed",
+            "text": "The costs of walking (Cw) and running (Cr) were measured on 10 runners on a treadmill inclined between -0.45 to +0.45 at different speeds."
+          },
+          {
+            "sourceId": "src:minetti2002",
+            "locator": "Résumé PubMed",
+            "text": "The optimum gradients for mountain paths approximated 0.20-0.30 for both gaits."
+          }
+        ]
+      },
+      "limites": [
+        "Coût énergétique moyen de laboratoire ≠ capacité de montée individuelle ≠ performance en montagne"
+      ],
+      "inconnues": [
+        "Reproductibilité individuelle"
+      ],
+      "prerequisAvantUsageApp": [
+        "Ne pas utiliser comme mesure de capacité",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-cout-vertical-vk",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Coût énergétique vertical de la marche et de la course à vitesse verticale fixe (contexte kilomètre vertical)",
+      "dimension": "COUT_ENERGETIQUE_LABO",
+      "modaliteEtudiee": "marche et course sur tapis",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:giovanelli2016"
+      ],
+      "natureEtude": "Expérimentation en laboratoire",
+      "population": "Coureurs (hommes et femmes)",
+      "grandeur": "Coût énergétique vertical",
+      "unite": "J·kg⁻¹·m⁻¹",
+      "equipement": [
+        "tapis inclinable",
+        "calorimétrie indirecte",
+        "analyse vidéo"
+      ],
+      "conditions": [
+        "Plusieurs angles, vitesse verticale fixe, paliers de quelques minutes"
+      ],
+      "fiabilite": {
+        "resumeFr": "Mesure, pas méthode de test ; pas de fiabilité test-retest rapportée (déjà noté dans #236, ref:giovanelli2016).",
+        "quotes": [
+          {
+            "sourceId": "src:giovanelli2016",
+            "locator": "Résumé PubMed",
+            "text": "walked and ran for 5 min at seven different angles (9.4, 15.8, 20.4, 24.8, 30.0, 35.0, and 39.2°) all at a fixed vertical velocity (0.35 m/s)"
+          }
+        ]
+      },
+      "limites": [
+        "Énergétique de laboratoire, pas une capacité ni une performance"
+      ],
+      "inconnues": [
+        "Reproductibilité individuelle"
+      ],
+      "prerequisAvantUsageApp": [
+        "Ne pas utiliser comme mesure de capacité",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-iirt",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Test incrémental en pente sur tapis (IIRT) : vitesse fixe, pente croissante",
+      "dimension": "APTITUDE_AEROBIE_PENTE_LABO",
+      "modaliteEtudiee": "course sur tapis",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:delucas2022"
+      ],
+      "natureEtude": "Comparaison avec un test horizontal (validité), sans test-retest",
+      "population": "Coureurs de trail entraînés en endurance",
+      "grandeur": "Pente maximale atteinte et indices cardiorespiratoires",
+      "unite": "% de pente ; mL·kg⁻¹·min⁻¹",
+      "equipement": [
+        "tapis inclinable",
+        "analyseur d'échanges gazeux",
+        "lactatémie"
+      ],
+      "conditions": [
+        "Vitesse fixée à partir d'un test horizontal préalable, pente incrémentée jusqu'à épuisement"
+      ],
+      "fiabilite": {
+        "resumeFr": "Validité soutenue par les auteurs ; aucune fiabilité test-retest rapportée.",
+        "quotes": [
+          {
+            "sourceId": "src:delucas2022",
+            "locator": "Résumé PubMed",
+            "text": "Then, the IIRT was performed with the speed set at 50% of the peak speed obtained during the previous test, and the incline was incremented."
+          },
+          {
+            "sourceId": "src:delucas2022",
+            "locator": "Résumé PubMed",
+            "text": "The VO2peak and [La]peak were not significantly different between the protocols."
+          }
+        ]
+      },
+      "limites": [
+        "Laboratoire, test maximal ; pas de mesure de terrain",
+        "Nécessite un test horizontal préalable"
+      ],
+      "inconnues": [
+        "Reproductibilité",
+        "Lien avec la performance en montagne"
+      ],
+      "prerequisAvantUsageApp": [
+        "Étude de reproductibilité",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-incrementrail",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "IncremenTrail : test incrémental à pente constante piloté par la vitesse ascensionnelle",
+      "dimension": "APTITUDE_AEROBIE_PENTE_LABO",
+      "modaliteEtudiee": "course sur tapis",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:doucende2022"
+      ],
+      "natureEtude": "Étude de validité (critères de maximalité, comparaison à un exercice supramaximal)",
+      "population": "Spécialistes du trail",
+      "grandeur": "Vitesse ascensionnelle maximale et indices cardiorespiratoires",
+      "unite": "m·h⁻¹ ; mL·kg⁻¹·min⁻¹",
+      "equipement": [
+        "tapis inclinable",
+        "analyseur d'échanges gazeux",
+        "cardiofréquencemètre",
+        "lactatémie"
+      ],
+      "conditions": [
+        "Pente constante, vitesse ascensionnelle incrémentée chaque minute"
+      ],
+      "fiabilite": {
+        "resumeFr": "Grandeur la plus proche d'une vitesse verticale ; aucune fiabilité test-retest rapportée dans le résumé.",
+        "quotes": [
+          {
+            "sourceId": "src:doucende2022",
+            "locator": "Résumé PubMed",
+            "text": "IncT protocol included a constant gradient slope set at 25% during the whole test; the starting speed was 500 m·h-1 (25% slope and 2.06 km·h-1) and increased by 100 m·h-1 every minute (0.41 km·h-1)."
+          },
+          {
+            "sourceId": "src:doucende2022",
+            "locator": "Résumé PubMed",
+            "text": "During the IncT test, 16 athletes (80%) reached a plateau of maximal oxygen uptake"
+          }
+        ]
+      },
+      "limites": [
+        "Laboratoire ; pas de reproductibilité publiée dans la source lue",
+        "Population spécialisée"
+      ],
+      "inconnues": [
+        "Reproductibilité",
+        "Correspondance avec une vitesse verticale de terrain"
+      ],
+      "prerequisAvantUsageApp": [
+        "Étude de reproductibilité",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-test-trail-scheer",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Test « trail » incrémental en pente et en vitesse",
+      "dimension": "APTITUDE_AEROBIE_PENTE_LABO",
+      "modaliteEtudiee": "course sur tapis",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:scheer2018"
+      ],
+      "natureEtude": "Comparaison avec deux protocoles standards",
+      "population": "Coureurs de trail très entraînés",
+      "grandeur": "Consommation maximale d'oxygène et temps jusqu'à l'arrêt",
+      "unite": "mL·kg⁻¹·min⁻¹ ; s",
+      "equipement": [
+        "tapis inclinable",
+        "analyseur d'échanges gazeux"
+      ],
+      "conditions": [
+        "Incréments de pente et de vitesse (détail non lu)"
+      ],
+      "fiabilite": {
+        "resumeFr": "Les auteurs recommandent une évaluation complémentaire de la validité.",
+        "quotes": [
+          {
+            "sourceId": "src:scheer2018",
+            "locator": "Résumé PubMed",
+            "text": "This study supports the implementation of the trail test in practice, and recommends that its validity be evaluated further."
+          }
+        ]
+      },
+      "limites": [
+        "Petit effectif ; validité à confirmer"
+      ],
+      "inconnues": [
+        "Reproductibilité",
+        "Paliers exacts"
+      ],
+      "prerequisAvantUsageApp": [
+        "Validation complémentaire",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-strt-sous-max",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Test sous-maximal en montée sur tapis (STRT) : réponses physiologiques par palier",
+      "dimension": "REPONSE_SOUS_MAXIMALE_PENTE_LABO",
+      "modaliteEtudiee": "course sur tapis",
+      "status": "PROTOCOLE_REPRODUCTIBLE",
+      "sourceIds": [
+        "src:dewaal2026"
+      ],
+      "natureEtude": "Fiabilité test-retest (deux tests en montée)",
+      "population": "Coureurs d'ultra-trail masculins",
+      "grandeur": "Fréquence cardiaque, consommation d'oxygène, économie de course, RER, RPE par palier",
+      "unite": "bpm ; mL·kg⁻¹·min⁻¹ ; sans unité (RER, RPE)",
+      "equipement": [
+        "tapis inclinable",
+        "analyseur d'échanges gazeux",
+        "cardiofréquencemètre"
+      ],
+      "conditions": [
+        "Cinq paliers en montée ; tests séparés de quelques jours (détail des paliers non lu)"
+      ],
+      "fiabilite": {
+        "resumeFr": "Fréquence cardiaque la plus fiable ; VO2 et économie plus variables selon les paliers ; RPE la moins fiable.",
+        "quotes": [
+          {
+            "sourceId": "src:dewaal2026",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "Highest reliability and lowest TEM% were found in HR (ICC: 0.86-0.94; TEM%: 1.9-3.6%)"
+          },
+          {
+            "sourceId": "src:dewaal2026",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "RPE was least reliable (ICC: 0.57-0.70; TEM%: 9.6-13.3%)"
+          },
+          {
+            "sourceId": "src:dewaal2026",
+            "locator": "Résumé PubMed, CONCLUSIONS",
+            "text": "flat and steep uphill (+25%) RE were not correlated indicating the need for uphill testing amongst trail running populations"
+          }
+        ],
+        "indicateurVise": "HR"
+      },
+      "limites": [
+        "Mesure une réponse physiologique sous-maximale, pas une capacité de montée maximale ni une performance",
+        "Hommes uniquement",
+        "Résumé seulement"
+      ],
+      "inconnues": [
+        "Pentes et vitesses exactes des paliers",
+        "Lien avec la performance en montagne"
+      ],
+      "prerequisAvantUsageApp": [
+        "Décision de Claude : une réponse sous-maximale peut-elle documenter terrain.ascent ?",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-tmax-inclinaison",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Temps de maintien sur tapis incliné à plusieurs intensités relatives",
+      "dimension": "APTITUDE_AEROBIE_PENTE_LABO",
+      "modaliteEtudiee": "course sur tapis",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:ferley2015"
+      ],
+      "natureEtude": "Deux essais par condition ; reproductibilité jugée par absence de différence significative",
+      "population": "Coureurs de fond modérément entraînés",
+      "grandeur": "Temps jusqu'à l'épuisement et dynamique de la fréquence cardiaque",
+      "unite": "s ; bpm",
+      "equipement": [
+        "tapis inclinable",
+        "cardiofréquencemètre"
+      ],
+      "conditions": [
+        "Pente fixe, intensités relatives à la vitesse maximale aérobie"
+      ],
+      "fiabilite": {
+        "resumeFr": "Reproductibilité affirmée sur la base de tests t, sans ICC ni erreur type dans le résumé : statut prudent.",
+        "quotes": [
+          {
+            "sourceId": "src:ferley2015",
+            "locator": "Résumé PubMed",
+            "text": "Student's t-test revealed no significant differences in Tmax, HR(Plateau), and ½HR(Plateau) between trials 1 and 2 at any INC condition."
+          }
+        ]
+      },
+      "limites": [
+        "Absence de différence ≠ fiabilité démontrée",
+        "Orientation prescription d'entraînement dans le titre : non reprise"
+      ],
+      "inconnues": [
+        "ICC, erreur type"
+      ],
+      "prerequisAvantUsageApp": [
+        "Statistiques de fiabilité adaptées",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-terrain-colline",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Test incrémental de terrain sur une colline (répétitions de montée à allure croissante) avec analyse cardiopulmonaire portable",
+      "dimension": "APTITUDE_AEROBIE_PENTE_TERRAIN",
+      "modaliteEtudiee": "course en montée sur terrain",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:schoffl2021"
+      ],
+      "natureEtude": "Comparaison terrain vs tapis, sans test-retest",
+      "population": "Coureurs sur route et coureurs de trail (hommes)",
+      "grandeur": "Consommation d'oxygène de pic et variables cardiopulmonaires",
+      "unite": "mL·kg⁻¹·min⁻¹",
+      "equipement": [
+        "analyseur cardiopulmonaire portable",
+        "pente de terrain"
+      ],
+      "conditions": [
+        "Montée répétée plusieurs fois à allure croissante (consigne détaillée dans la citation)"
+      ],
+      "fiabilite": {
+        "resumeFr": "Aucune fiabilité rapportée ; VO2 de pic comparable au tapis, autres variables différentes.",
+        "quotes": [
+          {
+            "sourceId": "src:schoffl2021",
+            "locator": "Résumé PubMed",
+            "text": "a maximal incremental field test on a hill at 16% inclination which they were instructed to run up four times for three minutes, each time with a higher pace"
+          },
+          {
+            "sourceId": "src:schoffl2021",
+            "locator": "Résumé PubMed",
+            "text": "V˙O2peak was comparable for both test protocols."
+          }
+        ]
+      },
+      "limites": [
+        "Petit effectif ; dépend du terrain choisi ; matériel de laboratoire portable"
+      ],
+      "inconnues": [
+        "Reproductibilité",
+        "Transférabilité à d'autres pentes"
+      ],
+      "prerequisAvantUsageApp": [
+        "Étude de reproductibilité",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-sentier-batons",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Montée chronométrée sur sentier raide, avec et sans bâtons, effort maximal et sous-maximal",
+      "dimension": "PERFORMANCE_TERRAIN",
+      "modaliteEtudiee": "marche en montée sur sentier (avec ou sans bâtons)",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:giovanelli2022"
+      ],
+      "natureEtude": "Essais de terrain randomisés",
+      "population": "Participants entraînés (détail non lu)",
+      "grandeur": "Temps de montée et vitesse verticale moyenne",
+      "unite": "min:s ; m·h⁻¹",
+      "equipement": [
+        "sentier de montagne balisé",
+        "analyseur portable",
+        "cardiofréquencemètre",
+        "lactatémie"
+      ],
+      "conditions": [
+        "Sentier unique, efforts maximal et sous-maximal en ordre randomisé, jours séparés"
+      ],
+      "fiabilite": {
+        "resumeFr": "Essais répétés mais aucune statistique de fiabilité dans le résumé ; montre que la modalité (bâtons) change la performance.",
+        "quotes": [
+          {
+            "sourceId": "src:giovanelli2022",
+            "locator": "Résumé PubMed, PURPOSE",
+            "text": "on a steep uphill mountain path (1.3 km, 433 m of elevation gain)"
+          },
+          {
+            "sourceId": "src:giovanelli2022",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "Participants completed the maximal effort faster with poles versus without poles (18:51 [03:12] vs 19:19 [03:01] in min:s, P = .013, d = 0.08, small)."
+          }
+        ]
+      },
+      "limites": [
+        "Un seul parcours ; dépend du terrain, de la météo, de l'altitude",
+        "Bâtons = modalité distincte"
+      ],
+      "inconnues": [
+        "Reproductibilité test-retest",
+        "Transférabilité à d'autres parcours"
+      ],
+      "prerequisAvantUsageApp": [
+        "Étude de reproductibilité ; modalité fixée par Claude (CL-05)",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-vitesse-verticale-course",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Vitesse verticale mesurée en course par capteur inertiel (ultra-trail)",
+      "dimension": "PERFORMANCE_TERRAIN",
+      "modaliteEtudiee": "course/marche en compétition",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:jeker2020"
+      ],
+      "natureEtude": "Observation en compétition",
+      "population": "Coureurs d'un ultra-trail de montagne",
+      "grandeur": "Vitesse verticale en montée, hauteur et fréquence de foulée",
+      "unite": "m·h⁻¹ ; m ; Hz",
+      "equipement": [
+        "capteur inertiel à la jambe"
+      ],
+      "conditions": [
+        "Cols répartis sur la course, deux plages d'altitude"
+      ],
+      "fiabilite": {
+        "resumeFr": "Pas de fiabilité ; la vitesse verticale dépend de la distance parcourue (fatigue) et de l'altitude.",
+        "quotes": [
+          {
+            "sourceId": "src:jeker2020",
+            "locator": "Résumé PubMed",
+            "text": "During the first passes, the mean VS was faster at lower altitudes, but this difference disappeared at a quarter of the race length"
+          },
+          {
+            "sourceId": "src:jeker2020",
+            "locator": "Résumé PubMed",
+            "text": "The average VS, SH and SF were 547 ± 135 m/h, 0.23 ± 0.05 m and 0.66 ± 0.09 Hz."
+          }
+        ]
+      },
+      "limites": [
+        "Mesure d'exposition et de performance en course, confondue par la fatigue et l'altitude ; pas un test de capacité"
+      ],
+      "inconnues": [
+        "Validité comme indicateur de capacité"
+      ],
+      "prerequisAvantUsageApp": [
+        "Ne pas assimiler vitesse verticale observée et capacité",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-course-montee-predicteurs",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Vitesse moyenne sur sections d'une course en montée (kilomètre vertical amateur)",
+      "dimension": "PERFORMANCE_TERRAIN",
+      "modaliteEtudiee": "course en montée en compétition",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:berzosa2021"
+      ],
+      "natureEtude": "Observation sur une course",
+      "population": "Coureurs amateurs masculins expérimentés",
+      "grandeur": "Vitesse moyenne par section de pente comparable",
+      "unite": "km·h⁻¹ (non précisé dans le résumé)",
+      "equipement": [
+        "chronométrage par section",
+        "accéléromètres (impacts)"
+      ],
+      "conditions": [
+        "Parcours unique découpé en sections"
+      ],
+      "fiabilite": {
+        "resumeFr": "Pas de fiabilité ; corrélations avec masse et tonus musculaire seulement.",
+        "quotes": [
+          {
+            "sourceId": "src:berzosa2021",
+            "locator": "Résumé PubMed, METHODS",
+            "text": "In the racetrack (4.2 km long, 565 m high), seven sections were stablished."
+          }
+        ]
+      },
+      "limites": [
+        "Très petit effectif ; course unique"
+      ],
+      "inconnues": [
+        "Reproductibilité"
+      ],
+      "prerequisAvantUsageApp": [
+        "Ne pas utiliser seul",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-skimo-vo2max",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Test incrémental spécifique ski-alpinisme comparé à un test de course en montée",
+      "dimension": "APTITUDE_AEROBIE_PENTE_LABO",
+      "modaliteEtudiee": "ski-alpinisme et course en montée (laboratoire)",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:menz2021"
+      ],
+      "natureEtude": "Accord entre deux protocoles (pas un test-retest du même protocole)",
+      "population": "Ski-alpinistes (hommes et femmes)",
+      "grandeur": "Consommation maximale d'oxygène, fréquence cardiaque maximale, lactatémie",
+      "unite": "mL·min⁻¹·kg⁻¹ ; bpm ; mmol·L⁻¹",
+      "equipement": [
+        "tapis ou dispositif adapté au matériel de ski-alpinisme (détail non lu)",
+        "analyseur d'échanges gazeux"
+      ],
+      "conditions": [
+        "Deux tests incrémentaux"
+      ],
+      "fiabilite": {
+        "resumeFr": "Accord entre protocoles bon ; ce n'est pas une reproductibilité test-retest.",
+        "quotes": [
+          {
+            "sourceId": "src:menz2021",
+            "locator": "Résumé PubMed",
+            "text": "A significant correlation was found between V˙O2max SKIMO and V˙O2max running (p ≤ 0.001; ICC = 0.862 (95% CI: 0.670-0.946)). The coefficient of variation was 4.4% (95% CI: 3.3-6.5)."
+          }
+        ]
+      },
+      "limites": [
+        "Aptitude aérobie, pas performance de montée ; modalité ski distincte"
+      ],
+      "inconnues": [
+        "Reproductibilité test-retest"
+      ],
+      "prerequisAvantUsageApp": [
+        "Modalité fixée par Claude (CL-05)",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-test-terrain-fiable",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Test de terrain de capacité de montée (D+, vitesse verticale) avec fiabilité publiée",
+      "dimension": "PERFORMANCE_TERRAIN",
+      "modaliteEtudiee": "sans objet",
+      "status": "ABSENCE_DE_PREUVE",
+      "sourceIds": [
+        "srch:ascent-field"
+      ],
+      "natureEtude": "Recherche documentaire sans résultat",
+      "population": "Sans objet",
+      "grandeur": "Non définie",
+      "unite": "Non définie",
+      "equipement": [],
+      "conditions": [],
+      "fiabilite": {
+        "resumeFr": "Aucun test de terrain en montée avec reproductibilité test-retest publiée n'a été identifié.",
+        "quotes": []
+      },
+      "limites": [
+        "Recherche PubMed seulement, non exhaustive"
+      ],
+      "inconnues": [
+        "Existence hors PubMed"
+      ],
+      "prerequisAvantUsageApp": [
+        "Recherche complémentaire ou étude dédiée",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:asc-escaliers",
+      "rowId": "c5m-05",
+      "capacityProposal": {
+        "capacityId": "terrain.ascent",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false,
+        "noteFr": "Aucune facette proposée : la modalité reste une décision de Claude (CL-05) ; la modalité étudiée est notée à part."
+      },
+      "nomFr": "Test de montée d'escaliers chez des adultes sportifs",
+      "dimension": "PERFORMANCE_TERRAIN",
+      "modaliteEtudiee": "escaliers",
+      "status": "ABSENCE_DE_PREUVE",
+      "sourceIds": [
+        "srch:ascent-field"
+      ],
+      "natureEtude": "Recherche documentaire : résultats cliniques ou hors sujet",
+      "population": "Sans objet",
+      "grandeur": "Non définie",
+      "unite": "Non définie",
+      "equipement": [],
+      "conditions": [],
+      "fiabilite": {
+        "resumeFr": "Aucune source pertinente ouverte ; un article de 2026 sur un kilomètre vertical en escalier (PMID 42679002) a été vu mais non lu.",
+        "quotes": []
+      },
+      "limites": [
+        "Populations cliniques hors périmètre"
+      ],
+      "inconnues": [
+        "Tout"
+      ],
+      "prerequisAvantUsageApp": [
+        "Recherche complémentaire",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hrr-indices-revue",
+      "rowId": "c5m-08",
+      "capacityProposal": {
+        "capacityId": "energy.cardiac_recovery",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Indices de récupération de la fréquence cardiaque après exercice dynamique : synthèse de reproductibilité",
+      "dimension": "FENETRE_DE_MESURE",
+      "modaliteEtudiee": "variable selon les études",
+      "status": "PROTOCOLE_REPRODUCTIBLE",
+      "sourceIds": [
+        "src:fecchio2019"
+      ],
+      "natureEtude": "Revue systématique",
+      "population": "Majoritairement hommes en bonne santé",
+      "grandeur": "Baisse de fréquence cardiaque à des instants fixes après l'arrêt, ou constantes de décroissance",
+      "unite": "bpm ; s",
+      "equipement": [
+        "variable selon les études"
+      ],
+      "conditions": [
+        "Exercice dynamique ; ICC et CV comme critères"
+      ],
+      "fiabilite": {
+        "resumeFr": "Les indices à instants fixes sont reproductibles dans la plupart des conditions ; les constantes de temps le sont moins.",
+        "quotes": [
+          {
+            "sourceId": "src:fecchio2019",
+            "locator": "Résumé PubMed",
+            "text": "HRR60s, HRR120s and HRR300s exhibited good reproducibility for evaluating HRR in predominantly healthy males within research and clinical settings"
+          },
+          {
+            "sourceId": "src:fecchio2019",
+            "locator": "Résumé PubMed",
+            "text": "caution should be taken when employing other HRR indices (T30, HRRt) due to their poorer reproducibility"
+          }
+        ],
+        "indicateurVise": "HRR"
+      },
+      "limites": [
+        "Population surtout masculine",
+        "Hétérogénéité des protocoles d'exercice",
+        "Le cadre clinique de la revue est hors périmètre : Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale."
+      ],
+      "inconnues": [
+        "Reproductibilité chez les femmes et selon la modalité"
+      ],
+      "prerequisAvantUsageApp": [
+        "Choix d'une fenêtre unique par Claude",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hrr-tapis-bosquet",
+      "rowId": "c5m-08",
+      "capacityProposal": {
+        "capacityId": "energy.cardiac_recovery",
+        "facetsProposal": {
+          "modality": "run"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Récupération passive après exercice maximal et sous-maximal sur tapis",
+      "dimension": "INTENSITE_PREALABLE",
+      "modaliteEtudiee": "course sur tapis",
+      "status": "PROTOCOLE_REPRODUCTIBLE",
+      "sourceIds": [
+        "src:bosquet2008"
+      ],
+      "natureEtude": "Fiabilité test-retest",
+      "population": "Sujets en bonne santé",
+      "grandeur": "Fréquence cardiaque brute et delta aux minutes de récupération ; paramètres exponentiels",
+      "unite": "bpm ; % (SEM)",
+      "equipement": [
+        "tapis",
+        "cardiofréquencemètre (type non précisé dans le résumé)"
+      ],
+      "conditions": [
+        "Récupération passive après arrêt ; deux répétitions par intensité"
+      ],
+      "fiabilite": {
+        "resumeFr": "Fiabilité hétérogène ; la fréquence cardiaque brute est plus fiable que le delta, surtout à la première minute.",
+        "quotes": [
+          {
+            "sourceId": "src:bosquet2008",
+            "locator": "Résumé PubMed",
+            "text": "Relative reliability was lower for Delta HR when compared with raw HR (0.43 < ICC < 0.71 vs. 0.68 < ICC < 0.83, respectively)."
+          },
+          {
+            "sourceId": "src:bosquet2008",
+            "locator": "Résumé PubMed",
+            "text": "We conclude that passive postexercise HR recovery reliability is heterogeneous. Raw HR is the desired method to describe it."
+          }
+        ],
+        "indicateurVise": "HRR"
+      },
+      "limites": [
+        "Posture de récupération non précisée dans le résumé"
+      ],
+      "inconnues": [
+        "Posture, capteur"
+      ],
+      "prerequisAvantUsageApp": [
+        "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hrr-delta60-dupuy",
+      "rowId": "c5m-08",
+      "capacityProposal": {
+        "capacityId": "energy.cardiac_recovery",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Enregistrement de la fréquence cardiaque pendant la récupération après exercice maximal et sous-maximal (indices HRR et VFC)",
+      "dimension": "FENETRE_DE_MESURE",
+      "modaliteEtudiee": "non précisée dans le résumé",
+      "status": "PROTOCOLE_REPRODUCTIBLE",
+      "sourceIds": [
+        "src:dupuy2012"
+      ],
+      "natureEtude": "Fiabilité test-retest",
+      "population": "Hommes en bonne santé",
+      "grandeur": "Indices de récupération de la fréquence cardiaque, dont Δ60",
+      "unite": "bpm",
+      "equipement": [
+        "enregistrement des intervalles RR (type non précisé)"
+      ],
+      "conditions": [
+        "Répétition de chaque condition à quelques jours d'intervalle"
+      ],
+      "fiabilite": {
+        "resumeFr": "Grande variabilité selon l'indice ; Δ60 parmi les plus fiables ; fiabilité globale modérée.",
+        "quotes": [
+          {
+            "sourceId": "src:dupuy2012",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "A large range for ICC was observed for both indexes of HRR and HRV (0.12 <ICC<0.87 and 0.14 <ICC<0.97, respectively)."
+          },
+          {
+            "sourceId": "src:dupuy2012",
+            "locator": "Résumé PubMed, CONCLUSION",
+            "text": "∆60 (the absolute difference between heart rate immediately at the end of exercise and after 60 s) and HFnu (High Frequency expressed in normalized unit; that is, in a percentage of LF+HF) represent the most reliable parameters"
+          }
+        ],
+        "indicateurVise": "HRR"
+      },
+      "limites": [
+        "Hommes uniquement ; modalité non lue"
+      ],
+      "inconnues": [
+        "Modalité, posture, capteur"
+      ],
+      "prerequisAvantUsageApp": [
+        "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hrr-cyclo-arduini",
+      "rowId": "c5m-08",
+      "capacityProposal": {
+        "capacityId": "energy.cardiac_recovery",
+        "facetsProposal": {
+          "modality": "bike"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Récupération passive après exercice sous-maximal sur ergocycle à deux intensités internes",
+      "dimension": "INTENSITE_PREALABLE",
+      "modaliteEtudiee": "ergocycle",
+      "status": "PROTOCOLE_REPRODUCTIBLE",
+      "sourceIds": [
+        "src:arduini2011"
+      ],
+      "natureEtude": "Fiabilité test-retest",
+      "population": "Personnes en bonne santé",
+      "grandeur": "Récupération de la fréquence cardiaque selon huit modèles",
+      "unite": "bpm ; s",
+      "equipement": [
+        "ergocycle",
+        "cardiofréquencemètre (type non précisé)"
+      ],
+      "conditions": [
+        "Récupération passive ; retest dans les deux semaines"
+      ],
+      "fiabilite": {
+        "resumeFr": "Plus fiable après l'intensité la plus élevée ; cohérence absolue meilleure avec une fenêtre plus longue.",
+        "quotes": [
+          {
+            "sourceId": "src:arduini2011",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "assessment of HR recovery after 80% HR(max) exercise leads to more reliable values than after 65% HR(max) exercise (mean ICC: 0.827 vs. 0.747)"
+          },
+          {
+            "sourceId": "src:arduini2011",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "a longer recovery time increases the absolute consistency of the measurement (%SEM: 26.7 at 60s, 19.5 at 120s and 16.3 at 180s, irrespective of model or exercise intensity)"
+          }
+        ],
+        "indicateurVise": "HRR"
+      },
+      "limites": [
+        "Posture non précisée dans le résumé ; petit effectif"
+      ],
+      "inconnues": [
+        "Posture, capteur"
+      ],
+      "prerequisAvantUsageApp": [
+        "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hrr-lsct",
+      "rowId": "c5m-08",
+      "capacityProposal": {
+        "capacityId": "energy.cardiac_recovery",
+        "facetsProposal": {
+          "modality": "bike"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "HRR sur 60 s à la fin du test sous-maximal de Lamberts et Lambert (LSCT), ergocycle, paliers à fréquence cardiaque imposée",
+      "dimension": "PROTOCOLE_COMPLET",
+      "modaliteEtudiee": "vélo sur home-trainer",
+      "status": "PROTOCOLE_REPRODUCTIBLE",
+      "sourceIds": [
+        "src:lamberts2011",
+        "src:lamberts2024"
+      ],
+      "natureEtude": "Fiabilité (répétitions multiples) et relations avec la performance",
+      "population": "Cyclistes entraînés à élites (fiabilité : hommes)",
+      "grandeur": "HRR60 : différence entre la fréquence cardiaque moyenne en fin de dernier palier et la moyenne d'une fenêtre en fin de première minute de récupération",
+      "unite": "battements (bpm)",
+      "equipement": [
+        "vélo personnel sur home-trainer CompuTrainer",
+        "cardiofréquencemètre Suunto T6 (type de capteur non précisé dans le texte lu)"
+      ],
+      "conditions": [
+        "Trois paliers à pourcentages imposés de la fréquence cardiaque maximale déterminée lors d'un test de puissance maximale (voir citation)",
+        "À la fin du dernier palier : arrêt du pédalage, assis droit, sans parler",
+        "Définition des fenêtres de calcul : voir citation"
+      ],
+      "fiabilite": {
+        "resumeFr": "HRR60 très fiable dans ce protocole chez des cyclistes masculins entraînés.",
+        "quotes": [
+          {
+            "sourceId": "src:lamberts2024",
+            "locator": "Texte intégral PMC, Methods",
+            "text": "Within the LSCT, cyclists were asked to cycle at 60% of their personal HR max for 6 min (stage 1), followed by cycling for 6 min at 80% of HR max (stage 2) and cycling for 3 min at 90% of HR max (stage 3). Upon completion of stage 3, cyclists were asked to stop pedalling, sit upright, and not speak for 90 s."
+          },
+          {
+            "sourceId": "src:lamberts2024",
+            "locator": "Texte intégral PMC, Methods",
+            "text": "HRR 60 s was calculated as the mean difference between the last 16 s of stage 3 of the LSCT and the mean heart rate between 44 and 60 s into the recovery period"
+          },
+          {
+            "sourceId": "src:lamberts2024",
+            "locator": "Texte intégral PMC, Results",
+            "text": "which was similar to HRR 60 s (ICC = 0.97, TEM% = 4.3%)"
+          },
+          {
+            "sourceId": "src:lamberts2011",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "Mean power had stronger relationships with measures of cycling performance during the second (r=0.80-0.89) and third stages (r=0.91-0.94) of the LSCT than HRR (r=0.55-0.68)."
+          }
+        ],
+        "indicateurVise": "HRR"
+      },
+      "limites": [
+        "Cyclistes entraînés ; fiabilité établie chez des hommes",
+        "Nécessite une fréquence cardiaque maximale mesurée",
+        "Les pourcentages de paliers proviennent de la source et ne sont pas des consignes de l'application",
+        "Les auteurs (2024) signalent que l'HRR60 réagit vite aux changements de charge"
+      ],
+      "inconnues": [
+        "Transférabilité à la course, à la marche et aux autres modalités",
+        "Fiabilité chez les femmes"
+      ],
+      "prerequisAvantUsageApp": [
+        "Décision de Claude : retenir ce protocole complet comme candidat pour la modalité vélo uniquement",
+        "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hrr-posture",
+      "rowId": "c5m-08",
+      "capacityProposal": {
+        "capacityId": "energy.cardiac_recovery",
+        "facetsProposal": {
+          "modality": "run"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Effet de la posture de récupération (debout, assis, couché, couché jambes surélevées) sur la récupération cardiaque après course sous-maximale",
+      "dimension": "POSTURE",
+      "modaliteEtudiee": "course",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:buchheit2009"
+      ],
+      "natureEtude": "Étude expérimentale croisée",
+      "population": "Sujets modérément entraînés (hommes)",
+      "grandeur": "HRR et indices VFC pendant la récupération passive",
+      "unite": "bpm ; ms",
+      "equipement": [
+        "enregistrement des intervalles RR (type non précisé)"
+      ],
+      "conditions": [
+        "Récupération passive dans chacune des quatre postures, ordre aléatoire"
+      ],
+      "fiabilite": {
+        "resumeFr": "Pas de fiabilité : démontre un effet de posture qui impose de standardiser la posture.",
+        "quotes": [
+          {
+            "sourceId": "src:buchheit2009",
+            "locator": "Résumé PubMed",
+            "text": "the supine position accelerated and increased parasympathetic reactivation more than the other three positions"
+          },
+          {
+            "sourceId": "src:buchheit2009",
+            "locator": "Résumé PubMed",
+            "text": "In the post-SI condition, a position effect was preserved for HRR (P < 0.001)"
+          }
+        ]
+      },
+      "limites": [
+        "Petit effectif masculin"
+      ],
+      "inconnues": [
+        "Fiabilité par posture"
+      ],
+      "prerequisAvantUsageApp": [
+        "Posture unique fixée par Claude",
+        "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hrr-intensite-surmenage",
+      "rowId": "c5m-08",
+      "capacityProposal": {
+        "capacityId": "energy.cardiac_recovery",
+        "facetsProposal": {
+          "modality": "run"
+        },
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "HRR après protocole de course intermittent incrémental, suivi avant/après surcharge et affûtage",
+      "dimension": "INTERPRETATION",
+      "modaliteEtudiee": "course",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:lemeur2017"
+      ],
+      "natureEtude": "Étude longitudinale",
+      "population": "Triathlètes masculins expérimentés",
+      "grandeur": "HRR à différentes vitesses de course",
+      "unite": "bpm",
+      "equipement": [
+        "non précisé dans le résumé"
+      ],
+      "conditions": [
+        "Protocole intermittent incrémental jusqu'à épuisement"
+      ],
+      "fiabilite": {
+        "resumeFr": "Une HRR plus rapide n'indique pas systématiquement une meilleure performance ; interprétation contextuelle nécessaire.",
+        "quotes": [
+          {
+            "sourceId": "src:lemeur2017",
+            "locator": "Résumé PubMed, CONCLUSION",
+            "text": "These findings confirm that faster HRR does not systematically predict better physical performance."
+          }
+        ]
+      },
+      "limites": [
+        "Incohérence d'effectif dans le résumé (20 sujets annoncés, 8 + 13 sujets listés)",
+        "Interdit toute règle qui jugerait une récupération plus rapide comme meilleure"
+      ],
+      "inconnues": [
+        "Fiabilité du protocole"
+      ],
+      "prerequisAvantUsageApp": [
+        "Aucune règle d'interprétation automatique",
+        "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hrr-capteur-ppg",
+      "rowId": "c5m-08",
+      "capacityProposal": {
+        "capacityId": "energy.cardiac_recovery",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "Accord d'un capteur optique au poignet (Polar Unite) avec un ECG pour les paramètres de récupération",
+      "dimension": "CAPTEUR",
+      "modaliteEtudiee": "tapis et ergocycle",
+      "status": "PROTOCOLE_ETUDIE",
+      "sourceIds": [
+        "src:bretonneau2024"
+      ],
+      "natureEtude": "Étude d'accord capteur",
+      "population": "Participants hommes et femmes",
+      "grandeur": "Δ60 et constante de temps",
+      "unite": "bpm ; s",
+      "equipement": [
+        "capteur optique au poignet",
+        "ECG 10 dérivations (référence)"
+      ],
+      "conditions": [
+        "Repos, exercice sous-maximal puis récupération passive, sur tapis et sur ergocycle"
+      ],
+      "fiabilite": {
+        "resumeFr": "Le capteur poignet retarde la baisse de fréquence cardiaque ; accord acceptable seulement pour Δ60 sur ergocycle.",
+        "quotes": [
+          {
+            "sourceId": "src:bretonneau2024",
+            "locator": "Résumé PubMed, RESULTS",
+            "text": "In 97% of cases, the decrease in HR after exercise appeared later with the Unite."
+          },
+          {
+            "sourceId": "src:bretonneau2024",
+            "locator": "Résumé PubMed, CONCLUSIONS",
+            "text": "If a wrist-worn PPG monitor is used to assess HRR, we recommend performing the submaximal-intensity exercise on a bicycle ergometer and focusing on Δ60."
+          }
+        ]
+      },
+      "limites": [
+        "Un seul modèle de capteur ; accord, pas fiabilité test-retest"
+      ],
+      "inconnues": [
+        "Autres capteurs (ceinture thoracique non étudiée ici)"
+      ],
+      "prerequisAvantUsageApp": [
+        "Type de capteur fixé et déclaré",
+        "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale.",
+        "Aucun seuil de progression, aucune cible et aucune règle d'application ne sont tirés de cette entrée."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    },
+    {
+      "id": "proto:hrr-autres-modalites",
+      "rowId": "c5m-08",
+      "capacityProposal": {
+        "capacityId": "energy.cardiac_recovery",
+        "facetsProposal": {},
+        "statut": "PROPOSITION",
+        "inscritDansMatrice236": false
+      },
+      "nomFr": "HRR pour les modalités autres que course et vélo (natation, escalade, combat, hyrox, marche lestée, mobilité)",
+      "dimension": "MODALITE",
+      "modaliteEtudiee": "sans objet",
+      "status": "ABSENCE_DE_PREUVE",
+      "sourceIds": [
+        "srch:hrr-modalities"
+      ],
+      "natureEtude": "Recherche documentaire",
+      "population": "Sans objet",
+      "grandeur": "Non définie",
+      "unite": "Non définie",
+      "equipement": [],
+      "conditions": [],
+      "fiabilite": {
+        "resumeFr": "Aucune source ouverte dans cette session pour ces modalités.",
+        "quotes": []
+      },
+      "limites": [
+        "Recherche non exhaustive"
+      ],
+      "inconnues": [
+        "Tout"
+      ],
+      "prerequisAvantUsageApp": [
+        "Recherche complémentaire",
+        "Indicateur physiologique de suivi d'entraînement uniquement : aucun diagnostic, aucun score de santé, aucune règle médicale."
+      ],
+      "verifiedAt": "2026-10-29",
+      "quantitesCitees": []
+    }
+  ]
+}

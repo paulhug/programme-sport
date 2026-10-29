@@ -1,0 +1,36 @@
+1. Int J Environ Res Public Health. 2022 Aug 29;19(17):10747. doi: 
+10.3390/ijerph191710747.
+
+Description of ROM-SPORT I Battery: Keys to Assess Lower Limb Flexibility.
+
+Cejudo A(1)(2).
+
+Author information:
+(1)Department of Physical Activity and Sport, Faculty of Sport Sciences, CEIR 
+Campus Mare Nostrum (CMN), University of Murcia, 30720 Murcia, Spain.
+(2)Locomotor System and Sport Research Group (E0B5-07), University of Murcia, 
+30720 Murcia, Spain.
+
+Limited range of motion (ROM) is considered one of the most important intrinsic 
+and modifiable risk factors for the most common sports-related injuries. In 
+addition, controlling and monitoring an athlete's ROM is a strategy to achieve 
+optimal ROM and improve athletic performance in sports, especially those that 
+require high ROM in the major joints. Therefore, assessing ROM 
+(pre-participation, during a rehabilitation process, on return to play, etc.) is 
+important not only as a method to prevent sports injuries, but also as a 
+quantitative determinant of the potential of athletic performance. However, 
+despite the variety of different ROM assessment methods described in the 
+literature, there is no consensus on which methods are best suited for this 
+goal. Recently, the ROM-SPORT I battery has been shown to have advantages over 
+other ROM assessment methods. This tool has not yet been fully described in 
+detail for researchers, sports professionals, and clinicians to learn. The main 
+objective of this study is to describe the ROM-SPORT I battery tests in detail 
+using the following criteria: test description, simplicity of the test 
+procedure, low need for human and material resources, predictive validity, and 
+reliability.
+
+DOI: 10.3390/ijerph191710747
+PMCID: PMC9517817
+PMID: 36078461 [Indexed for MEDLINE]
+
+Conflict of interest statement: The authors declare no conflict of interest.
