@@ -96,4 +96,24 @@ class EncryptedArchiveTest {
         val d=directory();val k=key();val outside=Files.createTempFile("untrusted",".tmp");Files.createSymbolicLink(File(d,"000000000000.hpage").toPath(),outside)
         assertThrows(IllegalArgumentException::class.java){EncryptedArchiveJournal(d,"test"){k}.cursor("hc.weight")}
     }
+
+    /** Structural volume proof: no wall-clock threshold (machine-dependent). */
+    @Test fun largeScaleHistoricalArchiveKeepsCursorAndEveryPageReadable() {
+        val d=directory();val k=key();val s=EncryptedArchiveJournal(d,"test"){k}
+        val pages=40;val perPage=50
+        for (i in 0 until pages) {
+            val records=(0 until perPage).map { j ->
+                val r=batch(i.toLong()).upserts.single()
+                r.copy(key=r.key.copy(externalId="TEST-historical-${i}-${j}"),
+                    time=MeasureTime("2020-01-01T00:00:00.123456789Z"))
+            }
+            val page=batch(i.toLong(), if (i == 0) null else "TEST-token-${i}").copy(upserts=records)
+            s.append(page)
+        }
+        assertEquals(pages.toLong(),s.cursor("hc.weight")!!.page)
+        val replayed=mutableListOf<ArchiveBatch>();s.replay { replayed+=it }
+        assertEquals(pages,replayed.size)
+        assertEquals(pages*perPage,replayed.sumOf { it.upserts.size })
+        assertFalse(d.listFiles()!!.filter{it.extension=="hpage"}.any{it.readText().contains("TEST-SENSITIVE")})
+    }
 }
