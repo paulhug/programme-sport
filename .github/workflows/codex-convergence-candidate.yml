@@ -241,9 +241,11 @@ jobs:
         run: python3 tools/native-durability/accelerated.py --campaign health-performance --output build/reports/codex-beta-native/optimized
       - name: Comparer les preuves natives complètes sans mélanger les SHA
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
+        env:
+          BASELINE_OUTCOME: ${{ steps.baseline_measurement.outcome }}
         run: |
           set -euo pipefail
-          test "${{ steps.baseline_measurement.outcome }}" = "success"
+          test "$BASELINE_OUTCOME" = "success"
           python3 tools/native-durability/compare_health.py --root build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()
