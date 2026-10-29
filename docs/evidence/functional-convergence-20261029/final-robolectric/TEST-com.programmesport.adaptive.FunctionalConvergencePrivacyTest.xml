@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.FunctionalConvergencePrivacyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-29T11:55:32.100Z" hostname="5fc793d85e98" time="3.874">
+<testsuite name="com.programmesport.adaptive.FunctionalConvergencePrivacyTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-29T12:10:19.900Z" hostname="5fc793d85e98" time="4.041">
   <properties/>
-  <testcase name="theSameJournalConsentControlsNewHealthReadsAfterCorrectionAndRevocation" classname="com.programmesport.adaptive.FunctionalConvergencePrivacyTest" time="3.394"/>
+  <testcase name="theSameJournalConsentControlsNewHealthReadsAfterCorrectionAndRevocation" classname="com.programmesport.adaptive.FunctionalConvergencePrivacyTest" time="3.505"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

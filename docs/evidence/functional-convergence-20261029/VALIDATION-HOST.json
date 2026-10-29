@@ -11,7 +11,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "6bf717715516d1a3c446f1494d8065f78241aa87bb69e543ab63c79b67e98b62",
+        "sha256": "2494bf0ed50479fcebc483547fef18e5b617705e2ce907cf29b61b477d4772da",
         "cases": [
           "largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable",
           "keyboardLeavesBothControlsVisibleAndFullAnswerReachable",
@@ -28,7 +28,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "3a1a71baef67118dbbeaff47ebbe4431f32fe584df2fab630d89b9555964491c",
+        "sha256": "02a77c9f2bf9e6271196ba7c7f4ba7127a93db58be6ec0fc895e26afe6cbe8cd",
         "cases": [
           "hugeSavedOffsetStaysWithinItsAnchorMessage",
           "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
@@ -43,7 +43,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "61cd4547122d189191c1f43f8a0710d2e1e3c44b494ce4330c4dfbabd062ef62",
+        "sha256": "bba917a37b76d6e1cdcd892fc22b740d839e4ca7cd6ced33f14e2f89bd077887",
         "cases": [
           "shortResumeRestoresAnchorRatherThanLatest",
           "userReadingHistoryKeepsPositionWhileStreamingContinues",
@@ -56,7 +56,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "15f9814d592e607cbc8ab88a50553190f266348c17505c1a6042ccd2541a8bc1",
+        "sha256": "5d360d9df5ca98f1d929de0937015cb813cb4faa38637ae4c220ab4331d5ffd1",
         "cases": [
           "tenThousandHostRecordsRestoreCompletelyCancelLeavesNothingAndSamplesHeap",
           "localNewerHeadAndPersonalDecisionWinWhileConsentStaysLocal",
@@ -71,7 +71,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "aa8184b5abf8e72d925607af6189867a4f63c6ffae564b4ed68bcca205c05b2f",
+        "sha256": "97b42a3f90ad0f3331096fc58c6cfdac336d50d70c2d5ac73e2c0867643a3dec",
         "cases": [
           "theSameJournalConsentControlsNewHealthReadsAfterCorrectionAndRevocation"
         ]
@@ -82,7 +82,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "dc600dfeb6fd7a1674d1d16c26aedc2645b470d11cb9cf736d73279665cbd58f",
+        "sha256": "38fddcd592fa00bc7b6e4d35cf1da39b779c1f66d751a36bec1efa994a373320",
         "cases": [
           "editingAResultDoesNotReviveAnActivityExplicitlyCancelledInTheJournal",
           "correctionDowngradesCompletedToPartialThenAbandonedWithoutChangingIdentity",
@@ -96,7 +96,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "493fa11a878e12d041b7189f42b21f477f2c90fe4221cac5810eef2768477c9d",
+        "sha256": "e4dabcd5a21846db6bd95ce867758e667d3bbab2f5b8368b16806f51aa422ebe",
         "cases": [
           "twoYearsKeepHolesSeparateSourcesLateCorrectionsAndRevokedConsent",
           "historyTransfersItsSourceAndPeriodAndReturnsToTheSameCursor"
@@ -108,7 +108,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "0f3e58aaff32750efd2599f6b3f8e416b8f74e3098c2b432f016e5bc4b63c099",
+        "sha256": "5b7ea96bb6d57562665a3555a97c5d888690fb061c0d38c560d9263ff9b77192",
         "cases": [
           "anExternalWriterRefusesAtomicallyThenTheArchiveReopensIntact"
         ]
@@ -119,7 +119,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "79af501656c433ea075244f7d6157f18718ba6cf7a8d1ec4af857bcdd7b16cb0",
+        "sha256": "27b7e8f8c40cdf1986f413e5cd50b9497bc041488cb90bd02824f4bea89e4407",
         "cases": [
           "cancellationStaysPrimaryWhenCleanupAlsoFails",
           "cleanupFailureAfterSuccessfulReadRollsBackReceiptAndDoesNotClaimSuccess"
@@ -131,7 +131,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "d5a292dbe305d5c90063f93b8178e883393d70e5286ec4311b93e53fbc4b7c86",
+        "sha256": "01e685d932b142dc8559676baf957cf0cd356f209ff3d2bc1bf6ee3fb4410314",
         "cases": [
           "symlinkAtTheDestinationIsNeverReplacedNorFollowed",
           "concurrentRestoresOfOneIdentityPublishExactlyOneReadableJournal"
@@ -143,7 +143,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "6fc7b4602ab66f3ceaa0f4e649593511720030e77897a7ee471f3e3b8a0a0bb2",
+        "sha256": "1801fdb43bf5748f1d27f63cba7325599aa290d828d3733f8207505927bb110a",
         "cases": [
           "failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen[34]",
           "collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal[34]",
@@ -161,7 +161,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "bd6ded764c733fc11e5e268f151ed7098b8f700a1786797f84ec3bef0370566a",
+        "sha256": "d358c805d085e1cbd93090f18a9481333cfc5f60c7c0b1b9f186fef23d85862c",
         "cases": [
           "multiYearEncryptedRoundTripPreservesLifeAndSurvivesReopen",
           "journalRefusalsPreservePriorLifeForConflictSchemaAndWrongPassword"
@@ -173,7 +173,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "aa7f70dbff272ae63845b0f59af459ac3efe725d9f88ca82abe18b8d9fde6d8d",
+        "sha256": "f2a29358286d4ab0d99dd6a0d36282ed2318aae9dbc914c21fefc20cae0225b2",
         "cases": [
           "changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation",
           "sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts",
@@ -190,7 +190,7 @@
         "failures": 0,
         "errors": 0,
         "skipped": 0,
-        "sha256": "b22d00ef67e2d650c101ef3eb033cb58399c59b9ea1ba224de367360e000a3a8",
+        "sha256": "d99c6190d102958e1fc74e9014c26becd55cddab4a737c8a8c893b900d12545d",
         "cases": [
           "weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts",
           "adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap",
@@ -358,19 +358,19 @@
     {
       "path": "data-local/src/main/kotlin/com/programmesport/LocalStore.kt",
       "before_sha256": "483996c654b86095ceba55bf6d3de4963808daa5b392924ce176fc9780248648",
-      "after_sha256": "ce8a819b6fccda876a30af5d41ecc1ce89719b162f57bd50d7c0a75931c66375"
+      "after_sha256": "e3c54b7ae2d0fbaaed7d8a49270af2c9d9f3df5ff4c788572c2fc663f739a04f"
     }
   ],
   "source_worktree_base": "95cfb4d37dc90b779d91297971fcefbfca2d8d2e",
   "source_inputs_sha256": {
     ".github/workflows/codex-convergence-candidate.yml": "88b15428cbe6ee4a49e419430e3ce28adb3cbab8c5dfb58b56f2105a859b149d",
-    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "8a99833797a0273399f4785e29d5220bdcd7bafa5aae5c12a7eeaa623985db39",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt": "c245c3134cf5e3099f7ed8c283cf9206d739d202af5e164a17f9a4197c90ff02",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt": "6474e6076abaa6e06ac11411badfd2407f938970f768b524a94c612c0f1cb60e",
     "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergencePrivacyTest.kt": "68388b5834ca043dbc73e7b99a91d6f068b8580e5ea1b59742ac9170914f50cd",
-    "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergenceRepositoryTest.kt": "b70abdb1d22d9067a4d6b0c2e52bc78c7d67d2b85af84fabd589c769024620db",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/FunctionalConvergenceRepositoryTest.kt": "57acc363804c59bcb89c1f0dcfe65f078c0af3c482245ce8685f812d0a162546",
     "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthContentionConvergenceTest.kt": "91a222769bcfcb9727fa3ff5f013e9c028a7bab2fcbb23283f297f3ccbf6b42b",
     "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthDenseConvergenceBenchmarkTest.kt": "7a2f0b2acef6b7663f68fb4759664c56b109a3b1f607944c2dde992f485d3343",
-    "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "ce8a819b6fccda876a30af5d41ecc1ce89719b162f57bd50d7c0a75931c66375",
+    "data-local/src/main/kotlin/com/programmesport/LocalStore.kt": "e3c54b7ae2d0fbaaed7d8a49270af2c9d9f3df5ff4c788572c2fc663f739a04f",
     "tools/le_chemin_c0/test_functional_reception.py": "af6c5dc821990b7a567406d95d6e7edc3b975f8dafa7e87de54983c1c6dc8a78",
     "tools/native-durability/accelerated.py": "04f325055f12d7a3a9df9c00a48cdffd30574924dd4483c65a1482b1eb65b063",
     "tools/native-durability/shared/FunctionalConvergenceFixture.kt": "889495f95e3abe1d0d2e7b68f6369d98e3640c68dfae4d652cef824d4dc01445",

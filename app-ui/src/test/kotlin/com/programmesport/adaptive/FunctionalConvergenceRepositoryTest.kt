@@ -91,6 +91,11 @@ class FunctionalConvergenceRepositoryTest {
         assertEquals(SessionCommit.APPLIED,repo.commitSession(SessionCommand(action,SessionRevision.of(session))))
         assertEquals(ActivityState.CANCELLED,repo.activity(session.id)!!.state)
         assertFalse(Snapshot(repo.current(),true).input(pack).activities.any {it.id==session.id})
+        val current=Snapshot(repo.current(),true).sessions.single {it.id==session.id}
+        val reset=Action("SYNTHETIC-reset-cancelled",session.id,ActionKind.RESET_STEP,f.now,0,"SYNTHETIC",target=old.step)
+        repo.commitSession(SessionCommand(reset,SessionRevision.of(current)))
+        assertEquals(ActivityState.CANCELLED,repo.activity(session.id)!!.state)
+        assertFalse(Snapshot(repo.current(),true).input(pack).activities.any {it.id==session.id})
     }
 
 }

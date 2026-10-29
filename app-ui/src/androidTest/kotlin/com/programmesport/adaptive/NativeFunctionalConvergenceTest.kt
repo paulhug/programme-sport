@@ -597,6 +597,13 @@ class NativeFunctionalConvergenceTest {
             assertEquals(2,snapshot.goals.size)
             assertFalse(snapshot.settings.assistantHealthAccess)
             assertEquals(snapshot.sessions.single {it.id==id}.actual,snapshot.activities.single {it.id==id}.sets)
+            val cancelled=snapshot.activities.single {it.id==id}.copy(state=ActivityState.CANCELLED)
+            vm.repo.put("activity",id,Codec.json.encodeToString(Activity.serializer(),cancelled),cancelled.at)
+            val session=snapshot.sessions.single {it.id==id}
+            val reset=Action("SYNTHETIC-native-cancelled-reset",id,ActionKind.RESET_STEP,fixture.now,0,"SYNTHETIC",target=session.actual.first().step)
+            vm.repo.commitSession(SessionCommand(reset,SessionRevision.of(session)))
+            assertEquals(ActivityState.CANCELLED,vm.repo.activity(id)!!.state)
+            assertFalse(Snapshot(vm.repo.current(),true).input(vm.pack).activities.any {it.id==id})
         }
     }
 

@@ -2152,7 +2152,7 @@ class Repository(private val db: LocalDatabase, private val clock: Clock = Clock
                                 sets = next.actual,
                                 // A finished-step reset changes the outcome too. Preserve personal
                                 // metadata while publishing the same state as the session reducer.
-                                state = if (action.kind == ActionKind.RESET_STEP)
+                                state = if (action.kind == ActionKind.RESET_STEP && previousActivity.state != ActivityState.CANCELLED)
                                     SessionReducer.activity(next, previousActivity.zone).state
                                 else previousActivity.state,
                                 corrected = true,

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.programmesport.adaptive.WeeklyActionsP4Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-29T11:56:20.023Z" hostname="5fc793d85e98" time="1.149">
+<testsuite name="com.programmesport.adaptive.WeeklyActionsP4Test" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-29T12:11:06.283Z" hostname="5fc793d85e98" time="1.143">
   <properties/>
-  <testcase name="weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.396"/>
-  <testcase name="adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.138"/>
-  <testcase name="lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.105"/>
-  <testcase name="correctedPlannedActivityCannotBeStartedFromAnOldPreview" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.124"/>
-  <testcase name="secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.204"/>
-  <testcase name="anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.103"/>
-  <testcase name="budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.075"/>
+  <testcase name="weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.395"/>
+  <testcase name="adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.23"/>
+  <testcase name="lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.12"/>
+  <testcase name="correctedPlannedActivityCannotBeStartedFromAnOldPreview" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.105"/>
+  <testcase name="secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.097"/>
+  <testcase name="anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.098"/>
+  <testcase name="budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo" classname="com.programmesport.adaptive.WeeklyActionsP4Test" time="0.084"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[System.logW: A resource failed to call close. 
 System.logW: A resource failed to call close. 
