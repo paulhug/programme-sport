@@ -13,6 +13,7 @@ def compare(root):
         d=root/side
         run=json.loads((d/'accelerated.json').read_text())
         assert run['source_sha']==sha and run['api']==34
+        assert run['status']=='VALIDÉ INSTRUMENTATION, PAS GALAXY'
         assert 'KVM' in run['acceleration']
         assert run.get('emulatorVersion') and run.get('gpuMode')=='software' and run.get('samsungOfficialSdk') is False
         environments.append({k:run.get(k) for k in ('api','emulatorVersion','gpuMode','samsungOfficialSdk')})
@@ -31,7 +32,7 @@ def compare(root):
             count+=v['run_count']
         assert count==(2 if side=='baseline' else 6),(side,count)
         pairs.append(dict(source_sha=sha,tests=count,openMs=f['openKeyAuthSchemaMs'],ingestMs=f['ingestAndConfirmMs'],
-            timingsMs=p['timingsMs'],revocationArchiveOpens=p['revocationArchiveOpens'],revocationFacts=p['revocationFacts'],sampledPeakPssKb=p['sampledPeakPssKb'],sampledPeakJavaHeapBytes=p['sampledPeakJavaHeapBytes'],
+            timingsMs=p['timingsMs'],revocationArchiveOpens=p['revocationArchiveOpens'],revocationMatchesDeniedBaseline=p['revocationMatchesDeniedBaseline'],revocationStatusFactCount=p['revocationStatusFactCount'],sampledPeakPssKb=p['sampledPeakPssKb'],sampledPeakJavaHeapBytes=p['sampledPeakJavaHeapBytes'],
             processOpenMs=process['openMs'],processReadMs=process['readMs'],profile=p['readings'],queryPlans=p['queryPlans']))
     assert environments[0]==environments[1],'Environment mismatch'
     before,after=pairs

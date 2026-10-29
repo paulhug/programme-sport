@@ -63,9 +63,9 @@ class ReadProfilePrivacyTest(unittest.TestCase):
     def test_profile_accepts_only_fixed_numeric_counters_and_query_plans(self):
         from phase_costs import READ_PHASES, READ_NAMES, validate_read_profile
         import copy
-        value=dict(schema=3,synthetic=True,complete=True,revocationArchiveOpens=0,revocationFacts=0,timingsMs={n:0 for n in READ_NAMES|{'revoked'}},sampledPeakPssKb=0,sampledPeakJavaHeapBytes=0,queryPlans=dict(sqliteVersion='3.46.0',cipherVersion='4.6.1 community',plans={k:['SEARCH r USING INDEX revisions_type_end_time (type=? AND endSecond>?)'] for k in ('overlap','stamp','chunks')}),readings={n:{p:dict(count=0,nanos=0) for p in READ_PHASES} for n in READ_NAMES})
+        value=dict(schema=4,synthetic=True,complete=True,revocationArchiveOpens=0,revocationMatchesDeniedBaseline=True,revocationStatusFactCount=2,timingsMs={n:0 for n in READ_NAMES|{'revoked'}},sampledPeakPssKb=0,sampledPeakJavaHeapBytes=0,queryPlans=dict(sqliteVersion='3.46.0',cipherVersion='4.6.1 community',plans={k:['SEARCH r USING INDEX revisions_type_end_time (type=? AND endSecond>?)'] for k in ('overlap','stamp','chunks')}),readings={n:{p:dict(count=0,nanos=0) for p in READ_PHASES} for n in READ_NAMES})
         self.assertEqual(value,validate_read_profile(value))
-        for change in (lambda v:v.update(payload='PRIVATE'),lambda v:v['readings']['coldYear']['POINTS'].update(count='PRIVATE'),lambda v:v['queryPlans']['plans']['stamp'].append('PRIVATE\nPAYLOAD'),lambda v:v.update(complete=False),lambda v:v.update(revocationArchiveOpens=1),lambda v:v.update(revocationFacts=1)):
+        for change in (lambda v:v.update(payload='PRIVATE'),lambda v:v['readings']['coldYear']['POINTS'].update(count='PRIVATE'),lambda v:v['queryPlans']['plans']['stamp'].append('PRIVATE\nPAYLOAD'),lambda v:v.update(complete=False),lambda v:v.update(revocationArchiveOpens=1),lambda v:v.update(revocationMatchesDeniedBaseline=False),lambda v:v.update(revocationStatusFactCount='PRIVATE')):
             bad=copy.deepcopy(value);change(bad)
             with self.assertRaises(ValueError):validate_read_profile(bad)
 

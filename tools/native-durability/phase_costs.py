@@ -110,14 +110,16 @@ READ_NAMES = {'coldYear','coldRebuild1','coldRebuild2','warmMonth','reopenYears'
 
 def validate_read_profile(data):
     import re
-    if set(data) != {'schema','synthetic','complete','queryPlans','readings','timingsMs','sampledPeakPssKb','sampledPeakJavaHeapBytes','revocationArchiveOpens','revocationFacts'} or data['schema'] != 3 or data['synthetic'] is not True or data['complete'] is not True:
+    if set(data) != {'schema','synthetic','complete','queryPlans','readings','timingsMs','sampledPeakPssKb','sampledPeakJavaHeapBytes','revocationArchiveOpens','revocationMatchesDeniedBaseline','revocationStatusFactCount'} or data['schema'] != 4 or data['synthetic'] is not True or data['complete'] is not True:
         raise ValueError('Invalid read profile envelope')
     if set(data['readings']) != READ_NAMES:
         raise ValueError('Incomplete profile readings')
     if set(data['timingsMs'])!=READ_NAMES|{'revoked'} or any(type(v) is not int or not 0<=v<2**62 for v in data['timingsMs'].values()):
         raise ValueError('Invalid phase timings')
-    if any(type(data[k]) is not int or data[k]!=0 for k in ('revocationArchiveOpens','revocationFacts')):
-        raise ValueError('Revocation cannot open the archive or deliver facts')
+    if type(data['revocationArchiveOpens']) is not int or data['revocationArchiveOpens']!=0 or data['revocationMatchesDeniedBaseline'] is not True:
+        raise ValueError('Revocation cannot open the archive or change the denial response')
+    if type(data['revocationStatusFactCount']) is not int or not 0<=data['revocationStatusFactCount']<=16:
+        raise ValueError('Invalid denial status fact count')
     for key in ('sampledPeakPssKb','sampledPeakJavaHeapBytes'):
         if data[key] is not None and (type(data[key]) is not int or not 0<=data[key]<2**62):raise ValueError('Invalid sampled memory')
     for phases in data['readings'].values():

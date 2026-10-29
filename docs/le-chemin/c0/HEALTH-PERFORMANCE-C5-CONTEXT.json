@@ -6,8 +6,8 @@
   "dispatch_enabled": false,
   "C2": "CLOSED",
   "reviewed_files_sha256": {
-    ".github/workflows/codex-convergence-candidate.yml": "4dec3f7c2cbc19fd717e85c7593c8d2e3a95b0fc08999870d2528d7c71cbf05a",
-    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFineHistoryFixture.kt": "c796d98af7ffa6e4dac20b2f2fbd6a87b0c756a7ab20d0a7b312ad808104f0de",
+    ".github/workflows/codex-convergence-candidate.yml": "c7eea08e44ed0186501b0adbe17168b1cf23b1f8eff18da39f5fe055e400a898",
+    "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFineHistoryFixture.kt": "6b6b4275ca0823c5710680f8e4fac0c7d53c1fc6a2c5f1cc42eb2ac4c3b67e0e",
     "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformDurabilityTest.kt": "5dd0576a467cdc0ab356fb16a9256f75f7fdd59ddbb1c2c31d6c90ea3b663839",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthHistoryHost2027.kt": "4b8839f6893bc24bdbb1e4d89686d572aae5c000ccd81290d3bc7e21eec601af",
     "app-ui/src/main/kotlin/com/programmesport/adaptive/HealthMetricPersistentCache.kt": "e086a5ed2ae68be0119a0fbe2d2f0418c5e6a60e228c4b50580a115abeb06b7f",
@@ -27,12 +27,12 @@
     "domain-model/src/test/kotlin/com/programmesport/healtharchive/HealthNumericStreamingTest.kt": "76eaaea00c036044162cc7d162fd85b12d836db6e2633d6020950643d7173622",
     "tools/le_chemin_c0/test_functional_reception.py": "07242077d341228bba347bb373bbf2348a98284a8af4f7719898d6c7e8ca1430",
     "tools/native-durability/accelerated.py": "06645f83ca557f9ea377472d2fe8021161fc165e1a82abbb87f88664ff4ead24",
-    "tools/native-durability/compare_health.py": "9bab90fe9790b19f4eaac6e694329fde737659c3dac59cb919200578e7a8f639",
-    "tools/native-durability/phase_costs.py": "2566b322736dc33ee4c059557617146e79d40867a0ea7af67393f275283ee2b7",
+    "tools/native-durability/compare_health.py": "39e3af1f30ceb7f398c64373d8ad8f440e42d0a6586a909a6b6c92feb8e14ccd",
+    "tools/native-durability/phase_costs.py": "103e2f7a8f221d43d438982744fdec8c03c090ed02fec8ce153d3bbcb6a09cc2",
     "tools/native-durability/prepare_health_baseline.py": "6b35cef2bf7bbf1c8e5e08f2f2736ba9967fce4ca6de8bdd9a8a17eed45d1b62",
     "tools/native-durability/shared/HealthReadPlans.kt": "5270afd31c387ab670f2d2248edbcacf2bbe59153118f31547c450386c19e537",
-    "tools/native-durability/test_health_comparison.py": "e7b886a40cde35d5f1f72dfa8bb8dd3f7dc2765a8102996be2e9659efbdd8b3f",
-    "tools/native-durability/test_phases.py": "9af0c858e91b1c35925d40ab19067c7229150cf8ad2632db94b46ef2ab4e8bf9",
+    "tools/native-durability/test_health_comparison.py": "1cf805babd30958c975fb4f06fc96dbcdde89e75e4fd190f2e727299d2f721c3",
+    "tools/native-durability/test_phases.py": "56d55e82926ca3253fdd2110fc37f03b4b18c1afdaff1630ed79b094bee3bf09",
     "tools/native-durability/ui_platform.py": "ca8f17aa3f76cd69e40dda899105c0eff7b82a6c89a2a7a70d514b926536d9d1"
   },
   "c5_protocol_files_sha256": {

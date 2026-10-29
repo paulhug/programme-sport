@@ -31,7 +31,7 @@ internal object NativeFineHistoryFixture {
         val file=java.io.File(app.filesDir,"native-health-fine-metrics.json")
         val metrics=org.json.JSONObject().put("synthetic",true).put("complete",false)
         val profileFile=java.io.File(app.filesDir,"native-health-read-profile.json")
-        val profiles=org.json.JSONObject().put("schema",3).put("synthetic",true).put("complete",false)
+        val profiles=org.json.JSONObject().put("schema",4).put("synthetic",true).put("complete",false)
         val readings=org.json.JSONObject()
         profiles.put("readings",readings)
         file.writeText(metrics.toString())
@@ -111,23 +111,28 @@ internal object NativeFineHistoryFixture {
             // Real consent gate on the same million-point archive, after warming its projection.
             val preferences=Snapshot(app.repo.current(),true).settings
             try {
-                app.repo.put("settings","preferences",Codec.json.encodeToString(preferences.copy(assistantHealthAccess=true)))
                 val selectedMetric=healthHistoryAssistantSelection(selected,from,next,zone).healthMetric!!
                 val scope=AssistantHealthScope(AssistantHealthNeed.METRIC,
                     Instant.ofEpochMilli(selectedMetric.from),Instant.ofEpochMilli(selectedMetric.until),zone,true,metric=selectedMetric)
                 var opens=0
                 val adapter=AssistantHealthArchive(permitted={Snapshot(app.repo.current(),true).settings.assistantHealthAccess},
                     open={opens++;data})
-                assertTrue(adapter.read(scope).facts.isNotEmpty())
+                app.repo.put("settings","preferences",Codec.json.encodeToString(preferences.copy(assistantHealthAccess=false)))
+                val deniedBaseline=adapter.read(scope)
+                assertEquals(0,opens)
+                app.repo.put("settings","preferences",Codec.json.encodeToString(preferences.copy(assistantHealthAccess=true)))
+                val allowed=adapter.read(scope)
+                assertTrue(allowed.facts.isNotEmpty())
+                assertNotEquals(deniedBaseline,allowed)
                 assertEquals(1,opens)
                 app.repo.put("settings","preferences",Codec.json.encodeToString(preferences.copy(assistantHealthAccess=false)))
                 val beforeDenied=opens
                 val deniedAt=now()
                 val denied=adapter.read(scope)
                 timings.put("revoked",(now()-deniedAt)/1_000_000)
-                assertTrue(denied.facts.isEmpty())
+                assertEquals(deniedBaseline,denied)
                 assertEquals(beforeDenied,opens)
-                profiles.put("revocationArchiveOpens",opens-beforeDenied).put("revocationFacts",denied.facts.size)
+                profiles.put("revocationArchiveOpens",opens-beforeDenied).put("revocationMatchesDeniedBaseline",denied==deniedBaseline).put("revocationStatusFactCount",denied.facts.size)
             } finally {app.repo.put("settings","preferences",Codec.json.encodeToString(preferences))}
             metrics.put("records",days*2).put("finePoints",expected).put("sources",2).put("originalExact",true)
                 .put("dailyAppendRecords",2).put("dailyAppendFinePoints",600).put("personalExcludedPoints",1)

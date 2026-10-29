@@ -119,6 +119,10 @@ jobs:
           fi
           test -r /dev/kvm && test -w /dev/kvm
       - name: Mesurer SQLCipher ART avant optimisation sur le même runner
+        id: baseline_measurement
+        # Qualify the current code independently even if the baseline fails.
+        # The final gate below still rejects a failed baseline; no masked success.
+        continue-on-error: true
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
         timeout-minutes: 22
         working-directory: ${{ runner.temp }}/health-baseline
@@ -237,7 +241,10 @@ jobs:
         run: python3 tools/native-durability/accelerated.py --campaign health-performance --output build/reports/codex-beta-native/optimized
       - name: Comparer les preuves natives complètes sans mélanger les SHA
         if: env.CODEX_NATIVE_CAMPAIGN == 'health-performance'
-        run: python3 tools/native-durability/compare_health.py --root build/reports/codex-beta-native
+        run: |
+          set -euo pipefail
+          test "${{ steps.baseline_measurement.outcome }}" = "success"
+          python3 tools/native-durability/compare_health.py --root build/reports/codex-beta-native
       - name: Résumer les preuves terminales et les limites
         if: always()
         run: |
@@ -251,6 +258,9 @@ jobs:
           for p in sorted(Path('build/reports/codex-beta-native').glob('**/*results.json')):
               r=json.loads(p.read_text())
               print('NATIVE_RESULT', str(p.relative_to(Path('build/reports/codex-beta-native'))), json.dumps(r, ensure_ascii=False))
+          for pattern in ('**/read-profile.json','**/fine-history.json','**/process-read.json'):
+              for p in sorted(Path('build/reports/codex-beta-native').glob(pattern)):
+                  print('NATIVE_HEALTH_METADATA',str(p.relative_to(Path('build/reports/codex-beta-native'))),json.dumps(json.loads(p.read_text()),ensure_ascii=False))
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
