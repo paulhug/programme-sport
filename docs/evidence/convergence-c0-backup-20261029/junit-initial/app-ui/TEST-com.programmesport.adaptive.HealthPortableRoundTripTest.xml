@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthPortableRoundTripTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-10-29T08:51:55.139Z" hostname="5fc793d85e98" time="2.182">
+  <properties/>
+  <testcase name="encryptedPortableArchiveRetainsRawSourcesAndCorrectionsWithoutDuplicateRestore" classname="com.programmesport.adaptive.HealthPortableRoundTripTest" time="2.179"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

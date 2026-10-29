@@ -1,0 +1,76 @@
+{
+  "inventory": {
+    "qualities": 10,
+    "exercises": 203,
+    "tests": 15,
+    "sports": 9,
+    "capacities": 42,
+    "registered_existing_owners": 23,
+    "proposed_scopes": 47,
+    "c1_grouping_candidates": 202,
+    "new_versioned_method_records": 0
+  },
+  "statuses": {
+    "COUVERTE": 0,
+    "PARTIELLE": 22,
+    "SANS_METHODE_OU_TEST_FIABLE": 20
+  },
+  "protected_runtime": "C0_UNCHANGED_AGAINST_RECEIVING_BASE",
+  "runtime_protection": {
+    "historical_baseline_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
+    "baseline_sha": "9592afcb5ed125e94dd8a72c5a078764586968d3",
+    "backup_source_sha": "b84738e372ca1f64a667f64a17612f98c031dd11",
+    "backup_files_sha256": {
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/BackupRestoreReliabilityCampaignTest.kt": "da2a2ed98aef9da27e1df4d2e28b563b8862554fdcb2fd4a21dfd1960af47fd9",
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalBackupReliabilityCampaignTest.kt": "326a730d14ac5ab9f4592830a6962c866d128a861f5cc29db87f0de970712192",
+      "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt": "d14ce3c09db30a7cb0238d0832581173afaa293dd8d80bd41c0a96838a137a8f",
+      "data-local/src/test/kotlin/com/programmesport/healtharchive/EncryptedArchiveTest.kt": "5f7558bb67903508c2e867d8fd68eb545ff943f347e73d9714d77380f0d43c75",
+      "docs/evidence/backup-restore-reliability-199/MATRICE-ET-BILAN.md": "2a6c4bccef3c2fd377774613e8d4fdcf04c6700f30eae64bc05aa4360c7b0e55"
+    },
+    "additional_test_files_sha256": {
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRestoreCleanupTest.kt": "d0a16388ff602e89b9fc07629959ee9703751bdffe1bee733f86950c1e8de79b"
+    },
+    "additional_tool_files_sha256": {
+      "tools/secret-test-fixtures.json": "4cc13d6cda344bc1541a383f4c90aca56c63bc309501e079f097524dcfda76f3"
+    },
+    "protected_changes": [],
+    "policy": "C0 runtime neutral against receiving HEAD; only the exact reviewed backup delta is allowed.",
+    "preexisting_changes_since_historical": [
+      ".github/workflows/codex-convergence-candidate.yml",
+      "HANDOFF.md",
+      "KNOWN_ISSUES.md",
+      "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativeFunctionalConvergenceTest.kt",
+      "app-ui/src/androidTest/kotlin/com/programmesport/adaptive/NativePlatformEvidence.kt",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantConversationLayout.kt",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/AssistantScreen.kt",
+      "app-ui/src/main/kotlin/com/programmesport/adaptive/MainActivity.kt",
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/AssistantConversationLayoutTest.kt",
+      "app-ui/src/test/kotlin/com/programmesport/adaptive/WeekReviewJourneyTest.kt",
+      "docs/DIRECTION-CLAUDE.md",
+      "docs/LE-CHEMIN-EXPERIENCE.md",
+      "docs/contracts/CLAUDE-WORK-RELAYS.md",
+      "docs/evidence/candidate-20261028/COPILOT-IME.md",
+      "docs/evidence/candidate-20261028/RECETTE-PHYSIQUE.md",
+      "docs/evidence/candidate-20261028/WEEK-REVIEW-CANDIDATE.md",
+      "docs/evidence/candidate-20261028/copilot-ime-364-landscape.json",
+      "docs/evidence/candidate-20261028/copilot-ime-53-context-back.json",
+      "docs/evidence/candidate-20261028/copilot-ime-685-detached-list.json",
+      "docs/evidence/candidate-20261028/copilot-ime-6ca-insets.json",
+      "docs/evidence/candidate-20261028/copilot-ime-74-context-focus.json",
+      "docs/evidence/candidate-20261028/copilot-ime-74-sdk-attempt1.json",
+      "docs/evidence/candidate-20261028/copilot-ime-7cdf-host-gate.json",
+      "docs/evidence/candidate-20261028/copilot-ime-846-partial.json",
+      "docs/evidence/candidate-20261028/copilot-ime-938-orb-bench.json",
+      "docs/evidence/candidate-20261028/copilot-ime-9e-outer-error.json",
+      "docs/evidence/candidate-20261028/copilot-ime-ci-host.json",
+      "docs/evidence/candidate-20261028/copilot-ime-f8-root-ambiguity.json",
+      "docs/evidence/candidate-20261028/copilot-ime-host.json",
+      "docs/evidence/candidate-20261028/copilot-ime-native.json",
+      "docs/le-chemin/DECISION-CLAUDE-C0-C1.md",
+      "tools/native-durability/accelerated.py",
+      "tools/native-durability/test_accelerated.py",
+      "tools/native-durability/test_platform_case_diagnostics.py",
+      "tools/native-durability/ui_platform.py"
+    ]
+  }
+}

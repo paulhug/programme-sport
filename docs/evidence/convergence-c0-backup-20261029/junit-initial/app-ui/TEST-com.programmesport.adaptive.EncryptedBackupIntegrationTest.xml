@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.EncryptedBackupIntegrationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-29T08:51:25.140Z" hostname="5fc793d85e98" time="16.67">
+  <properties/>
+  <testcase name="cancellationDiscardsPendingSecretAndImport[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="6.107"/>
+  <testcase name="encryptedExportWrongPasswordAndExplicitRestore[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="1.848"/>
+  <testcase name="csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.484"/>
+  <testcase name="cancellationDiscardsPendingSecretAndImport" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="5.41"/>
+  <testcase name="encryptedExportWrongPasswordAndExplicitRestore" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="1.784"/>
+  <testcase name="csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery" classname="com.programmesport.adaptive.EncryptedBackupIntegrationTest" time="0.503"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

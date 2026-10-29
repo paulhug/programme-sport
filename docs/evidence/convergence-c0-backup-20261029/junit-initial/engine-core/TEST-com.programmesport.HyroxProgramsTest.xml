@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.HyroxProgramsTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-10-29T08:48:32.397Z" hostname="5fc793d85e98" time="0.435">
+  <properties/>
+  <testcase name="dose reprise de la derniere exposition complete - provenance datede dans les raisons" classname="com.programmesport.HyroxProgramsTest" time="0.215"/>
+  <testcase name="charges - poids du corps ou convention explicite, jamais de charge inventee" classname="com.programmesport.HyroxProgramsTest" time="0.014"/>
+  <testcase name="seance en cours ou hyrox indisponible - blocages explicites" classname="com.programmesport.HyroxProgramsTest" time="0.033"/>
+  <testcase name="sans objectif hybride actif - refus avec raison, aucune seance inventee" classname="com.programmesport.HyroxProgramsTest" time="0.036"/>
+  <testcase name="progression de charge - un seul palier apres deux seances comparables reussies, jamais avant" classname="com.programmesport.HyroxProgramsTest" time="0.011"/>
+  <testcase name="materiel non confirme - stations chargees ecartees, pas de charge fantome" classname="com.programmesport.HyroxProgramsTest" time="0.008"/>
+  <testcase name="red flag ou restriction de course - blocage, aucune seance dangereuse" classname="com.programmesport.HyroxProgramsTest" time="0.007"/>
+  <testcase name="determinisme - meme entree, meme seance, aucune horloge interne" classname="com.programmesport.HyroxProgramsTest" time="0.01"/>
+  <testcase name="sans allure declaree - refus, jamais d'allure inventee" classname="com.programmesport.HyroxProgramsTest" time="0.006"/>
+  <testcase name="reprise apres interruption - volume plafonne, stations reduites, aucun rattrapage" classname="com.programmesport.HyroxProgramsTest" time="0.011"/>
+  <testcase name="restriction no_heavy - aucune hausse proposee sur la station chargee" classname="com.programmesport.HyroxProgramsTest" time="0.01"/>
+  <testcase name="seance hybride valide - alternance course et stations, allures explicites, blocs completes" classname="com.programmesport.HyroxProgramsTest" time="0.008"/>
+  <testcase name="alternance anatomique - deux stations de meme dominante ne restent pas voisines si le pool le permet" classname="com.programmesport.HyroxProgramsTest" time="0.008"/>
+  <testcase name="repetitions au poids du corps - un pas de +2 seulement apres deux seances completes reussies" classname="com.programmesport.HyroxProgramsTest" time="0.025"/>
+  <testcase name="pas de standard officiel extrapolé - la seance ne pretend jamais etre un protocole HYROX" classname="com.programmesport.HyroxProgramsTest" time="0.008"/>
+  <testcase name="exposition incomplete - dose facile par defaut, jamais le maximum partiel" classname="com.programmesport.HyroxProgramsTest" time="0.006"/>
+  <testcase name="stations avec reference complete placees en tete - trie par historique" classname="com.programmesport.HyroxProgramsTest" time="0.018"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

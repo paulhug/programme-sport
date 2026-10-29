@@ -1,0 +1,1114 @@
+{
+  "schema_version": 1,
+  "proposal_status": "APPROVED_WITH_CHANGES_BY_CLAUDE",
+  "registry_version": "1.0-proposal",
+  "runtime_enabled": false,
+  "scopes": [
+    {
+      "id": "composition_respiration.breath_control:autonomous_supervised_pool",
+      "capacity_id": "composition_respiration.breath_control",
+      "facets": {},
+      "definition_fr": "Pratique autonome en piscine dans le cadre supervisé déjà exigé par le code ; aucune certification aquatique.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "autonomous_supervised_pool"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "energy.aerobic_base:field_running_proxy:modality_run",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "definition_fr": "Test de terrain en course (navettes ou distance sur temps fixé) ; indicateur indirect, ni watts ni laboratoire.",
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "field_running_proxy"
+      ],
+      "associated_protocol_ids": [
+        "cooper_720",
+        "leger_20m"
+      ]
+    },
+    {
+      "id": "energy.aerobic_base:flat_running_performance:modality_run",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "definition_fr": "Temps sur distance mesurée en course plate. Chaque distance et sa version de protocole restent distinctes.",
+      "conditions": {
+        "modality": "run",
+        "terrain": "flat",
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [
+        "run_5k",
+        "run_10k",
+        "run_15k",
+        "run_21k",
+        "run_30k",
+        "run_42k"
+      ],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [
+        {
+          "scope_id": "energy.aerobic_base:field_running_proxy:modality_run",
+          "status": "PROPOSED",
+          "justification_fr": "Même modalité de course, mais distance fixe et tests de terrain différents ; rapprochement proposé à examiner.",
+          "limitation_fr": "Aucune équivalence de protocole ni qualification de puissance ou de seuil ; aucune couverture avant approbation."
+        }
+      ],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "flat_running_performance"
+      ],
+      "associated_protocol_ids": [
+        "run_10k",
+        "run_15k",
+        "run_21k",
+        "run_30k",
+        "run_42k",
+        "run_5k"
+      ]
+    },
+    {
+      "id": "energy.aerobic_base:hybrid_stations",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {},
+      "definition_fr": "Contexte de stations hybrides personnel ; les exigences de chaque station ne sont pas interchangeables.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "hybrid_stations"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "energy.aerobic_base:multisport_exposure",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {},
+      "definition_fr": "Expositions multisports décrites par les données existantes, sans transfert implicite entre sports.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "multisport_exposure"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "energy.aerobic_base:running_feasibility:modality_run",
+      "capacity_id": "energy.aerobic_base",
+      "facets": {
+        "modality": "run"
+      },
+      "definition_fr": "Lecture de faisabilité en course ; ce lecteur n’est pas une méthode de préparation.",
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "running_feasibility"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "energy.anaerobic_capacity:hybrid_stations",
+      "capacity_id": "energy.anaerobic_capacity",
+      "facets": {},
+      "definition_fr": "Contexte de stations hybrides personnel ; les exigences de chaque station ne sont pas interchangeables.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "hybrid_stations"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "energy.max_aerobic_power:estimated_running_paces:modality_run",
+      "capacity_id": "energy.max_aerobic_power",
+      "facets": {
+        "modality": "run"
+      },
+      "definition_fr": "Allures estimées de course à partir d’une référence ; aucun seuil physiologique mesuré.",
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "estimated_running_paces"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "energy.max_aerobic_power:field_running_proxy:modality_run",
+      "capacity_id": "energy.max_aerobic_power",
+      "facets": {
+        "modality": "run"
+      },
+      "definition_fr": "Test de terrain en course (navettes ou distance sur temps fixé) ; indicateur indirect, ni watts ni laboratoire.",
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "field_running_proxy"
+      ],
+      "associated_protocol_ids": [
+        "cooper_720",
+        "leger_20m"
+      ]
+    },
+    {
+      "id": "energy.threshold:estimated_running_paces:modality_run",
+      "capacity_id": "energy.threshold",
+      "facets": {
+        "modality": "run"
+      },
+      "definition_fr": "Allures estimées de course à partir d’une référence ; aucun seuil physiologique mesuré.",
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "estimated_running_paces"
+      ],
+      "associated_protocol_ids": [
+        "run_10k",
+        "run_15k",
+        "run_21k",
+        "run_30k",
+        "run_42k",
+        "run_5k"
+      ]
+    },
+    {
+      "id": "energy.ultra_endurance:recent_discipline_exposure",
+      "capacity_id": "energy.ultra_endurance",
+      "facets": {},
+      "definition_fr": "Calibrage à partir des expositions récentes de la discipline, pas qualification universelle de longue durée.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "recent_discipline_exposure"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "energy.ultra_endurance:running_feasibility:modality_run",
+      "capacity_id": "energy.ultra_endurance",
+      "facets": {
+        "modality": "run"
+      },
+      "definition_fr": "Lecture de faisabilité en course ; ce lecteur n’est pas une méthode de préparation.",
+      "conditions": {
+        "modality": "run",
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "running_feasibility"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "mechanics.ankle_mobility:bounded_current_session",
+      "capacity_id": "mechanics.ankle_mobility",
+      "facets": {},
+      "definition_fr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "bounded_current_session"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "mechanics.ankle_mobility:legacy_quality",
+      "capacity_id": "mechanics.ankle_mobility",
+      "facets": {},
+      "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "legacy_quality"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "mechanics.hip_mobility:bounded_current_session",
+      "capacity_id": "mechanics.hip_mobility",
+      "facets": {},
+      "definition_fr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "bounded_current_session"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "mechanics.hip_mobility:legacy_quality",
+      "capacity_id": "mechanics.hip_mobility",
+      "facets": {},
+      "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "legacy_quality"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "mechanics.shoulder_mobility:bounded_current_session",
+      "capacity_id": "mechanics.shoulder_mobility",
+      "facets": {},
+      "definition_fr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "bounded_current_session"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "mechanics.shoulder_mobility:legacy_quality",
+      "capacity_id": "mechanics.shoulder_mobility",
+      "facets": {},
+      "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "legacy_quality"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "mechanics.thoracic_mobility:bounded_current_session",
+      "capacity_id": "mechanics.thoracic_mobility",
+      "facets": {},
+      "definition_fr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "bounded_current_session"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "mechanics.thoracic_mobility:legacy_quality",
+      "capacity_id": "mechanics.thoracic_mobility",
+      "facets": {},
+      "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "legacy_quality"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.core_stability:bounded_current_session",
+      "capacity_id": "muscle.core_stability",
+      "facets": {},
+      "definition_fr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "bounded_current_session"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.core_stability:front_plank_hold",
+      "capacity_id": "muscle.core_stability",
+      "facets": {},
+      "definition_fr": "Temps de maintien en gainage frontal, conditions du protocole du pack ; aucune stabilité clinique globale.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [
+        "plank_120"
+      ],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "front_plank_hold"
+      ],
+      "associated_protocol_ids": [
+        "plank_120"
+      ]
+    },
+    {
+      "id": "muscle.core_stability:legacy_quality",
+      "capacity_id": "muscle.core_stability",
+      "facets": {},
+      "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "legacy_quality"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.grip_endurance:bodyweight_dead_hang",
+      "capacity_id": "muscle.grip_endurance",
+      "facets": {},
+      "definition_fr": "Suspension continue au poids du corps ; prise et conditions doivent rester comparables. Ne mesure pas une force dynamométrique.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": "bodyweight",
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [
+        "hang_max"
+      ],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "bodyweight_dead_hang"
+      ],
+      "associated_protocol_ids": [
+        "hang_max"
+      ]
+    },
+    {
+      "id": "muscle.grip_strength:bodyweight_dead_hang",
+      "capacity_id": "muscle.grip_strength",
+      "facets": {},
+      "definition_fr": "Suspension continue au poids du corps ; prise et conditions doivent rester comparables. Ne mesure pas une force dynamométrique.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": "bodyweight",
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "bodyweight_dead_hang"
+      ],
+      "associated_protocol_ids": [
+        "hang_max"
+      ]
+    },
+    {
+      "id": "muscle.hinge_strength:legacy_quality",
+      "capacity_id": "muscle.hinge_strength",
+      "facets": {},
+      "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "legacy_quality"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.pull_strength:first_pullup_assessment",
+      "capacity_id": "muscle.pull_strength",
+      "facets": {},
+      "definition_fr": "Évaluation initiale liée à la première traction, sans équivalence avec une charge maximale.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "first_pullup_assessment"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.pull_strength:legacy_quality",
+      "capacity_id": "muscle.pull_strength",
+      "facets": {},
+      "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "legacy_quality"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.push_strength:legacy_quality",
+      "capacity_id": "muscle.push_strength",
+      "facets": {},
+      "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "legacy_quality"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.relative_strength:bodyweight_repetitions",
+      "capacity_id": "muscle.relative_strength",
+      "facets": {},
+      "definition_fr": "Répétitions au poids du corps ; ne mesure ni charge maximale ni force normalisée.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "bodyweight_repetitions"
+      ],
+      "associated_protocol_ids": [
+        "dips_max",
+        "pullup_max"
+      ]
+    },
+    {
+      "id": "muscle.relative_strength:first_pullup_assessment",
+      "capacity_id": "muscle.relative_strength",
+      "facets": {},
+      "definition_fr": "Évaluation initiale liée à la première traction, sans équivalence avec une charge maximale.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "first_pullup_assessment"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.relative_strength:observed_exercise_prescription",
+      "capacity_id": "muscle.relative_strength",
+      "facets": {},
+      "definition_fr": "Lecture/normalisation de la prescription d’exercice observée, sans méthode autonome de progression.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "observed_exercise_prescription"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.squat_strength:legacy_quality",
+      "capacity_id": "muscle.squat_strength",
+      "facets": {},
+      "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "legacy_quality"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.strength_endurance:bounded_current_session",
+      "capacity_id": "muscle.strength_endurance",
+      "facets": {},
+      "definition_fr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "bounded_current_session"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.strength_endurance:hybrid_stations",
+      "capacity_id": "muscle.strength_endurance",
+      "facets": {},
+      "definition_fr": "Contexte de stations hybrides personnel ; les exigences de chaque station ne sont pas interchangeables.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "hybrid_stations"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.strength_endurance:legacy_quality",
+      "capacity_id": "muscle.strength_endurance",
+      "facets": {},
+      "definition_fr": "Proxy de la qualité historique seulement. Sous-périmètre physique, modalité et population non spécifiés.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "legacy_quality"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.strength_endurance:observed_exercise_prescription",
+      "capacity_id": "muscle.strength_endurance",
+      "facets": {},
+      "definition_fr": "Lecture/normalisation de la prescription d’exercice observée, sans méthode autonome de progression.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "observed_exercise_prescription"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "muscle.strength_endurance:upper_body_repetition_endurance",
+      "capacity_id": "muscle.strength_endurance",
+      "facets": {},
+      "definition_fr": "Répétitions du haut du corps selon chaque protocole identifié ; traction, pompes et dips restent distincts.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [
+        "pullup_max",
+        "pushup_max",
+        "pushup_120",
+        "dips_max"
+      ],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "upper_body_repetition_endurance"
+      ],
+      "associated_protocol_ids": [
+        "dips_max",
+        "pullup_max",
+        "pushup_120",
+        "pushup_max",
+        "pushup_submax"
+      ]
+    },
+    {
+      "id": "muscle.strength_endurance:user_authored_session",
+      "capacity_id": "muscle.strength_endurance",
+      "facets": {},
+      "definition_fr": "Séance rédigée par la personne ; un conteneur ou une validation de forme ne qualifie pas une méthode.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "user_authored_session"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "skill.combat:non_contact_rounds",
+      "capacity_id": "skill.combat",
+      "facets": {},
+      "definition_fr": "Rounds personnels sans contact ; ni apprentissage de combat ni habilitation au contact.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "non_contact_rounds"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "skill.hybrid_transitions:personal_hyrox_chain",
+      "capacity_id": "skill.hybrid_transitions",
+      "facets": {},
+      "definition_fr": "Enchaînement HYROX personnel préparé ; aucune équivalence avec une compétition complète.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "personal_hyrox_chain"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "skill.hybrid_transitions:personal_multisport_brick",
+      "capacity_id": "skill.hybrid_transitions",
+      "facets": {},
+      "definition_fr": "Enchaînement personnel de disciplines ; chaque phase et transition garde ses limites.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "personal_multisport_brick"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "skill.hybrid_transitions:typed_multisport_phases",
+      "capacity_id": "skill.hybrid_transitions",
+      "facets": {},
+      "definition_fr": "Phases multisports typées et ordonnées ; pas de qualification par simple composition.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "typed_multisport_phases"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "skill.running:running_warmup",
+      "capacity_id": "skill.running",
+      "facets": {},
+      "definition_fr": "Préparation/normalisation de l’échauffement de course, pas méthode couvrant une aptitude complète.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "running_warmup"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "skill.swimming:autonomous_supervised_pool",
+      "capacity_id": "skill.swimming",
+      "facets": {},
+      "definition_fr": "Pratique autonome en piscine dans le cadre supervisé déjà exigé par le code ; aucune certification aquatique.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "autonomous_supervised_pool"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "skill.swimming:supervised_aquatic_learning",
+      "capacity_id": "skill.swimming",
+      "facets": {},
+      "definition_fr": "Apprentissage aquatique dans le cadre humain confirmé requis par les gardes existantes.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "supervised_aquatic_learning"
+      ],
+      "associated_protocol_ids": []
+    },
+    {
+      "id": "terrain.loaded_carry_endurance:bounded_current_session",
+      "capacity_id": "terrain.loaded_carry_endurance",
+      "facets": {},
+      "definition_fr": "Préparation bornée de la séance courante par les données disponibles et les gardes existantes.",
+      "conditions": {
+        "modality": null,
+        "terrain": null,
+        "load": null,
+        "population_limits_fr": "Conditions héritées seulement ; population non qualifiée au-delà des limites du solveur et du protocole. Aucune équivalence physiologique déduite."
+      },
+      "protocol_ids": [],
+      "status": "PROPOSED",
+      "contains": [],
+      "adapts_to": [],
+      "proposal_reason_fr": "Désambiguïser un périmètre effectivement utilisé dans la proposition initiale ; examen explicite de Claude requis.",
+      "limitations_fr": "Ni approbation du périmètre, ni relation de transfert, ni preuve sur une personne. Modalité absente = inconnue, jamais toutes modalités. Les protocoles associés ne sont pas interchangeables. Un champ de condition nul indique une inconnue, jamais une permission générale. Subdivision ou conditions supplémentaires à décider avant approbation.",
+      "legacy_scope_ids": [
+        "bounded_current_session"
+      ],
+      "associated_protocol_ids": []
+    }
+  ]
+}

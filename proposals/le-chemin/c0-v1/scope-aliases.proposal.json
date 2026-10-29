@@ -1,0 +1,99 @@
+{
+  "proposal_status": "APPROVED_WITH_CHANGES_BY_CLAUDE",
+  "legacy_scope_candidates": {
+    "autonomous_supervised_pool": [
+      "composition_respiration.breath_control:autonomous_supervised_pool",
+      "skill.swimming:autonomous_supervised_pool"
+    ],
+    "bodyweight_dead_hang": [
+      "muscle.grip_endurance:bodyweight_dead_hang",
+      "muscle.grip_strength:bodyweight_dead_hang"
+    ],
+    "bodyweight_repetitions": [
+      "muscle.relative_strength:bodyweight_repetitions"
+    ],
+    "bounded_current_session": [
+      "mechanics.ankle_mobility:bounded_current_session",
+      "mechanics.hip_mobility:bounded_current_session",
+      "mechanics.shoulder_mobility:bounded_current_session",
+      "mechanics.thoracic_mobility:bounded_current_session",
+      "muscle.core_stability:bounded_current_session",
+      "muscle.strength_endurance:bounded_current_session",
+      "terrain.loaded_carry_endurance:bounded_current_session"
+    ],
+    "estimated_running_paces": [
+      "energy.max_aerobic_power:estimated_running_paces:modality_run",
+      "energy.threshold:estimated_running_paces:modality_run"
+    ],
+    "field_running_proxy": [
+      "energy.aerobic_base:field_running_proxy:modality_run",
+      "energy.max_aerobic_power:field_running_proxy:modality_run"
+    ],
+    "first_pullup_assessment": [
+      "muscle.pull_strength:first_pullup_assessment",
+      "muscle.relative_strength:first_pullup_assessment"
+    ],
+    "flat_running_performance": [
+      "energy.aerobic_base:flat_running_performance:modality_run"
+    ],
+    "front_plank_hold": [
+      "muscle.core_stability:front_plank_hold"
+    ],
+    "hybrid_stations": [
+      "energy.aerobic_base:hybrid_stations",
+      "energy.anaerobic_capacity:hybrid_stations",
+      "muscle.strength_endurance:hybrid_stations"
+    ],
+    "legacy_quality": [
+      "mechanics.ankle_mobility:legacy_quality",
+      "mechanics.hip_mobility:legacy_quality",
+      "mechanics.shoulder_mobility:legacy_quality",
+      "mechanics.thoracic_mobility:legacy_quality",
+      "muscle.core_stability:legacy_quality",
+      "muscle.hinge_strength:legacy_quality",
+      "muscle.pull_strength:legacy_quality",
+      "muscle.push_strength:legacy_quality",
+      "muscle.squat_strength:legacy_quality",
+      "muscle.strength_endurance:legacy_quality"
+    ],
+    "multisport_exposure": [
+      "energy.aerobic_base:multisport_exposure"
+    ],
+    "non_contact_rounds": [
+      "skill.combat:non_contact_rounds"
+    ],
+    "observed_exercise_prescription": [
+      "muscle.relative_strength:observed_exercise_prescription",
+      "muscle.strength_endurance:observed_exercise_prescription"
+    ],
+    "personal_hyrox_chain": [
+      "skill.hybrid_transitions:personal_hyrox_chain"
+    ],
+    "personal_multisport_brick": [
+      "skill.hybrid_transitions:personal_multisport_brick"
+    ],
+    "recent_discipline_exposure": [
+      "energy.ultra_endurance:recent_discipline_exposure"
+    ],
+    "running_feasibility": [
+      "energy.aerobic_base:running_feasibility:modality_run",
+      "energy.ultra_endurance:running_feasibility:modality_run"
+    ],
+    "running_warmup": [
+      "skill.running:running_warmup"
+    ],
+    "supervised_aquatic_learning": [
+      "skill.swimming:supervised_aquatic_learning"
+    ],
+    "typed_multisport_phases": [
+      "skill.hybrid_transitions:typed_multisport_phases"
+    ],
+    "upper_body_repetition_endurance": [
+      "muscle.strength_endurance:upper_body_repetition_endurance"
+    ],
+    "user_authored_session": [
+      "muscle.strength_endurance:user_authored_session"
+    ]
+  },
+  "policy": "One-to-many candidates, not aliases proving coverage."
+}

@@ -1,0 +1,42 @@
+{
+  "209": {
+    "branch": "codex/integration-experience-190-20261027",
+    "sha": "9592afcb5ed125e94dd8a72c5a078764586968d3",
+    "disposition": "RECEIVING_BASE_OR_RECEIVED"
+  },
+  "225": {
+    "branch": "grokbot/chemin-c1-corpus-20261028",
+    "sha": "e917de9b16e2d56d6c8bacb8cc1b5991f5c06984",
+    "disposition": "CONSULTED_NOT_RECEIVED"
+  },
+  "226": {
+    "branch": "codex/le-chemin-c0-ontology-v1-20261028",
+    "sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "disposition": "RECEIVING_BASE_OR_RECEIVED"
+  },
+  "227": {
+    "branch": "grokbot/chemin-c5-recherches-20261028",
+    "sha": "858c50b799e23fa30b7050e6c123ef83965a5b28",
+    "disposition": "CONSULTED_NOT_RECEIVED"
+  },
+  "230": {
+    "branch": "grokbot/chemin-c5-archetypes-20261028",
+    "sha": "f15076f22c700d32da5782c390b7e544d49e4bab",
+    "disposition": "CONSULTED_NOT_RECEIVED"
+  },
+  "232": {
+    "branch": "grokbot/l-cl-48-visual-guides-missing",
+    "sha": "b9771a1becdb1991d57513029cc38077c5db8aaf",
+    "disposition": "CONSULTED_NOT_RECEIVED"
+  },
+  "233": {
+    "branch": "grokbot/l-cl-49-active-guides-reliability",
+    "sha": "393f5b20c986a292d7fc5a47466a77efe6eb48b0",
+    "disposition": "CONSULTED_NOT_RECEIVED"
+  },
+  "234": {
+    "branch": "grokbot/receive-231-on-209-backup-restore",
+    "sha": "b84738e372ca1f64a667f64a17612f98c031dd11",
+    "disposition": "RECEIVING_BASE_OR_RECEIVED"
+  }
+}

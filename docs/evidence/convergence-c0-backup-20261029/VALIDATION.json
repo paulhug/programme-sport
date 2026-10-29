@@ -1,0 +1,1797 @@
+{
+  "classification": "CONVERGENCE_C0_DOCUMENTARY_AND_BACKUP_RECEPTION",
+  "receiving_baseline_sha": "9592afcb5ed125e94dd8a72c5a078764586968d3",
+  "historical_c0_baseline_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
+  "c0_source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+  "backup_source_sha": "b84738e372ca1f64a667f64a17612f98c031dd11",
+  "compiled_inputs_manifest_sha256": "f7dda217514a0c84e5a521b47ba1d600270ac33f035a965298cf2657dc4ce332",
+  "compiled_snapshot_matches_final_inputs": true,
+  "runtime_source_trees": {
+    "anatomy-v2": {
+      "before": "096140f7c5517b249626faa1481bed0d0a0719b4",
+      "after": "096140f7c5517b249626faa1481bed0d0a0719b4"
+    },
+    "app-ui": {
+      "before": "fd5f7634cc8d67283d75bec9f2ecb1598e134bcb",
+      "after": "fd5f7634cc8d67283d75bec9f2ecb1598e134bcb"
+    },
+    "connectors": {
+      "before": "60473a1721044cce1920836acb044c8f2fa20fe6",
+      "after": "60473a1721044cce1920836acb044c8f2fa20fe6"
+    },
+    "content": {
+      "before": "49fd33a74757a35666356292b53e71ae63c8e080",
+      "after": "49fd33a74757a35666356292b53e71ae63c8e080"
+    },
+    "data-local": {
+      "before": "bf7fe3d903c229a0d264f782771421e07880847f",
+      "after": "2ce431bb32cde95b88212fe8bbe26b256eae1ced"
+    },
+    "domain-model": {
+      "before": "38834b8c6ca7b456c7eb84250ecf6614fe408d09",
+      "after": "38834b8c6ca7b456c7eb84250ecf6614fe408d09"
+    },
+    "editorial-2027": {
+      "before": "a42cbec408e22043a515a593bb8a1c04c331894a",
+      "after": "a42cbec408e22043a515a593bb8a1c04c331894a"
+    },
+    "engine-core": {
+      "before": "34a5799338fbb91ac5934c2c3edec1f679d37720",
+      "after": "34a5799338fbb91ac5934c2c3edec1f679d37720"
+    },
+    "exercise-media-v2": {
+      "before": "7a58c0f7869f7fc5bc4ba657a53571c71d359de5",
+      "after": "7a58c0f7869f7fc5bc4ba657a53571c71d359de5"
+    },
+    "exercise-visual-2027": {
+      "before": "33dae539ebf5ab785bbd3f4ca8c208d6922cbf99",
+      "after": "33dae539ebf5ab785bbd3f4ca8c208d6922cbf99"
+    },
+    "experience-2027": {
+      "before": "9402e7e3b62c444639d362c993a362e479a30a61",
+      "after": "9402e7e3b62c444639d362c993a362e479a30a61"
+    },
+    "map-v2": {
+      "before": "55d819cc1faa7640cc3bb80d0272b74a844eb867",
+      "after": "55d819cc1faa7640cc3bb80d0272b74a844eb867"
+    },
+    "media-factory-v2": {
+      "before": "167ca63d52e78527eb565218bc0b858a041bd627",
+      "after": "167ca63d52e78527eb565218bc0b858a041bd627"
+    },
+    "navigation-v2": {
+      "before": "b8956782bc3b57606608a15fb8a92ef4ada5c16e",
+      "after": "b8956782bc3b57606608a15fb8a92ef4ada5c16e"
+    },
+    "outdoor-follow": {
+      "before": "f6af48111835b2f2a0e48ecd5f08373f3720aa32",
+      "after": "f6af48111835b2f2a0e48ecd5f08373f3720aa32"
+    },
+    "route-export-v2": {
+      "before": "bf065d649c8b9b12e330477d11e4ea51504ce324",
+      "after": "bf065d649c8b9b12e330477d11e4ea51504ce324"
+    },
+    "route-safety-v2": {
+      "before": "64114dc34806e6d934b4dd09c20783643a151e01",
+      "after": "64114dc34806e6d934b4dd09c20783643a151e01"
+    }
+  },
+  "production_delta": [
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt"
+  ],
+  "initial_campaign": {
+    "engine-core": [
+      {
+        "suite": "com.programmesport.EncryptedBackupTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.EncryptedBackupTest.xml",
+        "xml_sha256": "14260e0a455e1891bfaa063865baf91a18e38975107df38a263c487fa41eb048",
+        "cases": [
+          {
+            "name": "refusesWeakOrUnboundedPasswordAndOversizedPayload",
+            "status": "PASSED"
+          },
+          {
+            "name": "roundTripIsRandomAndDoesNotExposePlaintext",
+            "status": "PASSED"
+          },
+          {
+            "name": "rejectsTruncationTrailingDataAndUnsupportedFormat",
+            "status": "PASSED"
+          },
+          {
+            "name": "wrongPasswordAndCorruptedCiphertextReleaseNoPlaintext",
+            "status": "PASSED"
+          },
+          {
+            "name": "hostileLengthsAndWorkFactorsRejectedBeforeDerivation",
+            "status": "PASSED"
+          },
+          {
+            "name": "interoperatesWithPythonUtf8Pbkdf2AndAesGcm",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.HyroxProgramsTest",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.HyroxProgramsTest.xml",
+        "xml_sha256": "7e34e9e9bde3655c8c2dd86627f478e411d1ef1bca86d36d66e3e6652f458402",
+        "cases": [
+          {
+            "name": "dose reprise de la derniere exposition complete - provenance datede dans les raisons",
+            "status": "PASSED"
+          },
+          {
+            "name": "charges - poids du corps ou convention explicite, jamais de charge inventee",
+            "status": "PASSED"
+          },
+          {
+            "name": "seance en cours ou hyrox indisponible - blocages explicites",
+            "status": "PASSED"
+          },
+          {
+            "name": "sans objectif hybride actif - refus avec raison, aucune seance inventee",
+            "status": "PASSED"
+          },
+          {
+            "name": "progression de charge - un seul palier apres deux seances comparables reussies, jamais avant",
+            "status": "PASSED"
+          },
+          {
+            "name": "materiel non confirme - stations chargees ecartees, pas de charge fantome",
+            "status": "PASSED"
+          },
+          {
+            "name": "red flag ou restriction de course - blocage, aucune seance dangereuse",
+            "status": "PASSED"
+          },
+          {
+            "name": "determinisme - meme entree, meme seance, aucune horloge interne",
+            "status": "PASSED"
+          },
+          {
+            "name": "sans allure declaree - refus, jamais d'allure inventee",
+            "status": "PASSED"
+          },
+          {
+            "name": "reprise apres interruption - volume plafonne, stations reduites, aucun rattrapage",
+            "status": "PASSED"
+          },
+          {
+            "name": "restriction no_heavy - aucune hausse proposee sur la station chargee",
+            "status": "PASSED"
+          },
+          {
+            "name": "seance hybride valide - alternance course et stations, allures explicites, blocs completes",
+            "status": "PASSED"
+          },
+          {
+            "name": "alternance anatomique - deux stations de meme dominante ne restent pas voisines si le pool le permet",
+            "status": "PASSED"
+          },
+          {
+            "name": "repetitions au poids du corps - un pas de +2 seulement apres deux seances completes reussies",
+            "status": "PASSED"
+          },
+          {
+            "name": "pas de standard officiel extrapolé - la seance ne pretend jamais etre un protocole HYROX",
+            "status": "PASSED"
+          },
+          {
+            "name": "exposition incomplete - dose facile par defaut, jamais le maximum partiel",
+            "status": "PASSED"
+          },
+          {
+            "name": "stations avec reference complete placees en tete - trie par historique",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.PortableHealthBackupTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.PortableHealthBackupTest.xml",
+        "xml_sha256": "fb9c3b98de0a9a7c2255c8f88bede06bd19445e4d32d64c313b4d369500aeadd",
+        "cases": [
+          {
+            "name": "emptyArchiveIsAuthenticatedAndEveryWriteIsRandomized",
+            "status": "PASSED"
+          },
+          {
+            "name": "wrongPasswordAndTamperedManifestNeverReachTheConsumer",
+            "status": "PASSED"
+          },
+          {
+            "name": "hostileEnvelopeLengthIsRejectedBeforeAnyLargeAllocation",
+            "status": "PASSED"
+          },
+          {
+            "name": "sourceOrDestinationFailureCleansEncryptedTemporaryFile",
+            "status": "PASSED"
+          },
+          {
+            "name": "partFromAnotherValidArchiveCannotBeSplicedUnderAnAuthenticatedManifest",
+            "status": "PASSED"
+          },
+          {
+            "name": "genuineTwoPartArchiveRestoresExactBytesOnDistinctReaderWithoutPlainSpool",
+            "status": "PASSED"
+          },
+          {
+            "name": "partialConsumerAndOldJournalFormatAreExplicitlyRejected",
+            "status": "PASSED"
+          },
+          {
+            "name": "corruptedPartTruncatedArchiveAndAppendedBytesCannotSucceed",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.RunningProgramsTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.RunningProgramsTest.xml",
+        "xml_sha256": "1bef07baa4cf9c35022ffe24826cae392a1fe0fe626194e70495540d23fb9216",
+        "cases": [
+          {
+            "name": "HighestPriorityGoalIsDefaultButAnExplicitChoiceIsStable",
+            "status": "PASSED"
+          },
+          {
+            "name": "RestLiveAvailabilityPainAndFatiguePreventNewWorkWithoutCreatingDebt",
+            "status": "PASSED"
+          },
+          {
+            "name": "MissingFactsExplainWhyNoSessionIsOfferedWithoutInventingDefaults",
+            "status": "PASSED"
+          },
+          {
+            "name": "EveryRunningGoalGetsSpecificWorkOnlyFromItsOwnStandardizedResult",
+            "status": "PASSED"
+          },
+          {
+            "name": "DistancesHaveDistinctDosesAndLucLegerUsesMeasuredFortyMetreRepeatsWithoutAFalseScore",
+            "status": "PASSED"
+          },
+          {
+            "name": "EasySessionKeepsTheLastEasyDurationAndIncludesWarmupCoreMobilityAndCooldown",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerAndroidReceptionTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerAndroidReceptionTest.xml",
+        "xml_sha256": "d1c33848c00bc241859db244a09f2a33c10abae738d3b919bb19a0f51ed2e6b1",
+        "cases": [
+          {
+            "name": "A5a Android storage validation still refuses contradictory or duplicate same-day exceptions",
+            "status": "PASSED"
+          },
+          {
+            "name": "A2 journal snapshot and director path apply the verified completed history",
+            "status": "PASSED"
+          },
+          {
+            "name": "A1 Android non-completed states never create a day preference",
+            "status": "PASSED"
+          },
+          {
+            "name": "A3 outdoor recordings needing review never count, verified ones do",
+            "status": "PASSED"
+          },
+          {
+            "name": "A4 weekly budgets through SportDirector - Thursday, and null keeps the historic call",
+            "status": "PASSED"
+          },
+          {
+            "name": "A5b director path blocks both slots of a contradictory occurrence and says it",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerCivilTimePolicyTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerCivilTimePolicyTest.xml",
+        "xml_sha256": "65ee961e0b5c622aa48b3d6c406e29faa803122583e7251065a946941bc7fb93",
+        "cases": [
+          {
+            "name": "nonexistent class is unresolved with no candidate and no invented start",
+            "status": "PASSED"
+          },
+          {
+            "name": "cancelled ambiguous class is reported but occupies nothing",
+            "status": "PASSED"
+          },
+          {
+            "name": "ambiguous class is listed unresolved with both real candidates and blocks its uncertainty",
+            "status": "PASSED"
+          },
+          {
+            "name": "move toward a nonexistent hour is unresolved and keeps the exact origin",
+            "status": "PASSED"
+          },
+          {
+            "name": "move from an ambiguous origin to an exact hour exposes the exact target only",
+            "status": "PASSED"
+          },
+          {
+            "name": "civil instant resolves exact ambiguous and nonexistent hours without choosing",
+            "status": "PASSED"
+          },
+          {
+            "name": "free slot startAt is the real instant of the displayed hour and feeds the proposal",
+            "status": "PASSED"
+          },
+          {
+            "name": "every placed time equals its declared local hour across both transitions",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerContradictionsStructureTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerContradictionsStructureTest.xml",
+        "xml_sha256": "3e86cd9aa986f9e79083fde292869a65f4211289bb4c93f566393523fdb5e5bb",
+        "cases": [
+          {
+            "name": "out-of-horizon origin - reported once, DST target issue carried",
+            "status": "PASSED"
+          },
+          {
+            "name": "no contradiction for single or identical exceptions",
+            "status": "PASSED"
+          },
+          {
+            "name": "cancel plus move - one contradiction with both readings, duplicates grouped, origin and target blocked",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerContradictoryExceptionsTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerContradictoryExceptionsTest.xml",
+        "xml_sha256": "26e8e1c4503a8c578708967b601792fac45277f05264b39beb45cc166c8099ac",
+        "cases": [
+          {
+            "name": "C6b move target on the skipped spring-forward hour competing with another move",
+            "status": "PASSED"
+          },
+          {
+            "name": "C1 cancelled and moved on the same origin - no slot of uncertain availability is used",
+            "status": "PASSED"
+          },
+          {
+            "name": "C5 out-of-horizon origin moved into the horizon and cancelled",
+            "status": "PASSED"
+          },
+          {
+            "name": "C7 restored contradictory exceptions are kept intact and treated conservatively",
+            "status": "PASSED"
+          },
+          {
+            "name": "C4 move then cancel - no ordering information so no guess in either list order",
+            "status": "PASSED"
+          },
+          {
+            "name": "C2 two competing moves - none is silently chosen",
+            "status": "PASSED"
+          },
+          {
+            "name": "C6a move target on the ambiguous fall-back hour plus a cancel",
+            "status": "PASSED"
+          },
+          {
+            "name": "C8 correction through existing restore then cancel or move gives the normal behaviour",
+            "status": "PASSED"
+          },
+          {
+            "name": "C3 identical duplicates behave exactly like a single exception",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerDstTest",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerDstTest.xml",
+        "xml_sha256": "0e7e3c2c03740ac18b35f03b200b8036715ba03aaea9e7a59b3651e03fdbf04e",
+        "cases": [
+          {
+            "name": "ambiguous 02h30 class on 2026-10-25 is not silently placed and is reported",
+            "status": "PASSED"
+          },
+          {
+            "name": "move away from a transition day keeps the transition-day origin exact",
+            "status": "PASSED"
+          },
+          {
+            "name": "club in another zone is planned on the user's real horizon across the date line",
+            "status": "PASSED"
+          },
+          {
+            "name": "move onto a transition day lands at the declared local hour and keeps the origin",
+            "status": "PASSED"
+          },
+          {
+            "name": "proposed session on a transition day starts at the displayed local hour",
+            "status": "PASSED"
+          },
+          {
+            "name": "conflict between a Paris class and a New York class is detected on the autumn transition day",
+            "status": "PASSED"
+          },
+          {
+            "name": "proposal never overlaps a class on a transition day",
+            "status": "PASSED"
+          },
+          {
+            "name": "nonexistent 02h30 class on 2027-03-28 is not silently shifted and is reported",
+            "status": "PASSED"
+          },
+          {
+            "name": "classes just before and just after the transition hour keep their declared local time",
+            "status": "PASSED"
+          },
+          {
+            "name": "free slot duration is the real elapsed time when the window spans the transition",
+            "status": "PASSED"
+          },
+          {
+            "name": "weekly 18h class stays at 18h around the autumn transition of 2026-10-25",
+            "status": "PASSED"
+          },
+          {
+            "name": "one-off 18h event on both transition days is at 18h local",
+            "status": "PASSED"
+          },
+          {
+            "name": "same-day hour change on the spring transition day is at the declared local hour",
+            "status": "PASSED"
+          },
+          {
+            "name": "weekly 18h class stays at 18h around the spring transition of 2027-03-28",
+            "status": "PASSED"
+          },
+          {
+            "name": "overlap check uses the effective moved occurrence not the vacated origin",
+            "status": "PASSED"
+          },
+          {
+            "name": "ordinary week keeps the historic start-of-day plus minutes result",
+            "status": "PASSED"
+          },
+          {
+            "name": "new york evening class rolls over to the next Paris day at the declared New York hour",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerGoalAttributionTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerGoalAttributionTest.xml",
+        "xml_sha256": "f719c177bd547b1d58a3ea69809ab383910c30275a899663117997007575f94f",
+        "cases": [
+          {
+            "name": "decisionsKeepTheD22c283aTraceExceptTheObsoleteClimbTemplateSentence",
+            "status": "PASSED"
+          },
+          {
+            "name": "theSameInputsProduceTheSameAttribution",
+            "status": "PASSED"
+          },
+          {
+            "name": "correctingOrRemovingTheActivityThatCreatedAPreferenceKeepsTheGoalAndChangesOnlyTheDay",
+            "status": "PASSED"
+          },
+          {
+            "name": "attributionIsStructuredAndDoesNotReadSentences",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerHorizonPastSlotsTest",
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerHorizonPastSlotsTest.xml",
+        "xml_sha256": "77eca5c48f12757b01eab413acf0c7283440e21d5a8084e6b9479bdb2c9b5db8",
+        "cases": [
+          {
+            "name": "duplicate moved exceptions for one origin produce a single occurrence",
+            "status": "PASSED"
+          },
+          {
+            "name": "moved-in occurrence conflicting with another class is reported never hidden",
+            "status": "PASSED"
+          },
+          {
+            "name": "moved-in target earlier today stays in the agenda even before now",
+            "status": "PASSED"
+          },
+          {
+            "name": "no free slot starting before now is proposed while past classes stay in the agenda",
+            "status": "PASSED"
+          },
+          {
+            "name": "moved-in occurrence of a New York club respects its zone and the US transition",
+            "status": "PASSED"
+          },
+          {
+            "name": "horizon edge - target inside is shown, target just outside is not",
+            "status": "PASSED"
+          },
+          {
+            "name": "occurrence moved from the previous week into the horizon is shown with its past origin",
+            "status": "PASSED"
+          },
+          {
+            "name": "exact move target of an ambiguous origin occupies its slot",
+            "status": "PASSED"
+          },
+          {
+            "name": "occurrence of the following week moved into the 14-day horizon appears at its moved date with its origin",
+            "status": "PASSED"
+          },
+          {
+            "name": "moved-in toward an ambiguous hour stays unresolved with its exact origin and no invented time",
+            "status": "PASSED"
+          },
+          {
+            "name": "moved-in occurrence onto the autumn transition day is at the declared hour",
+            "status": "PASSED"
+          },
+          {
+            "name": "past filter on a transition day uses real instants",
+            "status": "PASSED"
+          },
+          {
+            "name": "suspended engagement or origin beyond validity never brings a moved-in occurrence",
+            "status": "PASSED"
+          },
+          {
+            "name": "day change - late evening has no future slot so the proposal moves to the next day",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerPreferredDaysEvidenceTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerPreferredDaysEvidenceTest.xml",
+        "xml_sha256": "e1479c8f5afb21c00f2aa9093512a0a7ed6f67d876fb00fbb265e1d9f5ec25d9",
+        "cases": [
+          {
+            "name": "no history means no preference data and no history wording",
+            "status": "PASSED"
+          },
+          {
+            "name": "two sessions on the same civil day count once",
+            "status": "PASSED"
+          },
+          {
+            "name": "preference is computed not persisted and is deterministic",
+            "status": "PASSED"
+          },
+          {
+            "name": "preferred day unavailable falls back with null preference data",
+            "status": "PASSED"
+          },
+          {
+            "name": "ambiguous hours are never chosen on a preferred transition day",
+            "status": "PASSED"
+          },
+          {
+            "name": "thresholds - a weekday without a session in the last 21 days does not qualify",
+            "status": "PASSED"
+          },
+          {
+            "name": "coach refusal stays a refusal - history never creates a proposal",
+            "status": "PASSED"
+          },
+          {
+            "name": "applied preference exposes exactly the facts used",
+            "status": "PASSED"
+          },
+          {
+            "name": "thresholds - a weekday below one third of sessions does not qualify",
+            "status": "PASSED"
+          },
+          {
+            "name": "thresholds - three tuesdays out of four sessions qualify",
+            "status": "PASSED"
+          },
+          {
+            "name": "thresholds - fewer than four sessions never qualifies",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerPreferredDaysTest",
+        "tests": 18,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerPreferredDaysTest.xml",
+        "xml_sha256": "ce770045c26b096d22163ce506724103e27fa04d541cb683a4584ffdb5a30e41",
+        "cases": [
+          {
+            "name": "X1 weekday is computed in the activity's own time zone",
+            "status": "PASSED"
+          },
+          {
+            "name": "S1 regular recent history places the session on the habitual weekday",
+            "status": "PASSED"
+          },
+          {
+            "name": "S10b only past slots left gives an honest refusal naming past slots",
+            "status": "PASSED"
+          },
+          {
+            "name": "S2 a single session never creates a preference",
+            "status": "PASSED"
+          },
+          {
+            "name": "S3 no history keeps the exact first-compatible plan of the base",
+            "status": "PASSED"
+          },
+          {
+            "name": "S8b preferred Sunday on the autumn transition day keeps exact local time",
+            "status": "PASSED"
+          },
+          {
+            "name": "S6c activities unrelated to the goal never count",
+            "status": "PASSED"
+          },
+          {
+            "name": "S8a fourteen-day horizon across the 2026-10-25 transition keeps exact local times with a preference",
+            "status": "PASSED"
+          },
+          {
+            "name": "S10c only non-admissible activities and no slot - explicit refusal and nothing invented",
+            "status": "PASSED"
+          },
+          {
+            "name": "X2 past slots of a preferred day are never proposed",
+            "status": "PASSED"
+          },
+          {
+            "name": "S9 two computations with the same data are identical",
+            "status": "PASSED"
+          },
+          {
+            "name": "S6b corrected journal entries use current values and removed ones are ignored",
+            "status": "PASSED"
+          },
+          {
+            "name": "S6a non-admissible activities - planned cancelled estimated unreviewed conflicting or unproven - never count",
+            "status": "PASSED"
+          },
+          {
+            "name": "S4a club class on the usual day moves the session to another free slot",
+            "status": "PASSED"
+          },
+          {
+            "name": "S10a no admissible slot gives an explicit refusal without invented session or history claim",
+            "status": "PASSED"
+          },
+          {
+            "name": "S7 a long break gives no preference and no catch-up sessions",
+            "status": "PASSED"
+          },
+          {
+            "name": "S5 several goals - no duplicate and no extra session on the preferred day",
+            "status": "PASSED"
+          },
+          {
+            "name": "S4b preferred days fully booked by club classes fall back without claiming history",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerTest",
+        "tests": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerTest.xml",
+        "xml_sha256": "498f705a15b705d2ec3db65773bc2b9ac7a84c0fcff3a1bd57758ff9c8fd86ff",
+        "cases": [
+          {
+            "name": "complementary session is proposed in a free slot with a complete reason",
+            "status": "PASSED"
+          },
+          {
+            "name": "empty engagements produce zero occurrences and normal proposals",
+            "status": "PASSED"
+          },
+          {
+            "name": "free slot duration is capped at the window end even when the next engagement starts later",
+            "status": "PASSED"
+          },
+          {
+            "name": "cancelling one date frees the slot and triggers a sliding recalculation without debt",
+            "status": "PASSED"
+          },
+          {
+            "name": "club engagements produce occurrences without creating any realized activity",
+            "status": "PASSED"
+          },
+          {
+            "name": "recalculation is deterministic and keeps engagement information",
+            "status": "PASSED"
+          },
+          {
+            "name": "moving one date relocates the occurrence and keeps other weeks intact",
+            "status": "PASSED"
+          },
+          {
+            "name": "suspended or ended engagement produces no occurrence",
+            "status": "PASSED"
+          },
+          {
+            "name": "forty five minute session never overlaps an adjacent engagement",
+            "status": "PASSED"
+          },
+          {
+            "name": "planned engagement never feeds engine states as realized work",
+            "status": "PASSED"
+          },
+          {
+            "name": "overlapping engagements are reported never silently resolved",
+            "status": "PASSED"
+          },
+          {
+            "name": "fully booked horizon discards the proposal with an explicit reason",
+            "status": "PASSED"
+          },
+          {
+            "name": "one-off engagement occurs exactly once on its date",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.SportPlannerWeeklyBudgetsTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/engine-core/TEST-com.programmesport.SportPlannerWeeklyBudgetsTest.xml",
+        "xml_sha256": "fdebde1f30fbd48b6c8d6fa23e304c16f96c566dd38223e6acbfc9af0ddfe08d",
+        "cases": [
+          {
+            "name": "B2 unknown budgets keep the historic plan exactly",
+            "status": "PASSED"
+          },
+          {
+            "name": "B9 past slots keep priority over a declared budget",
+            "status": "PASSED"
+          },
+          {
+            "name": "B5 a club class moved or cancelled is recomputed without false duplicate",
+            "status": "PASSED"
+          },
+          {
+            "name": "B6 the budget weekday is the local civil day in Europe-Paris not the UTC day",
+            "status": "PASSED"
+          },
+          {
+            "name": "B3 a preferred day with an insufficient budget yields another time",
+            "status": "PASSED"
+          },
+          {
+            "name": "B8 several goals - no debt and no artificial session",
+            "status": "PASSED"
+          },
+          {
+            "name": "B4a an adaptable session is shortened by the engine to the declared budget",
+            "status": "PASSED"
+          },
+          {
+            "name": "B1 Tuesday 20 min and Thursday 60 min - a run is not forced on Tuesday",
+            "status": "PASSED"
+          },
+          {
+            "name": "B7a 25 October 2026 fall back keeps exact times and the Sunday budget",
+            "status": "PASSED"
+          },
+          {
+            "name": "B7b 28 March 2027 spring forward keeps exact times and the local Sunday budget",
+            "status": "PASSED"
+          },
+          {
+            "name": "B2b an undeclared day is unknown not unavailable",
+            "status": "PASSED"
+          },
+          {
+            "name": "B4b a non-shortenable session is refused explicitly not stretched over the budget",
+            "status": "PASSED"
+          }
+        ]
+      }
+    ],
+    "data-local": [
+      {
+        "suite": "com.programmesport.OfflineMapStoreTest",
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/data-local/TEST-com.programmesport.OfflineMapStoreTest.xml",
+        "xml_sha256": "6cb366cc75b6561269a27dd58f3a46fb57acd956b3b48db56df135460eaed5e4",
+        "cases": [
+          {
+            "name": "uncommittedOrMissingPageNeverReplacesReadyPackage",
+            "status": "PASSED"
+          },
+          {
+            "name": "downloadCloseAirplaneReopenKeepsEveryDetailedPointAndAltitudeWithoutAnyNetworkPort",
+            "status": "PASSED"
+          },
+          {
+            "name": "corruptionAndWrongKeyFailClosedWithoutDeletingOriginal",
+            "status": "PASSED"
+          },
+          {
+            "name": "fullLogicalStorageBudgetRejectsReplacementWithoutLosingTheCommittedPages",
+            "status": "PASSED"
+          },
+          {
+            "name": "denseViewportIsExplicitAndZoomedWindowRemainsNavigable",
+            "status": "PASSED"
+          },
+          {
+            "name": "unsupportedSchemaAndOversizedIndividualCountLeaveOtherZonesReadable",
+            "status": "PASSED"
+          },
+          {
+            "name": "corridorReopensEncryptedWithoutClaimingItsInteriorAndPreservesOldPackageOnFailure",
+            "status": "PASSED"
+          },
+          {
+            "name": "thousandsOfPoiKeepTheViewportBoundExplicitInsteadOfAllocatingAnUnboundedList",
+            "status": "PASSED"
+          },
+          {
+            "name": "pageNamesCannotEscapeAndDeleteRemovesOnlyRequestedPackage",
+            "status": "PASSED"
+          },
+          {
+            "name": "overflowingLayerCountsCannotReplaceTheCommittedPackage",
+            "status": "PASSED"
+          },
+          {
+            "name": "twentyZonesStayIndependentAndDeletionFreesAPlaceForAnotherZone",
+            "status": "PASSED"
+          },
+          {
+            "name": "packageRootSymlinkCannotReadOrDeleteAnOutsideFolder",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.healtharchive.EncryptedArchiveTest",
+        "tests": 17,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/data-local/TEST-com.programmesport.healtharchive.EncryptedArchiveTest.xml",
+        "xml_sha256": "67d186ef8d10473daed9d55a924bae068f32bb29195737b8049dc88d75b70610",
+        "cases": [
+          {
+            "name": "tombstoneRoundTripPreservesDetectionTime",
+            "status": "PASSED"
+          },
+          {
+            "name": "totalPageNodeBudgetCannotCreateAnUnreadableJournal",
+            "status": "PASSED"
+          },
+          {
+            "name": "missingInteriorPageDetected",
+            "status": "PASSED"
+          },
+          {
+            "name": "malformedUtf8CannotSilentlyChangeProvenance",
+            "status": "PASSED"
+          },
+          {
+            "name": "orphanEncryptedTemporaryDoesNotAdvanceCursor",
+            "status": "PASSED"
+          },
+          {
+            "name": "largeScaleHistoricalArchiveKeepsCursorAndEveryPageReadable",
+            "status": "PASSED"
+          },
+          {
+            "name": "duplicateCommitDoesNotAppendAgain",
+            "status": "PASSED"
+          },
+          {
+            "name": "symlinkPageRejected",
+            "status": "PASSED"
+          },
+          {
+            "name": "impossibleTimestampAndOffsetNeverCommit",
+            "status": "PASSED"
+          },
+          {
+            "name": "largePayloadIsRejectedWithoutCursorCommit",
+            "status": "PASSED"
+          },
+          {
+            "name": "maliciousDeepJsonRejectedBeforeDecode",
+            "status": "PASSED"
+          },
+          {
+            "name": "canonicalHashIgnoresImportTimeButDetectsChangedValue",
+            "status": "PASSED"
+          },
+          {
+            "name": "copiedPageFromOtherArchiveDetected",
+            "status": "PASSED"
+          },
+          {
+            "name": "unknownRawMetricAndRevisionRoundTrip",
+            "status": "PASSED"
+          },
+          {
+            "name": "wrongKeyFailsClosedAndDoesNotResetFiles",
+            "status": "PASSED"
+          },
+          {
+            "name": "ciphertextTamperingDetected",
+            "status": "PASSED"
+          },
+          {
+            "name": "restartRecoversDataAndCursorTogether",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.healtharchive.ReviewedHealthPagesTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/data-local/TEST-com.programmesport.healtharchive.ReviewedHealthPagesTest.xml",
+        "xml_sha256": "c31cf63df943723584b66626b2f1beaa2bb7f90928185f8cc9f6ef4c33f7995f",
+        "cases": [
+          {
+            "name": "noWriteWithoutConfirmation",
+            "status": "PASSED"
+          },
+          {
+            "name": "browsingPagesNeverRewritesEncryptedArchiveOrLosesLaterRecords",
+            "status": "PASSED"
+          },
+          {
+            "name": "wrongKeyFailsWithoutReplacingCiphertext",
+            "status": "PASSED"
+          },
+          {
+            "name": "deletionRequiresConfirmationAndIsVerifiableAfterReopen",
+            "status": "PASSED"
+          },
+          {
+            "name": "pathTraversalAndSymlinksFailClosed",
+            "status": "PASSED"
+          },
+          {
+            "name": "repeatedConfirmationAndChangedQueryCannotOverwritePages",
+            "status": "PASSED"
+          },
+          {
+            "name": "reopenPreservesContextAndCursorAndFineValues",
+            "status": "PASSED"
+          },
+          {
+            "name": "explicitPageLimitDoesNotDiscardConfirmedHistory",
+            "status": "PASSED"
+          }
+        ]
+      }
+    ],
+    "app-ui": [
+      {
+        "suite": "com.programmesport.adaptive.AppLockJourneyTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.AppLockJourneyTest.xml",
+        "xml_sha256": "df4856ad45e523a479c4c7df41ba70351b218be58a506b87e32ca4592ec0d89a",
+        "cases": [
+          {
+            "name": "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[35]",
+            "status": "PASSED"
+          },
+          {
+            "name": "BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.AssistantContextV2JourneyTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.AssistantContextV2JourneyTest.xml",
+        "xml_sha256": "7ed41db895c8e51dd5bcef2725f5f5f7deece4555b1b1633271c5e3d13f078cb",
+        "cases": [
+          {
+            "name": "switchingThreadsClearsTheOldPendingPresentationAndRejectsItsStaleSend",
+            "status": "PASSED"
+          },
+          {
+            "name": "incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests",
+            "status": "PASSED"
+          },
+          {
+            "name": "retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage",
+            "status": "PASSED"
+          },
+          {
+            "name": "futureOnlyJournalCanAttachAllWithoutInvertingTheWindowOrInventingCompletedWork",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.AssistantConversationLayoutTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.AssistantConversationLayoutTest.xml",
+        "xml_sha256": "32d4c557c7325f3a6a2921879b5a14bfa59703c4350f115fa12957d99b43caa8",
+        "cases": [
+          {
+            "name": "largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable",
+            "status": "PASSED"
+          },
+          {
+            "name": "keyboardLeavesBothControlsVisibleAndFullAnswerReachable",
+            "status": "PASSED"
+          },
+          {
+            "name": "conversationRestoresTheCallersWindowAdjustmentWhenLeaving",
+            "status": "PASSED"
+          },
+          {
+            "name": "emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport",
+            "status": "PASSED"
+          },
+          {
+            "name": "contextHeaderNeverBecomesASavedConversationAnchor",
+            "status": "PASSED"
+          },
+          {
+            "name": "veryShortKeyboardViewportKeepsWholeDraftAndScrollableReply",
+            "status": "PASSED"
+          },
+          {
+            "name": "shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.AssistantLifecyclePlatformTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.AssistantLifecyclePlatformTest.xml",
+        "xml_sha256": "74ee54e132f3f071cd2425b470777cec30cbd652361a0a34d581d180ad12d276",
+        "cases": [
+          {
+            "name": "hugeSavedOffsetStaysWithinItsAnchorMessage",
+            "status": "PASSED"
+          },
+          {
+            "name": "olderMessagesHeaderDoesNotEraseTheHistoricalAnchorOnCloseAndReopen",
+            "status": "PASSED"
+          },
+          {
+            "name": "savedStateRecreationKeepsVoluntaryReadingEvenWithAnOlderResumeMarker",
+            "status": "PASSED"
+          },
+          {
+            "name": "closeAndReopenHonorsLongAbsenceEvenWhenNavigationRetainsSavedState",
+            "status": "PASSED"
+          },
+          {
+            "name": "shortLifecycleResumeKeepsAnchorAndLongResumeShowsRecentWithOlderHistoryAccessible",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.AssistantThreadPlatformTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.AssistantThreadPlatformTest.xml",
+        "xml_sha256": "e3883868e54fa02fc558c6ff1d8357e97b4b47653a9da6cfdf444123ab5d2efd",
+        "cases": [
+          {
+            "name": "shortResumeRestoresAnchorRatherThanLatest",
+            "status": "PASSED"
+          },
+          {
+            "name": "userReadingHistoryKeepsPositionWhileStreamingContinues",
+            "status": "PASSED"
+          },
+          {
+            "name": "visibleHealthAcquiresPrivacyAndDisposalKeepsOtherWindowOwner",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.BackupConvergenceSafetyTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.BackupConvergenceSafetyTest.xml",
+        "xml_sha256": "4e8ef2aa84e4eed577d0c11364d43a8e3878041926d2867d01ce0fde76510c64",
+        "cases": [
+          {
+            "name": "unrelatedArchiveAddsItsFactsWithoutDroppingTheLocalJournalAndIsIdempotent",
+            "status": "PASSED"
+          },
+          {
+            "name": "olderSnapshotCannotDiscardANewerCorrection",
+            "status": "PASSED"
+          },
+          {
+            "name": "olderBackupCannotUndoTheDeviceHealthRevocation",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.BackupRestoreReliabilityCampaignTest.xml",
+        "xml_sha256": "881620b7379975e0ca707e0ca688236fcef641030b199cb879dc71baa826573d",
+        "cases": [
+          {
+            "name": "tenThousandHostRecordsRestoreCompletelyCancelLeavesNothingAndSamplesHeap",
+            "status": "PASSED"
+          },
+          {
+            "name": "localNewerHeadAndPersonalDecisionWinWhileConsentStaysLocal",
+            "status": "PASSED"
+          },
+          {
+            "name": "conflictingCorrectionIdRefusesWholeRestoreAndLeavesLocalIntact",
+            "status": "PASSED"
+          },
+          {
+            "name": "transactionalRefusalsPreservePriorLocalDataAndDoNotMaskPrimaryCause",
+            "status": "PASSED"
+          },
+          {
+            "name": "multiYearRoundTripPreservesRevisionsDeletionsCorrectionsAndDstOffsets",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.EncryptedBackupIntegrationTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.EncryptedBackupIntegrationTest.xml",
+        "xml_sha256": "a2874c8894d02d309b0279d673ad59788c5d6ba39f20d905d96177b048d916f6",
+        "cases": [
+          {
+            "name": "cancellationDiscardsPendingSecretAndImport[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "encryptedExportWrongPasswordAndExplicitRestore[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "cancellationDiscardsPendingSecretAndImport",
+            "status": "PASSED"
+          },
+          {
+            "name": "encryptedExportWrongPasswordAndExplicitRestore",
+            "status": "PASSED"
+          },
+          {
+            "name": "csvNeedsAnExplicitPlaintextConfirmationAndPasswordDialogExplainsRecovery",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.HealthPortableRecoveryTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.HealthPortableRecoveryTest.xml",
+        "xml_sha256": "225e8b28e0fde104a59e4ba8400d2b994e3e35bad1614a22d3e93542b7fbb17e",
+        "cases": [
+          {
+            "name": "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "cancelledMergeAndTamperRollBackThenRevisionsCorrectionsAndTombstonesSurviveReopen",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.HealthPortableRoundTripTest",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.HealthPortableRoundTripTest.xml",
+        "xml_sha256": "84fd77c9d0e1417b19f5901923e322adeb3a043c98d55520636627dab2b68ffc",
+        "cases": [
+          {
+            "name": "encryptedPortableArchiveRetainsRawSourcesAndCorrectionsWithoutDuplicateRestore",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.HealthRestoreCleanupTest",
+        "tests": 2,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.HealthRestoreCleanupTest.xml",
+        "xml_sha256": "6dfa6957428ebae42ff51d4ba9ce910aaf46ea4be35358178152f434f950362d",
+        "cases": [
+          {
+            "name": "cancellationStaysPrimaryWhenCleanupAlsoFails",
+            "status": "FAILED"
+          },
+          {
+            "name": "cleanupFailureAfterSuccessfulReadRollsBackReceiptAndDoesNotClaimSuccess",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.HealthWindowPrivacyTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.HealthWindowPrivacyTest.xml",
+        "xml_sha256": "cb00073f6391ba693989db4f0d282cf1b5a82d60918aa6837f45feca31b02ef1",
+        "cases": [
+          {
+            "name": "aPrivateRecipeMayCaptureHealthUntilTheLockReturns",
+            "status": "PASSED"
+          },
+          {
+            "name": "shellRecompositionAndNestedDisposalCannotExposeHealthWindow",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.OutdoorTraceBackupTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceBackupTest.xml",
+        "xml_sha256": "7aa24c84f9713a608eea66aaa30b037e314a5def7dd0393d058493c12057122e",
+        "cases": [
+          {
+            "name": "authenticatedButInvalidStructureAndOversizeFilesAreRefusedBeforePublication",
+            "status": "PASSED"
+          },
+          {
+            "name": "existingDifferentIdentityIsNeverOverwrittenAndNoPendingFileBecomesAnActivity",
+            "status": "PASSED"
+          },
+          {
+            "name": "tooManyFramesRefuseWholeExportWithoutCreatingPartialArchive",
+            "status": "PASSED"
+          },
+          {
+            "name": "explicitPortableEncryptedTraceRestoresWithAnotherDeviceKeyAndPreservesSegments",
+            "status": "PASSED"
+          },
+          {
+            "name": "wrongPasswordTamperingAndTruncationLeaveDestinationUntouched",
+            "status": "PASSED"
+          },
+          {
+            "name": "interruptedProcessFinishedImmediatelyRemainsUnqualifiedAfterPrivateAndPortableRestore",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.OutdoorTraceContinuityTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceContinuityTest.xml",
+        "xml_sha256": "94b4190bbcdb72e75c299058e2afc7edb873e4d2692a9631fc866d59a2023553",
+        "cases": [
+          {
+            "name": "notebookNeverJoinsPausesRejectedSamplesOrIsolatedPoints",
+            "status": "PASSED"
+          },
+          {
+            "name": "absentOrUnreadableJournalNeverInventsATrace",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.OutdoorTraceRestoreJourneyTest.xml",
+        "xml_sha256": "540e8eefe99979c3d55ef3f95abfe3737cc311fb5b698e90ce94cec4acbdba15",
+        "cases": [
+          {
+            "name": "restoredReceiptOpensTheExistingCanonicalActivityAndObservesItsRemoval",
+            "status": "PASSED"
+          },
+          {
+            "name": "profileOpensTheExistingRestorePanelWithoutStartingGpsOrWritingAnActivity",
+            "status": "PASSED"
+          },
+          {
+            "name": "aTraceBackupWaitingForTheDocumentPickerSurvivesActivityRecreationAndCancelsCleanly",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.RepositoryRestoreSafetyTest",
+        "tests": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.RepositoryRestoreSafetyTest.xml",
+        "xml_sha256": "f416c51a0999d25abb62a8cf1266a6944cbaa0a08d639204637c28e2800d8a3e",
+        "cases": [
+          {
+            "name": "failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "failureAfterOnePurgedPageRollsBackEveryDeletionAfterReopen",
+            "status": "PASSED"
+          },
+          {
+            "name": "collidingImmutableIdOrMalformedSnapshotNeverPartiallyReplacesJournal",
+            "status": "PASSED"
+          },
+          {
+            "name": "oldSnapshotCannotResurrectLocalDeletionAndFailureSurvivesReopen",
+            "status": "PASSED"
+          },
+          {
+            "name": "erasureRemovesMoreThanTwoThousandTurnsIncludingOldAndDeletedVersions",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.RestoreSafetyAuditTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.RestoreSafetyAuditTest.xml",
+        "xml_sha256": "91380ee31dae139d722ca5727bc18785e654440dfefef9d47e69ef7d5685dac3",
+        "cases": [
+          {
+            "name": "immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically[34]",
+            "status": "PASSED"
+          },
+          {
+            "name": "immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite",
+            "status": "PASSED"
+          },
+          {
+            "name": "staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen",
+            "status": "PASSED"
+          },
+          {
+            "name": "conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.SportJournalBackupReliabilityCampaignTest.xml",
+        "xml_sha256": "d2cb48dc95213eebd14599f095de4e2cd074ec6d6e30adfcfacb8fe62d5e4b21",
+        "cases": [
+          {
+            "name": "multiYearEncryptedRoundTripPreservesLifeAndSurvivesReopen",
+            "status": "PASSED"
+          },
+          {
+            "name": "journalRefusalsPreservePriorLifeForConflictSchemaAndWrongPassword",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.WeekReviewJourneyTest",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.WeekReviewJourneyTest.xml",
+        "xml_sha256": "fdb5702872bfa1607abb05069fe61e27a3a66e544f8bfb840ef1ea5973845a3d",
+        "cases": [
+          {
+            "name": "changedJournalRemovesTheOldP4PreviewBeforeAnyConfirmation",
+            "status": "PASSED"
+          },
+          {
+            "name": "sourceAndRecreationRetainReviewAndJournalCorrectionReplacesDisplayedFacts",
+            "status": "PASSED"
+          },
+          {
+            "name": "copilotAdoptionOpensTheCanonicalPlannedActivityAndItsStartPreview",
+            "status": "PASSED"
+          },
+          {
+            "name": "copilotReceivesTheReviewedPeriodAndBackRestoresItsSectionAfterRecreation",
+            "status": "PASSED"
+          },
+          {
+            "name": "dark360PreviewDoesNotWrite",
+            "status": "PASSED"
+          },
+          {
+            "name": "light360PreviewDoesNotWrite",
+            "status": "PASSED"
+          },
+          {
+            "name": "largeTextPreviewDoesNotWrite",
+            "status": "PASSED"
+          }
+        ]
+      },
+      {
+        "suite": "com.programmesport.adaptive.WeeklyActionsP4Test",
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-initial/app-ui/TEST-com.programmesport.adaptive.WeeklyActionsP4Test.xml",
+        "xml_sha256": "5ec6520dff81c7633ae72ce3969137f89d3d93366418b98274f8be39c76131dc",
+        "cases": [
+          {
+            "name": "weekUsesRealPlannerSlotsRequiresPermitRereadsAndUndoesWithoutPerformedFacts",
+            "status": "PASSED"
+          },
+          {
+            "name": "adoptedPrescriptionStartsAndFinishesUnderTheSameIdentityAndCannotOverwriteItsRecap",
+            "status": "PASSED"
+          },
+          {
+            "name": "lateCorrectionAndConsentRevocationRefuseWeekWithoutAnyPartialWrite",
+            "status": "PASSED"
+          },
+          {
+            "name": "correctedPlannedActivityCannotBeStartedFromAnOldPreview",
+            "status": "PASSED"
+          },
+          {
+            "name": "secondPlannedInsertFailureRollsBackTheWholeWeekAndConsumesPermit",
+            "status": "PASSED"
+          },
+          {
+            "name": "anEditedAdoptedActivityPreventsUndoAndAnOldBudgetDraftCannotSurviveAba",
+            "status": "PASSED"
+          },
+          {
+            "name": "budgetUiAndCopilotKeepOtherPreferencesAndCanonicalUndo",
+            "status": "PASSED"
+          }
+        ]
+      }
+    ]
+  },
+  "cleanup_corrected_rerun": [
+    {
+      "suite": "com.programmesport.adaptive.HealthRestoreCleanupTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "xml_path": "docs/evidence/convergence-c0-backup-20261029/junit-cleanup-final/TEST-com.programmesport.adaptive.HealthRestoreCleanupTest.xml",
+      "xml_sha256": "d40ae7befc66cfbf603f724fe1e7cb3b00a3fa4612fad491f9ad7f54fb912118",
+      "cases": [
+        {
+          "name": "cancellationStaysPrimaryWhenCleanupAlsoFails",
+          "status": "PASSED"
+        },
+        {
+          "name": "cleanupFailureAfterSuccessfulReadRollsBackReceiptAndDoesNotClaimSuccess",
+          "status": "PASSED"
+        }
+      ]
+    }
+  ],
+  "effective_executed_counts": {
+    "engine_core": 152,
+    "data_local": 37,
+    "app_ui": 84,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "counting_rule": "app_ui = 82 unchanged cases from initial campaign + 2 corrected cleanup cases; initial failure retained, no single full-green initial campaign claimed",
+  "initial_cleanup_fixture_sha256": "a773c9bcc0485c754c717d99250f22b09971a217a0e75bb1baf13c2a60daaa7b",
+  "c0_python": {
+    "tests": 72,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "case_ids": [
+      "test_report.ProposalTest.test_android_baseline_cannot_be_replaced_to_mask_runtime_changes",
+      "test_report.ProposalTest.test_approval_cannot_be_invented",
+      "test_report.ProposalTest.test_arbitrary_named_test_is_not_an_audited_proof",
+      "test_report.ProposalTest.test_c0_does_not_add_dose_methods",
+      "test_report.ProposalTest.test_c1_candidates_are_not_scope_approvals",
+      "test_report.ProposalTest.test_c1_swimming_cannot_map_to_running_scope",
+      "test_report.ProposalTest.test_cli_check_rejects_an_edited_generated_report",
+      "test_report.ProposalTest.test_cli_reproduces_identical_outputs_in_two_directories",
+      "test_report.ProposalTest.test_complete_inventory_and_schema_are_valid_without_runtime_changes",
+      "test_report.ProposalTest.test_contains_cannot_implicitly_transfer_between_modalities",
+      "test_report.ProposalTest.test_dangling_capacity_is_rejected",
+      "test_report.ProposalTest.test_duplicate_capacity_is_rejected",
+      "test_report.ProposalTest.test_duplicate_exercise_is_rejected",
+      "test_report.ProposalTest.test_energy_modality_is_not_optional_on_the_capability",
+      "test_report.ProposalTest.test_existing_recovery_parameters_cannot_change",
+      "test_report.ProposalTest.test_existing_transfer_weights_cannot_be_reallocated",
+      "test_report.ProposalTest.test_extra_exercise_is_rejected",
+      "test_report.ProposalTest.test_filename_only_cannot_qualify_scope",
+      "test_report.ProposalTest.test_generation_does_not_mutate_application_or_proposal_inputs",
+      "test_report.ProposalTest.test_hanging_endurance_does_not_qualify_grip_force",
+      "test_report.ProposalTest.test_legacy_direct_attachment_cannot_be_promoted",
+      "test_report.ProposalTest.test_legacy_fatigue_weights_cannot_change",
+      "test_report.ProposalTest.test_m1_definitions_are_distinct_and_have_no_invented_duration",
+      "test_report.ProposalTest.test_many_exercises_alone_do_not_qualify_eccentric_tolerance",
+      "test_report.ProposalTest.test_matching_protocol_and_method_scopes_are_required",
+      "test_report.ProposalTest.test_missing_exercise_is_named",
+      "test_report.ProposalTest.test_missing_quality_is_rejected",
+      "test_report.ProposalTest.test_missing_sport_is_rejected",
+      "test_report.ProposalTest.test_missing_test_is_rejected",
+      "test_report.ProposalTest.test_named_test_body_cannot_be_stale",
+      "test_report.ProposalTest.test_named_test_must_exist_as_an_annotated_test",
+      "test_report.ProposalTest.test_named_test_wrong_protocol_is_rejected",
+      "test_report.ProposalTest.test_named_test_wrong_scope_cannot_prove_support",
+      "test_report.ProposalTest.test_no_exercise_can_be_attached_to_nothing",
+      "test_report.ProposalTest.test_ontology_cannot_be_activated_by_the_proposal",
+      "test_report.ProposalTest.test_owner_fingerprint_cannot_be_stale",
+      "test_report.ProposalTest.test_preparer_is_never_a_method",
+      "test_report.ProposalTest.test_proposed_scope_does_not_prove_constructed_even_with_a_claimed_support",
+      "test_report.ProposalTest.test_protocol_cannot_claim_a_different_modality",
+      "test_report.ProposalTest.test_protocol_unit_cannot_change",
+      "test_report.ProposalTest.test_protocol_version_cannot_change",
+      "test_report.ProposalTest.test_proxy_protocol_is_not_exported_as_qualified_for_c1",
+      "test_report.ProposalTest.test_qualification_anchor_must_exist",
+      "test_report.ProposalTest.test_readers_schedulers_and_gates_are_visible_but_not_methods",
+      "test_report.ProposalTest.test_registry_dispatch_cannot_be_enabled_by_the_proposal",
+      "test_report.ProposalTest.test_relation_requires_justification_and_explicit_status",
+      "test_report.ProposalTest.test_report_is_deterministic_from_independently_loaded_inputs",
+      "test_report.ProposalTest.test_required_existing_owner_cannot_be_omitted",
+      "test_report.ProposalTest.test_safety_gate_cannot_be_promoted_to_prescription_method",
+      "test_report.ProposalTest.test_scope_facet_must_match_conditions",
+      "test_report.ProposalTest.test_scope_protocol_must_link_back_to_the_same_scope",
+      "test_report.ProposalTest.test_scope_typo_cannot_create_a_new_scope",
+      "test_report.ProposalTest.test_seconds_of_hanging_cannot_be_claimed_as_measured_grip_force",
+      "test_report.ProposalTest.test_shuttle_count_cannot_be_claimed_as_measured_aerobic_watts",
+      "test_report.ProposalTest.test_skill_aliases_keep_historical_ids",
+      "test_report.ProposalTest.test_source_path_cannot_escape_the_core",
+      "test_report.ProposalTest.test_stable_identifier_cannot_be_renamed",
+      "test_report.ProposalTest.test_trail_is_not_mapped_to_flat_running_automatically",
+      "test_report.ProposalTest.test_undeclared_motion_facet_is_rejected",
+      "test_report.ProposalTest.test_unguided_submaximal_reference_is_not_silently_standardized",
+      "test_report.ProposalTest.test_unit_families_are_not_free_strings",
+      "test_report.ProposalTest.test_unknown_modality_is_rejected",
+      "test_report.ProposalTest.test_unknown_parent_family_is_rejected",
+      "test_report.ProposalTest.test_unmapped_discipline_remains_unqualified",
+      "test_report.ProposalTest.test_versioned_sport_extension_needs_no_engine_change",
+      "test_report.RuntimeBoundaryTest.test_integration_allowlist_cannot_exceed_source_diff",
+      "test_report.RuntimeBoundaryTest.test_integration_checks_actual_receiving_base_and_exact_backup_delta",
+      "test_report.RuntimeBoundaryTest.test_integration_rejects_changed_reviewed_backup_bytes",
+      "test_report.RuntimeBoundaryTest.test_integration_rejects_unrelated_runtime_changes",
+      "test_report.RuntimeBoundaryTest.test_isolated_proposal_file_is_allowed",
+      "test_report.RuntimeBoundaryTest.test_modified_runtime_file_is_refused",
+      "test_report.RuntimeBoundaryTest.test_untracked_runtime_file_is_also_refused"
+    ],
+    "log_sha256": "536a1a18d01808b86e0eef534ae8ee983cdedf796a1fdb5a94bf6bac97c1f61f"
+  },
+  "c0_report_check": "PASS",
+  "c1": {
+    "source_sha": "e917de9b16e2d56d6c8bacb8cc1b5991f5c06984",
+    "structural_cases": 200,
+    "scope_probes": 47,
+    "constructed": 0,
+    "semantic_alignment_received": false
+  },
+  "kotlin_contract": {
+    "version": "2.4.20",
+    "jvm_target": 17,
+    "result": "COMPILED",
+    "source_sha256": "39edbd177e40fc538d1b2e2d9c397df80b4e8e96b513057d1b369b24c047101f"
+  },
+  "native": {
+    "executed": false,
+    "reason": "No /dev/kvm and no attached adb device",
+    "historical_qualified_code": "6baeba765b9a4a2193d61cd1f967ad2f74bad3b7",
+    "historical_run": "40779659170",
+    "historical_receipt_not_reassigned": true
+  },
+  "samsung_official_sdk_used": false,
+  "sqlcipher_physical_qualified": false,
+  "host_variant": "Debug without optional proprietary Samsung SDK; Robolectric Framework SQLite, not SQLCipher",
+  "runtime_enabled": false,
+  "dispatch_enabled": false,
+  "adapters": "NOT_IMPLEMENTED",
+  "c2_open": false,
+  "new_apk_built": false,
+  "formats_kdf_keys_permissions_schema_changed": false,
+  "archive_transactions": "Sport, Health and Outdoor independent",
+  "c0_two_independent_output_directories": "IDENTICAL, exercised by test_cli_reproduces_identical_outputs_in_two_directories",
+  "reception_date_utc": "2026-10-29",
+  "repository_scanner_tests": {
+    "tests": 15,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "command": "python3 -m unittest discover -s tools -p 'test_check_repository.py'"
+  },
+  "synthetic_fixture_review": {
+    "added_entries": [
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/BackupRestoreReliabilityCampaignTest.kt",
+        "rule": "credential-literal",
+        "match_sha256": "b07ff65cc6ab94cf51f7a9fb124db870923061c48c1bef351fda0c3eef864d0b",
+        "reason": "Reviewed SYNTHETIC recovery phrase for generated backup fixtures only (convergence reception #234). No personal, service, repository or signing credential."
+      },
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/BackupRestoreReliabilityCampaignTest.kt",
+        "rule": "credential-literal",
+        "match_sha256": "8e0c62929ba3bfc3a6e03dce7f8c62da782f973538f09a5ba7959e071f999652",
+        "reason": "Reviewed SYNTHETIC recovery phrase for generated backup fixtures only (convergence reception #234). No personal, service, repository or signing credential."
+      },
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalBackupReliabilityCampaignTest.kt",
+        "rule": "credential-literal",
+        "match_sha256": "636a61a14411246ff1ef3c2af661133d0d0eb64610f0392ee7d304081d98f069",
+        "reason": "Reviewed SYNTHETIC recovery phrase for generated backup fixtures only (convergence reception #234). No personal, service, repository or signing credential."
+      },
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalBackupReliabilityCampaignTest.kt",
+        "rule": "credential-literal",
+        "match_sha256": "fb9e03a3f509253bae224beff41b1b9cc2978ffe872c4605d3ae78a6cb7ddb35",
+        "reason": "Reviewed SYNTHETIC recovery phrase for generated backup fixtures only (convergence reception #234). No personal, service, repository or signing credential."
+      },
+      {
+        "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRestoreCleanupTest.kt",
+        "rule": "credential-literal",
+        "match_sha256": "9d553b9afa9b9a574a133a84569257f4ba8bff30af9fac7e3b267eb442a4703c",
+        "reason": "Reviewed SYNTHETIC recovery phrase for generated backup fixtures only (convergence reception #234). No personal, service, repository or signing credential."
+      }
+    ],
+    "prior_manifest_sha256": "7aec54f6b18064327bd444543b7e4ed8387f59d9477d1d24ca79131cee1c9c07",
+    "new_manifest_sha256": "4cc13d6cda344bc1541a383f4c90aca56c63bc309501e079f097524dcfda76f3",
+    "scanner_modified": false,
+    "global_exclusions_added": false
+  },
+  "initial_commit_hook": {
+    "status": "BLOCKED",
+    "rule": "credential-literal",
+    "synthetic_occurrences": 8,
+    "distinct_reviewed_exceptions": 5,
+    "bypassed": false
+  }
+}

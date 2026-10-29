@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.HealthWindowPrivacyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-29T08:51:58.974Z" hostname="5fc793d85e98" time="0.659">
+  <properties/>
+  <testcase name="aPrivateRecipeMayCaptureHealthUntilTheLockReturns" classname="com.programmesport.adaptive.HealthWindowPrivacyTest" time="0.625"/>
+  <testcase name="shellRecompositionAndNestedDisposalCannotExposeHealthWindow" classname="com.programmesport.adaptive.HealthWindowPrivacyTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,3 +1,17 @@
+# Convergence #209 — réception C0 M1–M6 et fiabilité des restaurations, 29 octobre 2026
+
+Base de réception `9592afcb5ed125e94dd8a72c5a078764586968d3`. Sources sélectives : #226 `4b9a99442e4a4a98406ca097a882d9b85ac0419f` et #234 `b84738e372ca1f64a667f64a17612f98c031dd11`. Le HEAD final est celui du commit portant ce reçu, vérifiable sur la PR #209.
+
+C0 est intégré comme données/outillage documentaires : 42 capacités, six familles, inventaires exhaustifs, 47 périmètres et une relation candidate **PROPOSED**. Cinq soutiens restent PROXY. Runtime/dispatch false, adaptateurs NOT_IMPLEMENTED. **C2 fermé** ; C1 demeure propriété de GrokBot, sans réécriture de corpus. Claude doit relire les périmètres et leur relation avant toute approbation.
+
+Sauvegarde : seuls les cinq fichiers #234 sont reçus, plus deux contre-épreuves de nettoyage au niveau SQLite. Aucun format, KDF, clé, permission ou schéma changé. Sport, Santé et Outdoor restent trois archives distinctes. Les preuves historiques C0 sur d573d71a ne qualifient pas cette convergence ; sa frontière est réévaluée contre 9592afcb.
+
+[Reçu courant, fichiers, tests et réserves](docs/evidence/convergence-c0-backup-20261029/RECEPTION.md). Pas de nouvelle APK. L’APK historique ci-dessous reste la preuve de son propre code ; elle ne contient pas le nouveau correctif de restauration. Aucun appareil ADB ni /dev/kvm local : pas de nouvelle qualification native, SQLCipher ou Galaxy revendiquée. Les résultats hôte et les qualifications historiques restent séparés.
+
+Prochaine action : revue Claude M4 et raccord sémantique C1 par GrokBot ; qualification physique future des restaurations sur un journal de test, avec une construction contenant le correctif lorsqu’elle sera autorisée.
+
+---
+
 # Candidate Android — clavier du Copilote reçu, 28 octobre 2026
 
 Reprise de #209 depuis d573d71a, sans repartir de main. **Source qualifiée : 6baeba765b9a4a2193d61cd1f967ad2f74bad3b7** ; production corrigée à f8d7a23d, deltas suivants limités au banc et aux fixtures. La longue réponse et le brouillon restent intégraux ; le fil garde sa place avec le vrai clavier, y compris en paysage à 200 % et après recréation. Le défilement attend le placement de sa liste et les ancres restent celles des vrais tours.

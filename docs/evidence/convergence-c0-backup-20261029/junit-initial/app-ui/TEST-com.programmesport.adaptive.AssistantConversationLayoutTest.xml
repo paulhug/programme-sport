@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantConversationLayoutTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-29T08:51:05.971Z" hostname="5fc793d85e98" time="0.913">
+  <properties/>
+  <testcase name="largeLandscapeKeyboardAtTwoHundredPercentKeepsTranscriptScrollable" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.294"/>
+  <testcase name="keyboardLeavesBothControlsVisibleAndFullAnswerReachable" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.079"/>
+  <testcase name="conversationRestoresTheCallersWindowAdjustmentWhenLeaving" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.055"/>
+  <testcase name="emptyWelcomeCannotPushComposerOutOfTheKeyboardViewport" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.141"/>
+  <testcase name="contextHeaderNeverBecomesASavedConversationAnchor" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.097"/>
+  <testcase name="veryShortKeyboardViewportKeepsWholeDraftAndScrollableReply" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.141"/>
+  <testcase name="shortLandscapeAtTwoHundredPercentKeepsDraftAndNavigationReachable" classname="com.programmesport.adaptive.AssistantConversationLayoutTest" time="0.1"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

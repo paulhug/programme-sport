@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.BackupConvergenceSafetyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-29T08:51:08.445Z" hostname="5fc793d85e98" time="3.317">
+  <properties/>
+  <testcase name="unrelatedArchiveAddsItsFactsWithoutDroppingTheLocalJournalAndIsIdempotent" classname="com.programmesport.adaptive.BackupConvergenceSafetyTest" time="2.686"/>
+  <testcase name="olderSnapshotCannotDiscardANewerCorrection" classname="com.programmesport.adaptive.BackupConvergenceSafetyTest" time="0.068"/>
+  <testcase name="olderBackupCannotUndoTheDeviceHealthRevocation" classname="com.programmesport.adaptive.BackupConvergenceSafetyTest" time="0.073"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

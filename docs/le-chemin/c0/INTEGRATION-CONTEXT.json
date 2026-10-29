@@ -1,0 +1,19 @@
+{
+  "historical_baseline_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
+  "receiving_baseline_sha": "9592afcb5ed125e94dd8a72c5a078764586968d3",
+  "c0_source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+  "backup_source_sha": "b84738e372ca1f64a667f64a17612f98c031dd11",
+  "backup_files_sha256": {
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/BackupRestoreReliabilityCampaignTest.kt": "da2a2ed98aef9da27e1df4d2e28b563b8862554fdcb2fd4a21dfd1960af47fd9",
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalBackupReliabilityCampaignTest.kt": "326a730d14ac5ab9f4592830a6962c866d128a861f5cc29db87f0de970712192",
+    "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt": "d14ce3c09db30a7cb0238d0832581173afaa293dd8d80bd41c0a96838a137a8f",
+    "data-local/src/test/kotlin/com/programmesport/healtharchive/EncryptedArchiveTest.kt": "5f7558bb67903508c2e867d8fd68eb545ff943f347e73d9714d77380f0d43c75",
+    "docs/evidence/backup-restore-reliability-199/MATRICE-ET-BILAN.md": "2a6c4bccef3c2fd377774613e8d4fdcf04c6700f30eae64bc05aa4360c7b0e55"
+  },
+  "additional_test_files_sha256": {
+    "app-ui/src/test/kotlin/com/programmesport/adaptive/HealthRestoreCleanupTest.kt": "d0a16388ff602e89b9fc07629959ee9703751bdffe1bee733f86950c1e8de79b"
+  },
+  "additional_tool_files_sha256": {
+    "tools/secret-test-fixtures.json": "4cc13d6cda344bc1541a383f4c90aca56c63bc309501e079f097524dcfda76f3"
+  }
+}

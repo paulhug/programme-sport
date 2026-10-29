@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.PortableHealthBackupTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-10-29T08:48:32.964Z" hostname="5fc793d85e98" time="5.92">
+  <properties/>
+  <testcase name="emptyArchiveIsAuthenticatedAndEveryWriteIsRandomized" classname="com.programmesport.PortableHealthBackupTest" time="0.96"/>
+  <testcase name="wrongPasswordAndTamperedManifestNeverReachTheConsumer" classname="com.programmesport.PortableHealthBackupTest" time="0.432"/>
+  <testcase name="hostileEnvelopeLengthIsRejectedBeforeAnyLargeAllocation" classname="com.programmesport.PortableHealthBackupTest" time="0.271"/>
+  <testcase name="sourceOrDestinationFailureCleansEncryptedTemporaryFile" classname="com.programmesport.PortableHealthBackupTest" time="0.278"/>
+  <testcase name="partFromAnotherValidArchiveCannotBeSplicedUnderAnAuthenticatedManifest" classname="com.programmesport.PortableHealthBackupTest" time="0.761"/>
+  <testcase name="genuineTwoPartArchiveRestoresExactBytesOnDistinctReaderWithoutPlainSpool" classname="com.programmesport.PortableHealthBackupTest" time="1.658"/>
+  <testcase name="partialConsumerAndOldJournalFormatAreExplicitlyRejected" classname="com.programmesport.PortableHealthBackupTest" time="0.793"/>
+  <testcase name="corruptedPartTruncatedArchiveAndAppendedBytesCannotSucceed" classname="com.programmesport.PortableHealthBackupTest" time="0.767"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

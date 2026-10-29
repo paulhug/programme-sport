@@ -1,0 +1,822 @@
+{
+  "schema_version": 1,
+  "proposal_status": "APPROVED_WITH_CHANGES_BY_CLAUDE",
+  "dispatch_enabled": false,
+  "method_records": [],
+  "solvers": [
+    {
+      "id": "legacy.engine",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/Engine.kt",
+        "symbol": "Engine",
+        "entry_point": "recommend",
+        "sha256": "f4645ba004b814d0aecaceca8c6c89e17d8a8608ca83eaaa5961fac31fcfd3e6"
+      },
+      "role": "GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/EngineTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "muscle.pull_strength",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.pull_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "muscle.push_strength",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.push_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "muscle.squat_strength",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.squat_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "muscle.hinge_strength",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.hinge_strength:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "muscle.strength_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.strength_endurance:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "muscle.core_stability",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.core_stability:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "mechanics.hip_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "mechanics.hip_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "mechanics.shoulder_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "mechanics.shoulder_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "mechanics.ankle_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "mechanics.ankle_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "mechanics.thoracic_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "mechanics.thoracic_mobility:legacy_quality",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Générateur existant par qualités et modèles ; pas de méthode maximale ou d’amplitude spécifique versionnée.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.coach",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/Coach.kt",
+        "symbol": "Coach",
+        "entry_point": "build",
+        "sha256": "daf177ff4f92ba68799ba5f04fa79228a4cff43ab005c058c50fd93876756c6c"
+      },
+      "role": "COMPOSER",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/CoachPlannerCoherenceTest.kt"
+      ],
+      "supports": [],
+      "applies_to_all_capacities": true,
+      "limitations_fr": "Orchestrateur actuel, pas une méthode supplémentaire ; routage inchangé.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.running_programs",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/RunningPrograms.kt",
+        "symbol": "RunningPrograms",
+        "entry_point": "build",
+        "sha256": "4dc61b84d0af31c7e39f613e4449f8cd238014bf258c85d1cbeba05674af28d4"
+      },
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/RunningProgramsTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "support_kind": "PROXY",
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "energy.threshold",
+          "support_kind": "PROXY",
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "energy.max_aerobic_power",
+          "support_kind": "PROXY",
+          "scope_id": "energy.max_aerobic_power:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "skill.running",
+          "support_kind": "PROXY",
+          "scope_id": "skill.running:running_warmup",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Allures/repères de course dans les périmètres actuels, pas laboratoire, trail extrême ni classement garanti.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.run_on_demand",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/RunSessionsOnDemand.kt",
+        "symbol": "RunSessionsOnDemand",
+        "entry_point": "build",
+        "sha256": "d081682ff332143868d40292af1bdee62617f40f090f2e3edd317a5b4641209c"
+      },
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/RunSessionsOnDemandTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "support_kind": "PROXY",
+          "scope_id": "energy.aerobic_base:flat_running_performance:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "energy.threshold",
+          "support_kind": "PROXY",
+          "scope_id": "energy.threshold:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "energy.max_aerobic_power",
+          "support_kind": "PROXY",
+          "scope_id": "energy.max_aerobic_power:estimated_running_paces:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "skill.running",
+          "support_kind": "PROXY",
+          "scope_id": "skill.running:running_warmup",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Séance courante bornée ; aucun nouveau programme ni protocole C0.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.grip_programs",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/GripPrograms.kt",
+        "symbol": "GripPrograms",
+        "entry_point": "build",
+        "sha256": "5e2edcb4c6ee9e26eb977c93b88809f80ede326915448bb1906f2e3de10e1e4b"
+      },
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SportConsolidationTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "muscle.grip_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.grip_endurance:bodyweight_dead_hang",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "muscle.grip_strength",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.grip_strength:bodyweight_dead_hang",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Dose dérivée du hang_max standardisé récent ; aucun transfert en force dynamométrique.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.hyrox_programs",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/HyroxPrograms.kt",
+        "symbol": "HyroxPrograms",
+        "entry_point": "build",
+        "sha256": "b754b123adbbfb4f146ea3bc7089246fa2b19349a4d60389d2795b28736f6eb2"
+      },
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/HyroxProgramsTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "skill.hybrid_transitions",
+          "support_kind": "PROXY",
+          "scope_id": "skill.hybrid_transitions:personal_hyrox_chain",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "energy.anaerobic_capacity",
+          "support_kind": "PROXY",
+          "scope_id": "energy.anaerobic_capacity:hybrid_stations",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "muscle.strength_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.strength_endurance:hybrid_stations",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "energy.aerobic_base",
+          "support_kind": "PROXY",
+          "scope_id": "energy.aerobic_base:hybrid_stations",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Chaîne personnelle et contraintes actuelles ; pas classement officiel ni test global du pack.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.hyrox_chain",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/HyroxChain.kt",
+        "symbol": "HyroxChain",
+        "entry_point": "of",
+        "sha256": "82fd6068218590aba27cee323c7864827b45678697195a6f68f2dec56607945e"
+      },
+      "role": "NORMALIZER",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "skill.hybrid_transitions",
+          "support_kind": "STRUCTURAL",
+          "scope_id": "skill.hybrid_transitions:personal_hyrox_chain",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Normalisation des phases, ne prescrit pas une capacité.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.brick_programs",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/BrickPrograms.kt",
+        "symbol": "BrickPrograms",
+        "entry_point": "build",
+        "sha256": "5cce54f88a2b9f75fb524dbbbc5ca883f649310085d8fe33ced7e5acb2d4ec44"
+      },
+      "role": "SPECIALIZED_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/SportReceptionLoopTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SportConsolidationTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "skill.hybrid_transitions",
+          "support_kind": "PROXY",
+          "scope_id": "skill.hybrid_transitions:personal_multisport_brick",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "energy.aerobic_base",
+          "support_kind": "PROXY",
+          "scope_id": "energy.aerobic_base:multisport_exposure",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Faits par discipline et transitions déclarées ; pas certification triathlon ou Ironman.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.long_distance_calibration",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/LongDistanceCalibration.kt",
+        "symbol": "LongDistanceCalibration",
+        "entry_point": "calibrate",
+        "sha256": "30adfe3a9889723be3b139178a0854eb829909f076704a13e39781d069baadef"
+      },
+      "role": "CALIBRATOR",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/SportConsolidationTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "energy.ultra_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "energy.ultra_endurance:recent_discipline_exposure",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Calibrage prudent des expositions récentes ; ne démontre pas une préparation d’ultra.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.session_on_demand",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/SessionOnDemand.kt",
+        "symbol": "SessionOnDemand",
+        "entry_point": "propose",
+        "sha256": "92305203d0d3c823a15d04847fbfef72ab799e8ddb660af50360ddadba18ad9f"
+      },
+      "role": "GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SessionOnDemandQualificationTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "muscle.strength_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.strength_endurance:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "muscle.core_stability",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.core_stability:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "terrain.loaded_carry_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "terrain.loaded_carry_endurance:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "mechanics.hip_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "mechanics.hip_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "mechanics.shoulder_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "mechanics.shoulder_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "mechanics.ankle_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "mechanics.ankle_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "mechanics.thoracic_mobility",
+          "support_kind": "PROXY",
+          "scope_id": "mechanics.thoracic_mobility:bounded_current_session",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Séance libre actuelle et refus existants ; pas de composition d’ambition ou de méthode fine.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.swim_school",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/SwimSchool.kt",
+        "symbol": "SwimSchool",
+        "entry_point": "prepare",
+        "sha256": "577b4941005ba105bd652409dc8c228c53287e860d69819ed8b58e95560f510b"
+      },
+      "role": "PEDAGOGICAL_GENERATOR",
+      "counts_as_method": true,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/SwimSchoolTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "skill.swimming",
+          "support_kind": "PROXY",
+          "scope_id": "skill.swimming:autonomous_supervised_pool",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "composition_respiration.breath_control",
+          "support_kind": "PROXY",
+          "scope_id": "composition_respiration.breath_control:autonomous_supervised_pool",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Nageur déjà autonome, piscine surveillée ; déclaratif, aucune certification ou apnée.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.combat_training",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/CombatTraining.kt",
+        "symbol": "CombatTraining",
+        "entry_point": "check",
+        "sha256": "28c625a1c330dd35a086c4cfdb6b471f1111065d783ebee01cc352691e35a8fc"
+      },
+      "role": "SAFETY_GATE",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/CombatTrainingTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "skill.combat",
+          "support_kind": "STRUCTURAL",
+          "scope_id": "skill.combat:non_contact_rounds",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Vérifie des rounds personnels sans contact ; pas de méthode d’apprentissage du combat.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.multisport_contract",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/MultisportContract.kt",
+        "symbol": "MultisportContract",
+        "entry_point": "disciplinesContributing",
+        "sha256": "94539dd156ca7a52f5801d47f15dba366a99a6dd3931ac7154c37046378090eb"
+      },
+      "role": "NORMALIZER",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/MultisportSessionTypeTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "skill.hybrid_transitions",
+          "support_kind": "STRUCTURAL",
+          "scope_id": "skill.hybrid_transitions:typed_multisport_phases",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Contrat de phases réalisées, distinct d’une méthode de progression.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.workout_studio",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/WorkoutStudio.kt",
+        "symbol": "WorkoutStudio",
+        "entry_point": "prepare",
+        "sha256": "54f9b67749054777750eb9739532e37834bffa5d979e0af8e28ec204d215cfaa"
+      },
+      "role": "PREPARER",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/WorkoutStudioBlocksTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "muscle.strength_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.strength_endurance:user_authored_session",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Prépare une séance choisie et appelle les moteurs existants ; aucun nouveau solveur activé.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.prescription_planning",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/PrescriptionPlanning.kt",
+        "symbol": "PrescriptionPlanning",
+        "entry_point": "prepare",
+        "sha256": "264694c3a8a7dc4730b26330770b3ce7adce30b2f0da1950e8d3c48c007b286e"
+      },
+      "role": "PREPARER",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/PrescriptionPlanningTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "muscle.strength_endurance",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.strength_endurance:observed_exercise_prescription",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "muscle.relative_strength",
+          "support_kind": "PROXY",
+          "scope_id": "muscle.relative_strength:observed_exercise_prescription",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Références observées et limites existantes ; pas force maximale testée.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.sport_planner",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/SportPlanner.kt",
+        "symbol": "SportPlanner",
+        "entry_point": "plan",
+        "sha256": "d79b70fff7127a0b2c9942f5c2760c4a5a74881255a6ae99995fd2e9380099e3"
+      },
+      "role": "SCHEDULER",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/SportPlannerTest.kt",
+        "engine-core/src/test/kotlin/com/programmesport/SportPlannerCivilTimePolicyTest.kt"
+      ],
+      "supports": [],
+      "applies_to_all_capacities": true,
+      "limitations_fr": "Place des prescriptions existantes ; ne crée ni dose ni preuve de capacité.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.roadmap",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/AdaptiveRoadmapEngine.kt",
+        "symbol": "AdaptiveRoadmapEngine",
+        "entry_point": "buildForGoal",
+        "sha256": "750bcbd02c0a1a8185204eea90f5c1d99de471abdf399f4a4aba6c0f7cdd8369"
+      },
+      "role": "PHASER",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/AdaptiveRoadmapEngineTest.kt"
+      ],
+      "supports": [],
+      "applies_to_all_capacities": true,
+      "limitations_fr": "Phases actuelles ; aucun chemin nouveau composé en C0.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.feasibility",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/RaceFeasibility.kt",
+        "symbol": "RaceFeasibility",
+        "entry_point": "facts",
+        "sha256": "9e77d55732c905c9eb9f4a5cc393dae5e6c27ef345c9d73a097bcce261db1f42"
+      },
+      "role": "FEASIBILITY_READER",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/AssistantTurnPlannerTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "energy.aerobic_base",
+          "support_kind": "STRUCTURAL",
+          "scope_id": "energy.aerobic_base:running_feasibility:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "energy.ultra_endurance",
+          "support_kind": "STRUCTURAL",
+          "scope_id": "energy.ultra_endurance:running_feasibility:modality_run",
+          "facets": {
+            "modality": "run"
+          },
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Estimation explicite, pas méthode de préparation ni promesse physiologique.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.simulator",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/TrajectorySimulator.kt",
+        "symbol": "TrajectorySimulator",
+        "entry_point": "simulate",
+        "sha256": "f9895e1d64062168176036d91608db029df6a237d35be91c27e5addc2217a907"
+      },
+      "role": "SIMULATOR",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/TrajectorySimulatorTest.kt"
+      ],
+      "supports": [],
+      "applies_to_all_capacities": true,
+      "limitations_fr": "Appelle les moteurs sur copie, sans écriture ; ne double pas leur couverture.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.benchmark_planning",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/BenchmarkEngine.kt",
+        "symbol": "BenchmarkPlanning",
+        "entry_point": "create",
+        "sha256": "5a01feaa05cac998dac7ae5b6b3c12880ecac332e15554e3488d85493e2f97e8"
+      },
+      "role": "ASSESSMENT",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/BenchmarkTest.kt"
+      ],
+      "supports": [],
+      "applies_to_all_capacities": true,
+      "limitations_fr": "Protocoles existants seulement, valeurs absentes non complétées.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.assessment_battery",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/AssessmentBatteryEngine.kt",
+        "symbol": "AssessmentBatteryEngine",
+        "entry_point": "build",
+        "sha256": "aee38742278219c0cfd19a8d1aee7a5869e8f46239375f4f3794d82b79cdcb6e"
+      },
+      "role": "ASSESSMENT",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/AssessmentBatteryTest.kt"
+      ],
+      "supports": [],
+      "applies_to_all_capacities": true,
+      "limitations_fr": "Assemble et relit les tests du pack ; ne crée aucun nouveau test.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.first_assessment",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/FirstAssessment.kt",
+        "symbol": "FirstAssessment",
+        "entry_point": "build",
+        "sha256": "7c7e760295bc4d24deace21fc0fde6e5d45c15a3c96655715ef8d2e950c540ff"
+      },
+      "role": "ASSESSMENT",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/FirstTrainingTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "muscle.pull_strength",
+          "support_kind": "STRUCTURAL",
+          "scope_id": "muscle.pull_strength:first_pullup_assessment",
+          "facets": {},
+          "qualification_tests": []
+        },
+        {
+          "capacity_id": "muscle.relative_strength",
+          "support_kind": "STRUCTURAL",
+          "scope_id": "muscle.relative_strength:first_pullup_assessment",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Premiers repères, pas force maximale mesurée ni nouvelle capacité servie.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    },
+    {
+      "id": "legacy.aquatic_learning",
+      "owner": {
+        "path": "engine-core/src/main/kotlin/com/programmesport/AquaticLearning.kt",
+        "symbol": "AquaticLearning",
+        "entry_point": "suggested",
+        "sha256": "8b5c68803e04c05b0f146566c44259524440c4c30d8c7d1822a00cf82e93a883"
+      },
+      "role": "PEDAGOGICAL_READER",
+      "counts_as_method": false,
+      "qualification_test_paths": [
+        "engine-core/src/test/kotlin/com/programmesport/AquaticLearningTest.kt"
+      ],
+      "supports": [
+        {
+          "capacity_id": "skill.swimming",
+          "support_kind": "STRUCTURAL",
+          "scope_id": "skill.swimming:supervised_aquatic_learning",
+          "facets": {},
+          "qualification_tests": []
+        }
+      ],
+      "applies_to_all_capacities": false,
+      "limitations_fr": "Accompagnement et progression déclarée ; pas de protocole autonome d’apnée.",
+      "adapter_state": "NOT_IMPLEMENTED",
+      "source_revision": "d573d71a645661e553c64b207223de9f4dc141ce"
+    }
+  ],
+  "excluded_containers": [
+    {
+      "owner": "GoalPrograms",
+      "reason_fr": "Conteneur d’objectifs, pas solveur de capacité."
+    },
+    {
+      "owner": "TrainingPrograms",
+      "reason_fr": "Classement et navigation des programmes, pas générateur."
+    }
+  ],
+  "inventory_scope_fr": "Points d’entrée des générateurs, orchestrateurs, placeur et évaluateurs cités par Le Chemin et appelés par Coach/WorkoutStudio. Les aides internes restent sous leur propriétaire ; aucune fonction de lecture Santé/Outdoor n’est promue en méthode."
+}

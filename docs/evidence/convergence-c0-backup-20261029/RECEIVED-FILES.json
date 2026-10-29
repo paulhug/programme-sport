@@ -1,0 +1,298 @@
+[
+  {
+    "path": "docs/le-chemin/c0/ATTACHMENTS.md",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "1714a8e3a83da67cc125d2a69034c18bfaef040cea11f69a91653f807d085148",
+    "received_sha256": "1714a8e3a83da67cc125d2a69034c18bfaef040cea11f69a91653f807d085148",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/BEFORE-AFTER.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "3c5412bbd36706b88a87777ea47b9e3454b471cea2e03dda46301dbc0acc49d0",
+    "received_sha256": "3c5412bbd36706b88a87777ea47b9e3454b471cea2e03dda46301dbc0acc49d0",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/C1-COMPATIBILITY.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "123f5f39dfe2b59cad932694470120c1fb67f047f84f91a403707be08dce91b9",
+    "received_sha256": "123f5f39dfe2b59cad932694470120c1fb67f047f84f91a403707be08dce91b9",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/C1-MAPPING.md",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "bcd6d02ef58004e825c2f194d916b41920b8a57509ca586b2f21632776c04b3e",
+    "received_sha256": "bcd6d02ef58004e825c2f194d916b41920b8a57509ca586b2f21632776c04b3e",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/COVERAGE-BEFORE.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "f2d46fb6b10a117fdeb18bd094ad5f73c3a070733bfd807ea00d1b5913b66f44",
+    "received_sha256": "f2d46fb6b10a117fdeb18bd094ad5f73c3a070733bfd807ea00d1b5913b66f44",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/COVERAGE.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "6a324d83a19ce97d0ba2247f04000ca2fa51cb13ac43ccbbc2e8b8c83be8926b",
+    "received_sha256": "e361bcd42b0b5ddcccee325cacfc1fe508596623fae21934b7b8a8da7099c761",
+    "byte_identical": false
+  },
+  {
+    "path": "docs/le-chemin/c0/COVERAGE.md",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "18a7b8dbd5006b42e9f70f7f69cf3a01b2fee4ab5970547829fbbe6c03237434",
+    "received_sha256": "587dc6b75b5b4c228c7548bda69214ec6fd231228a919b9332d9c8eb07dda9e1",
+    "byte_identical": false
+  },
+  {
+    "path": "docs/le-chemin/c0/DECISION-CLAUDE-C0-C1.source.md",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "93ee2f09058e85e32c52ca1e56c8b2acf277b197f7cc75eb91b407df3269808f",
+    "received_sha256": "93ee2f09058e85e32c52ca1e56c8b2acf277b197f7cc75eb91b407df3269808f",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/INITIAL-TEST-OUTPUT.txt",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "3737bec8cbd85ceaca0cb3b8c020215a683633e78cf4b3624252cee0fb5563fd",
+    "received_sha256": "3737bec8cbd85ceaca0cb3b8c020215a683633e78cf4b3624252cee0fb5563fd",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/README.md",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "636acf8e3dfa42d105742db81686a19cddd6c21fe53c65c6a746f608c2a67ce1",
+    "received_sha256": "29a9a452342dea2998ca2a3d9b1326111111aa4a8d476c1613c64493a7c01aca",
+    "byte_identical": false
+  },
+  {
+    "path": "docs/le-chemin/c0/SCOPES-SUBMISSION.md",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "37f25da70f09a6180563f849488c1945f9137be3a7249e40e229d15833c8aa6c",
+    "received_sha256": "37f25da70f09a6180563f849488c1945f9137be3a7249e40e229d15833c8aa6c",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/SUBMISSION-CLAUDE.md",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "7e6e33631b41cc26b70e99e0f77222708c81992b225c63aeab3d81e2af93fe50",
+    "received_sha256": "7e6e33631b41cc26b70e99e0f77222708c81992b225c63aeab3d81e2af93fe50",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/TEST-OUTPUT.txt",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "c9c7205737b585bacf6060d6f0bb93c1a3c5f4bd9defad3da08bb40a34db27a0",
+    "received_sha256": "c9c7205737b585bacf6060d6f0bb93c1a3c5f4bd9defad3da08bb40a34db27a0",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/VALIDATION-BEFORE.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "0694449778e794e94a95d9f148b10b4244f5e4b0039a71afbd9b02401afafb3e",
+    "received_sha256": "0694449778e794e94a95d9f148b10b4244f5e4b0039a71afbd9b02401afafb3e",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/le-chemin/c0/VALIDATION.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "3120ee1de9f066348250aef749c0b7ffa6fdee7d1dabccc4c2f7a31d3009f9a1",
+    "received_sha256": "3120ee1de9f066348250aef749c0b7ffa6fdee7d1dabccc4c2f7a31d3009f9a1",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/SolverRegistry.proposal.kt",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "39edbd177e40fc538d1b2e2d9c397df80b4e8e96b513057d1b369b24c047101f",
+    "received_sha256": "39edbd177e40fc538d1b2e2d9c397df80b4e8e96b513057d1b369b24c047101f",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/baseline-android.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "5abd8e0aaf7f4f3bda9b6024c9a2c2714b64c418f4d5d0785c8face9af9eca56",
+    "received_sha256": "5abd8e0aaf7f4f3bda9b6024c9a2c2714b64c418f4d5d0785c8face9af9eca56",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/bindings.proposal.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "c74c34ec89be7d74acb674b46c06f00db97a7f4eee70337edbfe3f1d4e3bd9db",
+    "received_sha256": "c74c34ec89be7d74acb674b46c06f00db97a7f4eee70337edbfe3f1d4e3bd9db",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/c1-scope-candidates.source.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "d166d6196f9e7a0dedc3da11d0dfc42a39ceb11f54b7d6d80c6a3914cdea2554",
+    "received_sha256": "d166d6196f9e7a0dedc3da11d0dfc42a39ceb11f54b7d6d80c6a3914cdea2554",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/c1-scope-mapping.proposal.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "0aa1c17fd9a446c2bc7a21e835fab57fdf3a3f3f71d09a910d9df91926530b97",
+    "received_sha256": "0aa1c17fd9a446c2bc7a21e835fab57fdf3a3f3f71d09a910d9df91926530b97",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/ontology.proposal.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+    "received_sha256": "85b7cd3b3505a7a465bc9985522ec525e250182e0e8ae00dbfe54f9ce3dbf7d7",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/proposal.schema.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "34be82b37502569d50d324ac5443fa55579bf6a5c4ec9fc85d8626a0e8e70e76",
+    "received_sha256": "34be82b37502569d50d324ac5443fa55579bf6a5c4ec9fc85d8626a0e8e70e76",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/qualification-audit.proposal.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "d99db939bc26742a29e809a5fab42f14735baf9272b8c97452d238d72977eb30",
+    "received_sha256": "d99db939bc26742a29e809a5fab42f14735baf9272b8c97452d238d72977eb30",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/scope-aliases.proposal.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "48bf327bd11626a0c7c4d0df99eae4b02480cbaa060a29d3b5a2c6583ebcfe35",
+    "received_sha256": "48bf327bd11626a0c7c4d0df99eae4b02480cbaa060a29d3b5a2c6583ebcfe35",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/scopes.proposal.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00",
+    "received_sha256": "92ef3d3b07e53b7a124f20de07f467d6cb21e1a421b4af6cb876f6c49c185b00",
+    "byte_identical": true
+  },
+  {
+    "path": "proposals/le-chemin/c0-v1/solver-registry.proposal.json",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "40b8571b5f77b97b915d4369444c3269f21ec7300565d92633398046dc532dfd",
+    "received_sha256": "40b8571b5f77b97b915d4369444c3269f21ec7300565d92633398046dc532dfd",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/le_chemin_c0/.gitignore",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "received_sha256": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/le_chemin_c0/check_c1.py",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "44d0a82ae3ee862e849665abeff4514e4d6bc17dc3e533bd0d760a1948f6bcb0",
+    "received_sha256": "44d0a82ae3ee862e849665abeff4514e4d6bc17dc3e533bd0d760a1948f6bcb0",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/le_chemin_c0/compile_contract.py",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "0d2fd54eaf41a969948ad88ba936f560ec0d33576ba034a000232625d16f1465",
+    "received_sha256": "0d2fd54eaf41a969948ad88ba936f560ec0d33576ba034a000232625d16f1465",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/le_chemin_c0/report.py",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "6e100f4714dc388938ca6d09483de666ce589fc77351a736e9e15a5e1d840e0c",
+    "received_sha256": "886611ce4fe531546bb5de885d35e19bc275afac3adba85493f32fff02fe9592",
+    "byte_identical": false
+  },
+  {
+    "path": "tools/le_chemin_c0/requirements.txt",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "756cc9e506ae4ee1a6f6c0507088b5cfc0dc8ba350fb2d2d46f1ffa72033adb6",
+    "received_sha256": "756cc9e506ae4ee1a6f6c0507088b5cfc0dc8ba350fb2d2d46f1ffa72033adb6",
+    "byte_identical": true
+  },
+  {
+    "path": "tools/le_chemin_c0/test_report.py",
+    "source_pr": 226,
+    "source_sha": "4b9a99442e4a4a98406ca097a882d9b85ac0419f",
+    "source_sha256": "1d4e4c8e9040983b28026e57e60bf49a5a549f6d6c9a6a2d960058909f103e49",
+    "received_sha256": "adce755f5d1ad511fbd8e8877f0675b56328818b0bb58be6bed7233287ff3e41",
+    "byte_identical": false
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/BackupRestoreReliabilityCampaignTest.kt",
+    "source_pr": 234,
+    "source_sha": "b84738e372ca1f64a667f64a17612f98c031dd11",
+    "source_sha256": "da2a2ed98aef9da27e1df4d2e28b563b8862554fdcb2fd4a21dfd1960af47fd9",
+    "received_sha256": "da2a2ed98aef9da27e1df4d2e28b563b8862554fdcb2fd4a21dfd1960af47fd9",
+    "byte_identical": true
+  },
+  {
+    "path": "app-ui/src/test/kotlin/com/programmesport/adaptive/SportJournalBackupReliabilityCampaignTest.kt",
+    "source_pr": 234,
+    "source_sha": "b84738e372ca1f64a667f64a17612f98c031dd11",
+    "source_sha256": "326a730d14ac5ab9f4592830a6962c866d128a861f5cc29db87f0de970712192",
+    "received_sha256": "326a730d14ac5ab9f4592830a6962c866d128a861f5cc29db87f0de970712192",
+    "byte_identical": true
+  },
+  {
+    "path": "data-local/src/main/kotlin/com/programmesport/healtharchive/HealthPortableStore.kt",
+    "source_pr": 234,
+    "source_sha": "b84738e372ca1f64a667f64a17612f98c031dd11",
+    "source_sha256": "d14ce3c09db30a7cb0238d0832581173afaa293dd8d80bd41c0a96838a137a8f",
+    "received_sha256": "d14ce3c09db30a7cb0238d0832581173afaa293dd8d80bd41c0a96838a137a8f",
+    "byte_identical": true
+  },
+  {
+    "path": "data-local/src/test/kotlin/com/programmesport/healtharchive/EncryptedArchiveTest.kt",
+    "source_pr": 234,
+    "source_sha": "b84738e372ca1f64a667f64a17612f98c031dd11",
+    "source_sha256": "5f7558bb67903508c2e867d8fd68eb545ff943f347e73d9714d77380f0d43c75",
+    "received_sha256": "5f7558bb67903508c2e867d8fd68eb545ff943f347e73d9714d77380f0d43c75",
+    "byte_identical": true
+  },
+  {
+    "path": "docs/evidence/backup-restore-reliability-199/MATRICE-ET-BILAN.md",
+    "source_pr": 234,
+    "source_sha": "b84738e372ca1f64a667f64a17612f98c031dd11",
+    "source_sha256": "2a6c4bccef3c2fd377774613e8d4fdcf04c6700f30eae64bc05aa4360c7b0e55",
+    "received_sha256": "2a6c4bccef3c2fd377774613e8d4fdcf04c6700f30eae64bc05aa4360c7b0e55",
+    "byte_identical": true
+  }
+]

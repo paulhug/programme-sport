@@ -105,7 +105,11 @@ object HealthPortableStore {
                 require(!query(db,"SELECT 1 FROM portable_restore_seen WHERE kind=? AND id=?",kind,id).use { it.moveToFirst() }) { "HEALTH_BACKUP_DUPLICATE" }
                 db.execSQL("INSERT INTO portable_restore_seen VALUES(?,?)",arrayOf<Any?>(kind,id))
             }
-            PortableHealthBackup.read(source,password) { stream,_->
+            // Cleanup must always run. A DROP failure must not mask the primary restore
+            // refusal (wrong password, corruption, cancellation); on success it must surface.
+            var primary:Throwable?=null
+            try {
+                val report=PortableHealthBackup.read(source,password) { stream,_->
                 val input=DataInputStream(stream);val prefix=ByteArray(magic.size);input.readFully(prefix);require(prefix.contentEquals(magic)) { FORMAT }
                 val inventory=json.decodeFromString(HealthBackupInventory.serializer(),text(input,4096));validate(inventory)
                 var run:HealthImportRun?=null
@@ -186,9 +190,16 @@ object HealthPortableStore {
                 if(run!=null) { append(emptyList(),end=true);data.finishPortableRun(run!!.id) }
                 checkActive()
                 HealthRestoreReport(inventory,added,known,newHeads,retainedHeads,addedCommands.size)
-            }.also { report->
-                db.execSQL("DROP TABLE portable_restore_seen")
+                }
                 if(confirmed)data.setting("health_restore_receipt",json.encodeToString(HealthRestoreReceipt.serializer(),HealthRestoreReceipt(Instant.now().toString(),report)))
+                report
+            } catch(t:Throwable) {
+                primary=t;throw t
+            } finally {
+                try { db.execSQL("DROP TABLE IF EXISTS portable_restore_seen") }
+                catch(cleanup:Throwable) {
+                    if(primary!=null) primary!!.addSuppressed(cleanup) else throw cleanup
+                }
             }
         }
 }

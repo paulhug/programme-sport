@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AppLockJourneyTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-29T08:50:41.265Z" hostname="5fc793d85e98" time="17.295">
+  <properties/>
+  <testcase name="BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[34]" classname="com.programmesport.adaptive.AppLockJourneyTest" time="6.136"/>
+  <testcase name="BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft[35]" classname="com.programmesport.adaptive.AppLockJourneyTest" time="5.263"/>
+  <testcase name="BackgroundHidesAllSessionUiAndUnlockRestoresUnvalidatedDraft" classname="com.programmesport.adaptive.AppLockJourneyTest" time="5.283"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

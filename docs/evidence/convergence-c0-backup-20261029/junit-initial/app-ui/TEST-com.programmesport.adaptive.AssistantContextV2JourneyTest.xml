@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.AssistantContextV2JourneyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-29T08:50:58.612Z" hostname="5fc793d85e98" time="7.35">
+  <properties/>
+  <testcase name="switchingThreadsClearsTheOldPendingPresentationAndRejectsItsStaleSend" classname="com.programmesport.adaptive.AssistantContextV2JourneyTest" time="6.084"/>
+  <testcase name="incomingMetricIsPrivateRemovableAndConsumedOnceAcrossSavedScreenAndNewRequests" classname="com.programmesport.adaptive.AssistantContextV2JourneyTest" time="0.826"/>
+  <testcase name="retryRetainsItsTypedSelectionAndPrivacyWithoutReattachingToAnotherMessage" classname="com.programmesport.adaptive.AssistantContextV2JourneyTest" time="0.239"/>
+  <testcase name="futureOnlyJournalCanAttachAllWithoutInvertingTheWindowOrInventingCompletedWork" classname="com.programmesport.adaptive.AssistantContextV2JourneyTest" time="0.198"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

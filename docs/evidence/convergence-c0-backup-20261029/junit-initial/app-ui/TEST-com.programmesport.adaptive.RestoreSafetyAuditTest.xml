@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.programmesport.adaptive.RestoreSafetyAuditTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-29T08:52:28.868Z" hostname="5fc793d85e98" time="1.182">
+  <properties/>
+  <testcase name="immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite[34]" classname="com.programmesport.adaptive.RestoreSafetyAuditTest" time="0.036"/>
+  <testcase name="staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen[34]" classname="com.programmesport.adaptive.RestoreSafetyAuditTest" time="0.047"/>
+  <testcase name="conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically[34]" classname="com.programmesport.adaptive.RestoreSafetyAuditTest" time="0.504"/>
+  <testcase name="immutableEventIdCollisionRejectsWholeRestoreBeforeAnyWrite" classname="com.programmesport.adaptive.RestoreSafetyAuditTest" time="0.027"/>
+  <testcase name="staleSnapshotCannotResurrectDeletedDataOrDiscardItsDeletionAfterReopen" classname="com.programmesport.adaptive.RestoreSafetyAuditTest" time="0.047"/>
+  <testcase name="conversationEraseCoversMoreThan2000TurnsAndEveryRevisionAtomically" classname="com.programmesport.adaptive.RestoreSafetyAuditTest" time="0.511"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

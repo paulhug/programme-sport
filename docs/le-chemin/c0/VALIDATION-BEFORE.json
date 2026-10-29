@@ -1,0 +1,50 @@
+{
+  "classification": "C0_PROPOSAL_VALIDATED_NOT_INTEGRATED",
+  "proposal_status": "AWAITING_CLAUDE",
+  "baseline_android_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
+  "runtime_protection": {
+    "baseline_sha": "d573d71a645661e553c64b207223de9f4dc141ce",
+    "protected_changes": [],
+    "policy": "Only proposals/le-chemin/c0-v1, tools/le_chemin_c0 and docs/le-chemin/c0 may differ."
+  },
+  "existing_module_trees": {
+    "anatomy-v2": "8cbc26c755e33fc08fe7e54cef589d04256bdfd7",
+    "app-ui": "01b7b9c25e5ccd697916fddce28f3d138540d50e",
+    "connectors": "a4ae999cb05c295b31bd985e8724a411dc841bbc",
+    "content": "5ed14096acf74b0f417003fa9e93cc8288c30985",
+    "data-local": "5c7b9eb1de8952584684f975ace4472af79ed415",
+    "domain-model": "67b0e7681b52012fcd6e17ff48dd6a3fadca0057",
+    "editorial-2027": "a4af5ffb75707f50ae67d1ce5a2e1a1e0fd8283a",
+    "engine-core": "5ff4ffa186509d66167568bae367799f08a54365",
+    "exercise-media-v2": "3f7d8ead4206049145b4a3cbb984f5baa00afd9c",
+    "exercise-visual-2027": "ae6e622d28f5088506d9f261a3f3da8b46708296",
+    "experience-2027": "6a79b02a40eed0a98df729059b81acdf178ef2e3",
+    "map-v2": "c53ca7fab657347edbdb419f7be017f91f919172",
+    "media-factory-v2": "99d4be861bbfae01154c4c981cb2469dc291dbd1",
+    "navigation-v2": "5293d3410290151246ab09458f12b409a6831e0d",
+    "outdoor-follow": "bdeaff44aa427a74e83dcbd1bef7f47789edd1d0",
+    "route-export-v2": "3ff443cf632ccd50ed6b5c9bf686da1ab2b82a3e",
+    "route-safety-v2": "360482299b0c3112acfc9ece2a11ff561c14f726"
+  },
+  "tests": {
+    "command": "python -m unittest discover -s tools/le_chemin_c0 -p 'test_*.py' -v",
+    "run_count": 41,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "log_sha256": "571e8f24a9ce3e64c5c7000d52a9463ec8c267744f7350621d20748a10278ca0",
+    "test_source_sha256": "c78ad3ee0bb247e2a5129eca80d315f9320d4bbd50467409a2783d29457c8cd2"
+  },
+  "report_check": "PASS",
+  "independent_output_directories": "IDENTICAL",
+  "kotlin_interface": {
+    "compiler_version": "2.4.20",
+    "jvm_target": 17,
+    "source_sha256": "85ec4d8f50a6862c8769e4c25284119c1239d2764b6086ef23a97403d6906ccb",
+    "result": "COMPILED",
+    "application_source_sets_changed": false
+  },
+  "motor_regression_basis": "Qualified Android baseline; engine source and test trees unchanged. No C0 runtime code is wired.",
+  "android_recipe_reexecuted_for_c0": false,
+  "definitive_integration": false
+}
